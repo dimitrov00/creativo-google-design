@@ -55,8 +55,8 @@ export type CatalogEdit = (typeof CatalogEdit)[keyof typeof CatalogEdit];
  * A service's own fields as the editor sends them, before the system's
  * guards: both names, both descriptions (left out whole or written whole),
  * the category, the shop's price and times as raw figures
- * (`ServiceTerms.parse` reads them) and whether it is marked popular. What
- * a barber charges is theirs (`setBarberOfferings`); the variants are
+ * (`ServiceTerms.parse` reads them). Whether it reads as popular is counted
+ * from bookings, never sent (owner, 2026-12-17). What a barber charges is theirs (`setBarberOfferings`); the variants are
  * their own acts ({@link VariantDraft}); the cover, shops and conflicts are
  * not the editor's yet.
  */
@@ -64,7 +64,6 @@ export type ServiceDraft = ServiceTermsInput & {
   readonly name: LocalizedText;
   readonly description: LocalizedText;
   readonly categoryId: ServiceCategoryId;
-  readonly popular: boolean;
 };
 
 /**

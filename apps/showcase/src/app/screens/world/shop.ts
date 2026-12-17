@@ -143,7 +143,6 @@ const services: readonly Service[] = [
     ...termsFixture(2800, 30),
     offerings: everyone(2800, 30),
     locationIds: [centre, mladost],
-    popular: true,
   }),
   serviceFixture({
     id: ServiceId.of('svc-fade'),

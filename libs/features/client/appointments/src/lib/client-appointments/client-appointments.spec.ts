@@ -302,7 +302,6 @@ function fadeService(): Service {
     ...termsFixture(1500, 30),
     offerings: [],
     locationIds: [],
-    popular: true,
     sortOrder: 1,
   });
 }

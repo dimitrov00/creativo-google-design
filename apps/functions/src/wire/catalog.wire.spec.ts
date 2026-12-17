@@ -25,7 +25,6 @@ const DRAFT = {
   name: { bg: 'Скин фейд', en: 'Skin fade' },
   description: { bg: '', en: '' },
   categoryId: 'hair',
-  popular: false,
   priceCents: 3000,
   currency: 'EUR',
   durationMinutes: 40,
@@ -169,10 +168,6 @@ describe('decodeEditCatalog', () => {
         operationId: OP,
       },
       'priceCents',
-    ],
-    [
-      { catalogEdit: 'ADD_SERVICE', ...DRAFT, popular: 'yes', operationId: OP },
-      'popular',
     ],
     [{ catalogEdit: 'CHANGE_SERVICE', ...DRAFT, operationId: OP }, 'serviceId'],
     [

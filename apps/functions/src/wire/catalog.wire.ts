@@ -107,15 +107,12 @@ function draftOf(payload: Payload): Result<ServiceDraft, EdgeError> {
     ServiceCategoryId.parse,
   );
   if (categoryId === null) return invalid('categoryId');
-  const popular = StoredFields.field(payload, 'popular');
-  if (typeof popular !== 'boolean') return invalid('popular');
   const terms = termsInputOf(payload);
   if (!terms.ok) return terms;
   return Result.ok({
     name,
     description,
     categoryId,
-    popular,
     ...terms.value,
   });
 }

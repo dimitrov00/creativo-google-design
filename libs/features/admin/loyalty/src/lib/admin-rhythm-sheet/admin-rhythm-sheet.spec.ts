@@ -115,7 +115,6 @@ function service(
     offerings: [],
     locationIds: [],
     compositionKind: CompositionKind.Single,
-    popular: true,
     sortOrder,
   });
 }

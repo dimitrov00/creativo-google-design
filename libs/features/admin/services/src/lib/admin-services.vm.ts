@@ -18,3 +18,16 @@ export type CategorySectionVm = {
   readonly name: string;
   readonly rows: readonly ServiceRowVm[];
 };
+
+/**
+ * The service sheet's preview: the booking card's two lines, worded from
+ * what the sheet holds now (`servicePreviewVm`).
+ */
+export type ServicePreviewVm = {
+  /** The name in the language in view, or the untitled word. */
+  readonly name: string;
+  /** False while no name is typed: the card's name then reads quiet. */
+  readonly named: boolean;
+  /** «28,00 €» · «от 28,00 €»; `null` while a typed figure does not parse. */
+  readonly meta: string | null;
+};

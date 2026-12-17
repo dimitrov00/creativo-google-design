@@ -80,7 +80,6 @@ export type ServiceFields = ServiceTerms & {
   readonly name: LocalizedText;
   readonly description: LocalizedText;
   readonly categoryId: ServiceCategoryId;
-  readonly popular: boolean;
 };
 
 /** A variant's own fields once the editor's draft passed every guard. */
@@ -108,7 +107,6 @@ const SERVICE_FIELDS = [
   'description',
   'durationMinutes',
   'name',
-  'popular',
   'priceCents',
   'setupMinutes',
 ] as const;
@@ -881,7 +879,6 @@ export const CatalogEditSystem = {
       name: name.value,
       description: description.value,
       categoryId: draft.categoryId,
-      popular: draft.popular,
     });
   },
 
@@ -891,7 +888,6 @@ export const CatalogEditSystem = {
       name: service.name,
       description: service.description,
       categoryId: service.categoryId,
-      popular: service.popular,
       priceCents: service.priceCents,
       currency: service.currency,
       durationMinutes: service.durationMinutes,

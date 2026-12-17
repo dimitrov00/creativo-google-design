@@ -15,17 +15,18 @@ import {
   type CatalogCall,
   LocalizedText,
   ServiceStatus,
+  ServiceTerms,
 } from '@core/components';
 import type { Service, ServiceCategory } from '@core/entities';
 import { CatalogErrorCode, type PipelineError } from '@core/errors';
 import {
   Currency,
   Locale,
-  PriceCents,
   type Result,
   type ServiceCategoryId,
   Tag,
 } from '@core/primitives';
+import { CatalogPricingSystem, type CatalogPriced } from '@core/systems';
 import {
   DEFAULT_LOCALE,
   intlLocaleOf,
@@ -36,11 +37,11 @@ import {
 } from '@creativo/infrastructure/i18n';
 import { UiButton } from '@creativo/ui/button';
 import {
+  UiAmountField,
   UiChoiceMenu,
   UiMediaCard,
   UiModalSheet,
   UiSegmentedControl,
-  UiSwitch,
   UiTextField,
   UiUnitField,
   parseAmountFigure,
@@ -49,6 +50,7 @@ import {
 import { UiIcon } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {
+  UiDisclosureGroup,
   UiListGroup,
   UiListRow,
   UiMenu,
@@ -61,13 +63,18 @@ import {
 } from '@creativo/ui/patterns';
 import {
   UiForegroundStyleDirective,
+  UiRadiusDirective,
   UiTextDirective,
 } from '@creativo/ui/modifiers';
-import { UiHeaderProminenceDirective } from '@creativo/ui/environment';
-import { formatCentsFigure, formatCurrencyUnit } from '@creativo/ui/wall-clock';
+import {
+  UiControlSizeDirective,
+  UiHeaderProminenceDirective,
+} from '@creativo/ui/environment';
+import { formatCurrencyUnit } from '@creativo/ui/wall-clock';
 import { AdminServicesStore } from '../admin-services.store';
 import { ENDONYM, inputValue } from '../catalogue-form';
 import { ServiceVariants } from '../service-variants/service-variants';
+import { chairTimeValue, servicePreviewVm } from '../service-preview.presenter';
 
 /** A new service starts at these terms; the owner types the real ones. */
 const NEW_TERMS = {
@@ -79,10 +86,14 @@ const NEW_TERMS = {
 
 /**
  * THE SERVICE SHEET — a service added or changed in the house form sheet
- * (`ui-modal-sheet`, as the programs and team sheets): a large title, the
- * words one language at a time, the terms as a settings list (category,
- * price, the three times, «Популярна»), and ONE answer, «Запази», in the
- * dock. ✕ leaves without saving.
+ * (`ui-modal-sheet`, as the programs and team sheets). Under a title that
+ * names the task («Нова услуга», «Промяна на услугата»), the service AS
+ * CLIENTS SEE IT — the booking card, redrawn as the fields change — then
+ * one group per kind of fact: the words, one language at a time; the
+ * category; the price, written large; the time, with the chair held before
+ * and after folded away. ONE answer, «Запази», in the dock. ✕ leaves
+ * without saving. Whether a service reads as popular is counted from
+ * bookings, never set here (owner, 2026-12-17).
  *
  * A stored service also offers «Архивирай» — off the booking page, kept
  * for its history and its place — or, archived, «Върни в каталога». Each
@@ -98,8 +109,11 @@ const NEW_TERMS = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     TranslocoDirective,
+    UiAmountField,
     UiButton,
     UiChoiceMenu,
+    UiControlSizeDirective,
+    UiDisclosureGroup,
     UiForegroundStyleDirective,
     UiHeaderProminenceDirective,
     UiIcon,
@@ -115,8 +129,8 @@ const NEW_TERMS = {
     UiSectionHeader,
     UiSegmentedControl,
     UiSheetActionBar,
+    UiRadiusDirective,
     UiStack,
-    UiSwitch,
     UiTextDirective,
     UiTextField,
     UiUnitField,
@@ -209,9 +223,6 @@ export class ServiceSheet {
   protected readonly cleanupMinutes = linkedSignal(
     (): number => this.service()?.cleanupMinutes ?? NEW_TERMS.cleanupMinutes,
   );
-  protected readonly popular = linkedSignal(
-    () => this.service()?.popular ?? false,
-  );
   private readonly currency = computed(
     (): Currency => this.service()?.currency ?? Currency.EUR,
   );
@@ -225,10 +236,67 @@ export class ServiceSheet {
   );
   protected readonly manyLanguages = Tag.values(Locale).length > 1;
 
-  protected readonly title = computed(() => {
-    const service = this.service();
-    return service === null ? null : service.name[this.pageLocale()];
+  /** The preparation and clean-up fold: closed until the owner opens it. */
+  protected readonly chairOpen = signal(false);
+
+  /**
+   * The terms as typed, over the stored variants and barbers' offerings —
+   * what the booking card would quote now; `null` while a figure does not
+   * parse (the card then keeps no price line).
+   */
+  private readonly priced = computed((): CatalogPriced | null => {
+    const terms = ServiceTerms.parse({
+      priceCents: this.priceCents(),
+      currency: this.currency(),
+      durationMinutes: this.durationMinutes(),
+      setupMinutes: this.setupMinutes(),
+      cleanupMinutes: this.cleanupMinutes(),
+    });
+    if (!terms.ok) return null;
+    const stored = this.live();
+    return {
+      ...terms.value,
+      variants: stored?.variants ?? [],
+      offerings: stored?.offerings ?? [],
+    };
   });
+
+  /**
+   * Whether clients are quoted the price typed here — only while no barber
+   * performs the service (`CatalogPricingSystem.quotesOwnTerms`), and a new
+   * one has nobody yet; else the card shows theirs, and the footer under the
+   * price says so.
+   */
+  protected readonly ownPriceQuoted = computed(() => {
+    const stored = this.live();
+    return stored === null || CatalogPricingSystem.quotesOwnTerms(stored);
+  });
+
+  /** The booking card's two lines, as the sheet holds the service now. */
+  protected readonly preview = computed(() =>
+    servicePreviewVm({
+      priced: this.priced(),
+      name: this.name()[this.language()],
+      words: {
+        from: this.translate('landing.services.from'),
+        untitled: this.translate('admin.services.service.new'),
+      },
+      lang: this.figureLang(),
+    }),
+  );
+
+  /** What the closed fold says the chair is held for. */
+  protected readonly chairValue = computed(() =>
+    chairTimeValue(this.setupMinutes(), this.cleanupMinutes(), {
+      none: this.translate('admin.services.service.chairNone'),
+      before: (minutes) =>
+        this.translate('admin.services.service.chairBefore', { minutes }),
+      after: (minutes) =>
+        this.translate('admin.services.service.chairAfter', { minutes }),
+      both: (before, after) =>
+        this.translate('admin.services.service.chairBoth', { before, after }),
+    }),
+  );
   protected readonly archived = computed(
     () => this.service()?.serviceStatus === ServiceStatus.Archived,
   );
@@ -240,13 +308,6 @@ export class ServiceSheet {
     })),
   );
 
-  /** The figures as the fields show them: «30,00», «40». */
-  protected readonly priceText = computed(() => {
-    const cents = PriceCents.of(this.priceCents());
-    return cents.ok
-      ? formatCentsFigure(cents.value, this.currency(), this.figureLang())
-      : '';
-  });
   protected readonly priceUnit = computed(() =>
     formatCurrencyUnit(this.currency(), this.figureLang()),
   );
@@ -271,9 +332,8 @@ export class ServiceSheet {
     }));
   }
 
-  /** A typed price: kept when it reads as money, else the field springs back. */
-  protected setPrice(typed: string): void {
-    const cents = parseAmountFigure(typed, 2);
+  /** A typed or stepped price, in cents; a cleared field keeps the last one. */
+  protected setPrice(cents: number | null): void {
     if (cents !== null) this.priceCents.set(cents);
   }
 
@@ -305,7 +365,6 @@ export class ServiceSheet {
       name: this.name(),
       description: this.description(),
       categoryId,
-      popular: this.popular(),
       priceCents: this.priceCents(),
       currency: this.currency(),
       durationMinutes: this.durationMinutes(),
@@ -386,6 +445,15 @@ export class ServiceSheet {
         translateCodedError(this.transloco, { ...params, errorCode: code }),
       ) ?? this.transloco.translate('admin.services.saveFailed')
     );
+  }
+
+  /**
+   * A word in the page's language, read again when the language loads —
+   * `lang()` is read so a `computed` that words through here follows it.
+   */
+  private translate(key: string, params?: Record<string, unknown>): string {
+    this.lang();
+    return this.transloco.translate(key, params);
   }
 
   private words(code: string): string {
