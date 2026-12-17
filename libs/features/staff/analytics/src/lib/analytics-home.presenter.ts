@@ -35,6 +35,7 @@ import {
   AnalyticsTool,
   type AnalyticsAheadCardVm,
   type AnalyticsBentoCardVm,
+  type AnalyticsBoneTileVm,
   type AnalyticsBonesVm,
   type AnalyticsHomeVm,
   type AnalyticsLocationRowVm,
@@ -284,8 +285,31 @@ function periodMenuOf(input: AnalyticsHomeInput): AnalyticsMenuVm {
 
 // ── A page of the carousel ────────────────────────────────────────────────
 
+/**
+ * The square tiles' bones, in the tiles' order, each with the graph its
+ * tile draws. The free time draws its week where the report has one
+ * (`freeWeekOf`; none over a period listed by month); before any report
+ * (the first load), a month's: the span the screen opens on.
+ */
+function boneTilesOf(
+  shape: AnalyticsReport | null,
+): readonly AnalyticsBoneTileVm[] {
+  const week =
+    shape === null || AnalyticsCarouselSystem.freeWeekOf(shape) !== null;
+  return [
+    { card: AnalyticsTile.Time, ring: true, spark: false, bar: false },
+    { card: AnalyticsTile.Free, ring: false, spark: week, bar: false },
+    { card: AnalyticsTile.Tips, ring: false, spark: false, bar: false },
+    { card: AnalyticsTile.Clients, ring: false, spark: false, bar: true },
+  ];
+}
+
 /** No loaded page to take the shape from (the first load): the cards' bones alone. */
-const NO_BONES: AnalyticsBonesVm = { teamRows: [], locationRows: [] };
+const NO_BONES: AnalyticsBonesVm = {
+  tiles: boneTilesOf(null),
+  teamRows: [],
+  locationRows: [],
+};
 
 /** `[0 … n)`, the rows a list of bones tracks by. */
 const rowsOf = (n: number): readonly number[] =>
@@ -302,6 +326,7 @@ function bonesOf(input: AnalyticsHomeInput): AnalyticsBonesVm {
   const shape = input.shapeReport ?? input.report;
   if (shape === null) return NO_BONES;
   return {
+    tiles: boneTilesOf(shape),
     teamRows: rowsOf(
       StaffAnalyticsSystem.screenOf(shape).shopScope
         ? shape.reportBarbers.length

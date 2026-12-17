@@ -18,6 +18,7 @@ import type {
   AnalyticsServicesVm,
   AnalyticsStatusVm,
   AnalyticsTimeVm,
+  AnalyticsTrend,
 } from './analytics.vm';
 
 /*
@@ -157,7 +158,7 @@ export type AnalyticsCardScreenVm = {
   /** The figure; `null` while the first report is out. */
   readonly value: string | null;
   readonly delta: string | null;
-  readonly trend: 'up' | 'down' | null;
+  readonly trend: AnalyticsTrend | null;
   /** What a tap on the figure opens — its rows, which add up to it; `null` for the team. */
   readonly drill: AnalyticsDrill | null;
   /** «средно 14,00 € на ден · Този месец» — or the period alone. */

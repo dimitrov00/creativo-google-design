@@ -16,6 +16,8 @@ import {
   IVAN,
   NAMES,
   NIKO,
+  held,
+  heldLine,
   nbsp,
   wordsOf,
 } from '../testing/analytics.fixtures';
@@ -179,7 +181,7 @@ describe('analyticsHomeVm — the Revolut home (staff-analytics-v3)', () => {
     const pair = analyticsHomeVm(
       inputOf('bg', { scopeMenu: menu, scopeBarberIds: [IVAN, NIKO] }),
     );
-    expect(pair.scope?.label).toBe('2 бръснари');
+    expect(pair.scope?.label).toBe(held('2 бръснари'));
     // The row's value names them, in the menu's order.
     expect(pair.scope?.options[0]?.description).toBe('Аз, Иван Колев');
     expect(pair.scope?.leading?.icon).toBe('location.shop');
@@ -298,9 +300,9 @@ describe('analyticsHomeVm — the Revolut home (staff-analytics-v3)', () => {
     const cards = page?.cards ?? [];
     expect(cards.map((c) => [c.card, c.screen, c.title, c.value])).toEqual([
       ['takings', 'takings', 'Оборот', nbsp('45,50 €')],
-      ['time', 'time', 'Работно време', '8 ч'],
+      ['time', 'time', 'Работно време', held('8 ч')],
       // The free time so far (the unsold), beside the time so far.
-      ['free', 'time', 'Свободно време', '3 ч 20 мин'],
+      ['free', 'time', 'Свободно време', held('3 ч 20 мин')],
       ['tips', 'tips', 'Бакшиши', nbsp('5,00 €')],
       ['clients', 'rebooked', 'Клиенти', '2'],
     ]);
@@ -326,9 +328,9 @@ describe('analyticsHomeVm — the Revolut home (staff-analytics-v3)', () => {
     expect(takings?.wide).toBe(true);
     // How full the roster was, as a ring and a sentence.
     expect(time?.ring?.value).toBe(480);
-    expect(time?.detail).toBe(`55% от 15 ч по график`);
+    expect(time?.detail).toBe(held(`55% от 15 ч по график`));
     // What is still open to book reads under the figure while there is any.
-    expect(free?.detail).toBe('още 50 мин свободни');
+    expect(free?.detail).toBe(held('още 50 мин свободни'));
     expect(free?.spark?.values).toHaveLength(7);
     expect(free?.spark?.labels).toEqual([
       'пн',
@@ -353,12 +355,12 @@ describe('analyticsHomeVm — the Revolut home (staff-analytics-v3)', () => {
     )
       .pages.at(-1)
       ?.cards?.find((c) => c.card === 'free');
-    expect(closed?.value).toBe('3 ч 20 мин');
+    expect(closed?.value).toBe(held('3 ч 20 мин'));
     expect(closed?.detail).toBe('най-свободно: вт');
     expect(tips?.detail).toBe('11% от оборота');
     // Who came of everyone booked, and who did not.
     // The new clients beside those who did not come.
-    expect(clients?.detail).toBe('1 нов · 1 не дойде');
+    expect(clients?.detail).toBe(held('1 нов · 1 не дойде'));
     expect(clients?.bar).toMatchObject({ value: 2, max: 3 });
     expect(takings?.accessibleName).toBe(
       `Оборот, ${nbsp('45,50 €')}, +30%, Този месец ${nbsp('45,50 €')}, Миналия месец ${nbsp('35,00 €')}`,
@@ -385,6 +387,18 @@ describe('analyticsHomeVm — the Revolut home (staff-analytics-v3)', () => {
     ]);
   });
 
+  it('never parts a figure from its unit or noun: a tile’s line wraps before «15 ч», never inside it (R22)', () => {
+    const cards = analyticsHomeVm(inputOf('bg')).pages.at(-1)?.cards ?? [];
+    const lines = cards.flatMap((card) => [card.value, card.detail ?? '']);
+    // Spans and counts hold their figure with a no-break space…
+    expect(cards.find((c) => c.card === 'time')?.detail).toContain('15\u00a0ч');
+    expect(cards.find((c) => c.card === 'clients')?.detail).toContain(
+      '1\u00a0нов',
+    );
+    // …and no line has a breakable space between a digit and a word.
+    for (const line of lines) expect(line).not.toMatch(/\d [^\s\d·]/);
+  });
+
   it('carries the salons compared on the shop’s page — each one’s takings as a bar in its own tone — and none without the comparison', () => {
     const report = deepFreeze(locationsReportFixture());
     const vm = analyticsHomeVm(
@@ -400,14 +414,26 @@ describe('analyticsHomeVm — the Revolut home (staff-analytics-v3)', () => {
     expect(
       locations?.rows.map((r) => [r.name, r.value, r.share, r.tone, r.detail]),
     ).toEqual([
-      ['Център', nbsp('28,00 €'), 1, 0, '72% заетост · 14 клиента · 3 нови'],
-      ['Младост', nbsp('17,50 €'), 0.625, 1, '40% заетост · 1 клиент · 1 нов'],
+      [
+        'Център',
+        nbsp('28,00 €'),
+        1,
+        0,
+        heldLine('72% заетост · 14 клиента · 3 нови'),
+      ],
+      [
+        'Младост',
+        nbsp('17,50 €'),
+        0.625,
+        1,
+        heldLine('40% заетост · 1 клиент · 1 нов'),
+      ],
     ]);
     expect(locations?.testId).toBe('analytics-card-locations');
     expect(analyticsHomeVm(inputOf('bg')).pages.at(-1)?.locations).toBeNull();
   });
 
-  it('draws a loading page’s bones in the shape the scope’s last report has — a row per barber and per salon — even with no page loaded', () => {
+  it('draws a loading page’s bones in the shape the scope’s last report has — the tiles with their graphs, a row per barber and per salon — even with no page loaded', () => {
     const shop = deepFreeze(locationsReportFixture());
     const swiped = analyticsHomeVm(
       inputOf('bg', {
@@ -419,10 +445,26 @@ describe('analyticsHomeVm — the Revolut home (staff-analytics-v3)', () => {
       }),
     );
     expect(swiped.pages[0]?.cards).toBeNull();
+    // The tiles in their order, each with the graph its tile draws and no
+    // words (R22: the figure's room, not the figure, sets a tile's height).
+    const MONTH_TILES = [
+      { card: 'time', ring: true, spark: false, bar: false },
+      { card: 'free', ring: false, spark: true, bar: false },
+      { card: 'tips', ring: false, spark: false, bar: false },
+      { card: 'clients', ring: false, spark: false, bar: true },
+    ];
     expect(swiped.pages[0]?.bones).toEqual({
+      tiles: MONTH_TILES,
       teamRows: shop.reportBarbers.map((_, i) => i),
       locationRows: [0, 1],
     });
+    // In the loaded tiles' order.
+    expect(swiped.pages[0]?.bones.tiles.map((tile) => tile.card)).toEqual(
+      analyticsHomeVm(inputOf('bg'))
+        .pages.at(-1)
+        ?.cards?.filter((card) => !card.wide)
+        .map((card) => card.card),
+    );
     // A barber's own report has no team card and no salons: tiles alone.
     const own = deepFreeze(analyticsReportFixture());
     expect(
@@ -433,8 +475,26 @@ describe('analyticsHomeVm — the Revolut home (staff-analytics-v3)', () => {
           shapeReport: own,
         }),
       ).pages[0]?.bones,
-    ).toEqual({ teamRows: [], locationRows: [] });
-    // The first load knows no shape yet.
+    ).toEqual({ tiles: MONTH_TILES, teamRows: [], locationRows: [] });
+    // A period listed by month has no week to chart: its free time's bone
+    // has no bars, as its tile has none.
+    const year = deepFreeze({
+      ...own,
+      reportFromLocalDate: localDate('2026-01-01'),
+      reportToLocalDate: localDate('2026-12-31'),
+    });
+    expect(AnalyticsCarouselSystem.freeWeekOf(year)).toBeNull();
+    expect(
+      analyticsHomeVm(
+        inputOf('bg', {
+          report: null,
+          pageReports: PAGES.map(() => null),
+          shapeReport: year,
+        }),
+      ).pages[0]?.bones.tiles[1],
+    ).toEqual({ card: 'free', ring: false, spark: false, bar: false });
+    // The first load knows no shape yet: a month's tiles, the span the
+    // screen opens on, and no team or salon rows.
     expect(
       analyticsHomeVm(
         inputOf('bg', {
@@ -443,14 +503,16 @@ describe('analyticsHomeVm — the Revolut home (staff-analytics-v3)', () => {
           shapeReport: null,
         }),
       ).pages[0]?.bones,
-    ).toEqual({ teamRows: [], locationRows: [] });
+    ).toEqual({ tiles: MONTH_TILES, teamRows: [], locationRows: [] });
   });
 
   it('under the carousel: the days ahead, and the tools — the goal, then the export', () => {
     const vm = analyticsHomeVm(inputOf('bg'));
     expect(vm.ahead?.title).toBe('Предстои');
     // What the open hours are free OF: one barber's working time ahead…
-    expect(vm.ahead?.detail).toBe('свободни от 37 ч работно време за 7 дни');
+    expect(vm.ahead?.detail).toBe(
+      `свободни от ${held('37 ч')} работно време за 7 дни`,
+    );
     // …and, for several barbers, whose hours add up.
     const team = analyticsHomeVm(
       inputOf('bg', {
@@ -458,7 +520,7 @@ describe('analyticsHomeVm — the Revolut home (staff-analytics-v3)', () => {
       }),
     );
     expect(team.ahead?.detail).toBe(
-      'свободни от 37 ч работно време на 3 бръснари за 7 дни',
+      `свободни от ${held('37 ч')} работно време на ${held('3 бръснари')} за 7 дни`,
     );
     expect(vm.ahead?.spark.values).toHaveLength(7);
     expect(vm.tools.map((t) => [t.tool, t.title, t.detail])).toEqual([

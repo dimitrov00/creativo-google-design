@@ -28,6 +28,7 @@ import {
   IVAN,
   NAMES,
   NIKO,
+  held,
   nbsp,
   wordsOf,
 } from '../testing/analytics.fixtures';
@@ -140,16 +141,16 @@ describe('analyticsVm — a barber’s month, in Bulgarian', () => {
     expect(
       body.time.segments.map((segment) => [segment.label, segment.value]),
     ).toEqual([
-      ['Работа', '8 ч'],
-      ['Неявили се', '1 ч'],
-      ['Неотбелязани', '0 мин'],
-      ['Блокирано', '2 ч'],
-      ['Свободно', '3 ч 20 мин'],
-      ['Друго', '20 мин'],
+      ['Работа', held('8 ч')],
+      ['Неявили се', held('1 ч')],
+      ['Неотбелязани', held('0 мин')],
+      ['Блокирано', held('2 ч')],
+      ['Свободно', held('3 ч 20 мин')],
+      ['Друго', held('20 мин')],
     ]);
     expect(body.time.segments[0]?.part).toBe('worked');
     expect(body.time.ahead).toBe(
-      'Предстои: 1 ч 30 мин записани · 50 мин свободни',
+      held('Предстои: 1 ч 30 мин записани · 50 мин свободни'),
     );
     expect(body.time.byDay).toBe('По дни');
   });
@@ -157,7 +158,7 @@ describe('analyticsVm — a barber’s month, in Bulgarian', () => {
   it('words the open hours and leads to the emptiest day’s agenda, free time on', () => {
     expect(body.open).toMatchObject({
       title: 'Свободни часове',
-      value: '6 ч 30 мин',
+      value: held('6 ч 30 мин'),
       caption: 'в следващите 7 дни',
       detail: 'Най-много: вторник, 29.09',
       link: { day: '2026-09-29', view: 'agenda', barber: IVAN, free: '1' },
@@ -175,8 +176,8 @@ describe('analyticsVm — a barber’s month, in Bulgarian', () => {
       tone: 0,
     });
     expect(body.services.valueText).toEqual([
-      `${nbsp('28,00 €')} · 1 път`,
-      `${nbsp('17,50 €')} · 1 път`,
+      held(`${nbsp('28,00 €')} · 1 път`),
+      held(`${nbsp('17,50 €')} · 1 път`),
     ]);
     expect(body.services.bars[1]?.label.startsWith('Брада')).toBe(true);
     expect(body.services.drills[0]).toEqual({
@@ -225,8 +226,8 @@ describe('analyticsVm — a barber’s month, in Bulgarian', () => {
       { part: 'unsold', value: 100 },
       { part: 'other', value: 10 },
     ]);
-    expect(bars.valueText[13]).toBe('7 ч 50 мин');
-    expect(bars.valueText[0]).toBe('0 мин');
+    expect(bars.valueText[13]).toBe(held('7 ч 50 мин'));
+    expect(bars.valueText[0]).toBe(held('0 мин'));
   });
 
   it('draws when the chair is busy: the rostered weekdays by the rostered hours, each hour against the busiest', () => {
@@ -287,13 +288,13 @@ describe('analyticsVm — a barber’s month, in Bulgarian', () => {
     expect(bars.bars[1]?.parts).toEqual([{ part: 'worked', value: 120 }]);
     expect(bars.highlightIndex).toBe(1);
     expect(bars.valueText).toEqual([
-      '0 мин',
-      '2 ч',
-      '1 ч 30 мин',
-      '1 ч',
-      '1 ч',
-      '30 мин',
-      '30 мин',
+      held('0 мин'),
+      held('2 ч'),
+      held('1 ч 30 мин'),
+      held('1 ч'),
+      held('1 ч'),
+      held('30 мин'),
+      held('30 мин'),
     ]);
   });
 
@@ -365,12 +366,12 @@ describe('analyticsVm — the same month in English', () => {
       'Other',
     ]);
     expect(body.time.ahead).toBe(
-      'Still ahead: 1 h 30 min booked · 50 min open',
+      held('Still ahead: 1 h 30 min booked · 50 min open'),
     );
     expect(body.open.detail).toBe('Most on Tuesday, 09/29');
     expect(body.services.bars[0]?.label).toBe('Подстригване');
     expect(body.services.bars[0]?.detail).toBe('€42.00 an hour');
-    expect(body.services.valueText[0]).toBe('€28.00 · 1 time');
+    expect(body.services.valueText[0]).toBe(`€28.00 · ${held('1 time')}`);
     expect(body.series?.label).toBe('Takings by day');
     expect(body.series?.averageText).toBe('average €1.52');
     expect(body.series?.comparisonLegend).toBe('previous period');
@@ -507,9 +508,9 @@ describe('analyticsVm — the admin and the shop', () => {
         row.value,
       ]),
     ).toEqual([
-      ['online', 'Онлайн', '1 посещение', '50%'],
-      ['staff', 'От салона', '1 посещение', '50%'],
-      ['unknown', 'Неизвестно', '0 посещения', '0%'],
+      ['online', 'Онлайн', held('1 посещение'), '50%'],
+      ['staff', 'От салона', held('1 посещение'), '50%'],
+      ['unknown', 'Неизвестно', held('0 посещения'), '0%'],
     ]);
     expect(body.services.drills.every((drill) => drill === null)).toBe(true);
     // The schedule opens on everyone.
@@ -603,7 +604,7 @@ describe('analyticsVm — the screen states', () => {
       bodyOf(inputOf('bg', { report: analyticsReportFixture(quiet) })).empty,
     ).toEqual({
       title: 'Няма посещения за този период',
-      detail: 'По график: 18 ч',
+      detail: held('По график: 18 ч'),
     });
     expect(
       bodyOf(
@@ -646,7 +647,7 @@ describe('analyticsVm — the screen states', () => {
       ),
     ).toMatchObject({ delta: '-50%', trend: 'down' });
     expect(hero({ reportExcludedVisitCount: 2 }, 'bg').excluded).toBe(
-      '2 посещения без изчислима сметка не са включени',
+      held('2 посещения без изчислима сметка не са включени'),
     );
   });
 
@@ -766,7 +767,7 @@ describe('analyticsVm — a DAY (staff-analytics-v2 PR 3)', () => {
       part: 'worked',
       value: 210,
     });
-    expect(body.time.bars.valueText).toEqual(['6 ч 50 мин']);
+    expect(body.time.bars.valueText).toEqual([held('6 ч 50 мин')]);
     // The open-hours card and the services keep their charts.
     expect(body.open.bars.bars).toHaveLength(7);
     expect(body.services.bars).toHaveLength(2);
@@ -927,14 +928,14 @@ describe('analyticsDrillVm — a figure’s rows and a footer equal to it', () =
       drillOf('en', {
         drill: { analyticsFigure: AnalyticsFigure.NoShows, serviceId: null },
       }).footerValue,
-    ).toBe('1 entry');
+    ).toBe(held('1 entry'));
     const late = drillOf('bg', {
       drill: {
         analyticsFigure: AnalyticsFigure.LateCancellations,
         serviceId: null,
       },
     });
-    expect(late.footerValue).toBe('1 запис');
+    expect(late.footerValue).toBe(held('1 запис'));
     expect(late.sections[0]?.rows[0]?.trailingFact?.text).toBe('Късен отказ');
   });
 
@@ -956,11 +957,19 @@ describe('analyticsDrillVm — a figure’s rows and a footer equal to it', () =
     expect(drill.drillRows).toBe(DrillRows.Days);
     expect(drill.days.map((day) => [day.title, day.detail, day.value])).toEqual(
       [
-        ['пн, 14.09', '9 ч по график · 2 ч 20 мин свободно', '4 ч 30 мин'],
-        ['вт, 15.09', '9 ч по график · 3 ч 20 мин свободно', '3 ч 30 мин'],
+        [
+          'пн, 14.09',
+          held('9 ч по график · 2 ч 20 мин свободно'),
+          held('4 ч 30 мин'),
+        ],
+        [
+          'вт, 15.09',
+          held('9 ч по график · 3 ч 20 мин свободно'),
+          held('3 ч 30 мин'),
+        ],
       ],
     );
-    expect(drill.footerValue).toBe('8 ч');
+    expect(drill.footerValue).toBe(held('8 ч'));
   });
 
   it('the shop: one row per barber, each opening their report; the footer the shop’s', () => {
@@ -975,7 +984,7 @@ describe('analyticsDrillVm — a figure’s rows and a footer equal to it', () =
       report: shopReportFixture(),
       drill: { analyticsFigure: AnalyticsFigure.Time, serviceId: null },
     });
-    expect(time.barbers[0]?.detail).toBe('4 h worked of 9 h');
+    expect(time.barbers[0]?.detail).toBe(held('4 h worked of 9 h'));
   });
 
   it('is pure — the report it reads is left as it was', () => {

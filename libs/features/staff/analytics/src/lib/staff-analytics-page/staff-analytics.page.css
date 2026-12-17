@@ -44,10 +44,6 @@
   margin-block-start: var(--sys-space-compact);
 }
 
-.staff-analytics__module h2 {
-  margin: 0;
-}
-
 .staff-analytics__module--head {
   gap: var(--sys-space-tight);
   margin-block-start: 0;

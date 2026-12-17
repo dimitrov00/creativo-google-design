@@ -84,3 +84,16 @@ export const HAIRCUT = ServiceId.of('haircut');
 
 /** `formatCents`' bg and en output keeps a no-break space before the sign: spell it in a spec. */
 export const nbsp = (text: string): string => text.replaceAll(' ', ' ');
+
+/**
+ * A figure held to its unit or noun, as the words write it — «8 ч», «1 нов»
+ * with a no-break space (`unbroken` in `analytics.words.ts`, owner ruling
+ * R22): spell a span or a count in a spec.
+ */
+export const held = (text: string): string =>
+  text.replace(/(\d) (?=\S)/g, '$1\u00a0');
+
+/** A salon's line as the words write it: its figures held to their nouns,
+ *  each «·» held to the part before it (`separated`, R22). */
+export const heldLine = (text: string): string =>
+  held(text).replaceAll(' · ', '\u00a0· ');

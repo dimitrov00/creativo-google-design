@@ -6,6 +6,7 @@ import type {
   AnalyticsGoalVm,
   AnalyticsScheduleLink,
   AnalyticsStatusVm,
+  AnalyticsTrend,
 } from './analytics.vm';
 
 /*
@@ -97,7 +98,7 @@ export type AnalyticsBentoCardVm = {
   readonly value: string;
   /** The change against the previous period — «+30 %»; `null` without one. */
   readonly delta: string | null;
-  readonly trend: 'up' | 'down' | null;
+  readonly trend: AnalyticsTrend | null;
   readonly detail: string | null;
   readonly spark: AnalyticsSparkVm | null;
   /** The takings' pace — the takings card's line. */
@@ -176,13 +177,32 @@ export type AnalyticsPageVm = {
 /**
  * The bones of a page whose report is not here yet, in the SHAPE a loaded
  * page of the same scope has — so a swipe lands on the layout the figures
- * will fill, not on a different one that jumps when they arrive: a row of
- * bones per barber of the team card and per salon of the locations card
- * (none when that card does not show), each list an index to track by.
+ * will fill, not on a different one that jumps when they arrive: the four
+ * square tiles, each with the graph its tile draws, then a row of bones per
+ * barber of the team card and per salon of the locations card (none when
+ * that card does not show), each list an index to track by.
  */
 export type AnalyticsBonesVm = {
+  readonly tiles: readonly AnalyticsBoneTileVm[];
   readonly teamRows: readonly number[];
   readonly locationRows: readonly number[];
+};
+
+/**
+ * A square tile's bone (≙ `.redacted(reason: .placeholder)` over a
+ * placeholder tile): the tile's own frame and lines with no words in them,
+ * and the graph that tile draws — the working time's ring, the free time's
+ * week (none over a period listed by month), the clients' bar. A tile's
+ * figure keeps the room of two lines (analytics-bento.css), so no figure
+ * changes a tile's height and the bone is its tile's height at every width
+ * (owner ruling R22), whatever the figures will be.
+ */
+export type AnalyticsBoneTileVm = {
+  /** The tile it stands for — the track key. */
+  readonly card: AnalyticsTile;
+  readonly ring: boolean;
+  readonly spark: boolean;
+  readonly bar: boolean;
 };
 
 /** What a card hands its screen in the URL. */

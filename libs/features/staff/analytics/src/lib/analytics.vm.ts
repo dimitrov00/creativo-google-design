@@ -12,6 +12,8 @@ import type {
 } from '@core/primitives';
 import type { UiChartPart } from '@creativo/ui/charts';
 import type { UiSegment } from '@creativo/ui/controls';
+import type { UiIconName } from '@creativo/ui/icons';
+import type { UiForegroundStyle } from '@creativo/ui/modifiers';
 import type { VisitSectionVm } from '@creativo/features/shared/visits';
 
 /*
@@ -450,13 +452,30 @@ export type AnalyticsPeriodVm = {
   readonly range: AnalyticsRangeVm;
 };
 
+/** Which way a figure moved since the period before. */
+export type AnalyticsTrend = 'up' | 'down';
+
+/**
+ * A change's glyph and its paint (≙ SF Symbols' `arrowtriangle.up.fill`
+ * in green beside a delta in Stocks; owner ruling R19): the triangle
+ * wears the trend's colour, the figure beside it stays in ink — the
+ * colour is a shape, never the words (the accent law).
+ */
+export const AnalyticsTrendGlyph = {
+  up: { glyph: 'trend.up', ink: 'success' },
+  down: { glyph: 'trend.down', ink: 'destructive' },
+} as const satisfies Record<
+  AnalyticsTrend,
+  { readonly glyph: UiIconName; readonly ink: UiForegroundStyle }
+>;
+
 /** The hero: the takings, their change, the tips on their own line. */
 export type AnalyticsHeroVm = {
   readonly caption: string;
   readonly value: string;
   /** «+30 %» — `null` when there is no rate to print. */
   readonly delta: string | null;
-  readonly trend: 'up' | 'down' | null;
+  readonly trend: AnalyticsTrend | null;
   /** «спрямо предходния период» · «Още няма предходен период за сравнение». */
   readonly comparison: string;
   readonly tipsLabel: string;

@@ -31,25 +31,19 @@
   margin-block-end: var(--sys-space-regular);
 }
 
-/* LANDED, the sides are zero-floored and equal, so the title sits on the
-   screen's centre: plain `1fr` sides would grow to hold the wide chart
-   switch and push it off. Only then — at rest the switch needs its width
-   (the invisible title still takes its column) and the title is not
-   shown; landed, the switch is gone. */
-.analytics-card__bar[data-collapsed] {
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-}
-
 /* The chart switch leaves once the bar has landed: it switches the chart,
    and the chart has scrolled away (owner, 2026-11-09) — landed, the bar
-   is the way back and the figure, an iOS navigation bar. */
+   is the way back and the figure, an iOS navigation bar (≙ a `ToolbarItem`
+   the view removes). The bar says when it lands (`uiLandedChange`); the
+   page fades the switch out on its own class. Landed, the bar itself
+   centres its title between two equal, zero-floored sides. */
 .analytics-card__views {
   transition:
     opacity var(--sys-motion-duration-instant) var(--sys-motion-ease-standard),
     visibility var(--sys-motion-duration-instant);
 }
 
-.analytics-card__bar[data-collapsed] .analytics-card__views {
+.analytics-card__views--gone {
   opacity: 0;
   visibility: hidden;
 }
@@ -73,7 +67,6 @@
 
 .analytics-card__head h1,
 .analytics-card__head p,
-.analytics-card__module h2,
 .analytics-card__module p {
   margin: 0;
 }
@@ -100,7 +93,8 @@
 }
 
 /* THE FIGURE: written large, its change beside it — the figure in ink, the
-   direction a small triangle in the trend's paint. */
+   direction `trend.up` / `trend.down` in the trend's paint (the glyph's
+   own `uiForegroundStyle`). */
 .analytics-card__figure {
   display: flex;
   align-items: baseline;
@@ -112,25 +106,14 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* The change is one run of words with its glyph in it (≙ `Text("\(Image(
+   systemName: "arrowtriangle.down.fill")) −1%")`): the glyph takes the seat
+   a glyph takes in running text (`ui-icon`'s own, an eighth of an em under
+   the baseline) a word space before the figure, and the run's baseline is
+   its words', so it stands on the large figure's baseline beside it. */
 .analytics-card__delta {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25em;
   font-variant-numeric: tabular-nums;
-}
-
-.analytics-card__trend {
-  inline-size: 0;
-  block-size: 0;
-  border-inline: 0.3125rem solid transparent;
-}
-
-.analytics-card__delta[data-trend='up'] .analytics-card__trend {
-  border-block-end: 0.375rem solid var(--sys-color-success);
-}
-
-.analytics-card__delta[data-trend='down'] .analytics-card__trend {
-  border-block-start: 0.375rem solid var(--sys-color-destructive);
+  white-space: nowrap;
 }
 
 /* THE CHART: the line and the bars take the column; the ring a centred
