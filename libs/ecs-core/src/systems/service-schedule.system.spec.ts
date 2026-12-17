@@ -1,28 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import {
-  Actor,
-  ActorRole,
-  AuditAction,
-  type AuditContext,
-  type ServiceFields,
-  ServiceSchedule,
-  SystemSource,
-  WriteAction,
-  WriteOp,
-} from '@core/components';
-import {
-  AuditResourceId,
-  OperationId,
-  ServiceCategoryId,
-  ServiceId,
-} from '@core/primitives';
+import { type ServiceFields, ServiceSchedule } from '@core/components';
+import { ServiceCategoryId, ServiceId } from '@core/primitives';
 import { CatalogErrorCode } from '@core/errors';
-import { type AuditEntry, Collections, type Service } from '@core/entities';
+import type { Service } from '@core/entities';
 import {
   cents,
   deepFreeze,
-  FIXTURE_NOW_UTC_MS,
-  fixtureHash,
   localDate,
   serviceFixture,
   textFixture,
@@ -57,22 +40,6 @@ const NEXT: ServiceFields = {
   cleanupMinutes: stored.cleanupMinutes,
 };
 const SCHEDULED: Service = { ...stored, ...ServiceSchedule.of(MAR_1, NEXT) };
-
-const OP = OperationId.of('op-fold-0001');
-const ACT = {
-  operationId: OP,
-  actor: Actor.system(SystemSource.ScheduledJob),
-  nowUtcMs: FIXTURE_NOW_UTC_MS,
-};
-
-type CatalogRow = AuditEntry & AuditContext.Catalog;
-const rowsOf = (writes: readonly WriteOp[]): readonly CatalogRow[] =>
-  writes.flatMap((write) =>
-    write.writeAction === WriteAction.Create &&
-    write.path[0] === Collections.AuditLog
-      ? [write.body as CatalogRow]
-      : [],
-  );
 
 describe('ServiceScheduleSystem', () => {
   describe('asOf', () => {
@@ -211,73 +178,16 @@ describe('ServiceScheduleSystem', () => {
     });
   });
 
-  describe('foldPlan', () => {
-    it('folds a due change into the own fields, empties the slice, stamped, one row credited to the job', () => {
-      const fold = ServiceScheduleSystem.foldPlan(
-        [stored, SCHEDULED],
-        [MAR_1],
-        ACT,
-        fixtureHash,
-      );
-      expect(fold.foldedServiceIds).toEqual([CUT]);
-      expect(
-        fold.writes.filter((write) => write.path[0] !== Collections.AuditLog),
-      ).toEqual([
-        WriteOp.update([Collections.Services, CUT], {
-          name: NEXT.name,
-          priceCents: NEXT.priceCents,
-          ...ServiceSchedule.none(),
-          writeOperationId: OP,
-        }),
-      ]);
-      const rows = rowsOf(fold.writes);
-      expect(rows).toHaveLength(1);
-      expect(rows[0]?.auditAction).toBe(AuditAction.CatalogServiceChanged);
-      expect(rows[0]?.resourceId).toBe(AuditResourceId.forService(CUT));
-      expect(rows[0]).toMatchObject({
-        actorRole: ActorRole.System,
-        actorSystemSource: SystemSource.ScheduledJob,
-      });
-      expect(rows[0]?.catalogFields).toEqual(
-        ['name', 'priceCents', ...ServiceSchedule.FIELDS].sort(),
-      );
-    });
-
-    it('nothing due: no write at all', () => {
-      expect(
-        ServiceScheduleSystem.foldPlan(
-          [stored, SCHEDULED],
-          [FEB_28],
-          ACT,
-          fixtureHash,
-        ),
-      ).toEqual({ foldedServiceIds: [], writes: [] });
-    });
-
-    it('a second run after the fold writes nothing', () => {
-      const folded = ServiceScheduleSystem.asOf(SCHEDULED, MAR_1);
-      expect(
-        ServiceScheduleSystem.foldPlan([folded], [MAR_2], ACT, fixtureHash)
-          .writes,
-      ).toEqual([]);
-    });
-  });
-
   it('is pure: same input → same output, inputs untouched', () => {
-    const services = deepFreeze([stored, SCHEDULED]);
-    const days = deepFreeze([MAR_1]);
-    const once = ServiceScheduleSystem.foldPlan(
-      services,
-      days,
-      ACT,
-      fixtureHash,
+    const service = deepFreeze(SCHEDULED);
+    const days = deepFreeze([FEB_28, MAR_1]);
+    expect(ServiceScheduleSystem.asOf(service, MAR_1)).toEqual(
+      ServiceScheduleSystem.asOf(service, MAR_1),
     );
-    expect(
-      ServiceScheduleSystem.foldPlan(services, days, ACT, fixtureHash),
-    ).toEqual(once);
-    expect(ServiceScheduleSystem.asOf(services[1] as Service, MAR_1)).toEqual(
-      ServiceScheduleSystem.asOf(services[1] as Service, MAR_1),
+    expect(ServiceScheduleSystem.isDue(service, days)).toBe(
+      ServiceScheduleSystem.isDue(service, days),
     );
-    expect(services[1]).toEqual(SCHEDULED);
+    expect(service).toEqual(SCHEDULED);
+    expect(days).toEqual([FEB_28, MAR_1]);
   });
 });

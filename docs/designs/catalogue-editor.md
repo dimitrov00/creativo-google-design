@@ -309,7 +309,7 @@ line is priced as of its day.
 whose change is due is rewritten to what `asOf` answers on its day: the
 changed own fields at the root, the slice emptied, stamped with the run's
 operation and one `CATALOG_SERVICE_CHANGED` audit row credited to the
-scheduled job. The write plan is `ServiceScheduleSystem.foldPlan`, a pure
+scheduled job. The write plan is `ServiceFoldSystem.foldPlan`, a pure
 system. A change is due only once **every** shop's today has reached its
 day (`isDue`, the earliest shop's today): a shop whose clock is behind
 keeps pricing by `asOf` until then. Booking never waits for the fold,
@@ -367,8 +367,9 @@ Each is worded as `errors.<code>` in both languages:
   `observeServiceDrafts`, and categories through `CATALOG_PORTS`.
 - **Drafts and scheduled changes:** `service-schedule.data.ts` (the slice),
   `service-draft-record.entity.ts`, `service-fields.system.ts` (the one
-  comparison), `service-schedule.system.ts` (`asOf`, the day rules and the
-  fold's plan), `fold-service-changes.pipeline.ts` and
+  comparison), `service-schedule.system.ts` (`asOf` and the day rules),
+  `service-fold.system.ts` (the fold's write plan, apart so the browser's
+  booking never carries the audit planner), `fold-service-changes.pipeline.ts` and
   `foldServiceChangesDaily` (`projections-and-waitlist.endpoints.ts`).
 - **Showcase:** `/screens/services`, with saves run through the same
   pipeline over the in-memory shop. Its Storage is the tab's own

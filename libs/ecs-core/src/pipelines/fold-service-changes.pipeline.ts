@@ -18,7 +18,7 @@ import type {
 } from '@core/ports';
 import {
   type ServiceFold,
-  ServiceScheduleSystem,
+  ServiceFoldSystem,
   ZonedTimeSystem,
 } from '@core/systems';
 import { TEAM_LOCATIONS, TEAM_SERVICES } from './team-caller.pipeline';
@@ -31,7 +31,7 @@ import { TEAM_LOCATIONS, TEAM_SERVICES } from './team-caller.pipeline';
  * slice emptied — in ONE commit (Law 4: the transaction is the sandwich):
  *
  * 1. **Read** every service and every shop.
- * 2. **Decide** (`ServiceScheduleSystem.foldPlan`): «today» is each shop's
+ * 2. **Decide** (`ServiceFoldSystem.foldPlan`): «today» is each shop's
  *    own, from the clock and its zone, read once here (Law 7); a change is
  *    due once EVERY shop's today has reached its date — a shop whose clock
  *    is behind keeps pricing its visits by the change
@@ -94,7 +94,7 @@ export const foldServiceChanges =
       },
       ({ services, locations }): Result<ServiceFold, never> =>
         Result.ok(
-          ServiceScheduleSystem.foldPlan(
+          ServiceFoldSystem.foldPlan(
             services,
             shopDaysOf(locations, nowUtcMs),
             { operationId, actor, nowUtcMs },

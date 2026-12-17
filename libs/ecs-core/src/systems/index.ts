@@ -33,6 +33,7 @@ export * from './catalog-edit.system';
 export * from './service-cover.system';
 export * from './service-fields.system';
 export * from './service-schedule.system';
+export * from './service-fold.system';
 export * from './catalog-listing.system';
 export * from './catalog-pricing.system';
 export * from './catalog.system';

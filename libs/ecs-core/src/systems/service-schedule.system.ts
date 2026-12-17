@@ -1,38 +1,7 @@
-import {
-  type Actor,
-  AuditAction,
-  ServiceSchedule,
-  WriteOp,
-  WriteProvenance,
-} from '@core/components';
-import {
-  AuditResourceId,
-  LocalDate,
-  type OperationId,
-  Result,
-  type ServiceId,
-  type UtcEpochMs,
-} from '@core/primitives';
+import { ServiceSchedule } from '@core/components';
+import { LocalDate, Result } from '@core/primitives';
 import { CatalogError } from '@core/errors';
-import { Collections, type Service } from '@core/entities';
-import { type AuditRowPlan, AuditSystem } from './audit.system';
-import { ServiceFieldsSystem } from './service-fields.system';
-
-/**
- * A run of the daily fold: who it is credited to (the scheduled job), when
- * it runs and the name its writes and rows carry.
- */
-export type FoldAct = {
-  readonly operationId: OperationId;
-  readonly actor: Actor;
-  readonly nowUtcMs: UtcEpochMs;
-};
-
-/** What a run of the fold comes to: the services it folds, and its write plan. */
-export type ServiceFold = {
-  readonly foldedServiceIds: readonly ServiceId[];
-  readonly writes: readonly WriteOp[];
-};
+import type { Service } from '@core/entities';
 
 /** The earliest (`-1`) or the latest (`1`) of `days`, `null` for none. */
 function extremeOf(days: readonly LocalDate[], side: -1 | 1): LocalDate | null {
@@ -59,7 +28,10 @@ function extremeOf(days: readonly LocalDate[], side: -1 | 1): LocalDate | null {
  * Days are shop days (Law 7): a change is scheduled for a day after today
  * on EVERY shop's wall clock, and folded into the service's own fields once
  * every shop's today has reached it — until then {@link asOf} already
- * prices a visit there by it, so the fold's hour never moves a price.
+ * prices a visit there by it, so the fold's hour never moves a price. The
+ * fold's write plan is `ServiceFoldSystem`'s (`service-fold.system.ts`),
+ * kept apart so the browser's booking, which reads only {@link asOf},
+ * never carries the audit planner.
  */
 export const ServiceScheduleSystem = {
   /**
@@ -151,57 +123,5 @@ export const ServiceScheduleSystem = {
       earliest !== null &&
       LocalDate.compare(earliest, change.fromLocalDate) >= 0
     );
-  },
-
-  /**
-   * THE FOLD's write plan: every due service ({@link isDue}) updated at the
-   * root to what {@link asOf} answers on its change's day — the own fields
-   * that change, the slice emptied — stamped with the run's operation, and
-   * ONE audit row each (`CATALOG_SERVICE_CHANGED`, credited to the job,
-   * naming the fields written) — and which services those are. No write
-   * when nothing is due, so a second run on the same day writes nothing.
-   */
-  foldPlan(
-    services: readonly Service[],
-    shopDays: readonly LocalDate[],
-    act: FoldAct,
-    hash: (input: string) => string,
-  ): ServiceFold {
-    const foldedServiceIds: ServiceId[] = [];
-    const writes: WriteOp[] = [];
-    const rows: AuditRowPlan[] = [];
-    for (let i = 0; i < services.length; i++) {
-      const service = services[i] as Service;
-      if (!ServiceScheduleSystem.isDue(service, shopDays)) continue;
-      const change = ServiceSchedule.changeOf(service);
-      if (change === null) continue;
-      foldedServiceIds.push(service.id);
-      const folded = ServiceScheduleSystem.asOf(service, change.fromLocalDate);
-      const changed = ServiceFieldsSystem.changedOf(service, folded);
-      writes.push(
-        WriteOp.update([Collections.Services, service.id], {
-          ...ServiceFieldsSystem.valuesOf(folded, changed),
-          ...ServiceSchedule.none(),
-          ...WriteProvenance.of(act.operationId),
-        }),
-      );
-      rows.push(
-        AuditSystem.planCatalog(
-          AuditAction.CatalogServiceChanged,
-          AuditResourceId.forService(service.id),
-          [...changed, ...ServiceSchedule.FIELDS].sort(),
-          act.actor,
-          act.nowUtcMs,
-          act.operationId,
-        ),
-      );
-    }
-    return {
-      foldedServiceIds,
-      writes:
-        writes.length === 0
-          ? []
-          : [...writes, ...AuditSystem.createsOf(rows, hash)],
-    };
   },
 } as const;

@@ -384,15 +384,18 @@
       }
 
       <!-- «НАСРОЧИ»: the fields as they stand, from a later day — a short
-           sheet stacked on this one; a change that lands closes both. -->
-      @if (scheduling(); as fields) { @if (live(); as stored) {
+           sheet stacked on this one; a change that lands closes both. Its
+           own chunk (the date row and its month), fetched while the page
+           is idle. -->
+      @defer (when scheduling() !== null; prefetch on idle) { @if (scheduling();
+      as fields) { @if (live(); as stored) {
       <lib-schedule-sheet
         [service]="stored"
         [fields]="fields"
         (scheduled)="closing.set(true)"
         (closed)="scheduling.set(null)"
       />
-      } }
+      } } }
 
       <!-- ON THE BOOKING PAGE OR OFF IT: a stored service is archived,
            never deleted — its visits and its place stay — and an archived
