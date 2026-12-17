@@ -19,11 +19,15 @@ import {
 
 const HOUR_MS = 3_600_000;
 const NOW = FIXTURE_NOW_UTC_MS;
-const at = (hours: number) => UtcEpochMs.plusMs(NOW, hours * HOUR_MS);
+const at = (hoursFromNow: number) =>
+  UtcEpochMs.plusMs(NOW, hoursFromNow * HOUR_MS);
 const SWEEP_KEY = 'backfillJobs/appointmentReminders';
 
-const visitAt = (hours: number, id: string) =>
-  appointmentFixture({ id: AppointmentId.of(id), utcEpochMs: at(hours) });
+const visitAt = (hoursFromNow: number, id: string) =>
+  appointmentFixture({
+    id: AppointmentId.of(id),
+    utcEpochMs: at(hoursFromNow),
+  });
 
 function rig(
   visits: readonly ReturnType<typeof visitAt>[],

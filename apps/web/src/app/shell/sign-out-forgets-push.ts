@@ -1,14 +1,7 @@
 import type { Injector } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
-import { Principal, PushSupport } from '@core/components';
-import { turnDevicePushOff } from '@core/pipelines';
+import { PushSupport } from '@core/components';
 import type { AuthSessionPorts } from '@core/ports';
-import {
-  CLOCK_PORTS,
-  PUSH_BROWSER_PORTS,
-  PUSH_DEVICE_PORTS,
-  READ_AS_SESSION_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+import { PUSH_BROWSER_PORTS } from '@creativo/infrastructure/port-tokens';
 
 /**
  * The session's sign-out, forgetting THIS device's push first
@@ -17,11 +10,11 @@ import {
  * sign-out in the app goes through `AUTH_SESSION_PORTS.signOut`, so the
  * one wrapper covers the menu, the profile, onboarding and session expiry.
  *
- * It never stands in the way: where push cannot work it does nothing (and
- * loads nothing), a support read-as session leaves the reader's own
- * subscription alone (the rules refuse a read-as write anyway), and any
- * failure is swallowed — the push service's `410 Gone` forgets a device
- * left behind.
+ * It never stands in the way: where push cannot work it does nothing and
+ * loads nothing; elsewhere it fetches `forget-this-device.ts` only now, at
+ * the sign-out, so the device-push pipeline stays off the initial chunk.
+ * Any failure (offline, the chunk, the write) is swallowed: the push
+ * service's `410 Gone` forgets a device left behind.
  */
 export function signOutForgetsPush(
   session: AuthSessionPorts,
@@ -30,31 +23,16 @@ export function signOutForgetsPush(
   return {
     ...session,
     signOut: async () => {
-      await forgetThisDevice(session, injector);
+      try {
+        const browser = injector.get(PUSH_BROWSER_PORTS);
+        if (browser.readPushSupport() !== PushSupport.Unsupported) {
+          const { forgetThisDevice } = await import('./forget-this-device');
+          await forgetThisDevice(session, injector);
+        }
+      } catch {
+        // Signing out never waits on push.
+      }
       return session.signOut();
     },
   };
-}
-
-async function forgetThisDevice(
-  session: AuthSessionPorts,
-  injector: Injector,
-): Promise<void> {
-  try {
-    const browser = injector.get(PUSH_BROWSER_PORTS);
-    if (browser.readPushSupport() === PushSupport.Unsupported) return;
-    const readAs = await firstValueFrom(
-      injector.get(READ_AS_SESSION_PORTS).observeReadAs(),
-    );
-    if (readAs !== null) return;
-    const principal = await firstValueFrom(session.observePrincipal());
-    if (!Principal.isActive(principal)) return;
-    await turnDevicePushOff({
-      ...browser,
-      ...injector.get(PUSH_DEVICE_PORTS),
-      ...injector.get(CLOCK_PORTS),
-    })(principal.userId);
-  } catch {
-    // Signing out never waits on push.
-  }
 }

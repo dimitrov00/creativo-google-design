@@ -32,7 +32,7 @@ import {
   sameLocationIds,
 } from '@creativo/infrastructure/port-tokens';
 import { intlLocaleOf } from '@creativo/infrastructure/i18n';
-import { InboxStore } from '@creativo/features/client/notifications';
+import { InboxStore } from '@creativo/features/client/notifications/inbox';
 import { Principal } from '@core/components';
 import type { Appointment } from '@core/entities';
 import type { LocationId } from '@core/primitives';
