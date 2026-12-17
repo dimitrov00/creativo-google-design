@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { SampleLanguage } from '@showcase/catalog/sample-language.service';
 import { TeamCompositionPage } from './team.page';
 
 /**
@@ -265,6 +266,29 @@ describe('TeamCompositionPage', () => {
     for (const head of all('ui-section-header')) {
       expect(head.hasAttribute('uiheaderprominence')).toBe(false);
       expect(head.dataset['headerProminence']).toBe('increased');
+    }
+  });
+
+  it('the start day’s name speaks the samples’ language: the row words its label with its value', async () => {
+    // The date row folds its label into its name («label: day»), a string
+    // no word pair holds, so the page says the label itself (`say()`).
+    const samples = TestBed.inject(SampleLanguage);
+    try {
+      const { fixture, piece } = await render();
+      expect(
+        piece('composition-team-start').getAttribute('aria-label'),
+      ).toMatch(/^Първи ден: /);
+      samples.set('en');
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(
+        piece('composition-team-start').getAttribute('aria-label'),
+      ).toMatch(/^First day: /);
+    } finally {
+      // The language persists; the next test bed must start in Bulgarian.
+      samples.set('bg');
+      TestBed.tick();
+      localStorage.removeItem('showcase-sample-language');
     }
   });
 });
