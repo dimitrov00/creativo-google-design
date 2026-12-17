@@ -218,10 +218,18 @@
 
 /* The tab bar floats over the page. While it is up (a phone only), pages
    that read `--cr-tab-bar-inset` keep their last row and bottom controls
-   clear of it, and toasts rise above it. */
+   clear of it, and toasts rise above it. The toast's clearance is the bar
+   WITHOUT the safe area: the inset already holds the home indicator's
+   strip, and the toast stands on that strip itself (`toast.css`), so
+   counting it here too raised every tab page's toast a second strip on a
+   notched phone (the schedule's own clearance counts it the same way,
+   `staff-dashboard.chrome.css`). */
 @media (max-width: 760px) {
   :root:has(cr-tab-bar) {
     --cr-tab-bar-inset: calc(4.5rem + env(safe-area-inset-bottom));
-    --ui-toast-clearance: var(--cr-tab-bar-inset);
+    --ui-toast-clearance: max(
+      0px,
+      var(--cr-tab-bar-inset, 0px) - env(safe-area-inset-bottom, 0px)
+    );
   }
 }
