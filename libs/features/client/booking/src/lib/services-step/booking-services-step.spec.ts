@@ -454,8 +454,13 @@ describe('BookingServicesStep', () => {
       'default',
       'destructive',
     ]);
+    // The glyphs take the small step, as the profile's photo menu writes
+    // them: the menu gives a glyph no step of its own, so two command menus
+    // in one app draw their glyphs alike only when both say it.
     for (const item of items) {
-      expect(item.querySelector('ui-icon')).not.toBeNull();
+      expect(item.querySelector('ui-icon')?.getAttribute('data-scale')).toBe(
+        'small',
+      );
     }
   });
 
