@@ -700,6 +700,13 @@
       >
         {{ t('appointments.cancel.confirm') }}
       </button>
+      <!-- «Запази го» answers the sheet's question, and a refusal for good
+           has closed it: the visit stays whatever is pressed now. So it
+           leaves the bar then, and the sheet's ✕, named the same, is the
+           way out. Three controls overran the bar besides: at 320 «Запази
+           го» stood past the screen's edge, and at 390 the call wrapped its
+           two words. -->
+      @if (!cancelRefusedForGood()) {
       <button
         type="button"
         uiButton
@@ -710,6 +717,7 @@
       >
         {{ t('appointments.cancel.dismiss') }}
       </button>
+      }
     </ui-sheet-action-bar>
   </ui-modal-sheet>
   }

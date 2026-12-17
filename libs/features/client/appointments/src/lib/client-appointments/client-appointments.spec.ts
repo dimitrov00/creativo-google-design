@@ -1935,12 +1935,16 @@ describe('ClientAppointments', () => {
       ) as HTMLButtonElement;
     const call = () =>
       host.querySelector('[data-testid="appointment-cancel-call"]');
-    // Before the refusal: the destructive confirm is the action.
+    const keep = () =>
+      host.querySelector('[data-testid="appointment-cancel-dismiss"]');
+    // Before the refusal: the destructive confirm is the action, «Запази го»
+    // the other answer.
     expect(confirm().disabled).toBe(false);
     expect(confirm().getAttribute('data-button-style')).toBe(
       'borderedProminent',
     );
     expect(call()).toBeNull();
+    expect(keep()).not.toBeNull();
 
     click(host, 'appointment-cancel-confirm');
     await fixture.whenStable();
@@ -1963,6 +1967,17 @@ describe('ClientAppointments', () => {
     confirm().click();
     await fixture.whenStable();
     expect(calls).toBe(1);
+    // «Запази го» answered a question the refusal has closed: it leaves the
+    // bar, and the sheet's ✕, named the same, is the way out.
+    expect(keep()).toBeNull();
+    const sheet = host.querySelector(
+      '[data-testid="appointment-cancel-sheet"]',
+    );
+    expect(
+      Array.from(sheet?.querySelectorAll('button') ?? []).some(
+        (button) => nameOf(button) === 'appointments.cancel.dismiss',
+      ),
+    ).toBe(true);
   });
 
   it('asks afresh on the next cancel sheet — one visit’s closed window never disables another’s', async () => {
@@ -1985,7 +2000,16 @@ describe('ClientAppointments', () => {
     click(host, 'appointment-cancel-confirm');
     await fixture.whenStable();
     fixture.detectChanges();
-    click(host, 'appointment-cancel-dismiss');
+    // Refused for good, the sheet goes by its ✕.
+    Array.from(
+      host
+        .querySelector('[data-testid="appointment-cancel-sheet"]')
+        ?.querySelectorAll<HTMLButtonElement>('button') ?? [],
+    )
+      .find((button) => nameOf(button) === 'appointments.cancel.dismiss')
+      ?.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
     fixture.detectChanges();
 
     (
