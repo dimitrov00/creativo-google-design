@@ -498,10 +498,12 @@ describe('SiteMenuComponent', () => {
   });
 
   /*
-   * The menu is a presentation over the page (≙ `.fullScreenCover`): what
-   * it holds does not stand in the bar its trigger stood in. Opened from
-   * the schedule's floating bar its row keeps the gray regular chip, never
-   * the bar's large glass (R13 is the bar's own controls').
+   * The menu reads as a presentation over the page (≙ `.fullScreenCover`),
+   * but it is declared where its trigger is, so it stands in the trigger's
+   * place: opened from the schedule's floating bar, its chips stand in
+   * `floatingBar`. The row says its style and rung on purpose, so they keep
+   * the gray regular chip, never the bar's large glass (R13 is the bar's
+   * own controls').
    */
   it('keeps the row’s gray chip when it is opened from a floating bar', async () => {
     const fixture = await render({
