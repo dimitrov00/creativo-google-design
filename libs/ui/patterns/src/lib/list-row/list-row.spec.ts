@@ -344,6 +344,10 @@ describe('UiListRow · figure, wrapping label, leading glyph', () => {
     ":where(.ui-list-row:not([data-variant='prominent'])) > .ui-list-row__disclosure, :where(.ui-list-row:not([data-variant='prominent']) > [uitrailing])";
   const ONE_LEVEL =
     ':where(:where(.ui-list-row > [uileading], .ui-list-row > [uitrailing]) > :has(> :not(svg)))';
+  /** The glyph box's give-back: one level down, but never inside a slot
+   *  that is itself a control. */
+  const GIVE_BACK =
+    ':where(:where(.ui-list-row > [uileading]:not(button, a), .ui-list-row > [uitrailing]:not(button, a)) > :has(> :not(svg)))';
 
   it('says the tertiary ink to every disclosure a row ends in, through the knob a chevron reads, a prominent row’s aside', () => {
     const said = body(DISCLOSURE_INK) ?? '';
@@ -554,11 +558,34 @@ describe('UiListRow · figure, wrapping label, leading glyph', () => {
     // its own drawing (a badge, a trigger, a stepper, an avatar) lets what
     // it holds ride its own font. A glyph holds only its svg, so it keeps
     // the step.
-    expect(
-      body(
-        ':where(:where(.ui-list-row > [uileading], .ui-list-row > [uitrailing]) > :has(> :not(svg)))',
-      ),
-    ).toContain('--ui-icon-size: initial');
+    expect(body(GIVE_BACK)).toContain('--ui-icon-size: initial');
+  });
+
+  it('never gives the glyph size back inside a slot that is itself a control', () => {
+    // A `button uiTrailing uiButton` (a reorder handle, a weekday's «−»)
+    // says its tier on itself; the row's give-back must not land on its
+    // label, or its glyph falls to the font's 13 beside the row's 20.
+    const stage = document.createElement('ul');
+    stage.innerHTML = `
+      <li class="ui-list-row">
+        <span uileading><span data-testid="wrapped"><span>3</span></span></span>
+        Понеделник
+        <button uitrailing type="button"><span data-testid="label"><i></i>Махни</span></button>
+        <a uitrailing href="/x"><span data-testid="link-label"><i></i>Виж</span></a>
+      </li>
+    `;
+    document.body.append(stage);
+    const at = (testId: string) =>
+      stage.querySelector(`[data-testid="${testId}"]`) as HTMLElement;
+    try {
+      expect(at('wrapped').matches(GIVE_BACK)).toBe(true);
+      expect(at('label').matches(GIVE_BACK)).toBe(false);
+      expect(at('link-label').matches(GIVE_BACK)).toBe(false);
+      // The disclosure's ink still stops one level down, in a control too.
+      expect(at('label').matches(ONE_LEVEL)).toBe(true);
+    } finally {
+      stage.remove();
+    }
   });
 
   it('drops a value under its label when the two cannot share a line (uiTrailingDrops ≙ ViewThatFits)', async () => {

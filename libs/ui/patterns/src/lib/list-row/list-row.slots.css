@@ -56,13 +56,28 @@
      itself, so without this a glyph in it that no row of its own sizes
      would take the row's 20. The disclosure's ink (below) stops at the
      same step: a › deeper in the slot (inside a button, a menu) keeps the
-     ink it stands in. */
+     ink it stands in.
+
+     A slot that IS a control (a `button` or a link, `button uiTrailing
+     uiButton`: a reorder handle, a weekday's «−») holds its own label,
+     never the row's: the glyph size it says on itself reaches its label
+     and its glyph, so the give-back stops at it (≙ a List row never
+     rescales an accessory button's symbol; the hours sheet's «−» drew 13
+     and the programs' ≡ 14 beside the row's 20). Its ink still stops. */
   :where(
     :where(.ui-list-row > [uileading], .ui-list-row > [uitrailing])
       > :has(> :not(svg))
   ) {
-    --ui-icon-size: initial;
     --ui-disclosure-ink: initial;
+  }
+  :where(
+    :where(
+        .ui-list-row > [uileading]:not(button, a),
+        .ui-list-row > [uitrailing]:not(button, a)
+      )
+      > :has(> :not(svg))
+  ) {
+    --ui-icon-size: initial;
   }
 
   .ui-list-row__label {
