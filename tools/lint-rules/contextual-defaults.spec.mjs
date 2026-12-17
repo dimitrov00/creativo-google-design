@@ -108,10 +108,11 @@ tester.run('creativo/contextual-defaults', contextualDefaults, {
     {
       code: '<ui-toolbar><ui-segmented-control [uiSegments]="views" /></ui-toolbar>',
     },
-    // A bar gives a segmented switch the small rung (R4), so the regular
-    // one there is a deliberate difference and stays.
+    // A bar gives a segmented switch the bar's rung, regular (R4 revised
+    // 2026-12-17), so the small one there is a deliberate difference and
+    // stays.
     {
-      code: '<ui-toolbar><ui-segmented-control uiControlSize="regular" [uiSegments]="views" /></ui-toolbar>',
+      code: '<ui-toolbar><ui-segmented-control uiControlSize="small" [uiSegments]="views" /></ui-toolbar>',
     },
     // A menu's trigger stands where the menu stands, not in it.
     {
@@ -596,10 +597,11 @@ tester.run('creativo/contextual-defaults', contextualDefaults, {
         },
       ],
     },
-    // A bar gives a segmented control the small rung (owner ruling R4,
-    // ≙ UISegmentedControl's compact height in a navigation bar).
+    // A bar gives a segmented control the bar's rung, as tall as its
+    // buttons (owner ruling R4, revised 2026-12-17; ≙ a segmented Picker in
+    // an iOS 26 ToolbarItem).
     {
-      code: '<ui-toolbar><ui-segmented-control uiControlSize="small" [uiSegments]="views" /></ui-toolbar>',
+      code: '<ui-toolbar><ui-segmented-control uiControlSize="regular" [uiSegments]="views" /></ui-toolbar>',
       output:
         '<ui-toolbar><ui-segmented-control [uiSegments]="views" /></ui-toolbar>',
       errors: [
@@ -607,7 +609,7 @@ tester.run('creativo/contextual-defaults', contextualDefaults, {
           messageId: 'redundant',
           data: {
             input: 'uiControlSize',
-            value: 'small',
+            value: 'regular',
             element: 'ui-segmented-control',
             section: '5.6',
             contexts: 'topBar',
