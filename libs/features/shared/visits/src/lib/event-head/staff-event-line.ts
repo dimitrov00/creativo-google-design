@@ -24,6 +24,14 @@ export interface StaffEventLine {
   readonly testId?: string;
   readonly parts?: readonly StaffEventRun[];
   /**
+   * A datum read as ONE piece — a phone number. Its spaces group digits
+   * and are no place to part: on a 320px card «+359 88 722 / 2052» read as
+   * two numbers. Kept, it never wraps, and a card that would wrap it gives
+   * the room from its clock's reading instead (staff-event-head.css, «a
+   * kept datum»).
+   */
+  readonly keep?: boolean;
+  /**
    * The line's closing run, which no ellipsis takes. It is the END of
    * `text` with its joint included: « · Иван» of «Младост · Иван». Where
    * the head keeps its lines to one line, the runs before it truncate

@@ -974,6 +974,14 @@ export class StaffDashboard {
   protected readonly periodLabel = computed(() =>
     periodLabelOf(this.store.visibleDays(), this.content.locale()),
   );
+  /**
+   * The day pill's own words for a single day, so it keeps its second rung
+   * («вт, 15») where a narrow bar cannot seat «вт, 15.12»; a period has no
+   * rung the pill could know, so the range is said for it.
+   */
+  protected readonly pillLabel = computed(() =>
+    this.store.visibleDays().length > 1 ? this.periodLabel() : null,
+  );
   protected readonly regionLabel = computed(() =>
     this.chromeWords().gridRegion(this.periodLabel()),
   );

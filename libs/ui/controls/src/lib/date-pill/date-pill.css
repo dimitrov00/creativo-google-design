@@ -136,3 +136,15 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* THE TWO RUNGS (≙ `ViewThatFits`, date-pill.ts): the whole name, and the
+   day without its month for a row that cannot seat it. One is drawn at a
+   time; the other leaves the box and the accessibility tree alike. */
+.ui-date-pill__words[data-rung='short'],
+.ui-date-pill[data-fit='short'] .ui-date-pill__words:not([data-rung]) {
+  display: none;
+}
+
+.ui-date-pill[data-fit='short'] .ui-date-pill__words[data-rung='short'] {
+  display: inline;
+}

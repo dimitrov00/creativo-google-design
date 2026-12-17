@@ -1,10 +1,12 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
   Injector,
   ViewEncapsulation,
   afterNextRender,
+  afterRenderEffect,
   computed,
   inject,
   input,
@@ -26,7 +28,7 @@ import {
   type UiDatePillAlignment,
   type UiDatePillSize,
 } from './date-pill.context';
-import { formatDayPill } from '@creativo/ui/wall-clock';
+import { formatDayPill, formatDayPillShort } from '@creativo/ui/wall-clock';
 import { UiButton } from '@creativo/ui/button';
 import { UiForegroundStyleDirective } from '@creativo/ui/modifiers';
 import {
@@ -101,10 +103,16 @@ import {
         (click)="uiPresented.set(true)"
       >
         <span
+          #labelBox
           class="ui-date-pill__label"
           [attr.data-testid]="uiTestId() + '-value'"
-          >{{ label() }}</span
-        >
+          ><span class="ui-date-pill__words">{{ label() }}</span>
+          @if (shortLabel(); as short) {
+            <span class="ui-date-pill__words" data-rung="short">{{
+              short
+            }}</span>
+          }
+        </span>
         <!-- Open, the chevron carries the accent; the label stays ink. -->
         <ui-icon
           uiName="field.expand"
@@ -248,10 +256,15 @@ export class UiDatePill {
   readonly uiCleared = output<void>();
 
   private readonly injector = inject(Injector);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly trigger = viewChild.required<
     string,
     ElementRef<HTMLButtonElement>
   >('trigger', { read: ElementRef });
+  private readonly labelBox = viewChild.required<
+    string,
+    ElementRef<HTMLElement>
+  >('labelBox', { read: ElementRef });
 
   protected readonly label = computed(() => {
     const day = this.uiSelected();
@@ -262,6 +275,69 @@ export class UiDatePill {
         : formatDayPill(day, this.uiLocale()))
     );
   });
+
+  /**
+   * THE SECOND RUNG (≙ `ViewThatFits { long; short }`): the day without its
+   * month («вт, 15»), drawn in the whole name's place only when the row
+   * cannot seat the whole name — at 320px the whole one cut to «вт, 1…»,
+   * which named no day. A label the caller wrote (a period) has no rung
+   * the pill could know, so it keeps its ellipsis.
+   */
+  protected readonly shortLabel = computed(() => {
+    const day = this.uiSelected();
+    if (this.uiLabel() !== null || day === null) return null;
+    const short = formatDayPillShort(day, this.uiLocale());
+    return short === this.label() ? null : short;
+  });
+
+  constructor() {
+    this.fitsWhereItStands();
+  }
+
+  /**
+   * WHICH RUNG FITS. The whole name is laid out first and kept when the
+   * label is not cut; else the host says `data-fit="short"` and the
+   * stylesheet draws the second rung in its place. Asked again when the
+   * words change or the room does: the pill's own box, the row it stands
+   * in, the window. Read after a frame the browser lays out anyway, and
+   * written straight onto the host (no change detection between the two
+   * reads), so a row the browser is resizing never sees a third layout.
+   */
+  private fitsWhereItStands(): void {
+    if (typeof ResizeObserver === 'undefined') return;
+    let frame = 0;
+    const measure = (): void => {
+      frame = 0;
+      const host = this.host.nativeElement;
+      const label = this.labelBox().nativeElement;
+      delete host.dataset['fit'];
+      if (this.shortLabel() === null) return;
+      if (label.scrollWidth > label.clientWidth) host.dataset['fit'] = 'short';
+    };
+    const ask = (): void => {
+      if (frame === 0) frame = requestAnimationFrame(measure);
+    };
+    const observer = new ResizeObserver(ask);
+    afterNextRender(
+      () => {
+        const host = this.host.nativeElement;
+        observer.observe(host);
+        if (host.parentElement !== null) observer.observe(host.parentElement);
+        addEventListener('resize', ask);
+      },
+      { injector: this.injector },
+    );
+    afterRenderEffect(() => {
+      this.label();
+      this.shortLabel();
+      ask();
+    });
+    inject(DestroyRef).onDestroy(() => {
+      observer.disconnect();
+      removeEventListener('resize', ask);
+      if (frame !== 0) cancelAnimationFrame(frame);
+    });
+  }
 
   /** The legend under the month: its words while some day is marked. */
   protected readonly legend = computed(() =>

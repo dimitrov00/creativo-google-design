@@ -22,6 +22,21 @@ export function formatDayPill(day: LocalDate, locale: string): string {
 }
 
 /**
+ * `вт, 15` — the pill's SECOND RUNG, for a capsule its row cannot seat
+ * whole (`ui-date-pill`, ≙ `ViewThatFits`). At 320px the whole name cut to
+ * «вт, 1…», which names no day at all. What gives way is the month, which
+ * the month the pill opens and the week strip already say: the weekday
+ * stays, because a Saturday is not a Tuesday (owner, 2026-09-04), and so
+ * does the day. Written as `Intl` writes the pair (`15 Tue` in English).
+ */
+export function formatDayPillShort(day: LocalDate, locale: string): string {
+  return formatWallClock(day, null, locale, {
+    weekday: 'short',
+    day: 'numeric',
+  });
+}
+
+/**
  * «21 – 27.09» — a PERIOD in the pill's own numeric grammar (2026-09-23,
  * the grid views' design record §9).
  *

@@ -52,7 +52,7 @@
             [uiSelected]="store.dayKey()"
             [uiToday]="store.todayKey()"
             [uiLocale]="content.locale()"
-            [uiLabel]="periodLabel()"
+            [uiLabel]="pillLabel()"
             [uiPreviousLabel]="t('staff.visit.monthPrevious')"
             [uiNextLabel]="t('staff.visit.monthNext')"
             uiTestId="staff-day-label"
@@ -62,12 +62,13 @@
           />
           }
 
+          <!-- Midnight rolled over under an open tab. The sheet says so
+               rather than moving the day under a thumb mid-tap. Words are
+               ink (the accent law): the orange is the day's glyph before
+               them. Only then is it in the row: an empty one still took a
+               gap of the bar, and a 320px bar has none to spare. -->
+          @if (store.showingStaleToday()) {
           <ui-stack uiSpacing="none" uiAlignment="center">
-            <!-- Midnight rolled over under an open tab. The sheet says so
-                 rather than moving the day under a thumb mid-tap. Words
-                 are ink (the accent law): the orange is the day's glyph
-                 before them. -->
-            @if (store.showingStaleToday()) {
             <span
               uiText
               uiFont="caption"
@@ -81,8 +82,8 @@
               />
               {{ t('staff.day.staleDay') }}
             </span>
-            }
           </ui-stack>
+          }
 
           <ui-spacer />
 

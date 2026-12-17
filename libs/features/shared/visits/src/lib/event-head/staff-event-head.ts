@@ -112,6 +112,7 @@ export function hollowStatus(
             class="staff-event-head__text"
             [attr.data-held]="drawn.hold === null ? null : ''"
             [attr.data-whole]="drawn.whole ? '' : null"
+            [attr.data-keep]="drawn.line.keep ? '' : null"
           >
             @if (drawn.line.parts; as parts) {
               <ui-marked-text [uiRuns]="parts" />
