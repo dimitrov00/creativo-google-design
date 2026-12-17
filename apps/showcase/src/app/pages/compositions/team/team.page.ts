@@ -324,7 +324,7 @@ export class TeamCompositionPage {
   ];
 
   protected setupGlyph(item: SetupItem): UiIconName {
-    return item.done ? 'checklist.done' : 'checklist.pending';
+    return item.done ? 'checklist.complete' : 'checklist.pending';
   }
 
   /** «Това съм аз»: the owner links their own account to a record. */

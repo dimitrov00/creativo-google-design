@@ -96,6 +96,20 @@ describe('TeamCompositionPage', () => {
     const rows = all('button', piece('composition-member-setup'));
     expect(rows).toHaveLength(5);
     expect(rows.filter((row) => row.hasAttribute('data-done'))).toHaveLength(3);
+    // A done item draws the settled disc, a missing one its ring, as the
+    // product's checklist does (≙ Reminders' `checkmark.circle.fill`
+    // beside `circle`).
+    expect(
+      rows.map((row) =>
+        row.querySelector('ui-icon[uiLeading]')?.getAttribute('data-name'),
+      ),
+    ).toEqual([
+      'checklist.complete',
+      'checklist.complete',
+      'checklist.complete',
+      'checklist.pending',
+      'checklist.pending',
+    ]);
     expect(text(piece('composition-member-draft'))).toContain(
       'Подготовка · 3 от 5',
     );
