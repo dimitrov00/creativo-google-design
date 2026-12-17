@@ -13,7 +13,7 @@ import {
   ServiceId,
   ServiceVariantId,
 } from '@core/primitives';
-import { OfferingPriceSystem } from '@core/systems';
+import { OfferingPriceSystem, ServiceScheduleSystem } from '@core/systems';
 import {
   ANALYTICS_FIXTURE_BARBERS,
   ANALYTICS_FIXTURE_SHOPS,
@@ -145,5 +145,55 @@ describe('the Services screen’s variants in the showcase', () => {
     });
     expect(removed.ok).toBe(true);
     expect(fade(store)?.variants).toEqual([]);
+  });
+
+  it('keeps a draft private and schedules a change, which the booking quotes from its day on', async () => {
+    const shop = shopOf(DataState.LivedIn);
+    const store = storeOf(shop, storedUsers(), StaffPermissions.UNSET);
+    const stored = fade(store);
+    if (stored === undefined) throw new Error('no fade');
+    const fields = {
+      name: stored.name,
+      description: stored.description,
+      categoryId: stored.categoryId,
+      priceCents: 3600,
+      currency: stored.currency,
+      durationMinutes: stored.durationMinutes,
+      setupMinutes: stored.setupMinutes,
+      cleanupMinutes: stored.cleanupMinutes,
+    };
+
+    const drafted = await edit(store, shop.policy, 'op-draft-fade-000003', {
+      catalogEdit: CatalogEdit.SaveServiceDraft,
+      serviceId: FADE,
+      ...fields,
+    });
+    expect(drafted.ok).toBe(true);
+    expect(tablesOf(store).serviceDrafts.map((draft) => draft.id)).toEqual([
+      FADE,
+    ]);
+
+    const scheduled = await edit(store, shop.policy, 'op-sched-fade-000004', {
+      catalogEdit: CatalogEdit.ScheduleServiceChange,
+      serviceId: FADE,
+      fromLocalDate: TOMORROW,
+      ...fields,
+    });
+    expect(scheduled.ok).toBe(true);
+    // Scheduling publishes the draft: it leaves with the act.
+    expect(tablesOf(store).serviceDrafts).toEqual([]);
+    const changed = fade(store);
+    if (changed === undefined) throw new Error('no fade');
+    expect(changed.scheduledFromLocalDate).toBe(TOMORROW);
+    // Nobody named quotes the service's own terms: the old today, the new
+    // from tomorrow (a barber's own price is never scheduled).
+    const quoted = (day: LocalDate) =>
+      OfferingPriceSystem.price(
+        ServiceScheduleSystem.asOf(changed, day),
+        null,
+        null,
+      ).amountCents;
+    expect(quoted(TODAY)).toBe(stored.priceCents);
+    expect(quoted(TOMORROW)).toBe(3600);
   });
 });
