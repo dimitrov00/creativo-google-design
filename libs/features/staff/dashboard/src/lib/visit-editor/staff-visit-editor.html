@@ -1796,7 +1796,7 @@
             uiSwipeAction
             uiTrailing
             uiRole="destructive"
-            [attr.aria-label]="t('staff.visit.remove') + ': ' + client.label"
+            [attr.aria-label]="removeActionName(client)"
             [attr.data-testid]="'staff-visit-swipe-client-' + client.id"
             (click)="removeClient(client.id)"
           >

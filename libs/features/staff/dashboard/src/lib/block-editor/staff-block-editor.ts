@@ -83,6 +83,7 @@ import {
   UiSwipeActions,
 } from '@creativo/ui/patterns';
 import { injectFrameFullscreen } from '../shared/frame-fullscreen';
+import { injectRowFocus } from '../shared/row-focus';
 import { StaffTimeline } from '../timeline/staff-timeline';
 
 import {
@@ -379,6 +380,7 @@ export class StaffBlockEditor {
   private readonly injector = inject(Injector);
   private readonly transloco = inject(TranslocoService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly rowFocus = injectRowFocus();
   /**
    * 0 is the sheet's chrome and dock, 1 the ladder (`SHEET_STAGED`): built
    * two frames after the tap's, so the sheet's slide starts first.
@@ -477,6 +479,9 @@ export class StaffBlockEditor {
 
   /** Off — and never nobody: the last chair's row does not offer this. */
   protected removeBarber(barberId: BarberId): void {
+    // A chair's row holds no control but its swipe action, which would
+    // open the next row: focus goes on to the add row instead.
+    this.rowFocus('staff-block-add-barber');
     this.draft.update((current) =>
       current.barberIds.length === 1
         ? current

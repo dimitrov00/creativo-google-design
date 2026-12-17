@@ -287,9 +287,31 @@ describe('StaffBlockEditor', () => {
     fixture.detectChanges();
     expect(swipe?.style.getPropertyValue('--ui-swipe-offset')).toBe('0px');
     expect(heard).toEqual([]);
-    // A chair's row holds no control: the row's wrapper takes the focus.
+    // A chair's row holds no control: the row's wrapper takes the focus,
+    // standing in for the row as a group named by it.
     expect(document.activeElement).toBe(swipe);
+    expect(swipe?.getAttribute('role')).toBe('group');
+    expect(
+      document.getElementById(swipe?.getAttribute('aria-labelledby') ?? '')
+        ?.textContent,
+    ).toContain('Иван Колев');
     expect(find(host, 'staff-block-barber-ivan')).not.toBeNull();
+    host.remove();
+  });
+
+  it('hands focus on to the add row when a focused chair’s row leaves', () => {
+    const host = render();
+    document.body.appendChild(host);
+    click(host, 'staff-block-add-barber');
+    click(host, 'staff-block-barber-pick-stefan');
+    // The keyboard path: Tab reaches the act, Return presses it.
+    const act = find(host, 'staff-block-remove-barber-ivan');
+    act?.focus();
+    fixture.detectChanges();
+    act?.click();
+    fixture.detectChanges();
+    expect(find(host, 'staff-block-barber-ivan')).toBeNull();
+    expect(document.activeElement).toBe(find(host, 'staff-block-add-barber'));
     host.remove();
   });
 

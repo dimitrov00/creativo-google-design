@@ -1128,7 +1128,7 @@ describe('StaffVisitEditor', () => {
     fixture.detectChanges();
     expect(swipe?.style.getPropertyValue('--ui-swipe-offset')).toBe('0px');
     expect(heard).toEqual([]);
-    // Focus goes back to the row: its first control, the «−».
+    // Focus goes back to the row, to the control Tab came from: the «−».
     expect(document.activeElement).toBe(
       find(host, 'staff-visit-remove-leg-seat-beard'),
     );
@@ -1138,6 +1138,38 @@ describe('StaffVisitEditor', () => {
       new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
     );
     expect(heard).toEqual(['Escape']);
+    host.remove();
+  });
+
+  it('hands focus on when a focused service row leaves: to the «−» of the row below, then to the add row', () => {
+    const host = render();
+    document.body.appendChild(host);
+    // The keyboard path: Tab reaches the act, Return presses it.
+    const act = find(host, 'staff-visit-swipe-leg-seat-cut');
+    act?.focus();
+    fixture.detectChanges();
+    act?.click();
+    fixture.detectChanges();
+    expect(find(host, 'staff-visit-leg-seat-cut')).toBeNull();
+    expect(document.activeElement).toBe(
+      find(host, 'staff-visit-remove-leg-seat-beard'),
+    );
+
+    // The last row's «−»: the add row takes its place.
+    click(host, 'staff-visit-remove-leg-seat-beard');
+    expect(find(host, 'staff-visit-leg-seat-beard')).toBeNull();
+    expect(document.activeElement).toBe(find(host, 'staff-visit-add-service'));
+    host.remove();
+  });
+
+  it('leaves focus alone when a row goes by a tap that never focused it', () => {
+    const host = render();
+    document.body.appendChild(host);
+    const add = find(host, 'staff-visit-add-service');
+    add?.focus();
+    click(host, 'staff-visit-swipe-leg-seat-cut');
+    expect(find(host, 'staff-visit-leg-seat-cut')).toBeNull();
+    expect(document.activeElement).toBe(add);
     host.remove();
   });
 
@@ -1163,6 +1195,53 @@ describe('StaffVisitEditor', () => {
           },
         ] as unknown as VisitEditorVm['people'],
       });
+
+    it('hands focus back from an added seat’s act to its «−», past its person and variant chips', () => {
+      const host = render(party());
+      document.body.appendChild(host);
+      click(host, 'staff-visit-add-service');
+      click(host, 'staff-visit-service-cut:short');
+      click(host, 'staff-visit-service-apply');
+      const row = host.querySelector<HTMLElement>(
+        '[data-testid^="staff-visit-leg-draft-"]',
+      );
+      const seat =
+        row?.dataset['testid']?.replace('staff-visit-leg-', '') ?? '';
+      expect(find(host, `staff-visit-leg-person-${seat}`)).not.toBeNull();
+      expect(find(host, `staff-visit-leg-variant-${seat}`)).not.toBeNull();
+
+      // Shift+Tab from the act would land on the «−»; Escape lands there too.
+      const act = find(host, `staff-visit-swipe-leg-${seat}`);
+      act?.focus();
+      fixture.detectChanges();
+      act?.dispatchEvent(
+        new KeyboardEvent('keydown', {
+          key: 'Escape',
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+      fixture.detectChanges();
+      expect(document.activeElement).toBe(
+        find(host, `staff-visit-remove-leg-${seat}`),
+      );
+      host.remove();
+    });
+
+    it('hands focus on when a focused person leaves: to the one below, whose row is all that is left', () => {
+      const host = render(party());
+      document.body.appendChild(host);
+      const remove = find(host, 'staff-visit-remove-client-user-martin');
+      remove?.focus();
+      click(host, 'staff-visit-remove-client-user-martin');
+      expect(find(host, 'staff-visit-client-user-martin-swipe')).toBeNull();
+      // The last person offers no «−»: their row takes the focus.
+      expect(find(host, 'staff-visit-remove-client-user-petar')).toBeNull();
+      expect(document.activeElement).toBe(
+        find(host, 'staff-visit-client-row-user-petar'),
+      );
+      host.remove();
+    });
 
     it('draws no «За кого» menu on a stored seat, and prints whose seat it is', () => {
       const host = render(party());
@@ -7439,8 +7518,17 @@ describe('StaffVisitEditor', () => {
         expect(find(host, 'staff-visit-client-row-guest-son')?.tagName).toBe(
           'BUTTON',
         );
-        remove?.click();
+        // The keyboard path, through the act: focus goes on to the add row,
+        // which takes the last person's place.
+        document.body.appendChild(host);
+        act?.focus();
         fixture.detectChanges();
+        act?.click();
+        fixture.detectChanges();
+        expect(document.activeElement).toBe(
+          find(host, 'staff-visit-add-client'),
+        );
+        host.remove();
         expect(find(host, 'staff-visit-client-row-guest-son')).toBeNull();
         expect(find(host, 'staff-visit-leg-seat-kid')).toBeNull();
         expect(find(host, 'staff-visit-leg-seat-cut')).not.toBeNull();
