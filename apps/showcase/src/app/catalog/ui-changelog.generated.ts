@@ -879,6 +879,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-17',
       subject:
+        "fix(ui): a segment's words shrink to fit their share before they end in an ellipsis",
+    },
+    {
+      date: '2026-12-17',
+      subject:
         "fix(ui): a segmented control in a bar stands as tall as the bar's buttons",
     },
     {
@@ -908,11 +913,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-01',
       subject:
         "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
-    },
-    {
-      date: '2026-11-27',
-      subject:
-        "feat(admin): the programs editor shows one language at a time, and a role's shops are a switch and rows (#151)",
     },
   ],
   'libs/ui/controls/src/lib/selection-mark/selection-mark.ts': [

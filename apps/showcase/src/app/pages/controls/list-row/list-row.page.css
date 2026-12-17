@@ -23,14 +23,6 @@
   --sc-figure-min: min(18rem, 100%);
 }
 
-/* A figure centres its words, and a row's label inherits that; a row's
-   own words stay on its leading edge, as a SwiftUI row's label does
-   wherever the row stands. The row does not say so itself yet, so the
-   samples do. */
-.list-row__place {
-  text-align: start;
-}
-
 /* Demo prop only: a form takes the width it is offered (≙ a SwiftUI
    `Form`, which fills its container), but a figure sizes to its content.
    Sized to its content, a form row is only as wide as its label column
