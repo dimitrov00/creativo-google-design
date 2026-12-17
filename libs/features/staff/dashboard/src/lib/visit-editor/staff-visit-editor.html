@@ -2548,12 +2548,16 @@
          DECLARED IN THE BAR (R14): a template's buttons stand where it is
          declared, so it takes the bar's size and look as every button here
          does. It is the page's Done (≙ `.confirmationAction`), the bar's
-         one prominent ✓ — the block sheet's own. -->
+         one prominent ✓ — the block sheet's own — and so the bar's primary,
+         docked on the thumb rail on every page that shows it. A disc with
+         no words to cut never gives way beside a long verb (its own class,
+         `staff-visit__page-done`). -->
     <ng-template #pageDone>
       <button
         type="button"
         uiButton
         uiRole="confirm"
+        class="staff-visit__page-done"
         data-testid="staff-visit-page-done"
         (click)="confirmPage()"
       >

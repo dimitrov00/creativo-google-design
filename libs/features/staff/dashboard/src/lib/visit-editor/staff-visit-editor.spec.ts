@@ -9182,6 +9182,23 @@ describe('StaffVisitEditor — the client card (client.profile on)', () => {
     expect(find('staff-visit-page-done')).not.toBeNull();
     expect(verb?.nextElementSibling).toBe(find('staff-visit-page-done'));
     expect(verb?.previousElementSibling?.tagName).toBe('UI-SPACER');
+    // The ✓ keeps its disc beside a long verb. As the bar's primary it
+    // would give way so its words could end in «…» (A.11), and it has no
+    // words: beside «Добави оформяне на брада» on a 330 phone it squeezed
+    // to 49 × 52. Its own class holds its box, and the verb wraps instead
+    // (measured in a browser: 52 × 52). jsdom lays nothing out, so the
+    // sheet's rule is read where it is written.
+    const done = find('staff-visit-page-done');
+    expect(done?.hasAttribute('data-primary-action')).toBe(true);
+    expect(done?.classList.contains('staff-visit__page-done')).toBe(true);
+    expect(
+      readFileSync(
+        resolve(__dirname, 'staff-visit-editor.sections.css'),
+        'utf8',
+      ),
+    ).toMatch(
+      /\.staff-visit__dock > \.staff-visit__page-done \{\s*flex-shrink: 0;\s*\}/,
+    );
     expect(
       host().querySelector(
         'lib-achievement-detail [data-testid="staff-visit-detail-add"]',

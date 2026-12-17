@@ -164,9 +164,11 @@
 }
 
 /* The payment row's value: figure, promo, tip — then the `›`. */
-/* The typed figures — minutes, prices, the tip — are `ui-unit-field`s that
-   draw their own capsule and ring (`uiValueFieldStyle="bordered"`, R18);
-   nothing here. */
+/* The rows' typed values — the start and the end (`ui-time-field`), the
+   minutes (`ui-unit-field`) — draw their own capsule and ring
+   (`uiValueFieldStyle="bordered"`, R18); the discount's sum and percent and
+   the tip are `ui-amount-field`s written large on their own pages. Nothing
+   here. */
 
 /* The page's group labels — a word over a segment at the footnote tier, on
    the rows' own inset; the DS group has no header slot and gets none. */
@@ -263,6 +265,15 @@
 .staff-visit__dock > .staff-visit__detail-add {
   flex: 0 1 auto;
   min-inline-size: 0;
+}
+
+/* THE PAGE'S ✓ KEEPS ITS DISC. It is the bar's primary (`uiRole="confirm"`),
+   and a primary gives way to its neighbours so its words can end in «…»
+   (A.11); the ✓ has no words to cut, so beside the verb above it would only
+   squeeze into an oval (measured: 52 → 49 wide on a 330 phone). It holds
+   its box as the bar's secondaries do, and the verb is the one that wraps. */
+.staff-visit__dock > .staff-visit__page-done {
+  flex-shrink: 0;
 }
 
 /* ── THE EXITS ──────────────────────────────────────────────────────────
