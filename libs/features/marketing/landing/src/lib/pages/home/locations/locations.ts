@@ -153,8 +153,9 @@ export class LocationsComponent {
     })),
   );
   /**
-   * The sheet's map: the shop on show, alone and chosen (≙ a place card's
-   * `Map` with its one `Marker`), the same pin the section draws for it.
+   * The sheet's map: the shop on show, alone (≙ a place card's `Map` with
+   * its one `Marker`), the same pin the section draws for it — a picture
+   * there, not a control.
    */
   protected readonly sheetPins = computed<readonly UiMapPin[]>(() => {
     const shown = this.activeLocation()?.id;
@@ -196,7 +197,10 @@ export class LocationsComponent {
     // Scroller reset on open is ui-modal-sheet's own contract now.
   }
 
-  /** A pin, or the edge chip standing in for it, chose its shop: open it. */
+  /**
+   * A pin chose its shop: open it. (The edge chip standing in for a pin the
+   * view has cut off only brings it into view; it asks nothing.)
+   */
   protected openShop(pinId: string): void {
     const index = this.shops().findIndex((shop) => shop.id === pinId);
     if (index >= 0) this.openLocation(index);

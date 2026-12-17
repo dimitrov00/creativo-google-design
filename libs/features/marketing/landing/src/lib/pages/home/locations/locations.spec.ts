@@ -305,10 +305,11 @@ describe('LocationsComponent', () => {
 
   /**
    * The section's map is the design system's (≙ `Map(selection:)` with a
-   * `Marker` per shop): a pin per stored shop, named by its place; no pin
-   * chosen until a shop is opened, then that shop's — from its row or from
-   * its pin, which opens the sheet too. The sheet's map is `ui-map` as
-   * well: the shop on show, alone and chosen, with no edge chip.
+   * `Marker` per shop): a pin per stored shop, named by its place, framed
+   * as close as MapLibre goes; no pin chosen until a shop is opened, then
+   * that shop's — from its row or from its pin, which opens the sheet too.
+   * The sheet's map is `ui-map` as well (≙ `Map { Marker }`, no
+   * selection): the shop on show, alone, its pin a picture of the place.
    */
   it('draws a pin per shop on ui-map, and chooses the shop whose sheet opens', async () => {
     await TestBed.configureTestingModule({
@@ -339,6 +340,8 @@ describe('LocationsComponent', () => {
       lng: mladost?.longitude,
     });
     expect(map.uiSelectedPinId()).toBeNull();
+    expect(map.uiSelectable()).toBe(true);
+    expect(map.uiFitMaxZoom()).toBe(22);
 
     host
       .querySelector<HTMLElement>('.location-card__open')
@@ -349,9 +352,13 @@ describe('LocationsComponent', () => {
     expect(sheetMap.uiPins()).toEqual([map.uiPins()[0]]);
     expect(sheetMap.uiSelectedPinId()).toBe(centre?.id);
     expect(sheetMap.uiSelectedZoom()).toBe(14.5);
-    expect(sheetMap.uiOffscreenIndicators()).toBe(false);
+    expect(sheetMap.uiSelectable()).toBe(false);
+    // Panned away, its chip brings the shop back (ui-map's chips work on a
+    // chosen pin now), so the sheet's map keeps them.
+    expect(sheetMap.uiOffscreenIndicators()).toBe(true);
 
-    // A pin (or the edge chip standing in for it) opens its own shop.
+    // A pin opens its own shop. (Its edge chip asks nothing: ui-map moves
+    // the camera to the pin and emits no choice.)
     map.uiPinSelect.emit(mladost?.id ?? '');
     fixture.detectChanges();
     await fixture.whenStable();
