@@ -4,6 +4,8 @@ import {
   type LocalizedText,
   type ServiceDraft,
   ServiceStatus,
+  type ServiceTermsInput,
+  type VariantDraft,
 } from '@core/components';
 import { CatalogError } from '@core/errors';
 import {
@@ -15,6 +17,7 @@ import {
   Result,
   ServiceCategoryId,
   ServiceId,
+  ServiceVariantId,
   StoredFields,
   Tag,
 } from '@core/primitives';
@@ -72,6 +75,27 @@ function figureOf(payload: Payload, field: string): number | null {
   return typeof raw === 'number' && Number.isFinite(raw) ? raw : null;
 }
 
+/** The five terms figures as sent — or the first unreadable one. */
+function termsInputOf(payload: Payload): Result<ServiceTermsInput, EdgeError> {
+  const currency = StoredFields.field(payload, 'currency');
+  if (typeof currency !== 'string') return invalid('currency');
+  const priceCents = figureOf(payload, 'priceCents');
+  if (priceCents === null) return invalid('priceCents');
+  const durationMinutes = figureOf(payload, 'durationMinutes');
+  if (durationMinutes === null) return invalid('durationMinutes');
+  const setupMinutes = figureOf(payload, 'setupMinutes');
+  if (setupMinutes === null) return invalid('setupMinutes');
+  const cleanupMinutes = figureOf(payload, 'cleanupMinutes');
+  if (cleanupMinutes === null) return invalid('cleanupMinutes');
+  return Result.ok({
+    priceCents,
+    currency,
+    durationMinutes,
+    setupMinutes,
+    cleanupMinutes,
+  });
+}
+
 /** A service's own fields as sent — or the first unreadable one. */
 function draftOf(payload: Payload): Result<ServiceDraft, EdgeError> {
   const name = localizedOf(payload, 'name');
@@ -85,31 +109,31 @@ function draftOf(payload: Payload): Result<ServiceDraft, EdgeError> {
   if (categoryId === null) return invalid('categoryId');
   const popular = StoredFields.field(payload, 'popular');
   if (typeof popular !== 'boolean') return invalid('popular');
-  const currency = StoredFields.field(payload, 'currency');
-  if (typeof currency !== 'string') return invalid('currency');
-  const priceCents = figureOf(payload, 'priceCents');
-  if (priceCents === null) return invalid('priceCents');
-  const durationMinutes = figureOf(payload, 'durationMinutes');
-  if (durationMinutes === null) return invalid('durationMinutes');
-  const setupMinutes = figureOf(payload, 'setupMinutes');
-  if (setupMinutes === null) return invalid('setupMinutes');
-  const cleanupMinutes = figureOf(payload, 'cleanupMinutes');
-  if (cleanupMinutes === null) return invalid('cleanupMinutes');
+  const terms = termsInputOf(payload);
+  if (!terms.ok) return terms;
   return Result.ok({
     name,
     description,
     categoryId,
     popular,
-    priceCents,
-    currency,
-    durationMinutes,
-    setupMinutes,
-    cleanupMinutes,
+    ...terms.value,
   });
+}
+
+/** A variant's own fields as sent — or the first unreadable one. */
+function variantDraftOf(payload: Payload): Result<VariantDraft, EdgeError> {
+  const variantName = localizedOf(payload, 'variantName');
+  if (variantName === null) return invalid('variantName');
+  const terms = termsInputOf(payload);
+  return terms.ok ? Result.ok({ variantName, ...terms.value }) : terms;
 }
 
 function serviceIdOf(payload: Payload): ServiceId | null {
   return idOf(StoredFields.field(payload, 'serviceId'), ServiceId.parse);
+}
+
+function variantIdOf(payload: Payload): ServiceVariantId | null {
+  return idOf(StoredFields.field(payload, 'variantId'), ServiceVariantId.parse);
 }
 
 function categoryIdOf(payload: Payload): ServiceCategoryId | null {
@@ -182,6 +206,43 @@ function requestOf(
       return serviceIds === null
         ? invalid('serviceIds')
         : Result.ok({ catalogEdit, serviceIds });
+    }
+    case CatalogEdit.AddVariant: {
+      const serviceId = serviceIdOf(payload);
+      if (serviceId === null) return invalid('serviceId');
+      const draft = variantDraftOf(payload);
+      return draft.ok
+        ? Result.ok({ ...draft.value, catalogEdit, serviceId })
+        : draft;
+    }
+    case CatalogEdit.ChangeVariant: {
+      const serviceId = serviceIdOf(payload);
+      if (serviceId === null) return invalid('serviceId');
+      const variantId = variantIdOf(payload);
+      if (variantId === null) return invalid('variantId');
+      const draft = variantDraftOf(payload);
+      return draft.ok
+        ? Result.ok({ ...draft.value, catalogEdit, serviceId, variantId })
+        : draft;
+    }
+    case CatalogEdit.RemoveVariant: {
+      const serviceId = serviceIdOf(payload);
+      if (serviceId === null) return invalid('serviceId');
+      const variantId = variantIdOf(payload);
+      return variantId === null
+        ? invalid('variantId')
+        : Result.ok({ catalogEdit, serviceId, variantId });
+    }
+    case CatalogEdit.OrderVariants: {
+      const serviceId = serviceIdOf(payload);
+      if (serviceId === null) return invalid('serviceId');
+      const raw = StoredFields.field(payload, 'variantIds');
+      const variantIds = Array.isArray(raw)
+        ? idsOf(raw, ServiceVariantId.parse, ORDER_MAX)
+        : null;
+      return variantIds === null
+        ? invalid('variantIds')
+        : Result.ok({ catalogEdit, serviceId, variantIds });
     }
     case CatalogEdit.SetServiceCover: {
       const serviceId = serviceIdOf(payload);

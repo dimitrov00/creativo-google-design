@@ -33,8 +33,16 @@ const SERVICES = deepFreeze([
     name: textFixture('Haircut', 'Подстригване'),
     ...termsFixture(2800, 30),
     variants: [
-      { variantId: SHORT, name: textFixture('Short hair', 'Къса коса') },
-      { variantId: LONG, name: textFixture('Long hair', 'Дълга коса') },
+      {
+        variantId: SHORT,
+        name: textFixture('Short hair', 'Къса коса'),
+        ...termsFixture(2800, 30),
+      },
+      {
+        variantId: LONG,
+        name: textFixture('Long hair', 'Дълга коса'),
+        ...termsFixture(2800, 30),
+      },
     ],
     offerings: [
       {

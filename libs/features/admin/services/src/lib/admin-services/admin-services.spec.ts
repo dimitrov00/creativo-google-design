@@ -31,6 +31,7 @@ import {
   Result,
   ServiceCategoryId,
   ServiceId,
+  ServiceVariantId,
   UserId,
 } from '@core/primitives';
 import {
@@ -92,6 +93,44 @@ const SHAVE = serviceFixture({
   name: textFixture('Hot towel shave', 'Бръснене с гореща кърпа'),
   categoryId: BEARD.id,
   serviceStatus: ServiceStatus.Archived,
+  sortOrder: 2,
+});
+
+const SHORT = ServiceVariantId.of('short');
+const LONG = ServiceVariantId.of('long');
+/**
+ * A cut by hair length, each length at its own terms; Ivan and Niko both
+ * price long hair their own way.
+ */
+const LENGTHS = serviceFixture({
+  id: ServiceId.of('svc-lengths'),
+  name: textFixture('Scissor cut', 'Подстригване с ножица'),
+  categoryId: HAIR.id,
+  ...termsFixture(2800, 30),
+  variants: [
+    {
+      variantId: SHORT,
+      name: textFixture('Short hair', 'Къса коса'),
+      ...termsFixture(2800, 30),
+    },
+    {
+      variantId: LONG,
+      name: textFixture('Long hair', 'Дълга коса'),
+      ...termsFixture(3400, 45),
+    },
+  ],
+  offerings: [
+    {
+      barberId: BarberId.of('ivan'),
+      ...termsFixture(3000, 30),
+      overrides: [{ variantId: LONG, ...termsFixture(3600, 50) }],
+    },
+    {
+      barberId: BarberId.of('niko'),
+      ...termsFixture(2600, 30),
+      overrides: [{ variantId: LONG, ...termsFixture(3200, 45) }],
+    },
+  ],
   sortOrder: 2,
 });
 
@@ -243,6 +282,34 @@ function commit(host: HTMLElement, testId: string, value: string): void {
   const field = byTestId<HTMLInputElement>(host, testId);
   field.value = value;
   field.dispatchEvent(new Event('change'));
+}
+
+/** An alert's answer, drawn wherever the alert draws itself. */
+function pressInDocument(testId: string): void {
+  const found = document.querySelector<HTMLElement>(
+    `[data-testid="${testId}"]`,
+  );
+  if (found === null) throw new Error(`no [data-testid="${testId}"]`);
+  found.click();
+}
+
+/** Is the variant sheet up, stacked on the service sheet? */
+function variantSheetOpen(fixture: ComponentFixture<AdminServices>): boolean {
+  const sheet = fixture.debugElement.query(
+    By.css('[data-testid="services-variant-sheet"]'),
+  );
+  return sheet !== null && !(sheet.componentInstance as UiModalSheet).closing();
+}
+
+/** The services page with the length cut listed, its service sheet open. */
+async function openLengths(): Promise<{
+  fixture: ComponentFixture<AdminServices>;
+  host: HTMLElement;
+}> {
+  const opened = await configure([CUT, FADE, LENGTHS, SHAVE]);
+  byTestId(opened.host, 'services-row-svc-lengths').click();
+  await settle(opened.fixture);
+  return opened;
 }
 
 /** Is a sheet up: drawn, and not on its way out (jsdom runs no animation). */
@@ -459,6 +526,137 @@ describe('AdminServices', () => {
     expect(calls.sent.at(-1)).toMatchObject({
       catalogEdit: CatalogEdit.OrderServices,
       serviceIds: [FADE.id, CUT.id],
+    });
+  });
+
+  describe('a service’s variants, in its sheet', () => {
+    it('lists each with its own terms, and sends a repriced one as CHANGE_VARIANT from the sheet stacked on the service’s', async () => {
+      const { fixture, host } = await openLengths();
+      expect(textOf(host, 'services-variant-terms-short')).toBe(
+        '30 мин · 28,00 €',
+      );
+      expect(textOf(host, 'services-variant-terms-long')).toBe(
+        '45 мин · 34,00 €',
+      );
+      byTestId(host, 'services-variant-long').click();
+      await settle(fixture);
+      expect(variantSheetOpen(fixture)).toBe(true);
+      expect(sheetOpen(fixture)).toBe(true);
+
+      commit(host, 'services-variant-price', '35,00');
+      await settle(fixture);
+      byTestId(host, 'services-variant-save').click();
+      await settle(fixture);
+
+      expect(calls.sent).toEqual([
+        {
+          catalogEdit: CatalogEdit.ChangeVariant,
+          serviceId: LENGTHS.id,
+          variantId: LONG,
+          variantName: { en: 'Long hair', bg: 'Дълга коса' },
+          priceCents: 3500,
+          currency: 'EUR',
+          durationMinutes: 45,
+          setupMinutes: 0,
+          cleanupMinutes: 0,
+          operationId: expect.stringMatching(/^operation-0123456789/),
+        },
+      ]);
+      expect(variantSheetOpen(fixture)).toBe(false);
+      expect(sheetOpen(fixture)).toBe(true);
+    });
+
+    it('adds one at the service’s own terms, its name in each language, as ADD_VARIANT', async () => {
+      const { fixture, host } = await openLengths();
+      byTestId(host, 'services-variant-add').click();
+      await settle(fixture);
+      type(host, 'services-variant-name-bg', 'Средна коса');
+      byTestId(host, 'services-variant-language-en').click();
+      await settle(fixture);
+      type(host, 'services-variant-name-en', 'Medium hair');
+      commit(host, 'services-variant-duration', '40');
+      await settle(fixture);
+      byTestId(host, 'services-variant-save').click();
+      await settle(fixture);
+
+      expect(calls.sent).toEqual([
+        {
+          catalogEdit: CatalogEdit.AddVariant,
+          serviceId: LENGTHS.id,
+          variantName: { bg: 'Средна коса', en: 'Medium hair' },
+          priceCents: 2800,
+          currency: 'EUR',
+          durationMinutes: 40,
+          setupMinutes: 0,
+          cleanupMinutes: 0,
+          operationId: expect.stringMatching(/^operation-0123456789/),
+        },
+      ]);
+    });
+
+    it('asks before it removes one, naming the barbers who lose their own price for it, and sends REMOVE_VARIANT only on «Премахни»', async () => {
+      const { fixture, host } = await openLengths();
+      byTestId(host, 'services-variant-long').click();
+      await settle(fixture);
+      byTestId(host, 'services-variant-remove').click();
+      await settle(fixture);
+      expect(calls.sent).toEqual([]);
+      expect(textOf(host, 'services-variant-remove-question')).toContain(
+        'Премахни „Дълга коса“?',
+      );
+      expect(textOf(host, 'services-variant-remove-question')).toContain(
+        '2 барбъри губят своите цени за него.',
+      );
+
+      pressInDocument('services-variant-remove-keep');
+      await settle(fixture);
+      expect(calls.sent).toEqual([]);
+      expect(variantSheetOpen(fixture)).toBe(true);
+
+      byTestId(host, 'services-variant-remove').click();
+      await settle(fixture);
+      pressInDocument('services-variant-remove-confirm');
+      await settle(fixture);
+      expect(calls.sent).toEqual([
+        {
+          catalogEdit: CatalogEdit.RemoveVariant,
+          serviceId: LENGTHS.id,
+          variantId: LONG,
+          operationId: expect.stringMatching(/^operation-0123456789/),
+        },
+      ]);
+    });
+
+    it('arranges them in place: a variant sent to the top is saved as ORDER_VARIANTS', async () => {
+      const { fixture, host } = await openLengths();
+      byTestId(host, 'services-variants-arrange').click();
+      await settle(fixture);
+      byTestId(host, 'services-variant-place-long').click();
+      await settle(fixture);
+      const top = Array.from(
+        byTestId(
+          host,
+          'services-variant-order-row-long',
+        ).querySelectorAll<HTMLButtonElement>('[uiMenuItem]'),
+      ).find((item) => item.textContent?.trim() === 'Най-горе');
+      top?.click();
+      await settle(fixture);
+      expect(calls.sent.at(-1)).toMatchObject({
+        catalogEdit: CatalogEdit.OrderVariants,
+        serviceId: LENGTHS.id,
+        variantIds: [LONG, SHORT],
+      });
+    });
+
+    it('has no variants section on a service not yet stored', async () => {
+      const { fixture, host } = await configure();
+      byTestId(host, 'services-add').click();
+      await settle(fixture);
+      byTestId(host, 'services-add-service').click();
+      await settle(fixture);
+      expect(host.querySelector('[data-testid="services-variants"]')).toBe(
+        null,
+      );
     });
   });
 

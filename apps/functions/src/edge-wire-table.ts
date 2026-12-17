@@ -762,6 +762,8 @@ const CATALOG_WIRE = uniform(CatalogErrorCode, fields(S.InvalidArgument), {
   [CatalogErrorCode.ServiceNotFound]: fields(S.NotFound),
   [CatalogErrorCode.CategoryNotFound]: fields(S.NotFound),
   [CatalogErrorCode.CategoryInUse]: fields(S.FailedPrecondition),
+  [CatalogErrorCode.ServiceVariantNotFound]: fields(S.NotFound),
+  [CatalogErrorCode.ServiceVariantLimit]: fields(S.FailedPrecondition),
   [CatalogErrorCode.ServiceCoverMissing]: fields(S.FailedPrecondition),
 });
 const MONEY_WIRE = uniform(MoneyErrorCode, fields(S.InvalidArgument), {});

@@ -2,7 +2,7 @@ import {
   CompositionKind,
   Money,
   ServiceComposition,
-  ServiceVariant,
+  type ServiceVariant,
 } from '@core/components';
 import type { Service } from '@core/entities';
 import {
@@ -39,15 +39,17 @@ const LONG = ServiceVariantId.of('long');
  * long hair), Niko at 13,00 € / 30 min — every figure in `currency`.
  */
 function cut(currency: Currency = Currency.EUR): Service {
-  const variants = ServiceVariant.parseAll([
-    { variantId: 'long', name: { en: 'Long hair', bg: 'Дълга коса' } },
-  ]);
-  if (!variants.ok) throw new Error('fixture variant refused');
   const ivan = termsFixture(1450, 35, 0, 0, currency);
+  // As stored, in the service's currency (a stored BGN figure is no new
+  // amount, so no edge guard reads it); its own terms are the service's,
+  // which only a booking with no barber who performs it would see.
+  const variants: readonly ServiceVariant[] = [
+    { variantId: LONG, name: { en: 'Long hair', bg: 'Дълга коса' }, ...ivan },
+  ];
   return serviceFixture({
     id: ServiceId.of('svc-cut'),
     ...ivan,
-    variants: variants.value,
+    variants,
     offerings: [
       {
         barberId: IVAN,

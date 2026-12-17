@@ -27,7 +27,9 @@ const long = ServiceVariantId.of('long');
 /** Ivan 14,50 / 35 (long 18,50 / 50); Niko 13,00 / 30; base 15,00 / 30. */
 const cut = serviceFixture({
   ...terms(1500, 30),
-  variants: [{ variantId: long, name: textFixture('Long') }],
+  variants: [
+    { variantId: long, name: textFixture('Long'), ...terms(1500, 30) },
+  ],
   offerings: [
     {
       barberId: ivan,

@@ -49,10 +49,19 @@ export type BarberServiceTerms<S> = {
 /**
  * Every terms a client can BOOK, offering by offering: each performer's
  * base, then their terms for each declared variant (an override, or their
- * base again). A service nobody performs yet quotes its own terms.
+ * base again). A service nobody performs yet quotes its own terms — or,
+ * when it declares variants, each variant's own, since a service with
+ * variants is never sold bare.
  */
 function bookableTerms(service: CatalogPriced): readonly ServiceTerms[] {
-  if (service.offerings.length === 0) return [service];
+  if (service.offerings.length === 0) {
+    if (service.variants.length === 0) return [service];
+    const own: ServiceTerms[] = [];
+    for (let v = 0; v < service.variants.length; v++) {
+      own.push(service.variants[v] as ServiceVariant);
+    }
+    return own;
+  }
   const all: ServiceTerms[] = [];
   for (let i = 0; i < service.offerings.length; i++) {
     const offering = service.offerings[i] as BarberOffering;
@@ -78,9 +87,15 @@ function bookableTerms(service: CatalogPriced): readonly ServiceTerms[] {
  * `formatCents` and the duration formatter are the presenter's.
  */
 export const CatalogPricingSystem = {
-  /** Cheapest BASE offering — the "from" price on a marketing tile. */
+  /**
+   * Cheapest BASE offering — the "from" price on a marketing tile. A
+   * service nobody performs yet quotes its cheapest bookable terms: its own,
+   * or its cheapest variant's.
+   */
   priceFrom(service: CatalogPriced): PriceCents {
-    if (service.offerings.length === 0) return service.priceCents;
+    if (service.offerings.length === 0) {
+      return CatalogPricingSystem.cardPrice(service).cheapestCents;
+    }
     let cheapest = (service.offerings[0] as BarberOffering).priceCents;
     for (let i = 1; i < service.offerings.length; i++) {
       const price = (service.offerings[i] as BarberOffering).priceCents;

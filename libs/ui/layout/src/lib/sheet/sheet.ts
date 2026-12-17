@@ -293,6 +293,12 @@ export class UiSheet {
     }
     const host = this.host.nativeElement;
     if (typeof host.showPopover !== 'function') return;
+    // A sheet that opens on its first render rises in the same pass that
+    // finds it stacked, before its host binding writes `popover`; it says
+    // so here, the value the binding then keeps.
+    if (host.getAttribute('popover') !== 'manual') {
+      host.setAttribute('popover', 'manual');
+    }
     if (!host.matches(':popover-open')) host.showPopover();
   }
 

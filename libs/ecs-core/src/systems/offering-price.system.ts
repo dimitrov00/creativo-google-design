@@ -1,7 +1,7 @@
 import {
   BarberOffering,
   type Money,
-  type ServiceVariant,
+  ServiceVariant,
   ServiceTerms,
 } from '@core/components';
 import type { Service } from '@core/entities';
@@ -14,16 +14,12 @@ import type {
 
 /**
  * What the terms matrix reads of a service — its own `ServiceTerms` fields
- * (the catalogue terms, at the root) and its offerings. A whole `Service`
- * passes straight in (Law 3: zero inbound mapping).
+ * (the catalogue terms, at the root), the variants it declares (each with
+ * its own starting terms) and its offerings. A whole `Service` passes
+ * straight in (Law 3: zero inbound mapping).
  */
-export type PricedService = ServiceTerms & Pick<Service, 'offerings'>;
-
-/**
- * What {@link OfferingPriceSystem.offersOf} reads of a service: the terms
- * matrix and the variants it declares. A whole `Service` passes straight in.
- */
-export type OfferedService = PricedService & Pick<Service, 'variants'>;
+export type PricedService = ServiceTerms &
+  Pick<Service, 'offerings' | 'variants'>;
 
 /** One thing a chair's menu sells: the variant, or `null` for a service that declares none, at its terms. */
 export type ServiceOffer = {
@@ -59,21 +55,25 @@ export const OfferingPriceSystem = {
 
   /**
    * The one `ServiceTerms` that applies. Falls back down the axes it cannot
-   * resolve: no barber (or one who does not perform it) yields the service's
-   * own terms, and a barber who does not price the variant differently
-   * yields their own base. There is always an answer — a struct the caller
-   * already holds, never a copy.
+   * resolve: a barber who performs it charges their override for the
+   * variant, else their own base — the variant's own terms never reprice a
+   * barber; no barber (or one who does not perform it) yields the variant's
+   * own starting terms when a declared variant is asked, else the service's
+   * own (`docs/designs/catalogue-editor.md` «Variants»). There is always an
+   * answer — a struct the caller already holds, never a copy.
    */
   termsFor(
     service: PricedService,
     barberId: BarberId | null,
     variantId: ServiceVariantId | null,
   ): ServiceTerms {
-    if (barberId === null) return service;
-    const offering = OfferingPriceSystem.offeringFor(service, barberId);
-    return offering === null
-      ? service
-      : BarberOffering.termsFor(offering, variantId);
+    const offering =
+      barberId === null
+        ? null
+        : OfferingPriceSystem.offeringFor(service, barberId);
+    if (offering !== null) return BarberOffering.termsFor(offering, variantId);
+    if (variantId === null) return service;
+    return ServiceVariant.find(service.variants, variantId) ?? service;
   },
 
   /** The price of {@link termsFor} as `Money` — what the review and the bag quote. */
@@ -94,7 +94,7 @@ export const OfferingPriceSystem = {
    * move. A service without variants is one bare offer.
    */
   offersOf(
-    service: OfferedService,
+    service: PricedService,
     barberId: BarberId,
   ): readonly ServiceOffer[] {
     if (service.variants.length === 0) {
@@ -152,9 +152,15 @@ export const OfferingPriceSystem = {
     return count;
   },
 
-  /** Every terms a booking could land on — the service's, then each offering's base and overrides. */
+  /**
+   * Every terms a booking could land on — the service's, each variant's
+   * own, then each offering's base and overrides.
+   */
   everyTerms(service: PricedService): readonly ServiceTerms[] {
     const all: ServiceTerms[] = [service];
+    for (let i = 0; i < service.variants.length; i++) {
+      all.push(service.variants[i] as ServiceVariant);
+    }
     for (let i = 0; i < service.offerings.length; i++) {
       const offering = service.offerings[i] as BarberOffering;
       const own = BarberOffering.allTerms(offering);

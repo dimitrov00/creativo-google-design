@@ -2,6 +2,7 @@ import type {
   ClientOperationId,
   ServiceCategoryId,
   ServiceId,
+  ServiceVariantId,
 } from '@core/primitives';
 import { Result } from '@core/primitives';
 import type { PipelineError } from '@core/errors';
@@ -13,10 +14,10 @@ import type { ServiceTermsInput } from './service-terms-input.data';
 /**
  * Which act an `editCatalog` call makes — the ONLY source of these strings,
  * the field `catalogEdit` (`docs/designs/catalogue-editor.md`). One
- * callable, ten acts, as `editBarber` is one callable of six: the
+ * callable, fourteen acts, as `editBarber` is one callable of six: the
  * categories added, renamed, removed and ordered; the services added,
  * changed, archived or restored, and ordered; a service's cover set or
- * removed.
+ * removed; a service's variants added, changed, removed and ordered.
  */
 export const CatalogEdit = {
   /** A new category, at the end of the order. */
@@ -39,6 +40,14 @@ export const CatalogEdit = {
   SetServiceCover: 'SET_SERVICE_COVER',
   /** A service's cover taken away: the booking page draws its placeholder. */
   RemoveServiceCover: 'REMOVE_SERVICE_COVER',
+  /** A new variant of a service, after its others. */
+  AddVariant: 'ADD_VARIANT',
+  /** A variant's name and its own terms — never a barber's price for it. */
+  ChangeVariant: 'CHANGE_VARIANT',
+  /** A variant taken off its service, and every barber's own price for it with it. */
+  RemoveVariant: 'REMOVE_VARIANT',
+  /** A service's variants named, put in the order sent. */
+  OrderVariants: 'ORDER_VARIANTS',
 } as const;
 export type CatalogEdit = (typeof CatalogEdit)[keyof typeof CatalogEdit];
 
@@ -47,14 +56,25 @@ export type CatalogEdit = (typeof CatalogEdit)[keyof typeof CatalogEdit];
  * guards: both names, both descriptions (left out whole or written whole),
  * the category, the shop's price and times as raw figures
  * (`ServiceTerms.parse` reads them) and whether it is marked popular. What
- * a barber charges is theirs (`setBarberOfferings`); the variants, cover,
- * shops and conflicts are not the editor's yet.
+ * a barber charges is theirs (`setBarberOfferings`); the variants are
+ * their own acts ({@link VariantDraft}); the cover, shops and conflicts are
+ * not the editor's yet.
  */
 export type ServiceDraft = ServiceTermsInput & {
   readonly name: LocalizedText;
   readonly description: LocalizedText;
   readonly categoryId: ServiceCategoryId;
   readonly popular: boolean;
+};
+
+/**
+ * A variant's own fields as the editor sends them, before the system's
+ * guards: its name in every language and its starting terms as raw figures
+ * (`ServiceTerms.parse` reads them), in its service's currency
+ * (`docs/designs/catalogue-editor.md` «Variants»).
+ */
+export type VariantDraft = ServiceTermsInput & {
+  readonly variantName: LocalizedText;
 };
 
 export const CatalogCall = {
@@ -125,6 +145,26 @@ export namespace CatalogCall {
     readonly catalogEdit: typeof CatalogEdit.RemoveServiceCover;
     readonly serviceId: ServiceId;
   };
+  export type AddVariant = VariantDraft & {
+    readonly catalogEdit: typeof CatalogEdit.AddVariant;
+    readonly serviceId: ServiceId;
+  };
+  export type ChangeVariant = VariantDraft & {
+    readonly catalogEdit: typeof CatalogEdit.ChangeVariant;
+    readonly serviceId: ServiceId;
+    readonly variantId: ServiceVariantId;
+  };
+  export type RemoveVariant = {
+    readonly catalogEdit: typeof CatalogEdit.RemoveVariant;
+    readonly serviceId: ServiceId;
+    readonly variantId: ServiceVariantId;
+  };
+  export type OrderVariants = {
+    readonly catalogEdit: typeof CatalogEdit.OrderVariants;
+    readonly serviceId: ServiceId;
+    /** The variants to reorder, in their new order: they take the positions they hold between them. */
+    readonly variantIds: readonly ServiceVariantId[];
+  };
   /** What one `editCatalog` call asks — flat variants on `catalogEdit`. */
   export type Request =
     | AddCategory
@@ -136,7 +176,11 @@ export namespace CatalogCall {
     | SetServiceStatus
     | OrderServices
     | SetServiceCover
-    | RemoveServiceCover;
+    | RemoveServiceCover
+    | AddVariant
+    | ChangeVariant
+    | RemoveVariant
+    | OrderVariants;
   /** `editCatalog` on the wire: the act and its name — an added document's id is the act's. */
   export type Edit = Request & {
     /** The act's name — the web mints one per save. */

@@ -29,8 +29,8 @@ const cut = serviceFixture({
   id: ServiceId.of('svc-cut'),
   ...terms(1500, 30),
   variants: [
-    { variantId: short, name: textFixture('Short') },
-    { variantId: long, name: textFixture('Long') },
+    { variantId: short, name: textFixture('Short'), ...terms(1500, 30) },
+    { variantId: long, name: textFixture('Long'), ...terms(1500, 30) },
   ],
   offerings: [
     {
@@ -81,6 +81,36 @@ describe('CatalogPricingSystem', () => {
   it('spans the duration across offerings × variants', () => {
     expect(S.durationRange(cut)).toEqual({ min: 30, max: 50 });
     expect(S.durationRange(unclaimed)).toEqual({ min: 45, max: 45 });
+  });
+
+  it('quotes a service nobody performs at its variants’ own terms, never bare', () => {
+    const own = serviceFixture({
+      id: ServiceId.of('svc-colour'),
+      ...terms(1500, 30),
+      variants: [
+        { variantId: short, name: textFixture('Short'), ...terms(1800, 40) },
+        { variantId: long, name: textFixture('Long'), ...terms(2400, 60) },
+      ],
+      offerings: [],
+    });
+    expect(S.cardPrice(own)).toEqual({ cheapestCents: 1800, spread: true });
+    expect(S.priceFrom(own)).toBe(1800);
+    expect(S.durationRange(own)).toEqual({ min: 40, max: 60 });
+  });
+
+  it('prices a performed service’s variants as before, whatever the variants’ own terms say', () => {
+    const repriced = {
+      ...cut,
+      variants: cut.variants.map((variant) => ({
+        ...variant,
+        ...terms(9900, 90),
+      })),
+    };
+    expect(S.cardPrice(repriced)).toEqual(S.cardPrice(cut));
+    expect(S.durationRange(repriced)).toEqual(S.durationRange(cut));
+    expect(S.performersByPrice(repriced, long)).toEqual(
+      S.performersByPrice(cut, long),
+    );
   });
 
   it('lists what a barber performs at THEIR base terms, the services as given', () => {

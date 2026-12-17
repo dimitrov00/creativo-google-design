@@ -931,7 +931,13 @@ function service(
   terms: ServiceTerms,
   locationIds: readonly LocationId[],
 ): CartService {
-  return { id: ServiceId.of(id), ...terms, offerings: [], locationIds };
+  return {
+    id: ServiceId.of(id),
+    ...terms,
+    variants: [],
+    offerings: [],
+    locationIds,
+  };
 }
 
 /** The active catalogue: a cut everywhere, a royal shave at Center, a beard at Mladost. */

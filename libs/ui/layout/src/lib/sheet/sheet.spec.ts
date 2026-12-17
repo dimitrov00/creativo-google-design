@@ -322,6 +322,71 @@ describe('UiSheet', () => {
       host.destroy();
     });
 
+    it('rises into the top layer when it opens on its first render, a popover before it asks', async () => {
+      @Component({
+        imports: [UiSheet],
+        template: `<ui-sheet [uiIsPresented]="true" data-testid="outer">
+          @if (inner()) {
+            <ui-sheet [uiIsPresented]="true" data-testid="inner">card</ui-sheet>
+          }
+        </ui-sheet>`,
+      })
+      class FirstRenderHost {
+        inner = signal(false);
+      }
+      TestBed.resetTestingModule();
+      await TestBed.configureTestingModule({
+        imports: [FirstRenderHost],
+      }).compileComponents();
+      // jsdom has no top layer: the browser's own check stands in — only
+      // an element that is a popover may rise, and it is up after.
+      const asked: (string | null)[] = [];
+      const up = new Set<Element>();
+      const proto = HTMLElement.prototype as {
+        showPopover?: () => void;
+        matches: (selector: string) => boolean;
+      };
+      const matches = Object.getOwnPropertyDescriptor(
+        Element.prototype,
+        'matches',
+      );
+      Object.defineProperty(HTMLElement.prototype, 'showPopover', {
+        configurable: true,
+        value(this: HTMLElement) {
+          const popover = this.getAttribute('popover');
+          asked.push(popover);
+          if (popover === null) {
+            throw new DOMException('not a popover', 'NotSupportedError');
+          }
+          up.add(this);
+        },
+      });
+      Object.defineProperty(HTMLElement.prototype, 'matches', {
+        configurable: true,
+        value(this: HTMLElement, selector: string) {
+          return selector === ':popover-open'
+            ? up.has(this)
+            : (matches?.value as (s: string) => boolean).call(this, selector);
+        },
+      });
+      try {
+        const stacked = TestBed.createComponent(FirstRenderHost);
+        stacked.detectChanges();
+        stacked.componentInstance.inner.set(true);
+        stacked.detectChanges();
+        await stacked.whenStable();
+        expect(asked).toEqual(['manual']);
+        const inner = (stacked.nativeElement as HTMLElement).querySelector(
+          '[data-testid="inner"]',
+        );
+        expect(inner !== null && up.has(inner)).toBe(true);
+        stacked.destroy();
+      } finally {
+        delete proto.showPopover;
+        delete (proto as { matches?: unknown }).matches;
+      }
+    });
+
     it('marks the surface it is declared in while it is up, presents as a manual popover, and keeps its Escape to itself', async () => {
       // The outer `beforeEach` already built a module around the plain
       // host; this host needs its own.

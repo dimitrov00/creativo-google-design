@@ -1,0 +1,155 @@
+<ng-container *transloco="let t">
+  <!-- THE VARIANTS: each a row with its own terms, opening its sheet;
+       «Добави вариант» under them. Arranged in place, as the page's
+       lists are: the heading's «Подреди» turns each row into a place menu
+       and a handle, and every move is saved at once. -->
+  <section class="lib-catalogue-sheet__section" data-testid="services-variants">
+    <ui-section-header>
+      <h3 uiTitle>{{ t('admin.services.variant.title') }}</h3>
+      @if (rows().length > 1) {
+      <button
+        uiSectionAction
+        type="button"
+        uiButton
+        [disabled]="disabled()"
+        data-testid="services-variants-arrange"
+        (click)="toggleArranging()"
+      >
+        {{ arranging() ? t('admin.services.order.done') :
+        t('admin.services.order.start') }}
+      </button>
+      }
+    </ui-section-header>
+    @if (orderFailed()) {
+    <ui-notice
+      uiTone="destructive"
+      uiAnnounce="polite"
+      data-testid="services-variants-order-error"
+      >{{ t('admin.services.order.failed') }}</ui-notice
+    >
+    }
+    <span uiVisuallyHidden aria-live="polite">{{ announcement() }}</span>
+    <ui-stack uiSpacing="compact">
+      <ui-list-group uiReorderList (uiMoved)="move($event)">
+        @for (row of rows(); track row.variantId; let index = $index; let count
+        = $count) { @if (arranging()) {
+        <ui-list-row
+          [attr.data-testid]="'services-variant-order-row-' + row.variantId"
+        >
+          <ui-menu
+            uiLeading
+            uiAlignment="leading"
+            [uiPresented]="placeMenu() === row.variantId"
+            [uiLabel]="t('admin.services.order.place', { name: row.name })"
+            (uiDismissed)="placeMenu.set(null)"
+          >
+            <button
+              uiMenuTrigger
+              type="button"
+              uiButton
+              uiButtonStyle="plain"
+              uiTint="neutral"
+              [attr.data-testid]="'services-variant-place-' + row.variantId"
+              (click)="
+                placeMenu.set(placeMenu() === row.variantId ? null : row.variantId)
+              "
+            >
+              <ui-label uiIcon="field.popUp" uiLabelStyle="iconOnly"
+                >{{ t('admin.services.order.place', { name: row.name })
+                }}</ui-label
+              >
+            </button>
+            <button
+              type="button"
+              uiMenuItem
+              [disabled]="index === 0"
+              (click)="placeRow(index, RowPlace.Top, count)"
+            >
+              {{ t('admin.services.order.top') }}
+            </button>
+            <button
+              type="button"
+              uiMenuItem
+              [disabled]="index === 0"
+              (click)="placeRow(index, RowPlace.Up, count)"
+            >
+              {{ t('admin.services.order.up') }}
+            </button>
+            <button
+              type="button"
+              uiMenuItem
+              [disabled]="index === count - 1"
+              (click)="placeRow(index, RowPlace.Down, count)"
+            >
+              {{ t('admin.services.order.down') }}
+            </button>
+            <button
+              type="button"
+              uiMenuItem
+              [disabled]="index === count - 1"
+              (click)="placeRow(index, RowPlace.Bottom, count)"
+            >
+              {{ t('admin.services.order.bottom') }}
+            </button>
+          </ui-menu>
+          <span>{{ row.name }}</span>
+          <button
+            uiTrailing
+            uiReorderHandle
+            type="button"
+            uiButton
+            uiButtonStyle="plain"
+            uiTint="neutral"
+            [attr.data-testid]="'services-variant-handle-' + row.variantId"
+          >
+            <ui-label uiIcon="list.reorder" uiLabelStyle="iconOnly"
+              >{{ t('admin.services.order.handle', { name: row.name })
+              }}</ui-label
+            >
+          </button>
+        </ui-list-row>
+        } @else {
+        <button
+          type="button"
+          uiListRow
+          uiSize="regular"
+          [uiInteractive]="true"
+          [disabled]="disabled()"
+          [attr.data-testid]="'services-variant-' + row.variantId"
+          (click)="open(row.variantId)"
+        >
+          <span>{{ row.name }}</span>
+          <span
+            uiTrailing
+            [attr.data-testid]="'services-variant-terms-' + row.variantId"
+            >{{ row.terms }}</span
+          >
+        </button>
+        } } @if (!arranging()) {
+        <button
+          type="button"
+          uiListRow
+          uiSize="regular"
+          [uiInteractive]="true"
+          [disabled]="disabled() || !canAdd()"
+          data-testid="services-variant-add"
+          (click)="add()"
+        >
+          {{ t('admin.services.variant.add') }}
+        </button>
+        }
+      </ui-list-group>
+      <p uiSectionFooter>
+        {{ canAdd() ? t('admin.services.variant.footer') :
+        t('admin.services.variant.full', { max: most }) }}
+      </p>
+    </ui-stack>
+  </section>
+  @if (sheet(); as open) {
+  <lib-variant-sheet
+    [service]="service()"
+    [variantId]="open.variantId"
+    (closed)="sheet.set(null)"
+  />
+  }
+</ng-container>

@@ -1,0 +1,182 @@
+<ng-container *transloco="let t">
+  <ui-modal-sheet
+    sheetId="services-variant-sheet"
+    labelledBy="services-variant-sheet-title"
+    [closeLabel]="t('admin.services.close')"
+    [open]="!closing()"
+    [closing]="closing()"
+    data-testid="services-variant-sheet"
+    (dismissed)="dismiss()"
+    (closeFinished)="finished()"
+  >
+    <span sheet-title>{{ title() ?? t('admin.services.variant.new') }}</span>
+    <div class="lib-catalogue-sheet__form" uiHeaderProminence="increased">
+      <h2
+        id="services-variant-sheet-title"
+        uiSheetLargeTitle
+        uiText
+        uiFont="largeTitle"
+      >
+        {{ title() ?? t('admin.services.variant.new') }}
+      </h2>
+      @if (refusal(); as refused) {
+      <ui-notice
+        uiTone="destructive"
+        uiAnnounce="polite"
+        data-testid="services-variant-error"
+        >{{ refused }}</ui-notice
+      >
+      }
+
+      <!-- ITS NAME, one language at a time, as the service's. -->
+      <section class="lib-catalogue-sheet__section">
+        <ui-section-header
+          ><h3 uiTitle>
+            {{ t('admin.services.service.about') }}
+          </h3></ui-section-header
+        >
+        @if (manyLanguages) {
+        <ui-segmented-control
+          [uiSegments]="languageSegments()"
+          [uiSelectedId]="language()"
+          [uiLabel]="t('admin.services.language')"
+          data-testid="services-variant-language"
+          (uiPicked)="pickLanguage($event)"
+        />
+        }
+        <label class="lib-catalogue-sheet__field" for="services-variant-name"
+          ><span uiText uiFont="footnote" uiForegroundStyle="secondary"
+            >{{ t('admin.services.service.name') }}</span
+          ><input
+            id="services-variant-name"
+            type="text"
+            uiTextField
+            uiControlSize="large"
+            autocomplete="off"
+            [attr.data-sheet-autofocus]="variantId() === null ? '' : null"
+            [attr.lang]="language()"
+            [attr.data-testid]="'services-variant-name-' + language()"
+            [readonly]="saving()"
+            [value]="draft().variantName[language()]"
+            (input)="typeName($event)"
+        /></label>
+      </section>
+
+      <!-- ITS OWN TERMS, in the service's currency: what a booking is
+           quoted while no barber who performs the service is asked. -->
+      <section class="lib-catalogue-sheet__section">
+        <ui-section-header
+          ><h3 uiTitle>
+            {{ t('admin.services.variant.terms') }}
+          </h3></ui-section-header
+        >
+        <ui-stack uiSpacing="compact">
+          <ul uiListGroup>
+            <li uiListRow uiSize="regular" uiLabelWraps>
+              <span>{{ t('admin.services.service.price') }}</span>
+              <ui-unit-field
+                uiTrailing
+                [uiValue]="priceText()"
+                [uiUnit]="priceUnit()"
+                [uiMin]="0"
+                [uiLabel]="t('admin.services.service.price')"
+                [uiDisabled]="saving()"
+                uiTestId="services-variant-price"
+                (uiValueChange)="setPrice($event)"
+              />
+            </li>
+            <li uiListRow uiSize="regular" uiLabelWraps>
+              <span>{{ t('admin.services.service.duration') }}</span>
+              <ui-unit-field
+                uiTrailing
+                uiInputMode="numeric"
+                [uiValue]="'' + draft().durationMinutes"
+                [uiUnit]="t('admin.services.minutes')"
+                [uiMin]="1"
+                [uiLabel]="t('admin.services.service.duration')"
+                [uiDisabled]="saving()"
+                uiTestId="services-variant-duration"
+                (uiValueChange)="setMinutes('durationMinutes', $event)"
+              />
+            </li>
+            <li uiListRow uiSize="regular" uiLabelWraps>
+              <span>{{ t('admin.services.service.setup') }}</span>
+              <ui-unit-field
+                uiTrailing
+                uiInputMode="numeric"
+                [uiValue]="'' + draft().setupMinutes"
+                [uiUnit]="t('admin.services.minutes')"
+                [uiMin]="0"
+                [uiLabel]="t('admin.services.service.setup')"
+                [uiDisabled]="saving()"
+                uiTestId="services-variant-setup"
+                (uiValueChange)="setMinutes('setupMinutes', $event)"
+              />
+            </li>
+            <li uiListRow uiSize="regular" uiLabelWraps>
+              <span>{{ t('admin.services.service.cleanup') }}</span>
+              <ui-unit-field
+                uiTrailing
+                uiInputMode="numeric"
+                [uiValue]="'' + draft().cleanupMinutes"
+                [uiUnit]="t('admin.services.minutes')"
+                [uiMin]="0"
+                [uiLabel]="t('admin.services.service.cleanup')"
+                [uiDisabled]="saving()"
+                uiTestId="services-variant-cleanup"
+                (uiValueChange)="setMinutes('cleanupMinutes', $event)"
+              />
+            </li>
+          </ul>
+          <p uiSectionFooter>{{ t('admin.services.variant.termsFooter') }}</p>
+        </ui-stack>
+      </section>
+
+      <!-- GONE FOR GOOD: removed with the barbers' own prices for it,
+           asked first. Booked visits keep it. -->
+      @if (variant() !== null) {
+      <section class="lib-catalogue-sheet__section">
+        <ui-stack uiSpacing="compact">
+          <ui-list-group>
+            <button
+              type="button"
+              uiListRow
+              uiSize="regular"
+              [uiInteractive]="true"
+              uiRole="destructive"
+              [disabled]="saving()"
+              data-testid="services-variant-remove"
+              (click)="asking.set(true)"
+            >
+              {{ t('admin.services.variant.remove') }}
+            </button>
+          </ui-list-group>
+          <p uiSectionFooter>{{ t('admin.services.variant.removeFooter') }}</p>
+        </ui-stack>
+      </section>
+      }
+    </div>
+    <ui-sheet-action-bar sheet-overlay [uiVisible]="true">
+      <button
+        type="button"
+        uiButton
+        uiPrimaryAction
+        [uiLoading]="saving()"
+        [disabled]="saving()"
+        data-testid="services-variant-save"
+        (click)="save()"
+      >
+        {{ t('admin.services.save') }}
+      </button>
+    </ui-sheet-action-bar>
+  </ui-modal-sheet>
+  <ui-alert
+    [uiPresented]="asking()"
+    [uiTitle]="t('admin.services.variant.removeTitle', { name: title() ?? '' })"
+    [uiMessage]="removeMessage()"
+    [uiActions]="removeActions()"
+    data-testid="services-variant-remove-question"
+    (uiPicked)="answer($event)"
+    (uiDismissed)="asking.set(false)"
+  />
+</ng-container>

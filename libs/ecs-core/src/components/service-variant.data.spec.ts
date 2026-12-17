@@ -1,47 +1,74 @@
 import { describe, expect, it } from 'vitest';
 import { ServiceVariantId } from '@core/primitives';
+import { termsFixture } from '@core/testing';
 import { ServiceVariant } from './service-variant.data';
+
+/** A variant's own starting terms as authored: 18,50 € for 50 minutes, no pads. */
+const RAW_TERMS = {
+  priceCents: 1850,
+  currency: 'EUR',
+  durationMinutes: 50,
+  setupMinutes: 0,
+  cleanupMinutes: 0,
+} as const;
+
+const TERMS = termsFixture(1850, 50);
 
 describe('ServiceVariant.parse', () => {
   const name = { bg: 'Къса коса', en: 'Short hair' };
 
-  it('accepts an author-chosen slug and trims the name', () => {
+  it('accepts an author-chosen slug, trims the name and reads its own terms', () => {
     expect(
       ServiceVariant.parse({
         variantId: 'short',
         name: { bg: ' Къса коса ', en: 'Short hair' },
+        ...RAW_TERMS,
+        currency: 'eur',
       }),
     ).toEqual({
       ok: true,
-      value: { variantId: ServiceVariantId.of('short'), name },
+      value: { variantId: ServiceVariantId.of('short'), name, ...TERMS },
     });
   });
 
-  it('rejects a blank id and blank name fields together', () => {
+  it('rejects a blank id, blank name fields and bad terms together', () => {
     const result = ServiceVariant.parse({
       variantId: '  ',
       name: { bg: '', en: 'Short' },
+      ...RAW_TERMS,
+      durationMinutes: 0,
     });
     expect(result).toEqual({
       ok: false,
       error: [
         { errorCode: 'CATALOG_ID_EMPTY', idType: 'ServiceVariantId' },
         { errorCode: 'CATALOG_LOCALIZED_TEXT_FIELD_EMPTY', locale: 'bg' },
+        { errorCode: 'CATALOG_SERVICE_INVALID_DURATION', rawValue: 0 },
       ],
     });
   });
 
-  it('reports a blank id alone when the name is fine', () => {
-    expect(ServiceVariant.parse({ variantId: '', name })).toEqual({
-      ok: false,
-      error: [{ errorCode: 'CATALOG_ID_EMPTY', idType: 'ServiceVariantId' }],
-    });
+  it('reports a blank id alone when the name and terms are fine', () => {
+    expect(ServiceVariant.parse({ variantId: '', name, ...RAW_TERMS })).toEqual(
+      {
+        ok: false,
+        error: [{ errorCode: 'CATALOG_ID_EMPTY', idType: 'ServiceVariantId' }],
+      },
+    );
   });
 });
 
 describe('ServiceVariant.parseAll', () => {
-  const short = { variantId: 'short', name: { bg: 'Къса', en: 'Short' } };
-  const long = { variantId: 'long', name: { bg: 'Дълга', en: 'Long' } };
+  const short = {
+    variantId: 'short',
+    name: { bg: 'Къса', en: 'Short' },
+    ...RAW_TERMS,
+  };
+  const long = {
+    variantId: 'long',
+    name: { bg: 'Дълга', en: 'Long' },
+    ...RAW_TERMS,
+  };
 
   it('keeps declaration order', () => {
     const result = ServiceVariant.parseAll([short, long]);
@@ -66,8 +93,8 @@ describe('ServiceVariant.parseAll', () => {
 
   it('reports each variant’s own violations beside the duplicates', () => {
     const result = ServiceVariant.parseAll([
-      { variantId: 'x', name: { bg: 'X', en: '' } },
-      { variantId: 'x', name: { bg: 'X', en: 'X' } },
+      { variantId: 'x', name: { bg: 'X', en: '' }, ...RAW_TERMS },
+      { variantId: 'x', name: { bg: 'X', en: 'X' }, ...RAW_TERMS },
     ]);
     expect(result.ok === false && result.error.map((e) => e.errorCode)).toEqual(
       [
@@ -75,5 +102,27 @@ describe('ServiceVariant.parseAll', () => {
         'CATALOG_SERVICE_DUPLICATE_VARIANT',
       ],
     );
+  });
+});
+
+describe('ServiceVariant.find', () => {
+  const short = {
+    variantId: ServiceVariantId.of('short'),
+    name: { bg: 'Къса', en: 'Short' },
+    ...TERMS,
+  };
+  const long = {
+    variantId: ServiceVariantId.of('long'),
+    name: { bg: 'Дълга', en: 'Long' },
+    ...TERMS,
+  };
+
+  it('finds a declared variant, and answers null for one that is not', () => {
+    expect(
+      ServiceVariant.find([short, long], ServiceVariantId.of('long')),
+    ).toBe(long);
+    expect(
+      ServiceVariant.find([short], ServiceVariantId.of('long')),
+    ).toBeNull();
   });
 });
