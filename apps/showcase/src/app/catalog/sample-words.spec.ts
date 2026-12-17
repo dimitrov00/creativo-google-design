@@ -147,6 +147,10 @@ const HOMONYMS: readonly string[] = [
   'No-show',
   // A time field's «Start», and the tab bar's «Home» (written in English).
   'Начало',
+  // The product's «Упътвания» (R32), and the quick actions demo's older
+  // «Навигация», until that demo says «Упътвания».
+  'Directions',
+  'Directions to the shop',
   // Short months, dotted in running text and bare on an axis.
   'Aug',
   'Sep',

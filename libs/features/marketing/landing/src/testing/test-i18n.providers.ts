@@ -80,7 +80,6 @@ const bg: Translation = {
       closed: 'Затворено',
       hoursLabel: 'Работно време',
       closedDay: 'Почивен',
-      directions: 'Маршрут',
       call: 'Обади се',
       book: 'Запази час',
       closesAt: 'Затваря в {{time}}',
