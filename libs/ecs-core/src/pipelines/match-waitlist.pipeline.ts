@@ -46,6 +46,7 @@ import {
   type CartBarberDay,
   PartyAdmissionSystem,
   RosterSystem,
+  ServiceScheduleSystem,
   TriggerAttemptSystem,
   type WaitlistMatch,
   WaitlistSystem,
@@ -165,7 +166,12 @@ export const matchWaitlist = (ports: MatchWaitlistPorts) => {
   ): Promise<Result<MatchDay, RepositoryError>> {
     const listed = await ports.loadListedCatalog();
     if (!listed.ok) return listed;
-    const services = listed.value.services;
+    // The catalogue as it stands on the freed day: a change scheduled from
+    // it on is what a match there offers (`ServiceScheduleSystem.asOf`).
+    const services = ServiceScheduleSystem.asOfEach(
+      listed.value.services,
+      localDate,
+    );
     if (services.length === 0) return Result.ok(EMPTY_DAY);
 
     // Every LISTED shop's hours for the day, shared by every barber.

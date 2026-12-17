@@ -9,7 +9,11 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { CatalogEdit, type CatalogCall } from '@core/components';
-import type { Service, ServiceCategory } from '@core/entities';
+import type {
+  Service,
+  ServiceCategory,
+  ServiceDraftRecord,
+} from '@core/entities';
 import type { ServiceCategoryId, ServiceId } from '@core/primitives';
 import { type CategoryGroup, ProgramsSystem } from '@core/systems';
 import { SiteHeaderComponent } from '@creativo/features/shared/shell';
@@ -46,6 +50,7 @@ import {
 import { UiHeaderProminenceDirective } from '@creativo/ui/environment';
 import { AdminServicesStore } from '../admin-services.store';
 import { servicesPageVm } from '../admin-services.presenter';
+import { scheduleWordsOf } from '../service-schedule.presenter';
 import { CategorySheet } from '../category-sheet/category-sheet';
 import { RowPlace, placeIndex } from '../catalogue-form';
 import { ServiceSheet } from '../service-sheet/service-sheet';
@@ -61,6 +66,8 @@ type OpenSheet =
       readonly catalogueSheet: typeof CatalogueSheet.Service;
       readonly service: Service | null;
       readonly categoryId: ServiceCategoryId | null;
+      /** The service's draft as the sheet opened: the form starts from it. */
+      readonly draft: ServiceDraftRecord | null;
     }
   | {
       readonly catalogueSheet: typeof CatalogueSheet.Category;
@@ -192,6 +199,11 @@ export class AdminServices {
       // Read once the language is loaded (`lang` waits for it), so the
       // word is never the key.
       fromLabel: this.transloco.translate('landing.services.from'),
+      words: scheduleWordsOf((key, params) =>
+        this.transloco.translate(key, params),
+      ),
+      today: this.store.today(),
+      drafts: this.store.drafts(),
     }),
   );
 
@@ -234,6 +246,7 @@ export class AdminServices {
       catalogueSheet: CatalogueSheet.Service,
       service,
       categoryId: service.categoryId,
+      draft: this.store.draftOf(service.id),
     });
   }
 
@@ -251,6 +264,7 @@ export class AdminServices {
       catalogueSheet: CatalogueSheet.Service,
       service: null,
       categoryId: this.groups()[0]?.category.id ?? null,
+      draft: null,
     });
   }
 

@@ -99,6 +99,7 @@ export const {
   rebuildCapacityOnSettingsChange,
   sweepCapacityDaily,
   closeEndedPeriodsDaily,
+  foldServiceChangesDaily,
   sweepProgramImagesDaily,
   sampleBarberLeadTimeDaily,
   requestWaitlist,

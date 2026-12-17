@@ -58,6 +58,8 @@ export const LogEvent = {
   CapacitySweepFailed: 'capacity sweep failed for barber',
   /** A service's cover landed or was removed, but an object it leaves behind (the staged upload, the cover it replaced) was not deleted: paths only. */
   CatalogCoverCleanupFailed: 'catalog.cover_cleanup_failed',
+  /** The daily fold wrote services' scheduled changes into their own fields: ids only. */
+  CatalogServiceChangesFolded: 'catalog.service_changes_folded',
   ClientIssueBatchRefused: 'client issue batch refused',
   DocumentDropped: 'malformed document dropped',
   DocumentRefused: 'malformed document refused',

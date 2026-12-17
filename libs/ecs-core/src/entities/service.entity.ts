@@ -3,6 +3,7 @@ import type {
   ServiceStatus,
   LocalizedText,
   ServiceComposition,
+  ServiceSchedule,
   ServiceTerms,
   ServiceVariant,
   WriteProvenance,
@@ -64,7 +65,10 @@ export type ServiceCover = {
  * `baseTerms` wrapper is gone); the composition is the flat
  * `compositionKind` (+ `bundleServiceIds`) slice. Until the booking-core
  * flip the stored body kept its legacy `status`, `cover` and
- * `composition`, which the legacy shims converted. The last writing call
+ * `composition`, which the legacy shims converted. A change scheduled for
+ * a later shop day (`ServiceSchedule`, the `scheduled*` fields, all `null`
+ * when none) rides on the document, so every reader of services prices a
+ * visit on that day by it (`ServiceScheduleSystem.asOf`). The last writing call
  * (`writeOperationId`, team onboarding D12) sits beside them: the team's
  * offerings editor stamps it, so the governed trigger knows the write was
  * audited in its own commit; `null` for the seed and the console.
@@ -73,4 +77,5 @@ export type Service = ServiceMeta &
   ServiceTerms &
   ServiceComposition &
   ServiceCover &
+  ServiceSchedule &
   WriteProvenance;

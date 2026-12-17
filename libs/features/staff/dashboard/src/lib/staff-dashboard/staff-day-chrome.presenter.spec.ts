@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { BarberId, LocalDate, ServiceVariantId } from '@core/primitives';
+import { ServiceSchedule } from '@core/components';
 import {
+  cents,
   FIXTURE_TIME_ZONE,
   FIXTURE_TODAY,
+  localDate,
   locationFixture,
   serviceFixture,
   termsFixture,
@@ -226,7 +229,7 @@ describe('the sheets’ catalogue options', () => {
 
   it('offers a bare service once, at the chair’s terms', () => {
     const vm = serviceFixture();
-    const [option, ...rest] = serviceOptionsOf([vm], IVAN, names);
+    const [option, ...rest] = serviceOptionsOf([vm], IVAN, null, names);
     expect(rest).toEqual([]);
     expect(option).toMatchObject({
       id: vm.id,
@@ -249,7 +252,7 @@ describe('the sheets’ catalogue options', () => {
         },
       ],
     });
-    const options = serviceOptionsOf([service], IVAN, {
+    const options = serviceOptionsOf([service], IVAN, null, {
       ...names,
       findService: () => service,
     });
@@ -263,9 +266,27 @@ describe('the sheets’ catalogue options', () => {
     });
   });
 
+  it('quotes a change scheduled from the visit’s day on, and the stored terms before it', () => {
+    const stored = serviceFixture({ offerings: [] });
+    const scheduled = serviceFixture({
+      offerings: [],
+      ...ServiceSchedule.of(localDate('2027-03-01'), {
+        ...stored,
+        priceCents: cents(4200),
+      }),
+    });
+    const quoted = (day: LocalDate) =>
+      serviceOptionsOf([scheduled], IVAN, day, {
+        ...names,
+        findService: () => scheduled,
+      })[0]?.priceCents;
+    expect(quoted(localDate('2027-02-28'))).toBe(stored.priceCents);
+    expect(quoted(localDate('2027-03-01'))).toBe(4200);
+  });
+
   it('offers nothing for a service the list no longer holds', () => {
     expect(
-      serviceOptionsOf([serviceFixture()], IVAN, {
+      serviceOptionsOf([serviceFixture()], IVAN, null, {
         ...names,
         findService: () => undefined,
       }),

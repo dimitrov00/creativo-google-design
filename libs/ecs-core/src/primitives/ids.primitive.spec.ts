@@ -361,7 +361,7 @@ describe('AuditResourceId — the one id that may hold a slash', () => {
     expect(unwrapOk(AuditResourceId.parse(resource))).toBe(resource);
   });
 
-  it('names a service and a category by their collection paths — the restated names are the registry’s (editCatalog)', () => {
+  it('names a service, a category and a draft by their collection paths — the restated names are the registry’s (editCatalog)', () => {
     const service = AuditResourceId.forService(Ids.ServiceId.of('fade'));
     expect(service).toBe(`${Collections.Services}/fade`);
     expect(unwrapOk(AuditResourceId.parse(service))).toBe(service);
@@ -370,6 +370,9 @@ describe('AuditResourceId — the one id that may hold a slash', () => {
     );
     expect(category).toBe(`${Collections.ServiceCategories}/hair`);
     expect(unwrapOk(AuditResourceId.parse(category))).toBe(category);
+    const draft = AuditResourceId.forServiceDraft(Ids.ServiceId.of('fade'));
+    expect(draft).toBe(`${Collections.ServiceDrafts}/fade`);
+    expect(unwrapOk(AuditResourceId.parse(draft))).toBe(draft);
   });
 
   it('names the staff permissions document by its collection path — the restated name is the registry’s, and the governed trigger’s spelling (staff permissions P11)', () => {

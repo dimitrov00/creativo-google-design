@@ -296,7 +296,22 @@
               [attr.data-testid]="'services-row-' + row.serviceId"
               (click)="openService(row.serviceId)"
             >
+              @if (row.pending; as pending) {
+              <!-- WHAT IS STILL TO COME, quietly under the name: a private
+                   draft, a change scheduled from a day. -->
+              <ui-stack uiSpacing="none">
+                <span>{{ row.name }}</span>
+                <span
+                  uiText
+                  uiFont="footnote"
+                  uiForegroundStyle="secondary"
+                  [attr.data-testid]="'services-row-pending-' + row.serviceId"
+                  >{{ pending }}</span
+                >
+              </ui-stack>
+              } @else {
               <span>{{ row.name }}</span>
+              }
               <span
                 uiTrailing
                 [attr.data-testid]="'services-row-terms-' + row.serviceId"
@@ -316,6 +331,7 @@
         [service]="open.service"
         [categories]="store.categories()"
         [categoryId]="open.categoryId"
+        [draft]="open.draft"
         (closed)="sheetClosed()"
       />
       } @else {

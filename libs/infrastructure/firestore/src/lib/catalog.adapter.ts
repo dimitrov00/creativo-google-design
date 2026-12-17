@@ -15,6 +15,7 @@ import {
   Collections,
   type Service,
   type ServiceCategory,
+  type ServiceDraftRecord,
   type ShopLocation,
 } from '@core/entities';
 import type {
@@ -82,7 +83,8 @@ export const catalogReadPorts = (db: Firestore): CatalogReadPorts => {
  * The catalogue editor's list (`docs/designs/catalogue-editor.md`) — every
  * service by `sortOrder` (the field's automatic single-field index),
  * whatever its `serviceStatus`: an archived service stays on the editor's
- * page, to be restored. Public-read, like the active stream.
+ * page, to be restored. Public-read, like the active stream. Beside it
+ * every saved draft (`serviceDrafts`), which only catalogue staff may read.
  */
 export const catalogEditorReadPorts = (
   db: Firestore,
@@ -92,6 +94,12 @@ export const catalogEditorReadPorts = (
       // unbounded-ok: the shop's own catalogue, which staff write by hand
       query(collection(db, Collections.Services), orderBy('sortOrder')),
       Collections.Services,
+    ),
+  observeServiceDrafts: () =>
+    observeQuery<ServiceDraftRecord>(
+      // unbounded-ok: at most one draft per service of the shop's catalogue
+      query(collection(db, Collections.ServiceDrafts)),
+      Collections.ServiceDrafts,
     ),
 });
 

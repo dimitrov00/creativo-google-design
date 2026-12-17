@@ -14,6 +14,7 @@ import {
   type EditCatalogCommand,
 } from '@core/pipelines';
 import {
+  LocalDate,
   Result,
   ServiceCategoryId,
   ServiceId,
@@ -258,11 +259,42 @@ function requestOf(
         mediaHeight,
       });
     }
-    case CatalogEdit.RemoveServiceCover: {
+    case CatalogEdit.RemoveServiceCover:
+    case CatalogEdit.DiscardServiceDraft:
+    case CatalogEdit.CancelServiceChange: {
       const serviceId = serviceIdOf(payload);
       return serviceId === null
         ? invalid('serviceId')
         : Result.ok({ catalogEdit, serviceId });
+    }
+    case CatalogEdit.SaveServiceDraft: {
+      const serviceId = serviceIdOf(payload);
+      if (serviceId === null) return invalid('serviceId');
+      const draft = draftOf(payload);
+      return draft.ok
+        ? Result.ok({ ...draft.value, catalogEdit, serviceId })
+        : draft;
+    }
+    case CatalogEdit.ScheduleServiceChange: {
+      const serviceId = serviceIdOf(payload);
+      if (serviceId === null) return invalid('serviceId');
+      // Whether the day is after today is the system's question, on each
+      // shop's clock; the wire only reads a day.
+      const raw = StoredFields.field(payload, 'fromLocalDate');
+      const fromLocalDate =
+        typeof raw === 'string' ? LocalDate.parse(raw) : null;
+      if (fromLocalDate === null || !fromLocalDate.ok) {
+        return invalid('fromLocalDate');
+      }
+      const draft = draftOf(payload);
+      return draft.ok
+        ? Result.ok({
+            ...draft.value,
+            catalogEdit,
+            serviceId,
+            fromLocalDate: fromLocalDate.value,
+          })
+        : draft;
     }
   }
 }

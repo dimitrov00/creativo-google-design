@@ -35,6 +35,7 @@ describe('LogEvent', () => {
       CapacitySpanTruncated: 'capacity span truncated at 500 days',
       CapacitySweepFailed: 'capacity sweep failed for barber',
       CatalogCoverCleanupFailed: 'catalog.cover_cleanup_failed',
+      CatalogServiceChangesFolded: 'catalog.service_changes_folded',
       ClientIssueBatchRefused: 'client issue batch refused',
       DocumentDropped: 'malformed document dropped',
       DocumentRefused: 'malformed document refused',

@@ -1,4 +1,4 @@
-import { OfferingPriceSystem } from '@core/systems';
+import { OfferingPriceSystem, ServiceScheduleSystem } from '@core/systems';
 import type { LocalizedText, Money } from '@core/components';
 import type { Service, ShopLocation } from '@core/entities';
 import {
@@ -112,7 +112,10 @@ export interface ServiceOptionNames extends StaffCatalogNames {
  * offer. Which offers the chair's menu holds, at the terms the server
  * resolves, is `OfferingPriceSystem.offersOf`: the cents, the currency and the
  * minutes straight off `ServiceTerms` (D-10.3); the LABEL is those cents in
- * their own currency, worded as the client's catalogue words them.
+ * their own currency, worded as the client's catalogue words them. On the
+ * visit's day `localDate` (`ServiceScheduleSystem.asOf`): a change
+ * scheduled from it on is what the server charges a seat added there;
+ * `null` (no day yet) quotes the stored terms.
  */
 export function serviceOptionsOf(
   services: readonly {
@@ -121,13 +124,18 @@ export function serviceOptionsOf(
     readonly coverSrc?: string;
   }[],
   barberId: BarberId,
+  localDate: LocalDate | null,
   names: ServiceOptionNames,
 ): readonly VisitEditorServiceOption[] {
   return services.flatMap((vm): VisitEditorServiceOption[] => {
-    const service = names.findService(vm.id);
+    const stored = names.findService(vm.id);
     // The VM is the entity's own (`serviceVms` maps `services`); one the list
     // no longer holds has no terms to quote.
-    if (service === undefined) return [];
+    if (stored === undefined) return [];
+    const service =
+      localDate === null
+        ? stored
+        : ServiceScheduleSystem.asOf(stored, localDate);
     const name = names.text(vm.name);
     return OfferingPriceSystem.offersOf(service, barberId).map(
       ({ variant, terms }): VisitEditorServiceOption => {

@@ -436,6 +436,61 @@
       "indexes": []
     },
     {
+      "collectionGroup": "services",
+      "fieldPath": "scheduledFromLocalDate",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "services",
+      "fieldPath": "scheduledName",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "services",
+      "fieldPath": "scheduledDescription",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "services",
+      "fieldPath": "scheduledCategoryId",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "services",
+      "fieldPath": "scheduledPriceCents",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "services",
+      "fieldPath": "scheduledCurrency",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "services",
+      "fieldPath": "scheduledDurationMinutes",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "services",
+      "fieldPath": "scheduledSetupMinutes",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "services",
+      "fieldPath": "scheduledCleanupMinutes",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "serviceDrafts",
+      "fieldPath": "name",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "serviceDrafts",
+      "fieldPath": "description",
+      "indexes": []
+    },
+    {
       "collectionGroup": "barbers",
       "fieldPath": "locationIds",
       "indexes": []

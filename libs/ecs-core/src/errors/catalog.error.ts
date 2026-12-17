@@ -1,6 +1,7 @@
 import {
   BarberId,
   type Currency,
+  type LocalDate,
   type Locale,
   type LocationId,
   type ServiceCategoryId,
@@ -111,6 +112,12 @@ export const CatalogErrorCode = {
   ServiceCoverMissing: 'CATALOG_SERVICE_COVER_MISSING',
   /** A service's cover is no picture the shop shows: not an image, empty, too large, or unmeasured. */
   ServiceCoverInvalid: 'CATALOG_SERVICE_COVER_INVALID',
+  /**
+   * A change scheduled for a day that is not after today on every shop's
+   * wall clock (`fromLocalDate`; `shopLocalDate` the latest shop's today,
+   * `null` with no shop to read a day from): what starts today is saved now.
+   */
+  ScheduleNotAfterToday: 'CATALOG_SCHEDULE_NOT_AFTER_TODAY',
 } as const;
 export type CatalogErrorCode =
   (typeof CatalogErrorCode)[keyof typeof CatalogErrorCode];
@@ -165,7 +172,8 @@ export type CatalogError =
   | CatalogError.ServiceVariantNotFound
   | CatalogError.ServiceVariantLimit
   | CatalogError.ServiceCoverMissing
-  | CatalogError.ServiceCoverInvalid;
+  | CatalogError.ServiceCoverInvalid
+  | CatalogError.ScheduleNotAfterToday;
 
 export const CatalogError = {
   idEmpty(idType: string): CatalogError.IdEmpty {
@@ -382,6 +390,17 @@ export const CatalogError = {
   serviceCoverInvalid(): CatalogError.ServiceCoverInvalid {
     return { errorCode: CatalogErrorCode.ServiceCoverInvalid };
   },
+  /** `shopLocalDate` — the latest shop's today, `null` with no shop to read one from. */
+  scheduleNotAfterToday(
+    fromLocalDate: LocalDate,
+    shopLocalDate: LocalDate | null,
+  ): CatalogError.ScheduleNotAfterToday {
+    return {
+      errorCode: CatalogErrorCode.ScheduleNotAfterToday,
+      fromLocalDate,
+      shopLocalDate,
+    };
+  },
 
   /** Narrows an error to one code — `CatalogError.is(e, CatalogErrorCode.IdEmpty)`. */
   is<C extends CatalogErrorCode>(
@@ -540,6 +559,11 @@ export namespace CatalogError {
   };
   export type ServiceCoverInvalid = {
     readonly errorCode: typeof CatalogErrorCode.ServiceCoverInvalid;
+  };
+  export type ScheduleNotAfterToday = {
+    readonly errorCode: typeof CatalogErrorCode.ScheduleNotAfterToday;
+    readonly fromLocalDate: LocalDate;
+    readonly shopLocalDate: LocalDate | null;
   };
   /**
    * Every way a raw terms struct can fail its edge guard

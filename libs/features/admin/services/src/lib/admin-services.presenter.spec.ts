@@ -1,14 +1,26 @@
-import { ServiceStatus } from '@core/components';
+import { ServiceSchedule, ServiceStatus } from '@core/components';
 import type { ServiceCategory } from '@core/entities';
 import {
   BarberId,
   Locale,
   ServiceCategoryId,
   ServiceId,
+  UserId,
 } from '@core/primitives';
 import { CatalogSystem } from '@core/systems';
-import { serviceFixture, termsFixture, textFixture } from '@core/testing';
+import {
+  FIXTURE_NOW_UTC_MS,
+  localDate,
+  serviceFixture,
+  termsFixture,
+  textFixture,
+} from '@core/testing';
 import { servicesPageVm } from './admin-services.presenter';
+import {
+  BG_WORDS,
+  EN_WORDS,
+  TODAY,
+} from './service-schedule.presenter.spec-support';
 
 const HAIR: ServiceCategory = {
   id: ServiceCategoryId.of('hair'),
@@ -54,6 +66,7 @@ const SHAVE = serviceFixture({
 });
 
 const groups = CatalogSystem.byCategory([BEARD, HAIR], [FADE, SHAVE, CUT]);
+const MAR_1 = localDate('2027-03-01');
 
 // `Intl` writes Bulgarian money with a no-break space before the sign.
 describe('servicesPageVm', () => {
@@ -64,6 +77,9 @@ describe('servicesPageVm', () => {
         locale: Locale.Bg,
         lang: 'bg-BG',
         fromLabel: 'от',
+        today: TODAY,
+        words: BG_WORDS,
+        drafts: [],
       }),
     ).toEqual([
       {
@@ -75,18 +91,21 @@ describe('servicesPageVm', () => {
             name: 'Класическо подстригване',
             terms: '30 мин · 28,00\u00a0€',
             archived: false,
+            pending: null,
           },
           {
             serviceId: FADE.id,
             name: 'Скин фейд',
             terms: '45 – 50 мин · от 32,50\u00a0€',
             archived: false,
+            pending: null,
           },
           {
             serviceId: SHAVE.id,
             name: 'Бръснене с гореща кърпа',
             terms: '25 мин · 22,00\u00a0€',
             archived: true,
+            pending: null,
           },
         ],
       },
@@ -100,6 +119,9 @@ describe('servicesPageVm', () => {
       locale: Locale.En,
       lang: 'en-GB',
       fromLabel: 'from',
+      today: TODAY,
+      words: EN_WORDS,
+      drafts: [],
     });
     expect(hair?.name).toBe('Hair');
     expect(hair?.rows.map((row) => `${row.name} — ${row.terms}`)).toEqual([
@@ -107,5 +129,30 @@ describe('servicesPageVm', () => {
       'Skin fade — 45–50m · from €32.50',
       'Hot towel shave — 25m · €22.00',
     ]);
+  });
+
+  it('says, quietly under the name, a draft and a change scheduled from a day', () => {
+    const scheduled = {
+      ...CUT,
+      ...ServiceSchedule.of(MAR_1, { ...CUT, ...termsFixture(3200, 30) }),
+    };
+    const draft = {
+      ...CUT,
+      id: FADE.id,
+      draftedByUserId: UserId.of('u-editor'),
+      draftedAtUtcMs: FIXTURE_NOW_UTC_MS,
+    };
+    const rows = (lang: 'bg' | 'en') =>
+      servicesPageVm({
+        groups: CatalogSystem.byCategory([HAIR], [scheduled, FADE, SHAVE]),
+        locale: lang === 'bg' ? Locale.Bg : Locale.En,
+        lang: lang === 'bg' ? 'bg-BG' : 'en-GB',
+        fromLabel: 'от',
+        today: TODAY,
+        words: lang === 'bg' ? BG_WORDS : EN_WORDS,
+        drafts: [draft],
+      })[0]?.rows.map((row) => row.pending);
+    expect(rows('bg')).toEqual(['Промяна от 1 март', 'Чернова', null]);
+    expect(rows('en')).toEqual(['Change from 1 March', 'Draft', null]);
   });
 });

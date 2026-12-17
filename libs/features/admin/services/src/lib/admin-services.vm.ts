@@ -10,6 +10,12 @@ export type ServiceRowVm = {
   readonly terms: string;
   /** Off the booking page: the row says so and stays to be restored. */
   readonly archived: boolean;
+  /**
+   * The quiet line under the name — «Чернова», «Промяна от 1 март», or
+   * both — `null` while the service has neither a draft nor a change
+   * scheduled.
+   */
+  readonly pending: string | null;
 };
 
 /** One category of the editor's list: its name and its services, in order. */
@@ -30,4 +36,15 @@ export type ServicePreviewVm = {
   readonly named: boolean;
   /** «28,00 €» · «от 28,00 €»; `null` while a typed figure does not parse. */
   readonly meta: string | null;
+};
+
+/**
+ * A change scheduled on a service, worded for the sheet's notice
+ * (`scheduledChangeVm`): from when, and what clients will see then.
+ */
+export type ScheduledChangeVm = {
+  /** «От 1 март» */
+  readonly from: string;
+  /** «32,00 € · 45 мин»; `null` when the change rewrites nothing. */
+  readonly changes: string | null;
 };
