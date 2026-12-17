@@ -566,6 +566,7 @@
       "title": "Which shop?",
       "lede": "Pick from the map or the list — or let us find the soonest.",
       "resizeSheet": "Resize the list",
+      "showOnMap": "Show {{location}} on the map",
       "continueAny": "Continue with any shop",
       "failed": "The shops didn't load.",
       "retry": "Try again",
