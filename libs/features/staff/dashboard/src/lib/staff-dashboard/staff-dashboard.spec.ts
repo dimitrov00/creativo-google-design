@@ -1113,11 +1113,11 @@ describe('StaffDashboard', () => {
       await build();
       const page = fixture.componentInstance as unknown as {
         store: { visibleDays: () => readonly string[] };
-        periodLabel: () => string;
+        periodLabels: () => { period: string };
         regionLabel: () => string;
       };
       expect(page.store.visibleDays()).toEqual([]);
-      expect(page.periodLabel()).toBe('');
+      expect(page.periodLabels().period).toBe('');
       expect(() => page.regionLabel()).not.toThrow();
 
       settleDefault(PortResult.ok(SHOP_LOCATION));
@@ -1125,7 +1125,7 @@ describe('StaffDashboard', () => {
       fixture.detectChanges();
       await fixture.whenStable();
       fixture.detectChanges();
-      expect(page.periodLabel()).toContain('5.08');
+      expect(page.periodLabels().period).toContain('5.08');
     } finally {
       catalogShops = null;
       defaultShop = null;

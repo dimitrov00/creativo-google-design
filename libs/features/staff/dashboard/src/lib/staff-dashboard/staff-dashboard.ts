@@ -221,7 +221,7 @@ import {
   staffDayWordsOf,
   whenWords,
 } from './staff-day.presenter';
-import { periodLabelOf } from './staff-day-chrome.presenter';
+import { periodLabelsOf } from './staff-day-chrome.presenter';
 import { StaffSearchSheet } from '../staff-search-sheet/staff-search-sheet';
 import { StaffStatusFilterSheet } from '../staff-status-filter-sheet/staff-status-filter-sheet';
 import { ScheduleStatusFilter } from '../schedule-status-filter';
@@ -971,19 +971,11 @@ export class StaffDashboard {
     return { start };
   });
 
-  protected readonly periodLabel = computed(() =>
-    periodLabelOf(this.store.visibleDays(), this.content.locale()),
-  );
-  /**
-   * The day pill's own words for a single day, so it keeps its second rung
-   * («вт, 15») where a narrow bar cannot seat «вт, 15.12»; a period has no
-   * rung the pill could know, so the range is said for it.
-   */
-  protected readonly pillLabel = computed(() =>
-    this.store.visibleDays().length > 1 ? this.periodLabel() : null,
+  protected readonly periodLabels = computed(() =>
+    periodLabelsOf(this.store.visibleDays(), this.content.locale()),
   );
   protected readonly regionLabel = computed(() =>
-    this.chromeWords().gridRegion(this.periodLabel()),
+    this.chromeWords().gridRegion(this.periodLabels().period),
   );
 
   protected readonly agenda = computed<readonly AgendaGroupVm[]>(() =>

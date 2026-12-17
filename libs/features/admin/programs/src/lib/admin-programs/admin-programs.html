@@ -79,7 +79,7 @@
 
         <!-- A TAB WHOSE LIST DID NOT LOAD says so, the stack's one way: a
              fact (neutral), «Опитай пак» beside it — never a blank tab. -->
-        @if (readFailed()) {
+        @if (store.failedOn(tab())) {
         <ui-notice
           uiAnnounce="polite"
           [uiLabel]="t('admin.programs.failed')"

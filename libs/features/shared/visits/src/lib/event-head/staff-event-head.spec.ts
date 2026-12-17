@@ -223,11 +223,14 @@ describe('StaffEventHead', () => {
     // secondary ink — never the tertiary, which only the glyph takes, and
     // nothing here is ever "disabled".
     expect(cssRule(css, '.staff-event-head__title').has('color')).toBe(false);
+    // (Through the facts-ink knob a coloured ground sets — the grid's
+    // event block, whose fill needs the on-fill secondary — and the
+    // secondary ink where nothing sets it.)
     expect(cssRule(css, '.staff-event-head__line').get('color')).toBe(
-      'var(--sys-color-secondary-label)',
+      'var(--staff-event-facts-ink, var(--sys-color-secondary-label))',
     );
     expect(cssRule(css, '.staff-event-head__end').get('color')).toBe(
-      'var(--sys-color-secondary-label)',
+      'var(--staff-event-facts-ink, var(--sys-color-secondary-label))',
     );
     // The glyphs take the tertiary themselves (`uiForegroundStyle`): no
     // rule of the head inks anything in it.

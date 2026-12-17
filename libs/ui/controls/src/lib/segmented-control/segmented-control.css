@@ -68,61 +68,36 @@
     inset-block: var(--ui-segmented-inset);
     inset-inline-start: var(--ui-segmented-inset);
     z-index: 0;
-    /* The chosen segment's measured box (segmented-control.ts,
-       «the thumb on the chosen segment's own box»); the equal slot until
-       it is measured. */
-    inline-size: var(
-      --ui-segmented-thumb-size,
-      calc(
-        (100% - 2 * var(--ui-segmented-inset)) / var(--ui-segmented-count, 1)
-      )
+    inline-size: calc(
+      (100% - 2 * var(--ui-segmented-inset)) / var(--ui-segmented-count, 1)
     );
     border-radius: var(--control-radius-capsule);
     background: var(--sys-color-surface-raised);
     box-shadow: var(--sys-elevation-raised);
-    translate: var(
-        --ui-segmented-thumb-x,
-        calc(var(--ui-segmented-index, 0) * 100%)
-      )
-      0;
-  }
-
-  /* THE GLIDE: SwiftUI's `.snappy` spring — it leaves at once, covers most
-     of the way in the first 200 ms and settles with the faintest
-     overshoot. A transition, so a second tap mid-glide carries on from
-     where the pill is; the width rides it, for segments of their words'
-     widths. Only once the thumb has been measured: from the equal slot it
-     is first drawn in it would glide on load. */
-  .ui-segmented-control[data-measured] .ui-segmented-control__thumb {
+    translate: calc(var(--ui-segmented-index, 0) * 100%) 0;
+    /* THE GLIDE: SwiftUI's `.snappy` spring — it leaves at once, covers
+       most of the way in the first 200 ms and settles with the faintest
+       overshoot. A transition, so a second tap mid-glide carries on from
+       where the pill is. */
     transition:
       translate var(--sys-motion-spring-snappy),
-      inline-size var(--sys-motion-spring-snappy),
       opacity var(--sys-motion-duration-regular) var(--sys-motion-ease-standard);
   }
 
   /* Right-to-left: the slots count from the right, so the pill travels
-     the other way (the measured offset is signed already). */
+     the other way. */
   .ui-segmented-control:dir(rtl) .ui-segmented-control__thumb {
-    translate: var(
-        --ui-segmented-thumb-x,
-        calc(var(--ui-segmented-index, 0) * -100%)
-      )
-      0;
+    translate: calc(var(--ui-segmented-index, 0) * -100%) 0;
   }
 
   .ui-segmented-control[data-empty] .ui-segmented-control__thumb {
     opacity: 0;
   }
 
-  /* An icon-only pill hugs its glyphs: a segment per glyph, and each one
-     44 ACROSS (2026-12-17). A word segment's equal share is wide enough to
-     take a thumb; a glyph's was 34 (32 on the analytics card), and the
-     slop above and below cannot make up a width, since two neighbours'
-     targets may not overlap. So the 44 floor across is the segment's own
-     box, at either rung. */
+  /* An icon-only pill hugs its glyphs: a square-ish segment per glyph. */
   .ui-segmented-control__segment[data-icon-only] {
     padding-inline: var(--sys-space-compact);
-    min-inline-size: var(--control-size-regular);
+    min-inline-size: calc(var(--control-size-small) - 4px);
   }
 
   /* A SEGMENT: the subheadline's 13px medium, the chosen one semibold; the
@@ -138,13 +113,7 @@
     justify-content: center;
     gap: var(--sys-space-tight);
     box-sizing: border-box;
-    /* A WORD KEEPS ITS WIDTH (≙ `apportionsSegmentWidthsByContent`, only
-       where needed): the shares stay equal while every word fits one, and
-       a word wider than its share keeps its width while the others give it
-       the room — «МАКС» was cut to «МА…» on a 320px card while «1С» sat in
-       twice its width. Capped at the room there is: past it the words cut
-       with an ellipsis, as before. The thumb follows the measured box. */
-    min-inline-size: fit-content;
+    min-inline-size: 0;
     block-size: calc(var(--control-size-small) - 2 * var(--ui-segmented-inset));
     padding-block: 0;
     /* The words sit CENTRED in an equal share, so the padding is only the
@@ -212,9 +181,11 @@
   }
 
   /* At the regular rung an icon pill matches its 44 px neighbours: each
-     glyph keeps the 44 across (above) and takes a larger glyph. */
+     glyph gets a segment a touch wider than the bar is tall, and a larger
+     glyph. */
   .ui-segmented-control[data-control-size='regular']
     .ui-segmented-control__segment[data-icon-only] {
+    min-inline-size: calc(var(--control-size-regular) - 2px);
     font-size: 1.25rem;
   }
 
@@ -241,7 +212,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .ui-segmented-control[data-measured] .ui-segmented-control__thumb {
+    .ui-segmented-control__thumb {
       transition: none;
     }
   }

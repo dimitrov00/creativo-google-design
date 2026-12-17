@@ -346,7 +346,13 @@ describe('agendaCardVm — what a card prints', () => {
     });
     expect(agendaCardVm(full, CARD).lines).toEqual([
       { text: 'g@x.bg', icon: 'contact.email', testId: 'staff-visit-email' },
-      { text: '+359 88', icon: 'contact.phone', testId: 'staff-visit-phone' },
+      {
+        text: '+359 88',
+        icon: 'contact.phone',
+        testId: 'staff-visit-phone',
+        // A number is one word: it never breaks between its digits.
+        keep: true,
+      },
       { text: 'Фейд' },
     ]);
     expect(

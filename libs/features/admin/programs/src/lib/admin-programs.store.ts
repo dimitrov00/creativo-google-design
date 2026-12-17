@@ -303,6 +303,18 @@ export class AdminProgramsStore {
   readonly coursesFailed = computed(() => this.coursesRead() === null);
   readonly eventsFailed = computed(() => this.eventsRead() === null);
 
+  /** The list of `tab` could not be read (as {@link positionsFailed}). */
+  failedOn(tab: ProgramsTab): boolean {
+    switch (tab) {
+      case ProgramsTab.Positions:
+        return this.positionsFailed();
+      case ProgramsTab.Courses:
+        return this.coursesFailed();
+      case ProgramsTab.Events:
+        return this.eventsFailed();
+    }
+  }
+
   /**
    * Read every list again, from scratch — the page's «Опитай пак». A live
    * query that failed for good has stopped listening, so the only way back
