@@ -14,6 +14,7 @@ import {
 } from '@core/components';
 import {
   AuditResourceId,
+  MediaRefId,
   OperationId,
   ServiceCategoryId,
   ServiceId,
@@ -578,6 +579,162 @@ describe('CatalogEditSystem', () => {
           writeOperationId: OP,
         }),
       ]);
+    });
+  });
+
+  describe('a service’s cover', () => {
+    const COVER = `media/services/${CUT}/${OP}`;
+    const OLDER = `media/services/${CUT}/op-older`;
+    const SET: CatalogCall.SetServiceCover = {
+      catalogEdit: CatalogEdit.SetServiceCover,
+      serviceId: CUT,
+      stagedName: 'a1b2c3d4-staged',
+      mediaWidth: 1200,
+      mediaHeight: 1500,
+    };
+    const REMOVE: CatalogCall.RemoveServiceCover = {
+      catalogEdit: CatalogEdit.RemoveServiceCover,
+      serviceId: CUT,
+    };
+    /** The catalogue with `cut` holding a cover at `path`. */
+    const coveredAt = (path: string): CatalogFacts => ({
+      ...FACTS,
+      services: SERVICES.map((service) =>
+        service.id === CUT
+          ? {
+              ...service,
+              coverMediaId: MediaRefId.of('older'),
+              coverMediaPath: path,
+              coverMediaWidth: 800,
+              coverMediaHeight: 800,
+              coverMediaFocalX: 0.5,
+              coverMediaFocalY: 0.5,
+            }
+          : service,
+      ),
+    });
+
+    it('sets the cover named after the act — the fields that change, stamped, its row naming them ascending', () => {
+      const writes = unwrapOk(plan(SET));
+      expect(documentsOf(writes)).toEqual([
+        WriteOp.update([Collections.Services, CUT], {
+          coverMediaFocalX: 0.5,
+          coverMediaFocalY: 0.5,
+          coverMediaHeight: 1500,
+          coverMediaId: MediaRefId.of(OP),
+          coverMediaPath: COVER,
+          coverMediaWidth: 1200,
+          writeOperationId: OP,
+        }),
+      ]);
+      expect(rowsOf(writes)).toEqual([
+        expect.objectContaining({
+          auditAction: AuditAction.CatalogServiceChanged,
+          catalogFields: [
+            'coverMediaFocalX',
+            'coverMediaFocalY',
+            'coverMediaHeight',
+            'coverMediaId',
+            'coverMediaPath',
+            'coverMediaWidth',
+          ],
+        }),
+      ]);
+      // A replaced cover keeps the crop: only what differs is written.
+      const replaced = documentsOf(unwrapOk(plan(SET, coveredAt(OLDER))));
+      expect(replaced).toEqual([
+        WriteOp.update([Collections.Services, CUT], {
+          coverMediaHeight: 1500,
+          coverMediaId: MediaRefId.of(OP),
+          coverMediaPath: COVER,
+          coverMediaWidth: 1200,
+          writeOperationId: OP,
+        }),
+      ]);
+    });
+
+    it('a replay finds the cover it set and writes nothing', () => {
+      const facts: CatalogFacts = {
+        ...FACTS,
+        services: SERVICES.map((service) =>
+          service.id === CUT
+            ? {
+                ...service,
+                coverMediaId: MediaRefId.of(OP),
+                coverMediaPath: COVER,
+                coverMediaWidth: 1200,
+                coverMediaHeight: 1500,
+                coverMediaFocalX: 0.5,
+                coverMediaFocalY: 0.5,
+              }
+            : service,
+        ),
+      };
+      expect(unwrapOk(plan(SET, facts))).toEqual([]);
+      expect(CatalogEditSystem.coverLeftBehind(SET, facts, OP)).toBeNull();
+    });
+
+    it('refuses a service that is not stored, and a size that is no picture’s', () => {
+      expect(
+        unwrapErr(plan({ ...SET, serviceId: ServiceId.of('gone') })),
+      ).toEqual({
+        errorCode: CatalogErrorCode.ServiceNotFound,
+        serviceId: 'gone',
+      });
+      expect(unwrapErr(plan({ ...SET, mediaWidth: -1 }))).toEqual({
+        errorCode: CatalogErrorCode.EditInvalidInput,
+        field: 'mediaWidth',
+      });
+      expect(
+        unwrapErr(plan({ ...REMOVE, serviceId: ServiceId.of('gone') })),
+      ).toEqual({
+        errorCode: CatalogErrorCode.ServiceNotFound,
+        serviceId: 'gone',
+      });
+    });
+
+    it('removes a cover: every field it holds made null, stamped, one row; none to remove writes nothing', () => {
+      const writes = unwrapOk(plan(REMOVE, coveredAt(OLDER)));
+      expect(documentsOf(writes)).toEqual([
+        WriteOp.update([Collections.Services, CUT], {
+          coverMediaFocalX: null,
+          coverMediaFocalY: null,
+          coverMediaHeight: null,
+          coverMediaId: null,
+          coverMediaPath: null,
+          coverMediaWidth: null,
+          writeOperationId: OP,
+        }),
+      ]);
+      expect(rowsOf(writes)).toHaveLength(1);
+      expect(unwrapOk(plan(REMOVE))).toEqual([]);
+    });
+
+    it('coverLeftBehind names the service’s own cover a cover act replaces or removes — nothing for other acts', () => {
+      expect(CatalogEditSystem.coverLeftBehind(SET, coveredAt(OLDER), OP)).toBe(
+        OLDER,
+      );
+      expect(
+        CatalogEditSystem.coverLeftBehind(REMOVE, coveredAt(OLDER), OP),
+      ).toBe(OLDER);
+      expect(
+        CatalogEditSystem.coverLeftBehind(
+          REMOVE,
+          coveredAt('services/cut.jpg'),
+          OP,
+        ),
+      ).toBeNull();
+      expect(
+        CatalogEditSystem.coverLeftBehind(
+          {
+            catalogEdit: CatalogEdit.SetServiceStatus,
+            serviceId: CUT,
+            serviceStatus: ServiceStatus.Archived,
+          },
+          coveredAt(OLDER),
+          OP,
+        ),
+      ).toBeNull();
     });
   });
 

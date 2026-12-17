@@ -7,6 +7,7 @@ export * from './cancel-waitlist.pipeline';
 export * from './add-program-image.pipeline';
 export * from './attach-program-image.pipeline';
 export * from './change-barber-photo.pipeline';
+export * from './change-service-cover.pipeline';
 export * from './close-barber-period.pipeline';
 export * from './close-ended-periods.pipeline';
 export * from './complete-client-erasure.pipeline';

@@ -1,11 +1,18 @@
 import {
   Actor,
   type CatalogCall,
+  CatalogEdit,
   type Role,
   Roles,
   type WriteOp,
 } from '@core/components';
-import { type OperationId, Result, type UserId } from '@core/primitives';
+import {
+  LogEvent,
+  type OperationId,
+  Result,
+  type UserId,
+  type UtcEpochMs,
+} from '@core/primitives';
 import {
   type AccessError,
   CatalogError,
@@ -21,11 +28,16 @@ import type {
   ClockPorts,
   CommitPorts,
   HashPorts,
+  LogPorts,
   QuerySpec,
+  ReadTx,
+  StoredObjectCopyPorts,
+  StoredObjectDeletePorts,
 } from '@core/ports';
 import {
   type CatalogEditError,
   CatalogEditSystem,
+  ServiceCoverSystem,
   StaffAccessSystem,
 } from '@core/systems';
 import { TEAM_SERVICES } from './team-caller.pipeline';
@@ -52,6 +64,26 @@ import { TEAM_SERVICES } from './team-caller.pipeline';
  *    An added document's id is the act's, so a replay finds it and writes
  *    nothing.
  *
+ * A COVER (`SET_SERVICE_COVER`, the `setBarberPhoto` precedent) is a
+ * picture the caller staged under their own account
+ * (`pending/{caller}/{name}`); the bytes never ride the call. Before the
+ * commit above:
+ *
+ * 4. **Who may, and whether it landed** — the same commit, writing
+ *    nothing: a refusal is answered before any object is touched, and a
+ *    service that already holds THIS act's cover answers at once.
+ * 5. **The bytes.** The act's own object under `media/services/{id}/` is
+ *    there already (a retry, or a replay that copied before) — else the
+ *    staged object is (`CATALOG_SERVICE_COVER_MISSING`), is a picture the
+ *    shop shows (`CATALOG_SERVICE_COVER_INVALID`), and is copied there —
+ *    before the service names it, so no reader follows a path to nothing.
+ *    A commit refused after the copy deletes it.
+ *
+ * After ANY cover act lands, the staged upload and the cover it replaced
+ * or removed (one of the service's own) are deleted — a failure is logged
+ * (`catalog.cover_cleanup_failed`), never the call's answer: the bucket's
+ * lifecycle rule takes a staged upload a day later.
+ *
  * The answer: `{ catalogEdit }` — the screen reads the catalogue's own
  * stream for what changed. A refusal commits nothing.
  */
@@ -71,7 +103,12 @@ export type EditCatalogCommand = CatalogCall.Request &
     readonly operationId: OperationId;
   };
 
-export type EditCatalogPorts = CommitPorts & ClockPorts & HashPorts;
+export type EditCatalogPorts = CommitPorts &
+  ClockPorts &
+  HashPorts &
+  StoredObjectCopyPorts &
+  StoredObjectDeletePorts &
+  LogPorts;
 
 /** Every category — a new one sorts after them all. */
 export const CATALOG_CATEGORIES: QuerySpec = {
@@ -107,54 +144,170 @@ type Snapshot = {
   readonly categories: readonly ServiceCategory[];
 };
 
+type Refusal = CatalogEditError | AccessError | RepositoryError;
+
+/** What the commit leaves for the steps after it. */
+type Decided = {
+  readonly writes: readonly WriteOp[];
+  /** The cover the act replaced or removed, when it is one to delete. */
+  readonly replacedPath: string | null;
+};
+
+/** The whole catalogue and the caller's stored account, inside the transaction. */
+function readCatalog(callerUserId: UserId) {
+  return async (tx: ReadTx): Promise<Snapshot> => {
+    const [caller, services, categories] = await Promise.all([
+      tx.get<User>([Collections.Users, callerUserId]),
+      tx.query<Service>(TEAM_SERVICES),
+      tx.query<ServiceCategory>(CATALOG_CATEGORIES),
+    ]);
+    return { caller, services, categories };
+  };
+}
+
+/** The stored account asked again, then the act planned over the stored catalogue. */
+function decide(
+  { caller, services, categories }: Snapshot,
+  cmd: EditCatalogCommand,
+  callerUserId: UserId,
+  nowUtcMs: UtcEpochMs,
+  hash: (input: string) => string,
+): Result<Decided, CatalogEditError | AccessError> {
+  const staff = StaffAccessSystem.staffOf(caller, nowUtcMs);
+  if (!staff.ok) return staff;
+  if (!Roles.managesCatalog(staff.value.roles)) {
+    return Result.err(CatalogError.editForbidden());
+  }
+  const facts = { services, categories };
+  const planned = CatalogEditSystem.plan(
+    cmd,
+    facts,
+    {
+      operationId: cmd.operationId,
+      actor: Actor.forCaller(callerUserId, staff.value.roles),
+      nowUtcMs,
+    },
+    hash,
+  );
+  if (!planned.ok) return planned;
+  return Result.ok({
+    writes: planned.value,
+    replacedPath:
+      planned.value.length === 0
+        ? null
+        : CatalogEditSystem.coverLeftBehind(cmd, facts, cmd.operationId),
+  });
+}
+
 export const editCatalog =
   (ports: EditCatalogPorts) =>
   async (
     cmd: EditCatalogCommand,
-  ): Promise<
-    Result<CatalogCall.Saved, CatalogEditError | AccessError | RepositoryError>
-  > => {
+  ): Promise<Result<CatalogCall.Saved, Refusal>> => {
     const admitted = admitCatalogCaller(cmd);
     if (!admitted.ok) return admitted;
     const callerUserId = admitted.value;
+    const saved = Result.ok({ catalogEdit: cmd.catalogEdit });
     // Read once, before the transaction: `decide` may run more than once.
     const nowUtcMs = ports.nowUtcMs();
-    const committed = await ports.commit(
-      async (tx): Promise<Snapshot> => {
-        const [caller, services, categories] = await Promise.all([
-          tx.get<User>([Collections.Users, callerUserId]),
-          tx.query<Service>(TEAM_SERVICES),
-          tx.query<ServiceCategory>(CATALOG_CATEGORIES),
-        ]);
-        return { caller, services, categories };
-      },
-      ({
-        caller,
-        services,
-        categories,
-      }): Result<
-        { readonly writes: readonly WriteOp[] },
-        CatalogEditError | AccessError
-      > => {
-        const staff = StaffAccessSystem.staffOf(caller, nowUtcMs);
-        if (!staff.ok) return staff;
-        if (!Roles.managesCatalog(staff.value.roles)) {
-          return Result.err(CatalogError.editForbidden());
-        }
-        const planned = CatalogEditSystem.plan(
-          cmd,
-          { services, categories },
-          {
-            operationId: cmd.operationId,
-            actor: Actor.forCaller(callerUserId, staff.value.roles),
-            nowUtcMs,
-          },
-          ports.hash,
-        );
-        return planned.ok ? Result.ok({ writes: planned.value }) : planned;
-      },
-    );
-    return committed.ok
-      ? Result.ok({ catalogEdit: cmd.catalogEdit })
-      : committed;
+    const read = readCatalog(callerUserId);
+    const decideAct = (snapshot: Snapshot) =>
+      decide(snapshot, cmd, callerUserId, nowUtcMs, ports.hash);
+
+    // 4–5. A cover's bytes, in place before the service names them.
+    let copiedPath: string | null = null;
+    let stagedPath: string | null = null;
+    if (cmd.catalogEdit === CatalogEdit.SetServiceCover) {
+      const planned = ServiceCoverSystem.planOf({
+        callerUserId,
+        serviceId: cmd.serviceId,
+        operationId: cmd.operationId,
+        stagedName: cmd.stagedName,
+        mediaWidth: cmd.mediaWidth,
+        mediaHeight: cmd.mediaHeight,
+      });
+      if (!planned.ok) return planned;
+      const plan = planned.value;
+      const asked = await ports.commit(
+        read,
+        (
+          snapshot,
+        ): Result<
+          { readonly held: boolean; readonly writes: readonly WriteOp[] },
+          CatalogEditError | AccessError
+        > => {
+          const decided = decideAct(snapshot);
+          return decided.ok
+            ? Result.ok({ held: decided.value.writes.length === 0, writes: [] })
+            : decided;
+        },
+      );
+      if (!asked.ok) return asked;
+      if (asked.value.held) return saved;
+      const bytes = await placeCover(
+        ports,
+        plan.stagedPath,
+        plan.media.mediaPath,
+      );
+      if (!bytes.ok) return bytes;
+      copiedPath = plan.media.mediaPath;
+      stagedPath = plan.stagedPath;
+    }
+
+    // 1–3. The act, in one commit.
+    const committed = await ports.commit(read, decideAct);
+    if (!committed.ok) {
+      // The service names no such object: the copy is nobody's.
+      if (copiedPath !== null) {
+        await discard(ports, copiedPath, cmd.operationId);
+      }
+      return committed;
+    }
+
+    // What follows a cover that landed.
+    if (stagedPath !== null) await discard(ports, stagedPath, cmd.operationId);
+    const { replacedPath } = committed.value;
+    if (replacedPath !== null) {
+      await discard(ports, replacedPath, cmd.operationId);
+    }
+    return saved;
   };
+
+/**
+ * The act's cover object in place: there already (a retry or a replay that
+ * copied before), or copied from the staged upload once that is there and
+ * is a picture the shop shows.
+ */
+async function placeCover(
+  ports: StoredObjectCopyPorts,
+  fromStagedPath: string,
+  toMediaPath: string,
+): Promise<Result<void, CatalogError | RepositoryError>> {
+  const landed = await ports.statStoredObject(toMediaPath);
+  if (!landed.ok) return landed;
+  if (landed.value !== null) return Result.ok(undefined);
+  const staged = await ports.statStoredObject(fromStagedPath);
+  if (!staged.ok) return staged;
+  if (staged.value === null) {
+    return Result.err(CatalogError.serviceCoverMissing());
+  }
+  const picture = ServiceCoverSystem.admitObject(staged.value);
+  if (!picture.ok) return picture;
+  return ports.copyStoredObject(fromStagedPath, toMediaPath);
+}
+
+/** One object nothing names any more, deleted — a failure is logged, never the call's answer. */
+async function discard(
+  ports: StoredObjectDeletePorts & LogPorts,
+  path: string,
+  operationId: OperationId,
+): Promise<void> {
+  const deleted = await ports.deleteStoredObject(path);
+  if (!deleted.ok) {
+    ports.log('warn', LogEvent.CatalogCoverCleanupFailed, {
+      path,
+      operationId,
+      errorCode: deleted.error.errorCode,
+    });
+  }
+}

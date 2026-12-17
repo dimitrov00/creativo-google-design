@@ -4,7 +4,8 @@ import { decodeEditCatalog } from './catalog.wire';
 
 /*
  * The catalogue editor's wire: the token gate before the payload, every
- * act's fields re-read, the first unreadable one named.
+ * act's fields re-read, the first unreadable one named. Whether a cover's
+ * staged name and size are a picture's is the system's question.
  */
 
 function callable(
@@ -69,6 +70,16 @@ describe('decodeEditCatalog', () => {
       },
     ],
     [{ catalogEdit: 'ORDER_SERVICES', serviceIds: ['svc-fade', 'svc-cut'] }],
+    [
+      {
+        catalogEdit: 'SET_SERVICE_COVER',
+        serviceId: 'svc-cut',
+        stagedName: 'a1b2c3d4-staged',
+        mediaWidth: 1200,
+        mediaHeight: 1500,
+      },
+    ],
+    [{ catalogEdit: 'REMOVE_SERVICE_COVER', serviceId: 'svc-cut' }],
   ])('reads %o beside the verified caller', (sent) => {
     expect(decodeEditCatalog(callable({ ...sent, operationId: OP }))).toEqual({
       ok: true,
@@ -139,6 +150,53 @@ describe('decodeEditCatalog', () => {
         operationId: OP,
       },
       'serviceStatus',
+    ],
+    [
+      {
+        catalogEdit: 'SET_SERVICE_COVER',
+        stagedName: 'a1b2c3d4-staged',
+        mediaWidth: 1200,
+        mediaHeight: 1500,
+        operationId: OP,
+      },
+      'serviceId',
+    ],
+    [
+      {
+        catalogEdit: 'SET_SERVICE_COVER',
+        serviceId: 'svc-cut',
+        stagedName: 42,
+        mediaWidth: 1200,
+        mediaHeight: 1500,
+        operationId: OP,
+      },
+      'stagedName',
+    ],
+    [
+      {
+        catalogEdit: 'SET_SERVICE_COVER',
+        serviceId: 'svc-cut',
+        stagedName: 'a1b2c3d4-staged',
+        mediaWidth: '1200',
+        mediaHeight: 1500,
+        operationId: OP,
+      },
+      'mediaWidth',
+    ],
+    [
+      {
+        catalogEdit: 'SET_SERVICE_COVER',
+        serviceId: 'svc-cut',
+        stagedName: 'a1b2c3d4-staged',
+        mediaWidth: 1200,
+        mediaHeight: Number.NaN,
+        operationId: OP,
+      },
+      'mediaHeight',
+    ],
+    [
+      { catalogEdit: 'REMOVE_SERVICE_COVER', serviceId: '', operationId: OP },
+      'serviceId',
     ],
   ])('names the first unreadable field of %o', (sent, field) => {
     expect(refusalOf(decodeEditCatalog(callable(sent)))).toEqual([
