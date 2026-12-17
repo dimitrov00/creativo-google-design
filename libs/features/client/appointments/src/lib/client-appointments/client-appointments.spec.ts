@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { EnvironmentProviders, Injectable, signal } from '@angular/core';
@@ -1450,6 +1452,50 @@ describe('ClientAppointments', () => {
     expect(
       host.querySelector('[data-testid="appointments-scroll-today"]'),
     ).not.toBeNull();
+  });
+
+  /*
+   * On a phone the «Днес» bar stands on the tab bar's top edge
+   * (`--cr-tab-bar-inset`), a compact breath above it as the schedule's ＋
+   * is. The inset already holds the home indicator's strip, so the bar's
+   * own floor (`max(compact, the safe area)`) must not count it again: that
+   * stood the button 34px over the tabs on a notched phone and 8px over
+   * them on one without. Where no tab bar stands the inset is 0, and the
+   * safe area left over it is the bar's own floor again.
+   */
+  it('stands the today anchor a compact step over the tab bar, with a home indicator and without', () => {
+    const css = readFileSync(
+      resolve(__dirname, 'client-appointments.css'),
+      'utf8',
+    )
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\s+/g, ' ')
+      .replace(/\( /g, '(')
+      .replace(/ \)/g, ')');
+    const phone = css.slice(css.indexOf('@media (max-width: 760px)'));
+    const at = phone.indexOf('.appointments__anchor {');
+    expect(at).toBeGreaterThan(-1);
+    const body = phone.slice(
+      phone.indexOf('{', at) + 1,
+      phone.indexOf('}', at),
+    );
+    const declared = new Map(
+      body
+        .split(';')
+        .map((part) => part.trim())
+        .filter((part) => part.includes(':'))
+        .map((part) => {
+          const colon = part.indexOf(':');
+          return [part.slice(0, colon).trim(), part.slice(colon + 1).trim()];
+        }),
+    );
+
+    expect(declared.get('inset-block-end')).toBe(
+      'var(--cr-tab-bar-inset, 0px)',
+    );
+    expect(declared.get('padding-block-end')).toBe(
+      'max(var(--sys-space-compact), env(safe-area-inset-bottom, 0px) - var(--cr-tab-bar-inset, 0px))',
+    );
   });
 
   it('keeps the weekday key in the bar for as long as the calendar is open', async () => {
