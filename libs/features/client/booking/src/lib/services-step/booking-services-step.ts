@@ -59,8 +59,6 @@ import {
   UiTextDirective,
 } from '@creativo/ui/modifiers';
 import {
-  UiListGroup,
-  UiListRow,
   UiMenu,
   UiMenuItem,
   UiMenuTrigger,
@@ -81,6 +79,12 @@ import type { SeatScopeVm } from '../seat-scope.vm';
 import { BookingStepLayout } from '../step-layout/booking-step-layout';
 
 /**
+ * The performer menu's row for "anyone" — an answer with no barber id of
+ * its own, so the row needs one. The bag's menu spells it the same way.
+ */
+const ANY_BARBER_CHOICE = 'any';
+
+/**
  * The person menu's own box, in px.
  *
  * The menu is measured and placed BEFORE it renders, so the clamp has to know
@@ -89,12 +93,6 @@ import { BookingStepLayout } from '../step-layout/booking-step-layout';
  * px constant here agree only at a 16px root: raise the browser's text size
  * and the clamp starts protecting a box narrower than the one on screen.
  */
-/**
- * The performer menu's row for "anyone" — an answer with no barber id of
- * its own, so the row needs one. The bag's menu spells it the same way.
- */
-const ANY_BARBER_CHOICE = 'any';
-
 const SEAT_MENU_WIDTH = 192;
 const SEAT_MENU_GUTTER = 16;
 
@@ -146,8 +144,6 @@ const SEAT_MENU_GUTTER = 16;
     UiGrid,
     UiIcon,
     UiLabel,
-    UiListGroup,
-    UiListRow,
     UiMenu,
     UiMenuItem,
     UiMenuTrigger,
