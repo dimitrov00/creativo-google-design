@@ -14,7 +14,7 @@ SwiftUI-parity rulings). Exceptions belong in
 
 - **Class = identity.** A class names _what an element is_: the design
   system's host class (`ui-button`, `ui-card`, `ui-list-row` — global, the
-  system's styling contract, [migration blueprint](./migration-blueprint.md)
+  system's styling contract, [migration blueprint](./archive/migration-blueprint.md)
   §3.1) or a BEM-ish structural class inside a component
   (`ui-button__progress`, `admin-rhythm__readout`, `cr-footer__legal`). Classes
   never encode variants or runtime state.
@@ -139,8 +139,12 @@ tabular-nums` on every element because the `font` shorthand resets it. An
   (≙ `.systemFill`), never an opaque surface colour, so they read one step
   lifted on any ground; a bordered button's fill, its accent wash, is
   translucent too. In a bar that content scrolls under, these fill controls
-  frost over the bar's backdrop (`--ui-control-backdrop`, `modifiers.css`).
-  `uiMaterial` is chrome:
+  frost over the bar's backdrop (`--ui-control-backdrop`, its contract in
+  `control-backdrop.ts` of `@creativo/ui/environment`; each control reads it
+  in its own sheet, the button in `button.placement.css`). In a floating bar
+  the search field stands on glass instead, the glass button's surface
+  (`data-glass`, `search-field.css`; ≙ iOS 26's search in the bottom
+  toolbar, a Liquid Glass capsule). `uiMaterial` is chrome:
   sheets, floating panels and the controls that ride over content, never a
   field, and never a card in the page's own flow. A bar carries none; its
   controls carry their own. `thin` and `regular` are translucent glass;
@@ -354,13 +358,14 @@ comment.
     - The footer's external-link arrow (`site-footer.css`, `transform` on
       `-regular`) and the menu icon's bars (`icons.css`, `transform` on
       `-deliberate`): snappy.
-    - A press with no transition at all, a `scale` that snaps: the account
-      menu's face (`account-menu.css`,
-      `.cr-account-menu__trigger:active .cr-account-menu__face`): snappy.
-      The header's monogram presses as the `ui-button` it is the face of:
-      `[uiSharedBackgroundVisibility]`, set to `hidden` while the monogram
-      shows (`site-header.html`), drops the button's chrome and keeps its
-      press scale, which «Left out entirely» below holds.
+    - The header's monogram and the account menu's face each press as the
+      `ui-button` they are the face of, which draws none of its chrome and
+      keeps its press scale («Left out entirely» below holds it): the
+      monogram's `[uiSharedBackgroundVisibility]` is `hidden` while it shows
+      (`site-header.html`); the face's trigger writes
+      `uiSharedBackgroundVisibility="hidden"` (`account-menu.ts`). The face's
+      own class, `.cr-account-menu__face` (`account-menu.css`), only sets the
+      avatar's ground knob, `--ui-avatar-ground`, so the face is an opaque disc.
   - **The staff dashboard (`libs/features/staff/dashboard`):**
     - The week strip's disc carriage (`staff-dashboard.chrome.css`,
       `transform` on `-instant`): snappy.
@@ -440,10 +445,11 @@ comment.
     went; the icon's own turn stays.
   - The staff FAB's literal `180ms` and `160ms`
     (`staff-dashboard.chrome.css`, `.staff-fab__trigger` and
-    `.staff-fab__action`): closed by deletion (2026-12-17, R17). No template
+    `.staff-fab__action`): closed by deletion (2026-12-17). No template
     drew the FAB (`staff-dashboard.spec.ts` asserts that it is absent), so
-    its rules went with the schedule's other dead CSS; a FAB that returns
-    is written on the motion tokens.
+    its rules were ruled dead and went with the rest of the dead feature
+    CSS listed after PR #230; a FAB that returns is written on the motion
+    tokens.
 - **Named as not owed, each with its reason:**
   - The three exceptions above.
   - The loops: `ui-progress-view`'s spin, `ui-progress-disc`'s turning ring
@@ -553,8 +559,8 @@ a segment of the group growing out of the edge.
   the shared disabled-cursor recipe is the
   `:disabled, [aria-disabled='true'], [data-disabled]` block of
   `modifiers.css`, written once for every control: the plain arrow, never
-  `not-allowed` (owner ruling R8; macOS keeps the arrow over a disabled
-  control).
+  `not-allowed` (ruled 2026-12-16 by macOS parity: macOS keeps the arrow
+  over a disabled control).
 - **Buttons** keep the exact 36 / 44 / 52 scale (`uiControlSize`), are
   capsules unless a panel is asked for, render white over media (where a
   `ui-media-card` or `uiBackdrop="media"` says a photograph is behind them),
@@ -701,7 +707,10 @@ element's sheet.
 - **Structure stays with the element.** What holds an element together in a
   place (a 44-pixel target round a 36-pixel paint, a stacking order) is in
   the element's own sheet, keyed on its own `data-ui-context`, never in a
-  theme and never in the container's sheet.
+  theme and never in the container's sheet. The button keeps it in a second
+  sheet of its own, `button.placement.css`, after `button.css` in
+  `styleUrls` (Angular holds each component sheet to the size budget by
+  itself).
 - **No sheet reaches into another element.** A design-system sheet names
   only its own element and its parts; another element is reached through an
   inherited custom property (what stands behind it, as
@@ -843,7 +852,8 @@ regardless of specificity:
   `sys-overrides` holds the invariants that must survive them (tabular
   figures on every element, which the `font` shorthand would reset; a
   button with `uiSharedBackgroundVisibility="hidden"`, which draws no chrome
-  in any of the states its own sheet paints, button.css).
+  in any of the states `button.css` paints; the rule stands in
+  `button.placement.css`).
 - Feature component CSS stays **unlayered** — encapsulation-scoped, and it
   deliberately beats every layer. It never restates type or ink that a
   `uiText`/`uiForegroundStyle` stamp on the same element already says. A

@@ -1878,7 +1878,7 @@ box-shadow elevation that cards already carry, and the Non-Goals allow no
     - `libs/features/marketing/`:
       `careers/src/lib/marketing-careers/marketing-careers.css`; under
       `landing/src/lib/`: `pages/home/locations/locations-map.css` (gone
-      since the landing's maps became `ui-map`, R20),
+      since the landing's maps became `ui-map`),
       `pages/home/locations/locations.component.css`,
       `sections/courses/courses-section.component.css`,
       `sections/hiring/hiring-section.component.css`,
@@ -1892,7 +1892,7 @@ box-shadow elevation that cards already carry, and the Non-Goals allow no
       `analytics-bento.css`, `analytics-card.page.css`
     - `libs/features/staff/dashboard/src/lib/`:
       `shared/staff-cluster.css` (deleted since: the toolbar's group is the
-      design system's `uiToolbarItemGroup`, handoff A.6),
+      design system's `uiToolbarItemGroup`),
       `staff-dashboard/staff-dashboard.chrome.css`,
       `staff-dashboard/staff-dashboard.css`,
       `time-grid/staff-time-grid.block.css`,
@@ -3869,13 +3869,14 @@ Item 33b follows the merge.
         - The footer's external-link arrow (`site-footer.css`, `transform` on
           `-regular`) and the menu icon's bars (`icons.css`, `transform` on
           `-deliberate`): snappy.
-        - A press with no transition at all, a `scale` that snaps: the account
-          menu's face (`account-menu.css`,
-          `.cr-account-menu__trigger:active .cr-account-menu__face`): snappy.
-          The header's monogram presses as the `ui-button` it is the face of:
-          `[uiSharedBackgroundVisibility]`, set to `hidden` while the monogram
-          shows (`site-header.html`), drops the button's chrome and keeps its
-          press scale, which «Left out entirely» below holds.
+        - The header's monogram and the account menu's face each press as the
+          `ui-button` they are the face of, which draws none of its chrome and
+          keeps its press scale («Left out entirely» below holds it): the
+          monogram's `[uiSharedBackgroundVisibility]` is `hidden` while it shows
+          (`site-header.html`); the face's trigger writes
+          `uiSharedBackgroundVisibility="hidden"` (`account-menu.ts`). The face's
+          own class, `.cr-account-menu__face` (`account-menu.css`), only sets the
+          avatar's ground knob, `--ui-avatar-ground`, so the face is an opaque disc.
       - **The staff dashboard (`libs/features/staff/dashboard`):**
         - The week strip's disc carriage (`staff-dashboard.chrome.css`,
           `transform` on `-instant`): snappy.
@@ -3957,10 +3958,11 @@ Item 33b follows the merge.
         went; the icon's own turn stays.
       - The staff FAB's literal `180ms` and `160ms`
         (`staff-dashboard.chrome.css`, `.staff-fab__trigger` and
-        `.staff-fab__action`): closed by deletion (2026-12-17, R17). No template
+        `.staff-fab__action`): closed by deletion (2026-12-17). No template
         drew the FAB (`staff-dashboard.spec.ts` asserts that it is absent), so
-        its rules went with the schedule's other dead CSS; a FAB that returns
-        is written on the motion tokens.
+        its rules were ruled dead and went with the rest of the dead feature
+        CSS listed after PR #230; a FAB that returns is written on the motion
+        tokens.
     - **Named as not owed, each with its reason:**
       - The three exceptions above.
       - The loops: `ui-progress-view`'s spin, `ui-progress-disc`'s turning ring
@@ -5830,7 +5832,7 @@ list-group segment's press, moves in PR 7.
   - The names that stay are the ones the house rule keeps, by kind: icon-only
     controls (the call and directions links in each row and in the shop
     sheet's bar, and the map pins, named by their place since the landing's
-    maps became `ui-map` (R20), the section's a button and the sheet's a
+    maps became `ui-map`, the section's a button and the sheet's a
     picture); groups (the two maps); and images and regions (the galleries
     and the
     sections).
@@ -5839,7 +5841,7 @@ list-group segment's press, moves in PR 7.
     because it is the last member of `landing.barbers`.
     `landing.location.bookAt` (line 792) goes on its own.
     `landing.location.exploreLocation` stayed, until the pins became
-    `ui-map`'s, named by their place (R20).
+    `ui-map`'s, named by their place.
   - `test-i18n.providers.ts`, which mirrors bg.json's `landing` namespace: its
     `barbers` and `location` blocks each gain `book: 'Запази час'` (bg.json
     lines 743 and 793), so the specs read the printed words instead of the raw
@@ -6246,11 +6248,11 @@ so this pull request starts from a `main` that holds PR 6.
     `button/button.css`, `chip/chip.css`, `person-tile/person-tile.css`,
     `switch/switch.css`, `map/map.css` (Modify)
   - `libs/features/marketing/landing/src/lib/pages/home/locations/locations-map.css`
-    (Modify; deleted since, when the landing's maps became `ui-map`, R20)
+    (Modify; deleted since, when the landing's maps became `ui-map`)
   - `libs/features/shared/visits/src/lib/visits-browser/visit-pills.css`
     (Modify)
   - `libs/features/staff/dashboard/src/lib/shared/staff-cluster.css` (Modify;
-    deleted since: the toolbar's group is `uiToolbarItemGroup`, handoff A.6)
+    deleted since: the toolbar's group is `uiToolbarItemGroup`)
   - `apps/showcase/src/app/shared/tile.ts` and `chapter-tile.ts` (Modify)
   - `libs/ui/tokens/src/lib/press-spring.spec.ts` (Create)
   - `libs/ui/tokens/project.json` and
@@ -6315,8 +6317,8 @@ so this pull request starts from a `main` that holds PR 6.
        (`.ui-switch::after`) keeps its `background-color` entry, and the
        reduced-motion block does not change.
     10. `.ui-map__pin-head` (`map.css`) and `.locations-map__pin-head`
-        (`locations-map.css`, gone since the landing's maps became `ui-map`,
-        R20): both carry `data-interactive` (`map.ts`, on a pin that is a
+        (`locations-map.css`, gone since the landing's maps became `ui-map`):
+        both carry `data-interactive` (`map.ts`, on a pin that is a
         button; the landing's own pin builder went with its sheet). Each list
         gains
         `transform var(--sys-motion-spring-snappy)` after its
@@ -6335,7 +6337,7 @@ so this pull request starts from a `main` that holds PR 6.
         `background-color var(--sys-motion-duration-regular) var(--sys-motion-ease-standard), color var(--sys-motion-duration-regular) var(--sys-motion-ease-standard), transform var(--sys-motion-spring-snappy)`.
     14. `.staff-cluster__item` (`staff-cluster.css`; both deleted since: the
         group's shape is `uiToolbarItemGroup`'s, set through the button's own
-        corner knobs, handoff A.6), the schedule toolbar's
+        corner knobs), the schedule toolbar's
         three `uiButton`s, whose own `transition` (`border-radius` alone)
         drops both the button's fill fade and its press scale today. It takes
         the button's entries back beside its corner morph, since its comment
@@ -6344,10 +6346,13 @@ so this pull request starts from a `main` that holds PR 6.
 
     These fourteen are every press scale that a `transition` carries or
     drops. A feature's own `:active` scale with no transition at all
-    (`.staff-grid__event:active`, `button.staff-grid__allday-chip:active`,
-    `.cr-account-menu__trigger:active .cr-account-menu__face`, the header
-    monogram) is a feature's press, owed under item 26 with the staff
-    dashboard and the shell. The time grid's and the timeline's drag handles
+    (`.staff-grid__event:active`, `button.staff-grid__allday-chip:active`)
+    is a feature's press, owed under item 26 with the staff dashboard. The
+    account menu's face
+    (`.cr-account-menu__trigger:active .cr-account-menu__face`) and the
+    header monogram had one too; deleted since: each presses as the
+    `ui-button` it is the face of (`uiSharedBackgroundVisibility` hidden),
+    whose press rule 4 carries. The time grid's and the timeline's drag handles
     never take a transform transition, because their transform follows the
     finger.
 
@@ -6359,7 +6364,7 @@ so this pull request starts from a `main` that holds PR 6.
     - `anatomy.ts:315`: the anatomy pin's hover emphasis, not a press; owed
       under item 26.
     - The map's edge indicators (`.ui-map__indicator`, and the landing's
-      `.locations-map__indicator` until its maps became `ui-map`, R20), also
+      `.locations-map__indicator` until its maps became `ui-map`), also
       `data-interactive`: their `transform`
       is their inline position, rewritten on every map move, and their
       comments forbid transitioning it.
