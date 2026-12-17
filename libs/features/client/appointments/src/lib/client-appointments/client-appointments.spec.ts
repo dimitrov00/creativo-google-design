@@ -1599,14 +1599,19 @@ describe('ClientAppointments', () => {
       expect(bar(host)?.getAttribute('data-toolbar-background')).toBe('scrim');
     });
 
-    it('centres the view switch as the bar’s principal item, at the small rung', async () => {
+    it('centres the view switch as the bar’s principal item, as tall as the bar’s buttons', async () => {
       const host = await render(await configure([]));
 
       const toggle = bar(host)?.querySelector(
         '.ui-toolbar__principal > ui-segmented-control',
       );
+      const book = host.querySelector('[data-testid="appointments-book-cta"]');
       expect(toggle).not.toBeNull();
-      expect(toggle?.getAttribute('data-control-size')).toBe('small');
+      // R4 revised: the bar gives its switch the rung of its buttons.
+      expect(toggle?.getAttribute('data-control-size')).toBe('regular');
+      expect(toggle?.getAttribute('data-control-size')).toBe(
+        book?.getAttribute('data-control-size'),
+      );
     });
 
     it('makes booking the bar’s primary action, which a top bar draws filled', async () => {

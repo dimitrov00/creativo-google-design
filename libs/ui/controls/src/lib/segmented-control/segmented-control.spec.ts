@@ -23,7 +23,7 @@ class HostComponent {
     { id: 'year', label: 'Year', testId: 'seg-year' },
   ];
   readonly selected = signal<string | null>('week');
-  size: 'small' | 'regular' = 'small';
+  size: 'small' | 'regular' | 'large' = 'small';
 }
 
 @Component({
@@ -145,6 +145,17 @@ describe('UiSegmentedControl', () => {
     ).toBe('regular');
   });
 
+  it('renders the large size on request', () => {
+    const large = TestBed.createComponent(HostComponent);
+    large.componentInstance.size = 'large';
+    large.detectChanges();
+    expect(
+      (large.nativeElement as HTMLElement)
+        .querySelector('ui-segmented-control')
+        ?.getAttribute('data-control-size'),
+    ).toBe('large');
+  });
+
   it('keeps the words as the accessible name of an icon-only segment, and takes a material on the host', () => {
     const icons = TestBed.createComponent(IconHostComponent);
     icons.detectChanges();
@@ -190,6 +201,9 @@ describe('segmented-control.css', () => {
     expect(
       rule(".ui-segmented-control[data-control-size='regular']"),
     ).toContain('--ui-segmented-size: var(--control-size-regular);');
+    expect(rule(".ui-segmented-control[data-control-size='large']")).toContain(
+      '--ui-segmented-size: var(--control-size-large);',
+    );
   });
 
   it('frosts its track from a bar, at no specificity', () => {

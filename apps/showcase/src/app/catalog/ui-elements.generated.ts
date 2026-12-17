@@ -3829,7 +3829,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: '',
         default: 'undefined',
         required: false,
-        doc: '`small` is the 36px control, `regular` the 44px one. Unset, the rung where it stands asks for (`segmented-control.context.ts`): `small` everywhere it is drawn, a bar included (≙ `UISegmentedControl` in a navigation bar).',
+        doc: "`small` is the 36px control, `regular` the 44px one, `large` the 52px one (≙ `.controlSize(_:)`). Unset, the rung where it stands asks for (`segmented-control.context.ts`): in a bar the bar's rung, as tall as the buttons beside it (≙ iOS 26, a segmented `Picker` in a `ToolbarItem`; R4 revised), `small` everywhere else.",
       },
       {
         name: 'uiPicked',
