@@ -64,9 +64,10 @@
     <input uiTextField placeholder="Your name" tabindex="-1" />
     } @case ('text-editor') {
     <ui-text-editor
-      [uiMarkdown]="editorMarkdown"
-      [uiWords]="editor.words"
-      [uiLabel]="editor.label"
+      data-sc-verbatim
+      [uiMarkdown]="editorMarkdown()"
+      [uiWords]="editor().words"
+      [uiLabel]="editor().label"
     />
     } @case ('form') {
     <form uiForm class="sc-thumb__form">
@@ -310,7 +311,11 @@
     } @case ('marked-text') {
     <span uiText uiFont="title3"><ui-marked-text [uiRuns]="runs" /></span>
     } @case ('rich-text') {
-    <ui-rich-text [uiBlocks]="richBlocks" [uiHeadingLevel]="3" />
+    <ui-rich-text
+      data-sc-verbatim
+      [uiBlocks]="richBlocks()"
+      [uiHeadingLevel]="3"
+    />
     } @case ('line-limit') {
     <span uiText uiFont="body" uiLineLimit="2"
       >Free beard shaping with a hot towel</span

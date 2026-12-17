@@ -516,24 +516,24 @@
       knobs the context sheet sets on the row.
     </ng-container>
     <ui-stack uiSpacing="regular">
-      <sc-figures>
+      <sc-figures class="list-row__places">
         <sc-figure scCaption="Content" scCode="no container">
-          <ui-list-row>Подстригване</ui-list-row>
+          <ui-list-row class="list-row__place">Подстригване</ui-list-row>
         </sc-figure>
         <sc-figure scCaption="Card" scCode='ui-card uiPadding="none"'>
-          <ui-card uiPadding="none">
+          <ui-card class="list-row__place" uiPadding="none">
             <ui-list-row>Подстригване</ui-list-row>
             <ui-list-row uiVariant="neutral">Брада</ui-list-row>
           </ui-card>
         </sc-figure>
         <sc-figure scCaption="List" scCode="ui-list-group">
-          <ui-list-group>
+          <ui-list-group class="list-row__place">
             <ui-list-row>Подстригване</ui-list-row>
             <ui-list-row [uiSelected]="true">Брада</ui-list-row>
           </ui-list-group>
         </sc-figure>
         <sc-figure scCaption="Form" scCode="form[uiForm]">
-          <form uiForm>
+          <form uiForm class="list-row__place list-row__form">
             <ui-list-row>
               Бръснар
               <span uiTrailing>Иван</span>
