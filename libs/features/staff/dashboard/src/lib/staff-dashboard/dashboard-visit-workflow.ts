@@ -386,8 +386,10 @@ export function createDashboardVisitWorkflow(deps: DashboardVisitWorkflowDeps) {
     return row === null ? null : editorVmOfRow(row);
   });
 
+  /** The chair's menu on the day the open visit is drafted for. */
   function offersOn(barberId: BarberId): readonly VisitEditorServiceOption[] {
-    return serviceOptionsOf(deps.catalog.allServiceVms(), barberId, {
+    const day = visitDraftDay() ?? createDraftDay() ?? deps.store.dayKey();
+    return serviceOptionsOf(deps.catalog.allServiceVms(), barberId, day, {
       ...deps.catalogNames,
       price: (money) => deps.content.price(money),
     });

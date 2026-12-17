@@ -19,6 +19,7 @@ export * from './deliver-notice.pipeline';
 export * from './device-push.pipeline';
 export * from './edit-appointment.pipeline';
 export * from './edit-catalog.pipeline';
+export * from './fold-service-changes.pipeline';
 export * from './erase-client.pipeline';
 export * from './end-impersonation.pipeline';
 export * from './ensure-session-ready.pipeline';

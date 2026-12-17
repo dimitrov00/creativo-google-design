@@ -14,9 +14,10 @@ import {
   ServicePhotoId,
   ServiceVariantId,
 } from '@core/primitives';
+import { localDate } from '@core/testing';
 
 describe('CatalogErrorCode', () => {
-  it('keeps the 43 catalog codes, SCREAMING with the CATALOG_ prefix (flatten-spec §4.2; Phase 4a adds the zone refusal; OR-22 drops the two with no producer; the catalogue editor adds seven, its covers two, its variants two and its gallery eight)', () => {
+  it('keeps the 44 catalog codes, SCREAMING with the CATALOG_ prefix (flatten-spec §4.2; Phase 4a adds the zone refusal; OR-22 drops the two with no producer; the catalogue editor adds seven, its covers two, its variants two, its gallery eight and its scheduled changes one)', () => {
     expect(Object.values(CatalogErrorCode).sort()).toEqual(
       [
         'CATALOG_ID_EMPTY',
@@ -62,6 +63,7 @@ describe('CatalogErrorCode', () => {
         'CATALOG_SERVICE_PHOTO_VISIT_PHOTO_NOT_FOUND',
         'CATALOG_SERVICE_PHOTO_VISIT_MISMATCH',
         'CATALOG_SERVICE_PHOTO_NO_CLIENT',
+        'CATALOG_SCHEDULE_NOT_AFTER_TODAY',
       ].sort(),
     );
   });
@@ -305,6 +307,17 @@ describe('CatalogError factories', () => {
       [
         CatalogError.servicePhotoNoClient(),
         { errorCode: 'CATALOG_SERVICE_PHOTO_NO_CLIENT' },
+      ],
+      [
+        CatalogError.scheduleNotAfterToday(
+          localDate('2027-03-01'),
+          localDate('2027-03-01'),
+        ),
+        {
+          errorCode: 'CATALOG_SCHEDULE_NOT_AFTER_TODAY',
+          fromLocalDate: '2027-03-01',
+          shopLocalDate: '2027-03-01',
+        },
       ],
     ];
     expect(cases).toHaveLength(Object.keys(CatalogErrorCode).length);

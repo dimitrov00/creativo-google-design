@@ -25,6 +25,7 @@ import {
 } from '@core/primitives';
 import {
   FIXTURE_NOW_UTC_MS,
+  FIXTURE_TIME_ZONE,
   memoryCatalogEditorReadPorts,
   memoryCatalogReadPorts,
   memoryIdPorts,
@@ -39,10 +40,12 @@ import {
   CATALOG_EDIT_PORTS,
   CATALOG_EDITOR_READ_PORTS,
   CATALOG_PORTS,
+  CLOCK_PORTS,
   ID_PORTS,
   MEDIA_RESOLVE_PORTS,
   SERVICE_GALLERY_EDIT_PORTS,
   SERVICE_GALLERY_STAFF_READ_PORTS,
+  ShopZoneService,
   STAGED_UPLOAD_PORTS,
 } from '@creativo/infrastructure/port-tokens';
 import { AdminServicesStore } from './admin-services.store';
@@ -139,6 +142,14 @@ function storeOver(
       { provide: CATALOG_PORTS, useValue: memoryCatalogReadPorts() },
       { provide: CATALOG_EDIT_PORTS, useValue: { editCatalog: vi.fn() } },
       { provide: ID_PORTS, useValue: memoryIdPorts('operation-0123456789') },
+      {
+        provide: CLOCK_PORTS,
+        useValue: { nowUtcMs: () => FIXTURE_NOW_UTC_MS },
+      },
+      {
+        provide: ShopZoneService,
+        useValue: { defaultZone: () => signal(FIXTURE_TIME_ZONE) },
+      },
       {
         provide: MEDIA_RESOLVE_PORTS,
         useValue: memoryMediaResolvePorts({ forbidden: [WAITING_PATH] }),

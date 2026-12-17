@@ -112,6 +112,17 @@ describe('decodeEditCatalog', () => {
       },
     ],
     [{ catalogEdit: 'REMOVE_SERVICE_COVER', serviceId: 'svc-cut' }],
+    [{ catalogEdit: 'SAVE_SERVICE_DRAFT', serviceId: 'svc-cut', ...DRAFT }],
+    [{ catalogEdit: 'DISCARD_SERVICE_DRAFT', serviceId: 'svc-cut' }],
+    [
+      {
+        catalogEdit: 'SCHEDULE_SERVICE_CHANGE',
+        serviceId: 'svc-cut',
+        ...DRAFT,
+        fromLocalDate: '2027-03-01',
+      },
+    ],
+    [{ catalogEdit: 'CANCEL_SERVICE_CHANGE', serviceId: 'svc-cut' }],
   ])('reads %o beside the verified caller', (sent) => {
     expect(decodeEditCatalog(callable({ ...sent, operationId: OP }))).toEqual({
       ok: true,
@@ -132,6 +143,16 @@ describe('decodeEditCatalog', () => {
 
   it.each([
     [{ catalogEdit: 'DELETE_SERVICE', operationId: OP }, 'catalogEdit'],
+    [
+      {
+        catalogEdit: 'SCHEDULE_SERVICE_CHANGE',
+        serviceId: 'svc-cut',
+        ...DRAFT,
+        fromLocalDate: '2027-02-30',
+        operationId: OP,
+      },
+      'fromLocalDate',
+    ],
     [
       { catalogEdit: 'REMOVE_CATEGORY', serviceCategoryId: 'hair' },
       'operationId',

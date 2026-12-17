@@ -6,8 +6,14 @@ import {
   Money,
 } from '@core/components';
 import type { Service } from '@core/entities';
-import type { CartLineId, SeatKeyText, ServiceId } from '@core/primitives';
+import type {
+  CartLineId,
+  LocalDate,
+  SeatKeyText,
+  ServiceId,
+} from '@core/primitives';
 import { OfferingPriceSystem } from './offering-price.system';
+import { ServiceScheduleSystem } from './service-schedule.system';
 
 /** One seat's subtotal on the review — `null` when its lines span two currencies. */
 export type SeatSubtotal = {
@@ -41,11 +47,16 @@ function serviceOf(
   return null;
 }
 
-/** The price the server will charge for this assignment, or `null` when its line or service is gone. */
+/**
+ * The price the server will charge for this assignment on the visit's day
+ * (`ServiceScheduleSystem.asOf`: a change scheduled from it on is the
+ * price), or `null` when its line or service is gone.
+ */
 function priceOf(
   assignment: SeatAssignment,
   cart: BookingCart,
   services: readonly Service[],
+  localDate: LocalDate,
 ): { readonly seatKey: SeatKeyText; readonly price: Money } | null {
   const found = lineOf(cart, assignment.lineId);
   if (found === null) return null;
@@ -54,7 +65,7 @@ function priceOf(
   return {
     seatKey: found.seatKey,
     price: OfferingPriceSystem.price(
-      service,
+      ServiceScheduleSystem.asOf(service, localDate),
       assignment.barberId,
       found.line.variantId,
     ),
@@ -65,8 +76,10 @@ function priceOf(
  * BookingTotalSystem — what the review says it comes to
  * (`booking-review-step.ts:470-530,631-662`): each line priced at
  * `termsFor(the barber who actually got it)` — the same resolution the server
- * will redo, so the total and its parts cannot disagree and a summary never
- * quotes the catalogue base while the server charges the barber's rate.
+ * will redo, on the visit's day `localDate`, so the total and its parts
+ * cannot disagree and a summary never quotes the catalogue base while the
+ * server charges the barber's rate, nor today's price for a day a change
+ * is scheduled from.
  * Nothing is charged here (money is deferred, owner ruling 2026-07-29); the
  * `Money` returned is the arithmetic value struct (F-14), never stored.
  */
@@ -81,10 +94,16 @@ export const BookingTotalSystem = {
     assignments: readonly SeatAssignment[],
     cart: BookingCart,
     services: readonly Service[],
+    localDate: LocalDate,
   ): Money | null {
     let total: Money | null = null;
     for (let i = 0; i < assignments.length; i++) {
-      const priced = priceOf(assignments[i] as SeatAssignment, cart, services);
+      const priced = priceOf(
+        assignments[i] as SeatAssignment,
+        cart,
+        services,
+        localDate,
+      );
       if (priced === null) continue;
       if (total === null) {
         total = priced.price;
@@ -106,12 +125,18 @@ export const BookingTotalSystem = {
     assignments: readonly SeatAssignment[],
     cart: BookingCart,
     services: readonly Service[],
+    localDate: LocalDate,
   ): readonly SeatSubtotal[] {
     const seatKeys: SeatKeyText[] = [];
     const totals: (Money | null)[] = [];
     const broken: boolean[] = [];
     for (let i = 0; i < assignments.length; i++) {
-      const priced = priceOf(assignments[i] as SeatAssignment, cart, services);
+      const priced = priceOf(
+        assignments[i] as SeatAssignment,
+        cart,
+        services,
+        localDate,
+      );
       if (priced === null) continue;
       let at = seatKeys.indexOf(priced.seatKey);
       if (at < 0) {

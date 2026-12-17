@@ -57,6 +57,7 @@ const seam = vi.hoisted(() => {
     'endImpersonation',
     'eraseClient',
     'exportClientData',
+    'foldServiceChanges',
     'listTeam',
     'markArrival',
     'matchWaitlist',
@@ -398,6 +399,7 @@ const ENDPOINTS = {
   rebuildCapacityOnSettingsChange: written('settings/{docId}', true),
   sweepCapacityDaily: daily('every day 03:00'),
   closeEndedPeriodsDaily: daily('every day 02:30'),
+  foldServiceChangesDaily: daily('every day 00:05'),
   sampleBarberLeadTimeDaily: daily('every day 04:00'),
   sweepProgramImagesDaily: daily('every day 05:00'),
   requestWaitlist: tracedCallable,
@@ -1507,6 +1509,13 @@ const FLIPPED: { readonly [name: string]: Case } = {
     }),
     expected: undefined,
   },
+  foldServiceChangesDaily: {
+    pipeline: 'foldServiceChanges',
+    input: tick,
+    command: undefined,
+    answer: ok({ foldedServiceIds: [] }),
+    expected: undefined,
+  },
   sampleBarberLeadTimeDaily: {
     pipeline: 'sampleLeadTime',
     input: tick,
@@ -1942,7 +1951,7 @@ describe('main.ts — the composition root', () => {
     }
   });
 
-  it('exports exactly the 77 functions — the notices’ appointment trigger, reminder sweep and delivery, rich text’s picture upload, its three sweeps of a description’s folder and the nightly one of them all, today’s 30, Phase 4a’s three callables, pass F’s issue sink, WS-3’s thirteen governed-collection audit triggers, Phase 3’s client export and erasure pair, Phase 4’s roles change, the break pass’s two roster doors, staff analytics’ report, v2’s three day-writer triggers and its goal, team onboarding’s four barber-record callables, its offerings save, its day-exceptions save and the Team page’s read, staff permissions’ save, the barber’s photo, and the daily close of ended working periods', () => {
+  it('exports exactly the 78 functions — the notices’ appointment trigger, reminder sweep and delivery, rich text’s picture upload, its three sweeps of a description’s folder and the nightly one of them all, today’s 30, Phase 4a’s three callables, pass F’s issue sink, WS-3’s thirteen governed-collection audit triggers, Phase 3’s client export and erasure pair, Phase 4’s roles change, the break pass’s two roster doors, staff analytics’ report, v2’s three day-writer triggers and its goal, team onboarding’s four barber-record callables, its offerings save, its day-exceptions save and the Team page’s read, staff permissions’ save, the barber’s photo, the daily close of ended working periods, and the daily fold of services’ scheduled changes', () => {
     expect([...exported.keys()].sort()).toEqual([...EXPORTS]);
   });
 
@@ -1988,7 +1997,7 @@ describe('main.ts — the composition root', () => {
 
   it('covers every export with a pipeline case — no export runs a Phase 3a handler', () => {
     expect(FLIPPED_EXPORTS).toEqual([...EXPORTS]);
-    expect(FLIPPED_EXPORTS).toHaveLength(80);
+    expect(FLIPPED_EXPORTS).toHaveLength(81);
   });
 
   describe('flips 1–3, Phase 4a and pass F — every export runs exactly its own pipeline', () => {

@@ -8,6 +8,7 @@ import {
   cancelWaitlist as cancelWaitlistPipeline,
   closeEndedPeriods,
   continueAnalyticsRecompute,
+  foldServiceChanges,
   continuePolicyRecompute,
   matchWaitlist,
   projectClientStats,
@@ -215,6 +216,21 @@ export function createProjectionsAndWaitlistEndpoints() {
   );
 
   /**
+   * 00:05 — just past midnight on the schedules' clock: every service's
+   * scheduled change whose day has come on every shop's clock is folded
+   * into its own fields, with one row each (`docs/designs/catalogue-editor.md`
+   * «Drafts and scheduled changes»). Prices never wait for it — booking
+   * reads a scheduled change on its day — so the catalogue's own card is
+   * what it moves. A second run, or a retry, finds nothing due.
+   */
+  const foldServiceChangesDaily = onSchedule(
+    { schedule: 'every day 00:05', timeZone: CRON_TIME_ZONE, retryCount: 3 },
+    async () => {
+      failOnRefusal(await foldServiceChanges(root.ports())());
+    },
+  );
+
+  /**
    * 05:00 — after the other nightly jobs: the pictures no stored
    * description names, a day old or more,
    * removed from every description's folder: those of a role, a course or an
@@ -415,6 +431,7 @@ export function createProjectionsAndWaitlistEndpoints() {
     rebuildCapacityOnSettingsChange,
     sweepCapacityDaily,
     closeEndedPeriodsDaily,
+    foldServiceChangesDaily,
     sweepProgramImagesDaily,
     sampleBarberLeadTimeDaily,
     requestWaitlist,

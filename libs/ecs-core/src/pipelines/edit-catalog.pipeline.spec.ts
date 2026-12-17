@@ -5,6 +5,7 @@ import {
   type CatalogCall,
   CatalogEdit,
   Role,
+  ServiceSchedule,
   ServiceStatus,
   StoredObjectFacts,
 } from '@core/components';
@@ -28,14 +29,18 @@ import {
   Collections,
   type Service,
   type ServiceCategory,
+  type ShopLocation,
   type User,
 } from '@core/entities';
-import { OfferingPriceSystem } from '@core/systems';
+import { CatalogEditSystem, OfferingPriceSystem } from '@core/systems';
 import type { CommitPlan } from '@core/ports';
 import {
   auditRowsOf,
   bodyOf,
   FIXTURE_NOW_UTC_MS,
+  FIXTURE_TODAY,
+  localDate,
+  locationFixture,
   memoryStore,
   memoryTxPorts,
   registeredUserFixture,
@@ -93,6 +98,8 @@ const coverAt = (path: string, mediaId: string) => ({
 
 type RigOptions = {
   readonly service?: Service;
+  /** The shops stored — their zones say what day it is at each. */
+  readonly locations?: readonly ShopLocation[];
   /** The objects in Storage, by path; the staged JPEG unless told. */
   readonly objects?: Readonly<Record<string, StoredObjectFacts>>;
   /** The paths whose copy or delete fails. */
@@ -115,6 +122,10 @@ function rig(caller: User | null = STORED_OWNER, options: RigOptions = {}) {
         options.service ?? serviceFixture({ id: CUT, categoryId: HAIR }),
       ),
     },
+    ...(options.locations ?? []).map((location) => ({
+      path: [Collections.Locations, location.id],
+      body: bodyOf(location),
+    })),
   ]);
   const objects = new Map<string, StoredObjectFacts>(
     Object.entries(options.objects ?? { [STAGED]: JPEG }),
@@ -232,6 +243,102 @@ describe('editCatalog', () => {
       sortOrder: 1,
     });
     expect(auditRowsOf(tx.plans)).toHaveLength(1);
+  });
+
+  describe('drafts and scheduled changes', () => {
+    const stored = serviceFixture({ id: CUT, categoryId: HAIR });
+    const repriced = {
+      ...CatalogEditSystem.draftOf(stored),
+      priceCents: stored.priceCents + 700,
+    };
+    const FIRST = localDate('2026-10-01');
+
+    it('a saved draft is its own document; saving the sheet now publishes it in the same commit', async () => {
+      const { store, tx, run } = rig();
+      unwrapOk(
+        await run(
+          call({
+            catalogEdit: CatalogEdit.SaveServiceDraft,
+            serviceId: CUT,
+            ...repriced,
+          }),
+        ),
+      );
+      expect(store.get(`${Collections.ServiceDrafts}/${CUT}`)).toMatchObject({
+        priceCents: repriced.priceCents,
+        draftedByUserId: OWNER,
+        draftedAtUtcMs: FIXTURE_NOW_UTC_MS,
+      });
+      // The client's catalogue is untouched until the draft is published.
+      expect(store.get(`${Collections.Services}/${CUT}`)).toMatchObject({
+        priceCents: stored.priceCents,
+      });
+      unwrapOk(
+        await run(
+          call(
+            {
+              catalogEdit: CatalogEdit.ChangeService,
+              serviceId: CUT,
+              ...repriced,
+            },
+            { operationId: OperationId.of('op-catalog-0002') },
+          ),
+        ),
+      );
+      expect(store.get(`${Collections.ServiceDrafts}/${CUT}`)).toBeUndefined();
+      expect(store.get(`${Collections.Services}/${CUT}`)).toMatchObject({
+        priceCents: repriced.priceCents,
+      });
+      expect(auditRowsOf(tx.plans).map((row) => row.auditAction)).toEqual([
+        'CATALOG_SERVICE_DRAFT_SAVED',
+        'CATALOG_SERVICE_CHANGED',
+        'CATALOG_SERVICE_DRAFT_DISCARDED',
+      ]);
+    });
+
+    it('schedules a change after today on the shop’s own clock; today itself is refused, committing nothing', async () => {
+      const { store, tx, run } = rig(STORED_OWNER, {
+        locations: [locationFixture()],
+      });
+      const schedule = (fromLocalDate: typeof FIRST) =>
+        call({
+          catalogEdit: CatalogEdit.ScheduleServiceChange,
+          serviceId: CUT,
+          ...repriced,
+          fromLocalDate,
+        });
+      expect(unwrapErr(await run(schedule(FIXTURE_TODAY)))).toEqual({
+        errorCode: CatalogErrorCode.ScheduleNotAfterToday,
+        fromLocalDate: FIXTURE_TODAY,
+        shopLocalDate: FIXTURE_TODAY,
+      });
+      expect(tx.plans.flat()).toEqual([]);
+      unwrapOk(await run(schedule(FIRST)));
+      expect(store.get(`${Collections.Services}/${CUT}`)).toMatchObject({
+        priceCents: stored.priceCents,
+        ...ServiceSchedule.of(
+          FIRST,
+          unwrapOk(CatalogEditSystem.serviceFields(repriced, [HAIR_CATEGORY])),
+        ),
+        writeOperationId: OP,
+      });
+    });
+
+    it('with no shop stored, no day is after today: refused', async () => {
+      const { run } = rig();
+      expect(
+        unwrapErr(
+          await run(
+            call({
+              catalogEdit: CatalogEdit.ScheduleServiceChange,
+              serviceId: CUT,
+              ...repriced,
+              fromLocalDate: FIRST,
+            }),
+          ),
+        ),
+      ).toMatchObject({ shopLocalDate: null });
+    });
   });
 
   it('a refusal of the system commits nothing', async () => {

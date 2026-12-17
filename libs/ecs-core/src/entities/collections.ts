@@ -64,6 +64,13 @@ export const Collections = {
    * consent trigger, read by anyone when `PUBLISHED` and by staff always.
    */
   ServicePhotos: 'servicePhotos',
+  /**
+   * `ServiceDraftRecord`, keyed by its service's `ServiceId` — at most one
+   * private draft per service (`docs/designs/catalogue-editor.md` «Drafts
+   * and scheduled changes»); written by `editCatalog` only, read by staff
+   * who keep the catalogue, never by a client.
+   */
+  ServiceDrafts: 'serviceDrafts',
   Barbers: 'barbers',
   Locations: 'locations',
   /**

@@ -38,6 +38,7 @@ describe('LogEvent', () => {
       CatalogGalleryCleanupFailed: 'catalog.gallery_cleanup_failed',
       CatalogGalleryConsentSynced: 'catalog.gallery_consent_synced',
       CatalogGallerySourceMissing: 'catalog.gallery_source_missing',
+      CatalogServiceChangesFolded: 'catalog.service_changes_folded',
       ClientIssueBatchRefused: 'client issue batch refused',
       DocumentDropped: 'malformed document dropped',
       DocumentRefused: 'malformed document refused',

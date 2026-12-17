@@ -28,22 +28,26 @@ and the callable all ask the same set.
 
 `editCatalog` takes one act per call (`CatalogEdit`, `catalog-call.data.ts`):
 
-| Act                    | What it does                                                                                          |
-| ---------------------- | ----------------------------------------------------------------------------------------------------- |
-| `ADD_CATEGORY`         | A new category, named in every language, placed last.                                                 |
-| `RENAME_CATEGORY`      | A category's name.                                                                                    |
-| `REMOVE_CATEGORY`      | Deletes an empty category. Refused while any service sits in it, an archived one included.            |
-| `ORDER_CATEGORIES`     | The categories' order.                                                                                |
-| `ADD_SERVICE`          | A new single service: name, description, category, price, duration, preparation, clean-up.            |
-| `CHANGE_SERVICE`       | The same fields of a stored service. Everything else on it (offerings, variants, cover) is untouched. |
-| `SET_SERVICE_STATUS`   | Archives a service (it leaves the booking page; its visits stay) or puts it back.                     |
-| `ORDER_SERVICES`       | One category's services in a new order.                                                               |
-| `SET_SERVICE_COVER`    | Names a picture the caller staged as the service's cover, replacing any it had.                       |
-| `REMOVE_SERVICE_COVER` | Clears the cover: the booking page draws the service's placeholder again.                             |
-| `ADD_VARIANT`          | A new variant of a stored service, named in every language, with its own terms, placed last.          |
-| `CHANGE_VARIANT`       | A variant's name and its own terms. Barbers' own prices for it are untouched.                         |
-| `REMOVE_VARIANT`       | Takes a variant off a service, and every barber's own price for it with it (see «Variants» below).    |
-| `ORDER_VARIANTS`       | A service's variants in a new order.                                                                  |
+| Act                       | What it does                                                                                          |
+| ------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `ADD_CATEGORY`            | A new category, named in every language, placed last.                                                 |
+| `RENAME_CATEGORY`         | A category's name.                                                                                    |
+| `REMOVE_CATEGORY`         | Deletes an empty category. Refused while any service sits in it, an archived one included.            |
+| `ORDER_CATEGORIES`        | The categories' order.                                                                                |
+| `ADD_SERVICE`             | A new single service: name, description, category, price, duration, preparation, clean-up.            |
+| `CHANGE_SERVICE`          | The same fields of a stored service. Everything else on it (offerings, variants, cover) is untouched. |
+| `SET_SERVICE_STATUS`      | Archives a service (it leaves the booking page; its visits stay) or puts it back.                     |
+| `ORDER_SERVICES`          | One category's services in a new order.                                                               |
+| `SET_SERVICE_COVER`       | Names a picture the caller staged as the service's cover, replacing any it had.                       |
+| `REMOVE_SERVICE_COVER`    | Clears the cover: the booking page draws the service's placeholder again.                             |
+| `ADD_VARIANT`             | A new variant of a stored service, named in every language, with its own terms, placed last.          |
+| `CHANGE_VARIANT`          | A variant's name and its own terms. Barbers' own prices for it are untouched.                         |
+| `REMOVE_VARIANT`          | Takes a variant off a service, and every barber's own price for it with it (see «Variants» below).    |
+| `ORDER_VARIANTS`          | A service's variants in a new order.                                                                  |
+| `SAVE_SERVICE_DRAFT`      | Keeps a stored service's own fields as its private draft (`serviceDrafts/{id}`), replacing any.       |
+| `DISCARD_SERVICE_DRAFT`   | Throws the draft away. Nothing to discard writes nothing.                                             |
+| `SCHEDULE_SERVICE_CHANGE` | Sets the service's own fields to take effect from a later shop day, replacing any change scheduled.   |
+| `CANCEL_SERVICE_CHANGE`   | Calls a scheduled change off before its day.                                                          |
 
 ## Decisions
 
@@ -326,6 +330,85 @@ or not measured), and, for a visit's photo,
 service, or none of the barber's own) and
 `CATALOG_SERVICE_PHOTO_NO_CLIENT` (nobody to agree to it).
 
+### Drafts and scheduled changes (2026-12-17)
+
+Owner ruling «Drafts and a start date» (2026-12-17): the owner or a
+content editor can keep changes to a service as a **private draft**, and
+can give a **day the changes take effect**. Visits booked before keep
+their price. Visits on or after that day use the new terms, including
+visits booked today for a later day. Clients see the change only from
+then.
+
+**What it covers.** The fields the service sheet edits, together
+(`ServiceFields`): the name and description, the category, and the five
+terms (price, currency, duration, preparation, clean-up). A service's
+variants and barbers' own prices are not drafted or scheduled; each still
+changes at once from its own sheet or the team member's page. While a
+barber performs the service at their own price, clients are quoted that
+price, so a scheduled price reaches only the barbers who have none
+(`CatalogPricingSystem.quotesOwnTerms`). The schedule sheet says which.
+
+**The draft** is a top-level document, `serviceDrafts/{serviceId}`: at
+most one per service, its body the draft fields flat plus
+`draftedByUserId` and `draftedAtUtcMs` (`ServiceDraftRecord`). Only the
+callable writes it; only the catalogue staff (`isCatalogManager()`) read
+it, so a client never sees one. «Запази» on a drafted service publishes it:
+`CHANGE_SERVICE` removes the draft in the same commit, as does
+`SCHEDULE_SERVICE_CHANGE`. Each act that writes or removes a draft leaves
+its own audit row (`CATALOG_SERVICE_DRAFT_SAVED` / `_DISCARDED`).
+
+**The scheduled change** lives on the service document itself, as a flat
+slice of nine root fields (`ServiceSchedule`): `scheduledFromLocalDate`
+and `scheduledName`, `scheduledDescription`, `scheduledCategoryId`,
+`scheduledPriceCents`, `scheduledCurrency`, `scheduledDurationMinutes`,
+`scheduledSetupMinutes`, `scheduledCleanupMinutes`. All are `null`
+together or set together; `ServiceSchedule.changeOf` is the one guard, and
+it reads a partial or absent slice as nothing scheduled. One change at a
+time: scheduling again replaces it. None of these fields is queried, so
+each has its single-field index turned off (`firestore.indexes.json`).
+
+**The day must be after today on every shop's wall clock**
+(`ServiceScheduleSystem.startsAfterToday`, refused as
+`CATALOG_SCHEDULE_NOT_AFTER_TODAY`). A change for today is a save. With
+shops in more than one zone, the latest shop's today counts, so no shop
+has already reached the day when it is set. The sheet's month offers
+nothing before the day after the default shop's today
+(`earliestStart`); the server asks again with every shop.
+
+**Booking reads the service as of the visit's day**
+(`ServiceScheduleSystem.asOf(service, localDate)`): the stored fields
+before the change's day, the change's fields on and after it. It is the
+one projection every price and duration is read through: the server's
+booking decision (`booking-decision.system.ts`), the browser cart and
+its total (`booking-cart.system.ts`, `booking-total.system.ts`, the review
+step), the waitlist match and the staff visit editor's catalogue price
+(`staff-day-chrome.presenter.ts`). A visit already booked keeps the price
+stored on its seat: moving it carries the seat as sold, and only a new
+line is priced as of its day.
+
+**The fold.** `foldServiceChangesDaily` runs at 00:05 in the cron zone
+(`foldServiceChanges`, `fold-service-changes.pipeline.ts`). Each service
+whose change is due is rewritten to what `asOf` answers on its day: the
+changed own fields at the root, the slice emptied, stamped with the run's
+operation and one `CATALOG_SERVICE_CHANGED` audit row credited to the
+scheduled job. The write plan is `ServiceFoldSystem.foldPlan`, a pure
+system. A change is due only once **every** shop's today has reached its
+day (`isDue`, the earliest shop's today): a shop whose clock is behind
+keeps pricing by `asOf` until then. Booking never waits for the fold,
+because `asOf` already prices by the visit's day. The fold only moves the
+stored fields, so the booking page's catalogue card, which shows the
+stored terms, shows the new ones from the first run after the day.
+
+**The screens.** The service sheet keeps one primary answer, «Запази»,
+which saves now. Beside it, on a stored service, a secondary button opens
+a menu with the two ways to save for later: «Запази като чернова» and
+«Насрочи…». «Насрочи…» stacks a short sheet over the service sheet, with
+one date row («От дата») and «Насрочи». A service with a draft opens on
+the draft under a notice that offers «Откажи черновата». A service with a
+change scheduled says from when and what («От 1 март: 32,00 €»), with
+«Откажи промяната». The services list marks either quietly under the
+name («Чернова», «Промяна от 1 март»).
+
 ## Refusals
 
 Each is worded as `errors.<code>` in both languages:
@@ -346,6 +429,7 @@ Each is worded as `errors.<code>` in both languages:
 | `CATALOG_CATEGORY_IN_USE`              | `failed-precondition` | A category still holds services.                                                     |
 | `CATALOG_SERVICE_COVER_MISSING`        | `failed-precondition` | The staged picture is not there (never uploaded, or already used).                   |
 | `CATALOG_SERVICE_COVER_INVALID`        | `invalid-argument`    | The picture is not a JPEG, PNG or WebP of at most 5 MB, or could not be measured.    |
+| `CATALOG_SCHEDULE_NOT_AFTER_TODAY`     | `invalid-argument`    | A change is scheduled for a day some shop has already reached.                       |
 
 ## Where it lives
 
@@ -359,9 +443,16 @@ Each is worded as `errors.<code>` in both languages:
   `wire/catalog.wire.ts`, App Check standard, read-as closed. It runs on
   the photo ports (`root.photo`), which add Storage's stat, copy and delete.
 - **Web:** `libs/features/admin/services` (page, service sheet, category
-  sheet, store, presenter). It reads every service, archived ones included,
-  through `CATALOG_EDITOR_READ_PORTS.observeEveryService`, and categories
-  through `CATALOG_PORTS`.
+  sheet, schedule sheet, store, presenters). It reads every service,
+  archived ones included, through
+  `CATALOG_EDITOR_READ_PORTS.observeEveryService`, every draft through
+  `observeServiceDrafts`, and categories through `CATALOG_PORTS`.
+- **Drafts and scheduled changes:** `service-schedule.data.ts` (the slice),
+  `service-draft-record.entity.ts`, `service-fields.system.ts` (the one
+  comparison), `service-schedule.system.ts` (`asOf` and the day rules),
+  `service-fold.system.ts` (the fold's write plan, apart so the browser's
+  booking never carries the audit planner), `fold-service-changes.pipeline.ts` and
+  `foldServiceChangesDaily` (`projections-and-waitlist.endpoints.ts`).
 - **Showcase:** `/screens/services`, with saves run through the same
   pipeline over the in-memory shop. Its Storage is the tab's own
   (`shop-bucket.ts`: data URLs in `sessionStorage`), so a cover set on the

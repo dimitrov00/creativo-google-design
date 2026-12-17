@@ -474,12 +474,26 @@ function withCovers(
   });
 }
 
-/** The fields every seeded service shares — no writing call: the seed is no callable's write. */
+/**
+ * The fields every seeded service shares — no writing call: the seed is no
+ * callable's write; and nothing scheduled (`ServiceSchedule`, all nine
+ * `scheduled*` fields `null` together): a change for a later day is set
+ * from the Services page, and a seeded date would only age into the past.
+ */
 const LISTED = {
   categoryId: CATEGORY.id,
   locationIds: [],
   upsellOnly: false,
   serviceStatus: ServiceStatus.Active,
+  scheduledFromLocalDate: null,
+  scheduledName: null,
+  scheduledDescription: null,
+  scheduledCategoryId: null,
+  scheduledPriceCents: null,
+  scheduledCurrency: null,
+  scheduledDurationMinutes: null,
+  scheduledSetupMinutes: null,
+  scheduledCleanupMinutes: null,
   writeOperationId: null,
 } as const;
 

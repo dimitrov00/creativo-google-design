@@ -7,6 +7,7 @@ import type {
   Barber,
   ServiceCategory,
   Service,
+  ServiceDraftRecord,
   ShopLocation,
 } from '@core/entities';
 
@@ -61,6 +62,16 @@ export type LoadBarbers = (
  */
 export type ObserveEveryService = () => Observable<
   Result<readonly Service[], RepositoryError>
+>;
+
+/**
+ * Every saved draft of a service (`serviceDrafts/{serviceId}`, at most one
+ * per service) — the catalogue editor's private drafts («Drafts and
+ * scheduled changes»). Staff who write the catalogue only: clients never
+ * read a draft.
+ */
+export type ObserveServiceDrafts = () => Observable<
+  Result<readonly ServiceDraftRecord[], RepositoryError>
 >;
 
 /**
@@ -142,9 +153,10 @@ export type CatalogReadPorts = {
   readonly observeLocations: ObserveLocations;
 };
 
-/** Every service, live, archived ones too — the catalogue editor's list. */
+/** Every service, live, archived ones too, and their saved drafts — the catalogue editor's list. */
 export type CatalogEditorReadPorts = {
   readonly observeEveryService: ObserveEveryService;
+  readonly observeServiceDrafts: ObserveServiceDrafts;
 };
 
 /** The catalogue editor's one write — bound to the callable client. */

@@ -64,6 +64,8 @@ export const LogEvent = {
   CatalogGalleryConsentSynced: 'catalog.gallery_consent_synced',
   /** A waiting gallery photo could not be published: the visit picture it was taken from is gone. Ids only. */
   CatalogGallerySourceMissing: 'catalog.gallery_source_missing',
+  /** The daily fold wrote services' scheduled changes into their own fields: ids only. */
+  CatalogServiceChangesFolded: 'catalog.service_changes_folded',
   ClientIssueBatchRefused: 'client issue batch refused',
   DocumentDropped: 'malformed document dropped',
   DocumentRefused: 'malformed document refused',

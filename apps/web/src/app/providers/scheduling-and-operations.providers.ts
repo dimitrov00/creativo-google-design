@@ -165,6 +165,7 @@ export function provideSchedulingAndOperationsPorts(): (
         m.firestore.catalogEditorReadPorts(inj.get(FIREBASE_FIRESTORE)),
       methods: {
         observeEveryService: LazyMethod.Observable,
+        observeServiceDrafts: LazyMethod.Observable,
       },
       onLoadError: dataUnavailable,
     }),

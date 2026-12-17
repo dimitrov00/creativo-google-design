@@ -218,7 +218,11 @@ export const AuditAction = {
   CatalogCategoryRemoved: 'CATALOG_CATEGORY_REMOVED',
   /** A service added. */
   CatalogServiceAdded: 'CATALOG_SERVICE_ADDED',
-  /** A service's fields, status or place in the order changed. */
+  /**
+   * A service's fields, status or place in the order changed — a change
+   * scheduled for a later day or cancelled (its `scheduled*` fields), and
+   * a scheduled change folded in on its day (credited to the job).
+   */
   CatalogServiceChanged: 'CATALOG_SERVICE_CHANGED',
   /*
    * A service's gallery (`editServiceGallery`, `docs/designs/catalogue-editor.md`
@@ -240,6 +244,10 @@ export const AuditAction = {
    * recorded it, tags only.
    */
   PrivacyPhotoConsentSet: 'PRIVACY_PHOTO_CONSENT_SET',
+  /** A service's private draft saved, or replaced (`serviceDrafts/{id}`). */
+  CatalogServiceDraftSaved: 'CATALOG_SERVICE_DRAFT_SAVED',
+  /** A service's private draft discarded — by hand, or saved or scheduled away. */
+  CatalogServiceDraftDiscarded: 'CATALOG_SERVICE_DRAFT_DISCARDED',
 } as const;
 export type AuditAction = (typeof AuditAction)[keyof typeof AuditAction];
 

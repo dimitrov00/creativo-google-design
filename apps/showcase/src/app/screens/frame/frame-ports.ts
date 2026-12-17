@@ -652,7 +652,10 @@ export function framePorts(
     ),
     read(
       CATALOG_EDITOR_READ_PORTS,
-      memoryCatalogEditorReadPorts({ services: tables.services }),
+      memoryCatalogEditorReadPorts({
+        services: tables.services,
+        drafts: tables.serviceDrafts,
+      }),
     ),
     read(
       SERVICE_GALLERY_READ_PORTS,

@@ -1,5 +1,5 @@
 import {
-  type Actor,
+  Actor,
   AuditAction,
   type BarberOffering,
   type CatalogAction,
@@ -8,6 +8,8 @@ import {
   LocalizedText,
   ServiceComposition,
   type ServiceDraft,
+  type ServiceFields,
+  ServiceSchedule,
   ServiceStatus,
   ServiceTerms,
   type ServiceVariant,
@@ -19,6 +21,7 @@ import {
 import {
   AuditResourceId,
   defect,
+  type LocalDate,
   type OperationId,
   Result,
   ServiceCategoryId,
@@ -32,9 +35,12 @@ import {
   type Service,
   type ServiceCategory,
   type ServiceCover,
+  type ServiceDraftRecord,
 } from '@core/entities';
 import { AuditSystem } from './audit.system';
 import { ServiceCoverSystem } from './service-cover.system';
+import { ServiceFieldsSystem } from './service-fields.system';
+import { ServiceScheduleSystem } from './service-schedule.system';
 
 /**
  * THE CATALOGUE EDITOR (`editCatalog`, `docs/designs/catalogue-editor.md`)
@@ -60,12 +66,20 @@ import { ServiceCoverSystem } from './service-cover.system';
  * - **A cover is named after its act** (`ServiceCoverSystem`): the object
  *   under the service's folder takes the act's name, so a replay finds the
  *   cover it set and plans nothing; the pipeline moves the bytes.
+ * - **A draft and a scheduled change** («Drafts and scheduled changes»)
+ *   hold the same own fields under the same guards as a save. A draft is
+ *   its own document (`serviceDrafts/{serviceId}`, one per service); a
+ *   scheduled change is the service's `scheduled*` slice. Saving the
+ *   service now, or scheduling it, publishes the draft: the draft goes in
+ *   the same commit, with its own row.
  */
 
 /** What every act decides on: the whole stored catalogue, whatever its status. */
 export type CatalogFacts = {
   readonly services: readonly Service[];
   readonly categories: readonly ServiceCategory[];
+  /** Every saved draft — at most one per service. */
+  readonly drafts: readonly ServiceDraftRecord[];
 };
 
 /** Who makes the act, when and under which name. */
@@ -73,13 +87,12 @@ export type CatalogAct = {
   readonly operationId: OperationId;
   readonly actor: Actor;
   readonly nowUtcMs: UtcEpochMs;
-};
-
-/** A service's own fields once the editor's draft passed every guard. */
-export type ServiceFields = ServiceTerms & {
-  readonly name: LocalizedText;
-  readonly description: LocalizedText;
-  readonly categoryId: ServiceCategoryId;
+  /**
+   * Today on each shop's wall clock (Law 7: the pipeline reads it once,
+   * from the clock and each location's zone) — what a scheduled change
+   * must come after.
+   */
+  readonly shopDays: readonly LocalDate[];
 };
 
 /** A variant's own fields once the editor's draft passed every guard. */
@@ -98,18 +111,6 @@ const DESCRIPTION_MAX = 500;
 
 /** How many variants one service may declare — a choice, not a price list. */
 const VARIANTS_MAX = 10;
-
-/** The service fields `CHANGE_SERVICE` compares, ascending — what its row may name. */
-const SERVICE_FIELDS = [
-  'categoryId',
-  'cleanupMinutes',
-  'currency',
-  'description',
-  'durationMinutes',
-  'name',
-  'priceCents',
-  'setupMinutes',
-] as const;
 
 /** The first error of a guard that reports them all — the editor shows one at a time. */
 function firstOf<T, E>(result: Result<T, readonly E[]>): Result<T, E> {
@@ -227,42 +228,17 @@ function permuted<I extends string, E>(
   return Result.ok(moved);
 }
 
-/** The changed field names of a service, ascending. */
-function changedFields(
-  service: Service,
-  fields: ServiceFields,
-): readonly string[] {
-  const changed: string[] = [];
-  for (const field of SERVICE_FIELDS) {
-    const same =
-      field === 'name' || field === 'description'
-        ? LocalizedText.equals(service[field], fields[field])
-        : service[field] === fields[field];
-    if (!same) changed.push(field);
-  }
-  return changed;
-}
-
-/** The changed fields' values, read off the guarded draft. */
-function valuesOf(
-  fields: ServiceFields,
-  names: readonly string[],
-): { readonly [field: string]: unknown } {
-  const values: { [field: string]: unknown } = {};
-  for (const name of names) {
-    values[name] = fields[name as keyof ServiceFields];
-  }
-  return values;
-}
-
 /** The writes of an act plus ONE row per written document. */
+/** One audit row an act plans: its verb, the document, the fields written. */
+type ActRow = {
+  readonly action: CatalogAction;
+  readonly resourceId: AuditResourceId;
+  readonly fields: readonly string[];
+};
+
 function withRows(
   writes: readonly WriteOp[],
-  rows: readonly {
-    readonly action: CatalogAction;
-    readonly resourceId: AuditResourceId;
-    readonly fields: readonly string[];
-  }[],
+  rows: readonly ActRow[],
   act: CatalogAct,
   hash: (input: string) => string,
 ): readonly WriteOp[] {
@@ -360,9 +336,16 @@ function removeCategory(
   const category = findCategory(facts.categories, request.serviceCategoryId);
   // Already gone — this act's own replay, or another's: nothing to remove.
   if (category === null) return Result.ok([]);
+  // A service scheduled to move into it holds it too: the fold would put
+  // the service in a category that is gone.
   let held = 0;
   for (const service of facts.services) {
-    if (service.categoryId === category.id) held++;
+    if (
+      service.categoryId === category.id ||
+      service.scheduledCategoryId === category.id
+    ) {
+      held++;
+    }
   }
   if (held > 0) {
     return Result.err(CatalogError.categoryInUse(category.id, held));
@@ -441,6 +424,7 @@ function addService(
     coverMediaBlurhash: null,
     coverMediaFocalX: null,
     coverMediaFocalY: null,
+    ...ServiceSchedule.none(),
     ...WriteProvenance.of(act.operationId),
   } satisfies Omit<Service, 'id'>;
   return Result.ok(
@@ -459,20 +443,20 @@ function addService(
   );
 }
 
-function changeService(
-  request: CatalogCall.ChangeService,
-  facts: CatalogFacts,
-  act: CatalogAct,
-  hash: (input: string) => string,
-): Result<readonly WriteOp[], CatalogEditError> {
-  const service = findService(facts.services, request.serviceId);
-  if (service === null) {
-    return Result.err(CatalogError.serviceNotFound(request.serviceId));
-  }
-  const fields = CatalogEditSystem.serviceFields(request, facts.categories);
+/**
+ * A stored service's own fields from the editor's draft, through every
+ * guard: the draft's ({@link CatalogEditSystem.serviceFields}), and the
+ * one currency of its terms matrix — each offering's and each variant's
+ * price shares the service's currency, so a service that has either keeps
+ * it.
+ */
+function ownFieldsOf(
+  service: Service,
+  draft: ServiceDraft,
+  categories: readonly ServiceCategory[],
+): Result<ServiceFields, CatalogEditError> {
+  const fields = CatalogEditSystem.serviceFields(draft, categories);
   if (!fields.ok) return fields;
-  // Every price on the terms matrix — each offering's and each variant's —
-  // shares the service's currency.
   if (
     fields.value.currency !== service.currency &&
     (service.offerings.length > 0 || service.variants.length > 0)
@@ -484,26 +468,79 @@ function changeService(
       ),
     );
   }
-  const changed = changedFields(service, fields.value);
-  if (changed.length === 0) return Result.ok([]);
+  return fields;
+}
+
+function findDraft(
+  drafts: readonly ServiceDraftRecord[],
+  serviceId: ServiceId,
+): ServiceDraftRecord | null {
+  for (const draft of drafts) {
+    if (draft.id === serviceId) return draft;
+  }
+  return null;
+}
+
+/** A draft's whole stored key list — its removal's row names it. */
+const DRAFT_KEYS = [
+  ...ServiceFieldsSystem.FIELDS,
+  'draftedAtUtcMs',
+  'draftedByUserId',
+].sort();
+
+/** The draft's removal, with its row — the act published it or threw it away. */
+function draftRemoval(draft: ServiceDraftRecord): {
+  readonly write: WriteOp;
+  readonly row: ActRow;
+} {
+  return {
+    write: WriteOp.remove([Collections.ServiceDrafts, draft.id]),
+    row: {
+      action: AuditAction.CatalogServiceDraftDiscarded,
+      resourceId: AuditResourceId.forServiceDraft(draft.id),
+      fields: DRAFT_KEYS,
+    },
+  };
+}
+
+function changeService(
+  request: CatalogCall.ChangeService,
+  facts: CatalogFacts,
+  act: CatalogAct,
+  hash: (input: string) => string,
+): Result<readonly WriteOp[], CatalogEditError> {
+  const service = findService(facts.services, request.serviceId);
+  if (service === null) {
+    return Result.err(CatalogError.serviceNotFound(request.serviceId));
+  }
+  const fields = ownFieldsOf(service, request, facts.categories);
+  if (!fields.ok) return fields;
+  const changed = ServiceFieldsSystem.changedOf(service, fields.value);
+  const writes: WriteOp[] = [];
+  const rows: ActRow[] = [];
+  if (changed.length > 0) {
+    writes.push(
+      WriteOp.update([Collections.Services, service.id], {
+        ...ServiceFieldsSystem.valuesOf(fields.value, changed),
+        ...WriteProvenance.of(act.operationId),
+      }),
+    );
+    rows.push({
+      action: AuditAction.CatalogServiceChanged,
+      resourceId: AuditResourceId.forService(service.id),
+      fields: changed,
+    });
+  }
+  // Saved now, the sheet's fields published its draft — the sheet opens
+  // on the draft whenever there is one.
+  const draft = findDraft(facts.drafts, service.id);
+  if (draft !== null) {
+    const removal = draftRemoval(draft);
+    writes.push(removal.write);
+    rows.push(removal.row);
+  }
   return Result.ok(
-    withRows(
-      [
-        WriteOp.update([Collections.Services, service.id], {
-          ...valuesOf(fields.value, changed),
-          ...WriteProvenance.of(act.operationId),
-        }),
-      ],
-      [
-        {
-          action: AuditAction.CatalogServiceChanged,
-          resourceId: AuditResourceId.forService(service.id),
-          fields: changed,
-        },
-      ],
-      act,
-      hash,
-    ),
+    writes.length === 0 ? [] : withRows(writes, rows, act, hash),
   );
 }
 
@@ -845,6 +882,171 @@ function orderVariants(
     : Result.ok([]);
 }
 
+/* ── A service's draft and its scheduled change ───────────────────────── */
+
+function saveServiceDraft(
+  request: CatalogCall.SaveServiceDraft,
+  facts: CatalogFacts,
+  act: CatalogAct,
+  hash: (input: string) => string,
+): Result<readonly WriteOp[], CatalogEditError> {
+  const service = findService(facts.services, request.serviceId);
+  if (service === null) {
+    return Result.err(CatalogError.serviceNotFound(request.serviceId));
+  }
+  // A draft passes the save's own guards, so it can always be saved or
+  // scheduled as it stands.
+  const fields = ownFieldsOf(service, request, facts.categories);
+  if (!fields.ok) return fields;
+  const stored = findDraft(facts.drafts, service.id);
+  const changed =
+    stored === null
+      ? DRAFT_KEYS
+      : ServiceFieldsSystem.changedOf(stored, fields.value);
+  // The same draft again — a replay, or a save of what is kept: nothing.
+  if (changed.length === 0) return Result.ok([]);
+  const draftedByUserId = Actor.apparentUserId(act.actor);
+  if (draftedByUserId === null) {
+    return defect('a draft is saved by a person, never by the system');
+  }
+  const body = {
+    ...fields.value,
+    draftedByUserId,
+    draftedAtUtcMs: act.nowUtcMs,
+  } satisfies Omit<ServiceDraftRecord, 'id'>;
+  return Result.ok(
+    withRows(
+      [WriteOp.set([Collections.ServiceDrafts, service.id], body)],
+      [
+        {
+          action: AuditAction.CatalogServiceDraftSaved,
+          resourceId: AuditResourceId.forServiceDraft(service.id),
+          fields: changed,
+        },
+      ],
+      act,
+      hash,
+    ),
+  );
+}
+
+function discardServiceDraft(
+  request: CatalogCall.DiscardServiceDraft,
+  facts: CatalogFacts,
+  act: CatalogAct,
+  hash: (input: string) => string,
+): Result<readonly WriteOp[], CatalogEditError> {
+  const draft = findDraft(facts.drafts, request.serviceId);
+  // Already gone — this act's own replay, or published meanwhile.
+  if (draft === null) return Result.ok([]);
+  const removal = draftRemoval(draft);
+  return Result.ok(withRows([removal.write], [removal.row], act, hash));
+}
+
+/** Two optional texts alike: both absent, or both present and equal. */
+function sameText(a: LocalizedText | null, b: LocalizedText | null): boolean {
+  return a === null || b === null ? a === b : LocalizedText.equals(a, b);
+}
+
+/** The `scheduled*` fields `next` changes on the stored slice, ascending. */
+function changedSchedule(
+  stored: ServiceSchedule,
+  next: ServiceSchedule,
+): readonly (keyof ServiceSchedule)[] {
+  const changed: (keyof ServiceSchedule)[] = [];
+  for (const field of ServiceSchedule.FIELDS) {
+    const same =
+      field === 'scheduledName' || field === 'scheduledDescription'
+        ? sameText(stored[field], next[field])
+        : stored[field] === next[field];
+    if (!same) changed.push(field);
+  }
+  return changed;
+}
+
+/** The slice's changed fields written on the service, stamped, with its row. */
+function scheduleWrites(
+  service: Service,
+  next: ServiceSchedule,
+  act: CatalogAct,
+): { readonly writes: readonly WriteOp[]; readonly rows: readonly ActRow[] } {
+  const changed = changedSchedule(service, next);
+  if (changed.length === 0) return { writes: [], rows: [] };
+  const values: { [field: string]: unknown } = {};
+  for (const field of changed) values[field] = next[field];
+  return {
+    writes: [
+      WriteOp.update([Collections.Services, service.id], {
+        ...values,
+        ...WriteProvenance.of(act.operationId),
+      }),
+    ],
+    rows: [
+      {
+        action: AuditAction.CatalogServiceChanged,
+        resourceId: AuditResourceId.forService(service.id),
+        fields: changed,
+      },
+    ],
+  };
+}
+
+function scheduleServiceChange(
+  request: CatalogCall.ScheduleServiceChange,
+  facts: CatalogFacts,
+  act: CatalogAct,
+  hash: (input: string) => string,
+): Result<readonly WriteOp[], CatalogEditError> {
+  const service = findService(facts.services, request.serviceId);
+  if (service === null) {
+    return Result.err(CatalogError.serviceNotFound(request.serviceId));
+  }
+  const fields = ownFieldsOf(service, request, facts.categories);
+  if (!fields.ok) return fields;
+  const from = ServiceScheduleSystem.startsAfterToday(
+    request.fromLocalDate,
+    act.shopDays,
+  );
+  if (!from.ok) return from;
+  // One change at a time: a new one replaces what was scheduled.
+  const planned = scheduleWrites(
+    service,
+    ServiceSchedule.of(from.value, fields.value),
+    act,
+  );
+  const writes = [...planned.writes];
+  const rows = [...planned.rows];
+  // Scheduled, the sheet's fields published its draft.
+  const draft = findDraft(facts.drafts, service.id);
+  if (draft !== null) {
+    const removal = draftRemoval(draft);
+    writes.push(removal.write);
+    rows.push(removal.row);
+  }
+  return Result.ok(
+    writes.length === 0 ? [] : withRows(writes, rows, act, hash),
+  );
+}
+
+function cancelServiceChange(
+  request: CatalogCall.CancelServiceChange,
+  facts: CatalogFacts,
+  act: CatalogAct,
+  hash: (input: string) => string,
+): Result<readonly WriteOp[], CatalogEditError> {
+  const service = findService(facts.services, request.serviceId);
+  if (service === null) {
+    return Result.err(CatalogError.serviceNotFound(request.serviceId));
+  }
+  // Nothing scheduled — a replay, or folded in meanwhile: nothing to call off.
+  const planned = scheduleWrites(service, ServiceSchedule.none(), act);
+  return Result.ok(
+    planned.writes.length === 0
+      ? []
+      : withRows(planned.writes, planned.rows, act, hash),
+  );
+}
+
 export const CatalogEditSystem = {
   /** A name's bound in one language, in characters. */
   NAME_MAX,
@@ -892,8 +1094,11 @@ export const CatalogEditSystem = {
     });
   },
 
-  /** A stored service's own fields as the editor's starting draft. */
-  draftOf(service: Service): ServiceDraft {
+  /**
+   * Own fields as the editor's starting draft — a stored service's, its
+   * saved draft's (`ServiceDraftRecord`) or its scheduled change's.
+   */
+  draftOf(service: ServiceFields): ServiceDraft {
     return {
       name: service.name,
       description: service.description,
@@ -1027,6 +1232,14 @@ export const CatalogEditSystem = {
         return removeVariant(request, facts, act, hash);
       case CatalogEdit.OrderVariants:
         return orderVariants(request, facts, act, hash);
+      case CatalogEdit.SaveServiceDraft:
+        return saveServiceDraft(request, facts, act, hash);
+      case CatalogEdit.DiscardServiceDraft:
+        return discardServiceDraft(request, facts, act, hash);
+      case CatalogEdit.ScheduleServiceChange:
+        return scheduleServiceChange(request, facts, act, hash);
+      case CatalogEdit.CancelServiceChange:
+        return cancelServiceChange(request, facts, act, hash);
     }
   },
 

@@ -23,9 +23,15 @@ import {
   ServiceGalleryEdit,
   type ServiceGalleryCall,
   ServicePhotoLifecycle,
+  ServiceSchedule,
   ServiceStatus,
 } from '@core/components';
-import type { Service, ServiceCategory, ServicePhoto } from '@core/entities';
+import type {
+  Service,
+  ServiceCategory,
+  ServiceDraftRecord,
+  ServicePhoto,
+} from '@core/entities';
 import {
   CatalogErrorCode,
   PipelineError,
@@ -45,6 +51,9 @@ import {
 } from '@core/primitives';
 import {
   FIXTURE_NOW_UTC_MS,
+  FIXTURE_TIME_ZONE,
+  cents,
+  localDate,
   memoryCatalogEditorReadPorts,
   memoryCatalogReadPorts,
   memoryIdPorts,
@@ -62,10 +71,12 @@ import {
   CATALOG_EDIT_PORTS,
   CATALOG_EDITOR_READ_PORTS,
   CATALOG_PORTS,
+  CLOCK_PORTS,
   ID_PORTS,
   MEDIA_RESOLVE_PORTS,
   SERVICE_GALLERY_EDIT_PORTS,
   SERVICE_GALLERY_STAFF_READ_PORTS,
+  ShopZoneService,
   STAGED_UPLOAD_PORTS,
 } from '@creativo/infrastructure/port-tokens';
 import { UiModalSheet } from '@creativo/ui/controls';
@@ -244,6 +255,15 @@ async function configure(
       },
       { provide: ID_PORTS, useValue: memoryIdPorts('operation-0123456789') },
       { provide: MEDIA_RESOLVE_PORTS, useValue: memoryMediaResolvePorts() },
+      // The shop's today: 28 September 2026 on its own wall clock.
+      {
+        provide: CLOCK_PORTS,
+        useValue: { nowUtcMs: () => FIXTURE_NOW_UTC_MS },
+      },
+      {
+        provide: ShopZoneService,
+        useValue: { defaultZone: () => signal(FIXTURE_TIME_ZONE) },
+      },
       {
         provide: AccountStateService,
         useValue: { userId: signal(EDITOR.id), account: signal(EDITOR) },
@@ -945,8 +965,170 @@ describe('AdminServices', () => {
     });
   });
 
+  describe('drafts and scheduled changes', () => {
+    /** The cut, repriced at 32,00 € in a private draft. */
+    const DRAFT: ServiceDraftRecord = {
+      id: CUT.id,
+      name: CUT.name,
+      description: CUT.description,
+      categoryId: CUT.categoryId,
+      ...termsFixture(3200, 30),
+      draftedByUserId: UserId.of('u-editor'),
+      draftedAtUtcMs: FIXTURE_NOW_UTC_MS,
+    };
+    /** The cut at 32,00 € from 1 October. */
+    const SCHEDULED: Service = {
+      ...CUT,
+      ...ServiceSchedule.of(localDate('2026-10-01'), {
+        ...CUT,
+        priceCents: cents(3200),
+      }),
+    };
+    const CUT_FIELDS = {
+      name: CUT.name,
+      description: CUT.description,
+      categoryId: HAIR.id,
+      priceCents: 3200,
+      currency: 'EUR',
+      durationMinutes: 30,
+      setupMinutes: 0,
+      cleanupMinutes: 0,
+    };
+
+    /** The cut's sheet open, its price typed up to 32,00 €. */
+    async function repriceCut(): Promise<{
+      fixture: ComponentFixture<AdminServices>;
+      host: HTMLElement;
+    }> {
+      const opened = await configure();
+      byTestId(opened.host, 'services-row-svc-cut').click();
+      await settle(opened.fixture);
+      commit(opened.host, 'services-service-price', '32,00');
+      await settle(opened.fixture);
+      byTestId(opened.host, 'services-service-later').click();
+      await settle(opened.fixture);
+      return opened;
+    }
+
+    it('keeps «Запази» the one answer, and saves the fields as a private draft from the menu beside it, as SAVE_SERVICE_DRAFT', async () => {
+      const { fixture, host } = await repriceCut();
+      byTestId(host, 'services-service-save-draft').click();
+      await settle(fixture);
+      expect(calls.sent).toEqual([
+        {
+          catalogEdit: CatalogEdit.SaveServiceDraft,
+          serviceId: CUT.id,
+          ...CUT_FIELDS,
+          operationId: expect.stringMatching(/^operation-0123456789/),
+        },
+      ]);
+      expect(sheetOpen(fixture)).toBe(false);
+    });
+
+    it('has no menu for a service not yet stored', async () => {
+      const { fixture, host } = await configure();
+      byTestId(host, 'services-add').click();
+      await settle(fixture);
+      byTestId(host, 'services-add-service').click();
+      await settle(fixture);
+      expect(host.querySelector('[data-testid="services-service-later"]')).toBe(
+        null,
+      );
+    });
+
+    it('marks a drafted service in the list, opens it on its draft, and «Откажи черновата» sends DISCARD_SERVICE_DRAFT', async () => {
+      const { fixture, host } = await configure(
+        undefined,
+        undefined,
+        memoryCatalogEditorReadPorts({
+          services: [CUT, FADE, SHAVE],
+          drafts: [DRAFT],
+        }),
+      );
+      expect(textOf(host, 'services-row-pending-svc-cut')).toBe('Чернова');
+      byTestId(host, 'services-row-svc-cut').click();
+      await settle(fixture);
+      expect(textOf(host, 'services-draft-notice')).toContain(
+        'Само екипът я вижда.',
+      );
+      expect(
+        byTestId<HTMLInputElement>(host, 'services-service-price').value,
+      ).toContain('32');
+
+      byTestId(host, 'services-draft-discard').click();
+      await settle(fixture);
+      expect(calls.sent).toEqual([
+        {
+          catalogEdit: CatalogEdit.DiscardServiceDraft,
+          serviceId: CUT.id,
+          operationId: expect.stringMatching(/^operation-0123456789/),
+        },
+      ]);
+    });
+
+    it('schedules the fields from the day after the shop’s today, from a sheet stacked on the service’s, as SCHEDULE_SERVICE_CHANGE', async () => {
+      const { fixture, host } = await repriceCut();
+      byTestId(host, 'services-service-schedule').click();
+      await settle(fixture);
+      expect(textOf(host, 'services-schedule-footer')).toContain(
+        'Вече записаните пазят цената си.',
+      );
+      byTestId(host, 'services-schedule-confirm').click();
+      await settle(fixture);
+      expect(calls.sent).toEqual([
+        {
+          catalogEdit: CatalogEdit.ScheduleServiceChange,
+          serviceId: CUT.id,
+          fromLocalDate: '2026-09-29',
+          ...CUT_FIELDS,
+          operationId: expect.stringMatching(/^operation-0123456789/),
+        },
+      ]);
+      expect(sheetOpen(fixture)).toBe(false);
+    });
+
+    it('says a refused schedule in the shop’s words, and keeps the sheet open', async () => {
+      calls.refusal = PipelineError.of(
+        PipelineErrorCode.InvalidRequest,
+        CatalogErrorCode.ScheduleNotAfterToday,
+        null,
+        null,
+      );
+      const { fixture, host } = await repriceCut();
+      byTestId(host, 'services-service-schedule').click();
+      await settle(fixture);
+      byTestId(host, 'services-schedule-confirm').click();
+      await settle(fixture);
+      expect(textOf(host, 'services-schedule-error')).toBe(
+        'Насрочи промяната за ден след днешния. Промяна от днес се запазва с «Запази».',
+      );
+    });
+
+    it('marks a scheduled change in the list, says from when and what, and «Откажи промяната» sends CANCEL_SERVICE_CHANGE', async () => {
+      const { fixture, host } = await configure([SCHEDULED, FADE, SHAVE]);
+      expect(textOf(host, 'services-row-pending-svc-cut')).toBe(
+        'Промяна от 1 октомври',
+      );
+      byTestId(host, 'services-row-svc-cut').click();
+      await settle(fixture);
+      expect(textOf(host, 'services-change-title')).toBe(
+        'От 1 октомври: 32,00 €',
+      );
+      byTestId(host, 'services-change-cancel').click();
+      await settle(fixture);
+      expect(calls.sent).toEqual([
+        {
+          catalogEdit: CatalogEdit.CancelServiceChange,
+          serviceId: CUT.id,
+          operationId: expect.stringMatching(/^operation-0123456789/),
+        },
+      ]);
+    });
+  });
+
   it('says so when the list did not load, with «Опитай пак»', async () => {
     const { host } = await configure(undefined, undefined, {
+      ...memoryCatalogEditorReadPorts(),
       observeEveryService: () =>
         of(Result.err(RepositoryError.readFailed('services', 'unavailable'))),
     });

@@ -1686,6 +1686,63 @@ describe('firestore.rules', () => {
     );
   });
 
+  // «Drafts and scheduled changes» (owner, 2026-12-17): a service's private
+  // draft is the catalogue staff's alone — no client, barber or front desk
+  // reads it, and only `editCatalog` writes it.
+  describe('serviceDrafts — the catalogue staff read them, no client writes', () => {
+    const DRAFT_BODY = {
+      ...SERVICE_BODY,
+      priceCents: 3200,
+      draftedByUserId: 'actor-admin',
+      draftedAtUtcMs: 1_790_000_000_000,
+    };
+
+    it.each(CATALOGUE_ROLES)(
+      'a %s reads a draft and the list of them',
+      async (role) => {
+        await seed('serviceDrafts/svc-1', DRAFT_BODY);
+        const db = signedIn(`actor-${role}`, role).firestore();
+
+        await assertSucceeds(getDoc(doc(db, 'serviceDrafts', 'svc-1')));
+        await assertSucceeds(getDocs(collection(db, 'serviceDrafts')));
+      },
+    );
+
+    it.each(['barber', 'receptionist', 'client'])(
+      'a %s reads no draft',
+      async (role) => {
+        await seed('serviceDrafts/svc-1', DRAFT_BODY);
+        const db = signedIn(`actor-${role}`, role).firestore();
+
+        await assertFails(getDoc(doc(db, 'serviceDrafts', 'svc-1')));
+        await assertFails(getDocs(collection(db, 'serviceDrafts')));
+      },
+    );
+
+    it('an anonymous visitor reads no draft', async () => {
+      await seed('serviceDrafts/svc-1', DRAFT_BODY);
+      const anon = testEnv.unauthenticatedContext().firestore();
+
+      await assertFails(getDoc(doc(anon, 'serviceDrafts', 'svc-1')));
+    });
+
+    it.each(CATALOGUE_ROLES)(
+      'refuses every write by a %s — create, replace and delete',
+      async (role) => {
+        await seed('serviceDrafts/svc-1', DRAFT_BODY);
+        const db = signedIn(`actor-${role}`, role).firestore();
+
+        await assertFails(
+          setDoc(doc(db, 'serviceDrafts', 'svc-2'), DRAFT_BODY),
+        );
+        await assertFails(
+          setDoc(doc(db, 'serviceDrafts', 'svc-1'), DRAFT_BODY),
+        );
+        await assertFails(deleteDoc(doc(db, 'serviceDrafts', 'svc-1')));
+      },
+    );
+  });
+
   describe('barbers — public unless DRAFT (team onboarding D3)', () => {
     const withStatus = (barberStatus: string) => ({
       ...BARBER_BODY,

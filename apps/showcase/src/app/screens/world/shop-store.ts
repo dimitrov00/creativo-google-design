@@ -12,6 +12,7 @@ import {
   type Service,
   type ServiceCategory,
   type ServicePhoto,
+  type ServiceDraftRecord,
   type ShopLocation,
   STAFF_PERMISSIONS_DOC,
   type StaffPermissionsSettings,
@@ -39,6 +40,8 @@ export type ShopTables = {
   readonly barbers: Barber[];
   readonly categories: ServiceCategory[];
   readonly services: Service[];
+  /** The catalogue editor's private drafts — none in the starting shop. */
+  readonly serviceDrafts: ServiceDraftRecord[];
   readonly schedules: BarberSchedule[];
   readonly exceptions: ScheduleException[];
   readonly busyDays: BarberBusyDay[];
@@ -62,6 +65,7 @@ const TABLE_COLLECTIONS: Readonly<Record<keyof ShopTables, string>> = {
   barbers: Collections.Barbers,
   categories: Collections.ServiceCategories,
   services: Collections.Services,
+  serviceDrafts: Collections.ServiceDrafts,
   schedules: Collections.BarberSchedules,
   exceptions: Collections.ScheduleExceptions,
   busyDays: Collections.BarberBusy,
@@ -88,6 +92,7 @@ export function storeOf(
   const rows: Readonly<Record<keyof ShopTables, readonly { id: string }[]>> = {
     ...shop,
     users,
+    serviceDrafts: [],
     capacityMonths: [],
   };
   const documents = TABLES.flatMap((table) =>

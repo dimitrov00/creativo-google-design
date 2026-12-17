@@ -69,6 +69,7 @@ import { MoveSystem } from './move.system';
 import { OfferingPriceSystem } from './offering-price.system';
 import { PartyAdmissionSystem } from './party-admission.system';
 import { RosterSystem, type ShopHours } from './roster.system';
+import { ServiceScheduleSystem } from './service-schedule.system';
 
 /**
  * What the cart math reads off a catalogue service — the terms matrix (the
@@ -1275,7 +1276,9 @@ export const BookingCartSystem = {
   dayOptions(query: DayQuery, docs: DayDocs): readonly CartLocatedOption[] {
     return BookingCartSystem.optionsForDay({
       cart: query.cart,
-      services: query.services,
+      // The catalogue as it stands on the day: a change scheduled from it
+      // on sets the lengths the grid packs (`ServiceScheduleSystem.asOf`).
+      services: ServiceScheduleSystem.asOfEach(query.services, query.localDate),
       riders: query.riders,
       barbers: BookingCartSystem.barberDays(query, docs),
       localDate: query.localDate,

@@ -12,6 +12,8 @@ export type CatalogAction =
   | typeof AuditAction.CatalogCategoryRemoved
   | typeof AuditAction.CatalogServiceAdded
   | typeof AuditAction.CatalogServiceChanged
+  | typeof AuditAction.CatalogServiceDraftSaved
+  | typeof AuditAction.CatalogServiceDraftDiscarded
   | typeof AuditAction.CatalogServicePhotoAdded
   | typeof AuditAction.CatalogServicePhotoChanged
   | typeof AuditAction.CatalogServicePhotoRemoved;

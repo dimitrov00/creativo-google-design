@@ -19,6 +19,8 @@ import {
   type WriteOp,
   type BookingCall,
   RequestedSubjectRole,
+  type Seat,
+  ServiceSchedule,
   WriteProvenance,
   CustomerPhotoConsent,
 } from '@core/components';
@@ -28,6 +30,7 @@ import {
   BarberBusyDayId,
   BusyKey,
   CustomerId,
+  type LocalDate,
   LogEvent,
   OperationId,
   Result,
@@ -50,6 +53,7 @@ import {
   Collections,
   type Customer,
   Profile,
+  type Service,
 } from '@core/entities';
 import type { CommitPlan } from '@core/ports';
 import {
@@ -62,6 +66,8 @@ import {
   bodyOf,
   at,
   auditRowsOf,
+  cents,
+  duration,
   barberBusyDayFixture,
   barberScheduleFixture,
   contendedCommit,
@@ -1466,5 +1472,58 @@ describe('frameWallClock — the call’s wall clock on the shop’s zone (Law 7
     expect(frameWallClock('2026-02-30', [600], FIXTURE_TIME_ZONE)).toEqual(
       Result.ok({ localDate: null, startMinutes: [null], startUtcMs: null }),
     );
+  });
+});
+
+describe('bookAppointment — a change scheduled on the service (owner, 2026-12-17)', () => {
+  const DAY_AFTER = localDate('2026-09-30');
+  /** Performed by everyone at its own terms, so its own price is the seat's. */
+  const stored = serviceFixture({ offerings: [] });
+  const scheduledFrom = (from: LocalDate) =>
+    serviceFixture({
+      offerings: [],
+      ...ServiceSchedule.of(from, {
+        ...stored,
+        priceCents: cents(4200),
+        durationMinutes: duration(45),
+      }),
+    });
+  const withService = (service: Service) =>
+    catalogue().map((doc) =>
+      doc.path[0] === Collections.Services
+        ? { path: doc.path, body: bodyOf(service) }
+        : doc,
+    );
+  async function seatBooked(service: Service, day: LocalDate) {
+    const { store, run } = rig(withService(service));
+    const answer = await run(command({ localDate: day }));
+    expect(answer.ok).toBe(true);
+    const booked = store.get(`${Collections.Appointments}/${ATTEMPT}`) as {
+      readonly seats: readonly Seat[];
+      readonly endMinutes: number;
+    };
+    return { seat: booked.seats[0], endMinutes: booked.endMinutes };
+  }
+
+  it('a visit before the date is sold at the stored terms', async () => {
+    const { seat } = await seatBooked(scheduledFrom(DAY_AFTER), TOMORROW);
+    expect(seat).toMatchObject({
+      priceCents: stored.priceCents,
+      durationMinutes: stored.durationMinutes,
+    });
+  });
+
+  it('a visit on the date, booked today, is sold at the new terms', async () => {
+    const { seat, endMinutes } = await seatBooked(
+      scheduledFrom(TOMORROW),
+      TOMORROW,
+    );
+    expect(seat).toMatchObject({ priceCents: 4200, durationMinutes: 45 });
+    expect(endMinutes).toBe(until(10, 45));
+  });
+
+  it('a visit after the date, booked before it, is sold at the new terms', async () => {
+    const { seat } = await seatBooked(scheduledFrom(TOMORROW), DAY_AFTER);
+    expect(seat).toMatchObject({ priceCents: 4200, durationMinutes: 45 });
   });
 });

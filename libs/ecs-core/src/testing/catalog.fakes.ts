@@ -9,6 +9,7 @@ import type {
   Barber,
   Service,
   ServiceCategory,
+  ServiceDraftRecord,
   ShopLocation,
 } from '@core/entities';
 import type {
@@ -58,13 +59,17 @@ export function memoryCatalogReadPorts(
   };
 }
 
-/** `CATALOG_EDITOR_READ_PORTS` — every service, archived ones too, by `sortOrder`. */
+/** `CATALOG_EDITOR_READ_PORTS` — every service, archived ones too, by `sortOrder`, and the saved drafts. */
 export function memoryCatalogEditorReadPorts(
-  state: { readonly services?: readonly Service[] } = {},
+  state: {
+    readonly services?: readonly Service[];
+    readonly drafts?: readonly ServiceDraftRecord[];
+  } = {},
 ): CatalogEditorReadPorts {
   return {
     observeEveryService: () =>
       stream(() => [...(state.services ?? [])].sort(bySortOrder)),
+    observeServiceDrafts: () => stream(() => [...(state.drafts ?? [])]),
   };
 }
 

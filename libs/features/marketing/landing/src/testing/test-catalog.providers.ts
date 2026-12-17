@@ -17,6 +17,7 @@ import {
   LocationStatus,
   MediaRef,
   ServiceComposition,
+  ServiceSchedule,
   ServiceStatus,
   ServiceTerms,
   ServiceVariant,
@@ -166,6 +167,7 @@ function serviceFromVm(vm: AuthoredService): Service {
     serviceStatus: ServiceStatus.Active,
     sortOrder: 0,
     ...coverOf(vm),
+    ...ServiceSchedule.none(),
     writeOperationId: null,
   };
 }

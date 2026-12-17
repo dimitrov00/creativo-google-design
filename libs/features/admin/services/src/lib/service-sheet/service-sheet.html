@@ -35,6 +35,45 @@
       >
       }
 
+      <!-- WHAT IS STILL TO COME («Drafts and scheduled changes»): a draft
+           the form opened on — private, clients still see the service as
+           stored — and a change scheduled from a later day, each with the
+           way to call it off. A thing in progress: the accent tone. -->
+      @if (draft() !== null) {
+      <ui-notice uiTone="accent" data-testid="services-draft-notice">
+        <p uiNoticeTitle>{{ t('admin.services.schedule.draftTitle') }}</p>
+        {{ t('admin.services.schedule.draftNote') }}
+        <button
+          uiNoticeActions
+          type="button"
+          uiButton
+          [disabled]="busy()"
+          data-testid="services-draft-discard"
+          (click)="discardDraft()"
+        >
+          {{ t('admin.services.schedule.discardDraft') }}
+        </button>
+      </ui-notice>
+      } @if (scheduledChange(); as change) {
+      <ui-notice uiTone="accent" data-testid="services-change-notice">
+        <p uiNoticeTitle data-testid="services-change-title">
+          {{ change.changes === null ? change.from : change.from + ': ' +
+          change.changes }}
+        </p>
+        {{ t('admin.services.schedule.changeNote') }}
+        <button
+          uiNoticeActions
+          type="button"
+          uiButton
+          [disabled]="busy()"
+          data-testid="services-change-cancel"
+          (click)="cancelChange()"
+        >
+          {{ t('admin.services.schedule.cancelChange') }}
+        </button>
+      </ui-notice>
+      }
+
       <!-- AS CLIENTS SEE IT: the booking card itself — its cover, its name
            and its price tag — drawn from what the sheet holds NOW, so the
            name, the price and the photo show here as they change (the
@@ -351,6 +390,20 @@
       <lib-service-variants [service]="stored" [disabled]="busy()" />
       }
 
+      <!-- «НАСРОЧИ»: the fields as they stand, from a later day — a short
+           sheet stacked on this one; a change that lands closes both. Its
+           own chunk (the date row and its month), fetched while the page
+           is idle. -->
+      @defer (when scheduling() !== null; prefetch on idle) { @if (scheduling();
+      as fields) { @if (live(); as stored) {
+      <lib-schedule-sheet
+        [service]="stored"
+        [fields]="fields"
+        (scheduled)="closing.set(true)"
+        (closed)="scheduling.set(null)"
+      />
+      } } }
+
       <!-- ON THE BOOKING PAGE OR OFF IT: a stored service is archived,
            never deleted — its visits and its place stay — and an archived
            one comes back the same way. Saved at once. -->
@@ -381,6 +434,48 @@
       }
     </div>
     <ui-sheet-action-bar sheet-overlay [uiVisible]="true">
+      <!-- SAVE FOR LATER, a stored service's: the one answer stays
+           «Запази» (saved now); the two ways to keep it from clients for
+           now stand in a menu on the secondary button beside it (HIG: the
+           alternatives of a primary action, behind a pull-down). -->
+      @if (service() !== null) {
+      <ui-menu
+        uiAlignment="leading"
+        [uiPresented]="laterMenu()"
+        [uiLabel]="t('admin.services.schedule.more')"
+        (uiDismissed)="laterMenu.set(false)"
+      >
+        <button
+          uiMenuTrigger
+          type="button"
+          uiButton
+          [disabled]="busy()"
+          data-testid="services-service-later"
+          (click)="laterMenu.set(!laterMenu())"
+        >
+          <ui-label uiLabelStyle="iconOnly"
+            ><ui-icon uiLabelIcon uiName="action.more" />{{
+            t('admin.services.schedule.more') }}</ui-label
+          >
+        </button>
+        <button
+          uiMenuItem
+          type="button"
+          data-testid="services-service-save-draft"
+          (click)="saveDraft()"
+        >
+          {{ t('admin.services.schedule.saveDraft') }}
+        </button>
+        <button
+          uiMenuItem
+          type="button"
+          data-testid="services-service-schedule"
+          (click)="openSchedule()"
+        >
+          {{ t('admin.services.schedule.schedule') }}
+        </button>
+      </ui-menu>
+      }
       <button
         type="button"
         uiButton
