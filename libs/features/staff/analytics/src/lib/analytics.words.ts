@@ -11,6 +11,7 @@ import { pluralForm } from '@creativo/infrastructure/i18n';
 import {
   type SpanWords,
   type VisitTranslate,
+  listWords,
   spanCopyOf,
 } from '@creativo/features/shared/visits';
 import { AnalyticsTopic } from './analytics.vm';
@@ -653,12 +654,7 @@ export function analyticsWordsOf(
       named: (title, reading) =>
         translate('staff.pickerName', { label: title, value: reading }),
       reading: (label, value) => translate('staff.reading', { label, value }),
-      list: (items) =>
-        items.length === 0
-          ? ''
-          : items.reduce((list, item) =>
-              translate('staff.listMore', { list, item }),
-            ),
+      list: (items) => listWords(items, translate),
     },
     busy: {
       title: t('busy.title'),

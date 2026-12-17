@@ -18,6 +18,7 @@ import type {
   UiSegment,
 } from '@creativo/ui/controls';
 import type { ServiceCoverTile } from '@creativo/features/shared/catalog';
+import { listWords } from '@creativo/features/shared/visits';
 import { ClockClosing, formatClock } from '@creativo/ui/wall-clock';
 import { ROW_VERB_WORD } from '../row-verb';
 import type {
@@ -170,12 +171,7 @@ export function visitEditorWordsOf(
       translate('staff.visit.removeVoucherNamed', { name }),
     pickerName: (label, value) =>
       translate('staff.pickerName', { label, value }),
-    list: (items) =>
-      items.length === 0
-        ? ''
-        : items.reduce((list, item) =>
-            translate('staff.listMore', { list, item }),
-          ),
+    list: (items) => listWords(items, translate),
     showOnMap: (location) => translate('staff.visit.showOnMap', { location }),
   };
 }
