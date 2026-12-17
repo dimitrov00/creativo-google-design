@@ -39,6 +39,7 @@ import type {
   LoyaltyAccount,
   PushDevice,
   SeasonProgress,
+  ServicePhoto,
   User,
   WaitlistRequest,
 } from '@core/entities';
@@ -87,6 +88,8 @@ export type ClientFootprint = {
   readonly visits: readonly Appointment[];
   readonly notes: readonly AppointmentNote[];
   readonly photos: readonly AppointmentPhoto[];
+  /** The service gallery photos showing the record (`subjectCustomerId`). */
+  readonly servicePhotos: readonly ServicePhoto[];
   readonly couponGrants: readonly CouponGrant[];
   readonly giftVouchers: readonly GiftVoucher[];
   readonly loyaltyAccount: LoyaltyAccount | null;
@@ -154,6 +157,8 @@ export type ClientExportBundle = {
   readonly appointmentNotes: readonly AppointmentNote[];
   /** The person's photos, by id; no `url`. */
   readonly appointmentPhotos: readonly ExportedPhoto[];
+  /** The service gallery photos showing the person — published or waiting for their yes — by id. */
+  readonly servicePhotos: readonly ServicePhoto[];
   /** By id; no `code`. */
   readonly giftVouchers: readonly ExportedGiftVoucher[];
   readonly couponGrants: readonly CouponGrant[];
@@ -204,6 +209,7 @@ type Sections = {
   readonly soleSubjectVisitIds: ReadonlySet<AppointmentId>;
   readonly notes: readonly AppointmentNote[];
   readonly photos: readonly AppointmentPhoto[];
+  readonly servicePhotos: readonly ServicePhoto[];
   readonly giftVouchers: readonly GiftVoucher[];
   readonly couponGrants: readonly CouponGrant[];
   readonly badgeProgress: readonly BadgeProgress[];
@@ -293,6 +299,10 @@ function sectionsOf(
       photos.push(photo);
     }
   }
+  const servicePhotos: ServicePhoto[] = [];
+  for (const photo of ClientPrivacySystem.distinct(footprint.servicePhotos)) {
+    if (photo.subjectCustomerId === customerId) servicePhotos.push(photo);
+  }
   const auditRows: AuditEntry[] = [];
   for (const row of ClientPrivacySystem.distinct(footprint.auditRows)) {
     if (row.id === ownRowId) continue;
@@ -304,6 +314,7 @@ function sectionsOf(
     soleSubjectVisitIds,
     notes: byId(notes),
     photos: byId(photos),
+    servicePhotos: byId(servicePhotos),
     giftVouchers: byId(ClientPrivacySystem.distinct(footprint.giftVouchers)),
     couponGrants: byId(ClientPrivacySystem.distinct(footprint.couponGrants)),
     badgeProgress: byId(ClientPrivacySystem.distinct(footprint.badgeProgress)),
@@ -328,6 +339,7 @@ function countOf(footprint: ClientFootprint, sections: Sections): number {
     sections.visits.length +
     sections.notes.length +
     sections.photos.length +
+    sections.servicePhotos.length +
     sections.giftVouchers.length +
     sections.couponGrants.length +
     (footprint.loyaltyAccount === null ? 0 : 1) +
@@ -464,6 +476,7 @@ function bundleFrom(
     appointments,
     appointmentNotes: sections.notes,
     appointmentPhotos: photos,
+    servicePhotos: sections.servicePhotos,
     giftVouchers: vouchers,
     couponGrants: sections.couponGrants,
     loyaltyAccounts: listOf(footprint.loyaltyAccount),

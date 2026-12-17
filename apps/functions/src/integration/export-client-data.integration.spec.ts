@@ -83,6 +83,7 @@ import { firestoreAccountPorts } from '../adapters/firestore-accounts.adapter';
 import { firestoreAuditReadPorts } from '../adapters/firestore-audit-read.adapter';
 import { firestoreJobPorts } from '../adapters/firestore-jobs.adapter';
 import { firestorePrivacyPorts } from '../adapters/firestore-privacy.adapter';
+import { firestoreServicePhotoPorts } from '../adapters/firestore-service-photos.adapter';
 import { firestoreSettingsPorts } from '../adapters/firestore-settings.adapter';
 import { firestoreCommitPlan } from '../adapters/firestore-tx.adapter';
 import { withPurgeAt } from '../adapters/firestore-ttl.adapter';
@@ -481,6 +482,7 @@ describe('exportClientData (emulator)', () => {
       ...firestoreJobPorts(db, StoredDocumentSystem.guardOf, telemetry.log),
       flagOn: (key) => key === FlagName.ClientPrivacy,
       ...firestorePrivacyPorts(db, StoredDocumentSystem.guardOf, telemetry.log),
+      ...firestoreServicePhotoPorts(db),
       ...firestoreAuditReadPorts(db),
       ...telemetry,
     };

@@ -57,6 +57,12 @@ export const PrivacyErrorCode = {
    * count says how far the list reached.
    */
   ErasureTooLarge: 'PRIVACY_ERASURE_TOO_LARGE',
+  /**
+   * A client's agreement to showing photos of their visits (`setPhotoConsent`)
+   * cannot be recorded: the record is being, or has been, erased
+   * (`failed-precondition`) — there is nobody left to agree.
+   */
+  PhotoConsentErased: 'PRIVACY_PHOTO_CONSENT_ERASED',
 } as const;
 export type PrivacyErrorCode =
   (typeof PrivacyErrorCode)[keyof typeof PrivacyErrorCode];
@@ -70,7 +76,8 @@ export type PrivacyError =
   | PrivacyError.ExportTooLarge
   | PrivacyError.ErasureStaffAccount
   | PrivacyError.AccountLinkMismatch
-  | PrivacyError.ErasureTooLarge;
+  | PrivacyError.ErasureTooLarge
+  | PrivacyError.PhotoConsentErased;
 
 export const PrivacyError = {
   unauthenticated(): PrivacyError.Unauthenticated {
@@ -107,6 +114,9 @@ export const PrivacyError = {
   erasureTooLarge(erasureListedCount: number): PrivacyError.ErasureTooLarge {
     return { errorCode: PrivacyErrorCode.ErasureTooLarge, erasureListedCount };
   },
+  photoConsentErased(): PrivacyError.PhotoConsentErased {
+    return { errorCode: PrivacyErrorCode.PhotoConsentErased };
+  },
 
   /** Narrows an error to one code — `PrivacyError.is(e, PrivacyErrorCode.ExportTooLarge)`. */
   is<C extends PrivacyErrorCode>(
@@ -119,7 +129,7 @@ export const PrivacyError = {
 
 export namespace PrivacyError {
   /** The payload fields a privacy call carries — the one an `InvalidInput` names. */
-  export type InputField = 'customerId' | 'operationId';
+  export type InputField = 'customerId' | 'operationId' | 'photoConsent';
 
   export type Unauthenticated = {
     readonly errorCode: typeof PrivacyErrorCode.Unauthenticated;
@@ -156,5 +166,8 @@ export namespace PrivacyError {
     readonly errorCode: typeof PrivacyErrorCode.ErasureTooLarge;
     /** How many documents the list that passed the cap returned (the cap and one). */
     readonly erasureListedCount: number;
+  };
+  export type PhotoConsentErased = {
+    readonly errorCode: typeof PrivacyErrorCode.PhotoConsentErased;
   };
 }

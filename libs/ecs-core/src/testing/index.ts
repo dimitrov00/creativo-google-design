@@ -26,6 +26,8 @@ export * from './scheduling-invariants';
 export * from './scheduling.fakes';
 export * from './scheduling.port.contract';
 export * from './search.fixtures';
+export * from './service-gallery.fakes';
+export * from './service-gallery.fixtures';
 export * from './telemetry.fakes';
 export * from './test-support';
 export * from './tx.fakes';

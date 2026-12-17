@@ -171,6 +171,7 @@ const {
   CATEGORY,
   LOCATIONS,
   SCHEDULES,
+  SERVICE_PHOTOS,
   SERVICES,
   busyDayBody,
   busyKeyOf,
@@ -455,6 +456,18 @@ for (const service of SERVICES) {
     `seeded ${service.id} (${service.body.offerings.length} offerings, ${service.body.variants.length} variants)`,
   );
 }
+
+/*
+ * THE SERVICES' GALLERIES (`docs/designs/catalogue-editor.md` «Gallery»):
+ * staff uploads, published — each picture uploaded to its own public copy
+ * (`media/services/{serviceId}/gallery/{photoId}`) before the document that
+ * names it, as `editServiceGallery` copies before it commits.
+ */
+for (const photo of SERVICE_PHOTOS) {
+  await upload(workDir, photo.file, photo.body.photoMediaPath);
+  await db.doc(`servicePhotos/${photo.id}`).set(photo.body);
+}
+console.log(`seeded ${SERVICE_PHOTOS.length} gallery photos`);
 
 /*
  * The tenant policy document, at its shipping defaults, every field written

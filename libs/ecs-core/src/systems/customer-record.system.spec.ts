@@ -9,6 +9,7 @@ import {
   SeatLabel,
   SeatOccupant,
   WriteOp,
+  CustomerPhotoConsent,
 } from '@core/components';
 import {
   BarberId,
@@ -95,6 +96,7 @@ describe('CustomerRecordSystem.createsFor — the client records a transaction c
       customerOrigin: CustomerOrigin.FirstBooking,
       writeOperationId: BOOK_OPERATION,
       erasureStatus: ErasureStatus.None,
+      ...CustomerPhotoConsent.NONE,
     };
     expect(writes).toEqual([
       WriteOp.create([Collections.Customers, FIXTURE_IDS.customer], body),
@@ -123,6 +125,7 @@ describe('CustomerRecordSystem.createsFor — the client records a transaction c
         customerOrigin: CustomerOrigin.FirstBooking,
         writeOperationId: null,
         erasureStatus: ErasureStatus.None,
+        ...CustomerPhotoConsent.NONE,
       }),
     );
   });
@@ -158,6 +161,7 @@ describe('CustomerRecordSystem.createsFor — the client records a transaction c
         customerOrigin: CustomerOrigin.Registration,
         writeOperationId: null,
         erasureStatus: ErasureStatus.None,
+        ...CustomerPhotoConsent.NONE,
       }),
     ]);
     // A re-run that reads the record it created plans nothing.
@@ -519,6 +523,7 @@ describe('CustomerRecordSystem.walkInCreates — the walk-in records a transacti
         customerOrigin: CustomerOrigin.StaffWalkIn,
         writeOperationId: BOOK_OPERATION,
         erasureStatus: ErasureStatus.None,
+        ...CustomerPhotoConsent.NONE,
       }),
     ]);
   });

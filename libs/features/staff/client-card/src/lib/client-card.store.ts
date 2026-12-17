@@ -63,6 +63,7 @@ import {
   ID_PORTS,
   LOYALTY_ACCOUNT_READ_PORTS,
   LOYALTY_CATALOG_READ_PORTS,
+  PHOTO_CONSENT_PORTS,
   PROFILE_PORTS,
   READ_AS_SESSION_PORTS,
   ROLES_ADMIN_PORTS,
@@ -126,6 +127,7 @@ import { createClientCardHistory } from './store/client-card-history';
 import { createClientCardLedger } from './store/client-card-ledger';
 import { createClientCardLoyalty } from './store/client-card-loyalty';
 import { createClientCardPrivacy } from './store/client-card-privacy';
+import { createClientCardConsent } from './store/client-card-consent';
 import { createClientCardRoles } from './store/client-card-roles';
 import {
   loadedLanguage,
@@ -593,6 +595,20 @@ export class ClientCardStore {
     online: this._online.asReadonly(),
     context: this._context.asReadonly(),
   });
+
+  private readonly consentCtrl = createClientCardConsent({
+    consentPorts: inject(PHOTO_CONSENT_PORTS, { optional: true }),
+    ids: this.ids,
+    words: this.words,
+    translateCode: this.translateCode,
+    customerId: this.customerId,
+    online: this._online.asReadonly(),
+    context: this._context.asReadonly(),
+    now: () => this.readNow(),
+  });
+  /** «Снимки от посещенията» (the client's photo consent) and its one act; `null` is no group. */
+  readonly photoConsent = this.consentCtrl.photoConsent;
+  readonly setPhotoConsent = this.consentCtrl.setPhotoConsent;
 
   private readonly rolesCtrl = createClientCardRoles({
     rolesPorts: this.rolesPorts,
@@ -1294,6 +1310,7 @@ export class ClientCardStore {
     this.privacyCtrl.setErasureStatus(
       result.value === null ? null : result.value.erasureStatus,
     );
+    this.consentCtrl.setRecord(result.value);
     return recordSliceOf(record);
   }
 
@@ -1315,6 +1332,7 @@ export class ClientCardStore {
       return;
     }
     this.privacyCtrl.setErasureStatus(result.value.erasureStatus);
+    this.consentCtrl.setRecord(result.value);
   }
 
   /**
@@ -1343,6 +1361,7 @@ export class ClientCardStore {
     this.waitlistSubscription = null;
     this._customerId.set(undefined);
     this.privacyCtrl.reset();
+    this.consentCtrl.reset();
     // A change of person drops any roles act still on its way (its answer
     // is dropped too) — a failed revoke of the new person's comes back.
     this.rolesCtrl.restore(subject);

@@ -19,8 +19,10 @@ import {
   type CancellationDelta,
   type ErasureAction,
   type ErasureCensus,
+  type CustomerPhotoConsent,
   type ErasureLifecycle,
   ErasureStatus,
+  PhotoConsent,
   type GovernedCollection,
   type IdentityCall,
   ImpersonationEndReason,
@@ -624,7 +626,7 @@ if (row.auditTarget === AuditTarget.Customer) {
   void row.targetUserId;
 }
 
-/* ── Customer = Meta & WriteProvenance & ErasureLifecycle (D29, WS-4.3, P3 WS-D) ── */
+/* ── Customer = Meta & WriteProvenance & ErasureLifecycle & CustomerPhotoConsent (D29, WS-4.3, P3 WS-D, the gallery) ── */
 
 export const customerNotNever: IsNever<Customer> = false;
 export const customerFlat: EveryVariantFlat<Customer> = true;
@@ -637,6 +639,12 @@ export const customerErasureDisjoint: [
   Disjoint<CustomerMeta, ErasureLifecycle>,
   Disjoint<WriteProvenance, ErasureLifecycle>,
 ] = [true, true];
+/** The photo consent shares no field with the record's other three slices (the gallery, 2026-12-17). */
+export const customerConsentDisjoint: [
+  Disjoint<CustomerMeta, CustomerPhotoConsent>,
+  Disjoint<WriteProvenance, CustomerPhotoConsent>,
+  Disjoint<ErasureLifecycle, CustomerPhotoConsent>,
+] = [true, true, true];
 /** The check is not vacuous: an erasure slice repeating the record's name would share a key. */
 export const customerErasureRepeatCaught: Disjoint<
   CustomerMeta,
@@ -653,6 +661,12 @@ const customerWriteOperationId: OperationId | null = customer.writeOperationId;
 void customerWriteOperationId;
 const customerErasureStatus: ErasureStatus = customer.erasureStatus;
 void customerErasureStatus;
+// The consent sits at the root, every record carrying it (no optional key).
+const customerConsent: PhotoConsent = customer.photoConsent;
+void customerConsent;
+void (customer.photoConsent === PhotoConsent.Granted
+  ? customer.photoConsentAtUtcMs
+  : customer.photoConsentSource);
 if (customer.erasureStatus === ErasureStatus.Erasing) {
   const started: UtcEpochMs = customer.erasureStartedAtUtcMs;
   void started;

@@ -1,0 +1,38 @@
+<!-- PHOTOS — the client's own consent (≙ `Section { Toggle } footer: {
+     Text }` in a Form): the page's caption over one switch row, the
+     footnote under it saying what the switch does, or what went wrong. -->
+@if (section(); as section) {
+<ui-stack uiSpacing="compact" data-testid="profile-photo-consent">
+  <p
+    uiText
+    uiFont="footnote"
+    uiForegroundStyle="secondary"
+    id="profile-photo-consent-title"
+  >
+    {{ section.title }}
+  </p>
+  <ul uiListGroup aria-labelledby="profile-photo-consent-title">
+    <li uiListRow uiSize="large" uiLabelWraps>
+      <span>{{ section.switchLabel }}</span>
+      <button
+        uiSwitch
+        uiTrailing
+        [uiOn]="section.on"
+        [uiDisabled]="section.disabled"
+        [attr.aria-label]="section.switchLabel"
+        aria-describedby="profile-photo-consent-footer"
+        data-testid="profile-photo-consent-switch"
+        (uiOnChange)="store.set($event)"
+      ></button>
+    </li>
+  </ul>
+  <p
+    uiSectionFooter
+    id="profile-photo-consent-footer"
+    [attr.role]="section.failed ? 'alert' : null"
+    data-testid="profile-photo-consent-footer"
+  >
+    {{ section.footer }}
+  </p>
+</ui-stack>
+}

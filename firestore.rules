@@ -633,6 +633,21 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // `servicePhotos/{photoId}` — a service's gallery
+    // (`docs/designs/catalogue-editor.md` «Gallery»). Anyone reads a
+    // `PUBLISHED` photo: the service sheet's query names
+    // `servicePhotoStatus == 'PUBLISHED'` (the flat root key), which the
+    // engine proves against this rule. Staff read every photo, one
+    // `AWAITING_CONSENT` too — its picture is still the visit's own,
+    // staff-only in `storage.rules` — so the Services page and the visit
+    // show what waits for a client's yes. No client writes it:
+    // callable-only (`editServiceGallery`, and the consent pass on
+    // `customers/{id}`), the Admin SDK the one writer.
+    match /servicePhotos/{photoId} {
+      allow read: if resource.data.servicePhotoStatus == 'PUBLISHED' || isStaff();
+      allow write: if false;
+    }
+
     // A service's private draft («Drafts and scheduled changes»,
     // `docs/designs/catalogue-editor.md`): what the catalogue staff saved
     // without publishing. Only they read it — the roles `editCatalog` admits

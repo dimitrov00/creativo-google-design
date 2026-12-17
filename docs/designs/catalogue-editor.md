@@ -248,6 +248,88 @@ variant's sheet offers «Премахни варианта», asked first in an 
 says how many barbers lose their own price for it. A service not yet
 stored has no variants section.
 
+### Gallery
+
+A service has a GALLERY besides its one cover: the photos clients see
+under it when they book, in an order staff choose. Each photo is its own
+document in the top-level `servicePhotos` collection (`ServicePhoto`, its
+picture flat in `photoMedia*`), never an array on the service, so adding
+one never rewrites the catalogue. Its one write is a callable of its own,
+`editServiceGallery` (`ServiceGalleryCall`), decided by
+`ServicePhotoSystem`:
+
+| Act               | What it does                                                                          |
+| ----------------- | ------------------------------------------------------------------------------------- |
+| `ADD_UPLOAD`      | A picture the caller staged, copied into the gallery and published at once.           |
+| `ADD_VISIT_PHOTO` | A visit's photo of that service (the staff visit's «Добави в галерията на услугата»). |
+| `REMOVE_PHOTO`    | Takes a photo out, and its public copy with it.                                       |
+| `ORDER_PHOTOS`    | The photos named, put in the order sent (the places they hold between them).          |
+
+**Who (owner, 2026-12-17).** The owner and a content editor
+(`Roles.managesCatalog`) add to, remove from and arrange any gallery. A
+barber adds to the gallery of a service they perform (their linked barber
+record has an offering for it) and removes only what they added; they
+edit nothing else of the shared service, and the order is the
+catalogue's (`mayAdd`, `mayRemove`, `mayOrder`).
+
+**At most 12 photos** a gallery (`ServicePhotoSystem.MAX_PER_SERVICE`),
+waiting ones counted: a gallery read is then a bounded query, and a
+client swipes a strip, not an album. The thirteenth is refused
+(`CATALOG_SERVICE_PHOTO_LIMIT`). The sheet sends no more pictures than
+the gallery has room for (`ServicePhotoSystem.roomLeft`) and says when
+some were left out.
+
+**The bytes.** An upload goes as a cover does: the browser
+(`addServicePhoto`) sizes the picture (`downscaleImage`), checks it
+(an image, at most 5 MB, measured), stages it under the caller's own
+`pending/{uid}/`, and names it to `ADD_UPLOAD` with the act's
+`operationId`, which is the photo's id. The server copies it to
+`media/services/{serviceId}/gallery/{photoId}` (apart from the covers),
+creates the photo after every other one with one audit row, and deletes
+the staged file. Several pictures picked at once go one call at a time,
+in the order picked; a refusal stops the rest.
+
+**Waiting for consent.** A photo taken from a visit shows its client, so
+it is public only while that client's record says yes
+(`ServicePhotoSystem.consentHolds`; `customers.photoConsent*`, recorded
+by the client on their account or by staff on the client card). Without
+it the photo is added `AWAITING_CONSENT`, pointing at the visit's own
+staff-only picture (`appointmentPhotos/{appointmentId}/{photoId}`), and
+no public copy exists. The link to the visit and the client stays for as
+long as the photo does. When the client agrees, a trigger copies the
+picture to the gallery's folder and publishes the photo; when they
+withdraw (or are erased), it goes back to waiting and the public copy is
+deleted. Anyone reads a `PUBLISHED` photo; staff read them all.
+
+**On the sheet.** A stored service's sheet has a «Галерия» section right
+after the card: the photos three to a row, in their order, read live
+through `SERVICE_GALLERY_STAFF_READ_PORTS`. A waiting photo carries the
+mark «Чака съгласие», and its tile is read as «…, чака съгласие на
+клиента». Its picture is the visit's, which only the shop's chair staff
+may read (`storage.rules`), so a content editor sees its placeholder
+instead. Each photo is its own menu (≙ a photo's context menu in
+Photos): its place («Най-напред», «С едно напред», «С едно назад»,
+«Най-назад»), for whoever may arrange the gallery, and «Премахни от
+галерията» last, in red. A grid has no handle to drag, so a place is
+picked by name, as a row's place menu picks it elsewhere on the page; a
+move shows at once, is saved whole, and a refused one puts the order
+back. «Добави снимки» under the grid takes several pictures at a time
+while the gallery has room; at twelve the footer says the gallery is
+full instead. Each act is saved at once and the sheet stays open, as
+the cover's. A service not yet stored has no gallery.
+
+**Refusals** of `editServiceGallery`, worded as `errors.<code>`:
+`CATALOG_SERVICE_PHOTO_FORBIDDEN` (the caller may not, for that service
+or photo), `CATALOG_SERVICE_PHOTO_LIMIT` (twelve already),
+`CATALOG_SERVICE_PHOTO_NOT_FOUND` (the photo is gone),
+`CATALOG_SERVICE_PHOTO_UPLOAD_MISSING` (the staged picture is not
+there), `CATALOG_SERVICE_PHOTO_INVALID` (not a picture the shop shows,
+or not measured), and, for a visit's photo,
+`CATALOG_SERVICE_PHOTO_VISIT_PHOTO_NOT_FOUND`,
+`CATALOG_SERVICE_PHOTO_VISIT_MISMATCH` (the visit had no seat of the
+service, or none of the barber's own) and
+`CATALOG_SERVICE_PHOTO_NO_CLIENT` (nobody to agree to it).
+
 ### Drafts and scheduled changes (2026-12-17)
 
 Owner ruling «Drafts and a start date» (2026-12-17): the owner or a

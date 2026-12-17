@@ -53,6 +53,7 @@ const seam = vi.hoisted(() => {
     'editAppointment',
     'editBarber',
     'editCatalog',
+    'editServiceGallery',
     'endImpersonation',
     'eraseClient',
     'exportClientData',
@@ -78,6 +79,7 @@ const seam = vi.hoisted(() => {
     'setBarberOfferings',
     'setBarberPhoto',
     'setDayExceptions',
+    'setPhotoConsent',
     'setRoles',
     'setRosterWeek',
     'setStaffPermissions',
@@ -89,6 +91,7 @@ const seam = vi.hoisted(() => {
     'sweepPolicyRecompute',
     'sweepProgramImages',
     'sweepReminders',
+    'syncServicePhotoConsent',
     'transitionAppointment',
     'updateProfile',
     'verifyOtp',
@@ -374,6 +377,12 @@ const ENDPOINTS = {
   setBarberPhoto: tracedCallable,
   addProgramImage: tracedCallable,
   editCatalog: tracedCallable,
+  editServiceGallery: tracedCallable,
+  setPhotoConsent: tracedCallable,
+  syncServicePhotoConsentOnCustomerWrite: written(
+    'customers/{customerId}',
+    true,
+  ),
   sweepPositionImagesOnBodyChange: written('positionBodies/{docId}', true),
   sweepCourseImagesOnBodyChange: written('courseBodies/{docId}', true),
   sweepEventImagesOnBodyChange: written('eventBodies/{docId}', true),
@@ -1277,6 +1286,52 @@ const FLIPPED: { readonly [name: string]: Case } = {
     answer: ok({ catalogEdit: 'SET_SERVICE_STATUS' }),
     expected: { catalogEdit: 'SET_SERVICE_STATUS' },
   },
+  editServiceGallery: {
+    pipeline: 'editServiceGallery',
+    input: request(
+      {
+        serviceGalleryEdit: 'REMOVE_PHOTO',
+        servicePhotoId: 'operation-0123456789aa',
+        operationId: 'operation-0123456789ab',
+      },
+      STAFF,
+    ),
+    command: {
+      callerUserId: 'u-staff',
+      callerRoles: ['barber'],
+      serviceGalleryEdit: 'REMOVE_PHOTO',
+      servicePhotoId: 'operation-0123456789aa',
+      operationId: 'operation-0123456789ab',
+    },
+    answer: ok({
+      serviceGalleryEdit: 'REMOVE_PHOTO',
+      servicePhotoStatus: null,
+    }),
+    expected: { serviceGalleryEdit: 'REMOVE_PHOTO', servicePhotoStatus: null },
+  },
+  setPhotoConsent: {
+    pipeline: 'setPhotoConsent',
+    input: request(
+      { photoConsent: 'GRANTED', operationId: 'operation-0123456789ab' },
+      CLIENT,
+    ),
+    command: {
+      callerUserId: 'u-client',
+      callerRoles: [],
+      customerId: null,
+      photoConsent: 'GRANTED',
+      operationId: 'operation-0123456789ab',
+    },
+    answer: ok({ photoConsent: 'GRANTED' }),
+    expected: { photoConsent: 'GRANTED' },
+  },
+  syncServicePhotoConsentOnCustomerWrite: {
+    pipeline: 'syncServicePhotoConsent',
+    input: writeEvent({ customerId: 'cus-1' }),
+    command: { customerId: 'cus-1', before: null, after: null },
+    answer: ok({ publishedCount: 0, withdrawnCount: 0 }),
+    expected: undefined,
+  },
   sweepPositionImagesOnBodyChange: {
     pipeline: 'sweepProgramImages',
     input: writeEvent({ docId: 'role-1' }),
@@ -1942,7 +1997,7 @@ describe('main.ts — the composition root', () => {
 
   it('covers every export with a pipeline case — no export runs a Phase 3a handler', () => {
     expect(FLIPPED_EXPORTS).toEqual([...EXPORTS]);
-    expect(FLIPPED_EXPORTS).toHaveLength(78);
+    expect(FLIPPED_EXPORTS).toHaveLength(81);
   });
 
   describe('flips 1–3, Phase 4a and pass F — every export runs exactly its own pipeline', () => {

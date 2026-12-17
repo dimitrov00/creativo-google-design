@@ -192,6 +192,13 @@
         </ui-stack>
       </section>
 
+      <!-- ITS GALLERY, a stored service's: the photos clients see under
+           it, right after the card they stand under. Each act is saved at
+           once, as the cover's is. -->
+      @if (live(); as stored) {
+      <lib-service-gallery [service]="stored" [disabled]="busy()" />
+      }
+
       <!-- WHAT IT IS, one language at a time (the programs sheets' rule,
            owner 2026-11-27): the switch names each language under its own
            name, and the two fields show the one in view. The section is

@@ -77,9 +77,9 @@
          are "what this destination looks like", after the pitch and
          before the fine print. ── -->
     <ng-container ngProjectAs="[sheet-media]">
-      @if (service().gallery.length > 0) {
+      @if (frames().length > 0) {
       <cr-showcase-gallery
-        [images]="service().gallery"
+        [images]="frames()"
         [imageAlt]="content.text(service().name)"
         [ariaLabel]="t('marketing.servicesPage.galleryLabel')"
         [gridViewLabel]="t('marketing.gallery.gridView')"

@@ -765,6 +765,8 @@ export function privacyWorld(): PrivacyWorld {
     // `clientCustomerId == P` (the shot and the library photo), then the
     // photos of P's sole-subject visit (the shot again and the one naming nobody).
     photos: [pShot, pLibrary, pShot, pNobody],
+    // No gallery photo shows P: `servicePhotos` has its own specs.
+    servicePhotos: [],
     couponGrants: [pGrant],
     giftVouchers: [pVoucherDoc],
     loyaltyAccount: pLoyalty.account,

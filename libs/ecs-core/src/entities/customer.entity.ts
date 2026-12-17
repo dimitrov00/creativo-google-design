@@ -1,5 +1,6 @@
 import type {
   CustomerOrigin,
+  CustomerPhotoConsent,
   Email,
   E164,
   ErasureLifecycle,
@@ -53,13 +54,19 @@ export type CustomerMeta = {
 /**
  * The archetype (Law 6): the record's fields, the operation id of the last
  * booking-verb, registration or privacy callable that wrote it
- * (`WriteProvenance`, WS-4.3 — RU-29), and where it stands with respect to
+ * (`WriteProvenance`, WS-4.3 — RU-29), where it stands with respect to
  * a data-subject erasure (`ErasureLifecycle` — `erasureStatus`, REQUIRED on
  * every body: every writer creates `NONE`, and every writer that would seat
- * or re-create the record reads it, audit-hardening Phase 3 WS-D, P3-L-18).
+ * or re-create the record reads it, audit-hardening Phase 3 WS-D, P3-L-18),
+ * and whether the person lets the shop show photos of their visits
+ * (`CustomerPhotoConsent` — `photoConsent`, REQUIRED on every body too:
+ * every writer creates `NOT_GIVEN`; only `setPhotoConsent` changes it).
  * An erased record keeps its id, `userId`, `createdAtUtcMs` and
  * `customerOrigin` (visits and balances reference it); its name is the
  * language-neutral marker and its contact `null`. The document body is this
  * type minus `id`.
  */
-export type Customer = CustomerMeta & WriteProvenance & ErasureLifecycle;
+export type Customer = CustomerMeta &
+  WriteProvenance &
+  ErasureLifecycle &
+  CustomerPhotoConsent;

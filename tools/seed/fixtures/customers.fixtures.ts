@@ -18,6 +18,7 @@ import {
   Email,
   ErasureLifecycle,
   WriteProvenance,
+  CustomerPhotoConsent,
 } from '@core/components';
 import { type Customer, Profile } from '@core/entities';
 import { CustomerId, UserId, type UtcEpochMs } from '@core/primitives';
@@ -75,5 +76,6 @@ export function seededCustomerBody(
     customerOrigin: CustomerOrigin.Seed,
     ...WriteProvenance.NONE,
     ...ErasureLifecycle.none(),
+    ...CustomerPhotoConsent.NONE,
   } satisfies Body<Customer>;
 }

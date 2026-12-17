@@ -10,8 +10,12 @@ import { CallAnswer } from './call-answer.data';
 import type { ErasureCensus } from './erasure-census.data';
 import { ErasureStatus } from './erasure-lifecycle.data';
 
-/** The export bundle's format version — bumped by any change of a section's shape or order. */
-const EXPORT_VERSION = 1;
+/**
+ * The export bundle's format version — bumped by any change of a section's
+ * shape or order (2: the service gallery photos showing the person,
+ * `servicePhotos`, and the record's photo consent, 2026-12-17).
+ */
+const EXPORT_VERSION = 2;
 
 /**
  * THE PRIVACY WIRE (audit-hardening Phase 3, WS-C / WS-D) — what the web

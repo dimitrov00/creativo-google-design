@@ -234,6 +234,10 @@
         {{ t('account.profile.contactLocked') }}
       </p>
     </ui-stack>
+
+    <!-- Photos — the client's own say over pictures of their visits
+         (drawn only for an account with a client record). -->
+    <lib-photo-consent-section />
     } @else {
     <p uiText uiFont="body" data-testid="profile-empty" role="status">
       {{ t('account.profile.empty') }}

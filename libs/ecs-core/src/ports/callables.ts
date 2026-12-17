@@ -12,9 +12,11 @@ import {
   IdentityCall,
   InvitationCall,
   PermissionsCall,
+  PhotoConsentCall,
   ProgramImageCall,
   RolesCall,
   RosterCall,
+  ServiceGalleryCall,
   SetAnalyticsGoalCall,
   StreakPublishCall,
   TeamCall,
@@ -94,6 +96,8 @@ export const Callables = {
   SetStaffPermissions: 'setStaffPermissions',
   AddProgramImage: 'addProgramImage',
   EditCatalog: 'editCatalog',
+  EditServiceGallery: 'editServiceGallery',
+  SetPhotoConsent: 'setPhotoConsent',
 } as const;
 export type CallableName = (typeof Callables)[keyof typeof Callables];
 
@@ -337,6 +341,16 @@ export type CallableWire = {
     readonly input: CatalogCall.Edit;
     readonly answer: CatalogCall.Saved;
   };
+  /** One act on a service's gallery — a photo added, removed, or the order. */
+  readonly [Callables.EditServiceGallery]: {
+    readonly input: ServiceGalleryCall.Edit;
+    readonly answer: ServiceGalleryCall.Saved;
+  };
+  /** A client's photo consent recorded on their record. */
+  readonly [Callables.SetPhotoConsent]: {
+    readonly input: PhotoConsentCall.Set;
+    readonly answer: PhotoConsentCall.Saved;
+  };
 };
 
 /**
@@ -405,6 +419,10 @@ export const OPERATION_ID_FIELD: {
   [Callables.AddProgramImage]: 'operationId',
   // The act names itself: an added document's id is the act's.
   [Callables.EditCatalog]: 'operationId',
+  // As the catalogue's: an added photo's id is the act's.
+  [Callables.EditServiceGallery]: 'operationId',
+  // The act stamps the record and keys its audit row.
+  [Callables.SetPhotoConsent]: 'operationId',
 };
 
 /**
@@ -461,6 +479,8 @@ export const CALLABLE_APP_CHECK_TOKEN: {
   [Callables.SetStaffPermissions]: AppCheckTokenUse.LimitedUse,
   [Callables.AddProgramImage]: AppCheckTokenUse.Standard,
   [Callables.EditCatalog]: AppCheckTokenUse.Standard,
+  [Callables.EditServiceGallery]: AppCheckTokenUse.Standard,
+  [Callables.SetPhotoConsent]: AppCheckTokenUse.Standard,
 };
 
 /** One callable's answer decoder — the only way its answer becomes branded data. */
@@ -537,4 +557,6 @@ export const CALLABLE_ANSWER_DECODERS: {
   [Callables.SetStaffPermissions]: PermissionsCall.decodeSaved,
   [Callables.AddProgramImage]: ProgramImageCall.decodeAdded,
   [Callables.EditCatalog]: CatalogCall.decodeSaved,
+  [Callables.EditServiceGallery]: ServiceGalleryCall.decodeSaved,
+  [Callables.SetPhotoConsent]: PhotoConsentCall.decodeSaved,
 };

@@ -1,8 +1,10 @@
+import { randomUUID } from 'node:crypto';
 import { Result, UtcEpochMs } from '@core/primitives';
 import type {
   ObjectEraserPorts,
   StoredObjectCopyPorts,
   StoredObjectListPorts,
+  StoredObjectPublishPorts,
 } from '@core/ports';
 import type { AdminBucket } from '../lib/firebase-admin';
 import { writeFailed } from './store-answer';
@@ -83,6 +85,44 @@ export const storedObjectCopyPorts = (
   copyStoredObject: async (fromPath, toPath) => {
     try {
       await bucket.file(fromPath).copy(bucket.file(toPath));
+      return Result.ok(undefined);
+    } catch (error) {
+      return Result.err(writeFailed(toPath, error));
+    }
+  },
+});
+
+/**
+ * A gallery's public copy over the same bucket (`StoredObjectPublishPorts`,
+ * `editServiceGallery` and the consent trigger): the source's bytes read
+ * and saved under the public path with its `Content-Type` and NOTHING
+ * else — a visit photo's object carries its client's name, record and
+ * visit as custom metadata, and a public object's metadata is anyone's to
+ * read (`storage.rules`: `media/**` get). A server-side copy would carry
+ * them along, so the bytes are re-saved instead (a visit photo is at most
+ * 8 MiB), with a fresh download token — the one key the web's
+ * `getDownloadURL` reads (`firebaseStorageDownloadTokens`, as the client
+ * SDK writes on upload). Replaces what was there.
+ */
+export const storedObjectPublishPorts = (
+  bucket: AdminBucket,
+): StoredObjectPublishPorts => ({
+  publishStoredObject: async (fromPath, toPath) => {
+    try {
+      const source = bucket.file(fromPath);
+      const [metadata] = await source.getMetadata();
+      const [bytes] = await source.download();
+      await bucket.file(toPath).save(bytes, {
+        resumable: false,
+        contentType:
+          typeof metadata.contentType === 'string'
+            ? metadata.contentType
+            : undefined,
+        metadata: {
+          cacheControl: 'public, max-age=3600',
+          metadata: { firebaseStorageDownloadTokens: randomUUID() },
+        },
+      });
       return Result.ok(undefined);
     } catch (error) {
       return Result.err(writeFailed(toPath, error));

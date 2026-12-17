@@ -1,0 +1,181 @@
+<ng-container *transloco="let t">
+  <!-- THE GALLERY: the photos clients see under the service when they
+       book, in their order, three to a row. Each photo is its own menu
+       (≙ a photo's context menu in Photos) — its place in the order, and
+       «Премахни от галерията» last, in red. A grid has no handle to drag,
+       so a place is picked by name, as a row's place menu picks it on this
+       page. «Добави снимки» under the grid while the gallery has room. -->
+  <section class="lib-catalogue-sheet__section" data-testid="services-gallery">
+    <ui-section-header>
+      <h3 uiTitle>{{ t('admin.services.gallery.title') }}</h3>
+    </ui-section-header>
+    @if (refusal(); as refused) {
+    <ui-notice
+      uiTone="destructive"
+      uiAnnounce="polite"
+      data-testid="services-gallery-error"
+      >{{ refused }}</ui-notice
+    >
+    } @else if (note(); as noted) {
+    <ui-notice uiAnnounce="polite" data-testid="services-gallery-note"
+      >{{ noted }}</ui-notice
+    >
+    }
+    <span uiVisuallyHidden aria-live="polite">{{ announcement() }}</span>
+    <ui-stack uiSpacing="compact">
+      @if (failed()) {
+      <ui-notice uiTone="destructive" data-testid="services-gallery-failed"
+        >{{ t('admin.services.gallery.failed') }}</ui-notice
+      >
+      <span>
+        <button
+          type="button"
+          uiButton
+          uiButtonStyle="plain"
+          uiControlSize="small"
+          data-testid="services-gallery-retry"
+          (click)="retry()"
+        >
+          {{ t('visits.retry') }}
+        </button>
+      </span>
+      } @else if (listed()) { @if (tiles().length > 0) {
+      <ui-grid
+        role="group"
+        [uiColumns]="3"
+        uiSpacing="compact"
+        [attr.aria-label]="t('admin.services.gallery.title')"
+        data-testid="services-gallery-grid"
+      >
+        @for (tile of tiles(); track tile.photoId; let index = $index; let count
+        = $count) {
+        <ui-menu
+          [uiPresented]="menuFor() === tile.photoId"
+          [uiLabel]="tile.accessibleName"
+          (uiDismissed)="menuFor.set(null)"
+        >
+          <button
+            uiMenuTrigger
+            type="button"
+            uiInteractive
+            uiRadius="regular"
+            class="lib-catalogue-sheet__photo"
+            [disabled]="busy() || !(tile.removable || orders())"
+            [attr.aria-label]="tile.accessibleName"
+            [attr.data-testid]="'services-gallery-photo-' + tile.photoId"
+            (click)="toggleMenu(tile.photoId)"
+          >
+            <ui-media-card
+              uiRatio="1 / 1"
+              uiRadius="regular"
+              [uiSrc]="tile.url"
+              [uiScrim]="false"
+            >
+              <span uiPlaceholder class="lib-catalogue-sheet__cover-fallback">
+                <ui-icon uiName="media.gallery" uiForegroundStyle="secondary" />
+              </span>
+              @if (tile.badge; as badge) {
+              <span
+                uiBadge
+                uiCaption
+                aria-hidden="true"
+                [attr.data-testid]="'services-gallery-waiting-' + tile.photoId"
+                >{{ badge }}</span
+              >
+              }
+            </ui-media-card>
+          </button>
+          @if (orders()) {
+          <button
+            type="button"
+            uiMenuItem
+            [disabled]="index === 0"
+            [attr.data-testid]="'services-gallery-first-' + tile.photoId"
+            (click)="place(index, RowPlace.Top, count)"
+          >
+            {{ t('admin.services.gallery.first') }}
+          </button>
+          <button
+            type="button"
+            uiMenuItem
+            [disabled]="index === 0"
+            [attr.data-testid]="'services-gallery-earlier-' + tile.photoId"
+            (click)="place(index, RowPlace.Up, count)"
+          >
+            {{ t('admin.services.gallery.earlier') }}
+          </button>
+          <button
+            type="button"
+            uiMenuItem
+            [disabled]="index === count - 1"
+            [attr.data-testid]="'services-gallery-later-' + tile.photoId"
+            (click)="place(index, RowPlace.Down, count)"
+          >
+            {{ t('admin.services.gallery.later') }}
+          </button>
+          <button
+            type="button"
+            uiMenuItem
+            [disabled]="index === count - 1"
+            [attr.data-testid]="'services-gallery-last-' + tile.photoId"
+            (click)="place(index, RowPlace.Bottom, count)"
+          >
+            {{ t('admin.services.gallery.last') }}
+          </button>
+          } @if (tile.removable) {
+          <button
+            type="button"
+            uiMenuItem
+            uiMenuItemRole="destructive"
+            [attr.data-testid]="'services-gallery-remove-' + tile.photoId"
+            (click)="remove(tile.photoId)"
+          >
+            <ui-icon uiName="account.photoRemove" uiImageScale="small" />
+            {{ t('admin.services.gallery.remove') }}
+          </button>
+          }
+        </ui-menu>
+        }
+      </ui-grid>
+      } @if (!full()) {
+      <!-- The picker, as the cover's: a label over the hidden input its
+           button holds — several pictures at once, sent one by one. -->
+      <span>
+        <label class="lib-catalogue-sheet__picker">
+          <span
+            uiButton
+            uiButtonStyle="plain"
+            uiControlSize="small"
+            [uiLoading]="pending()"
+            data-testid="services-gallery-add"
+          >
+            <input
+              type="file"
+              accept="image/*"
+              multiple
+              data-testid="services-gallery-input"
+              [disabled]="busy()"
+              (change)="pick($event)"
+            />
+            {{ t('admin.services.gallery.add') }}
+          </span>
+        </label>
+      </span>
+      } @if (progress(); as line) {
+      <p
+        uiText
+        uiFont="footnote"
+        uiForegroundStyle="secondary"
+        aria-live="polite"
+        data-testid="services-gallery-progress"
+      >
+        {{ line }}
+      </p>
+      } }
+      <p uiSectionFooter data-testid="services-gallery-footer">
+        {{ full() ? t('admin.services.gallery.full', { max: most }) :
+        t('admin.services.gallery.footer', { max: most }) }}
+      </p>
+    </ui-stack>
+  </section>
+</ng-container>

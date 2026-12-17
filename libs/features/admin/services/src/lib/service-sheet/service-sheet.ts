@@ -78,6 +78,7 @@ import {
 import { formatCurrencyUnit } from '@creativo/ui/wall-clock';
 import { AdminServicesStore } from '../admin-services.store';
 import { ENDONYM, inputValue } from '../catalogue-form';
+import { ServiceGallery } from '../service-gallery/service-gallery';
 import { ScheduleSheet } from '../schedule-sheet/schedule-sheet';
 import { ServiceVariants } from '../service-variants/service-variants';
 import { chairTimeValue, servicePreviewVm } from '../service-preview.presenter';
@@ -116,7 +117,9 @@ const NEW_TERMS = {
  * is saved at once and closes the sheet. So is its cover («Снимка»),
  * which keeps the sheet open: with none, the one action IS the picker;
  * with one, a menu offers another or none (the profile photo's grammar).
- * Nothing is judged here: the
+ * Under the card, a stored service's gallery («Галерия»,
+ * `ServiceGallery`): the photos clients see under it, each act saved at
+ * once. Nothing is judged here: the
  * callable's `CatalogEditSystem` refuses what it refuses, and the sheet
  * words the refusal (`errors.<errorCode>`).
  */
@@ -151,6 +154,7 @@ const NEW_TERMS = {
     UiTextDirective,
     UiTextField,
     UiUnitField,
+    ServiceGallery,
     ScheduleSheet,
     ServiceVariants,
   ],

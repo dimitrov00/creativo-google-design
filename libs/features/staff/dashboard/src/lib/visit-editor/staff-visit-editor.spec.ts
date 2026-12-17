@@ -36,6 +36,7 @@ import {
   type VisitLeg,
   VoucherCode,
   WriteProvenance,
+  CustomerPhotoConsent,
 } from '@core/components';
 import type {
   Appointment,
@@ -132,6 +133,7 @@ import { StaffTimeGrid } from '../time-grid/staff-time-grid';
 import { ArrivalVerb } from '../row-verb';
 import {
   type VisitEditorFrameDay,
+  type VisitEditorGalleryPick,
   type VisitEditorPhoto,
   StaffVisitEditor,
   type VisitEditorServiceOption,
@@ -235,6 +237,13 @@ class TestTranslationLoader implements TranslocoLoader {
       'staff.visit.leftOffUnnamed':
         'Услуга от това посещение вече не е в каталога. Избери друга.',
       'staff.visit.photoRemove': 'Изтрий снимката',
+      'staff.visit.galleryGroup': 'Галерия на услугата',
+      'staff.visit.galleryAdd': 'Добави в галерията на услугата',
+      'staff.visit.galleryMenu': 'В галерията на коя услуга',
+      'staff.visit.galleryShowsNow':
+        'Клиентът е съгласен — снимката ще се покаже веднага.',
+      'staff.visit.galleryWaits':
+        'Клиентът още не е дал съгласие — снимката ще чака, видима само за екипа.',
       'staff.visit.photoOpen': 'Снимка от {{when}}',
       'staff.visit.appliedRow': 'Приложени',
       'staff.visit.discountCount': '{{count}} отстъпки',
@@ -5032,6 +5041,95 @@ describe('StaffVisitEditor', () => {
       expect(text(host, 'staff-visit-photo-client')).toBe('Георги Петров');
     });
 
+    it('offers «Добави в галерията на услугата» where the system does — a menu naming each gallery, a line saying up front whether it shows — and hands the pick up', () => {
+      const CUT = ServiceId.of('svc-cut');
+      const BEARD = ServiceId.of('svc-beard');
+      const offered = (
+        over: Partial<NonNullable<VisitEditorPhoto['gallery']>> = {},
+      ): VisitEditorPhoto => ({
+        ...(PHOTOS[0] as VisitEditorPhoto),
+        gallery: {
+          services: [
+            { id: CUT, label: 'Класическа подстрижка' },
+            { id: BEARD, label: 'Оформяне на брада' },
+          ],
+          showsNow: false,
+          busy: false,
+          ...over,
+        },
+      });
+      const host = render(
+        visit({ photos: [offered(), PHOTOS[1] as VisitEditorPhoto] }),
+      );
+      const picks: VisitEditorGalleryPick[] = [];
+      fixture.componentInstance.photoToGallery.subscribe((pick) =>
+        picks.push(pick),
+      );
+      click(host, 'staff-visit-photo-p-1');
+      expect(
+        find(host, 'staff-visit-photo-gallery')?.getAttribute('aria-label'),
+      ).toBe('Галерия на услугата');
+      expect(text(host, 'staff-visit-photo-gallery-add')).toBe(
+        'Добави в галерията на услугата',
+      );
+      // Said BEFORE the tap: the client has not agreed, so it will wait.
+      expect(text(host, 'staff-visit-photo-gallery-note')).toBe(
+        'Клиентът още не е дал съгласие — снимката ще чака, видима само за екипа.',
+      );
+      click(host, 'staff-visit-photo-gallery-add');
+      expect(
+        host
+          .querySelector(
+            'ui-menu[data-open] [data-testid="staff-visit-photo-gallery-svc-cut"]',
+          )
+          ?.textContent?.trim(),
+      ).toBe('Класическа подстрижка');
+      pickDoor(host, 'staff-visit-photo-gallery-svc-beard');
+      expect(picks).toEqual([{ photoId: 'p-1', serviceId: BEARD }]);
+      // The page stays — the notice says where it went.
+      expect(find(host, 'staff-visit-photo-page')).not.toBeNull();
+      fixture.componentInstance.pop();
+      fixture.detectChanges();
+      // A photo the system offers to no gallery has no row at all.
+      click(host, 'staff-visit-photo-p-2');
+      expect(find(host, 'staff-visit-photo-gallery')).toBeNull();
+      fixture.componentInstance.pop();
+      fixture.detectChanges();
+
+      // The client agreed: it shows at once. An add on its way holds the row.
+      const agreed = render(
+        visit({
+          appointmentId: AppointmentId.of('appointment-2'),
+          rowId: 'appointment-2#ivan',
+          photos: [offered({ showsNow: true, busy: true })],
+        }),
+      );
+      click(agreed, 'staff-visit-photo-p-1');
+      expect(text(agreed, 'staff-visit-photo-gallery-note')).toBe(
+        'Клиентът е съгласен — снимката ще се покаже веднага.',
+      );
+      const add = find(
+        agreed,
+        'staff-visit-photo-gallery-add',
+      ) as HTMLButtonElement;
+      expect(add.disabled).toBe(true);
+      expect(add.getAttribute('aria-busy')).toBe('true');
+      fixture.componentInstance.pop();
+      fixture.detectChanges();
+
+      // The record not read yet: no line — nothing is guessed.
+      const unread = render(
+        visit({
+          appointmentId: AppointmentId.of('appointment-3'),
+          rowId: 'appointment-3#ivan',
+          photos: [offered({ showsNow: null })],
+        }),
+      );
+      click(unread, 'staff-visit-photo-p-1');
+      expect(find(unread, 'staff-visit-photo-gallery-add')).not.toBeNull();
+      expect(find(unread, 'staff-visit-photo-gallery-note')).toBeNull();
+    });
+
     it('words a picture’s moment and the money in the active language — `en-GB` in English, as Bulgaria writes it in Bulgarian (OR-5, DEP-F4)', async () => {
       // The fixture's own words stay Bulgarian in either language; the
       // moment and the money are `Intl`'s, in the language's own tag.
@@ -8240,6 +8338,7 @@ const GEORGI_RECORD: Customer = {
   customerOrigin: CustomerOrigin.Registration,
   ...WriteProvenance.NONE,
   ...ErasureLifecycle.none(),
+  ...CustomerPhotoConsent.NONE,
 };
 
 /** Мартин's client record (D29): the card resolves every account holder's loyalty through his record. */

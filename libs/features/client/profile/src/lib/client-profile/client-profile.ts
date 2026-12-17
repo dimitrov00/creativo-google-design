@@ -69,6 +69,7 @@ import {
 } from '@creativo/ui/patterns';
 import { ProfileStore } from '../profile.store';
 import { ProfileMenu, ProfileMenuSection } from '../profile-menu/profile-menu';
+import { PhotoConsentSection } from '../photo-consent/photo-consent-section';
 
 /** Which value the sheet edits — the field `profileEditField`, the ONLY
  *  source of these strings (Law 6). */
@@ -104,6 +105,7 @@ type ProfileEdit =
   selector: 'lib-client-profile',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PhotoConsentSection,
     ProfileMenu,
     SiteHeaderComponent,
     TranslocoDirective,

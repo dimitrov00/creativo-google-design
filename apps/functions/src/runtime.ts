@@ -17,6 +17,7 @@ import type {
   IdPorts,
   NowUtcMs,
   StoredObjectCopyPorts,
+  StoredObjectPublishPorts,
   StoredObjectDeletePorts,
   StoredObjectListPorts,
   TriggerFailurePorts,
@@ -49,6 +50,7 @@ import {
 } from './adapters/firestore-audit-read.adapter';
 import { firestorePorts } from './adapters/firestore-ports';
 import { firestoreProgramBodiesPorts } from './adapters/firestore-program-bodies.adapter';
+import { firestoreServicePhotoPorts } from './adapters/firestore-service-photos.adapter';
 import { firestorePrivacyPorts } from './adapters/firestore-privacy.adapter';
 import { paramFlagsPorts } from './adapters/flags.adapter';
 import {
@@ -64,6 +66,7 @@ import {
   storageObjectPorts,
   storedObjectCopyPorts,
   storedObjectListPorts,
+  storedObjectPublishPorts,
 } from './adapters/storage-objects.adapter';
 import { singleTenantPorts } from './adapters/tenant.adapter';
 import {
@@ -294,6 +297,7 @@ const privacyPorts = once(() => ({
     telemetry.log,
   ),
   ...firestoreAuditReadPorts(adminFirestore()),
+  ...firestoreServicePhotoPorts(adminFirestore()),
   ...paramFlagsPorts(),
 }));
 
@@ -326,6 +330,20 @@ const photoObjectPorts: StoredObjectCopyPorts & StoredObjectDeletePorts = {
 const photoPorts = once(() => ({
   ...serverPorts(),
   ...photoObjectPorts,
+}));
+
+/** A gallery's bare public copies — a visit photo's bytes without its client's metadata. */
+const photoPublishPorts: StoredObjectPublishPorts = {
+  publishStoredObject: (fromPath, toPath) =>
+    storedObjectPublishPorts(bucket()).publishStoredObject(fromPath, toPath),
+};
+
+/** The service gallery's ports (`editServiceGallery`, `syncServicePhotoConsent`). */
+const galleryPorts = once(() => ({
+  ...serverPorts(),
+  ...photoObjectPorts,
+  ...photoPublishPorts,
+  ...firestoreServicePhotoPorts(adminFirestore()),
 }));
 
 const programImageListPorts: StoredObjectListPorts = {
@@ -413,6 +431,7 @@ export const root = {
   notices: noticePorts,
   delivery: deliveryPorts,
   photo: photoPorts,
+  gallery: galleryPorts,
   programImages: programImagePorts,
   programImageSweep: programImageSweepPorts,
   period: periodPorts,
@@ -479,6 +498,7 @@ export const EXCEPTION_DOC =
 export const SCHEDULE_DOC =
   `${Collections.BarberSchedules}/{barberId}` as const;
 export const LOCATION_DOC = `${Collections.Locations}/{locationId}` as const;
+export const CUSTOMER_DOC = `${Collections.Customers}/{customerId}` as const;
 export const SETTINGS_DOC = `${Collections.Settings}/{docId}` as const;
 export const POSITION_BODY_DOC =
   `${Collections.PositionBodies}/{docId}` as const;

@@ -59,6 +59,12 @@ export const Collections = {
   Services: 'services',
   ServiceCategories: 'serviceCategories',
   /**
+   * `ServicePhoto` — a service's gallery, one document per photo (Law 5:
+   * never embedded in the service): written by `editServiceGallery` and the
+   * consent trigger, read by anyone when `PUBLISHED` and by staff always.
+   */
+  ServicePhotos: 'servicePhotos',
+  /**
    * `ServiceDraftRecord`, keyed by its service's `ServiceId` — at most one
    * private draft per service (`docs/designs/catalogue-editor.md` «Drafts
    * and scheduled changes»); written by `editCatalog` only, read by staff

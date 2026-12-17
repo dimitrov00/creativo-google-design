@@ -6,6 +6,7 @@ import {
   type LocationId,
   type ServiceCategoryId,
   type ServiceId,
+  type ServicePhotoId,
   ServiceVariantId,
 } from '@core/primitives';
 import type { MoneyError } from './money.error';
@@ -112,6 +113,29 @@ export const CatalogErrorCode = {
   ServiceCoverMissing: 'CATALOG_SERVICE_COVER_MISSING',
   /** A service's cover is no picture the shop shows: not an image, empty, too large, or unmeasured. */
   ServiceCoverInvalid: 'CATALOG_SERVICE_COVER_INVALID',
+  /*
+   * A service's gallery (`editServiceGallery`, `docs/designs/catalogue-editor.md`
+   * «Gallery»): who may add to which service, and what a photo must be.
+   */
+  /**
+   * The caller may not change this service's gallery: a barber who does not
+   * perform it, or one removing or reordering what is not theirs to.
+   */
+  ServicePhotoForbidden: 'CATALOG_SERVICE_PHOTO_FORBIDDEN',
+  /** The gallery photo an act names is not stored (removed meanwhile). */
+  ServicePhotoNotFound: 'CATALOG_SERVICE_PHOTO_NOT_FOUND',
+  /** The service's gallery already holds as many photos as one may (`maxCount`). */
+  ServicePhotoLimit: 'CATALOG_SERVICE_PHOTO_LIMIT',
+  /** A gallery photo names a staged upload that is not there (never sent, or already taken). */
+  ServicePhotoUploadMissing: 'CATALOG_SERVICE_PHOTO_UPLOAD_MISSING',
+  /** A gallery photo is no picture the shop shows: not an image, empty, too large, or unmeasured. */
+  ServicePhotoInvalid: 'CATALOG_SERVICE_PHOTO_INVALID',
+  /** The visit photo an act names is gone, or is no picture taken at the visit. */
+  ServicePhotoVisitPhotoNotFound: 'CATALOG_SERVICE_PHOTO_VISIT_PHOTO_NOT_FOUND',
+  /** The visit had no seat of this service, or none the calling barber did. */
+  ServicePhotoVisitMismatch: 'CATALOG_SERVICE_PHOTO_VISIT_MISMATCH',
+  /** The visit photo names no client record, so nobody can agree to showing it. */
+  ServicePhotoNoClient: 'CATALOG_SERVICE_PHOTO_NO_CLIENT',
   /**
    * A change scheduled for a day that is not after today on every shop's
    * wall clock (`fromLocalDate`; `shopLocalDate` the latest shop's today,
@@ -173,6 +197,14 @@ export type CatalogError =
   | CatalogError.ServiceVariantLimit
   | CatalogError.ServiceCoverMissing
   | CatalogError.ServiceCoverInvalid
+  | CatalogError.ServicePhotoForbidden
+  | CatalogError.ServicePhotoNotFound
+  | CatalogError.ServicePhotoLimit
+  | CatalogError.ServicePhotoUploadMissing
+  | CatalogError.ServicePhotoInvalid
+  | CatalogError.ServicePhotoVisitPhotoNotFound
+  | CatalogError.ServicePhotoVisitMismatch
+  | CatalogError.ServicePhotoNoClient
   | CatalogError.ScheduleNotAfterToday;
 
 export const CatalogError = {
@@ -390,6 +422,50 @@ export const CatalogError = {
   serviceCoverInvalid(): CatalogError.ServiceCoverInvalid {
     return { errorCode: CatalogErrorCode.ServiceCoverInvalid };
   },
+  servicePhotoForbidden(
+    serviceId: ServiceId,
+  ): CatalogError.ServicePhotoForbidden {
+    return { errorCode: CatalogErrorCode.ServicePhotoForbidden, serviceId };
+  },
+  servicePhotoNotFound(
+    servicePhotoId: ServicePhotoId,
+  ): CatalogError.ServicePhotoNotFound {
+    return {
+      errorCode: CatalogErrorCode.ServicePhotoNotFound,
+      servicePhotoId,
+    };
+  },
+  /** `maxCount` — how many photos one service's gallery may hold. */
+  servicePhotoLimit(
+    serviceId: ServiceId,
+    maxCount: number,
+  ): CatalogError.ServicePhotoLimit {
+    return {
+      errorCode: CatalogErrorCode.ServicePhotoLimit,
+      serviceId,
+      maxCount,
+    };
+  },
+  servicePhotoUploadMissing(): CatalogError.ServicePhotoUploadMissing {
+    return { errorCode: CatalogErrorCode.ServicePhotoUploadMissing };
+  },
+  servicePhotoInvalid(): CatalogError.ServicePhotoInvalid {
+    return { errorCode: CatalogErrorCode.ServicePhotoInvalid };
+  },
+  servicePhotoVisitPhotoNotFound(): CatalogError.ServicePhotoVisitPhotoNotFound {
+    return { errorCode: CatalogErrorCode.ServicePhotoVisitPhotoNotFound };
+  },
+  servicePhotoVisitMismatch(
+    serviceId: ServiceId,
+  ): CatalogError.ServicePhotoVisitMismatch {
+    return {
+      errorCode: CatalogErrorCode.ServicePhotoVisitMismatch,
+      serviceId,
+    };
+  },
+  servicePhotoNoClient(): CatalogError.ServicePhotoNoClient {
+    return { errorCode: CatalogErrorCode.ServicePhotoNoClient };
+  },
   /** `shopLocalDate` — the latest shop's today, `null` with no shop to read one from. */
   scheduleNotAfterToday(
     fromLocalDate: LocalDate,
@@ -559,6 +635,35 @@ export namespace CatalogError {
   };
   export type ServiceCoverInvalid = {
     readonly errorCode: typeof CatalogErrorCode.ServiceCoverInvalid;
+  };
+  export type ServicePhotoForbidden = {
+    readonly errorCode: typeof CatalogErrorCode.ServicePhotoForbidden;
+    readonly serviceId: ServiceId;
+  };
+  export type ServicePhotoNotFound = {
+    readonly errorCode: typeof CatalogErrorCode.ServicePhotoNotFound;
+    readonly servicePhotoId: ServicePhotoId;
+  };
+  export type ServicePhotoLimit = {
+    readonly errorCode: typeof CatalogErrorCode.ServicePhotoLimit;
+    readonly serviceId: ServiceId;
+    readonly maxCount: number;
+  };
+  export type ServicePhotoUploadMissing = {
+    readonly errorCode: typeof CatalogErrorCode.ServicePhotoUploadMissing;
+  };
+  export type ServicePhotoInvalid = {
+    readonly errorCode: typeof CatalogErrorCode.ServicePhotoInvalid;
+  };
+  export type ServicePhotoVisitPhotoNotFound = {
+    readonly errorCode: typeof CatalogErrorCode.ServicePhotoVisitPhotoNotFound;
+  };
+  export type ServicePhotoVisitMismatch = {
+    readonly errorCode: typeof CatalogErrorCode.ServicePhotoVisitMismatch;
+    readonly serviceId: ServiceId;
+  };
+  export type ServicePhotoNoClient = {
+    readonly errorCode: typeof CatalogErrorCode.ServicePhotoNoClient;
   };
   export type ScheduleNotAfterToday = {
     readonly errorCode: typeof CatalogErrorCode.ScheduleNotAfterToday;

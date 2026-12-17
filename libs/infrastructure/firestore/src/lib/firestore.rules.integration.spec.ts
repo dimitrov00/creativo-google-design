@@ -73,6 +73,7 @@ import {
   VoucherLifecycle,
   WaitlistLifecycle,
   WriteProvenance,
+  CustomerPhotoConsent,
 } from '@core/components';
 import type {
   AppointmentNote,
@@ -1814,6 +1815,110 @@ describe('firestore.rules', () => {
     });
   });
 
+  describe('servicePhotos — anyone reads a PUBLISHED photo, staff every one, nobody writes (the service gallery)', () => {
+    const PHOTO_BODY = {
+      serviceId: 'svc-cut',
+      sortOrder: 0,
+      addedByUserId: 'staff-1',
+      addedByBarberId: 'ivan',
+      addedAtUtcMs: 1_760_000_000_000,
+      photoMediaPath: 'media/services/svc-cut/gallery/photo-shown',
+      photoMediaWidth: 1200,
+      photoMediaHeight: 1500,
+      photoMediaBlurhash: null,
+      photoMediaFocalX: 0.5,
+      photoMediaFocalY: 0.5,
+      sourceAppointmentId: 'appt-1',
+      sourceAppointmentPhotoId: 'photo-1',
+      subjectCustomerId: 'cus-1',
+    };
+    const shown = {
+      ...PHOTO_BODY,
+      servicePhotoStatus: 'PUBLISHED',
+      publishedAtUtcMs: 1_760_000_000_000,
+    };
+    const waiting = {
+      ...PHOTO_BODY,
+      photoMediaPath: 'appointmentPhotos/appt-1/photo-2',
+      sourceAppointmentPhotoId: 'photo-2',
+      servicePhotoStatus: 'AWAITING_CONSENT',
+      consentAwaitedSinceUtcMs: 1_760_000_000_000,
+    };
+
+    it('lets anyone list a service’s PUBLISHED photos in order — the query the service sheet runs', async () => {
+      await seed('servicePhotos/photo-shown', shown);
+      await seed('servicePhotos/photo-waiting', waiting);
+
+      await assertSucceeds(
+        getDocs(
+          query(
+            collection(
+              testEnv.unauthenticatedContext().firestore(),
+              'servicePhotos',
+            ),
+            where('serviceId', '==', 'svc-cut'),
+            where('servicePhotoStatus', '==', 'PUBLISHED'),
+            orderBy('sortOrder'),
+            limit(12),
+          ),
+        ),
+      );
+    });
+
+    it('hides a photo waiting for consent from a visitor and a client, and shows it to staff', async () => {
+      await seed('servicePhotos/photo-waiting', waiting);
+      const path = 'servicePhotos/photo-waiting';
+
+      await assertFails(
+        getDoc(doc(testEnv.unauthenticatedContext().firestore(), path)),
+      );
+      await assertFails(
+        getDoc(doc(signedIn('client-1', 'client').firestore(), path)),
+      );
+      for (const role of [
+        'barber',
+        'receptionist',
+        'content_manager',
+        'admin',
+      ]) {
+        await assertSucceeds(
+          getDoc(doc(signedIn('staff-1', role).firestore(), path)),
+        );
+      }
+    });
+
+    it('lets staff list a whole gallery, a waiting photo included; refuses that list to a client — it could reach one', async () => {
+      await seed('servicePhotos/photo-shown', shown);
+      await seed('servicePhotos/photo-waiting', waiting);
+      const gallery = (ctx: RulesTestContext) =>
+        query(
+          collection(ctx.firestore(), 'servicePhotos'),
+          where('serviceId', '==', 'svc-cut'),
+          orderBy('sortOrder'),
+          limit(13),
+        );
+
+      await assertSucceeds(getDocs(gallery(signedIn('staff-1', 'barber'))));
+      await assertFails(getDocs(gallery(signedIn('client-1', 'client'))));
+    });
+
+    it('refuses every client write — staff and the admin included: callable-only', async () => {
+      await seed('servicePhotos/photo-shown', shown);
+      for (const ctx of [
+        signedIn('client-1', 'client'),
+        signedIn('staff-1', 'barber'),
+        signedIn('owner-1', 'admin'),
+      ]) {
+        const db = ctx.firestore();
+        await assertFails(setDoc(doc(db, 'servicePhotos/new-one'), shown));
+        await assertFails(
+          updateDoc(doc(db, 'servicePhotos/photo-shown'), { sortOrder: 3 }),
+        );
+        await assertFails(deleteDoc(doc(db, 'servicePhotos/photo-shown')));
+      }
+    });
+  });
+
   describe('scheduleExceptions — public read, no client write (team onboarding O4)', () => {
     /** A day off as `scheduleExceptions/{BusyKey}` stores it — geometry only, no zone (Law 7.2). */
     const closedDay = (day: string): Omit<ScheduleException, 'id'> =>
@@ -2243,6 +2348,7 @@ describe('firestore.rules', () => {
           userId === null ? CustomerOrigin.StaffWalkIn : CustomerOrigin.Seed,
         ...WriteProvenance.NONE,
         ...ErasureLifecycle.none(),
+        ...CustomerPhotoConsent.NONE,
       }) satisfies Omit<Customer, 'id'>;
 
     beforeEach(async () => {

@@ -1,5 +1,5 @@
 import { expect, test, type Download, type Page } from '@playwright/test';
-import { ErasureStatus, Role } from '@core/components';
+import { ClientPrivacyCall, ErasureStatus, Role } from '@core/components';
 import { Collections } from '@core/entities';
 // Types only (erased): the bundle's shape, as the server's system builds it.
 import type { ClientExportBundle } from '@core/systems';
@@ -26,7 +26,7 @@ import { THEMES, pinTheme } from './support/theme';
  * the GDPR export, Art. 15 / 20): the shop's admin opens a client's card
  * from today's visit, and the card's last group, «Лични данни», saves ONE
  * JSON file of every document holding the person's data — the bundle
- * `exportClientData` answers (format version 1), byte for byte. A barber's
+ * `exportClientData` answers (`ClientPrivacyCall.EXPORT_VERSION`), byte for byte. A barber's
  * card has no such group. `client.privacy` is on in the development map
  * (`config/feature-flags.json`) the emulators and the dev build read.
  *
@@ -163,7 +163,7 @@ async function textOf(download: Download): Promise<string> {
 test.describe('client card — the personal data (client.privacy on)', () => {
   // Once per theme, as `expectNoAxeViolations` asks: contrast differs.
   for (const theme of THEMES) {
-    test(`the admin downloads the client's data: one file, version 1, the asked person only — ${theme}`, async ({
+    test(`the admin downloads the client's data: one file, the current format, the asked person only — ${theme}`, async ({
       page,
     }) => {
       await pinBrowserClock(page);
@@ -208,7 +208,7 @@ test.describe('client card — the personal data (client.privacy on)', () => {
       // the asked record and its account, today's visit.
       const text = await textOf(download);
       const bundle = JSON.parse(text) as ClientExportBundle;
-      expect(bundle.clientExportVersion).toBe(1);
+      expect(bundle.clientExportVersion).toBe(ClientPrivacyCall.EXPORT_VERSION);
       expect(bundle.exportedCustomerId).toBe(customerId);
       expect(bundle.exportedUserId).toBe(uid);
       expect(bundle.customers.map(({ id }) => id)).toEqual([customerId]);

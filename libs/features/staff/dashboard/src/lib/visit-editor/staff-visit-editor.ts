@@ -178,6 +178,7 @@ import {
   UiMenu,
   UiMenuItem,
   UiMenuTrigger,
+  UiSectionFooter,
   UiSheetActionBar,
   UiSheetHeadline,
   UiSwipeAction,
@@ -212,6 +213,7 @@ import {
   type VisitEditorCodeResult,
   type VisitEditorCommit,
   type VisitEditorFrameDay,
+  type VisitEditorGalleryPick,
   type VisitEditorGrantOption,
   type VisitEditorLibraryImage,
   type VisitEditorPhoto,
@@ -265,6 +267,7 @@ const TRACK_DAY_END: TrackMinute = TrackMinute.ofProven(DAY_MINUTES);
     UiDisclosureGroup,
     UiListGroup,
     UiListRow,
+    UiSectionFooter,
     UiMenu,
     UiMenuItem,
     UiMenuTrigger,
@@ -374,6 +377,7 @@ export class StaffVisitEditor {
   readonly peerPicked = output<string>();
   readonly photoPicked = output<File>();
   readonly photoRemoved = output<AppointmentPhotoId>();
+  readonly photoToGallery = output<VisitEditorGalleryPick>();
   readonly libraryPicked = output<VisitEditorLibraryImage>();
   readonly dayChanged = output<LocalDate>();
   readonly chairChanged = output<BarberId>();
@@ -1011,6 +1015,7 @@ export class StaffVisitEditor {
     pop: () => this.pop(),
     emitPhotoPicked: (file) => this.photoPicked.emit(file),
     emitPhotoRemoved: (photoKey) => this.photoRemoved.emit(photoKey),
+    emitPhotoToGallery: (pick) => this.photoToGallery.emit(pick),
     emitLibraryPicked: (image) => this.libraryPicked.emit(image),
   });
 
@@ -1869,18 +1874,12 @@ export class StaffVisitEditor {
   protected removePhoto(): void {
     this.photos.removePhoto();
   }
-  protected photoWhen(photo: VisitEditorPhoto): string {
-    return this.photos.photoWhen(photo);
-  }
-  protected photoDay(photo: VisitEditorPhoto): string {
-    return this.photos.photoDay(photo);
-  }
-  protected photoTime(photo: VisitEditorPhoto): string {
-    return this.photos.photoTime(photo);
-  }
-  protected photoRatio(photo: VisitEditorPhoto): string {
-    return this.photos.photoRatio(photo);
-  }
+  protected readonly galleryMenuOpen = this.photos.galleryMenuOpen;
+  protected readonly addToGallery = this.photos.addToGallery;
+  protected readonly photoWhen = this.photos.photoWhen;
+  protected readonly photoDay = this.photos.photoDay;
+  protected readonly photoTime = this.photos.photoTime;
+  protected readonly photoRatio = this.photos.photoRatio;
 
   // ── Controller Delegations: Client Card ──────────────────────────────
 

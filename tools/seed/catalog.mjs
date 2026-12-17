@@ -22,6 +22,7 @@ import {
   CATEGORY,
   HAIRCUTS,
   LOCATIONS,
+  SERVICE_PHOTOS,
   SERVICES,
 } from './fixtures/catalog.fixtures.ts';
 import {
@@ -37,6 +38,7 @@ export {
   HAIRCUTS,
   LOCATIONS,
   SCHEDULES,
+  SERVICE_PHOTOS,
   SERVICES,
   busyDayBody,
   busyKeyOf,

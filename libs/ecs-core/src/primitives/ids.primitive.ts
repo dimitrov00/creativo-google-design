@@ -182,6 +182,13 @@ export const SeatId = idCompanion('SeatId');
 export type AppointmentPhotoId = Brand<string, 'AppointmentPhotoId'>;
 export const AppointmentPhotoId = idCompanion('AppointmentPhotoId');
 
+/**
+ * A photo in a service's gallery (`servicePhotos/{id}`) — the act's
+ * operation id that added it, so a replay finds what its first run wrote.
+ */
+export type ServicePhotoId = Brand<string, 'ServicePhotoId'>;
+export const ServicePhotoId = idCompanion('ServicePhotoId');
+
 /** A barber's busy day (`barberBusy/{id}`) — its raw text is a `BusyKey`. */
 export type BarberBusyDayId = Brand<string, 'BarberBusyDayId'>;
 export const BarberBusyDayId = idCompanion('BarberBusyDayId');
@@ -694,6 +701,8 @@ const SERVICES = 'services';
 /** `Collections.ServiceCategories` — restated likewise (spec-checked). */
 const SERVICE_CATEGORIES = 'serviceCategories';
 
+/** `Collections.ServicePhotos` — restated likewise (spec-checked). */
+const SERVICE_PHOTOS = 'servicePhotos';
 /** `Collections.ServiceDrafts` — restated likewise (spec-checked). */
 const SERVICE_DRAFTS = 'serviceDrafts';
 
@@ -762,6 +771,10 @@ export const AuditResourceId = {
   /** A catalogue row names the category, `serviceCategories/{id}` (`editCatalog`). */
   forServiceCategory(id: ServiceCategoryId): AuditResourceId {
     return `${SERVICE_CATEGORIES}/${id}` as AuditResourceId;
+  },
+  /** A gallery row names the photo, `servicePhotos/{id}` (`editServiceGallery`). */
+  forServicePhoto(id: ServicePhotoId): AuditResourceId {
+    return `${SERVICE_PHOTOS}/${id}` as AuditResourceId;
   },
   /** A draft row names the service's draft, `serviceDrafts/{id}` (`editCatalog`). */
   forServiceDraft(id: ServiceId): AuditResourceId {

@@ -189,19 +189,19 @@ function nextPlace(
 }
 
 /** One document moved to a new place. */
-type Placed<I> = { readonly id: I; readonly sortOrder: number };
+export type Placed<I> = { readonly id: I; readonly sortOrder: number };
 
 /**
  * The places the documents named take, in the order sent: the `sortOrder`
  * values they hold between them, ascending — strictly rising, so two that
  * shared a place come apart — and only the documents whose place changes.
  */
-function permuted<I extends string>(
+function permuted<I extends string, E>(
   documents: readonly { readonly id: I; readonly sortOrder: number }[],
   ids: readonly I[],
-  unknown: (id: I) => CatalogEditError,
+  unknown: (id: I) => E,
   field: string,
-): Result<readonly Placed<I>[], CatalogEditError> {
+): Result<readonly Placed<I>[], E | CatalogError.EditInvalidInput> {
   const named: { readonly id: I; readonly sortOrder: number }[] = [];
   for (const id of ids) {
     if (named.some((document) => document.id === id)) {
@@ -1054,6 +1054,16 @@ export const CatalogEditSystem = {
   DESCRIPTION_MAX,
   /** How many variants one service may declare. */
   VARIANTS_MAX,
+
+  /**
+   * The places the documents named take, in the order sent — the
+   * `sortOrder` values they hold between them, ascending, strictly rising —
+   * and only the documents whose place changes. An id named twice is
+   * `CATALOG_EDIT_INVALID_INPUT` naming `field`; one not among `documents`
+   * is `unknown(id)`. The services' and categories' order, and a gallery's
+   * (`ServicePhotoSystem`).
+   */
+  permuted,
 
   /**
    * The editor's draft through every guard, the first refusal named: both

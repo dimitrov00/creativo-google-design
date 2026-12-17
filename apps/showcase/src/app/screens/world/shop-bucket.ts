@@ -5,9 +5,11 @@ import type {
   StagedUploadPorts,
   StoredObjectCopyPorts,
   StoredObjectDeletePorts,
+  StoredObjectPublishPorts,
 } from '@core/ports';
 import { Result } from '@core/primitives';
 import { BarberPhotoSystem } from '@core/systems';
+import { SHOP_PHOTO_ART } from './shop-gallery';
 import { SHOP_OBJECT_PREFIX } from './shop-journal';
 
 /**
@@ -26,6 +28,11 @@ import { SHOP_OBJECT_PREFIX } from './shop-journal';
  * from the start finds an earlier cover act's picture gone: that act is
  * refused (`CATALOG_SERVICE_COVER_MISSING`, a console warning), the later
  * one lands, and the phone ends where the others did.
+ *
+ * The lived-in shop's photos (`shop-gallery.ts`) are objects the tab never
+ * stored: a path of {@link SHOP_PHOTO_ART} reads as the work picture it
+ * names, so its stat, copy and drawing answer as for a stored object, and
+ * a copy of it keeps the picture's address under the new path.
  */
 export const ShopBucket = {
   /** The browser's upload into the caller's own staging folder (`STAGED_UPLOAD_PORTS`). */
@@ -41,28 +48,39 @@ export const ShopBucket = {
     };
   },
 
-  /** The server's reads, copies and deletions (the Admin SDK's bucket). */
+  /**
+   * The server's reads, copies and deletions (the Admin SDK's bucket). A
+   * gallery's public copy (`publishStoredObject`) is the same copy here:
+   * a data URL carries no custom metadata to leave behind.
+   */
   serverPorts(
     storage: Storage,
-  ): StoredObjectCopyPorts & StoredObjectDeletePorts {
+  ): StoredObjectCopyPorts &
+    StoredObjectPublishPorts &
+    StoredObjectDeletePorts {
+    const copyStoredObject: StoredObjectCopyPorts['copyStoredObject'] = async (
+      fromPath,
+      toPath,
+    ) => {
+      const body = objectAt(storage, fromPath);
+      if (body === null) {
+        return Result.err(RepositoryError.readFailed(fromPath, 'not-found'));
+      }
+      return keep(storage, toPath, body)
+        ? Result.ok(undefined)
+        : Result.err(RepositoryError.writeFailed(toPath, 'quota-exceeded'));
+    };
     return {
       statStoredObject: async (path) => {
-        const body = storage.getItem(SHOP_OBJECT_PREFIX + path);
+        const body = objectAt(storage, path);
         if (body === null) return Result.ok(null);
         const facts = factsOf(body);
         return facts === null
           ? Result.err(RepositoryError.malformed(path, 'not-a-data-url'))
           : Result.ok(facts);
       },
-      copyStoredObject: async (fromPath, toPath) => {
-        const body = storage.getItem(SHOP_OBJECT_PREFIX + fromPath);
-        if (body === null) {
-          return Result.err(RepositoryError.readFailed(fromPath, 'not-found'));
-        }
-        return keep(storage, toPath, body)
-          ? Result.ok(undefined)
-          : Result.err(RepositoryError.writeFailed(toPath, 'quota-exceeded'));
-      },
+      copyStoredObject,
+      publishStoredObject: copyStoredObject,
       deleteStoredObject: async (path) => {
         storage.removeItem(SHOP_OBJECT_PREFIX + path);
         return Result.ok(undefined);
@@ -80,7 +98,7 @@ export const ShopBucket = {
   ): MediaResolvePorts {
     return {
       resolveMedia: async (ref) => {
-        const body = storage.getItem(SHOP_OBJECT_PREFIX + ref.mediaPath);
+        const body = objectAt(storage, ref.mediaPath);
         return body === null
           ? fallback.resolveMedia(ref)
           : Result.ok([{ width: ref.mediaWidth, url: body }]);
@@ -88,6 +106,18 @@ export const ShopBucket = {
     };
   },
 } as const;
+
+/** What the tab holds under `path`: its own object, else the lived-in shop's picture, else `null`. */
+function objectAt(storage: Storage, path: string): string | null {
+  return (
+    storage.getItem(SHOP_OBJECT_PREFIX + path) ??
+    SHOP_PHOTO_ART.get(path) ??
+    null
+  );
+}
+
+/** A work picture's facts: a JPEG of a typical photo's size, its pixels unknown. */
+const ART_BYTES = 240_000;
 
 /** Keeps `body` under `path`; `false` when the tab has no room for it. */
 function keep(storage: Storage, path: string, body: string): boolean {
@@ -112,6 +142,9 @@ function dataUrlOf(image: Blob): Promise<string | null> {
 
 /** What `statStoredObject` answers of a kept data URL: its size in bytes and its type. */
 function factsOf(body: string): StoredObjectFacts | null {
+  if (body.startsWith('/work/')) {
+    return StoredObjectFacts.unmeasured(ART_BYTES, 'image/jpeg');
+  }
   const comma = body.indexOf(',');
   const header = comma < 0 ? '' : body.slice(0, comma);
   if (!header.startsWith('data:') || !header.endsWith(';base64')) return null;

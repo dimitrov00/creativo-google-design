@@ -7,14 +7,17 @@ import {
   ClientPrivacyCall,
   PrivacyMarker,
   RedemptionCount,
+  ServicePhotoLifecycle,
 } from '@core/components';
 import { PrivacyErrorCode } from '@core/errors';
 import {
   AppointmentId,
   AuditEntryId,
   AuditResourceId,
+  CustomerId,
   InvitationId,
   OperationId,
+  ServicePhotoId,
   UserId,
   UtcEpochMs,
 } from '@core/primitives';
@@ -27,6 +30,7 @@ import {
   OTHER_SENTINELS,
   PRIVACY_SENTINELS,
   privacyWorld,
+  servicePhotoFixture,
   unwrapErr,
   unwrapOk,
   WALK_IN_SENTINELS,
@@ -165,6 +169,7 @@ describe('ClientExportSystem.bundleOf — the sections', () => {
         'notifications',
         'pushDevices',
         'seasonProgress',
+        'servicePhotos',
         'users',
         'waitlistRequests',
       ].sort(),
@@ -234,6 +239,44 @@ describe('ClientExportSystem.bundleOf — the sections', () => {
     expect(solo?.seats).toEqual(world.visits.solo.seats);
     expect(bundle.appointmentNotes[0]?.text).toBe(PRIVACY_SENTINELS.note);
     expect(bundle.invitations[0]?.inviterName).toBe(PRIVACY_SENTINELS.name);
+  });
+
+  it('the gallery photos showing the person — a waiting one too — by id, as stored; another client’s and an upload are not theirs', () => {
+    const world = privacyWorld();
+    const customerId = world.person.customerId;
+    const published = servicePhotoFixture({
+      id: ServicePhotoId.of('sp-p-public'),
+      subjectCustomerId: customerId,
+    });
+    const waiting = servicePhotoFixture({
+      id: ServicePhotoId.of('sp-p-waiting'),
+      subjectCustomerId: customerId,
+      photoMediaPath: 'appointmentPhotos/appt-x/photo-x',
+      ...ServicePhotoLifecycle.awaitingConsent(NOW),
+    });
+    const footprint: ClientFootprint = {
+      ...world.personFootprint,
+      servicePhotos: [
+        waiting,
+        servicePhotoFixture({
+          id: ServicePhotoId.of('sp-q'),
+          subjectCustomerId: CustomerId.of('cus_q'),
+        }),
+        servicePhotoFixture({ id: ServicePhotoId.of('sp-upload') }),
+        published,
+        published,
+      ],
+    };
+    const bundle = bundleOf(footprint);
+    expect(bundle.servicePhotos).toEqual([published, waiting]);
+    expect(
+      ClientExportSystem.documentCount(footprint, ownRowIdOf(footprint)),
+    ).toBe(
+      ClientExportSystem.documentCount(
+        world.personFootprint,
+        ownRowIdOf(world.personFootprint),
+      ) + 2,
+    );
   });
 
   it('a record that links no account exports no `users` and a null account id', () => {

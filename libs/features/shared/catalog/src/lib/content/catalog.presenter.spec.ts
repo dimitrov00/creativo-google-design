@@ -24,6 +24,7 @@ import {
   formatServiceMeta,
   serviceCardPrice,
   serviceDurationRange,
+  serviceGalleryFrames,
   servicePriceFrom,
   serviceToVm,
   termsPrice,
@@ -210,5 +211,37 @@ describe('formatServiceMeta — the card’s second line', () => {
         spread: true,
       }),
     ).toBe('30–50 мин · от 13,00 €');
+  });
+});
+
+describe('serviceGalleryFrames — the sheet’s gallery', () => {
+  const photos = ['https://media.test/a.jpg', 'https://media.test/b.jpg'];
+  const art = ['/work/one.jpg', '/work/two.jpg'];
+
+  it('leads with the shop’s own photos, in the order they arrive, then the art', () => {
+    expect(serviceGalleryFrames(photos, art)).toEqual([
+      'https://media.test/a.jpg',
+      'https://media.test/b.jpg',
+      '/work/one.jpg',
+      '/work/two.jpg',
+    ]);
+  });
+
+  it('shows a picture named by both once, where the photos put it', () => {
+    expect(
+      serviceGalleryFrames(['/work/two.jpg', 'https://media.test/a.jpg'], art),
+    ).toEqual(['/work/two.jpg', 'https://media.test/a.jpg', '/work/one.jpg']);
+  });
+
+  it('is the art as it is without photos, and the photos alone without art', () => {
+    expect(serviceGalleryFrames([], art)).toBe(art);
+    expect(serviceGalleryFrames(photos, [])).toEqual(photos);
+    expect(serviceGalleryFrames([], [])).toEqual([]);
+  });
+
+  it('leaves its inputs as they were', () => {
+    const before = [...photos];
+    serviceGalleryFrames(photos, art);
+    expect(photos).toEqual(before);
   });
 });

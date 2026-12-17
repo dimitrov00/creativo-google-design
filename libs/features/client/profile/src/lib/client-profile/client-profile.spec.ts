@@ -17,11 +17,13 @@ import {
   AVATAR_PORTS,
   CATALOG_PORTS,
   CLOCK_PORTS,
+  CUSTOMER_PORTS,
   DEFAULT_LOCATION_PORTS,
   GATEWAY_PORTS,
   ID_PORTS,
   INBOX_PORTS,
   LOCATION_LOAD_PORTS,
+  PHOTO_CONSENT_PORTS,
   PROFILE_PORTS,
   STAGED_UPLOAD_PORTS,
   TEAM_ADMIN_PORTS,
@@ -29,22 +31,27 @@ import {
 import { teamAdminPorts } from '@creativo/infrastructure/functions-client';
 import {
   BirthDate,
+  CustomerPhotoConsent,
   Email,
   type IdentityCall,
+  PhotoConsent,
+  type PhotoConsentCall,
   type Principal,
   Role,
 } from '@core/components';
-import type { User } from '@core/entities';
+import type { Customer, User } from '@core/entities';
 import { Callables, type StoredFile } from '@core/ports';
-import { BarberId, Result, UserId } from '@core/primitives';
+import { BarberId, CustomerId, Result, UserId } from '@core/primitives';
 import { AccountsErrorCode, MediaError, PipelineError } from '@core/errors';
 import {
+  customerFixture,
   locationFixture,
   memoryAppointmentReadPorts,
   memoryAuthSessionPorts,
   memoryAvatarPorts,
   memoryCatalogReadPorts,
   memoryClockPorts,
+  memoryCustomerPorts,
   memoryDefaultLocationPorts,
   memoryInboxPorts,
   memoryLocationLoadPorts,
@@ -119,6 +126,8 @@ interface Harness {
   saved: IdentityCall.UpdateProfile[];
   uploads: Blob[];
   removals: string[];
+  /** Every `setPhotoConsent` the photos section sent, in order. */
+  consents: PhotoConsentCall.Set[];
   settle(): Promise<void>;
 }
 
@@ -131,7 +140,10 @@ async function render(options?: {
   removeResult?: () => Result<void, MediaError>;
   /** The active language when the page opens — the catalogue's default (`en`) unless given. */
   lang?: 'bg' | 'en';
+  /** The account's client record — none (staff, never a client) unless given. */
+  customer?: Customer;
 }): Promise<Harness> {
+  const consents: PhotoConsentCall.Set[] = [];
   const saved: IdentityCall.UpdateProfile[] = [];
   const uploads: Blob[] = [];
   const removals: string[] = [];
@@ -203,6 +215,23 @@ async function render(options?: {
         useValue: { stageUpload: async () => Result.ok(undefined) },
       },
       { provide: ID_PORTS, useValue: { nextId: () => 'minted-id-00000001' } },
+      // The photos section reads the account's own client record and
+      // records its answer.
+      {
+        provide: CUSTOMER_PORTS,
+        useValue: memoryCustomerPorts(
+          options?.customer === undefined ? [] : [options.customer],
+        ),
+      },
+      {
+        provide: PHOTO_CONSENT_PORTS,
+        useValue: {
+          setPhotoConsent: async (call: PhotoConsentCall.Set) => {
+            consents.push(call);
+            return Result.ok({ photoConsent: call.photoConsent });
+          },
+        },
+      },
       // The birth-date window's age day, pinned.
       {
         provide: CLOCK_PORTS,
@@ -252,6 +281,7 @@ async function render(options?: {
     saved,
     uploads,
     removals,
+    consents,
     settle,
   };
 }
@@ -737,5 +767,62 @@ describe('ClientProfile', () => {
     expect(
       host.querySelector('[data-testid="profile-menu-sign-out"]'),
     ).not.toBeNull();
+  });
+});
+
+describe('ClientProfile — the client’s say over photos of their visits', () => {
+  /** Ада's own client record, nobody having asked yet. */
+  const ADA: Customer = customerFixture({
+    id: CustomerId.of('cus-ada'),
+    userId: USER_ID,
+    ...CustomerPhotoConsent.NONE,
+  });
+
+  it('draws no photos section for an account with no client record', async () => {
+    const { host } = await render();
+
+    expect(
+      host.querySelector('[data-testid="profile-photo-consent"]'),
+    ).toBeNull();
+  });
+
+  it('draws the switch under the contact rows, off until the client says yes', async () => {
+    const { host } = await render({ customer: ADA, lang: 'bg' });
+    const section = host.querySelector('[data-testid="profile-photo-consent"]');
+    const toggle = host.querySelector<HTMLButtonElement>(
+      '[data-testid="profile-photo-consent-switch"]',
+    );
+
+    expect(section).not.toBeNull();
+    expect(
+      host
+        .querySelector('[data-testid="profile-rows-contact"]')
+        ?.compareDocumentPosition(section as Node),
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(toggle?.getAttribute('role')).toBe('switch');
+    expect(toggle?.getAttribute('aria-checked')).toBe('false');
+    expect(toggle?.getAttribute('aria-describedby')).toBe(
+      'profile-photo-consent-footer',
+    );
+  });
+
+  it('records a yes for the client’s own record when the switch is flipped on', async () => {
+    const { host, consents, settle } = await render({ customer: ADA });
+
+    click(host, 'profile-photo-consent-switch');
+    await settle();
+
+    expect(consents).toEqual([
+      {
+        customerId: null,
+        photoConsent: PhotoConsent.Granted,
+        operationId: 'minted-id-00000001',
+      },
+    ]);
+    expect(
+      host
+        .querySelector('[data-testid="profile-photo-consent-switch"]')
+        ?.getAttribute('aria-checked'),
+    ).toBe('true');
   });
 });

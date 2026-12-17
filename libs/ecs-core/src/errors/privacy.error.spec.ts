@@ -36,6 +36,12 @@ describe('PrivacyError', () => {
     });
   });
 
+  it('builds the photo consent’s one refusal of its own — a record under erasure has nobody to agree', () => {
+    expect(PrivacyError.photoConsentErased()).toEqual({
+      errorCode: 'PRIVACY_PHOTO_CONSENT_ERASED',
+    });
+  });
+
   it('the link mismatch is ONE code for every privacy callable and names neither id (P3-RU-37 (h))', () => {
     expect(PrivacyError.accountLinkMismatch()).toEqual({
       errorCode: 'PRIVACY_ACCOUNT_LINK_MISMATCH',
@@ -72,6 +78,7 @@ describe('PrivacyError', () => {
       'PRIVACY_ERASURE_STAFF_ACCOUNT',
       'PRIVACY_ACCOUNT_LINK_MISMATCH',
       'PRIVACY_ERASURE_TOO_LARGE',
+      'PRIVACY_PHOTO_CONSENT_ERASED',
     ]);
     expect(new Set(codes).size).toBe(codes.length);
     for (const code of codes) expect(code).toMatch(/^PRIVACY_[A-Z_]+$/);
