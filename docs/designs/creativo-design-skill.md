@@ -12,7 +12,7 @@ grading requirements remain in force. No qualifying evaluation result is claimed
 by the harness migration.
 
 - **Author:** Dimitar Dimitrov
-- **Status:** Approved (owner, 2026-12-02 and 2026-12-03); reviewed 2026-12-03 to 2026-12-06 and revised for its findings; built in PR 0 to PR 8 (Detailed Implementation Plan).
+- **Status:** Approved (owner, 2026-12-02 and 2026-12-03); reviewed 2026-12-03 to 2026-12-06 and revised for its findings. Of the Detailed Implementation Plan, PR 0 to PR 4 and PR 6 are built (#171, #173, #174, #176, #177, #178); the skill PR 5 planned is the harness's (above); PR 7 and PR 8 are not built (2026-12-17).
 - **Date:** 2026-12-03
 - **Appendix:** [creativo-design-skill-rulings.md](./creativo-design-skill-rulings.md),
   the rulings migration map. Its entries are cut short; each names the file
