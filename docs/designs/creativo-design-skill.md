@@ -1858,7 +1858,8 @@ box-shadow elevation that cards already carry, and the Non-Goals allow no
       `services-step/booking-services-step.css`
     - `libs/features/marketing/`:
       `careers/src/lib/marketing-careers/marketing-careers.css`; under
-      `landing/src/lib/`: `pages/home/locations/locations-map.css`,
+      `landing/src/lib/`: `pages/home/locations/locations-map.css` (gone
+      since the landing's maps became `ui-map`, R20),
       `pages/home/locations/locations.component.css`,
       `sections/courses/courses-section.component.css`,
       `sections/hiring/hiring-section.component.css`,
@@ -5776,15 +5777,17 @@ list-group segment's press, moves in PR 7.
     lines 18-27 already says that the venue's name is the button.
   - The names that stay are the ones the house rule keeps, by kind: icon-only
     controls (the call and directions links in each row and in the shop
-    sheet's bar, and the map pins, which still read
-    `landing.location.exploreLocation` at `locations.component.ts:255`);
-    groups (the two maps); and images and regions (the galleries and the
+    sheet's bar, and the map pins, named by their place since the landing's
+    maps became `ui-map` (R20), the section's a button and the sheet's a
+    picture); groups (the two maps); and images and regions (the galleries
+    and the
     sections).
   - `bg.json` and `en.json`: `landing.barbers.bookWith` (line 744) goes
     together with the comma that ends the `book` line above it (line 743),
     because it is the last member of `landing.barbers`.
     `landing.location.bookAt` (line 792) goes on its own.
-    `landing.location.exploreLocation` stays.
+    `landing.location.exploreLocation` stayed, until the pins became
+    `ui-map`'s, named by their place (R20).
   - `test-i18n.providers.ts`, which mirrors bg.json's `landing` namespace: its
     `barbers` and `location` blocks each gain `book: 'Запази час'` (bg.json
     lines 743 and 793), so the specs read the printed words instead of the raw
@@ -6190,7 +6193,7 @@ so this pull request starts from a `main` that holds PR 6.
     `button/button.css`, `chip/chip.css`, `person-tile/person-tile.css`,
     `switch/switch.css`, `map/map.css` (Modify)
   - `libs/features/marketing/landing/src/lib/pages/home/locations/locations-map.css`
-    (Modify)
+    (Modify; deleted since, when the landing's maps became `ui-map`, R20)
   - `libs/features/shared/visits/src/lib/visits-browser/visit-pills.css` and
     `libs/features/staff/dashboard/src/lib/shared/staff-cluster.css` (Modify)
   - `apps/showcase/src/app/shared/tile.ts` and `chapter-tile.ts` (Modify)
@@ -6257,8 +6260,10 @@ so this pull request starts from a `main` that holds PR 6.
        (`.ui-switch::after`) keeps its `background-color` entry, and the
        reduced-motion block does not change.
     10. `.ui-map__pin-head` (`map.css`) and `.locations-map__pin-head`
-        (`locations-map.css`): both carry `data-interactive` (`map.ts:390`,
-        `locations.component.ts:513`). Each list gains
+        (`locations-map.css`, gone since the landing's maps became `ui-map`,
+        R20): both carry `data-interactive` (`map.ts`, on a pin that is a
+        button; the landing's own pin builder went with its sheet). Each list
+        gains
         `transform var(--sys-motion-spring-snappy)` after its
         `background-color`, `border-color` and `color` entries, which stay on
         `--sys-motion-duration-deliberate` with the standard ease. MapLibre
@@ -6296,8 +6301,9 @@ so this pull request starts from a `main` that holds PR 6.
       by `translateX`; owed under item 26 with the staff dashboard.
     - `anatomy.ts:315`: the anatomy pin's hover emphasis, not a press; owed
       under item 26.
-    - The map's edge indicators (`.ui-map__indicator`,
-      `.locations-map__indicator`), also `data-interactive`: their `transform`
+    - The map's edge indicators (`.ui-map__indicator`, and the landing's
+      `.locations-map__indicator` until its maps became `ui-map`, R20), also
+      `data-interactive`: their `transform`
       is their inline position, rewritten on every map move, and their
       comments forbid transitioning it.
   - **The spec**, `libs/ui/tokens/src/lib/press-spring.spec.ts`, reusing

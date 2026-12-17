@@ -495,7 +495,11 @@ const HAND_FACES = {
     const hours = String(Math.floor(minutes / 60)).padStart(2, '0');
     return `${hours}:${String(minutes % 60).padStart(2, '0')}`;
   },
-  /** `pages/home/locations/locations.component.ts` `clockOf` (no wrap). */
+  /**
+   * `pages/home/locations/locations.component.ts` `clockOf` (no wrap), as it
+   * stood on `cf91b43`; the landing (`locations.ts` now) prints through
+   * `formatClock`.
+   */
   landingClockOf(minutes: number): string {
     const hours = Math.floor(minutes / 60);
     return `${String(hours).padStart(2, '0')}:${String(minutes - hours * 60).padStart(2, '0')}`;
