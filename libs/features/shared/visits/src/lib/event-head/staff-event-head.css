@@ -24,6 +24,13 @@
   --staff-event-quote-font: var(--sys-font-caption);
   --staff-event-icon-size: 0.75rem;
   --staff-event-gap: var(--sys-space-tight);
+  /* THE FACTS' INK, a knob the HOST sets (read below, never declared
+     here): every quiet line of the head (the fact lines, the inline
+     service, the end, the reading, the quote, a quiet title) takes
+     `--staff-event-facts-ink`, the plain secondary ink when unset. A host
+     that draws the head ON A FILL says so with the ink made for a fill
+     (`--sys-color-secondary-label-on-fill`): the frame's block on its
+     barber's wash read 4.44:1 light and 4.28 dark in the plain one. */
   /* ONE leading for both densities (below) — named, because the glyph that
      leads a fact line is seated on it. */
   --staff-event-leading: 1.3;
@@ -89,7 +96,7 @@
 .staff-event-head__sep,
 .staff-event-head__inline {
   font-weight: 400;
-  color: var(--sys-color-secondary-label);
+  color: var(--staff-event-facts-ink, var(--sys-color-secondary-label));
 }
 
 /* EVERY FACT under the name, in the mono face — one advance per glyph, the
@@ -113,7 +120,7 @@
   gap: var(--sys-space-tight);
   max-inline-size: 100%;
   min-inline-size: 0;
-  color: var(--sys-color-secondary-label);
+  color: var(--staff-event-facts-ink, var(--sys-color-secondary-label));
 }
 
 .staff-event-head__glyph {
@@ -140,7 +147,7 @@
   gap: var(--sys-space-tight);
   max-inline-size: 100%;
   min-inline-size: 0;
-  color: var(--sys-color-secondary-label);
+  color: var(--staff-event-facts-ink, var(--sys-color-secondary-label));
 }
 
 .staff-event-head__quote-text {
@@ -210,7 +217,7 @@
 }
 
 .staff-event-head__end {
-  color: var(--sys-color-secondary-label);
+  color: var(--staff-event-facts-ink, var(--sys-color-secondary-label));
 }
 
 .staff-event-head__gloss {
@@ -218,7 +225,7 @@
   font: var(--sys-font-caption);
   line-height: inherit;
   font-variant-numeric: tabular-nums;
-  color: var(--sys-color-secondary-label);
+  color: var(--staff-event-facts-ink, var(--sys-color-secondary-label));
 }
 
 /* A STATE IN THE GLOSS (2026-09-24): «Отказан», «Не дойде» where the
@@ -324,7 +331,7 @@
    weight and the run's names still lead. */
 .staff-event-head[data-quiet] .staff-event-head__title {
   font-weight: 400;
-  color: var(--sys-color-secondary-label);
+  color: var(--staff-event-facts-ink, var(--sys-color-secondary-label));
 }
 
 /* RECEDED — a past card fades to 0.75, and the facts' own secondary ink

@@ -566,3 +566,19 @@
 .staff-grid__event[data-short] .staff-grid__event-tag {
   display: none;
 }
+
+/* …and on the block UNDER EDIT that is too narrow to seat it beside the end
+   handle: the capsule (40px) straddles the bottom edge at the lane's
+   middle and the tag sits bottom-trailing, so below ~160px of block the two
+   land on each other (a 320px frame halved by an overlap is 113px). The
+   length it says is the sheet's «Времетраене» row, just under the frame,
+   and the handle's own readout while it moves. */
+.staff-grid__event {
+  container: staff-grid-event / inline-size;
+}
+
+@container staff-grid-event (max-width: 159px) {
+  .staff-grid__event[data-editable] .staff-grid__event-tag {
+    display: none;
+  }
+}
