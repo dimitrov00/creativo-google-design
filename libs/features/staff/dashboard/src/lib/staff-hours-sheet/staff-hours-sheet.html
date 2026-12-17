@@ -39,29 +39,17 @@
 
     <ul uiListGroup class="staff-visit__group">
       @if (uiChairs().length > 1) {
-      <li uiListRow uiSize="regular">
+      <li uiListRow uiSize="regular" uiTrailingDrops>
         {{ t('staff.hours.chair') }}
-        <span uiTrailing>
-          <ui-choice-menu
-            [uiOptions]="chairOptions()"
-            [uiSelectedId]="chairId()"
-            [uiLabel]="t('staff.hours.chair')"
-            [(uiPresented)]="chairMenu"
-            (uiPicked)="pickChair($event)"
-          >
-            <button
-              type="button"
-              uiButton
-              uiMenuTrigger
-              [attr.aria-label]="t('staff.hours.chair') + ': ' + chairLabel()"
-              data-testid="staff-hours-chair"
-              (click)="chairMenu.set(true)"
-            >
-              <span>{{ chairLabel() }}</span>
-              <ui-icon uiTrailing uiName="field.popUp" />
-            </button>
-          </ui-choice-menu>
-        </span>
+        <ui-choice-menu
+          uiTrailing
+          [uiOptions]="chairOptions()"
+          [uiSelectedId]="chairId()"
+          [uiLabel]="t('staff.hours.chair')"
+          uiTestId="staff-hours-chair"
+          [(uiPresented)]="chairMenu"
+          (uiPicked)="pickChair($event)"
+        />
       </li>
       }
       <li uiListRow uiSize="regular">
@@ -179,23 +167,21 @@
              short); the − is the row's accessory, at its trailing edge. -->
         <li uiListRow uiSize="regular" uiLabelWraps>
           <span class="staff-hours__range">
-            <span class="staff-sheet__pill staff-visit__figures">
-              <ui-time-field
-                [uiValue]="clock(range.startMinutes)"
-                [uiLabel]="t('staff.hours.start')"
-                [uiTestId]="'staff-hours-' + at + '-start'"
-                (uiValueChange)="setStart(list, $index, $event)"
-              />
-            </span>
+            <ui-time-field
+              uiValueFieldStyle="bordered"
+              [uiValue]="clock(range.startMinutes)"
+              [uiLabel]="t('staff.hours.start')"
+              [uiTestId]="'staff-hours-' + at + '-start'"
+              (uiValueChange)="setStart(list, $index, $event)"
+            />
             <span aria-hidden="true">–</span>
-            <span class="staff-sheet__pill staff-visit__figures">
-              <ui-time-field
-                [uiValue]="clock(range.endMinutes)"
-                [uiLabel]="t('staff.hours.end')"
-                [uiTestId]="'staff-hours-' + at + '-end'"
-                (uiValueChange)="setEnd(list, $index, $event)"
-              />
-            </span>
+            <ui-time-field
+              uiValueFieldStyle="bordered"
+              [uiValue]="clock(range.endMinutes)"
+              [uiLabel]="t('staff.hours.end')"
+              [uiTestId]="'staff-hours-' + at + '-end'"
+              (uiValueChange)="setEnd(list, $index, $event)"
+            />
           </span>
           <button
             type="button"

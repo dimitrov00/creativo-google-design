@@ -426,6 +426,17 @@ describe('StaffBlockEditor', () => {
     // Google's own custom default: weekly, on the start's weekday.
     expect(checked(host)).toEqual(['staff-block-repeat-custom']);
     expect(pill(host, 'staff-block-repeat-frequency')).toBe('Ежеседмично');
+    // The picker draws its own trigger as the row's value (≙ a menu
+    // Picker in a Form row, A.1): named «Честота: Ежеседмично», the value
+    // and its ⌃⌄, the row ready to drop a long value under its label.
+    const frequency = find(host, 'staff-block-repeat-frequency');
+    expect(frequency?.getAttribute('aria-label')).toBe('Честота: Ежеседмично');
+    expect(
+      frequency?.closest('ui-choice-menu')?.getAttribute('data-ui-context'),
+    ).toBe('listRow');
+    expect(frequency?.closest('li')?.hasAttribute('data-trailing-drops')).toBe(
+      true,
+    );
     expect(
       find(host, 'staff-block-repeat-weekday-3')?.getAttribute('aria-pressed'),
     ).toBe('true');

@@ -42,7 +42,6 @@ import {
 import {
   UiListGroup,
   UiListRow,
-  UiMenuTrigger,
   UiSectionHeader,
   UiSheetActionBar,
   UiSheetHeadline,
@@ -84,7 +83,6 @@ type DayList = 'shifts' | 'breaks';
     UiLabel,
     UiListGroup,
     UiListRow,
-    UiMenuTrigger,
     UiModalSheet,
     UiSheetLeading,
     UiSectionHeader,
@@ -165,10 +163,6 @@ export class StaffHoursSheet {
   });
   protected readonly days = computed(() =>
     hoursWeekVm(this.week(), this.words()),
-  );
-  protected readonly chairLabel = computed(
-    () =>
-      this.uiChairs().find((chair) => chair.id === this.chairId())?.label ?? '',
   );
   protected readonly chairOptions = computed<readonly UiChoiceOption[]>(() =>
     this.uiChairs().map((chair) => ({

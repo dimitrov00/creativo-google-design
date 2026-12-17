@@ -74,8 +74,6 @@ const DATE_TILE = 'libs/ui/patterns/src/lib/date-tile/date-tile.css';
 const DATE_BADGE = 'libs/ui/patterns/src/lib/date-badge/date-badge.css';
 const MODIFIERS = 'libs/ui/modifiers/modifiers.css';
 const ICON = 'libs/ui/icons/src/lib/icon/icon.css';
-const SHEET_PILL =
-  'libs/features/staff/dashboard/src/lib/shared/staff-sheet-pill.css';
 /** The value fields' one capsule (A.3, R18). */
 const VALUE_FIELD = 'libs/ui/controls/src/lib/unit-field/value-field.css';
 
@@ -216,12 +214,6 @@ const WASHES: Readonly<Record<string, (theme: 'light' | 'dark') => number>> = {
     accentRung(
       at(VALUE_FIELD),
       ".ui-value-field[data-value-field-style='bordered']:not([data-disabled]):is(:focus-within, :active)",
-      theme,
-    ),
-  'the staff sheet’s open pill': (theme) =>
-    accentRung(
-      at(SHEET_PILL),
-      ".staff-sheet__pill[aria-expanded='true'], .staff-sheet__pill:not([aria-expanded]):focus-within",
       theme,
     ),
   '--sys-alpha-tint': (theme) =>

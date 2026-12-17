@@ -357,7 +357,7 @@ function weekdayName(
   ],
   templateUrl: './staff-block-editor.html',
   // The visit editor's stylesheets, shared on purpose: the header, the frame
-  // box, the pills and the dock are the same objects here, and a second
+  // box, the rows and the dock are the same objects here, and a second
   // copy is how two sheets start drifting apart. The visit editor's list
   // minus its last (visit-only) sheet, in the same order: a prefix is what
   // keeps the shared sheets landing in one order whichever sheet opens first.
@@ -788,13 +788,6 @@ export class StaffBlockEditor {
       : null;
   });
 
-  protected readonly monthlyLabel = computed(
-    () =>
-      this.monthlyOptions().find(
-        (option) => option.id === this.monthlySelectedId(),
-      )?.label ?? '',
-  );
-
   protected setMonthly(id: string): void {
     this.monthlyMenu.set(false);
     const rule = this.draft().repeat;
@@ -843,12 +836,6 @@ export class StaffBlockEditor {
     this.standing() !== null
       ? ENDLESS
       : (this.draft().repeat?.recurrenceEnd ?? null),
-  );
-
-  protected readonly endKindLabel = computed(
-    () =>
-      this.endOptions().find((option) => option.id === this.endSelectedId())
-        ?.label ?? '',
   );
 
   protected setEndKind(id: string): void {

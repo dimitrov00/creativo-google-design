@@ -17,7 +17,7 @@
     tabindex="-1"
     [attr.aria-labelledby]="'staff-visit-page-title'"
     data-testid="staff-visit-page"
-    [attr.data-page]="editorPageWords[page.editorPage]"
+    [attr.data-visit-page]="editorPageWords[page.editorPage]"
   >
     <!-- NO BACK BUTTON HERE (owner, 2026-09-09): the way back lives in the
          sheet's header bar, opposite the ✕, drawn by the shell that owns the
@@ -557,70 +557,51 @@
            applied lines live. Always here — «Няма», asleep, on a clean
            bill — so a new line changes its text and moves nothing. -->
       <li>
-        <div
-          class="staff-visit__extend"
-          [attr.data-open]="linesOpen() ? '' : null"
+        <!-- ≙ `DisclosureGroup(isExpanded:)`: the group paints the segment,
+             unfolds the tickets inside it and turns its ⌄; asleep
+             (`uiDisabled`, ≙ `.disabled(true)`) on a clean bill. THE
+             VALUE, ONCE (owner, 2026-09-17: "when expanded you see it a
+             couple of times — the row, the selected tile, the bottom
+             toolbar — feels too much"): while open the tickets ARE the
+             value, so the row's own reading steps aside, faded by this
+             sheet's own class (R24), and comes back as it folds. -->
+        <ui-disclosure-group
+          [uiLabel]="t('staff.visit.appliedRow')"
+          [(uiExpanded)]="linesOpen"
+          [uiDisabled]="!linesRowValue().applied"
+          uiTestId="staff-visit-discount-lines-row"
         >
-          <button
-            uiListRow
-            class="staff-visit__extend-row"
-            uiSize="large"
-            uiTrailingWraps
-            type="button"
-            [uiInteractive]="true"
-            [disabled]="!linesRowValue().applied"
-            [attr.aria-label]="linesRowName()"
-            [attr.aria-expanded]="linesOpen()"
-            aria-controls="staff-visit-discount-lines"
-            data-testid="staff-visit-discount-lines-row"
-            (click)="toggleLines()"
+          <span
+            uiTrailing
+            class="staff-visit__figures staff-visit__fold-value"
+            [class.staff-visit__fold-value--gone]="linesOpen()"
+            [uiForegroundStyle]="linesRowValue().applied ? 'primary' : 'secondary'"
+            [uiWeight]="linesRowValue().applied ? 'semibold' : undefined"
+            data-testid="staff-visit-discount-lines-value"
+            >{{ linesRowValue().label }}</span
           >
-            {{ t('staff.visit.appliedRow') }}
-            <span uiTrailing class="staff-visit__row-value">
-              <span
-                class="staff-visit__figures"
-                [uiForegroundStyle]="linesRowValue().applied ? 'primary' : 'secondary'"
-                [uiWeight]="linesRowValue().applied ? 'semibold' : undefined"
-                data-testid="staff-visit-discount-lines-value"
-                >{{ linesRowValue().label }}</span
-              >
-              <ui-icon
-                uiName="field.expand"
-                class="staff-visit__disclosure"
-                aria-hidden="true"
-              />
-            </span>
-          </button>
-          <div class="staff-visit__fold">
-            <div
-              class="staff-visit__fold-section"
-              id="staff-visit-discount-lines"
-              data-testid="staff-visit-discount-lines"
-              [attr.inert]="linesOpen() ? null : ''"
-              [attr.aria-hidden]="linesOpen() ? null : 'true'"
+          <!-- THE TICKETS: the same card the frame and the field use, the
+               applied dress — never a list of rows (owner). -->
+          <div
+            class="staff-visit__tickets"
+            data-testid="staff-visit-discount-lines"
+          >
+            <ui-stack
+              uiSpacing="compact"
+              data-testid="staff-visit-discount-applied"
             >
-              <div class="staff-visit__fold-body">
-                <!-- THE TICKETS: the same card the frame and the field use,
-                     the applied dress — never a list of rows (owner). -->
-                <ui-stack
-                  uiSpacing="compact"
-                  data-testid="staff-visit-discount-applied"
-                >
-                  @for (line of discountLines(); track line.key) {
-                  <ng-container
-                    *ngTemplateOutlet="lineTicket; context: { $implicit: line }"
-                  />
-                  } @for (line of voucherLines(); track line.voucher.voucherId)
-                  {
-                  <ng-container
-                    *ngTemplateOutlet="voucherTicket; context: { $implicit: line }"
-                  />
-                  }
-                </ui-stack>
-              </div>
-            </div>
+              @for (line of discountLines(); track line.key) {
+              <ng-container
+                *ngTemplateOutlet="lineTicket; context: { $implicit: line }"
+              />
+              } @for (line of voucherLines(); track line.voucher.voucherId) {
+              <ng-container
+                *ngTemplateOutlet="voucherTicket; context: { $implicit: line }"
+              />
+              }
+            </ui-stack>
           </div>
-        </div>
+        </ui-disclosure-group>
       </li>
     </ul>
     <ul
@@ -633,35 +614,20 @@
            mutually exclusive options … a choice that affects the
            surrounding view", predictable from "an introductory label", with
            "a useful default selection". The label leads; the VALUE is the
-           trigger, plain, the root's own «Времетраене» grammar (owner,
-           2026-09-16). What the kind needs appears in place, beneath. -->
+           trigger, the picker's own as a row's value (≙ a menu `Picker` in
+           a `Form` row, A.1): the chosen kind and its ⌃⌄. What the kind
+           needs appears in place, beneath. -->
       <li uiListRow uiSize="large">
         {{ t('staff.visit.discountKind') }} @if (discountKinds().length > 1) {
-        <span uiTrailing>
-          <ui-choice-menu
-            [uiOptions]="discountKinds()"
-            [uiSelectedId]="discountKind()"
-            [uiLabel]="t('staff.visit.discountKind')"
-            [(uiPresented)]="discountKindMenu"
-            (uiPicked)="pickDiscountKind($event)"
-          >
-            <button
-              type="button"
-              uiInteractive
-              uiRadius="capsule"
-              uiMenuTrigger
-              class="staff-visit__row-title staff-visit__row-choice"
-              [attr.aria-label]="discountKindName()"
-              data-testid="staff-visit-discount-kind"
-              (click)="discountKindMenu.set(true)"
-            >
-              <span data-testid="staff-visit-discount-kind-value"
-                >{{ discountKindLabel() }}</span
-              >
-              <ui-icon uiName="field.popUp" uiForegroundStyle="secondary" />
-            </button>
-          </ui-choice-menu>
-        </span>
+        <ui-choice-menu
+          uiTrailing
+          [uiOptions]="discountKinds()"
+          [uiSelectedId]="discountKind()"
+          [uiLabel]="t('staff.visit.discountKind')"
+          uiTestId="staff-visit-discount-kind"
+          [(uiPresented)]="discountKindMenu"
+          (uiPicked)="pickDiscountKind($event)"
+        />
         } @else {
         <!-- One kind on offer is a fact, not a choice: said, not opened
              (HIG: a pop-up needs options). -->
@@ -1664,23 +1630,21 @@
         @if (gone()) {
         <span uiTrailing class="staff-visit__figures">{{ startLabel() }}</span>
         } @else {
-        <span uiTrailing>
-          <!-- The platform's own time control — the wheel on iOS, the dial
-                 on Android — behind the DS face (`ui-time-field`, owner
-                 2026-09-09): `HH:mm` in our figures and our clock glyph on
-                 every engine. `commitStart` refuses anything that does not
-                 parse. -->
-          <span class="staff-sheet__pill staff-visit__figures">
-            <ui-time-field
-              uiId="staff-visit-start"
-              [uiValue]="startValue()"
-              [uiMin]="startMinAttr()"
-              [uiMax]="startMaxAttr()"
-              uiTestId="staff-visit-start"
-              (uiValueChange)="commitStart($event)"
-            />
-          </span>
-        </span>
+        <!-- The platform's own time control — the wheel on iOS, the dial
+             on Android — behind the DS face (`ui-time-field`, owner
+             2026-09-09): `HH:mm` in our figures and our clock glyph on
+             every engine, in the value's own capsule (R18). `commitStart`
+             refuses anything that does not parse. -->
+        <ui-time-field
+          uiTrailing
+          uiValueFieldStyle="bordered"
+          uiId="staff-visit-start"
+          [uiValue]="startValue()"
+          [uiMin]="startMinAttr()"
+          [uiMax]="startMaxAttr()"
+          uiTestId="staff-visit-start"
+          (uiValueChange)="commitStart($event)"
+        />
         }
       </li>
 
@@ -1743,45 +1707,41 @@
           >{{ t('staff.visit.minutes', { minutes: durationMinutes() }) }}</span
         >
         } @else if (timingMode() === TimingMode.End) {
-        <span uiTrailing>
-          <span class="staff-sheet__pill staff-visit__figures">
-            <ui-time-field
-              uiId="staff-visit-end"
-              [uiValue]="endValue()"
-              [uiLabel]="t('staff.visit.end')"
-              uiTestId="staff-visit-end"
-              (uiValueChange)="commitEnd($event)"
-            />
-          </span>
-        </span>
+        <ui-time-field
+          uiTrailing
+          uiValueFieldStyle="bordered"
+          uiId="staff-visit-end"
+          [uiValue]="endValue()"
+          [uiLabel]="t('staff.visit.end')"
+          uiTestId="staff-visit-end"
+          (uiValueChange)="commitEnd($event)"
+        />
         } @else {
-        <span uiTrailing>
-          <!-- A TYPED NUMBER, not a menu. (owner ruling 2026-09-04)
-                 Duration is a quantity a barber KNOWS; a picker is for
-                 choosing among options, and the old ladder's rungs were never
-                 options, only shortcuts. `step` is the five-minute grain the
-                 whole surface snaps to; `min` is the floor the frame refuses
-                 to draw below. -->
-          <span class="staff-sheet__pill staff-visit__figures">
-            <!-- THE UNIT FIELD (owner, 2026-09-10): one component for every
-                 typed figure on this sheet — the minutes here, the money
-                 below — the unit a quiet word after the figure. -->
-            <ui-unit-field
-              uiId="staff-visit-duration"
-              uiType="number"
-              uiInputMode="numeric"
-              [uiMin]="snapMinutes"
-              [uiStep]="snapMinutes"
-              [uiValue]="durationFigure()"
-              uiPlaceholder="0"
-              [uiUnit]="t('staff.visit.minutesUnit')"
-              [uiLabel]="t('staff.visit.duration')"
-              uiTestId="staff-visit-duration"
-              (uiInput)="typeDuration($event)"
-              (uiValueChange)="commitDuration($event)"
-            />
-          </span>
-        </span>
+        <!-- A TYPED NUMBER, not a menu. (owner ruling 2026-09-04)
+             Duration is a quantity a barber KNOWS; a picker is for
+             choosing among options, and the old ladder's rungs were never
+             options, only shortcuts. `step` is the five-minute grain the
+             whole surface snaps to; `min` is the floor the frame refuses
+             to draw below. THE UNIT FIELD (owner, 2026-09-10): one
+             component for every typed figure on this sheet — the minutes
+             here, the money below — the unit a word after the figure, in
+             the value's own capsule (R18). -->
+        <ui-unit-field
+          uiTrailing
+          uiValueFieldStyle="bordered"
+          uiId="staff-visit-duration"
+          uiType="number"
+          uiInputMode="numeric"
+          [uiMin]="snapMinutes"
+          [uiStep]="snapMinutes"
+          [uiValue]="durationFigure()"
+          uiPlaceholder="0"
+          [uiUnit]="t('staff.visit.minutesUnit')"
+          [uiLabel]="t('staff.visit.duration')"
+          uiTestId="staff-visit-duration"
+          (uiInput)="typeDuration($event)"
+          (uiValueChange)="commitDuration($event)"
+        />
         }
       </li>
     </ul>
@@ -2063,11 +2023,7 @@
               >
             </ui-stack>
             <span uiTrailing class="staff-visit__row-value">
-              <ui-icon
-                uiName="field.expand"
-                class="staff-visit__disclosure"
-                aria-hidden="true"
-              />
+              <ui-icon uiName="field.expand" aria-hidden="true" />
             </span>
           </button>
           <div class="staff-visit__fold">
@@ -2455,16 +2411,13 @@
             </ui-stack>
             <span uiTrailing class="staff-visit__row-value">
               <span
-                class="staff-visit__figures"
+                class="staff-visit__figures staff-visit__fold-value"
+                [class.staff-visit__fold-value--gone]="tipOpen()"
                 [uiForegroundStyle]="tipCents() === null ? 'secondary' : 'success'"
                 data-testid="staff-visit-tip-value"
                 >{{ tipReadout() }}</span
               >
-              <ui-icon
-                uiName="field.expand"
-                class="staff-visit__disclosure"
-                aria-hidden="true"
-              />
+              <ui-icon uiName="field.expand" aria-hidden="true" />
             </span>
           </button>
           <!-- The fold: one grid track that goes from nothing to as tall as
@@ -2582,6 +2535,29 @@
     uiAnchor="scroll"
     class="staff-visit__dock"
   >
+    <!-- THE ✓ on a page — the draft already holds the edits; back to the
+         ladder. One template, every page that has nothing else to say.
+         DECLARED IN THE BAR (R14): a template's buttons stand where it is
+         declared, so it takes the bar's size and look as every button here
+         does. It is the page's Done (≙ `.confirmationAction`), the bar's
+         one prominent ✓ — the block sheet's own — and so the bar's primary,
+         docked on the thumb rail on every page that shows it. A disc with
+         no words to cut never gives way beside a long verb (its own class,
+         `staff-visit__page-done`). -->
+    <ng-template #pageDone>
+      <button
+        type="button"
+        uiButton
+        uiRole="confirm"
+        class="staff-visit__page-done"
+        data-testid="staff-visit-page-done"
+        (click)="confirmPage()"
+      >
+        <ui-label uiLabelStyle="iconOnly"
+          >{{ t('staff.visit.confirm') }}</ui-label
+        >
+      </button>
+    </ng-template>
     @let dockPage = currentPage()?.editorPage ?? null;
     <!-- THE BILL READS AT THE ROOT, AND ON THE DISCOUNT PAGE where the
          price moves (owner, 2026-09-17: "the bottom toolbar for applying
@@ -2923,7 +2899,11 @@
     @if (detailAction(); as action) {
     <!-- Hugged beside the ✓ and never past the column: a long service name
          («Добави оформяне на брада» on a 330 phone) wraps inside the
-         button (`uiMultiline`) rather than pushing the ✓ off the edge. -->
+         button (`uiMultiline`) rather than pushing the ✓ off the edge.
+         The ✓ is the bar's primary and docks on the thumb rail, so the verb
+         travels with it there: the room before them is the bar's Spacer
+         (≙ `HStack { Spacer(); add; done }`), as the call hugs «Запази». -->
+    <ui-spacer />
     <button
       type="button"
       uiButton
@@ -2964,22 +2944,6 @@
         }
       </span>
     </ui-stack>
-  </ng-template>
-
-  <!-- THE ✓ on a page — the draft already holds the edits; back to the
-       ladder. One template, every page that has nothing else to say. -->
-  <ng-template #pageDone>
-    <button
-      type="button"
-      uiButton
-      uiControlSize="large"
-      data-testid="staff-visit-page-done"
-      (click)="confirmPage()"
-    >
-      <ui-label uiIcon="checklist.done" uiLabelStyle="iconOnly"
-        >{{ t('staff.visit.confirm') }}</ui-label
-      >
-    </button>
   </ng-template>
 
   <!-- ── THE BILL, ONCE — read by the dock at the root and on the discount page ──

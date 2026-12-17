@@ -24,7 +24,6 @@ import {
   couponValueLine,
   discountApplyVm,
   discountKindLabelOf,
-  discountKindName,
   discountKindOptions,
   discountLineVm,
   discountRowName,
@@ -32,7 +31,6 @@ import {
   discountWhisper,
   dockBillVm,
   grantOfferVm,
-  linesRowName,
   moneyLabel,
   nameSaysRule,
   percentLabel,
@@ -317,7 +315,6 @@ describe('a row’s reading of the bill', () => {
     expect(discountRowName(none, 'Има купон: X', BG.words)).toBe(
       'Отстъпка: Няма, Има купон: X',
     );
-    expect(linesRowName(none, BG.words)).toBe('Приложени: Няма');
   });
 
   it('whispers the held coupon only while nothing is on the bill', () => {
@@ -544,13 +541,12 @@ describe('the «Вид» pop-up', () => {
     expect(all[2]?.description).toBe('Отстъпка за целия час');
   });
 
-  it('reads the kind in force, spoken too', () => {
+  it('reads the kind in force', () => {
     const kinds = discountKindOptions(EN.words, {
       hasPromos: false,
       mayDiscount: true,
     });
     expect(discountKindLabelOf(kinds, DiscountKind.Percent)).toBe('Percent');
     expect(discountKindLabelOf(kinds, DiscountKind.Promo)).toBe('');
-    expect(discountKindName('Percent', EN.words)).toBe('Kind: Percent');
   });
 });

@@ -1,9 +1,9 @@
 /*
  * THE ROW CONSTRUCTIONS the ladder and its pages are built from — a row
- * that is a menu trigger, a row title that is a menu, the coupon frame,
- * the choice at a row's trailing edge, a person row's head and the empty
- * search, a value row's trailing run, the row that extends into a fold,
- * the shop's map-or-list views, a leg's barber pill, and swipe to delete.
+ * that is a menu trigger, a row title that is a menu, the coupon frame, a
+ * person row's head and the empty search, a value row's trailing run, the
+ * row that extends into a fold, the shop's map-or-list views, and swipe to
+ * delete.
  *
  * Its own stylesheet for the budget's sake, like
  * `staff-visit-editor.sections.css` before it (warning 10 kB, error 20 kB —
@@ -29,7 +29,12 @@
    `Времетраене ⌄` reads as the row's label — same colour, same face, same
    left edge as `Начало` above it — with only the chevron saying it opens,
    in the secondary ink its glyph names itself (`uiForegroundStyle`).
-   Hit-target height is the row's; the capsule appears on hover/press. */
+   Hit-target height is the row's; the capsule appears on hover/press.
+   STILL THIS SHEET'S OWN TRIGGER (A.1, 2026-12-17): `ui-choice-menu` draws
+   its own trigger only as a row's trailing value, and this one stands in
+   the label's place (≙ a menu `Picker` as the row's label), with the
+   label's ink and a leading hang. When the choice menu can draw a trigger
+   there, this rule goes. */
 .staff-visit__row-title {
   display: inline-flex;
   align-items: center;
@@ -53,16 +58,6 @@
    are the frame's own edges. */
 .staff-visit__coupons {
   --ui-scroll-column-max-block-size: calc(var(--sys-space-unit) * 74);
-}
-
-/* THE CHOICE AT A ROW'S TRAILING EDGE — the same plain trigger as the
-   root's duration title, mirrored: the value in the secondary ink every
-   value row reads in, the pop-up mark beside it, and its padding hanging
-   past the row's inset so the words sit where a value sits. */
-.staff-visit__row-choice {
-  margin-inline-start: 0;
-  margin-inline-end: calc(-1 * var(--sys-space-compact));
-  color: var(--sys-color-secondary-label);
 }
 
 /* ── THE PINNED SEARCH is the DS's own since 2026-09-24 (`ui-search-field`
@@ -114,16 +109,9 @@
    layout is the DS row's own `uiTrailingWraps` (≙ LabeledContent's value
    in a Form: the long value gives way — three fifths of the row, two
    lines at the trailing edge, then an ellipsis — the label never, the
-   glyph keeps its size); this sheet only moves the value (below). */
-
-.staff-visit__disclosure {
-  transition: rotate var(--sys-motion-duration-regular)
-    var(--sys-motion-ease-emphasized);
-}
-
-[aria-expanded='true'] .staff-visit__disclosure {
-  rotate: 180deg;
-}
+   glyph keeps its size); this sheet only moves the value (below). The
+   chevron turns by the house rule for a `field.expand` in a row that
+   reports `aria-expanded` (icon.css), as the disclosure group's does. */
 
 /* THE ROW THAT EXTENDS (owner, 2026-09-17: "on click it should extend,
    animate beautifully, like the tip row extending itself and the tip body
@@ -131,11 +119,18 @@
    carried here because the group's rules stop one level up — holding the
    row and, beneath it, the FOLD — a one-track grid whose track goes from
    nothing to as tall as the section needs, so the segment GROWS out of
-   the row and folds back into it; the section fades and settles a beat
-   behind. `0fr → 1fr` is the one height animation CSS has for content it
+   the row and folds back into it; the section fades with it and settles
+   last. `0fr → 1fr` is the one height animation CSS has for content it
    has not measured, and it plays everywhere. The row is OUTSIDE the grid:
    a two-track grid with the row as its `auto` track interpolated both
-   tracks and the row wobbled taller mid-way (measured: 52 → 122 → 52 px). */
+   tracks and the row wobbled taller mid-way (measured: 52 → 122 → 52 px).
+   It moves as the design system's disclosure group does — the fold job of
+   «Motion by job» (docs/styling-conventions.md): the track on the
+   deliberate step with the standard ease, the section fading on the same
+   timing and settling on the snappy spring — so the sheet's three folds
+   (the tip's, the shop's, the applied lines' `ui-disclosure-group`) move
+   alike. Hand-built only while the group's label is a string: the tip and
+   the shop carry a second line under their name. */
 .staff-visit__extend {
   display: flex;
   flex-direction: column;
@@ -147,8 +142,8 @@
 .staff-visit__fold {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows var(--sys-motion-duration-slow)
-    var(--sys-motion-ease-emphasized);
+  transition: grid-template-rows var(--sys-motion-duration-deliberate)
+    var(--sys-motion-ease-standard);
 }
 
 [data-open] > .staff-visit__fold {
@@ -198,38 +193,37 @@
    its picker is a modal elsewhere). It comes back as the section folds —
    the disclosure's label says what is hidden. The dock's line stays: it is
    the bill's line item, the payment sheet's own grammar, not a readout.
-   Only the SEGMENT'S OWN row steps aside: the receipt's rows inside the
-   discount page's fold keep their figures — they are what unfolds. */
-.staff-visit__row-value > .staff-visit__figures {
+   The value is this sheet's own span, gone by this sheet's own class while
+   its fold is open (R24) — the tip's hand fold and the applied lines'
+   `ui-disclosure-group` alike. */
+.staff-visit__fold-value {
   transition:
     opacity var(--sys-motion-duration-regular) var(--sys-motion-ease-standard),
     translate var(--sys-motion-duration-regular) var(--sys-motion-ease-standard);
 }
 
-.staff-visit__extend[data-open]
-  > .staff-visit__extend-row
-  .staff-visit__row-value
-  > .staff-visit__figures {
+.staff-visit__fold-value--gone {
   opacity: 0;
   translate: 0 var(--sys-space-tight);
 }
 
 /* The section: no height of its own until the grid gives it one, and its
-   content clipped meanwhile; it rises in a beat behind the segment. */
+   content clipped meanwhile; it fades on the fold's own timing and settles
+   the last step down on the snappy spring. */
 .staff-visit__fold-section {
   min-block-size: 0;
   overflow: hidden;
   opacity: 0;
   translate: 0 calc(-1 * var(--sys-space-unit));
   transition:
-    opacity var(--sys-motion-duration-regular) var(--sys-motion-ease-standard),
-    translate var(--sys-motion-duration-slow) var(--sys-motion-ease-emphasized);
+    opacity var(--sys-motion-duration-deliberate)
+      var(--sys-motion-ease-standard),
+    translate var(--sys-motion-spring-snappy);
 }
 
 [data-open] > .staff-visit__fold > .staff-visit__fold-section {
   opacity: 1;
   translate: 0 0;
-  transition-delay: 60ms;
 }
 
 /* The body pads itself — the row's own inset — so the folded section is
@@ -245,8 +239,11 @@
    expect the coupon card, not just list rows"): a ticket's own fill is the
    segment's, so inside the fold it would read as a hole — the card's
    surface hook is set a fill step above the segment, the control fill's
-   own strength composed over it, and the badge's ring follows. */
-.staff-visit__fold-body {
+   own strength composed over it, and the badge's ring follows. The tip's
+   hand fold sets it on its body; the applied lines' disclosure group on
+   the tickets' own box. */
+.staff-visit__fold-body,
+.staff-visit__tickets {
   --ui-coupon-card-surface: color-mix(
     in srgb,
     var(--sys-color-foreground) var(--sys-alpha-fill),
@@ -255,12 +252,6 @@
   /* Off white, the figure is ink (the accent law); the glyph stays orange. */
   --ui-coupon-card-value-ink: var(--sys-color-foreground);
 }
-
-/* A ROW ASLEEP (2026-09-17): «Приложени · Няма» on a clean bill has
-   nothing to unfold — the row stays, so the first line changes its text
-   and moves nothing, and it takes no press. It is a disabled row, drawn as
-   the list draws one (≙ `.disabled(true)`): every word and its chevron in
-   the tertiary ink, the disabled cursor over it. */
 
 /* A ROW'S SECOND LINE THAT MAY RUN LONG — the shop's name — wraps to
    two lines and then ends in an ellipsis instead of the row's
@@ -345,10 +336,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .staff-visit__disclosure,
   .staff-visit__fold,
   .staff-visit__fold-section,
-  .staff-visit__row-value > .staff-visit__figures {
+  .staff-visit__fold-value {
     transition: none;
   }
 }

@@ -355,14 +355,6 @@ export function discountRowName(
   return `${words.discount}: ${value.label}${whisper ? `, ${whisper}` : ''}`;
 }
 
-/** The page's own row, spoken: «Приложени: 2 отстъпки (5,00 €)». */
-export function linesRowName(
-  value: DiscountSummaryVm,
-  words: VisitEditorWords,
-): string {
-  return `${words.appliedRow}: ${value.label}`;
-}
-
 /** What the dock's promise is worded from: the kind in force and its field. */
 export type DiscountApplyInput = {
   readonly discountKind: DiscountKind;
@@ -642,12 +634,4 @@ export function discountKindLabelOf(
   kind: DiscountKind,
 ): string {
   return kinds.find((option) => option.id === kind)?.label ?? '';
-}
-
-/** The pop-up's trigger, spoken: «Вид: Процент». */
-export function discountKindName(
-  label: string,
-  words: VisitEditorWords,
-): string {
-  return `${words.discountKind}: ${label}`;
 }

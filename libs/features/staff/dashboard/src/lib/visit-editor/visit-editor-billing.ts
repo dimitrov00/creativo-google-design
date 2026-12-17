@@ -45,7 +45,6 @@ import {
   codeNoteOf,
   discountApplyVm,
   discountKindLabelOf,
-  discountKindName,
   discountKindOptions,
   discountLineVm,
   discountRowName,
@@ -53,7 +52,6 @@ import {
   discountWhisper,
   dockBillVm,
   grantOfferVm,
-  linesRowName,
   PERCENT_MARKS,
   percentValueText,
   promoOfferVm,
@@ -455,9 +453,6 @@ export function createVisitEditorBilling(deps: VisitEditorBillingDeps) {
   const discountKindLabel = computed(() =>
     discountKindLabelOf(discountKinds(), discountKind()),
   );
-  const discountKindNameVm = computed(() =>
-    discountKindName(discountKindLabel(), deps.words()),
-  );
 
   const figureRead = computed<
     CouponValue.PercentOff | CouponValue.FixedAmount | null
@@ -533,16 +528,10 @@ export function createVisitEditorBilling(deps: VisitEditorBillingDeps) {
   const linesRowValue = computed(() =>
     discountSummary(deps.words().discountCount),
   );
-  const linesRowNameVm = computed(() =>
-    linesRowName(linesRowValue(), deps.words()),
-  );
   const linesOpen = linkedSignal<boolean, boolean>({
     source: () => linesRowValue().applied,
     computation: (applied, previous) => applied && (previous?.value ?? false),
   });
-  function toggleLines(): void {
-    linesOpen.update((open) => !open);
-  }
 
   const discountWhisperVm = computed(() =>
     discountWhisper(
@@ -956,7 +945,6 @@ export function createVisitEditorBilling(deps: VisitEditorBillingDeps) {
     discountKinds,
     discountKind,
     discountKindLabel,
-    discountKindName: discountKindNameVm,
     pickDiscountKind,
     openDiscountPage,
     resetDiscountEntry,
@@ -994,13 +982,11 @@ export function createVisitEditorBilling(deps: VisitEditorBillingDeps) {
     codeRefused,
     discountLines,
     linesOpen,
-    toggleLines,
     voucherLines,
     grantChoices,
     discountWhisper: discountWhisperVm,
     discountRowValue,
     linesRowValue,
-    linesRowName: linesRowNameVm,
     discountRowName: discountRowNameVm,
     dockBillWords,
     applyGrant,

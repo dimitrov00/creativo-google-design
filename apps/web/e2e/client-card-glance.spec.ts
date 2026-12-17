@@ -492,7 +492,7 @@ test.describe('client card — the glance (client.profile on)', () => {
       await cut.click();
       await expect(editor).toHaveAttribute('data-depth', '2');
       await expect(page.getByTestId('staff-visit-page')).toHaveAttribute(
-        'data-page',
+        'data-visit-page',
         'photo',
       );
       const barTitle = barTitleOf(page);
@@ -532,7 +532,7 @@ test.describe('client card — the glance (client.profile on)', () => {
       await card.getByTestId('client-loyalty-all').click();
       await expect(editor).toHaveAttribute('data-depth', '2');
       await expect(page.getByTestId('staff-visit-page')).toHaveAttribute(
-        'data-page',
+        'data-visit-page',
         'clientLoyalty',
       );
       const pass = page.getByTestId('rewards-pass');
@@ -573,7 +573,7 @@ test.describe('client card — the glance (client.profile on)', () => {
       await page.getByTestId('rewards-action-history').click();
       await expect(editor).toHaveAttribute('data-depth', '3');
       await expect(page.getByTestId('staff-visit-page')).toHaveAttribute(
-        'data-page',
+        'data-visit-page',
         'clientLedger',
       );
       const ledger = page.getByTestId('ledger-page');
@@ -600,7 +600,7 @@ test.describe('client card — the glance (client.profile on)', () => {
       await card.getByTestId('client-records-line').click();
       await expect(editor).toHaveAttribute('data-depth', '2');
       await expect(page.getByTestId('staff-visit-page')).toHaveAttribute(
-        'data-page',
+        'data-visit-page',
         'clientRecords',
       );
       await expect(page.getByTestId('records-title')).toHaveText(
@@ -631,7 +631,7 @@ test.describe('client card — the glance (client.profile on)', () => {
       await ticket.click();
       await expect(editor).toHaveAttribute('data-depth', '2');
       await expect(page.getByTestId('staff-visit-page')).toHaveAttribute(
-        'data-page',
+        'data-visit-page',
         'discount',
       );
       await expect(
@@ -657,7 +657,7 @@ test.describe('client card — the glance (client.profile on)', () => {
       await card.getByTestId('client-achievements-all').click();
       await expect(editor).toHaveAttribute('data-depth', '2');
       await expect(page.getByTestId('staff-visit-page')).toHaveAttribute(
-        'data-page',
+        'data-visit-page',
         'clientAchievements',
       );
       // Records first, then the chips (§2.3.1).
@@ -677,7 +677,7 @@ test.describe('client card — the glance (client.profile on)', () => {
       await medal.click();
       await expect(editor).toHaveAttribute('data-depth', '3');
       await expect(page.getByTestId('staff-visit-page')).toHaveAttribute(
-        'data-page',
+        'data-visit-page',
         'achievementDetail',
       );
       await expect(page.getByTestId('achievements-detail-title')).toHaveText(
@@ -774,7 +774,7 @@ test.describe('client card — the glance (client.profile on)', () => {
       await gift.click();
       await expect(editor).toHaveAttribute('data-depth', '2');
       await expect(page.getByTestId('staff-visit-page')).toHaveAttribute(
-        'data-page',
+        'data-visit-page',
         'discount',
       );
       await expect(
