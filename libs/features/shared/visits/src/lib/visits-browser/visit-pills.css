@@ -21,7 +21,9 @@
   min-inline-size: 0;
   /* The rail's height, held when a filter leaves no pill: the control
      stays where it was and the list under it does not jump. */
-  min-block-size: calc(var(--control-size-small) + 2 * var(--sys-space-tight));
+  min-block-size: calc(
+    var(--control-size-regular) + 2 * var(--sys-space-tight)
+  );
 }
 
 /* A band that holds nothing (no section, no control) is not there. The
@@ -111,10 +113,14 @@
 }
 
 /* ── A PILL ────────────────────────────────────────────────────────────
-   36 tall, `subheadline` at 600, on the control fill. */
+   The content's rung, as tall as every capsule rail on a page: 44, with
+   `subheadline` at 600 on the control fill — a regular `ui-chip`'s face,
+   value for value (it was the small rung, 36, the client page's own size
+   before the move; owner 2026-12-17: an element takes its place's size).
+   A plain button and not a chip, for the reason above the component. */
 .visit-pills__pill {
   flex: 0 0 auto;
-  min-block-size: var(--control-size-small);
+  min-block-size: var(--control-size-regular);
   padding-inline: var(--sys-space-regular);
   border: 0;
   border-radius: var(--control-radius-capsule);
@@ -130,17 +136,6 @@
     background-color var(--sys-motion-duration-regular)
       var(--sys-motion-ease-standard),
     color var(--sys-motion-duration-regular) var(--sys-motion-ease-standard);
-}
-
-/* THE 44 FLOOR is a TARGET, never paint (HIG: 44 pt for anything a thumb
-   taps; the segmented control's own recipe): the pill draws 36 and its
-   slop reaches the 4 above and below it, into the rail's own air, so the
-   target is 44 tall. Nothing on the inline axis: two neighbours' targets
-   never overlap. `::before`, because `::after` is the state layer. */
-.visit-pills__pill::before {
-  content: '';
-  position: absolute;
-  inset: calc((var(--control-size-small) - var(--control-size-regular)) / 2) 0;
 }
 
 /* THE CURRENT ONE is inverted: the primary fill under its own ink. It

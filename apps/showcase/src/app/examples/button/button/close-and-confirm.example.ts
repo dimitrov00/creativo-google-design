@@ -14,7 +14,7 @@ import { ScFigure, ScFigures } from '@showcase/shared/figure';
   selector: 'sc-ex-button-close-and-confirm',
   imports: [ScFigure, ScFigures, UiButton, UiLabel, UiStack, UiToolbar],
   template: `
-    <sc-figures>
+    <sc-figures class="button__role-figures">
       <sc-figure scCaption="Top bar" scCode='uiRole="close" · uiRole="confirm"'>
         <ui-toolbar>
           <button uiButton uiRole="close" type="button"></button>
@@ -39,6 +39,7 @@ import { ScFigure, ScFigures } from '@showcase/shared/figure';
       </sc-figure>
     </sc-figures>
   `,
+  styleUrl: './close-and-confirm.example.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ButtonCloseAndConfirmExample {}

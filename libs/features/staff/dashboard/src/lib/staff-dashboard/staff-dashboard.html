@@ -1061,12 +1061,8 @@
         (click)="backToNow()"
       >
         <ui-label uiLabelStyle="iconOnly"
-          ><ui-icon
-            uiLabelIcon
-            uiName="calendar.today"
-            uiImageScale="medium"
-          />{{ t(store.isToday() ? 'staff.day.backToNow' :
-          'staff.day.backToToday') }}</ui-label
+          ><ui-icon uiLabelIcon uiName="calendar.today" />{{ t(store.isToday() ?
+          'staff.day.backToNow' : 'staff.day.backToToday') }}</ui-label
         >
       </button>
       }
@@ -1117,7 +1113,7 @@
           (click)="createMenu.set(!createMenu())"
         >
           <ui-label uiLabelStyle="iconOnly"
-            ><ui-icon uiLabelIcon uiName="action.add" uiImageScale="medium" />{{
+            ><ui-icon uiLabelIcon uiName="action.add" />{{
             t('staff.day.fab.open') }}</ui-label
           >
         </button>
@@ -1369,7 +1365,7 @@
         (click)="fields.reset()"
       >
         <ui-label uiLabelStyle="iconOnly"
-          ><ui-icon uiLabelIcon uiName="visit.repeat" uiImageScale="medium" />{{
+          ><ui-icon uiLabelIcon uiName="visit.repeat" />{{
           t('staff.day.fieldsReset') }}</ui-label
         >
       </button>
@@ -1684,6 +1680,7 @@
           </span>
           <textarea
             uiTextField
+            uiControlSize="large"
             rows="3"
             data-testid="staff-cancel-note"
             [placeholder]="t('staff.day.cancelNotePlaceholder')"

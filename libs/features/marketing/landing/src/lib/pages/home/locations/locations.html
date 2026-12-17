@@ -92,7 +92,11 @@
                      ui-spacer needed — ui-list-row's label is the flexible
                      column and the slot never shrinks). Its size is said once
                      for both buttons (≙ .controlSize(.regular) on the
-                     HStack). -->
+                     HStack), and it differs from the row's on purpose: a row
+                     gives a trailing button the small rung, but these two are
+                     the place card's whole errand (Maps draws its call and
+                     directions at full size), so they keep the content's
+                     44. -->
               <span
                 uiTrailing
                 uiControlSize="regular"

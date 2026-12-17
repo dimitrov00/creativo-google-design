@@ -150,7 +150,8 @@ Beyond buttons:
   card's overlay gets no on-media treatment, and one beside it sets
   `[uiOnMedia]="true"` by hand.
 - **Controls in bars.** The segmented control defaults to `small` and is
-  set to `regular` by hand in a toolbar, a sheet header and a modal sheet.
+  set to `regular` by hand in a toolbar, a sheet header and a modal sheet
+  (since 2026-12-17 a bar gives it the bar's rung, R4).
   All five search fields in action bars pass `uiControlSize="large"
 uiFill`. A chip has no tint input, so three uses in action bars write a
   raw `data-tint="accent"`.
@@ -884,7 +885,14 @@ As built in Phase 4, where it departs from the plan:
   already draws at the medium step. None inside a button was redundant: an
   icon-only button's glyph was `medium` in a `large` button or `small`, both
   of which differ from the button's tier. The tab's `uiScale="large"` went
-  to the icon table.
+  to the icon table. Ten of those `medium` glyphs stood in floating-bar
+  glass buttons (the booking steps' add-guest, bag and today, the watch
+  bell, the visits' today, the schedule's today and ＋, its fields reset,
+  the programs' arrange and ＋) and drew 20 where the visit sheet's and the
+  landing sheet's identical glass buttons draw the bar's 24; they were
+  dropped on 2026-12-17 (the owner: an element takes its place's size), so
+  every floating-bar glyph is the large step. A search field's magnifier
+  keeps its 20, as in every search field.
 - **The icon table (`ICON_LOOKS`, `icon.context.ts`) moves only the tab
   bar** (the filled variant and the large step). The bar's ink, the menu's
   small secondary glyph, the row's medium and the button's tier stay where
@@ -936,23 +944,23 @@ WCAG's job).
 
 ### 5.5 Toggles (`uiSwitch`, `uiChip`)
 
-| Context               | SwiftUI there                             | Creativo look                                                                                                            | Tokens                                          |
-| --------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------- |
-| `listRow`, `form`     | `.switch`: leading label, trailing switch | `uiSwitch` trailing in the row's trailing slot, the row's label naming it (today's composition, now the default)         | `--sys-color-accent` (on), `--sys-color-fill`   |
-| `menu`                | A toggle becomes a checkmark item         | `uiMenuItem [uiChecked]` (exists); a `uiSwitch` inside a menu is a lint error                                            | —                                               |
-| `topBar`, `bottomBar` | (a toggle in a toolbar: not documented)   | `uiChip` → `small`, frosted; `uiButton [uiSelected]` for an icon toggle                                                  | `--control-size-small`, `--ui-control-backdrop` |
-| `floatingBar`         | —                                         | `uiChip` → `regular`, frosted, `accent` tint when on (**new input `uiTint`** on the chip, replacing the raw `data-tint`) | `--sys-color-accent`, `--ui-control-backdrop`   |
-| `content`             | `.switch` default                         | Today's defaults                                                                                                         | —                                               |
+| Context               | SwiftUI there                             | Creativo look                                                                                                                                                           | Tokens                                            |
+| --------------------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| `listRow`, `form`     | `.switch`: leading label, trailing switch | `uiSwitch` trailing in the row's trailing slot, the row's label naming it (today's composition, now the default)                                                        | `--sys-color-accent` (on), `--sys-color-fill`     |
+| `menu`                | A toggle becomes a checkmark item         | `uiMenuItem [uiChecked]` (exists); a `uiSwitch` inside a menu is a lint error                                                                                           | —                                                 |
+| `topBar`, `bottomBar` | (a toggle in a toolbar: not documented)   | `uiChip` → the bar's rung, `regular` (was `small` until 2026-12-17, with R4's revision), frosted; `uiButton [uiSelected]` for an icon toggle                            | `--control-size-regular`, `--ui-control-backdrop` |
+| `floatingBar`         | —                                         | `uiChip` → the bar's rung, `large` (was `regular` until 2026-12-17), frosted, `accent` tint when on (**new input `uiTint`** on the chip, replacing the raw `data-tint`) | `--sys-color-accent`, `--ui-control-backdrop`     |
+| `content`             | `.switch` default                         | Today's defaults                                                                                                                                                        | —                                                 |
 
 ### 5.6 Pickers (`ui-segmented-control`, `ui-choice-menu`, `ui-date-pill`, `ui-date-row`)
 
-| Context                          | SwiftUI there                                                                 | Creativo look                                                                                                | Tokens                                                 |
-| -------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------ |
-| `content`                        | `.automatic` is a wheel on iOS; segmented is asked for                        | Segmented `small` (today's default)                                                                          | `--control-size-small`, `--sys-alpha-segment-selected` |
-| `topBar` (toolbar, sheet header) | A segmented picker in the principal placement adopts the bar's glass          | Segmented `small` (owner, 2026-12-16; was `regular`, the three hand overrides of § 1.2), frosted track       | `--control-size-small`, `--ui-control-backdrop`        |
-| `form`, `listRow`                | A row with the label, the chosen value and a chevron (`.menu`)                | `ui-choice-menu` and `ui-date-pill` as the row's trailing value (the `ui-date-row` composition, generalised) | `--sys-color-secondary-label`                          |
-| `menu`                           | Options inline with a checkmark; `.menu` style → a submenu; `palette` → a row | A picker inside a menu is its items (`uiMenuItem [uiSelected]`), not a nested picker                         | —                                                      |
-| `tabBar`                         | —                                                                             | Not allowed (a tab bar holds destinations only)                                                              | —                                                      |
+| Context                          | SwiftUI there                                                                 | Creativo look                                                                                                                                                                        | Tokens                                                       |
+| -------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------ |
+| `content`                        | `.automatic` is a wheel on iOS; segmented is asked for                        | Segmented `small` (today's default)                                                                                                                                                  | `--control-size-small`, `--sys-alpha-segment-selected`       |
+| `topBar` (toolbar, sheet header) | A segmented picker in the principal placement adopts the bar's glass          | Segmented at the bar's rung, as tall as its buttons: `regular` in a top or bottom bar, `large` in a floating bar (R4 revised 2026-12-17; was `small` from 2026-12-16), frosted track | `--control-size-regular` / `-large`, `--ui-control-backdrop` |
+| `form`, `listRow`                | A row with the label, the chosen value and a chevron (`.menu`)                | `ui-choice-menu` and `ui-date-pill` as the row's trailing value (the `ui-date-row` composition, generalised)                                                                         | `--sys-color-secondary-label`                                |
+| `menu`                           | Options inline with a checkmark; `.menu` style → a submenu; `palette` → a row | A picker inside a menu is its items (`uiMenuItem [uiSelected]`), not a nested picker                                                                                                 | —                                                            |
+| `tabBar`                         | —                                                                             | Not allowed (a tab bar holds destinations only)                                                                                                                                      | —                                                            |
 
 ### 5.7 Menu (`ui-menu` and `uiMenuItem`)
 
@@ -1024,12 +1032,16 @@ As built in Phase 6, where it departs from §§ 5.4–5.7:
 - **The chip's `uiTint`** is a `UiButtonTint`; the chip stamps `data-tint`
   only for `accent`, which it draws when on. Its frost in a bar is the
   bar's `--ui-control-backdrop`, as before.
-- **The segmented control in a top bar is `small`** (_ruled 2026-12-16,
-  R4_; ≙ `UISegmentedControl`'s compact height in a navigation bar). As
-  first built it was `regular`, and the one top bar segmented control that
-  was `small` (the client's appointments) pinned `small`; that pin is gone,
-  and the analytics card's and the schedule's bar switches take the small
-  rung too. An environment's `large` reads as `regular`.
+- **The segmented control in a bar takes the bar's rung** (_R4, revised
+  2026-12-17_; ≙ iOS 26, where a segmented `Picker` in a `ToolbarItem`
+  stands as tall as the bar's buttons on its glass): `regular` (44) in a
+  top or bottom bar, `large` (52, a rung it gained for this) in a floating
+  bar, `small` everywhere else. As first built a bar's was `regular`, and
+  the client's appointments pinned `small` by hand; on 2026-12-16 R4 made
+  every bar's `small`, and the owner, seeing the visits' 36 switch beside
+  the bar's 44 buttons, reversed it. The table's bar rows are pinned to the
+  button's (`segmented-control.context.spec.ts`). An environment's size is
+  its rung, one for one.
 - **The choice menu and the date pill** draw `trailing` (the pill also
   `small`) in a row and a form, `leading` elsewhere; the choice menu hands
   its menu the placement its own place gives. The date row's pill no
@@ -1443,7 +1455,15 @@ As built in Phase 8, where it departs from § 6.2:
   app's global stylesheet, which composes the design system's global
   sheets, aside). The rules judge what a selector names: a selector that
   names no element (`*`, `:nth-child()`) and a style set on one element
-  itself stay review's.
+  itself stay review's. They read a selector wherever a sheet matches
+  elements by one: a rule's, native nesting resolved, and since 2026-12-17
+  an `@scope` prelude's root and limit, which Angular's emulated
+  encapsulation leaves unscoped. Since 2026-12-17 both rules read
+  `data-name` as `ui-icon`'s stamp, a glyph's registry key, and refuse a
+  key on it in every form (bare, a whole value, any part of one, any case)
+  outside `ui-icon`'s own sheet and anywhere in a feature sheet but on the
+  feature's own host; the staff time grid's column names, the one feature
+  markup that wrote a `data-name` of its own, say `data-length`.
 - **The list shrank before it started**, by four rules that restated a look
   the design system resolves, with no pixel changed:
   - the booking bag's re-dock at regular width
@@ -1668,7 +1688,7 @@ on the caller's own class.
 | R1  | Empty Home keeps the «Запази час» booking tile. While the tile is on screen, the empty state keeps its words and has no button.                                                                                                                                                                                                                                                                                                     |
 | R2  | A list row's disclosure chevron (›) takes the tertiary ink, as iOS draws it.                                                                                                                                                                                                                                                                                                                                                        |
 | R3  | The showcase shows team, team-account, permissions and permission-level lived-in only (no Empty).                                                                                                                                                                                                                                                                                                                                   |
-| R4  | The visits Past/Upcoming switch stays small (36pt): a segmented switch in a bar takes the small rung (≙ `UISegmentedControl` in a navigation bar), so the template writes no size.                                                                                                                                                                                                                                                  |
+| R4  | The segmented control in a bar stands as tall as the bar's buttons (revised 2026-12-17; it was «the visits Past/Upcoming switch stays small (36pt)»): `regular` in a top or bottom bar, `large` in a floating bar, `small` elsewhere (≙ iOS 26, a segmented `Picker` in a `ToolbarItem`). The template writes no size.                                                                                                              |
 | R5  | English says «Directions» (Apple Maps' word), not «Get directions»; the accessible name stays «Directions to {{location}}».                                                                                                                                                                                                                                                                                                         |
 | R6  | A section header's title wraps; it is never cut with «…» (a `Section` header has no line limit).                                                                                                                                                                                                                                                                                                                                    |
 | R7  | A menu trigger in a row owns its 44pt hit area and gives the row's block padding back; no feature margin.                                                                                                                                                                                                                                                                                                                           |

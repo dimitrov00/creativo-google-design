@@ -302,10 +302,12 @@ export class ModifiersPage {
     { id: 'fade', title: 'Fade masterclass' },
     { id: 'beard', title: 'Beard and razor' },
   ]);
-  protected readonly order = computed(() =>
-    this.courses()
-      .map((course) => course.id)
-      .join(', '),
+  /** `order = ['fundamentals', 'fade', 'beard']`: the ids, read as code. */
+  protected readonly order = computed(
+    () =>
+      `order = [${this.courses()
+        .map((course) => `'${course.id}'`)
+        .join(', ')}]`,
   );
 
   /** The keys the reorder handle answers to (`reorder.directive.ts`). */

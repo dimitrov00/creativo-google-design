@@ -151,7 +151,11 @@
  * monogram without a picture) or the weekday's initial OVER the capsule for
  * a date. The cell's own width decides — the head cell is a query container
  * — so the tier is the same at every density and chair count. The full name
- * stays on the cell's accessible name at every width.
+ * stays on the cell's accessible name at every width. As SwiftUI's
+ * `ViewThatFits` shows the first of its candidates that fits, each span
+ * says which length of the name it holds, `data-length` (2026-12-17: it
+ * said `data-name`, which is a glyph's registry key, `ui-icon`'s stamp, and
+ * no feature sheet keys that).
  */
 /* A chair's name sits BESIDE its portrait; only a date spreads its weekday
    and its capsule to the two edges. */
@@ -159,26 +163,26 @@
   justify-content: flex-start;
 }
 
-.staff-grid__column-name > [data-name] {
+.staff-grid__column-name > [data-length] {
   display: none;
 }
 
-.staff-grid__column-name > [data-name='full'] {
+.staff-grid__column-name > [data-length='full'] {
   display: inline;
 }
 
 @container staff-column (width < 9rem) {
-  .staff-grid__column-name > [data-name='full'] {
+  .staff-grid__column-name > [data-length='full'] {
     display: none;
   }
 
-  .staff-grid__column-name > [data-name='short'] {
+  .staff-grid__column-name > [data-length='short'] {
     display: inline;
   }
 }
 
 @container staff-column (width < 5rem) {
-  .staff-grid__column-name > [data-name='short'] {
+  .staff-grid__column-name > [data-length='short'] {
     display: none;
   }
 
@@ -190,7 +194,7 @@
   /* A date: the initial over the capsule, as the week strip writes a day. */
   .staff-grid__column-head[data-kind='date']
     .staff-grid__column-name
-    > [data-name='initial'] {
+    > [data-length='initial'] {
     display: inline;
     color: var(--sys-color-secondary-label);
     text-transform: uppercase;

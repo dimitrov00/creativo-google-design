@@ -117,8 +117,23 @@ export class BadgePage {
     { prominence: 'increased', note: 'solid fill — act on it, the iOS badge' },
   ];
 
-  /** The photo rail's dates: a short and a longer label, each capsule its own width. */
-  protected readonly photoDates: readonly string[] = ['7.08', '11.07'];
+  /**
+   * The photo rail's tiles: a short and a longer date, each capsule its own
+   * width, each over a photo (the files of `apps/web/public/work`, which
+   * this site's build copies to `/work`). Without one the tile was a black
+   * block, and a white label over black says nothing of a label over a
+   * photo.
+   */
+  protected readonly photoTiles: readonly {
+    readonly date: string;
+    readonly src: string;
+  }[] = [
+    { date: '7.08', src: '/work/fade-styling.jpg' },
+    { date: '11.07', src: '/work/modern-cut.jpg' },
+  ];
+
+  /** The photo under «Over a photograph». */
+  protected readonly photo = '/work/scissors-trim.jpg';
 
   /**
    * A status capsule trailing in a pressable row, as a list of bookings or

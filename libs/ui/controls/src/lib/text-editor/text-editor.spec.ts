@@ -63,13 +63,14 @@ function touchScreen(): () => void {
     [uiDisabled]="disabled()"
     [uiImageUpload]="upload()"
     [uiImageSource]="source()"
-    uiLabel="Description"
+    [uiLabel]="label()"
     uiPlaceholder="Tell the story"
     (uiMarkdownChange)="answers.push($event); markdown.set($event)"
   />`,
 })
 class HostComponent {
   words = WORDS;
+  label = signal('Description');
   markdown = signal('');
   max = signal(20_000);
   disabled = signal(false);
@@ -167,6 +168,15 @@ describe('UiTextEditor', () => {
     button.click();
     fixture.detectChanges();
   }
+
+  it('takes the name its host changes (another language), not only the first', async () => {
+    await ready('Fades');
+    expect(content().getAttribute('aria-label')).toBe('Description');
+    fixture.componentInstance.label.set('Описание');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(content().getAttribute('aria-label')).toBe('Описание');
+  });
 
   it('draws a stored description as the page will: its blocks in the system’s own classes', async () => {
     await ready(

@@ -18,28 +18,25 @@
  *   another element's class (`.ui-icon`, `.ui-list-row__label`, or by a
  *   class attribute selector, `[class~='ui-icon']`) or tag (`ui-sheet`), an
  *   attribute only other elements stamp (`STAMPED_BY`: the popover's
- *   `[data-popover-surface]` outside the two elements that stamp it), an
- *   attribute another element stamps that features stamp too
- *   (`DESIGN_SYSTEM_STAMPED_BY`: `ui-icon`'s `[data-name]` outside its own
- *   sheet), or when its subject is what stands around the element
- *   (`:has(> .ui-own)`).
+ *   `[data-popover-surface]` outside the two elements that stamp it, a
+ *   glyph's `[data-name]` outside `ui-icon`'s own sheet), or when its
+ *   subject is what stands around the element (`:has(> .ui-own)`).
  * - `creativo/feature-sheet-scope` (`libs/features/**`, `apps/web/**`): no
  *   selector names a design-system element — its class (by name, or by a
  *   `[class…]` selector that matches it), its tag, a `[ui…]` directive or
  *   input attribute, a look it stamps (`LOOK_STAMPS`: `data-button-style`,
  *   `data-ui-context`, …), a state only design-system elements stamp
- *   (`STAMPED_BY`: `data-collapsed`, `data-presented`, …) or a glyph's
- *   intent (`[data-name='nav.disclosure']`, a registry key, or any part of
- *   one: `[data-name$='.disclosure']`, `*=`, `^=`) — except an
- *   attribute the feature component's own host carries (`:host([data-…])`,
- *   its own inputs; not `:host(:has(…))`, which keys what the host holds,
- *   nor `:host-context()`, which keys what stands around it). And no
- *   `@import` brings into a feature sheet a sheet this rule does not read
- *   (the web app's global stylesheet, which composes the design system's
- *   global sheets, aside: `APP_STYLESHEETS`). A feature says what it means
- *   with the element's inputs and lets the place decide the look; a one-off
- *   value goes through a custom property the element documents, set on the
- *   feature's own element.
+ *   (`STAMPED_BY`: `data-collapsed`, `data-presented`, a glyph's
+ *   `data-name`, …), in any form (bare, a whole value, any part of one, any
+ *   case) — except an attribute the feature component's own host carries
+ *   (`:host([data-…])`, its own inputs; not `:host(:has(…))`, which keys
+ *   what the host holds, nor `:host-context()`, which keys what stands
+ *   around it). And no `@import` brings into a feature sheet a sheet this
+ *   rule does not read (the web app's global stylesheet, which composes the
+ *   design system's global sheets, aside: `APP_STYLESHEETS`). A feature
+ *   says what it means with the element's inputs and lets the place decide
+ *   the look; a one-off value goes through a custom property the element
+ *   documents, set on the feature's own element.
  *
  * Either rule waives nothing: every selector it finds is an error, and the
  * workspace config (`reportDisables` on both, `reportUnscopedDisables`)
@@ -51,11 +48,16 @@
  * file: no inline `styles:`, no `<style>` (an inline `<svg>`'s included) or
  * stylesheet `<link>` in a template, no `styleUrl` outside this rule's scope.
  *
- * What the two rules judge is what a selector names. What stays review's: a
- * selector that names no element (`*`, `:nth-child()`, `:not(.own)`), which
- * matches whatever stands there, design-system elements included; a style
- * set on one element itself (a `style` attribute or binding, a script); and
- * a template's own stamps — a feature sheet keyed on a name in `STAMPED_BY`
+ * What the two rules judge is what a selector names, wherever a sheet
+ * matches elements by one: a rule's selector (native nesting resolved) and
+ * an `@scope` prelude's root and limit (2026-12-17: Angular's emulated
+ * encapsulation scopes the rules inside an `@scope`, never its prelude, so
+ * `@scope (.ui-icon) { :scope { … } }` would style every glyph of the
+ * feature's template). What stays review's: a selector that names no
+ * element (`*`, `:nth-child()`, `:not(.own)`), which matches whatever
+ * stands there, design-system elements included; a style set on one
+ * element itself (a `style` attribute or binding, a script); and a
+ * template's own stamps — a feature sheet keyed on a name in `STAMPED_BY`
  * is refused, so a feature's own markup has no use for those names, but
  * nothing lints the markup that stamps them. The names features stamp too
  * (`data-selected`, `data-tone`, `data-expanded`) are on neither list.
@@ -97,26 +99,89 @@ export const normalize = (selector) =>
     .replace(/\s\)/g, ')')
     .trim();
 
-/**
- * The complex selectors a rule matches, with every `&` of native nesting
- * replaced by its parent (each parent of a list in turn), normalized. A rule
- * inside `@keyframes` matches no element and yields none.
- */
-export function resolvedSelectors(rule) {
-  let selectors = rule.selectors;
-  for (let parent = rule.parent; parent; parent = parent.parent) {
-    if (parent.type === 'atrule' && /keyframes$/i.test(parent.name)) return [];
-    if (parent.type !== 'rule') continue;
-    const outer = parent.selectors;
-    selectors = outer.flatMap((above) =>
-      selectors.map((selector) =>
+/** `selectors` as written inside `parent`, resolved as `resolvedSelectors`
+ *  says. */
+function nestedIn(selectors, parent) {
+  let resolved = selectors;
+  for (let up = parent; up; up = up.parent) {
+    if (up.type === 'atrule' && /keyframes$/i.test(up.name)) return [];
+    if (up.type !== 'rule') continue;
+    const outer = up.selectors;
+    resolved = outer.flatMap((above) =>
+      resolved.map((selector) =>
         selector.includes('&')
           ? selector.replaceAll('&', above)
           : `${above} ${selector}`,
       ),
     );
   }
-  return selectors.map(normalize);
+  return resolved.map(normalize);
+}
+
+/**
+ * The complex selectors a rule matches, with every `&` of native nesting
+ * replaced by its parent (each parent of a list in turn), normalized. A rule
+ * inside `@keyframes` matches no element and yields none.
+ */
+export const resolvedSelectors = (rule) =>
+  nestedIn(rule.selectors, rule.parent);
+
+/** The selector lists an `@scope` prelude holds, each in its own
+ *  parentheses: its root's and its limit's (`(.a) to (.b)` → `.a`, `.b`). */
+function preludeLists(params) {
+  const lists = [];
+  let depth = 0;
+  let start = 0;
+  let quote = null;
+  for (let at = 0; at < params.length; at += 1) {
+    const char = params[at];
+    if (char === '\\') at += 1;
+    else if (quote !== null) {
+      if (char === quote) quote = null;
+    } else if (char === '"' || char === "'") quote = char;
+    else if (char === '(') {
+      if (depth === 0) start = at + 1;
+      depth += 1;
+    } else if (char === ')' && depth > 0) {
+      depth -= 1;
+      if (depth === 0) lists.push(params.slice(start, at));
+    }
+  }
+  return lists;
+}
+
+/**
+ * The complex selectors an `@scope` prelude matches elements by — its root
+ * and its limit (`@scope (.a) to (.b)`), `&` resolved as in a nested rule,
+ * normalized. Its root is styled itself (`:scope`, a declaration directly
+ * inside), and Angular's emulated encapsulation scopes the rules inside an
+ * `@scope`, never its prelude: each is judged as a selector of its own.
+ */
+const scopeSelectors = (atrule) =>
+  nestedIn(
+    preludeLists(atrule.params)
+      .flatMap((list) => postcss.list.comma(list))
+      .filter(Boolean),
+    atrule.parent,
+  );
+
+/**
+ * Every selector a sheet matches elements by, with the node that holds it,
+ * in source order: each rule's (`resolvedSelectors`) and each `@scope`
+ * prelude's (`scopeSelectors`).
+ */
+function matchedSelectors(root) {
+  const found = [];
+  root.walk((node) => {
+    const selectors =
+      node.type === 'rule'
+        ? resolvedSelectors(node)
+        : node.type === 'atrule' && node.name.toLowerCase() === 'scope'
+          ? scopeSelectors(node)
+          : [];
+    for (const selector of selectors) found.push({ selector, node });
+  });
+  return found;
 }
 
 // ── Which element a name belongs to ──────────────────────────────────
@@ -146,7 +211,14 @@ export function blockOf(name) {
  *  gallery's own fold) is not listed. `data-active` is: since the landing's
  *  map pins became `ui-map`'s (2026-12-17), only the elements stamp it —
  *  a list row the keyboard is on (`uiActive`), the map's chosen pin and its
- *  chip, the search field's open token. */
+ *  chip, the search field's open token. So is `data-name`, `ui-icon`'s
+ *  stamp: a glyph's registry key (`nav.disclosure`), which icon.css keys
+ *  for its bearing and the disclosure's ink. A row that inked its chevron
+ *  by it styled the glyph from outside (it says `--ui-disclosure-ink`
+ *  now, which the glyph reads), and since the staff time grid's column
+ *  names say `data-length` (2026-12-17), no feature markup writes it: any
+ *  key on it, bare or by any value or part of one, reaches every glyph it
+ *  matches. */
 export const STAMPED_BY = {
   'data-popover-surface': ['ui-menu', 'ui-search-field'],
   'data-holds-list': ['ui-menu', 'ui-search-field'],
@@ -160,46 +232,8 @@ export const STAMPED_BY = {
   'data-over-sheet': ['ui-toast'],
   'data-unavailable': ['ui-coupon-card', 'ui-selection-mark'],
   'data-active': ['ui-list-row', 'ui-map', 'ui-search-field'],
-};
-
-/**
- * An attribute a design-system element stamps that a feature's own markup
- * stamps too, and the elements that stamp it: only another design-system
- * sheet that keys on it reaches into them. `data-name` is the intent
- * `ui-icon` stamps (icon.css keys a glyph's bearing and the disclosure's ink
- * on it); a row that keyed a chevron by it styled the glyph from outside,
- * where the bare attribute passed and `.ui-icon[data-name]` did not
- * (2026-12-17: the row says `--ui-disclosure-ink` instead, which the glyph
- * reads). The staff time grid writes `data-name` on its own column names,
- * so a feature sheet is refused a glyph's intent and any part of one
- * (`featureReach`, `keysIconIntent`), and keeps the bare attribute and its
- * own whole names (`[data-name='full']`).
- */
-export const DESIGN_SYSTEM_STAMPED_BY = {
   'data-name': ['ui-icon'],
 };
-
-/**
- * A value `ui-icon` stamps as its `data-name`: a registry key,
- * `domain.intent` (`nav.disclosure`, `field.popUp`). A feature's own names
- * carry no dot. Either case: `[data-name='NAV.disclosure' i]` matches the
- * glyph too.
- */
-export const ICON_INTENT = /^[a-z][a-z0-9]*\./i;
-
-/**
- * Whether an attribute selector keys a glyph's intent. Only a whole value,
- * `=`, can be told from a feature's own name (`[data-name='full']` is the
- * time grid's, `[data-name='nav.disclosure']` the glyph's); a part of one
- * (`^=`, `$=`, `*=`, `~=`, `|=`) reaches every glyph whose key holds it
- * (`[data-name$='.disclosure']`, `[data-name*='disclosure']`,
- * `[data-name^='nav']`), so every such operator is refused. The bare
- * `[data-name]` stays the time grid's.
- */
-const keysIconIntent = (node) =>
-  node.attribute.toLowerCase() === 'data-name' &&
-  node.operator !== undefined &&
-  (node.operator !== '=' || ICON_INTENT.test(String(node.value ?? '')));
 
 /**
  * What a design-system element stamps to say how it looks: a feature sheet
@@ -306,18 +340,16 @@ export function ownersOf(root = ROOT) {
   const mentions = new Map();
   for (const path of sheets) {
     const css = postcss.parse(readFileSync(join(root, path), 'utf8'));
-    css.walkRules((rule) => {
-      for (const selector of resolvedSelectors(rule)) {
-        selectorParser()
-          .astSync(selector)
-          .walkClasses((node) => {
-            const block = blockOf(node.value);
-            if (block === null || named.has(block)) return;
-            if (!mentions.has(block)) mentions.set(block, new Set());
-            mentions.get(block).add(elementOfSheet(path));
-          });
-      }
-    });
+    for (const { selector } of matchedSelectors(css)) {
+      selectorParser()
+        .astSync(selector)
+        .walkClasses((node) => {
+          const block = blockOf(node.value);
+          if (block === null || named.has(block)) return;
+          if (!mentions.has(block)) mentions.set(block, new Set());
+          mentions.get(block).add(elementOfSheet(path));
+        });
+    }
   }
   const owners = new Map(sheets.map((path) => [path, new Set()]));
   for (const [element, paths] of named) {
@@ -342,15 +374,13 @@ export function designSystemClasses(root = ROOT) {
   const found = new Set();
   for (const path of designSystemSheets(root)) {
     const css = postcss.parse(readFileSync(join(root, path), 'utf8'));
-    css.walkRules((rule) => {
-      for (const selector of resolvedSelectors(rule)) {
-        selectorParser()
-          .astSync(selector)
-          .walkClasses((node) => {
-            if (blockOf(node.value) !== null) found.add(node.value);
-          });
-      }
-    });
+    for (const { selector } of matchedSelectors(css)) {
+      selectorParser()
+        .astSync(selector)
+        .walkClasses((node) => {
+          if (blockOf(node.value) !== null) found.add(node.value);
+        });
+    }
   }
   classLists.set(root, found);
   return found;
@@ -463,10 +493,7 @@ function pickedThroughHas(compound, own) {
 }
 
 /** Who stamps each attribute another design-system sheet may not key on. */
-const STAMPERS = new Map([
-  ...Object.entries(STAMPED_BY),
-  ...Object.entries(DESIGN_SYSTEM_STAMPED_BY),
-]);
+const STAMPERS = new Map(Object.entries(STAMPED_BY));
 
 /** The elements that stamp an attribute another design-system sheet may
  *  not key on, or undefined (an HTML attribute's name, any case). */
@@ -563,8 +590,7 @@ export function featureReach(selector) {
       if (named !== null) reached.add(named.word);
       if (
         !onHost(node) &&
-        (designSystemAttribute(node.attribute.toLowerCase()) ||
-          keysIconIntent(node))
+        designSystemAttribute(node.attribute.toLowerCase())
       ) {
         reached.add(`[${node.attribute}]`);
       }
@@ -601,7 +627,8 @@ export function importsOutsideScope(root, path, file) {
 
 /**
  * Every selector of a sheet that reaches beyond what its scope allows:
- * `[{ selector, reached, rule }]`, in source order, each selector once.
+ * `[{ selector, reached, node }]` (the rule or the `@scope` that holds it),
+ * in source order, each selector once.
  */
 export function reachesOf(root, path, scope, ownerRoot = ROOT) {
   const own =
@@ -609,16 +636,14 @@ export function reachesOf(root, path, scope, ownerRoot = ROOT) {
       ? (ownersOf(ownerRoot).get(path) ?? new Set())
       : null;
   const found = new Map();
-  root.walkRules((rule) => {
-    for (const selector of resolvedSelectors(rule)) {
-      if (found.has(selector)) continue;
-      const reached =
-        scope === 'designSystem'
-          ? designSystemReach(selector, own)
-          : featureReach(selector);
-      if (reached.length > 0) found.set(selector, { selector, reached, rule });
-    }
-  });
+  for (const { selector, node } of matchedSelectors(root)) {
+    if (found.has(selector)) continue;
+    const reached =
+      scope === 'designSystem'
+        ? designSystemReach(selector, own)
+        : featureReach(selector);
+    if (reached.length > 0) found.set(selector, { selector, reached, node });
+  }
   return [...found.values()];
 }
 
@@ -640,11 +665,7 @@ function scopeRule(scope, name, says) {
     if (file === undefined) return;
     const path = sheetPath(file);
     if (scopeOf(path) !== scope) return;
-    for (const { selector, reached, rule: node } of reachesOf(
-      root,
-      path,
-      scope,
-    )) {
+    for (const { selector, reached, node } of reachesOf(root, path, scope)) {
       stylelint.utils.report({
         ruleName,
         result,

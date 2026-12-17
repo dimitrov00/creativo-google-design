@@ -21,6 +21,12 @@
     --ui-segmented-size: var(--control-size-regular);
   }
 
+  /* The large rung: a floating bar's, as tall as its 52 buttons. */
+  .ui-segmented-control[data-control-size='large'] {
+    --ui-segmented-inset: 4px;
+    --ui-segmented-size: var(--control-size-large);
+  }
+
   .ui-segmented-control__track {
     position: relative;
     display: flex;
@@ -101,8 +107,10 @@
   }
 
   /* A SEGMENT: the subheadline's 13px medium, the chosen one semibold; the
-     words on one line, cut with an ellipsis rather than wrapping a control
-     that must stay one height. The state layer of [data-interactive]
+     words on one line, never wrapping a control that must stay one height:
+     words longer than their share are drawn smaller to fit, down to three
+     quarters of their size (`segmentLabelScale`, segmented-control.ts), and
+     only past that cut with an ellipsis. The state layer of [data-interactive]
      rounds with the segment. */
   .ui-segmented-control__segment {
     position: relative;
@@ -140,12 +148,20 @@
     font-weight: 500;
   }
 
+  .ui-segmented-control[data-control-size='large']
+    .ui-segmented-control__segment {
+    block-size: calc(var(--control-size-large) - 2 * var(--ui-segmented-inset));
+    font: var(--sys-font-body);
+    font-weight: 500;
+  }
+
   .ui-segmented-control__segment[data-selected] {
     font-weight: 600;
   }
 
   /* The 44 floor is a TARGET, never paint: a segment shows the track less
-     its inset (32 at the small rung, 36 at the regular one) and the slop
+     its inset (32 at the small rung, 36 at the regular one; 44 at the large
+     one, which needs none) and the slop
      above and below it makes up the difference, past the track's own edge.
      Nothing is added on the inline axis, so two neighbours' targets never
      overlap. `::before`, because `::after` is the state layer this control
@@ -187,6 +203,14 @@
     .ui-segmented-control__segment[data-icon-only] {
     min-inline-size: calc(var(--control-size-regular) - 2px);
     font-size: 1.25rem;
+  }
+
+  /* At the large rung, beside a floating bar's 52 px buttons: their glyph
+     tier (`--ui-icon-large`, 24) on a segment as wide as the bar is tall. */
+  .ui-segmented-control[data-control-size='large']
+    .ui-segmented-control__segment[data-icon-only] {
+    min-inline-size: calc(var(--control-size-large) - 2px);
+    font-size: 1.5rem;
   }
 
   .ui-segmented-control__label {

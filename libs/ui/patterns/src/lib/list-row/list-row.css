@@ -11,6 +11,10 @@
        per-consumer choice. */
     font-weight: 500;
     color: var(--sys-color-foreground);
+    /* A row's words lead, wherever it stands (≙ a List row): a row in a
+       container that centres its text (an empty state, a figure) kept its
+       label centred, and only the a/button forms said otherwise. */
+    text-align: start;
   }
 
   .ui-list-row[data-size='regular'] {
@@ -516,7 +520,6 @@
     background: none;
     color: inherit;
     text-decoration: none;
-    text-align: start;
   }
 
   /* `uiActive` — the option a field's `aria-activedescendant` names: the

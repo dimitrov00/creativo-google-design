@@ -4,6 +4,7 @@ import {
   provideUiLooks,
 } from '@creativo/ui/environment';
 import { renderInEachContext } from '@creativo/ui/environment/testing';
+import { BUTTON_LOOKS } from '@creativo/ui/button';
 import { UiSegmentedControl } from './segmented-control';
 import {
   SEGMENTED_CONTROL_INSTEAD,
@@ -40,10 +41,13 @@ describe('ui-segmented-control · where it stands', () => {
         ...SEGMENTED_CONTROL_LOOKS[context],
       });
     }
-    // A bar's switch is the small rung (owner ruling R4, ≙ a
-    // UISegmentedControl in a navigation bar): the visits' switch no longer
-    // says it by hand.
-    expect(stamped(matrix.at('topBar')).controlSize).toBe('small');
+    // A bar's switch stands as tall as the bar's buttons (owner ruling R4,
+    // revised 2026-12-17; ≙ iOS 26, a segmented Picker in a ToolbarItem):
+    // 44 in a top or bottom bar, 52 in a floating one. Content keeps the
+    // small rung.
+    expect(stamped(matrix.at('topBar')).controlSize).toBe('regular');
+    expect(stamped(matrix.at('bottomBar')).controlSize).toBe('regular');
+    expect(stamped(matrix.at('floatingBar')).controlSize).toBe('large');
     expect(stamped(matrix.at('content')).controlSize).toBe('small');
   });
 
@@ -61,7 +65,7 @@ describe('ui-segmented-control · where it stands', () => {
       select: 'ui-segmented-control',
     });
     for (const context of around.contexts) {
-      expect(stamped(around.at(context)).controlSize).toBe('regular');
+      expect(stamped(around.at(context)).controlSize).toBe('large');
     }
 
     const themed = renderInEachContext({
@@ -76,6 +80,17 @@ describe('ui-segmented-control · where it stands', () => {
     });
     expect(stamped(themed.at('content')).controlSize).toBe('regular');
     expect(stamped(themed.at('card')).controlSize).toBe('small');
+  });
+
+  it('stands in every bar as tall as the bar’s buttons', () => {
+    // R4 revised: the owner saw the visits' 36 switch beside the bar's 44
+    // buttons. A bar's switch follows the button's rung there, whatever
+    // the button's table says next.
+    for (const bar of ['topBar', 'bottomBar', 'floatingBar'] as const) {
+      expect(SEGMENTED_CONTROL_LOOKS[bar].controlSize).toBe(
+        BUTTON_LOOKS[bar].controlSize,
+      );
+    }
   });
 
   it('is not drawn in a menu or a tab bar', () => {

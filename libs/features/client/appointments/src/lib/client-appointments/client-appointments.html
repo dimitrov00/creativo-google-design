@@ -44,9 +44,9 @@
            segment is still named by its word for a screen reader. The
            bar's principal item (≙ `ToolbarItem(placement: .principal)`):
            centred on the BAR whatever the back and the two trailing
-           actions weigh. Small, as the bar draws a segmented switch (owner
-           ruling R4, ≙ a UISegmentedControl in a navigation bar), and
-           answering 44 all the same. -->
+           actions weigh. As tall as the bar's buttons, which the bar
+           gives it (owner ruling R4, revised: ≙ iOS 26, a segmented
+           Picker in a ToolbarItem), so the template writes no size. -->
         <div uiToolbarPrincipal>
           <ui-segmented-control
             [uiSegments]="viewSegments()"
@@ -347,11 +347,8 @@
         (click)="scrollToToday(true)"
       >
         <ui-label uiLabelStyle="iconOnly"
-          ><ui-icon
-            uiLabelIcon
-            uiName="calendar.today"
-            uiImageScale="medium"
-          />{{ t('appointments.calendar.today') }}</ui-label
+          ><ui-icon uiLabelIcon uiName="calendar.today" />{{
+          t('appointments.calendar.today') }}</ui-label
         >
       </button>
     </ui-page-action-bar>
@@ -635,6 +632,7 @@
           </span>
           <textarea
             uiTextField
+            uiControlSize="large"
             rows="3"
             data-testid="appointment-cancel-reason"
             [value]="cancelReason()"

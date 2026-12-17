@@ -707,10 +707,10 @@ describe('StaffTimeGrid', () => {
         chair?.querySelector('.staff-grid__column-full')?.textContent?.trim(),
       ).toBe('Иван Колев');
       expect(
-        chair?.querySelector('[data-name="full"]')?.textContent?.trim(),
+        chair?.querySelector('[data-length="full"]')?.textContent?.trim(),
       ).toBe('Иван Колев');
       expect(
-        chair?.querySelector('[data-name="short"]')?.textContent?.trim(),
+        chair?.querySelector('[data-length="short"]')?.textContent?.trim(),
       ).toBe('Иван');
       expect(
         chair?.querySelector('[data-testid="staff-grid-head-day"]'),
@@ -734,7 +734,7 @@ describe('StaffTimeGrid', () => {
       );
       expect(date?.getAttribute('data-kind')).toBe('date');
       expect(
-        date?.querySelector('[data-name="initial"]')?.textContent?.trim(),
+        date?.querySelector('[data-length="initial"]')?.textContent?.trim(),
       ).toBe('п');
       const button = date?.querySelector<HTMLButtonElement>(
         '[data-testid="staff-grid-head-day"]',

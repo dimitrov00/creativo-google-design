@@ -238,11 +238,8 @@
         (click)="addGuest()"
       >
         <ui-label uiLabelStyle="iconOnly"
-          ><ui-icon
-            uiLabelIcon
-            uiName="party.addGuest"
-            uiImageScale="medium"
-          />{{ t('booking.party.add') }}</ui-label
+          ><ui-icon uiLabelIcon uiName="party.addGuest" />{{
+          t('booking.party.add') }}</ui-label
         >
       </button>
       }
@@ -256,11 +253,8 @@
           (click)="bagOpen.set(true)"
         >
           <ui-label uiLabelStyle="iconOnly"
-            ><ui-icon
-              uiLabelIcon
-              uiName="booking.bag"
-              uiImageScale="medium"
-            />{{ bagLabel() }}</ui-label
+            ><ui-icon uiLabelIcon uiName="booking.bag" />{{ bagLabel()
+            }}</ui-label
           >
         </button>
         @if (store.lineCount() > 0) {

@@ -99,8 +99,13 @@ import { LocalDate, Weekday } from '@core/primitives';
 import { PhoneSystem, RichTextSystem } from '@core/systems';
 import { UiTextEditor } from '@creativo/ui/controls/text-editor';
 import { TEXT_EDITOR_SAMPLES } from '@showcase/examples/controls/text-editor/text-editor.fixture';
+import { RICH_TEXT_SAMPLES } from '@showcase/examples/patterns/rich-text/rich-text.fixture';
 
 const bulgaria = PhoneSystem.parseCountry('BG');
+
+/** A sample's Markdown, block by block: a blank line ends a block. */
+const markdownBlocks = (markdown: string): readonly string[] =>
+  markdown.split('\n\n');
 
 /** How a sample is fitted to the plate: its scale and, if it fills a row, its width. */
 interface Fit {
@@ -164,7 +169,7 @@ const FITS: Readonly<Record<string, Fit>> = {
   charts: fit(1, '9rem'),
   'mark-scale': fit(0.7, '17rem'),
   'marked-text': fit(1),
-  'rich-text': fit(0.62, '16rem'),
+  'rich-text': fit(0.6, '22rem'),
   'line-limit': fit(0.9, '8rem'),
   'streak-track': fit(0.5, '22rem'),
   medal: fit(0.7),
@@ -351,21 +356,30 @@ export class ScThumb {
     { text: 'sic cut', hit: false },
   ];
 
-  /** The text editor's words, as the English page writes them. */
-  protected readonly editor = TEXT_EDITOR_SAMPLES.en;
-  protected readonly editorMarkdown = [
-    '# Barber',
-    'We are looking for a **barber** who loves the *classic* techniques.',
-  ].join('\n\n');
-
-  protected readonly richBlocks = RichTextSystem.parse(
-    [
-      '# Classic cut',
-      'Scissors, a **hot towel** and a *straight* razor.',
-      '- Wash and consult',
-      '- Cut and finish',
-    ].join('\n'),
+  /**
+   * The text editor's sample in the samples' language: its words, and the
+   * head of the role's description its examples edit, the title and the
+   * first paragraph. The editor keeps its text in its own document, so the
+   * tile hands it the language that is on instead of letting the word swap
+   * rewrite it (`data-sc-verbatim`, as the examples do).
+   */
+  protected readonly editor = computed(
+    () => TEXT_EDITOR_SAMPLES[this.samples.language()],
   );
+  protected readonly editorMarkdown = computed(() =>
+    markdownBlocks(this.editor().description).slice(0, 2).join('\n\n'),
+  );
+
+  /**
+   * The rich text examples' description in the samples' language, its head:
+   * the heading, the first paragraph and the bulleted list.
+   */
+  protected readonly richBlocks = computed(() => {
+    const [heading, paragraph, , list] = markdownBlocks(
+      RICH_TEXT_SAMPLES[this.samples.language()].description,
+    );
+    return RichTextSystem.parse([heading, paragraph, list].join('\n\n'));
+  });
 
   protected readonly week = [3, 5, 4, 7, 6, 9, 5];
 

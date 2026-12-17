@@ -64,9 +64,10 @@
     <input uiTextField placeholder="Your name" tabindex="-1" />
     } @case ('text-editor') {
     <ui-text-editor
-      [uiMarkdown]="editorMarkdown"
-      [uiWords]="editor.words"
-      [uiLabel]="editor.label"
+      data-sc-verbatim
+      [uiMarkdown]="editorMarkdown()"
+      [uiWords]="editor().words"
+      [uiLabel]="editor().label"
     />
     } @case ('form') {
     <form uiForm class="sc-thumb__form">
@@ -310,7 +311,11 @@
     } @case ('marked-text') {
     <span uiText uiFont="title3"><ui-marked-text [uiRuns]="runs" /></span>
     } @case ('rich-text') {
-    <ui-rich-text [uiBlocks]="richBlocks" [uiHeadingLevel]="3" />
+    <ui-rich-text
+      data-sc-verbatim
+      [uiBlocks]="richBlocks()"
+      [uiHeadingLevel]="3"
+    />
     } @case ('line-limit') {
     <span uiText uiFont="body" uiLineLimit="2"
       >Free beard shaping with a hot towel</span
@@ -449,7 +454,7 @@
     />
     } @case ('selection-mark') {
     <ui-media-card
-      [uiSrc]="null"
+      uiSrc="/work/modern-cut.jpg"
       uiRatio="1 / 1"
       uiRadius="regular"
       [uiScrim]="false"
@@ -578,7 +583,7 @@
       </span>
     </ui-stack>
     } @case ('media-card') {
-    <ui-media-card [uiSrc]="null" uiRadius="regular">
+    <ui-media-card uiSrc="/work/fade-styling.jpg" uiRadius="regular">
       <span uiCaption uiText uiFont="callout" uiWeight="bold">Fade</span>
       <span uiCaption uiText uiFont="footnote" uiForegroundStyle="secondary"
         >45 min</span
@@ -587,7 +592,7 @@
     } @case ('ambient-video') {
     <!-- A film is heavy: a still frame is drawn, and no video is started. -->
     <ui-media-card
-      [uiSrc]="null"
+      uiSrc="/work/landing-poster.jpg"
       uiRatio="16 / 9"
       uiRadius="regular"
       [uiScrim]="false"

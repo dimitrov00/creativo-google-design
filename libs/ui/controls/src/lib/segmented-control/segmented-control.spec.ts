@@ -3,7 +3,12 @@ import { resolve } from 'node:path';
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { UiMaterialDirective } from '@creativo/ui/modifiers';
-import { type UiSegment, UiSegmentedControl } from './segmented-control';
+import {
+  type UiSegment,
+  UI_SEGMENT_MIN_SCALE,
+  UiSegmentedControl,
+  segmentLabelScale,
+} from './segmented-control';
 
 @Component({
   imports: [UiSegmentedControl, UiMaterialDirective],
@@ -23,7 +28,7 @@ class HostComponent {
     { id: 'year', label: 'Year', testId: 'seg-year' },
   ];
   readonly selected = signal<string | null>('week');
-  size: 'small' | 'regular' = 'small';
+  size: 'small' | 'regular' | 'large' = 'small';
 }
 
 @Component({
@@ -145,6 +150,17 @@ describe('UiSegmentedControl', () => {
     ).toBe('regular');
   });
 
+  it('renders the large size on request', () => {
+    const large = TestBed.createComponent(HostComponent);
+    large.componentInstance.size = 'large';
+    large.detectChanges();
+    expect(
+      (large.nativeElement as HTMLElement)
+        .querySelector('ui-segmented-control')
+        ?.getAttribute('data-control-size'),
+    ).toBe('large');
+  });
+
   it('keeps the words as the accessible name of an icon-only segment, and takes a material on the host', () => {
     const icons = TestBed.createComponent(IconHostComponent);
     icons.detectChanges();
@@ -190,6 +206,9 @@ describe('segmented-control.css', () => {
     expect(
       rule(".ui-segmented-control[data-control-size='regular']"),
     ).toContain('--ui-segmented-size: var(--control-size-regular);');
+    expect(rule(".ui-segmented-control[data-control-size='large']")).toContain(
+      '--ui-segmented-size: var(--control-size-large);',
+    );
   });
 
   it('frosts its track from a bar, at no specificity', () => {
@@ -202,5 +221,30 @@ describe('segmented-control.css', () => {
     expect(
       rule('.ui-segmented-control__segment[data-interactive]::after'),
     ).toBe('content: none;');
+  });
+});
+
+describe('segmentLabelScale (≙ UISegmentedControl, whose titles shrink to fit)', () => {
+  it('keeps words that fit their share whole', () => {
+    expect(segmentLabelScale(46, 22)).toBe(1);
+    expect(segmentLabelScale(40, 40)).toBe(1);
+  });
+
+  it('draws words a little past their share at the size that fits', () => {
+    // «МАКС» in a fifth of a 320 phone's range control: 40 of words, 38 of room.
+    expect(segmentLabelScale(38, 40)).toBeCloseTo(0.95);
+  });
+
+  it('never draws them under the floor: past it the ellipsis cuts them', () => {
+    expect(UI_SEGMENT_MIN_SCALE).toBe(0.75);
+    expect(segmentLabelScale(20, 80)).toBe(UI_SEGMENT_MIN_SCALE);
+  });
+
+  it('leaves a segment with no room yet (not laid out) alone', () => {
+    expect(segmentLabelScale(0, 40)).toBe(1);
+  });
+
+  it('is pure: the same answer for the same room', () => {
+    expect(segmentLabelScale(38, 40)).toBe(segmentLabelScale(38, 40));
   });
 });

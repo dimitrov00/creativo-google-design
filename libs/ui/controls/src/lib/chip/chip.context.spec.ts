@@ -5,6 +5,7 @@ import {
   provideUiLooks,
 } from '@creativo/ui/environment';
 import { renderInEachContext } from '@creativo/ui/environment/testing';
+import { BUTTON_LOOKS } from '@creativo/ui/button';
 import { UiChip } from './chip';
 import { CHIP_LOOKS } from './chip.context';
 
@@ -37,7 +38,7 @@ describe('uiChip · where it stands', () => {
     }
   });
 
-  it('is on in the accent wash in a floating bar, small in a toolbar, the ink fill in content', () => {
+  it('is on in the accent wash in a floating bar, the bar’s rung in a bar, the ink fill in content', () => {
     const matrix = renderInEachContext({
       template: CHIP,
       imports: [UiChip],
@@ -45,12 +46,21 @@ describe('uiChip · where it stands', () => {
     });
 
     expect(stamped(matrix.at('floatingBar'))).toMatchObject({
-      controlSize: 'regular',
+      controlSize: 'large',
       tint: 'accent',
     });
-    expect(stamped(matrix.at('topBar')).controlSize).toBe('small');
+    expect(stamped(matrix.at('topBar')).controlSize).toBe('regular');
     // Today's DOM: an untinted chip carries no `data-tint` at all.
     expect(matrix.at('content').hasAttribute('data-tint')).toBe(false);
+  });
+
+  it('stands in every bar as tall as the bar’s buttons', () => {
+    for (const bar of ['topBar', 'bottomBar', 'floatingBar'] as const) {
+      expect([bar, CHIP_LOOKS[bar].controlSize]).toEqual([
+        bar,
+        BUTTON_LOOKS[bar].controlSize,
+      ]);
+    }
   });
 
   it('lets `uiTint` and `uiControlSize` written on the chip win everywhere', () => {

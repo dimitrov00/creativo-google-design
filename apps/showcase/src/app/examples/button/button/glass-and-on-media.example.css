@@ -1,0 +1,6 @@
+/* A figure's column is at least as wide as the large glass button with its
+   words on one line («Гледай видеото», about 190px at the 52 rung): at the
+   figures' default 9rem the large one wrapped to two lines. */
+.button__glass-figures {
+  --sc-figure-min: min(13rem, 100%);
+}

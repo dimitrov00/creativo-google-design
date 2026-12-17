@@ -506,8 +506,8 @@ describe('VisitsBrowser · one control at the rail’s end', () => {
     const funnel = byId('history-filter');
     expect(funnel?.closest('.visit-pills__action')).not.toBeNull();
     expect(funnel?.closest('lib-visit-pills')).toBe(q('lib-visit-pills'));
-    // 36, the pills' height, read off the slot it was projected into.
-    expect(funnel?.getAttribute('data-control-size')).toBe('small');
+    // 44, the pills' height: the content's rung, pills and funnel alike.
+    expect(funnel?.getAttribute('data-control-size')).toBe('regular');
   });
 
   it('keeps the funnel over a filtered empty, the pills gone, the host’s own words under it', async () => {

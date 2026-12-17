@@ -20,10 +20,11 @@ interface StripCard {
   readonly detail: string;
 }
 
-/** A photo-rail tile: the short date it wears, the name it is read by. */
+/** A photo-rail tile: the short date it wears, the name it is read by, the photo. */
 interface RailPhoto {
   readonly date: string;
   readonly label: string;
+  readonly src: string;
 }
 
 @Component({
@@ -61,11 +62,35 @@ export class ScrollRowPage {
   ];
   /** Six tiles, the rail's cap: three and a half show, the rest scroll. */
   protected readonly photos: readonly RailPhoto[] = [
-    { date: '12.08', label: '12.08, снимка от 12 август' },
-    { date: '15.07', label: '15.07, снимка от 15 юли' },
-    { date: '20.06', label: '20.06, снимка от 20 юни' },
-    { date: '3.06', label: '3.06, снимка от 3 юни' },
-    { date: '8.05', label: '8.05, снимка от 8 май' },
-    { date: '10.04', label: '10.04, снимка от 10 април' },
+    {
+      date: '12.08',
+      label: '12.08, снимка от 12 август',
+      src: '/work/fade-styling.jpg',
+    },
+    {
+      date: '15.07',
+      label: '15.07, снимка от 15 юли',
+      src: '/work/modern-cut.jpg',
+    },
+    {
+      date: '20.06',
+      label: '20.06, снимка от 20 юни',
+      src: '/work/beard-shave.jpg',
+    },
+    {
+      date: '3.06',
+      label: '3.06, снимка от 3 юни',
+      src: '/work/scissors-trim.jpg',
+    },
+    {
+      date: '8.05',
+      label: '8.05, снимка от 8 май',
+      src: '/work/classic-clippers.jpg',
+    },
+    {
+      date: '10.04',
+      label: '10.04, снимка от 10 април',
+      src: '/work/finishing-touch.jpg',
+    },
   ];
 }
