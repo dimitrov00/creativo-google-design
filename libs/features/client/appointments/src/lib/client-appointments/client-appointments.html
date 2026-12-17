@@ -683,13 +683,15 @@
       </a>
       }
       <!-- …and the destructive confirm, which can only hear the same
-           refusal again, steps back: disabled, no longer prominent, and no
-           longer the bar's primary action. -->
+           refusal again, steps back: disabled, and no longer the bar's
+           primary action, so the bar draws it as its other controls — on
+           glass, in its red (≙ iOS 26: the key action of a bar over content
+           prominent, the rest `.buttonStyle(.glass)`; R13). The mark says
+           which; the look is the bar's. -->
       <button
         type="button"
         uiButton
         [uiPrimaryAction]="!cancelRefusedForGood()"
-        [uiButtonStyle]="cancelRefusedForGood() ? 'bordered' : 'borderedProminent'"
         uiRole="destructive"
         [uiLoading]="store.cancellingId() !== null"
         [disabled]="cancelRefusedForGood()"

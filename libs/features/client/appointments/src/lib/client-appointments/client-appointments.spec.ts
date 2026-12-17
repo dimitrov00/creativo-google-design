@@ -1907,9 +1907,13 @@ describe('ClientAppointments', () => {
       (call()?.compareDocumentPosition(confirm()) ?? 0) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
-    // The confirm steps back, and pressing it asks the server nothing.
+    // The confirm steps back — no longer the bar's primary, so the bar
+    // draws it on glass as its other controls (R13), still in its red —
+    // and pressing it asks the server nothing.
     expect(confirm().disabled).toBe(true);
-    expect(confirm().getAttribute('data-button-style')).toBe('bordered');
+    expect(confirm().hasAttribute('data-primary-action')).toBe(false);
+    expect(confirm().getAttribute('data-button-style')).toBe('glass');
+    expect(confirm().getAttribute('data-role')).toBe('destructive');
     confirm().click();
     await fixture.whenStable();
     expect(calls).toBe(1);
