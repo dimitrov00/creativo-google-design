@@ -396,10 +396,11 @@ describe('UiMap · pins and edge chips', () => {
     expect(document.activeElement).toBe(pin('Младост'));
   });
 
-  it('says which pin is chosen with aria-pressed on the pin; its chip wears the fill and is no toggle', async () => {
+  it('says which pin is chosen with aria-pressed on the pin; its chip wears the fill, is no toggle, and says aria-current', async () => {
     for (const label of ['Център', 'Младост']) {
       expect(pin(label).getAttribute('aria-pressed')).toBe('false');
       expect(chip(label).hasAttribute('aria-pressed')).toBe(false);
+      expect(chip(label).hasAttribute('aria-current')).toBe(false);
     }
 
     fixture.componentRef.setInput('uiSelectedPinId', 'far');
@@ -410,13 +411,52 @@ describe('UiMap · pins and edge chips', () => {
     expect(pin('Младост').hasAttribute('data-active')).toBe(true);
     expect(chip('Младост').hasAttribute('data-active')).toBe(true);
     expect(chip('Младост').hasAttribute('aria-pressed')).toBe(false);
+    // The fill is for the eye; a reader hears the chip shows the choice.
+    expect(chip('Младост').getAttribute('aria-current')).toBe('true');
     expect(pin('Център').getAttribute('aria-pressed')).toBe('false');
     expect(pin('Център').hasAttribute('data-active')).toBe(false);
+    expect(chip('Център').hasAttribute('aria-current')).toBe(false);
 
     fixture.componentRef.setInput('uiSelectedPinId', null);
     fixture.detectChanges();
     await fixture.whenStable();
     expect(pin('Младост').getAttribute('aria-pressed')).toBe('false');
+    expect(chip('Младост').hasAttribute('aria-current')).toBe(false);
+  });
+
+  it('names an edge chip for what it does when the owner words it, and the pin by its place', async () => {
+    fixture.componentRef.setInput('uiPins', [
+      { ...NEAR, indicatorLabel: 'Покажи Център на картата' },
+      { ...FAR, indicatorLabel: 'Покажи Младост на картата' },
+    ]);
+    fixture.componentRef.setInput('uiSelectedPinId', 'far');
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const far = chip('Покажи Младост на картата');
+    expect(far.tabIndex).toBe(0);
+    expect(far.getAttribute('aria-current')).toBe('true');
+    // The pin is still the place: it chooses it.
+    expect(pin('Младост').getAttribute('aria-pressed')).toBe('true');
+    expect(
+      host().querySelector('.ui-map__indicator[aria-label="Младост"]'),
+    ).toBeNull();
+  });
+
+  it('says a kept pin as the new set names it (a language switch renames every place)', async () => {
+    const kept = pin('Център');
+    fixture.componentRef.setInput('uiPins', [
+      { ...NEAR, label: 'Center' },
+      { ...FAR, label: 'Mladost' },
+    ]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    // The same button, not a new one (a pin does not blink), renamed.
+    expect(pin('Center')).toBe(kept);
+    expect(chip('Mladost').tabIndex).toBe(0);
+    expect(host().querySelector('[aria-label="Център"]')).toBeNull();
+    expect(host().querySelectorAll('.ui-map__pin')).toHaveLength(2);
   });
 
   it('asks the owner for a pin on a press of the pin, and moves no camera of its own for one not chosen', () => {
@@ -486,6 +526,42 @@ describe('UiMap · the camera', () => {
       maxZoom: 19,
       duration: 700,
     });
+  });
+
+  it('brings a pin into view when the owner asks (reveal), and chooses nothing (≙ position set to .item again)', async () => {
+    const { fixture, map } = await build({ uiSelectedPinId: 'near' });
+    const asked: string[] = [];
+    fixture.componentInstance.uiPinSelect.subscribe((id) => asked.push(id));
+    // The person pans away; re-opening the chosen place from the owner's
+    // own list changes no input, so the owner asks for the move.
+    map.pan(600);
+    map.moves.length = 0;
+
+    fixture.componentInstance.reveal('near');
+
+    expect(map.moves).toEqual([
+      { how: 'flyTo', center: [200, 150], zoom: 14, duration: 700 },
+    ]);
+    expect(asked).toEqual([]);
+    expect(
+      pinOf(fixture.nativeElement, 'Център').getAttribute('aria-pressed'),
+    ).toBe('true');
+
+    // A place the map does not have moves nothing.
+    map.moves.length = 0;
+    fixture.componentInstance.reveal('elsewhere');
+    expect(map.moves).toEqual([]);
+  });
+
+  it('reveals at once when motion is reduced', async () => {
+    const { fixture, map } = await build({ uiSelectedPinId: 'near' }, true);
+    map.moves.length = 0;
+
+    fixture.componentInstance.reveal('near');
+
+    expect(map.moves).toEqual([
+      { how: 'easeTo', center: [200, 150], zoom: 14, duration: 0 },
+    ]);
   });
 
   it('frames at 15 when the owner says nothing', async () => {
