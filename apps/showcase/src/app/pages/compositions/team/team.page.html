@@ -45,54 +45,15 @@
     </ui-sheet-header>
   </ng-template>
 
-  <!-- A PERSON'S ROW: the face, the name over one quiet line, the way in.
-       It pushes the person's page, so it is a link and the row draws its
-       own chevron (≙ a `NavigationLink` in a `List`), as «Екип» does; the
-       stand-in links to this page itself. -->
-  <ng-template #person let-member>
-    <a
-      uiListRow
-      [routerLink]="[]"
-      uiSize="large"
-      [uiInteractive]="true"
-      [attr.data-testid]="'composition-team-member-' + member.id"
-    >
-      <ui-avatar
-        uiLeading
-        uiControlSize="small"
-        [uiSrc]="member.src"
-        [uiName]="member.name"
-      />
-      <ui-stack uiSpacing="tight" class="team__identity">
-        <span>{{ member.name }}</span>
-        <span uiText uiFont="footnote" uiForegroundStyle="secondary"
-          >{{ member.line }}</span
-        >
-      </ui-stack>
-    </a>
-  </ng-template>
-
-  <!-- A VALUE ROW that pushes a page: the label, what is there, and the
-       chevron the row draws itself (≙ a `NavigationLink` in a `List`). -->
-  <ng-template #link let-label let-value="value">
-    <a uiListRow [routerLink]="[]" uiSize="regular" [uiInteractive]="true">
-      {{ label }}
-      <span uiTrailing>{{ value }}</span>
-    </a>
-  </ng-template>
-
-  <!-- A VALUE ROW that opens its editor in a sheet: a button, which the row
-       draws bare (≙ a `Button`), so the way in is written after the value,
-       as the member page's rows write it. -->
-  <ng-template #editor let-label let-value="value">
-    <button type="button" uiListRow uiSize="regular" [uiInteractive]="true">
-      {{ label }}
-      <span uiTrailing class="team__value">
-        <span>{{ value }}</span>
-        <ui-icon uiName="nav.disclosure" aria-hidden="true" />
-      </span>
-    </button>
-  </ng-template>
+  <!-- THE ROWS are written where they stand, in their group, as the
+       product's are: a row stamped out of a template declared up here
+       would take the page's place, not the group's, and lose the
+       segment's fill and a link's chevron. A row that pushes a page is a
+       link and draws its own chevron (≙ a `NavigationLink` in a `List`);
+       one that opens its editor in a sheet is a button, which the row
+       draws bare (≙ a `Button`), so the way in is written after its
+       value, as the member page's rows write it. The stand-ins link to
+       this page itself. -->
 
   <!-- A LEVEL'S PAGE: its rows grouped, the standard said under a changed
        row, «Върни стандартните» under them, «Запази» in the dock while the
@@ -160,7 +121,7 @@
             [attr.data-testid]="'composition-permission-' + row.menuId"
           >
             <ui-stack uiSpacing="tight" class="team__identity">
-              <span class="team__permission-label">
+              <span>
                 @if (row.changed) {
                 <span class="team__changed" aria-hidden="true"></span>
                 <span uiVisuallyHidden>Променено. </span>
@@ -264,10 +225,26 @@
               </ui-section-header>
               <ui-list-group>
                 @for (member of barbers; track member.id) {
-                <ng-container
-                  [ngTemplateOutlet]="person"
-                  [ngTemplateOutletContext]="{ $implicit: member }"
-                />
+                <a
+                  uiListRow
+                  [routerLink]="[]"
+                  uiSize="large"
+                  [uiInteractive]="true"
+                  [attr.data-testid]="'composition-team-member-' + member.id"
+                >
+                  <ui-avatar
+                    uiLeading
+                    uiControlSize="small"
+                    [uiSrc]="member.src"
+                    [uiName]="member.name"
+                  />
+                  <ui-stack uiSpacing="tight" class="team__identity">
+                    <span>{{ member.name }}</span>
+                    <span uiText uiFont="footnote" uiForegroundStyle="secondary"
+                      >{{ member.line }}</span
+                    >
+                  </ui-stack>
+                </a>
                 }
               </ui-list-group>
             </section>
@@ -278,10 +255,26 @@
               </ui-section-header>
               <ui-list-group>
                 @for (member of others; track member.id) {
-                <ng-container
-                  [ngTemplateOutlet]="person"
-                  [ngTemplateOutletContext]="{ $implicit: member }"
-                />
+                <a
+                  uiListRow
+                  [routerLink]="[]"
+                  uiSize="large"
+                  [uiInteractive]="true"
+                  [attr.data-testid]="'composition-team-member-' + member.id"
+                >
+                  <ui-avatar
+                    uiLeading
+                    uiControlSize="small"
+                    [uiSrc]="member.src"
+                    [uiName]="member.name"
+                  />
+                  <ui-stack uiSpacing="tight" class="team__identity">
+                    <span>{{ member.name }}</span>
+                    <span uiText uiFont="footnote" uiForegroundStyle="secondary"
+                      >{{ member.line }}</span
+                    >
+                  </ui-stack>
+                </a>
                 }
               </ui-list-group>
             </section>
@@ -291,13 +284,15 @@
                 <h4 uiTitle>Достъп</h4>
               </ui-section-header>
               <ui-list-group data-testid="composition-team-access">
-                <ng-container
-                  [ngTemplateOutlet]="link"
-                  [ngTemplateOutletContext]="{
-                    $implicit: 'Права',
-                    value: accessValue(),
-                  }"
-                />
+                <a
+                  uiListRow
+                  [routerLink]="[]"
+                  uiSize="regular"
+                  [uiInteractive]="true"
+                >
+                  Права
+                  <span uiTrailing>{{ accessValue() }}</span>
+                </a>
               </ui-list-group>
             </section>
 
@@ -307,10 +302,26 @@
               </ui-section-header>
               <ui-list-group>
                 @for (member of departed; track member.id) {
-                <ng-container
-                  [ngTemplateOutlet]="person"
-                  [ngTemplateOutletContext]="{ $implicit: member }"
-                />
+                <a
+                  uiListRow
+                  [routerLink]="[]"
+                  uiSize="large"
+                  [uiInteractive]="true"
+                  [attr.data-testid]="'composition-team-member-' + member.id"
+                >
+                  <ui-avatar
+                    uiLeading
+                    uiControlSize="small"
+                    [uiSrc]="member.src"
+                    [uiName]="member.name"
+                  />
+                  <ui-stack uiSpacing="tight" class="team__identity">
+                    <span>{{ member.name }}</span>
+                    <span uiText uiFont="footnote" uiForegroundStyle="secondary"
+                      >{{ member.line }}</span
+                    >
+                  </ui-stack>
+                </a>
                 }
               </ui-list-group>
             </section>
@@ -344,10 +355,26 @@
               </ui-section-header>
               <ui-list-group>
                 @for (member of records; track member.id) {
-                <ng-container
-                  [ngTemplateOutlet]="person"
-                  [ngTemplateOutletContext]="{ $implicit: member }"
-                />
+                <a
+                  uiListRow
+                  [routerLink]="[]"
+                  uiSize="large"
+                  [uiInteractive]="true"
+                  [attr.data-testid]="'composition-team-member-' + member.id"
+                >
+                  <ui-avatar
+                    uiLeading
+                    uiControlSize="small"
+                    [uiSrc]="member.src"
+                    [uiName]="member.name"
+                  />
+                  <ui-stack uiSpacing="tight" class="team__identity">
+                    <span>{{ member.name }}</span>
+                    <span uiText uiFont="footnote" uiForegroundStyle="secondary"
+                      >{{ member.line }}</span
+                    >
+                  </ui-stack>
+                </a>
                 }
               </ui-list-group>
             </section>
@@ -358,10 +385,26 @@
               </ui-section-header>
               <ui-list-group>
                 @for (member of departed; track member.id) {
-                <ng-container
-                  [ngTemplateOutlet]="person"
-                  [ngTemplateOutletContext]="{ $implicit: member }"
-                />
+                <a
+                  uiListRow
+                  [routerLink]="[]"
+                  uiSize="large"
+                  [uiInteractive]="true"
+                  [attr.data-testid]="'composition-team-member-' + member.id"
+                >
+                  <ui-avatar
+                    uiLeading
+                    uiControlSize="small"
+                    [uiSrc]="member.src"
+                    [uiName]="member.name"
+                  />
+                  <ui-stack uiSpacing="tight" class="team__identity">
+                    <span>{{ member.name }}</span>
+                    <span uiText uiFont="footnote" uiForegroundStyle="secondary"
+                      >{{ member.line }}</span
+                    >
+                  </ui-stack>
+                </a>
                 }
               </ui-list-group>
             </section>
@@ -453,20 +496,30 @@
                 <h4 uiTitle>Профил</h4>
               </ui-section-header>
               <ui-list-group>
-                <ng-container
-                  [ngTemplateOutlet]="editor"
-                  [ngTemplateOutletContext]="{
-                    $implicit: 'Снимка и описание',
-                    value: 'Няма',
-                  }"
-                />
-                <ng-container
-                  [ngTemplateOutlet]="editor"
-                  [ngTemplateOutletContext]="{
-                    $implicit: 'Работен период',
-                    value: 'от 1 дек.',
-                  }"
-                />
+                <button
+                  type="button"
+                  uiListRow
+                  uiSize="regular"
+                  [uiInteractive]="true"
+                >
+                  Снимка и описание
+                  <span uiTrailing class="team__value">
+                    <span>Няма</span>
+                    <ui-icon uiName="nav.disclosure" aria-hidden="true" />
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  uiListRow
+                  uiSize="regular"
+                  [uiInteractive]="true"
+                >
+                  Работен период
+                  <span uiTrailing class="team__value">
+                    <span>от 1 дек.</span>
+                    <ui-icon uiName="nav.disclosure" aria-hidden="true" />
+                  </span>
+                </button>
               </ui-list-group>
             </section>
 
@@ -579,20 +632,30 @@
                 <h4 uiTitle>График</h4>
               </ui-section-header>
               <ui-list-group>
-                <ng-container
-                  [ngTemplateOutlet]="editor"
-                  [ngTemplateOutletContext]="{
-                    $implicit: 'Работно време',
-                    value: 'пон – съб',
-                  }"
-                />
-                <ng-container
-                  [ngTemplateOutlet]="editor"
-                  [ngTemplateOutletContext]="{
-                    $implicit: 'Почивни дни',
-                    value: '24 – 26 дек.',
-                  }"
-                />
+                <button
+                  type="button"
+                  uiListRow
+                  uiSize="regular"
+                  [uiInteractive]="true"
+                >
+                  Работно време
+                  <span uiTrailing class="team__value">
+                    <span>пон – съб</span>
+                    <ui-icon uiName="nav.disclosure" aria-hidden="true" />
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  uiListRow
+                  uiSize="regular"
+                  [uiInteractive]="true"
+                >
+                  Почивни дни
+                  <span uiTrailing class="team__value">
+                    <span>24 – 26 дек.</span>
+                    <ui-icon uiName="nav.disclosure" aria-hidden="true" />
+                  </span>
+                </button>
               </ui-list-group>
             </section>
 
@@ -601,27 +664,42 @@
                 <h4 uiTitle>Профил</h4>
               </ui-section-header>
               <ui-list-group>
-                <ng-container
-                  [ngTemplateOutlet]="editor"
-                  [ngTemplateOutletContext]="{
-                    $implicit: 'Снимка и описание',
-                    value: 'Старши бръснар',
-                  }"
-                />
-                <ng-container
-                  [ngTemplateOutlet]="editor"
-                  [ngTemplateOutletContext]="{
-                    $implicit: 'Услуги и цени',
-                    value: '12 услуги',
-                  }"
-                />
-                <ng-container
-                  [ngTemplateOutlet]="editor"
-                  [ngTemplateOutletContext]="{
-                    $implicit: 'Работен период',
-                    value: 'от 3 март 2024 г.',
-                  }"
-                />
+                <button
+                  type="button"
+                  uiListRow
+                  uiSize="regular"
+                  [uiInteractive]="true"
+                >
+                  Снимка и описание
+                  <span uiTrailing class="team__value">
+                    <span>Старши бръснар</span>
+                    <ui-icon uiName="nav.disclosure" aria-hidden="true" />
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  uiListRow
+                  uiSize="regular"
+                  [uiInteractive]="true"
+                >
+                  Услуги и цени
+                  <span uiTrailing class="team__value">
+                    <span>12 услуги</span>
+                    <ui-icon uiName="nav.disclosure" aria-hidden="true" />
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  uiListRow
+                  uiSize="regular"
+                  [uiInteractive]="true"
+                >
+                  Работен период
+                  <span uiTrailing class="team__value">
+                    <span>от 3 март 2024 г.</span>
+                    <ui-icon uiName="nav.disclosure" aria-hidden="true" />
+                  </span>
+                </button>
                 <ui-list-row uiSize="regular" uiLabelWraps>
                   <span>Приема „Който и да е“</span>
                   <button
@@ -641,20 +719,24 @@
                 <h4 uiTitle>Достъп</h4>
               </ui-section-header>
               <ui-list-group data-testid="composition-member-access">
-                <ng-container
-                  [ngTemplateOutlet]="link"
-                  [ngTemplateOutletContext]="{
-                    $implicit: 'Роли',
-                    value: 'Бръснар',
-                  }"
-                />
-                <ng-container
-                  [ngTemplateOutlet]="link"
-                  [ngTemplateOutletContext]="{
-                    $implicit: 'Права на „Бръснар“',
-                    value: barberValue(),
-                  }"
-                />
+                <a
+                  uiListRow
+                  [routerLink]="[]"
+                  uiSize="regular"
+                  [uiInteractive]="true"
+                >
+                  Роли
+                  <span uiTrailing>Бръснар</span>
+                </a>
+                <a
+                  uiListRow
+                  [routerLink]="[]"
+                  uiSize="regular"
+                  [uiInteractive]="true"
+                >
+                  Права на „Бръснар“
+                  <span uiTrailing>{{ barberValue() }}</span>
+                </a>
               </ui-list-group>
             </section>
           </div>

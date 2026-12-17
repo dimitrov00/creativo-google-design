@@ -250,12 +250,17 @@ describe('TeamCompositionPage', () => {
     // A.2: every note under a group is the section's footer.
     expect(all('[uisectionfooter]')).toHaveLength(3);
     expect(root.querySelector('.team__footnote')).toBe(null);
-    // A.13: a row that pushes a page is a link, and draws its own chevron;
-    // only a button row that opens an editor writes its way in.
-    const person = piece('composition-team-member-ivan');
-    expect(person.tagName).toBe('A');
-    expect(person.querySelector('[uiname="nav.disclosure"]')).toBe(null);
-    expect(piece('composition-level-barber').tagName).toBe('A');
+    // A.13: a row that pushes a page is a link in its group, and the row
+    // draws its own chevron on the group's segment; only a button row that
+    // opens an editor writes its way in.
+    for (const push of [
+      piece('composition-team-member-ivan'),
+      piece('composition-level-barber'),
+    ]) {
+      expect(push.tagName).toBe('A');
+      expect(push.dataset['rowBackground']).toBe('segment');
+      expect(push.querySelector('.ui-list-row__disclosure')).not.toBe(null);
+    }
     // The heads say their prominence once, on the page.
     for (const head of all('ui-section-header')) {
       expect(head.hasAttribute('uiheaderprominence')).toBe(false);
