@@ -238,7 +238,16 @@ export type UiButtonSharedBackground = 'automatic' | 'hidden';
     },
     provideUiEnvironment(UiButton),
   ],
-  styleUrl: './button.css',
+  // Three sheets, in cascade order (Angular appends them as listed): the
+  // button's look and states, then where it stands (a bar's frost, a
+  // section header, an alert, a group's shared chrome), then the file
+  // picker. Split because each component sheet meets the 10 kB
+  // `anyComponentStyle` budget on its own (button.placement.css).
+  styleUrls: [
+    './button.css',
+    './button.placement.css',
+    './button.file-picker.css',
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   // Unscoped: bare `.ui-*`/`[data-*]` selectors never match a component's
   // own HOST element under emulated encapsulation (see avatar.ts) — and

@@ -117,7 +117,7 @@
      "on hover it is visible that they don't respect the padding /
      container"). Nothing on either axis is negative: the 44 target, the
      anchor of its slop and the paint above the card below are the
-     button's own, for the context it stands in here (`button.css`,
+     button's own, for the context it stands in here (`button.placement.css`,
      `data-ui-context='sectionHeader'`); its face is the context sheet's
      (`libs/ui/tokens/theme-contexts.css`). */
 

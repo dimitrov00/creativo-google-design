@@ -600,7 +600,11 @@ section header's action keeps a 44-pixel target around its 36-pixel paint
 and stands above the card below it (`section-header.css:128-157`). Rules
 like those move from the container's sheet into the element's own, keyed
 on the element's `data-ui-context` (§ 6.2's stylesheet lint), and the
-context sheet holds only knobs.
+context sheet holds only knobs. The button's stand in a second sheet of its
+own, `button.placement.css`, listed after `button.css` in `styleUrls` so the
+cascade is the one sheet's (_2026-12-17_: Angular holds each component sheet
+to the 10 kB budget by itself, and one `button.css` passed it); the lint
+reads `<element>.<part>.css` as that element's own.
 
 **Two attributes.** Rule 1 needs an element to say where it stands, and a
 list row is both an element and a provider, so the two get different

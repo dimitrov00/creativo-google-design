@@ -1460,6 +1460,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/layout/src/lib/toolbar/toolbar.ts': [
     {
+      date: '2026-12-17',
+      subject:
+        'feat(ui): the toolbar publishes the depth of its fade, and the booking calendar clears it',
+    },
+    {
       date: '2026-12-16',
       subject:
         "fix(ui): a pressed group item eases to the group's own end, not 9999px",
@@ -1491,11 +1496,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-07-31',
       subject: 'feat(booking): the /book flow, end to end',
-    },
-    {
-      date: '2026-07-27',
-      subject:
-        'feat(ui): auth-flow DS pieces — phone field, date field, modal sheet, stepper, confetti',
     },
   ],
   'libs/ui/layout/src/lib/sheet/sheet-behavior.ts': [

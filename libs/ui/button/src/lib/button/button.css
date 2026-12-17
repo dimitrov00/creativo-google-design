@@ -111,16 +111,8 @@
     );
     color: var(--sys-color-foreground);
   }
-  /* FLOATING CHROME (iOS 26: a control in a toolbar or a bottom bar is
-     glass). The bordered style's translucent fill frosts from what stands
-     behind it: a bar that content scrolls under writes
-     `--ui-control-backdrop` (control-backdrop.ts, `@creativo/ui/environment`), and it
-     is none in a menu or anywhere unset. Zero specificity, so `glass` and
-     `uiMaterial` keep their own backdrop. */
-  :where(.ui-button[data-button-style='bordered']) {
-    -webkit-backdrop-filter: var(--ui-control-backdrop, none);
-    backdrop-filter: var(--ui-control-backdrop, none);
-  }
+  /* FLOATING CHROME (a bar's frost under the bordered fill):
+     `button.placement.css`. */
   /* Role — ≙ Button(role: .destructive): recolors ANY style, exactly like
      SwiftUI. Filled style swaps its fill; quiet styles swap their ink;
      bordered swaps its tint. The INK is the `-label` lift (legible on the
@@ -412,75 +404,9 @@
     inset: calc((var(--control-size-small) - var(--control-size-regular)) / 2);
   }
 
-  /* WHERE IT STANDS — structure, not look (§ 3.6: «structure stays with
-     the element»). What holds the button together in a context lives
-     here, keyed on its own `data-ui-context`; how it looks there is the
-     knobs the context sheet sets.
-
-     In a section header (the heading's action, `plain` + `small` by the
-     table): the 44 floor is a TARGET, never paint, and it stays inside
-     the column — nothing of it passes the column's trailing edge, so the
-     hover, the press and the ring never hang into the gutter (owner,
-     2026-09-29, at «Всички ›»). A labelled action is wide enough: its
-     slop is on the block axis only. An ICON-ONLY one is 36 wide, and the
-     block axis alone left it a 36 × 44 target (the booking review's
-     pencils, 2026-12-17), under HIG's 44 × 44: it makes up its width on
-     the LEADING side only, into the heading's own row, so its trailing
-     edge stays where the ink ends (logical, so RTL grows it the other
-     way). The button anchors its slop and
-     paints above what follows the heading: its focus ring reaches into
-     the compact rung under the row, and the card there must not cover
-     it. A plain action hugs its label inside the column: the accessory
-     it ends with (its `[uiTrailing]` slot, the › of «Всички ›») takes no
-     trailing padding, and its bounds hug its ink (icon.css, ≙ an SF
-     Symbol), so the ink and the capsule end on the edge the cards end
-     on — busy too, when the ring is appended after it. Words alone keep
-     both paddings. The icon-only twin of the slop rule ties the small
-     icon-only one above and wins by order; the leading growth after it
-     ties both and wins by order again. */
-  .ui-button[data-ui-context='sectionHeader'] {
-    position: relative;
-    z-index: 1;
-  }
-  .ui-button[data-ui-context='sectionHeader']::before,
-  .ui-button[data-ui-context='sectionHeader'][data-icon-only]::before {
-    content: '';
-    position: absolute;
-    inset: calc((var(--control-size-small) - var(--control-size-regular)) / 2) 0;
-  }
-  .ui-button[data-ui-context='sectionHeader'][data-icon-only]::before {
-    inset-inline-start: calc(
-      var(--control-size-small) - var(--control-size-regular)
-    );
-  }
-  .ui-button[data-ui-context='sectionHeader'][data-button-style='plain']:has(
-      > [uitrailing]
-    ) {
-    padding-inline-end: 0;
-  }
-
-  /* In an alert (its answers, `plain` + `large` by the table): a cell of
-     the alert's grid, not a pill — the label at the exact centre whatever
-     its weight, a stacked answer free to wrap (`min-inline-size: 0`, the
-     alert's sheet says where), figures tabular. A row of an alert does
-     not shrink on press, whatever the surface beside it does, and its
-     ring sits inside the cell, where the card's clip cannot cut it. The
-     cell's hover and press are the shared state layer (`uiInteractive`).
-     Each rule out-ranks the press and ring rules of this sheet and of
-     `modifiers.css` (same layer) by one attribute. */
-  .ui-button[data-ui-context='alert'] {
-    display: grid;
-    place-items: center;
-    min-inline-size: 0;
-    font-variant-numeric: tabular-nums;
-  }
-  .ui-button[data-ui-context='alert']:active:not(:disabled) {
-    transform: none;
-  }
-  .ui-button[data-ui-context='alert']:focus-visible {
-    outline: var(--sys-focus-ring-width) solid var(--sys-color-ring);
-    outline-offset: calc(-1 * var(--sys-focus-ring-width));
-  }
+  /* WHERE IT STANDS (a section header, an alert): `button.placement.css`,
+     after this sheet in `styleUrls`, so what it ties here it wins by
+     order, as it did when it stood here. */
 
   /* Icon-only (SwiftUI .labelStyle(.iconOnly)) — a square glyph box at the
      exact 36/44/52 tier: inline-size comes from the SAME size token as the
@@ -655,75 +581,11 @@
     outline-color: var(--sys-color-on-media);
   }
 
-  /* THE FILE PICKER (≙ `PhotosPicker`, or a `Button` that presents
-     `.fileImporter`): inside a `<label>`, a `span[uiButton]` may hold the
-     `<input type="file">` it opens, so a press on the pill, or on anything
-     else the label wraps, opens the picker with no script. The button
-     hides the input, which still takes the focus and the keys, and draws
-     the input's state as its own: the ink ring (over media, the white one)
-     while it has keyboard focus, and the disabled look while it is
-     disabled — never while busy, which the BUSY ruling above keeps
-     undimmed whatever `disabled` says. The input is anchored inside the
-     pill, so focusing it scrolls the pill into view; a busy pill refuses
-     the label's click like any busy button (button.ts).
-
-     Disabled, the pill also takes no pointer (≙ `.disabled(_:)`, which
-     shows no highlight): a span never matches `:disabled`, so the hover
-     and press rules above, gated on it, would still light and shrink it.
-     The pointer lands on the label, which opens nothing while its input
-     is disabled.
-
-     A small pill answers 44 like any small button (THE 44 FLOOR above):
-     it is the face of a real control, not a decorative span, and its slop
-     is inside the label, so the label's target grows with it. */
-  :where(.ui-button:has(> input[type='file'])) {
-    position: relative;
-  }
-  .ui-button > input[type='file'] {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-  .ui-button:has(> input[type='file']:focus-visible) {
-    outline: var(--sys-focus-ring-width) solid var(--sys-color-ring);
-    outline-offset: var(--sys-focus-ring-offset);
-  }
-  .ui-button[data-on-media]:has(> input[type='file']:focus-visible) {
-    outline-color: var(--sys-color-on-media);
-  }
-  .ui-button:not([data-state='loading']):has(> input[type='file']:disabled) {
-    opacity: var(--sys-opacity-disabled);
-    pointer-events: none;
-  }
-  .ui-button[data-control-size='small']:has(> input[type='file'])::before {
-    content: '';
-    position: absolute;
-    inset: calc((var(--control-size-small) - var(--control-size-regular)) / 2) 0;
-  }
+  /* THE FILE PICKER (≙ `PhotosPicker`): `button.file-picker.css`. */
 
   @media (prefers-reduced-motion: reduce) {
     .ui-button:active:not(:disabled) {
       transform: none;
     }
-  }
-}
-
-/* NO SHARED CHROME (`uiSharedBackgroundVisibility="hidden"`, ≙
-   `.sharedBackgroundVisibility(.hidden)`): an item whose content is its own
-   surface (a face that IS the button) draws none of the button's chrome, in
-   every state — rest, hover, press, selected, on media. An invariant over
-   every state rule above, so it stands in `sys-overrides`, the layer for
-   what must survive the component rules (docs/styling-conventions.md
-   «Layers»), rather than outranking each by specificity. The box, the
-   target, the press scale and the focus ring are untouched. */
-@layer sys-overrides {
-  .ui-button[data-shared-background='hidden'] {
-    background: none;
-    box-shadow: none;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
   }
 }

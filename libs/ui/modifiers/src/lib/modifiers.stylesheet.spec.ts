@@ -98,7 +98,8 @@ describe('modifiers.css · floating chrome (a bar lends its controls a backdrop)
 
   const READERS = [
     [
-      'libs/ui/button/src/lib/button/button.css',
+      // The button's second sheet: where it stands (button.ts `styleUrls`).
+      'libs/ui/button/src/lib/button/button.placement.css',
       ":where(.ui-button[data-button-style='bordered'])",
     ],
     ['libs/ui/controls/src/lib/chip/chip.css', ':where(.ui-chip)'],
@@ -136,10 +137,16 @@ describe('modifiers.css · floating chrome (a bar lends its controls a backdrop)
   }
 
   it('is read by no opaque or fill-less style: they have nothing to see through', () => {
-    const button = rules(sheet('libs/ui/button/src/lib/button/button.css'));
+    // Every sheet of the button (button.ts `styleUrls`).
+    const button = [
+      'libs/ui/button/src/lib/button/button.css',
+      'libs/ui/button/src/lib/button/button.placement.css',
+      'libs/ui/button/src/lib/button/button.file-picker.css',
+    ].flatMap((path) => rules(sheet(path)));
     const readers = button.filter((rule) =>
       rule.body.includes('--ui-control-backdrop'),
     );
+    expect(readers.length).toBeGreaterThan(0);
     for (const rule of readers) {
       expect(rule.selector).not.toContain('borderedProminent');
       expect(rule.selector).not.toContain("'plain'");

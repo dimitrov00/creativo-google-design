@@ -230,9 +230,20 @@ function designSystemSheets(root) {
 const homes = new Map();
 
 /**
+ * The element a sheet is named after: `list-row.css` → `ui-list-row`, and
+ * a second sheet of the same element, `<element>.<part>.css`, beside its
+ * first in the element's `styleUrls` (`button.placement.css` →
+ * `ui-button`, split off for the per-sheet `anyComponentStyle` budget).
+ */
+export function elementOfSheet(path) {
+  return `ui-${basename(path, '.css').split('.')[0]}`;
+}
+
+/**
  * The elements each design-system sheet owns: the one it is named after
- * (`list-row.css` → `ui-list-row`), and any element with no sheet named
- * after it that this sheet alone styles (`ui-quick-action` in
+ * (`list-row.css` → `ui-list-row`; every sheet of a split element, as
+ * `elementOfSheet` reads its name), and any element with no sheet named
+ * after it that this element's sheets alone style (`ui-quick-action` in
  * `quick-actions.css`, `ui-page-actions` in `page-action-bar.css`).
  */
 export function ownersOf(root = ROOT) {
@@ -241,9 +252,13 @@ export function ownersOf(root = ROOT) {
   const sheets = designSystemSheets(root).filter(
     (path) => path !== CONTEXT_SHEET,
   );
-  const named = new Map(
-    sheets.map((path) => [`ui-${basename(path, '.css')}`, path]),
-  );
+  // An element's sheets, by the element they are named after.
+  const named = new Map();
+  for (const path of sheets) {
+    const element = elementOfSheet(path);
+    if (!named.has(element)) named.set(element, []);
+    named.get(element).push(path);
+  }
   const mentions = new Map();
   for (const path of sheets) {
     const css = postcss.parse(readFileSync(join(root, path), 'utf8'));
@@ -255,15 +270,18 @@ export function ownersOf(root = ROOT) {
             const block = blockOf(node.value);
             if (block === null || named.has(block)) return;
             if (!mentions.has(block)) mentions.set(block, new Set());
-            mentions.get(block).add(path);
+            mentions.get(block).add(elementOfSheet(path));
           });
       }
     });
   }
   const owners = new Map(sheets.map((path) => [path, new Set()]));
-  for (const [block, path] of named) owners.get(path).add(block);
-  for (const [block, paths] of mentions) {
-    if (paths.size === 1) owners.get([...paths][0]).add(block);
+  for (const [element, paths] of named) {
+    for (const path of paths) owners.get(path).add(element);
+  }
+  for (const [block, elements] of mentions) {
+    if (elements.size !== 1) continue;
+    for (const path of named.get([...elements][0])) owners.get(path).add(block);
   }
   homes.set(root, owners);
   return owners;

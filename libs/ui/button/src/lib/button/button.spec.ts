@@ -5,6 +5,28 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { UiLabel } from '@creativo/ui/icons';
 import { UiButton } from './button';
 
+/*
+ * THE BUTTON'S SHEETS. Angular holds each component sheet to the 10 kB
+ * `anyComponentStyle` budget by itself, so the button keeps its look and
+ * states in button.css, where it stands in button.placement.css and the
+ * file picker in button.file-picker.css — appended in that `styleUrls`
+ * order, which is the cascade's. A spec reading «after» reads them joined
+ * in that order.
+ */
+const BUTTON_SHEETS = [
+  'button.css',
+  'button.placement.css',
+  'button.file-picker.css',
+] as const;
+
+/** The button's styles as Angular appends them: every sheet, in order. */
+function buttonStyles(): string {
+  return BUTTON_SHEETS.map((name) =>
+    // eslint-disable-next-line security/detect-non-literal-fs-filename -- the button's own sheets, named above.
+    readFileSync(resolve(__dirname, name), 'utf8'),
+  ).join('\n');
+}
+
 @Component({
   imports: [UiButton],
   template: `<button
@@ -157,7 +179,7 @@ describe('UiButton · the trailing accessory', () => {
   });
 
   it('ends a section header’s plain action on the accessory’s ink, keyed on the slot', () => {
-    const css = readFileSync(resolve(__dirname, 'button.css'), 'utf8')
+    const css = buttonStyles()
       .replace(/\/\*[\s\S]*?\*\//g, '')
       .replace(/\s+/g, ' ')
       .replace(/\(\s/g, '(')
@@ -346,8 +368,52 @@ describe('UiButton while busy', () => {
  * THE 44 FLOOR IS A TARGET, NEVER PAINT, and the ring over media — read
  * from the stylesheet, as the faces below are (jsdom lays nothing out).
  */
+describe('the button’s sheets', () => {
+  /** A sheet's selectors as written, comments out, one per rule. */
+  function selectorsOf(name: string): string[] {
+    // eslint-disable-next-line security/detect-non-literal-fs-filename -- the button's own sheets, named above.
+    const text = readFileSync(resolve(__dirname, name), 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\s+/g, ' ');
+    return [...text.matchAll(/([^{}]+)\{[^{}]*\}/g)].map((match) =>
+      (match[1] ?? '').trim(),
+    );
+  }
+
+  it('lists them in button.ts in the cascade’s order', () => {
+    const source = readFileSync(resolve(__dirname, 'button.ts'), 'utf8');
+    const urls = /styleUrls: \[([^\]]*)\]/.exec(source)?.[1] ?? '';
+    expect([...urls.matchAll(/'\.\/([^']+)'/g)].map((m) => m[1])).toEqual([
+      ...BUTTON_SHEETS,
+    ]);
+    expect(source).not.toMatch(/styleUrl:/);
+  });
+
+  it('keeps every rule keyed on where it stands in the placement sheet', () => {
+    const placed = (selector: string): boolean =>
+      selector.includes('data-ui-context') ||
+      selector.includes('data-shared-background') ||
+      selector === ":where(.ui-button[data-button-style='bordered'])";
+    expect(selectorsOf('button.css').filter(placed)).toEqual([]);
+    expect(selectorsOf('button.file-picker.css').filter(placed)).toEqual([]);
+    const own = selectorsOf('button.placement.css');
+    expect(own.length).toBeGreaterThan(0);
+    expect(own.every(placed)).toBe(true);
+  });
+
+  it('keeps every rule of the file picker in its own sheet', () => {
+    const picker = (selector: string): boolean =>
+      selector.includes("input[type='file']");
+    expect(selectorsOf('button.css').filter(picker)).toEqual([]);
+    expect(selectorsOf('button.placement.css').filter(picker)).toEqual([]);
+    const own = selectorsOf('button.file-picker.css');
+    expect(own.length).toBeGreaterThan(0);
+    expect(own.every(picker)).toBe(true);
+  });
+});
+
 describe('button.css · targets and the ring', () => {
-  const css = readFileSync(resolve(__dirname, 'button.css'), 'utf8')
+  const css = buttonStyles()
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/\s+/g, ' ')
     .replace(/\(\s/g, '(')
@@ -356,7 +422,8 @@ describe('button.css · targets and the ring', () => {
   /** One rule's body, found by its exact (whitespace-folded) selector. */
   function rule(selector: string): string {
     const start = css.indexOf(`${selector} {`);
-    if (start < 0) throw new Error(`no rule «${selector}» in button.css`);
+    if (start < 0)
+      throw new Error(`no rule «${selector}» in the button's sheets`);
     return css
       .slice(css.indexOf('{', start) + 1, css.indexOf('}', start))
       .trim();
@@ -548,8 +615,8 @@ describe('button.css · targets and the ring', () => {
  * wash is the colour, the label is ink, the glyph beside a label is the
  * orange, and a glyph that stands alone stays ink.
  */
-describe('button.css · bordered', () => {
-  const css = readFileSync(resolve(__dirname, 'button.css'), 'utf8')
+describe('the button’s sheets · bordered', () => {
+  const css = buttonStyles()
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/\s+/g, ' ')
     .replace(/\(\s/g, '(')
@@ -736,8 +803,8 @@ describe('button.css · the prominent knobs', () => {
  * it opens; the button hides it and draws its focus and its disabled state
  * as its own — never dimmed while busy (the BUSY ruling).
  */
-describe('button.css · the file picker', () => {
-  const css = readFileSync(resolve(__dirname, 'button.css'), 'utf8')
+describe('button.file-picker.css · the file picker', () => {
+  const css = buttonStyles()
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/\s+/g, ' ')
     .replace(/\(\s/g, '(')
@@ -746,7 +813,8 @@ describe('button.css · the file picker', () => {
   /** One rule's body, found by its exact (whitespace-folded) selector. */
   function rule(selector: string): string {
     const start = css.indexOf(`${selector} {`);
-    if (start < 0) throw new Error(`no rule «${selector}» in button.css`);
+    if (start < 0)
+      throw new Error(`no rule «${selector}» in the button's sheets`);
     return css
       .slice(css.indexOf('{', start) + 1, css.indexOf('}', start))
       .trim();
@@ -911,7 +979,7 @@ describe('UiButton · its shared background', () => {
   });
 
   it('drops fill, edge and frost in every state from the overrides layer, and keeps the press and the ring', () => {
-    const css = readFileSync(resolve(__dirname, 'button.css'), 'utf8')
+    const css = buttonStyles()
       .replace(/\/\*[\s\S]*?\*\//g, '')
       .replace(/\s+/g, ' ');
     const layer = css.indexOf('@layer sys-overrides {');

@@ -7,8 +7,10 @@ import {
   ROOT,
   STAMPED_BY,
   designSystemReach,
+  elementOfSheet,
   featureReach,
   importedSheet,
+  ownersOf,
 } from './stylesheet-scope.mjs';
 
 /**
@@ -52,6 +54,39 @@ describe('creativo/ds-sheet-scope', () => {
         }`,
       ),
     ).toEqual([]);
+  });
+
+  /*
+   * An element whose styles outgrew one sheet (the per-sheet
+   * `anyComponentStyle` budget) keeps the rest in `<element>.<part>.css`
+   * beside the first, listed after it in `styleUrls`: each of its sheets
+   * owns the element, and only the element.
+   */
+  it('lets a second sheet of an element style that element, and no other', async () => {
+    const PLACEMENT = 'libs/ui/button/src/lib/button/button.placement.css';
+    expect(elementOfSheet('libs/ui/button/src/lib/button/button.css')).toBe(
+      'ui-button',
+    );
+    expect(elementOfSheet(PLACEMENT)).toBe('ui-button');
+    const owners = ownersOf();
+    expect([...(owners.get(PLACEMENT) ?? [])]).toEqual(['ui-button']);
+    expect(
+      owners.get('libs/ui/button/src/lib/button/button.file-picker.css'),
+    ).toEqual(owners.get('libs/ui/button/src/lib/button/button.css'));
+    expect(
+      await reports(
+        PLACEMENT,
+        `@layer sys-components {
+          .ui-button[data-ui-context='alert'] { display: grid; }
+        }`,
+      ),
+    ).toEqual([]);
+    const found = await reports(
+      PLACEMENT,
+      `.ui-button .ui-icon { color: red; }`,
+    );
+    expect(found.map(({ rule }) => rule)).toEqual(['creativo/ds-sheet-scope']);
+    expect(found[0].text).toContain('.ui-icon');
   });
 
   it('reports another element named by its class or its tag', async () => {
