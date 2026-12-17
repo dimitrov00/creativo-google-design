@@ -3,11 +3,14 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  type ElementRef,
   afterNextRender,
+  afterRenderEffect,
   computed,
   inject,
   input,
   signal,
+  viewChild,
 } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { UiIcon } from '@creativo/ui/icons';
@@ -30,7 +33,7 @@ import {
   referenceSheets,
 } from './reference-table';
 import { ScSection } from './section';
-import { ScToc } from './toc';
+import { ScToc, keptInView } from './toc';
 
 /** How far under the bar a heading counts as the one being read. */
 const READING_LINE = 140;
@@ -178,8 +181,26 @@ export class ScPage {
   /** The section the reader is in: the last heading above the reading line. */
   protected readonly current = signal<string | null>(null);
 
+  private readonly rail = viewChild<ElementRef<HTMLElement>>('rail');
+
   constructor() {
     this.toc.route.set(this.path);
+    // The rail scrolls in its own box when its list is longer than the
+    // window (Modifiers lists 34 sections): the link of the section being
+    // read is kept in that box, or the rail would mark a place no one sees.
+    afterRenderEffect(() => {
+      const id = this.current();
+      const rail = this.rail()?.nativeElement;
+      if (id === null || rail === undefined) return;
+      const link = rail.querySelector('[aria-current]');
+      if (link === null) return;
+      const to = keptInView(
+        rail.getBoundingClientRect(),
+        link.getBoundingClientRect(),
+        rail.scrollTop,
+      );
+      if (to !== rail.scrollTop) rail.scrollTop = to;
+    });
     const destroyRef = inject(DestroyRef);
     afterNextRender(() => {
       const view = this.document.defaultView;

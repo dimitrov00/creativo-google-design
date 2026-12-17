@@ -4,6 +4,7 @@ import {
   CssVarAccess,
   type UiElementDoc,
 } from '@showcase/catalog/ui-element-doc';
+import { ScCodeBreaks } from './api-table';
 import { ScInline } from './inline';
 
 /** One cell: a value set as code, a sentence, or nothing (a dash). */
@@ -78,11 +79,13 @@ export function referenceSheets(
 /**
  * One table of an element's reference, in the look of its API table. Like
  * that table, nothing in it is written on the page: the rows come from the
- * generated catalogue.
+ * generated catalogue. And like it, the table fits the reading column: a
+ * long name or value wraps where its code may break (`codeBreaks`, and a
+ * name's hyphens), so «What it means» keeps its share of the row.
  */
 @Component({
   selector: 'sc-reference-table',
-  imports: [ScInline, UiBadge],
+  imports: [ScCodeBreaks, ScInline, UiBadge],
   template: `
     <div
       class="sc-api"
@@ -102,17 +105,21 @@ export function referenceSheets(
           @for (row of scRows(); track row.name) {
             <tr>
               <th scope="row">
-                <code class="sc-api__name">{{ row.name }}</code>
+                <code class="sc-api__name"
+                  ><sc-code-breaks [scCode]="row.name"
+                /></code>
                 @if (row.badge) {
-                  <span uiBadge class="sc-api__kind">{{ row.badge }}</span>
+                  <span class="sc-api__kinds">
+                    <span uiBadge>{{ row.badge }}</span>
+                  </span>
                 }
               </th>
               @for (cell of row.cells; track $index) {
-                <td [class.sc-api__doc]="cell.text !== undefined">
+                <td [class.sc-api__doc]="!!cell.text">
                   @if (cell.code) {
-                    <code class="sc-api__values sc-api__values--whole">{{
-                      cell.code
-                    }}</code>
+                    <code class="sc-api__values sc-api__values--whole"
+                      ><sc-code-breaks [scCode]="cell.code"
+                    /></code>
                   } @else if (cell.text) {
                     <sc-inline [scText]="cell.text" />
                   } @else {

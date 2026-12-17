@@ -46,6 +46,11 @@
 
 .sc-shell__brand {
   display: inline-flex;
+  /* The brand keeps its words: a flex item may shrink to the mark's own
+     least width, and «Design System» then ran on under «Overview». What
+     gives way when the bar runs short is the pickers (below), never the
+     name. */
+  flex: none;
   align-items: center;
   gap: var(--sys-space-compact);
   color: var(--sys-color-foreground);
@@ -117,7 +122,7 @@
 }
 
 .sc-shell__density {
-  inline-size: 17rem;
+  inline-size: 14rem;
 }
 
 .sc-shell__language {
@@ -250,7 +255,15 @@
   }
 }
 
-@media (min-width: 75rem) {
+/* The pickers stand in the bar only where the whole row fits beside them,
+   the way a SwiftUI toolbar moves the items it has no room for into its
+   overflow: the mark and its words, the five tabs, the search, the two
+   pickers and the theme take 80rem, and the bar keeps to the measure less
+   its padding (82rem). So from a window as wide as the measure (84rem,
+   `--sc-measure`, which a media query cannot read); under it they stand at
+   the foot of the navigation. At 75rem they had come in at 83rem of
+   content in a 73rem bar, and the brand ran under the tabs. */
+@media (min-width: 84rem) {
   .sc-shell__density,
   .sc-shell__language {
     display: inline-flex;
