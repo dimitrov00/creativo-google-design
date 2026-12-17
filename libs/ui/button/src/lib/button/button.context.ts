@@ -76,8 +76,17 @@ export const BUTTON_LOOKS = {
   topBar: BAR,
   bottomBar: BAR,
   // The page and sheet action bars: the large rung, the one primary filled
-  // and trailing, the rest gray.
-  floatingBar: { ...BAR, controlSize: 'large' },
+  // and trailing, the rest on glass (≙ iOS 26: an item in a bottom bar or
+  // a floating bar stands on Liquid Glass, as `.buttonStyle(.glass)` draws
+  // it; the `.confirmationAction` stays prominent). The tint is the one a
+  // named `glass` keeps, so a bar item and a caller's glass are one look.
+  floatingBar: {
+    buttonStyle: 'glass',
+    tint: 'accent',
+    controlSize: 'large',
+    primaryActionButtonStyle: 'borderedProminent',
+    primaryActionTint: 'accent',
+  },
   // The heading's quiet action (the header's contract, now resolved).
   sectionHeader: {
     buttonStyle: 'plain',

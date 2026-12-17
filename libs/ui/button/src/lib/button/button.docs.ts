@@ -104,6 +104,6 @@ export const DOCS: ElementPageDocs = {
   contexts: {
     example: 'in-context',
     about:
-      'With no style written, `uiButtonStyle` is `automatic`: the button takes the look its place gives it, as SwiftUI’s `.automatic` does. A bar draws a gray chip, a section header a small link, a list row a small chip, and plain content keeps the filled capsule. The action a place is for, marked `uiPrimaryAction` or `uiRole="confirm"`, takes the place’s primary look. An input written on the button, or a modifier set around it, wins; `uiBackdrop="media"` around it turns it white-on-media wherever it stands. The table is the button’s own (`button.context.ts`), with the knobs the context sheet sets there.',
+      'With no style written, `uiButtonStyle` is `automatic`: the button takes the look its place gives it, as SwiftUI’s `.automatic` does. A top or bottom bar draws a gray chip, an action bar glass at the large size (≙ iOS 26’s bottom-bar items), a section header a small link, a list row a small chip, and plain content keeps the filled capsule. The action a place is for, marked `uiPrimaryAction` or `uiRole="confirm"`, takes the place’s primary look. A small button in a section header keeps its 44 target inside the column: an icon-only one grows it on the leading side only. An input written on the button, or a modifier set around it, wins; `uiBackdrop="media"` around it turns it white-on-media wherever it stands. The table is the button’s own (`button.context.ts`), with the knobs the context sheet sets there.',
   },
 };

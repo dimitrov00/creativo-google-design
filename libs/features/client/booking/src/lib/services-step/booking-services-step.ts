@@ -64,6 +64,7 @@ import {
   UiMenu,
   UiMenuItem,
   UiMenuTrigger,
+  UiPageActions,
   UiSectionHeader,
 } from '@creativo/ui/patterns';
 import { SessionIdentityService } from '@creativo/features/shared/shell';
@@ -150,6 +151,7 @@ const SEAT_MENU_GUTTER = 16;
     UiMenu,
     UiMenuItem,
     UiMenuTrigger,
+    UiPageActions,
     UiScrollRow,
     UiSectionHeader,
     UiStack,
