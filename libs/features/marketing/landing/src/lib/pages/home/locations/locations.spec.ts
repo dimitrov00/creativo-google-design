@@ -140,6 +140,14 @@ describe('LocationsComponent', () => {
       expect(button.getAttribute('data-control-size')).toBe('large');
       expect(button.getAttribute('tabindex')).toBeNull();
     });
+    // The bar floats over the sheet's content: its call and directions
+    // stand on glass and the book link is the prominent one (≙ iOS 26
+    // `.buttonStyle(.glass)` beside the key action; R13), by placement.
+    expect(
+      [...(toolbarActions ?? [])].map((button) =>
+        button.getAttribute('data-button-style'),
+      ),
+    ).toEqual(['glass', 'glass', 'borderedProminent']);
     // The book link's words stand in a span of their own, so the bar cuts
     // them at the tail on a narrow sheet (R27) — no rule of the sheet's.
     const book = toolbar?.querySelector<HTMLElement>('a[uiPrimaryAction]');
@@ -348,7 +356,6 @@ describe('LocationsComponent', () => {
     });
     expect(map.uiSelectedPinId()).toBeNull();
     expect(map.uiSelectable()).toBe(true);
-    expect(map.uiFitMaxZoom()).toBe(22);
 
     host
       .querySelector<HTMLElement>('.location-card__open')

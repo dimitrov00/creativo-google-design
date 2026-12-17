@@ -292,6 +292,12 @@ describe('ClientAuth', () => {
       expect(link?.getAttribute('target')).toBe('_blank');
       expect(link?.getAttribute('rel')).toBe('noopener noreferrer');
       expect(link?.closest('.ui-page-action-bar')).not.toBeNull();
+      // A shortcut, not the step's action: the bar's glass, no primary, on
+      // the thumb side behind a spacer (R13).
+      expect(link?.getAttribute('data-button-style')).toBe('glass');
+      expect(link?.getAttribute('data-control-size')).toBe('large');
+      expect(link?.hasAttribute('data-primary-action')).toBe(false);
+      expect(link?.previousElementSibling?.tagName).toBe('UI-SPACER');
     });
 
     it('holds the accepted code on screen — the disc filled, the slots lit, no way back — until the hand-off', async () => {

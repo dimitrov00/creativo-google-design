@@ -134,9 +134,10 @@
                off only brings that shop into view, and says so («Покажи …
                на картата»): ui-map's chip moves the camera and chooses
                nothing. Of several shops, the map frames them all until one
-               is chosen, as close as MapLibre goes (uiFitMaxZoom 22, the
-               section's framing before it moved onto ui-map); a lone shop
-               is chosen from the start and the map opens on it. -->
+               is chosen, no closer than ui-map's own cap (street level, so
+               shops on one corner still show the streets round them, as a
+               `Map` framing its markers does); a lone shop is chosen from
+               the start and the map opens on it. -->
           <ui-map
             #shopsMap
             class="locations__map"
@@ -147,7 +148,6 @@
             [uiSelectedPinId]="chosenShopId()"
             [uiColorScheme]="theme.theme()"
             [uiFitPadding]="56"
-            [uiFitMaxZoom]="22"
             [uiSelectedZoom]="13"
             (uiPinSelect)="openShop($event)"
           />
@@ -362,9 +362,10 @@
       [uiVisible]="true"
     >
       @if (activeLocation(); as location) {
-      <!-- The bar's secondaries take the bar's look (≙ a toolbar item's
-           glass): the floating bar resolves them bordered, neutral and
-           large over its own frosted backdrop. -->
+      <!-- The bar's secondaries take the bar's look: it floats over the
+           sheet's content, so they stand on glass at the large rung (≙ iOS
+           26: the controls of a bar over content drawn `.buttonStyle(.glass)`,
+           its key action prominent; R13). Nothing is written on them. -->
       <a uiButton [href]="location.callHref">
         <ui-label uiIcon="location.call" uiLabelStyle="iconOnly"
           >{{ t('landing.location.callAria', { location:

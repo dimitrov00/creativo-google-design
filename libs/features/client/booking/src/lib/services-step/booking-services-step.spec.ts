@@ -423,6 +423,47 @@ describe('BookingServicesStep', () => {
     ).not.toBeNull();
   });
 
+  // R13: a popover menu stays a menu (≙ SwiftUI `Menu { Button(…);
+  // Button(role: .destructive) … }`) — commands the menu draws, each a
+  // glyph and a word, the destructive one last — never list rows.
+  it('opens the person’s menu as commands: rename, then a destructive remove last', async () => {
+    const fixture = await toServices();
+    click(fixture, 'booking-add-guest');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    // The guest just added is the active one: a second press is their menu.
+    click(fixture, 'booking-seat-guest-0');
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const menu = host(fixture).querySelector('ui-menu.booking-seat-menu');
+    expect(menu).not.toBeNull();
+    expect(menu?.querySelector('ui-list-group, [data-interactive]')).toBeNull();
+    const items = [
+      ...(menu?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []),
+    ];
+    expect(items.map((item) => item.dataset['testid'])).toEqual([
+      'booking-seat-rename-open-guest-0',
+      'booking-seat-remove-guest-0',
+    ]);
+    expect(items.map((item) => item.dataset['menuItemStyle'])).toEqual([
+      'command',
+      'command',
+    ]);
+    expect(items.map((item) => item.dataset['role'])).toEqual([
+      'default',
+      'destructive',
+    ]);
+    // The glyphs take the small step, as the profile's photo menu writes
+    // them: the menu gives a glyph no step of its own, so two command menus
+    // in one app draw their glyphs alike only when both say it.
+    for (const item of items) {
+      expect(item.querySelector('ui-icon')?.getAttribute('data-scale')).toBe(
+        'small',
+      );
+    }
+  });
+
   it('keeps the rename field open on what was typed, and says why, when the name is another guest’s', async () => {
     const fixture = await toServices();
     const store = fixture.debugElement.injector.get(BookingFlowStore);

@@ -160,33 +160,33 @@
         (uiDismissed)="dismissSeatMenu()"
       >
         <span uiMenuTrigger class="booking-seat-menu__anchor"></span>
-        <ui-list-group>
-          <button
-            uiMenuItem
-            uiListRow
-            type="button"
-            [uiInteractive]="true"
-            [attr.data-testid]="'booking-seat-rename-open-' + seat.key"
-            (click)="startRename(seat)"
-          >
-            <ui-icon uiLeading uiName="party.renameGuest" />
-            {{ t('booking.party.renameAction') }}
-          </button>
-          <!-- One role, said by the row (≙ a Button's one role): the menu
-               item reads it from the row. -->
-          <button
-            uiMenuItem
-            uiListRow
-            type="button"
-            [uiInteractive]="true"
-            uiRole="destructive"
-            [attr.data-testid]="'booking-seat-remove-' + seat.key"
-            (click)="removeSeat(seat)"
-          >
-            <ui-icon uiLeading uiName="booking.removeLine" />
-            {{ t('booking.party.removeAction') }}
-          </button>
-        </ui-list-group>
+        <!-- COMMANDS, drawn by the menu (R13): a popover anchored to the
+             person's pill is a menu, ≙ SwiftUI's `Menu { Button(…) {…};
+             Button(role: .destructive) {…} }`, each a Label (its glyph, its
+             word) — never a list of rows, which is a sheet of commands.
+             Remove is destructive, so it is red and LAST (HIG: a menu puts
+             it at the end; an action sheet would lead with it). The glyphs
+             are small, as the profile's photo menu draws its commands': the
+             menu gives a glyph no step of its own. -->
+        <button
+          uiMenuItem
+          type="button"
+          [attr.data-testid]="'booking-seat-rename-open-' + seat.key"
+          (click)="startRename(seat)"
+        >
+          <ui-icon uiName="party.renameGuest" uiImageScale="small" />
+          {{ t('booking.party.renameAction') }}
+        </button>
+        <button
+          uiMenuItem
+          uiMenuItemRole="destructive"
+          type="button"
+          [attr.data-testid]="'booking-seat-remove-' + seat.key"
+          (click)="removeSeat(seat)"
+        >
+          <ui-icon uiName="booking.removeLine" uiImageScale="small" />
+          {{ t('booking.party.removeAction') }}
+        </button>
       </ui-menu>
       }
     </div>

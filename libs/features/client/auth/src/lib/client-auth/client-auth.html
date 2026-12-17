@@ -471,13 +471,17 @@
 
     <!-- «Отвори Gmail»: the person's own inbox, picked from the address
          (WebmailSystem), in a new tab — the code step's one bottom control,
-         hugged trailing like every page action. -->
+         hugged trailing like every page action. A shortcut, not the step's
+         action (the code is, and it sends itself), so it is no primary: the
+         bar draws it on glass (≙ iOS 26: a bar over content draws its
+         controls `.buttonStyle(.glass)`, only the key action prominent;
+         R13), and a spacer before it puts it on the thumb side
+         (≙ `Spacer()` in the bar's HStack). -->
     @if (step.webmail; as webmail) {
     <ui-page-action-bar uiReveal="fade" uiRevealTrigger="mount">
+      <ui-spacer />
       <a
         uiButton
-        uiPrimaryAction
-        uiButtonStyle="bordered"
         target="_blank"
         rel="noopener noreferrer"
         data-testid="auth-open-webmail"

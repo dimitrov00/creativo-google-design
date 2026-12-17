@@ -5,6 +5,7 @@
        list it applies to (the Maps idiom). -->
   <div class="booking-location" data-testid="booking-location-pane">
     <ui-map
+      #shopsMap
       class="booking-location__map"
       [uiPins]="pins()"
       [uiSelectedPinId]="selectedPinId()"
