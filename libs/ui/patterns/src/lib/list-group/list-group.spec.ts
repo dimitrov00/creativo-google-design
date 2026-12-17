@@ -78,7 +78,7 @@ describe('list-group.css', () => {
   };
   const rule = (selector: string) => ruleIn(css, 'list-group.css', selector);
   const rowRule = (selector: string) =>
-    ruleIn(rowCss, 'list-row.css', selector);
+    ruleIn(rowCss, 'list-row.css + list-row.slots.css', selector);
   const read = (file: string) =>
     readFileSync(resolve(__dirname, file), 'utf8')
       .replace(/\/\*[\s\S]*?\*\//g, '')
@@ -86,7 +86,11 @@ describe('list-group.css', () => {
 
   beforeEach(() => {
     css = read('list-group.css');
-    rowCss = read('../list-row/list-row.css');
+    // The row's two sheets, read whole in its `styleUrls` order
+    // (list-row.ts), so a rule moved across their seam moves no spec.
+    rowCss = ['../list-row/list-row.css', '../list-row/list-row.slots.css']
+      .map(read)
+      .join(' ');
     headerCss = read('../section-header/section-header.css');
   });
 

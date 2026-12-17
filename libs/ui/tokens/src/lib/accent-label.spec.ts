@@ -77,7 +77,19 @@ const TIMELINE =
 const dateBadgeCss = at(DATE_BADGE);
 const weekStripCss = at(WEEK_STRIP);
 const dateTileCss = at('libs/ui/patterns/src/lib/date-tile/date-tile.css');
-const gaugeCss = at('libs/ui/patterns/src/lib/gauge/gauge.css');
+/**
+ * An element that keeps two sheets is read whole, in its `styleUrls` order
+ * (gauge.ts, list-row.ts), so a rule moved across the seam moves no spec.
+ */
+const GAUGE_SHEETS = [
+  'libs/ui/patterns/src/lib/gauge/gauge.css',
+  'libs/ui/patterns/src/lib/gauge/gauge.circular.css',
+] as const;
+const LIST_ROW_SHEETS = [
+  'libs/ui/patterns/src/lib/list-row/list-row.css',
+  'libs/ui/patterns/src/lib/list-row/list-row.slots.css',
+] as const;
+const gaugeCss = GAUGE_SHEETS.map(at);
 const couponCardCss = at(
   'libs/ui/patterns/src/lib/coupon-card/coupon-card.css',
 );
@@ -500,7 +512,7 @@ describe.each(THEMES)(
 );
 
 describe('the words printed on a fill read the fill’s ink', () => {
-  const color = (file: string, selector: string): string =>
+  const color = (file: string | readonly string[], selector: string): string =>
     declared(ruleBody(file, selector), 'color') ?? '';
 
   it.each([
@@ -597,15 +609,15 @@ describe('the words printed on a fill read the fill’s ink', () => {
  * held to the floor on every opaque ground a line, a row, a menu item or a
  * field's error is drawn on, and on the destructive button's own wash.
  */
-const DESTRUCTIVE_READERS = [
+const DESTRUCTIVE_READERS: readonly (readonly [
+  string | readonly string[],
+  string,
+])[] = [
   [
     'libs/ui/modifiers/modifiers.css',
     "[data-foreground-style='destructive'][data-foreground-style]",
   ],
-  [
-    'libs/ui/patterns/src/lib/list-row/list-row.css',
-    ".ui-list-row[data-role='destructive']",
-  ],
+  [LIST_ROW_SHEETS, ".ui-list-row[data-role='destructive']"],
   [
     'libs/ui/button/src/lib/button/button.css',
     ".ui-button[data-role='destructive']",
@@ -632,7 +644,7 @@ const DESTRUCTIVE_READERS = [
     'libs/ui/controls/src/lib/phone-field/phone-field.css',
     '.ui-phone-field__error',
   ],
-] as const;
+];
 
 describe.each(THEMES)('--sys-color-destructive-label, %s theme', (theme) => {
   const tokens = themeTokens(theme);
@@ -676,8 +688,14 @@ describe.each(THEMES)('--sys-color-destructive-label, %s theme', (theme) => {
 });
 
 describe('the destructive words read the lift, never the tone', () => {
-  it.each(DESTRUCTIVE_READERS)('%s · %s', (file, selector) => {
-    expect(declared(ruleBody(at(file), selector), 'color')).toBe(
+  it.each(
+    DESTRUCTIVE_READERS.map(([file, selector]) => ({
+      sheets: typeof file === 'string' ? [at(file)] : file.map(at),
+      name: typeof file === 'string' ? file : file.join(' + '),
+      selector,
+    })),
+  )('$name · $selector', ({ sheets, selector }) => {
+    expect(declared(ruleBody(sheets, selector), 'color')).toBe(
       'var(--sys-color-destructive-label)',
     );
   });
