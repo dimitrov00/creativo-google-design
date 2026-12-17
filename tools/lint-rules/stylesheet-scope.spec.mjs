@@ -353,16 +353,25 @@ describe('creativo/feature-sheet-scope', () => {
    * `data-name` is `ui-icon`'s intent, and the staff time grid's own word
    * for which of its column names shows (`full`, `short`, `initial`). A
    * feature sheet is refused the glyph's intent, a registry key with its
-   * dot (`nav.disclosure`), and keeps its own names.
+   * dot (`nav.disclosure`), and any part of a value (`$=`, `*=`, `^=`, `~=`,
+   * `|=`), which reaches every glyph whose key holds it; it keeps the bare
+   * attribute and its own whole names.
    */
   it("refuses a feature sheet keyed on a glyph's intent, and leaves it its own `data-name`", async () => {
     expect(STAMPED_BY['data-name']).toBeUndefined();
     expect(ICON_INTENT.test('nav.disclosure')).toBe(true);
+    expect(ICON_INTENT.test('NAV.disclosure')).toBe(true);
     expect(ICON_INTENT.test('full')).toBe(false);
     for (const selector of [
       ".x__row > [data-name='nav.disclosure']",
+      ".x__row > [data-name='NAV.disclosure' i]",
       ".x__row [data-name^='nav.']",
       ".x__row [data-name~='field.popUp']",
+      ".bag-line > [data-name$='.disclosure']",
+      "[data-name*='disclosure']",
+      "[data-name^='nav']",
+      "[data-name|='nav']",
+      "[data-name$='full']",
     ]) {
       expect(featureReach(selector)).toEqual(['[data-name]']);
     }
@@ -370,16 +379,30 @@ describe('creativo/feature-sheet-scope', () => {
       ".staff-grid__column-name > [data-name='full']",
       '.staff-grid__column-name > [data-name]',
       ":host([data-name='nav.disclosure'])",
+      ":host([data-name$='.disclosure'])",
     ]) {
       expect(featureReach(selector)).toEqual([]);
     }
     const found = await reports(
       FEATURE,
       `.bag-line > [data-name='nav.disclosure'] { color: red; }
-       .bag-line > [data-name='short'] { display: none; }`,
+       .bag-line > [data-name$='.disclosure'] { color: red; }
+       [data-name*='disclosure'] { color: red; }
+       [data-name^='nav'] { color: red; }
+       .bag-line > [data-name='short'] { display: none; }
+       .bag-line > [data-name] { display: none; }`,
     );
     expect(found.map(({ rule }) => rule)).toEqual([
       'creativo/feature-sheet-scope',
+      'creativo/feature-sheet-scope',
+      'creativo/feature-sheet-scope',
+      'creativo/feature-sheet-scope',
+    ]);
+    expect(found.map(({ text }) => text.split('"')[1])).toEqual([
+      ".bag-line > [data-name='nav.disclosure']",
+      ".bag-line > [data-name$='.disclosure']",
+      "[data-name*='disclosure']",
+      "[data-name^='nav']",
     ]);
   });
 

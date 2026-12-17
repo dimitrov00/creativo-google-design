@@ -97,6 +97,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/controls/src/lib/detail-sheet/detail-sheet.ts': [
     {
+      date: '2026-12-17',
+      subject:
+        'fix(showcase): demos write what they mean and let the place draw the look',
+    },
+    {
       date: '2026-12-16',
       subject:
         'feat(ui): the detail sheet stands its sections on its gutters itself',
@@ -126,6 +131,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/controls/src/lib/modal-sheet/modal-sheet.ts': [
+    {
+      date: '2026-12-17',
+      subject:
+        'fix(showcase): demos write what they mean and let the place draw the look',
+    },
     {
       date: '2026-12-17',
       subject:
@@ -160,11 +170,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-16',
       subject:
         "chore(ui): the environment's guards are on and the old inputs are gone (#226)",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): badges, avatars, progress and section headers take their context (#224)',
     },
   ],
   'libs/ui/controls/src/lib/ambient-video/ambient-video.ts': [
@@ -1984,6 +1989,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-17',
       subject:
+        "fix(ui): a row says its disclosure's ink through a knob the glyph reads",
+    },
+    {
+      date: '2026-12-17',
+      subject:
         'refactor(ui): the list row and the gauge each keep two sheets, inside the budget',
     },
     {
@@ -2014,10 +2024,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-14',
       subject:
         'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
-    },
-    {
-      date: '2026-12-06',
-      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
     },
   ],
   'libs/ui/patterns/src/lib/mark-scale/mark-scale.ts': [
@@ -2249,6 +2255,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/patterns/src/lib/page-action-bar/page-action-bar.ts': [
     {
+      date: '2026-12-17',
+      subject:
+        'fix(showcase): demos write what they mean and let the place draw the look',
+    },
+    {
       date: '2026-12-16',
       subject:
         'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
@@ -2280,10 +2291,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-17',
       subject:
         'feat(team): a newly linked barber is welcomed — their face at the centre of the team, orbiting — and their own profile opens for them (#100)',
-    },
-    {
-      date: '2026-11-05',
-      subject: 'feat(search): tick a barber/service/status set, then «Приложи»',
     },
   ],
   'libs/ui/patterns/src/lib/pass-card/pass-card.ts': [
@@ -2500,6 +2507,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-17',
       subject:
+        'fix(showcase): demos write what they mean and let the place draw the look',
+    },
+    {
+      date: '2026-12-17',
+      subject:
         'fix(ui): an icon-only primary keeps its square in the sheet action bar',
     },
     {
@@ -2530,10 +2542,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-15',
       subject: 'feat(ui): a button takes its look from where it stands (#221)',
-    },
-    {
-      date: '2026-12-15',
-      subject: 'feat(ui): every container says where its content stands (#220)',
     },
   ],
   'libs/ui/patterns/src/lib/sheet-header/sheet-header.ts': [
@@ -3673,6 +3681,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/icons/src/lib/icon/icon.ts': [
     {
+      date: '2026-12-17',
+      subject:
+        "fix(ui): a row says its disclosure's ink through a knob the glyph reads",
+    },
+    {
       date: '2026-12-16',
       subject:
         'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
@@ -3705,11 +3718,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-06',
       subject:
         "fix(ui): a row's trailing mark takes the 20 rung its leading glyph does",
-    },
-    {
-      date: '2026-10-25',
-      subject:
-        'refactor: pass D — brands, the staff day on the wall clock, one-name data files, dictionaries, error homes',
     },
   ],
   'libs/ui/icons/src/lib/label/label.ts': [

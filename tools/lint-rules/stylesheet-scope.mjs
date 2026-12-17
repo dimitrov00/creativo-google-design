@@ -29,7 +29,8 @@
  *   input attribute, a look it stamps (`LOOK_STAMPS`: `data-button-style`,
  *   `data-ui-context`, …), a state only design-system elements stamp
  *   (`STAMPED_BY`: `data-collapsed`, `data-presented`, …) or a glyph's
- *   intent (`[data-name='nav.disclosure']`, a registry key) — except an
+ *   intent (`[data-name='nav.disclosure']`, a registry key, or any part of
+ *   one: `[data-name$='.disclosure']`, `*=`, `^=`) — except an
  *   attribute the feature component's own host carries (`:host([data-…])`,
  *   its own inputs; not `:host(:has(…))`, which keys what the host holds,
  *   nor `:host-context()`, which keys what stands around it). And no
@@ -170,8 +171,9 @@ export const STAMPED_BY = {
  * where the bare attribute passed and `.ui-icon[data-name]` did not
  * (2026-12-17: the row says `--ui-disclosure-ink` instead, which the glyph
  * reads). The staff time grid writes `data-name` on its own column names,
- * so a feature sheet is refused only a glyph's intent (`featureReach`,
- * `ICON_INTENT`), and keeps its own names.
+ * so a feature sheet is refused a glyph's intent and any part of one
+ * (`featureReach`, `keysIconIntent`), and keeps the bare attribute and its
+ * own whole names (`[data-name='full']`).
  */
 export const DESIGN_SYSTEM_STAMPED_BY = {
   'data-name': ['ui-icon'],
@@ -179,16 +181,25 @@ export const DESIGN_SYSTEM_STAMPED_BY = {
 
 /**
  * A value `ui-icon` stamps as its `data-name`: a registry key,
- * `domain.intent` (`nav.disclosure`, `field.popUp`), or the start of one
- * (`[data-name^='nav.']`). A feature's own names carry no dot.
+ * `domain.intent` (`nav.disclosure`, `field.popUp`). A feature's own names
+ * carry no dot. Either case: `[data-name='NAV.disclosure' i]` matches the
+ * glyph too.
  */
-export const ICON_INTENT = /^[a-z][a-zA-Z0-9]*\./;
+export const ICON_INTENT = /^[a-z][a-z0-9]*\./i;
 
-/** Whether an attribute selector keys a glyph's intent: `[data-name='nav.x']`. */
+/**
+ * Whether an attribute selector keys a glyph's intent. Only a whole value,
+ * `=`, can be told from a feature's own name (`[data-name='full']` is the
+ * time grid's, `[data-name='nav.disclosure']` the glyph's); a part of one
+ * (`^=`, `$=`, `*=`, `~=`, `|=`) reaches every glyph whose key holds it
+ * (`[data-name$='.disclosure']`, `[data-name*='disclosure']`,
+ * `[data-name^='nav']`), so every such operator is refused. The bare
+ * `[data-name]` stays the time grid's.
+ */
 const keysIconIntent = (node) =>
   node.attribute.toLowerCase() === 'data-name' &&
   node.operator !== undefined &&
-  ICON_INTENT.test(String(node.value ?? ''));
+  (node.operator !== '=' || ICON_INTENT.test(String(node.value ?? '')));
 
 /**
  * What a design-system element stamps to say how it looks: a feature sheet
