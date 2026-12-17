@@ -1081,6 +1081,22 @@ export class StaffBlockEditor {
   );
 
   /**
+   * The frame group's spoken name, «Блок: ср, 9.09»: what the frame shows,
+   * then its day worded as the day pill words it (`formatDayPill`, the
+   * shop's `LocalDate` read as it is — no zone, Law 7), joined by the one
+   * interpolated picker name (`staff.pickerName`) rather than glued in the
+   * template, so a reader never hears the ISO key (≙ SwiftUI's
+   * `.accessibilityElement(children: .contain)` with an
+   * `.accessibilityLabel(Text("\(title): \(day.formatted(…))"))`).
+   */
+  protected readonly frameName = computed(() =>
+    this.transloco.translate('staff.pickerName', {
+      label: this.rawCopy('staff.block.title'),
+      value: formatDayPill(this.draft().dayKey, this.locale()),
+    }),
+  );
+
+  /**
    * The now-line's minute when the frame draws TODAY — the draft's day, on
    * the shop's clock (`ShopNow`); `null` on any other day.
    */

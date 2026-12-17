@@ -433,7 +433,7 @@
     <section
       class="staff-frame"
       role="group"
-      [attr.aria-label]="t('staff.block.title') + ' · ' + draft().dayKey"
+      [attr.aria-label]="frameName()"
       data-frame="block"
       #frameSection
       [attr.popover]="fullscreen.expanded() ? 'manual' : null"

@@ -399,9 +399,6 @@ export class BookingBagSheet {
     this.store.setLineBarber(seat.key, line.id, option.id);
   }
 
-  // ── Terms ───────────────────────────────────────────────────────────
-
-  /** "28,00 €", or "13,00 € – 15,50 €" when the barber is still open. */
   /** A picker's name: what the choice is of, then its value (≙ a `Picker`'s label and value). */
   private pickerName(label: string, value: string): string {
     return this.transloco.translate('booking.configure.pickerName', {
@@ -410,6 +407,9 @@ export class BookingBagSheet {
     });
   }
 
+  // ── Terms ───────────────────────────────────────────────────────────
+
+  /** "28,00 €", or "13,00 € – 15,50 €" when the barber is still open. */
   private priceLabel(span: TermsSpan | null): string | null {
     if (!span) return null;
     const bounds = TermsSpanSystem.priceBounds(span);
