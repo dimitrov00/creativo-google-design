@@ -18,28 +18,25 @@
  *   another element's class (`.ui-icon`, `.ui-list-row__label`, or by a
  *   class attribute selector, `[class~='ui-icon']`) or tag (`ui-sheet`), an
  *   attribute only other elements stamp (`STAMPED_BY`: the popover's
- *   `[data-popover-surface]` outside the two elements that stamp it), an
- *   attribute another element stamps that features stamp too
- *   (`DESIGN_SYSTEM_STAMPED_BY`: `ui-icon`'s `[data-name]` outside its own
- *   sheet), or when its subject is what stands around the element
- *   (`:has(> .ui-own)`).
+ *   `[data-popover-surface]` outside the two elements that stamp it, a
+ *   glyph's `[data-name]` outside `ui-icon`'s own sheet), or when its
+ *   subject is what stands around the element (`:has(> .ui-own)`).
  * - `creativo/feature-sheet-scope` (`libs/features/**`, `apps/web/**`): no
  *   selector names a design-system element — its class (by name, or by a
  *   `[class…]` selector that matches it), its tag, a `[ui…]` directive or
  *   input attribute, a look it stamps (`LOOK_STAMPS`: `data-button-style`,
  *   `data-ui-context`, …), a state only design-system elements stamp
- *   (`STAMPED_BY`: `data-collapsed`, `data-presented`, …) or a glyph's
- *   intent (`[data-name='nav.disclosure']`, a registry key, or any part of
- *   one: `[data-name$='.disclosure']`, `*=`, `^=`) — except an
- *   attribute the feature component's own host carries (`:host([data-…])`,
- *   its own inputs; not `:host(:has(…))`, which keys what the host holds,
- *   nor `:host-context()`, which keys what stands around it). And no
- *   `@import` brings into a feature sheet a sheet this rule does not read
- *   (the web app's global stylesheet, which composes the design system's
- *   global sheets, aside: `APP_STYLESHEETS`). A feature says what it means
- *   with the element's inputs and lets the place decide the look; a one-off
- *   value goes through a custom property the element documents, set on the
- *   feature's own element.
+ *   (`STAMPED_BY`: `data-collapsed`, `data-presented`, a glyph's
+ *   `data-name`, …), in any form (bare, a whole value, any part of one, any
+ *   case) — except an attribute the feature component's own host carries
+ *   (`:host([data-…])`, its own inputs; not `:host(:has(…))`, which keys
+ *   what the host holds, nor `:host-context()`, which keys what stands
+ *   around it). And no `@import` brings into a feature sheet a sheet this
+ *   rule does not read (the web app's global stylesheet, which composes the
+ *   design system's global sheets, aside: `APP_STYLESHEETS`). A feature
+ *   says what it means with the element's inputs and lets the place decide
+ *   the look; a one-off value goes through a custom property the element
+ *   documents, set on the feature's own element.
  *
  * Either rule waives nothing: every selector it finds is an error, and the
  * workspace config (`reportDisables` on both, `reportUnscopedDisables`)
@@ -146,7 +143,14 @@ export function blockOf(name) {
  *  gallery's own fold) is not listed. `data-active` is: since the landing's
  *  map pins became `ui-map`'s (2026-12-17), only the elements stamp it —
  *  a list row the keyboard is on (`uiActive`), the map's chosen pin and its
- *  chip, the search field's open token. */
+ *  chip, the search field's open token. So is `data-name`, `ui-icon`'s
+ *  stamp: a glyph's registry key (`nav.disclosure`), which icon.css keys
+ *  for its bearing and the disclosure's ink. A row that inked its chevron
+ *  by it styled the glyph from outside (it says `--ui-disclosure-ink`
+ *  now, which the glyph reads), and since the staff time grid's column
+ *  names say `data-length` (2026-12-17), no feature markup writes it: any
+ *  key on it, bare or by any value or part of one, reaches every glyph it
+ *  matches. */
 export const STAMPED_BY = {
   'data-popover-surface': ['ui-menu', 'ui-search-field'],
   'data-holds-list': ['ui-menu', 'ui-search-field'],
@@ -160,46 +164,8 @@ export const STAMPED_BY = {
   'data-over-sheet': ['ui-toast'],
   'data-unavailable': ['ui-coupon-card', 'ui-selection-mark'],
   'data-active': ['ui-list-row', 'ui-map', 'ui-search-field'],
-};
-
-/**
- * An attribute a design-system element stamps that a feature's own markup
- * stamps too, and the elements that stamp it: only another design-system
- * sheet that keys on it reaches into them. `data-name` is the intent
- * `ui-icon` stamps (icon.css keys a glyph's bearing and the disclosure's ink
- * on it); a row that keyed a chevron by it styled the glyph from outside,
- * where the bare attribute passed and `.ui-icon[data-name]` did not
- * (2026-12-17: the row says `--ui-disclosure-ink` instead, which the glyph
- * reads). The staff time grid writes `data-name` on its own column names,
- * so a feature sheet is refused a glyph's intent and any part of one
- * (`featureReach`, `keysIconIntent`), and keeps the bare attribute and its
- * own whole names (`[data-name='full']`).
- */
-export const DESIGN_SYSTEM_STAMPED_BY = {
   'data-name': ['ui-icon'],
 };
-
-/**
- * A value `ui-icon` stamps as its `data-name`: a registry key,
- * `domain.intent` (`nav.disclosure`, `field.popUp`). A feature's own names
- * carry no dot. Either case: `[data-name='NAV.disclosure' i]` matches the
- * glyph too.
- */
-export const ICON_INTENT = /^[a-z][a-z0-9]*\./i;
-
-/**
- * Whether an attribute selector keys a glyph's intent. Only a whole value,
- * `=`, can be told from a feature's own name (`[data-name='full']` is the
- * time grid's, `[data-name='nav.disclosure']` the glyph's); a part of one
- * (`^=`, `$=`, `*=`, `~=`, `|=`) reaches every glyph whose key holds it
- * (`[data-name$='.disclosure']`, `[data-name*='disclosure']`,
- * `[data-name^='nav']`), so every such operator is refused. The bare
- * `[data-name]` stays the time grid's.
- */
-const keysIconIntent = (node) =>
-  node.attribute.toLowerCase() === 'data-name' &&
-  node.operator !== undefined &&
-  (node.operator !== '=' || ICON_INTENT.test(String(node.value ?? '')));
 
 /**
  * What a design-system element stamps to say how it looks: a feature sheet
@@ -463,10 +429,7 @@ function pickedThroughHas(compound, own) {
 }
 
 /** Who stamps each attribute another design-system sheet may not key on. */
-const STAMPERS = new Map([
-  ...Object.entries(STAMPED_BY),
-  ...Object.entries(DESIGN_SYSTEM_STAMPED_BY),
-]);
+const STAMPERS = new Map(Object.entries(STAMPED_BY));
 
 /** The elements that stamp an attribute another design-system sheet may
  *  not key on, or undefined (an HTML attribute's name, any case). */
@@ -563,8 +526,7 @@ export function featureReach(selector) {
       if (named !== null) reached.add(named.word);
       if (
         !onHost(node) &&
-        (designSystemAttribute(node.attribute.toLowerCase()) ||
-          keysIconIntent(node))
+        designSystemAttribute(node.attribute.toLowerCase())
       ) {
         reached.add(`[${node.attribute}]`);
       }

@@ -720,13 +720,13 @@ element's sheet.
   matches one, as `[class~='ui-button']` or `[class*='ui-list-row__']`) or
   `ui-*` tag, no `[ui…]` directive attribute, no look an element stamps
   (`data-button-style`, `data-ui-context`, …) and no state only
-  design-system elements stamp (`data-collapsed`, `data-presented`, …), so
-  a feature's own markup gives its own state a name of its own. A feature's
-  one-off value is a knob the element documents, set on the feature's own
-  element (`--ui-list-row-fill` on its own group). What its own host carries
-  (`:host([data-…])`, its inputs) is its own; what the host holds
-  (`:host(:has([data-…]))`) and what stands around it (`:host-context()`)
-  are not.
+  design-system elements stamp (`data-collapsed`, `data-presented`, a
+  glyph's `data-name`, …), so a feature's own markup gives its own state a
+  name of its own. A feature's one-off value is a knob the element
+  documents, set on the feature's own element (`--ui-list-row-fill` on its
+  own group). What its own host carries (`:host([data-…])`, its inputs) is
+  its own; what the host holds (`:host(:has([data-…]))`) and what stands
+  around it (`:host-context()`) are not.
 - **A feature's styles live in its sheets.** A feature or web component
   names its sheet with `styleUrl` (a `.css` file under `libs/features` or
   `apps/web`), and writes its metadata as an object literal; it writes no
@@ -886,7 +886,12 @@ regardless of specificity:
   state only design-system elements stamp (`STAMPED_BY`) anywhere but on
   the feature's own host itself (`:host([data-…])`, not `:host(:has(…))`
   or `:host-context()`), and an `@import` of a sheet outside its scope (the
-  web app's global stylesheet aside).
+  web app's global stylesheet aside). Both rules read `data-name` as
+  `ui-icon`'s stamp, a glyph's registry key (`nav.disclosure`), and refuse
+  a key on it in every form (bare, a whole value, any part of one, any
+  case) outside `ui-icon`'s own sheet and, in a feature sheet, anywhere but
+  on the feature's own host (2026-12-17; the staff time grid's column
+  names, which wrote a `data-name` of their own, say `data-length`).
 - `creativo/feature-sheets-only` (the root `eslint.config.mjs`, an error on
   `libs/features/**` and `apps/web/**` components and templates, inline ones
   included; `tools/lint-rules/feature-sheets-only.mjs`) keeps every style a

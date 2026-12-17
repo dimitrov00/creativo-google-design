@@ -1443,7 +1443,12 @@ As built in Phase 8, where it departs from § 6.2:
   app's global stylesheet, which composes the design system's global
   sheets, aside). The rules judge what a selector names: a selector that
   names no element (`*`, `:nth-child()`) and a style set on one element
-  itself stay review's.
+  itself stay review's. Since 2026-12-17 both rules read `data-name` as
+  `ui-icon`'s stamp, a glyph's registry key, and refuse a key on it in every
+  form (bare, a whole value, any part of one, any case) outside `ui-icon`'s
+  own sheet and anywhere in a feature sheet but on the feature's own host;
+  the staff time grid's column names, the one feature markup that wrote a
+  `data-name` of its own, say `data-length`.
 - **The list shrank before it started**, by four rules that restated a look
   the design system resolves, with no pixel changed:
   - the booking bag's re-dock at regular width

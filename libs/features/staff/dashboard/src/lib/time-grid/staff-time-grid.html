@@ -500,14 +500,14 @@
       uiControlSize="small"
     />
     }
-    <span data-name="full" uiText uiFont="footnote" uiWeight="semibold">
+    <span data-length="full" uiText uiFont="footnote" uiWeight="semibold">
       {{ column.title }}
     </span>
-    <span data-name="short" uiText uiFont="footnote" uiWeight="semibold">
+    <span data-length="short" uiText uiFont="footnote" uiWeight="semibold">
       {{ column.shortTitle ?? column.title }}
     </span>
     @if (column.initial) {
-    <span data-name="initial" uiText uiFont="caption" uiWeight="semibold">
+    <span data-length="initial" uiText uiFont="caption" uiWeight="semibold">
       {{ column.initial }}
     </span>
     } @if (column.dayNumber !== null) {
