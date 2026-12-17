@@ -1101,6 +1101,16 @@ As built in Phase 7, where it departs from § 5.8:
   `[data-popover-surface]` rule had drawn glass. Each outlet now passes
   `[ngTemplateOutletInjector]="menu.contentInjector"`. It is the only
   product template rendered in a menu it was not declared in.
+- **A list group hands an outlet its injector too**
+  (`UiListGroup.contentInjector`, 2026-12-17; `exportAs: 'uiListGroup'`
+  for the `ul[uiListGroup]` form). A row stamped from a template declared
+  outside its group stood on the page and drew the `content` look, no
+  segment and no chevron (the showcase's team composition, inlined since).
+  Passing `[ngTemplateOutletInjector]="group.contentInjector"` stands it in
+  the group (≙ a `@ViewBuilder`'s view taking the environment of where it
+  is placed). No product row is stamped that way today: the two product
+  outlets in a group (the visit editor's `clientLines`, the bag sheet's
+  `pulldown`) stamp a row's content, not a row.
 - **`uiPageActions`** (`@uiPartOf ui-page-action-bar`, ≙ `ToolbarItemGroup`)
   retires two of the three docking copies. A caller's own group of the
   bar's controls stands them in `floatingBar`, and the bar's dock reaches

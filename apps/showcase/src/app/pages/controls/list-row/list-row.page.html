@@ -45,6 +45,15 @@
         An action inside a <code>ui-menu</code> is a <code>uiMenuItem</code>,
         not a list row.
       </sc-practice>
+      <sc-practice scLead="Hand a stamped row the group's contentInjector.">
+        A row stamped with <code>ngTemplateOutlet</code> from a template
+        declared outside its <code>ui-list-group</code> stands where the
+        template was written: no segment, no chevron. Pass
+        <code>[ngTemplateOutletInjector]="group.contentInjector"</code> and it
+        stands in the group, as a SwiftUI view built by a
+        <code>&#64;ViewBuilder</code> takes the environment of where it is
+        placed. Writing the row inside the group needs nothing.
+      </sc-practice>
       <sc-do-dont
         scDo="Align to leading when the label stacks."
         scDont="Leave a glyph centred between two lines."
