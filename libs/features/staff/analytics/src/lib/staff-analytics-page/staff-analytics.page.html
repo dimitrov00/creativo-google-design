@@ -100,7 +100,7 @@
           uiTint="neutral"
           uiMenuTrigger
           class="staff-analytics__scope-trigger"
-          [attr.aria-label]="scope.menuLabel + ': ' + scope.label"
+          [attr.aria-label]="scope.triggerName"
           [attr.data-testid]="scope.testId"
           (click)="scopeMenu.set(true)"
         >
@@ -134,7 +134,7 @@
           uiTint="neutral"
           uiMenuTrigger
           aria-live="polite"
-          [attr.aria-label]="vm.period.menuLabel + ': ' + vm.period.label"
+          [attr.aria-label]="vm.period.triggerName"
           [attr.data-testid]="vm.period.testId"
           (click)="periodMenu.set(true)"
         >

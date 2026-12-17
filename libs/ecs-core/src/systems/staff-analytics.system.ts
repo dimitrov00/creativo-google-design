@@ -192,6 +192,18 @@ export const StaffAnalyticsSystem = {
   },
 
   /**
+   * The same rule asked of a period before its report is here: whether
+   * `period` is listed per month — longer than {@link DAY_GRAIN_MAX_DAYS}
+   * days (every `YEAR`, a `CUSTOM` range over a quarter). A report spans its
+   * period (`report`), so the two answers agree; a page still loading draws
+   * its free time's bone without a week by this, as its tile will have
+   * none (owner ruling R22), whatever the last report of the scope spanned.
+   */
+  periodRowsAreMonths(period: AnalyticsPeriod): boolean {
+    return rowsPerMonth(period.fromLocalDate, period.toLocalDate);
+  },
+
+  /**
    * The shop whose clock says what "today" is: the deployment's default
    * shop when it is listed, else the first by id (any status — a zone is
    * configuration); `null` with no shop at all.

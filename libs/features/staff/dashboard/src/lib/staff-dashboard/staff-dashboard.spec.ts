@@ -4302,24 +4302,43 @@ describe('StaffDashboard', () => {
     expect(events.length).toBeGreaterThan(0);
   });
 
-  it('names the view by GLYPH, and keeps the label where it teaches', () => {
-    const trigger = host().querySelector(
-      '[data-testid="staff-view-trigger"]',
-    ) as HTMLButtonElement;
-    // The trigger is a glyph, so its accessible name carries what the eye
-    // reads off the icon — otherwise the control is unnameable.
-    // The stub loader returns raw keys, so assert the SHAPE: the label names
-    // the current view rather than being a bare "View".
-    expect(nameOf(trigger)).toContain('staff.day.view.agenda');
-    expect(trigger.querySelector('ui-icon')).not.toBeNull();
+  it('names the view by GLYPH, and keeps the label where it teaches', async () => {
+    // The words this test reads, so the name is asserted as it is worded:
+    // one interpolated word (`staff.pickerName`), never a label glued to a
+    // value in the template, so each language orders its own.
+    lateTable = new ReplaySubject<Translation>(1);
+    lateTable.next({
+      'staff.pickerName': '{{label}}: {{value}}',
+      'staff.day.viewLabel': 'Изглед',
+      'staff.day.view.agenda': 'Списък',
+      'staff.day.view.week': 'Седмица',
+    });
+    lateTable.complete();
+    try {
+      TestBed.resetTestingModule();
+      await build();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      const trigger = host().querySelector(
+        '[data-testid="staff-view-trigger"]',
+      ) as HTMLButtonElement;
+      // The trigger is a glyph, so its accessible name carries what the eye
+      // reads off the icon — otherwise the control is unnameable: the
+      // picker's name, then the view it shows, not a bare «Изглед».
+      expect(nameOf(trigger)).toBe('Изглед: Списък');
+      expect(trigger.querySelector('ui-icon')).not.toBeNull();
 
-    trigger.click();
-    fixture.detectChanges();
-    // Inside the menu the label stays: a list of four bare glyphs would be
-    // the only place that teaches which glyph means what.
-    const item = host().querySelector('[data-testid="staff-view-week"]');
-    expect(item?.textContent).toContain('staff.day.view.week');
-    expect(item?.querySelector('ui-icon')).not.toBeNull();
+      trigger.click();
+      fixture.detectChanges();
+      // Inside the menu the label stays: a list of four bare glyphs would
+      // be the only place that teaches which glyph means what.
+      const item = host().querySelector('[data-testid="staff-view-week"]');
+      expect(item?.textContent).toContain('Седмица');
+      expect(item?.querySelector('ui-icon')).not.toBeNull();
+    } finally {
+      lateTable = null;
+    }
   });
 
   it("picks the barber in the filter by PORTRAIT and colour, with the booking flow's any-glyph", async () => {

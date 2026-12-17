@@ -2446,6 +2446,32 @@ describe('StaffAnalyticsSystem — the YEAR and CUSTOM spans (v2)', () => {
     ).toBe(true);
   });
 
+  it('periodRowsAreMonths — the same rule from the period alone, before its report: past 93 days, and agreeing with the report', () => {
+    const from = localDate('2026-01-01');
+    const days = (n: number) =>
+      AnalyticsPeriod.customOf(from, LocalDate.addDays(from, n - 1));
+    // The boundary: 93 days are listed by day, 94 by month.
+    expect(AnalyticsPeriod.length(days(93))).toBe(93);
+    expect(S.periodRowsAreMonths(days(93))).toBe(false);
+    expect(S.periodRowsAreMonths(days(94))).toBe(true);
+    expect(S.periodRowsAreMonths(days(120))).toBe(true);
+    // Every YEAR, never a DAY, WEEK or MONTH.
+    expect(S.periodRowsAreMonths(year)).toBe(true);
+    expect(S.periodRowsAreMonths(AnalyticsPeriod.dayOf(TODAY))).toBe(false);
+    expect(S.periodRowsAreMonths(AnalyticsPeriod.weekOf(TODAY))).toBe(false);
+    expect(S.periodRowsAreMonths(OCTOBER)).toBe(false);
+    // The report's answer is the period's: a report spans its period.
+    for (const period of [year, quarterPlus, fortnight, days(93), days(94)]) {
+      expect(S.periodRowsAreMonths(period)).toBe(
+        S.dayRowsAreMonths(S.report(input({ period }))),
+      );
+    }
+    // Pure: same period, same answer, the period untouched.
+    const frozen = deepFreeze(days(94));
+    expect(S.periodRowsAreMonths(frozen)).toBe(S.periodRowsAreMonths(frozen));
+    expect(frozen).toEqual(days(94));
+  });
+
   it('stepsOf — a YEAR steps by a year inside the reach, a CUSTOM range by its own length', () => {
     // 14 October 2026: last year starts before the reach, next year after today.
     expect(S.stepsOf(year, TODAY)).toEqual({ previous: null, next: null });

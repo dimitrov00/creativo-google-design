@@ -60,7 +60,7 @@ import {
   tipTilesVm,
   voucherLineVm,
 } from './visit-discount.presenter';
-import { shopReadoutOf, shopViews } from './visit-editor.presenter';
+import { shopPinsOf, shopReadoutOf, shopViews } from './visit-editor.presenter';
 import {
   type DiscountApplyVm,
   DiscountCodeState,
@@ -284,12 +284,7 @@ export function createVisitEditorBilling(deps: VisitEditorBillingDeps) {
     if (Tag.has(ShopView, id)) shopView.set(id);
   }
   const shopPins = computed<readonly UiMapPin[]>(() =>
-    deps.uiShops().map((entry) => ({
-      id: entry.id,
-      lat: entry.lat,
-      lng: entry.lng,
-      label: entry.label,
-    })),
+    shopPinsOf(deps.uiShops(), deps.words()),
   );
   function toggleShop(): void {
     const open = !shopOpen();

@@ -163,13 +163,6 @@
   font-variant-numeric: tabular-nums; /* the shorthand resets the app's tabular figures */
 }
 
-/* The payment row's value: figure, promo, tip — then the `›`. */
-/* The rows' typed values — the start and the end (`ui-time-field`), the
-   minutes (`ui-unit-field`) — draw their own capsule and ring
-   (`uiValueFieldStyle="bordered"`, R18); the discount's sum and percent and
-   the tip are `ui-amount-field`s written large on their own pages. Nothing
-   here. */
-
 /* The page's group labels — a word over a segment at the footnote tier, on
    the rows' own inset; the DS group has no header slot and gets none. */
 .staff-visit__page-label {

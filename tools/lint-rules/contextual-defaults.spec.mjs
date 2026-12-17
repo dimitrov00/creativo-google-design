@@ -1,6 +1,8 @@
 import { RuleTester } from 'eslint';
 import templateParser from '@angular-eslint/template-parser';
+import { readFileSync } from 'node:fs';
 import { contextualDefaults } from './contextual-defaults.mjs';
+import { VALUE_FIELD_STYLE_UNSET } from './ui-contexts.mjs';
 
 const tester = new RuleTester({
   languageOptions: { parser: templateParser },
@@ -78,6 +80,18 @@ tester.run('creativo/contextual-defaults', contextualDefaults, {
     // A field this template does not place: never judged.
     {
       code: '<ui-search-field uiControlSize="large" uiFill />',
+    },
+    // A value field's words alone are the opt-out from its own capsule
+    // (R18): `plain` differs from every place, so it stays.
+    {
+      code: '<ui-list-row><ui-unit-field uiTrailing uiValueFieldStyle="plain" uiUnit="мин" /></ui-list-row>',
+    },
+    {
+      code: '<ui-card><ui-time-field uiValueFieldStyle="plain" uiLabel="Начало" /></ui-card>',
+    },
+    // A bound style is resolved at run time.
+    {
+      code: '<ui-list-row><ui-time-field uiTrailing [uiValueFieldStyle]="style()" /></ui-list-row>',
     },
     // A switch in a row and a picker in a top bar are drawn there.
     {
@@ -593,6 +607,69 @@ tester.run('creativo/contextual-defaults', contextualDefaults, {
         },
       ],
     },
+    // A value field draws its capsule wherever it stands (R18, ≙ a compact
+    // DatePicker's), so `bordered` restates it in every place.
+    {
+      code: '<ui-list-row><ui-time-field uiTrailing uiValueFieldStyle="bordered" uiLabel="Начало" /></ui-list-row>',
+      output:
+        '<ui-list-row><ui-time-field uiTrailing uiLabel="Начало" /></ui-list-row>',
+      errors: [
+        {
+          messageId: 'redundant',
+          data: {
+            input: 'uiValueFieldStyle',
+            value: 'bordered',
+            element: 'ui-time-field',
+            section: '5.4',
+            contexts: 'listRow',
+          },
+        },
+      ],
+    },
+    {
+      code: '<ui-card><ui-unit-field uiValueFieldStyle="bordered" uiUnit="дни" /></ui-card>',
+      output: '<ui-card><ui-unit-field uiUnit="дни" /></ui-card>',
+      errors: [
+        {
+          messageId: 'redundant',
+          data: {
+            input: 'uiValueFieldStyle',
+            value: 'bordered',
+            element: 'ui-unit-field',
+            section: '5.4',
+            contexts: 'card',
+          },
+        },
+      ],
+    },
+    // The row's rung and the capsule both restate it: one fix deletes both.
+    {
+      code: '<ui-list-row><ui-unit-field uiTrailing uiControlSize="small" uiValueFieldStyle="bordered" uiUnit="мин" /></ui-list-row>',
+      output:
+        '<ui-list-row><ui-unit-field uiTrailing uiUnit="мин" /></ui-list-row>',
+      errors: [
+        {
+          messageId: 'redundant',
+          data: {
+            input: 'uiControlSize',
+            value: 'small',
+            element: 'ui-unit-field',
+            section: '5.4',
+            contexts: 'listRow',
+          },
+        },
+        {
+          messageId: 'redundant',
+          data: {
+            input: 'uiValueFieldStyle',
+            value: 'bordered',
+            element: 'ui-unit-field',
+            section: '5.4',
+            contexts: 'listRow',
+          },
+        },
+      ],
+    },
     // A field's own size is its input, not a size set around it.
     {
       code: '<ui-list-row><ui-unit-field uiTrailing uiControlSize="small" uiUnit="мин" /></ui-list-row>',
@@ -765,4 +842,25 @@ tester.run('creativo/contextual-defaults', contextualDefaults, {
       ],
     },
   ],
+});
+
+// The lint's unset value-field style is the elements' own default: a field
+// that changed its default without the table would let the rule delete a
+// look the template meant.
+describe('the value fields’ unset style', () => {
+  for (const field of ['unit-field', 'time-field']) {
+    it(`is ui-${field}'s own default`, () => {
+      const source = readFileSync(
+        new URL(
+          `../../libs/ui/controls/src/lib/${field}/${field}.ts`,
+          import.meta.url,
+        ),
+        'utf8',
+      );
+      const declared = source.match(
+        /uiValueFieldStyle = input<UiValueFieldStyle>\('(\w+)'\)/,
+      );
+      expect(declared?.[1]).toBe(VALUE_FIELD_STYLE_UNSET);
+    });
+  }
 });

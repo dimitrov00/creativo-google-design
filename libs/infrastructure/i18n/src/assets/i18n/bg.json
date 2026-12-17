@@ -1251,6 +1251,7 @@
     "countOne": "1 посещение"
   },
   "staff": {
+    "pickerName": "{{label}}: {{value}}",
     "welcome": {
       "headlineNamed": "{{name}}, вече си в екипа",
       "headline": "Вече си в екипа",
@@ -1702,7 +1703,6 @@
       "repeatFix": "Смени края",
       "collisionsNamed": "{{count}} часа вътре: {{names}}",
       "addBarber": "Добави бръснар",
-      "removeBarber": "Премахни бръснаря",
       "add": "Добави"
     },
     "visit": {
@@ -1779,8 +1779,9 @@
       "outsideShort": "Извън смяната",
       "overlapShort": "Застъпва {{name}} {{time}}",
       "priceUnchanged": "Промяната на времето не променя цената.",
-      "removeService": "Премахни услугата",
+      "removeServiceNamed": "Премахни услугата: {{name}}",
       "removeClient": "Махни от посещението",
+      "removeClientNamed": "Махни от посещението: {{name}}",
       "searchClient": "Име, телефон или имейл",
       "exactMatch": "Вече е клиент",
       "newClientParts": "Нов клиент: {{parts}}",
@@ -1861,6 +1862,7 @@
       "scanUnsupported": "Това устройство не сканира. Въведи кода на ръка.",
       "scanTypeInstead": "Въведи на ръка",
       "remove": "Премахни",
+      "removeNamed": "Премахни: {{name}}",
       "kindPromo": "Промо код",
       "voucherCodePlaceholder": "напр. GIFT2025",
       "stacks": "комбинира се",
@@ -1872,10 +1874,10 @@
       "tipPageDescription": "Оставен от клиента",
       "tipStepDown": "Намали",
       "tipStepUp": "Увеличи",
-      "removeDiscount": "Премахни отстъпката",
+      "removeDiscountNamed": "Премахни отстъпката: {{name}}",
       "voucher": "Ваучер",
       "voucherLeft": "остават {{amount}}",
-      "removeVoucher": "Премахни ваучера",
+      "removeVoucherNamed": "Премахни ваучера: {{name}}",
       "voucherEmpty": "Ваучерът е изчерпан.",
       "voucherExpired": "Ваучерът е изтекъл.",
       "voucherVoid": "Ваучерът е анулиран.",
@@ -1888,6 +1890,7 @@
       "shopView": "Изглед",
       "shopMap": "Карта",
       "shopList": "Списък",
+      "showOnMap": "Покажи {{location}} на картата",
       "chooseService": "Избери услуга",
       "byCatalogue": "По каталог",
       "discardTitle": "Отхвърли промените?",

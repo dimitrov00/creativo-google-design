@@ -265,6 +265,8 @@ export interface AnalyticsWords {
     readonly last: Readonly<Record<AnalyticsCarouselSpan, string>>;
     /** The grain menu: its name and «Дневно» … «Годишно». */
     readonly grainLabel: string;
+    /** «Период: Този месец» — a menu's trigger, spoken: its name, then its value. */
+    readonly pickerName: (label: string, value: string) => string;
     readonly grain: Readonly<Record<AnalyticsCarouselSpan, string>>;
     /** «средно 14,00 € на ден» — by the series' bucket. */
     readonly average: Readonly<
@@ -705,6 +707,8 @@ export function analyticsWordsOf(
       now: carouselWords('home.now'),
       last: carouselWords('home.last'),
       grainLabel: t('home.grain.label'),
+      pickerName: (label, value) =>
+        translate('staff.pickerName', { label, value }),
       grain: carouselWords('home.grain'),
       average: {
         [AnalyticsSpan.Day]: (value) => t('home.average.DAY', { value }),

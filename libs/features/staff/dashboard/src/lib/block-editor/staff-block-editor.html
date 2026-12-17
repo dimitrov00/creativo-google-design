@@ -107,7 +107,6 @@
         >
         <ui-unit-field
           uiTrailing
-          uiValueFieldStyle="bordered"
           uiId="staff-block-repeat-interval"
           uiType="number"
           uiInputMode="numeric"
@@ -202,7 +201,6 @@
         >
         <ui-unit-field
           uiTrailing
-          uiValueFieldStyle="bordered"
           uiId="staff-block-repeat-count"
           uiType="number"
           uiInputMode="numeric"
@@ -266,7 +264,10 @@
       <li [attr.data-testid]="'staff-block-barber-' + barber.id">
         <!-- ≙ `.swipeActions` with a `Button(role: .destructive)`: the red
              «Премахни» behind the trailing edge, which a full swipe runs, and
-             Tab reaches (focus arriving on it opens the edge). -->
+             Tab reaches (focus arriving on it opens the edge). Spoken
+             «Премахни: Иван» — the word it shows, then whose; one
+             interpolated word with the visit sheet's own swipe action
+             (`staff.visit.removeNamed`), so each language orders its own. -->
         <ui-swipe-actions>
           <ui-list-row uiSize="large" uiAlignment="leading" uiLabelWraps>
             <span uiLeading class="staff-visit__face">
@@ -283,7 +284,7 @@
             uiSwipeAction
             uiTrailing
             uiRole="destructive"
-            [attr.aria-label]="t('staff.block.removeBarber') + ': ' + barber.label"
+            [attr.aria-label]="t('staff.visit.removeNamed', { name: barber.label })"
             [attr.data-testid]="'staff-block-remove-barber-' + barber.id"
             (click)="removeBarber(barber.id)"
           >
@@ -361,7 +362,6 @@
         <label for="staff-block-from">{{ t('staff.block.from') }}</label>
         <ui-time-field
           uiTrailing
-          uiValueFieldStyle="bordered"
           uiId="staff-block-from"
           [uiValue]="startLabel()"
           uiTestId="staff-block-from"
@@ -372,7 +372,6 @@
         <label for="staff-block-to">{{ t('staff.block.to') }}</label>
         <ui-time-field
           uiTrailing
-          uiValueFieldStyle="bordered"
           uiId="staff-block-to"
           [uiValue]="endLabel()"
           uiTestId="staff-block-to"
@@ -652,7 +651,9 @@
        already holds the edits; back to the ladder. A SERIES THAT CANNOT BE
        WRITTEN withholds «Запази» the way the visit sheet's missing service
        does: the button says why and takes you there, never a disabled
-       dress on a control that answers a tap. -->
+       dress on a control that answers a tap — not the save, so on the bar's
+       glass, not its prominence (≙ iOS 26 `.buttonStyle(.glass)` on a bar
+       floating over content; owner ruling R13). -->
   <ui-sheet-action-bar
     [uiVisible]="dirty() || repeatPageOpen()"
     uiAnchor="scroll"
@@ -685,7 +686,6 @@
     <button
       type="button"
       uiButton
-      uiButtonStyle="bordered"
       data-testid="staff-block-repeat-fix"
       (click)="openRepeatPage()"
     >

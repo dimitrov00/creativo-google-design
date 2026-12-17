@@ -236,6 +236,8 @@ export type AnalyticsMenuVm = {
   readonly label: string;
   /** The menu's accessible name — «Чии данни», «Период». */
   readonly menuLabel: string;
+  /** The trigger's accessible name: the menu's, then its word — «Период: Този месец». */
+  readonly triggerName: string;
   readonly options: readonly UiChoiceOption[];
   readonly selected: string | null;
   /** The disc leading the trigger — the scope's alone; `null` for none. */

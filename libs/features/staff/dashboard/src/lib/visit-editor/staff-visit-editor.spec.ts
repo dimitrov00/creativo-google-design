@@ -172,6 +172,7 @@ class TestTranslationLoader implements TranslocoLoader {
       'staff.visit.minutes': '{{minutes}} мин',
       'staff.visit.services': 'Услуги',
       'staff.visit.barbers': 'Бръснари',
+      'staff.visit.barber': 'Бръснар',
       'staff.visit.service': 'Услуга',
       'staff.visit.addService': 'Добави услуга',
       'staff.visit.serviceMore': 'Още една',
@@ -179,7 +180,7 @@ class TestTranslationLoader implements TranslocoLoader {
       'staff.visit.servicesAddOne': 'Добави',
       'staff.visit.servicesApply': 'Приложи',
       'staff.visit.servicesAddCount': 'Добави {{count}} услуги',
-      'staff.visit.removeService': 'Премахни услугата',
+      'staff.visit.removeServiceNamed': 'Премахни услугата: {{name}}',
       'staff.visit.addClient': 'Добави клиент',
       'staff.visit.addNote': 'Добави бележка',
       'staff.visit.teamNote': 'Бележка за екипа',
@@ -259,6 +260,8 @@ class TestTranslationLoader implements TranslocoLoader {
         'Това устройство не сканира. Въведи кода на ръка.',
       'staff.visit.scanTypeInstead': 'Въведи на ръка',
       'staff.visit.remove': 'Премахни',
+      'staff.visit.removeNamed': 'Премахни: {{name}}',
+      'staff.visit.showOnMap': 'Покажи {{location}} на картата',
       'staff.visit.kindPromo': 'Промо код',
       'staff.visit.useNow': 'Използвай',
       'staff.visit.voucherCodePlaceholder': 'напр. GIFT2025',
@@ -270,10 +273,10 @@ class TestTranslationLoader implements TranslocoLoader {
       'staff.visit.discountUnknownCode': 'Няма такъв код.',
       'staff.visit.discountChecking': 'Проверявам…',
       'staff.visit.discountFree': 'Безплатна услуга',
-      'staff.visit.removeDiscount': 'Премахни отстъпката',
+      'staff.visit.removeDiscountNamed': 'Премахни отстъпката: {{name}}',
       'staff.visit.voucher': 'Ваучер',
       'staff.visit.voucherLeft': 'остават {{amount}}',
-      'staff.visit.removeVoucher': 'Премахни ваучера',
+      'staff.visit.removeVoucherNamed': 'Премахни ваучера: {{name}}',
       'staff.visit.voucherEmpty': 'Ваучерът е изчерпан.',
       'staff.visit.voucherExpired': 'Ваучерът е изтекъл.',
       'staff.visit.voucherVoid': 'Ваучерът е анулиран.',
@@ -308,6 +311,8 @@ class TestTranslationLoader implements TranslocoLoader {
       'staff.visit.timingMode': 'Времетраене или край',
       'staff.visit.servicesFor': 'За {{name}}',
       'staff.visit.removeClient': 'Махни',
+      'staff.visit.removeClientNamed': 'Махни: {{name}}',
+      'staff.pickerName': '{{label}}: {{value}}',
       'staff.visit.cancelFor': 'Откажи за {{names}}',
       'staff.visit.clientNoteFrom': 'От клиента',
       'staff.visit.notSavedYet': 'Още не се записва.',
@@ -810,10 +815,31 @@ describe('StaffVisitEditor', () => {
     // ⚠ THE PORTRAIT. `ui-avatar` falls back to a monogram whenever `uiSrc`
     // is absent, so a missing src does not fail — it quietly draws initials,
     // which is exactly how every barber here ended up wearing them.
-    const face = find(host, 'staff-visit-barber-ivan')?.querySelector(
+    const face = find(host, 'staff-visit-barber-row-ivan')?.querySelector(
       'ui-avatar img, ui-avatar ui-async-image',
     );
     expect(face).not.toBeNull();
+
+    // ≙ a menu Picker in a Form row: «Бръснар» leads, and the chair's
+    // barber with the ⌃⌄ is the row's value, the picker's own trigger — no
+    // hand-drawn ⌃⌄ on a row that is a button.
+    const row = find(host, 'staff-visit-barber-row-ivan');
+    expect(row?.tagName.toLowerCase()).toBe('li');
+    expect(row?.hasAttribute('uitrailingdrops')).toBe(true);
+    expect(
+      row?.querySelector('ui-choice-menu')?.getAttribute('data-trigger'),
+    ).toBe('rowValue');
+    expect(text(host, 'staff-visit-barber-ivan-value')).toBe('Иван');
+    expect(
+      find(host, 'staff-visit-barber-ivan')?.getAttribute('aria-label'),
+    ).toBe('Бръснар: Иван');
+    expect(row?.querySelectorAll('ui-icon[uiName="field.popUp"]').length).toBe(
+      1,
+    );
+    // The trigger is the picker's value, not a row-wide hand-built button.
+    expect(
+      find(host, 'staff-visit-barber-ivan')?.hasAttribute('uilistrow'),
+    ).toBe(false);
 
     // The whole roster is offered, with a check against the current chair.
     click(host, 'staff-visit-barber-ivan');
@@ -831,6 +857,50 @@ describe('StaffVisitEditor', () => {
     ).toBeNull();
     // Нико's leg is untouched — the menu re-chaired the row it belongs to.
     expect(text(host, 'staff-visit-barber-niko')).toContain('Нико');
+  });
+
+  it('hands the focus to the new chair’s trigger: the old one left with its row', () => {
+    fixture.componentRef.setInput('uiBarbers', [
+      { id: 'ivan', label: 'Иван', tone: 0, avatarSrc: null },
+      { id: 'stefan', label: 'Стефан', tone: 2, avatarSrc: null },
+    ]);
+    const host = render();
+    document.body.appendChild(host);
+    click(host, 'staff-visit-barber-ivan');
+    fixture.detectChanges();
+    click(host, 'staff-visit-barber-pick-stefan');
+    fixture.detectChanges();
+    // The menu hands the focus back to the trigger that opened it, and the
+    // row keyed by Иван goes with it — the keyboard keeps its place.
+    expect(find(host, 'staff-visit-barber-ivan')).toBeNull();
+    expect(document.activeElement).toBe(
+      find(host, 'staff-visit-barber-stefan'),
+    );
+    host.remove();
+  });
+
+  it('states the chair as a fact on a settled visit, in its place’s ink', () => {
+    const host = render(
+      visit({
+        bookingStatus: BookingStatus.Cancelled,
+        statusLabel: 'Отказан',
+        resolution: {
+          bookingStatus: BookingStatus.Cancelled,
+          by: CancelledSide.Client,
+          whenLabel: '11:51',
+          detail: null,
+        },
+        primaryVerb: null,
+      }),
+    );
+    const row = find(host, 'staff-visit-barber-ivan');
+    expect(row?.tagName).toBe('LI');
+    expect(row?.querySelector('ui-choice-menu')).toBeNull();
+    const value = row?.querySelector('[uitrailing]');
+    expect(value?.textContent?.trim()).toBe('Иван');
+    // ≙ `LabeledContent` in a Form: the row's trailing slot gives a value
+    // the secondary ink by its place, so the value restates no ink.
+    expect(value?.hasAttribute('uiforegroundstyle')).toBe(false);
   });
 
   it('hands the frame the whole civil day, whatever the roster says', () => {
@@ -3286,6 +3356,14 @@ describe('StaffVisitEditor', () => {
         'loc-center',
         'loc-mladost',
       ]);
+      // Each pin is named by its shop, and its edge chip for what the chip
+      // does — it brings the shop into view and picks nothing.
+      expect(
+        map.uiPins().map((pin) => [pin.label, pin.indicatorLabel]),
+      ).toEqual([
+        ['Креативо · Център', 'Покажи Креативо · Център на картата'],
+        ['Креативо · Младост', 'Покажи Креативо · Младост на картата'],
+      ]);
       expect(map.uiSelectedPinId()).toBe('loc-center');
       expect(map.uiSelectedZoom()).toBe(14.5);
       expect(map.uiCooperativeGestures()).toBe(true);
@@ -3585,6 +3663,8 @@ describe('StaffVisitEditor', () => {
       const choose = find(host, 'staff-visit-choose-service');
       expect(choose?.closest('ui-sheet-action-bar')).not.toBeNull();
       expect(choose?.hasAttribute('disabled')).toBe(false);
+      // Not the save, so not its prominence: the bar's glass (R13).
+      expect(choose?.getAttribute('data-button-style')).toBe('glass');
       expect(text(host, 'staff-visit-choose-service')).toBe('Избери услуга');
 
       // The catalogue opens FOR Иван, and its picks seat for him.
@@ -4909,6 +4989,8 @@ describe('StaffVisitEditor', () => {
       expect(find(host, 'staff-visit-total')).toBeNull();
       const remove = find(host, 'staff-visit-photo-remove');
       expect(remove?.getAttribute('data-role')).toBe('destructive');
+      // The bar's glass, in the role's red ink (R13).
+      expect(remove?.getAttribute('data-button-style')).toBe('glass');
       expect(text(host, 'staff-visit-photo-remove')).toBe('Изтрий снимката');
       click(host, 'staff-visit-photo-remove');
       expect(removed).toEqual(['p-1']);
@@ -9333,8 +9415,9 @@ describe('StaffVisitEditor — the client card (client.profile on)', () => {
     ).not.toBeNull();
     expect(verb?.closest('ui-sheet-action-bar')).not.toBeNull();
     // Hugged beside the ✓, and a long service name wraps inside it on a
-    // narrow phone rather than pushing the ✓ off the edge.
-    expect(verb?.getAttribute('data-button-style')).toBe('bordered');
+    // narrow phone rather than pushing the ✓ off the edge. Beside the bar's
+    // key action it stands on the bar's glass (R13).
+    expect(verb?.getAttribute('data-button-style')).toBe('glass');
     expect(verb?.getAttribute('data-control-size')).toBe('large');
     expect(verb?.hasAttribute('data-multiline')).toBe(true);
     expect(verb?.classList.contains('staff-visit__detail-add')).toBe(true);

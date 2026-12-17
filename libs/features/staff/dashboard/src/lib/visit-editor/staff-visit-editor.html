@@ -1196,22 +1196,32 @@
          2026-09-09): the chair decides which services are even on offer and
          at what terms, so it is answered before the ladder is drawn.
 
-         The picker is the SAME `ui-menu` the view toolbar's scope switcher
-         uses (owner ruling 2026-08-27) — portrait, tone badge, name, a check
-         on the current one — rather than a bespoke combobox. One menu per
-         row, so a split visit is unambiguous: the menu on Иван's row
-         re-chairs Иван's legs and nobody else's. -->
+         ONE ROW PER CHAIR, a menu `Picker` in a `Form` row (≙
+         `Picker("Бръснар", selection:)` with `.pickerStyle(.menu)`, A.1):
+         «Бръснар» leads, the chair's barber and the ⌃⌄ are the row's value —
+         the picker's own trigger, as the discount's «Вид» draws it — and the
+         row leads with that barber's portrait and tone badge, THE LEGEND,
+         the same grammar the scope switcher uses, so the colours mean the
+         same thing in both places. The menu is the SAME `ui-choice-menu`
+         every barber pick uses (owner ruling 2026-08-27) — portrait, tone
+         badge, name, a check on the current one. One menu per row, so a
+         split visit is unambiguous: the menu on Иван's row re-chairs Иван's
+         legs and nobody else's. -->
     <ul
       uiListGroup
       class="staff-visit__group"
       [attr.aria-label]="t('staff.visit.barbers')"
     >
       @for (barber of barbers(); track barber.id) { @if (gone()) {
-      <!-- Settled: the chair is a fact, not a choice. The row is an `li`,
-           and an `li` has nothing to tap (spec §3.3.9). -->
+      <!-- Settled: the chair is a fact, not a choice (≙ `LabeledContent`):
+           the same row, its value said, not opened — in the secondary ink
+           the row's trailing slot gives a value by its place, as a Form
+           draws `LabeledContent`'s. The row is an `li`, and an `li` has
+           nothing to tap (spec §3.3.9). -->
       <li
         uiListRow
         uiSize="large"
+        uiTrailingDrops
         [attr.data-testid]="'staff-visit-barber-' + barber.id"
       >
         <span uiLeading class="staff-visit__face">
@@ -1222,44 +1232,35 @@
             aria-hidden="true"
           ></span>
         </span>
-        {{ barber.label }}
+        {{ t('staff.visit.barber') }}
+        <span uiTrailing>{{ barber.label }}</span>
       </li>
       } @else {
-      <li>
+      <li
+        uiListRow
+        uiSize="large"
+        uiTrailingDrops
+        [attr.data-testid]="'staff-visit-barber-row-' + barber.id"
+      >
+        <span uiLeading class="staff-visit__face">
+          <ui-avatar [uiSrc]="barber.avatarSrc" [uiName]="barber.label" />
+          <span
+            class="staff-visit__swatch"
+            [attr.data-barber-tone]="barber.tone"
+            aria-hidden="true"
+          ></span>
+        </span>
+        {{ t('staff.visit.barber') }}
         <ui-choice-menu
-          uiAlignment="trailing"
+          uiTrailing
           [uiOptions]="barberChoices()"
           [uiSelectedId]="barber.id"
-          [uiLabel]="t('staff.visit.barbers')"
+          [uiLabel]="t('staff.visit.barber')"
+          [uiTestId]="'staff-visit-barber-' + barber.id"
           [uiPresented]="barberMenu() === barber.id"
           (uiPresentedChange)="barberMenu.set($event ? barber.id : null)"
           (uiPicked)="pickChairBarber(barber.id, $event)"
         >
-          <button
-            uiListRow
-            uiSize="large"
-            type="button"
-            uiMenuTrigger
-            [uiInteractive]="true"
-            [attr.data-testid]="'staff-visit-barber-' + barber.id"
-            (click)="toggleBarberMenu(barber.id)"
-          >
-            <!-- THE LEGEND, badged to the portrait's corner — the same
-                 grammar the scope switcher uses, so the colours mean the same
-                 thing in both places. -->
-            <span uiLeading class="staff-visit__face">
-              <ui-avatar [uiSrc]="barber.avatarSrc" [uiName]="barber.label" />
-              <span
-                class="staff-visit__swatch"
-                [attr.data-barber-tone]="barber.tone"
-                aria-hidden="true"
-              ></span>
-            </span>
-            {{ barber.label }}
-            <span uiTrailing>
-              <ui-icon uiName="field.popUp" aria-hidden="true" />
-            </span>
-          </button>
           <ng-template uiChoiceLeading let-option>
             <span class="staff-visit__face">
               <ui-avatar
@@ -1636,7 +1637,6 @@
              refuses anything that does not parse. -->
         <ui-time-field
           uiTrailing
-          uiValueFieldStyle="bordered"
           uiId="staff-visit-start"
           [uiValue]="startValue()"
           [uiMin]="startMinAttr()"
@@ -1698,7 +1698,6 @@
         } @else if (timingMode() === TimingMode.End) {
         <ui-time-field
           uiTrailing
-          uiValueFieldStyle="bordered"
           uiId="staff-visit-end"
           [uiValue]="endValue()"
           [uiLabel]="t('staff.visit.end')"
@@ -1717,7 +1716,6 @@
              the value's own capsule (R18). -->
         <ui-unit-field
           uiTrailing
-          uiValueFieldStyle="bordered"
           uiId="staff-visit-duration"
           uiType="number"
           uiInputMode="numeric"
@@ -1935,8 +1933,8 @@
          nothing trailing but the disclosure — that UNFOLDS the tip's way
          into the
          DS map (every shop pinned, this one filled, the camera on it at
-         street level) and a tile per shop beneath; a tile or a pin is the
-         answer, the map flies to it, and «Запази» carries it. Only where
+         street level), or the shops as a list in its place; a row or a pin
+         is the answer, the map flies to it, and «Запази» carries it. Only where
          there is a choice: one shop is a fact nobody needs told. -->
     @if (multiShop()) { @if (gone()) {
     <!-- Settled: the place is a fact, not a choice — an `li`, nothing to tap. -->
@@ -2022,11 +2020,19 @@
                      drafted one filled and centred at street level in the
                      part of the map under the pill's band (the camera's
                      top inset is the pill's height — the location step's
-                     own toolbar grammar), the other shop's edge arrow kept
-                     under that band too; a pin or an arrow picks. Kept
-                     mounted behind the list, so a toggle never rebuilds
-                     it. Cooperative gestures stay on: this map lives in a
-                     scrolling sheet, and a swipe must scroll. -->
+                     own toolbar grammar), the other shop's edge chip kept
+                     under that band too. A pin picks; an edge chip only
+                     brings its shop into view and picks nothing (≙ a
+                     control that moves the `Map`'s `position` and leaves
+                     its `selection`), so it is named for that — «Покажи
+                     Младост на картата» (`shopPinsOf`). The list never
+                     re-opens the chosen shop on the map: it stands in the
+                     map's place, a radio group whose checked row changes
+                     nothing when tapped again, so there is nothing to
+                     `reveal`. Kept mounted behind the list, so a toggle
+                     never rebuilds it. Cooperative gestures stay on: this
+                     map lives in a scrolling sheet, and a swipe must
+                     scroll. -->
             <div
               class="staff-visit__map"
               [hidden]="shopView() !== ShopView.Map"
@@ -2561,11 +2567,13 @@
     } @else if (serviceWanted()) {
     <!-- The withheld save says why and takes you there: a party client
          with no service (2026-09-18). Enabled — a control that answers a
-         tap never wears the disabled dress. -->
+         tap never wears the disabled dress. Not the save, so not its
+         prominence: it stands on the bar's glass, as every control of a
+         bar floating over content but its one key action (≙ iOS 26
+         `.buttonStyle(.glass)`; owner ruling R13). -->
     <button
       type="button"
       uiButton
-      uiButtonStyle="bordered"
       data-testid="staff-visit-choose-service"
       (click)="goToServices()"
     >
@@ -2699,11 +2707,12 @@
     <ng-container *ngTemplateOutlet="pageDone" />
     } @else {
     <!-- THE ONE THING A PHOTO'S PAGE CAN DO — take the picture down. Red,
-         where «Запази» stands; the shell's ‹ is the way back without. -->
+         where «Запази» stands; the shell's ‹ is the way back without. The
+         bar's glass with the role's red ink (≙ iOS 26 `.buttonStyle(.glass)`
+         on a `Button(role: .destructive)`; owner ruling R13). -->
     <button
       type="button"
       uiButton
-      uiButtonStyle="bordered"
       uiRole="destructive"
       [uiLoading]="vm().photoBusy === true"
       data-testid="staff-visit-photo-remove"
@@ -2834,12 +2843,13 @@
          button (`uiMultiline`) rather than pushing the ✓ off the edge.
          The ✓ is the bar's primary and docks on the thumb rail, so the verb
          travels with it there: the room before them is the bar's Spacer
-         (≙ `HStack { Spacer(); add; done }`), as the call hugs «Запази». -->
+         (≙ `HStack { Spacer(); add; done }`), as the call hugs «Запази».
+         Beside the bar's key action it stands on the bar's glass (≙ iOS 26
+         `.buttonStyle(.glass)`; owner ruling R13). -->
     <ui-spacer />
     <button
       type="button"
       uiButton
-      uiButtonStyle="bordered"
       [uiMultiline]="true"
       class="staff-visit__detail-add"
       [attr.aria-label]="action.accessibleName"

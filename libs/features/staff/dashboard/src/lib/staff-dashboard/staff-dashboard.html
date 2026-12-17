@@ -137,8 +137,8 @@
                 (click)="togglePicker(DayPicker.View)"
               >
                 <ui-label [uiIcon]="currentViewIcon()"
-                  >{{ t('staff.day.viewLabel') + ': ' + t('staff.day.view.' +
-                  store.view()) }}</ui-label
+                  >{{ t('staff.pickerName', { label: t('staff.day.viewLabel'),
+                  value: t('staff.day.view.' + store.view()) }) }}</ui-label
                 >
               </button>
               <!-- HOW THE DAY IS DRAWN, and nothing it DOES (owner,
@@ -1040,10 +1040,11 @@
            a button that scrolls must not say it jumps. Google's today
            control appears the same way. -->
       @if (!store.isToday() || (isGrid() && nowAway())) {
-      <!-- The bar's own gray chip (≙ a bottom bar's bordered button): the
-           same fill as the segments at the top of the screen, so the two
-           "take me somewhere" icon buttons on one page read as one class of
-           control. The bar's gradient fade is what separates it from the
+      <!-- On the bar's own glass: this bar floats over the calendar, so a
+           control on it that is not its key action, the ＋, stands on glass
+           (≙ iOS 26 `.buttonStyle(.glass)` on a bar floating over content;
+           owner ruling R13) — this and the search field beside it, one class
+           of control. The bar's gradient fade is what separates it from the
            calendar scrolling under it. -->
       <button
         type="button"
@@ -1352,9 +1353,9 @@
          touched is a control that cannot act. -->
     @if (!fields.isDefault()) {
     <ui-sheet-action-bar sheet-overlay [uiVisible]="true">
-      <!-- The bar's own gray chip, as every other icon-only control on this
-           surface: a control that opens a sheet and the control that resets
-           it are one class of object. -->
+      <!-- On the bar's own glass (≙ iOS 26 `.buttonStyle(.glass)` on a bar
+           floating over the sheet's content; owner ruling R13): the sheet's
+           one act, but no key action, so not prominent. -->
       <button
         type="button"
         uiButton
