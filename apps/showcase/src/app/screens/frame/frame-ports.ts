@@ -36,7 +36,6 @@ import {
   type ProgramImageResolvePorts,
   type ReadAsSessionPorts,
   type StaffPermissionsStreamPorts,
-  type StagedUploadPorts,
   type TeamBarberPorts,
 } from '@core/ports';
 import {
@@ -173,6 +172,7 @@ import { DataState, type FrameSettings } from '../world/frame-settings';
 import { PEOPLE, permissionsOf, storedUsers } from '../world/people';
 import { SHOWCASE_CLOCK, onShowcaseDay } from '../world/showcase-clock';
 import { shopFigures } from '../world/shop';
+import { ShopBucket } from '../world/shop-bucket';
 import { keeps } from '../world/shop-server';
 import { permissionsIn } from '../world/shop-store';
 import type { FrameShop } from './frame-shop';
@@ -543,9 +543,9 @@ export function framePorts(
     signInWithReadAsToken: async () => Result.ok(undefined),
   };
 
-  const staged: StagedUploadPorts = {
-    stageUpload: async () => Result.ok(undefined),
-  };
+  // The tab's pictures (`shop-bucket.ts`): an upload lands where the shop's
+  // server copies it from, and every phone draws what it copied.
+  const staged = ShopBucket.stagedUploadPorts(sessionStorage);
   const programImages: ProgramImageResolvePorts = {
     resolveProgramImage: async () => Result.ok(''),
   };
@@ -712,7 +712,10 @@ export function framePorts(
     read(SHOP_EVENT_READ_PORTS, memoryShopEventReadPorts(programs)),
     read(SHOP_EVENT_BODY_READ_PORTS, memoryShopEventBodyReadPorts(programs)),
     read(AVATAR_PORTS, memoryAvatarPorts()),
-    read(MEDIA_RESOLVE_PORTS, memoryMediaResolvePorts()),
+    read(
+      MEDIA_RESOLVE_PORTS,
+      ShopBucket.mediaResolvePorts(sessionStorage, memoryMediaResolvePorts()),
+    ),
     read(STAGED_UPLOAD_PORTS, staged),
     read(PROGRAM_IMAGE_RESOLVE_PORTS, programImages),
   ];

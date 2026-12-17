@@ -66,6 +66,12 @@
     },
     {
       "path": "../../shared/catalog/tsconfig.lib.json"
+    },
+    {
+      "path": "../../client/account-state/tsconfig.lib.json"
+    },
+    {
+      "path": "../../../infrastructure/storage/tsconfig.lib.json"
     }
   ]
 }

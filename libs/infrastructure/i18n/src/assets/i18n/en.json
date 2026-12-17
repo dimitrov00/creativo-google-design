@@ -247,6 +247,8 @@
     "CATALOG_SERVICE_NOT_FOUND": "This service is no longer in the catalogue. Close the sheet and try again.",
     "CATALOG_CATEGORY_NOT_FOUND": "This category is no longer in the catalogue. Pick another one.",
     "CATALOG_CATEGORY_IN_USE": "This category still holds services, archived ones too. Move them to another category first.",
+    "CATALOG_SERVICE_COVER_MISSING": "The photo was not uploaded. Pick it again.",
+    "CATALOG_SERVICE_COVER_INVALID": "This photo cannot be used. Pick an image up to 5 MB.",
     "PIPELINE_UNAUTHENTICATED": "Something went wrong. Try again.",
     "PIPELINE_SLOT_UNAVAILABLE": "Something went wrong. Try again.",
     "PIPELINE_CATALOG_CHANGED": "Something went wrong. Try again.",
@@ -3233,7 +3235,14 @@
         "archive": "Archive",
         "archiveFooter": "An archived service leaves the booking page. Its visits and its place in the list stay.",
         "restore": "Put back in the catalogue",
-        "restoreFooter": "This service is archived: clients can't book it."
+        "restoreFooter": "This service is archived: clients can't book it.",
+        "cover": "Photo",
+        "coverAdd": "Add photo",
+        "coverChange": "Change photo",
+        "coverChoose": "Choose photo",
+        "coverRemove": "Remove photo",
+        "coverMenu": "Photo actions",
+        "coverFooter": "Shown on the service's card when booking and on the home page. An image up to 5 MB."
       },
       "order": {
         "start": "Arrange",

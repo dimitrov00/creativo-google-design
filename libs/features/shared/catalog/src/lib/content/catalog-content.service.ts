@@ -240,7 +240,7 @@ export class CatalogContentService {
   /** Every cover, avatar and shop photo the catalogue names. */
   private readonly mediaRefs = computed<readonly MediaRef[]>(() => [
     ...this.allServices().flatMap((service) => {
-      const cover = coverRefOf(service);
+      const cover = serviceCoverRefOf(service);
       return cover ? [cover] : [];
     }),
     ...[
@@ -297,7 +297,7 @@ export class CatalogContentService {
    * catalogue — a grid that asks per card on every pass stays linear.
    */
   coverUrlOf(service: Service): string | undefined {
-    return this.media.url(coverRefOf(service));
+    return this.media.url(serviceCoverRefOf(service));
   }
 
   /**
@@ -333,9 +333,10 @@ export class CatalogContentService {
  * built at this one seam through its edge guard (`MediaRef.parse`, R9: a
  * malformed stored ref never reaches Storage). `null` when there is no
  * cover, or one the guard refuses — a placeholder, exactly as an unreadable
- * ref read before.
+ * ref read before. Exported for the catalogue editor, which resolves the
+ * covers of archived services too.
  */
-function coverRefOf(service: Service): MediaRef | null {
+export function serviceCoverRefOf(service: Service): MediaRef | null {
   return mediaRefOf(
     service.coverMediaId,
     service.coverMediaPath,
@@ -347,7 +348,7 @@ function coverRefOf(service: Service): MediaRef | null {
   );
 }
 
-/** The avatar as the media resolver reads it — {@link coverRefOf}'s seam, for `avatarMedia*`. */
+/** The avatar as the media resolver reads it — {@link serviceCoverRefOf}'s seam, for `avatarMedia*`. */
 function avatarRefOf(barber: Barber): MediaRef | null {
   return mediaRefOf(
     barber.avatarMediaId,

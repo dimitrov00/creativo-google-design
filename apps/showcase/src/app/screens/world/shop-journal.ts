@@ -16,6 +16,13 @@ import { DataState } from './frame-settings';
  * Imports no fixture (`ShopAct` is a type), so the showcase's own pages
  * read it without loading the shop.
  */
+/**
+ * Where the tab keeps its pictures (`shop-bucket.ts`): one key per Storage
+ * path, under this prefix. They are part of what the tab saved, so «Start
+ * over» forgets them with the acts.
+ */
+export const SHOP_OBJECT_PREFIX = 'sc-object:';
+
 export const ShopJournal = {
   /** The storage key of `data`'s saves; `null` for a shop that keeps none. */
   keyOf(data: DataState): string | null {
@@ -46,11 +53,17 @@ export const ShopJournal = {
     );
   },
 
-  /** Forgets every save of every shop: each phone opens on the starting shop again. */
+  /** Forgets every save of every shop, and the pictures they kept: each phone opens on the starting shop again. */
   clear(storage: Storage): void {
     for (const data of Object.values(DataState)) {
       const key = ShopJournal.keyOf(data);
       if (key !== null) storage.removeItem(key);
     }
+    const pictures: string[] = [];
+    for (let at = 0; at < storage.length; at++) {
+      const key = storage.key(at);
+      if (key?.startsWith(SHOP_OBJECT_PREFIX)) pictures.push(key);
+    }
+    for (const key of pictures) storage.removeItem(key);
   },
 } as const;

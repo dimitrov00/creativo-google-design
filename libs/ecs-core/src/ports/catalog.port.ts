@@ -65,8 +65,9 @@ export type ObserveEveryService = () => Observable<
 
 /**
  * `editCatalog` — one act on the catalogue: a category added, renamed,
- * removed or reordered; a service added, changed, archived or restored, or
- * reordered (`docs/designs/catalogue-editor.md`).
+ * removed or reordered; a service added, changed, archived or restored,
+ * reordered, or its cover set from a staged picture or removed
+ * (`docs/designs/catalogue-editor.md`).
  */
 export type EditCatalog = Callable<CatalogCall.Edit, CatalogCall.Saved>;
 
