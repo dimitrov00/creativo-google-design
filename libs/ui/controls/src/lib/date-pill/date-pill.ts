@@ -106,13 +106,9 @@ import {
           #labelBox
           class="ui-date-pill__label"
           [attr.data-testid]="uiTestId() + '-value'"
-          ><span class="ui-date-pill__words">{{ label() }}</span>
-          @if (shortLabel(); as short) {
-            <span class="ui-date-pill__words" data-rung="short">{{
-              short
-            }}</span>
-          }
-        </span>
+          [attr.data-short]="shortLabel()"
+          ><span class="ui-date-pill__words">{{ label() }}</span></span
+        >
         <!-- Open, the chevron carries the accent; the label stays ink. -->
         <ui-icon
           uiName="field.expand"
@@ -277,11 +273,11 @@ export class UiDatePill {
   });
 
   /**
-   * THE SECOND RUNG (≙ `ViewThatFits { long; short }`): the day without its
+   * THE SHORT NAME (≙ `ViewThatFits { long; short }`): the day without its
    * month («вт, 15»), drawn in the whole name's place only when the row
    * cannot seat the whole name — at 320px the whole one cut to «вт, 1…»,
-   * which named no day. A label the caller wrote (a period) has no rung
-   * the pill could know, so it keeps its ellipsis.
+   * which named no day. A label the caller wrote (a period) has no short
+   * name the pill could know, so it keeps its ellipsis.
    */
   protected readonly shortLabel = computed(() => {
     const day = this.uiSelected();
@@ -295,9 +291,9 @@ export class UiDatePill {
   }
 
   /**
-   * WHICH RUNG FITS. The whole name is laid out first and kept when the
+   * WHICH NAME FITS. The whole name is laid out first and kept when the
    * label is not cut; else the host says `data-fit="short"` and the
-   * stylesheet draws the second rung in its place. Asked again when the
+   * stylesheet draws the short name (`data-short`) in its place. Asked again when the
    * words change or the room does: the pill's own box, the row it stands
    * in, the window. Read after a frame the browser lays out anyway, and
    * written straight onto the host (no change detection between the two

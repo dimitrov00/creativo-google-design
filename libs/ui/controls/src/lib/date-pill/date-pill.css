@@ -137,14 +137,15 @@
   white-space: nowrap;
 }
 
-/* THE TWO RUNGS (≙ `ViewThatFits`, date-pill.ts): the whole name, and the
-   day without its month for a row that cannot seat it. One is drawn at a
-   time; the other leaves the box and the accessibility tree alike. */
-.ui-date-pill__words[data-rung='short'],
-.ui-date-pill[data-fit='short'] .ui-date-pill__words:not([data-rung]) {
+/* THE TWO NAMES (≙ `ViewThatFits`, date-pill.ts): the whole name, and the
+   day without its month for a row that cannot seat it. The short one is
+   drawn, never written: the label's text stays the whole name for anything
+   that reads it, and the trigger's own name (`aria-label`) says the day
+   whole either way. */
+.ui-date-pill[data-fit='short'] .ui-date-pill__words {
   display: none;
 }
 
-.ui-date-pill[data-fit='short'] .ui-date-pill__words[data-rung='short'] {
-  display: inline;
+.ui-date-pill[data-fit='short'] .ui-date-pill__label::after {
+  content: attr(data-short) / '';
 }
