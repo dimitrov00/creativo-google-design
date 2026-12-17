@@ -123,7 +123,10 @@ describe('TeamCompositionPage', () => {
       all('[data-testid^="composition-permission-barber-"]', barber),
     ).toHaveLength(6);
     expect(
-      all('[data-testid^="composition-permission-value-barber-"]', barber),
+      all(
+        'button[data-testid^="composition-permission-value-barber-"]',
+        barber,
+      ),
     ).toHaveLength(5);
     // The team switch has no «own», even on the barber level.
     expect(
@@ -141,7 +144,7 @@ describe('TeamCompositionPage', () => {
     ).toHaveLength(6);
     expect(
       all(
-        '[data-testid^="composition-permission-value-receptionist-"]',
+        'button[data-testid^="composition-permission-value-receptionist-"]',
         reception,
       ),
     ).toHaveLength(0);
@@ -227,9 +230,36 @@ describe('TeamCompositionPage', () => {
       expect(control.getAttribute('aria-label')?.trim()).toBeTruthy();
     }
     for (const trigger of all(
-      '[data-testid^="composition-permission-value-"]',
+      'button[data-testid^="composition-permission-value-"]',
     )) {
       expect(trigger.getAttribute('aria-label')).toMatch(/.+: .+/);
+    }
+  });
+
+  it('draws what the product draws: a value is the picker’s own, a note is the section’s footer, a push is a link', async () => {
+    const { piece, root, all } = await render();
+    // A.1: the picker draws the row's value and its ⌃⌄ (a menu `Picker` in
+    // a Form row), named «row: value»; no trigger is built by hand.
+    const value = piece('composition-permission-value-barber-TIME_OFF');
+    expect(value.classList.contains('ui-choice-menu__trigger')).toBe(true);
+    expect(value.getAttribute('aria-label')).toBe('Блокира време: Всички');
+    expect(piece('composition-team-copy').getAttribute('aria-label')).toBe(
+      'Копирай цените от: Никого',
+    );
+    expect(root.querySelector('.team__choice')).toBe(null);
+    // A.2: every note under a group is the section's footer.
+    expect(all('[uisectionfooter]')).toHaveLength(3);
+    expect(root.querySelector('.team__footnote')).toBe(null);
+    // A.13: a row that pushes a page is a link, and draws its own chevron;
+    // only a button row that opens an editor writes its way in.
+    const person = piece('composition-team-member-ivan');
+    expect(person.tagName).toBe('A');
+    expect(person.querySelector('[uiname="nav.disclosure"]')).toBe(null);
+    expect(piece('composition-level-barber').tagName).toBe('A');
+    // The heads say their prominence once, on the page.
+    for (const head of all('ui-section-header')) {
+      expect(head.hasAttribute('uiheaderprominence')).toBe(false);
+      expect(head.dataset['headerProminence']).toBe('increased');
     }
   });
 });

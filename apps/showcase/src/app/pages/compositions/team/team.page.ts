@@ -3,27 +3,30 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  inject,
   signal,
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { Role, type StaffLevel, StaffPermissions } from '@core/components';
-import { AccessScope, StaffCapability } from '@core/primitives';
+import { AccessScope, LocalDate, StaffCapability } from '@core/primitives';
 import { UiButton } from '@creativo/ui/button';
 import {
   UiAvatar,
   UiAvatarGroup,
   UiChoiceMenu,
   UiChoiceTiles,
+  UiDateRow,
   UiSwitch,
   UiTextField,
   type UiChoiceOption,
   type UiChoiceTile,
 } from '@creativo/ui/controls';
+import { UiHeaderProminenceDirective } from '@creativo/ui/environment';
 import { UiIcon, type UiIconName, UiLabel } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {
   UiForegroundStyleDirective,
   UiInteractiveDirective,
-  UiRadiusDirective,
   UiTextDirective,
   UiVisuallyHiddenDirective,
 } from '@creativo/ui/modifiers';
@@ -31,11 +34,12 @@ import {
   UI_SHEET_HEADLINE,
   UiListGroup,
   UiListRow,
-  UiMenuTrigger,
   UiNotice,
+  UiSectionFooter,
   UiSectionHeader,
   UiSheetHeader,
 } from '@creativo/ui/patterns';
+import { SampleLanguage } from '@showcase/catalog/sample-language.service';
 import { ScPage } from '@showcase/shared/page';
 
 /*
@@ -217,21 +221,23 @@ const OWNER: Member = {
   selector: 'sc-team-composition-page',
   imports: [
     NgTemplateOutlet,
+    RouterLink,
     ScPage,
     UiAvatar,
     UiAvatarGroup,
     UiButton,
     UiChoiceMenu,
     UiChoiceTiles,
+    UiDateRow,
     UiForegroundStyleDirective,
+    UiHeaderProminenceDirective,
     UiIcon,
     UiLabel,
     UiInteractiveDirective,
     UiListGroup,
     UiListRow,
-    UiMenuTrigger,
     UiNotice,
-    UiRadiusDirective,
+    UiSectionFooter,
     UiSectionHeader,
     UiSheetHeader,
     UiStack,
@@ -343,10 +349,18 @@ export class TeamCompositionPage {
     { id: 'martin', label: 'Мартин Колев', avatarSrc: face(13) },
   ];
   protected readonly copyFrom = signal('none');
-  protected readonly copyLabel = computed(
-    () =>
-      this.copyOptions.find((option) => option.id === this.copyFrom())?.label ??
-      '',
+
+  /** The samples' language: the start day's month follows it. */
+  protected readonly samples = inject(SampleLanguage);
+
+  /** A fixed today, so the sheet draws the same month on every visit. */
+  protected readonly today = LocalDate.fromEpochDay(
+    LocalDate.epochDayOf(2026, 11, 24),
+  );
+
+  /** «Първи ден»: the record's first working day, «1 дек.» in the sample. */
+  protected readonly startDay = signal<LocalDate | null>(
+    LocalDate.fromEpochDay(LocalDate.epochDayOf(2026, 12, 1)),
   );
 
   // ── the permissions: the real cells ───────────────────────────────────
