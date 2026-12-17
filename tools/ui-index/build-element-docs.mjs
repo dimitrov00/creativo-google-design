@@ -716,12 +716,26 @@ export function contextTableOf(root, docsFile, slug, elementFile) {
       context,
       cells: [
         ...columns.map((column) =>
-          column.keys.map((key) => String(look[key])).join(' · '),
+          column.keys
+            .map((key) => printedLook(key, look[key]))
+            .filter((value) => value !== '')
+            .join(' · '),
         ),
         className === undefined ? '' : sheetKnobsOf(sheet, className, context),
       ],
     })),
   };
+}
+
+/**
+ * A look's value as the table prints it, as the showcase's hand pages do
+ * (`apps/showcase/src/app/shared/context-table.ts`): a flag says its name
+ * when it is set and nothing when it is not («fill · glass» in a floating
+ * bar), since «true · true» would name neither.
+ */
+export function printedLook(key, value) {
+  if (typeof value === 'boolean') return value ? key : '';
+  return String(value);
 }
 
 const HEADER = (from) => [

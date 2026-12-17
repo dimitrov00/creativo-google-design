@@ -18,6 +18,7 @@ import {
   outputs,
   parseExample,
   pascal,
+  printedLook,
   proseOf,
   readContextTable,
   render,
@@ -720,6 +721,17 @@ describe('build-element-docs: «In context»', () => {
       '--ui-button-radius: 0; --ui-button-ink: var(--sys-color-foreground) · [data-primary-action] --ui-button-font-weight: var(--sys-font-weight-semibold)',
     );
     expect(sheetKnobsOf(sheet, 'ui-button', 'card')).toBe('');
+  });
+
+  it('prints a flag by its name when it is set, and nothing when it is not', () => {
+    const cell = (look) =>
+      Object.entries(look)
+        .map(([key, value]) => printedLook(key, value))
+        .filter((value) => value !== '')
+        .join(' · ');
+    expect(cell({ fill: true, glass: true })).toBe('fill · glass');
+    expect(cell({ fill: false, glass: false })).toBe('');
+    expect(cell({ style: 'bordered', onMedia: false })).toBe('bordered');
   });
 
   it('prints the button’s table from its own files: every context, its look, its primary action and its size', () => {
