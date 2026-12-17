@@ -166,14 +166,25 @@
           data-testid="account-upcoming-skeleton"
         />
         } @case (LoadState.Failed) {
-        <p
-          uiText
-          uiFont="footnote"
-          uiForegroundStyle="destructive"
-          role="alert"
+        <!-- A read that failed, said the stack's one way (`ui-notice`): a
+             fact, neutral, its «Опитай пак» beside it — never a red line
+             that tells the reader to retry with nothing to press. -->
+        <ui-notice
+          uiAnnounce="polite"
+          [uiLabel]="t('account.upcoming.failed')"
+          data-testid="account-upcoming-failed"
         >
-          {{ translateRepositoryError() }}
-        </p>
+          {{ t('account.upcoming.failed') }}
+          <button
+            uiNoticeActions
+            type="button"
+            uiButton
+            data-testid="account-upcoming-retry"
+            (click)="retry()"
+          >
+            {{ t('visits.retry') }}
+          </button>
+        </ui-notice>
         } @default {
         <!-- Words alone (owner ruling R1, 2026-12-16): the «Запази час» tile
              above is on screen whenever this is, and it is the way to book,

@@ -1156,7 +1156,9 @@ describe('SiteMenuComponent', () => {
       expect(row?.getAttribute('href')).toBe('/admin/team');
       expect(row?.textContent).toContain('Екип');
       const glyph = row?.firstElementChild;
-      expect(glyph?.getAttribute('data-name')).toBe('nav.team');
+      // The team page's own glyph: the landing's «Екип» section, listed in
+      // the same menu, keeps `nav.team`, so the two never read as one place.
+      expect(glyph?.getAttribute('data-name')).toBe('admin.team');
       // The row draws its leading glyph at the medium step (list-row.css);
       // the glyph writes no step of its own.
       expect(glyph?.hasAttribute('data-scale')).toBe(false);

@@ -70,6 +70,7 @@
   align-items: center;
   gap: var(--sys-space-compact);
   min-block-size: var(--control-size-regular);
+  container: staff-analytics-menus / inline-size;
 }
 
 /* The scope's disc is INSET in its pill, the fill showing round it as a
@@ -101,6 +102,22 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* THE WORDS BEFORE THE DISC (≙ `ViewThatFits { disc + label; label }`,
+   2026-12-17): on a row too short for both pills whole — a 320 phone's
+   288 — the scope's disc steps aside and its pill keeps the room for its
+   words, so «Всички салони» reads whole instead of «Всички сал…». The
+   words name the scope either way; a long one still yields with an
+   ellipsis (above). */
+@container staff-analytics-menus (max-width: 300px) {
+  .staff-analytics__scope-disc {
+    display: none;
+  }
+
+  .staff-analytics__scope-trigger {
+    padding-inline-start: var(--sys-space-regular);
+  }
 }
 
 .staff-analytics__period-menu {

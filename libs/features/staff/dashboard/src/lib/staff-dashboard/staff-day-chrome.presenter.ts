@@ -290,6 +290,20 @@ export function zoneLabelOf(
 }
 
 /**
+ * The period said twice: whole, for the grid's region, and for the day
+ * pill — `null` for one day, whose pill words its own date and steps down
+ * to «вт, 15» where «вт, 15.12» will not fit (a period has no shorter
+ * name the pill could know, so the range is said for it).
+ */
+export function periodLabelsOf(
+  days: readonly LocalDate[],
+  locale: string,
+): { readonly period: string; readonly pill: string | null } {
+  const period = periodLabelOf(days, locale);
+  return { period, pill: days.length > 1 ? period : null };
+}
+
+/**
  * «ср, 9.09» for a day; «21 – 27.09» for a period — the pill's ONE
  * numeric grammar for both (2026-09-23, the grid views' design record
  * §9). The range used to be written in the long month («23 – 25

@@ -71,7 +71,12 @@ export function clientRowVm(
   if (client.email && (mail !== undefined || !client.phone)) {
     lines.push({ text: client.email, icon: 'contact.email', parts: mail });
   } else if (client.phone) {
-    lines.push({ text: client.phone, icon: 'contact.phone', parts: phone });
+    lines.push({
+      text: client.phone,
+      icon: 'contact.phone',
+      parts: phone,
+      keep: true,
+    });
   }
   // A WALK-IN'S RECORD (OR-26): found again by the number or the mail the
   // desk typed once, and said to have no profile — a fact in ink like the

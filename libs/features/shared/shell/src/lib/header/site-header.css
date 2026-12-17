@@ -80,6 +80,10 @@
 
 .cr-header__brand {
   display: inline-flex;
+  /* The 44 floor a thumb wants (2026-12-17: the wordmark's own 24 was the
+     target). The bar centres its items, so the mark stays where it was. */
+  align-items: center;
+  min-block-size: var(--control-size-regular);
   /* The wordmark is currentColor path data: on the solid bar it takes the
      theme's foreground (near-white in dark, near-black in light); floating
      over the hero video it takes the on-media ink. One asset, no file

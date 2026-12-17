@@ -2,8 +2,13 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { describe, expect, it } from 'vitest';
-import { UiChoiceTiles, type UiChoiceTile } from './choice-tiles';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  UI_CHOICE_TILE_MIN_SCALE,
+  UiChoiceTiles,
+  choiceTileScale,
+  type UiChoiceTile,
+} from './choice-tiles';
 
 @Component({
   imports: [UiChoiceTiles],
@@ -97,6 +102,111 @@ describe('UiChoiceTiles', () => {
     const tile = /\.ui-choice-tile\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
     expect(tile).toContain('border-radius: var(--control-radius-regular)');
     expect(tile).toContain('background: var(--sys-color-fill)');
+  });
+
+  it('never breaks a figure from its unit: a label breaks where its words do, and a piece too wide is drawn smaller', () => {
+    const css = readFileSync(resolve(__dirname, 'choice-tiles.css'), 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\s+/g, ' ');
+    const label =
+      /[{}] \.ui-choice-tile__label \{([^}]*)\}/.exec(css)?.[1] ?? '';
+    expect(label).not.toContain('overflow-wrap');
+    expect(label).toContain('max-inline-size: 100%');
+    const tile = /[{}] \.ui-choice-tile \{([^}]*)\}/.exec(css)?.[1] ?? '';
+    expect(tile).toContain(
+      'padding: var(--sys-space-compact) var(--sys-space-tight)',
+    );
+    // «10,00 €» is 62 px at its own size: whole in 67, smaller in 49,
+    // and never under the floor however short the tile.
+    expect(choiceTileScale(67, 62)).toBe(1);
+    expect(choiceTileScale(49, 62)).toBeCloseTo(49 / 62);
+    expect(choiceTileScale(20, 62)).toBe(UI_CHOICE_TILE_MIN_SCALE);
+    // A tile not laid out (0 px) is not a tile too short.
+    expect(choiceTileScale(0, 62)).toBe(1);
+  });
+
+  describe('the fit, as a browser lays it out (jsdom lays nothing out: the box, the words and the size are stood in)', () => {
+    afterEach(() => {
+      vi.unstubAllGlobals();
+      vi.restoreAllMocks();
+      Reflect.deleteProperty(Range.prototype, 'getBoundingClientRect');
+    });
+
+    /**
+     * Every label 51.7 px wide at 15 px, its words 52.2 px. `transition`
+     * records what each label's inline transition was when its words were
+     * measured.
+     */
+    function layOut(): { transitions: string[] } {
+      const transitions: string[] = [];
+      let measuring: HTMLElement | null = null;
+      vi.stubGlobal(
+        'ResizeObserver',
+        class {
+          observe(): void {
+            /* one fit is enough: asked by the tiles' render */
+          }
+          disconnect(): void {
+            /* nothing held */
+          }
+        },
+      );
+      vi.stubGlobal('requestAnimationFrame', (run: FrameRequestCallback) => {
+        run(0);
+        return 1;
+      });
+      vi.spyOn(Range.prototype, 'selectNodeContents').mockImplementation(
+        function (this: Range, node: Node) {
+          measuring = node as HTMLElement;
+        },
+      );
+      // jsdom's Range has no box at all: one is given for the case.
+      Object.defineProperty(Range.prototype, 'getBoundingClientRect', {
+        configurable: true,
+        value: () => {
+          transitions.push(measuring?.style.transition ?? '');
+          return { width: 52.2 } as DOMRect;
+        },
+      });
+      vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({
+        width: 51.7,
+      } as DOMRect);
+      const computed = window.getComputedStyle.bind(window);
+      vi.spyOn(window, 'getComputedStyle').mockImplementation((element) => {
+        const style = computed(element);
+        return (element as HTMLElement).classList?.contains(
+          'ui-choice-tile__label',
+        )
+          ? ({ ...style, fontSize: '15px' } as CSSStyleDeclaration)
+          : style;
+      });
+      return { transitions };
+    }
+
+    it('measures the words to the fraction: 52.2 in a 51.7 box is not a fit, and the size is floored to a tenth', async () => {
+      layOut();
+      const { q } = await render();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      const label = q('tile-200')?.querySelector<HTMLElement>(
+        '.ui-choice-tile__label',
+      );
+      // 15 × 51.7 / 52.2 = 14.856…, floored to a tenth: inside the box.
+      expect(label?.style.fontSize).toBe('14.8px');
+    });
+
+    it('holds transitions off while it measures and writes, then gives them back', async () => {
+      // Under reduced motion every property eases for 1 ms: a reset size
+      // read back at once would still be the old one.
+      const { transitions } = layOut();
+      const { q } = await render();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(transitions.length).toBeGreaterThan(0);
+      expect(new Set(transitions)).toEqual(new Set(['none']));
+      const label = q('tile-200')?.querySelector<HTMLElement>(
+        '.ui-choice-tile__label',
+      );
+      expect(label?.style.transition).toBe('');
+    });
   });
 
   it('moves the check with the arrow keys, like native radios, skipping what is disabled', async () => {

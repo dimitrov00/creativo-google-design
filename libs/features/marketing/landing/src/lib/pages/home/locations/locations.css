@@ -207,6 +207,19 @@ cr-locations {
   text-decoration: none;
   transition: color var(--sys-motion-duration-deliberate)
     var(--sys-motion-ease-standard);
+  /* The anchor of the hit slop below. */
+  position: relative;
+}
+
+/* THE NUMBER ANSWERS A THUMB (2026-12-17): a caption line is 14 tall, and
+   the link was a 94×14 target. It grows to the 44 floor up and down about
+   the line, drawn nowhere and taking no room, so the intro keeps its
+   rhythm; the address above and the hours below are words, not controls. */
+.location-sheet__phone-line::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block: min(0px, calc((100% - var(--control-size-regular)) / 2));
 }
 
 /* The intro carries NO action cluster — all three sheet actions (call,

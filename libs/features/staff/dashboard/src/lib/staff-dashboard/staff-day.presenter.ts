@@ -1025,6 +1025,7 @@ export function factLines(
       text: entry.phone,
       icon: 'contact.phone',
       testId: 'staff-visit-phone',
+      keep: true,
     });
   }
   if (flags.service) lines.push({ text: entry.serviceLabel });

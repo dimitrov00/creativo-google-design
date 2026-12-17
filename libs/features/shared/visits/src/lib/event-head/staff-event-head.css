@@ -24,6 +24,13 @@
   --staff-event-quote-font: var(--sys-font-caption);
   --staff-event-icon-size: 0.75rem;
   --staff-event-gap: var(--sys-space-tight);
+  /* THE FACTS' INK, a knob the HOST sets (read below, never declared
+     here): every quiet line of the head (the fact lines, the inline
+     service, the end, the reading, the quote, a quiet title) takes
+     `--staff-event-facts-ink`, the plain secondary ink when unset. A host
+     that draws the head ON A FILL says so with the ink made for a fill
+     (`--sys-color-secondary-label-on-fill`): the frame's block on its
+     barber's wash read 4.44:1 light and 4.28 dark in the plain one. */
   /* ONE leading for both densities (below) — named, because the glyph that
      leads a fact line is seated on it. */
   --staff-event-leading: 1.3;
@@ -89,7 +96,7 @@
 .staff-event-head__sep,
 .staff-event-head__inline {
   font-weight: 400;
-  color: var(--sys-color-secondary-label);
+  color: var(--staff-event-facts-ink, var(--sys-color-secondary-label));
 }
 
 /* EVERY FACT under the name, in the mono face — one advance per glyph, the
@@ -113,7 +120,7 @@
   gap: var(--sys-space-tight);
   max-inline-size: 100%;
   min-inline-size: 0;
-  color: var(--sys-color-secondary-label);
+  color: var(--staff-event-facts-ink, var(--sys-color-secondary-label));
 }
 
 .staff-event-head__glyph {
@@ -140,7 +147,7 @@
   gap: var(--sys-space-tight);
   max-inline-size: 100%;
   min-inline-size: 0;
-  color: var(--sys-color-secondary-label);
+  color: var(--staff-event-facts-ink, var(--sys-color-secondary-label));
 }
 
 .staff-event-head__quote-text {
@@ -173,6 +180,23 @@
   text-overflow: ellipsis;
 }
 
+/* A KEPT DATUM — a phone number (`keep`): its spaces group the digits and
+   are no place to part («+359 88 722 / 2052» read as two numbers on a
+   320px card). It never wraps and never ends in an ellipsis; a card that
+   cannot seat it beside the clock gives the room from the clock's reading
+   (below, «room for a kept datum»). */
+.staff-event-head__text[data-keep] {
+  white-space: nowrap;
+}
+
+/* Its line is never narrower than the datum and its glyph — said as the
+   line's own max-content, because a glyph's svg has no min-content width
+   (the reset's percentage cap, icon.css) and a column sized by min-content
+   would seat the number 18px short of its glyph. */
+.staff-event-head__line:has(> .staff-event-head__text[data-keep]) {
+  min-inline-size: max-content;
+}
+
 .staff-event-head__text,
 .staff-event-head__times {
   font-family: var(--sys-font-family-mono);
@@ -193,7 +217,7 @@
 }
 
 .staff-event-head__end {
-  color: var(--sys-color-secondary-label);
+  color: var(--staff-event-facts-ink, var(--sys-color-secondary-label));
 }
 
 .staff-event-head__gloss {
@@ -201,7 +225,7 @@
   font: var(--sys-font-caption);
   line-height: inherit;
   font-variant-numeric: tabular-nums;
-  color: var(--sys-color-secondary-label);
+  color: var(--staff-event-facts-ink, var(--sys-color-secondary-label));
 }
 
 /* A STATE IN THE GLOSS (2026-09-24): «Отказан», «Не дойде» where the
@@ -307,7 +331,7 @@
    weight and the run's names still lead. */
 .staff-event-head[data-quiet] .staff-event-head__title {
   font-weight: 400;
-  color: var(--sys-color-secondary-label);
+  color: var(--staff-event-facts-ink, var(--sys-color-secondary-label));
 }
 
 /* RECEDED — a past card fades to 0.75, and the facts' own secondary ink
@@ -346,4 +370,72 @@
   )
   .staff-event-head__text {
   overflow-wrap: anywhere;
+}
+
+/* ROOM FOR A KEPT DATUM — a card (`regular`, its lines free to wrap). The
+   facts' column is never narrower than its widest piece that cannot part,
+   and every other piece can: a name or a service parts at its spaces, and
+   inside a word only where one word is wider than the column. What
+   ellipsises (an address, the client's quote) counts for nothing there:
+   it takes the column's width and gives way inside it. The clock's column
+   gives the room — its reading («след 30 мин») may wrap under the start
+   and end, which never do. On a card where everything fits nothing moves:
+   no column shrinks until the row is short. */
+.staff-event-head[data-size='regular']:not(
+    [data-truncate],
+    [data-truncate-lines]
+  )
+  .staff-event-head__lines {
+  min-inline-size: min-content;
+  /* The facts give way FIRST, down to their widest kept piece; only then
+     does the clock's reading wrap. Weighted a thousand to the clock's one,
+     so a card that seats its number leaves the clock its width (a few
+     hundredths of a pixel at most). The clock keeps a factor of one: a
+     sum under one would hand it only that share of the overflow. */
+  flex-shrink: 1000;
+}
+
+.staff-event-head[data-size='regular']:not(
+    [data-truncate],
+    [data-truncate-lines]
+  )
+  :is(.staff-event-head__title, .staff-event-head__text) {
+  overflow-wrap: anywhere;
+}
+
+.staff-event-head[data-size='regular']:not(
+    [data-truncate],
+    [data-truncate-lines]
+  )
+  :is(.staff-event-head__text[data-whole], .staff-event-head__quote-text) {
+  flex-grow: 1;
+  contain: inline-size;
+}
+
+.staff-event-head[data-size='regular']:not(
+    [data-truncate],
+    [data-truncate-lines]
+  )
+  :is(
+    .staff-event-head__line:has(> .staff-event-head__text[data-whole]),
+    .staff-event-head__quote
+  ) {
+  align-self: stretch;
+}
+
+.staff-event-head[data-size='regular']:not(
+    [data-truncate],
+    [data-truncate-lines]
+  )
+  .staff-event-head__times {
+  flex: 0 1 auto;
+}
+
+.staff-event-head[data-size='regular']:not(
+    [data-truncate],
+    [data-truncate-lines]
+  )
+  .staff-event-head__gloss {
+  white-space: normal;
+  text-wrap: balance;
 }

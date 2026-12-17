@@ -621,7 +621,8 @@
     "upcoming": {
       "title": "Upcoming appointment",
       "empty": "You have no upcoming appointments.",
-      "none": "You have no bookings yet."
+      "none": "You have no bookings yet.",
+      "failed": "Your upcoming appointment did not load."
     },
     "sameAgain": {
       "title": "Same again",
@@ -3260,6 +3261,7 @@
       },
       "shopHidden": "{{name}} (hidden)",
       "shopMissing": "Deleted shop",
+      "failed": "The programs did not load.",
       "empty": {
         "positions": {
           "title": "No positions yet",

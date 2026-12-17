@@ -5,8 +5,8 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { combineLatest, map } from 'rxjs';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { combineLatest, map, startWith, switchMap } from 'rxjs';
 import type { Course, Position, ShopEvent, ShopLocation } from '@core/entities';
 import type { PipelineError } from '@core/errors';
 import {
@@ -228,30 +228,42 @@ export class AdminProgramsStore {
   readonly togglePositionStatus = togglePositionStatus(this.programs);
   readonly toggleCourseEnrollment = toggleCourseEnrollment(this.programs);
 
+  /** Bumped by {@link retry}: each bump is a fresh set of listeners. */
+  private readonly attempt = signal(0);
+  private readonly attempts = toObservable(this.attempt);
+
   /**
    * Every role, `sortOrder` order, as the read answered: `undefined` until
-   * its first answer, `null` on a failed read.
+   * its first answer (and again until a retry's fresh listener answers — a
+   * retry that kept showing the failure it is retrying would look dead),
+   * `null` on a failed read.
    */
   private readonly positionsRead = toSignal(
-    this.programs
-      .observePositions(null)
-      .pipe(
-        map((result): readonly Position[] | null =>
-          result.ok ? result.value : null,
+    this.attempts.pipe(
+      switchMap(() =>
+        this.programs.observePositions(null).pipe(
+          map((result): readonly Position[] | null =>
+            result.ok ? result.value : null,
+          ),
+          startWith(undefined),
         ),
       ),
+    ),
     { initialValue: undefined },
   );
 
   /** Every course, `sortOrder` order, as the read answered (as `positionsRead`). */
   private readonly coursesRead = toSignal(
-    this.programs
-      .observeCourses(null)
-      .pipe(
-        map((result): readonly Course[] | null =>
-          result.ok ? result.value : null,
+    this.attempts.pipe(
+      switchMap(() =>
+        this.programs.observeCourses(null).pipe(
+          map((result): readonly Course[] | null =>
+            result.ok ? result.value : null,
+          ),
+          startWith(undefined),
         ),
       ),
+    ),
     { initialValue: undefined },
   );
 
@@ -261,16 +273,56 @@ export class AdminProgramsStore {
    * EITHER side fails to read (F4-8).
    */
   private readonly eventsRead = toSignal(
-    combineLatest([
-      this.programs.observeEvents({ nowUtcMs: this.nowUtcMs, upcoming: true }),
-      this.programs.observeEvents({ nowUtcMs: this.nowUtcMs, upcoming: false }),
-    ]).pipe(
-      map(([upcoming, past]): readonly ShopEvent[] | null =>
-        upcoming.ok && past.ok ? [...upcoming.value, ...past.value] : null,
+    this.attempts.pipe(
+      switchMap(() =>
+        combineLatest([
+          this.programs.observeEvents({
+            nowUtcMs: this.nowUtcMs,
+            upcoming: true,
+          }),
+          this.programs.observeEvents({
+            nowUtcMs: this.nowUtcMs,
+            upcoming: false,
+          }),
+        ]).pipe(
+          map(([upcoming, past]): readonly ShopEvent[] | null =>
+            upcoming.ok && past.ok ? [...upcoming.value, ...past.value] : null,
+          ),
+          startWith(undefined),
+        ),
       ),
     ),
     { initialValue: undefined },
   );
+
+  /**
+   * Each list's read FAILED (answered with no list) — what the page says,
+   * with its «Опитай пак», in place of a tab that would stand blank.
+   */
+  readonly positionsFailed = computed(() => this.positionsRead() === null);
+  readonly coursesFailed = computed(() => this.coursesRead() === null);
+  readonly eventsFailed = computed(() => this.eventsRead() === null);
+
+  /** The list of `tab` could not be read (as {@link positionsFailed}). */
+  failedOn(tab: ProgramsTab): boolean {
+    switch (tab) {
+      case ProgramsTab.Positions:
+        return this.positionsFailed();
+      case ProgramsTab.Courses:
+        return this.coursesFailed();
+      case ProgramsTab.Events:
+        return this.eventsFailed();
+    }
+  }
+
+  /**
+   * Read every list again, from scratch — the page's «Опитай пак». A live
+   * query that failed for good has stopped listening, so the only way back
+   * is a new listener.
+   */
+  retry(): void {
+    this.attempt.update((attempt) => attempt + 1);
+  }
 
   /** Every role, `sortOrder` order; empty until the first answer and on a failed read. */
   readonly positions = computed(

@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { UiChartPart, type UiChartTick } from '../chart-part';
 import {
   fitLabel,
+  fitRow,
   UiBarChart,
   type UiBarChartOrientation,
   type UiBarChartStacking,
@@ -387,17 +388,39 @@ describe('UiBarChart', () => {
           parts: [{ part: UiChartPart.Worked, value: 1 }],
         },
       ]);
-      host.valueText.set(['1234,00 € · 22 пъти']);
+      host.valueText.set(['22 пъти']);
     });
     const label = chart.querySelector('.ui-bar-chart__label');
     const detail = label?.querySelector('tspan.ui-bar-chart__detail');
     expect(detail?.textContent).toBe('52,67 € на час');
     const word = label?.firstChild?.textContent?.trim() ?? '';
     expect(word.endsWith('…')).toBe(true);
-    expect(word).toBe(
-      fitLabel(name, '1234,00 € · 22 пъти', 320, '52,67 € на час'),
-    );
+    expect(word).toBe(fitLabel(name, '22 пъти', 320, '52,67 € на час'));
     // The name says the word whole, then the detail, then the figure.
+    expect(bars()[0]?.getAttribute('aria-label')).toBe(
+      `${name}, 52,67 € на час, 22 пъти`,
+    );
+  });
+
+  it('draws no detail on a row whose word it would cut under twelve glyphs, and still names it', () => {
+    // A 320px card: beside «52,67 € на час» the word would keep «Класичес…».
+    const name = 'Класическо подстригване с измиване';
+    const { chart, bars } = render((host) => {
+      host.orientation.set('horizontal');
+      host.bars.set([
+        {
+          label: name,
+          detail: '52,67 € на час',
+          parts: [{ part: UiChartPart.Worked, value: 1 }],
+        },
+      ]);
+      host.valueText.set(['1234,00 € · 22 пъти']);
+    });
+    const label = chart.querySelector('.ui-bar-chart__label');
+    expect(label?.querySelector('tspan.ui-bar-chart__detail')).toBeNull();
+    expect(label?.firstChild?.textContent?.trim()).toBe(
+      fitLabel(name, '1234,00 € · 22 пъти', 320),
+    );
     expect(bars()[0]?.getAttribute('aria-label')).toBe(
       `${name}, 52,67 € на час, 1234,00 € · 22 пъти`,
     );
@@ -600,6 +623,38 @@ describe('fitLabel — a row’s word beside its figure', () => {
     );
   });
 
+  it('lets the detail step aside when the word beside it would keep fewer than twelve glyphs', () => {
+    const measured = (text: string) => text.length * 5.8;
+    const name = 'Класическо подстригване';
+    // A 320px card's row: beside «55,70 € на час» the word kept «Класичес…».
+    const narrow = fitRow(
+      name,
+      '835,49 € · 30 пъти',
+      256,
+      '55,70 € на час',
+      measured,
+    );
+    expect(narrow.detail).toBe('');
+    expect(narrow.label.length - 1).toBeGreaterThanOrEqual(12);
+    // Where the word keeps twelve glyphs or more, the detail stays whole.
+    expect(
+      fitRow(name, '835,49 € · 30 пъти', 330, '55,70 € на час', measured),
+    ).toEqual({
+      label: fitLabel(
+        name,
+        '835,49 € · 30 пъти',
+        330,
+        '55,70 € на час',
+        measured,
+      ),
+      detail: '55,70 € на час',
+    });
+    // A short word that fits whole keeps its detail.
+    expect(
+      fitRow('Фейд', '800,00 € · 25 пъти', 256, '42,67 € на час', measured),
+    ).toEqual({ label: 'Фейд', detail: '42,67 € на час' });
+  });
+
   it('leaves at least the ellipsis on a row too narrow for any word', () => {
     expect(fitLabel('Фейд', '618,00 € · 36 пъти', 100)).toBe('…');
   });
@@ -682,7 +737,9 @@ describe('UiBarChart · a row measures its words where they are drawn', () => {
 
   /** One horizontal row whose word fits whole at 5.8 px a glyph and not at the estimate's 7. */
   function oneRow() {
-    const name = 'Оформяне на брада';
+    // Whole beside its detail at 5.8 px a glyph; cut at 7 and 7.5, yet
+    // keeping more than `WORD_FLOOR` glyphs, so the detail stays.
+    const name = 'Оформяне на брада с машинка';
     const rendered = render((host) => {
       host.orientation.set('horizontal');
       host.bars.set([
@@ -692,7 +749,7 @@ describe('UiBarChart · a row measures its words where they are drawn', () => {
           parts: [{ part: UiChartPart.Worked, value: 1 }],
         },
       ]);
-      host.valueText.set(['1234,00 € · 22 пъти']);
+      host.valueText.set(['22 пъти']);
     });
     const word = () =>
       rendered.chart
@@ -722,10 +779,11 @@ describe('UiBarChart · a row measures its words where they are drawn', () => {
       const { fixture, word, name } = oneRow();
       await fixture.whenStable();
       fixture.detectChanges();
-      expect(word()).toBe('Оформяне…');
+      expect(word()).toBe(fitLabel(name, '22 пъти', 320, '52,67 € на час'));
+      expect(word()).toMatch(/…$/);
       // Shown, the next fit measures again: nothing 0 px long was kept.
       pitch = 5.8;
-      fixture.componentInstance.valueText.set(['1234,00 € · 22 пъти']);
+      fixture.componentInstance.valueText.set(['22 пъти']);
       fixture.componentInstance.bars.set([
         {
           label: name,

@@ -57,9 +57,11 @@
     gap: 2px;
     box-sizing: border-box;
     min-block-size: 0;
-    /* Compact on both axes: three tiles share a phone's width, and a
-       label like «до 15,00 €» must stay on one line in the third of it. */
-    padding: var(--sys-space-compact);
+    /* Compact above and below; TIGHT across, where it is only the room a
+       label may take — the label is centred, so it moves nothing that
+       fits. Four tiles share a phone's width, and «10,00 €» needs the
+       quarter of it whole (`choiceTileScale`, choice-tiles.ts). */
+    padding: var(--sys-space-compact) var(--sys-space-tight);
     border: 0;
     border-radius: var(--control-radius-regular);
     corner-shape: var(--sys-corner-shape);
@@ -73,9 +75,13 @@
     isolation: isolate;
   }
 
+  /* The label breaks only where its words do: a figure and its unit sit a
+     no-break space apart and never break. Held to the tile's width, so a
+     piece wider than the tile shows as overflow, and the element draws
+     that label smaller until it fits (≙ `.minimumScaleFactor`). */
   .ui-choice-tile__label {
     min-inline-size: 0;
-    overflow-wrap: anywhere;
+    max-inline-size: 100%;
   }
 
   .ui-choice-tile__detail {

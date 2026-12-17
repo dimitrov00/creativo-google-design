@@ -92,14 +92,18 @@
         }
       </header>
 
-      <!-- A refused read is said beside whatever rows are still on screen. -->
-      @if (refusal(); as line) {
+      <!-- A failed read is said beside whatever rows are still on screen,
+           as every page's is: a fact (neutral) naming what did not load,
+           «Опитай пак» beside it; a refusal the server gave a reason for
+           keeps its reason and its tone. -->
+      @if (refusal(); as failure) {
       <ui-notice
-        uiTone="destructive"
+        [uiTone]="failure.refused ? 'destructive' : 'neutral'"
         uiAnnounce="polite"
+        [uiLabel]="failure.line"
         data-testid="admin-team-failed"
       >
-        {{ line }}
+        {{ failure.line }}
         <button
           uiNoticeActions
           type="button"

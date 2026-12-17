@@ -191,6 +191,17 @@
   border-block-end: 1px solid var(--sys-color-separator);
 }
 
+/* THE VERDICT UNDER THE PICTURE (the visit sheet, whose frame is the
+   ladder's first group and its line in view): the same band as the
+   block's caption above, mirrored — inset like the sheet's rows, the
+   picture's hairline over it. It sat flush to the frame's ring, 1px from
+   either edge (handoff probe, 2026-12-17). */
+.staff-frame > lib-staff-time-grid + [data-verdict] {
+  margin: 0;
+  padding: var(--sys-space-tight) var(--sys-space-regular);
+  border-block-start: 1px solid var(--sys-color-separator);
+}
+
 /* THE ONE LINE THAT MUST BE READ takes the destructive INK cut:
    `uiForegroundStyle="destructive"` maps to `--sys-color-destructive`,
    3.12:1 on the dark card, and the `-label` cut (5.78:1 there) is

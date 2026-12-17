@@ -8,7 +8,7 @@ import {
   TranslocoLoader,
   provideTransloco,
 } from '@jsverse/transloco';
-import { BehaviorSubject, NEVER, Observable, of } from 'rxjs';
+import { BehaviorSubject, NEVER, Observable, defer, of } from 'rxjs';
 import {
   APPOINTMENT_READ_PORTS,
   AUTH_SESSION_PORTS,
@@ -144,7 +144,10 @@ class TestTranslationLoader implements TranslocoLoader {
     return of({
       errors: bgCatalogue()['errors'],
       account: {
-        upcoming: { title: 'Предстоящ час' },
+        upcoming: {
+          title: 'Предстоящ час',
+          failed: 'Предстоящият час не се зареди.',
+        },
         sameAgain: (bgCatalogue()['account'] as Translation)['sameAgain'],
       },
       appointments: { status: { confirmed: 'Потвърден' } },
@@ -566,11 +569,49 @@ describe('ClientAccount', () => {
     expect(host.getAttribute('data-upcoming')).toBe('error');
     const upcoming = host.querySelector('[data-testid="account-upcoming"]');
     expect(upcoming?.getAttribute('data-state')).toBe('error');
-    expect(upcoming?.querySelector('[role="alert"]')?.textContent?.trim()).toBe(
-      'Нещо се обърка от наша страна. Опитай пак.',
-    );
+    // The stack's one retry grammar: a neutral notice, its words saying
+    // what did not load, «Опитай пак» beside them.
+    const notice = upcoming?.querySelector('ui-notice');
+    expect(notice?.getAttribute('data-tone')).toBe('neutral');
+    expect(notice?.textContent).toContain('Предстоящият час не се зареди.');
+    expect(
+      notice?.querySelector('[data-testid="account-upcoming-retry"]'),
+    ).not.toBeNull();
     expect(
       host.querySelector('[data-testid="account-upcoming"] ui-empty-state'),
+    ).toBeNull();
+  });
+
+  it('reads the next visit again on «Опитай пак» — a fresh listener, not the failed one', async () => {
+    let listeners = 0;
+    const fixture = await configure(
+      accountStateStub({ accountLoading: false, account: user() }),
+      defer(() =>
+        listeners++ < 1
+          ? of(
+              EcsResult.err(
+                RepositoryError.readFailed('appointments', 'unavailable'),
+              ),
+            )
+          : of(EcsResult.ok([] as readonly Appointment[])),
+      ),
+    );
+    await settle(fixture);
+    const host: HTMLElement = fixture.nativeElement;
+    expect(host.getAttribute('data-upcoming')).toBe('error');
+    const before = listeners;
+
+    host
+      .querySelector<HTMLButtonElement>(
+        '[data-testid="account-upcoming-retry"]',
+      )
+      ?.click();
+    await settle(fixture);
+
+    expect(listeners).toBe(before + 1);
+    expect(host.getAttribute('data-upcoming')).not.toBe('error');
+    expect(
+      host.querySelector('[data-testid="account-upcoming-failed"]'),
     ).toBeNull();
   });
 
@@ -619,10 +660,11 @@ describe('ClientAccount', () => {
     expect(host.getAttribute('data-upcoming')).toBe('error');
     const upcoming = host.querySelector('[data-testid="account-upcoming"]');
     expect(upcoming?.getAttribute('data-state')).toBe('error');
-    // The card's one alert line, whichever read failed.
-    expect(upcoming?.querySelector('[role="alert"]')?.textContent?.trim()).toBe(
-      'Нещо се обърка от наша страна. Опитай пак.',
-    );
+    // The card's one notice, whichever read failed.
+    expect(
+      upcoming?.querySelector('[data-testid="account-upcoming-failed"]')
+        ?.textContent,
+    ).toContain('Предстоящият час не се зареди.');
     expect(host.querySelector('lib-visit-card')).toBeNull();
     expect(
       host.querySelector('[data-testid="account-upcoming-skeleton"]'),

@@ -104,6 +104,10 @@
   );
   background-color: var(--staff-event-tint);
   color: var(--sys-color-foreground);
+  /* The head stands ON A FILL here — the barber's wash — so its quiet
+     lines take the ink made for a fill (the head's knob): the plain
+     secondary read 4.44:1 light and 4.28 dark on the rose. */
+  --staff-event-facts-ink: var(--sys-color-secondary-label-on-fill);
 }
 
 /* ON BLACK, the same block needs more of its tone (owner, 2026-09-09: the
@@ -301,7 +305,14 @@
   );
 
   position: absolute;
-  inset-inline-start: 50%;
+  /* ON THE BLOCK'S OWN LANE: the middle of the lane the block is drawn in,
+     from the same two numbers the block is (`--staff-event-lane` of
+     `--staff-event-lanes`). Centred on the column, a block halved by an
+     overlap had its handles off its own edge, over its neighbour's and on
+     its own «+15 мин» (handoff probe, 2026-12-17). */
+  inset-inline-start: calc(
+    100% / var(--staff-event-lanes, 1) * (var(--staff-event-lane, 0) + 0.5)
+  );
   /* Above the block (3) and its lift (5) both — a handle that disappeared
      under the thing it resizes would be unusable exactly while in use. */
   z-index: 6;
@@ -412,7 +423,10 @@
   );
 
   position: absolute;
-  inset-inline-start: 50%;
+  /* The block's own lane, as the handles. */
+  inset-inline-start: calc(
+    100% / var(--staff-event-lanes, 1) * (var(--staff-event-lane, 0) + 0.5)
+  );
   inset-block-start: calc(
     var(--staff-readout-fraction, 0) * var(--staff-event-extent)
   );

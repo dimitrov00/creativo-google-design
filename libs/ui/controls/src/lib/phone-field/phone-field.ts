@@ -404,10 +404,25 @@ export class UiPhoneField {
           return;
         }
         const draft = phone.formatDraft(external, null);
-        if (draft.country && draft.country !== this.country()) {
-          this.country.set(draft.country);
+        const country = draft.country;
+        if (country && country !== this.country()) {
+          this.country.set(country);
         }
-        this.inputText.set(draft.formatted);
+        // Shown as the field shows what is typed (`formatDraft`'s one
+        // canonical display): the significant number beside the trigger
+        // that already says the dial code. The international text read
+        // «+359» twice — once on the trigger, once in the field — and ran
+        // past a 320 sheet's field (2026-12-17).
+        const code = country ? phone.countryCallingCode(country) : null;
+        const digits = external.replace(/\D/g, '');
+        this.inputText.set(
+          country &&
+            code &&
+            external.trimStart().startsWith('+') &&
+            digits.startsWith(code)
+            ? phone.formatDraft(digits.slice(code.length), country).formatted
+            : draft.formatted,
+        );
       });
     });
   }

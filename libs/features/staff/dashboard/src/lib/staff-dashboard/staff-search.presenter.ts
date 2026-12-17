@@ -1017,6 +1017,7 @@ function matchLinesOf(
         icon: 'contact.phone',
         testId: 'staff-search-line-phone',
         parts: TextMatchSystem.phoneSegments(formatted, run),
+        keep: true,
       });
     }
   }

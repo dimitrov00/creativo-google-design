@@ -386,6 +386,35 @@ describe('UiMap · pins and edge chips', () => {
     expect(chip('Център').hasAttribute('aria-hidden')).toBe(false);
   });
 
+  it('measures the chips from the map one can see: a pin under the sheet is cut off, and its chip stands above the sheet', async () => {
+    const under: UiMapPin = {
+      id: 'under',
+      lat: 250,
+      lng: 200,
+      label: 'Под листа',
+    };
+    TestBed.resetTestingModule();
+    ({ fixture, map } = await build({
+      uiPins: [NEAR, under],
+      uiBottomInsetFraction: 0.5,
+    }));
+    // 300 px tall, the lower half under a sheet: the seen map is 0–150.
+    const chipped = chip('Под листа');
+    expect(chipped.hasAttribute('data-visible')).toBe(true);
+    // Straight down from the seen middle (200, 75), stopped short of the
+    // sheet's edge by the bottom padding: 150 − 56 = 94.
+    expect(chipped.style.transform).toBe(
+      'translate(-50%, -50%) translate(200px, 94px)',
+    );
+    expect(chip('Център').hasAttribute('data-visible')).toBe(false);
+
+    // The sheet lowered: the pin is in sight, and its chip leaves.
+    fixture.componentRef.setInput('uiBottomInsetFraction', 0);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(chip('Под листа').hasAttribute('data-visible')).toBe(false);
+  });
+
   it('hands the keyboard to the pin when the chip it was on goes away', () => {
     chip('Младост').focus();
     expect(document.activeElement).toBe(chip('Младост'));

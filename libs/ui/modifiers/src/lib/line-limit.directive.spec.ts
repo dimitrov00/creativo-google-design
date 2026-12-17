@@ -90,9 +90,11 @@ describe('UiLineLimitDirective', () => {
       .replace(/\/\*[\s\S]*?\*\//g, '')
       .replace(/\s+/g, ' ');
 
-  it('clamps in modifiers.css, the count read from the knob', () => {
+  it('clamps in modifiers.css, the count read from the knob, and wraps inside a box that does not', () => {
+    // `white-space: normal`: a list row's label is `nowrap`, and a limit of
+    // two inherited it and drew one line.
     expect(css()).toContain(
-      '[data-line-limit] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--ui-line-limit); line-clamp: var(--ui-line-limit); overflow: hidden; overflow-wrap: anywhere; }',
+      '[data-line-limit] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--ui-line-limit); line-clamp: var(--ui-line-limit); overflow: hidden; overflow-wrap: anywhere; white-space: normal; }',
     );
   });
 

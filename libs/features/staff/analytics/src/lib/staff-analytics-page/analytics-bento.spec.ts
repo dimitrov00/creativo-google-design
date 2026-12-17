@@ -37,6 +37,18 @@ describe('AnalyticsBento — a square tile’s figure', () => {
     expect(rule).toContain('aspect-ratio: 1;');
   });
 
+  it('stands a ring above its line on a narrow card, the line taking the card’s width with two lines’ room', () => {
+    // At 320px «55% от 239 ч по график» stood a word a line in the 48px
+    // left beside the 52px ring (≙ ViewThatFits: beside, else stacked).
+    const RINGED = `${TILE}:has( .analytics-bento__ring )`;
+    expect(ruleOf(RINGED)).toContain(
+      "grid-template-areas: 'title title' 'value value' '. ring' 'detail detail' 'graph graph';",
+    );
+    const line = ruleOf(`${RINGED} .analytics-bento__detail`);
+    expect(line).toContain('overflow: visible;');
+    expect(line).toContain('min-block-size: 2lh;');
+  });
+
   it('wraps a figure wider than its square, balanced, and never cuts it', () => {
     // «Работно време» drew «43 ч 55 м…»: a 144px figure in a 143px column,
     // ellipsized. A cut figure is a wrong figure; a SwiftUI `Text` with no

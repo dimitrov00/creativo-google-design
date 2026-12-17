@@ -288,7 +288,12 @@
   position: relative;
   inline-size: 100%;
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  /* SEVEN EQUAL SEVENTHS, never wider than the week: a bare `1fr` floors at
+     its day's min-content (the 36px disc plus the button's own 6px a side,
+     48), and at 320px seven 48s overran the 288px week and the days
+     superimposed. A seventh of 288 is 41 — still the whole column under a
+     thumb, the disc inside it. */
+  grid-template-columns: repeat(7, minmax(0, 1fr));
 }
 
 /* ── THE SLIDING MARKER ───────────────────────────────────────────────
@@ -382,12 +387,15 @@
   /* Row 1 explicitly, on its own column: the marker spans that row under
      every button, and a positioned button paints over it. */
   grid-row: 1;
+  min-inline-size: 0;
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 0.125rem;
   padding-block: var(--sys-space-tight);
+  /* The column is the target; the disc centres in it on its own. */
+  padding-inline: 0;
   border: 0;
   background: none;
   cursor: pointer;
