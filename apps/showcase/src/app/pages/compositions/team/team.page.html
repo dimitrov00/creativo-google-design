@@ -812,7 +812,7 @@
                    month. -->
               <ui-date-row
                 uiTestId="composition-team-start"
-                uiLabel="Първи ден"
+                [uiLabel]="samples.say('Първи ден', 'First day')"
                 [uiSelected]="startDay()"
                 [uiToday]="today"
                 [uiLocale]="samples.locale()"
