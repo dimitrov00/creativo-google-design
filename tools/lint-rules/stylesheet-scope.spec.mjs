@@ -3,8 +3,6 @@ import { join } from 'node:path';
 import stylelint from 'stylelint';
 import { APP_STYLESHEETS } from './stylesheet-paths.mjs';
 import {
-  DESIGN_SYSTEM_STAMPED_BY,
-  ICON_INTENT,
   LOOK_STAMPS,
   ROOT,
   STAMPED_BY,
@@ -174,7 +172,7 @@ describe('creativo/ds-sheet-scope', () => {
    */
   it("reports a glyph's intent keyed outside the glyph's own sheet", async () => {
     const row = new Set(['ui-list-row']);
-    expect(DESIGN_SYSTEM_STAMPED_BY['data-name']).toEqual(['ui-icon']);
+    expect(STAMPED_BY['data-name']).toEqual(['ui-icon']);
     for (const selector of [
       ".ui-list-row > [uitrailing] > [data-name='nav.disclosure']",
       ":where(.ui-list-row > [uitrailing])[data-name='nav.disclosure']",
@@ -209,6 +207,36 @@ describe('creativo/ds-sheet-scope', () => {
       await reports(
         'libs/ui/icons/src/lib/icon/icon.css',
         `ui-icon:where([data-name='nav.disclosure']):not(svg) { color: red; }`,
+      ),
+    ).toEqual([]);
+  });
+
+  /*
+   * An `@scope` prelude matches elements as a selector does: its root is
+   * styled itself (`:scope`, a declaration directly inside) and its limit
+   * keys what bounds it, so each is read as a selector of its own.
+   */
+  it('reads an @scope prelude, its root and its limit, as selectors of their own', async () => {
+    const found = await reports(
+      LIST_ROW,
+      `@layer sys-components {
+        @scope (.ui-list-row) to (.ui-list-row__label) { :scope { gap: 0; } }
+        .ui-list-row { @scope (&) { :scope { gap: 0; } } }
+        @scope (.ui-icon) { :scope { color: red; } }
+        @scope (.ui-list-row) to ([data-popover-surface]) { gap: 0; }
+        @scope (li:has(> .ui-list-row)) { :scope { gap: 0; } }
+      }`,
+    );
+    expect(found.map(({ rule }) => rule)).toEqual(
+      Array(3).fill('creativo/ds-sheet-scope'),
+    );
+    expect(
+      found.map(({ text }) => text.split(' reaches ')[1].split(':')[0]),
+    ).toEqual(['.ui-icon', '[data-popover-surface]', 'what stands around it']);
+    expect(
+      await reports(
+        'libs/ui/icons/src/lib/icon/icon.css',
+        `@scope (ui-icon[data-name='nav.disclosure']) { :scope { color: red; } }`,
       ),
     ).toEqual([]);
   });
@@ -350,19 +378,18 @@ describe('creativo/feature-sheet-scope', () => {
   });
 
   /*
-   * `data-name` is `ui-icon`'s intent, and the staff time grid's own word
-   * for which of its column names shows (`full`, `short`, `initial`). A
-   * feature sheet is refused the glyph's intent, a registry key with its
-   * dot (`nav.disclosure`), and any part of a value (`$=`, `*=`, `^=`, `~=`,
-   * `|=`), which reaches every glyph whose key holds it; it keeps the bare
-   * attribute and its own whole names.
+   * `data-name` is `ui-icon`'s stamp, a glyph's registry key
+   * (`nav.disclosure`). Until 2026-12-17 the staff time grid wrote its own
+   * `data-name` on its column names, which left a feature sheet the bare
+   * attribute (every glyph) and its own whole names; its spans say
+   * `data-length` now, and a feature sheet keys `data-name` in no form —
+   * bare, a whole value, any part of one, any case — but on its own host.
    */
-  it("refuses a feature sheet keyed on a glyph's intent, and leaves it its own `data-name`", async () => {
-    expect(STAMPED_BY['data-name']).toBeUndefined();
-    expect(ICON_INTENT.test('nav.disclosure')).toBe(true);
-    expect(ICON_INTENT.test('NAV.disclosure')).toBe(true);
-    expect(ICON_INTENT.test('full')).toBe(false);
+  it("refuses a feature sheet keyed on a glyph's name in any form", async () => {
+    expect(STAMPED_BY['data-name']).toEqual(['ui-icon']);
     for (const selector of [
+      '.staff-grid__column-name > [data-name]',
+      ".staff-grid__column-name > [data-name='full']",
       ".x__row > [data-name='nav.disclosure']",
       ".x__row > [data-name='NAV.disclosure' i]",
       ".x__row [data-name^='nav.']",
@@ -372,14 +399,21 @@ describe('creativo/feature-sheet-scope', () => {
       "[data-name^='nav']",
       "[data-name|='nav']",
       "[data-name$='full']",
+      // What the host holds, and what stands around it, are not its own.
+      ':host(:has([data-name])) .x',
+      ":host-context([data-name='nav.disclosure'])",
     ]) {
       expect(featureReach(selector)).toEqual(['[data-name]']);
     }
+    expect(featureReach('.x__row > [DATA-NAME]')).toEqual(['[DATA-NAME]']);
     for (const selector of [
-      ".staff-grid__column-name > [data-name='full']",
-      '.staff-grid__column-name > [data-name]',
+      ':host([data-name])',
       ":host([data-name='nav.disclosure'])",
       ":host([data-name$='.disclosure'])",
+      ":host(:is([data-name='full'])) .x",
+      // The time grid's own word for which length of a name a span holds.
+      ".staff-grid__column-name > [data-length='full']",
+      '.staff-grid__column-name > [data-length]',
     ]) {
       expect(featureReach(selector)).toEqual([]);
     }
@@ -390,19 +424,55 @@ describe('creativo/feature-sheet-scope', () => {
        [data-name*='disclosure'] { color: red; }
        [data-name^='nav'] { color: red; }
        .bag-line > [data-name='short'] { display: none; }
-       .bag-line > [data-name] { display: none; }`,
+       .bag-line > [data-name] { display: none; }
+       :host([data-name]) .bag-line { display: none; }
+       .bag-line > [data-length='short'] { display: none; }`,
     );
-    expect(found.map(({ rule }) => rule)).toEqual([
-      'creativo/feature-sheet-scope',
-      'creativo/feature-sheet-scope',
-      'creativo/feature-sheet-scope',
-      'creativo/feature-sheet-scope',
-    ]);
+    expect(found.map(({ rule }) => rule)).toEqual(
+      Array(6).fill('creativo/feature-sheet-scope'),
+    );
     expect(found.map(({ text }) => text.split('"')[1])).toEqual([
       ".bag-line > [data-name='nav.disclosure']",
       ".bag-line > [data-name$='.disclosure']",
       "[data-name*='disclosure']",
       "[data-name^='nav']",
+      ".bag-line > [data-name='short']",
+      '.bag-line > [data-name]',
+    ]);
+  });
+
+  /*
+   * Angular's emulated encapsulation scopes the rules inside an `@scope`,
+   * never its prelude: `@scope (.ui-icon) { :scope { … } }` would style
+   * every glyph of the feature's template, and `@scope ([data-name])` every
+   * glyph by its name. The prelude's root and limit are read as selectors
+   * of their own, nested ones resolved, in any case.
+   */
+  it('reads an @scope prelude, its root and its limit, as selectors of their own', async () => {
+    const found = await reports(
+      FEATURE,
+      `@scope ([data-name]) { :scope { color: red; } }
+       @scope (.ui-icon) { :scope { color: red; } }
+       @scope (.bag) to (.ui-list-row__label) { .bag__line { color: red; } }
+       @SCOPE (.bag__x, .bag [DATA-NAME='full']) { color: red; }
+       .bag { @scope ([data-name^='nav']) { :scope { color: red; } } }
+       @media (width > 40rem) { @scope ([data-collapsed]) { color: red; } }
+       @scope (.bag) to (.bag__end) { :scope { color: red; } }
+       @scope (:host([data-name])) { :scope { color: red; } }
+       :host([data-name]) { @scope (&) { :scope { color: red; } } }
+       @scope (.bag[title=')( .ui-icon']) { color: red; }
+       @scope { .bag__y { color: red; } }`,
+    );
+    expect(found.map(({ rule }) => rule)).toEqual(
+      Array(6).fill('creativo/feature-sheet-scope'),
+    );
+    expect(found.map(({ text }) => text.split('"')[1])).toEqual([
+      '[data-name]',
+      '.ui-icon',
+      '.ui-list-row__label',
+      ".bag [DATA-NAME='full']",
+      ".bag [data-name^='nav']",
+      '[data-collapsed]',
     ]);
   });
 
