@@ -257,7 +257,6 @@ const KEYS_OTHER_FEATURES_READ: Readonly<Record<string, readonly string[]>> = {
     'effective.tomorrow',
     'effective.firstOfMonth',
     'effective.pick',
-    'effective.picked',
     'transition.label',
     'transition.grandfather',
     'transition.note',
@@ -585,7 +584,7 @@ describe('the words of revision 3 (client-card-revision-3 §6.1)', () => {
       const keys = Object.entries(KEYS_OTHER_FEATURES_READ).flatMap(
         ([root, tails]) => tails.map((tail) => `${root}.${tail}`),
       );
-      expect(keys).toHaveLength(158);
+      expect(keys).toHaveLength(157);
       expect(
         keys.filter((key) => (sentences.get(key) ?? '').trim() === ''),
       ).toEqual([]);
@@ -1566,10 +1565,8 @@ describe('the gaps K1b fills (lead ruling G1-6)', () => {
       expect(row('1.10', t('admin.rhythm.history.change.onBreak.hold'))).toBe(
         'От 1.10 · пропускът пази броя',
       );
-      expect(t('admin.rhythm.effective.picked', { date: '12.10' })).toBe(
-        'от 12.10',
-      );
-      // Lower case: the row's VALUE; the capsule's «От 1.10» opens a line.
+      // The capsule's «От 1.10» opens a line; the «От» picker words a picked
+      // day with it too.
       expect(t('admin.rhythm.scheduled', { date: '1.10' })).toBe('От 1.10');
       const english = said('en').t;
       expect(
@@ -1580,9 +1577,6 @@ describe('the gaps K1b fills (lead ruling G1-6)', () => {
           }),
         }),
       ).toBe('From 01/09 · interval 6 weeks');
-      expect(english('admin.rhythm.effective.picked', { date: '12/10' })).toBe(
-        'from 12/10',
-      );
     });
 
     it.each(LANGS)(

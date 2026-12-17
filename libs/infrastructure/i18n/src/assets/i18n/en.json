@@ -618,8 +618,7 @@
     "upcoming": {
       "title": "Upcoming appointment",
       "empty": "You have no upcoming appointments.",
-      "none": "You have no bookings yet.",
-      "bookCta": "Book a visit"
+      "none": "You have no bookings yet."
     },
     "sameAgain": {
       "title": "Same again",
@@ -808,7 +807,6 @@
       "directions": "Directions",
       "call": "Call us",
       "explore": "Explore",
-      "exploreLocation": "Explore {{location}}",
       "closeDetails": "Close location details",
       "galleryLabel": "Photos from {{location}}",
       "galleryHeading": "Inside the studio",
@@ -817,7 +815,6 @@
       "book": "Book now",
       "mapAria": "Map of Creativo locations",
       "sheetMapAria": "Map showing {{location}}",
-      "showOnMap": "Show {{location}} on the map",
       "closesAt": "Closes at {{time}}",
       "closesSoon": "Closes soon · {{time}}",
       "opensAt": "Opens at {{time}}",
@@ -3008,8 +3005,7 @@
         "from": "From",
         "tomorrow": "From tomorrow",
         "firstOfMonth": "From the 1st",
-        "pick": "Pick a day",
-        "picked": "from {{date}}"
+        "pick": "Pick a day"
       },
       "transition": {
         "label": "Existing runs",
