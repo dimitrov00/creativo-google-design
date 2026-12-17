@@ -346,13 +346,19 @@ export function discountSummaryVm(
   return { label: `${many(count)} (${amount})`, applied: true };
 }
 
-/** The row's spoken name: «Отстъпка: Няма», «Отстъпка: FIRST10 (2,80 €)» — and the coupon whispered, when one is. */
+/**
+ * The row's spoken name: «Отстъпка: Няма», «Отстъпка: FIRST10 (2,80 €)» —
+ * the row's label and its value as a picker names them (`staff.pickerName`),
+ * then the coupon whispered, when one is, as the next item of the list
+ * (`staff.listMore`): the catalogue holds every word and mark between them.
+ */
 export function discountRowName(
   value: DiscountSummaryVm,
   whisper: string | null,
   words: VisitEditorWords,
 ): string {
-  return `${words.discount}: ${value.label}${whisper ? `, ${whisper}` : ''}`;
+  const name = words.pickerName(words.discount, value.label);
+  return whisper ? words.list([name, whisper]) : name;
 }
 
 /** What the dock's promise is worded from: the kind in force and its field. */

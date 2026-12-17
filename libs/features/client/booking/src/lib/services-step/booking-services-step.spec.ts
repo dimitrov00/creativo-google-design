@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { type Translation, TranslocoService } from '@jsverse/transloco';
@@ -1332,5 +1334,22 @@ describe('BookingServicesStep', () => {
           ?.hasAttribute('data-selected'),
       ).toBe(true);
     });
+  });
+});
+
+describe('the unanswered select’s words', () => {
+  it('ask in the secondary ink for a fill, since they stand on the glass pill', () => {
+    const css = readFileSync(
+      resolve(__dirname, '../chrome/booking-select.css'),
+      'utf8',
+    )
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\s+/g, ' ');
+    const at = css.indexOf('.booking-pick[data-unset] .booking-pick__value {');
+    expect(at).toBeGreaterThan(-1);
+
+    expect(
+      css.slice(css.indexOf('{', at) + 1, css.indexOf('}', at)).trim(),
+    ).toBe('color: var(--sys-color-secondary-label-on-fill);');
   });
 });

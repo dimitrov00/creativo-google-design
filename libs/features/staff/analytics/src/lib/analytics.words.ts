@@ -11,6 +11,7 @@ import { pluralForm } from '@creativo/infrastructure/i18n';
 import {
   type SpanWords,
   type VisitTranslate,
+  listWords,
   spanCopyOf,
 } from '@creativo/features/shared/visits';
 import { AnalyticsTopic } from './analytics.vm';
@@ -179,6 +180,20 @@ export interface AnalyticsWords {
     readonly services: string;
     /** «Записвания по произход» — the origins bar. */
     readonly origins: string;
+    /**
+     * «Оборот: Подстригване 40 %, Брада 60 %» — a chart's title and what it
+     * reads, as one accessible name (`staff.pickerName`, «{{label}}:
+     * {{value}}»).
+     */
+    readonly named: (title: string, reading: string) => string;
+    /** «Подстригване 40 %» — one part read out: its name, then its figure (`staff.reading`). */
+    readonly reading: (label: string, value: string) => string;
+    /**
+     * «Подстригване 40 %, Брада 60 %» — readings said one after another,
+     * joined by the catalogue's list step (`staff.listMore`, «{{list}},
+     * {{item}}»), never by a comma written in code.
+     */
+    readonly list: (items: readonly string[]) => string;
   };
   /** When the chair is busy — the heatmap and its sentence. */
   readonly busy: {
@@ -636,6 +651,10 @@ export function analyticsWordsOf(
       ahead: t('charts.ahead'),
       services: t('charts.services'),
       origins: t('charts.origins'),
+      named: (title, reading) =>
+        translate('staff.pickerName', { label: title, value: reading }),
+      reading: (label, value) => translate('staff.reading', { label, value }),
+      list: (items) => listWords(items, translate),
     },
     busy: {
       title: t('busy.title'),

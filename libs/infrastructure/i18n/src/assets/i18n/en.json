@@ -806,7 +806,6 @@
       "closed": "Closed",
       "hoursLabel": "Opening hours",
       "closedDay": "Closed",
-      "directions": "Directions",
       "call": "Call us",
       "explore": "Explore",
       "closeDetails": "Close location details",
@@ -1253,6 +1252,8 @@
   },
   "staff": {
     "pickerName": "{{label}}: {{value}}",
+    "reading": "{{label}} {{value}}",
+    "listMore": "{{list}}, {{item}}",
     "welcome": {
       "headlineNamed": "{{name}}, you’re on the team",
       "headline": "You’re on the team",

@@ -667,6 +667,26 @@
     </ui-stack>
 
     <ui-sheet-action-bar sheet-overlay [uiVisible]="true">
+      <!-- «Запази го», the sheet's other answer, written first: a control
+           of the bar that is not its primary leads, and what follows the
+           primary would travel with it to the thumb side (the bar's slot
+           contract), so the confirm stays the trailing one. Not the primary,
+           the bar draws it on glass at its size (≙ iOS 26 `.glass`; R13).
+           Once the call leads it leaves the bar: three controls overran it
+           (at 320 «Запази го» stood past the screen's edge, at 390 the call
+           wrapped its two words), and the sheet's ✕, named the same, is the
+           way out. A refusal with no number to dial keeps it: else the bar
+           would hold only the disabled confirm, nothing to press. -->
+      @if (!cancelCallHref()) {
+      <button
+        type="button"
+        uiButton
+        data-testid="appointment-cancel-dismiss"
+        (click)="dismissCancel()"
+      >
+        {{ t('appointments.cancel.dismiss') }}
+      </button>
+      }
       <!-- The window closed while this sheet was open: only the shop can
            cancel now, so the call LEADS, and this sheet covers the visit's
            own call verb, so it brings its own. With no number to dial, the
@@ -699,16 +719,6 @@
         (click)="confirmCancel()"
       >
         {{ t('appointments.cancel.confirm') }}
-      </button>
-      <button
-        type="button"
-        uiButton
-        uiButtonStyle="plain"
-        uiControlSize="small"
-        data-testid="appointment-cancel-dismiss"
-        (click)="dismissCancel()"
-      >
-        {{ t('appointments.cancel.dismiss') }}
       </button>
     </ui-sheet-action-bar>
   </ui-modal-sheet>

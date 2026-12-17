@@ -12,6 +12,9 @@ export * from './lib/day-range';
 // A length of time in words («6 ч 30 мин»): the schedule's day summary and
 // the staff analytics screen.
 export * from './lib/span.words';
+// A run of items joined by the catalogue («А, Б, В»): the visit sheet's
+// discount names and the staff analytics charts' names.
+export * from './lib/list.words';
 export * from './lib/event-head/staff-event-line';
 export * from './lib/event-head/staff-event-head';
 export * from './lib/visit-row/visit-row';

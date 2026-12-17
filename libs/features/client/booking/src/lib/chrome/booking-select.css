@@ -49,7 +49,14 @@
    things you can act on; spending it on "not answered yet" made two
    unanswered questions the loudest thing on the bar (owner ruling
    2026-07-31). A theme token rather than dimmed `currentColor` now that glass
-   is theme-aware — it composites against a known surface, not a photograph. */
+   is theme-aware — it composites against a known surface, not a photograph.
+
+   The secondary ink's rung FOR A FILL (tokens.css), because the words stand
+   on the glass pill's fill and not on a bare ground: the plain secondary ink
+   read 4.14:1 on the dark glass and 2.97:1 on the light glass over a dark
+   photograph, under the 4.5:1 text needs. The fill rung reads 6.66 and 5.0
+   there and stays a step under the answered value's ink (≙ `.secondary` on
+   a glass control, which iOS lifts over the material). */
 .booking-pick[data-unset] .booking-pick__value {
-  color: var(--sys-color-secondary-label);
+  color: var(--sys-color-secondary-label-on-fill);
 }

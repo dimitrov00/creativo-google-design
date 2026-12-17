@@ -146,6 +146,12 @@ export type VisitEditorWords = {
   readonly removeVoucherNamed: (name: string) => string;
   /** «За кого: Георги» — a picker's label and its value, as one name (`staff.pickerName`). */
   readonly pickerName: (label: string, value: string) => string;
+  /**
+   * «Отстъпка: Няма, Има купон: Рожден ден» — words said one after another,
+   * joined by the catalogue's own list step (`staff.listMore`, «{{list}},
+   * {{item}}»), never by a comma written in code.
+   */
+  readonly list: (items: readonly string[]) => string;
   /** «Покажи Център на картата» — the map's edge chip, which shows its shop and picks nothing. */
   readonly showOnMap: (location: string) => string;
 };
@@ -278,6 +284,14 @@ export const PhotoDoor = {
   System: 'SYSTEM',
 } as const;
 export type PhotoDoor = Tag<typeof PhotoDoor>;
+
+/** One of «Добави снимка»'s doors, as its menu draws the command: its glyph and its word. */
+export type PhotoDoorVm = {
+  readonly id: PhotoDoor;
+  readonly label: string;
+  readonly icon: UiIconName;
+  readonly testId: string;
+};
 
 /**
  * The tip section's two tiles that are not amounts — values: external

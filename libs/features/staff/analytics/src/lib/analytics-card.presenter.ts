@@ -377,7 +377,12 @@ function chartOf(
     centreCaption: title,
     centreValue: figure.value,
     centreDetail: figure.ringDetail,
-    label: `${title}: ${segments.map((s) => `${s.label} ${s.valueText}`).join(', ')}`,
+    label: words.charts.named(
+      title,
+      words.charts.list(
+        segments.map((s) => words.charts.reading(s.label, s.valueText)),
+      ),
+    ),
   });
   const line = <V extends number>(
     values: readonly (V | null)[],

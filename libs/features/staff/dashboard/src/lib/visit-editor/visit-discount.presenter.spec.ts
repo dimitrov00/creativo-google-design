@@ -316,6 +316,26 @@ describe('a row’s reading of the bill', () => {
     expect(discountRowName(none, 'Има купон: X', BG.words)).toBe(
       'Отстъпка: Няма, Има купон: X',
     );
+    // The same words from the English table: the label, the value and the
+    // whisper are joined by the catalogue's marks, never by code.
+    const nothing = { label: 'None', applied: false };
+    expect(discountRowName(nothing, null, EN.words)).toBe('Discount: None');
+    expect(
+      discountRowName(
+        { label: 'FIRST10 (€2.80)', applied: true },
+        'Coupon available: X',
+        EN.words,
+      ),
+    ).toBe('Discount: FIRST10 (€2.80), Coupon available: X');
+    // An empty whisper is no whisper.
+    expect(discountRowName(none, '', BG.words)).toBe('Отстъпка: Няма');
+  });
+
+  it('joins a list by the catalogue’s list step, one item at a time', () => {
+    expect(BG.words.list([])).toBe('');
+    expect(BG.words.list(['Иван'])).toBe('Иван');
+    expect(BG.words.list(['Иван', 'Нико', 'Мария'])).toBe('Иван, Нико, Мария');
+    expect(EN.words.list(['Ivan', 'Niko'])).toBe('Ivan, Niko');
   });
 
   it('whispers the held coupon only while nothing is on the bill', () => {

@@ -716,9 +716,24 @@
     display: inline-flex;
   }
 
+  /* The bar's controls stand a compact breath over the tab bar's top edge,
+     and over the home indicator where no tab bar stands (≙ a bar laid with
+     SwiftUI's `.safeAreaInset(edge: .bottom)`: the safe area it stands on
+     is the tab bar's when there is one, the device's when there is not).
+     The inset already holds the home indicator's strip, so the bar's own
+     floor (`max(compact, the safe area)`) gives way to the compact step
+     over it; where no tab bar stands (yet: it loads deferred) the inset is
+     0 and the bar keeps that floor, rather than dropping to a bare compact
+     step over the home indicator. The same form as the visits calendar's
+     «Днес» (`client-appointments.css` `.appointments__anchor`), whose
+     inset is its `inset-block-end`. */
   .staff-bar {
     padding-block-end: calc(
-      var(--cr-tab-bar-inset, 0px) + var(--sys-space-compact)
+      var(--cr-tab-bar-inset, 0px) +
+        max(
+          var(--sys-space-compact),
+          env(safe-area-inset-bottom, 0px) - var(--cr-tab-bar-inset, 0px)
+        )
     );
   }
 

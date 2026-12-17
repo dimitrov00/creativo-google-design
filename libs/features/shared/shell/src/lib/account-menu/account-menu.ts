@@ -2,13 +2,11 @@ import {
   ChangeDetectionStrategy,
   Component,
   inject,
-  input,
   signal,
 } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { UiButton } from '@creativo/ui/button';
 import { UiAvatar } from '@creativo/ui/controls';
-import type { UiControlSize } from '@creativo/ui/environment';
 import { UiLabel } from '@creativo/ui/icons';
 import { SessionIdentityService } from '../identity/session-identity.service';
 import { SiteMenuComponent } from '../menu/site-menu';
@@ -27,7 +25,9 @@ import { SiteMenuComponent } from '../menu/site-menu';
  * 2.5.3). So the button draws none of its chrome (≙ a toolbar item's
  * `.sharedBackgroundVisibility(.hidden)`): its box, target, press and focus
  * ring stay, and its look is its place's — on the schedule's floating bar
- * that is glass, the large rung (R13), with nothing written here to say so.
+ * that is glass, the large rung (R13), with nothing written here or by the
+ * caller to say so: the face takes the button's rung, as SwiftUI's
+ * `.controlSize` flows from the container to what a button holds.
  * The face is an opaque disc (≙ a contact's monogram), so what the bar
  * floats over never shows through it (`account-menu.css`).
  * The menu draws its own ✕ and rises in the top layer (`closeButton`),
@@ -48,7 +48,6 @@ import { SiteMenuComponent } from '../menu/site-menu';
         type="button"
         uiButton
         uiSharedBackgroundVisibility="hidden"
-        [uiControlSize]="size()"
         data-testid="account-menu-trigger"
         [attr.aria-expanded]="open()"
         (click)="present()"
@@ -86,10 +85,6 @@ import { SiteMenuComponent } from '../menu/site-menu';
   host: { class: 'cr-account-menu' },
 })
 export class AccountMenuComponent {
-  /** The face's rung on the 36/44/52 scale, when the caller names one; the
-   *  place's otherwise (a floating bar's is `large`). The face takes the
-   *  button's rung, as SwiftUI's `.controlSize` reaches what a button holds. */
-  readonly size = input<UiControlSize | undefined>(undefined);
   protected readonly identity = inject(SessionIdentityService);
   protected readonly open = signal(false);
   /** Whether the menu has been opened once — it is made on that tap. */

@@ -1861,6 +1861,14 @@ describe('ClientAppointments', () => {
         ) as HTMLButtonElement
       ).disabled,
     ).toBe(true);
+    // With no call to take its place, «Запази го» stays: the bar keeps a
+    // control to press, not only the disabled confirm.
+    const keep = host.querySelector<HTMLButtonElement>(
+      '[data-testid="appointment-cancel-dismiss"]',
+    );
+    expect(keep).not.toBeNull();
+    expect(keep?.disabled).toBe(false);
+    expect(keep?.getAttribute('data-button-style')).toBe('glass');
   });
 
   it('puts the call beside the closed window when the catalogue knows the shop', async () => {
@@ -1935,12 +1943,25 @@ describe('ClientAppointments', () => {
       ) as HTMLButtonElement;
     const call = () =>
       host.querySelector('[data-testid="appointment-cancel-call"]');
-    // Before the refusal: the destructive confirm is the action.
+    const keep = () =>
+      host.querySelector('[data-testid="appointment-cancel-dismiss"]');
+    // Before the refusal: the destructive confirm is the action, «Запази го»
+    // the other answer — a non-primary control of a bar over content, on
+    // glass at the bar's size (R13), from the bar, not written on it.
     expect(confirm().disabled).toBe(false);
     expect(confirm().getAttribute('data-button-style')).toBe(
       'borderedProminent',
     );
     expect(call()).toBeNull();
+    expect(keep()?.getAttribute('data-ui-context')).toBe('floatingBar');
+    expect(keep()?.getAttribute('data-button-style')).toBe('glass');
+    expect(keep()?.getAttribute('data-control-size')).toBe('large');
+    // It leads, so the confirm keeps the bar's trailing edge: what follows
+    // the primary travels with it to the thumb side.
+    expect(
+      (keep()?.compareDocumentPosition(confirm()) ?? 0) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
 
     click(host, 'appointment-cancel-confirm');
     await fixture.whenStable();
@@ -1963,6 +1984,17 @@ describe('ClientAppointments', () => {
     confirm().click();
     await fixture.whenStable();
     expect(calls).toBe(1);
+    // The call takes «Запази го»'s place on the bar (three overran it), and
+    // the sheet's ✕, named the same, is the way out.
+    expect(keep()).toBeNull();
+    const sheet = host.querySelector(
+      '[data-testid="appointment-cancel-sheet"]',
+    );
+    expect(
+      Array.from(sheet?.querySelectorAll('button') ?? []).some(
+        (button) => nameOf(button) === 'appointments.cancel.dismiss',
+      ),
+    ).toBe(true);
   });
 
   it('asks afresh on the next cancel sheet — one visit’s closed window never disables another’s', async () => {
@@ -1985,7 +2017,16 @@ describe('ClientAppointments', () => {
     click(host, 'appointment-cancel-confirm');
     await fixture.whenStable();
     fixture.detectChanges();
-    click(host, 'appointment-cancel-dismiss');
+    // Refused for good, the sheet goes by its ✕.
+    Array.from(
+      host
+        .querySelector('[data-testid="appointment-cancel-sheet"]')
+        ?.querySelectorAll<HTMLButtonElement>('button') ?? [],
+    )
+      .find((button) => nameOf(button) === 'appointments.cancel.dismiss')
+      ?.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
     fixture.detectChanges();
 
     (

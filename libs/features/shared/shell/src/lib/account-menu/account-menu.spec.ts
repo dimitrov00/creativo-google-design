@@ -76,9 +76,7 @@ function ownerIdentity() {
   };
 }
 
-async function render(
-  size?: 'regular' | 'large',
-): Promise<ComponentFixture<AccountMenuComponent>> {
+async function render(): Promise<ComponentFixture<AccountMenuComponent>> {
   TestBed.overrideComponent(AccountMenuComponent, {
     remove: { imports: [SiteMenuComponent] },
     add: { imports: [InertSiteMenu] },
@@ -91,7 +89,6 @@ async function render(
     ],
   }).compileComponents();
   const fixture = TestBed.createComponent(AccountMenuComponent);
-  if (size !== undefined) fixture.componentRef.setInput('size', size);
   fixture.detectChanges();
   await fixture.whenStable();
   fixture.detectChanges();
@@ -214,7 +211,7 @@ describe('AccountMenuComponent', () => {
    * the avatar's documented ground knob in the page's background.
    */
   it('lays the face on an opaque ground, so what the bar floats over never shows through it', async () => {
-    const fixture = await render('large');
+    const fixture = await render();
     const face = triggerOf(fixture).querySelector('ui-avatar');
     expect(face?.classList.contains('cr-account-menu__face')).toBe(true);
 
@@ -226,15 +223,5 @@ describe('AccountMenuComponent', () => {
     );
     // Nothing else in the sheet sets it: the menu's own avatar keeps its film.
     expect(css.match(/--ui-avatar-ground/g)).toHaveLength(1);
-  });
-
-  it('takes its bar’s rung on the 36/44/52 scale', async () => {
-    const fixture = await render('large');
-    const trigger = triggerOf(fixture);
-
-    expect(trigger.getAttribute('data-control-size')).toBe('large');
-    expect(
-      trigger.querySelector('ui-avatar')?.getAttribute('data-control-size'),
-    ).toBe('large');
   });
 });

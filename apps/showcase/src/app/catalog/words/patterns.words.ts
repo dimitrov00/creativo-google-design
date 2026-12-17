@@ -56,8 +56,8 @@ export const PATTERNS_WORDS: readonly WordPair[] = [
     'Ada Lovelace, Grace Hopper and Edsger Dijkstra',
   ],
 
-  // Icon: «Directions», as the product says it, reads the quick actions'
-  // pair below («Навигация»); a pair of its own would name it twice.
+  // Icon: «Directions», as the product says it, reads the directions pair
+  // below («Упътвания», R32); a pair of its own would name it twice.
 
   // Async image
   ['Интериор на салона', 'Salon interior'],
@@ -378,6 +378,13 @@ export const PATTERNS_WORDS: readonly WordPair[] = [
   ],
   ['Премести', 'Reschedule'],
   ['Премести часа', 'Reschedule the appointment'],
+  // «Directions» is «Упътвания» everywhere in the product (R32: the maps
+  // apps' Bulgarian word). The quick actions demo still writes the old
+  // «Навигация» (quick-actions.page.ts, which no words file owns): its
+  // pairs stay, second, so its English page keeps its English until it
+  // says «Упътвания» — then they go, with their homonyms.
+  ['Упътвания', 'Directions'],
+  ['Упътвания до салона', 'Directions to the shop'],
   ['Навигация', 'Directions'],
   ['Навигация до салона', 'Directions to the shop'],
   ['Обади се на салона', 'Call the shop'],

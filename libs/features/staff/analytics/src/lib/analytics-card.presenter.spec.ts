@@ -178,6 +178,27 @@ describe('analyticsCardVm — a card’s own screen (staff-analytics-v3)', () =>
     expect(chart.centreDetail).toBe('Този месец');
   });
 
+  /*
+   * The ring's accessible name: its title, then each segment read out, from
+   * the catalogue's own marks (`staff.pickerName`, `staff.reading`,
+   * `staff.listMore`) — the same words the code once glued with «: » and
+   * «, ».
+   */
+  it('names the ring by its title and its readings, in either language', () => {
+    const nameOf = (lang: 'bg' | 'en') => {
+      const chart = analyticsCardVm(
+        inputOf(AnalyticsCard.Takings, { view: AnalyticsChartView.Ring }, lang),
+      ).chart;
+      if (chart?.chartView !== 'RING') throw new Error('not a ring');
+      return chart.label;
+    };
+    expect(nameOf('bg')).toBe(
+      `Оборот: Подстригване ${nbsp('28,00 €')}, Брада ${nbsp('17,50 €')}`,
+    );
+    // The shop's own names stay as the shop wrote them.
+    expect(nameOf('en')).toBe('Takings: Подстригване €28.00, Брада €17.50');
+  });
+
   it('the range row: the chips in words, 1М on the month, none on a day; «…» pressed on the sheet’s range', () => {
     const month = analyticsCardVm(inputOf(AnalyticsCard.Takings)).ranges;
     expect(month.segments.map((s) => s.label)).toEqual([

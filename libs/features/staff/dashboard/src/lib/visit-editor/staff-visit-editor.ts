@@ -175,6 +175,8 @@ import {
   UiDisclosureGroup,
   UiListGroup,
   UiListRow,
+  UiMenu,
+  UiMenuItem,
   UiMenuTrigger,
   UiSheetActionBar,
   UiSheetHeadline,
@@ -263,6 +265,8 @@ const TRACK_DAY_END: TrackMinute = TrackMinute.ofProven(DAY_MINUTES);
     UiDisclosureGroup,
     UiListGroup,
     UiListRow,
+    UiMenu,
+    UiMenuItem,
     UiMenuTrigger,
     UiPhoneField,
     UiSheetActionBar,
@@ -1838,15 +1842,11 @@ export class StaffVisitEditor {
   protected photoChairRow(photo: VisitEditorPhoto) {
     return this.photos.photoChairRow(photo);
   }
-  protected photoClientFace(photo: VisitEditorPhoto): string | null {
-    return this.photos.photoClientFace(photo);
-  }
+  protected readonly photoClientFace = this.photos.photoClientFace;
   protected readonly photoMenuOpen = this.photos.photoMenuOpen;
   protected readonly photoDoors = this.photos.photoDoors;
   protected readonly PhotoDoor = PhotoDoor;
-  protected openPhotoDoor(id: string): void {
-    this.photos.openPhotoDoor(id);
-  }
+  protected readonly openPhotoDoor = this.photos.openPhotoDoor;
   protected readonly cameraState = this.photos.cameraState;
   protected readonly shutterBusy = this.photos.shutterBusy;
   protected shoot(): Promise<void> {
