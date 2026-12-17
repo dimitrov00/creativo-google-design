@@ -289,6 +289,29 @@ describe('ui-label · titleOnly', () => {
  * `HStack(alignment: .firstTextBaseline)`): the glyph stays on the title's
  * first line, said on the label, never by a place.
  */
+/*
+ * A TITLE THAT CANNOT FIT (≙ Text's tail truncation): its words end in «…»
+ * on their own box, the inline axis alone, never on a title kept for a
+ * reader only.
+ */
+describe('ui-label · a title that cannot fit', () => {
+  const css = readFileSync(resolve(__dirname, 'label.css'), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\s+/g, ' ');
+
+  it('cuts the shown title at its tail, on the inline axis, with no scroll container', () => {
+    expect(css).toContain(
+      '.ui-label__title:not([data-visually-hidden]) { overflow-x: clip; text-overflow: ellipsis; }',
+    );
+    // `clip`, never `hidden`: a hidden box is a scroll container, which
+    // would end the first-baseline seat's line and cut an accent above a
+    // capital on the block axis.
+    expect(css).not.toMatch(
+      /\.ui-label__title[^{]*\{[^}]*overflow(?:-x)?: hidden/,
+    );
+  });
+});
+
 describe('ui-label · uiAlignment', () => {
   const css = readFileSync(resolve(__dirname, 'label.css'), 'utf8')
     .replace(/\/\*[\s\S]*?\*\//g, '')

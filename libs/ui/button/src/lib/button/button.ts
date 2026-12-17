@@ -181,6 +181,7 @@ export type UiButtonSharedBackground = 'automatic' | 'hidden';
  * @uiSlot default The label: a short verb phrase, with a `ui-icon` before it when a glyph helps, or a `ui-label` whose glyph shows alone where the button stands in a bar. Left empty on a `close` or `confirm` button, the role's standard label: its glyph, and the app's word for it as the name. On a `span[uiButton]` in a `<label>`, the `<input type="file">` it opens comes first (the file picker).
  * @uiSlot [uiTrailing] An accessory glyph after the words (a disclosure ›, a pop-up ⌃⌄, an external link ↗); in a section header the button takes no trailing padding after it, so its ink ends on the column's edge (its bounds hug its ink, as an SF Symbol's do).
  * @uiState data-icon-only Its label shows the glyph alone: the square glyph box at the size tier.
+ * @uiState data-label-title Its `ui-label` shows its title: one line unless `uiMultiline`, cut with «…» when squeezed, the glyph whole.
  * @uiState data-shared-background `hidden`: the button draws none of its chrome in any state (`uiSharedBackgroundVisibility`).
  * @uiCssVar --ui-button-radius The corner radius, in place of the shape's own (the capsule's, or the large rounded rectangle's). A context block sets it; an alert's answers are square cells.
  * @uiCssVar --ui-button-corner-shape The corner shape, in place of the shape's own (round for the capsule, the house squircle otherwise), set with `--ui-button-radius` where corners mix the two: a toolbar group's round ends and squircle seams. One to four values, as `corner-shape` takes them.
@@ -267,6 +268,7 @@ export type UiButtonSharedBackground = 'automatic' | 'hidden';
     '[attr.data-state]': 'uiLoading() ? "loading" : null',
     '[attr.data-on-media]': "look().onMedia ? '' : null",
     '[attr.data-icon-only]': "iconOnly() ? '' : null",
+    '[attr.data-label-title]': "labelTitle() ? '' : null",
     '[attr.data-multiline]': "uiMultiline() ? '' : null",
     '[attr.data-selected]': "uiSelected() ? '' : null",
     '[attr.data-dot-badge]': "uiDotBadge() ? '' : null",
@@ -353,6 +355,13 @@ export class UiButton {
   protected readonly iconOnly = computed(
     () => (this.label() ?? this.standardLabel())?.labelStyle() === 'iconOnly',
   );
+
+  /** Its `ui-label` shows its title: one line, which a squeeze cuts at its
+   *  tail (unless `uiMultiline`), as a `Label` in a `Button` is. */
+  protected readonly labelTitle = computed(() => {
+    const label = this.label() ?? this.standardLabel();
+    return label !== undefined && label.labelStyle() !== 'iconOnly';
+  });
 
   /** The glyph its role gives a label that names none: the ✕ of `close`,
    *  the ✓ of `confirm`; null for the other roles. */

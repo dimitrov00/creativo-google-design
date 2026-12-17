@@ -748,6 +748,92 @@ describe('the button’s sheets · bordered', () => {
  * with the primary pair as their fallbacks, at rest and in the hover and
  * press mixes; the button never sets them.
  */
+/*
+ * A LABEL'S TITLE IS ONE LINE (≙ a `Label` in a `Button`, its title cut at
+ * the tail when squeezed): a button whose `ui-label` shows its title stamps
+ * it, keeps it on one line unless `uiMultiline`, and may give way down to
+ * its glyph and padding; bare words and an icon-only label are untouched.
+ */
+@Component({
+  imports: [UiButton, UiLabel],
+  template: `<button uiButton id="titled" [uiMultiline]="multiline()">
+      <ui-label uiIcon="sheet.close">Затвори</ui-label>
+    </button>
+    <button uiButton id="glyph">
+      <ui-label uiIcon="sheet.close" uiLabelStyle="iconOnly">Затвори</ui-label>
+    </button>
+    <button uiButton id="bare">Затвори</button>
+    <button uiButton id="role" uiRole="close"></button>`,
+})
+class LabelTitleHostComponent {
+  readonly multiline = signal(false);
+}
+
+describe('UiButton · a label’s title', () => {
+  const css = buttonStyles()
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\s+/g, ' ')
+    .replace(/\(\s/g, '(')
+    .replace(/\s\)/g, ')');
+
+  function rule(selector: string): string {
+    const start = css.indexOf(`${selector} {`);
+    if (start < 0) throw new Error(`no rule «${selector}»`);
+    return css.slice(css.indexOf('{', start) + 1, css.indexOf('}', start));
+  }
+
+  function render() {
+    const fixture = TestBed.createComponent(LabelTitleHostComponent);
+    fixture.detectChanges();
+    const at = (id: string): HTMLElement =>
+      fixture.nativeElement.querySelector(`#${id}`);
+    return { fixture, at };
+  }
+
+  it('stamps data-label-title only where its label shows a title', () => {
+    const { at } = render();
+    expect(at('titled').getAttribute('data-label-title')).toBe('');
+    expect(at('role').getAttribute('data-label-title')).toBe('');
+    expect(at('glyph').hasAttribute('data-label-title')).toBe(false);
+    expect(at('bare').hasAttribute('data-label-title')).toBe(false);
+  });
+
+  it('keeps the stamp beside uiMultiline, which the sheet reads to let the title wrap', () => {
+    const { fixture, at } = render();
+    fixture.componentInstance.multiline.set(true);
+    fixture.detectChanges();
+    expect(at('titled').getAttribute('data-label-title')).toBe('');
+    expect(at('titled').getAttribute('data-multiline')).toBe('');
+  });
+
+  it('holds the title on one line, its least width the glyph and its size’s padding', () => {
+    const TITLED = '.ui-button[data-label-title]';
+    expect(rule(`${TITLED}:not([data-multiline])`)).toBe(
+      ' white-space: nowrap; min-inline-size: calc(var(--ui-icon-size, 1em) + 2 * var(--ui-button-padding-inline, var(--sys-space-regular))); max-inline-size: 100%; ',
+    );
+    expect(
+      rule(`${TITLED}[data-control-size='small']:not([data-multiline])`),
+    ).toContain('var(--ui-button-padding-inline, var(--sys-space-compact))');
+    expect(
+      rule(`${TITLED}[data-control-size='large']:not([data-multiline])`),
+    ).toContain(
+      'var(--ui-button-padding-inline, var(--sys-space-comfortable))',
+    );
+  });
+
+  it('keys the cut on its own stamp, never on its place', () => {
+    const titled = [
+      ...css.matchAll(/([^{}]+)\{[^{}]*white-space: nowrap[^{}]*\}/g),
+    ]
+      .map(([, selector]) => (selector as string).trim())
+      .filter((selector) => selector.includes('data-label-title'));
+    expect(titled).toEqual([
+      '.ui-button[data-label-title]:not([data-multiline])',
+    ]);
+    expect(css).not.toMatch(/data-label-title[^{]*data-ui-context/);
+  });
+});
+
 describe('button.css · the prominent knobs', () => {
   const css = readFileSync(resolve(__dirname, 'button.css'), 'utf8')
     .replace(/\/\*[\s\S]*?\*\//g, '')

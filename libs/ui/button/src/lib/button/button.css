@@ -500,6 +500,43 @@
     padding-block: var(--sys-space-compact);
   }
 
+  /* A LABEL'S TITLE IS ONE LINE (≙ a `Label` in a `Button`, its title cut
+     at the tail when the button is squeezed; R27 made it the bar
+     primary's rule, and it is every button's): a button whose `ui-label`
+     shows its title keeps it on one line unless it is `uiMultiline`, and
+     what squeezes it (a row short of room, a column narrower than its
+     words) ends the title in «…» (the label's own cut, label.css) while
+     its glyph keeps its size. So its least width is its glyph and its
+     padding (its size's padding, the same fallbacks as above), which a
+     row may squeeze it to, and it never stands wider than what holds it.
+     Bare words keep their wrap (R27): only words in a box of their own can
+     be cut. Keyed on the button's own stamp, never on its place: the cut
+     is the label's, wherever the button stands. */
+  .ui-button[data-label-title]:not([data-multiline]) {
+    white-space: nowrap;
+    min-inline-size: calc(
+      var(--ui-icon-size, 1em) + 2 *
+        var(--ui-button-padding-inline, var(--sys-space-regular))
+    );
+    max-inline-size: 100%;
+  }
+  .ui-button[data-label-title][data-control-size='small']:not(
+      [data-multiline]
+    ) {
+    min-inline-size: calc(
+      var(--ui-icon-size, 1em) + 2 *
+        var(--ui-button-padding-inline, var(--sys-space-compact))
+    );
+  }
+  .ui-button[data-label-title][data-control-size='large']:not(
+      [data-multiline]
+    ) {
+    min-inline-size: calc(
+      var(--ui-icon-size, 1em) + 2 *
+        var(--ui-button-padding-inline, var(--sys-space-comfortable))
+    );
+  }
+
   .ui-button:active:not(:disabled) {
     transform: scale(var(--sys-press-scale-control));
   }
