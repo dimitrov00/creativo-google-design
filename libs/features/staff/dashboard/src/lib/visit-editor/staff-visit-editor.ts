@@ -1710,7 +1710,6 @@ export class StaffVisitEditor {
   protected setTip(cents: PriceCents | null): void {
     this.billing.setTip(cents);
   }
-  protected readonly tipRowName = this.billing.tipRowName;
   protected readonly tipCustomCents = this.billing.tipCustomCents;
   protected setTipFromEntry(minor: number | null): void {
     this.billing.setTipFromEntry(minor);
@@ -1720,7 +1719,6 @@ export class StaffVisitEditor {
   protected readonly multiShop = this.billing.multiShop;
   protected readonly shop = this.billing.shop;
   protected readonly shopReadout = this.billing.shopReadout;
-  protected readonly shopRowName = this.billing.shopRowName;
   protected readonly shopView = this.billing.shopView;
   protected readonly ShopView = ShopView;
   protected readonly shopViews = this.billing.shopViews;

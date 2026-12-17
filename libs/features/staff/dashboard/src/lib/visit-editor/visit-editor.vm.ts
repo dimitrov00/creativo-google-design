@@ -68,7 +68,6 @@ export type VisitEditorWords = {
   /* The rows' own words. */
   readonly duration: string;
   readonly end: string;
-  readonly shop: string;
   readonly shopList: string;
   readonly shopMap: string;
   readonly shopUnknown: string;
@@ -109,7 +108,6 @@ export type VisitEditorWords = {
   readonly removeDiscount: string;
   readonly removeVoucher: string;
   /* The tip. */
-  readonly tip: string;
   readonly tipNone: string;
   readonly tipPageAmount: string;
   /* The names assistive tech hears for a control. */

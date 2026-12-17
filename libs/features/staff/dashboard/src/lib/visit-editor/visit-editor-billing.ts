@@ -57,15 +57,10 @@ import {
   promoOfferVm,
   tipPresetsVm,
   tipReadoutOf,
-  tipRowName,
   tipTilesVm,
   voucherLineVm,
 } from './visit-discount.presenter';
-import {
-  shopReadoutOf,
-  shopRowName,
-  shopViews,
-} from './visit-editor.presenter';
+import { shopReadoutOf, shopViews } from './visit-editor.presenter';
 import {
   type DiscountApplyVm,
   DiscountCodeState,
@@ -225,7 +220,6 @@ export function createVisitEditorBilling(deps: VisitEditorBillingDeps) {
   const tipTiles = computed(() => tipTilesVm(tipPresets(), deps.words()));
   const tipCustomShown = computed(() => tipTileId() === TipTile.Other);
   const tipReadout = computed(() => tipReadoutOf(tipCents(), deps.wording()));
-  const tipRowNameVm = computed(() => tipRowName(tipReadout(), deps.words()));
   const tipCustomCents = computed<PriceCents | null>(() =>
     tipIsCustom() ? tipCents() : null,
   );
@@ -284,9 +278,6 @@ export function createVisitEditorBilling(deps: VisitEditorBillingDeps) {
     return deps.uiShops().find((entry) => entry.id === id) ?? null;
   });
   const shopReadout = computed(() => shopReadoutOf(shop(), deps.words()));
-  const shopRowNameVm = computed(() =>
-    shopRowName(shopReadout(), deps.words()),
-  );
   const shopView = signal<ShopView>(ShopView.Map);
   const shopViewsVm = computed(() => shopViews(deps.words()));
   function setShopView(id: string): void {
@@ -924,7 +915,6 @@ export function createVisitEditorBilling(deps: VisitEditorBillingDeps) {
     foldTip,
     pickTip,
     setTip,
-    tipRowName: tipRowNameVm,
     tipCustomCents,
     setTipFromEntry,
     shopOpen,
@@ -932,7 +922,6 @@ export function createVisitEditorBilling(deps: VisitEditorBillingDeps) {
     multiShop,
     shop,
     shopReadout,
-    shopRowName: shopRowNameVm,
     shopView,
     shopViews: shopViewsVm,
     setShopView,

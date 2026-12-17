@@ -580,11 +580,6 @@ export function tipReadoutOf(
     : moneyLabel(tipCents, wording);
 }
 
-/** The tip row's spoken name: «Бакшиш: 2,00 €», «Бакшиш: Без». */
-export function tipRowName(readout: string, words: VisitEditorWords): string {
-  return `${words.tip}: ${readout}`;
-}
-
 /** The two gates on the «Вид» pop-up — the shop has live codes; this role handles money (D-2.2, D-2.6). */
 export type DiscountKindGates = {
   readonly hasPromos: boolean;

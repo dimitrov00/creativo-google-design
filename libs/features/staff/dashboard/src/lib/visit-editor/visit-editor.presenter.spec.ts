@@ -36,7 +36,6 @@ import {
   servicePeopleVm,
   sheetTitleOf,
   shopReadoutOf,
-  shopRowName,
   shopViews,
   timingOptions,
   visitExitsVm,
@@ -129,8 +128,6 @@ describe('the «Салон» row', () => {
     } as Parameters<typeof shopReadoutOf>[0];
     expect(shopReadoutOf(shop, BG)).toBe('Център');
     expect(shopReadoutOf(null, EN)).toBe('—');
-    expect(shopRowName('Център', BG)).toBe('Салон: Център');
-    expect(shopRowName('Center', EN)).toBe('Shop: Center');
   });
 });
 
