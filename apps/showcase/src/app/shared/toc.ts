@@ -68,3 +68,31 @@ export function anchorOf(title: string): string {
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
 }
+
+/** The room kept around a link that a list is scrolled to. */
+const IN_VIEW_MARGIN = 24;
+
+/**
+ * Where a list that scrolls in its own box (the page's «On this page»
+ * rail, the site's navigation) scrolls to so the link of where the reader
+ * is stands inside it, with room to spare: from the box and the link (both
+ * in the window's coordinates) and the box's `scrollTop` now. A link the
+ * box shows from its head brings the head back; one further down that is
+ * already in view leaves the box where it is; one out of view is scrolled
+ * to by the least. Only the box scrolls, never the page around it.
+ */
+export function keptInView(
+  box: { readonly top: number; readonly bottom: number },
+  link: { readonly top: number; readonly bottom: number },
+  scrollTop: number,
+): number {
+  const fromHead = link.bottom - box.top + scrollTop;
+  if (fromHead <= box.bottom - box.top - IN_VIEW_MARGIN) return 0;
+  if (link.top < box.top + IN_VIEW_MARGIN) {
+    return Math.max(0, scrollTop - (box.top + IN_VIEW_MARGIN - link.top));
+  }
+  if (link.bottom > box.bottom - IN_VIEW_MARGIN) {
+    return scrollTop + (link.bottom - (box.bottom - IN_VIEW_MARGIN));
+  }
+  return scrollTop;
+}

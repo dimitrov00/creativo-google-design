@@ -2,8 +2,8 @@
   display: block;
 }
 
-/* Demo-prop chrome only: fixed sample widths so tone/padding differences
-   compare like-for-like across the row. A figure centres its words; a card's
+/* Demo-prop chrome only: fixed sample widths so tone differences compare
+   like-for-like across the row. A figure centres its words; a card's
    own copy stays on the leading edge. */
 .card__demo {
   inline-size: 240px;
@@ -15,12 +15,13 @@
   --sc-figure-min: 240px;
 }
 
-.card__figures--narrow {
-  --sc-figure-min: 160px;
-}
-
-.card__demo-narrow {
-  inline-size: 160px;
+/* The padding rungs: the content keeps one size and the rung grows the
+   card around it, as `.padding(_:)` grows a SwiftUI view around its own.
+   A fixed 160px card squeezed the content instead, until «съдържание»
+   broke in two under `spacious`. A column holds the widest, `spacious`:
+   2 × 48 around «съдържание», 180px. */
+.card__figures--padding {
+  --sc-figure-min: 12rem;
 }
 
 /* The grouped-background container the `elevated` tone is designed for. */

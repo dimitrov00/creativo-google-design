@@ -16,7 +16,6 @@
 }
 .sc-api__table {
   inline-size: 100%;
-  min-inline-size: 52rem;
   border-collapse: collapse;
   font: var(--sys-font-callout);
   font-variant-numeric: tabular-nums;
@@ -56,10 +55,43 @@ code {
   margin-inline-start: var(--sys-space-compact);
   vertical-align: middle;
 }
-/* A type reads whole: the table scrolls before a name is broken. */
+
+/* THE API TABLE FITS ITS COLUMN (`sc-api-table`). Its four columns of code
+   and prose once asked for 52rem in a 46rem column, so «What it does» stood
+   past the box's edge on every page, and a long type
+   (`Exclude<UiSheetPresentationSizing, 'fitted'>`) pushed it out whole.
+   Now the code wraps where it may break (`codeBreaks`: after `<`, `,`,
+   `|`, inside a long word at its humps) and the columns share the row:
+   the description keeps its 16rem, a name keeps 10rem, so a short one
+   never breaks, and the table scrolls inside its box only where even the
+   broken code cannot fit. */
+.sc-api__table--api tbody th {
+  min-inline-size: 10rem;
+  white-space: normal;
+}
+
+/* The description takes the row's room left after the code, never less
+   than its 16rem. Its words could fill any width, and a table shares its
+   room out by what each column could fill: the description took nearly all
+   of it, and the code beside it broke on every line. Measured as empty,
+   it asks for its 16rem only, and a name or a type reads whole where the
+   row has room for it. */
+.sc-api__table--api .sc-api__doc > sc-inline {
+  display: block;
+  contain: inline-size;
+}
+
+/* What kind of member it is, under its name: in a column this narrow a
+   badge beside the name dropped under it anyway, a step in from the edge. */
+.sc-api__kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-block-start: 0.25rem;
+}
+
 .sc-api__type {
   color: var(--sys-color-foreground);
-  white-space: nowrap;
 }
 .sc-api__values {
   display: block;
@@ -75,8 +107,9 @@ code {
   color: var(--sys-color-secondary-label);
 }
 
-/* Two to four columns: the table takes its content's width and
-   scrolls later than the six-column API table does. */
+/* A reference table (`sc-reference-table`): two to four columns that
+   take their content's width, a name and a value whole, and scroll in
+   their box when they need more than the column has. */
 .sc-api__table--fitted {
   min-inline-size: 36rem;
 }

@@ -2,6 +2,8 @@ import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  type ElementRef,
+  afterRenderEffect,
   computed,
   inject,
   output,
@@ -20,6 +22,7 @@ import {
   chapterPath,
 } from '@showcase/catalog/catalog';
 import { ElementDocs } from '@showcase/catalog/element-docs.service';
+import { keptInView } from '@showcase/shared/toc';
 import { filter } from 'rxjs';
 import { JOURNEYS, journeyPath } from '../screens/journeys';
 import { SCREEN_AREAS, screenPath, screensIn } from '../screens/screens';
@@ -188,6 +191,7 @@ export class ScSidebar {
 
   protected readonly query = signal('');
   private readonly field = viewChild.required(UiSearchField);
+  private readonly nav = viewChild.required<ElementRef<HTMLElement>>('nav');
 
   private readonly docs = inject(ElementDocs);
   private readonly router = inject(Router);
@@ -224,6 +228,22 @@ export class ScSidebar {
   });
 
   constructor() {
+    // The tree scrolls in its own box, which is shorter than the tree in
+    // most windows: the page being read is kept in that box, so a page
+    // opened from an address (Medal, deep in Components) is not marked
+    // under the fold.
+    afterRenderEffect(() => {
+      this.current();
+      const nav = this.nav().nativeElement;
+      const row = nav.querySelector('[data-current]');
+      if (row === null) return;
+      const to = keptInView(
+        nav.getBoundingClientRect(),
+        row.getBoundingClientRect(),
+        nav.scrollTop,
+      );
+      if (to !== nav.scrollTop) nav.scrollTop = to;
+    });
     this.router.events
       .pipe(
         filter((event) => event instanceof NavigationEnd),
