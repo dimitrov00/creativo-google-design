@@ -87,12 +87,16 @@ export class MapPage {
 
   protected readonly shops = SHOPS;
 
-  /** Every shop as a pin: its label is the name a row prints. */
+  /**
+   * Every shop as a pin: its label is the name a row prints, and its edge
+   * chip's says what the chip does.
+   */
   protected readonly pins: readonly UiMapPin[] = SHOPS.map((shop) => ({
     id: shop.id,
     lat: shop.lat,
     lng: shop.lng,
     label: shop.name,
+    indicatorLabel: `Show ${shop.name} on the map`,
   }));
 
   /** A picture of one place: the first shop, alone, its pin no control. */
@@ -120,7 +124,7 @@ export class MapPage {
     },
     {
       keys: ['Space', 'Return'],
-      does: 'Press the focused pin: its id is reported through uiPinSelect, and the chosen pin brings the camera back. Press a chip: the camera brings its pin into view.',
+      does: 'Press the focused pin: its id is reported through uiPinSelect, and the chosen pin brings the camera back. Press a chip, named by its indicatorLabel: the camera brings its pin into view.',
     },
   ];
 
@@ -142,5 +146,14 @@ export class MapPage {
   /** A pin or a row picks its shop; the chosen one, picked again, clears it. */
   protected choose(id: string): void {
     this.chosen.set(this.chosen() === id ? null : id);
+  }
+
+  /**
+   * A row of the covered map picks its shop. The chosen shop's row sets
+   * nothing new, so it asks the map to bring the shop back (`reveal`).
+   */
+  protected pickCovered(map: UiMap, id: string): void {
+    if (this.sheetChosen() === id) map.reveal(id);
+    else this.sheetChosen.set(id);
   }
 }

@@ -25,6 +25,13 @@
         already made opens on it, with no flight. A tap on the chosen pin after
         a pan brings the camera back to it.
       </sc-practice>
+      <sc-practice scLead="Bring the chosen place back from your own controls.">
+        A row beside the map that opens the place already chosen sets no new
+        choice, so nothing moves by itself. Call <code>reveal(pinId)</code>, as
+        setting <code>position</code> to <code>.item</code> of the place again
+        would: the camera goes back to it and the choice stays. A new choice
+        needs no call.
+      </sc-practice>
       <sc-practice scLead="Clear the selection to show every pin.">
         Selecting a pin flies in to it, and clearing the selection pulls back
         out to frame them all. Choosing none of them is a statement about the
@@ -50,7 +57,10 @@
         each pin the viewport has cut off, on the bearing of its pin. A tap on
         one moves the camera to its pin and chooses nothing, as
         <code>MapUserLocationButton</code> moves the camera and leaves the
-        selection alone. Choosing stays the pin's.
+        selection alone. Choosing stays the pin's. So name the chip for what it
+        does with the pin's <code>indicatorLabel</code>, «Show Creativo · Center
+        on the map». The chip of the chosen place wears the accent fill, and a
+        screen reader hears it as <code>aria-current</code>.
       </sc-practice>
       <sc-practice scLead="Draw a picture when there is nothing to choose.">
         A place card's map of the one place it is about has no choice to make.
@@ -69,7 +79,8 @@
       <sc-practice scLead="Give every pin a label.">
         A pin's <code>label</code> is announced on its button, or on its image
         when the pins are pictures. The accent fill is for the eye, and a screen
-        reader hears the same choice as <code>aria-pressed</code>.
+        reader hears the same choice as <code>aria-pressed</code>. Without an
+        <code>indicatorLabel</code> its chip says the label too.
       </sc-practice>
       <sc-practice scLead="Bind the basemap to the theme.">
         <code>uiColorScheme</code> picks one of two basemaps, a light one and a
@@ -139,11 +150,13 @@
       <code>uiBottomInsetFraction</code> says how much of the map the sheet
       covers, so the pins are framed, and a chosen one is centred, in the part
       that shows. However tall the sheet, the map keeps half its height to frame
-      into. The first row clears the choice.
+      into. The first row clears the choice. Pan away, and the chosen shop's row
+      brings it back through <code>reveal</code>.
     </ng-container>
     <ui-stack uiSpacing="regular" uiAlignment="stretch" class="map__column">
       <div class="map__pane" [style.--map-covered]="covered">
         <ui-map
+          #coveredMap
           [uiPins]="pins"
           [uiSelectedPinId]="sheetChosen()"
           [uiColorScheme]="scheme()"
@@ -173,7 +186,7 @@
               [uiInteractive]="true"
               [uiSelected]="sheetChosen() === shop.id"
               [attr.aria-pressed]="sheetChosen() === shop.id"
-              (click)="sheetChosen.set(shop.id)"
+              (click)="pickCovered(coveredMap, shop.id)"
             >
               <ui-icon uiLeading uiName="location.pin" />
               {{ shop.name }}
@@ -224,9 +237,11 @@
       button's keys. A pin that is a picture (<code>uiSelectable</code> false)
       is no control and takes no tab stop. An edge chip is a tab stop only while
       its pin is out of view: while the pin shows, its chip is out of the tab
-      order and hidden from a screen reader. A chip that is pressed brings its
-      pin back and leaves, and focus is handed to the pin it pointed at, or to
-      the map when the pin is a picture.
+      order and hidden from a screen reader. It is named by its pin's
+      <code>indicatorLabel</code>, and the chosen place's chip says
+      <code>aria-current</code>. A chip that is pressed brings its pin back and
+      leaves, and focus is handed to the pin it pointed at, or to the map when
+      the pin is a picture.
     </ng-container>
     <sc-keys [scKeys]="keys" scLabel="Map keys" />
   </sc-section>

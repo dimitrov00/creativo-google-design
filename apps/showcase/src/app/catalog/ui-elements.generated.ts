@@ -2453,7 +2453,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: '',
         default: 'true',
         required: false,
-        doc: 'Arrow chips that point at pins the current viewport has cut off, tapping one brings its pin back into view (it moves the camera, and chooses nothing). Worth it whenever the user can pan freely.',
+        doc: "Arrow chips that point at pins the current viewport has cut off, tapping one brings its pin back into view (it moves the camera, and chooses nothing); each is named by its pin's `indicatorLabel`. Worth it whenever the user can pan freely.",
       },
       {
         name: 'uiCooperativeGestures',
