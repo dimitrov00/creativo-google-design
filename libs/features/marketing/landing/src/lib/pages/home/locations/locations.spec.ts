@@ -305,11 +305,12 @@ describe('LocationsComponent', () => {
 
   /**
    * The section's map is the design system's (≙ `Map(selection:)` with a
-   * `Marker` per shop): a pin per stored shop, named by its place, framed
-   * as close as MapLibre goes; no pin chosen until a shop is opened, then
-   * that shop's — from its row or from its pin, which opens the sheet too.
-   * The sheet's map is `ui-map` as well (≙ `Map { Marker }`, no
-   * selection): the shop on show, alone, its pin a picture of the place.
+   * `Marker` per shop): a pin per stored shop, named by its place, its edge
+   * chip by what it does, framed as close as MapLibre goes; no pin chosen
+   * until a shop is opened, then that shop's — from its row or from its
+   * pin, which opens the sheet too. The sheet's map is `ui-map` as well
+   * (≙ `Map { Marker }`, no selection): the shop on show, alone, its pin a
+   * picture of the place, with no edge chip.
    */
   it('draws a pin per shop on ui-map, and chooses the shop whose sheet opens', async () => {
     await TestBed.configureTestingModule({
@@ -335,6 +336,12 @@ describe('LocationsComponent', () => {
       [centre?.id, 'Креативо · Център'],
       [mladost?.id, 'Креативо · Младост'],
     ]);
+    // A chip shows its shop and chooses nothing: it says so, not the name
+    // its pin says.
+    expect(map.uiPins().map((pin) => pin.indicatorLabel)).toEqual([
+      'Покажи Креативо · Център на картата',
+      'Покажи Креативо · Младост на картата',
+    ]);
     expect(map.uiPins()[1]).toMatchObject({
       lat: mladost?.latitude,
       lng: mladost?.longitude,
@@ -353,9 +360,7 @@ describe('LocationsComponent', () => {
     expect(sheetMap.uiSelectedPinId()).toBe(centre?.id);
     expect(sheetMap.uiSelectedZoom()).toBe(14.5);
     expect(sheetMap.uiSelectable()).toBe(false);
-    // Panned away, its chip brings the shop back (ui-map's chips work on a
-    // chosen pin now), so the sheet's map keeps them.
-    expect(sheetMap.uiOffscreenIndicators()).toBe(true);
+    expect(sheetMap.uiOffscreenIndicators()).toBe(false);
 
     // A pin opens its own shop. (Its edge chip asks nothing: ui-map moves
     // the camera to the pin and emits no choice.)
@@ -373,6 +378,56 @@ describe('LocationsComponent', () => {
         .querySelector('#location-detail-sheet')
         ?.hasAttribute('data-presented'),
     ).toBe(true);
+  });
+
+  /**
+   * Re-opening the chosen shop from its row sets no new choice, so the
+   * section's map is asked to bring it back (≙ setting the camera to the
+   * place again after a pan away); a new choice moves the camera by
+   * itself, and a press of the chosen pin brings it back in `ui-map`.
+   */
+  it('brings the chosen shop back on the map when its row opens it again', async () => {
+    await TestBed.configureTestingModule({
+      imports: [LocationsComponent],
+      providers: [
+        ...provideTestI18n(),
+        ...provideTestCatalog(),
+        { provide: CLOCK_PORTS, useValue: memoryClockPorts() },
+      ],
+    }).compileComponents();
+
+    const fixture = mount();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const host: HTMLElement = fixture.nativeElement;
+    const map = sectionMap(fixture);
+    const reveal = vi.spyOn(map, 'reveal');
+    const [centre, mladost] = testShops();
+    const openRow = async (index: number): Promise<void> => {
+      host
+        .querySelectorAll<HTMLElement>('.location-card__open')
+        .item(index)
+        .dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      fixture.detectChanges();
+      await fixture.whenStable();
+    };
+
+    // A new choice: the selection moves the camera.
+    await openRow(0);
+    expect(map.uiSelectedPinId()).toBe(centre?.id);
+    expect(reveal).not.toHaveBeenCalled();
+
+    // The same shop again, from its row: nothing new is set, so it asks.
+    await openRow(0);
+    expect(reveal).toHaveBeenCalledExactlyOnceWith(centre?.id);
+
+    // Its pin, or another shop's, asks nothing of the map.
+    map.uiPinSelect.emit(centre?.id ?? '');
+    map.uiPinSelect.emit(mladost?.id ?? '');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(map.uiSelectedPinId()).toBe(mladost?.id);
+    expect(reveal).toHaveBeenCalledTimes(1);
   });
 
   /**

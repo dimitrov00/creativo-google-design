@@ -9,8 +9,10 @@ import {
   inject,
   input,
   signal,
+  viewChild,
 } from '@angular/core';
-import { TranslocoDirective } from '@jsverse/transloco';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { UiButton } from '@creativo/ui/button';
 import { UiMap, UiModalSheet, type UiMapPin } from '@creativo/ui/controls';
 import { UiIcon, UiLabel } from '@creativo/ui/icons';
@@ -37,6 +39,7 @@ import {
 import { ShopOpening } from '@core/components';
 import { RosterSystem, ZonedTimeSystem } from '@core/systems';
 import { CLOCK_PORTS } from '@creativo/infrastructure/port-tokens';
+import { loadedLanguage } from '@creativo/infrastructure/i18n';
 import { ClockClosing, formatClock } from '@creativo/ui/wall-clock';
 import { ThemeService } from '@creativo/features/shared/shell';
 import {
@@ -106,6 +109,13 @@ export class LocationsComponent {
   private readonly clock = inject(CLOCK_PORTS);
   /** The catalogue's localized pairs, in the session's language. */
   protected readonly words = inject(CatalogWording);
+  private readonly transloco = inject(TranslocoService);
+  /** The language whose words have loaded (`loadedLanguage`), else `null`. */
+  private readonly language = toSignal(loadedLanguage(this.transloco), {
+    initialValue: null,
+  });
+  /** The section's map, asked to bring the chosen shop back (`reveal`). */
+  private readonly shopsMap = viewChild<UiMap>('shopsMap');
 
   /**
    * The ACTIVE shops, in their `sortOrder` — the stored `locations`
@@ -142,16 +152,31 @@ export class LocationsComponent {
   });
   /**
    * One pin per shop, named by its place («Креативо · Център»), as every
-   * `ui-map` pin is: a reader hears the place and that it is chosen.
+   * `ui-map` pin is: a reader hears the place and that it is chosen. Its
+   * edge chip only brings the shop into view, so it says that
+   * («Покажи Креативо · Център на картата»), once the words have loaded.
    */
-  protected readonly pins = computed<readonly UiMapPin[]>(() =>
-    this.shops().map((shop) => ({
-      id: shop.id,
-      lat: shop.latitude,
-      lng: shop.longitude,
-      label: this.words.text(shop.name),
-    })),
-  );
+  protected readonly pins = computed<readonly UiMapPin[]>(() => {
+    const lang = this.language();
+    return this.shops().map((shop) => {
+      const label = this.words.text(shop.name);
+      return {
+        id: shop.id,
+        lat: shop.latitude,
+        lng: shop.longitude,
+        label,
+        ...(lang === null
+          ? {}
+          : {
+              indicatorLabel: this.transloco.translate(
+                'landing.location.showOnMap',
+                { location: label },
+                lang,
+              ),
+            }),
+      };
+    });
+  });
   /**
    * The sheet's map: the shop on show, alone (≙ a place card's `Map` with
    * its one `Marker`), the same pin the section draws for it — a picture
@@ -186,7 +211,31 @@ export class LocationsComponent {
     }
   }
 
+  /**
+   * A shop's row opens it. Re-opening the shop already chosen changes no
+   * selection, so the section's map is asked to bring it back (≙ setting
+   * the camera to the place again after a pan away from it); a new choice
+   * moves the camera by itself.
+   */
   protected openLocation(index: number): void {
+    const id = this.shops().at(index)?.id ?? null;
+    if (id !== null && id === this.chosenShopId()) {
+      this.shopsMap()?.reveal(id);
+    }
+    this.present(index);
+  }
+
+  /**
+   * A pin chose its shop: open it. (Pressing the chosen pin again brings
+   * the camera back by itself; the edge chip standing in for a pin the view
+   * has cut off only brings it into view, and asks nothing.)
+   */
+  protected openShop(pinId: string): void {
+    const index = this.shops().findIndex((shop) => shop.id === pinId);
+    if (index >= 0) this.present(index);
+  }
+
+  private present(index: number): void {
     this.activeIndex.set(index);
     // The section map's selection: the chosen pin fills and the camera
     // flies to it (`ui-map`, at `uiSelectedZoom`); the sheet's map shows
@@ -195,15 +244,6 @@ export class LocationsComponent {
     this.sheetOpen.set(true);
     this.sheetClosing.set(false);
     // Scroller reset on open is ui-modal-sheet's own contract now.
-  }
-
-  /**
-   * A pin chose its shop: open it. (The edge chip standing in for a pin the
-   * view has cut off only brings it into view; it asks nothing.)
-   */
-  protected openShop(pinId: string): void {
-    const index = this.shops().findIndex((shop) => shop.id === pinId);
-    if (index >= 0) this.openLocation(index);
   }
 
   protected closeLocation(): void {
