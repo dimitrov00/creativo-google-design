@@ -1,5 +1,6 @@
 import { Component, input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import type { Translation } from '@jsverse/transloco';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -96,6 +97,7 @@ const COPY: Translation = {
 class InertMap {
   readonly uiPins = input<readonly UiMapPin[]>([]);
   readonly uiSelectedPinId = input<string | null>(null);
+  readonly uiSelectable = input(true);
   readonly uiColorScheme = input<string>('light');
   readonly uiSelectedZoom = input(14);
 }
@@ -645,5 +647,27 @@ describe('BookingReviewStep — the day and the window, on the shop’s wall clo
     fixture.detectChanges();
 
     expect(text(fixture, 'booking-review-when')).toContain('Януари 2027 г.');
+  });
+});
+
+/*
+ * The place card's map is a picture of the visit's shop (≙ `Map { Marker }`
+ * with no selection): its one pin is no control — nothing on this step is
+ * chosen on the map — drawn filled, with the camera on it.
+ */
+describe('BookingReviewStep — the place card’s map', () => {
+  beforeEach(() => TestBed.resetTestingModule());
+
+  it('draws the visit’s shop as a picture, not a pin to choose', async () => {
+    const { fixture } = await render(server());
+    const map = fixture.debugElement.query(By.directive(InertMap))
+      .componentInstance as InertMap;
+
+    expect(map.uiPins().map((pin) => [pin.id, pin.label])).toEqual([
+      ['loc-center', 'Креативо · Център'],
+    ]);
+    expect(map.uiSelectable()).toBe(false);
+    expect(map.uiSelectedPinId()).toBe('loc-center');
+    expect(map.uiSelectedZoom()).toBe(14.5);
   });
 });
