@@ -12,6 +12,7 @@ import type {
   Invitation,
   JournalEntry,
   Otp,
+  PushDevice,
   WaitlistRequest,
 } from '@core/entities';
 import type {
@@ -145,6 +146,16 @@ export type ListAccountNotifications = (
   limit: number,
 ) => Promise<Result<readonly InboxNotification[], RepositoryError>>;
 
+/**
+ * The devices the account receives push notices on —
+ * `users/{userId}/pushDevices` listed, at most `limit`: erased as the inbox
+ * is, exported without the endpoint and the auth secret (P3-L-5).
+ */
+export type ListAccountPushDevices = (
+  userId: UserId,
+  limit: number,
+) => Promise<Result<readonly PushDevice[], RepositoryError>>;
+
 /** The account's waitlist requests — `waitlistRequests where ownerUserId ==`, at most `limit`. */
 export type ListAccountWaitlist = (
   userId: UserId,
@@ -275,6 +286,7 @@ export type FootprintRecordPorts = {
   readonly listClientVouchers: ListClientVouchers;
   readonly listClientJournal: ListClientJournal;
   readonly listAccountNotifications: ListAccountNotifications;
+  readonly listAccountPushDevices: ListAccountPushDevices;
   readonly listAccountWaitlist: ListAccountWaitlist;
   readonly listAccountInvitations: ListAccountInvitations;
   readonly listAccountSessions: ListAccountSessions;

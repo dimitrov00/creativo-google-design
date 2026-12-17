@@ -212,6 +212,14 @@ function worldDocuments(
       );
     }
   }
+  for (const [userId, devices] of world.state.pushDevices) {
+    for (const device of devices) {
+      put(
+        `${Collections.Users}/${userId}/${Subcollections.PushDevices}`,
+        device,
+      );
+    }
+  }
   for (const request of world.state.waitlist) {
     put(Collections.WaitlistRequests, request);
   }
@@ -351,6 +359,8 @@ const OTHER_VALUES: readonly string[] = [
   OTHER_SENTINELS.guestLabel,
   OTHER_SENTINELS.voucherCode,
   OTHER_SENTINELS.url,
+  OTHER_SENTINELS.pushEndpoint,
+  OTHER_SENTINELS.pushAuth,
 ];
 
 /**
@@ -364,6 +374,7 @@ const OTHER_DOCUMENT_IDS: readonly string[] = [
   'wl-q',
   'inv-q',
   'note-q-1',
+  'device-q-1',
   'row-q-record',
   'row-p-acts-on-q',
   'photo-q-shot',
@@ -583,6 +594,11 @@ describe('exportClientData (emulator)', () => {
       ),
     );
     expect(sectionIds(bundle, 'notifications')).toEqual(['note-p-1']);
+    expect(sectionIds(bundle, 'pushDevices')).toEqual(['device-p-1']);
+    for (const device of Reflect.get(bundle, 'pushDevices') as Data[]) {
+      expect(device).not.toHaveProperty('pushEndpoint');
+      expect(device).not.toHaveProperty('pushAuth');
+    }
     expect(sectionIds(bundle, 'waitlistRequests')).toEqual(['wl-p']);
     expect(sectionIds(bundle, 'invitations')).toEqual(['inv-p']);
     // Filed against the record or the account, oldest first.
@@ -645,11 +661,15 @@ describe('exportClientData (emulator)', () => {
       PRIVACY_SENTINELS.voucherCode,
       PRIVACY_SENTINELS.shotUrl,
       PRIVACY_SENTINELS.libraryUrl,
+      PRIVACY_SENTINELS.pushEndpoint,
+      PRIVACY_SENTINELS.pushAuth,
     ]) {
       expect(answer.exportJson, value).not.toContain(value);
     }
     expect(answer.exportJson).not.toContain('"code"');
     expect(answer.exportJson).not.toContain('"url"');
+    expect(answer.exportJson).not.toContain('"pushEndpoint"');
+    expect(answer.exportJson).not.toContain('"pushAuth"');
 
     const appointments = Reflect.get(
       bundleOf(answer),
@@ -885,6 +905,7 @@ describe('exportClientData (emulator)', () => {
     const uidKeyed = {
       loadProfile: vi.fn(real.loadProfile),
       listAccountNotifications: vi.fn(real.listAccountNotifications),
+      listAccountPushDevices: vi.fn(real.listAccountPushDevices),
       listAccountWaitlist: vi.fn(real.listAccountWaitlist),
       listAccountInvitations: vi.fn(real.listAccountInvitations),
       pageAuditByTargetUser: vi.fn(real.pageAuditByTargetUser),

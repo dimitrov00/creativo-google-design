@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { BookingStatus } from '@core/primitives';
+import { AppointmentId, BookingStatus } from '@core/primitives';
 import { deepFreeze } from '@core/testing';
 import { ScheduleFilterSystem } from './schedule-filter.system';
 
 const visit = (id: string, bookingStatus: BookingStatus) => ({
   id,
+  appointmentId: AppointmentId.of(id),
   bookingStatus,
 });
 
@@ -41,11 +42,32 @@ describe('ScheduleFilterSystem.shown — which visits the schedule draws', () =>
     ).toEqual([]);
   });
 
+  it('draws the kept visit whatever its state, in its place — and only it', () => {
+    expect(
+      ScheduleFilterSystem.shown(
+        day,
+        [BookingStatus.Cancelled, BookingStatus.NoShow],
+        AppointmentId.of('b'),
+      ).map((v) => v.id),
+    ).toEqual(['a', 'b', 'c']);
+  });
+
+  it('keeps nothing extra when the kept visit is not on the day', () => {
+    expect(
+      ScheduleFilterSystem.shown(
+        day,
+        [BookingStatus.Cancelled],
+        AppointmentId.of('zz'),
+      ).map((v) => v.id),
+    ).toEqual(['a', 'c', 'd']);
+  });
+
   it('is pure: same input → same output, inputs untouched', () => {
     const visits = deepFreeze(day);
     const hidden = deepFreeze([BookingStatus.Cancelled]);
-    expect(ScheduleFilterSystem.shown(visits, hidden)).toEqual(
-      ScheduleFilterSystem.shown(visits, hidden),
+    const kept = AppointmentId.of('b');
+    expect(ScheduleFilterSystem.shown(visits, hidden, kept)).toEqual(
+      ScheduleFilterSystem.shown(visits, hidden, kept),
     );
   });
 });

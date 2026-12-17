@@ -108,6 +108,7 @@ function pFootprint(): ErasureFootprint {
     ),
     photos: footprint.photos,
     notifications: footprint.notifications,
+    pushDevices: footprint.pushDevices,
     waitlistRequests: footprint.waitlistRequests,
     invitations: footprint.invitations,
     sessions: world.state.sessions.filter(
@@ -125,6 +126,7 @@ function wFootprint(): ErasureFootprint {
     notes: [],
     photos: [],
     notifications: [],
+    pushDevices: [],
     waitlistRequests: [],
     invitations: [],
     sessions: [],
@@ -184,7 +186,8 @@ const EXPECTED_P_CENSUS: ErasureCensus = {
   erasureLabelCount: 0,
   erasureNoteCount: 2,
   erasurePhotoCount: 3,
-  erasureDocumentCount: 2,
+  // P's notification, push device and waitlist request.
+  erasureDocumentCount: 3,
   erasurePseudonymCount: 2,
   erasureVisitCount: 2,
   erasureContactKeptCount: 1,
@@ -498,6 +501,7 @@ describe('ClientErasureSystem.census — what still holds a personal value (P3-R
             ...footprint.notifications,
             ...footprint.notifications,
           ],
+          pushDevices: [...footprint.pushDevices, ...footprint.pushDevices],
         },
         fixtureWalkInHash,
       ),
@@ -510,6 +514,7 @@ describe('ClientErasureSystem.census — what still holds a personal value (P3-R
         {
           ...wFootprint(),
           notifications: pFootprint().notifications,
+          pushDevices: pFootprint().pushDevices,
           waitlistRequests: pFootprint().waitlistRequests,
           invitations: pFootprint().invitations,
           sessions: pFootprint().sessions,
@@ -1129,7 +1134,7 @@ describe('ClientErasureSystem.photoPlan — objects first, documents after (P3-L
 });
 
 describe('ClientErasureSystem.looseWrites — the account’s loose documents (P3-RU-24)', () => {
-  it('removes P’s notifications and waitlist requests, marks P’s invitation and the session that targeted P — Q’s untouched', () => {
+  it('removes P’s notifications, push devices and waitlist requests, marks P’s invitation and the session that targeted P — Q’s untouched', () => {
     const footprint = pFootprint();
     expect(
       ClientErasureSystem.looseWrites({
@@ -1144,6 +1149,12 @@ describe('ClientErasureSystem.looseWrites — the account’s loose documents (P
         P_USER,
         Subcollections.Notifications,
         footprint.notifications[0]?.id ?? '',
+      ]),
+      WriteOp.remove([
+        Collections.Users,
+        P_USER,
+        Subcollections.PushDevices,
+        'device-p-1',
       ]),
       WriteOp.remove([Collections.WaitlistRequests, 'wl-p']),
       WriteOp.update([Collections.Invitations, 'inv-p'], {
@@ -1161,6 +1172,7 @@ describe('ClientErasureSystem.looseWrites — the account’s loose documents (P
       ClientErasureSystem.looseWrites({
         ...footprint,
         notifications: [],
+        pushDevices: [],
         waitlistRequests: [],
         invitations: footprint.invitations.map((invitation) => ({
           ...invitation,

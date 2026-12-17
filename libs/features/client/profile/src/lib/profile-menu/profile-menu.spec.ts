@@ -17,7 +17,7 @@ import {
   AccountStateService,
   StaffAccessService,
 } from '@creativo/features/client/account-state';
-import { InboxStore } from '@creativo/features/client/notifications';
+import { InboxStore } from '@creativo/features/client/notifications/inbox';
 import {
   LocaleThemeToggleComponent,
   OnboardingStepHint,

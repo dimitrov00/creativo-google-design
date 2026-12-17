@@ -17,7 +17,8 @@ import {
   withComponentInputBinding,
   withViewTransitions,
 } from '@angular/router';
-import { provideServiceWorker } from '@angular/service-worker';
+import { SwPush, provideServiceWorker } from '@angular/service-worker';
+import { TranslocoService } from '@jsverse/transloco';
 
 import {
   ANALYTICS_CACHE_PORTS,
@@ -33,6 +34,7 @@ import {
   GATEWAY_PORTS,
   ID_PORTS,
   OTP_CHALLENGE_PORTS,
+  PUSH_BROWSER_PORTS,
   PROGRAM_IMAGE_CALL_PORTS,
   READ_AS_CALL_PORTS,
   READ_AS_SESSION_PORTS,
@@ -79,11 +81,13 @@ import {
 import {
   browserClockPorts,
   browserIdPorts,
+  browserPushPorts,
   browserTimerPorts,
 } from '@creativo/infrastructure/clock';
 
 import { ScheduleReuseStrategy } from './schedule-reuse.strategy';
 import { providePageScroll } from './shell/page-scroll';
+import { signOutForgetsPush } from './shell/sign-out-forgets-push';
 import { environment } from '../environments/environment';
 import { firebaseData } from './providers/firebase-data.scope';
 import { provideEngagementAndStoragePorts } from './providers/engagement-and-storage.providers';
@@ -169,7 +173,24 @@ export const appConfig: ApplicationConfig = {
     },
     {
       provide: AUTH_SESSION_PORTS,
-      useFactory: () => authSessionPorts(inject(FIREBASE_AUTH)),
+      useFactory: () =>
+        signOutForgetsPush(
+          authSessionPorts(inject(FIREBASE_AUTH)),
+          inject(Injector),
+        ),
+    },
+    {
+      // This device's push, through the service worker (off until the
+      // build carries a VAPID key, and wherever the worker does not run).
+      provide: PUSH_BROWSER_PORTS,
+      useFactory: () => {
+        const transloco = inject(TranslocoService);
+        return browserPushPorts(
+          inject(SwPush, { optional: true }),
+          environment.push.vapidPublicKey,
+          () => transloco.getActiveLang(),
+        );
+      },
     },
     {
       provide: GATEWAY_PORTS,

@@ -74,6 +74,29 @@ export const LogEvent = {
    * `TRANSPORT`, `PROVIDER`), the HTTP `httpStatus` and the provider's own
    * `providerErrorCode` — never the address, never the code.
    */
+  /**
+   * A notice's delivery finished (`deliverNotice`): the topic, the counts of
+   * devices pushed, gone and failed, and whether it was emailed — never an
+   * address, never an endpoint.
+   */
+  NoticeDelivered: 'notice.delivered',
+  /**
+   * The notice e-mail sender refused or never answered a send
+   * (`postmark-notice-sender.adapter.ts`): the HTTP `httpStatus` and the
+   * provider's own `providerErrorCode` (both `null` when it never
+   * answered) and the `notificationTopic` — never the address.
+   */
+  NoticeEmailRefused: 'notice.email_refused',
+  /**
+   * A push service refused a notice for a reason other than a forgotten
+   * device (`web-push-sender.adapter.ts`): `reason` (`BAD_VAPID_KEY`,
+   * `BAD_DEVICE`, `TRANSPORT`, `PROVIDER`), the HTTP `httpStatus` and the
+   * push service's host — never the endpoint's path, which identifies the
+   * device.
+   */
+  NoticePushRefused: 'notice.push_refused',
+  /** An appointment write's notices were written (`noticeAppointmentWrite`): the count and the topics. */
+  NoticesWritten: 'notices.written',
   OtpProviderRefused: 'otp.provider_refused',
   /**
    * The login-OTP e-mail provider accepted a code's message
@@ -111,6 +134,8 @@ export const LogEvent = {
   RolesSessionsNotRevoked: 'roles.sessions_not_revoked',
   /** The target's sessions were revoked — every successful revoke, the unchanged call too (S-L-26): ids and a boolean. */
   RolesSessionsRevoked: 'roles.sessions_revoked',
+  /** A reminder sweep ran (`sweepReminders`): how many reminders it wrote and where its cursor stopped. */
+  RemindersSwept: 'reminders.swept',
   /** A barber's working period closed and the record left the team (team onboarding D10): ids and a boolean. */
   TeamPeriodClosed: 'team.period_closed',
   /** One barber's close could not be read or written — the next run tries again; alerted on: the id and the code. */

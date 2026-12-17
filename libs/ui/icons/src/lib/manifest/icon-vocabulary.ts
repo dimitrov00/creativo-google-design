@@ -436,6 +436,10 @@ export const UI_ICON_REGISTRY = {
   'visit.pending': 'hourglass_top',
   /** Take a no-show back — the lifecycle's one correction edge. */
   'visit.reopen': 'undo',
+  /** A visit that left this barber's chair for another's — the inbox's
+   *  «час мина при друг бръснар» row. Shares `person_remove` with
+   *  `client.remove` today; the intents differ. */
+  'visit.released': 'person_remove',
 
   /* ── A client, as the staff sees them (the client card) ─────────── */
   /** Take this person off THIS visit — the card's destructive row. Not

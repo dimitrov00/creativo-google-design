@@ -276,6 +276,63 @@ describe('StaffDayStore — ?searchBarber=&searchFrom= read once (team onboardin
   });
 });
 
+describe('StaffDayStore — ?visit= read once (notifications §6, the spotlight)', () => {
+  it('spotlights the visit a notice named and takes the parameter out of the URL, keeping the day and the chair', async () => {
+    const { store, router } = await build({
+      url: '/?day=2026-08-07&barber=ivan&visit=appt-1',
+    });
+    store.applyRouteDay('2026-08-07');
+    store.applyRouteBarber('ivan');
+    store.applyRouteVisit('appt-1');
+    expect(store.spotlight.visit()).toBe('appt-1');
+    await settle();
+    expect(router.url).not.toContain('visit=');
+    expect(router.url).toContain('day=2026-08-07');
+    expect(router.url).toContain('barber=ivan');
+    // Read once: the URL's removal asks nothing, and the light stays.
+    expect(store.spotlight.visit()).toBe('appt-1');
+  });
+
+  it('lights nothing for a text that is no id, and still clears the URL', async () => {
+    const { store, router } = await build({ url: '/?visit=a%2Fb' });
+    store.applyRouteVisit('a/b');
+    expect(store.spotlight.visit()).toBeNull();
+    await settle();
+    expect(router.url).not.toContain('visit=');
+  });
+
+  it.each([
+    [
+      'another day',
+      (store: StaffDayStore) => store.goToDay(localDate('2026-08-08')),
+    ],
+    ['another view', (store: StaffDayStore) => store.setView(StaffView.Week)],
+    ['another chair', (store: StaffDayStore) => store.setScope(null)],
+  ])('ends when the reader turns to %s', async (_, turn) => {
+    const { store } = await build({ url: '/?day=2026-08-07&barber=ivan' });
+    store.applyRouteDay('2026-08-07');
+    store.applyRouteBarber('ivan');
+    store.applyRouteVisit('appt-1');
+    TestBed.tick();
+    expect(store.spotlight.visit()).toBe('appt-1');
+    turn(store);
+    TestBed.tick();
+    expect(store.spotlight.visit()).toBeNull();
+  });
+
+  it('ends when asked — a tap, Escape — and asks nothing when the URL is silent', async () => {
+    const { store, router } = await build({ url: '/?day=' });
+    store.applyRouteVisit(null);
+    store.applyRouteVisit(undefined);
+    expect(store.spotlight.visit()).toBeNull();
+    store.applyRouteVisit('appt-1');
+    store.spotlight.end();
+    expect(store.spotlight.visit()).toBeNull();
+    await settle();
+    expect(router.url).toBe('/');
+  });
+});
+
 describe('StaffDayStore — ?view= (the contract-spelled dictionary)', () => {
   it('spells the views as the URL, the device and the page hooks do', () => {
     expect(StaffView).toEqual({

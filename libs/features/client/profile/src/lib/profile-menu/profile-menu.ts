@@ -7,7 +7,7 @@ import {
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { InboxStore } from '@creativo/features/client/notifications';
+import { InboxStore } from '@creativo/features/client/notifications/inbox';
 import {
   AppTabs,
   LocaleThemeToggleComponent,

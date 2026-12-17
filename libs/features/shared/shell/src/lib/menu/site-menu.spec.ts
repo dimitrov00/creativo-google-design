@@ -36,7 +36,7 @@ import {
   type UtcEpochMs,
 } from '@core/primitives';
 import { RepositoryError } from '@core/errors';
-import { InboxStore } from '@creativo/features/client/notifications';
+import { InboxStore } from '@creativo/features/client/notifications/inbox';
 import {
   appointmentFixture,
   barberFixture,

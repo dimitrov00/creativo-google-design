@@ -250,7 +250,7 @@ const BEFORE: ErasureCensus = {
   erasureLabelCount: 0,
   erasureNoteCount: 2,
   erasurePhotoCount: 3,
-  erasureDocumentCount: 2,
+  erasureDocumentCount: 3,
   erasurePseudonymCount: 2,
   erasureVisitCount: 2,
   erasureContactKeptCount: 1,
@@ -957,6 +957,11 @@ describe('eraseClient — the units', () => {
     expect(r.stores.calls).toContain(`deleteAuthUser:${uid}`);
     expect(r.stores.calls).toContain(`deleteStoredPrefix:avatars/${uid}/`);
     expect(r.store.has(`${Collections.WaitlistRequests}/wl-p`)).toBe(false);
+    expect(
+      r.store.has(
+        `${Collections.Users}/${uid}/${Subcollections.PushDevices}/device-p-1`,
+      ),
+    ).toBe(false);
     const started = rowsNamed(r.store, AuditAction.PrivacyClientErasureStarted);
     expect(started[0]).toMatchObject({ erasureAccountCount: 0 });
   });
@@ -1601,7 +1606,7 @@ describe('previewClientErasure — read-only (P3-L-17)', () => {
   });
 });
 
-describe('the notifications path', () => {
+describe('the notifications and push devices paths', () => {
   it('P’s inbox lives under users/{uid}/notifications and is emptied', async () => {
     const r = await oneShot();
     const prefix = `${Collections.Users}/${r.world.person.userId}/${Subcollections.Notifications}/`;
@@ -1612,6 +1617,18 @@ describe('the notifications path', () => {
     expect(
       [...r.store.keys()].filter((key) => key.startsWith(qPrefix)),
     ).toHaveLength(1);
+  });
+
+  it('P’s push devices live under users/{uid}/pushDevices and are removed; Q’s stay', async () => {
+    const r = await oneShot();
+    const prefix = `${Collections.Users}/${r.world.person.userId}/${Subcollections.PushDevices}/`;
+    expect([...r.store.keys()].filter((key) => key.startsWith(prefix))).toEqual(
+      [],
+    );
+    const qPrefix = `${Collections.Users}/${r.world.other.userId}/${Subcollections.PushDevices}/`;
+    expect(
+      [...r.store.keys()].filter((key) => key.startsWith(qPrefix)),
+    ).toEqual([`${qPrefix}device-q-1`]);
   });
 });
 
@@ -1626,6 +1643,7 @@ describe('eraseClient — every failure is answered, never swallowed', () => {
     'listVisitPhotos',
     'listClientJournal',
     'listAccountNotifications',
+    'listAccountPushDevices',
     'listAccountWaitlist',
     'listAccountInvitations',
     'listAccountSessions',
@@ -1652,6 +1670,7 @@ describe('eraseClient — every failure is answered, never swallowed', () => {
     'listVisitPhotos',
     'listClientJournal',
     'listAccountNotifications',
+    'listAccountPushDevices',
     'listAccountWaitlist',
     'listAccountSessions',
     'listOtpsByDestination',
@@ -1664,6 +1683,7 @@ describe('eraseClient — every failure is answered, never swallowed', () => {
         ['listVisitPhotos', world.state.photos[0]],
         ['listClientJournal', world.state.journal[0]],
         ['listAccountNotifications', world.personFootprint.notifications[0]],
+        ['listAccountPushDevices', world.personFootprint.pushDevices[0]],
         ['listAccountWaitlist', world.state.waitlist[0]],
         ['listAccountSessions', world.state.sessions[0]],
         ['listOtpsByDestination', world.state.otps[0]],

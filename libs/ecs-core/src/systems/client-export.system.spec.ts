@@ -116,6 +116,7 @@ function walkInFootprint(): ClientFootprint {
     clientMoney: null,
     journal: [],
     notifications: [],
+    pushDevices: [],
     waitlistRequests: [],
     invitations: [],
     auditRows: [],
@@ -162,6 +163,7 @@ describe('ClientExportSystem.bundleOf — the sections', () => {
         'invitations',
         'loyaltyAccounts',
         'notifications',
+        'pushDevices',
         'seasonProgress',
         'users',
         'waitlistRequests',
@@ -208,6 +210,7 @@ describe('ClientExportSystem.bundleOf — the sections', () => {
     ]);
     expect(bundle.clientJournal.map((entry) => entry.seq)).toEqual([1, 2]);
     expect(bundle.notifications.map((entry) => entry.id)).toEqual(['note-p-1']);
+    expect(bundle.pushDevices.map((entry) => entry.id)).toEqual(['device-p-1']);
     expect(bundle.waitlistRequests.map((entry) => entry.id)).toEqual(['wl-p']);
     expect(bundle.invitations.map((entry) => entry.id)).toEqual(['inv-p']);
     expect(bundle.auditLog.map((entry) => entry.id)).toEqual([
@@ -356,6 +359,26 @@ describe('ClientExportSystem — no bearer capability', () => {
     });
     expect(library).not.toHaveProperty('url');
   });
+
+  it('no push endpoint and no auth secret — every other field of the device as stored', () => {
+    const world = privacyWorld();
+    const { json } = exportOf(noisyFootprint());
+    expect(json).not.toContain(PRIVACY_SENTINELS.pushEndpoint);
+    expect(json).not.toContain(PRIVACY_SENTINELS.pushAuth);
+    expect(json).not.toContain('"pushEndpoint"');
+    expect(json).not.toContain('"pushAuth"');
+    const bundle = JSON.parse(json) as ClientExportBundle;
+    // `toEqual` reads an `undefined` key as absent: every field but the two.
+    expect(bundle.pushDevices).toEqual([
+      {
+        ...world.personFootprint.pushDevices[0],
+        pushEndpoint: undefined,
+        pushAuth: undefined,
+      },
+    ]);
+    expect(bundle.pushDevices[0]).not.toHaveProperty('pushEndpoint');
+    expect(bundle.pushDevices[0]).not.toHaveProperty('pushAuth');
+  });
 });
 
 describe('ClientExportSystem — deterministic', () => {
@@ -373,6 +396,7 @@ describe('ClientExportSystem — deterministic', () => {
       badgeProgress: [...footprint.badgeProgress].reverse(),
       seasonProgress: [...footprint.seasonProgress].reverse(),
       journal: [...footprint.journal].reverse(),
+      pushDevices: [...footprint.pushDevices, ...footprint.pushDevices],
       auditRows: [...footprint.auditRows].reverse(),
     };
     expect(exportOf(shuffled).json).toBe(exportOf(footprint).json);

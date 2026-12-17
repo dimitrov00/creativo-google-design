@@ -799,3 +799,66 @@
   text-align: start;
   cursor: pointer;
 }
+
+/*
+ * ── THE SPOTLIGHT (notifications design §6) ────────────────────────────
+ *
+ * A notice opened the agenda on one visit (`page-spotlight.ts`). Its card
+ * wears the accent ring — 2px, offset 2px, a soft halo — and rises; every
+ * other card, gap and carve-out fades back, so the eye lands on the one
+ * the notice was about. Opacity is the lever here, unlike a past card's
+ * ground: the fade lasts until the next tap or Escape, and a faded card is
+ * still read in full by anyone who looks. The hours, the chrome and the
+ * now-line stay as they are.
+ */
+.agenda-card {
+  transition: opacity var(--sys-motion-duration-deliberate)
+    var(--sys-motion-ease-standard);
+}
+
+:host([data-spotlight]) .agenda-card:not([data-spotlit]) {
+  opacity: 0.45;
+}
+
+.agenda-card[data-spotlit],
+.agenda-card[data-spotlit]:focus-visible {
+  position: relative;
+  z-index: 1;
+  outline: var(--sys-focus-ring-width) solid var(--sys-color-accent);
+  outline-offset: var(--sys-focus-ring-offset);
+  box-shadow:
+    0 0 0
+      calc(
+        var(--sys-focus-ring-offset) + var(--sys-focus-ring-width) +
+          var(--sys-focus-glow-width)
+      )
+      color-mix(
+        in srgb,
+        var(--sys-color-accent) var(--sys-focus-glow-alpha),
+        transparent
+      ),
+    var(--sys-elevation-overlay);
+  animation: agenda-spotlight-in var(--sys-motion-spring-smooth) both;
+}
+
+/* The ring closes in from a wider orbit as the card lifts. */
+@keyframes agenda-spotlight-in {
+  from {
+    outline-color: transparent;
+    outline-offset: calc(var(--sys-focus-ring-offset) * 4);
+    box-shadow:
+      0 0 0 0 transparent,
+      0 0 0 transparent;
+  }
+}
+
+/* Still motion: the ring is simply there, and the others dim at once. */
+@media (prefers-reduced-motion: reduce) {
+  .agenda-card {
+    transition: none;
+  }
+
+  .agenda-card[data-spotlit] {
+    animation: none;
+  }
+}

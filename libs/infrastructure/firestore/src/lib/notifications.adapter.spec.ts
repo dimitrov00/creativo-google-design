@@ -1,6 +1,7 @@
+import { webcrypto } from 'node:crypto';
 import { describe, expect, it, vi } from 'vitest';
 import type { Firestore } from 'firebase/firestore';
-import { NotificationId, Result, UserId } from '@core/primitives';
+import { Locale, NotificationId, Result, UserId } from '@core/primitives';
 import { RepositoryErrorCode } from '@core/errors';
 import { utcMs } from '@core/testing';
 import { FakeFirestore } from '../testing/fake-firestore';
@@ -9,7 +10,8 @@ vi.mock('firebase/firestore', async () =>
   (await import('../testing/fake-firestore')).fakeFirestoreModule(),
 );
 
-const { inboxPorts } = await import('./notifications.adapter');
+const { inboxPorts, pushDeviceIdOf, pushDevicePorts } =
+  await import('./notifications.adapter');
 
 const asDb = (fake: FakeFirestore) => fake as unknown as Firestore;
 const GEORGI = UserId.of('u-georgi');
@@ -124,5 +126,50 @@ describe('inboxPorts.markNotificationsRead — one batched receipt', () => {
     // All or nothing: the stamp the batch could write is not written either.
     expect(fake.writes).toEqual([]);
     expect(fake.documentAt(`${INBOX}/n1`)).toEqual(note(100));
+  });
+});
+
+describe('pushDevicePorts — this device’s push record', () => {
+  // jsdom's `crypto` has no `subtle`; a browser in a secure context does.
+  vi.stubGlobal('crypto', webcrypto);
+  const ENDPOINT = 'https://fcm.googleapis.com/fcm/send/device-a';
+  const CHANNEL = {
+    pushEndpoint: ENDPOINT,
+    pushP256dh: 'B'.padEnd(87, 'A'),
+    pushAuth: 'A'.repeat(22),
+    pushLocale: Locale.Bg,
+  };
+
+  it('names the device by the SHA-256 of its endpoint, in hex', async () => {
+    const id = await pushDeviceIdOf(ENDPOINT);
+    expect(id).toMatch(/^[0-9a-f]{64}$/);
+    expect(await pushDeviceIdOf(ENDPOINT)).toBe(id);
+    expect(await pushDeviceIdOf(`${ENDPOINT}-b`)).not.toBe(id);
+  });
+
+  it('writes exactly the five keys the rules name, under that id', async () => {
+    const fake = new FakeFirestore();
+    const answer = await pushDevicePorts(asDb(fake)).savePushDevice(
+      GEORGI,
+      CHANNEL,
+      READ_AT,
+    );
+    expect(answer).toEqual(Result.ok(undefined));
+    const path = `users/u-georgi/pushDevices/${await pushDeviceIdOf(ENDPOINT)}`;
+    expect(fake.documentAt(path)).toEqual({
+      ...CHANNEL,
+      subscribedAtUtcMs: READ_AT,
+    });
+  });
+
+  it('forgets the device the endpoint names, and only it', async () => {
+    const mine = `users/u-georgi/pushDevices/${await pushDeviceIdOf(ENDPOINT)}`;
+    const other = `users/u-georgi/pushDevices/${await pushDeviceIdOf(`${ENDPOINT}-b`)}`;
+    const fake = new FakeFirestore({ [mine]: CHANNEL, [other]: CHANNEL });
+    expect(
+      await pushDevicePorts(asDb(fake)).forgetPushDevice(GEORGI, ENDPOINT),
+    ).toEqual(Result.ok(undefined));
+    expect(fake.documentAt(mine)).toBeUndefined();
+    expect(fake.documentAt(other)).toEqual(CHANNEL);
   });
 });

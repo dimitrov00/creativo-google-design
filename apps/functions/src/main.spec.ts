@@ -49,6 +49,7 @@ const seam = vi.hoisted(() => {
     'continueAnalyticsRecompute',
     'continuePolicyRecompute',
     'deleteDraftBarber',
+    'deliverNotice',
     'editAppointment',
     'editBarber',
     'editCatalog',
@@ -58,6 +59,7 @@ const seam = vi.hoisted(() => {
     'listTeam',
     'markArrival',
     'matchWaitlist',
+    'noticeAppointmentWrite',
     'previewClientErasure',
     'projectClientStats',
     'publishStreakDefinition',
@@ -85,6 +87,7 @@ const seam = vi.hoisted(() => {
     'sweepOrphanProgramImages',
     'sweepPolicyRecompute',
     'sweepProgramImages',
+    'sweepReminders',
     'transitionAppointment',
     'updateProfile',
     'verifyOtp',
@@ -216,6 +219,7 @@ const PLATFORM = {
 
 const DATABASE = { database: '(default)', namespace: '(default)' } as const;
 const WRITTEN = 'google.cloud.firestore.document.v1.written';
+const CREATED = 'google.cloud.firestore.document.v1.created';
 
 /** A callable bound to no secret — the client issue sink alone (RU-24). */
 const callable = { ...PLATFORM, callableTrigger: {} };
@@ -305,7 +309,11 @@ const daily = (schedule: string) => ({
  * DEP-18: the outcome line's keyed `inputDigest`); `requestOtpChallenge`
  * alone binds the login-OTP sender's two settings, `OTP_POSTMARK_TOKEN` and
  * `OTP_EMAIL_FROM`, and runs on two instances at most behind its bucket
- * (2026-11-17); no other export holds a secret. Audit-hardening WS-3 (DEP-14, RU-40) added the
+ * (2026-11-17); the notices' `deliverNotice` alone binds their four sender
+ * settings (`PUSH_VAPID_PRIVATE_KEY`, `NOTICE_POSTMARK_TOKEN`,
+ * `NOTICE_EMAIL_FROM`, `APP_ORIGIN`) and is the one trigger that never
+ * retries — a push that went out must not go out twice
+ * (`docs/designs/notifications.md`); no other export holds a secret. Audit-hardening WS-3 (DEP-14, RU-40) added the
  * thirteen governed-collection audit triggers (`auditSettingsChanges` …
  * `auditAppointmentPhotosChanges`), each the write with its auth context on
  * its own `<collection>/{docId}`, retrying — the one helper behind them is
@@ -419,6 +427,25 @@ const ENDPOINTS = {
     },
   },
   sweepAnalyticsDaysDaily: daily('every day 04:30'),
+  noticeAppointmentWrite: written('appointments/{appointmentId}', true),
+  sweepRemindersEvery15Min: daily('every 15 minutes'),
+  deliverNotice: {
+    ...PLATFORM,
+    secretEnvironmentVariables: [
+      { key: 'PUSH_VAPID_PRIVATE_KEY' },
+      { key: 'NOTICE_POSTMARK_TOKEN' },
+      { key: 'NOTICE_EMAIL_FROM' },
+      { key: 'APP_ORIGIN' },
+    ],
+    eventTrigger: {
+      eventType: CREATED,
+      eventFilters: DATABASE,
+      eventFilterPathPatterns: {
+        document: 'users/{userId}/notifications/{notificationId}',
+      },
+      retry: false,
+    },
+  },
   runBackfill: {
     ...tracedCallable,
     availableMemoryMb: 512,
@@ -1512,6 +1539,49 @@ const FLIPPED: { readonly [name: string]: Case } = {
     answer: ok({ analyticsSweepOutcome: 'IDLE', ...NO_ATTEMPT }),
     expected: undefined,
   },
+  noticeAppointmentWrite: {
+    pipeline: 'noticeAppointmentWrite',
+    input: writeEvent({ appointmentId: 'a-1' }),
+    command: { eventId: 'event-1', before: null, after: null },
+    answer: ok({ written: 0 }),
+    expected: undefined,
+  },
+  sweepRemindersEvery15Min: {
+    pipeline: 'sweepReminders',
+    input: tick,
+    command: undefined,
+    answer: ok({ reminded: 0, remindedThroughUtcMs: null }),
+    expected: undefined,
+  },
+  deliverNotice: {
+    pipeline: 'deliverNotice',
+    input: {
+      id: 'event-1',
+      time: '2026-10-11T07:00:00.000000Z',
+      params: { userId: 'u-1', notificationId: 'n-1' },
+      data: {
+        exists: true,
+        data: () => ({
+          sentAtUtcMs: Date.UTC(2026, 9, 11, 7),
+          readAtUtcMs: null,
+          notificationTopic: 'APPOINTMENT_REMINDER',
+          appointmentId: 'a-1',
+          localDate: '2026-10-12',
+          startMinutes: 600,
+        }),
+      },
+    },
+    command: {
+      userId: 'u-1',
+      notification: {
+        id: 'n-1',
+        notificationTopic: 'APPOINTMENT_REMINDER',
+        appointmentId: 'a-1',
+      },
+    },
+    answer: ok({ pushed: 0, gone: 0, failed: 0, noticeEmailOutcome: null }),
+    expected: undefined,
+  },
   runBackfill: {
     pipeline: 'runBackfill',
     input: request(
@@ -1817,7 +1887,7 @@ describe('main.ts — the composition root', () => {
     }
   });
 
-  it('exports exactly the 73 functions — rich text’s picture upload, its three sweeps of a description’s folder and the nightly one of them all, today’s 30, Phase 4a’s three callables, pass F’s issue sink, WS-3’s thirteen governed-collection audit triggers, Phase 3’s client export and erasure pair, Phase 4’s roles change, the break pass’s two roster doors, staff analytics’ report, v2’s three day-writer triggers and its goal, team onboarding’s four barber-record callables, its offerings save, its day-exceptions save and the Team page’s read, staff permissions’ save, the barber’s photo, and the daily close of ended working periods', () => {
+  it('exports exactly the 77 functions — the notices’ appointment trigger, reminder sweep and delivery, rich text’s picture upload, its three sweeps of a description’s folder and the nightly one of them all, today’s 30, Phase 4a’s three callables, pass F’s issue sink, WS-3’s thirteen governed-collection audit triggers, Phase 3’s client export and erasure pair, Phase 4’s roles change, the break pass’s two roster doors, staff analytics’ report, v2’s three day-writer triggers and its goal, team onboarding’s four barber-record callables, its offerings save, its day-exceptions save and the Team page’s read, staff permissions’ save, the barber’s photo, and the daily close of ended working periods', () => {
     expect([...exported.keys()].sort()).toEqual([...EXPORTS]);
   });
 
@@ -1863,7 +1933,7 @@ describe('main.ts — the composition root', () => {
 
   it('covers every export with a pipeline case — no export runs a Phase 3a handler', () => {
     expect(FLIPPED_EXPORTS).toEqual([...EXPORTS]);
-    expect(FLIPPED_EXPORTS).toHaveLength(74);
+    expect(FLIPPED_EXPORTS).toHaveLength(77);
   });
 
   describe('flips 1–3, Phase 4a and pass F — every export runs exactly its own pipeline', () => {
@@ -2280,6 +2350,7 @@ describe('main.ts — the composition root', () => {
         'listPhotosOfClient',
         'listVisitPhotos',
         'listAccountNotifications',
+        'listAccountPushDevices',
         'listAccountWaitlist',
         'listAccountInvitations',
         'listAccountSessions',

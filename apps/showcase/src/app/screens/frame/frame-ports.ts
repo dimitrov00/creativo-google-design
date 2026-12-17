@@ -12,6 +12,8 @@ import {
 import {
   AuthDeployment,
   NotificationPayload,
+  Placement,
+  PushSupport,
   type StaffPermissions,
   TenantConfig,
 } from '@core/components';
@@ -37,6 +39,8 @@ import {
   type TeamBarberPorts,
 } from '@core/ports';
 import {
+  type BarberId,
+  MinuteOfDay,
   NotificationId,
   Result,
   type UserId,
@@ -65,6 +69,9 @@ import {
   memoryCustomerSearchPorts,
   memoryFlagsPorts,
   memoryInboxPorts,
+  memoryPushDeviceWritePorts,
+  pushChannelInputFixture,
+  scriptedPushBrowserPorts,
   memoryLocationLoadPorts,
   memoryLoyaltyAccountReadPorts,
   memoryLoyaltyCatalogReadPorts,
@@ -120,6 +127,8 @@ import {
   GATEWAY_PORTS,
   ID_PORTS,
   INBOX_PORTS,
+  PUSH_BROWSER_PORTS,
+  PUSH_DEVICE_PORTS,
   LOCATION_LOAD_PORTS,
   LOYALTY_ACCOUNT_READ_PORTS,
   LOYALTY_CATALOG_READ_PORTS,
@@ -320,6 +329,61 @@ function livedInbox(
 }
 
 /**
+ * A barber's inbox on the showcase's day — the chair notices the shop
+ * would have sent them: their next visit booked online ten minutes ago,
+ * and the one after moved an hour later. Each opens the schedule on its
+ * day with the visit spotlit.
+ */
+function livedChairInbox(
+  barberId: BarberId,
+  visits: readonly Appointment[],
+  nowUtcMs: UtcEpochMs,
+): InboxNotification[] {
+  const upcoming = visits
+    .filter(
+      (visit) =>
+        visit.barberIds.includes(barberId) &&
+        UtcEpochMs.compare(visit.utcEpochMs, nowUtcMs) >= 0,
+    )
+    .sort((a, b) => UtcEpochMs.compare(a.utcEpochMs, b.utcEpochMs));
+  const [next, after] = upcoming;
+  const notes: InboxNotification[] = [];
+  if (next !== undefined) {
+    notes.push({
+      id: NotificationId.of('showcase-chair-booked'),
+      sentAtUtcMs: UtcEpochMs.plusMs(nowUtcMs, -10 * 60_000),
+      readAtUtcMs: null,
+      ...NotificationPayload.chairBooked(
+        next.id,
+        barberId,
+        next.localDate,
+        next.startMinutes,
+        Placement.Self,
+      ),
+    });
+  }
+  if (after !== undefined && after.startMinutes >= 60) {
+    const from = MinuteOfDay.of(after.startMinutes - 60);
+    if (from.ok) {
+      notes.push({
+        id: NotificationId.of('showcase-chair-moved'),
+        sentAtUtcMs: UtcEpochMs.plusHours(nowUtcMs, -1),
+        readAtUtcMs: null,
+        ...NotificationPayload.chairMoved(
+          after.id,
+          barberId,
+          after.localDate,
+          after.startMinutes,
+          after.localDate,
+          from.value,
+        ),
+      });
+    }
+  }
+  return notes;
+}
+
+/**
  * The analytics pipeline's ports for a frame: the fixture month's, with
  * every read of a dated table, the clients' first visits and the clock
  * answered by the lived-in shop on the showcase's day (`shopFigures`).
@@ -422,6 +486,8 @@ export function framePorts(
   });
   const streaks = memoryStreakWorld();
   const client = PEOPLE.client.user;
+  /** The barber whose chair notices the barber persona's inbox holds. */
+  const chair = PEOPLE.barber.user;
   // Georgi's loyalty, worn by the client, on the showcase's day.
   const loyalty = memoryLoyaltyWorld(
     lived && client !== null
@@ -587,17 +653,48 @@ export function framePorts(
       INBOX_PORTS,
       memoryInboxPorts(
         new Map(
-          lived && client !== null
+          lived
             ? [
-                [
-                  client.id,
-                  livedInbox(client.id, tables.visits, SHOWCASE_CLOCK.nowUtcMs),
-                ],
+                ...(client === null
+                  ? []
+                  : [
+                      [
+                        client.id,
+                        livedInbox(
+                          client.id,
+                          tables.visits,
+                          SHOWCASE_CLOCK.nowUtcMs,
+                        ),
+                      ] as const,
+                    ]),
+                ...(chair === null || chair.linkedBarberId === null
+                  ? []
+                  : [
+                      [
+                        chair.id,
+                        livedChairInbox(
+                          chair.linkedBarberId,
+                          tables.visits,
+                          SHOWCASE_CLOCK.nowUtcMs,
+                        ),
+                      ] as const,
+                    ]),
               ]
             : [],
         ),
       ),
     ),
+    // This device's push, in memory: the switch turns on and off as on a
+    // phone that allows notices; nothing is ever sent.
+    bind(
+      PUSH_BROWSER_PORTS,
+      scriptedPushBrowserPorts({
+        support: PushSupport.Available,
+        channel: null,
+        subscribeAnswer: Result.ok(pushChannelInputFixture()),
+      }),
+    ),
+    read(PUSH_DEVICE_PORTS, memoryPushDeviceWritePorts(new Map())),
     read(COUPON_VOUCHER_PORTS, memoryCouponVoucherPorts()),
     read(LOYALTY_ACCOUNT_READ_PORTS, memoryLoyaltyAccountReadPorts(loyalty)),
     read(

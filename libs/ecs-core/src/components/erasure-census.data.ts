@@ -29,7 +29,7 @@ export type ErasureCensus = {
   readonly erasureNoteCount: number;
   /** The person's photo documents still present. */
   readonly erasurePhotoCount: number;
-  /** Notifications and waitlist requests still present. */
+  /** Notifications, push devices and waitlist requests still present. */
   readonly erasureDocumentCount: number;
   /** Invitations and impersonation sessions still holding a name or a reason. */
   readonly erasurePseudonymCount: number;

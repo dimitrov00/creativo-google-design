@@ -118,6 +118,9 @@
       "@creativo/features/client/notifications": [
         "./libs/features/client/notifications/src/index.ts"
       ],
+      "@creativo/features/client/notifications/inbox": [
+        "./libs/features/client/notifications/src/inbox.ts"
+      ],
       "@creativo/features/marketing/careers": [
         "./libs/features/marketing/careers/src/index.ts"
       ],

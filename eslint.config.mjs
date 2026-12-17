@@ -827,7 +827,7 @@ export default [
     files: [
       'libs/features/staff/dashboard/src/lib/staff-dashboard/staff-dashboard.ts',
     ],
-    rules: { 'max-lines': ['error', { max: 1501 }] },
+    rules: { 'max-lines': ['error', { max: 1477 }] },
   },
   {
     files: [

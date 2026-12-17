@@ -266,7 +266,10 @@
     "PRIMITIVE_GUEST_KEY_INVALID": "Невалидна стойност.",
     "PRIMITIVE_REDIRECT_PATH_UNSAFE": "Невалидна стойност.",
     "PRIMITIVE_HOUR_COUNT_OUT_OF_RANGE": "Невалидна стойност.",
-    "PRIMITIVE_PHONE_NOT_E164": "Невалидна стойност."
+    "PRIMITIVE_PHONE_NOT_E164": "Невалидна стойност.",
+    "NOTICE_PUSH_DEVICE_INVALID": "Браузърът не върна връзка за известия. Опитай отново.",
+    "NOTICE_PUSH_BLOCKED": "Известията са спрени в настройките на браузъра.",
+    "NOTICE_PUSH_FAILED": "Не успяхме да включим известията. Опитай отново."
   },
   "tabs": {
     "label": "Основна навигация",
@@ -708,16 +711,56 @@
   "notifications": {
     "empty": "Няма известия",
     "unread": "Ново",
+    "device": {
+      "title": "Това устройство",
+      "switch": "Известия",
+      "available": "Нови часове, промени и напомняния — дори когато приложението е затворено.",
+      "needsInstall": "На iPhone и iPad известията идват, когато Creativo е на началния екран: Сподели → „Добави към началния екран“.",
+      "blocked": "Известията са спрени в настройките на браузъра. Разреши ги за този сайт, за да ги включиш."
+    },
     "topic": {
       "APPOINTMENT_REMINDER": {
         "title": "Напомняне за часа ти",
         "detail": "{{day}} · {{time}}",
-        "label": "Напомняне за часа ти: {{day}}, {{time}}. Виж часовете си"
+        "label": "Напомняне за часа ти: {{day}}, {{time}}. Виж часа"
+      },
+      "APPOINTMENT_BOOKED": {
+        "title": "Записахме ти час",
+        "detail": "{{day}} · {{time}}",
+        "label": "Записахме ти час: {{day}}, {{time}}. Виж часа"
       },
       "APPOINTMENT_CHANGED": {
         "title": "Часът ти е променен",
         "detail": "{{day}} · {{time}}",
-        "label": "Часът ти е променен: {{day}}, {{time}}. Виж часовете си"
+        "label": "Часът ти е променен: {{day}}, {{time}}. Виж часа"
+      },
+      "APPOINTMENT_CANCELLED": {
+        "title": "Часът ти е отменен",
+        "detail": "{{day}} · {{time}}",
+        "label": "Часът ти е отменен: {{day}}, {{time}}. Виж часовете си"
+      },
+      "CHAIR_BOOKED": {
+        "title": "Нов час",
+        "detail": "{{day}} · {{time}}",
+        "detailOnline": "{{day}} · {{time}} · записан онлайн",
+        "detailTeam": "{{day}} · {{time}} · записан от екипа",
+        "label": "Нов час: {{day}}, {{time}}. Покажи го в графика"
+      },
+      "CHAIR_MOVED": {
+        "title": "Преместен час",
+        "detail": "{{fromDay}} · {{fromTime}} → {{day}} · {{time}}",
+        "detailSameDay": "{{day}} · {{fromTime}} → {{time}}",
+        "label": "Преместен час от {{fromDay}}, {{fromTime}} на {{day}}, {{time}}. Покажи го в графика"
+      },
+      "CHAIR_CANCELLED": {
+        "title": "Отменен час",
+        "detail": "{{day}} · {{time}} — часът е свободен",
+        "label": "Отменен час: {{day}}, {{time}}. Часът е свободен. Покажи деня"
+      },
+      "CHAIR_RELEASED": {
+        "title": "Час мина при друг бръснар",
+        "detail": "{{day}} · {{time}}",
+        "label": "Час мина при друг бръснар: {{day}}, {{time}}. Покажи го в графика"
       },
       "WAITLIST_MATCH": {
         "title": "Освободи се час",

@@ -8,9 +8,10 @@ import { blockOf, occurrences, rulesCode } from '@core/testing';
  * DEP-15, RU-18). The emulator suite proves the window's behaviour against
  * the emulator's own clock, which no spec can pin; this pure spec pins what
  * that suite cannot: the helper's exact body, the one `300000` (±300 s)
- * literal, its `request.time` read, and its two call sites — the
+ * literal, its `request.time` read, and its three call sites — the
  * note's `writtenAtUtcMs` and the photo's `takenAtUtcMs`, each beside the
- * author check — so the window can neither widen nor wander onto a
+ * author check, and a push device's `subscribedAtUtcMs` beside the owner
+ * check — so the window can neither widen nor wander onto a
  * shop-time coordinate (`utcEpochMs`, Law 7.3) unnoticed. The one other
  * `request.time` read is the read-as window (OR-24, `readAsLive`), which
  * compares the clock with the token's `impExp` and with nothing stored.
@@ -40,8 +41,14 @@ describe('firestore.rules — the stamp window (WS-3.4, DEP-15)', () => {
     );
   });
 
-  it('calls the helper exactly twice: the note’s writtenAtUtcMs and the photo’s takenAtUtcMs', () => {
-    expect(occurrences(CODE, 'stampInWindow(')).toBe(3);
+  it('calls the helper exactly three times: the note’s writtenAtUtcMs, the photo’s takenAtUtcMs and a push device’s subscribedAtUtcMs', () => {
+    expect(occurrences(CODE, 'stampInWindow(')).toBe(4);
+    expect(
+      occurrences(
+        CODE,
+        'stampInWindow(request.resource.data.subscribedAtUtcMs)',
+      ),
+    ).toBe(1);
     expect(
       occurrences(CODE, 'stampInWindow(request.resource.data.writtenAtUtcMs)'),
     ).toBe(1);

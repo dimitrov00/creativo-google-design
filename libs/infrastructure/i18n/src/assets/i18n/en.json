@@ -266,7 +266,10 @@
     "PRIMITIVE_GUEST_KEY_INVALID": "Invalid value.",
     "PRIMITIVE_REDIRECT_PATH_UNSAFE": "Invalid value.",
     "PRIMITIVE_HOUR_COUNT_OUT_OF_RANGE": "Invalid value.",
-    "PRIMITIVE_PHONE_NOT_E164": "Invalid value."
+    "PRIMITIVE_PHONE_NOT_E164": "Invalid value.",
+    "NOTICE_PUSH_DEVICE_INVALID": "The browser didn't give us a way to notify you. Try again.",
+    "NOTICE_PUSH_BLOCKED": "Notifications are blocked in your browser's settings.",
+    "NOTICE_PUSH_FAILED": "We couldn't turn notifications on. Try again."
   },
   "tabs": {
     "label": "Main navigation",
@@ -708,16 +711,56 @@
   "notifications": {
     "empty": "No notifications",
     "unread": "New",
+    "device": {
+      "title": "This device",
+      "switch": "Notifications",
+      "available": "New bookings, changes and reminders — even when the app is closed.",
+      "needsInstall": "On an iPhone or iPad, notifications arrive once Creativo is on your Home Screen: Share → Add to Home Screen.",
+      "blocked": "Notifications are blocked in your browser's settings. Allow them for this site to turn them on."
+    },
     "topic": {
       "APPOINTMENT_REMINDER": {
         "title": "Reminder: your visit",
         "detail": "{{day}} · {{time}}",
-        "label": "Reminder: your visit — {{day}}, {{time}}. See your appointments"
+        "label": "Reminder: your visit — {{day}}, {{time}}. See the visit"
+      },
+      "APPOINTMENT_BOOKED": {
+        "title": "You're booked in",
+        "detail": "{{day}} · {{time}}",
+        "label": "You're booked in: {{day}}, {{time}}. See the visit"
       },
       "APPOINTMENT_CHANGED": {
         "title": "Your visit has changed",
         "detail": "{{day}} · {{time}}",
-        "label": "Your visit has changed: {{day}}, {{time}}. See your appointments"
+        "label": "Your visit has changed: {{day}}, {{time}}. See the visit"
+      },
+      "APPOINTMENT_CANCELLED": {
+        "title": "Your visit was cancelled",
+        "detail": "{{day}} · {{time}}",
+        "label": "Your visit was cancelled: {{day}}, {{time}}. See your appointments"
+      },
+      "CHAIR_BOOKED": {
+        "title": "New booking",
+        "detail": "{{day}} · {{time}}",
+        "detailOnline": "{{day}} · {{time}} · booked online",
+        "detailTeam": "{{day}} · {{time}} · added by the team",
+        "label": "New booking: {{day}}, {{time}}. Show it on the schedule"
+      },
+      "CHAIR_MOVED": {
+        "title": "A visit was moved",
+        "detail": "{{fromDay}} · {{fromTime}} → {{day}} · {{time}}",
+        "detailSameDay": "{{day}} · {{fromTime}} → {{time}}",
+        "label": "A visit was moved from {{fromDay}}, {{fromTime}} to {{day}}, {{time}}. Show it on the schedule"
+      },
+      "CHAIR_CANCELLED": {
+        "title": "A visit was cancelled",
+        "detail": "{{day}} · {{time}} — the time is free",
+        "label": "A visit was cancelled: {{day}}, {{time}}. The time is free. Show the day"
+      },
+      "CHAIR_RELEASED": {
+        "title": "A visit went to another barber",
+        "detail": "{{day}} · {{time}}",
+        "label": "A visit went to another barber: {{day}}, {{time}}. Show it on the schedule"
       },
       "WAITLIST_MATCH": {
         "title": "A time opened up",

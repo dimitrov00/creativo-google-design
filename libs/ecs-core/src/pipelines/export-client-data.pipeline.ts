@@ -243,6 +243,7 @@ async function readFootprint(
     clientMoney,
     journal,
     notifications,
+    pushDevices,
     waitlistRequests,
     invitations,
   ] = await Promise.all([
@@ -266,6 +267,9 @@ async function readFootprint(
       : ports.listAccountNotifications(userId, LIST_LIMIT),
     userId === null
       ? none<never>()
+      : ports.listAccountPushDevices(userId, LIST_LIMIT),
+    userId === null
+      ? none<never>()
       : ports.listAccountWaitlist(userId, LIST_LIMIT),
     userId === null
       ? none<never>()
@@ -283,6 +287,7 @@ async function readFootprint(
   if (!clientMoney.ok) return clientMoney;
   if (!journal.ok) return journal;
   if (!notifications.ok) return notifications;
+  if (!pushDevices.ok) return pushDevices;
   if (!waitlistRequests.ok) return waitlistRequests;
   if (!invitations.ok) return invitations;
 
@@ -301,6 +306,7 @@ async function readFootprint(
     clientMoney: clientMoney.value,
     journal: journal.value,
     notifications: notifications.value,
+    pushDevices: pushDevices.value,
     waitlistRequests: waitlistRequests.value,
     invitations: invitations.value,
     auditRows: [],

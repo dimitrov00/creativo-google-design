@@ -22,6 +22,7 @@ import {
   MediaErrorCode,
   MoneyErrorCode,
   MoveErrorCode,
+  NoticeErrorCode,
   PhoneErrorCode,
   PipelineErrorCode,
   PrivacyErrorCode,
@@ -62,6 +63,7 @@ export const EDGE_DICTIONARIES = {
   MediaErrorCode,
   MoneyErrorCode,
   MoveErrorCode,
+  NoticeErrorCode,
   PhoneErrorCode,
   PipelineErrorCode,
   PrivacyErrorCode,
@@ -96,6 +98,7 @@ export type EdgeCode =
   | MediaErrorCode
   | MoneyErrorCode
   | MoveErrorCode
+  | NoticeErrorCode
   | PhoneErrorCode
   | PipelineErrorCode
   | PrivacyErrorCode
@@ -355,6 +358,19 @@ const WAITLIST_WIRE: WireTable<WaitlistErrorCode> = {
  */
 const CLIENT_ISSUE_WIRE: WireTable<ClientIssueErrorCode> = {
   [ClientIssueErrorCode.BatchRefused]: fields(S.InvalidArgument),
+};
+
+/**
+ * A device's push (`docs/designs/notifications.md` §5). No callable answers
+ * these today — the browser subscribes and writes its own record under the
+ * rules — so the rows say how they would leave if one ever did: a channel
+ * the guard refused is a bad argument, a «no» is the person's, a failure
+ * is the browser's. The code alone leaves.
+ */
+const NOTICE_WIRE: WireTable<NoticeErrorCode> = {
+  [NoticeErrorCode.PushDeviceInvalid]: fields(S.InvalidArgument),
+  [NoticeErrorCode.PushBlocked]: fields(S.PermissionDenied),
+  [NoticeErrorCode.PushFailed]: fields(S.Unavailable),
 };
 
 /**
@@ -815,6 +831,7 @@ export const EDGE_WIRE: { readonly [K in EdgeCode]: WireRule } =
     ...MEDIA_WIRE,
     ...MONEY_WIRE,
     ...MOVE_WIRE,
+    ...NOTICE_WIRE,
     ...PHONE_WIRE,
     ...PIPELINE_WIRE,
     ...PRIVACY_WIRE,

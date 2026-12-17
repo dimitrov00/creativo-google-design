@@ -19,6 +19,7 @@ import {
   type JournalEntry,
   type LoyaltyAccount,
   type Otp,
+  type PushDevice,
   type SeasonProgress,
   Subcollections,
   type User,
@@ -56,6 +57,7 @@ import { IN_CHUNK, readFailed } from './store-answer';
  *   `listClientVouchers` — `giftVouchers where issuedToCustomerId ==`;
  *   `listClientJournal` — `clientJournal where customerId ==`;
  * - `listAccountNotifications` — `users/{uid}/notifications`;
+ *   `listAccountPushDevices` — `users/{uid}/pushDevices`;
  *   `listAccountWaitlist` — `waitlistRequests where ownerUserId ==`;
  *   `listAccountInvitations` — `invitations where inviterUserId ==`;
  *   `listAccountSessions` — `impersonationSessions where targetUserId ==`;
@@ -303,6 +305,15 @@ export const firestorePrivacyPorts = (
     listAccountNotifications: (userId, limit) => {
       const path = `${Collections.Users}/${userId}/${Subcollections.Notifications}`;
       return many<InboxNotification>(
+        () => db.collection(path).limit(limit),
+        path,
+        null,
+      );
+    },
+
+    listAccountPushDevices: (userId, limit) => {
+      const path = `${Collections.Users}/${userId}/${Subcollections.PushDevices}`;
+      return many<PushDevice>(
         () => db.collection(path).limit(limit),
         path,
         null,

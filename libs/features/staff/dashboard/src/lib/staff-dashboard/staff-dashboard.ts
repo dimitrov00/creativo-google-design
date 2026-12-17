@@ -1,5 +1,6 @@
 import { runViewTransition } from '../shared/view-transition';
-import { pinnedChromeHeight } from './pinned-chrome';
+import { bindAgendaAnchor } from './agenda-anchor';
+import { bindPageSpotlight } from './page-spotlight';
 import { watchTopBar } from './regular-bar';
 import { ROW_WAIT_MS } from './staff-day-save';
 import { StaffWeekStrip } from './week-strip';
@@ -265,13 +266,6 @@ type DaySurface = Tag<typeof DaySurface>;
 /** The opening midnight — fallback when the store has no shop zone yet. */
 const MIDNIGHT = MinuteOfDay.ofProven(0);
 
-/** A beat of air between the pinned chrome (bar, band) and the marker. */
-const CLEARANCE = 12;
-/** How many frames the anchor may spend chasing a still-settling layout. */
-const ANCHOR_FRAMES = 24;
-/** Close enough, in px — sub-pixel layout must not keep the loop alive. */
-const ANCHOR_TOLERANCE = 2;
-
 /**
  * `/staff/schedule` — the shop's day, one lane per chair.
  *
@@ -349,6 +343,7 @@ const ANCHOR_TOLERANCE = 2;
   host: {
     class: 'lib-staff-dashboard',
     'data-testid': 'staff-day-page',
+    '[attr.data-spotlight]': 'spotlight.rowKeys() === null ? null : ""',
   },
 })
 export class StaffDashboard {
@@ -374,7 +369,6 @@ export class StaffDashboard {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly destroyRef = inject(DestroyRef);
   private readonly injector = inject(Injector);
-  private readonly anchoredDay = signal<LocalDate | null>(null);
 
   /**
    * The bar is first read IN a render hook, armed after every render until
@@ -408,39 +402,6 @@ export class StaffDashboard {
     return watchTopBar(this.host.nativeElement, this.destroyRef, (regular) =>
       this.toolbarRegular.set(regular),
     );
-  }
-
-  protected readonly anchorToNow = effect(() => {
-    const day = this.store.dayKey();
-    if (this.agendaNowIndex() === null) return;
-    if (untracked(() => this.anchoredDay()) === day) return;
-    this.anchoredDay.set(day);
-    afterNextRender(() => this.settleOnNow(ANCHOR_FRAMES), {
-      injector: this.injector,
-    });
-  });
-
-  private settleOnNow(framesLeft: number): void {
-    if (framesLeft <= 0 || this.destroyRef.destroyed) return;
-    const marker =
-      this.host.nativeElement.querySelector<HTMLElement>('[data-now-anchor]');
-    if (!marker) {
-      requestAnimationFrame(() => this.settleOnNow(framesLeft - 1));
-      return;
-    }
-    // Under the bar AND the all-day band pinned under it (pinned-chrome.ts).
-    const offset = pinnedChromeHeight(this.host.nativeElement) + CLEARANCE;
-    const current = marker.getBoundingClientRect().top;
-    const max = document.documentElement.scrollHeight - window.innerHeight;
-    const settled =
-      Math.abs(current - offset) < ANCHOR_TOLERANCE ||
-      (max > 0 && window.scrollY >= max - 1 && current < window.innerHeight);
-    if (settled) return;
-    window.scrollTo({
-      top: Math.max(0, current + window.scrollY - offset),
-      behavior: 'instant',
-    });
-    requestAnimationFrame(() => this.settleOnNow(framesLeft - 1));
   }
 
   private restoreFocusToRow(rowId: string): void {
@@ -516,6 +477,7 @@ export class StaffDashboard {
   readonly free = input<string | null>(null);
   readonly searchBarber = input<string | null>(null);
   readonly searchFrom = input<string | null>(null);
+  readonly visit = input<string | null>(null);
 
   protected readonly nowUtcMs = this.store.nowUtcMs;
   private readonly clock = inject(CLOCK_PORTS);
@@ -549,11 +511,7 @@ export class StaffDashboard {
     else this.store.goToDay(dayKey);
     this.datePickerOpen.set(false);
     if (jump) this.strip.park(LocalDate.startOfWeek(dayKey));
-    if (dayKey !== this.store.todayKey()) return;
-    this.anchoredDay.set(null);
-    afterNextRender(() => this.settleOnNow(ANCHOR_FRAMES), {
-      injector: this.injector,
-    });
+    if (dayKey === this.store.todayKey()) this.nowAnchor.again();
   }
 
   protected readonly views = [
@@ -675,7 +633,8 @@ export class StaffDashboard {
   protected readonly statusFilterOpen = signal(false);
   protected readonly hoursOpen = signal(false);
   private drawn<T extends DayRowVm>(rows: readonly T[]): readonly T[] {
-    return ScheduleFilterSystem.shown(rows, this.statusFilter.hidden());
+    const kept = this.store.spotlight.visit();
+    return ScheduleFilterSystem.shown(rows, this.statusFilter.hidden(), kept);
   }
 
   protected readonly lanes = computed<readonly LaneVm[]>(() => {
@@ -999,6 +958,23 @@ export class StaffDashboard {
     if (groups.length === 0) return null;
     const at = groups.findIndex((group) => !group.past);
     return at === -1 ? groups.length : at;
+  });
+
+  private readonly nowAnchor = bindAgendaAnchor({
+    host: this.host,
+    injector: this.injector,
+    destroyRef: this.destroyRef,
+    day: this.store.dayKey,
+    nowIndex: this.agendaNowIndex,
+    standsDown: computed(() => this.store.spotlight.visit() !== null),
+  });
+  /** A notice's visit, spotlit (`page-spotlight.ts`). */
+  protected readonly spotlight = bindPageSpotlight({
+    host: this.host,
+    injector: this.injector,
+    store: this.store,
+    isGrid: this.isGrid,
+    anchor: this.nowAnchor,
   });
 
   protected readonly strip = inject(StaffWeekStrip);

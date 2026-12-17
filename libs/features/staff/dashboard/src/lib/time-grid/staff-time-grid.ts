@@ -148,7 +148,10 @@ export {
   // styling contract, and a host-level attribute cannot reach a child's
   // emulated-encapsulation shadow.
   encapsulation: ViewEncapsulation.None,
-  host: { class: 'staff-grid' },
+  host: {
+    class: 'staff-grid',
+    '[attr.data-spotlight]': 'uiSpotlit() === null ? null : ""',
+  },
 })
 export class StaffTimeGrid {
   /** An hour that did not happen — struck on the block's head (staff-event-head). */
@@ -186,6 +189,13 @@ export class StaffTimeGrid {
   readonly allDayAlways = input(false);
   readonly uiColumnKind = input<'chairs' | 'dates'>('chairs');
   readonly uiRevealKey = input(0);
+  /**
+   * The blocks a notice's spotlight lights, by event id (notifications §6):
+   * they wear the ring and land a third down the frame; every other block
+   * recedes. `null` is no spotlight; empty, one whose blocks are not drawn
+   * yet — the working day's reveal waits for it either way.
+   */
+  readonly uiSpotlit = input<readonly string[] | null>(null);
   readonly uiRegionLabel = input<string | null>(null);
   readonly uiPlacement = input<Placement>(Placement.Slots);
   readonly uiViewport = input<GridViewport>(GridViewport.Page);
@@ -766,6 +776,7 @@ export class StaffTimeGrid {
     nowMinute: this.nowMinute,
     editableEventKey: this.uiEditableEventId,
     revealCounter: this.uiRevealKey,
+    spotlit: this.uiSpotlit,
     extent: this.extent,
     revealMinute: this.revealMinute,
     gesture: this.dragCtrl.gesture,
@@ -793,6 +804,13 @@ export class StaffTimeGrid {
   focusFrame(): void {
     this.viewportCtrl.focusFrame();
   }
+
+  /** Lands the spotlit block once it is drawn (`grid-viewport.ts`). */
+  protected readonly spotlitWatch = afterRenderEffect(() => {
+    this.placedColumns();
+    const ids = this.uiSpotlit();
+    untracked(() => this.viewportCtrl.revealSpotlit(ids));
+  });
 
   /** Re-measured after every render that could have moved the block. */
   protected readonly offscreenWatch = afterRenderEffect(() => {

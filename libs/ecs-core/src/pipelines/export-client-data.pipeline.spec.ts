@@ -72,6 +72,7 @@ const READS = new Set([
   'listClientVouchers',
   'listClientJournal',
   'listAccountNotifications',
+  'listAccountPushDevices',
   'listAccountWaitlist',
   'listAccountInvitations',
   'loadLoyaltyAccount',
@@ -485,6 +486,7 @@ describe('exportClientData — the reads', () => {
     for (const port of [
       'loadProfile',
       'listAccountNotifications',
+      'listAccountPushDevices',
       'listAccountWaitlist',
       'listAccountInvitations',
       'pageAuditByTargetUser',
@@ -517,6 +519,7 @@ describe('exportClientData — the reads', () => {
     'loadClientMoney',
     'listClientJournal',
     'listAccountNotifications',
+    'listAccountPushDevices',
     'listAccountWaitlist',
     'listAccountInvitations',
     'pageAuditByTargetCustomer',

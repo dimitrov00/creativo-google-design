@@ -19,7 +19,7 @@ import {
 import type { NotificationId } from '@core/primitives';
 import { NotificationSystem } from '@core/systems';
 import { UiButton } from '@creativo/ui/button';
-import { UiSkeleton } from '@creativo/ui/controls';
+import { UiSkeleton, UiSwitch } from '@creativo/ui/controls';
 import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import { UiStack, UiToolbar } from '@creativo/ui/layout';
 import {
@@ -27,6 +27,8 @@ import {
   UiListGroup,
   UiListRow,
   UiNotice,
+  UiSectionFooter,
+  UiSectionHeader,
   UiSheetHeadline,
 } from '@creativo/ui/patterns';
 import {
@@ -39,6 +41,9 @@ import {
   UiWeightDirective,
 } from '@creativo/ui/modifiers';
 import { LoadState, loadStateWords } from '@creativo/shared/view-state';
+import { devicePushVm } from '../device-push.presenter';
+import { DevicePushStore } from '../device-push.store';
+import type { DevicePushVm } from '../device-push.vm';
 import { inboxRowsOf } from '../inbox.presenter';
 import type { InboxRowVm } from '../inbox.vm';
 import { InboxStore } from '../inbox.store';
@@ -66,6 +71,12 @@ const PHONE_MEDIA = '(max-width: 760px)';
  * button (quiet chrome): opening the inbox is the act, and the menu's badge
  * clears on the receipt the live listener brings back.
  *
+ * Above the list, **This device** (`docs/designs/notifications.md` §5):
+ * one switch that has the device the inbox is open on receive the same
+ * notices as push, for clients and staff alike — a subscription is a
+ * device's, so a barber with a phone and a counter tablet decides for
+ * each. Not drawn where the browser cannot show notices.
+ *
  * Chrome as `/account/appointments`: a sticky bar with an icon-only back —
  * to the Profile tab on a phone, to the account on a wider screen — and the
  * page's large title under it (`ui-sheet-headline`).
@@ -87,9 +98,12 @@ const PHONE_MEDIA = '(max-width: 760px)';
     UiListRow,
     UiNotice,
     UiPaddingDirective,
+    UiSectionFooter,
+    UiSectionHeader,
     UiSheetHeadline,
     UiSkeleton,
     UiStack,
+    UiSwitch,
     UiTextDirective,
     UiToolbar,
     UiVisuallyHiddenDirective,
@@ -97,6 +111,7 @@ const PHONE_MEDIA = '(max-width: 760px)';
   ],
   templateUrl: './account-notifications.html',
   styleUrl: './account-notifications.css',
+  providers: [DevicePushStore],
   host: {
     'data-testid': 'notifications-page',
     '[attr.data-state]': 'stateWord()',
@@ -104,6 +119,7 @@ const PHONE_MEDIA = '(max-width: 760px)';
 })
 export class AccountNotifications {
   protected readonly store = inject(InboxStore);
+  protected readonly devicePush = inject(DevicePushStore);
   private readonly transloco = inject(TranslocoService);
 
   protected readonly LoadState = LoadState;
@@ -157,6 +173,21 @@ export class AccountNotifications {
       nowUtcMs: this.nowUtcMs,
       lang,
       translate: (key, params) => this.transloco.translate(key, params, lang),
+    });
+  });
+
+  /** This device's section — `null` where it is not drawn (`devicePushVm`). */
+  protected readonly device = computed<DevicePushVm | null>(() => {
+    const lang = this.lang();
+    if (lang === null) return null;
+    const error = this.devicePush.error();
+    return devicePushVm({
+      support: this.devicePush.support(),
+      on: this.devicePush.on(),
+      busy: this.devicePush.busy(),
+      failure:
+        error === null ? null : translateCodedError(this.transloco, error),
+      translate: (key) => this.transloco.translate(key, {}, lang),
     });
   });
 
