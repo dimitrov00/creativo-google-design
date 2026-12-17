@@ -179,6 +179,12 @@
         </ui-stack>
       </section>
 
+      <!-- ITS VARIANTS, a stored service's: each saved from its own
+           sheet, stacked on this one. -->
+      @if (stored(); as live) {
+      <lib-service-variants [service]="live" [disabled]="saving()" />
+      }
+
       <!-- ON THE BOOKING PAGE OR OFF IT: a stored service is archived,
            never deleted — its visits and its place stay — and an archived
            one comes back the same way. Saved at once. -->

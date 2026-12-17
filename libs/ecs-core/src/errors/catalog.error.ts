@@ -103,6 +103,10 @@ export const CatalogErrorCode = {
   CategoryNotFound: 'CATALOG_CATEGORY_NOT_FOUND',
   /** A category still holds services (archived ones too), so it is not removed. */
   CategoryInUse: 'CATALOG_CATEGORY_IN_USE',
+  /** The variant an edit names is not one its service declares (removed meanwhile). */
+  ServiceVariantNotFound: 'CATALOG_SERVICE_VARIANT_NOT_FOUND',
+  /** The service already declares as many variants as one may hold (`maxCount`). */
+  ServiceVariantLimit: 'CATALOG_SERVICE_VARIANT_LIMIT',
 } as const;
 export type CatalogErrorCode =
   (typeof CatalogErrorCode)[keyof typeof CatalogErrorCode];
@@ -153,7 +157,9 @@ export type CatalogError =
   | CatalogError.TextTooLong
   | CatalogError.ServiceNotFound
   | CatalogError.CategoryNotFound
-  | CatalogError.CategoryInUse;
+  | CatalogError.CategoryInUse
+  | CatalogError.ServiceVariantNotFound
+  | CatalogError.ServiceVariantLimit;
 
 export const CatalogError = {
   idEmpty(idType: string): CatalogError.IdEmpty {
@@ -343,6 +349,27 @@ export const CatalogError = {
       serviceCount,
     };
   },
+  serviceVariantNotFound(
+    serviceId: ServiceId,
+    variantId: ServiceVariantId,
+  ): CatalogError.ServiceVariantNotFound {
+    return {
+      errorCode: CatalogErrorCode.ServiceVariantNotFound,
+      serviceId,
+      variantId,
+    };
+  },
+  /** `maxCount` — how many variants one service may declare. */
+  serviceVariantLimit(
+    serviceId: ServiceId,
+    maxCount: number,
+  ): CatalogError.ServiceVariantLimit {
+    return {
+      errorCode: CatalogErrorCode.ServiceVariantLimit,
+      serviceId,
+      maxCount,
+    };
+  },
 
   /** Narrows an error to one code — `CatalogError.is(e, CatalogErrorCode.IdEmpty)`. */
   is<C extends CatalogErrorCode>(
@@ -485,6 +512,16 @@ export namespace CatalogError {
     readonly errorCode: typeof CatalogErrorCode.CategoryInUse;
     readonly serviceCategoryId: ServiceCategoryId;
     readonly serviceCount: number;
+  };
+  export type ServiceVariantNotFound = {
+    readonly errorCode: typeof CatalogErrorCode.ServiceVariantNotFound;
+    readonly serviceId: ServiceId;
+    readonly variantId: ServiceVariantId;
+  };
+  export type ServiceVariantLimit = {
+    readonly errorCode: typeof CatalogErrorCode.ServiceVariantLimit;
+    readonly serviceId: ServiceId;
+    readonly maxCount: number;
   };
   /**
    * Every way a raw terms struct can fail its edge guard

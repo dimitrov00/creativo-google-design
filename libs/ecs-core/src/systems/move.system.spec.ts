@@ -73,6 +73,7 @@ import {
   FIXTURE_NOW_UTC_MS,
   until,
   barberFixture,
+  FIXTURE_TERMS,
 } from '@core/testing';
 import { AppointmentEditSystem } from './appointment-edit.system';
 import { BookingDecisionSystem } from './booking-decision.system';
@@ -369,6 +370,7 @@ function offered(
     variants: variants.map((variant) => ({
       variantId: ServiceVariantId.of(variant),
       name: { bg: variant, en: variant },
+      ...FIXTURE_TERMS,
     })),
   });
 }

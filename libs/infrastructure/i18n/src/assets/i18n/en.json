@@ -243,7 +243,9 @@
     "CATALOG_LOCALIZED_TEXT_FIELD_EMPTY": "Fill in the name in every language.",
     "CATALOG_TEXT_TOO_LONG": "That text is too long. Shorten it and save again.",
     "CATALOG_SERVICE_INVALID_DURATION": "A service takes at least one minute; preparation and clean-up take whole minutes.",
-    "CATALOG_SERVICE_MIXED_CURRENCY_TERMS": "The barbers' prices for this service are in its currency, so the currency can't change.",
+    "CATALOG_SERVICE_MIXED_CURRENCY_TERMS": "The barbers' and the variants' prices for this service are in its currency, so the currency can't change.",
+    "CATALOG_SERVICE_VARIANT_NOT_FOUND": "This variant is no longer part of the service. Close the sheet and try again.",
+    "CATALOG_SERVICE_VARIANT_LIMIT": "This service already has the most variants it can have: {{maxCount}}.",
     "CATALOG_SERVICE_NOT_FOUND": "This service is no longer in the catalogue. Close the sheet and try again.",
     "CATALOG_CATEGORY_NOT_FOUND": "This category is no longer in the catalogue. Pick another one.",
     "CATALOG_CATEGORY_IN_USE": "This category still holds services, archived ones too. Move them to another category first.",
@@ -3205,6 +3207,25 @@
         "down": "Down one",
         "bottom": "To the bottom",
         "moved": "{{name}} is now {{place}} of {{count}}."
+      },
+      "variant": {
+        "title": "Variants",
+        "add": "Add a variant",
+        "footer": "A client picks one variant when booking, such as hair length. The price and time here apply while no barber performs the service; a barber who does uses their own, set on their page in Team.",
+        "full": "This service has the most variants it can have: {{max}}.",
+        "new": "New variant",
+        "terms": "Price and time",
+        "termsFooter": "Clients see this price and time while no barber performs the service. A barber who does charges their own price for the variant, or their base price if they have none.",
+        "remove": "Remove variant",
+        "removeFooter": "Booked visits keep it. If only the name is wrong, change the name instead of removing it.",
+        "removeTitle": "Remove “{{name}}”?",
+        "removeBare": "New bookings can't choose it. Booked visits keep it.",
+        "removeLosing": {
+          "one": "{{count}} barber loses their own price for it. New bookings can't choose it; booked visits keep it.",
+          "other": "{{count}} barbers lose their own prices for it. New bookings can't choose it; booked visits keep it."
+        },
+        "removeConfirm": "Remove",
+        "keep": "Keep it"
       }
     },
     "programs": {

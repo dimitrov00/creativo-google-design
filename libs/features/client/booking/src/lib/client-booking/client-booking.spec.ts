@@ -438,6 +438,7 @@ function catalogService(
     variants: variants.map((variant) => ({
       variantId: ServiceVariantId.of(variant.id),
       name: variant.name,
+      ...termsFixture(2800, 45),
     })),
     sortOrder: 1,
   });

@@ -29,8 +29,16 @@ function withMatrix() {
   return serviceFixture({
     ...terms(1500, 30),
     variants: [
-      { variantId: short, name: textFixture('Short hair', 'Къса коса') },
-      { variantId: long, name: textFixture('Long hair', 'Дълга коса') },
+      {
+        variantId: short,
+        name: textFixture('Short hair', 'Къса коса'),
+        ...terms(1500, 30),
+      },
+      {
+        variantId: long,
+        name: textFixture('Long hair', 'Дълга коса'),
+        ...terms(1500, 30),
+      },
     ],
     offerings: [
       {
@@ -66,6 +74,34 @@ describe('the service terms matrix', () => {
     expect(S.termsFor(service, stranger, null).priceCents).toBe(1500);
     expect(S.termsFor(service, null, long).priceCents).toBe(1500);
     expect(S.termsFor(service, null, null).priceCents).toBe(1500);
+  });
+
+  it('charges a variant’s own terms only where no barber who performs it is asked — never over a barber’s own', () => {
+    const matrix = withMatrix();
+    const longOwn = {
+      variantId: long,
+      name: textFixture('Long hair', 'Дълга коса'),
+      ...terms(2000, 55),
+    };
+    const service = {
+      ...matrix,
+      variants: [
+        matrix.variants[0] as (typeof matrix.variants)[number],
+        longOwn,
+      ],
+    };
+    const stranger = BarberId.of('not-a-performer');
+    expect(S.termsFor(service, null, long)).toBe(longOwn);
+    expect(S.termsFor(service, stranger, long)).toBe(longOwn);
+    expect(S.termsFor(service, null, null).priceCents).toBe(1500);
+    // A variant the service does not declare falls to the service's own.
+    expect(
+      S.termsFor(service, null, ServiceVariantId.of('gone')).priceCents,
+    ).toBe(1500);
+    // A barber who performs it keeps their own: Ivan's override, Niko's base.
+    expect(S.termsFor(service, ivan, long).priceCents).toBe(1850);
+    expect(S.termsFor(service, niko, long).priceCents).toBe(1300);
+    expect(S.priceRange(service)).toEqual({ min: 1300, max: 2000 });
   });
 
   it('folds the whole matrix into a price and duration range', () => {

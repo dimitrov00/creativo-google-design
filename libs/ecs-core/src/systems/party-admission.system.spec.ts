@@ -82,6 +82,7 @@ function service(
     variants: (overrides.variants ?? []).map((variant) => ({
       variantId: ServiceVariantId.of(variant),
       name: textFixture(variant),
+      ...termsFixture(2500, 30),
     })),
     offerings: [],
   });

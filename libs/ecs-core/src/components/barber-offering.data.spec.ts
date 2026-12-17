@@ -8,8 +8,16 @@ import type { ServiceVariant } from './service-variant.data';
 const SHORT = ServiceVariantId.of('short');
 const LONG = ServiceVariantId.of('long');
 const VARIANTS: readonly ServiceVariant[] = [
-  { variantId: SHORT, name: { bg: 'Къса', en: 'Short' } },
-  { variantId: LONG, name: { bg: 'Дълга', en: 'Long' } },
+  {
+    variantId: SHORT,
+    name: { bg: 'Къса', en: 'Short' },
+    ...termsFixture(1500, 45),
+  },
+  {
+    variantId: LONG,
+    name: { bg: 'Дълга', en: 'Long' },
+    ...termsFixture(1500, 45),
+  },
 ];
 
 // The seed's classic cut (tools/seed/catalog.mjs): Ivan prices both lengths,

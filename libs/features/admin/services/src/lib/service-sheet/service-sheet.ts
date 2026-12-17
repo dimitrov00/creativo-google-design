@@ -61,6 +61,7 @@ import { UiHeaderProminenceDirective } from '@creativo/ui/environment';
 import { formatCentsFigure, formatCurrencyUnit } from '@creativo/ui/wall-clock';
 import { AdminServicesStore } from '../admin-services.store';
 import { ENDONYM, inputValue } from '../catalogue-form';
+import { ServiceVariants } from '../service-variants/service-variants';
 
 /** A new service starts at these terms; the owner types the real ones. */
 const NEW_TERMS = {
@@ -105,6 +106,7 @@ const NEW_TERMS = {
     UiTextDirective,
     UiTextField,
     UiUnitField,
+    ServiceVariants,
   ],
   templateUrl: './service-sheet.html',
   styleUrl: '../catalogue-sheet.css',
@@ -184,6 +186,17 @@ export class ServiceSheet {
   protected readonly title = computed(() => {
     const service = this.service();
     return service === null ? null : service.name[this.pageLocale()];
+  });
+  /**
+   * The stored service as it stands NOW — the live list's copy — so its
+   * variants, saved one at a time from their own sheet, show at once.
+   */
+  protected readonly stored = computed((): Service | null => {
+    const service = this.service();
+    if (service === null) return null;
+    return (
+      this.store.services().find((entry) => entry.id === service.id) ?? service
+    );
   });
   protected readonly archived = computed(
     () => this.service()?.serviceStatus === ServiceStatus.Archived,

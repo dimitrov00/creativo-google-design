@@ -8,14 +8,22 @@ import {
   ServiceStatus,
 } from '@core/components';
 import {
+  BarberId,
   OperationId,
   Result,
   ServiceCategoryId,
   ServiceId,
+  ServiceVariantId,
   UserId,
 } from '@core/primitives';
 import { AccessErrorCode, CatalogErrorCode } from '@core/errors';
-import { Collections, type ServiceCategory, type User } from '@core/entities';
+import {
+  Collections,
+  type Service,
+  type ServiceCategory,
+  type User,
+} from '@core/entities';
+import { OfferingPriceSystem } from '@core/systems';
 import {
   auditRowsOf,
   bodyOf,
@@ -24,6 +32,7 @@ import {
   memoryTxPorts,
   registeredUserFixture,
   serviceFixture,
+  termsFixture,
   unwrapErr,
   unwrapOk,
 } from '@core/testing';
@@ -56,7 +65,10 @@ const HAIR_CATEGORY: ServiceCategory = {
   sortOrder: 0,
 };
 
-function rig(caller: User | null = STORED_OWNER) {
+function rig(
+  caller: User | null = STORED_OWNER,
+  service: Service = serviceFixture({ id: CUT, categoryId: HAIR }),
+) {
   const store = memoryStore([
     ...(caller === null
       ? []
@@ -65,10 +77,7 @@ function rig(caller: User | null = STORED_OWNER) {
       path: [Collections.ServiceCategories, HAIR],
       body: bodyOf(HAIR_CATEGORY),
     },
-    {
-      path: [Collections.Services, CUT],
-      body: bodyOf(serviceFixture({ id: CUT, categoryId: HAIR })),
-    },
+    { path: [Collections.Services, CUT], body: bodyOf(service) },
   ]);
   const tx = memoryTxPorts(store);
   return { store, tx, run: editCatalog(tx) };
@@ -141,6 +150,96 @@ describe('editCatalog', () => {
     );
     expect(unwrapErr(answer).errorCode).toBe(CatalogErrorCode.CategoryInUse);
     expect(tx.plans.flat()).toEqual([]);
+  });
+
+  it('variants: repriced, added and removed on the stored service — a barber’s own price for one stays theirs until it goes with it', async () => {
+    const IVAN = BarberId.of('ivan');
+    const LONG = ServiceVariantId.of('long');
+    const { store, tx, run } = rig(
+      STORED_OWNER,
+      serviceFixture({
+        id: CUT,
+        categoryId: HAIR,
+        ...termsFixture(2800, 30),
+        variants: [
+          {
+            variantId: LONG,
+            name: { en: 'Long', bg: 'Дълга' },
+            ...termsFixture(3400, 45),
+          },
+        ],
+        offerings: [
+          {
+            barberId: IVAN,
+            ...termsFixture(3000, 30),
+            overrides: [{ variantId: LONG, ...termsFixture(3600, 50) }],
+          },
+        ],
+      }),
+    );
+    const stored = (): Service => ({
+      ...(store.get(`${Collections.Services}/${CUT}`) as Service),
+      id: CUT,
+    });
+    const op = (raw: string) => ({ operationId: OperationId.of(raw) });
+
+    unwrapOk(
+      await run(
+        call(
+          {
+            catalogEdit: CatalogEdit.ChangeVariant,
+            serviceId: CUT,
+            variantId: LONG,
+            variantName: { en: 'Long hair', bg: 'Дълга коса' },
+            ...termsFixture(3500, 45),
+          },
+          op('op-reprice'),
+        ),
+      ),
+    );
+    // The booking page: nobody named → the variant's own; Ivan → his own.
+    expect(OfferingPriceSystem.price(stored(), null, LONG).amountCents).toBe(
+      3500,
+    );
+    expect(OfferingPriceSystem.price(stored(), IVAN, LONG).amountCents).toBe(
+      3600,
+    );
+
+    const medium: CatalogCall.Request = {
+      catalogEdit: CatalogEdit.AddVariant,
+      serviceId: CUT,
+      variantName: { en: 'Medium', bg: 'Средна' },
+      ...termsFixture(3100, 40),
+    };
+    unwrapOk(await run(call(medium, op('op-medium'))));
+    unwrapOk(await run(call(medium, op('op-medium'))));
+    expect(stored().variants.map((variant) => variant.variantId)).toEqual([
+      LONG,
+      'op-medium',
+    ]);
+
+    unwrapOk(
+      await run(
+        call(
+          {
+            catalogEdit: CatalogEdit.RemoveVariant,
+            serviceId: CUT,
+            variantId: LONG,
+          },
+          op('op-remove'),
+        ),
+      ),
+    );
+    expect(stored().variants.map((variant) => variant.variantId)).toEqual([
+      'op-medium',
+    ]);
+    expect(stored().offerings[0]?.overrides).toEqual([]);
+    expect(stored().writeOperationId).toBe('op-remove');
+    expect(
+      auditRowsOf(tx.plans).map((row) =>
+        'catalogFields' in row ? row.catalogFields : null,
+      ),
+    ).toEqual([['variants'], ['variants'], ['offerings', 'variants']]);
   });
 
   describe('who may', () => {

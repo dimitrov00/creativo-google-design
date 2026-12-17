@@ -11,10 +11,11 @@ import {
   LocationId,
   ServiceCategoryId,
   ServiceId,
+  ServiceVariantId,
 } from '@core/primitives';
 
 describe('CatalogErrorCode', () => {
-  it('keeps the 31 catalog codes, SCREAMING with the CATALOG_ prefix (flatten-spec §4.2; Phase 4a adds the zone refusal; OR-22 drops the two with no producer; the catalogue editor adds seven)', () => {
+  it('keeps the 33 catalog codes, SCREAMING with the CATALOG_ prefix (flatten-spec §4.2; Phase 4a adds the zone refusal; OR-22 drops the two with no producer; the catalogue editor adds seven, its variants two)', () => {
     expect(Object.values(CatalogErrorCode).sort()).toEqual(
       [
         'CATALOG_ID_EMPTY',
@@ -48,6 +49,8 @@ describe('CatalogErrorCode', () => {
         'CATALOG_SERVICE_NOT_FOUND',
         'CATALOG_CATEGORY_NOT_FOUND',
         'CATALOG_CATEGORY_IN_USE',
+        'CATALOG_SERVICE_VARIANT_NOT_FOUND',
+        'CATALOG_SERVICE_VARIANT_LIMIT',
       ].sort(),
     );
   });
@@ -221,6 +224,25 @@ describe('CatalogError factories', () => {
           errorCode: 'CATALOG_CATEGORY_IN_USE',
           serviceCategoryId: 'hair',
           serviceCount: 3,
+        },
+      ],
+      [
+        CatalogError.serviceVariantNotFound(
+          ServiceId.of('svc-cut'),
+          ServiceVariantId.of('long'),
+        ),
+        {
+          errorCode: 'CATALOG_SERVICE_VARIANT_NOT_FOUND',
+          serviceId: 'svc-cut',
+          variantId: 'long',
+        },
+      ],
+      [
+        CatalogError.serviceVariantLimit(ServiceId.of('svc-cut'), 10),
+        {
+          errorCode: 'CATALOG_SERVICE_VARIANT_LIMIT',
+          serviceId: 'svc-cut',
+          maxCount: 10,
         },
       ],
     ];

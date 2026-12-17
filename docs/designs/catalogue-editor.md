@@ -37,6 +37,10 @@ and the callable all ask the same set.
 | `CHANGE_SERVICE`     | The same fields of a stored service. Everything else on it (offerings, variants, cover) is untouched. |
 | `SET_SERVICE_STATUS` | Archives a service (it leaves the booking page; its visits stay) or puts it back.                     |
 | `ORDER_SERVICES`     | One category's services in a new order.                                                               |
+| `ADD_VARIANT`        | A new variant of a stored service, named in every language, with its own terms, placed last.          |
+| `CHANGE_VARIANT`     | A variant's name and its own terms. Barbers' own prices for it are untouched.                         |
+| `REMOVE_VARIANT`     | Takes a variant off a service, and every barber's own price for it with it (see «Variants» below).    |
+| `ORDER_VARIANTS`     | A service's variants in a new order.                                                                  |
 
 ## Decisions
 
@@ -58,9 +62,11 @@ and the callable all ask the same set.
   either left blank in every language or written in every one. The price
   is a non-negative amount, the duration positive, preparation and
   clean-up non-negative (`ServiceTerms.parse`).
-- **One currency per service.** A service that barbers already perform
-  cannot change currency (`CATALOG_SERVICE_MIXED_CURRENCY_TERMS`), because
-  every price on its terms matrix shares it.
+- **One currency per service.** A service that barbers already perform,
+  or that has variants, cannot change currency
+  (`CATALOG_SERVICE_MIXED_CURRENCY_TERMS`), because every price on its
+  terms matrix shares it. A variant is priced in its service's currency
+  and refused in any other.
 - **A new service** is a single service, everywhere (`locationIds: []`
   means every shop) and performed by no one in particular, which the
   booking page reads as "every barber, at the service's own terms". Giving
@@ -81,22 +87,115 @@ booking page's own function (`formatServiceMeta` over
 цена и време» and its footer says whose price it is. Changing it does not
 reprice barbers who already have their own.
 
+### Variants
+
+A variant is a choice within a service that can move its terms: «Къса
+коса» and «Дълга коса» on a haircut (`variants[]`). A service with
+variants is only ever sold as one of them; the booking page asks which.
+
+**A variant has terms of its own.** Each variant stores the five terms
+fields beside its id and name (`ServiceVariant = { variantId, name } &
+ServiceTerms`), in the service's currency. They are that variant's
+«Начална цена и време», one level below the service's own:
+
+| Who performs it                  | A booking of a variant is charged                                   |
+| -------------------------------- | ------------------------------------------------------------------- |
+| A barber with an offering for it | Their override for the variant, else their own base. **Unchanged.** |
+| Nobody, or a barber without one  | The variant's own terms (before: the service's own).                |
+
+So a variant's own terms are what clients see for it while nobody
+performs the service. They never reprice a barber: a barber's override
+and base stay theirs, set on the team member's page, and the editor
+writes neither. Adding a variant backfills no override (offerings stay
+sparse), so a barber who performs the service charges their own base for
+a new variant until they are given a price for it.
+
+Without terms of its own, a variant of a service nobody performs would
+cost exactly the service's price, whichever was chosen. The editor could
+add «Дълга коса» but never price it.
+
+`OfferingPriceSystem.termsFor` does the fallback, so the bag, the review,
+the card's «от …» and the server's commit all read it.
+`CatalogPricingSystem`'s bookable terms of a service nobody performs are
+its variants' (never the bare service's, which cannot be booked).
+
+**Removing a variant** (`REMOVE_VARIANT`) is a deletion, decided as
+follows:
+
+- **Barbers' overrides for it go with it,** in the same write of the same
+  document (`variants` and `offerings` both). An override for a variant
+  the service does not declare can never be booked, and the catalogue's
+  guard refuses it (`CATALOG_SERVICE_UNKNOWN_VARIANT_TERMS`): left behind,
+  it would stop the team page saving that barber's services. The sheet
+  says how many barbers lose their own price before it asks.
+- **Booked visits that name it are not rewritten.** A seat stores its
+  `variantId` beside the terms it was sold at (price, currency, minutes),
+  so every booked visit keeps its price and its time and happens as
+  booked. Visits are callable-only and the catalogue never writes them.
+- **What reads the catalogue afterwards treats the variant as retired,**
+  as it already does today. A re-commit of such a seat (a staff edit, a
+  client's move) must pick a variant the service still declares
+  (`BOOKING_INVALID_INPUT: variantId`). A client's move is told to phone
+  (`MoveSystem.carriedRefusalOf`), and «Запиши пак» counts the seat as
+  gone (`SameAgainSystem`). A list that names visits by the catalogue
+  shows the service's name alone.
+- **Not refused while visits name it.** Asking would mean querying
+  appointments inside the transaction, an unbounded read the catalogue
+  never makes. Services themselves are archived without asking. The
+  sheet's footer says to rename a variant rather than remove it to keep
+  its name on booked visits.
+
+A removed variant is not restored: adding it again makes a new id, and
+barbers' old overrides are gone.
+
+**Adding the first variant** to a service changes how it is sold: from
+then on, a booking must choose a variant. Upcoming visits booked bare are
+kept as they are. A re-commit of one must choose a variant unless staff
+fixed its terms (a carried seat, `PartyAdmissionSystem`).
+
+**Order.** The variants named take, in the order sent, the positions they
+hold between them; any other variant keeps its own, so a concurrent add
+is never undone (the services' and categories' rule, on an array).
+
+**Bounds.** A variant's name is at most 60 characters in each language and
+written in every language, like a service's. Its terms are read by
+`ServiceTerms.parse`. A service holds at most 10 variants
+(`CATALOG_SERVICE_VARIANT_LIMIT`). An added variant takes the act's
+`operationId` as its `variantId`, so a replay finds it and writes nothing.
+
+**Audit.** A variant act writes one document, its service: one row,
+`CatalogServiceChanged`, naming `variants` (and `offerings` when
+overrides went).
+
+**On the sheet.** A stored service's sheet has a «Варианти» section. Each
+variant is a row with its own terms («45 мин · 35,00 €») that opens a
+variant sheet stacked on the service's: its name one language at a time,
+its four figures, and «Запази». «Добави вариант» sits under the rows while
+the service may take one more; at the limit the footer says so instead.
+The heading's «Подреди» arranges them in place with the page's grammar: a
+place menu and a handle on each row, each move saved at once. A stored
+variant's sheet offers «Премахни варианта», asked first in an alert that
+says how many barbers lose their own price for it. A service not yet
+stored has no variants section.
+
 ## Refusals
 
 Each is worded as `errors.<code>` in both languages:
 
-| Code                                   | Wire status           | When                                                  |
-| -------------------------------------- | --------------------- | ----------------------------------------------------- |
-| `CATALOG_EDIT_UNAUTHENTICATED`         | `unauthenticated`     | Nobody is signed in.                                  |
-| `CATALOG_EDIT_FORBIDDEN`               | `permission-denied`   | The caller is not in `Roles.CATALOG`.                 |
-| `CATALOG_EDIT_INVALID_INPUT`           | `invalid-argument`    | A field could not be read (it names the field).       |
-| `CATALOG_LOCALIZED_TEXT_FIELD_EMPTY`   | `invalid-argument`    | A name is missing in a language.                      |
-| `CATALOG_TEXT_TOO_LONG`                | `invalid-argument`    | A name or description is over its bound.              |
-| `CATALOG_SERVICE_INVALID_DURATION`     | `invalid-argument`    | The duration is not positive.                         |
-| `CATALOG_SERVICE_MIXED_CURRENCY_TERMS` | `invalid-argument`    | A performed service changes currency.                 |
-| `CATALOG_SERVICE_NOT_FOUND`            | `not-found`           | The service is gone.                                  |
-| `CATALOG_CATEGORY_NOT_FOUND`           | `not-found`           | The category is gone (the form also checks it first). |
-| `CATALOG_CATEGORY_IN_USE`              | `failed-precondition` | A category still holds services.                      |
+| Code                                   | Wire status           | When                                                       |
+| -------------------------------------- | --------------------- | ---------------------------------------------------------- |
+| `CATALOG_EDIT_UNAUTHENTICATED`         | `unauthenticated`     | Nobody is signed in.                                       |
+| `CATALOG_EDIT_FORBIDDEN`               | `permission-denied`   | The caller is not in `Roles.CATALOG`.                      |
+| `CATALOG_EDIT_INVALID_INPUT`           | `invalid-argument`    | A field could not be read (it names the field).            |
+| `CATALOG_LOCALIZED_TEXT_FIELD_EMPTY`   | `invalid-argument`    | A name is missing in a language.                           |
+| `CATALOG_TEXT_TOO_LONG`                | `invalid-argument`    | A name or description is over its bound.                   |
+| `CATALOG_SERVICE_INVALID_DURATION`     | `invalid-argument`    | The duration is not positive.                              |
+| `CATALOG_SERVICE_MIXED_CURRENCY_TERMS` | `invalid-argument`    | A priced service changes currency, or a variant's differs. |
+| `CATALOG_SERVICE_VARIANT_LIMIT`        | `failed-precondition` | The service already holds the most variants.               |
+| `CATALOG_SERVICE_NOT_FOUND`            | `not-found`           | The service is gone.                                       |
+| `CATALOG_SERVICE_VARIANT_NOT_FOUND`    | `not-found`           | The variant is gone (removed meanwhile).                   |
+| `CATALOG_CATEGORY_NOT_FOUND`           | `not-found`           | The category is gone (the form also checks it first).      |
+| `CATALOG_CATEGORY_IN_USE`              | `failed-precondition` | A category still holds services.                           |
 
 ## Where it lives
 
@@ -118,7 +217,8 @@ Each is a follow-up of its own:
 
 - **Cover photos** for a service (the `coverMedia*` fields), which need the
   staged-upload flow the programs page uses.
-- **Variants** (`variants[]`) and their per-barber overrides.
+- **A barber's overrides** for a variant: set on the team member's page,
+  never here. The editor only removes them with their variant.
 - **Bundles and add-ons:** `compositionKind`, `bundleServiceIds`,
   `upsellOnly`, `conflictsWith`. The editor writes single services only and
   leaves these as stored.

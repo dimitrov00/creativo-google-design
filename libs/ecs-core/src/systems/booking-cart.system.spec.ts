@@ -498,6 +498,7 @@ function serviceAt(id: string, locationIds: readonly string[]): CartService {
   return {
     id: svc(id),
     ...termsFixture(2000, 30),
+    variants: [],
     offerings: [],
     locationIds: locationIds.map(shop),
   };
@@ -665,6 +666,7 @@ function fadeService(): CartService {
   return {
     id: svc('svc-fade'),
     ...termsFixture(2500, 40),
+    variants: [],
     offerings: [
       { barberId: barber('ivan'), overrides: [], ...termsFixture(2500, 30) },
       {
@@ -780,6 +782,7 @@ describe('BookingCartSystem.toAvailabilityLines', () => {
     const beard: CartService = {
       id: svc('svc-beard'),
       ...termsFixture(1500, 30),
+      variants: [],
       offerings: [],
       locationIds: [CENTER],
     };

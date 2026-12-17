@@ -9,14 +9,19 @@ import {
   Role,
   type ServiceDraft,
   ServiceStatus,
+  type ServiceVariant,
+  type VariantDraft,
   WriteAction,
   WriteOp,
 } from '@core/components';
 import {
   AuditResourceId,
+  BarberId,
+  Currency,
   OperationId,
   ServiceCategoryId,
   ServiceId,
+  ServiceVariantId,
   UserId,
 } from '@core/primitives';
 import { CatalogErrorCode, MoneyErrorCode } from '@core/errors';
@@ -578,6 +583,446 @@ describe('CatalogEditSystem', () => {
           writeOperationId: OP,
         }),
       ]);
+    });
+  });
+
+  describe('variants', () => {
+    const SHORT = ServiceVariantId.of('short');
+    const LONG = ServiceVariantId.of('long');
+    const IVAN = BarberId.of('ivan');
+    const NIKO = BarberId.of('niko');
+    const variant = (
+      variantId: ServiceVariantId,
+      en: string,
+      bg: string,
+      priceCents: number,
+      minutes: number,
+    ): ServiceVariant => ({
+      variantId,
+      name: text(en, bg),
+      ...termsFixture(priceCents, minutes),
+    });
+    /** The cut by length: Ivan prices long hair his own way, Niko does not. */
+    const LENGTHS = serviceFixture({
+      id: CUT,
+      categoryId: HAIR,
+      sortOrder: 0,
+      ...termsFixture(2800, 30),
+      variants: [
+        variant(SHORT, 'Short', 'Къса', 2800, 30),
+        variant(LONG, 'Long', 'Дълга', 3400, 45),
+      ],
+      offerings: [
+        {
+          barberId: IVAN,
+          ...termsFixture(3000, 30),
+          overrides: [{ variantId: LONG, ...termsFixture(3600, 50) }],
+        },
+        { barberId: NIKO, ...termsFixture(2600, 30), overrides: [] },
+      ],
+    });
+    const WITH_LENGTHS: CatalogFacts = {
+      services: [LENGTHS, SERVICES[1] as Service, SERVICES[2] as Service],
+      categories: CATEGORIES,
+    };
+    const MEDIUM: VariantDraft = {
+      variantName: text(' Medium ', ' Средна '),
+      priceCents: 3100,
+      currency: 'EUR',
+      durationMinutes: 40,
+      setupMinutes: 0,
+      cleanupMinutes: 5,
+    };
+    const planned = (request: CatalogCall.Request) =>
+      plan(request, WITH_LENGTHS);
+
+    it('adds a variant under the act’s id, after the others, at its own terms — the offerings untouched, one row', () => {
+      const writes = unwrapOk(
+        planned({
+          catalogEdit: CatalogEdit.AddVariant,
+          serviceId: CUT,
+          ...MEDIUM,
+        }),
+      );
+      expect(documentsOf(writes)).toEqual([
+        WriteOp.update([Collections.Services, CUT], {
+          variants: [
+            ...LENGTHS.variants,
+            {
+              variantId: ServiceVariantId.of(OP),
+              name: text('Medium', 'Средна'),
+              ...termsFixture(3100, 40, 0, 5),
+            },
+          ],
+          writeOperationId: OP,
+        }),
+      ]);
+      expect(rowsOf(writes)).toEqual([
+        expect.objectContaining({
+          auditAction: AuditAction.CatalogServiceChanged,
+          resourceId: AuditResourceId.forService(CUT),
+          catalogFields: ['variants'],
+          auditOperationId: OP,
+        }),
+      ]);
+    });
+
+    it('the first variant of a service that had none is added the same way', () => {
+      const writes = unwrapOk(
+        plan({
+          catalogEdit: CatalogEdit.AddVariant,
+          serviceId: FADE,
+          ...MEDIUM,
+        }),
+      );
+      expect(documentsOf(writes)).toEqual([
+        WriteOp.update([Collections.Services, FADE], {
+          variants: [
+            {
+              variantId: ServiceVariantId.of(OP),
+              name: text('Medium', 'Средна'),
+              ...termsFixture(3100, 40, 0, 5),
+            },
+          ],
+          writeOperationId: OP,
+        }),
+      ]);
+    });
+
+    it('a replay finds its variant and writes nothing', () => {
+      const replayed: CatalogFacts = {
+        categories: CATEGORIES,
+        services: [
+          {
+            ...LENGTHS,
+            variants: [
+              ...LENGTHS.variants,
+              variant(ServiceVariantId.of(OP), 'Medium', 'Средна', 3100, 40),
+            ],
+          },
+        ],
+      };
+      expect(
+        unwrapOk(
+          plan(
+            { catalogEdit: CatalogEdit.AddVariant, serviceId: CUT, ...MEDIUM },
+            replayed,
+          ),
+        ),
+      ).toEqual([]);
+    });
+
+    it('refuses a variant priced in another currency, a blank name, no duration, or a service that is not stored', () => {
+      const add = (draft: Partial<VariantDraft>, serviceId = CUT) =>
+        unwrapErr(
+          planned({
+            catalogEdit: CatalogEdit.AddVariant,
+            serviceId,
+            ...MEDIUM,
+            ...draft,
+          }),
+        );
+      // A service stored in leva (before the euro) takes no euro variant.
+      const leva = {
+        ...LENGTHS,
+        ...termsFixture(5000, 30, 0, 0, Currency.BGN),
+      };
+      expect(
+        unwrapErr(
+          plan(
+            { catalogEdit: CatalogEdit.AddVariant, serviceId: CUT, ...MEDIUM },
+            { services: [leva], categories: CATEGORIES },
+          ),
+        ),
+      ).toEqual({
+        errorCode: CatalogErrorCode.ServiceMixedCurrencyTerms,
+        expected: 'BGN',
+        found: 'EUR',
+      });
+      expect(add({ variantName: text('Medium', ' ') }).errorCode).toBe(
+        CatalogErrorCode.LocalizedTextFieldEmpty,
+      );
+      expect(add({ durationMinutes: 0 }).errorCode).toBe(
+        CatalogErrorCode.ServiceInvalidDuration,
+      );
+      expect(add({ priceCents: -1 }).errorCode).toBe(
+        MoneyErrorCode.InvalidAmount,
+      );
+      expect(add({}, ServiceId.of('gone'))).toEqual({
+        errorCode: CatalogErrorCode.ServiceNotFound,
+        serviceId: 'gone',
+      });
+    });
+
+    it(`refuses a variant past the ${CatalogEditSystem.VARIANTS_MAX}th`, () => {
+      const full = {
+        ...LENGTHS,
+        variants: Array.from(
+          { length: CatalogEditSystem.VARIANTS_MAX },
+          (_, i) =>
+            variant(ServiceVariantId.of(`v${i}`), `V${i}`, `В${i}`, 2800, 30),
+        ),
+      };
+      expect(CatalogEditSystem.canAddVariant(full)).toBe(false);
+      expect(CatalogEditSystem.canAddVariant(LENGTHS)).toBe(true);
+      expect(
+        unwrapErr(
+          plan(
+            { catalogEdit: CatalogEdit.AddVariant, serviceId: CUT, ...MEDIUM },
+            { services: [full], categories: CATEGORIES },
+          ),
+        ),
+      ).toEqual({
+        errorCode: CatalogErrorCode.ServiceVariantLimit,
+        serviceId: CUT,
+        maxCount: CatalogEditSystem.VARIANTS_MAX,
+      });
+    });
+
+    it('renames and reprices a variant in place — never a barber’s price for it; its stored fields write nothing', () => {
+      const stored = LENGTHS.variants[1] as ServiceVariant;
+      const writes = unwrapOk(
+        planned({
+          catalogEdit: CatalogEdit.ChangeVariant,
+          serviceId: CUT,
+          variantId: LONG,
+          ...CatalogEditSystem.variantDraftOf(stored),
+          variantName: text('Long hair', 'Дълга коса'),
+          priceCents: 3500,
+        }),
+      );
+      expect(documentsOf(writes)).toEqual([
+        WriteOp.update([Collections.Services, CUT], {
+          variants: [
+            LENGTHS.variants[0],
+            {
+              ...variant(LONG, 'Long hair', 'Дълга коса', 3500, 45),
+            },
+          ],
+          writeOperationId: OP,
+        }),
+      ]);
+      expect(rowsOf(writes).map((row) => row.catalogFields)).toEqual([
+        ['variants'],
+      ]);
+      expect(
+        unwrapOk(
+          planned({
+            catalogEdit: CatalogEdit.ChangeVariant,
+            serviceId: CUT,
+            variantId: LONG,
+            ...CatalogEditSystem.variantDraftOf(stored),
+          }),
+        ),
+      ).toEqual([]);
+    });
+
+    it('refuses to change a variant that is gone', () => {
+      expect(
+        unwrapErr(
+          planned({
+            catalogEdit: CatalogEdit.ChangeVariant,
+            serviceId: CUT,
+            variantId: ServiceVariantId.of('gone'),
+            ...MEDIUM,
+          }),
+        ),
+      ).toEqual({
+        errorCode: CatalogErrorCode.ServiceVariantNotFound,
+        serviceId: CUT,
+        variantId: 'gone',
+      });
+    });
+
+    it('removes a variant and every barber’s own price for it, in one write naming both fields', () => {
+      expect(CatalogEditSystem.overridesOf(LENGTHS, LONG)).toBe(1);
+      const writes = unwrapOk(
+        planned({
+          catalogEdit: CatalogEdit.RemoveVariant,
+          serviceId: CUT,
+          variantId: LONG,
+        }),
+      );
+      expect(documentsOf(writes)).toEqual([
+        WriteOp.update([Collections.Services, CUT], {
+          variants: [LENGTHS.variants[0]],
+          offerings: [
+            { ...LENGTHS.offerings[0], overrides: [] },
+            LENGTHS.offerings[1],
+          ],
+          writeOperationId: OP,
+        }),
+      ]);
+      expect(rowsOf(writes).map((row) => row.catalogFields)).toEqual([
+        ['offerings', 'variants'],
+      ]);
+    });
+
+    it('removing a variant no barber prices their own way writes the variants alone', () => {
+      expect(CatalogEditSystem.overridesOf(LENGTHS, SHORT)).toBe(0);
+      expect(
+        documentsOf(
+          unwrapOk(
+            planned({
+              catalogEdit: CatalogEdit.RemoveVariant,
+              serviceId: CUT,
+              variantId: SHORT,
+            }),
+          ),
+        ),
+      ).toEqual([
+        WriteOp.update([Collections.Services, CUT], {
+          variants: [LENGTHS.variants[1]],
+          writeOperationId: OP,
+        }),
+      ]);
+    });
+
+    it('removing a variant already gone writes nothing; a service not stored is refused', () => {
+      expect(
+        unwrapOk(
+          planned({
+            catalogEdit: CatalogEdit.RemoveVariant,
+            serviceId: CUT,
+            variantId: ServiceVariantId.of('gone'),
+          }),
+        ),
+      ).toEqual([]);
+      expect(
+        unwrapErr(
+          planned({
+            catalogEdit: CatalogEdit.RemoveVariant,
+            serviceId: ServiceId.of('gone'),
+            variantId: LONG,
+          }),
+        ).errorCode,
+      ).toBe(CatalogErrorCode.ServiceNotFound);
+    });
+
+    it('orders the variants named into the positions they hold — the rest keep theirs; the order they have writes nothing', () => {
+      const MEDIUM_ID = ServiceVariantId.of('medium');
+      const three: CatalogFacts = {
+        categories: CATEGORIES,
+        services: [
+          {
+            ...LENGTHS,
+            variants: [
+              LENGTHS.variants[0] as ServiceVariant,
+              variant(MEDIUM_ID, 'Medium', 'Средна', 3100, 40),
+              LENGTHS.variants[1] as ServiceVariant,
+            ],
+          },
+        ],
+      };
+      const order = (variantIds: readonly ServiceVariantId[]) =>
+        plan(
+          {
+            catalogEdit: CatalogEdit.OrderVariants,
+            serviceId: CUT,
+            variantIds,
+          },
+          three,
+        );
+      const ids = (writes: readonly WriteOp[]) =>
+        (
+          (documentsOf(writes)[0] as WriteOp.Update).fields[
+            'variants'
+          ] as readonly ServiceVariant[]
+        ).map((entry) => entry.variantId);
+      expect(ids(unwrapOk(order([LONG, SHORT])))).toEqual([
+        LONG,
+        MEDIUM_ID,
+        SHORT,
+      ]);
+      expect(ids(unwrapOk(order([LONG, MEDIUM_ID, SHORT])))).toEqual([
+        LONG,
+        MEDIUM_ID,
+        SHORT,
+      ]);
+      expect(unwrapOk(order([SHORT, MEDIUM_ID, LONG]))).toEqual([]);
+      expect(unwrapErr(order([LONG, LONG]))).toEqual({
+        errorCode: CatalogErrorCode.EditInvalidInput,
+        field: 'variantIds',
+      });
+      expect(unwrapErr(order([ServiceVariantId.of('gone')])).errorCode).toBe(
+        CatalogErrorCode.ServiceVariantNotFound,
+      );
+    });
+
+    it('a service with variants keeps its currency, even with no barber performing it', () => {
+      // Stored in leva; its variants are too, so the euro is refused.
+      const unperformed = {
+        ...LENGTHS,
+        ...termsFixture(2800, 30, 0, 0, Currency.BGN),
+        variants: [
+          {
+            ...(LENGTHS.variants[0] as ServiceVariant),
+            ...termsFixture(2800, 30, 0, 0, Currency.BGN),
+          },
+        ],
+        offerings: [],
+      };
+      expect(
+        unwrapErr(
+          plan(
+            {
+              catalogEdit: CatalogEdit.ChangeService,
+              serviceId: CUT,
+              ...CatalogEditSystem.draftOf(unperformed),
+              currency: 'EUR',
+            },
+            { services: [unperformed], categories: CATEGORIES },
+          ),
+        ),
+      ).toEqual({
+        errorCode: CatalogErrorCode.ServiceMixedCurrencyTerms,
+        expected: 'BGN',
+        found: 'EUR',
+      });
+    });
+
+    it('a new variant starts blank at the service’s own terms; a stored one’s draft reads back as it is', () => {
+      const fresh = CatalogEditSystem.newVariantDraft(LENGTHS);
+      expect(fresh).toEqual({
+        variantName: text('', ''),
+        priceCents: 2800,
+        currency: 'EUR',
+        durationMinutes: 30,
+        setupMinutes: 0,
+        cleanupMinutes: 0,
+      });
+      const stored = LENGTHS.variants[1] as ServiceVariant;
+      expect(
+        unwrapOk(
+          CatalogEditSystem.variantFields(
+            CatalogEditSystem.variantDraftOf(stored),
+            LENGTHS,
+          ),
+        ),
+      ).toEqual({
+        name: stored.name,
+        priceCents: stored.priceCents,
+        currency: stored.currency,
+        durationMinutes: stored.durationMinutes,
+        setupMinutes: stored.setupMinutes,
+        cleanupMinutes: stored.cleanupMinutes,
+      });
+    });
+
+    it('is pure: a removal over frozen facts plans the same twice and changes nothing', () => {
+      const facts = deepFreeze({
+        services: [LENGTHS],
+        categories: [...CATEGORIES],
+      });
+      const request = deepFreeze({
+        catalogEdit: CatalogEdit.RemoveVariant,
+        serviceId: CUT,
+        variantId: LONG,
+      } as const);
+      const once = CatalogEditSystem.plan(request, facts, ACT, fixtureHash);
+      expect(CatalogEditSystem.plan(request, facts, ACT, fixtureHash)).toEqual(
+        once,
+      );
     });
   });
 

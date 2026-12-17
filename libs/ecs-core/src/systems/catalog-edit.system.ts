@@ -1,6 +1,7 @@
 import {
   type Actor,
   AuditAction,
+  type BarberOffering,
   type CatalogAction,
   type CatalogCall,
   CatalogEdit,
@@ -9,6 +10,9 @@ import {
   type ServiceDraft,
   ServiceStatus,
   ServiceTerms,
+  type ServiceVariant,
+  type VariantDraft,
+  type VariantTerms,
   WriteOp,
   WriteProvenance,
 } from '@core/components';
@@ -19,6 +23,7 @@ import {
   Result,
   ServiceCategoryId,
   ServiceId,
+  ServiceVariantId,
   type UtcEpochMs,
 } from '@core/primitives';
 import { CatalogError } from '@core/errors';
@@ -45,7 +50,11 @@ import { AuditSystem } from './audit.system';
  * - **Order is a permutation of places**: the documents named take, in the
  *   order sent, the `sortOrder` values they already hold between them —
  *   the rest of the catalogue keeps its own, so reordering one category's
- *   services never moves another's.
+ *   services never moves another's. A service's variants, an array, are
+ *   ordered the same way over their positions.
+ * - **A variant act writes its service** (`variants`, and `offerings` when
+ *   a removed variant takes barbers' overrides with it): one document, one
+ *   row (`docs/designs/catalogue-editor.md` «Variants»).
  */
 
 /** What every act decides on: the whole stored catalogue, whatever its status. */
@@ -69,6 +78,11 @@ export type ServiceFields = ServiceTerms & {
   readonly popular: boolean;
 };
 
+/** A variant's own fields once the editor's draft passed every guard. */
+export type VariantFields = ServiceTerms & {
+  readonly name: LocalizedText;
+};
+
 /** What an act refuses with: a catalogue refusal or a price's own (`MONEY_*`). */
 export type CatalogEditError = CatalogError.Terms;
 
@@ -77,6 +91,9 @@ const NAME_MAX = 60;
 
 /** A service's description in one language, in characters. */
 const DESCRIPTION_MAX = 500;
+
+/** How many variants one service may declare — a choice, not a price list. */
+const VARIANTS_MAX = 10;
 
 /** The service fields `CHANGE_SERVICE` compares, ascending — what its row may name. */
 const SERVICE_FIELDS = [
@@ -451,10 +468,11 @@ function changeService(
   }
   const fields = CatalogEditSystem.serviceFields(request, facts.categories);
   if (!fields.ok) return fields;
-  // Every price on the terms matrix shares the service's currency.
+  // Every price on the terms matrix — each offering's and each variant's —
+  // shares the service's currency.
   if (
     fields.value.currency !== service.currency &&
-    service.offerings.length > 0
+    (service.offerings.length > 0 || service.variants.length > 0)
   ) {
     return Result.err(
       CatalogError.serviceMixedCurrencyTerms(
@@ -550,11 +568,218 @@ function orderServices(
   );
 }
 
+/* ── A service's variants ─────────────────────────────────────────────── */
+
+/** The position of `variantId` among `variants`, or `-1`. */
+function variantIndex(
+  variants: readonly ServiceVariant[],
+  variantId: ServiceVariantId,
+): number {
+  for (let i = 0; i < variants.length; i++) {
+    if ((variants[i] as ServiceVariant).variantId === variantId) return i;
+  }
+  return -1;
+}
+
+/** A variant from its id and guarded fields — one field order, one hidden class. */
+function variantOf(
+  variantId: ServiceVariantId,
+  fields: VariantFields,
+): ServiceVariant {
+  return {
+    variantId,
+    name: fields.name,
+    priceCents: fields.priceCents,
+    currency: fields.currency,
+    durationMinutes: fields.durationMinutes,
+    setupMinutes: fields.setupMinutes,
+    cleanupMinutes: fields.cleanupMinutes,
+  };
+}
+
+/** A service's variants (and, when given, its offerings) written, with its one row. */
+function writeVariants(
+  service: Service,
+  variants: readonly ServiceVariant[],
+  offerings: readonly BarberOffering[] | null,
+  act: CatalogAct,
+  hash: (input: string) => string,
+): readonly WriteOp[] {
+  return withRows(
+    [
+      WriteOp.update([Collections.Services, service.id], {
+        variants,
+        ...(offerings === null ? {} : { offerings }),
+        ...WriteProvenance.of(act.operationId),
+      }),
+    ],
+    [
+      {
+        action: AuditAction.CatalogServiceChanged,
+        resourceId: AuditResourceId.forService(service.id),
+        fields: offerings === null ? ['variants'] : ['offerings', 'variants'],
+      },
+    ],
+    act,
+    hash,
+  );
+}
+
+function addVariant(
+  request: CatalogCall.AddVariant,
+  facts: CatalogFacts,
+  act: CatalogAct,
+  hash: (input: string) => string,
+): Result<readonly WriteOp[], CatalogEditError> {
+  const service = findService(facts.services, request.serviceId);
+  if (service === null) {
+    return Result.err(CatalogError.serviceNotFound(request.serviceId));
+  }
+  const id = ServiceVariantId.parse(act.operationId);
+  if (!id.ok) return Result.err(CatalogError.editInvalidInput('operationId'));
+  // The replay: this act already added its variant.
+  if (variantIndex(service.variants, id.value) >= 0) return Result.ok([]);
+  if (!CatalogEditSystem.canAddVariant(service)) {
+    return Result.err(
+      CatalogError.serviceVariantLimit(service.id, VARIANTS_MAX),
+    );
+  }
+  const fields = CatalogEditSystem.variantFields(request, service);
+  if (!fields.ok) return fields;
+  return Result.ok(
+    writeVariants(
+      service,
+      [...service.variants, variantOf(id.value, fields.value)],
+      null,
+      act,
+      hash,
+    ),
+  );
+}
+
+function changeVariant(
+  request: CatalogCall.ChangeVariant,
+  facts: CatalogFacts,
+  act: CatalogAct,
+  hash: (input: string) => string,
+): Result<readonly WriteOp[], CatalogEditError> {
+  const service = findService(facts.services, request.serviceId);
+  if (service === null) {
+    return Result.err(CatalogError.serviceNotFound(request.serviceId));
+  }
+  const at = variantIndex(service.variants, request.variantId);
+  if (at < 0) {
+    return Result.err(
+      CatalogError.serviceVariantNotFound(service.id, request.variantId),
+    );
+  }
+  const fields = CatalogEditSystem.variantFields(request, service);
+  if (!fields.ok) return fields;
+  const stored = service.variants[at] as ServiceVariant;
+  if (
+    LocalizedText.equals(stored.name, fields.value.name) &&
+    ServiceTerms.equals(stored, fields.value)
+  ) {
+    return Result.ok([]);
+  }
+  const variants = [...service.variants];
+  variants[at] = variantOf(stored.variantId, fields.value);
+  return Result.ok(writeVariants(service, variants, null, act, hash));
+}
+
+/** `overrides` without the one for `variantId`. */
+function withoutOverride(
+  overrides: readonly VariantTerms[],
+  variantId: ServiceVariantId,
+): readonly VariantTerms[] {
+  const kept: VariantTerms[] = [];
+  for (let i = 0; i < overrides.length; i++) {
+    const override = overrides[i] as VariantTerms;
+    if (override.variantId !== variantId) kept.push(override);
+  }
+  return kept;
+}
+
+function removeVariant(
+  request: CatalogCall.RemoveVariant,
+  facts: CatalogFacts,
+  act: CatalogAct,
+  hash: (input: string) => string,
+): Result<readonly WriteOp[], CatalogEditError> {
+  const service = findService(facts.services, request.serviceId);
+  if (service === null) {
+    return Result.err(CatalogError.serviceNotFound(request.serviceId));
+  }
+  const at = variantIndex(service.variants, request.variantId);
+  // Already gone — this act's own replay, or another's: nothing to remove.
+  if (at < 0) return Result.ok([]);
+  const variants = [
+    ...service.variants.slice(0, at),
+    ...service.variants.slice(at + 1),
+  ];
+  // Every barber's own price for it goes too: an override of a variant the
+  // service does not declare is unbookable, and the catalogue's guard
+  // refuses it (`CATALOG_SERVICE_UNKNOWN_VARIANT_TERMS`).
+  if (CatalogEditSystem.overridesOf(service, request.variantId) === 0) {
+    return Result.ok(writeVariants(service, variants, null, act, hash));
+  }
+  const offerings: BarberOffering[] = [];
+  for (let i = 0; i < service.offerings.length; i++) {
+    const offering = service.offerings[i] as BarberOffering;
+    offerings.push({
+      ...offering,
+      overrides: withoutOverride(offering.overrides, request.variantId),
+    });
+  }
+  return Result.ok(writeVariants(service, variants, offerings, act, hash));
+}
+
+function orderVariants(
+  request: CatalogCall.OrderVariants,
+  facts: CatalogFacts,
+  act: CatalogAct,
+  hash: (input: string) => string,
+): Result<readonly WriteOp[], CatalogEditError> {
+  const service = findService(facts.services, request.serviceId);
+  if (service === null) {
+    return Result.err(CatalogError.serviceNotFound(request.serviceId));
+  }
+  // The variants named take, in the order sent, the positions they hold
+  // between them; every other variant keeps its own.
+  const positions: number[] = [];
+  for (const variantId of request.variantIds) {
+    const at = variantIndex(service.variants, variantId);
+    if (at < 0) {
+      return Result.err(
+        CatalogError.serviceVariantNotFound(service.id, variantId),
+      );
+    }
+    if (positions.includes(at)) {
+      return Result.err(CatalogError.editInvalidInput('variantIds'));
+    }
+    positions.push(at);
+  }
+  const places = [...positions].sort((a, b) => a - b);
+  const variants = [...service.variants];
+  let moved = false;
+  for (let i = 0; i < positions.length; i++) {
+    const from = positions[i] as number;
+    const to = places[i] as number;
+    if (from !== to) moved = true;
+    variants[to] = service.variants[from] as ServiceVariant;
+  }
+  return moved
+    ? Result.ok(writeVariants(service, variants, null, act, hash))
+    : Result.ok([]);
+}
+
 export const CatalogEditSystem = {
   /** A name's bound in one language, in characters. */
   NAME_MAX,
   /** A description's bound in one language, in characters. */
   DESCRIPTION_MAX,
+  /** How many variants one service may declare. */
+  VARIANTS_MAX,
 
   /**
    * The editor's draft through every guard, the first refusal named: both
@@ -602,6 +827,87 @@ export const CatalogEditSystem = {
   },
 
   /**
+   * A variant draft through every guard, the first refusal named: the name
+   * written in every language and within {@link NAME_MAX}; the terms a
+   * non-negative amount, a positive duration and non-negative pads
+   * (`ServiceTerms.parse`), in the service's own currency — every price on
+   * its terms matrix shares it (`CATALOG_SERVICE_MIXED_CURRENCY_TERMS`).
+   * The form asks it before it sends, the act again before it writes.
+   */
+  variantFields(
+    draft: VariantDraft,
+    service: ServiceTerms,
+  ): Result<VariantFields, CatalogEditError> {
+    const name = nameOf(draft.variantName, 'variantName');
+    if (!name.ok) return name;
+    const terms = firstOf(ServiceTerms.parse(draft));
+    if (!terms.ok) return terms;
+    if (terms.value.currency !== service.currency) {
+      return Result.err(
+        CatalogError.serviceMixedCurrencyTerms(
+          service.currency,
+          terms.value.currency,
+        ),
+      );
+    }
+    return Result.ok({ ...terms.value, name: name.value });
+  },
+
+  /** A stored variant as the editor's starting draft. */
+  variantDraftOf(variant: ServiceVariant): VariantDraft {
+    return {
+      variantName: variant.name,
+      priceCents: variant.priceCents,
+      currency: variant.currency,
+      durationMinutes: variant.durationMinutes,
+      setupMinutes: variant.setupMinutes,
+      cleanupMinutes: variant.cleanupMinutes,
+    };
+  },
+
+  /**
+   * A new variant's starting draft: blank names at the service's own terms
+   * — where a variant that costs the same as the service starts.
+   */
+  newVariantDraft(service: ServiceTerms): VariantDraft {
+    return {
+      variantName: LocalizedText.blank(),
+      priceCents: service.priceCents,
+      currency: service.currency,
+      durationMinutes: service.durationMinutes,
+      setupMinutes: service.setupMinutes,
+      cleanupMinutes: service.cleanupMinutes,
+    };
+  },
+
+  /**
+   * How many barbers price `variantId` with an override of their own —
+   * what `REMOVE_VARIANT` takes away with it, so the sheet can say so
+   * before it asks.
+   */
+  overridesOf(
+    service: Pick<Service, 'offerings'>,
+    variantId: ServiceVariantId,
+  ): number {
+    let count = 0;
+    for (let i = 0; i < service.offerings.length; i++) {
+      const overrides = (service.offerings[i] as BarberOffering).overrides;
+      for (let k = 0; k < overrides.length; k++) {
+        if ((overrides[k] as VariantTerms).variantId === variantId) {
+          count++;
+          break;
+        }
+      }
+    }
+    return count;
+  },
+
+  /** May `service` declare one more variant ({@link VARIANTS_MAX})? */
+  canAddVariant(service: Pick<Service, 'variants'>): boolean {
+    return service.variants.length < VARIANTS_MAX;
+  },
+
+  /**
    * The writes an `editCatalog` act comes to — the documents it changes
    * plus one audit row each, `[]` for an act that changes nothing (a save
    * of what is stored, a replay) — or its refusal.
@@ -629,6 +935,14 @@ export const CatalogEditSystem = {
         return setServiceStatus(request, facts, act, hash);
       case CatalogEdit.OrderServices:
         return orderServices(request, facts, act, hash);
+      case CatalogEdit.AddVariant:
+        return addVariant(request, facts, act, hash);
+      case CatalogEdit.ChangeVariant:
+        return changeVariant(request, facts, act, hash);
+      case CatalogEdit.RemoveVariant:
+        return removeVariant(request, facts, act, hash);
+      case CatalogEdit.OrderVariants:
+        return orderVariants(request, facts, act, hash);
     }
   },
 } as const;

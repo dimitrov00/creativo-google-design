@@ -155,6 +155,7 @@ function fadeService(
     variants: (overrides.variants ?? []).map((variant) => ({
       variantId: ServiceVariantId.of(variant.id),
       name: variant.name,
+      ...termsFixture(4000, 60),
     })),
     offerings: [
       { barberId: ivan, overrides: [], ...termsFixture(4500, 30, 0, 10) },

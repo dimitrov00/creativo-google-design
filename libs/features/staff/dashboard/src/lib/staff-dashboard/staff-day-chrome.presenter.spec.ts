@@ -241,7 +241,13 @@ describe('the sheets’ catalogue options', () => {
     const short = ServiceVariantId.of('short');
     const service = serviceFixture({
       ...termsFixture(1500, 30),
-      variants: [{ variantId: short, name: textFixture('Short', 'Къса') }],
+      variants: [
+        {
+          variantId: short,
+          name: textFixture('Short', 'Къса'),
+          ...termsFixture(1500, 30),
+        },
+      ],
     });
     const options = serviceOptionsOf([service], IVAN, {
       ...names,
