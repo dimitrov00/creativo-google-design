@@ -34,7 +34,6 @@ import {
   type ProgramImageResolvePorts,
   type ReadAsSessionPorts,
   type StaffPermissionsStreamPorts,
-  type StagedUploadPorts,
   type TeamBarberPorts,
 } from '@core/ports';
 import {
@@ -480,8 +479,7 @@ export function framePorts(
 
   // The tab's pictures (`shop-bucket.ts`): an upload lands where the shop's
   // server copies it from, and every phone draws what it copied.
-  const staged: StagedUploadPorts =
-    ShopBucket.stagedUploadPorts(sessionStorage);
+  const staged = ShopBucket.stagedUploadPorts(sessionStorage);
   const programImages: ProgramImageResolvePorts = {
     resolveProgramImage: async () => Result.ok(''),
   };
