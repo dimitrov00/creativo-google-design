@@ -27,8 +27,8 @@
   /* THE FLOATING CHROME (≙ iOS 26: a field in a bar that content scrolls
      under is glass): the frame frosts from the bar's
      `--ui-control-backdrop` (control-backdrop.ts, `@creativo/ui/environment`), and from
-     nothing elsewhere. Zero specificity, so a pinned band's own material
-     still wins. */
+     nothing elsewhere. A pinned band, a material of its own, sets the
+     variable back to `none` for what it holds (below). */
   :where(.ui-search-field__frame) {
     -webkit-backdrop-filter: var(--ui-control-backdrop, none);
     backdrop-filter: var(--ui-control-backdrop, none);
@@ -144,6 +144,16 @@
      band's gutters fade out under the bar. The band never reaches the bar
      itself (it sticks at the chrome's bottom edge). */
   .ui-search-field[data-pinned] {
+    /* A SURFACE OF ITS OWN, as its dropdown and ui-menu's surface are: the
+       band is the regular material (`data-material`) and, by its blur, the
+       backdrop root of what it holds. The frost a bar writes for its
+       controls (`--ui-control-backdrop`, a sticky scrim bar's or a page
+       header's) would have the frame, the text and the ✕ beside it sample
+       the band's film and lay it again — the field a step lighter than the
+       band in light, darker in dark (probed 2026-12-17). The band frosts
+       once (≙ a `.searchable` field drawn on its bar's material); the
+       field's fill lies on it. */
+    --ui-control-backdrop: none;
     position: sticky;
     inset-block-start: var(
       --modal-sheet-chrome-height,

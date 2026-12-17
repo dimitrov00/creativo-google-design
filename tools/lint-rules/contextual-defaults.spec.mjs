@@ -93,6 +93,14 @@ tester.run('creativo/contextual-defaults', contextualDefaults, {
     {
       code: '<ui-list-row><ui-time-field uiTrailing [uiValueFieldStyle]="style()" /></ui-list-row>',
     },
+    // A field this template does not place keeps `plain` and a bound style
+    // as anywhere, and a size: its rung is its place's, which is unknown.
+    {
+      code: '<ui-unit-field uiValueFieldStyle="plain" uiUnit="мин" />',
+    },
+    {
+      code: '<div class="slot"><ui-time-field [uiValueFieldStyle]="style()" uiControlSize="small" /></div>',
+    },
     // A switch in a row and a picker in a top bar are drawn there.
     {
       code: '<ui-list-row>Напомняния<button uiSwitch uiTrailing aria-label="Напомняния"></button></ui-list-row>',
@@ -638,6 +646,39 @@ tester.run('creativo/contextual-defaults', contextualDefaults, {
             element: 'ui-unit-field',
             section: '5.4',
             contexts: 'card',
+          },
+        },
+      ],
+    },
+    // …and wherever the template does not say where the field stands: the
+    // capsule is no place's, so `bordered` restates it there too.
+    {
+      code: '<ui-time-field uiValueFieldStyle="bordered" uiLabel="Начало" />',
+      output: '<ui-time-field uiLabel="Начало" />',
+      errors: [
+        {
+          messageId: 'redundantEverywhere',
+          data: {
+            input: 'uiValueFieldStyle',
+            value: 'bordered',
+            element: 'ui-time-field',
+            section: '5.4',
+          },
+        },
+      ],
+    },
+    {
+      code: '<div class="slot"><ui-unit-field uiControlSize="small" uiValueFieldStyle="bordered" uiUnit="дни" /></div>',
+      output:
+        '<div class="slot"><ui-unit-field uiControlSize="small" uiUnit="дни" /></div>',
+      errors: [
+        {
+          messageId: 'redundantEverywhere',
+          data: {
+            input: 'uiValueFieldStyle',
+            value: 'bordered',
+            element: 'ui-unit-field',
+            section: '5.4',
           },
         },
       ],

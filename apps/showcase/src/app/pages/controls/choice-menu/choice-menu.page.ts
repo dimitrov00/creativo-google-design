@@ -105,6 +105,11 @@ export class ChoiceMenuPage {
   /** The keys of `ui-menu`, which the choice menu composes. */
   protected readonly keys: readonly ScKey[] = [
     {
+      keys: ['Return', 'Space', '↓'],
+      does: 'On the trigger: open the menu on the chosen option, or on the first when none is chosen.',
+    },
+    { keys: ['↑'], does: 'On the trigger: open the menu on its last option.' },
+    {
       keys: ['↓', '↑'],
       does: 'Move to the next or the previous option, wrapping at the ends. A disabled option is stepped over.',
     },

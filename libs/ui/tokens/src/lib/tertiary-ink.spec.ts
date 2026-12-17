@@ -92,7 +92,7 @@ const TERTIARY_ALLOWED: readonly TertiaryAllowed[] = [
       'The stamp’s own rule; the template case below holds that it lands on a ui-icon only.',
   },
   {
-    file: 'libs/ui/patterns/src/lib/list-row/list-row.css',
+    file: 'libs/ui/patterns/src/lib/list-row/list-row.slots.css',
     selector:
       ":where(.ui-list-row:not([data-variant='prominent'])) > .ui-list-row__disclosure, :where(.ui-list-row:not([data-variant='prominent']) > [uitrailing])[data-name='nav.disclosure'], :where(.ui-list-row:not([data-variant='prominent']) > [uitrailing]) > [data-name='nav.disclosure']",
     reason:

@@ -258,6 +258,11 @@ export class UiChoiceLeading {
  * `uiPresented` is a model: the consumer opens it from the trigger's click
  * and may close it when another popover opens; a pick closes it here.
  *
+ * THE KEYBOARD is its menu's (≙ a menu `Picker` under a hardware keyboard,
+ * which opens on its selection as `NSPopUpButton` does): Return, Space or
+ * ↓ on the trigger opens the menu on the chosen option, ↑ on the last; the
+ * arrows, Home and End move, Escape closes and hands the focus back.
+ *
  * @uiPurpose The select: one option out of a list, picked from a popover that
  *   opens from the consumer's own trigger, or, as a list row's value, from the
  *   value and ⌃⌄ it draws itself.

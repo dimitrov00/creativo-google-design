@@ -95,6 +95,36 @@ describe('UiChoiceMenu', () => {
     expect(q('pick-niko')?.getAttribute('aria-checked')).toBe('true');
   });
 
+  it('opens on the chosen option, and ↓ / ↑ on the trigger open it from the keyboard (≙ a menu Picker)', async () => {
+    const { fixture, q } = await render();
+    fixture.componentInstance.selected.set('niko');
+    fixture.detectChanges();
+    q('trigger')?.focus();
+    q('trigger')?.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(q('pick-niko'));
+
+    fixture.componentInstance.open.set(false);
+    fixture.componentInstance.selected.set('ivan');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    q('trigger')?.focus();
+    q('trigger')?.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'ArrowUp',
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(fixture.componentInstance.open()).toBe(true);
+    // ↑ opens on the last option that takes focus, not on the chosen
+    // «Иван»: «Изключен» is disabled.
+    expect(document.activeElement).toBe(q('pick-niko'));
+  });
+
   it("takes the consumer's own leading rail over the portrait", async () => {
     const { q } = await render(true);
     expect(q('pick-ivan')?.querySelector('ui-avatar')).toBeNull();

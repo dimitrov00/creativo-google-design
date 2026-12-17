@@ -223,7 +223,10 @@ export type UiListRowIndicatorVisibility = 'automatic' | 'hidden';
     }
   `,
   imports: [UiIcon],
-  styleUrl: './list-row.css',
+  // Two sheets, appended in this order, the cascade's (each inside the
+  // 10 kB budget Angular holds every component sheet to): the row, then
+  // what its slots hold (list-row.slots.css).
+  styleUrls: ['./list-row.css', './list-row.slots.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   // Unscoped: bare `.ui-*`/`[data-*]` selectors never match a component's
   // own HOST element under emulated encapsulation (see avatar.ts) — and

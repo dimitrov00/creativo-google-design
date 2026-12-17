@@ -252,12 +252,19 @@ describe('the list row’s contexts (Phase 7)', () => {
   });
 
   it('is read where the row paints: its variants’ radius, its segment’s fill and wash', () => {
-    const sheet = stripCssComments(
-      readFileSync(
-        resolve(UI_ROOT, 'patterns/src/lib/list-row/list-row.css'),
-        'utf8',
-      ),
-    ).replace(/\s+/g, ' ');
+    // The row's two sheets, read whole in its `styleUrls` order
+    // (list-row.ts), so a rule moved across their seam moves no spec.
+    const sheet = ['list-row.css', 'list-row.slots.css']
+      .map((name) =>
+        stripCssComments(
+          readFileSync(
+            resolve(UI_ROOT, 'patterns/src/lib/list-row', name),
+            'utf8',
+          ),
+        ),
+      )
+      .join('\n')
+      .replace(/\s+/g, ' ');
     expect(sheet).toContain(
       'border-radius: var(--ui-list-row-radius, var(--control-radius-prominent));',
     );

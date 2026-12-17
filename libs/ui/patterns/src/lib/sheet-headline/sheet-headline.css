@@ -106,8 +106,8 @@
      THE RING BOX is the gauge's `extraLarge` diameter, said with the
      gauge's own sum (the face and a rim each side: the stroke's 6 and a
      gap of 2) — the gauge declares its diameter on ITSELF, where its
-     parent cannot read it (gauge.css). The box is kept with a ring or
-     without: nothing moves when a flag flips.
+     parent cannot read it (gauge.circular.css). The box is kept with a
+     ring or without: nothing moves when a flag flips.
 
      THE PLATE is the badge's capsule, 24 tall. */
   .ui-sheet-headline[data-headline-style='hero'] {

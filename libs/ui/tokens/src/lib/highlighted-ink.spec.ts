@@ -149,6 +149,8 @@ const highlightedOf = (token: string): string => `${token}-highlighted`;
 
 const CARD = 'libs/ui/patterns/src/lib/card/card.css';
 const LIST_ROW = 'libs/ui/patterns/src/lib/list-row/list-row.css';
+/** The row's second sheet: what its slots hold (list-row.ts `styleUrls`). */
+const LIST_ROW_SLOTS = 'libs/ui/patterns/src/lib/list-row/list-row.slots.css';
 const LIST_GROUP = 'libs/ui/patterns/src/lib/list-group/list-group.css';
 const THEME_CONTEXTS = 'libs/ui/tokens/theme-contexts.css';
 /**
@@ -832,7 +834,7 @@ describe('a card, a row and a tile under the grammar', () => {
   );
 
   it.each([
-    ['a row’s trailing detail', LIST_ROW, TRAILING_DETAIL, WORD],
+    ['a row’s trailing detail', LIST_ROW_SLOTS, TRAILING_DETAIL, WORD],
     [
       'a chosen row’s quiet line, through the channel the row writes',
       LIST_ROW,

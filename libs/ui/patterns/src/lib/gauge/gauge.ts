@@ -257,7 +257,10 @@ const clamp01 = (value: number): number => Math.min(1, Math.max(0, value));
       }
     }
   `,
-  styleUrl: './gauge.css',
+  // Two sheets, appended in this order, the cascade's (each inside the
+  // 10 kB budget Angular holds every component sheet to): the gauge, then
+  // its ring (gauge.circular.css).
+  styleUrls: ['./gauge.css', './gauge.circular.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   // Unscoped like every pattern: `.ui-gauge__*` is the styling contract.
   encapsulation: ViewEncapsulation.None,

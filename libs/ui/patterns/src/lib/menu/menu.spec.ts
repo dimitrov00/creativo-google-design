@@ -150,6 +150,106 @@ describe('UiMenu', () => {
     expect(document.activeElement).toBe(all.at(-1));
   });
 
+  /*
+   * ── THE TRIGGER'S KEYS (APG menu button; ≙ a SwiftUI `Menu` driven by a
+   * hardware keyboard) ─────────────────────────────────────────────────
+   * Return and Space are the trigger's native press. ↓ and ↑ are the
+   * menu's: they press the trigger, so the consumer's own `(click)` opens
+   * it, and the opening lands on the first item or, for ↑, the last.
+   */
+  async function keyOnTrigger(
+    fixture: ComponentFixture<Host>,
+    host: HTMLElement,
+    key: string,
+  ): Promise<KeyboardEvent> {
+    const trigger = host.querySelector<HTMLElement>('[uiMenuTrigger]')!;
+    trigger.focus();
+    const event = new KeyboardEvent('keydown', {
+      key,
+      bubbles: true,
+      cancelable: true,
+    });
+    trigger.dispatchEvent(event);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    return event;
+  }
+
+  it('opens from ↓ on its trigger, on the first item, and scrolls nothing behind it', async () => {
+    const { fixture, host } = await render();
+    const event = await keyOnTrigger(fixture, host, 'ArrowDown');
+
+    expect(event.defaultPrevented).toBe(true);
+    expect(fixture.componentInstance.open()).toBe(true);
+    expect(surface(host).hasAttribute('data-open')).toBe(true);
+    expect(document.activeElement).toBe(items(host)[0]);
+  });
+
+  it('opens from ↑ on its trigger, on the last item', async () => {
+    const { fixture, host } = await render();
+    await keyOnTrigger(fixture, host, 'ArrowUp');
+
+    expect(fixture.componentInstance.open()).toBe(true);
+    expect(document.activeElement).toBe(items(host).at(-1));
+  });
+
+  it('opens on the first item again after ↑, from a press or from Return', async () => {
+    const { fixture, host } = await render();
+    await keyOnTrigger(fixture, host, 'ArrowUp');
+    surface(host).dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+    );
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    // Return on the trigger: its native press, which the key precedes.
+    await keyOnTrigger(fixture, host, 'Enter');
+    host.querySelector<HTMLElement>('[uiMenuTrigger]')!.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(document.activeElement).toBe(items(host)[0]);
+  });
+
+  it('moves into an open menu from ↓ on its trigger, without pressing it shut', async () => {
+    const { fixture, host } = await render();
+    await open(fixture, fixture.componentInstance);
+    await keyOnTrigger(fixture, host, 'ArrowDown');
+
+    expect(fixture.componentInstance.open()).toBe(true);
+    expect(fixture.componentInstance.dismissed).toBe(0);
+    expect(document.activeElement).toBe(items(host)[0]);
+  });
+
+  it('plays out on its reveal every visibility the opening set running, and nothing else (Reduce Motion gives each item a 1ms one)', async () => {
+    const { fixture, host } = await render();
+    const played: string[] = [];
+    const running = (property: string) =>
+      ({
+        transitionProperty: property,
+        finish: () => played.push(property),
+      }) as unknown as Animation;
+    surface(host).getAnimations = () => [
+      running('visibility'),
+      running('opacity'),
+      running('visibility'),
+    ];
+    await open(fixture, fixture.componentInstance);
+
+    expect(played).toEqual(['visibility', 'visibility']);
+    expect(document.activeElement).toBe(items(host)[0]);
+  });
+
+  it('leaves every other key on its trigger alone', async () => {
+    const { fixture, host } = await render();
+    const event = await keyOnTrigger(fixture, host, 'ArrowRight');
+
+    expect(event.defaultPrevented).toBe(false);
+    expect(fixture.componentInstance.open()).toBe(false);
+  });
+
   it('dismisses on Escape and hands focus back to the trigger', async () => {
     const { fixture, host } = await render();
     await open(fixture, fixture.componentInstance);
@@ -407,6 +507,93 @@ async function renderDialog() {
   if (!trigger) throw new Error('the dialog host has no trigger');
   return { fixture, host, trigger };
 }
+
+/**
+ * A menu that holds a choice (≙ a `Picker` with `.pickerStyle(.menu)`):
+ * its options are `menuitemradio`, and it opens on the chosen one, as
+ * `NSPopUpButton` does — not on the first.
+ */
+@Component({
+  imports: [UiMenu, UiMenuItem, UiMenuTrigger],
+  template: `
+    <ui-menu [uiPresented]="open()" (uiDismissed)="open.set(false)">
+      <button uiMenuTrigger type="button" (click)="open.set(true)">
+        Repeats
+      </button>
+      @for (option of options; track option) {
+        <button
+          uiMenuItem
+          type="button"
+          [uiSelected]="option === chosen()"
+          (click)="chosen.set(option)"
+        >
+          {{ option }}
+        </button>
+      }
+    </ui-menu>
+  `,
+})
+class ChoiceHost {
+  readonly options = ['Never', 'Daily', 'Weekly', 'Monthly'];
+  readonly open = signal(false);
+  readonly chosen = signal('Weekly');
+}
+
+describe('UiMenu holding a choice', () => {
+  async function renderChoice() {
+    await TestBed.configureTestingModule({
+      imports: [ChoiceHost],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(ChoiceHost);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    return { fixture, host: fixture.nativeElement as HTMLElement };
+  }
+
+  async function press(
+    fixture: ComponentFixture<ChoiceHost>,
+    host: HTMLElement,
+    key: string | null,
+  ): Promise<void> {
+    const trigger = host.querySelector<HTMLElement>('[uiMenuTrigger]')!;
+    trigger.focus();
+    if (key === null) trigger.click();
+    else
+      trigger.dispatchEvent(
+        new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }),
+      );
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+  }
+
+  it('opens on the chosen option, from a press and from ↓', async () => {
+    const { fixture, host } = await renderChoice();
+    await press(fixture, host, null);
+    expect(document.activeElement?.textContent?.trim()).toBe('Weekly');
+    expect(document.activeElement?.getAttribute('aria-checked')).toBe('true');
+
+    fixture.componentInstance.open.set(false);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    await press(fixture, host, 'ArrowDown');
+    expect(document.activeElement?.textContent?.trim()).toBe('Weekly');
+  });
+
+  it('opens on the last option from ↑, and on the first with nothing chosen', async () => {
+    const { fixture, host } = await renderChoice();
+    await press(fixture, host, 'ArrowUp');
+    expect(document.activeElement?.textContent?.trim()).toBe('Monthly');
+
+    fixture.componentInstance.open.set(false);
+    fixture.componentInstance.chosen.set('');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    await press(fixture, host, null);
+    expect(document.activeElement?.textContent?.trim()).toBe('Never');
+  });
+});
 
 describe('UiMenu as a dialog surface', () => {
   it('presents a non-modal dialog, not a menu — and the trigger says what it opens', async () => {
@@ -1195,6 +1382,23 @@ describe('menu.css', () => {
     expect(held).toContain(
       'border-radius: calc( var(--control-radius-prominent) + var(--sys-space-tight) );',
     );
+  });
+
+  it('shows its surface at once on the way in: the entrance transitions no visibility, so even the reduced-motion 1ms cannot refuse the opening focus', () => {
+    const entrance = rule('.ui-menu__surface[data-open]');
+    expect(entrance).toContain('visibility: visible;');
+    expect(entrance).toMatch(/transition: [^;]*opacity/);
+    expect(entrance).not.toMatch(/transition: [^;]*visibility/);
+    // The exit still holds it visible for the length of its fade.
+    expect(rule('.ui-menu__surface')).toMatch(
+      /transition: [^;]*visibility var\(--sys-motion-duration-instant\)/,
+    );
+    // The reason: under Reduce Motion every duration is 1ms, `!important`.
+    const reduced = readFileSync(
+      resolve(__dirname, '../../../../tokens/reduced-motion.css'),
+      'utf8',
+    );
+    expect(reduced).toContain('transition-duration: 1ms !important;');
   });
 
   it('takes the row’s width standing in a list, as a Menu row of a List does', () => {
