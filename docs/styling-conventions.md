@@ -153,13 +153,14 @@ tabular-nums` on every element because the `font` shorthand resets it. An
   site header over the hero do (owner, 2026-12-03). It takes the film from
   where it stands: a `ui-media-card`, or `uiBackdrop="media"` on a wrapper,
   says a photograph is behind it (docs/designs/contextual-styling.md § 4).
-  Owed (2026-12-07): the service card's info button, a small icon button
-  over its cover photo, wears `uiMaterial="thin"`
-  (`service-card.component.html`, `.cr-service-card__info`) where it keeps
-  the on-media glass film. Owed (2026-12-07): the /book seat chip being renamed
-  (`.booking-seat-pill--editing`, `booking-services-step.css`) paints the
-  opaque `--sys-color-surface-secondary`; it takes `--sys-color-fill`, as
-  the `uiChip` it stands in for does.
+  A button that stands on a cover rather than in it says so itself: the
+  service card's info button (`service-card.html`, `.cr-service-card__info`)
+  is glass with `[uiBackdrop]` set to `media` over a photo, and takes the
+  themed glass over the no-photo fallback. Owed (2026-12-07): the /book
+  seat chip being renamed (`.booking-seat-pill--editing`,
+  `booking-services-step.css`) paints the opaque
+  `--sys-color-surface-secondary`; it takes `--sys-color-fill`, as the
+  `uiChip` it stands in for does.
 - **Marked text:** what was typed is marked in a result with `ui-marked-text`
   over the runs `TextMatchSystem` decides — a wash of `--sys-color-mark`, the
   word on it stays ink. Never an ad-hoc `<mark>`, never ink-only marking
@@ -298,7 +299,7 @@ comment.
   - `ui-sheet-header`'s compact title rising (`sheet-header.css`,
     `transform` on `-slow`): snappy.
   - `ui-icon`'s `field.expand` chevron turning (`icon.css`, `rotate` on
-    `-regular`): snappy.
+    `-regular`), a `ui-disclosure-group`'s mark included: snappy.
   - `ui-count-stepper`'s `+` and ✓ turning (`transform` on `-regular`) and
     its halves sliding out (`translate` on `-deliberate`): snappy.
   - `ui-page-control`'s edge dots shrinking (`page-control.css`, `transform`
@@ -312,6 +313,11 @@ comment.
   - `ui-progress-disc`'s entrance (`ui-progress-disc-enter`, a `transform`
     scale on `-slow`), glyph (`transform` on `-deliberate`) and badge
     (`transform` on `-regular` and `-deliberate`): snappy.
+  - `ui-async-image`'s hover zoom (`async-image.css`, `scale` on
+    `-slowest`), which the landing's work gallery sets through
+    `--ui-async-image-zoom` (`work-gallery.css`) and its services tile
+    through `ui-media-card`'s `--ui-media-card-zoom` (`service-tile.css`):
+    snappy.
 - **Design-system parts that resize through a layout or paint property.**
   None of them is a fold, so each owes a rewrite onto `scale` or `translate`
   on its spring:
@@ -338,22 +344,23 @@ comment.
 - **Parts in the features and apps (`libs/features`, `apps/web`,
   `apps/showcase`), each owing its row:**
   - **The site shell (`libs/features/shared/shell`):**
-    - The header's float-to-solid change (`site-header.component.css`, on
+    - The header's float-to-solid change (`site-header.css`, on
       `-deliberate`). Its `padding` (`.cr-header` and `.cr-header__inner`)
       is a layout property and owes a rewrite onto `transform`; its
       `transform` owes the smooth spring for the jump to solid. While the
       header floats, script sets that `transform` from the scroll, and it
       takes no transition then, as the frame's drag handles take none while
       they follow the finger.
-    - The footer's external-link arrow (`site-footer.component.css`,
-      `transform` on `-regular`) and the menu icon's bars (`icons.ts`,
-      `transform` on `-deliberate`): snappy.
-    - Two presses with no transition at all, each a `scale` that snaps: the
-      account menu's face (`account-menu.component.css`,
-      `.cr-account-menu__trigger:active .cr-account-menu__face`) and the
-      header's monogram (`site-header.component.css`,
-      `[data-testid='nav-menu-trigger']:active .cr-header__monogram`):
-      snappy.
+    - The footer's external-link arrow (`site-footer.css`, `transform` on
+      `-regular`) and the menu icon's bars (`icons.css`, `transform` on
+      `-deliberate`): snappy.
+    - A press with no transition at all, a `scale` that snaps: the account
+      menu's face (`account-menu.css`,
+      `.cr-account-menu__trigger:active .cr-account-menu__face`): snappy.
+      The header's monogram presses as the `ui-button` it is the face of:
+      `uiSharedBackgroundVisibility="hidden"` (`site-header.html`) drops
+      the button's chrome and keeps its press scale, which «Left out
+      entirely» below holds.
   - **The staff dashboard (`libs/features/staff/dashboard`):**
     - The week strip's disc carriage (`staff-dashboard.chrome.css`,
       `transform` on `-instant`): snappy.
@@ -367,28 +374,25 @@ comment.
     - The visit and block frames' morph (`staff-visit-editor.css`,
       `::view-transition-group` on `-deliberate`): the smooth spring's
       duration and easing parts.
-    - In the visit and block editors, each snappy:
-      - the disclosure chevron (`rotate` on `-regular`);
-      - a row's figures stepping aside (`translate` on `-regular`);
+    - In the visit editor, each snappy:
+      - a folded row's value stepping aside as its fold opens
+        (`staff-visit-editor.rows.css`, `.staff-visit__fold-value`,
+        `translate` on `-regular`);
       - the dock's ＋ and a new bill line rising in
         (`staff-visit-editor.sections.css`, `translate` on `-regular`).
-    - The extending row's fold (`staff-visit-editor.rows.css`,
-      `grid-template-rows` on `-slow` with the emphasized ease): row 5. Its
-      section, which fades on `-regular` after a literal 60 ms delay, owes
-      the fold's timing, and its rise (`translate` on `-slow`) takes the
-      snappy spring.
-  - **The sheets' content rising in** (`sheet-content-in`, a `transform`
-    rise on `-slowest`, in `service-detail-sheet.component.css` and the
-    landing's `locations.component.css`): snappy.
-  - **The landing's hover motion (`libs/features/marketing/landing`), each
-    snappy:**
-    - the media morph's turn (`landing-shared.css`, a `transform` rotation on
-      `-slow`; its corner morph, `border-radius` and `corner-shape` on
-      `-slow`, owes row 3's timing);
-    - the work gallery's zoom (`work-gallery.component.css`, a `transform`
-      scale on `-slowest`);
-    - the services tile's zoom (`service-tile.component.ts`, a `transform`
-      scale on `-slow`).
+
+      Its folds are `ui-disclosure-group`s, which fold on row 5's timing
+      and turn their mark by `ui-icon`'s rule above, and its swipe rows are
+      `ui-swipe-actions`, one of the three exceptions; neither is owed here.
+  - **The shop sheet's content rising in** (`sheet-content-in`, a
+    `transform` rise on `-slowest`, its keyframes in `landing-shared.css`,
+    played by the landing's `locations.css`): snappy.
+  - **The landing's hover motion (`libs/features/marketing/landing`):** the
+    media morph's turn (`landing-shared.css`, a `transform` rotation on
+    `-slow`; its corner morph, `border-radius` and `corner-shape` on
+    `-slow`, owes row 3's timing): snappy. The work gallery's and the
+    services tile's zooms are `ui-async-image`'s, listed with the design
+    system's parts above.
   - **`apps/web`:** the schedule search capsule's morph (`styles.css`,
     `::view-transition-group(staff-search-field)` on `-deliberate`): smooth.
   - **`apps/showcase`:**
@@ -405,14 +409,14 @@ comment.
   starts, from the element it animates, under the bullet's read-once rule;
   Web Animations accept a `linear()` easing as a string:
   - the catalogue gallery's morph
-    (`libs/features/shared/catalog/src/lib/gallery/showcase-gallery.component.ts`,
+    (`libs/features/shared/catalog/src/lib/gallery/showcase-gallery.ts`,
     `MORPH_DURATION = 900`, `MORPH_EASE` and a 55 ms stagger per figure, a
     `figure.animate` of `translate` and `scale`, used by the service sheet,
     the landing and the staff visit editor): a large surface moving, so the
     smooth spring (`--sys-motion-spring-smooth-duration` and
     `--sys-motion-spring-smooth-easing`);
   - the work gallery's card reveal
-    (`libs/features/marketing/landing/src/lib/sections/work-gallery/work-gallery.component.ts`,
+    (`libs/features/marketing/landing/src/lib/sections/work-gallery/work-gallery.ts`,
     a `card.animate` of `opacity` and `translateY` with `duration: 650` and
     the `EASE` literal): a marketing-scale reveal, row 6, so it keeps its
     values but reads them as `--sys-motion-duration-slowest` and
@@ -429,11 +433,11 @@ comment.
     `--sys-motion-spring-snappy-duration`.
 - **Two faults carried from `docs/designs/ui-library-parity.md` Part 5,
   «Existing faults»**, which this list now holds:
-  - The client card's rhythm chevron (`rhythm-card.css`). Its own
-    `transform: rotate(180deg)` adds to `ui-icon`'s `field.expand` turn, so
-    the open chevron turns 360°. Its transition names
-    `--sys-motion-duration-quick` and `--sys-motion-easing-standard`, which
-    no token file defines. The card's rule goes; the icon's own turn stays.
+  - The client card's rhythm chevron (`rhythm-card.css`): closed in PR
+    #230 (2026-12-16). Its own `transform: rotate(180deg)` added to
+    `ui-icon`'s `field.expand` turn, so the open chevron turned 360°, on a
+    transition naming two tokens no token file defines. The card's rule
+    went; the icon's own turn stays.
   - The staff FAB's literal `180ms` and `160ms`
     (`staff-dashboard.chrome.css`, `.staff-fab__trigger` and
     `.staff-fab__action`): closed by deletion (2026-12-17, R17). No template
@@ -455,11 +459,11 @@ comment.
     motion token as it is.
 - **Left out entirely,** because one change moves them all onto the snappy
   spring (the press-scale pull request of
-  `docs/designs/creativo-design-skill.md`): every press scale that a
-  `transition` carries or drops, including the map pin heads', the visit
-  pills', the schedule toolbar's and the showcase index and chapter tiles'
-  (the chapter tile's hover grow rides the same transition), and the
-  switch's track and knob.
+  `docs/designs/creativo-design-skill.md`, PR 7, item 46): every press
+  scale that a `transition` carries or drops, including the map pin
+  heads', the visit pills', the schedule toolbar's and the showcase index
+  and chapter tiles' (the chapter tile's hover grow rides the same
+  transition), and the switch's track and knob.
 
 **Rows that move (2026-11-27).** A list arranged with `uiReorderList` glides on
 every move, however it was made: each row travels to its place on the snappy
