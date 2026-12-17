@@ -12,6 +12,11 @@ import { Directive, computed, input, numberAttribute } from '@angular/core';
  * the box. Unset, `null` or below 1, it writes nothing (≙ `.lineLimit(nil)`):
  * the text wraps freely. `uiText` carries it.
  *
+ * At ONE line the text never wraps and is cut at its tail, mid-word if it
+ * must (≙ `.lineLimit(1)` with the default `.truncationMode(.tail)`): a
+ * person's name in the bag reads «Мария Иванова-Пет…», where a clamp would
+ * stop at the last whole word, «Мария Иванова-…», with room to spare.
+ *
  * ```html
  * <span uiText uiFont="body" uiLineLimit="2">{{ name }}</span>
  * ```

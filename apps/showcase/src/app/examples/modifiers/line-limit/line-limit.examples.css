@@ -3,3 +3,18 @@
   inline-size: min(100%, 9rem);
   text-align: start;
 }
+
+/* A narrow row, as wide as a figure's column at its narrowest: the name,
+   then its sum on the trailing edge. */
+.sc-line-limit-row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sys-space-compact);
+  inline-size: min(100%, 9rem);
+  text-align: start;
+}
+
+.sc-line-limit-row > :last-child {
+  margin-inline-start: auto;
+  flex-shrink: 0;
+}

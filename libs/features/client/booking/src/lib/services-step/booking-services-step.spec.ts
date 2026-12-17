@@ -1208,6 +1208,16 @@ describe('BookingServicesStep', () => {
       expect(subtotals[0]).toContain('14,50');
       expect(subtotals[1]).toContain('13,00');
       expect(subtotals[1]).toContain('14,50');
+
+      // Each person's name is one line, cut at its tail (≙ `.lineLimit(1)`):
+      // the design system's modifier, not a rule of the bag's own.
+      const names = [
+        ...host(fixture).querySelectorAll('.bag-person > [uiFont="headline"]'),
+      ];
+      expect(names).toHaveLength(2);
+      for (const name of names) {
+        expect(name.getAttribute('data-line-limit')).toBe('1');
+      }
     });
 
     it('re-sums when a line goes, and stays open while anything is left', async () => {

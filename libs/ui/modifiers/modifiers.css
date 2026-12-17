@@ -165,6 +165,20 @@
     overflow: hidden;
     overflow-wrap: anywhere;
   }
+  /* ONE line is cut at its tail, mid-word if it must (≙ `.lineLimit(1)`
+     with the default `.truncationMode(.tail)`): «Мария Иванова-Пет…»,
+     never «Мария Иванова-…» with room to spare. The clamp above breaks
+     at the last whole word that fits, which is right between lines and
+     wrong at the end of the only one; a line that never wraps and ends
+     in the ellipsis where the box ends is the tail. A box, as the clamp
+     is, so it sits where a clamped one sits. */
+  [data-line-limit='1'] {
+    display: block;
+    -webkit-line-clamp: none;
+    line-clamp: none;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
 
   [data-padding='none'] {
     padding: var(--sys-space-none);
