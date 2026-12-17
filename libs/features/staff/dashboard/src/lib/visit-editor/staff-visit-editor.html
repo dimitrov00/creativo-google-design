@@ -2221,16 +2221,21 @@
         </ul>
       </li>
       } @if (!gone()) {
-      <!-- THE DOORS — the DS choice menu, the chair's and «Вид»'s own
-           (owner, 2026-09-17): «Снимай», the DS viewfinder as a page;
-           «От устройството», the phone's picker, as many as it likes;
-           «От галерията», the shop's own pictures as a page. -->
+      <!-- THE DOORS, a menu of COMMANDS (R13): a popover anchored to its
+           row is a menu, ≙ SwiftUI's `Menu { Button("Снимай", systemImage:
+           …) {…} … }`, each a Label (its glyph, its word). Not the choice
+           menu: its items are a value's options (`menuitemradio`), and
+           nothing here is chosen — each door opens. «Снимай», the DS
+           viewfinder as a page; «От устройството», the phone's picker, as
+           many as it likes; «От галерията», the shop's own pictures as a
+           page. The glyphs are small, as the profile's photo menu and the
+           booking seat menu draw their commands': the menu gives a glyph no
+           step of its own. -->
       <li>
-        <ui-choice-menu
-          [uiOptions]="photoDoors()"
+        <ui-menu
+          [uiPresented]="photoMenuOpen()"
           [uiLabel]="t('staff.visit.photoMenu')"
-          [(uiPresented)]="photoMenuOpen"
-          (uiPicked)="openPhotoDoor($event)"
+          (uiDismissed)="photoMenuOpen.set(false)"
         >
           <button
             uiListRow
@@ -2252,7 +2257,18 @@
             </span>
             }
           </button>
-        </ui-choice-menu>
+          @for (door of photoDoors(); track door.id) {
+          <button
+            uiMenuItem
+            type="button"
+            [attr.data-testid]="door.testId"
+            (click)="openPhotoDoor(door.id)"
+          >
+            <ui-icon [uiName]="door.icon" uiImageScale="small" />
+            {{ door.label }}
+          </button>
+          }
+        </ui-menu>
       </li>
       }
     </ul>

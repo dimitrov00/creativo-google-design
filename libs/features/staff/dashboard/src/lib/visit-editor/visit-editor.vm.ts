@@ -285,6 +285,14 @@ export const PhotoDoor = {
 } as const;
 export type PhotoDoor = Tag<typeof PhotoDoor>;
 
+/** One of «Добави снимка»'s doors, as its menu draws the command: its glyph and its word. */
+export type PhotoDoorVm = {
+  readonly id: PhotoDoor;
+  readonly label: string;
+  readonly icon: UiIconName;
+  readonly testId: string;
+};
+
 /**
  * The tip section's two tiles that are not amounts — values: external
  * contract (the DS tiles' `data-tile-id`), so they keep their spelling.

@@ -34,6 +34,7 @@ import {
   type FrameVerdictSlice,
   type LegRowVm,
   PhotoDoor,
+  type PhotoDoorVm,
   RESOLUTION_HEADS,
   type ResolutionHeadVm,
   ResolutionWord,
@@ -225,17 +226,17 @@ export function shopViews(words: VisitEditorWords): readonly UiSegment[] {
 }
 
 /**
- * THE DOORS, as the sheet's every pop-up offers its options — the DS
- * choice menu, the chair's and «Вид»'s own (owner, 2026-09-17: "why is
- * it not using our ui menu the other dropdowns are using?"). The camera
- * is offered only where the engine has one to ask for (`camera`, the host's
- * or the engine's own answer).
+ * THE DOORS, the commands of «Добави снимка»'s menu — the DS menu the
+ * sheet's other pop-ups open in (owner, 2026-09-17: "why is it not using
+ * our ui menu the other dropdowns are using?"), as commands, not a value's
+ * options (R13). The camera is offered only where the engine has one to ask
+ * for (`camera`, the host's or the engine's own answer).
  */
 export function photoDoors(
   words: VisitEditorWords,
   camera: boolean,
-): readonly UiChoiceOption[] {
-  const doors: UiChoiceOption[] = [];
+): readonly PhotoDoorVm[] {
+  const doors: PhotoDoorVm[] = [];
   if (camera) {
     doors.push({
       id: PhotoDoor.Camera,

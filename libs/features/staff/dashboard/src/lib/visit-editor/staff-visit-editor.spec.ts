@@ -4794,12 +4794,13 @@ describe('StaffVisitEditor', () => {
           thumb?.getAttribute('ng-reflect-ui-src') ??
           'https://cdn/p1.jpg',
       ).toContain('p1.jpg');
-      // The add row: the note's own grammar, and its doors in the DS choice
-      // menu — the chair's and «Вид»'s own (owner, 2026-09-17: "why is it
-      // not using our ui menu the other dropdowns are using?"): the
-      // camera, the phone's pictures, the shop's. The phone's picker is
-      // one hidden input at the root, reached from the «От устройството»
-      // door inside its own tap.
+      // The add row: the note's own grammar, and its doors in the DS menu
+      // (owner, 2026-09-17: "why is it not using our ui menu the other
+      // dropdowns are using?") as COMMANDS (R13, ≙ SwiftUI's `Menu {
+      // Button(…) }`): the camera, the phone's pictures, the shop's — each
+      // opens, none is chosen. The phone's picker is one hidden input at
+      // the root, reached from the «От устройството» door inside its own
+      // tap.
       fixture.componentRef.setInput('uiCamera', true);
       fixture.detectChanges();
       const add = find(host, 'staff-visit-add-photo') as HTMLButtonElement;
@@ -4811,11 +4812,11 @@ describe('StaffVisitEditor', () => {
       ).not.toBeNull();
       click(host, 'staff-visit-add-photo');
       const menu = host.querySelector('ui-menu[data-open]');
-      expect(menu?.querySelector('ui-list-group')).not.toBeNull();
+      // Commands drawn by the menu: no list of rows, no option to tick.
+      expect(menu?.querySelector('ui-list-group')).toBeNull();
+      expect(menu?.querySelector('[role="menuitemradio"]')).toBeNull();
       const menuDoors = [
-        ...(menu?.querySelectorAll(
-          '[role="menuitemradio"], [role="menuitem"]',
-        ) ?? []),
+        ...(menu?.querySelectorAll('[role="menuitem"]') ?? []),
       ];
       expect(menuDoors.map((door) => door.getAttribute('data-testid'))).toEqual(
         [
@@ -4824,7 +4825,29 @@ describe('StaffVisitEditor', () => {
           'staff-visit-photo-system',
         ],
       );
-      expect(menuDoors[0]?.classList.contains('ui-list-row')).toBe(true);
+      expect(menuDoors.map((door) => door.tagName)).toEqual([
+        'BUTTON',
+        'BUTTON',
+        'BUTTON',
+      ]);
+      expect(
+        menuDoors.map((door) => [
+          door.getAttribute('data-menu-item-style'),
+          door.getAttribute('aria-checked'),
+          door.classList.contains('ui-list-row'),
+        ]),
+      ).toEqual([
+        ['command', null, false],
+        ['command', null, false],
+        ['command', null, false],
+      ]);
+      // Small glyphs, as the profile's photo menu and the seat menu draw
+      // their commands'.
+      expect(
+        menuDoors.map((door) =>
+          door.querySelector('ui-icon')?.getAttribute('data-scale'),
+        ),
+      ).toEqual(['small', 'small', 'small']);
       expect(text(host, 'staff-visit-photo-take')).toBe('Снимай');
       expect(
         menuDoors[0]?.querySelector('ui-icon[data-name="media.camera"]'),

@@ -167,7 +167,7 @@ export function createVisitEditorPhotos(deps: VisitEditorPhotosDeps) {
   const librarySelection = signal<ReadonlySet<string>>(new Set());
   const librarySelected = computed(() => [...librarySelection()]);
 
-  function openPhotoDoor(id: string): void {
+  function openPhotoDoor(id: PhotoDoor): void {
     photoMenuOpen.set(false);
     switch (id) {
       case PhotoDoor.Camera:
