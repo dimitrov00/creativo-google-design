@@ -374,12 +374,13 @@
                    sign-in first and comes back to its own page.
 
                    «Моите резервации» goes to the reservations, not to the
-                   dashboard that merely links to them, and counts them:
-                   a badge at `decreased` prominence, quiet trailing text
-                   the way iOS shows an informational count. «Известия»
-                   counts what is unread at `increased`, the solid badge,
-                   because unread is a count you ACT on; the inbox is the
-                   root `InboxStore`'s (OR-19), so the badge never disagrees
+                   dashboard that merely links to them, and counts them;
+                   «Известия» counts what is unread. Both are a bare
+                   `uiBadge`, which a list row's count resolves to the
+                   accent's tinted capsule at `standard` prominence
+                   (`badge.context.ts`; ≙ `.badge(_:)` on a row), its words
+                   the badge's own ink (R13 #4). The inbox is the root
+                   `InboxStore`'s (OR-19), so the badge never disagrees
                    with the list, and opening it clears the count. Accent,
                    not destructive: red is Изход's. Neither shows a "0". -->
             <ui-list-group>
