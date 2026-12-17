@@ -29,7 +29,12 @@
    `Времетраене ⌄` reads as the row's label — same colour, same face, same
    left edge as `Начало` above it — with only the chevron saying it opens,
    in the secondary ink its glyph names itself (`uiForegroundStyle`).
-   Hit-target height is the row's; the capsule appears on hover/press. */
+   Hit-target height is the row's; the capsule appears on hover/press.
+   STILL THIS SHEET'S OWN TRIGGER (A.1, 2026-12-17): `ui-choice-menu` draws
+   its own trigger only as a row's trailing value, and this one stands in
+   the label's place (≙ a menu `Picker` as the row's label), with the
+   label's ink and a leading hang. When the choice menu can draw a trigger
+   there, this rule goes. */
 .staff-visit__row-title {
   display: inline-flex;
   align-items: center;
@@ -104,16 +109,9 @@
    layout is the DS row's own `uiTrailingWraps` (≙ LabeledContent's value
    in a Form: the long value gives way — three fifths of the row, two
    lines at the trailing edge, then an ellipsis — the label never, the
-   glyph keeps its size); this sheet only moves the value (below). */
-
-.staff-visit__disclosure {
-  transition: rotate var(--sys-motion-duration-regular)
-    var(--sys-motion-ease-emphasized);
-}
-
-[aria-expanded='true'] .staff-visit__disclosure {
-  rotate: 180deg;
-}
+   glyph keeps its size); this sheet only moves the value (below). The
+   chevron turns by the house rule for a `field.expand` in a row that
+   reports `aria-expanded` (icon.css), as the disclosure group's does. */
 
 /* THE ROW THAT EXTENDS (owner, 2026-09-17: "on click it should extend,
    animate beautifully, like the tip row extending itself and the tip body
@@ -121,11 +119,18 @@
    carried here because the group's rules stop one level up — holding the
    row and, beneath it, the FOLD — a one-track grid whose track goes from
    nothing to as tall as the section needs, so the segment GROWS out of
-   the row and folds back into it; the section fades and settles a beat
-   behind. `0fr → 1fr` is the one height animation CSS has for content it
+   the row and folds back into it; the section fades with it and settles
+   last. `0fr → 1fr` is the one height animation CSS has for content it
    has not measured, and it plays everywhere. The row is OUTSIDE the grid:
    a two-track grid with the row as its `auto` track interpolated both
-   tracks and the row wobbled taller mid-way (measured: 52 → 122 → 52 px). */
+   tracks and the row wobbled taller mid-way (measured: 52 → 122 → 52 px).
+   It moves as the design system's disclosure group does — the fold job of
+   «Motion by job» (docs/styling-conventions.md): the track on the
+   deliberate step with the standard ease, the section fading on the same
+   timing and settling on the snappy spring — so the sheet's three folds
+   (the tip's, the shop's, the applied lines' `ui-disclosure-group`) move
+   alike. Hand-built only while the group's label is a string: the tip and
+   the shop carry a second line under their name. */
 .staff-visit__extend {
   display: flex;
   flex-direction: column;
@@ -137,8 +142,8 @@
 .staff-visit__fold {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows var(--sys-motion-duration-slow)
-    var(--sys-motion-ease-emphasized);
+  transition: grid-template-rows var(--sys-motion-duration-deliberate)
+    var(--sys-motion-ease-standard);
 }
 
 [data-open] > .staff-visit__fold {
@@ -203,21 +208,22 @@
 }
 
 /* The section: no height of its own until the grid gives it one, and its
-   content clipped meanwhile; it rises in a beat behind the segment. */
+   content clipped meanwhile; it fades on the fold's own timing and settles
+   the last step down on the snappy spring. */
 .staff-visit__fold-section {
   min-block-size: 0;
   overflow: hidden;
   opacity: 0;
   translate: 0 calc(-1 * var(--sys-space-unit));
   transition:
-    opacity var(--sys-motion-duration-regular) var(--sys-motion-ease-standard),
-    translate var(--sys-motion-duration-slow) var(--sys-motion-ease-emphasized);
+    opacity var(--sys-motion-duration-deliberate)
+      var(--sys-motion-ease-standard),
+    translate var(--sys-motion-spring-snappy);
 }
 
 [data-open] > .staff-visit__fold > .staff-visit__fold-section {
   opacity: 1;
   translate: 0 0;
-  transition-delay: 60ms;
 }
 
 /* The body pads itself — the row's own inset — so the folded section is
@@ -330,7 +336,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .staff-visit__disclosure,
   .staff-visit__fold,
   .staff-visit__fold-section,
   .staff-visit__fold-value {
