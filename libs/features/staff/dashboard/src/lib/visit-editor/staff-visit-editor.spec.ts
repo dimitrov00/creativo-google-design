@@ -2523,7 +2523,15 @@ describe('StaffVisitEditor', () => {
         ),
       ).not.toBeNull();
       expect(text(host, 'staff-visit-tip-value')).toBe('Без');
-      expect(row?.getAttribute('aria-label')).toBe('Бакшиш: Без');
+      // ≙ `DisclosureGroup(isExpanded:content:label:)`: the design
+      // system's group draws the row, its name read from its own lines
+      // (≙ a label view), and its `aria-controls` names what it unfolds.
+      const group = row?.closest('ui-disclosure-group');
+      expect(group).not.toBeNull();
+      expect(row?.hasAttribute('aria-label')).toBe(false);
+      expect(row?.getAttribute('aria-controls')).toBe(
+        find(host, 'staff-visit-tip-content')?.id,
+      );
       expect(
         row?.querySelector('ui-icon[data-name="field.expand"]'),
       ).not.toBeNull();
@@ -2532,12 +2540,10 @@ describe('StaffVisitEditor', () => {
       ).toBeNull();
       // Folded: the section is in the segment's tree, inert, and the
       // segment is not open.
-      expect(find(host, 'staff-visit-tip-section')?.hasAttribute('inert')).toBe(
+      expect(find(host, 'staff-visit-tip-content')?.hasAttribute('inert')).toBe(
         true,
       );
-      expect(
-        row?.closest('.staff-visit__extend')?.hasAttribute('data-open'),
-      ).toBe(false);
+      expect(group?.hasAttribute('data-expanded')).toBe(false);
       expect(find(host, 'staff-visit-dock-tip')).toBeNull();
 
       // Unfolded: the section under the row, inside the group, on no
@@ -2549,19 +2555,15 @@ describe('StaffVisitEditor', () => {
       expect(
         host.querySelector('ui-modal-sheet, ui-menu[data-open]'),
       ).toBeNull();
-      const section = find(host, 'staff-visit-tip-section');
+      const section = find(host, 'staff-visit-tip-content');
       expect(
         section?.closest('[data-testid="staff-visit-money"]'),
       ).not.toBeNull();
       // Inside the ROW'S OWN segment (owner, 2026-09-17: "the tip body inside
       // the tip row's body"), live now.
       expect(section?.hasAttribute('inert')).toBe(false);
-      expect(section?.closest('.staff-visit__extend')).toBe(
-        row?.closest('.staff-visit__extend'),
-      );
-      expect(
-        row?.closest('.staff-visit__extend')?.hasAttribute('data-open'),
-      ).toBe(true);
+      expect(section?.closest('ui-disclosure-group')).toBe(group);
+      expect(group?.hasAttribute('data-expanded')).toBe(true);
       const tiles = find(host, 'staff-visit-tip-tiles');
       const grid = tiles?.querySelector<HTMLElement>('[role="radiogroup"]');
       expect(grid?.style.getPropertyValue('--ui-choice-tiles-columns')).toBe(
@@ -2607,8 +2609,8 @@ describe('StaffVisitEditor', () => {
           'data-foreground-style',
         ),
       ).toBe('success');
-      expect(row?.getAttribute('aria-label')?.replace(/\s+/g, ' ')).toBe(
-        'Бакшиш: 2,00 €',
+      expect(text(host, 'staff-visit-tip')).toMatch(
+        /^Бакшиш\s*Оставен от клиента\s*2,00 €$/,
       );
       expect(text(host, 'staff-visit-dock-tip')).toBe('+2,00 € бакшиш');
       expect(
@@ -2616,7 +2618,7 @@ describe('StaffVisitEditor', () => {
           'data-foreground-style',
         ),
       ).toBe('success');
-      expect(find(host, 'staff-visit-tip-section')?.hasAttribute('inert')).toBe(
+      expect(find(host, 'staff-visit-tip-content')?.hasAttribute('inert')).toBe(
         false,
       );
       expect(host.hasAttribute('data-dirty')).toBe(true);
@@ -2657,7 +2659,7 @@ describe('StaffVisitEditor', () => {
         new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
       );
       fixture.detectChanges();
-      expect(find(host, 'staff-visit-tip-section')?.hasAttribute('inert')).toBe(
+      expect(find(host, 'staff-visit-tip-content')?.hasAttribute('inert')).toBe(
         true,
       );
       expect(row?.getAttribute('aria-expanded')).toBe('false');
@@ -2680,12 +2682,12 @@ describe('StaffVisitEditor', () => {
       expect(find(host, 'staff-visit-tip-field')).toBeNull();
       expect(text(host, 'staff-visit-tip-value')).toBe('Без');
       expect(find(host, 'staff-visit-dock-tip')).toBeNull();
-      expect(find(host, 'staff-visit-tip-section')?.hasAttribute('inert')).toBe(
+      expect(find(host, 'staff-visit-tip-content')?.hasAttribute('inert')).toBe(
         false,
       );
       expect(host.hasAttribute('data-dirty')).toBe(false);
       click(host, 'staff-visit-tip');
-      expect(find(host, 'staff-visit-tip-section')?.hasAttribute('inert')).toBe(
+      expect(find(host, 'staff-visit-tip-content')?.hasAttribute('inert')).toBe(
         true,
       );
       expect(row?.getAttribute('aria-expanded')).toBe('false');
@@ -2745,7 +2747,7 @@ describe('StaffVisitEditor', () => {
           priceCents: cents(1450),
         }),
       );
-      if (find(host, 'staff-visit-tip-section')?.hasAttribute('inert'))
+      if (find(host, 'staff-visit-tip-content')?.hasAttribute('inert'))
         click(host, 'staff-visit-tip');
       const ids = [
         ...host.querySelectorAll(
@@ -2790,7 +2792,7 @@ describe('StaffVisitEditor', () => {
           priceCents: cents(4500),
         }),
       );
-      if (find(host, 'staff-visit-tip-section')?.hasAttribute('inert'))
+      if (find(host, 'staff-visit-tip-content')?.hasAttribute('inert'))
         click(host, 'staff-visit-tip');
       expect(
         [
@@ -3049,7 +3051,16 @@ describe('StaffVisitEditor', () => {
       expect(row?.tagName).toBe('BUTTON');
       expect(row?.getAttribute('aria-expanded')).toBe('false');
       expect(row?.getAttribute('aria-haspopup')).toBeNull();
-      expect(row?.getAttribute('aria-label')).toBe('Салон: Креативо · Център');
+      // ≙ `DisclosureGroup(isExpanded:content:label:)`: the design
+      // system's group, its name read from its own two lines.
+      expect(row?.closest('ui-disclosure-group')).not.toBeNull();
+      expect(row?.hasAttribute('aria-label')).toBe(false);
+      expect(text(host, 'staff-visit-shop')).toMatch(
+        /^Салон\s*Креативо · Център$/,
+      );
+      expect(row?.getAttribute('aria-controls')).toBe(
+        find(host, 'staff-visit-shop-content')?.id,
+      );
       // The name is the row's own second line (owner: "the location name
       // doesn't make sense trailing — make it the description"), and the
       // trailing rail holds nothing but the chevron.
@@ -3075,10 +3086,10 @@ describe('StaffVisitEditor', () => {
       // Folded: the section is in the segment's tree, inert, and no map
       // has been built for a row nobody opened.
       expect(
-        find(host, 'staff-visit-shop-section')?.hasAttribute('inert'),
+        find(host, 'staff-visit-shop-content')?.hasAttribute('inert'),
       ).toBe(true);
       expect(
-        row?.closest('.staff-visit__extend')?.hasAttribute('data-open'),
+        row?.closest('ui-disclosure-group')?.hasAttribute('data-expanded'),
       ).toBe(false);
       expect(host.querySelector('ui-map')).toBeNull();
       expect(find(host, 'staff-visit-save')).toBeNull();
@@ -3094,10 +3105,10 @@ describe('StaffVisitEditor', () => {
       const row = find(host, 'staff-visit-shop');
       expect(row?.getAttribute('aria-expanded')).toBe('true');
       expect(find(host, 'staff-visit-page')).toBeNull();
-      const section = find(host, 'staff-visit-shop-section');
+      const section = find(host, 'staff-visit-shop-content');
       expect(section?.hasAttribute('inert')).toBe(false);
-      expect(section?.closest('.staff-visit__extend')).toBe(
-        row?.closest('.staff-visit__extend'),
+      expect(section?.closest('ui-disclosure-group')).toBe(
+        row?.closest('ui-disclosure-group'),
       );
       // THE VIEW PILL floats over the views' box — an icon-only capsule
       // segmented control in thick material, map | list, the map by
@@ -3238,7 +3249,7 @@ describe('StaffVisitEditor', () => {
       click(host, 'staff-visit-shop');
       expect(row?.getAttribute('aria-expanded')).toBe('false');
       expect(
-        find(host, 'staff-visit-shop-section')?.hasAttribute('inert'),
+        find(host, 'staff-visit-shop-content')?.hasAttribute('inert'),
       ).toBe(true);
       expect(text(host, 'staff-visit-shop-value')).toBe('Креативо · Младост');
     });
@@ -3264,7 +3275,7 @@ describe('StaffVisitEditor', () => {
         find(host, 'staff-visit-shop-value')?.closest('ui-stack'),
       ).not.toBeNull();
       expect(find(host, 'staff-visit-shop-address')).toBeNull();
-      expect(find(host, 'staff-visit-shop-section')).toBeNull();
+      expect(find(host, 'staff-visit-shop-content')).toBeNull();
       // One shop: nothing to choose, nothing said.
       fixture.componentRef.setInput('uiShops', SHOPS.slice(0, 1));
       fixture.detectChanges();
@@ -9182,23 +9193,20 @@ describe('StaffVisitEditor — the client card (client.profile on)', () => {
     expect(find('staff-visit-page-done')).not.toBeNull();
     expect(verb?.nextElementSibling).toBe(find('staff-visit-page-done'));
     expect(verb?.previousElementSibling?.tagName).toBe('UI-SPACER');
-    // The ✓ keeps its disc beside a long verb. As the bar's primary it
-    // would give way so its words could end in «…» (A.11), and it has no
-    // words: beside «Добави оформяне на брада» on a 330 phone it squeezed
-    // to 49 × 52. Its own class holds its box, and the verb wraps instead
-    // (measured in a browser: 52 × 52). jsdom lays nothing out, so the
-    // sheet's rule is read where it is written.
+    // The ✓ keeps its disc beside a long verb: it is the bar's primary and
+    // icon-only, which the bar holds at its square — it has no words to cut
+    // (A.11, sheet-action-bar.css) — so the verb wraps instead (measured in
+    // a browser beside «Добави оформяне на брада» at 320 and 330: 52 × 52).
+    // jsdom lays nothing out; the sheet writes no rule of its own for it.
     const done = find('staff-visit-page-done');
     expect(done?.hasAttribute('data-primary-action')).toBe(true);
-    expect(done?.classList.contains('staff-visit__page-done')).toBe(true);
+    expect(done?.hasAttribute('data-icon-only')).toBe(true);
     expect(
       readFileSync(
         resolve(__dirname, 'staff-visit-editor.sections.css'),
         'utf8',
       ),
-    ).toMatch(
-      /\.staff-visit__dock > \.staff-visit__page-done \{\s*flex-shrink: 0;\s*\}/,
-    );
+    ).not.toContain('page-done');
     expect(
       host().querySelector(
         'lib-achievement-detail [data-testid="staff-visit-detail-add"]',
