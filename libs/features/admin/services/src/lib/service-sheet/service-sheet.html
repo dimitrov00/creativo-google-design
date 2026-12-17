@@ -28,6 +28,104 @@
       >
       }
 
+      <!-- ITS COVER, a stored service's only: the picture its card shows
+           on the booking and home pages, square as the card draws it.
+           Saved at once and the sheet stays open. With none there is ONE
+           action, so the button IS the picker (a label over the hidden
+           input); with one, a menu offers another or none — the profile
+           photo's grammar (HIG: a lone action is never buried in a menu). -->
+      @if (service() !== null) {
+      <section class="lib-catalogue-sheet__section">
+        <ui-section-header
+          ><h3 uiTitle>
+            {{ t('admin.services.service.cover') }}
+          </h3></ui-section-header
+        >
+        <ui-stack uiSpacing="compact">
+          <ui-stack uiAlignment="center" uiSpacing="regular">
+            <span class="lib-catalogue-sheet__cover">
+              <ui-media-card
+                uiRatio="1 / 1"
+                [uiScrim]="false"
+                [uiSrc]="coverUrl()"
+                data-testid="services-cover-preview"
+              >
+                <span uiPlaceholder class="lib-catalogue-sheet__cover-fallback">
+                  <ui-icon
+                    uiName="service.placeholder"
+                    uiForegroundStyle="secondary"
+                  />
+                </span>
+              </ui-media-card>
+            </span>
+            @if (hasCover()) {
+            <ui-menu
+              [uiPresented]="coverMenu()"
+              uiAlignment="center"
+              [uiLabel]="t('admin.services.service.coverMenu')"
+              (uiDismissed)="coverMenu.set(false)"
+            >
+              <button
+                uiMenuTrigger
+                type="button"
+                uiButton
+                uiButtonStyle="plain"
+                uiControlSize="small"
+                [uiLoading]="coverPending()"
+                [disabled]="busy()"
+                data-testid="services-cover-change"
+                (click)="coverMenu.set(!coverMenu())"
+              >
+                {{ t('admin.services.service.coverChange') }}
+              </button>
+              <label uiMenuItem data-testid="services-cover-replace">
+                <input
+                  type="file"
+                  accept="image/*"
+                  data-testid="services-cover-input"
+                  [disabled]="busy()"
+                  (change)="pickCover($event)"
+                />
+                <ui-icon uiName="account.photo" uiImageScale="small" />
+                {{ t('admin.services.service.coverChoose') }}
+              </label>
+              <button
+                uiMenuItem
+                uiMenuItemRole="destructive"
+                type="button"
+                data-testid="services-cover-remove"
+                (click)="removeCover()"
+              >
+                <ui-icon uiName="account.photoRemove" uiImageScale="small" />
+                {{ t('admin.services.service.coverRemove') }}
+              </button>
+            </ui-menu>
+            } @else {
+            <label class="lib-catalogue-sheet__picker">
+              <span
+                uiButton
+                uiButtonStyle="plain"
+                uiControlSize="small"
+                [uiLoading]="coverPending()"
+                data-testid="services-cover-pick"
+              >
+                <input
+                  type="file"
+                  accept="image/*"
+                  data-testid="services-cover-input"
+                  [disabled]="busy()"
+                  (change)="pickCover($event)"
+                />
+                {{ t('admin.services.service.coverAdd') }}
+              </span>
+            </label>
+            }
+          </ui-stack>
+          <p uiSectionFooter>{{ t('admin.services.service.coverFooter') }}</p>
+        </ui-stack>
+      </section>
+      }
+
       <!-- WHAT IT IS, one language at a time (the programs sheets' rule,
            owner 2026-11-27): the switch names each language under its own
            name, and the two fields show the one in view. -->
@@ -181,8 +279,8 @@
 
       <!-- ITS VARIANTS, a stored service's: each saved from its own
            sheet, stacked on this one. -->
-      @if (stored(); as live) {
-      <lib-service-variants [service]="live" [disabled]="saving()" />
+      @if (live(); as stored) {
+      <lib-service-variants [service]="stored" [disabled]="busy()" />
       }
 
       <!-- ON THE BOOKING PAGE OR OFF IT: a stored service is archived,
@@ -198,7 +296,7 @@
               uiSize="regular"
               [uiInteractive]="true"
               [uiRole]="archived() ? null : 'destructive'"
-              [disabled]="saving()"
+              [disabled]="busy()"
               data-testid="services-service-status"
               (click)="turnStatus()"
             >
@@ -220,7 +318,7 @@
         uiButton
         uiPrimaryAction
         [uiLoading]="saving()"
-        [disabled]="saving()"
+        [disabled]="busy()"
         data-testid="services-service-save"
         (click)="save()"
       >

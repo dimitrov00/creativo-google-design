@@ -396,15 +396,17 @@ export function createBookingAndTeamEndpoints() {
 
   /**
    * One act on the catalogue (`docs/designs/catalogue-editor.md`): a
-   * category or a service added, changed, removed, archived or reordered —
-   * only the documents that change, each with its `CATALOG_*` row, in one
-   * commit.
+   * category or a service added, changed, removed, archived or reordered,
+   * or a service's cover set from a staged upload or removed — only the
+   * documents that change, each with its `CATALOG_*` row, in one commit.
+   * The cover's bytes are copied into `media/` first, so it takes the
+   * Storage ports beside the server's.
    */
   const editCatalog = onCall(
     LOG_DIGEST_SECRETS,
     wiredCallable(
       plain(Callables.EditCatalog, null),
-      root.ports,
+      root.photo,
       decodeEditCatalog,
       (ports, cmd) => editCatalogPipeline(ports)(cmd),
       refusalOf,

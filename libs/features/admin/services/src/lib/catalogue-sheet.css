@@ -36,3 +36,35 @@
   gap: var(--sys-space-tight);
   min-inline-size: 0;
 }
+
+/* THE COVER as its card draws it — square, at a size the sheet can hold
+   beside the form (the booking grid's tile, not the sheet's width). */
+.lib-catalogue-sheet__cover {
+  display: block;
+  inline-size: min(100%, 10rem);
+}
+
+/* No cover yet: the booking card's own placeholder — the service mark on
+   a quiet tint. */
+.lib-catalogue-sheet__cover-fallback {
+  --ui-icon-size: 2rem;
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  block-size: 100%;
+  background: color-mix(
+    in srgb,
+    var(--sys-color-foreground) 8%,
+    var(--sys-color-background)
+  );
+}
+
+/* The picker: a label over the file input its button holds. */
+.lib-catalogue-sheet__picker {
+  display: inline-flex;
+  cursor: pointer;
+}
+
+.lib-catalogue-sheet__picker:has(input:disabled) {
+  cursor: default;
+}

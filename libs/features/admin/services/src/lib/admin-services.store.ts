@@ -1,17 +1,34 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import {
+  DestroyRef,
+  Injectable,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+} from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { combineLatest, map, startWith, switchMap } from 'rxjs';
-import type { CatalogCall } from '@core/components';
+import { CatalogEdit, type CatalogCall, type MediaRef } from '@core/components';
 import type { Service, ServiceCategory } from '@core/entities';
 import { PipelineError, PipelineErrorCode } from '@core/errors';
-import { ClientOperationId, Result } from '@core/primitives';
+import { changeServiceCover } from '@core/pipelines';
+import { ClientOperationId, Result, type ServiceId } from '@core/primitives';
 import { CatalogSystem } from '@core/systems';
+import { AccountStateService } from '@creativo/features/client/account-state';
+import {
+  mediaUrlCache,
+  serviceCoverRefOf,
+} from '@creativo/features/shared/catalog';
 import {
   CATALOG_EDIT_PORTS,
   CATALOG_EDITOR_READ_PORTS,
   CATALOG_PORTS,
   ID_PORTS,
+  MEDIA_RESOLVE_PORTS,
+  STAGED_UPLOAD_PORTS,
 } from '@creativo/infrastructure/port-tokens';
+import { downscaleImage } from '@creativo/infrastructure/storage';
 
 /** The two live lists, read together: both, or `null` when either failed. */
 type CatalogRead = {
@@ -29,6 +46,11 @@ type CatalogRead = {
  * reads the stored catalogue, lets `CatalogEditSystem` judge the act and
  * commits only what changed, with its audit rows. The live lists show the
  * result when it lands; the page reads the answer for a refusal to word.
+ *
+ * A service's cover (`SET_SERVICE_COVER`) goes up first: sized here, staged
+ * under the signed-in account, then named to the callable
+ * (`changeServiceCover`). Every cover the list names — an archived
+ * service's too — resolves through the store's own URL cache.
  */
 @Injectable()
 export class AdminServicesStore {
@@ -36,6 +58,10 @@ export class AdminServicesStore {
   private readonly catalog = inject(CATALOG_PORTS);
   private readonly ports = inject(CATALOG_EDIT_PORTS);
   private readonly ids = inject(ID_PORTS);
+  private readonly staging = inject(STAGED_UPLOAD_PORTS);
+  private readonly account = inject(AccountStateService);
+  /** The covers' addresses, one resolve per object. */
+  private readonly media = mediaUrlCache(inject(MEDIA_RESOLVE_PORTS));
 
   private readonly attempt = signal(0);
 
@@ -78,6 +104,70 @@ export class AdminServicesStore {
   readonly groups = computed(() =>
     CatalogSystem.byCategory(this.categories(), this.services()),
   );
+
+  /** Every cover the list names, archived services' too. */
+  private readonly coverRefs = computed((): readonly MediaRef[] =>
+    this.services().flatMap((service) => {
+      const ref = serviceCoverRefOf(service);
+      return ref === null ? [] : [ref];
+    }),
+  );
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => this.media.dispose());
+    effect(() => {
+      const refs = this.coverRefs();
+      // Tracks the list only; the cache's bookkeeping is no dependency.
+      untracked(() => this.media.request(refs));
+    });
+  }
+
+  /**
+   * The address of a service's cover, as the live list holds it — `null`
+   * while it has none, or while its address is on its way.
+   */
+  coverUrlOf(service: Service): string | null {
+    return this.media.url(serviceCoverRefOf(service)) ?? null;
+  }
+
+  /**
+   * «Добави снимка» / «Избери снимка» — the picture sized for the wire
+   * here, then `changeServiceCover`: checked, staged under the signed-in
+   * account and handed to `editCatalog`, which copies it into the
+   * service's media and names it. A picture the browser cannot measure is
+   * refused there: the service holds its size. The live list draws it.
+   */
+  async changeCover(
+    serviceId: ServiceId,
+    file: Blob,
+  ): Promise<Result<CatalogCall.Saved, PipelineError>> {
+    const userId = this.account.userId();
+    if (userId === null) {
+      return Result.err(PipelineError.bare(PipelineErrorCode.Unauthenticated));
+    }
+    const sized = await downscaleImage(file);
+    return changeServiceCover({
+      ...this.ports,
+      ...this.staging,
+      ...this.ids,
+    })({
+      userId,
+      serviceId,
+      image: sized.image,
+      mediaWidth: sized.width,
+      mediaHeight: sized.height,
+    });
+  }
+
+  /** «Премахни снимката» — the service goes back to the booking page's placeholder. */
+  removeCover(
+    serviceId: ServiceId,
+  ): Promise<Result<CatalogCall.Saved, PipelineError>> {
+    return this.edit({
+      catalogEdit: CatalogEdit.RemoveServiceCover,
+      serviceId,
+    });
+  }
 
   /** Reads the catalogue again after a failed read. */
   retry(): void {

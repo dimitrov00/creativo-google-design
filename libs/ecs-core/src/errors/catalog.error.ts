@@ -107,6 +107,10 @@ export const CatalogErrorCode = {
   ServiceVariantNotFound: 'CATALOG_SERVICE_VARIANT_NOT_FOUND',
   /** The service already declares as many variants as one may hold (`maxCount`). */
   ServiceVariantLimit: 'CATALOG_SERVICE_VARIANT_LIMIT',
+  /** A service's cover names a staged upload that is not there (never sent, or already taken). */
+  ServiceCoverMissing: 'CATALOG_SERVICE_COVER_MISSING',
+  /** A service's cover is no picture the shop shows: not an image, empty, too large, or unmeasured. */
+  ServiceCoverInvalid: 'CATALOG_SERVICE_COVER_INVALID',
 } as const;
 export type CatalogErrorCode =
   (typeof CatalogErrorCode)[keyof typeof CatalogErrorCode];
@@ -159,7 +163,9 @@ export type CatalogError =
   | CatalogError.CategoryNotFound
   | CatalogError.CategoryInUse
   | CatalogError.ServiceVariantNotFound
-  | CatalogError.ServiceVariantLimit;
+  | CatalogError.ServiceVariantLimit
+  | CatalogError.ServiceCoverMissing
+  | CatalogError.ServiceCoverInvalid;
 
 export const CatalogError = {
   idEmpty(idType: string): CatalogError.IdEmpty {
@@ -370,6 +376,12 @@ export const CatalogError = {
       maxCount,
     };
   },
+  serviceCoverMissing(): CatalogError.ServiceCoverMissing {
+    return { errorCode: CatalogErrorCode.ServiceCoverMissing };
+  },
+  serviceCoverInvalid(): CatalogError.ServiceCoverInvalid {
+    return { errorCode: CatalogErrorCode.ServiceCoverInvalid };
+  },
 
   /** Narrows an error to one code — `CatalogError.is(e, CatalogErrorCode.IdEmpty)`. */
   is<C extends CatalogErrorCode>(
@@ -522,6 +534,12 @@ export namespace CatalogError {
     readonly errorCode: typeof CatalogErrorCode.ServiceVariantLimit;
     readonly serviceId: ServiceId;
     readonly maxCount: number;
+  };
+  export type ServiceCoverMissing = {
+    readonly errorCode: typeof CatalogErrorCode.ServiceCoverMissing;
+  };
+  export type ServiceCoverInvalid = {
+    readonly errorCode: typeof CatalogErrorCode.ServiceCoverInvalid;
   };
   /**
    * Every way a raw terms struct can fail its edge guard

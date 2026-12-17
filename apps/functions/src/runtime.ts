@@ -278,7 +278,7 @@ const erasurePorts = once(() => ({
   ...storageObjectPorts(bucket()),
 }));
 
-/** Lazy Storage object operations for barber photos and roles-link photos. */
+/** Lazy Storage object operations for barber photos, roles-link photos and service covers. */
 const photoObjectPorts: StoredObjectCopyPorts & StoredObjectDeletePorts = {
   statStoredObject: (path) =>
     storedObjectCopyPorts(bucket()).statStoredObject(path),

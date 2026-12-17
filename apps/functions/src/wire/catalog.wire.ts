@@ -42,8 +42,9 @@ import {
  * (`operationId`) is REQUIRED: a replay is the same act, and an added
  * document's id.
  *
- * Whether a name is blank or too long, a price a price and a category
- * stored is the system's question, not the wire's.
+ * Whether a name is blank or too long, a price a price, a category
+ * stored and a cover's name and size a picture's is the system's question,
+ * not the wire's.
  */
 
 /** A catalogue holds tens of services and a handful of categories; a longer list is no list. */
@@ -68,7 +69,7 @@ function localizedOf(payload: Payload, field: string): LocalizedText | null {
   return typeof bg === 'string' && typeof en === 'string' ? { bg, en } : null;
 }
 
-/** A finite number as sent — whether it is a price or a duration is the system's question. */
+/** A finite number as sent — whether it is a price, a duration or a size is the system's question. */
 function figureOf(payload: Payload, field: string): number | null {
   const raw = StoredFields.field(payload, field);
   return typeof raw === 'number' && Number.isFinite(raw) ? raw : null;
@@ -242,6 +243,29 @@ function requestOf(
       return variantIds === null
         ? invalid('variantIds')
         : Result.ok({ catalogEdit, serviceId, variantIds });
+    }
+    case CatalogEdit.SetServiceCover: {
+      const serviceId = serviceIdOf(payload);
+      if (serviceId === null) return invalid('serviceId');
+      const stagedName = StoredFields.field(payload, 'stagedName');
+      if (typeof stagedName !== 'string') return invalid('stagedName');
+      const mediaWidth = figureOf(payload, 'mediaWidth');
+      if (mediaWidth === null) return invalid('mediaWidth');
+      const mediaHeight = figureOf(payload, 'mediaHeight');
+      if (mediaHeight === null) return invalid('mediaHeight');
+      return Result.ok({
+        catalogEdit,
+        serviceId,
+        stagedName,
+        mediaWidth,
+        mediaHeight,
+      });
+    }
+    case CatalogEdit.RemoveServiceCover: {
+      const serviceId = serviceIdOf(payload);
+      return serviceId === null
+        ? invalid('serviceId')
+        : Result.ok({ catalogEdit, serviceId });
     }
   }
 }

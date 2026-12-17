@@ -17,11 +17,12 @@ import {
   ServiceStatus,
 } from '@core/components';
 import type { Service, ServiceCategory } from '@core/entities';
-import { CatalogErrorCode } from '@core/errors';
+import { CatalogErrorCode, type PipelineError } from '@core/errors';
 import {
   Currency,
   Locale,
   PriceCents,
+  type Result,
   type ServiceCategoryId,
   Tag,
 } from '@core/primitives';
@@ -36,6 +37,7 @@ import {
 import { UiButton } from '@creativo/ui/button';
 import {
   UiChoiceMenu,
+  UiMediaCard,
   UiModalSheet,
   UiSegmentedControl,
   UiSwitch,
@@ -44,10 +46,14 @@ import {
   parseAmountFigure,
   type UiSegment,
 } from '@creativo/ui/controls';
+import { UiIcon } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {
   UiListGroup,
   UiListRow,
+  UiMenu,
+  UiMenuItem,
+  UiMenuTrigger,
   UiNotice,
   UiSectionFooter,
   UiSectionHeader,
@@ -80,7 +86,10 @@ const NEW_TERMS = {
  *
  * A stored service also offers «Архивирай» — off the booking page, kept
  * for its history and its place — or, archived, «Върни в каталога». Each
- * is saved at once and closes the sheet. Nothing is judged here: the
+ * is saved at once and closes the sheet. So is its cover («Снимка»),
+ * which keeps the sheet open: with none, the one action IS the picker;
+ * with one, a menu offers another or none (the profile photo's grammar).
+ * Nothing is judged here: the
  * callable's `CatalogEditSystem` refuses what it refuses, and the sheet
  * words the refusal (`errors.<errorCode>`).
  */
@@ -93,8 +102,13 @@ const NEW_TERMS = {
     UiChoiceMenu,
     UiForegroundStyleDirective,
     UiHeaderProminenceDirective,
+    UiIcon,
     UiListGroup,
     UiListRow,
+    UiMediaCard,
+    UiMenu,
+    UiMenuItem,
+    UiMenuTrigger,
     UiModalSheet,
     UiNotice,
     UiSectionFooter,
@@ -139,6 +153,34 @@ export class ServiceSheet {
   /** Why the last save was refused, worded; `null` while none was. */
   protected readonly refusal = signal<string | null>(null);
   protected readonly categoryMenu = signal(false);
+  protected readonly coverMenu = signal(false);
+  /** A cover act on its way: the picker shows it, and the sheet waits. */
+  protected readonly coverPending = signal(false);
+  /** Anything on its way — a save or a cover — holds every other act. */
+  protected readonly busy = computed(
+    () => this.saving() || this.coverPending(),
+  );
+
+  /**
+   * The service as the live list holds it now — the form is seeded from
+   * the snapshot it opened with, but the cover is shown as it lands, and
+   * its variants, saved one at a time from their own sheet, at once.
+   */
+  protected readonly live = computed((): Service | null => {
+    const opened = this.service();
+    if (opened === null) return null;
+    return (
+      this.store.services().find((service) => service.id === opened.id) ??
+      opened
+    );
+  });
+  protected readonly hasCover = computed(
+    () => (this.live()?.coverMediaPath ?? null) !== null,
+  );
+  protected readonly coverUrl = computed((): string | null => {
+    const service = this.live();
+    return service === null ? null : this.store.coverUrlOf(service);
+  });
 
   // ── The form, seeded from the service (or a new one's defaults) ──
   protected readonly language = signal<Locale>(DEFAULT_LOCALE);
@@ -186,17 +228,6 @@ export class ServiceSheet {
   protected readonly title = computed(() => {
     const service = this.service();
     return service === null ? null : service.name[this.pageLocale()];
-  });
-  /**
-   * The stored service as it stands NOW — the live list's copy — so its
-   * variants, saved one at a time from their own sheet, show at once.
-   */
-  protected readonly stored = computed((): Service | null => {
-    const service = this.service();
-    if (service === null) return null;
-    return (
-      this.store.services().find((entry) => entry.id === service.id) ?? service
-    );
   });
   protected readonly archived = computed(
     () => this.service()?.serviceStatus === ServiceStatus.Archived,
@@ -306,8 +337,38 @@ export class ServiceSheet {
     });
   }
 
+  /** «Добави снимка» / «Избери снимка» — the picked picture becomes the cover. */
+  protected async pickCover(event: Event): Promise<void> {
+    const picker = event.target as HTMLInputElement;
+    const file = picker.files?.[0];
+    picker.value = '';
+    this.coverMenu.set(false);
+    const service = this.service();
+    if (file === undefined || service === null || this.busy()) return;
+    await this.coverAct(this.store.changeCover(service.id, file));
+  }
+
+  /** «Премахни снимката» — the booking page's placeholder again. */
+  protected async removeCover(): Promise<void> {
+    this.coverMenu.set(false);
+    const service = this.service();
+    if (service === null || this.busy()) return;
+    await this.coverAct(this.store.removeCover(service.id));
+  }
+
+  /** A cover act: the sheet stays open, and only a refusal is worded. */
+  private async coverAct(
+    answer: Promise<Result<CatalogCall.Saved, PipelineError>>,
+  ): Promise<void> {
+    this.coverPending.set(true);
+    this.refusal.set(null);
+    const settled = await answer;
+    this.coverPending.set(false);
+    if (!settled.ok) this.refusal.set(this.refusalOf(settled.error));
+  }
+
   private async send(request: CatalogCall.Request): Promise<void> {
-    if (this.saving()) return;
+    if (this.busy()) return;
     this.saving.set(true);
     this.refusal.set(null);
     const answer = await this.store.edit(request);
@@ -316,10 +377,14 @@ export class ServiceSheet {
       this.closing.set(true);
       return;
     }
-    this.refusal.set(
-      wordServerRefusal(answer.error, (code, params) =>
+    this.refusal.set(this.refusalOf(answer.error));
+  }
+
+  private refusalOf(error: PipelineError): string {
+    return (
+      wordServerRefusal(error, (code, params) =>
         translateCodedError(this.transloco, { ...params, errorCode: code }),
-      ) ?? this.transloco.translate('admin.services.saveFailed'),
+      ) ?? this.transloco.translate('admin.services.saveFailed')
     );
   }
 
@@ -328,7 +393,7 @@ export class ServiceSheet {
   }
 
   protected dismiss(): void {
-    if (this.saving()) return;
+    if (this.busy()) return;
     this.closing.set(true);
   }
 

@@ -31,8 +31,10 @@ import {
   Collections,
   type Service,
   type ServiceCategory,
+  type ServiceCover,
 } from '@core/entities';
 import { AuditSystem } from './audit.system';
+import { ServiceCoverSystem } from './service-cover.system';
 
 /**
  * THE CATALOGUE EDITOR (`editCatalog`, `docs/designs/catalogue-editor.md`)
@@ -55,6 +57,9 @@ import { AuditSystem } from './audit.system';
  * - **A variant act writes its service** (`variants`, and `offerings` when
  *   a removed variant takes barbers' overrides with it): one document, one
  *   row (`docs/designs/catalogue-editor.md` «Variants»).
+ * - **A cover is named after its act** (`ServiceCoverSystem`): the object
+ *   under the service's folder takes the act's name, so a replay finds the
+ *   cover it set and plans nothing; the pipeline moves the bytes.
  */
 
 /** What every act decides on: the whole stored catalogue, whatever its status. */
@@ -568,6 +573,75 @@ function orderServices(
   );
 }
 
+/**
+ * A cover change as one update of the service, stamped, with its row
+ * naming the cover fields that change — nothing when it holds `next`
+ * already.
+ */
+function coverWrites(
+  service: Service,
+  next: ServiceCover,
+  act: CatalogAct,
+  hash: (input: string) => string,
+): readonly WriteOp[] {
+  const change = ServiceCoverSystem.changeOf(service, next);
+  if (change.fields.length === 0) return [];
+  return withRows(
+    [
+      WriteOp.update([Collections.Services, service.id], {
+        ...change.values,
+        ...WriteProvenance.of(act.operationId),
+      }),
+    ],
+    [
+      {
+        action: AuditAction.CatalogServiceChanged,
+        resourceId: AuditResourceId.forService(service.id),
+        fields: change.fields,
+      },
+    ],
+    act,
+    hash,
+  );
+}
+
+function setServiceCover(
+  request: CatalogCall.SetServiceCover,
+  facts: CatalogFacts,
+  act: CatalogAct,
+  hash: (input: string) => string,
+): Result<readonly WriteOp[], CatalogEditError> {
+  const service = findService(facts.services, request.serviceId);
+  if (service === null) {
+    return Result.err(CatalogError.serviceNotFound(request.serviceId));
+  }
+  const media = ServiceCoverSystem.mediaOf(
+    service.id,
+    act.operationId,
+    request.mediaWidth,
+    request.mediaHeight,
+  );
+  if (!media.ok) return media;
+  return Result.ok(
+    coverWrites(service, ServiceCoverSystem.coverOf(media.value), act, hash),
+  );
+}
+
+function removeServiceCover(
+  request: CatalogCall.RemoveServiceCover,
+  facts: CatalogFacts,
+  act: CatalogAct,
+  hash: (input: string) => string,
+): Result<readonly WriteOp[], CatalogEditError> {
+  const service = findService(facts.services, request.serviceId);
+  if (service === null) {
+    return Result.err(CatalogError.serviceNotFound(request.serviceId));
+  }
+  return Result.ok(
+    coverWrites(service, ServiceCoverSystem.coverOf(null), act, hash),
+  );
+}
+
 /* ── A service's variants ─────────────────────────────────────────────── */
 
 /** The position of `variantId` among `variants`, or `-1`. */
@@ -935,6 +1009,10 @@ export const CatalogEditSystem = {
         return setServiceStatus(request, facts, act, hash);
       case CatalogEdit.OrderServices:
         return orderServices(request, facts, act, hash);
+      case CatalogEdit.SetServiceCover:
+        return setServiceCover(request, facts, act, hash);
+      case CatalogEdit.RemoveServiceCover:
+        return removeServiceCover(request, facts, act, hash);
       case CatalogEdit.AddVariant:
         return addVariant(request, facts, act, hash);
       case CatalogEdit.ChangeVariant:
@@ -944,5 +1022,31 @@ export const CatalogEditSystem = {
       case CatalogEdit.OrderVariants:
         return orderVariants(request, facts, act, hash);
     }
+  },
+
+  /**
+   * The object a cover act leaves behind once it lands — the service's
+   * cover before it, when it was one of its own and the act replaces or
+   * removes it — for the pipeline to delete after the commit. `null` for
+   * every other act, a service that is gone, and a replay.
+   */
+  coverLeftBehind(
+    request: CatalogCall.Request,
+    facts: CatalogFacts,
+    operationId: OperationId,
+  ): string | null {
+    if (
+      request.catalogEdit !== CatalogEdit.SetServiceCover &&
+      request.catalogEdit !== CatalogEdit.RemoveServiceCover
+    ) {
+      return null;
+    }
+    const service = findService(facts.services, request.serviceId);
+    if (service === null) return null;
+    const nextPath =
+      request.catalogEdit === CatalogEdit.RemoveServiceCover
+        ? null
+        : ServiceCoverSystem.pathOf(service.id, operationId);
+    return ServiceCoverSystem.replacedPathOf(service, nextPath);
   },
 } as const;
