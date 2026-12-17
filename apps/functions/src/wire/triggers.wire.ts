@@ -135,7 +135,7 @@ import { eventInstantOf, isStoreFailure } from './wire-read';
 export const POLICY_STEP_TIMEOUT_SECONDS = 540;
 
 /** The slice of a document snapshot a decoder reads. */
-type StoredSnapshot = {
+export type StoredSnapshot = {
   readonly exists: boolean;
   data(): { readonly [field: string]: unknown } | undefined;
 };

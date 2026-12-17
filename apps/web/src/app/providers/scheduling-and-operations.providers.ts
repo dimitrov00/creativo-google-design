@@ -23,6 +23,8 @@ import {
   STAFF_PERMISSIONS_PORTS,
   TEAM_BARBER_PORTS,
   CATALOG_EDITOR_READ_PORTS,
+  SERVICE_GALLERY_READ_PORTS,
+  SERVICE_GALLERY_STAFF_READ_PORTS,
   USER_SEARCH_PORTS,
   WAITLIST_READ_PORTS,
   errorHandlerLogPorts,
@@ -163,6 +165,22 @@ export function provideSchedulingAndOperationsPorts(): (
         m.firestore.catalogEditorReadPorts(inj.get(FIREBASE_FIRESTORE)),
       methods: {
         observeEveryService: LazyMethod.Observable,
+      },
+      onLoadError: dataUnavailable,
+    }),
+    provideLazyPort(SERVICE_GALLERY_READ_PORTS, firebaseData, {
+      factory: (m) => (inj) =>
+        m.firestore.serviceGalleryReadPorts(inj.get(FIREBASE_FIRESTORE)),
+      methods: {
+        observePublishedServicePhotos: LazyMethod.Observable,
+      },
+      onLoadError: dataUnavailable,
+    }),
+    provideLazyPort(SERVICE_GALLERY_STAFF_READ_PORTS, firebaseData, {
+      factory: (m) => (inj) =>
+        m.firestore.serviceGalleryStaffReadPorts(inj.get(FIREBASE_FIRESTORE)),
+      methods: {
+        observeServiceGallery: LazyMethod.Observable,
       },
       onLoadError: dataUnavailable,
     }),

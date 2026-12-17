@@ -34,12 +34,14 @@ import {
   GATEWAY_PORTS,
   ID_PORTS,
   OTP_CHALLENGE_PORTS,
+  PHOTO_CONSENT_PORTS,
   PUSH_BROWSER_PORTS,
   PROGRAM_IMAGE_CALL_PORTS,
   READ_AS_CALL_PORTS,
   READ_AS_SESSION_PORTS,
   ROLES_ADMIN_PORTS,
   ReportingErrorHandler,
+  SERVICE_GALLERY_EDIT_PORTS,
   TEAM_ADMIN_PORTS,
   TIMER_PORTS,
   provideFlags,
@@ -59,9 +61,11 @@ import {
   callableClientPorts,
   catalogEditPorts,
   clientPrivacyPorts,
+  photoConsentPorts,
   programImageCallPorts,
   readAsCallPorts,
   rolesAdminPorts,
+  serviceGalleryEditPorts,
   teamAdminPorts,
 } from '@creativo/infrastructure/functions-client';
 import { provideI18n } from '@creativo/infrastructure/i18n';
@@ -238,6 +242,14 @@ export const appConfig: ApplicationConfig = {
     {
       provide: CATALOG_EDIT_PORTS,
       useFactory: () => catalogEditPorts(inject(GATEWAY_PORTS)),
+    },
+    {
+      provide: SERVICE_GALLERY_EDIT_PORTS,
+      useFactory: () => serviceGalleryEditPorts(inject(GATEWAY_PORTS)),
+    },
+    {
+      provide: PHOTO_CONSENT_PORTS,
+      useFactory: () => photoConsentPorts(inject(GATEWAY_PORTS)),
     },
     {
       provide: ANALYTICS_CALL_PORTS,

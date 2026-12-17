@@ -2,6 +2,8 @@ import {
   Actor,
   type BookingPolicy,
   CapacityTrigger,
+  CustomerPhotoConsent,
+  ErasureLifecycle,
   MarkArrivalAction,
   Placement,
   type Role,
@@ -17,6 +19,7 @@ import {
   SchedulingError,
   AccessError,
   AccountsError,
+  PrivacyError,
   StaffEditError,
   StaffEditErrorCode,
 } from '@core/errors';
@@ -31,6 +34,7 @@ import {
   activateBarber,
   addBarber,
   admitCatalogCaller,
+  admitGalleryCaller,
   admitPermissionsCaller,
   admitTeamCaller,
   amendRosterBreaks,
@@ -40,6 +44,7 @@ import {
   editAppointment,
   editBarber,
   editCatalog,
+  editServiceGallery,
   listTeam,
   markArrival,
   rebuildBusy,
@@ -48,8 +53,10 @@ import {
   rescheduleAppointment,
   setBarberOfferings,
   setDayExceptions,
+  setPhotoConsent,
   setRosterWeek,
   setStaffPermissions,
+  syncServicePhotoConsent,
   transitionAppointment,
   updateProfile,
 } from '@core/pipelines';
@@ -63,6 +70,7 @@ import {
   AppointmentId,
   BarberId,
   ClientOperationId,
+  CustomerId,
   type LocationId,
   OperationId,
   Result,
@@ -75,7 +83,9 @@ import {
   memoryTxPorts,
   pinnedNowUtcMs,
   sequentialIds,
+  storeClientServicePhotoPorts,
 } from '@core/testing';
+import type { ConsentRecord } from '@core/systems';
 import { ShopBucket } from './shop-bucket';
 import { SHOWCASE_CLOCK } from './showcase-clock';
 
@@ -127,6 +137,7 @@ function serverPorts(
   return {
     ...tx,
     ...ShopBucket.serverPorts(sessionStorage),
+    ...storeClientServicePhotoPorts(store),
     ...memoryDefaultLocationPorts(),
     log: () => undefined,
     trackError: (error: unknown) => console.error(error),
@@ -544,6 +555,33 @@ export const SHOP_SERVER: ShopServer = {
       same,
     );
   },
+  [Callables.EditServiceGallery]: async (input, caller, ports, operationId) => {
+    const admitted = admitGalleryCaller(teamCaller(caller));
+    if (!admitted.ok) return Result.err(refused(admitted.error));
+    return answered(
+      await editServiceGallery(ports)({
+        ...input,
+        ...teamCaller(caller),
+        operationId,
+      }),
+      same,
+    );
+  },
+  [Callables.SetPhotoConsent]: async (input, caller, ports, operationId) => {
+    if (caller.userId === null) {
+      return Result.err(refused(PrivacyError.unauthenticated()));
+    }
+    return answered(
+      await setPhotoConsent(ports)({
+        callerUserId: caller.userId,
+        callerRoles: caller.roles,
+        customerId: input.customerId,
+        photoConsent: input.photoConsent,
+        operationId,
+      }),
+      same,
+    );
+  },
   [Callables.ActivateBarber]: async (input, caller, ports, operationId) => {
     const admitted = admitTeamCaller(teamCaller(caller));
     if (!admitted.ok) return Result.err(refused(admitted.error));
@@ -740,8 +778,53 @@ export async function perform<N extends CallableName>(
       refusal: null,
     });
   }
+  for (const change of consentChanges(before, store)) {
+    const synced = await syncServicePhotoConsent(ports)(change);
+    if (!synced.ok)
+      console.warn('showcase: gallery consent pass', synced.error);
+  }
   if (wroteAny(before, store)) await sweepCapacity(store, policy);
   return answer;
+}
+
+/**
+ * Every client record the act wrote, read as the gallery's consent
+ * trigger reads it (`syncServicePhotoConsent`): its consent on both sides,
+ * a side whose fields do not read as no consent.
+ */
+function consentChanges(
+  before: ReadonlyMap<string, unknown>,
+  after: MemoryStore,
+): readonly {
+  readonly customerId: CustomerId;
+  readonly before: ConsentRecord | null;
+  readonly after: ConsentRecord | null;
+}[] {
+  const prefix = `${Collections.Customers}/`;
+  const record = (body: unknown): ConsentRecord | null => {
+    if (typeof body !== 'object' || body === null) return null;
+    const fields = body as Readonly<Record<string, unknown>>;
+    return CustomerPhotoConsent.fieldFault(fields) === null &&
+      ErasureLifecycle.fieldFault(fields) === null
+      ? (fields as unknown as ConsentRecord)
+      : null;
+  };
+  const changes: {
+    customerId: CustomerId;
+    before: ConsentRecord | null;
+    after: ConsentRecord | null;
+  }[] = [];
+  for (const [key, body] of after) {
+    const id = key.slice(prefix.length);
+    if (!key.startsWith(prefix) || id.includes('/')) continue;
+    if (before.get(key) === body) continue;
+    changes.push({
+      customerId: CustomerId.of(id),
+      before: record(before.get(key)),
+      after: record(body),
+    });
+  }
+  return changes;
 }
 
 /** Whether `after` differs from `before` by any document. */

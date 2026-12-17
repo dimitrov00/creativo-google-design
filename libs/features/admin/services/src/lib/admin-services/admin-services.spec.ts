@@ -16,8 +16,16 @@ import {
 } from '@jsverse/transloco';
 import { Observable, firstValueFrom, of } from 'rxjs';
 import { By } from '@angular/platform-browser';
-import { CatalogEdit, type CatalogCall, ServiceStatus } from '@core/components';
-import type { Service, ServiceCategory } from '@core/entities';
+import {
+  CatalogEdit,
+  type CatalogCall,
+  Role,
+  ServiceGalleryEdit,
+  type ServiceGalleryCall,
+  ServicePhotoLifecycle,
+  ServiceStatus,
+} from '@core/components';
+import type { Service, ServiceCategory, ServicePhoto } from '@core/entities';
 import {
   CatalogErrorCode,
   PipelineError,
@@ -31,15 +39,20 @@ import {
   Result,
   ServiceCategoryId,
   ServiceId,
+  ServicePhotoId,
   ServiceVariantId,
   UserId,
 } from '@core/primitives';
 import {
+  FIXTURE_NOW_UTC_MS,
   memoryCatalogEditorReadPorts,
   memoryCatalogReadPorts,
   memoryIdPorts,
   memoryMediaResolvePorts,
+  memoryServiceGalleryStaffReadPorts,
+  registeredUserFixture,
   serviceFixture,
+  servicePhotoFixture,
   termsFixture,
   textFixture,
 } from '@core/testing';
@@ -51,6 +64,8 @@ import {
   CATALOG_PORTS,
   ID_PORTS,
   MEDIA_RESOLVE_PORTS,
+  SERVICE_GALLERY_EDIT_PORTS,
+  SERVICE_GALLERY_STAFF_READ_PORTS,
   STAGED_UPLOAD_PORTS,
 } from '@creativo/infrastructure/port-tokens';
 import { UiModalSheet } from '@creativo/ui/controls';
@@ -134,15 +149,26 @@ const LENGTHS = serviceFixture({
   sortOrder: 2,
 });
 
-/** Every act the page sent, the pictures it staged, and what the next act is answered with. */
+/** The signed-in content editor. */
+const EDITOR = registeredUserFixture({
+  id: UserId.of('u-editor'),
+  roles: [Role.ContentManager],
+});
+
+/**
+ * Every act the page sent — to `editCatalog` and to `editServiceGallery` —
+ * the pictures it staged, and what the next act is answered with.
+ */
 const calls: {
   sent: CatalogCall.Edit[];
+  gallery: ServiceGalleryCall.Edit[];
   staged: string[];
   refusal: PipelineError | null;
-} = { sent: [], staged: [], refusal: null };
+} = { sent: [], gallery: [], staged: [], refusal: null };
 
 beforeEach(() => {
   calls.sent = [];
+  calls.gallery = [];
   calls.staged = [];
   calls.refusal = null;
 });
@@ -201,6 +227,7 @@ async function configure(
   services: readonly Service[] = [CUT, FADE, SHAVE],
   categories: readonly ServiceCategory[] = [HAIR, BEARD],
   reads: CatalogEditorReadPorts = memoryCatalogEditorReadPorts({ services }),
+  servicePhotos: readonly ServicePhoto[] = [],
 ): Promise<{ fixture: ComponentFixture<AdminServices>; host: HTMLElement }> {
   TestBed.overrideComponent(AdminServices, {
     remove: { imports: [SiteHeaderComponent] },
@@ -219,7 +246,25 @@ async function configure(
       { provide: MEDIA_RESOLVE_PORTS, useValue: memoryMediaResolvePorts() },
       {
         provide: AccountStateService,
-        useValue: { userId: signal(UserId.of('u-editor')) },
+        useValue: { userId: signal(EDITOR.id), account: signal(EDITOR) },
+      },
+      {
+        provide: SERVICE_GALLERY_STAFF_READ_PORTS,
+        useValue: memoryServiceGalleryStaffReadPorts({ servicePhotos }),
+      },
+      {
+        provide: SERVICE_GALLERY_EDIT_PORTS,
+        useValue: {
+          editServiceGallery: async (call: ServiceGalleryCall.Edit) => {
+            calls.gallery.push(call);
+            return calls.refusal === null
+              ? Result.ok({
+                  serviceGalleryEdit: call.serviceGalleryEdit,
+                  servicePhotoStatus: null,
+                })
+              : Result.err(calls.refusal);
+          },
+        },
       },
       {
         provide: STAGED_UPLOAD_PORTS,
@@ -520,6 +565,210 @@ describe('AdminServices', () => {
       expect(textOf(host, 'services-save-error')).toBe(
         'Тази снимка не става. Избери изображение до 5 MB.',
       );
+    });
+  });
+
+  describe('a service’s gallery, in its sheet', () => {
+    const WAITING_PATH = 'appointmentPhotos/apt-1/photo-visit-1';
+    /** A photo of the cut's gallery at `sortOrder`. */
+    const photoAt = (id: string, sortOrder: number): ServicePhoto =>
+      servicePhotoFixture({
+        id: ServicePhotoId.of(id),
+        serviceId: CUT.id,
+        sortOrder,
+      });
+    /** Two uploads and, between them, a visit's photo waiting for its client. */
+    const GALLERY: readonly ServicePhoto[] = [
+      photoAt('p-a', 0),
+      servicePhotoFixture({
+        id: ServicePhotoId.of('p-waiting'),
+        serviceId: CUT.id,
+        sortOrder: 1,
+        photoMediaPath: WAITING_PATH,
+        ...ServicePhotoLifecycle.awaitingConsent(FIXTURE_NOW_UTC_MS),
+      }),
+      photoAt('p-c', 2),
+    ];
+    const JPEG = new File([new Uint8Array(2048)], 'cut.jpg', {
+      type: 'image/jpeg',
+    });
+
+    /** The services page with the cut's sheet open over `photos`. */
+    async function openCut(photos: readonly ServicePhoto[] = GALLERY): Promise<{
+      fixture: ComponentFixture<AdminServices>;
+      host: HTMLElement;
+    }> {
+      const opened = await configure(
+        [CUT, FADE, SHAVE],
+        undefined,
+        undefined,
+        photos,
+      );
+      byTestId(opened.host, 'services-row-svc-cut').click();
+      await settle(opened.fixture);
+      await settle(opened.fixture);
+      return opened;
+    }
+
+    function pick(host: HTMLElement, files: readonly File[]): void {
+      const picker = byTestId<HTMLInputElement>(host, 'services-gallery-input');
+      Object.defineProperty(picker, 'files', { value: files });
+      picker.dispatchEvent(new Event('change'));
+    }
+
+    beforeEach(() => {
+      // The browser's own picture reading, which jsdom has none of.
+      vi.stubGlobal('createImageBitmap', async () => ({
+        width: 1200,
+        height: 1500,
+        close: () => undefined,
+      }));
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    it('shows its photos in their order under the card, a visit’s photo marked as waiting for its client', async () => {
+      const { host } = await openCut();
+      const gallery = byTestId(host, 'services-gallery');
+      expect(gallery.querySelector('h3')?.textContent?.trim()).toBe('Галерия');
+      const tiles = Array.from(
+        byTestId(host, 'services-gallery-grid').querySelectorAll<HTMLElement>(
+          '[data-testid^="services-gallery-photo-"]',
+        ),
+      );
+      expect(tiles.map((tile) => tile.getAttribute('aria-label'))).toEqual([
+        'Снимка 1 от 3',
+        'Снимка 2 от 3, чака съгласие на клиента',
+        'Снимка 3 от 3',
+      ]);
+      expect(
+        byTestId(host, 'services-gallery-photo-p-a')
+          .querySelector('img')
+          ?.getAttribute('src'),
+      ).toBe(`https://media.test/media/services/${CUT.id}/gallery/p-a`);
+      expect(textOf(host, 'services-gallery-waiting-p-waiting')).toBe(
+        'Чака съгласие',
+      );
+      expect(textOf(host, 'services-gallery-footer')).toContain(
+        'До 12 снимки.',
+      );
+      // The gallery stands right after the card it belongs under.
+      expect(
+        byTestId(host, 'services-preview')
+          .closest('section')
+          ?.nextElementSibling?.querySelector(
+            '[data-testid="services-gallery"]',
+          ),
+      ).not.toBeNull();
+    });
+
+    it('adds several pictures from «Добави снимки», one ADD_UPLOAD each, staged under the signed-in account', async () => {
+      const { fixture, host } = await openCut([]);
+      expect(textOf(host, 'services-gallery-add')).toBe('Добави снимки');
+
+      pick(host, [JPEG, JPEG]);
+      await settle(fixture);
+
+      expect(calls.staged).toEqual([
+        'u-editor/operation-0123456789-1',
+        'u-editor/operation-0123456789-3',
+      ]);
+      expect(calls.gallery).toEqual([
+        {
+          serviceGalleryEdit: ServiceGalleryEdit.AddUpload,
+          serviceId: CUT.id,
+          stagedName: 'operation-0123456789-1',
+          mediaWidth: 1200,
+          mediaHeight: 1500,
+          operationId: 'operation-0123456789-2',
+        },
+        {
+          serviceGalleryEdit: ServiceGalleryEdit.AddUpload,
+          serviceId: CUT.id,
+          stagedName: 'operation-0123456789-3',
+          mediaWidth: 1200,
+          mediaHeight: 1500,
+          operationId: 'operation-0123456789-4',
+        },
+      ]);
+      expect(sheetOpen(fixture)).toBe(true);
+    });
+
+    it('words a refused picture in the shop’s words', async () => {
+      calls.refusal = PipelineError.of(
+        PipelineErrorCode.InvalidRequest,
+        CatalogErrorCode.ServicePhotoLimit,
+        null,
+        null,
+      );
+      const { fixture, host } = await openCut([]);
+
+      pick(host, [JPEG]);
+      await settle(fixture);
+
+      expect(textOf(host, 'services-gallery-error')).toBe(
+        'Галерията вече има 12 снимки. Премахни някоя, за да добавиш нова.',
+      );
+    });
+
+    it('takes a photo out from its menu as REMOVE_PHOTO', async () => {
+      const { fixture, host } = await openCut();
+      byTestId(host, 'services-gallery-photo-p-waiting').click();
+      await settle(fixture);
+      expect(textOf(host, 'services-gallery-remove-p-waiting')).toBe(
+        'Премахни от галерията',
+      );
+      byTestId(host, 'services-gallery-remove-p-waiting').click();
+      await settle(fixture);
+
+      expect(calls.gallery).toEqual([
+        {
+          serviceGalleryEdit: ServiceGalleryEdit.RemovePhoto,
+          servicePhotoId: 'p-waiting',
+          operationId: 'operation-0123456789-1',
+        },
+      ]);
+    });
+
+    it('sends a photo to the start from its menu: ORDER_PHOTOS naming every photo in the new order', async () => {
+      const { fixture, host } = await openCut();
+      byTestId(host, 'services-gallery-photo-p-c').click();
+      await settle(fixture);
+      byTestId(host, 'services-gallery-first-p-c').click();
+      await settle(fixture);
+
+      expect(calls.gallery).toEqual([
+        {
+          serviceGalleryEdit: ServiceGalleryEdit.OrderPhotos,
+          serviceId: CUT.id,
+          servicePhotoIds: ['p-c', 'p-a', 'p-waiting'],
+          operationId: 'operation-0123456789-1',
+        },
+      ]);
+    });
+
+    it('offers no picker once the gallery holds twelve, and says why', async () => {
+      const { host } = await openCut(
+        Array.from({ length: 12 }, (_, index) => photoAt(`p-${index}`, index)),
+      );
+      expect(host.querySelector('[data-testid="services-gallery-add"]')).toBe(
+        null,
+      );
+      expect(textOf(host, 'services-gallery-footer')).toBe(
+        'Галерията е пълна: 12 снимки. Премахни една, за да добавиш друга.',
+      );
+    });
+
+    it('has no gallery on a service not yet stored', async () => {
+      const { fixture, host } = await configure();
+      byTestId(host, 'services-add').click();
+      await settle(fixture);
+      byTestId(host, 'services-add-service').click();
+      await settle(fixture);
+      expect(sheetOpen(fixture)).toBe(true);
+      expect(host.querySelector('[data-testid="services-gallery"]')).toBe(null);
     });
   });
 

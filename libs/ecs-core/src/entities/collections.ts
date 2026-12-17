@@ -58,6 +58,12 @@ export const Collections = {
   WaitlistRequests: 'waitlistRequests',
   Services: 'services',
   ServiceCategories: 'serviceCategories',
+  /**
+   * `ServicePhoto` — a service's gallery, one document per photo (Law 5:
+   * never embedded in the service): written by `editServiceGallery` and the
+   * consent trigger, read by anyone when `PUBLISHED` and by staff always.
+   */
+  ServicePhotos: 'servicePhotos',
   Barbers: 'barbers',
   Locations: 'locations',
   /**

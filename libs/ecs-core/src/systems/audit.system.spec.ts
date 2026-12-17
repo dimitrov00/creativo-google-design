@@ -547,6 +547,8 @@ describe('AuditSystem.rowBasis — one id per person per logical change', () => 
       'impersonation-end:imp-1',
     );
     expect(keys.clientExported(op)).toBe('export:op-1');
+    expect(keys.photoConsentSet(op)).toBe('photo-consent:op-1');
+    expect(keys.photoConsentSet(op)).not.toBe(keys.clientExported(op));
   });
 
   it('keeps two acts apart however close in time — and a seat act apart from the party act', () => {

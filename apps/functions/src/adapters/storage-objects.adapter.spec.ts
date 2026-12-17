@@ -5,6 +5,7 @@ import type { AdminBucket } from '../lib/firebase-admin';
 import {
   storageObjectPorts,
   storedObjectCopyPorts,
+  storedObjectPublishPorts,
 } from './storage-objects.adapter';
 
 /*
@@ -478,5 +479,76 @@ describe('storage-objects adapter — the photo’s stat and copy', () => {
     expect(
       (await storedObjectCopyPorts(bucket).copyStoredObject(STAGED, PHOTO)).ok,
     ).toBe(false);
+  });
+});
+
+describe('storage-objects adapter — a gallery’s bare public copy', () => {
+  const VISIT = 'appointmentPhotos/appt-1/photo-1';
+  const PUBLIC = 'media/services/svc-cut/gallery/operation-0123456789ab';
+
+  /** One visit photo with its client's custom metadata; what each save wrote. */
+  function visitBucket(failing: readonly string[] = []) {
+    const saved: { path: string; bytes: unknown; options: unknown }[] = [];
+    const fileOf = (name: string) => ({
+      name,
+      getMetadata: vi.fn(async () => {
+        if (failing.includes(name)) throw storageError('storage/internal');
+        if (name !== VISIT) throw noSuchObject(name);
+        return [
+          {
+            name,
+            contentType: 'image/jpeg',
+            metadata: {
+              clientLabel: PRIVACY_SENTINELS.email,
+              clientCustomerId: 'cus-1',
+            },
+          },
+        ];
+      }),
+      download: vi.fn(async () => {
+        if (name !== VISIT) throw noSuchObject(name);
+        return [Buffer.from('jpeg-bytes')];
+      }),
+      save: vi.fn(async (bytes: unknown, options: unknown) => {
+        if (failing.includes(name)) throw storageError(503);
+        saved.push({ path: name, bytes, options });
+      }),
+    });
+    return { saved, bucket: { file: vi.fn(fileOf) } as unknown as AdminBucket };
+  }
+
+  it('saves the bytes and their type under the public path — none of the visit’s custom metadata', async () => {
+    const { bucket, saved } = visitBucket();
+    expect(
+      await storedObjectPublishPorts(bucket).publishStoredObject(VISIT, PUBLIC),
+    ).toEqual({ ok: true, value: undefined });
+    expect(saved).toHaveLength(1);
+    expect(saved[0]?.path).toBe(PUBLIC);
+    expect(String(saved[0]?.bytes)).toBe('jpeg-bytes');
+    expect(saved[0]?.options).toMatchObject({
+      resumable: false,
+      contentType: 'image/jpeg',
+    });
+    const written = JSON.stringify(saved[0]?.options);
+    expect(written).not.toContain('clientLabel');
+    expect(written).not.toContain('clientCustomerId');
+    expect(written).not.toContain(PRIVACY_SENTINELS.email);
+    expect(written).toContain('firebaseStorageDownloadTokens');
+  });
+
+  it('a missing source or a failed save is a failure naming the target path, never the SDK’s words', async () => {
+    const missing = await storedObjectPublishPorts(
+      visitBucket().bucket,
+    ).publishStoredObject('appointmentPhotos/appt-1/gone', PUBLIC);
+    const failed = await storedObjectPublishPorts(
+      visitBucket([PUBLIC]).bucket,
+    ).publishStoredObject(VISIT, PUBLIC);
+    for (const answer of [missing, failed]) {
+      expect(answer).toMatchObject({
+        ok: false,
+        error: { errorCode: RepositoryErrorCode.WriteFailed, path: PUBLIC },
+      });
+      expect(JSON.stringify(answer)).not.toContain(PRIVACY_SENTINELS.email);
+    }
   });
 });

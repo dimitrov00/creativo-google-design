@@ -42,6 +42,7 @@ import {
   BirthdayMoment,
   type JournalFeed,
   type PersonalRecordKind,
+  type PhotoConsent,
   type Role,
   type VisitLeg,
 } from '@core/components';
@@ -677,6 +678,53 @@ export interface ClientOverviewVm {
   readonly canRemove: boolean;
   /** The regions whose read failed: one notice under a module, or one under the head for two and more. */
   readonly failed: readonly ClientCardRegion[];
+}
+
+// ── «Снимки от посещенията»: the client's photo consent (catalogue-editor «Gallery») ──
+
+/**
+ * Where the staff act recording the client's answer stands: none asked
+ * (or forgotten with its person), on its way, recorded, or refused.
+ * Values: SCREAMING tags, the store's.
+ */
+export const ClientConsentPhase = {
+  Idle: 'IDLE',
+  Running: 'RUNNING',
+  Done: 'DONE',
+  Refused: 'REFUSED',
+} as const;
+export type ClientConsentPhase =
+  (typeof ClientConsentPhase)[keyof typeof ClientConsentPhase];
+
+/**
+ * «Снимки от посещенията» — whether the shop may show photos of the
+ * client's visits (owner ruling 2026-12-17), after the photos (I): the
+ * answer and who recorded it, and — for staff who work the book, on a
+ * record not being erased, online — the act that records the client's
+ * answer told in person. Present once the client record is known and the
+ * consent's callable is bound; `null` otherwise.
+ */
+export interface ClientPhotoConsentVm {
+  /** «Снимки от посещенията» — the group's name and its row's. */
+  readonly title: string;
+  /** «Съгласен», «Отказал», «Не е питан». */
+  readonly stance: string;
+  /** «Каза го лично на екипа», «Отбеляза го в профила си»; `null` while nobody has answered. */
+  readonly source: string | null;
+  /** «Съгласи се лично» or «Оттегли съгласието» — the system's offer; `null`, none. */
+  readonly action: ClientPhotoConsentActionVm | null;
+  /** The act is on its way. */
+  readonly busy: boolean;
+  /** «Съгласието е записано.» or a refusal's words; `null` otherwise. */
+  readonly consentStatus: string | null;
+  /** The footnote: what the answer does to the client's photos. */
+  readonly note: string;
+}
+
+/** The one act of the consent's group: its words, and the answer it records. */
+export interface ClientPhotoConsentActionVm {
+  readonly label: string;
+  readonly photoConsent: PhotoConsent;
 }
 
 // ── L «Лични данни»: an admin's data-subject acts (audit-hardening Phase 3) ──

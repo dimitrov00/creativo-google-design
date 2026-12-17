@@ -4,6 +4,7 @@ import {
   type E164,
   EditCommand,
   type Email,
+  CustomerPhotoConsent,
   ErasureLifecycle,
   RequestedSubjectRole,
   type Seat,
@@ -160,6 +161,7 @@ export const CustomerRecordSystem = {
         customerOrigin: origin,
         writeOperationId,
         ...ErasureLifecycle.none(),
+        ...CustomerPhotoConsent.NONE,
       };
       writes.push(WriteOp.create([Collections.Customers, customerId], body));
     }
@@ -329,6 +331,7 @@ export const CustomerRecordSystem = {
         customerOrigin: CustomerOrigin.StaffWalkIn,
         writeOperationId,
         ...ErasureLifecycle.none(),
+        ...CustomerPhotoConsent.NONE,
       };
       writes.push(
         WriteOp.create([Collections.Customers, guest.customerId], body),

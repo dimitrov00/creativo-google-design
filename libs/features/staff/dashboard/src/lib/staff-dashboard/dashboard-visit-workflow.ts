@@ -80,6 +80,10 @@ import {
   createChairOf,
   createFromSlot,
 } from './create-from';
+import {
+  createDashboardVisitGallery,
+  type DashboardVisitGalleryPorts,
+} from './dashboard-visit-gallery';
 import { editorVmOf } from './editor-vm';
 import { rowOf } from './lane-vm';
 import type { ScheduleAccess } from './schedule-access';
@@ -191,9 +195,31 @@ export interface DashboardVisitWorkflowDeps {
   readonly getRowWaitMs: () => number;
   readonly isVisitEditorDirty: () => boolean;
   readonly isCreateEditorDirty: () => boolean;
+  /** «Добави в галерията на услугата»'s reads and callable. */
+  readonly gallery: DashboardVisitGalleryPorts;
 }
 
 export function createDashboardVisitWorkflow(deps: DashboardVisitWorkflowDeps) {
+  /** A visit photo's way into a service's gallery (`dashboard-visit-gallery.ts`). */
+  const gallery = createDashboardVisitGallery({
+    ports: deps.gallery,
+    visitPhotos: deps.store.visitPhotos,
+    visitOf: (appointmentId) => {
+      for (const cell of deps.store.dayCells()) {
+        for (const lane of cell.lanes) {
+          const visit = lane.appointments.find((a) => a.id === appointmentId);
+          if (visit !== undefined) return visit;
+        }
+      }
+      return null;
+    },
+    services: deps.catalog.allServices,
+    text: (localized) => deps.content.text(localized),
+    translate: (key, params) => deps.transloco.translate(key, params),
+    setNotice: deps.setNotice,
+    refuse: deps.refuse,
+  });
+
   /** The visit the sheet is showing, or `null` (string row key). */
   const sheetRow = signal<string | null>(null);
   /** The trail through a party (newest last). */
@@ -327,6 +353,7 @@ export function createDashboardVisitWorkflow(deps: DashboardVisitWorkflowDeps) {
       barberName:
         deps.barberOptions().find((chair) => chair.id === photo.barberId)
           ?.label ?? null,
+      gallery: gallery.offerOf(photo),
     };
   }
 
@@ -1231,6 +1258,7 @@ export function createDashboardVisitWorkflow(deps: DashboardVisitWorkflowDeps) {
     adoptPhotoFromEditor,
     attachPhotoFromEditor,
     removePhotoFromEditor,
+    addPhotoToGallery: gallery.addToGallery,
     commitFromEditor,
     dismissCancel,
     toggleReason,

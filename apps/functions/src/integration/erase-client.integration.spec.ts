@@ -111,6 +111,7 @@ import { firestoreAuditPorts } from '../adapters/firestore-audit.adapter';
 import { firestoreCouponPorts } from '../adapters/firestore-coupons.adapter';
 import { firestoreJobPorts } from '../adapters/firestore-jobs.adapter';
 import { firestorePrivacyPorts } from '../adapters/firestore-privacy.adapter';
+import { firestoreServicePhotoPorts } from '../adapters/firestore-service-photos.adapter';
 import { firestoreSettingsPorts } from '../adapters/firestore-settings.adapter';
 import { withPurgeAt } from '../adapters/firestore-ttl.adapter';
 import { firestoreCommitPlan } from '../adapters/firestore-tx.adapter';
@@ -658,6 +659,7 @@ describe('eraseClient (emulator)', () => {
       ...firestoreJobPorts(db, StoredDocumentSystem.guardOf, telemetry.log),
       flagOn: (key) => key === FlagName.ClientPrivacy,
       ...firestorePrivacyPorts(db, StoredDocumentSystem.guardOf, telemetry.log),
+      ...firestoreServicePhotoPorts(db),
       ...authEraserPorts(auth),
       ...storageObjectPorts(bucket),
       ...telemetry,

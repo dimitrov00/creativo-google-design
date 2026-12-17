@@ -5,4 +5,5 @@ export * from './lib/client-privacy.adapter';
 export * from './lib/program-image.adapter';
 export * from './lib/read-as-call.adapter';
 export * from './lib/roles-admin.adapter';
+export * from './lib/service-gallery.adapter';
 export * from './lib/team-admin.adapter';

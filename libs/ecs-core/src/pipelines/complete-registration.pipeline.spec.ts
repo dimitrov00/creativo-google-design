@@ -16,6 +16,7 @@ import {
   type RegistrationFields,
   Role,
   WriteOp,
+  CustomerPhotoConsent,
 } from '@core/components';
 import {
   IdentifierChannel,
@@ -202,6 +203,7 @@ describe('completeRegistration', () => {
       // The call sent no operation id (RU-29): the record names none.
       writeOperationId: null,
       erasureStatus: ErasureStatus.None,
+      ...CustomerPhotoConsent.NONE,
     };
     expect(tx.plans).toEqual([
       [

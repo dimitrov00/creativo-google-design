@@ -20,6 +20,7 @@ import {
   type BookingCall,
   RequestedSubjectRole,
   WriteProvenance,
+  CustomerPhotoConsent,
 } from '@core/components';
 import {
   AppointmentId,
@@ -306,6 +307,7 @@ describe('bookAppointment', () => {
       customerOrigin: CustomerOrigin.FirstBooking,
       writeOperationId: OperationId.of(ATTEMPT),
       erasureStatus: ErasureStatus.None,
+      ...CustomerPhotoConsent.NONE,
     };
     expect(store.get(CUSTOMER_PATH)).toEqual(expected);
     // The contact snapshot is read OUTSIDE the transaction, for the cart's accounts.
@@ -414,6 +416,7 @@ describe('bookAppointment', () => {
       customerOrigin: CustomerOrigin.Seed,
       ...WriteProvenance.NONE,
       erasureStatus: ErasureStatus.None,
+      ...CustomerPhotoConsent.NONE,
     };
     const { store, tx, run } = rig([
       ...catalogue(),
@@ -1143,6 +1146,7 @@ describe('bookAppointment — a walk-in the desk took a contact for (OR-26)', ()
       customerOrigin: CustomerOrigin.StaffWalkIn,
       writeOperationId: OperationId.of(ATTEMPT),
       erasureStatus: ErasureStatus.None,
+      ...CustomerPhotoConsent.NONE,
     };
     expect(store.get(MARIA_PATH)).toEqual(expected);
     // The record rides the booking's one getAll, where the account's

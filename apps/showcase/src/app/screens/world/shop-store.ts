@@ -1,6 +1,7 @@
 import { type DocBody, StaffPermissions } from '@core/components';
 import {
   type Appointment,
+  type AppointmentPhoto,
   type Barber,
   type BarberBusyDay,
   type BarberSchedule,
@@ -10,6 +11,7 @@ import {
   type ScheduleException,
   type Service,
   type ServiceCategory,
+  type ServicePhoto,
   type ShopLocation,
   STAFF_PERMISSIONS_DOC,
   type StaffPermissionsSettings,
@@ -43,6 +45,9 @@ export type ShopTables = {
   readonly visits: Appointment[];
   readonly customers: Customer[];
   readonly users: User[];
+  /** The services' galleries, and the visits' photos (staff-written in production). */
+  readonly servicePhotos: ServicePhoto[];
+  readonly appointmentPhotos: AppointmentPhoto[];
   /**
    * The `capacity/{YYYY-MM}` months Book's calendar reads for every day
    * but today. Nothing in the starting shop: the server's sweep writes them
@@ -63,6 +68,8 @@ const TABLE_COLLECTIONS: Readonly<Record<keyof ShopTables, string>> = {
   visits: Collections.Appointments,
   customers: Collections.Customers,
   users: Collections.Users,
+  servicePhotos: Collections.ServicePhotos,
+  appointmentPhotos: Collections.AppointmentPhotos,
   capacityMonths: Collections.Capacity,
 };
 

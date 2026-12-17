@@ -9,6 +9,9 @@ import {
   JournalFeed,
   Metric,
   PersonalRecordKind,
+  PhotoConsent,
+  PhotoConsentSource,
+  PhotoConsentStance,
   Role,
   type Roles,
   VisitPerspective,
@@ -991,6 +994,28 @@ export interface ClientCardWords {
    * `wordPipelineError`, never held here.
    */
   readonly roles: ClientRolesWords;
+  /**
+   * «Снимки от посещенията» — the client's photo consent and the staff's
+   * act recording it told in person (`clientCard.photoConsent.*`). A
+   * refusal's words are `errors.<errorCode>`, as the export's.
+   */
+  readonly photoConsent: ClientPhotoConsentWords;
+}
+
+/** «Снимки от посещенията» — the photo consent's own words (`clientCard.photoConsent.*`). */
+export interface ClientPhotoConsentWords {
+  /** «Снимки от посещенията» — the group's name and its row's. */
+  readonly title: string;
+  /** Where the answer stands: «Съгласен», «Отказал», «Не е питан». */
+  readonly stance: { readonly [S in PhotoConsentStance]: string };
+  /** Who recorded it: «Каза го лично на екипа», «Отбеляза го в профила си». */
+  readonly source: { readonly [S in PhotoConsentSource]: string };
+  /** The staff act, by the answer it records: «Съгласи се лично», «Оттегли съгласието». */
+  readonly act: { readonly [A in PhotoConsent]: string };
+  /** The act landed, by the answer it recorded: «Съгласието е записано.», «Съгласието е оттеглено.» */
+  readonly done: { readonly [A in PhotoConsent]: string };
+  /** The footnote: what the answer does to the client's photos. */
+  readonly note: string;
 }
 
 /** L — the privacy group's own words (`clientCard.privacy.*`). */
@@ -1773,6 +1798,37 @@ export function clientCardWordsOf(
       saved: translate('clientCard.roles.saved'),
       barberLabel: translate('clientCard.roles.barberLabel'),
       barberMissing: translate('clientCard.roles.barberMissing'),
+    },
+    photoConsent: {
+      title: translate('clientCard.photoConsent.title'),
+      stance: {
+        [PhotoConsentStance.Granted]: translate(
+          'clientCard.photoConsent.stance.granted',
+        ),
+        [PhotoConsentStance.Declined]: translate(
+          'clientCard.photoConsent.stance.declined',
+        ),
+        [PhotoConsentStance.NotAsked]: translate(
+          'clientCard.photoConsent.stance.notAsked',
+        ),
+      },
+      source: {
+        [PhotoConsentSource.Staff]: translate(
+          'clientCard.photoConsent.source.staff',
+        ),
+        [PhotoConsentSource.Client]: translate(
+          'clientCard.photoConsent.source.client',
+        ),
+      },
+      act: {
+        [PhotoConsent.Granted]: translate('clientCard.photoConsent.grant'),
+        [PhotoConsent.NotGiven]: translate('clientCard.photoConsent.withdraw'),
+      },
+      done: {
+        [PhotoConsent.Granted]: translate('clientCard.photoConsent.granted'),
+        [PhotoConsent.NotGiven]: translate('clientCard.photoConsent.withdrawn'),
+      },
+      note: translate('clientCard.photoConsent.note'),
     },
   };
 }

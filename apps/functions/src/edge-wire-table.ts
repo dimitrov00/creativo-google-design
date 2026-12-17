@@ -586,6 +586,8 @@ const PRIVACY_WIRE: WireTable<PrivacyErrorCode> = {
   [PrivacyErrorCode.ErasureStaffAccount]: fields(S.FailedPrecondition),
   [PrivacyErrorCode.AccountLinkMismatch]: fields(S.FailedPrecondition),
   [PrivacyErrorCode.ErasureTooLarge]: fields(S.FailedPrecondition),
+  // `setPhotoConsent`: a record under erasure has nobody left to agree.
+  [PrivacyErrorCode.PhotoConsentErased]: fields(S.FailedPrecondition),
 };
 
 const REPOSITORY_WIRE: WireTable<RepositoryErrorCode> = {
@@ -765,6 +767,15 @@ const CATALOG_WIRE = uniform(CatalogErrorCode, fields(S.InvalidArgument), {
   [CatalogErrorCode.ServiceVariantNotFound]: fields(S.NotFound),
   [CatalogErrorCode.ServiceVariantLimit]: fields(S.FailedPrecondition),
   [CatalogErrorCode.ServiceCoverMissing]: fields(S.FailedPrecondition),
+  // `editServiceGallery`: who may change which gallery, and what the stored
+  // gallery, the staged upload and the visit refuse.
+  [CatalogErrorCode.ServicePhotoForbidden]: fields(S.PermissionDenied),
+  [CatalogErrorCode.ServicePhotoNotFound]: fields(S.NotFound),
+  [CatalogErrorCode.ServicePhotoLimit]: fields(S.FailedPrecondition),
+  [CatalogErrorCode.ServicePhotoUploadMissing]: fields(S.FailedPrecondition),
+  [CatalogErrorCode.ServicePhotoVisitPhotoNotFound]: fields(S.NotFound),
+  [CatalogErrorCode.ServicePhotoVisitMismatch]: fields(S.FailedPrecondition),
+  [CatalogErrorCode.ServicePhotoNoClient]: fields(S.FailedPrecondition),
 });
 const MONEY_WIRE = uniform(MoneyErrorCode, fields(S.InvalidArgument), {});
 const PHONE_WIRE = uniform(PhoneErrorCode, fields(S.InvalidArgument), {});

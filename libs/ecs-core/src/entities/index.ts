@@ -43,6 +43,7 @@ export * from './schedule-exception.entity';
 export * from './season-progress.entity';
 export * from './season.entity';
 export * from './service-category.entity';
+export * from './service-photo.entity';
 export * from './service.entity';
 export * from './shop-location.entity';
 export * from './staff-permissions-settings.entity';

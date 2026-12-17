@@ -8,13 +8,28 @@ import {
   untracked,
 } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { combineLatest, map, startWith, switchMap } from 'rxjs';
-import { CatalogEdit, type CatalogCall, type MediaRef } from '@core/components';
-import type { Service, ServiceCategory } from '@core/entities';
+import { combineLatest, map, of, startWith, switchMap } from 'rxjs';
+import {
+  CatalogEdit,
+  type CatalogCall,
+  type MediaRef,
+  ServiceGalleryEdit,
+  type ServiceGalleryCall,
+} from '@core/components';
+import type { Service, ServiceCategory, ServicePhoto } from '@core/entities';
 import { PipelineError, PipelineErrorCode } from '@core/errors';
-import { changeServiceCover } from '@core/pipelines';
-import { ClientOperationId, Result, type ServiceId } from '@core/primitives';
-import { CatalogSystem } from '@core/systems';
+import { addServicePhoto, changeServiceCover } from '@core/pipelines';
+import {
+  ClientOperationId,
+  Result,
+  type ServiceId,
+  type ServicePhotoId,
+} from '@core/primitives';
+import {
+  CatalogSystem,
+  ServiceGallerySystem,
+  ServicePhotoSystem,
+} from '@core/systems';
 import { AccountStateService } from '@creativo/features/client/account-state';
 import {
   mediaUrlCache,
@@ -26,14 +41,34 @@ import {
   CATALOG_PORTS,
   ID_PORTS,
   MEDIA_RESOLVE_PORTS,
+  SERVICE_GALLERY_EDIT_PORTS,
+  SERVICE_GALLERY_STAFF_READ_PORTS,
   STAGED_UPLOAD_PORTS,
 } from '@creativo/infrastructure/port-tokens';
 import { downscaleImage } from '@creativo/infrastructure/storage';
+import { servicePhotoRefOf } from './service-gallery/service-photo-ref';
 
 /** The two live lists, read together: both, or `null` when either failed. */
 type CatalogRead = {
   readonly services: readonly Service[];
   readonly categories: readonly ServiceCategory[];
+};
+
+/** Where an add of several pictures stands: the one on its way, of how many. */
+export type GalleryProgress = {
+  readonly index: number;
+  readonly count: number;
+};
+
+/**
+ * What an add of several pictures came to: how many landed, how many the
+ * gallery had no room for, and the refusal that stopped it — the pictures
+ * after it were not sent.
+ */
+export type GalleryAdded = {
+  readonly added: number;
+  readonly leftOut: number;
+  readonly refusal: PipelineError | null;
 };
 
 /**
@@ -51,6 +86,14 @@ type CatalogRead = {
  * under the signed-in account, then named to the callable
  * (`changeServiceCover`). Every cover the list names — an archived
  * service's too — resolves through the store's own URL cache.
+ *
+ * The open service's GALLERY («Галерия», `servicePhotos`) is read live
+ * while its sheet shows it (`showGallery`), waiting photos too, and its
+ * pictures resolve through the same cache — a waiting photo's is the
+ * visit's own staff-only picture, which a content editor's account may not
+ * read: it stays on its placeholder. Its acts are `editServiceGallery`'s:
+ * a picture added (`addServicePhoto`, one at a time), one removed, the
+ * order sent whole.
  */
 @Injectable()
 export class AdminServicesStore {
@@ -59,6 +102,8 @@ export class AdminServicesStore {
   private readonly ports = inject(CATALOG_EDIT_PORTS);
   private readonly ids = inject(ID_PORTS);
   private readonly staging = inject(STAGED_UPLOAD_PORTS);
+  private readonly galleryReads = inject(SERVICE_GALLERY_STAFF_READ_PORTS);
+  private readonly galleryPorts = inject(SERVICE_GALLERY_EDIT_PORTS);
   private readonly account = inject(AccountStateService);
   /** The covers' addresses, one resolve per object. */
   private readonly media = mediaUrlCache(inject(MEDIA_RESOLVE_PORTS));
@@ -105,19 +150,77 @@ export class AdminServicesStore {
     CatalogSystem.byCategory(this.categories(), this.services()),
   );
 
-  /** Every cover the list names, archived services' too. */
-  private readonly coverRefs = computed((): readonly MediaRef[] =>
-    this.services().flatMap((service) => {
-      const ref = serviceCoverRefOf(service);
-      return ref === null ? [] : [ref];
-    }),
+  /** The service whose gallery an open sheet shows; `null` while none does. */
+  private readonly galleryServiceId = signal<ServiceId | null>(null);
+  private readonly galleryAttempt = signal(0);
+
+  /** The open service's photos, as shown; `null` when the read failed. */
+  private readonly galleryRead = toSignal(
+    combineLatest([
+      toObservable(this.galleryServiceId),
+      toObservable(this.galleryAttempt),
+    ]).pipe(
+      switchMap(([serviceId]) =>
+        serviceId === null
+          ? of(undefined)
+          : this.galleryReads.observeServiceGallery(serviceId).pipe(
+              map((read): readonly ServicePhoto[] | null =>
+                read.ok ? ServiceGallerySystem.ordered(read.value) : null,
+              ),
+              startWith(undefined),
+            ),
+      ),
+    ),
+    { initialValue: undefined },
   );
+
+  /** The gallery answered: neither still loading nor failed. */
+  readonly galleryListed = computed(() => {
+    const read = this.galleryRead();
+    return read !== undefined && read !== null;
+  });
+  /** The gallery did not load: the sheet says so, with «Опитай пак». */
+  readonly galleryFailed = computed(() => this.galleryRead() === null);
+  /** The open service's photos, waiting ones too, by place. */
+  readonly gallery = computed(
+    (): readonly ServicePhoto[] => this.galleryRead() ?? [],
+  );
+  /** How many more pictures the gallery takes (`ServicePhotoSystem.roomLeft`). */
+  readonly galleryRoom = computed(() =>
+    ServicePhotoSystem.roomLeft(this.gallery()),
+  );
+  /** Whether the signed-in account may arrange the gallery (`mayOrder`). */
+  readonly galleryOrders = computed(() => {
+    const staff = this.account.account();
+    const serviceId = this.galleryServiceId();
+    return (
+      staff !== null &&
+      serviceId !== null &&
+      ServicePhotoSystem.mayOrder(staff, serviceId).ok
+    );
+  });
+  /** An add of several pictures on its way; `null` while none is. */
+  readonly galleryProgress = signal<GalleryProgress | null>(null);
+
+  /** Every cover the list names, archived services' too, and the open gallery's pictures. */
+  private readonly mediaRefs = computed((): readonly MediaRef[] => {
+    const refs: MediaRef[] = [];
+    for (const service of this.services()) {
+      const ref = serviceCoverRefOf(service);
+      if (ref !== null) refs.push(ref);
+    }
+    for (const photo of this.gallery()) {
+      const ref = servicePhotoRefOf(photo);
+      if (ref !== null) refs.push(ref);
+    }
+    return refs;
+  });
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.media.dispose());
     effect(() => {
-      const refs = this.coverRefs();
-      // Tracks the list only; the cache's bookkeeping is no dependency.
+      const refs = this.mediaRefs();
+      // Tracks the lists only; the cache's bookkeeping is no dependency.
       untracked(() => this.media.request(refs));
     });
   }
@@ -174,6 +277,101 @@ export class AdminServicesStore {
     this.attempt.update((attempt) => attempt + 1);
   }
 
+  /** The gallery an open sheet shows — `null` when it closes. */
+  showGallery(serviceId: ServiceId | null): void {
+    this.galleryServiceId.set(serviceId);
+  }
+
+  /** Reads the gallery again after a failed read. */
+  retryGallery(): void {
+    this.galleryAttempt.update((attempt) => attempt + 1);
+  }
+
+  /**
+   * A gallery photo's address — `null` while it is on its way, or when
+   * the account may not read its picture (a waiting photo's is the
+   * visit's own).
+   */
+  photoUrlOf(photo: ServicePhoto): string | null {
+    return this.media.url(servicePhotoRefOf(photo)) ?? null;
+  }
+
+  /** Whether the signed-in account may take `photo` out (`mayRemove`). */
+  removesPhoto(photo: ServicePhoto): boolean {
+    const staff = this.account.account();
+    return staff !== null && ServicePhotoSystem.mayRemove(staff, photo).ok;
+  }
+
+  /**
+   * «Добави снимки» — the picked pictures, as many as the gallery has room
+   * for (`ServicePhotoSystem.roomLeft`), each sized for the wire here and
+   * handed to `addServicePhoto`: checked, staged under the signed-in
+   * account and named to `editServiceGallery`, which copies it into the
+   * gallery. One at a time, in the order picked — each lands after the
+   * last — and a refusal stops the rest. The live gallery draws each.
+   */
+  async addPhotos(
+    serviceId: ServiceId,
+    files: readonly Blob[],
+  ): Promise<GalleryAdded> {
+    const userId = this.account.userId();
+    if (userId === null) {
+      return {
+        added: 0,
+        leftOut: 0,
+        refusal: PipelineError.bare(PipelineErrorCode.Unauthenticated),
+      };
+    }
+    const taken = files.slice(0, ServicePhotoSystem.roomLeft(this.gallery()));
+    const add = addServicePhoto({
+      ...this.galleryPorts,
+      ...this.staging,
+      ...this.ids,
+    });
+    let added = 0;
+    let refusal: PipelineError | null = null;
+    for (const file of taken) {
+      this.galleryProgress.set({ index: added + 1, count: taken.length });
+      const sized = await downscaleImage(file);
+      const answer = await add({
+        userId,
+        serviceId,
+        image: sized.image,
+        mediaWidth: sized.width,
+        mediaHeight: sized.height,
+      });
+      if (!answer.ok) {
+        refusal = answer.error;
+        break;
+      }
+      added += 1;
+    }
+    this.galleryProgress.set(null);
+    return { added, leftOut: files.length - taken.length, refusal };
+  }
+
+  /** «Премахни от галерията» — the photo out, its public copy with it. */
+  removePhoto(
+    servicePhotoId: ServicePhotoId,
+  ): Promise<Result<ServiceGalleryCall.Saved, PipelineError>> {
+    return this.editGallery({
+      serviceGalleryEdit: ServiceGalleryEdit.RemovePhoto,
+      servicePhotoId,
+    });
+  }
+
+  /** The gallery's photos in a new order, every one named. */
+  orderPhotos(
+    serviceId: ServiceId,
+    servicePhotoIds: readonly ServicePhotoId[],
+  ): Promise<Result<ServiceGalleryCall.Saved, PipelineError>> {
+    return this.editGallery({
+      serviceGalleryEdit: ServiceGalleryEdit.OrderPhotos,
+      serviceId,
+      servicePhotoIds,
+    });
+  }
+
   /**
    * One act on the catalogue, sent with an operation id of its own — a
    * retried call is the same act, and the server writes it once.
@@ -186,6 +384,20 @@ export class AdminServicesStore {
       return Result.err(PipelineError.bare(PipelineErrorCode.InvalidRequest));
     }
     return this.ports.editCatalog({
+      ...request,
+      operationId: operationId.value,
+    });
+  }
+
+  /** One act on the gallery, with an operation id of its own (as {@link edit}). */
+  private async editGallery(
+    request: ServiceGalleryCall.Request,
+  ): Promise<Result<ServiceGalleryCall.Saved, PipelineError>> {
+    const operationId = ClientOperationId.parse(this.ids.nextId());
+    if (!operationId.ok) {
+      return Result.err(PipelineError.bare(PipelineErrorCode.InvalidRequest));
+    }
+    return this.galleryPorts.editServiceGallery({
       ...request,
       operationId: operationId.value,
     });

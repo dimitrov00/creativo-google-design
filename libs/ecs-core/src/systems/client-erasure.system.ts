@@ -1,4 +1,5 @@
 import {
+  CustomerPhotoConsent,
   type Actor,
   AccountLifecycle,
   AccountStatus,
@@ -39,6 +40,7 @@ import {
   type Invitation,
   type Otp,
   type PushDevice,
+  type ServicePhoto,
   Subcollections,
   type User,
   type WaitlistRequest,
@@ -49,6 +51,7 @@ import {
   ClientPrivacySystem,
 } from './client-privacy.system';
 import { SearchFieldsSystem } from './search-fields.system';
+import { ServicePhotoSystem } from './service-photo.system';
 
 /** Visits per unit commit — at most two writes each (the visit's patch, its note's removal), far below 500. */
 export const ERASURE_CHUNK_SIZE = 25;
@@ -95,7 +98,16 @@ export type ErasureFootprint = ErasureLooseDocuments & {
   readonly visits: readonly Appointment[];
   readonly notes: readonly AppointmentNote[];
   readonly photos: readonly AppointmentPhoto[];
+  /** The service gallery photos showing the record (`subjectCustomerId`). */
+  readonly servicePhotos: readonly ServicePhoto[];
   readonly journalCount: number;
+};
+
+/** The person's gallery photos to delete — their public copies first, then the documents. */
+export type ErasureServicePhotoPlan = {
+  /** The public copies the photos hold (`media/services/{id}/gallery/{photo}`) — never a visit's picture. */
+  readonly objectPaths: readonly string[];
+  readonly writes: readonly WriteOp[];
 };
 
 /** The person's photos to delete — the Storage objects first (P3-L-10), then the documents. */
@@ -434,6 +446,11 @@ export const ClientErasureSystem = {
         erasurePhotoCount++;
       }
     }
+    // The gallery photos showing the person — each one theirs.
+    erasurePhotoCount += ClientErasureSystem.servicePhotoPlan(
+      footprint.servicePhotos,
+      customerId,
+    ).writes.length;
     return {
       erasureRecordCount: recordHoldsPersonal(record) ? 1 : 0,
       erasureAccountCount:
@@ -510,6 +527,9 @@ export const ClientErasureSystem = {
       phone: null,
       email: null,
       ...SearchFieldsSystem.searchFields(null, null, null, null),
+      // Nobody is left to agree: the photo consent goes back to "never
+      // asked", and the record's gallery photos with it (`servicePhotoPlan`).
+      ...CustomerPhotoConsent.NONE,
       writeOperationId: operationId,
       ...begun,
     };
@@ -728,6 +748,32 @@ export const ClientErasureSystem = {
       writes.push(WriteOp.remove([Collections.AppointmentPhotos, photo.id]));
     }
     return { objectPaths, labelPaths, writes };
+  },
+
+  /**
+   * The person's service gallery photos to delete (the gallery,
+   * `docs/designs/catalogue-editor.md` «Gallery»): every photo whose
+   * `subjectCustomerId` is the record — published or waiting — each
+   * document removed once; FIRST its public copy, when it holds one
+   * (`ServicePhotoSystem.holdsPublicCopy`): a waiting photo's object is the
+   * visit's picture, which {@link photoPlan} deletes as the visit's.
+   */
+  servicePhotoPlan(
+    photos: readonly ServicePhoto[],
+    customerId: CustomerId,
+  ): ErasureServicePhotoPlan {
+    const objectPaths: string[] = [];
+    const writes: WriteOp[] = [];
+    const listed = ClientPrivacySystem.distinct(photos);
+    for (let i = 0; i < listed.length; i++) {
+      const photo = listed[i] as ServicePhoto;
+      if (photo.subjectCustomerId !== customerId) continue;
+      if (ServicePhotoSystem.holdsPublicCopy(photo)) {
+        objectPaths.push(photo.photoMediaPath);
+      }
+      writes.push(WriteOp.remove([Collections.ServicePhotos, photo.id]));
+    }
+    return { objectPaths, writes };
   },
 
   /**

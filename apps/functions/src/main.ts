@@ -6,6 +6,7 @@ import { createBookingAndTeamEndpoints } from './endpoints/booking-and-team.endp
 import { createProjectionsAndWaitlistEndpoints } from './endpoints/projections-and-waitlist.endpoints';
 import { createOperationsAndPrivacyEndpoints } from './endpoints/operations-and-privacy.endpoints';
 import { createNoticeEndpoints } from './endpoints/notices.endpoints';
+import { createServiceGalleryEndpoints } from './endpoints/service-gallery.endpoints';
 
 /**
  * THE COMPOSITION ROOT (blueprint §4.3, D1(a)) — constructs global Firebase
@@ -120,6 +121,14 @@ export const {
   sweepRemindersEvery15Min,
   deliverNotice,
 } = createNoticeEndpoints();
+
+// ── Service gallery: photos, consent, and the consent pass ───────────────
+
+export const {
+  editServiceGallery,
+  setPhotoConsent,
+  syncServicePhotoConsentOnCustomerWrite,
+} = createServiceGalleryEndpoints();
 
 // ── Operations, loyalty, governance, privacy, and telemetry sink ─────────
 

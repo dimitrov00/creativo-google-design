@@ -1,6 +1,7 @@
 /**
  * THE DEV CATALOGUE'S DOCUMENTS (ECS migration, flip 1 — booking core):
- * `serviceCategories`, `locations`, `barbers` and `services`, each body the
+ * `serviceCategories`, `locations`, `barbers`, `services` and the services'
+ * gallery photos (`servicePhotos`), each body the
  * flat archetype minus its `id` (Laws 5 and 6), every value a branded
  * primitive built by its companion (Law 7.4), every body `satisfies` its
  * entity so a stale shape fails `pnpm nx typecheck seed-tools`.
@@ -24,6 +25,7 @@ import {
   LocationStatus,
   type LocalizedText,
   ServiceComposition,
+  ServicePhotoLifecycle,
   ServiceStatus,
   ServiceTerms,
   TenantConfig,
@@ -36,6 +38,7 @@ import type {
   Barber,
   Service,
   ServiceCategory,
+  ServicePhoto,
   ShopLocation,
 } from '@core/entities';
 import {
@@ -53,11 +56,17 @@ import {
   type Result,
   ServiceCategoryId,
   ServiceId,
+  ServicePhotoId,
   ServiceVariantId,
   type TimeZone,
+  UserId,
   UtcEpochMs,
 } from '@core/primitives';
-import { PhoneSystem, ZonedTimeSystem } from '@core/systems';
+import {
+  PhoneSystem,
+  ServicePhotoSystem,
+  ZonedTimeSystem,
+} from '@core/systems';
 
 /**
  * A document's body: the archetype minus its `id` — per VARIANT. TypeScript's
@@ -662,3 +671,65 @@ export const SERVICES: readonly SeededService[] = withCovers([
     },
   },
 ]);
+
+/** A gallery photo the seed uploads from `apps/web/public/work/{file}`. */
+export type SeededServicePhoto = Seeded<ServicePhotoId, ServicePhoto> & {
+  readonly file: string;
+};
+
+/**
+ * The staff account that added the seeded gallery photos — Ivan's,
+ * `STAFF_ACCOUNT_UID` of `users.fixtures.ts` (which imports this file, so
+ * the uid is restated here; `seed-data.spec.mjs` pins the two equal).
+ */
+export const GALLERY_ADDED_BY = UserId.of('dev-staff-ivan');
+
+/** When the seeded gallery photos were added and published: 2024-06-01, before every seeded visit. */
+const GALLERY_ADDED_AT = sure(UtcEpochMs.of(1717200000000), 'gallery added at');
+
+/**
+ * THE SERVICES' GALLERIES (`docs/designs/catalogue-editor.md` «Gallery»):
+ * pictures the staff uploaded, published at once — no client is in them, so
+ * no consent is asked. A photo taken from a visit waits for its client's
+ * agreement; the seed writes none (its visits' photos stay the visits'),
+ * so every seeded gallery photo is an upload. Each picture is a public copy
+ * under its service's gallery folder (`ServicePhotoSystem.publicPathOf`),
+ * the shop's library pictures standing in for the shop's own work.
+ */
+function galleryOf(
+  serviceId: string,
+  files: readonly string[],
+): readonly SeededServicePhoto[] {
+  const service = ServiceId.of(serviceId);
+  return files.map((file, index) => {
+    const id = ServicePhotoId.of(`seed-${serviceId}-${index + 1}`);
+    return {
+      id,
+      file,
+      body: {
+        serviceId: service,
+        sortOrder: index,
+        addedByUserId: GALLERY_ADDED_BY,
+        addedByBarberId: IVAN,
+        addedAtUtcMs: GALLERY_ADDED_AT,
+        photoMediaPath: ServicePhotoSystem.publicPathOf(service, id),
+        // Every library picture but the poster is 1100 × 1400.
+        photoMediaWidth: 1100,
+        photoMediaHeight: 1400,
+        photoMediaBlurhash: null,
+        photoMediaFocalX: 0.5,
+        photoMediaFocalY: 0.5,
+        sourceAppointmentId: null,
+        sourceAppointmentPhotoId: null,
+        subjectCustomerId: null,
+        ...ServicePhotoLifecycle.published(GALLERY_ADDED_AT),
+      } satisfies Body<ServicePhoto>,
+    };
+  });
+}
+
+export const SERVICE_PHOTOS: readonly SeededServicePhoto[] = [
+  ...galleryOf('svc-classic-cut', ['modern-cut.jpg', 'scissors-trim.jpg']),
+  ...galleryOf('svc-fade', ['finishing-touch.jpg', 'classic-clippers.jpg']),
+  ...galleryOf('svc-beard', ['finishing-touch.jpg']),
+];

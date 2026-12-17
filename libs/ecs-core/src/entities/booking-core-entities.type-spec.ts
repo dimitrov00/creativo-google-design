@@ -19,6 +19,8 @@ import {
   type GeoPoint,
   CompositionKind,
   type ServiceComposition,
+  type ServicePhotoLifecycle,
+  ServicePhotoStatus,
   type ServiceTerms,
   type StaffPermissions,
   type VenuePhone,
@@ -34,6 +36,12 @@ import type { Barber, BarberAvatar, BarberMeta } from './barber.entity';
 import type { BookingPolicySettings } from './booking-policy-settings.entity';
 import type { CapacityMonth } from './capacity-month.entity';
 import type { ServiceCategory } from './service-category.entity';
+import type {
+  ServicePhoto,
+  ServicePhotoMedia,
+  ServicePhotoMeta,
+  ServicePhotoSource,
+} from './service-photo.entity';
 import type { Service, ServiceCover, ServiceMeta } from './service.entity';
 import type {
   ShopCover,
@@ -132,6 +140,46 @@ export const noGeo: unknown = shop.geo;
 export const noPhone: unknown = shop.phone;
 // @ts-expect-error — the zone is `timeZone: TimeZone` (Law 7), never `zone`
 export const noShopZone: unknown = shop.zone;
+
+/* ── ServicePhoto = Meta & Media & Source & Lifecycle (the gallery, 2026-12-17) ── */
+
+export const servicePhotoNotNever: IsNever<ServicePhoto> = false;
+export const servicePhotoFlat: EveryVariantFlat<ServicePhoto> = true;
+export const servicePhotoDisjoint: [
+  Disjoint<ServicePhotoMeta, ServicePhotoMedia>,
+  Disjoint<ServicePhotoMeta, ServicePhotoSource>,
+  Disjoint<ServicePhotoMeta, ServicePhotoLifecycle>,
+  Disjoint<ServicePhotoMedia, ServicePhotoSource>,
+  Disjoint<ServicePhotoMedia, ServicePhotoLifecycle>,
+  Disjoint<ServicePhotoSource, ServicePhotoLifecycle>,
+] = [true, true, true, true, true, true];
+/** Neither variant collapses the archetype to `never`. */
+export const servicePhotoVariantsNotNever: [
+  IsNever<Extract<ServicePhoto, { readonly servicePhotoStatus: 'PUBLISHED' }>>,
+  IsNever<
+    Extract<ServicePhoto, { readonly servicePhotoStatus: 'AWAITING_CONSENT' }>
+  >,
+] = [false, false];
+declare const servicePhoto: ServicePhoto;
+// The media sits at the root, by prefix — never nested under `media` (N9).
+export const servicePhotoRoot: readonly unknown[] = [
+  servicePhoto.photoMediaPath,
+  servicePhoto.photoMediaFocalX,
+  servicePhoto.sourceAppointmentId,
+  servicePhoto.subjectCustomerId,
+  servicePhoto.addedByBarberId,
+];
+// @ts-expect-error — the picture is flat, never a nested `media`
+export const noPhotoMedia: unknown = servicePhoto.media;
+export const publishedAt: unknown =
+  servicePhoto.servicePhotoStatus === ServicePhotoStatus.Published
+    ? servicePhoto.publishedAtUtcMs
+    : servicePhoto.consentAwaitedSinceUtcMs;
+export const waitingIsNotPublished: unknown =
+  servicePhoto.servicePhotoStatus === ServicePhotoStatus.AwaitingConsent
+    ? // @ts-expect-error — a waiting photo was never published
+      servicePhoto.publishedAtUtcMs
+    : null;
 
 /* ── Service = Meta & ServiceTerms & ServiceComposition & ServiceCover & WriteProvenance ── */
 
