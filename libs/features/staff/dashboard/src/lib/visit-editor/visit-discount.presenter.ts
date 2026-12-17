@@ -163,7 +163,7 @@ function offerNames(
     accessibleName: [label, code, value]
       .filter((part): part is string => part !== null)
       .join(', '),
-    removeName: `${words.removeDiscount}: ${label}`,
+    removeName: words.removeDiscountNamed(label),
   };
 }
 
@@ -265,7 +265,7 @@ export function discountLineVm(
     name: [title, code, value, detail]
       .filter((part): part is string => part !== null)
       .join(', '),
-    removeName: `${words.removeDiscount}: ${title}`,
+    removeName: words.removeDiscountNamed(title),
   };
 }
 
@@ -289,7 +289,7 @@ export function voucherLineVm(
     amountLabel,
     left,
     name: [words.voucher, voucher.code, amountLabel, left].join(', '),
-    removeName: `${words.removeVoucher}: ${voucher.code}`,
+    removeName: words.removeVoucherNamed(voucher.code),
   };
 }
 

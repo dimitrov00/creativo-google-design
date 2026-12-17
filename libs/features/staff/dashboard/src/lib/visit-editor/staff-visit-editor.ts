@@ -1433,12 +1433,10 @@ export class StaffVisitEditor {
     this.setDuration(VisitDraftSystem.spanToEnd(start, minute.value));
   }
 
-  protected pickBarberFor(
-    fromId: BarberId | null,
-    option: { id: BarberId | null; name: string; tone: number },
-  ): void {
+  protected pickChairBarber(fromId: BarberId | null, key: string): void {
     this.barberMenu.set(null);
-    if (option.id === fromId) return;
+    const option = this.barberOptions().find((entry) => entry.key === key);
+    if (option === undefined || option.id === fromId) return;
     this.draft.update((draft) => ({
       ...draft,
       chairId: draft.chairId === fromId ? option.id : draft.chairId,
@@ -1453,15 +1451,13 @@ export class StaffVisitEditor {
           : leg,
       ),
     }));
+    // A chair's row is keyed by its barber: the trigger the menu handed the
+    // focus back to left with the old row, so the new row's takes it.
+    this.focusLater(`[data-testid="staff-visit-barber-${option.id}"]`);
   }
 
   protected barberToneOf(key: string): number {
     return this.barberOptions().find((barber) => barber.key === key)?.tone ?? 0;
-  }
-
-  protected pickChairBarber(fromId: BarberId | null, key: string): void {
-    const barber = this.barberOptions().find((option) => option.key === key);
-    if (barber) this.pickBarberFor(fromId, barber);
   }
 
   protected isLegMenu(seatId: SeatId, legMenuFace: LegMenuFace): boolean {

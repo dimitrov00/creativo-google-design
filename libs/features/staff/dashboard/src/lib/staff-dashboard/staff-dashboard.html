@@ -137,8 +137,8 @@
                 (click)="togglePicker(DayPicker.View)"
               >
                 <ui-label [uiIcon]="currentViewIcon()"
-                  >{{ t('staff.day.viewLabel') + ': ' + t('staff.day.view.' +
-                  store.view()) }}</ui-label
+                  >{{ t('staff.pickerName', { label: t('staff.day.viewLabel'),
+                  value: t('staff.day.view.' + store.view()) }) }}</ui-label
                 >
               </button>
               <!-- HOW THE DAY IS DRAWN, and nothing it DOES (owner,

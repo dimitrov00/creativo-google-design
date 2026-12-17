@@ -1251,6 +1251,7 @@
     "countOne": "1 visit"
   },
   "staff": {
+    "pickerName": "{{label}}: {{value}}",
     "welcome": {
       "headlineNamed": "{{name}}, you’re on the team",
       "headline": "You’re on the team",
@@ -1775,8 +1776,9 @@
       "outsideShort": "Outside the shift",
       "overlapShort": "Overlaps {{name}} {{time}}",
       "priceUnchanged": "Changing the time does not change the price.",
-      "removeService": "Remove the service",
+      "removeServiceNamed": "Remove the service: {{name}}",
       "removeClient": "Remove from visit",
+      "removeClientNamed": "Remove from visit: {{name}}",
       "searchClient": "Name, phone or email",
       "exactMatch": "Already a client",
       "newClientParts": "New client: {{parts}}",
@@ -1869,10 +1871,10 @@
       "tipPageDescription": "Left by the client",
       "tipStepDown": "Less",
       "tipStepUp": "More",
-      "removeDiscount": "Remove the discount",
+      "removeDiscountNamed": "Remove the discount: {{name}}",
       "voucher": "Voucher",
       "voucherLeft": "{{amount}} left",
-      "removeVoucher": "Remove the voucher",
+      "removeVoucherNamed": "Remove the voucher: {{name}}",
       "voucherEmpty": "The voucher is used up.",
       "voucherExpired": "The voucher has expired.",
       "voucherVoid": "The voucher was cancelled.",

@@ -332,6 +332,16 @@ describe('the services’ rows', () => {
     expect(row.line).toBe('Никола · Георги · по договорка');
     expect(row.clientLabel).toBe('Георги');
     expect(row.forWhomName).toBe('За кого: Георги');
+    // A picker's name and a «−»'s are interpolated words: each language
+    // orders its own.
+    const english = only({
+      clients,
+      words: EN,
+      legs: [leg({ clientId: GEORGI })],
+    });
+    expect(english.forWhomName).toBe('For whom: Георги');
+    expect(english.variantName).toBe('Variant: —');
+    expect(english.removeName).toBe('Remove the service: Подстригване');
     expect(only({ words: EN, legs: [leg({ overridden: true })] }).line).toBe(
       'as agreed',
     );

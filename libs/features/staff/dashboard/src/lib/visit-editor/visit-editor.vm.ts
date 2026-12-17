@@ -105,16 +105,12 @@ export type VisitEditorWords = {
   readonly voucherNothingLeft: string;
   readonly voucherVoid: string;
   readonly appliedRow: string;
-  readonly removeDiscount: string;
-  readonly removeVoucher: string;
   /* The tip. */
   readonly tipNone: string;
   readonly tipPageAmount: string;
   /* The names assistive tech hears for a control. */
   readonly forWhom: string;
   readonly variant: string;
-  readonly removeService: string;
-  readonly removeClient: string;
   readonly visitCall: string;
   /* The dock. */
   readonly byCatalogue: string;
@@ -140,6 +136,16 @@ export type VisitEditorWords = {
   readonly newClientParts: (parts: string) => string;
   /** «Премахни: Мартин» — a row's swipe action, spoken: the word it shows («Премахни»), then whose. */
   readonly removeNamed: (name: string) => string;
+  /** «Премахни услугата: Подстригване» — a seat's «−», spoken with what it takes off. */
+  readonly removeServiceNamed: (name: string) => string;
+  /** «Махни от посещението: Мартин» — a party person's «−», spoken. */
+  readonly removeClientNamed: (name: string) => string;
+  /** «Премахни отстъпката: Първо посещение» — an applied discount's «−», spoken. */
+  readonly removeDiscountNamed: (name: string) => string;
+  /** «Премахни ваучера: GIFT25» — a voucher's «−», spoken. */
+  readonly removeVoucherNamed: (name: string) => string;
+  /** «За кого: Георги» — a picker's label and its value, as one name (`staff.pickerName`). */
+  readonly pickerName: (label: string, value: string) => string;
   /** «Покажи Център на картата» — the map's edge chip, which shows its shop and picks nothing. */
   readonly showOnMap: (location: string) => string;
 };

@@ -219,6 +219,7 @@ describe('a bill’s tickets', () => {
   it('names a manual figure by the row’s own word, under its own glyph', () => {
     const vm = discountLineVm(line(manualLine(percent10), 280), EN);
     expect(vm.title).toBe('Discount');
+    expect(vm.removeName).toBe('Remove the discount: Discount');
     expect(vm.glyph).toBe('promo.percent');
     expect(vm.code).toBeNull();
     expect(discountLineVm(line(manualLine(fiveEuro), 500), EN).glyph).toBe(
@@ -233,9 +234,10 @@ describe('a bill’s tickets', () => {
     expect(plain(vm.left)).toBe('остават 10,00 €');
     expect(plain(vm.name)).toBe('Ваучер, GIFT25, −15,00 €, остават 10,00 €');
     expect(vm.removeName).toBe('Премахни ваучера: GIFT25');
-    expect(
-      plain(voucherLineVm(voucher, cents(1500), cents(1000), EN).left),
-    ).toBe('€10.00 left');
+    const english = voucherLineVm(voucher, cents(1500), cents(1000), EN);
+    expect(plain(english.left)).toBe('€10.00 left');
+    // One interpolated word, so each language orders its own.
+    expect(english.removeName).toBe('Remove the voucher: GIFT25');
   });
 });
 

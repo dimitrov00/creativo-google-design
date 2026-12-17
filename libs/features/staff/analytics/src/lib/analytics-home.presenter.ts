@@ -240,6 +240,7 @@ function scopeMenuOf(input: AnalyticsScreenInput): AnalyticsMenuVm | null {
   return {
     label,
     menuLabel: words.scope.label,
+    triggerName: words.home.pickerName(words.scope.label, label),
     options,
     selected: null,
     leading: {
@@ -269,9 +270,11 @@ export function pageLabelOf(
 function periodMenuOf(input: AnalyticsHomeInput): AnalyticsMenuVm {
   const { words } = input;
   const span = input.period.analyticsSpan;
+  const label = pageLabelOf(input.period, input);
   return {
-    label: pageLabelOf(input.period, input),
+    label,
     menuLabel: words.home.grainLabel,
+    triggerName: words.home.pickerName(words.home.grainLabel, label),
     options: GRAINS.map((grain): UiChoiceOption => ({
       id: grain,
       label: words.home.grain[grain],

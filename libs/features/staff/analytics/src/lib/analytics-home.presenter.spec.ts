@@ -30,7 +30,7 @@ import {
   analyticsHomeVm,
   pageLabelOf,
 } from './analytics-home.presenter';
-import { AnalyticsTool } from './analytics-home.vm';
+import { AnalyticsTile, AnalyticsTool } from './analytics-home.vm';
 import {
   AnalyticsGoalRefusal,
   AnalyticsGoalSave,
@@ -119,6 +119,9 @@ describe('analyticsHomeVm — the Revolut home (staff-analytics-v3)', () => {
   it('offers the grain in the period menu, the span on screen chosen; no scope menu for a barber', () => {
     const vm = analyticsHomeVm(inputOf('bg'));
     expect(vm.period.label).toBe('Този месец');
+    // The trigger's name: the menu's, then its word — one interpolated
+    // word (`staff.pickerName`), never glued in the template.
+    expect(vm.period.triggerName).toBe('Период: Този месец');
     expect(vm.period.options.map((o) => [o.id, o.label])).toEqual([
       ['DAY', 'Дневно'],
       ['WEEK', 'Седмично'],
@@ -135,6 +138,7 @@ describe('analyticsHomeVm — the Revolut home (staff-analytics-v3)', () => {
       inputOf('bg', { report: shopReportFixture(), scopeMenu: menu }),
     );
     expect(shop.scope?.label).toBe('Салон');
+    expect(shop.scope?.triggerName).toBe('Чии данни: Салон');
     expect(shop.scope?.leading).toEqual({
       avatarSrc: null,
       name: 'Салон',
@@ -208,6 +212,9 @@ describe('analyticsHomeVm — the Revolut home (staff-analytics-v3)', () => {
     expect(
       analyticsHomeVm(inputOf('en', { scopeMenu: menu })).scope?.label,
     ).toBe('Shop');
+    expect(
+      analyticsHomeVm(inputOf('en', { scopeMenu: menu })).scope?.triggerName,
+    ).toBe('Whose figures: Shop');
   });
 
   it('with two or more shops: «Салони» first, a filter row beside «Екип»; its submenu «Всички салони» alone, then a box per shop; ticked shops and barbers name the pill together (ADR 2026-11-09)', () => {
@@ -540,9 +547,33 @@ describe('analyticsHomeVm — the Revolut home (staff-analytics-v3)', () => {
       ).toBe(true);
       expect(loadingFree(QUARTER, shape)).toEqual([WEEK_FREE]);
     }
-    // The bone matches the loaded tile: a loaded YEAR's free time has no
-    // week either.
-    expect(StaffAnalyticsSystem.periodRowsAreMonths(YEARS.at(-1)!)).toBe(true);
+    // The bone matches the loaded tile: a loaded YEAR's free time draws no
+    // week either, and a loaded month's draws the one its bone held room for.
+    const loaded = (
+      pages: readonly AnalyticsPeriod[],
+      report: AnalyticsReport,
+    ) =>
+      analyticsHomeVm(
+        inputOf('bg', {
+          pages,
+          pageIndex: pages.length - 1,
+          report,
+          pageReports: pages.map(() => report),
+          shapeReport: report,
+        }),
+      ).pages.at(-1);
+    const loadedYear = loaded(YEARS, year);
+    expect(
+      loadedYear?.cards?.find((tile) => tile.card === AnalyticsTile.Free)
+        ?.spark,
+    ).toBeNull();
+    expect(loadedYear?.bones.tiles[1]).toEqual(BY_MONTH_FREE);
+    const loadedMonth = loaded(PAGES, own);
+    expect(
+      loadedMonth?.cards?.find((tile) => tile.card === AnalyticsTile.Free)
+        ?.spark?.values,
+    ).toHaveLength(7);
+    expect(loadedMonth?.bones.tiles[1]).toEqual(WEEK_FREE);
     // The first load knows no shape yet: the tiles of the page's period,
     // and no team or salon rows.
     expect(
@@ -595,6 +626,7 @@ describe('analyticsHomeVm — the Revolut home (staff-analytics-v3)', () => {
   it('in English', () => {
     const vm = analyticsHomeVm(inputOf('en'));
     expect(vm.period.label).toBe('This month');
+    expect(vm.period.triggerName).toBe('Period: This month');
     expect(vm.pages.at(-1)?.cards?.map((c) => c.title)).toEqual([
       'Takings',
       'Working time',

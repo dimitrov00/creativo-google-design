@@ -129,14 +129,10 @@ export function visitEditorWordsOf(
     voucherNothingLeft: copy('staff.visit.voucherNothingLeft'),
     voucherVoid: copy('staff.visit.voucherVoid'),
     appliedRow: copy('staff.visit.appliedRow'),
-    removeDiscount: copy('staff.visit.removeDiscount'),
-    removeVoucher: copy('staff.visit.removeVoucher'),
     tipNone: copy('staff.visit.tipNone'),
     tipPageAmount: copy('staff.visit.tipPageAmount'),
     forWhom: copy('staff.visit.forWhom'),
     variant: copy('staff.visit.variant'),
-    removeService: copy('staff.visit.removeService'),
-    removeClient: copy('staff.visit.removeClient'),
     visitCall: copy('staff.day.visitCall'),
     byCatalogue: copy('staff.visit.byCatalogue'),
     atShop: copy('staff.visit.atShop'),
@@ -163,6 +159,16 @@ export function visitEditorWordsOf(
     discountHasGrant: (label) => discountHasGrant.replace('{{label}}', label),
     newClientParts: (parts) => newClientParts.replace('{{parts}}', parts),
     removeNamed: (name) => translate('staff.visit.removeNamed', { name }),
+    removeServiceNamed: (name) =>
+      translate('staff.visit.removeServiceNamed', { name }),
+    removeClientNamed: (name) =>
+      translate('staff.visit.removeClientNamed', { name }),
+    removeDiscountNamed: (name) =>
+      translate('staff.visit.removeDiscountNamed', { name }),
+    removeVoucherNamed: (name) =>
+      translate('staff.visit.removeVoucherNamed', { name }),
+    pickerName: (label, value) =>
+      translate('staff.pickerName', { label, value }),
     showOnMap: (location) => translate('staff.visit.showOnMap', { location }),
   };
 }
@@ -611,7 +617,7 @@ export function legRowsVm(input: LegRowsInput): readonly LegRowVm[] {
       line: legLine(leg, option?.variantLabel ?? null, input),
       clientLabel,
       stored: input.storedSeats.has(leg.seatId),
-      forWhomName: `${words.forWhom}: ${clientLabel}`,
+      forWhomName: words.pickerName(words.forWhom, clientLabel),
       // A service's variants as choices — empty for a service that has none.
       variantChoices: services
         .filter(
@@ -624,8 +630,8 @@ export function legRowsVm(input: LegRowsInput): readonly LegRowVm[] {
           testId: `staff-visit-variant-pick-${entry.variantId}`,
         })),
       variantKey,
-      variantName: `${words.variant}: ${variantLabel}`,
-      removeName: `${words.removeService}: ${title}`,
+      variantName: words.pickerName(words.variant, variantLabel),
+      removeName: words.removeServiceNamed(title),
     };
   });
 }
@@ -974,12 +980,16 @@ export function clientLineOf(
     .join(' · ');
 }
 
-/** A party person's way off, spoken: «Махни: Мартин». */
+/**
+ * A party person's way off, spoken: «Махни от посещението: Мартин» — one
+ * interpolated word (`staff.visit.removeClientNamed`), so each language
+ * orders its own, as the swipe's `removeActionName` below does.
+ */
 export function removeClientName(
   label: string,
   words: VisitEditorWords,
 ): string {
-  return `${words.removeClient}: ${label}`;
+  return words.removeClientNamed(label);
 }
 
 /**

@@ -1162,7 +1162,7 @@ export function clientCardWordsOf(
       use: translate('staff.visit.useNow'),
       remove: translate('staff.visit.remove'),
       removeName: (title) =>
-        `${translate('staff.visit.removeDiscount')}: ${title}`,
+        translate('staff.visit.removeDiscountNamed', { name: title }),
     },
     visitsModule: {
       title: translate('clientCard.visits.title'),

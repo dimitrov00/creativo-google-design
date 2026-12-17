@@ -180,7 +180,7 @@ class TestTranslationLoader implements TranslocoLoader {
       'staff.visit.servicesAddOne': 'Добави',
       'staff.visit.servicesApply': 'Приложи',
       'staff.visit.servicesAddCount': 'Добави {{count}} услуги',
-      'staff.visit.removeService': 'Премахни услугата',
+      'staff.visit.removeServiceNamed': 'Премахни услугата: {{name}}',
       'staff.visit.addClient': 'Добави клиент',
       'staff.visit.addNote': 'Добави бележка',
       'staff.visit.teamNote': 'Бележка за екипа',
@@ -273,10 +273,10 @@ class TestTranslationLoader implements TranslocoLoader {
       'staff.visit.discountUnknownCode': 'Няма такъв код.',
       'staff.visit.discountChecking': 'Проверявам…',
       'staff.visit.discountFree': 'Безплатна услуга',
-      'staff.visit.removeDiscount': 'Премахни отстъпката',
+      'staff.visit.removeDiscountNamed': 'Премахни отстъпката: {{name}}',
       'staff.visit.voucher': 'Ваучер',
       'staff.visit.voucherLeft': 'остават {{amount}}',
-      'staff.visit.removeVoucher': 'Премахни ваучера',
+      'staff.visit.removeVoucherNamed': 'Премахни ваучера: {{name}}',
       'staff.visit.voucherEmpty': 'Ваучерът е изчерпан.',
       'staff.visit.voucherExpired': 'Ваучерът е изтекъл.',
       'staff.visit.voucherVoid': 'Ваучерът е анулиран.',
@@ -311,6 +311,8 @@ class TestTranslationLoader implements TranslocoLoader {
       'staff.visit.timingMode': 'Времетраене или край',
       'staff.visit.servicesFor': 'За {{name}}',
       'staff.visit.removeClient': 'Махни',
+      'staff.visit.removeClientNamed': 'Махни: {{name}}',
+      'staff.pickerName': '{{label}}: {{value}}',
       'staff.visit.cancelFor': 'Откажи за {{names}}',
       'staff.visit.clientNoteFrom': 'От клиента',
       'staff.visit.notSavedYet': 'Още не се записва.',
@@ -855,6 +857,50 @@ describe('StaffVisitEditor', () => {
     ).toBeNull();
     // Нико's leg is untouched — the menu re-chaired the row it belongs to.
     expect(text(host, 'staff-visit-barber-niko')).toContain('Нико');
+  });
+
+  it('hands the focus to the new chair’s trigger: the old one left with its row', () => {
+    fixture.componentRef.setInput('uiBarbers', [
+      { id: 'ivan', label: 'Иван', tone: 0, avatarSrc: null },
+      { id: 'stefan', label: 'Стефан', tone: 2, avatarSrc: null },
+    ]);
+    const host = render();
+    document.body.appendChild(host);
+    click(host, 'staff-visit-barber-ivan');
+    fixture.detectChanges();
+    click(host, 'staff-visit-barber-pick-stefan');
+    fixture.detectChanges();
+    // The menu hands the focus back to the trigger that opened it, and the
+    // row keyed by Иван goes with it — the keyboard keeps its place.
+    expect(find(host, 'staff-visit-barber-ivan')).toBeNull();
+    expect(document.activeElement).toBe(
+      find(host, 'staff-visit-barber-stefan'),
+    );
+    host.remove();
+  });
+
+  it('states the chair as a fact on a settled visit, in its place’s ink', () => {
+    const host = render(
+      visit({
+        bookingStatus: BookingStatus.Cancelled,
+        statusLabel: 'Отказан',
+        resolution: {
+          bookingStatus: BookingStatus.Cancelled,
+          by: CancelledSide.Client,
+          whenLabel: '11:51',
+          detail: null,
+        },
+        primaryVerb: null,
+      }),
+    );
+    const row = find(host, 'staff-visit-barber-ivan');
+    expect(row?.tagName).toBe('LI');
+    expect(row?.querySelector('ui-choice-menu')).toBeNull();
+    const value = row?.querySelector('[uitrailing]');
+    expect(value?.textContent?.trim()).toBe('Иван');
+    // ≙ `LabeledContent` in a Form: the row's trailing slot gives a value
+    // the secondary ink by its place, so the value restates no ink.
+    expect(value?.hasAttribute('uiforegroundstyle')).toBe(false);
   });
 
   it('hands the frame the whole civil day, whatever the roster says', () => {

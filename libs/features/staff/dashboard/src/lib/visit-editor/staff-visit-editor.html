@@ -1214,8 +1214,10 @@
     >
       @for (barber of barbers(); track barber.id) { @if (gone()) {
       <!-- Settled: the chair is a fact, not a choice (≙ `LabeledContent`):
-           the same row, its value said, not opened. The row is an `li`, and
-           an `li` has nothing to tap (spec §3.3.9). -->
+           the same row, its value said, not opened — in the secondary ink
+           the row's trailing slot gives a value by its place, as a Form
+           draws `LabeledContent`'s. The row is an `li`, and an `li` has
+           nothing to tap (spec §3.3.9). -->
       <li
         uiListRow
         uiSize="large"
@@ -1231,7 +1233,7 @@
           ></span>
         </span>
         {{ t('staff.visit.barber') }}
-        <span uiTrailing uiForegroundStyle="secondary">{{ barber.label }}</span>
+        <span uiTrailing>{{ barber.label }}</span>
       </li>
       } @else {
       <li
