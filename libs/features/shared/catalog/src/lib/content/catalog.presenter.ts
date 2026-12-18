@@ -15,7 +15,6 @@ import {
   type ServiceTermsVm,
   type ServiceVm,
   type ServiceVariantVm,
-  VariantIcon,
 } from './catalog.vm';
 
 /**
@@ -88,9 +87,7 @@ export function serviceToVm(
   const variants: ServiceVariantVm[] = service.variants.map((variant) => ({
     id: variant.variantId,
     name: variant.name,
-    // The icon is a rendering choice, not catalog data; length is the only
-    // axis the seed declares, and `skin` was never wired to anything.
-    icon: VariantIcon.Length,
+    variantIcon: variant.variantIcon,
   }));
 
   const offerings = service.offerings.map(offeringToVm);

@@ -3,6 +3,7 @@ import {
   Money,
   ServiceComposition,
   type ServiceVariant,
+  VariantIcon,
 } from '@core/components';
 import type { Service } from '@core/entities';
 import {
@@ -45,7 +46,12 @@ function cut(currency: Currency = Currency.EUR): Service {
   // amount, so no edge guard reads it); its own terms are the service's,
   // which only a booking with no barber who performs it would see.
   const variants: readonly ServiceVariant[] = [
-    { variantId: LONG, name: { en: 'Long hair', bg: 'Дълга коса' }, ...ivan },
+    {
+      variantId: LONG,
+      name: { en: 'Long hair', bg: 'Дълга коса' },
+      variantIcon: VariantIcon.Length,
+      ...ivan,
+    },
   ];
   return serviceFixture({
     id: ServiceId.of('svc-cut'),
@@ -78,7 +84,13 @@ describe('catalog.presenter — the service view model carries cents, currency a
     // Across every bookable terms: 13,00 € up to Ivan's long cut at 18,50 €.
     expect(vm.cardPrice).toEqual({ cheapestCents: cents(1300), spread: true });
     expect(vm.minutesRange).toEqual({ min: duration(30), max: duration(50) });
-    expect(vm.variants.map((variant) => variant.id)).toEqual([LONG]);
+    expect(vm.variants).toEqual([
+      {
+        id: LONG,
+        name: { en: 'Long hair', bg: 'Дълга коса' },
+        variantIcon: VariantIcon.Length,
+      },
+    ]);
     expect(vm.offerings).toEqual([
       {
         barberId: IVAN,

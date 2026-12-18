@@ -11,6 +11,7 @@ import { CallAnswer } from './call-answer.data';
 import type { LocalizedText } from './localized-text.data';
 import type { ServiceLifecycle } from './service-lifecycle.data';
 import type { ServiceTermsInput } from './service-terms-input.data';
+import type { VariantIcon } from './variant-icon.data';
 
 /**
  * Which act an `editCatalog` call makes — the ONLY source of these strings,
@@ -48,7 +49,7 @@ export const CatalogEdit = {
   RemoveServiceCover: 'REMOVE_SERVICE_COVER',
   /** A new variant of a service, after its others. */
   AddVariant: 'ADD_VARIANT',
-  /** A variant's name and its own terms — never a barber's price for it. */
+  /** A variant's name, icon and own terms — never a barber's price for it. */
   ChangeVariant: 'CHANGE_VARIANT',
   /** A variant taken off its service, and every barber's own price for it with it. */
   RemoveVariant: 'REMOVE_VARIANT',
@@ -88,12 +89,13 @@ export type ServiceDraft = ServiceTermsInput & {
 
 /**
  * A variant's own fields as the editor sends them, before the system's
- * guards: its name in every language and its starting terms as raw figures
- * (`ServiceTerms.parse` reads them), in its service's currency
- * (`docs/designs/catalogue-editor.md` «Variants»).
+ * guards: its name in every language, its icon or `null` for none, and its
+ * starting terms as raw figures (`ServiceTerms.parse` reads them), in its
+ * service's currency (`docs/designs/catalogue-editor.md` «Variants»).
  */
 export type VariantDraft = ServiceTermsInput & {
   readonly variantName: LocalizedText;
+  readonly variantIcon: VariantIcon | null;
 };
 
 export const CatalogCall = {

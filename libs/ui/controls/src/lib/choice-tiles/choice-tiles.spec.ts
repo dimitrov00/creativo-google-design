@@ -95,6 +95,45 @@ describe('UiChoiceTiles', () => {
     expect(grid?.style.getPropertyValue('--ui-choice-tiles-columns')).toBe('3');
   });
 
+  it('draws a glyph tile as the glyph alone, its word kept as its name and hover tip, and a tile without one as before', async () => {
+    const { fixture, q } = await render();
+    fixture.componentInstance.tiles = [
+      { id: 'none', label: 'Без икона', size: 'wide', testId: 'tile-none' },
+      {
+        id: 'cut',
+        label: 'Ножица',
+        icon: 'service.placeholder',
+        testId: 'tile-cut',
+      },
+    ];
+    fixture.componentInstance.selected.set('cut');
+    fixture.detectChanges();
+    const cut = q('tile-cut');
+    expect(cut?.hasAttribute('data-glyphed')).toBe(true);
+    const glyph = cut?.querySelector('.ui-choice-tile__glyph');
+    expect(glyph?.getAttribute('data-name')).toBe('service.placeholder');
+    // The figure's step.
+    expect(glyph?.getAttribute('data-scale')).toBe('large');
+    // The glyph is all that shows: the word stays in the tree, out of
+    // sight, and names the tile; a pointer's hover shows it.
+    expect(cut?.firstElementChild).toBe(glyph);
+    const word = cut?.querySelector('.ui-choice-tile__label');
+    expect(word?.hasAttribute('data-visually-hidden')).toBe(true);
+    expect(cut?.textContent?.trim()).toBe('Ножица');
+    expect(cut?.getAttribute('title')).toBe('Ножица');
+    expect(cut?.getAttribute('aria-checked')).toBe('true');
+    // A worded tile shows its word, and needs no tip.
+    const none = q('tile-none');
+    expect(none?.hasAttribute('data-glyphed')).toBe(false);
+    expect(none?.querySelector('.ui-choice-tile__glyph')).toBeNull();
+    expect(
+      none
+        ?.querySelector('.ui-choice-tile__label')
+        ?.hasAttribute('data-visually-hidden'),
+    ).toBe(false);
+    expect(none?.hasAttribute('title')).toBe(false);
+  });
+
   it('rows one TILE rung tall, on the regular corner and the control fill: the tile face, read from its token', () => {
     const css = readFileSync(resolve(__dirname, 'choice-tiles.css'), 'utf8');
     const grid = /\.ui-choice-tiles__grid\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';

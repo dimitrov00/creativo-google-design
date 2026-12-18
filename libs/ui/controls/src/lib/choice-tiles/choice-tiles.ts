@@ -10,6 +10,7 @@ import {
   input,
   output,
 } from '@angular/core';
+import { UiIcon, type UiIconName } from '@creativo/ui/icons';
 import { UiInteractiveDirective } from '@creativo/ui/modifiers';
 import { radioGroupStep, radioGroupTabStop } from '../radio-group/radio-group';
 
@@ -20,6 +21,15 @@ export interface UiChoiceTile {
   readonly id: string;
   /** The figure or word the tile is — «2,00 €», «Без». */
   readonly label: string;
+  /**
+   * A glyph the tile is, drawn ALONE (≙ a `Label` under
+   * `.labelStyle(.iconOnly)`): the label is no longer drawn but stays the
+   * tile's name — read aloud, and the tip a pointer's hover shows, as the
+   * text editor's glyph tools do. A grid of icons reads by its glyphs;
+   * words under each would say twice what the glyph says (owner,
+   * 2026-12-18).
+   */
+  readonly icon?: UiIconName;
   /** A quieter second line — the share, the sum a round-up adds. */
   readonly detail?: string;
   /**
@@ -58,7 +68,10 @@ export function choiceTileScale(room: number, needed: number): number {
  * rather than a column of rows (owner, 2026-09-15: "predefined tiles plus a
  * custom option … more Apple-like"). Apple Cash's quick amounts over the
  * keypad, the tip grids of Uber and Square: a figure per tile, its share
- * beneath, the chosen one washed and ringed in the accent.
+ * beneath, the chosen one washed and ringed in the accent. A tile may be
+ * a GLYPH alone instead (`icon`), its word kept as its name: a grid of
+ * icons to choose one from, as Reminders and Microsoft Calendar offer a
+ * list or an event.
  *
  * Semantics are a RADIO GROUP: `role="radiogroup"` on the grid, `role="radio"`
  * + `aria-checked` on every tile, the arrow keys (and Home and End) moving
@@ -71,15 +84,16 @@ export function choiceTileScale(room: number, needed: number): number {
  * and focus read like every row and card in the app.
  *
  * @uiPurpose One option out of a few, shown as a grid of tiles with a figure
- *   and a second line each, such as tip amounts.
+ *   and a second line each, or a glyph alone, such as tip amounts or an icon.
  * @uiSwiftUI none
- * @uiAliases radio group, radio tiles, option grid, tip picker, quick amounts
+ * @uiAliases radio group, radio tiles, option grid, tip picker, quick amounts,
+ *   icon grid, icon picker, symbol picker
  * @uiNotThis Short one-word answers are `ui-segmented-control`; a long list is
  *   `ui-choice-menu`.
  */
 @Component({
   selector: 'ui-choice-tiles',
-  imports: [UiInteractiveDirective],
+  imports: [UiIcon, UiInteractiveDirective],
   template: `
     <div
       role="radiogroup"
@@ -96,6 +110,8 @@ export function choiceTileScale(room: number, needed: number): number {
           [attr.aria-checked]="tile.id === uiSelectedId()"
           [attr.data-selected]="tile.id === uiSelectedId() ? '' : null"
           [attr.data-size]="tile.size ?? 'regular'"
+          [attr.data-glyphed]="tile.icon ? '' : null"
+          [attr.title]="tile.icon ? tile.label : null"
           [attr.data-tile-id]="tile.id"
           [attr.data-testid]="tile.testId ?? null"
           [attr.tabindex]="tile.id === tabStop() ? 0 : -1"
@@ -103,7 +119,21 @@ export function choiceTileScale(room: number, needed: number): number {
           (click)="pick(tile)"
           (keydown)="onKeydown($event)"
         >
-          <span class="ui-choice-tile__label">{{ tile.label }}</span>
+          @if (tile.icon) {
+            <!-- The glyph is the tile's figure, at the prominent step (24). -->
+            <ui-icon
+              class="ui-choice-tile__glyph"
+              uiImageScale="large"
+              [uiName]="tile.icon"
+            />
+          }
+          <!-- A glyph tile's word is its name only: the shared
+               visually-hidden recipe keeps it in the tree, out of sight. -->
+          <span
+            class="ui-choice-tile__label"
+            [attr.data-visually-hidden]="tile.icon ? '' : null"
+            >{{ tile.label }}</span
+          >
           @if (tile.detail) {
             <span class="ui-choice-tile__detail">{{ tile.detail }}</span>
           }
@@ -152,7 +182,8 @@ export class UiChoiceTiles {
       frame = 0;
       const labels = Array.from(
         this.host.nativeElement.querySelectorAll<HTMLElement>(
-          '.ui-choice-tile__label',
+          // A glyph tile's hidden name has no room to fit.
+          '.ui-choice-tile__label:not([data-visually-hidden])',
         ),
       );
       for (const label of labels) {

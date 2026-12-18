@@ -28,7 +28,12 @@ const long = ServiceVariantId.of('long');
 const cut = serviceFixture({
   ...terms(1500, 30),
   variants: [
-    { variantId: long, name: textFixture('Long'), ...terms(1500, 30) },
+    {
+      variantId: long,
+      variantIcon: null,
+      name: textFixture('Long'),
+      ...terms(1500, 30),
+    },
   ],
   offerings: [
     {

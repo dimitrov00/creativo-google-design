@@ -29,8 +29,18 @@ const cut = serviceFixture({
   id: ServiceId.of('svc-cut'),
   ...terms(1500, 30),
   variants: [
-    { variantId: short, name: textFixture('Short'), ...terms(1500, 30) },
-    { variantId: long, name: textFixture('Long'), ...terms(1500, 30) },
+    {
+      variantId: short,
+      variantIcon: null,
+      name: textFixture('Short'),
+      ...terms(1500, 30),
+    },
+    {
+      variantId: long,
+      variantIcon: null,
+      name: textFixture('Long'),
+      ...terms(1500, 30),
+    },
   ],
   offerings: [
     {
@@ -88,8 +98,18 @@ describe('CatalogPricingSystem', () => {
       id: ServiceId.of('svc-colour'),
       ...terms(1500, 30),
       variants: [
-        { variantId: short, name: textFixture('Short'), ...terms(1800, 40) },
-        { variantId: long, name: textFixture('Long'), ...terms(2400, 60) },
+        {
+          variantId: short,
+          variantIcon: null,
+          name: textFixture('Short'),
+          ...terms(1800, 40),
+        },
+        {
+          variantId: long,
+          variantIcon: null,
+          name: textFixture('Long'),
+          ...terms(2400, 60),
+        },
       ],
       offerings: [],
     });

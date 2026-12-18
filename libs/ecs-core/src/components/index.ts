@@ -350,6 +350,7 @@ export * from './tip-delta.data';
 export * from './tip-preset.data';
 export * from './transition-action.data';
 export * from './transition-delta.data';
+export * from './variant-icon.data';
 export * from './variant-terms.data';
 export * from './venue-phone.data';
 export * from './visit-edit-write-outcome.data';

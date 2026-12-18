@@ -418,7 +418,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-18',
       subject:
-        'feat(catalog): one sheet for a service, its translations and variants as pages in it',
+        'feat(catalog): one sheet for a service, its translations and variants as pages in it (#243)',
     },
     {
       date: '2026-12-16',
@@ -779,7 +779,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-18',
       subject:
-        'feat(catalog): one sheet for a service, its translations and variants as pages in it',
+        'feat(catalog): one sheet for a service, its translations and variants as pages in it (#243)',
     },
     {
       date: '2026-12-17',
@@ -1237,7 +1237,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-18',
       subject:
-        'feat(catalog): one sheet for a service, its translations and variants as pages in it',
+        'feat(catalog): one sheet for a service, its translations and variants as pages in it (#243)',
     },
     {
       date: '2026-12-17',
@@ -1866,7 +1866,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-18',
       subject:
-        'feat(catalog): one sheet for a service, its translations and variants as pages in it',
+        'feat(catalog): one sheet for a service, its translations and variants as pages in it (#243)',
     },
     {
       date: '2026-12-17',
@@ -1970,7 +1970,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-18',
       subject:
-        'feat(catalog): one sheet for a service, its translations and variants as pages in it',
+        'feat(catalog): one sheet for a service, its translations and variants as pages in it (#243)',
     },
     {
       date: '2026-12-17',
@@ -2154,6 +2154,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/patterns/src/lib/notice/notice.ts': [
     {
+      date: '2026-12-18',
+      subject:
+        'feat(ui): a dismissible notice, and the setup card put away for a week at its ✕ (#242)',
+    },
+    {
       date: '2026-12-17',
       subject:
         "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
@@ -2185,11 +2190,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-15',
       subject:
         'feat(team): the bookings a last working day leaves behind — dotted on the calendar, counted in a warning, listed and linked; one date row for every form (#92)',
-    },
-    {
-      date: '2026-10-07',
-      subject:
-        'feat(ui): the accent law and the client-card design language — one orange, words are ink',
     },
   ],
   'libs/ui/patterns/src/lib/coupon-card/occasion-band.ts': [
@@ -2609,7 +2609,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-18',
       subject:
-        'feat(catalog): one sheet for a service, its translations and variants as pages in it',
+        'feat(catalog): one sheet for a service, its translations and variants as pages in it (#243)',
     },
     {
       date: '2026-12-16',

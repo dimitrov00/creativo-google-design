@@ -42,7 +42,12 @@ const cut = serviceFixture({
   id: ServiceId.of('svc-cut'),
   ...termsFixture(1500, 30),
   variants: [
-    { variantId: long, name: textFixture('Long'), ...termsFixture(1500, 30) },
+    {
+      variantId: long,
+      variantIcon: null,
+      name: textFixture('Long'),
+      ...termsFixture(1500, 30),
+    },
   ],
   offerings: [
     {

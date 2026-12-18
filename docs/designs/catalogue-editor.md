@@ -40,8 +40,8 @@ and the callable all ask the same set.
 | `ORDER_SERVICES`          | One category's services in a new order.                                                               |
 | `SET_SERVICE_COVER`       | Names a picture the caller staged as the service's cover, replacing any it had.                       |
 | `REMOVE_SERVICE_COVER`    | Clears the cover: the booking page draws the service's placeholder again.                             |
-| `ADD_VARIANT`             | A new variant of a stored service, named in every language, with its own terms, placed last.          |
-| `CHANGE_VARIANT`          | A variant's name and its own terms. Barbers' own prices for it are untouched.                         |
+| `ADD_VARIANT`             | A new variant of a stored service, named in every language, with its icon and own terms, placed last. |
+| `CHANGE_VARIANT`          | A variant's name, icon and own terms. Barbers' own prices for it are untouched.                       |
 | `REMOVE_VARIANT`          | Takes a variant off a service, and every barber's own price for it with it (see «Variants» below).    |
 | `ORDER_VARIANTS`          | A service's variants in a new order.                                                                  |
 | `SAVE_SERVICE_DRAFT`      | Keeps a stored service's own fields as its private draft (`serviceDrafts/{id}`), replacing any.       |
@@ -167,8 +167,8 @@ A variant is a choice within a service that can move its terms: «Къса
 variants is only ever sold as one of them; the booking page asks which.
 
 **A variant has terms of its own.** Each variant stores the five terms
-fields beside its id and name (`ServiceVariant = { variantId, name } &
-ServiceTerms`), in the service's currency. They are that variant's
+fields beside its id, name and icon (`ServiceVariant = { variantId, name,
+variantIcon } & ServiceTerms`), in the service's currency. They are that variant's
 «Начална цена и време», one level below the service's own:
 
 | Who performs it                  | A booking of a variant is charged                                   |
@@ -236,14 +236,32 @@ written in every language, like a service's. Its terms are read by
 (`CATALOG_SERVICE_VARIANT_LIMIT`). An added variant takes the act's
 `operationId` as its `variantId`, so a replay finds it and writes nothing.
 
+**Icon.** A variant may carry an icon, the way a calendar event may: a
+`VariantIcon` tag or `null` for none. The set is fixed in code, in the
+order the picker lists it after «Без икона»: `LENGTH`, `CURLY_HAIR`,
+`CLIPPER`, `SCISSORS`, `COLOUR`, `WASH`, `BLOW_DRY`, `CARE`. One ruler
+stands for every length, short or long (owner, 2026-12-18); Material
+Symbols has no razor, comb or beard glyph, so the curly and clipper tags
+draw faces. The tag is stored, never the glyph: the UI maps
+it to an icon intent (`service.variant.*`). `ADD_VARIANT` and
+`CHANGE_VARIANT` always send `variantIcon`; the callable refuses a missing
+field or an unknown tag (`CATALOG_EDIT_INVALID_INPUT: variantIcon`). An icon
+alone is a change; sending the stored one writes nothing.
+
 **Audit.** A variant act writes one document, its service: one row,
 `CatalogServiceChanged`, naming `variants` (and `offerings` when
 overrides went).
 
 **On the sheet.** A stored service's sheet has a «Варианти» section. Each
-variant is a row with its own terms («45 мин · 35,00 €») that opens a
-variant sheet stacked on the service's: its name one language at a time,
-its four figures, and «Запази». «Добави вариант» sits under the rows while
+variant is a row with its own terms («45 мин · 35,00 €»), led by its
+icon when it has one, that opens the variant's page inside the service's
+sheet: its name one language at a time, its icon on a tile at the name's
+leading edge, its four figures, and «Запази». The tile is a squircle on
+the field's rung showing the icon, or a plus while there is none; pressed,
+it hangs a grid from itself: «Без икона» across the top, then the set four
+by two, each its glyph alone (its word is its name and hover tip), the
+chosen one washed and ringed in the accent. A press closes the grid on its
+choice; the arrow keys move the choice and leave it open. «Добави вариант» sits under the rows while
 the service may take one more; at the limit the footer says so instead.
 The heading's «Подреди» arranges them in place with the page's grammar: a
 place menu and a handle on each row, each move saved at once. A stored

@@ -3383,7 +3383,19 @@
         "keep": "Keep it",
         "priceFooter": "Clients see this price while no barber performs the service. A barber who does charges their own price for the variant, or their base price if they have none.",
         "addAct": "Add variant",
-        "saveAct": "Save variant"
+        "saveAct": "Save variant",
+        "icon": "Icon",
+        "iconNone": "No icon",
+        "icons": {
+          "LENGTH": "Length",
+          "CURLY_HAIR": "Curly hair",
+          "CLIPPER": "Clipper",
+          "SCISSORS": "Scissors",
+          "COLOUR": "Colour",
+          "WASH": "Wash",
+          "BLOW_DRY": "Blow-dry",
+          "CARE": "Care"
+        }
       },
       "gallery": {
         "title": "Gallery",

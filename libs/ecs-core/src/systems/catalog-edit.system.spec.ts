@@ -13,6 +13,7 @@ import {
   ServiceStatus,
   type ServiceVariant,
   type VariantDraft,
+  VariantIcon,
   WriteAction,
   WriteOp,
 } from '@core/components';
@@ -782,9 +783,11 @@ describe('CatalogEditSystem', () => {
       bg: string,
       priceCents: number,
       minutes: number,
+      variantIcon: VariantIcon | null = null,
     ): ServiceVariant => ({
       variantId,
       name: text(en, bg),
+      variantIcon,
       ...termsFixture(priceCents, minutes),
     });
     /** The cut by length: Ivan prices long hair his own way, Niko does not. */
@@ -795,7 +798,7 @@ describe('CatalogEditSystem', () => {
       ...termsFixture(2800, 30),
       variants: [
         variant(SHORT, 'Short', 'Къса', 2800, 30),
-        variant(LONG, 'Long', 'Дълга', 3400, 45),
+        variant(LONG, 'Long', 'Дълга', 3400, 45, VariantIcon.Length),
       ],
       offerings: [
         {
@@ -813,6 +816,7 @@ describe('CatalogEditSystem', () => {
     };
     const MEDIUM: VariantDraft = {
       variantName: text(' Medium ', ' Средна '),
+      variantIcon: VariantIcon.Scissors,
       priceCents: 3100,
       currency: 'EUR',
       durationMinutes: 40,
@@ -837,6 +841,7 @@ describe('CatalogEditSystem', () => {
             {
               variantId: ServiceVariantId.of(OP),
               name: text('Medium', 'Средна'),
+              variantIcon: VariantIcon.Scissors,
               ...termsFixture(3100, 40, 0, 5),
             },
           ],
@@ -867,6 +872,7 @@ describe('CatalogEditSystem', () => {
             {
               variantId: ServiceVariantId.of(OP),
               name: text('Medium', 'Средна'),
+              variantIcon: VariantIcon.Scissors,
               ...termsFixture(3100, 40, 0, 5),
             },
           ],
@@ -982,9 +988,14 @@ describe('CatalogEditSystem', () => {
         WriteOp.update([Collections.Services, CUT], {
           variants: [
             LENGTHS.variants[0],
-            {
-              ...variant(LONG, 'Long hair', 'Дълга коса', 3500, 45),
-            },
+            variant(
+              LONG,
+              'Long hair',
+              'Дълга коса',
+              3500,
+              45,
+              VariantIcon.Length,
+            ),
           ],
           writeOperationId: OP,
         }),
@@ -1002,6 +1013,39 @@ describe('CatalogEditSystem', () => {
           }),
         ),
       ).toEqual([]);
+    });
+
+    it('an icon alone changes a variant, «Без икона» takes it off, the same icon writes nothing', () => {
+      const stored = LENGTHS.variants[1] as ServiceVariant;
+      const withIcon = (variantIcon: VariantIcon | null) =>
+        unwrapOk(
+          planned({
+            catalogEdit: CatalogEdit.ChangeVariant,
+            serviceId: CUT,
+            variantId: LONG,
+            ...CatalogEditSystem.variantDraftOf(stored),
+            variantIcon,
+          }),
+        );
+      expect(documentsOf(withIcon(VariantIcon.Clipper))).toEqual([
+        WriteOp.update([Collections.Services, CUT], {
+          variants: [
+            LENGTHS.variants[0],
+            variant(LONG, 'Long', 'Дълга', 3400, 45, VariantIcon.Clipper),
+          ],
+          writeOperationId: OP,
+        }),
+      ]);
+      expect(documentsOf(withIcon(null))).toEqual([
+        WriteOp.update([Collections.Services, CUT], {
+          variants: [
+            LENGTHS.variants[0],
+            variant(LONG, 'Long', 'Дълга', 3400, 45, null),
+          ],
+          writeOperationId: OP,
+        }),
+      ]);
+      expect(withIcon(VariantIcon.Length)).toEqual([]);
     });
 
     it('refuses to change a variant that is gone', () => {
@@ -1169,10 +1213,11 @@ describe('CatalogEditSystem', () => {
       });
     });
 
-    it('a new variant starts blank at the service’s own terms; a stored one’s draft reads back as it is', () => {
+    it('a new variant starts blank, with no icon, at the service’s own terms; a stored one’s draft reads back as it is', () => {
       const fresh = CatalogEditSystem.newVariantDraft(LENGTHS);
       expect(fresh).toEqual({
         variantName: text('', ''),
+        variantIcon: null,
         priceCents: 2800,
         currency: 'EUR',
         durationMinutes: 30,
@@ -1189,6 +1234,7 @@ describe('CatalogEditSystem', () => {
         ),
       ).toEqual({
         name: stored.name,
+        variantIcon: VariantIcon.Length,
         priceCents: stored.priceCents,
         currency: stored.currency,
         durationMinutes: stored.durationMinutes,

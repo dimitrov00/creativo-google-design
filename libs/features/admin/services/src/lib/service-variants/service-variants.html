@@ -1,5 +1,6 @@
 <ng-container *transloco="let t">
-  <!-- THE VARIANTS: each a row with its own terms, opening its sheet;
+  <!-- THE VARIANTS: each a row led by its icon (when it has one), with its
+       own terms, opening its page;
        «Добави вариант» under them. Arranged in place, as the page's
        lists are: the heading's «Подреди» turns each row into a place menu
        and a handle, and every move is saved at once. -->
@@ -118,6 +119,13 @@
           [attr.data-testid]="'services-variant-' + row.variantId"
           (click)="open(row.variantId)"
         >
+          @if (row.glyph; as glyph) {
+          <ui-icon
+            uiLeading
+            [uiName]="glyph"
+            [attr.data-testid]="'services-variant-glyph-' + row.variantId"
+          />
+          }
           <span>{{ row.name }}</span>
           <span
             uiTrailing

@@ -247,6 +247,7 @@ describe('the sheets’ catalogue options', () => {
       variants: [
         {
           variantId: short,
+          variantIcon: null,
           name: textFixture('Short', 'Къса'),
           ...termsFixture(1500, 30),
         },

@@ -4,7 +4,7 @@ import { CapsuleListComponent, type CapsuleVm } from './capsule-list';
 
 const OPTIONS: readonly CapsuleVm[] = [
   { label: 'Дълга коса', icon: 'service.variant.length' },
-  { label: 'Чувствителна кожа', icon: 'service.variant.skin' },
+  { label: 'Машинка', icon: 'service.variant.clipper' },
   { label: 'Без измиване' },
 ];
 
@@ -36,7 +36,7 @@ describe('CapsuleListComponent', () => {
     expect(host().querySelector('[role="list"]')).not.toBeNull();
     expect(capsules().map((capsule) => capsule.textContent?.trim())).toEqual([
       'Дълга коса',
-      'Чувствителна кожа',
+      'Машинка',
       'Без измиване',
     ]);
     for (const capsule of capsules()) {
@@ -47,10 +47,10 @@ describe('CapsuleListComponent', () => {
   });
 
   it("leads with the badge's OWN glyph — one per capsule, none hand-projected", () => {
-    const [length, skin, plain] = capsules();
+    const [length, clipper, plain] = capsules();
     for (const [capsule, name] of [
       [length, 'service.variant.length'],
-      [skin, 'service.variant.skin'],
+      [clipper, 'service.variant.clipper'],
     ] as const) {
       const glyphs = capsule?.querySelectorAll('ui-icon') ?? [];
       expect(glyphs.length).toBe(1);

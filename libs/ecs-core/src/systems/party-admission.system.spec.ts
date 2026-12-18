@@ -81,6 +81,7 @@ function service(
     conflictsWith: (overrides.conflictsWith ?? []).map(ServiceId.of),
     variants: (overrides.variants ?? []).map((variant) => ({
       variantId: ServiceVariantId.of(variant),
+      variantIcon: null,
       name: textFixture(variant),
       ...termsFixture(2500, 30),
     })),

@@ -26,6 +26,7 @@ import {
   ServicePhotoLifecycle,
   ServiceSchedule,
   ServiceStatus,
+  VariantIcon,
 } from '@core/components';
 import type {
   Service,
@@ -138,11 +139,13 @@ const LENGTHS = serviceFixture({
     {
       variantId: SHORT,
       name: textFixture('Short hair', 'Къса коса'),
+      variantIcon: null,
       ...termsFixture(2800, 30),
     },
     {
       variantId: LONG,
       name: textFixture('Long hair', 'Дълга коса'),
+      variantIcon: VariantIcon.Length,
       ...termsFixture(3400, 45),
     },
   ],
@@ -1347,9 +1350,21 @@ describe('AdminServices', () => {
       expect(textOf(host, 'services-variant-terms-long')).toBe(
         '45 мин · 34,00 €',
       );
+      // A variant with an icon leads its row with it; one without, nothing.
+      expect(
+        byTestId(host, 'services-variant-glyph-long').getAttribute('data-name'),
+      ).toBe('service.variant.length');
+      expect(
+        host.querySelector('[data-testid="services-variant-glyph-short"]'),
+      ).toBeNull();
       byTestId(host, 'services-variant-long').click();
       await settle(fixture);
       expect(variantPageOpen(host)).toBe(true);
+      // Its icon stands at the name's leading edge, named with it.
+      expect(
+        byTestId(host, 'services-variant-icon').getAttribute('data-glyph'),
+      ).toBe('service.variant.length');
+      expect(textOf(host, 'services-variant-icon')).toBe('Икона: Дължина');
 
       commit(host, 'services-variant-price', '35,00');
       await settle(fixture);
@@ -1362,6 +1377,7 @@ describe('AdminServices', () => {
           serviceId: LENGTHS.id,
           variantId: LONG,
           variantName: { en: 'Long hair', bg: 'Дълга коса' },
+          variantIcon: VariantIcon.Length,
           priceCents: 3500,
           currency: 'EUR',
           durationMinutes: 45,
@@ -1383,6 +1399,39 @@ describe('AdminServices', () => {
       await translate(fixture, host, 'services-variant', 'name', 'Medium hair');
       commit(host, 'services-variant-duration', '40');
       await settle(fixture);
+      // A new variant has no icon: its tile asks for one with the plus,
+      // and opens the grid, «Без икона» chosen across its top.
+      const tile = byTestId(host, 'services-variant-icon');
+      expect(tile.getAttribute('data-glyph')).toBe('action.add');
+      expect(tile.getAttribute('aria-haspopup')).toBe('dialog');
+      tile.click();
+      await settle(fixture);
+      expect(tile.getAttribute('aria-expanded')).toBe('true');
+      const none = byTestId(host, 'services-variant-icon-none');
+      expect(none.getAttribute('aria-checked')).toBe('true');
+      expect(none.getAttribute('data-size')).toBe('wide');
+      // The arrows move the choice as through any radio group, and the grid
+      // stays up for the next.
+      none.focus();
+      none.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }),
+      );
+      await settle(fixture);
+      expect(tile.getAttribute('data-glyph')).toBe('service.variant.length');
+      expect(tile.getAttribute('aria-expanded')).toBe('true');
+      const scissors = byTestId(host, 'services-variant-icon-SCISSORS');
+      expect(
+        scissors
+          .querySelector('.ui-choice-tile__glyph')
+          ?.getAttribute('data-name'),
+      ).toBe('service.variant.scissors');
+      scissors.click();
+      await settle(fixture);
+      // The pick is the tile's now, the grid is down, the keyboard back on it.
+      expect(tile.getAttribute('data-glyph')).toBe('service.variant.scissors');
+      expect(textOf(host, 'services-variant-icon')).toBe('Икона: Ножица');
+      expect(tile.getAttribute('aria-expanded')).toBe('false');
+      expect(document.activeElement).toBe(tile);
       byTestId(host, 'services-variant-save').click();
       await settle(fixture);
 
@@ -1391,6 +1440,7 @@ describe('AdminServices', () => {
           catalogEdit: CatalogEdit.AddVariant,
           serviceId: LENGTHS.id,
           variantName: { bg: 'Средна коса', en: 'Medium hair' },
+          variantIcon: VariantIcon.Scissors,
           priceCents: 2800,
           currency: 'EUR',
           durationMinutes: 40,

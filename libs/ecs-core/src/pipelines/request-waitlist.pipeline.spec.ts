@@ -98,6 +98,7 @@ const CATALOG: ReadonlyMap<string, Service> = new Map([
       variants: [
         {
           variantId: ServiceVariantId.of('short'),
+          variantIcon: null,
           name: { bg: 'Къса', en: 'Short' },
           ...FIXTURE_TERMS,
         },

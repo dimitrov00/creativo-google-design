@@ -3,6 +3,7 @@ import { CatalogError } from '@core/errors';
 import { LocalizedText } from './localized-text.data';
 import { ServiceTerms } from './service-terms.data';
 import type { ServiceTermsInput } from './service-terms-input.data';
+import type { VariantIcon } from './variant-icon.data';
 
 /**
  * A choice WITHIN a service that can move its terms — "short hair" vs "long
@@ -14,10 +15,14 @@ import type { ServiceTermsInput } from './service-terms-input.data';
  * performs the service; a barber who performs it charges THEIR override for
  * it, else their own base (`barber-offering.data.ts`), because the same
  * variant costs different amounts depending on who performs it.
+ *
+ * `variantIcon` is the mark it wears where it is chosen — one of the curated
+ * set, or `null` for none (`variant-icon.data.ts`).
  */
 export type ServiceVariant = {
   readonly variantId: ServiceVariantId;
   readonly name: LocalizedText;
+  readonly variantIcon: VariantIcon | null;
 } & ServiceTerms;
 
 export const ServiceVariant = {
@@ -25,7 +30,8 @@ export const ServiceVariant = {
    * The edge guard for one variant, every violation at once: a blank id
    * (`CATALOG_ID_EMPTY`), each blank locale of the name and the terms' own
    * violations (`ServiceTerms.parse`). The id is kept exactly as given; the
-   * name is trimmed.
+   * name is trimmed; the icon is carried as given (its type is the closed
+   * set — the wire reads untrusted input into it).
    */
   parse(
     raw: ServiceVariant.Input,
@@ -42,6 +48,7 @@ export const ServiceVariant = {
     return Result.ok({
       variantId: ServiceVariantId.of(raw.variantId),
       name: name.value,
+      variantIcon: raw.variantIcon,
       ...terms.value,
     });
   },
@@ -102,5 +109,6 @@ export namespace ServiceVariant {
   export type Input = {
     readonly variantId: string;
     readonly name: LocalizedText;
+    readonly variantIcon: VariantIcon | null;
   } & ServiceTermsInput;
 }

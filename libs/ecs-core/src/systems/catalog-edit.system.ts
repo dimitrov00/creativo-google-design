@@ -15,6 +15,7 @@ import {
   ServiceTerms,
   type ServiceVariant,
   type VariantDraft,
+  type VariantIcon,
   type VariantTerms,
   WriteOp,
   WriteProvenance,
@@ -108,6 +109,7 @@ export type CatalogAct = {
 /** A variant's own fields once the editor's draft passed every guard. */
 export type VariantFields = ServiceTerms & {
   readonly name: LocalizedText;
+  readonly variantIcon: VariantIcon | null;
 };
 
 /** What an act refuses with: a catalogue refusal or a price's own (`MONEY_*`). */
@@ -738,6 +740,7 @@ function variantOf(
   return {
     variantId,
     name: fields.name,
+    variantIcon: fields.variantIcon,
     priceCents: fields.priceCents,
     currency: fields.currency,
     durationMinutes: fields.durationMinutes,
@@ -827,6 +830,7 @@ function changeVariant(
   const stored = service.variants[at] as ServiceVariant;
   if (
     LocalizedText.equals(stored.name, fields.value.name) &&
+    stored.variantIcon === fields.value.variantIcon &&
     ServiceTerms.equals(stored, fields.value)
   ) {
     return Result.ok([]);
@@ -1313,13 +1317,18 @@ export const CatalogEditSystem = {
         ),
       );
     }
-    return Result.ok({ ...terms.value, name: name.value });
+    return Result.ok({
+      ...terms.value,
+      name: name.value,
+      variantIcon: draft.variantIcon,
+    });
   },
 
   /** A stored variant as the editor's starting draft. */
   variantDraftOf(variant: ServiceVariant): VariantDraft {
     return {
       variantName: variant.name,
+      variantIcon: variant.variantIcon,
       priceCents: variant.priceCents,
       currency: variant.currency,
       durationMinutes: variant.durationMinutes,
@@ -1329,12 +1338,14 @@ export const CatalogEditSystem = {
   },
 
   /**
-   * A new variant's starting draft: blank names at the service's own terms
-   * — where a variant that costs the same as the service starts.
+   * A new variant's starting draft: blank names and no icon at the
+   * service's own terms — where a variant that costs the same as the
+   * service starts.
    */
   newVariantDraft(service: ServiceTerms): VariantDraft {
     return {
       variantName: LocalizedText.blank(),
+      variantIcon: null,
       priceCents: service.priceCents,
       currency: service.currency,
       durationMinutes: service.durationMinutes,

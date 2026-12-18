@@ -20,6 +20,7 @@ import {
   SeatOccupant,
   ServiceComposition,
   SubjectRelationship,
+  VariantIcon,
 } from '@core/components';
 import {
   BarberId,
@@ -90,6 +91,8 @@ function service(props: {
     variants: (props.variants ?? []).map((id) => ({
       variantId: ServiceVariantId.of(id),
       name: { en: id, bg: id },
+      // Long hair wears its icon; short has none.
+      variantIcon: id === 'long' ? VariantIcon.Length : null,
       ...termsFixture(1500, 30),
     })),
     offerings: (
@@ -806,6 +809,34 @@ describe('BookingServicesStep', () => {
     expect(trigger()?.closest('.ui-menu')?.hasAttribute('data-open')).toBe(
       false,
     );
+  });
+
+  it('leads a variant with its icon in the menu and, once chosen, on the select', async () => {
+    const fixture = await toServices();
+    click(fixture, 'service-card-cut');
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const glyphOf = (testId: string) =>
+      host(fixture)
+        .querySelector(`[data-testid="${testId}"]`)
+        ?.querySelector('ui-icon[uileading]:not(.ui-choice-menu__glyph-space)')
+        ?.getAttribute('data-name') ?? null;
+    const chosenGlyph = () =>
+      host(fixture)
+        .querySelector('[data-testid="booking-variant-glyph"]')
+        ?.getAttribute('data-name') ?? null;
+
+    click(fixture, 'booking-variant-menu');
+    expect(glyphOf('booking-variant-long')).toBe('service.variant.length');
+    expect(glyphOf('booking-variant-short')).toBeNull();
+    expect(chosenGlyph()).toBeNull();
+
+    click(fixture, 'booking-variant-long');
+    expect(chosenGlyph()).toBe('service.variant.length');
+    click(fixture, 'booking-variant-menu');
+    click(fixture, 'booking-variant-short');
+    expect(chosenGlyph()).toBeNull();
   });
 
   // Pass C, DEP-9: "anyone" on the add sheet quotes every performer's terms,

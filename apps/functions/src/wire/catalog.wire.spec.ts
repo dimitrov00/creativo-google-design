@@ -35,6 +35,7 @@ const DRAFT = {
 /** A variant's fields, as the service sheet sends them. */
 const VARIANT = {
   variantName: { bg: 'Дълга коса', en: 'Long hair' },
+  variantIcon: 'LENGTH',
   priceCents: 3400,
   currency: 'EUR',
   durationMinutes: 45,
@@ -108,6 +109,14 @@ describe('decodeEditCatalog', () => {
     ],
     [{ catalogEdit: 'ORDER_SERVICES', serviceIds: ['svc-fade', 'svc-cut'] }],
     [{ catalogEdit: 'ADD_VARIANT', serviceId: 'svc-cut', ...VARIANT }],
+    [
+      {
+        catalogEdit: 'ADD_VARIANT',
+        serviceId: 'svc-cut',
+        ...VARIANT,
+        variantIcon: null,
+      },
+    ],
     [
       {
         catalogEdit: 'CHANGE_VARIANT',
@@ -291,6 +300,27 @@ describe('decodeEditCatalog', () => {
         operationId: OP,
       },
       'variantName',
+    ],
+    [
+      {
+        catalogEdit: 'ADD_VARIANT',
+        serviceId: 'svc-cut',
+        ...VARIANT,
+        variantIcon: 'BEARD',
+        operationId: OP,
+      },
+      'variantIcon',
+    ],
+    [
+      {
+        catalogEdit: 'CHANGE_VARIANT',
+        serviceId: 'svc-cut',
+        variantId: 'long',
+        ...VARIANT,
+        variantIcon: undefined,
+        operationId: OP,
+      },
+      'variantIcon',
     ],
     [
       {

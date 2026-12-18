@@ -127,6 +127,7 @@ function serviceFromVm(vm: AuthoredService): Service {
       vm.variants.map((variant) => ({
         variantId: variant.id,
         name: variant.name,
+        variantIcon: variant.variantIcon,
         ...termsInput(cheapest.base),
       })),
     ),

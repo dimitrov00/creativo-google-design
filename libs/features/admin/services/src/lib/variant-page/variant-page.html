@@ -44,6 +44,54 @@
         >{{ owed }}</ui-notice
       >
       }
+      <!-- ITS ICON, OR NONE (owner, 2026-12-18: as Microsoft Calendar
+           gives an event one, beside its title; «a squircle square, inside
+           of it the icon itself», opening «a grid of icons»): a tile at the
+           name's leading edge, on the field's rung, showing the icon — the
+           plus while there is none. Pressed, the grid hangs from it (the
+           popover a staff day pill hangs its month from): «Без икона»
+           across the top, then the set four by two, each its glyph alone
+           (owner: «no need for labels under the icons»; the word stays its
+           name and hover tip), the chosen one washed and ringed. A press
+           closes it on its choice; the arrows move the choice and leave it
+           up. Clients
+           see the icon beside the variant's name where they choose one. -->
+      <ng-template #iconPicker>
+        <span class="lib-variant-page__icon">
+          <ui-menu
+            uiRole="dialog"
+            [uiPresented]="iconMenu()"
+            [uiLabel]="t('admin.services.variant.icon')"
+            (uiDismissed)="iconMenu.set(false)"
+          >
+            <button
+              #iconTrigger
+              type="button"
+              uiMenuTrigger
+              uiButton
+              uiButtonStyle="bordered"
+              uiTint="neutral"
+              uiButtonBorderShape="roundedRectangle"
+              [disabled]="busy()"
+              data-testid="services-variant-icon"
+              [attr.data-glyph]="iconTile().glyph"
+              (click)="iconMenu.set(!iconMenu())"
+            >
+              <ui-label [uiIcon]="iconTile().glyph" uiLabelStyle="iconOnly"
+                >{{ iconTile().name }}</ui-label
+              >
+            </button>
+            <ui-choice-tiles
+              [uiTiles]="iconTiles()"
+              [uiSelectedId]="iconChoice()"
+              [uiLabel]="t('admin.services.variant.icon')"
+              [uiColumns]="4"
+              (uiPicked)="pickIcon($event)"
+              (click)="closeIconsOnPress($event)"
+            />
+          </ui-menu>
+        </span>
+      </ng-template>
       <lib-catalogue-text
         testIdPrefix="services-variant"
         [(translating)]="translating"
@@ -51,6 +99,7 @@
         [owed]="owed()"
         [refused]="owedRefused()"
         [readonly]="busy()"
+        [leading]="iconPicker"
         (typed)="typeName($event)"
       />
     </section>

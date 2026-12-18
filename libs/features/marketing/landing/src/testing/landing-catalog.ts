@@ -25,11 +25,9 @@ import {
   DayHours,
   type LocalizedText,
   OpeningState,
-} from '@core/components';
-import {
-  type ServiceSourceVm,
   VariantIcon,
-} from '@creativo/features/shared/catalog';
+} from '@core/components';
+import type { ServiceSourceVm } from '@creativo/features/shared/catalog';
 import type { WorkShotVm } from '../lib/content/landing-content';
 
 const lt = (en: string, bg: string): LocalizedText => ({ en, bg });
@@ -64,7 +62,7 @@ export interface AuthoredOffering {
 export interface AuthoredVariant {
   readonly id: string;
   readonly name: LocalizedText;
-  readonly icon: VariantIcon;
+  readonly variantIcon: VariantIcon | null;
 }
 
 /** A service as authored — the catalogue's authored fields, its ids literals. */
@@ -153,9 +151,13 @@ const LENGTH_VARIANTS: readonly AuthoredVariant[] = [
   {
     id: 'short',
     name: lt('Short hair', 'Къса коса'),
-    icon: VariantIcon.Length,
+    variantIcon: VariantIcon.Length,
   },
-  { id: 'long', name: lt('Long hair', 'Дълга коса'), icon: VariantIcon.Length },
+  {
+    id: 'long',
+    name: lt('Long hair', 'Дълга коса'),
+    variantIcon: VariantIcon.Length,
+  },
 ];
 
 const t = (priceCents: number, minutes: number): AuthoredTerms => ({
@@ -217,7 +219,7 @@ export const SERVICES: readonly AuthoredService[] = [
       {
         id: 'skin',
         name: lt('Skin fade', 'Skin фейд'),
-        icon: VariantIcon.Skin,
+        variantIcon: VariantIcon.Clipper,
       },
       ...LENGTH_VARIANTS,
     ],

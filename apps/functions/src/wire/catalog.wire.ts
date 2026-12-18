@@ -7,6 +7,7 @@ import {
   ServiceStatus,
   type ServiceTermsInput,
   type VariantDraft,
+  VariantIcon,
 } from '@core/components';
 import { CatalogError } from '@core/errors';
 import {
@@ -123,8 +124,15 @@ function draftOf(payload: Payload): Result<ServiceDraft, EdgeError> {
 function variantDraftOf(payload: Payload): Result<VariantDraft, EdgeError> {
   const variantName = localizedOf(payload, 'variantName');
   if (variantName === null) return invalid('variantName');
+  // One of the curated set, or `null` for none; absent is unreadable.
+  const variantIcon = StoredFields.field(payload, 'variantIcon');
+  if (variantIcon !== null && !Tag.has(VariantIcon, variantIcon)) {
+    return invalid('variantIcon');
+  }
   const terms = termsInputOf(payload);
-  return terms.ok ? Result.ok({ variantName, ...terms.value }) : terms;
+  return terms.ok
+    ? Result.ok({ variantName, variantIcon, ...terms.value })
+    : terms;
 }
 
 function serviceIdOf(payload: Payload): ServiceId | null {

@@ -42,6 +42,7 @@ import {
   ServiceCardComponent,
   ServiceDetailSheetComponent,
   type ServiceVm,
+  VARIANT_ICON_GLYPHS,
 } from '@creativo/features/shared/catalog';
 import { UiBadge, UiButton } from '@creativo/ui/button';
 import {
@@ -52,7 +53,7 @@ import {
   UiTextField,
   UiDetailSheetActions,
 } from '@creativo/ui/controls';
-import { UiIcon, UiLabel } from '@creativo/ui/icons';
+import { UiIcon, type UiIconName, UiLabel } from '@creativo/ui/icons';
 import { UiGrid, UiScrollRow, UiStack } from '@creativo/ui/layout';
 import {
   UiForegroundStyleDirective,
@@ -790,6 +791,19 @@ export class BookingServicesStep {
       : this.transloco.translate('booking.configure.variantPick');
   });
 
+  /**
+   * The chosen variant's icon, leading the select's value as it leads the
+   * variant's row in the menu; `null` while none is chosen or it has none.
+   */
+  protected readonly variantGlyph = computed((): UiIconName | null => {
+    const chosen = this.detailsVm()?.variants.find(
+      (variant) => variant.id === this.draftVariantId(),
+    );
+    return chosen === undefined || chosen.variantIcon === null
+      ? null
+      : VARIANT_ICON_GLYPHS[chosen.variantIcon];
+  });
+
   protected readonly barberLabel = computed(() => {
     if (!this.barberAnswered()) {
       return this.transloco.translate('booking.configure.barberPick');
@@ -809,13 +823,17 @@ export class BookingServicesStep {
   }
 
   /**
-   * The variant select's rows for `ui-choice-menu`: a bare name each — a
-   * variant's terms depend on who performs it, which the next select asks.
+   * The variant select's rows for `ui-choice-menu`: a name each, led by the
+   * variant's icon when the catalogue gave it one — a variant's terms
+   * depend on who performs it, which the next select asks.
    */
   protected readonly variantChoices = computed((): readonly UiChoiceOption[] =>
     (this.detailsVm()?.variants ?? []).map((variant) => ({
       id: variant.id,
       label: this.content.text(variant.name),
+      ...(variant.variantIcon === null
+        ? {}
+        : { icon: VARIANT_ICON_GLYPHS[variant.variantIcon] }),
       testId: `booking-variant-${variant.id}`,
     })),
   );

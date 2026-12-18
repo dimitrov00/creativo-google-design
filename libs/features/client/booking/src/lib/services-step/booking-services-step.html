@@ -374,6 +374,9 @@
           data-testid="booking-variant-menu"
           (click)="variantMenuOpen.set(!variantMenuOpen())"
         >
+          @if (variantGlyph(); as glyph) {
+          <ui-icon [uiName]="glyph" data-testid="booking-variant-glyph" />
+          }
           <span class="booking-pick__value">{{ variantLabel() }}</span>
           <ui-icon uiName="field.popUp" uiImageScale="small" />
         </button>

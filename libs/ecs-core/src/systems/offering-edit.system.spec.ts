@@ -144,11 +144,13 @@ describe('OfferingEditSystem.entriesOf / entryFor — what the editor opens on',
       variants: [
         {
           variantId: SHORT,
+          variantIcon: null,
           name: textFixture('Short', 'Къса'),
           ...FIXTURE_TERMS,
         },
         {
           variantId: LONG,
+          variantIcon: null,
           name: textFixture('Long', 'Дълга'),
           ...FIXTURE_TERMS,
         },
@@ -186,8 +188,18 @@ describe('OfferingEditSystem.entriesOf / entryFor — what the editor opens on',
 
 describe('OfferingEditSystem.termsAt / withTerms — a price or a time typed', () => {
   const VARIANTS = [
-    { variantId: SHORT, name: textFixture('Short', 'Къса'), ...FIXTURE_TERMS },
-    { variantId: LONG, name: textFixture('Long', 'Дълга'), ...FIXTURE_TERMS },
+    {
+      variantId: SHORT,
+      variantIcon: null,
+      name: textFixture('Short', 'Къса'),
+      ...FIXTURE_TERMS,
+    },
+    {
+      variantId: LONG,
+      variantIcon: null,
+      name: textFixture('Long', 'Дълга'),
+      ...FIXTURE_TERMS,
+    },
   ];
   const base = deepFreeze(entry(CUT, 2800, 30));
   /** A price or a time typed for a variant (or the base): the terms held there, with the figure in. */

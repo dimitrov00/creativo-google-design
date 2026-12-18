@@ -449,7 +449,7 @@ describe('UiChoiceMenu · standing in a list', () => {
           uiTrailing
           uiLabel="Брои се"
           uiTestId="qualifier"
-          [uiOptions]="options"
+          [uiOptions]="options()"
           [uiSelectedId]="chosen()"
           [(uiPresented)]="open"
           (uiPicked)="chosen.set($event)"
@@ -459,10 +459,10 @@ describe('UiChoiceMenu · standing in a list', () => {
   `,
 })
 class AsRowValue {
-  readonly options: readonly UiChoiceOption[] = [
+  readonly options = signal<readonly UiChoiceOption[]>([
     { id: 'visit', label: 'Всяко посещение', testId: 'pick-visit' },
     { id: 'paid', label: 'Платено посещение', testId: 'pick-paid' },
-  ];
+  ]);
   readonly chosen = signal('visit');
   readonly open = signal(false);
 }
@@ -512,6 +512,39 @@ describe('UiChoiceMenu · as a row’s value', () => {
     expect(q('qualifier')?.getAttribute('aria-label')).toBe(
       'Брои се: Платено посещение',
     );
+  });
+
+  it('keeps the glyph’s column blank on a row without one in a run of glyphs, so every label starts on one edge', async () => {
+    const { fixture, q } = await renderRow();
+    fixture.componentInstance.options.set([
+      { id: 'none', label: 'Без икона', testId: 'pick-none' },
+      {
+        id: 'cut',
+        label: 'Ножица',
+        icon: 'service.placeholder',
+        testId: 'pick-cut',
+      },
+    ]);
+    fixture.componentInstance.chosen.set('none');
+    fixture.componentInstance.open.set(true);
+    fixture.detectChanges();
+    const space = q('pick-none')?.querySelector<HTMLElement>(
+      ':scope > .ui-choice-menu__glyph-space',
+    );
+    expect(space?.hasAttribute('uileading')).toBe(true);
+    expect(space?.getAttribute('aria-hidden')).toBe('true');
+    expect(
+      q('pick-cut')?.querySelector('.ui-choice-menu__glyph-space'),
+    ).toBeNull();
+    // A run with no glyph at all keeps no blank column.
+    fixture.componentInstance.options.set([
+      { id: 'none', label: 'Без икона', testId: 'pick-none' },
+      { id: 'cut', label: 'Ножица', testId: 'pick-cut' },
+    ]);
+    fixture.detectChanges();
+    expect(
+      q('pick-none')?.querySelector('.ui-choice-menu__glyph-space'),
+    ).toBeNull();
   });
 });
 
