@@ -21,7 +21,7 @@ import {
   UiDetailSheet,
   UiDetailSheetActions,
 } from '@creativo/ui/controls';
-import { UiIcon, type UiIconName, UiLabel } from '@creativo/ui/icons';
+import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import { UiHeaderProminenceDirective } from '@creativo/ui/environment';
 import { UiGrid, UiStack } from '@creativo/ui/layout';
 import {
@@ -39,7 +39,7 @@ import { CatalogWording } from '../content/catalog-wording.service';
 import {
   type BarberVm,
   type ServiceVm,
-  VariantIcon,
+  VARIANT_ICON_GLYPHS,
 } from '../content/catalog.vm';
 import {
   serviceDurationRange,
@@ -52,12 +52,6 @@ import { ShowcaseGalleryComponent } from '../gallery/showcase-gallery';
 import { type CapsuleVm, CapsuleListComponent } from './capsule-list';
 import { ServiceGalleryStore } from './service-gallery.store';
 import { ServiceRowComponent } from './service-row';
-
-/** The mark each variant kind wears — keyed on the view model's own union. */
-const VARIANT_ICONS: Record<VariantIcon, UiIconName> = {
-  [VariantIcon.Length]: 'service.variant.length',
-  [VariantIcon.Skin]: 'service.variant.skin',
-};
 
 /** One performer card — a barber with their own terms for this service. */
 interface PerformerVm {
@@ -239,9 +233,10 @@ export class ServiceDetailSheetComponent {
   protected readonly variantCapsules = computed<readonly CapsuleVm[]>(() =>
     this.service().variants.map((variant) => ({
       label: this.content.text(variant.name),
-      // Exhaustive over the variant's own union: a new variant kind fails to
-      // compile here until it has a registry key — no cast, no string math.
-      icon: VARIANT_ICONS[variant.icon],
+      // The variant's own icon, or a bare capsule when it has none.
+      ...(variant.variantIcon === null
+        ? {}
+        : { icon: VARIANT_ICON_GLYPHS[variant.variantIcon] }),
     })),
   );
 

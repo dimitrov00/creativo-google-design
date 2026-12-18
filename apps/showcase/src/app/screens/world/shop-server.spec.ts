@@ -115,6 +115,7 @@ describe('the Services screen’s variants in the showcase', () => {
       catalogEdit: CatalogEdit.AddVariant,
       serviceId: FADE,
       variantName: { en: 'Long hair', bg: 'Дълга коса' },
+      variantIcon: null,
       priceCents: 3800,
       currency: 'EUR',
       durationMinutes: 55,

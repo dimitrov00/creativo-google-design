@@ -31,6 +31,7 @@ import {
   TenantConfig,
   type BarberOffering,
   type ServiceVariant,
+  VariantIcon,
   type VariantTerms,
   VenuePhone,
 } from '@core/components';
@@ -389,8 +390,18 @@ const lengthVariants = (
   short: ServiceTerms,
   long: ServiceTerms,
 ): readonly ServiceVariant[] => [
-  { variantId: SHORT, name: { bg: 'Къса коса', en: 'Short hair' }, ...short },
-  { variantId: LONG, name: { bg: 'Дълга коса', en: 'Long hair' }, ...long },
+  {
+    variantId: SHORT,
+    name: { bg: 'Къса коса', en: 'Short hair' },
+    variantIcon: VariantIcon.Length,
+    ...short,
+  },
+  {
+    variantId: LONG,
+    name: { bg: 'Дълга коса', en: 'Long hair' },
+    variantIcon: VariantIcon.Length,
+    ...long,
+  },
 ];
 
 /** One barber's terms for a service: their base, and the variants they price differently. */

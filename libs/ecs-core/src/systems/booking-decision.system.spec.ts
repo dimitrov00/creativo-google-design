@@ -154,6 +154,7 @@ function fadeService(
     conflictsWith: (overrides.conflictsWith ?? []).map(ServiceId.of),
     variants: (overrides.variants ?? []).map((variant) => ({
       variantId: ServiceVariantId.of(variant.id),
+      variantIcon: null,
       name: variant.name,
       ...termsFixture(4000, 60),
     })),

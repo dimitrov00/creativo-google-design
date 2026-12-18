@@ -437,6 +437,7 @@ function catalogService(
     locationIds: locationIds.map((shopId) => LocationId.of(shopId)),
     variants: variants.map((variant) => ({
       variantId: ServiceVariantId.of(variant.id),
+      variantIcon: null,
       name: variant.name,
       ...termsFixture(2800, 45),
     })),

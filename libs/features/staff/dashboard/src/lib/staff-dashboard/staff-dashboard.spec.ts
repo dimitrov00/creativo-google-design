@@ -2993,7 +2993,12 @@ describe('StaffDashboard', () => {
         categoryId: ServiceCategoryId.of('cat-hair'),
         ...shaveTerms,
         variants: [
-          { variantId: long, name: textFixture('long'), ...shaveTerms },
+          {
+            variantId: long,
+            variantIcon: null,
+            name: textFixture('long'),
+            ...shaveTerms,
+          },
         ],
         offerings: [
           {

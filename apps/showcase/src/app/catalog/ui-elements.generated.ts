@@ -1359,7 +1359,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     className: 'UiChoiceTiles',
     file: 'libs/ui/controls/src/lib/choice-tiles/choice-tiles.ts',
     purpose:
-      'One option out of a few, shown as a grid of tiles with a figure and a second line each, such as tip amounts.',
+      'One option out of a few, shown as a grid of tiles with a figure and a second line each, or a glyph alone, such as tip amounts or an icon.',
     swiftUI: 'App pattern',
     aliases: [
       'radio group',
@@ -1367,6 +1367,9 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       'option grid',
       'tip picker',
       'quick amounts',
+      'icon grid',
+      'icon picker',
+      'symbol picker',
     ],
     notThis:
       'Short one-word answers are `ui-segmented-control`; a long list is `ui-choice-menu`.',

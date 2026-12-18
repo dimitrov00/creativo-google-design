@@ -132,6 +132,12 @@ export type UiChoiceToggle = {
 type UiChoiceRun = {
   readonly options: readonly UiChoiceOption[];
   readonly railed: boolean;
+  /**
+   * A run of glyphs with a row that has none («Без икона» over the icons):
+   * that row keeps the glyph's column blank, so every label starts on one
+   * edge (HIG — list rows keep one leading rail).
+   */
+  readonly glyphed: boolean;
 };
 
 /** One section of a choice menu: its caption (or none) and its run. */
@@ -412,6 +418,13 @@ export class UiChoiceLeading {
                     [attr.data-rail]="run.railed ? '' : null"
                     [uiName]="option.icon"
                   />
+                } @else if (run.glyphed) {
+                  <ui-icon
+                    uiLeading
+                    class="ui-choice-menu__leading ui-choice-menu__glyph-space"
+                    uiName="checklist.done"
+                    aria-hidden="true"
+                  />
                 }
                 {{ option.label }}
                 <span
@@ -500,6 +513,13 @@ export class UiChoiceLeading {
                       [attr.data-rail]="section.railed ? '' : null"
                       [uiName]="option.icon"
                     />
+                  } @else if (section.glyphed) {
+                    <ui-icon
+                      uiLeading
+                      class="ui-choice-menu__leading ui-choice-menu__glyph-space"
+                      uiName="checklist.done"
+                      aria-hidden="true"
+                    />
                   }
                   <span class="ui-choice-menu__lines">
                     <span>{{ option.label }}</span>
@@ -567,6 +587,13 @@ export class UiChoiceLeading {
                       class="ui-choice-menu__leading"
                       [attr.data-rail]="section.railed ? '' : null"
                       [uiName]="option.icon"
+                    />
+                  } @else if (section.glyphed) {
+                    <ui-icon
+                      uiLeading
+                      class="ui-choice-menu__leading ui-choice-menu__glyph-space"
+                      uiName="checklist.done"
+                      aria-hidden="true"
                     />
                   }
                   @if (option.description) {
@@ -725,6 +752,7 @@ export class UiChoiceMenu implements UiEnvironmentSource {
     return out.map((section) => ({
       ...section,
       railed: this.railed(section.options),
+      glyphed: this.glyphed(section.options),
     }));
   });
   readonly uiPresented = model(false);
@@ -748,7 +776,11 @@ export class UiChoiceMenu implements UiEnvironmentSource {
     const rest = children.filter((option) => option.all !== true);
     return [all, rest]
       .filter((run) => run.length > 0)
-      .map((options) => ({ options, railed: this.railed(options) }));
+      .map((options) => ({
+        options,
+        railed: this.railed(options),
+        glyphed: this.glyphed(options),
+      }));
   });
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -806,6 +838,14 @@ export class UiChoiceMenu implements UiEnvironmentSource {
     return (
       this.leading() !== undefined ||
       options.some((option) => option.avatarSrc !== undefined)
+    );
+  }
+
+  /** A run of plain glyphs (no rail) that some row leads with. */
+  private glyphed(options: readonly UiChoiceOption[]): boolean {
+    return (
+      !this.railed(options) &&
+      options.some((option) => option.icon !== undefined)
     );
   }
 

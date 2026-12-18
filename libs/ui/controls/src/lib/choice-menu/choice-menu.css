@@ -132,7 +132,8 @@
     gap: var(--sys-space-compact);
   }
 
-  .ui-choice-menu__check-space {
+  .ui-choice-menu__check-space,
+  .ui-choice-menu__glyph-space {
     visibility: hidden;
   }
 

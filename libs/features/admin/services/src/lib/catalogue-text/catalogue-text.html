@@ -53,18 +53,31 @@
 <!-- THE WORDS IN THE LANGUAGE THE SHEET SPEAKS: the fields themselves, with
      nothing to pick above them. -->
 @for (field of shown(); track field.id; let first = $first) {
-<ng-container
-  *ngTemplateOutlet="
-    fieldIn;
-    context: {
-      $implicit: field,
-      locale: main(),
-      focus: autofocus() && first,
-      stem: testIdPrefix(),
-    }
-  "
-/>
-}
+<ng-template #ownField>
+  <ng-container
+    *ngTemplateOutlet="
+      fieldIn;
+      context: {
+        $implicit: field,
+        locale: main(),
+        focus: autofocus() && first,
+        stem: testIdPrefix(),
+      }
+    "
+  />
+</ng-template>
+@if (first && leading(); as lead) {
+<!-- THE FIRST FIELD'S LEADING EDGE: what the sheet stands there, on the
+     field's own line (its caption runs over the field alone). -->
+<div class="lib-catalogue-sheet__lead">
+  <span class="lib-catalogue-sheet__lead-accessory"
+    ><ng-container *ngTemplateOutlet="lead"
+  /></span>
+  <ng-container *ngTemplateOutlet="ownField" />
+</div>
+} @else {
+<ng-container *ngTemplateOutlet="ownField" />
+} }
 
 <!-- AN OPTIONAL FIELD WAITS BEHIND ITS ADD ROW (owner, 2026-12-18: «+ Add
      description» … «should appear for all languages»; then: it follows the

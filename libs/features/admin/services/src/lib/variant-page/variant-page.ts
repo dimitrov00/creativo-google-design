@@ -2,6 +2,9 @@ import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
+  Injector,
+  afterNextRender,
   computed,
   inject,
   input,
@@ -32,11 +35,16 @@ import {
   translateCodedError,
   wordServerRefusal,
 } from '@creativo/infrastructure/i18n';
+import { UiButton } from '@creativo/ui/button';
+import { UiChoiceTiles } from '@creativo/ui/controls';
+import { UiLabel } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {
   UiAlert,
   UiListGroup,
   UiListRow,
+  UiMenu,
+  UiMenuTrigger,
   UiNotice,
   UiSectionFooter,
   UiSheetHeadline,
@@ -58,6 +66,12 @@ import type {
   CatalogueTextField,
   CatalogueTextTyped,
 } from '../catalogue-text/catalogue-text.vm';
+import {
+  NO_VARIANT_ICON,
+  pickedVariantIcon,
+  variantIconTile,
+  variantIconTiles,
+} from './variant-icon.presenter';
 
 /** The removal question's answers — the field `id` of its actions. */
 const RemoveAnswer = {
@@ -70,8 +84,11 @@ const RemoveAnswer = {
  * inside the service sheet (owner, 2026-12-18: «adding a variant also should
  * be in a page in the sheet … like it is in appointment details sheet for
  * adding service»): its name one language at a time, its translations a
- * page further in; then its terms — the SAME price, time and chair fold as
- * the service's (`lib-catalogue-terms`), in the service's currency.
+ * page further in; its icon or none, a tile beside the name that opens a
+ * grid of icons, the way Microsoft Calendar gives an event one (owner,
+ * 2026-12-18); then its terms — the
+ * SAME price, time and chair fold as the service's (`lib-catalogue-terms`),
+ * in the service's currency.
  *
  * The sheet draws the page's way back in its bar and its one act in its
  * dock: `save()` writes the variant on its own (ADD_VARIANT /
@@ -88,10 +105,15 @@ const RemoveAnswer = {
     NgTemplateOutlet,
     TranslocoDirective,
     UiAlert,
+    UiButton,
+    UiChoiceTiles,
     UiControlSizeDirective,
     UiHeaderProminenceDirective,
     UiListGroup,
+    UiLabel,
     UiListRow,
+    UiMenu,
+    UiMenuTrigger,
     UiNotice,
     UiSectionFooter,
     UiSheetHeadline,
@@ -134,8 +156,13 @@ export class VariantPage {
   protected readonly owedRefused = signal(false);
   /** The words' component: its translations' page, pushed further in. */
   protected readonly text = viewChild(CatalogueText);
+  /** The icon tile, which the keyboard returns to once a pick closes the grid. */
+  private readonly iconTrigger = viewChild('iconTrigger', { read: ElementRef });
+  private readonly injector = inject(Injector);
   /** The name's translations are pushed, in place of this page. */
   readonly translating = signal(false);
+  /** The grid of icons hangs from the tile. */
+  protected readonly iconMenu = signal(false);
 
   /** The variant as stored; `null` for a new one. */
   protected readonly variant = computed(() => {
@@ -175,6 +202,19 @@ export class VariantPage {
       },
     ],
   );
+  /** The grid of icons: «Без икона», then the set, each its glyph and word. */
+  protected readonly iconTiles = computed(() =>
+    variantIconTiles((key) => this.translate(key)),
+  );
+  /** The tile beside the name: the icon's glyph, or the plus, and its name. */
+  protected readonly iconTile = computed(() =>
+    variantIconTile(this.draft().variantIcon, (key) => this.translate(key)),
+  );
+  /** The tile the grid reads chosen: the draft's icon, or «Без икона». */
+  protected readonly iconChoice = computed(
+    () => this.draft().variantIcon ?? NO_VARIANT_ICON,
+  );
+
   /** The languages a save would still be refused for. */
   protected readonly owed = computed(() =>
     LocalizedText.owedLocales(this.wordFields()),
@@ -239,6 +279,39 @@ export class VariantPage {
       ...draft,
       variantName: LocalizedText.with(draft.variantName, locale, text),
     }));
+  }
+
+  /**
+   * An icon chosen, or «Без икона» — by a press, or by the arrow keys,
+   * which move the choice through the grid as through any radio group.
+   */
+  protected pickIcon(id: string): void {
+    this.draft.update((draft) => ({
+      ...draft,
+      variantIcon: pickedVariantIcon(id),
+    }));
+  }
+
+  /**
+   * A tile PRESSED (a pointer, or Return or Space on it) closes the grid on
+   * its choice, and the keyboard returns to the tile beside the name once
+   * the grid is gone (the date pill's way: a tile is no menu item, so the
+   * menu does not hand it back itself). The arrows only move the choice,
+   * and the grid stays up for the next.
+   */
+  protected closeIconsOnPress(event: Event): void {
+    const pressed =
+      event.target instanceof Element &&
+      event.target.closest('[role="radio"]') !== null;
+    if (!pressed) return;
+    this.iconMenu.set(false);
+    afterNextRender(
+      () =>
+        (this.iconTrigger()?.nativeElement as HTMLElement | undefined)?.focus({
+          preventScroll: true,
+        }),
+      { injector: this.injector },
+    );
   }
 
   protected setPrice(cents: number): void {

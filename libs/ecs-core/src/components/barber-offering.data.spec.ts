@@ -10,11 +10,13 @@ const LONG = ServiceVariantId.of('long');
 const VARIANTS: readonly ServiceVariant[] = [
   {
     variantId: SHORT,
+    variantIcon: null,
     name: { bg: 'Къса', en: 'Short' },
     ...termsFixture(1500, 45),
   },
   {
     variantId: LONG,
+    variantIcon: null,
     name: { bg: 'Дълга', en: 'Long' },
     ...termsFixture(1500, 45),
   },

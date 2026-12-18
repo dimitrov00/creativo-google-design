@@ -10,6 +10,7 @@ import {
   ServiceStatus,
   StoredObjectFacts,
   ServiceAddOn,
+  VariantIcon,
 } from '@core/components';
 import {
   BarberId,
@@ -527,6 +528,7 @@ describe('editCatalog', () => {
         variants: [
           {
             variantId: LONG,
+            variantIcon: null,
             name: { en: 'Long', bg: 'Дълга' },
             ...termsFixture(3400, 45),
           },
@@ -554,12 +556,14 @@ describe('editCatalog', () => {
             serviceId: CUT,
             variantId: LONG,
             variantName: { en: 'Long hair', bg: 'Дълга коса' },
+            variantIcon: VariantIcon.Length,
             ...termsFixture(3500, 45),
           },
           op('op-reprice'),
         ),
       ),
     );
+    expect(stored().variants[0]?.variantIcon).toBe(VariantIcon.Length);
     // The booking page: nobody named → the variant's own; Ivan → his own.
     expect(OfferingPriceSystem.price(stored(), null, LONG).amountCents).toBe(
       3500,
@@ -572,6 +576,7 @@ describe('editCatalog', () => {
       catalogEdit: CatalogEdit.AddVariant,
       serviceId: CUT,
       variantName: { en: 'Medium', bg: 'Средна' },
+      variantIcon: null,
       ...termsFixture(3100, 40),
     };
     unwrapOk(await run(call(medium, op('op-medium'))));

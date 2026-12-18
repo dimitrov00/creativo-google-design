@@ -31,11 +31,13 @@ function withMatrix() {
     variants: [
       {
         variantId: short,
+        variantIcon: null,
         name: textFixture('Short hair', 'Къса коса'),
         ...terms(1500, 30),
       },
       {
         variantId: long,
+        variantIcon: null,
         name: textFixture('Long hair', 'Дълга коса'),
         ...terms(1500, 30),
       },
@@ -80,6 +82,7 @@ describe('the service terms matrix', () => {
     const matrix = withMatrix();
     const longOwn = {
       variantId: long,
+      variantIcon: null,
       name: textFixture('Long hair', 'Дълга коса'),
       ...terms(2000, 55),
     };

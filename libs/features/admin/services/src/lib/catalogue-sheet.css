@@ -49,6 +49,36 @@
   min-inline-size: 0;
 }
 
+/* A FIELD WITH SOMETHING AT ITS LEADING EDGE (a variant's icon beside
+   its name): the two on the field's line, the caption over the field
+   alone, the field taking the rest of the row. */
+.lib-catalogue-sheet__lead {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--sys-space-compact);
+}
+
+.lib-catalogue-sheet__lead > .lib-catalogue-sheet__field {
+  flex: 1;
+}
+
+.lib-catalogue-sheet__lead-accessory {
+  display: flex;
+  flex: none;
+}
+
+/* THE GRID OF ICONS hangs at the width four square tiles take (the
+   tile rung each, their three gaps, the surface's inset and its 1px
+   rim), through the menu's knob for content that states its own width
+   (a month grid's). */
+.lib-variant-page__icon {
+  display: flex;
+  --ui-menu-min-width: calc(
+    4 * var(--control-size-tile) + 3 * var(--sys-space-compact) + 2 *
+      var(--sys-space-tight) + 2px
+  );
+}
+
 /* THE COVER as its card draws it — square, at a size the sheet can hold
    beside the form (the booking grid's tile, not the sheet's width). */
 .lib-catalogue-sheet__cover {

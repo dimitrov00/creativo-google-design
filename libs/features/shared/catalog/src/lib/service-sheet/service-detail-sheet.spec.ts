@@ -26,6 +26,7 @@ import {
   CompositionKind,
   ServiceComposition,
   ServicePhotoLifecycle,
+  VariantIcon,
 } from '@core/components';
 import type { Service } from '@core/entities';
 import { RepositoryError } from '@core/errors';
@@ -50,11 +51,7 @@ import {
   termsFixture,
   performersOf,
 } from '@core/testing';
-import {
-  type BarberVm,
-  type ServiceVm,
-  VariantIcon,
-} from '../content/catalog.vm';
+import type { BarberVm, ServiceVm } from '../content/catalog.vm';
 
 const bg: Translation = {
   landing: {
@@ -549,7 +546,7 @@ class EveryModuleHost {
       {
         id: ServiceVariantId.of('long'),
         name: { en: 'Long hair', bg: 'Дълга коса' },
-        icon: VariantIcon.Length,
+        variantIcon: VariantIcon.Length,
       },
     ],
   });

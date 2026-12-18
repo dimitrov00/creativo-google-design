@@ -1,6 +1,9 @@
 import type { ServiceVariant } from '@core/components';
 import type { Locale } from '@core/primitives';
-import { formatServiceMeta } from '@creativo/features/shared/catalog';
+import {
+  VARIANT_ICON_GLYPHS,
+  formatServiceMeta,
+} from '@creativo/features/shared/catalog';
 import { formatCents, formatMinutesRange } from '@creativo/ui/wall-clock';
 import type { VariantRowVm } from './service-variants.vm';
 
@@ -15,8 +18,8 @@ export type VariantRowsInput = {
 };
 
 /**
- * The variant list, worded (Law 10): each variant as its name and its OWN
- * terms, in the catalogue line's shape (`formatServiceMeta`). Those are
+ * The variant list, worded (Law 10): each variant as its icon's glyph (or
+ * none), its name and its OWN terms, in the catalogue line's shape (`formatServiceMeta`). Those are
  * the terms a booking with no barber who performs the service is quoted
  * (`OfferingPriceSystem.termsFor`); a barber's own price for a variant is
  * the team page's, not this list's.
@@ -26,6 +29,10 @@ export function variantRowsVm(
 ): readonly VariantRowVm[] {
   return input.variants.map((variant) => ({
     variantId: variant.variantId,
+    glyph:
+      variant.variantIcon === null
+        ? null
+        : VARIANT_ICON_GLYPHS[variant.variantIcon],
     name: variant.name[input.locale],
     terms: formatServiceMeta({
       duration: formatMinutesRange(

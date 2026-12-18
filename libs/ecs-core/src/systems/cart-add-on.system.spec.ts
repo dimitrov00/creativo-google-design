@@ -67,11 +67,13 @@ const MASSAGE = serviceFixture({
     {
       variantId: ServiceVariantId.of('short'),
       name: { bg: 'Кратък', en: 'Short' },
+      variantIcon: null,
       ...termsFixture(1000, 10),
     },
     {
       variantId: ServiceVariantId.of('long'),
       name: { bg: 'Дълъг', en: 'Long' },
+      variantIcon: null,
       ...termsFixture(1500, 20),
     },
   ],

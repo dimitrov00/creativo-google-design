@@ -125,6 +125,13 @@ export class CatalogueText {
   readonly readonly = input(false);
   /** The first field takes the focus as the sheet opens. */
   readonly autofocus = input(false);
+  /**
+   * What stands at the first field's leading edge, in the sheet's own
+   * language — a variant's icon beside its name, as Microsoft Calendar
+   * stands an event's beside its title. Lined up with the field, not its
+   * caption; the translations' page draws the fields without it.
+   */
+  readonly leading = input<TemplateRef<unknown> | null>(null);
   /** A field typed in a language. */
   readonly typed = output<CatalogueTextTyped>();
 

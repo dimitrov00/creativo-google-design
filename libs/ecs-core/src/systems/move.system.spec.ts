@@ -369,6 +369,7 @@ function offered(
     locationIds: locationIds.map(LocationId.of),
     variants: variants.map((variant) => ({
       variantId: ServiceVariantId.of(variant),
+      variantIcon: null,
       name: { bg: variant, en: variant },
       ...FIXTURE_TERMS,
     })),

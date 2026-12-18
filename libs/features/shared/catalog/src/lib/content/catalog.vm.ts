@@ -1,4 +1,8 @@
-import type { CompositionKind, LocalizedText } from '@core/components';
+import type {
+  CompositionKind,
+  LocalizedText,
+  VariantIcon,
+} from '@core/components';
 import type {
   BarberId,
   Currency,
@@ -8,6 +12,7 @@ import type {
   ServiceVariantId,
 } from '@core/primitives';
 import type { CardPrice, OfferingRange } from '@core/systems';
+import type { UiIconName } from '@creativo/ui/icons';
 
 /**
  * The catalog view models every surface renders — landing shelf, onboarding
@@ -72,20 +77,28 @@ export interface ServiceOfferingVm {
 }
 
 /**
- * The mark a variant wears — a rendering choice, never catalogue data
- * (internal: the detail sheet maps it to a registry key, nothing prints the
- * value).
+ * The glyph each variant icon draws — the catalogue stores the tag
+ * (`ServiceVariant.variantIcon`), the design system draws it. One table for
+ * every surface that shows a variant: the editor's list and its picker, the
+ * booking page's variant menu, the service's detail sheet. Exhaustive over
+ * the tag, so a new icon fails to compile until it has a registry key.
  */
-export const VariantIcon = {
-  Length: 'LENGTH',
-  Skin: 'SKIN',
-} as const;
-export type VariantIcon = (typeof VariantIcon)[keyof typeof VariantIcon];
+export const VARIANT_ICON_GLYPHS: Readonly<Record<VariantIcon, UiIconName>> = {
+  LENGTH: 'service.variant.length',
+  CURLY_HAIR: 'service.variant.curlyHair',
+  CLIPPER: 'service.variant.clipper',
+  SCISSORS: 'service.variant.scissors',
+  COLOUR: 'service.variant.colour',
+  WASH: 'service.variant.wash',
+  BLOW_DRY: 'service.variant.blowDry',
+  CARE: 'service.variant.care',
+};
 
 export interface ServiceVariantVm {
   readonly id: ServiceVariantId;
   readonly name: LocalizedText;
-  readonly icon: VariantIcon;
+  /** Its icon, or `null` for none — the catalogue's own tag. */
+  readonly variantIcon: VariantIcon | null;
 }
 
 /**

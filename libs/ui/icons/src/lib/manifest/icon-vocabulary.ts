@@ -550,10 +550,28 @@ export const UI_ICON_REGISTRY = {
   'service.duration': 'schedule',
   /** Variant-count meta on service tiles. */
   'service.variants': 'tune',
-  /** Per-variant marks on the options chips — a hair-length choice reads
-   *  as a measure, a skin/fade choice as the face it's cut against. */
+  /**
+   * A SERVICE VARIANT'S OWN ICON, chosen in the catalogue editor or none at
+   * all, the way Microsoft Calendar lets an event wear an icon (owner,
+   * 2026-12-18): one intent per `VariantIcon` tag, mapped in
+   * `VARIANT_ICON_GLYPHS` (`features/shared/catalog`). Drawn where a variant
+   * is listed or chosen — the editor's variant rows and picker, the booking
+   * page's variant menu, the service's option capsules. The length is a
+   * ruler, one for short and long alike (owner, 2026-12-18: «a ruler for the
+   * size, not a face»). Material carries no beard, razor or clipper: curly
+   * hair is told by the face's own hair (`face_2`), the clipper by the
+   * buzz cut's (`face_5`), the rest by the tool or the care.
+   */
   'service.variant.length': 'straighten',
-  'service.variant.skin': 'face',
+  'service.variant.curlyHair': 'face_2',
+  'service.variant.clipper': 'face_5',
+  /** Scissors — `service.placeholder`'s glyph, a variant's own intent. */
+  'service.variant.scissors': 'content_cut',
+  'service.variant.colour': 'palette',
+  'service.variant.wash': 'water_drop',
+  'service.variant.blowDry': 'air',
+  /** Care — the spa medal's leaves, a variant's own intent. */
+  'service.variant.care': 'spa',
   /** Quiet details affordance on selectable service cards (onboarding). */
   'service.details': 'info',
 
