@@ -310,7 +310,8 @@
     },
     "ui": {
       "close": "Close",
-      "confirm": "Done"
+      "confirm": "Done",
+      "dismiss": "Dismiss"
     }
   },
   "auth": {

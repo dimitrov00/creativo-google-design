@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { Component, signal } from '@angular/core';
+import { Component, type Provider, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
+import { UI_DEFAULT_WORDS, provideUiWords } from '@creativo/ui/environment';
 import { UiNotice, type UiNoticeAnnounce, type UiNoticeTone } from './notice';
 
 const css = readFileSync(resolve(__dirname, 'notice.css'), 'utf8');
@@ -14,8 +15,10 @@ const css = readFileSync(resolve(__dirname, 'notice.css'), 'utf8');
       [uiTone]="tone()"
       [uiIcon]="icon()"
       [uiAnnounce]="announce()"
+      [uiDismissible]="dismissible()"
       uiLabel="Закачена бележка"
       data-testid="notice"
+      (uiDismiss)="dismissals = dismissals + 1"
     >
       @if (titled()) {
         <h3 uiNoticeTitle tabindex="-1" [attr.id]="titleId()">
@@ -38,12 +41,15 @@ class Host {
   readonly titled = signal(true);
   readonly titleId = signal<string | null>(null);
   readonly retry = signal(false);
+  readonly dismissible = signal(false);
   retries = 0;
+  dismissals = 0;
 }
 
-function render() {
+function render(providers: Provider[] = []) {
   TestBed.configureTestingModule({
     imports: [Host],
+    providers,
     errorOnUnknownElements: true,
     errorOnUnknownProperties: true,
   });
@@ -150,6 +156,53 @@ describe('UiNotice', () => {
     expect(fixture.componentInstance.retries).toBe(1);
   });
 
+  it('draws no ✕ unless its caller asks for one', () => {
+    const { notice } = render();
+    expect(notice.querySelector('.ui-notice__dismiss')).toBeNull();
+  });
+
+  // ≙ a TipView's close button: the notice says it was dismissed, and its
+  // caller decides — the notice never hides itself.
+  it('draws a quiet ✕ when dismissible, says so when pressed, and stays', () => {
+    const { fixture, notice } = render();
+    fixture.componentInstance.dismissible.set(true);
+    fixture.detectChanges();
+    const dismiss = notice.querySelector(
+      ':scope > .ui-notice__dismiss',
+    ) as HTMLButtonElement;
+    expect(dismiss.tagName).toBe('BUTTON');
+    expect(dismiss.type).toBe('button');
+    // The plain small button (36 shown, 44 answered), the close role's
+    // own, its glyph alone and its name the design system's word.
+    expect(dismiss.dataset).toMatchObject({
+      buttonStyle: 'plain',
+      controlSize: 'small',
+      role: 'close',
+    });
+    expect(dismiss.hasAttribute('data-icon-only')).toBe(true);
+    expect(dismiss.querySelector('ui-icon')?.getAttribute('data-name')).toBe(
+      'role.close',
+    );
+    expect(dismiss.textContent?.trim()).toBe(UI_DEFAULT_WORDS.dismiss);
+    // The notice's own control comes after its content, trailing.
+    expect(notice.lastElementChild).toBe(dismiss);
+
+    dismiss.click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.dismissals).toBe(1);
+    expect(notice.isConnected).toBe(true);
+    expect(notice.querySelector('.ui-notice__dismiss')).toBe(dismiss);
+  });
+
+  it('names its ✕ in the app’s words', () => {
+    const { fixture, notice } = render([provideUiWords({ dismiss: 'Скрий' })]);
+    fixture.componentInstance.dismissible.set(true);
+    fixture.detectChanges();
+    expect(
+      notice.querySelector('.ui-notice__dismiss')?.textContent?.trim(),
+    ).toBe('Скрий');
+  });
+
   it('stamps every tone', () => {
     const { fixture, notice } = render();
     for (const tone of [
@@ -195,6 +248,22 @@ describe('UiNotice', () => {
     expect(own).toMatch(/background:\s*var\(--ui-notice-ground\)/);
     // The knob is read, never set: a caller's value reaches the notice.
     expect(css).not.toMatch(/--ui-notice-fill\s*:/);
+  });
+
+  it('centres its ✕ on the title’s line at the trailing corner, in the description’s ink, and never grows the notice', () => {
+    const dismiss = /\.ui-notice__dismiss\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
+    // Centred on the title's line (the leading glyph's, medium) …
+    expect(dismiss).toMatch(
+      /margin-block:\s*calc\(\s*\(var\(--ui-icon-medium\) - var\(--control-size-small\)\) \/ 2\s*\)/,
+    );
+    // … its own small glyph's ink on the padding's edge.
+    expect(dismiss).toMatch(
+      /margin-inline-end:\s*calc\(\s*\(var\(--ui-icon-small\) - var\(--control-size-small\)\) \/ 2\s*\)/,
+    );
+    // The button's documented ink knob, set to the facts' own ink.
+    expect(dismiss).toMatch(
+      /--ui-button-ink:\s*color-mix\(\s*in srgb,\s*var\(--sys-color-foreground\) 72%,\s*var\(--ui-notice-ground\)\s*\)/,
+    );
   });
 
   it('stands in no context: SwiftUI has no notice, so no place restyles it', () => {

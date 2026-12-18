@@ -59,12 +59,14 @@ export const appConfig: ApplicationConfig = {
     // is drawn, so a sample never shows in one language and then the other.
     provideAppInitializer(() => inject(SampleLanguage).start()),
     // The design system's own words (a bare close or confirm button's
-    // name), in the samples' language, as an app hands over its own.
+    // name, a dismissible notice's ✕), in the samples' language, as an app
+    // hands over its own.
     provideUiWords(() => {
       const language = inject(SampleLanguage);
       return computed(() => ({
         close: language.say('Затвори', 'Close'),
         confirm: language.say('Готово', 'Done'),
+        dismiss: language.say('Скрий', 'Dismiss'),
       }));
     }),
     provideServiceWorker('ngsw-worker.js', {

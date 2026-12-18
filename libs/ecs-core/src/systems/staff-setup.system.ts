@@ -4,10 +4,18 @@ import {
   StaffSetupItem,
 } from '@core/components';
 import type { Barber, BarberSchedule } from '@core/entities';
+import { UtcEpochMs } from '@core/primitives';
 import {
   OfferingPriceSystem,
   type PricedService,
 } from './offering-price.system';
+
+/**
+ * How long the ✕ on the setup card puts it away on one device (account
+ * first, A5): a week of real time, then it asks again while the profile is
+ * still not done.
+ */
+const SETUP_CARD_SNOOZE_DAYS = 7;
 
 /** One setup item and whether the records show it done. */
 export type StaffSetupEntry = {
@@ -165,5 +173,29 @@ export const StaffSetupSystem = {
       if ((checklist.optional[i] as StaffSetupEntry).done) return false;
     }
     return checklist.optional.length > 0;
+  },
+
+  /**
+   * Is the setup card due on this device (account first, A5, as amended
+   * 2026-12-18)? Its ✕ puts it away for a week, as a declined invitation,
+   * never for good — the profile page's checklist stays the task's home.
+   * Due when it was never put away here (`snoozedAtUtcMs` null), and once a
+   * week of real time has passed since it was: an elapsed-time rule on a
+   * stamp (flatten-spec §2.3 T2), never a calendar day. A stamp LATER than
+   * now is a device clock that went back: the card never stays away longer
+   * than the week it promised, so it is due.
+   */
+  setupCardDue(
+    snoozedAtUtcMs: UtcEpochMs | null,
+    nowUtcMs: UtcEpochMs,
+  ): boolean {
+    if (snoozedAtUtcMs === null) return true;
+    if (UtcEpochMs.compare(snoozedAtUtcMs, nowUtcMs) > 0) return true;
+    return (
+      UtcEpochMs.compare(
+        nowUtcMs,
+        UtcEpochMs.plusDays(snoozedAtUtcMs, SETUP_CARD_SNOOZE_DAYS),
+      ) >= 0
+    );
   },
 } as const;
