@@ -19,7 +19,6 @@ import { TranslocoService } from '@jsverse/transloco';
 import { LocalizedText } from '@core/components';
 import { Locale, Tag } from '@core/primitives';
 import { loadedLanguage, localeFor } from '@creativo/infrastructure/i18n';
-import { UiButton } from '@creativo/ui/button';
 import { UiTextField } from '@creativo/ui/controls';
 import { UiIcon } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
@@ -90,7 +89,6 @@ function written(field: CatalogueTextField): boolean {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     NgTemplateOutlet,
-    UiButton,
     UiControlSizeDirective,
     UiForegroundStyleDirective,
     UiHeaderProminenceDirective,
