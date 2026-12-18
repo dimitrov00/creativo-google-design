@@ -1,0 +1,93 @@
+<ng-container *transloco="let t">
+  <cr-site-header [uiOverHero]="false" />
+
+  <ui-stack
+    uiSpacing="comfortable"
+    uiFrame
+    [uiFrameMaxWidth]="'var(--sys-container-content)'"
+    uiPaddingHorizontal="regular"
+    class="profile-hub"
+  >
+    <h1 uiVisuallyHidden>{{ t('tabs.profile') }}</h1>
+
+    <!-- App preferences (language & theme) -->
+    <lib-profile-menu [menuSection]="ProfileMenuSection.Preferences" />
+
+    <!-- Centered Apple Account / Revolut identity hero: tapping opens the
+         nested Personal Information sub-page (`/account/profile/personal`). -->
+    <a
+      routerLink="/account/profile/personal"
+      uiInteractive
+      uiRadius="prominent"
+      class="profile-hub__identity"
+      data-testid="profile-identity-row"
+    >
+      <ui-stack uiSpacing="regular" uiAlignment="center">
+        <ui-avatar
+          uiDisplaySize="extraLarge"
+          [uiSrc]="identity.avatarUrl()"
+          [uiName]="identity.displayName()"
+          data-testid="profile-identity-avatar"
+        />
+        <ui-stack uiSpacing="tight" uiAlignment="center">
+          @if (identityTitle(); as title) {
+          <p uiText uiFont="title3" data-testid="profile-identity-name">
+            {{ title }}
+          </p>
+          } @if (identitySubtitle(); as subtitle) {
+          <p
+            uiText
+            uiFont="footnote"
+            uiForegroundStyle="secondary"
+            data-testid="profile-identity-subtitle"
+          >
+            {{ subtitle }}
+          </p>
+          }
+          <span class="profile-hub__identity-link">
+            <span uiText uiFont="footnote" uiForegroundStyle="secondary">
+              {{ t('account.profile.sections.personal') }}
+            </span>
+            <ui-icon
+              uiName="nav.disclosure"
+              uiImageScale="small"
+              uiForegroundStyle="tertiary"
+              aria-hidden="true"
+            />
+          </span>
+        </ui-stack>
+      </ui-stack>
+    </a>
+
+    <!-- Grouped destinations, completion notice & sign-out -->
+    <lib-profile-menu [menuSection]="ProfileMenuSection.Destinations" />
+
+    <!-- Quiet legal footer -->
+    <nav [attr.aria-label]="t('landing.footer.legal.label')">
+      <ui-stack
+        uiAxis="horizontal"
+        uiSpacing="comfortable"
+        uiAlignment="center"
+      >
+        <a
+          routerLink="/terms"
+          uiText
+          uiFont="footnote"
+          uiForegroundStyle="secondary"
+          data-testid="profile-link-terms"
+        >
+          {{ t('landing.footer.legal.terms') }}
+        </a>
+        <a
+          routerLink="/privacy"
+          uiText
+          uiFont="footnote"
+          uiForegroundStyle="secondary"
+          data-testid="profile-link-privacy"
+        >
+          {{ t('landing.footer.legal.privacy') }}
+        </a>
+      </ui-stack>
+    </nav>
+  </ui-stack>
+</ng-container>

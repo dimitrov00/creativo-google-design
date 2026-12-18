@@ -43,6 +43,7 @@ const adminRhythmLeaveGuard: CanDeactivateFn<
 export const appRoutes: Route[] = [
   {
     path: '',
+    title: 'Creativo',
     canActivate: [homeGuard],
     loadComponent: () =>
       import('@creativo/features/marketing/landing').then((m) => m.HomePage),
@@ -51,11 +52,13 @@ export const appRoutes: Route[] = [
     // No route guard — v2 deliberately lets the user become authed
     // mid-flow via in-component latch logic (blueprint §1.4/§7.5).
     path: 'auth',
+    title: 'Sign in · Creativo',
     loadComponent: () =>
       import('@creativo/features/client/auth').then((m) => m.ClientAuth),
   },
   {
     path: 'onboarding',
+    title: 'New account · Creativo',
     canActivate: [anonGuard],
     loadComponent: () =>
       import('@creativo/features/client/onboarding').then(
@@ -64,6 +67,7 @@ export const appRoutes: Route[] = [
   },
   {
     path: 'book',
+    title: 'Book · Creativo',
     loadComponent: () =>
       import('@creativo/features/client/booking').then((m) => m.ClientBooking),
   },
@@ -109,6 +113,7 @@ export const appRoutes: Route[] = [
   },
   {
     path: 'account',
+    title: 'Home · Creativo',
     canActivate: [activeGuard],
     data: { tab: AppTab.Home },
     loadComponent: () =>
@@ -116,6 +121,7 @@ export const appRoutes: Route[] = [
   },
   {
     path: 'account/appointments',
+    title: 'Visits · Creativo',
     canActivate: [activeGuard],
     data: { tab: AppTab.Visits },
     loadComponent: () =>
@@ -124,9 +130,28 @@ export const appRoutes: Route[] = [
       ),
   },
   {
+    path: 'account/loyalty',
+    title: 'Loyalty · Creativo',
+    canActivate: [activeGuard],
+    data: { tab: AppTab.Profile },
+    loadComponent: () =>
+      import('@creativo/features/client/account').then((m) => m.ClientLoyalty),
+  },
+  {
+    path: 'account/achievements',
+    title: 'Achievements · Creativo',
+    canActivate: [activeGuard],
+    data: { tab: AppTab.Profile },
+    loadComponent: () =>
+      import('@creativo/features/client/account').then(
+        (m) => m.ClientAchievements,
+      ),
+  },
+  {
     // The inbox (OR-19): the menu's «Известия» row opens it, the waitlist
     // step promises it. Guarded like `/account`, whose page it hangs off.
     path: 'account/notifications',
+    title: 'Notifications · Creativo',
     canActivate: [activeGuard],
     data: { tab: AppTab.Profile },
     loadComponent: () =>
@@ -136,6 +161,15 @@ export const appRoutes: Route[] = [
   },
   {
     path: 'account/profile',
+    title: 'Profile · Creativo',
+    canActivate: [activeGuard],
+    data: { tab: AppTab.Profile },
+    loadComponent: () =>
+      import('@creativo/features/client/profile').then((m) => m.ProfileHub),
+  },
+  {
+    path: 'account/profile/personal',
+    title: 'Personal information · Creativo',
     canActivate: [activeGuard],
     data: { tab: AppTab.Profile },
     loadComponent: () =>
@@ -199,6 +233,7 @@ export const appRoutes: Route[] = [
     // the route's data), and every row still asks what this person may
     // change, as the callables do.
     path: 'staff/profile',
+    title: 'My barber page · Creativo',
     canActivate: [
       activeGuard,
       capabilityGuard(...RouteCapabilities.OwnProfile),
@@ -252,6 +287,7 @@ export const appRoutes: Route[] = [
     // whoever the owner lets manage the team or edit every barber's profile
     // or prices; `listTeam` then answers as far as the person reaches.
     path: 'admin/team',
+    title: 'Team · Creativo Admin',
     canActivate: [activeGuard, capabilityGuard(...RouteCapabilities.Team)],
     loadComponent: () =>
       import('@creativo/features/admin/team').then((m) => m.AdminTeam),
@@ -261,6 +297,7 @@ export const appRoutes: Route[] = [
     // save is (`Roles.ASSIGN`: the admin, never the vendor's sysadmin); the
     // callable judges the stored account again.
     path: 'admin/team/permissions',
+    title: 'Permissions · Creativo Admin',
     canActivate: [activeGuard, rolesGuard(...Roles.ASSIGN)],
     loadComponent: () =>
       import('@creativo/features/admin/team/permissions').then(
@@ -271,6 +308,7 @@ export const appRoutes: Route[] = [
     // One level's page; `:level` is the level's own word (`barber`,
     // `receptionist`, `content_manager`), bound to the page as an input.
     path: 'admin/team/permissions/:level',
+    title: 'Permissions · Creativo Admin',
     canActivate: [activeGuard, rolesGuard(...Roles.ASSIGN)],
     loadComponent: () =>
       import('@creativo/features/admin/team/permissions').then(
@@ -283,6 +321,7 @@ export const appRoutes: Route[] = [
     // each may change on the page is asked row by row, and the callables
     // judge the stored account again.
     path: 'admin/team/member/:barberId',
+    title: 'Team · Creativo Admin',
     canActivate: [activeGuard, capabilityGuard(...RouteCapabilities.Team)],
     loadComponent: () =>
       import('@creativo/features/admin/team/member').then(
@@ -296,6 +335,7 @@ export const appRoutes: Route[] = [
     // answered accounts to finds one here, and `setRoles` judges every
     // change.
     path: 'admin/team/account/:userId',
+    title: 'Team · Creativo Admin',
     canActivate: [activeGuard, capabilityGuard(...RouteCapabilities.Team)],
     loadComponent: () =>
       import('@creativo/features/admin/team/account').then(
@@ -318,6 +358,7 @@ export const appRoutes: Route[] = [
     // happily serve; and the app's first `canDeactivate`: leaving with an
     // unsaved draft asks first, whichever way the admin leaves.
     path: 'admin/loyalty/rhythm',
+    title: 'Rhythm · Creativo Admin',
     canActivate: [activeGuard, rolesGuard(...Roles.ADMIN)],
     canDeactivate: [adminRhythmLeaveGuard],
     loadComponent: () =>
@@ -337,6 +378,7 @@ export const appRoutes: Route[] = [
   },
   {
     path: 'forbidden',
+    title: 'Forbidden · Creativo',
     loadComponent: () =>
       import('../forbidden.route').then((m) => m.ForbiddenPage),
   },

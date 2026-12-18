@@ -39,7 +39,7 @@
           {{ t('visits.retry') }}
         </button>
       </span>
-      } @else if (listed()) { @if (tiles().length > 0) {
+      } @else if (listed()) { @if (tiles().length > 0 || !full()) {
       <ui-grid
         role="group"
         [uiColumns]="3"
@@ -85,82 +85,96 @@
               }
             </ui-media-card>
           </button>
-          @if (orders()) {
-          <button
-            type="button"
-            uiMenuItem
-            [disabled]="index === 0"
-            [attr.data-testid]="'services-gallery-first-' + tile.photoId"
-            (click)="place(index, RowPlace.Top, count)"
-          >
-            {{ t('admin.services.gallery.first') }}
-          </button>
-          <button
-            type="button"
-            uiMenuItem
-            [disabled]="index === 0"
-            [attr.data-testid]="'services-gallery-earlier-' + tile.photoId"
-            (click)="place(index, RowPlace.Up, count)"
-          >
-            {{ t('admin.services.gallery.earlier') }}
-          </button>
-          <button
-            type="button"
-            uiMenuItem
-            [disabled]="index === count - 1"
-            [attr.data-testid]="'services-gallery-later-' + tile.photoId"
-            (click)="place(index, RowPlace.Down, count)"
-          >
-            {{ t('admin.services.gallery.later') }}
-          </button>
-          <button
-            type="button"
-            uiMenuItem
-            [disabled]="index === count - 1"
-            [attr.data-testid]="'services-gallery-last-' + tile.photoId"
-            (click)="place(index, RowPlace.Bottom, count)"
-          >
-            {{ t('admin.services.gallery.last') }}
-          </button>
-          } @if (tile.removable) {
-          <button
-            type="button"
-            uiMenuItem
-            uiMenuItemRole="destructive"
-            [attr.data-testid]="'services-gallery-remove-' + tile.photoId"
-            (click)="remove(tile.photoId)"
-          >
-            <ui-icon uiName="account.photoRemove" uiImageScale="small" />
-            {{ t('admin.services.gallery.remove') }}
-          </button>
-          }
+          <ui-list-group>
+            @if (orders()) {
+            <button
+              type="button"
+              uiMenuItem
+              uiListRow
+              [uiInteractive]="true"
+              [disabled]="index === 0"
+              [attr.data-testid]="'services-gallery-first-' + tile.photoId"
+              (click)="place(index, RowPlace.Top, count)"
+            >
+              {{ t('admin.services.gallery.first') }}
+            </button>
+            <button
+              type="button"
+              uiMenuItem
+              uiListRow
+              [uiInteractive]="true"
+              [disabled]="index === 0"
+              [attr.data-testid]="'services-gallery-earlier-' + tile.photoId"
+              (click)="place(index, RowPlace.Up, count)"
+            >
+              {{ t('admin.services.gallery.earlier') }}
+            </button>
+            <button
+              type="button"
+              uiMenuItem
+              uiListRow
+              [uiInteractive]="true"
+              [disabled]="index === count - 1"
+              [attr.data-testid]="'services-gallery-later-' + tile.photoId"
+              (click)="place(index, RowPlace.Down, count)"
+            >
+              {{ t('admin.services.gallery.later') }}
+            </button>
+            <button
+              type="button"
+              uiMenuItem
+              uiListRow
+              [uiInteractive]="true"
+              [disabled]="index === count - 1"
+              [attr.data-testid]="'services-gallery-last-' + tile.photoId"
+              (click)="place(index, RowPlace.Bottom, count)"
+            >
+              {{ t('admin.services.gallery.last') }}
+            </button>
+            } @if (tile.removable) {
+            <button
+              type="button"
+              uiMenuItem
+              uiListRow
+              [uiInteractive]="true"
+              uiRole="destructive"
+              uiMenuItemRole="destructive"
+              [attr.data-testid]="'services-gallery-remove-' + tile.photoId"
+              (click)="remove(tile.photoId)"
+            >
+              <ui-icon uiLeading uiName="account.photoRemove" />
+              {{ t('admin.services.gallery.remove') }}
+            </button>
+            }
+          </ui-list-group>
         </ui-menu>
+        } @if (!full()) {
+        <!-- Add-photo tile in the gallery grid: matches the 1:1 photo tiles
+             with a centered + glyph and hidden file input. -->
+        <label
+          uiInteractive
+          uiRadius="regular"
+          class="lib-catalogue-sheet__add-tile"
+          [title]="t('admin.services.gallery.add')"
+          data-testid="services-gallery-add"
+        >
+          <input
+            type="file"
+            accept="image/*"
+            multiple
+            data-testid="services-gallery-input"
+            [disabled]="busy()"
+            (change)="pick($event)"
+          />
+          @if (pending()) {
+          <ui-progress-view uiControlSize="small" />
+          } @else {
+          <ui-icon uiName="action.add" aria-hidden="true" />
+          }
+          <span uiVisuallyHidden>{{ t('admin.services.gallery.add') }}</span>
+        </label>
         }
       </ui-grid>
-      } @if (!full()) {
-      <!-- The picker, as the cover's: a label over the hidden input its
-           button holds — several pictures at once, sent one by one. -->
-      <span>
-        <label class="lib-catalogue-sheet__picker">
-          <span
-            uiButton
-            uiButtonStyle="plain"
-            uiControlSize="small"
-            [uiLoading]="pending()"
-            data-testid="services-gallery-add"
-          >
-            <input
-              type="file"
-              accept="image/*"
-              multiple
-              data-testid="services-gallery-input"
-              [disabled]="busy()"
-              (change)="pick($event)"
-            />
-            {{ t('admin.services.gallery.add') }}
-          </span>
-        </label>
-      </span>
       } @if (progress(); as line) {
       <p
         uiText

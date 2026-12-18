@@ -258,7 +258,7 @@
             <button
               type="button"
               uiButton
-              [uiDotBadge]="statusFilter.filtering()"
+              [uiDotBadge]="filterSummary().hasActiveFilter"
               class="staff-filter__trigger"
               data-testid="staff-filter-open"
               (click)="statusFilterOpen.set(true)"
@@ -274,8 +274,9 @@
                 />
                 } @else {
                 <ui-icon uiLabelIcon uiName="action.filter" />
-                } {{ t( statusFilter.filtering() ? 'staff.day.filterLabelOn' :
-                'staff.day.filterLabel', { who: scopeLabel() } ) }}
+                } {{ t( filterSummary().hasActiveFilter ?
+                'staff.day.filterLabelOn' : 'staff.day.filterLabel', { who:
+                filterSummary().scopeLabel } ) }}
               </ui-label>
             </button>
           </div>
@@ -378,6 +379,39 @@
          (2026-11-25); the chart button counts them. -->
     @defer (on idle) {
     <lib-staff-home />
+    } @if (filterSummary().hasActiveFilter) {
+    <!-- ACTIVE FILTERS — visible only when barbers, statuses, or blocks are
+         narrowed, so a filtered schedule is unmistakable and one tap clears it. -->
+    <div
+      class="staff-active-filters"
+      role="region"
+      [attr.aria-label]="t('staff.day.filterActiveLabel')"
+      data-testid="staff-active-filters"
+    >
+      <div class="staff-active-filters__chips">
+        @for (chip of filterSummary().chips; track chip.id) {
+        <button
+          type="button"
+          uiChip
+          [uiSelected]="true"
+          [attr.data-testid]="'staff-active-filter-' + chip.id"
+          (click)="statusFilterOpen.set(true)"
+        >
+          {{ chip.label }}
+        </button>
+        }
+      </div>
+      <button
+        type="button"
+        uiButton
+        uiButtonStyle="plain"
+        uiControlSize="small"
+        data-testid="staff-active-filters-reset"
+        (click)="resetAllFilters()"
+      >
+        {{ t('staff.day.statusFilterReset') }}
+      </button>
+    </div>
     } @if (store.zoneFailed()) {
     <!-- NO CLOCK, SO NO DAY: neither the catalogue nor the default location
          answered, and without the shop's zone there is no "today" to read
@@ -1142,43 +1176,51 @@
          glyph, its word) — never a list of rows, which is a sheet of
          commands. -->
     <ng-template #createActs let-from let-testId="testId">
-      <button
-        type="button"
-        uiMenuItem
-        [attr.data-testid]="testId + '-booking'"
-        (click)="openCreate(CreateIntent.Booking, from)"
-      >
-        <ui-icon uiName="appointment.book" />
-        {{ t('staff.day.fab.booking') }}
-      </button>
-      <!-- Blocked time is the chair's whose time it is (staff permissions
-           P8): from a slot or a free-time row, that chair's; from the ＋,
-           any chair the person may block. A colleague's is read-only. -->
-      @if (from ? gates.blocks(from.barberId) : blockChairs().length > 0) {
-      <button
-        type="button"
-        uiMenuItem
-        [attr.data-testid]="testId + '-block'"
-        (click)="openCreate(CreateIntent.Block, from)"
-      >
-        <ui-icon uiName="booking.blocked" />
-        {{ t('staff.day.fab.block') }}
-      </button>
-      }
-      <!-- A chair's weekly hours and breaks — from the ＋ alone: a slot
-           or a free-time row is a moment, not the week — and only for
-           someone who may change some chair's hours. -->
-      @if (from === undefined && hoursChairs().length > 0) {
-      <button
-        type="button"
-        uiMenuItem
-        [attr.data-testid]="testId + '-hours'"
-        (click)="createMenu.set(false); hoursOpen.set(true)"
-      >
-        <ui-icon uiName="service.duration" />
-        {{ t('staff.day.fab.hours') }}
-      </button>
-      }
+      <ui-list-group>
+        <button
+          type="button"
+          uiMenuItem
+          uiListRow
+          [uiInteractive]="true"
+          [attr.data-testid]="testId + '-booking'"
+          (click)="openCreate(CreateIntent.Booking, from)"
+        >
+          <ui-icon uiLeading uiName="appointment.book" />
+          {{ t('staff.day.fab.booking') }}
+        </button>
+        <!-- Blocked time is the chair's whose time it is (staff permissions
+             P8): from a slot or a free-time row, that chair's; from the ＋,
+             any chair the person may block. A colleague's is read-only. -->
+        @if (from ? gates.blocks(from.barberId) : blockChairs().length > 0) {
+        <button
+          type="button"
+          uiMenuItem
+          uiListRow
+          [uiInteractive]="true"
+          [attr.data-testid]="testId + '-block'"
+          (click)="openCreate(CreateIntent.Block, from)"
+        >
+          <ui-icon uiLeading uiName="booking.blocked" />
+          {{ t('staff.day.fab.block') }}
+        </button>
+        }
+        <!-- A chair's weekly hours and breaks — from the ＋ alone: a slot
+             or a free-time row is a moment, not the week — and only for
+             someone who may change some chair's hours. -->
+        @if (from === undefined && hoursChairs().length > 0) {
+        <button
+          type="button"
+          uiMenuItem
+          uiListRow
+          [uiInteractive]="true"
+          [attr.data-testid]="testId + '-hours'"
+          (click)="createMenu.set(false); hoursOpen.set(true)"
+        >
+          <ui-icon uiLeading uiName="service.duration" />
+          {{ t('staff.day.fab.hours') }}
+        </button>
+        }
+      </ui-list-group>
     </ng-template>
 
     <!-- A GRID SLOT'S MENU, drawn inside the grid's dashed draft block: the
@@ -1301,8 +1343,8 @@
   (statusFilterOpen()) {
   <lib-staff-status-filter-sheet
     [barbers]="scopeChoices()"
-    [scopeNow]="store.scope() ?? SCOPE_ALL"
-    (scopePicked)="pickScope($event)"
+    [selectedBarbersNow]="store.selectedBarbers()"
+    (selectedBarbersPicked)="pickBarbers($event)"
     (closed)="statusFilterOpen.set(false)"
   />
   } } @defer (when fieldsOpen() && isGrid(); prefetch on idle) { @if

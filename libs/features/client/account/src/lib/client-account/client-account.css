@@ -12,34 +12,77 @@
 }
 
 /* ── On a phone this is the Home tab (the tab bar) ───────────────────
-   A tab root's large title stands where its siblings' do (≙ every
-   NavigationStack root's `.navigationTitle`, drawn just under the bar row
-   even when that row is empty): the empty bar row's height plus a gutter,
-   then `spacious` above the head — the clearance «Часове» takes under its
-   bar, so switching tabs never moves the title. */
+   The shared site header stays visible with the Creativo logo inside its
+   page bar, matching other pages that have it. */
 .account-title--phone {
   display: none;
 }
 
+/* ── Action tiles (Booking hero CTA + desktop navigation tiles) ────── */
+.account-tile {
+  text-decoration: none;
+}
+
+.account-tile__row {
+  display: flex;
+  align-items: center;
+  gap: var(--sys-space-regular);
+  min-inline-size: 0;
+}
+
+.account-tile__badge {
+  --ui-icon-size: 1.375rem;
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: var(--control-size-regular);
+  block-size: var(--control-size-regular);
+  border-radius: var(--control-radius-regular);
+  corner-shape: var(--sys-corner-shape);
+  background: var(--sys-color-fill);
+}
+
+.account-tile__badge--accent {
+  background: color-mix(in srgb, var(--sys-color-accent) 14%, transparent);
+}
+
+.account-tile__copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sys-space-micro);
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.account-tile__chevron {
+  flex: none;
+}
+
 @media (max-width: 760px) {
-  cr-site-header,
   .account-title--wide,
   .account-tile--tabbed {
     display: none;
   }
 
   .account-title--phone {
-    display: block;
-    padding-block-start: var(--sys-space-spacious);
+    display: flex;
+    flex-direction: column;
   }
 
   .account-main {
-    padding-block: calc(
-        env(safe-area-inset-top) + var(--control-size-large) +
-          var(--sys-space-regular)
-      )
+    padding-block: var(--landing-header-offset)
       calc(var(--sys-space-spacious) + var(--cr-tab-bar-inset, 0px));
   }
+}
+
+/* ── Upcoming visits footer («Виж всички») ─────────────────────────── */
+.account-upcoming__foot {
+  display: flex;
+  justify-content: center;
+}
+
+.account-upcoming__all {
+  --ui-button-ink: var(--sys-color-foreground-secondary);
 }
 
 /* ── «Пак същото» ──────────────────────────────────────────────────── */
@@ -49,4 +92,47 @@
    words as its thumbs do (`regular`, the visit card's own distance). */
 .account-same-again__foot {
   margin-block-start: var(--sys-space-regular);
+}
+
+/* ── Rhythm / Streak card ──────────────────────────────────────────── */
+.account-rhythm {
+  text-decoration: none;
+}
+
+.account-rhythm__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sys-space-regular);
+}
+
+.account-rhythm__title {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sys-space-micro);
+  min-inline-size: 0;
+}
+
+.account-rhythm__figure {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sys-space-compact);
+  margin: 0;
+}
+
+.account-rhythm__count {
+  font-variant-numeric: tabular-nums;
+}
+
+.account-rhythm__chevron {
+  flex: none;
+  margin-block-start: var(--sys-space-micro);
+}
+
+.account-rhythm__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sys-space-compact);
 }

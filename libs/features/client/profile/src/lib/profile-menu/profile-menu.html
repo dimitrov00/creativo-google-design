@@ -12,38 +12,43 @@
        booking row and sign-out carry none. -->
   <ui-stack uiSpacing="regular" data-testid="profile-menu-destinations">
     @if (identity.completion(); as progress) {
-    <ui-list-group>
+    <ui-notice
+      uiIcon="account.profile"
+      [uiLabel]="t('landing.menu.completeProfile')"
+      data-testid="profile-menu-complete-profile"
+    >
+      <ui-stack uiSpacing="tight">
+        <ui-stack uiAxis="horizontal" uiAlignment="center" uiSpacing="compact">
+          <span uiText uiFont="subheadline" uiWeight="semibold"
+            >{{ t('landing.menu.completeProfile') }}</span
+          >
+          <span uiText uiFont="footnote" uiForegroundStyle="secondary"
+            >{{ progress.done }}/{{ progress.total }}</span
+          >
+        </ui-stack>
+        <ui-progress-view
+          [uiValue]="progress.done / progress.total"
+          [uiLabel]="
+            t('account.completion.progress', {
+              done: progress.done,
+              total: progress.total,
+            })
+          "
+        />
+      </ui-stack>
       <a
+        uiNoticeActions
+        uiButton
         routerLink="/onboarding"
         [queryParams]="{
           phase: OnboardingPhase.Personalize,
           step: identity.nextOpenStep(),
         }"
-        uiListRow
-        uiSize="large"
-        uiAlignment="leading"
-        uiLabelWraps
-        [uiInteractive]="true"
-        data-testid="profile-menu-complete-profile"
+        data-testid="profile-menu-complete-profile-action"
       >
-        <ui-icon uiLeading uiName="account.profile" />
-        <ui-stack uiSpacing="tight">
-          <span>{{ t('landing.menu.completeProfile') }}</span>
-          <ui-progress-view
-            [uiValue]="progress.done / progress.total"
-            [uiLabel]="
-              t('account.completion.progress', {
-                done: progress.done,
-                total: progress.total,
-              })
-            "
-          />
-        </ui-stack>
-        <span uiTrailing uiText uiFont="footnote"
-          >{{ progress.done }}/{{ progress.total }}</span
-        >
+        {{ t('onboarding.about.continue') }}
       </a>
-    </ui-list-group>
+    </ui-notice>
     } @if (rows().own.length > 0) {
     <ui-list-group>
       @for (row of rows().own; track row.id) {

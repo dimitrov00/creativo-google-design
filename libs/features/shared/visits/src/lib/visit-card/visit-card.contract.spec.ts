@@ -36,6 +36,7 @@ describe('lib-visit-card, the public API', () => {
       ['padding', 'padding'],
       ['interactive', 'interactive'],
       ['showServices', 'showServices'],
+      ['dateTile', 'dateTile'],
     ]);
   });
 

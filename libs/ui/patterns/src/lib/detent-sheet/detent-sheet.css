@@ -25,11 +25,16 @@
     border-start-end-radius: var(--control-radius-prominent);
     corner-shape: var(--sys-corner-shape);
     transform: translateY(var(--ui-detent-offset, 50%));
-    transition: transform var(--sys-motion-duration-slow)
-      var(--sys-motion-ease-emphasized);
+    transition: transform var(--sys-motion-spring-smooth);
     /* NON-modal: whatever is behind stays interactive. Only the sheet's own
        box takes pointer events — there is no scrim, by design. */
     touch-action: none;
+  }
+
+  @starting-style {
+    .ui-detent-sheet {
+      transform: translateY(100%);
+    }
   }
 
   /* A drag must track the finger 1:1. Easing a value the pointer is already

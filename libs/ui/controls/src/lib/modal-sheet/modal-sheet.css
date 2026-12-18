@@ -313,14 +313,12 @@ ui-modal-sheet {
 @supports selector(:popover-open) {
   .modal-sheet__scroll {
     transform-origin: 50% 0;
-    transition: transform var(--sys-motion-duration-deliberate)
-      var(--sys-motion-ease-standard);
+    transition: transform var(--sys-motion-spring-smooth);
   }
 
   .modal-sheet__scroll[data-covered] {
     transform: scale(0.96);
-    transition: transform var(--sys-motion-duration-slow)
-      var(--sys-motion-ease-entrance);
+    transition: transform var(--sys-motion-spring-smooth);
   }
 
   @media (prefers-reduced-motion: reduce) {

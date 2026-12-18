@@ -55,41 +55,6 @@
             (uiPicked)="pickView($event)"
           />
         </div>
-
-        <ui-spacer />
-
-        <!-- Narrowing, as a MENU rather than a second row of pills: the pills
-           already own where-you-are, and HIG puts a secondary, occasional
-           choice behind a nav-bar glyph instead of spending permanent
-           screen on it. The shared funnel — the staff card's history
-           narrows with the same one — goes to the accent while it bites,
-           because a list that is hiding things has to say so, and its name
-           says which option bites. -->
-        <lib-visit-filter
-          [perspective]="VisitPerspective.Client"
-          testIdPrefix="appointments-filter"
-          [value]="filter()"
-          (valueChange)="setFilter($event)"
-        />
-
-        <!-- The one thing this screen exists to lead to: the bar's primary
-           action, which the top bar draws filled (`borderedProminent`), at
-           its trailing edge. Filled in the shop's own ink rather than the
-           white pill this app keeps for a flow's ONE confirm: the caller's
-           `.tint` on this one item (`.appointments__add` sets the filled
-           style's two knobs), a plus on the solid accent disc, a mark. -->
-        <a
-          uiButton
-          uiPrimaryAction
-          class="appointments__add"
-          routerLink="/book"
-          [title]="t('appointments.bookCta')"
-          data-testid="appointments-book-cta"
-        >
-          <ui-label uiIcon="action.add"
-            >{{ t('appointments.bookCta') }}</ui-label
-          >
-        </a>
       </ui-stack>
 
       <!-- The calendar's weekday key, pinned under the controls — the month
@@ -338,22 +303,58 @@
          differently is the inconsistency the quiet-chrome rule exists to
          prevent. It is never idle either — with today already on screen it
          still puts the month back at the top. -->
-    <ui-page-action-bar uiAnchor="pane" class="appointments__anchor">
-      <button
-        type="button"
-        uiButton
-        data-testid="appointments-scroll-today"
-        [title]="t('appointments.calendar.today')"
-        (click)="scrollToToday(true)"
-      >
-        <ui-label uiLabelStyle="iconOnly"
-          ><ui-icon uiLabelIcon uiName="calendar.today" />{{
-          t('appointments.calendar.today') }}</ui-label
-        >
-      </button>
-    </ui-page-action-bar>
     } } }
   </ui-stack>
+
+  <!-- Free space pushes the sticky bottom bar to the viewport floor on short
+       lists (matching Staff Schedule's `.staff-day` + `<ui-spacer />`). -->
+  @if (view() === AppointmentsView.List) {
+  <ui-spacer />
+  }
+
+  <!-- Unified bottom floating action bar (matching Staff Schedule, Services,
+       Programs, and Team): Filter leading (+ «Today» in calendar mode),
+       primary ＋ trailing. -->
+  <ui-page-action-bar
+    [uiAnchor]="view() === AppointmentsView.Calendar ? 'pane' : 'page'"
+    class="appointments__anchor"
+  >
+    <lib-visit-filter
+      alignment="leading"
+      buttonStyle="automatic"
+      [perspective]="VisitPerspective.Client"
+      testIdPrefix="appointments-filter"
+      [value]="filter()"
+      (valueChange)="setFilter($event)"
+    />
+    @if (view() === AppointmentsView.Calendar && store.upcoming().loadState ===
+    LoadState.Ready) {
+    <button
+      type="button"
+      uiButton
+      data-testid="appointments-scroll-today"
+      [title]="t('appointments.calendar.today')"
+      (click)="scrollToToday(true)"
+    >
+      <ui-label uiLabelStyle="iconOnly"
+        ><ui-icon uiLabelIcon uiName="calendar.today" />{{
+        t('appointments.calendar.today') }}</ui-label
+      >
+    </button>
+    }
+    <a
+      uiButton
+      uiPrimaryAction
+      routerLink="/book"
+      [title]="t('appointments.bookCta')"
+      data-testid="appointments-book-cta"
+    >
+      <ui-label uiLabelStyle="iconOnly"
+        ><ui-icon uiLabelIcon uiName="action.add" />{{ t('appointments.bookCta')
+        }}</ui-label
+      >
+    </a>
+  </ui-page-action-bar>
 
   <!-- ── The visit ─────────────────────────────────────────────────────
        What a row opens: the facts, then the one thing there is to DO about

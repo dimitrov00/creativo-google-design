@@ -216,27 +216,37 @@
               >
                 {{ t('admin.services.service.coverChange') }}
               </button>
-              <label uiMenuItem data-testid="services-cover-replace">
-                <input
-                  type="file"
-                  accept="image/*"
-                  data-testid="services-cover-input"
-                  [disabled]="busy()"
-                  (change)="pickCover($event)"
-                />
-                <ui-icon uiName="account.photo" uiImageScale="small" />
-                {{ t('admin.services.service.coverChoose') }}
-              </label>
-              <button
-                uiMenuItem
-                uiMenuItemRole="destructive"
-                type="button"
-                data-testid="services-cover-remove"
-                (click)="removeCover()"
-              >
-                <ui-icon uiName="account.photoRemove" uiImageScale="small" />
-                {{ t('admin.services.service.coverRemove') }}
-              </button>
+              <ui-list-group>
+                <label
+                  uiMenuItem
+                  uiListRow
+                  [uiInteractive]="true"
+                  data-testid="services-cover-replace"
+                >
+                  <input
+                    type="file"
+                    accept="image/*"
+                    data-testid="services-cover-input"
+                    [disabled]="busy()"
+                    (change)="pickCover($event)"
+                  />
+                  <ui-icon uiLeading uiName="account.photo" />
+                  {{ t('admin.services.service.coverChoose') }}
+                </label>
+                <button
+                  uiMenuItem
+                  uiListRow
+                  [uiInteractive]="true"
+                  uiRole="destructive"
+                  uiMenuItemRole="destructive"
+                  type="button"
+                  data-testid="services-cover-remove"
+                  (click)="removeCover()"
+                >
+                  <ui-icon uiLeading uiName="account.photoRemove" />
+                  {{ t('admin.services.service.coverRemove') }}
+                </button>
+              </ui-list-group>
             </ui-menu>
             } @else {
             <label class="lib-catalogue-sheet__picker">
@@ -583,35 +593,43 @@
             t('admin.services.launch.more') }}</ui-label
           >
         </button>
-        @if (launchNotice() === null) {
-        <button
-          uiMenuItem
-          type="button"
-          [disabled]="addOnUnsaved()"
-          data-testid="services-service-save-draft"
-          (click)="saveDraft()"
-        >
-          {{ t('admin.services.schedule.saveDraft') }}
-        </button>
-        } @else {
-        <button
-          uiMenuItem
-          type="button"
-          data-testid="services-service-publish-now"
-          (click)="publishNow()"
-        >
-          {{ t('admin.services.launch.publishNow') }}
-        </button>
-        }
-        <button
-          uiMenuItem
-          type="button"
-          [disabled]="addOnUnsaved()"
-          data-testid="services-service-schedule"
-          (click)="openSchedule()"
-        >
-          {{ t('admin.services.schedule.schedule') }}
-        </button>
+        <ui-list-group>
+          @if (launchNotice() === null) {
+          <button
+            uiMenuItem
+            uiListRow
+            [uiInteractive]="true"
+            type="button"
+            [disabled]="addOnUnsaved()"
+            data-testid="services-service-save-draft"
+            (click)="saveDraft()"
+          >
+            {{ t('admin.services.schedule.saveDraft') }}
+          </button>
+          } @else {
+          <button
+            uiMenuItem
+            uiListRow
+            [uiInteractive]="true"
+            type="button"
+            data-testid="services-service-publish-now"
+            (click)="publishNow()"
+          >
+            {{ t('admin.services.launch.publishNow') }}
+          </button>
+          }
+          <button
+            uiMenuItem
+            uiListRow
+            [uiInteractive]="true"
+            type="button"
+            [disabled]="addOnUnsaved()"
+            data-testid="services-service-schedule"
+            (click)="openSchedule()"
+          >
+            {{ t('admin.services.schedule.schedule') }}
+          </button>
+        </ui-list-group>
       </ui-menu>
       <button
         type="button"

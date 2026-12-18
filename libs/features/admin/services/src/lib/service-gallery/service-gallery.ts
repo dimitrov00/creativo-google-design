@@ -20,7 +20,7 @@ import {
   translateCodedError,
   wordServerRefusal,
 } from '@creativo/infrastructure/i18n';
-import { UiBadge, UiButton } from '@creativo/ui/button';
+import { UiBadge, UiButton, UiProgressView } from '@creativo/ui/button';
 import { UiMediaCard } from '@creativo/ui/controls';
 import { UiControlSizeDirective } from '@creativo/ui/environment';
 import { UiIcon } from '@creativo/ui/icons';
@@ -33,6 +33,8 @@ import {
   UiVisuallyHiddenDirective,
 } from '@creativo/ui/modifiers';
 import {
+  UiListGroup,
+  UiListRow,
   UiMenu,
   UiMenuItem,
   UiMenuTrigger,
@@ -72,11 +74,14 @@ import { galleryTilesVm } from './service-gallery.presenter';
     UiGrid,
     UiIcon,
     UiInteractiveDirective,
+    UiListGroup,
+    UiListRow,
     UiMediaCard,
     UiMenu,
     UiMenuItem,
     UiMenuTrigger,
     UiNotice,
+    UiProgressView,
     UiRadiusDirective,
     UiSectionFooter,
     UiSectionHeader,

@@ -1,0 +1,49 @@
+:host {
+  display: block;
+}
+
+.client-loyalty {
+  padding-block-start: calc(
+    var(--control-size-large) + var(--sys-space-regular)
+  );
+  padding-block-end: calc(
+    var(--sys-space-spacious) + var(--cr-tab-bar-inset, 0px)
+  );
+}
+
+.client-loyalty__head {
+  padding-block-start: var(--sys-space-comfortable);
+}
+
+.client-loyalty__summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sys-space-regular);
+}
+
+.client-loyalty__balance,
+.client-loyalty__rhythm-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sys-space-micro);
+}
+
+.client-loyalty__figure {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sys-space-compact);
+  margin: 0;
+}
+
+.client-loyalty__count {
+  font-variant-numeric: tabular-nums;
+}
+
+.client-loyalty__rhythm-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sys-space-compact);
+}

@@ -1,0 +1,144 @@
+<ng-container *transloco="let t">
+  <ui-toolbar uiSticky uiToolbarBackground="scrim">
+    <ui-stack
+      uiAxis="horizontal"
+      uiAlignment="center"
+      uiFrame
+      uiFrameMaxWidth="infinity"
+      uiFrameMinHeight="var(--control-size-large)"
+    >
+      <a
+        uiButton
+        routerLink="/account/profile"
+        data-testid="client-loyalty-back"
+      >
+        <ui-label uiIcon="nav.back">{{ t('landing.nav.back') }}</ui-label>
+      </a>
+    </ui-stack>
+  </ui-toolbar>
+
+  <ui-stack
+    uiSpacing="comfortable"
+    uiFrame
+    [uiFrameMaxWidth]="'var(--sys-container-content)'"
+    uiPaddingHorizontal="regular"
+    class="client-loyalty"
+  >
+    <ui-sheet-headline class="client-loyalty__head">
+      <h1 uiText uiFont="largeTitle" data-testid="client-loyalty-title">
+        {{ t('account.loyalty.title') }}
+      </h1>
+    </ui-sheet-headline>
+
+    @if (loading()) {
+    <ui-stack uiSpacing="comfortable" data-testid="client-loyalty-skeleton">
+      <ui-skeleton uiFrame uiFrameHeight="6rem" />
+      <ui-skeleton uiFrame uiFrameHeight="8rem" />
+    </ui-stack>
+    } @else if (vm(); as data) {
+    <ui-stack uiSpacing="comfortable">
+      <ui-card uiPadding="comfortable" data-testid="client-loyalty-summary">
+        <div class="client-loyalty__summary">
+          <div class="client-loyalty__balance">
+            <span uiText uiFont="footnote" uiForegroundStyle="secondary">
+              {{ t('account.loyalty.balanceLabel') }}
+            </span>
+            <p class="client-loyalty__figure">
+              <span uiText uiFont="largeTitle" class="client-loyalty__count">
+                {{ data.balance }}
+              </span>
+              <span uiText uiFont="callout" uiForegroundStyle="secondary">
+                {{ t('account.loyalty.points') }}
+              </span>
+            </p>
+          </div>
+          @if (data.tierName; as tier) {
+          <span uiBadge uiTone="accent" data-testid="client-loyalty-tier">
+            {{ tier }}
+          </span>
+          }
+        </div>
+      </ui-card>
+
+      @if (data.rhythm; as rhythm) {
+      <ui-card uiPadding="comfortable" data-testid="client-loyalty-rhythm">
+        <ui-stack uiSpacing="regular">
+          <div class="client-loyalty__rhythm-head">
+            <span uiText uiFont="subheadline" uiForegroundStyle="secondary">
+              {{ t('account.rhythm.title') }}
+            </span>
+            <p class="client-loyalty__figure">
+              <span uiText uiFont="title2" class="client-loyalty__count">
+                {{ rhythm.count }}
+              </span>
+              <span uiText uiFont="callout" uiForegroundStyle="secondary">
+                {{ rhythm.unit }}
+              </span>
+            </p>
+          </div>
+          <ui-streak-track
+            uiControlSize="regular"
+            uiCountHidden
+            uiProtectedIcon="loyalty.freeze"
+            [uiPeriods]="rhythm.periods"
+            [uiCount]="rhythm.count"
+            [uiCountLabel]="rhythm.unit"
+            [uiLabel]="rhythm.trackName"
+            [uiFrozen]="rhythm.frozen"
+          />
+          <div class="client-loyalty__rhythm-foot">
+            <span uiText uiFont="footnote" uiForegroundStyle="secondary">
+              {{ rhythm.stateLine }}
+            </span>
+            @if (rhythm.bestLabel; as best) {
+            <span uiText uiFont="footnote" uiForegroundStyle="tertiary">
+              {{ best }}
+            </span>
+            }
+          </div>
+        </ui-stack>
+      </ui-card>
+      }
+
+      <ui-stack uiSpacing="compact" data-testid="client-loyalty-coupons">
+        <ui-section-header>
+          <h2 uiText uiFont="headline">
+            {{ t('account.loyalty.couponsTitle') }}
+          </h2>
+        </ui-section-header>
+        @if (data.coupons.length > 0) {
+        <ui-stack uiSpacing="regular">
+          @for (coupon of data.coupons; track coupon.id) {
+          <article
+            uiCouponCard
+            [uiTitle]="coupon.title"
+            [uiValue]="coupon.value"
+            [uiCode]="coupon.code"
+            [uiDetail]="coupon.detail"
+          >
+            <ui-icon uiCouponGlyph uiName="account.rewards" />
+          </article>
+          }
+        </ui-stack>
+        } @else {
+        <ui-card uiPadding="comfortable">
+          <ui-empty-state>
+            <p uiText uiFont="body" uiForegroundStyle="secondary">
+              {{ t('account.loyalty.couponsEmpty') }}
+            </p>
+          </ui-empty-state>
+        </ui-card>
+        }
+      </ui-stack>
+    </ui-stack>
+    } @else {
+    <ui-card uiPadding="comfortable" data-testid="client-loyalty-empty">
+      <ui-empty-state>
+        <p uiText uiFont="body" uiForegroundStyle="secondary">
+          {{ t('account.loyalty.empty') }}
+        </p>
+      </ui-empty-state>
+    </ui-card>
+    }
+  </ui-stack>
+</ng-container>

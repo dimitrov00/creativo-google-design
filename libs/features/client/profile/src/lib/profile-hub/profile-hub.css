@@ -1,0 +1,34 @@
+:host {
+  display: block;
+}
+
+.profile-hub {
+  padding-block: var(--landing-header-offset) var(--sys-space-spacious);
+}
+
+.profile-hub__identity {
+  display: block;
+  padding: var(--sys-space-regular);
+  border-radius: var(--control-radius-prominent);
+  corner-shape: var(--sys-corner-shape);
+  text-decoration: none;
+  color: inherit;
+}
+
+.profile-hub__identity-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sys-space-micro);
+  margin-block-start: var(--sys-space-micro);
+}
+
+@media (max-width: 760px) {
+  cr-site-header {
+    display: none;
+  }
+
+  .profile-hub {
+    padding-block: calc(env(safe-area-inset-top) + var(--sys-space-spacious))
+      calc(var(--sys-space-spacious) + var(--cr-tab-bar-inset, 0px));
+  }
+}

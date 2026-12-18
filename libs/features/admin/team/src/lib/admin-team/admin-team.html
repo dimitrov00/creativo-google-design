@@ -17,57 +17,6 @@
         <ui-label uiIcon="nav.back">{{ t('admin.team.back') }}</ui-label>
       </a>
       <span uiTitle>{{ t('admin.team.title') }}</span>
-      <!-- THE ＋: with more than one thing to add it is a menu — a barber,
-           or a role for a registered account; with one, the press is the
-           act (a lone action is never buried behind a menu). -->
-      @if (addOptions().length > 1) {
-      <ui-menu
-        uiTrailing
-        uiAlignment="trailing"
-        [uiPresented]="addMenuOpen()"
-        [uiLabel]="t('admin.team.add.open')"
-        (uiDismissed)="addMenuOpen.set(false)"
-      >
-        <button
-          uiMenuTrigger
-          type="button"
-          uiButton
-          uiButtonStyle="borderedProminent"
-          data-testid="admin-team-add"
-          (click)="addMenuOpen.set(!addMenuOpen())"
-        >
-          <ui-label uiIcon="action.add"
-            >{{ t('admin.team.add.open') }}</ui-label
-          >
-        </button>
-        <!-- Its items are COMMANDS, drawn by the menu (≙ the Buttons of a
-             toolbar `Menu`, a popover's plain rows): what to add is an
-             act, not a value picked into a field. -->
-        @for (option of addOptions(); track option.role) {
-        <button
-          type="button"
-          uiMenuItem
-          [attr.data-testid]="option.testId"
-          (click)="startAdd(option)"
-        >
-          {{ option.label }}
-        </button>
-        }
-      </ui-menu>
-      } @else if (soleAdd(); as option) {
-      <!-- One projected element per branch: the bar places `uiTrailing`
-           only on a block's own root. -->
-      <button
-        uiTrailing
-        type="button"
-        uiButton
-        uiButtonStyle="borderedProminent"
-        data-testid="admin-team-add"
-        (click)="startAdd(option)"
-      >
-        <ui-label uiIcon="action.add">{{ t('admin.team.add.open') }}</ui-label>
-      </button>
-      }
     </ui-sheet-header>
 
     <div class="team-page__modules" uiHeaderProminence="increased">
@@ -326,6 +275,66 @@
       </section>
       }
     </div>
+
+    <!-- Bottom-right primary ＋ dock (consistent with Schedule, Services,
+         Programs, and Visits): opens a menu when multiple roles can be added,
+         or acts directly when there is only one option. -->
+    @if (addOptions().length > 1 || soleAdd()) {
+    <ui-page-action-bar data-testid="admin-team-dock">
+      @if (addOptions().length > 1) {
+      <ui-menu
+        uiPrimaryAction
+        uiAlignment="trailing"
+        [uiPresented]="addMenuOpen()"
+        [uiLabel]="t('admin.team.add.open')"
+        (uiDismissed)="addMenuOpen.set(false)"
+      >
+        <button
+          uiMenuTrigger
+          type="button"
+          uiButton
+          uiPrimaryAction
+          [title]="t('admin.team.add.open')"
+          data-testid="admin-team-add"
+          (click)="addMenuOpen.set(!addMenuOpen())"
+        >
+          <ui-label uiLabelStyle="iconOnly"
+            ><ui-icon uiLabelIcon uiName="action.add" />{{
+            t('admin.team.add.open') }}</ui-label
+          >
+        </button>
+        <ui-list-group>
+          @for (option of addOptions(); track option.role) {
+          <button
+            type="button"
+            uiMenuItem
+            uiListRow
+            [uiInteractive]="true"
+            [attr.data-testid]="option.testId"
+            (click)="startAdd(option)"
+          >
+            {{ option.label }}
+          </button>
+          }
+        </ui-list-group>
+      </ui-menu>
+      } @else if (soleAdd(); as option) {
+      <button
+        type="button"
+        uiButton
+        uiPrimaryAction
+        [title]="t('admin.team.add.open')"
+        data-testid="admin-team-add"
+        (click)="startAdd(option)"
+      >
+        <ui-label uiLabelStyle="iconOnly"
+          ><ui-icon uiLabelIcon uiName="action.add" />{{
+          t('admin.team.add.open') }}</ui-label
+        >
+      </button>
+      }
+    </ui-page-action-bar>
+    }
 
     <!-- «НОВ БРЪСНАР», THE ACCOUNT FIRST (account first, A2): the person's
          account, or none — then the add sheet below, with it named. Its

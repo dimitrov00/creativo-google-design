@@ -39,7 +39,7 @@ import type { LocationId } from '@core/primitives';
 import { VisitListSystem } from '@core/systems';
 import { UiBadge, UiButton, UiProgressView } from '@creativo/ui/button';
 import { UiAvatar } from '@creativo/ui/controls';
-import { UiIcon, UiLabel } from '@creativo/ui/icons';
+import { UiIcon } from '@creativo/ui/icons';
 import { UiSheetBehavior, UiSpacer, UiStack } from '@creativo/ui/layout';
 import {
   UiForegroundStyleDirective,
@@ -87,7 +87,6 @@ import { SiteSectionsService } from '../site-sections/site-sections.service';
     UiForegroundStyleDirective,
     UiFrameDirective,
     UiIcon,
-    UiLabel,
     UiInteractiveDirective,
     UiListGroup,
     UiListRow,

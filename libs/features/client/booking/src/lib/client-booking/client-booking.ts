@@ -5,6 +5,7 @@ import {
   effect,
   inject,
   input,
+  signal,
   untracked,
 } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
@@ -180,6 +181,8 @@ export class ClientBooking {
   private readonly catalog = inject(CatalogContentService);
   /** The catalogue's services and barbers have both answered (`answered`), as a stream a landing awaits. */
   private readonly catalogueAnswered = toObservable(this.catalog.answered);
+  /** Deep-link landings currently in flight (`?waitlist`, `?repeat`, `?reschedule`): while non-zero, hold `State → URL` so an initial `?step=location` write never races and rewinds a landing to `schedule`. */
+  private readonly landingInFlight = signal(0);
 
   /**
    * Land the deep link: fetch the caller's own request and rebuild the flow
@@ -454,9 +457,13 @@ export class ClientBooking {
       // ordinary entry it always was.
       const requestId = WaitlistRequestId.parse(waitlistLink);
       if (!requestId.ok) return;
-      untracked(
-        () => void this.landWaitlistDeepLink(requestId.value, principal.userId),
-      );
+      untracked(() => {
+        this.landingInFlight.update((n) => n + 1);
+        void this.landWaitlistDeepLink(
+          requestId.value,
+          principal.userId,
+        ).finally(() => this.landingInFlight.update((n) => n - 1));
+      });
     });
 
     // Same rule, same reason: the appointment is owner-readable, and on a
@@ -477,7 +484,12 @@ export class ClientBooking {
       const appointmentId = AppointmentId.parse(repeatLink);
       untracked(() => {
         this.store.claim(principal.userId);
-        if (appointmentId.ok) void this.landRepeat(appointmentId.value);
+        if (appointmentId.ok) {
+          this.landingInFlight.update((n) => n + 1);
+          void this.landRepeat(appointmentId.value).finally(() =>
+            this.landingInFlight.update((n) => n - 1),
+          );
+        }
       });
     });
 
@@ -493,14 +505,21 @@ export class ClientBooking {
       const appointmentId = AppointmentId.parse(moveLink);
       untracked(() => {
         this.store.claim(principal.userId);
-        if (appointmentId.ok) void this.landReschedule(appointmentId.value);
-        else this.store.refuseMove(MoveRefusal.unavailable(null));
+        if (appointmentId.ok) {
+          this.landingInFlight.update((n) => n + 1);
+          void this.landReschedule(appointmentId.value).finally(() =>
+            this.landingInFlight.update((n) => n - 1),
+          );
+        } else {
+          this.store.refuseMove(MoveRefusal.unavailable(null));
+        }
       });
     });
 
     // State → URL. Depends on the machine ONLY. `replaceUrl` stays false so
     // each step is its own history entry and Back walks the wizard.
     effect(() => {
+      if (this.landingInFlight() > 0) return;
       const word = this.stepWord();
       untracked(() => {
         this.writeStepParam(word);

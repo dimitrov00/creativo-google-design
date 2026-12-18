@@ -4985,8 +4985,8 @@ describe('StaffVisitEditor', () => {
       ).not.toBeNull();
       click(host, 'staff-visit-add-photo');
       const menu = host.querySelector('ui-menu[data-open]');
-      // Commands drawn by the menu: no list of rows, no option to tick.
-      expect(menu?.querySelector('ui-list-group')).toBeNull();
+      // List-row menu items inside a list group, with no radio selection.
+      expect(menu?.querySelector('ui-list-group')).not.toBeNull();
       expect(menu?.querySelector('[role="menuitemradio"]')).toBeNull();
       const menuDoors = [
         ...(menu?.querySelectorAll('[role="menuitem"]') ?? []),
@@ -5010,17 +5010,15 @@ describe('StaffVisitEditor', () => {
           door.classList.contains('ui-list-row'),
         ]),
       ).toEqual([
-        ['command', null, false],
-        ['command', null, false],
-        ['command', null, false],
+        ['row', null, true],
+        ['row', null, true],
+        ['row', null, true],
       ]);
-      // Small glyphs, as the profile's photo menu and the seat menu draw
-      // their commands'.
       expect(
         menuDoors.map((door) =>
-          door.querySelector('ui-icon')?.getAttribute('data-scale'),
+          door.querySelector('ui-icon')?.hasAttribute('uileading'),
         ),
-      ).toEqual(['small', 'small', 'small']);
+      ).toEqual([true, true, true]);
       expect(text(host, 'staff-visit-photo-take')).toBe('Снимай');
       expect(
         menuDoors[0]?.querySelector('ui-icon[data-name="media.camera"]'),

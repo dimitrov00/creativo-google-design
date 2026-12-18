@@ -61,6 +61,8 @@ import {
   UiTextDirective,
 } from '@creativo/ui/modifiers';
 import {
+  UiListGroup,
+  UiListRow,
   UiMenu,
   UiMenuItem,
   UiMenuTrigger,
@@ -143,6 +145,8 @@ const SEAT_MENU_GUTTER = 16;
     UiChip,
     UiChoiceMenu,
     UiForegroundStyleDirective,
+    UiListGroup,
+    UiListRow,
     UiGrid,
     UiIcon,
     UiLabel,

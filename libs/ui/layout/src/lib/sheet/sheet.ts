@@ -340,9 +340,9 @@ export class UiSheet {
     const ms = parseFloat(
       view
         ?.getComputedStyle(host)
-        .getPropertyValue('--sys-motion-duration-deliberate') || '300',
+        .getPropertyValue('--sys-motion-spring-smooth-duration') || '740',
     );
-    this.lowering = setTimeout(done, (Number.isFinite(ms) ? ms : 300) + 50);
+    this.lowering = setTimeout(done, (Number.isFinite(ms) ? ms : 740) + 50);
   }
 
   private hide(): void {

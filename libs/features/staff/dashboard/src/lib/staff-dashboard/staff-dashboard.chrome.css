@@ -545,6 +545,26 @@
   );
 }
 
+/* Active filter summary strip — appears below the top bar only when barbers,
+   statuses, or blocked time are narrowed, giving immediate clarity and a
+   one-tap Reset. */
+.staff-active-filters {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sys-space-compact);
+  padding-block: var(--sys-space-compact) 0;
+  padding-inline: var(--sys-space-regular);
+}
+
+.staff-active-filters__chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sys-space-tight);
+  min-inline-size: 0;
+}
+
 /* ── ALL-DAY: WHO IS NOT IN ──────────────────────────────────────────
  *
  * A barber being off was a line of grey footnote type UNDER the whole run,
@@ -568,21 +588,50 @@
   position: sticky;
   inset-block-start: var(--staff-toolbar-real, var(--staff-toolbar-height));
   /* Under the bar, over the run — the run must pass beneath this, and this
-     must pass beneath the bar. */
+     must pass beneath the bar. `position: sticky` + `z-index` already creates
+     the stacking context for the fade backdrop. */
   z-index: calc(var(--sys-layer-header) - 1);
   display: grid;
   gap: var(--sys-space-tight);
-  /* THE GAP TO THE RUN, pulled back to the page's regular beat.
-     The stack this sits in spaces its children `loose` — 32px — which
-     measured 48px of air between the band and the first card, against the
-     8px the run uses between its own groups. The calc names both tokens
-     instead of hard-coding -16px, so it stays correct if either moves. */
-  margin-block: 0 calc(var(--sys-space-regular) - var(--sys-space-loose));
-  padding: 0;
+  /* KEEP THE EXACT TOP GAP WHEN PINNED: `.staff-lanes` starts with
+     `--sys-space-regular` (16px) above the run. Pulling the sticky band up by
+     the same 16px and giving it 16px of `padding-block-start` means the gap
+     between the top bar and the first all-day capsule is identical (16px)
+     both at rest and while pinned during scroll. */
+  margin-block: calc(-1 * var(--sys-space-regular))
+    calc(
+      var(--sys-space-regular) - var(--sys-space-loose) -
+        var(--sys-space-compact)
+    );
+  padding-block: var(--sys-space-regular) var(--sys-space-compact);
+  padding-inline: 0;
   list-style: none;
-  /* The band's OWN ground. Without it the run shows through the gaps between
-     the rounded rows as they scroll underneath. */
-  background-color: var(--sys-color-background);
+  background: transparent;
+}
+
+/* THE MIRRORED HOUSE CHROME FADE — exact mirror of ui-page-action-bar's
+   `to top` quintic smootherstep ramp (`to bottom`, same `calc(100% + 3rem)`
+   height and identical 12.5% stops), full-bleed across the agenda's gutter. */
+.staff-allday::before {
+  content: '';
+  position: absolute;
+  inset-inline: calc(-1 * var(--sys-space-regular));
+  inset-block-start: 0;
+  block-size: calc(100% + 3rem);
+  background: linear-gradient(
+    to bottom,
+    var(--sys-color-background) 0%,
+    color-mix(in srgb, var(--sys-color-background) 98%, transparent) 12.5%,
+    color-mix(in srgb, var(--sys-color-background) 90%, transparent) 25%,
+    color-mix(in srgb, var(--sys-color-background) 73%, transparent) 37.5%,
+    color-mix(in srgb, var(--sys-color-background) 50%, transparent) 50%,
+    color-mix(in srgb, var(--sys-color-background) 27%, transparent) 62.5%,
+    color-mix(in srgb, var(--sys-color-background) 10%, transparent) 75%,
+    color-mix(in srgb, var(--sys-color-background) 2%, transparent) 87.5%,
+    transparent 100%
+  );
+  pointer-events: none;
+  z-index: -1;
 }
 
 .agenda-card--allday {
@@ -591,6 +640,10 @@
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas: 'body';
   align-items: center;
+  /* Opaque composited twin of `--agenda-ground`: identical 14% chair tint at
+     rest, while keeping scrolling agenda text from ghosting through the
+     pinned capsule over the translucent fade. */
+  background-color: var(--agenda-cutout);
   /* FULLY ROUNDED. At a 44px row the capsule is a true stadium, which is what
      separates an all-day event from the timed cards at a glance — they carry
      the card radius, this carries none of the day's geometry because it has

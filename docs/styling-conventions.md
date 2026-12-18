@@ -283,13 +283,6 @@ here. An edit elsewhere in the file does not, and neither does an edit to a
 comment.
 
 - **Design-system parts (`libs/ui`), each owing its spring:**
-  - `ui-sheet`'s slide (`sheet.css`, `transform` on `-deliberate`) and
-    `ui-detent-sheet`'s (`detent-sheet.css`, `-slow`): the smooth spring.
-    `sheet.ts`'s exit timer, which reads `--sys-motion-duration-deliberate`,
-    follows it.
-  - `ui-modal-sheet`'s recede and return under a stacked sheet
-    (`modal-sheet.css`, a `transform` scale on `-slow` and `-deliberate`):
-    smooth.
   - `ui-menu`'s grow (`menu.css`, a `transform` scale on `-instant`):
     smooth. `menu.ts`'s exit timer keeps following the fade.
   - `ui-sheet-action-bar`'s rise (`sheet-action-bar.css`, `transform` on

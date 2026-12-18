@@ -770,6 +770,11 @@
   flex: none;
   margin: 0;
   padding: var(--sys-space-compact) var(--sys-space-regular);
+  background-color: var(--sys-color-background);
+}
+
+.staff-day[data-view-kind='grid'] > .staff-allday::before {
+  content: none;
 }
 
 /* The page around the run — the write actions, the toolbar and the week

@@ -218,7 +218,8 @@ export type UiListRowIndicatorVisibility = 'automatic' | 'hidden';
 @Component({
   // `li[uiListRow]` — semantic-list rows (schedules, menus that must stay
   // real <ul>/<li> for AT counts) take the same recipe without wrappers.
-  selector: 'ui-list-row, a[uiListRow], button[uiListRow], li[uiListRow]',
+  selector:
+    'ui-list-row, a[uiListRow], button[uiListRow], label[uiListRow], li[uiListRow]',
   template: `
     <ng-content select="[uiLeading]" />
     <span class="ui-list-row__label"><ng-content /></span>

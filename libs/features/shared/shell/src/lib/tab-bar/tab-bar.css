@@ -18,6 +18,36 @@
     /* The gap beside the capsule must not swallow taps on the page. */
     pointer-events: none;
   }
+
+  /* THE house chrome fade — identical quintic smootherstep alpha ramp
+     (6t⁵−15t⁴+10t³ sampled every 12.5%, owner ruling 2026-07-27) as
+     ui-page-action-bar, so every tabbed screen dissolves cleanly under the
+     floating tab bar without needing a page action bar of its own. */
+  :host::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: calc(
+      -1 * max(var(--sys-space-compact), env(safe-area-inset-bottom))
+    );
+    block-size: calc(
+      100% + max(var(--sys-space-compact), env(safe-area-inset-bottom)) + 3rem
+    );
+    background: linear-gradient(
+      to top,
+      var(--sys-color-background) 0%,
+      color-mix(in srgb, var(--sys-color-background) 98%, transparent) 12.5%,
+      color-mix(in srgb, var(--sys-color-background) 90%, transparent) 25%,
+      color-mix(in srgb, var(--sys-color-background) 73%, transparent) 37.5%,
+      color-mix(in srgb, var(--sys-color-background) 50%, transparent) 50%,
+      color-mix(in srgb, var(--sys-color-background) 27%, transparent) 62.5%,
+      color-mix(in srgb, var(--sys-color-background) 10%, transparent) 75%,
+      color-mix(in srgb, var(--sys-color-background) 2%, transparent) 87.5%,
+      transparent 100%
+    );
+    pointer-events: none;
+    z-index: -1;
+  }
 }
 
 .tab-bar {

@@ -9,7 +9,7 @@ import {
 import { translateSignal } from '@jsverse/transloco';
 import { UiButton } from '@creativo/ui/button';
 import { UiChoiceMenu, type UiChoiceOption } from '@creativo/ui/controls';
-import type { UiControlSize } from '@creativo/ui/environment';
+import type { UiButtonStyle, UiControlSize } from '@creativo/ui/environment';
 import { UiLabel } from '@creativo/ui/icons';
 import { UiMenuTrigger } from '@creativo/ui/patterns';
 import { visitFilterWords } from '@creativo/infrastructure/i18n';
@@ -57,7 +57,7 @@ import { VisitFilter, type VisitPerspective } from '../visit-row.vm';
   imports: [UiButton, UiChoiceMenu, UiLabel, UiMenuTrigger],
   template: `
     <ui-choice-menu
-      uiAlignment="trailing"
+      [uiAlignment]="alignment()"
       [uiOptions]="options()"
       [uiSelectedId]="value()"
       [uiLabel]="menuLabel()"
@@ -68,7 +68,7 @@ import { VisitFilter, type VisitPerspective } from '../visit-row.vm';
         uiMenuTrigger
         type="button"
         uiButton
-        uiButtonStyle="bordered"
+        [uiButtonStyle]="buttonStyle()"
         [uiTint]="filtering() ? undefined : 'neutral'"
         [uiControlSize]="size()"
         class="visit-filter__trigger"
@@ -102,15 +102,21 @@ export class VisitFilterMenu {
    * option of the perspective.
    */
   readonly offered = input<readonly VisitFilter[] | null>(null);
+  /** Menu alignment relative to the trigger (`trailing` in top bars, `leading` in bottom bars). */
+  readonly alignment = input<'leading' | 'trailing'>('trailing');
+  /** Trigger button style (`bordered` by default; `automatic` inherits floating action bar glass chrome). */
+  readonly buttonStyle = input<UiButtonStyle>('bordered');
   /**
-   * The trigger's rung. `null` is `regular` (44): in a bar and pinned at
-   * the pill rail's end alike, the pills' own height.
+   * The trigger's rung. `null` defaults to `regular` (44) for bordered triggers,
+   * or `undefined` when `buttonStyle="automatic"` so a floating bar's `large` (52) rung flows down.
    */
   readonly controlSize = input<UiControlSize | null>(null);
 
-  protected readonly size = computed<UiControlSize>(
-    () => this.controlSize() ?? 'regular',
-  );
+  protected readonly size = computed<UiControlSize | undefined>(() => {
+    const explicit = this.controlSize();
+    if (explicit !== null) return explicit;
+    return this.buttonStyle() === 'automatic' ? undefined : 'regular';
+  });
 
   protected readonly presented = signal(false);
 

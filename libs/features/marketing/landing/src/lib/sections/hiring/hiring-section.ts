@@ -68,7 +68,7 @@ export class HiringSectionComponent {
 
   /** Localized headline, split per word — recomputes on language switch
    *  (v2 WordReveal splits at render). */
-  private readonly titleText = toSignal(
+  protected readonly titleText = toSignal(
     this.transloco.selectTranslate<string>('landing.hiring.title'),
     { initialValue: '' },
   );

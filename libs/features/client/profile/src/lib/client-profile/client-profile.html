@@ -1,7 +1,23 @@
 <ng-container *transloco="let t">
-  <!-- THE shared site header (owner ruling 2026-07-27: one nav component
-       app-wide) — its menu is where this screen is reached from. -->
-  <cr-site-header [uiOverHero]="false" />
+  <!-- Pushed sub-page chrome (≙ Apple Settings → Personal Information):
+       sticky scrim toolbar with a back button returning to `/account/profile`. -->
+  <ui-toolbar uiSticky uiToolbarBackground="scrim">
+    <ui-stack
+      uiAxis="horizontal"
+      uiAlignment="center"
+      uiFrame
+      uiFrameMaxWidth="infinity"
+      uiFrameMinHeight="var(--control-size-large)"
+    >
+      <a
+        uiButton
+        routerLink="/account/profile"
+        data-testid="profile-personal-back"
+      >
+        <ui-label uiIcon="nav.back">{{ t('landing.nav.back') }}</ui-label>
+      </a>
+    </ui-stack>
+  </ui-toolbar>
 
   <ui-stack
     uiSpacing="comfortable"
@@ -10,15 +26,11 @@
     uiPaddingHorizontal="regular"
     class="profile-main"
   >
-    <!-- No back control and no visible title: the header (on a phone, the
-         tab bar) is the app's nav surface, and the portrait below already
-         says whose screen this is (Apple's Contacts-card grammar — photo,
-         then the fields; the group captions name the content). The heading
-         survives for document structure and screen readers only. -->
-    <h1 uiVisuallyHidden>{{ t('account.profile.title') }}</h1>
-
-    <!-- On a phone, the menu's lead row: language and theme. -->
-    <lib-profile-menu [menuSection]="ProfileMenuSection.Preferences" />
+    <ui-sheet-headline class="profile-main__head">
+      <h1 uiText uiFont="largeTitle" data-testid="profile-personal-title">
+        {{ t('account.profile.sections.personal') }}
+      </h1>
+    </ui-sheet-headline>
 
     @if (pageState() === LoadState.Loading) {
     <ui-stack uiSpacing="comfortable" data-testid="profile-skeleton">
@@ -67,31 +79,41 @@
           {{ t('account.profile.photo.change') }}
         </button>
 
-        <label uiMenuItem data-testid="profile-photo-replace">
-          <input
-            type="file"
-            accept="image/*"
-            data-testid="profile-photo-input"
-            [disabled]="store.pending()"
-            (change)="onPhotoPicked($event)"
-          />
-          <ui-icon uiName="account.photo" uiImageScale="small" />
-          {{ t('account.profile.photo.choose') }}
-        </label>
-        <!-- Destructive LAST and red — the menu convention (an action
-                 sheet is the opposite, destructive first). No confirmation
-                 step: HIG reserves that friction for losing entered
-                 information, and a photo is one tap to put back. -->
-        <button
-          uiMenuItem
-          uiMenuItemRole="destructive"
-          type="button"
-          data-testid="profile-photo-remove"
-          (click)="removePhoto()"
-        >
-          <ui-icon uiName="account.photoRemove" uiImageScale="small" />
-          {{ t('account.profile.photo.remove') }}
-        </button>
+        <ui-list-group>
+          <label
+            uiMenuItem
+            uiListRow
+            [uiInteractive]="true"
+            data-testid="profile-photo-replace"
+          >
+            <input
+              type="file"
+              accept="image/*"
+              data-testid="profile-photo-input"
+              [disabled]="store.pending()"
+              (change)="onPhotoPicked($event)"
+            />
+            <ui-icon uiLeading uiName="account.photo" />
+            {{ t('account.profile.photo.choose') }}
+          </label>
+          <!-- Destructive LAST and red — the menu convention (an action
+                   sheet is the opposite, destructive first). No confirmation
+                   step: HIG reserves that friction for losing entered
+                   information, and a photo is one tap to put back. -->
+          <button
+            uiMenuItem
+            uiListRow
+            [uiInteractive]="true"
+            uiRole="destructive"
+            uiMenuItemRole="destructive"
+            type="button"
+            data-testid="profile-photo-remove"
+            (click)="removePhoto()"
+          >
+            <ui-icon uiLeading uiName="account.photoRemove" />
+            {{ t('account.profile.photo.remove') }}
+          </button>
+        </ui-list-group>
       </ui-menu>
       } @else {
       <!-- The label is the picker; the SPAN is the button's file-picker
@@ -234,20 +256,11 @@
         {{ t('account.profile.contactLocked') }}
       </p>
     </ui-stack>
-
-    <!-- Photos — the client's own say over pictures of their visits
-         (drawn only for an account with a client record). -->
-    <lib-photo-consent-section />
     } @else {
     <p uiText uiFont="body" data-testid="profile-empty" role="status">
       {{ t('account.profile.empty') }}
     </p>
     }
-
-    <!-- On a phone, the menu's rows and sign-out, under the person's
-         details, in the menu's order and words. Outside the load states: a
-         profile that failed to load must still let its owner sign out. -->
-    <lib-profile-menu [menuSection]="ProfileMenuSection.Destinations" />
   </ui-stack>
 
   <!-- ONE sheet for every editor. It is modal, so only one value can be

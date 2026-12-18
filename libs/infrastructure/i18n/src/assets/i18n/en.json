@@ -328,7 +328,7 @@
     "identify": {
       "eyebrow": "Creativo",
       "title": "Log in or sign up",
-      "lede": "Book and manage your salon appointments.",
+      "lede": "Book and manage your shop appointments.",
       "ledeBooking": "Sign in to hold your slot.",
       "emailLabel": "Email",
       "emailPlaceholder": "name@example.com",
@@ -382,7 +382,7 @@
       "firstName": "First name",
       "lastName": "Last name",
       "phoneLabel": "Phone number",
-      "phoneHint": "Your salon may call you about your appointment — running late, confirming, or rescheduling. Never for marketing.",
+      "phoneHint": "The shop may call you about your appointment — running late, confirming, or rescheduling. Never for marketing.",
       "continue": "Continue",
       "signedInAs": "Signed in as {{identifier}}",
       "signOut": "Sign out"
@@ -658,9 +658,41 @@
     },
     "upcoming": {
       "title": "Upcoming appointment",
+      "seeAll": "See all",
       "empty": "You have no upcoming appointments.",
       "none": "You have no bookings yet.",
       "failed": "Your upcoming appointment did not load."
+    },
+    "rhythm": {
+      "title": "Your rhythm",
+      "unitOne": "visit in rhythm",
+      "unitMany": "visits in rhythm",
+      "best": "Best: {{best}}",
+      "dueBy": "Next visit by {{date}}",
+      "active": "Keep your regular cadence going.",
+      "frozen": "Your rhythm is paused.",
+      "broken": "Book a visit to start a fresh rhythm.",
+      "periodKept": "Kept",
+      "periodProtected": "Protected",
+      "periodMissed": "Missed",
+      "periodOpen": "Due by {{date}}",
+      "openLabel": "Open"
+    },
+    "loyalty": {
+      "title": "Loyalty",
+      "points": "{{count}} pts",
+      "balanceLabel": "Points balance",
+      "tierLabel": "Current tier",
+      "couponsTitle": "Active coupons",
+      "couponsEmpty": "No active coupons right now.",
+      "empty": "Your loyalty card will appear after your first visit."
+    },
+    "achievements": {
+      "title": "Achievements",
+      "earned": "Earned",
+      "inProgress": "In progress",
+      "progress": "{{done}} of {{total}}",
+      "empty": "Your achievements will unlock as you visit."
     },
     "sameAgain": {
       "title": "Same again",
@@ -821,6 +853,8 @@
       "completeProfile": "Finish your profile",
       "bookings": "My bookings",
       "rewards": "My rewards",
+      "loyalty": "Loyalty",
+      "achievements": "Achievements",
       "notifications": "Notifications",
       "openPositions": "Open positions",
       "signOut": "Sign out",
@@ -1559,6 +1593,11 @@
       "filterLabelOn": "Filter: {{who}}, some visits hidden",
       "filterLede": "Whose schedule, and which visits it shows.",
       "filterStates": "Visits",
+      "filterStatesAll": "All visits",
+      "filterActiveLabel": "Active filters",
+      "filterStatusesHiddenOne": "1 status hidden",
+      "filterStatusesHiddenMany": "{{count}} statuses hidden",
+      "filterBlocksHidden": "Blocked time hidden",
       "statusFilterReset": "Reset",
       "statusFilterApply": "Apply",
       "statusFilterBlocks": "Blocked time",

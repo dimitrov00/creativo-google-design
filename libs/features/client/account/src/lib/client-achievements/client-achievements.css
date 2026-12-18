@@ -1,0 +1,16 @@
+:host {
+  display: block;
+}
+
+.client-achievements {
+  padding-block-start: calc(
+    var(--control-size-large) + var(--sys-space-regular)
+  );
+  padding-block-end: calc(
+    var(--sys-space-spacious) + var(--cr-tab-bar-inset, 0px)
+  );
+}
+
+.client-achievements__head {
+  padding-block-start: var(--sys-space-comfortable);
+}

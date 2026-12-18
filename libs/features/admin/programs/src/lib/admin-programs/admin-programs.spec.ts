@@ -792,8 +792,8 @@ describe('AdminPrograms', () => {
       const top = host.querySelector<HTMLButtonElement>(
         '[data-testid="admin-order-row-pos_c"] [data-testid="admin-order-top"]',
       );
-      // Each place is a command, drawn by the menu (≙ a Button in a Menu).
-      expect(top?.getAttribute('data-menu-item-style')).toBe('command');
+      // Each place is a list-row menu item inside the popover group.
+      expect(top?.getAttribute('data-menu-item-style')).toBe('row');
       top?.click();
       fixture.detectChanges();
       // The list shows the move at once, ahead of the save.
@@ -1029,7 +1029,7 @@ describe('AdminPrograms', () => {
       for (const item of host.querySelectorAll(
         '[data-testid^="admin-contact-add-"]',
       )) {
-        expect(item.getAttribute('data-menu-item-style')).toBe('command');
+        expect(item.getAttribute('data-menu-item-style')).toBe('row');
       }
 
       click(host, 'admin-contact-add-EMAIL');

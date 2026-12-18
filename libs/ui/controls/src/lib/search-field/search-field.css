@@ -501,11 +501,7 @@
       var(--control-radius-prominent) + var(--sys-space-tight)
     );
     corner-shape: var(--sys-corner-shape);
-    background-color: var(--sys-material-fill);
-    -webkit-backdrop-filter: blur(var(--sys-material-regular-blur))
-      saturate(var(--sys-material-saturation));
-    backdrop-filter: blur(var(--sys-material-regular-blur))
-      saturate(var(--sys-material-saturation));
+    background-color: var(--sys-color-surface);
   }
 
   /* Pinned, the band pads the field by the sheet's inset and a tight block

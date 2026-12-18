@@ -1,4 +1,16 @@
 /*
+ * Flex column host (matching Staff Schedule's `.staff-day`): the spacer pushes
+ * the bottom `ui-page-action-bar` to the viewport floor even on short lists,
+ * and `position: relative` anchors the pane-pinned bar in calendar view.
+ */
+:host {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100svh;
+  position: relative;
+}
+
+/*
  * The page clears the sticky toolbar the same way `/book`'s steps do: the
  * bar floats over a scrim and reserves no flow space, so the content pads
  * itself down by the bar's height plus a gutter.
@@ -156,22 +168,6 @@
   margin-inline: calc(-1 * var(--sys-space-compact));
 }
 
-/*
- * The additive action carries the shop's ink.
- *
- * The top bar draws its primary action filled (`borderedProminent`), which
- * is this app's white pill, reserved for a flow's ONE confirm. A nav-bar
- * glyph that borrows it competes with the content for the eye — HIG asks
- * for the accent here, which is also what makes the "+" read as the same
- * promise as every other accent control in the app. The caller's `.tint`
- * on this one item: the filled style's fill and ink knobs, which its hover
- * and press mix too. A plus on the solid disc, a mark.
- */
-.appointments__add {
-  --ui-button-prominent-fill: var(--sys-color-accent);
-  --ui-button-prominent-ink: var(--sys-color-on-accent);
-}
-
 /* A month scrolled to by name lands the same air under the key that the
    list's section headings take under their bar. The bar itself is the
    scroller's clearance (`scroll-padding`, above), never restated here: the
@@ -180,45 +176,32 @@
   scroll-margin-block-start: var(--sys-space-comfortable);
 }
 
-/*
- * The calendar's pane is the positioned ancestor a `pane`-anchored bar pins
- * to — the same arrangement the location step uses for its own bar over the
- * map.
- */
-:host([data-view='calendar']) .appointments {
-  position: relative;
-}
-
 /* On a phone the tab bar floats over the page, for clients and staff. */
 @media (max-width: 760px) {
   .appointments {
-    padding-block-end: calc(
-      var(--sys-space-spacious) + var(--cr-tab-bar-inset, 0px)
-    );
+    padding-block-end: var(--sys-space-comfortable);
   }
 
-  /* The calendar fills the screen, so its last month and its "today"
-     button stay above the floating bar: the room after the last month (the
-     scroller's floor, `spacious` by default) grows by the bar's inset. */
+  /* The calendar fills the screen, so its last month stays clear of both the
+     bottom action bar and the floating tab bar. */
   .appointments__calendar {
     --ui-calendar-scroller-floor: calc(
-      var(--sys-space-spacious) + var(--cr-tab-bar-inset, 0px)
+      var(--sys-space-spacious) + var(--control-size-large) +
+        var(--cr-tab-bar-inset, 0px)
     );
   }
 
-  /* The «Днес» bar stands on the tab bar's top edge, a compact breath
-     above it — the same as the schedule's ＋ (`.staff-bar`). The inset
-     already holds the home indicator's strip, so the bar's own floor
-     (`max(compact, the safe area)`) gives way to the compact step: counted
-     twice, the button sat 34px over the tabs on a notched phone and 8px
-     over them on one without. The safe area left over the inset is 0 or
-     less wherever the tab bar stands; where it does not (yet: it loads
-     deferred), the inset is 0 and the bar keeps its own floor. */
+  /* Anchors at the viewport floor (same as `.staff-bar` on `/staff/schedule`)
+     and lifts its controls a compact breath over the tab bar so the fade
+     merges seamlessly with the tab bar. */
   .appointments__anchor {
-    inset-block-end: var(--cr-tab-bar-inset, 0px);
-    padding-block-end: max(
-      var(--sys-space-compact),
-      env(safe-area-inset-bottom, 0px) - var(--cr-tab-bar-inset, 0px)
+    inset-block-end: 0;
+    padding-block-end: calc(
+      var(--cr-tab-bar-inset, 0px) +
+        max(
+          var(--sys-space-compact),
+          env(safe-area-inset-bottom, 0px) - var(--cr-tab-bar-inset, 0px)
+        )
     );
   }
 }

@@ -374,9 +374,9 @@ describe('SiteMenuComponent', () => {
     const trails = host.querySelectorAll(
       '.ui-list-row ui-icon[uitrailing][data-name="auth.locked"]',
     );
-    // Bookings, rewards, notifications — every account row is
-    // guest-locked, so a signed-out menu shows three locks.
-    expect(trails.length).toBe(3);
+    // Bookings, rewards, loyalty, achievements, notifications — every account
+    // row is guest-locked, so a signed-out menu shows five locks.
+    expect(trails.length).toBe(5);
     for (const icon of Array.from(trails)) {
       expect(icon.getAttribute('data-scale')).toBe('small');
     }
@@ -428,7 +428,7 @@ describe('SiteMenuComponent', () => {
     ).toBeTruthy();
   });
 
-  it('makes the whole portrait a target for /account, with a real affordance', async () => {
+  it('makes the whole portrait a target for /account/profile/personal, with a real affordance', async () => {
     const fixture = await render({ open: true, isAuthed: true });
     const identity = (
       fixture.nativeElement as HTMLElement
@@ -438,7 +438,7 @@ describe('SiteMenuComponent', () => {
     // middle-click come free, and the state layer is the affordance a
     // portrait otherwise lacks.
     expect(identity!.tagName).toBe('A');
-    expect(identity!.getAttribute('href')).toBe('/account');
+    expect(identity!.getAttribute('href')).toBe('/account/profile/personal');
     expect(identity!.getAttribute('data-interactive')).not.toBeNull();
     // The layer fills by `border-radius: inherit`, so the block needs one.
     expect(identity!.getAttribute('data-radius')).toBe('prominent');
@@ -458,19 +458,11 @@ describe('SiteMenuComponent', () => {
     ).toBeNull();
   });
 
-  it('end-pins a profile chip on the trailing edge of the preferences row', async () => {
+  it('does not render a duplicate profile chip on the preferences row (the identity portrait opens personal information)', async () => {
     const fixture = await render({ open: true, isAuthed: true });
-    const chip = (
-      fixture.nativeElement as HTMLElement
-    ).querySelector<HTMLAnchorElement>('[data-testid="menu-profile"]');
-    expect(chip).not.toBeNull();
-    expect(chip!.getAttribute('href')).toBe('/account/profile');
-    // Same chip recipe as the locale/theme pair it sits opposite.
-    expect(chip!.classList.contains('ui-button')).toBe(true);
-    expect(chip!.getAttribute('data-icon-only')).not.toBeNull();
-    // A spacer between the two ends is what pins it to the trailing edge.
-    const row = chip!.closest('ui-stack');
-    expect(row?.querySelector('ui-spacer')).not.toBeNull();
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="menu-profile"]'),
+    ).toBeNull();
   });
 
   it('draws every chip of the preferences row as the gray chip, said once for the row', async () => {
@@ -483,7 +475,6 @@ describe('SiteMenuComponent', () => {
     const chips = [
       'landing-locale-toggle',
       'landing-theme-toggle',
-      'menu-profile',
       'menu-close',
     ].map((id) => host.querySelector(`[data-testid="${id}"]`));
     for (const chip of chips) {
@@ -514,13 +505,11 @@ describe('SiteMenuComponent', () => {
       inFloatingBar: true,
     });
     const host: HTMLElement = fixture.nativeElement;
-    for (const id of ['menu-profile', 'menu-close']) {
-      const chip = host.querySelector(`[data-testid="${id}"]`);
-      expect(chip?.getAttribute('data-ui-context')).toBe('floatingBar');
-      expect(chip?.getAttribute('data-button-style')).toBe('bordered');
-      expect(chip?.getAttribute('data-control-size')).toBe('regular');
-      expect(chip?.getAttribute('data-tint')).toBe('neutral');
-    }
+    const chip = host.querySelector('[data-testid="menu-close"]');
+    expect(chip?.getAttribute('data-ui-context')).toBe('floatingBar');
+    expect(chip?.getAttribute('data-button-style')).toBe('bordered');
+    expect(chip?.getAttribute('data-control-size')).toBe('regular');
+    expect(chip?.getAttribute('data-tint')).toBe('neutral');
   });
 
   it('offers a LINEAR finish-your-profile row that resumes onboarding at the first open step', async () => {

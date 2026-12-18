@@ -159,8 +159,12 @@
   min-inline-size: 0;
 }
 
-/* A tab's page has no back (`backIsTab`): hidden rather than removed, so
-   the row of menus keeps its place. */
-.staff-analytics__back--tab {
-  visibility: hidden;
+/* On a phone tab root, clear the top safe area cleanly without an empty
+   placeholder bar pushing the title down. */
+@media (max-width: 760px) {
+  .staff-analytics {
+    padding-block-start: calc(
+      env(safe-area-inset-top) + var(--sys-space-comfortable)
+    );
+  }
 }

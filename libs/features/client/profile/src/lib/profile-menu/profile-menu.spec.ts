@@ -167,6 +167,8 @@ describe('ProfileMenu', () => {
 
       expect(hrefs(host)).toEqual([
         '/book',
+        '/account/loyalty',
+        '/account/achievements',
         '/account/notifications',
         '/#team',
         '/#services',
@@ -201,6 +203,8 @@ describe('ProfileMenu', () => {
         '/book',
         '/account/appointments',
         '/account',
+        '/account/loyalty',
+        '/account/achievements',
         '/account/notifications',
         '/admin/team',
         '/admin/loyalty/rhythm',
@@ -235,20 +239,23 @@ describe('ProfileMenu', () => {
       expect(links).not.toContain('/staff/schedule');
     });
 
-    it('asks to finish the profile while it is incomplete, as the menu does', async () => {
+    it('asks to finish the profile in a progress notice while it is incomplete', async () => {
       const open = await render(ProfileMenuSection.Destinations, {
         completion: { done: 2, total: 4 },
       });
-      const row = open.nativeElement.querySelector(
+      const notice = open.nativeElement.querySelector(
         '[data-testid="profile-menu-complete-profile"]',
+      ) as HTMLElement | null;
+      const action = open.nativeElement.querySelector(
+        '[data-testid="profile-menu-complete-profile-action"]',
       ) as HTMLAnchorElement | null;
-      expect(row?.getAttribute('href')).toBe(
+      expect(action?.getAttribute('href')).toBe(
         '/onboarding?phase=personalize&step=birthday',
       );
-      expect(row?.textContent).toContain('2/4');
+      expect(notice?.textContent).toContain('2/4');
       // The bar is named, as axe asks of every progress bar.
       expect(
-        row?.querySelector('ui-progress-view')?.getAttribute('aria-label'),
+        notice?.querySelector('ui-progress-view')?.getAttribute('aria-label'),
       ).toBeTruthy();
 
       TestBed.resetTestingModule();
@@ -311,10 +318,11 @@ describe('ProfileMenu', () => {
         ),
       ).toHaveLength(0);
       expect(rows.filter((row) => row.disclosed).map((row) => row.to)).toEqual([
-        '/onboarding?phase=personalize&step=birthday',
         '/staff/profile',
         '/account/appointments',
         '/account',
+        '/account/loyalty',
+        '/account/achievements',
         '/account/notifications',
         '/admin/team',
         '/admin/loyalty/rhythm',

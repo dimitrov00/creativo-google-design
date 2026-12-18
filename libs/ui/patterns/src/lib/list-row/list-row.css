@@ -520,7 +520,8 @@
      typography comes from the host rule above, interaction feedback from
      the shared [data-interactive] grammar (libs/ui/modifiers). */
   a.ui-list-row,
-  button.ui-list-row {
+  button.ui-list-row,
+  label.ui-list-row {
     inline-size: 100%;
     border: 0;
     background: none;

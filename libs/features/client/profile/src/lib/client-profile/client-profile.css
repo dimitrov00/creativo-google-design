@@ -8,21 +8,24 @@
   display: block;
 }
 
-/* Clears the fixed header, same token pair as the dashboard. */
+/* Clears the sticky pushed-page toolbar, same pattern as `/account/notifications`. */
 .profile-main {
-  padding-block: var(--landing-header-offset) var(--sys-space-spacious);
+  padding-block-start: calc(
+    var(--control-size-large) + var(--sys-space-regular)
+  );
+  padding-block-end: var(--sys-space-spacious);
 }
 
-/* On a phone this is the Profile tab — no logo header, and room for the
-   floating tab bar. */
-@media (max-width: 760px) {
-  cr-site-header {
-    display: none;
-  }
+.profile-main__head {
+  padding-block-start: var(--sys-space-comfortable);
+}
 
+/* On a phone, leave room for the floating tab bar below. */
+@media (max-width: 760px) {
   .profile-main {
-    padding-block: calc(env(safe-area-inset-top) + var(--sys-space-spacious))
-      calc(var(--sys-space-spacious) + var(--cr-tab-bar-inset, 0px));
+    padding-block-end: calc(
+      var(--sys-space-spacious) + var(--cr-tab-bar-inset, 0px)
+    );
   }
 }
 

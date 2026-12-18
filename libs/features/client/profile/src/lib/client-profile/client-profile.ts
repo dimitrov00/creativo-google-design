@@ -7,6 +7,7 @@ import {
   signal,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import {
   AccountStateService,
@@ -30,10 +31,7 @@ import {
 } from '@core/systems';
 import { LoadState, loadStateWords } from '@creativo/shared/view-state';
 import { formatWallClock } from '@creativo/ui/wall-clock';
-import {
-  SessionIdentityService,
-  SiteHeaderComponent,
-} from '@creativo/features/shared/shell';
+import { SessionIdentityService } from '@creativo/features/shared/shell';
 import { CLOCK_PORTS } from '@creativo/infrastructure/port-tokens';
 import { translateCodedError } from '@creativo/infrastructure/i18n';
 import { UiButton } from '@creativo/ui/button';
@@ -47,15 +45,14 @@ import {
   UiSkeleton,
   UiTextField,
 } from '@creativo/ui/controls';
-import { UiIcon } from '@creativo/ui/icons';
-import { UiStack } from '@creativo/ui/layout';
+import { UiIcon, UiLabel } from '@creativo/ui/icons';
+import { UiStack, UiToolbar } from '@creativo/ui/layout';
 import {
   UiForegroundStyleDirective,
   UiFrameDirective,
   UiMultilineTextAlignmentDirective,
   UiPaddingDirective,
   UiTextDirective,
-  UiVisuallyHiddenDirective,
 } from '@creativo/ui/modifiers';
 import { UiControlSizeDirective } from '@creativo/ui/environment';
 import {
@@ -66,10 +63,9 @@ import {
   UiMenuItem,
   UiMenuTrigger,
   UiSheetActionBar,
+  UiSheetHeadline,
 } from '@creativo/ui/patterns';
 import { ProfileStore } from '../profile.store';
-import { ProfileMenu, ProfileMenuSection } from '../profile-menu/profile-menu';
-import { PhotoConsentSection } from '../photo-consent/photo-consent-section';
 
 /** Which value the sheet edits — the field `profileEditField`, the ONLY
  *  source of these strings (Law 6). */
@@ -105,9 +101,7 @@ type ProfileEdit =
   selector: 'lib-client-profile',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    PhotoConsentSection,
-    ProfileMenu,
-    SiteHeaderComponent,
+    RouterLink,
     TranslocoDirective,
     UiAvatar,
     UiButton,
@@ -116,6 +110,7 @@ type ProfileEdit =
     UiForegroundStyleDirective,
     UiFrameDirective,
     UiIcon,
+    UiLabel,
     UiListGroup,
     UiSectionFooter,
     UiListRow,
@@ -126,11 +121,12 @@ type ProfileEdit =
     UiMultilineTextAlignmentDirective,
     UiPaddingDirective,
     UiSheetActionBar,
+    UiSheetHeadline,
     UiSkeleton,
     UiStack,
     UiTextDirective,
     UiTextField,
-    UiVisuallyHiddenDirective,
+    UiToolbar,
   ],
   providers: [ProfileStore],
   templateUrl: './client-profile.html',
@@ -152,7 +148,6 @@ export class ClientProfile {
   /** The load states and the editor's fields, for the template. */
   protected readonly LoadState = LoadState;
   protected readonly ProfileEditField = ProfileEditField;
-  protected readonly ProfileMenuSection = ProfileMenuSection;
 
   protected readonly pageState = computed<LoadState>(() => {
     if (this.accountState.accountLoading()) return LoadState.Loading;

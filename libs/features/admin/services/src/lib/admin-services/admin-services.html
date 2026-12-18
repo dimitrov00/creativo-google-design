@@ -117,38 +117,48 @@
                     }}</ui-label
                   >
                 </button>
-                <button
-                  type="button"
-                  uiMenuItem
-                  [disabled]="index === 0"
-                  (click)="placeRow(CATEGORIES, index, RowPlace.Top, count)"
-                >
-                  {{ t('admin.services.order.top') }}
-                </button>
-                <button
-                  type="button"
-                  uiMenuItem
-                  [disabled]="index === 0"
-                  (click)="placeRow(CATEGORIES, index, RowPlace.Up, count)"
-                >
-                  {{ t('admin.services.order.up') }}
-                </button>
-                <button
-                  type="button"
-                  uiMenuItem
-                  [disabled]="index === count - 1"
-                  (click)="placeRow(CATEGORIES, index, RowPlace.Down, count)"
-                >
-                  {{ t('admin.services.order.down') }}
-                </button>
-                <button
-                  type="button"
-                  uiMenuItem
-                  [disabled]="index === count - 1"
-                  (click)="placeRow(CATEGORIES, index, RowPlace.Bottom, count)"
-                >
-                  {{ t('admin.services.order.bottom') }}
-                </button>
+                <ui-list-group>
+                  <button
+                    type="button"
+                    uiMenuItem
+                    uiListRow
+                    [uiInteractive]="true"
+                    [disabled]="index === 0"
+                    (click)="placeRow(CATEGORIES, index, RowPlace.Top, count)"
+                  >
+                    {{ t('admin.services.order.top') }}
+                  </button>
+                  <button
+                    type="button"
+                    uiMenuItem
+                    uiListRow
+                    [uiInteractive]="true"
+                    [disabled]="index === 0"
+                    (click)="placeRow(CATEGORIES, index, RowPlace.Up, count)"
+                  >
+                    {{ t('admin.services.order.up') }}
+                  </button>
+                  <button
+                    type="button"
+                    uiMenuItem
+                    uiListRow
+                    [uiInteractive]="true"
+                    [disabled]="index === count - 1"
+                    (click)="placeRow(CATEGORIES, index, RowPlace.Down, count)"
+                  >
+                    {{ t('admin.services.order.down') }}
+                  </button>
+                  <button
+                    type="button"
+                    uiMenuItem
+                    uiListRow
+                    [uiInteractive]="true"
+                    [disabled]="index === count - 1"
+                    (click)="placeRow(CATEGORIES, index, RowPlace.Bottom, count)"
+                  >
+                    {{ t('admin.services.order.bottom') }}
+                  </button>
+                </ui-list-group>
               </ui-menu>
               <span>{{ section.name }}</span>
               <button
@@ -239,38 +249,48 @@
                     }}</ui-label
                   >
                 </button>
-                <button
-                  type="button"
-                  uiMenuItem
-                  [disabled]="index === 0"
-                  (click)="placeRow(section.serviceCategoryId, index, RowPlace.Top, count)"
-                >
-                  {{ t('admin.services.order.top') }}
-                </button>
-                <button
-                  type="button"
-                  uiMenuItem
-                  [disabled]="index === 0"
-                  (click)="placeRow(section.serviceCategoryId, index, RowPlace.Up, count)"
-                >
-                  {{ t('admin.services.order.up') }}
-                </button>
-                <button
-                  type="button"
-                  uiMenuItem
-                  [disabled]="index === count - 1"
-                  (click)="placeRow(section.serviceCategoryId, index, RowPlace.Down, count)"
-                >
-                  {{ t('admin.services.order.down') }}
-                </button>
-                <button
-                  type="button"
-                  uiMenuItem
-                  [disabled]="index === count - 1"
-                  (click)="placeRow(section.serviceCategoryId, index, RowPlace.Bottom, count)"
-                >
-                  {{ t('admin.services.order.bottom') }}
-                </button>
+                <ui-list-group>
+                  <button
+                    type="button"
+                    uiMenuItem
+                    uiListRow
+                    [uiInteractive]="true"
+                    [disabled]="index === 0"
+                    (click)="placeRow(section.serviceCategoryId, index, RowPlace.Top, count)"
+                  >
+                    {{ t('admin.services.order.top') }}
+                  </button>
+                  <button
+                    type="button"
+                    uiMenuItem
+                    uiListRow
+                    [uiInteractive]="true"
+                    [disabled]="index === 0"
+                    (click)="placeRow(section.serviceCategoryId, index, RowPlace.Up, count)"
+                  >
+                    {{ t('admin.services.order.up') }}
+                  </button>
+                  <button
+                    type="button"
+                    uiMenuItem
+                    uiListRow
+                    [uiInteractive]="true"
+                    [disabled]="index === count - 1"
+                    (click)="placeRow(section.serviceCategoryId, index, RowPlace.Down, count)"
+                  >
+                    {{ t('admin.services.order.down') }}
+                  </button>
+                  <button
+                    type="button"
+                    uiMenuItem
+                    uiListRow
+                    [uiInteractive]="true"
+                    [disabled]="index === count - 1"
+                    (click)="placeRow(section.serviceCategoryId, index, RowPlace.Bottom, count)"
+                  >
+                    {{ t('admin.services.order.bottom') }}
+                  </button>
+                </ui-list-group>
               </ui-menu>
               <span>{{ row.name }}</span>
               <button
@@ -435,6 +455,8 @@
       </button>
       }
       <ui-menu
+        uiPrimaryAction
+        uiAlignment="trailing"
         [uiPresented]="addMenu()"
         [uiLabel]="t('admin.services.add')"
         (uiDismissed)="addMenu.set(false)"
@@ -452,23 +474,29 @@
             t('admin.services.add') }}</ui-label
           >
         </button>
-        <button
-          type="button"
-          uiMenuItem
-          [disabled]="sections().length === 0"
-          data-testid="services-add-service"
-          (click)="addService()"
-        >
-          {{ t('admin.services.service.new') }}
-        </button>
-        <button
-          type="button"
-          uiMenuItem
-          data-testid="services-add-category"
-          (click)="addCategory()"
-        >
-          {{ t('admin.services.category.new') }}
-        </button>
+        <ui-list-group>
+          <button
+            type="button"
+            uiMenuItem
+            uiListRow
+            [uiInteractive]="true"
+            [disabled]="sections().length === 0"
+            data-testid="services-add-service"
+            (click)="addService()"
+          >
+            {{ t('admin.services.service.new') }}
+          </button>
+          <button
+            type="button"
+            uiMenuItem
+            uiListRow
+            [uiInteractive]="true"
+            data-testid="services-add-category"
+            (click)="addCategory()"
+          >
+            {{ t('admin.services.category.new') }}
+          </button>
+        </ui-list-group>
       </ui-menu>
     </ui-page-action-bar>
   </main>

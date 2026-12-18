@@ -1024,16 +1024,20 @@
               </span>
               }
             </button>
-            @for (service of gallery.services; track service.id) {
-            <button
-              uiMenuItem
-              type="button"
-              [attr.data-testid]="'staff-visit-photo-gallery-' + service.id"
-              (click)="addToGallery(service.id)"
-            >
-              {{ service.label }}
-            </button>
-            }
+            <ui-list-group>
+              @for (service of gallery.services; track service.id) {
+              <button
+                uiMenuItem
+                uiListRow
+                [uiInteractive]="true"
+                type="button"
+                [attr.data-testid]="'staff-visit-photo-gallery-' + service.id"
+                (click)="addToGallery(service.id)"
+              >
+                {{ service.label }}
+              </button>
+              }
+            </ui-list-group>
           </ui-menu>
         </li>
       </ul>
@@ -2355,17 +2359,21 @@
             </span>
             }
           </button>
-          @for (door of photoDoors(); track door.id) {
-          <button
-            uiMenuItem
-            type="button"
-            [attr.data-testid]="door.testId"
-            (click)="openPhotoDoor(door.id)"
-          >
-            <ui-icon [uiName]="door.icon" uiImageScale="small" />
-            {{ door.label }}
-          </button>
-          }
+          <ui-list-group>
+            @for (door of photoDoors(); track door.id) {
+            <button
+              uiMenuItem
+              uiListRow
+              [uiInteractive]="true"
+              type="button"
+              [attr.data-testid]="door.testId"
+              (click)="openPhotoDoor(door.id)"
+            >
+              <ui-icon uiLeading [uiName]="door.icon" />
+              {{ door.label }}
+            </button>
+            }
+          </ui-list-group>
         </ui-menu>
       </li>
       }

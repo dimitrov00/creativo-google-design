@@ -30,7 +30,13 @@ describe('menuRowsVm', () => {
     expect(linksOf({})).toEqual({
       own: [],
       book: '/book',
-      account: ['/account/appointments', '/account', '/account/notifications'],
+      account: [
+        '/account/appointments',
+        '/account',
+        '/account/loyalty',
+        '/account/achievements',
+        '/account/notifications',
+      ],
       manage: [],
       anchors: [],
       pages: ['/careers'],
@@ -80,7 +86,11 @@ describe('menuRowsVm', () => {
   describe('under the phone’s tabs (2026-12-14)', () => {
     it('leaves a client’s visits and home to their tabs, and keeps the inbox', () => {
       const tabs = tabsOf({ worksTheBook: false, readsAnalytics: false });
-      expect(linksOf({ tabs }).account).toEqual(['/account/notifications']);
+      expect(linksOf({ tabs }).account).toEqual([
+        '/account/loyalty',
+        '/account/achievements',
+        '/account/notifications',
+      ]);
       expect(linksOf({ tabs }).book).toBe('/book');
     });
 
@@ -95,6 +105,8 @@ describe('menuRowsVm', () => {
       expect(rows.account).toEqual([
         '/account/appointments',
         '/account',
+        '/account/loyalty',
+        '/account/achievements',
         '/account/notifications',
       ]);
     });
@@ -112,6 +124,8 @@ describe('menuRowsVm', () => {
       expect(rows.account.map((row) => row.word)).toEqual([
         'landing.menu.bookings',
         'landing.menu.rewards',
+        'landing.menu.loyalty',
+        'landing.menu.achievements',
         'landing.menu.notifications',
       ]);
     });

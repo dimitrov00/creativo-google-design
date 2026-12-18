@@ -1378,7 +1378,7 @@ describe('menu.css', () => {
   it('paints the popover’s list recipe on its own surface, from its own stamp', () => {
     const held = rule('.ui-menu__surface[data-holds-list]');
     expect(held).toContain('padding: var(--sys-space-tight);');
-    expect(held).toContain('background-color: var(--sys-material-fill);');
+    expect(held).toContain('background-color: var(--sys-color-surface);');
     expect(held).toContain(
       'border-radius: calc( var(--control-radius-prominent) + var(--sys-space-tight) );',
     );
