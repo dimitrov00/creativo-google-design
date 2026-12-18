@@ -17,7 +17,7 @@ import {
 import { localDate } from '@core/testing';
 
 describe('CatalogErrorCode', () => {
-  it('keeps the 44 catalog codes, SCREAMING with the CATALOG_ prefix (flatten-spec §4.2; Phase 4a adds the zone refusal; OR-22 drops the two with no producer; the catalogue editor adds seven, its covers two, its variants two, its gallery eight and its scheduled changes one)', () => {
+  it('keeps the 46 catalog codes, SCREAMING with the CATALOG_ prefix (flatten-spec §4.2; Phase 4a adds the zone refusal; OR-22 drops the two with no producer; the catalogue editor adds seven, its covers two, its variants two, its gallery eight, its scheduled changes one and a new service before it is published two)', () => {
     expect(Object.values(CatalogErrorCode).sort()).toEqual(
       [
         'CATALOG_ID_EMPTY',
@@ -64,6 +64,8 @@ describe('CatalogErrorCode', () => {
         'CATALOG_SERVICE_PHOTO_VISIT_MISMATCH',
         'CATALOG_SERVICE_PHOTO_NO_CLIENT',
         'CATALOG_SCHEDULE_NOT_AFTER_TODAY',
+        'CATALOG_SERVICE_NOT_PUBLISHED',
+        'CATALOG_SERVICE_ALREADY_PUBLISHED',
       ].sort(),
     );
   });
@@ -317,6 +319,17 @@ describe('CatalogError factories', () => {
           errorCode: 'CATALOG_SCHEDULE_NOT_AFTER_TODAY',
           fromLocalDate: '2027-03-01',
           shopLocalDate: '2027-03-01',
+        },
+      ],
+      [
+        CatalogError.serviceNotPublished(ServiceId.of('svc-cut')),
+        { errorCode: 'CATALOG_SERVICE_NOT_PUBLISHED', serviceId: 'svc-cut' },
+      ],
+      [
+        CatalogError.serviceAlreadyPublished(ServiceId.of('svc-cut')),
+        {
+          errorCode: 'CATALOG_SERVICE_ALREADY_PUBLISHED',
+          serviceId: 'svc-cut',
         },
       ],
     ];

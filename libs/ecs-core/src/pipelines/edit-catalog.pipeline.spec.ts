@@ -6,6 +6,7 @@ import {
   CatalogEdit,
   Role,
   ServiceSchedule,
+  ServiceLifecycle,
   ServiceStatus,
   StoredObjectFacts,
 } from '@core/components';
@@ -338,6 +339,162 @@ describe('editCatalog', () => {
           ),
         ),
       ).toMatchObject({ shopLocalDate: null });
+    });
+  });
+
+  describe('a new service before it is published', () => {
+    const draft = {
+      name: { en: 'Skin fade', bg: 'Скин фейд' },
+      description: { en: '', bg: '' },
+      categoryId: HAIR,
+      priceCents: 3000,
+      currency: 'EUR',
+      durationMinutes: 40,
+      setupMinutes: 0,
+      cleanupMinutes: 5,
+    } as const;
+    const ADDED = ServiceId.of(OP);
+    const LAUNCH = localDate('2026-10-01');
+    const op = (n: number) => ({
+      operationId: OperationId.of(`op-catalog-000${n}`),
+    });
+
+    it('a draft is stored for the staff, given a launch day, then published at once — the day deleted with it', async () => {
+      const { store, tx, run } = rig(STORED_OWNER, {
+        locations: [locationFixture()],
+      });
+      unwrapOk(
+        await run(
+          call({
+            catalogEdit: CatalogEdit.AddService,
+            serviceStatus: ServiceStatus.Draft,
+            ...draft,
+          }),
+        ),
+      );
+      const path = `${Collections.Services}/${ADDED}`;
+      expect(store.get(path)).toMatchObject({
+        serviceStatus: ServiceStatus.Draft,
+        priceCents: 3000,
+      });
+      expect(store.get(path)).not.toHaveProperty('launchLocalDate');
+
+      unwrapOk(
+        await run(
+          call(
+            {
+              catalogEdit: CatalogEdit.LaunchService,
+              serviceId: ADDED,
+              serviceStatus: ServiceStatus.Upcoming,
+              launchLocalDate: LAUNCH,
+              ...draft,
+            },
+            op(2),
+          ),
+        ),
+      );
+      expect(store.get(path)).toMatchObject({
+        serviceStatus: ServiceStatus.Upcoming,
+        launchLocalDate: LAUNCH,
+      });
+
+      unwrapOk(
+        await run(
+          call(
+            {
+              catalogEdit: CatalogEdit.LaunchService,
+              serviceId: ADDED,
+              serviceStatus: ServiceStatus.Active,
+              ...draft,
+              priceCents: 3200,
+            },
+            op(3),
+          ),
+        ),
+      );
+      expect(store.get(path)).toMatchObject({
+        serviceStatus: ServiceStatus.Active,
+        priceCents: 3200,
+        writeOperationId: 'op-catalog-0003',
+      });
+      expect(store.get(path)).not.toHaveProperty('launchLocalDate');
+      expect(
+        auditRowsOf(tx.plans).map((row) => [
+          row.auditAction,
+          'catalogFields' in row ? row.catalogFields : null,
+        ]),
+      ).toEqual([
+        ['CATALOG_SERVICE_ADDED', expect.arrayContaining(['serviceStatus'])],
+        ['CATALOG_SERVICE_CHANGED', ['launchLocalDate', 'serviceStatus']],
+        [
+          'CATALOG_SERVICE_CHANGED',
+          ['launchLocalDate', 'priceCents', 'serviceStatus'],
+        ],
+      ]);
+    });
+
+    it('a launch day the shop has reached is refused, committing nothing', async () => {
+      const { tx, run } = rig(STORED_OWNER, {
+        locations: [locationFixture()],
+      });
+      expect(
+        unwrapErr(
+          await run(
+            call({
+              catalogEdit: CatalogEdit.AddService,
+              serviceStatus: ServiceStatus.Upcoming,
+              launchLocalDate: FIXTURE_TODAY,
+              ...draft,
+            }),
+          ),
+        ).errorCode,
+      ).toBe(CatalogErrorCode.ScheduleNotAfterToday);
+      expect(tx.plans.flat()).toEqual([]);
+    });
+
+    it('a draft thrown away is removed with its row, and its own cover is deleted after the commit', async () => {
+      const own = `media/services/${CUT}/op-catalog-cover`;
+      const { store, tx, run, storage } = rig(STORED_OWNER, {
+        service: serviceFixture({
+          id: CUT,
+          categoryId: HAIR,
+          ...ServiceLifecycle.draft(),
+          ...coverAt(own, 'op-catalog-cover'),
+        }),
+        objects: { [own]: JPEG },
+      });
+      unwrapOk(
+        await run(
+          call({ catalogEdit: CatalogEdit.DiscardService, serviceId: CUT }),
+        ),
+      );
+      expect(store.get(`${Collections.Services}/${CUT}`)).toBeUndefined();
+      expect(auditRowsOf(tx.plans).map((row) => row.auditAction)).toEqual([
+        'CATALOG_SERVICE_DISCARDED',
+      ]);
+      expect(storage).toEqual([`delete:${own}`]);
+    });
+
+    it('a published service is never thrown away: refused, nothing written, nothing deleted', async () => {
+      const own = `media/services/${CUT}/op-catalog-cover`;
+      const { store, tx, run, storage } = rig(STORED_OWNER, {
+        service: serviceFixture({
+          id: CUT,
+          categoryId: HAIR,
+          ...coverAt(own, 'op-catalog-cover'),
+        }),
+        objects: { [own]: JPEG },
+      });
+      expect(
+        unwrapErr(
+          await run(
+            call({ catalogEdit: CatalogEdit.DiscardService, serviceId: CUT }),
+          ),
+        ).errorCode,
+      ).toBe(CatalogErrorCode.ServiceAlreadyPublished);
+      expect(tx.plans.flat()).toEqual([]);
+      expect(storage).toEqual([]);
+      expect(store.get(`${Collections.Services}/${CUT}`)).toBeDefined();
     });
   });
 

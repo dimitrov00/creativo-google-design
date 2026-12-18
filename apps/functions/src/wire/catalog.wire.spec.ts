@@ -69,7 +69,35 @@ describe('decodeEditCatalog', () => {
         serviceCategoryIds: ['beard', 'hair'],
       },
     ],
-    [{ catalogEdit: 'ADD_SERVICE', ...DRAFT }],
+    [{ catalogEdit: 'ADD_SERVICE', ...DRAFT, serviceStatus: 'ACTIVE' }],
+    [{ catalogEdit: 'ADD_SERVICE', ...DRAFT, serviceStatus: 'DRAFT' }],
+    [
+      {
+        catalogEdit: 'ADD_SERVICE',
+        ...DRAFT,
+        serviceStatus: 'UPCOMING',
+        launchLocalDate: '2027-03-01',
+      },
+    ],
+    [
+      {
+        catalogEdit: 'LAUNCH_SERVICE',
+        serviceId: 'svc-new',
+        ...DRAFT,
+        serviceStatus: 'ACTIVE',
+      },
+    ],
+    [
+      {
+        catalogEdit: 'LAUNCH_SERVICE',
+        serviceId: 'svc-new',
+        ...DRAFT,
+        serviceStatus: 'UPCOMING',
+        launchLocalDate: '2027-03-01',
+      },
+    ],
+    [{ catalogEdit: 'CANCEL_SERVICE_LAUNCH', serviceId: 'svc-new' }],
+    [{ catalogEdit: 'DISCARD_SERVICE', serviceId: 'svc-new' }],
     [{ catalogEdit: 'CHANGE_SERVICE', serviceId: 'svc-cut', ...DRAFT }],
     [
       {
@@ -190,12 +218,65 @@ describe('decodeEditCatalog', () => {
       },
       'priceCents',
     ],
+    [
+      { catalogEdit: 'ADD_SERVICE', ...DRAFT, operationId: OP },
+      'serviceStatus',
+    ],
+    [
+      {
+        catalogEdit: 'ADD_SERVICE',
+        ...DRAFT,
+        serviceStatus: 'ARCHIVED',
+        operationId: OP,
+      },
+      'serviceStatus',
+    ],
+    [
+      {
+        catalogEdit: 'ADD_SERVICE',
+        ...DRAFT,
+        serviceStatus: 'UPCOMING',
+        operationId: OP,
+      },
+      'launchLocalDate',
+    ],
+    [
+      {
+        catalogEdit: 'LAUNCH_SERVICE',
+        serviceId: 'svc-new',
+        ...DRAFT,
+        serviceStatus: 'DRAFT',
+        operationId: OP,
+      },
+      'serviceStatus',
+    ],
+    [
+      {
+        catalogEdit: 'LAUNCH_SERVICE',
+        serviceId: 'svc-new',
+        ...DRAFT,
+        serviceStatus: 'UPCOMING',
+        launchLocalDate: '2027-13-01',
+        operationId: OP,
+      },
+      'launchLocalDate',
+    ],
+    [{ catalogEdit: 'DISCARD_SERVICE', operationId: OP }, 'serviceId'],
     [{ catalogEdit: 'CHANGE_SERVICE', ...DRAFT, operationId: OP }, 'serviceId'],
     [
       {
         catalogEdit: 'SET_SERVICE_STATUS',
         serviceId: 'svc-cut',
         serviceStatus: 'HIDDEN',
+        operationId: OP,
+      },
+      'serviceStatus',
+    ],
+    [
+      {
+        catalogEdit: 'SET_SERVICE_STATUS',
+        serviceId: 'svc-cut',
+        serviceStatus: 'DRAFT',
         operationId: OP,
       },
       'serviceStatus',

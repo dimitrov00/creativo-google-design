@@ -628,8 +628,15 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // A service is public once published (`ACTIVE`, or `ARCHIVED` — a past
+    // visit still names it); a new one kept back (`DRAFT`) or waiting for
+    // its launch day (`UPCOMING`) is the catalogue staff's alone
+    // (`docs/architecture/decisions/2026-12-18-a-new-service-before-it-is-published.md`).
+    // `/book` queries `serviceStatus == 'ACTIVE'`, which the engine proves
+    // against this rule; the Services page lists every service as staff.
     match /services/{serviceId} {
-      allow read: if true;
+      allow read: if resource.data.serviceStatus in ['ACTIVE', 'ARCHIVED']
+        || isCatalogManager();
       allow write: if false;
     }
 

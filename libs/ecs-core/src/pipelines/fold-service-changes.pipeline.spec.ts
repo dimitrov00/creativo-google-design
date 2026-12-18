@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { ServiceSchedule, SystemSource } from '@core/components';
+import {
+  ServiceLifecycle,
+  ServiceSchedule,
+  ServiceStatus,
+  SystemSource,
+} from '@core/components';
 import { LocationId, LogEvent, OperationId, ServiceId } from '@core/primitives';
 import { Collections, type Service, type ShopLocation } from '@core/entities';
 import { ZonedTimeSystem } from '@core/systems';
@@ -71,7 +76,10 @@ function rig(
 describe('foldServiceChanges', () => {
   it('folds a change due today into the service, empties the slice, one row by the job', async () => {
     const { store, tx, logged, run } = rig([dueToday(CUT)]);
-    expect(unwrapOk(await run())).toEqual({ foldedServiceIds: [CUT] });
+    expect(unwrapOk(await run())).toEqual({
+      foldedServiceIds: [CUT],
+      launchedServiceIds: [],
+    });
     expect(store.get(`${Collections.Services}/${CUT}`)).toMatchObject({
       priceCents: 4200,
       ...ServiceSchedule.none(),
@@ -87,7 +95,11 @@ describe('foldServiceChanges', () => {
     expect(logged).toEqual([
       {
         msg: LogEvent.CatalogServiceChangesFolded,
-        fields: { operationId: 'fold-1', foldedServiceIds: [CUT] },
+        fields: {
+          operationId: 'fold-1',
+          foldedServiceIds: [CUT],
+          launchedServiceIds: [],
+        },
       },
     ]);
   });
@@ -95,7 +107,10 @@ describe('foldServiceChanges', () => {
   it('a change from tomorrow waits; a second run writes nothing', async () => {
     const { store, tx, run } = rig([dueToday(CUT), dueToday(FADE, TOMORROW)]);
     unwrapOk(await run());
-    expect(unwrapOk(await run())).toEqual({ foldedServiceIds: [] });
+    expect(unwrapOk(await run())).toEqual({
+      foldedServiceIds: [],
+      launchedServiceIds: [],
+    });
     expect(store.get(`${Collections.Services}/${FADE}`)).toMatchObject({
       scheduledFromLocalDate: TOMORROW,
     });
@@ -118,7 +133,10 @@ describe('foldServiceChanges', () => {
       [locationFixture(), west],
       sofiaPastMidnight,
     );
-    expect(unwrapOk(await both.run())).toEqual({ foldedServiceIds: [] });
+    expect(unwrapOk(await both.run())).toEqual({
+      foldedServiceIds: [],
+      launchedServiceIds: [],
+    });
     const sofiaAlone = rig(
       [dueToday(CUT, TOMORROW)],
       [locationFixture()],
@@ -126,11 +144,48 @@ describe('foldServiceChanges', () => {
     );
     expect(unwrapOk(await sofiaAlone.run())).toEqual({
       foldedServiceIds: [CUT],
+      launchedServiceIds: [],
     });
   });
 
   it('with no shop stored there is no day: nothing folds', async () => {
     const { run } = rig([dueToday(CUT)], []);
-    expect(unwrapOk(await run())).toEqual({ foldedServiceIds: [] });
+    expect(unwrapOk(await run())).toEqual({
+      foldedServiceIds: [],
+      launchedServiceIds: [],
+    });
+  });
+  it('lists an upcoming service on its launch day, once, by the job', async () => {
+    const upcoming = (id: ServiceId, day: typeof FIXTURE_TODAY): Service =>
+      serviceFixture({ id, ...ServiceLifecycle.upcoming(day) });
+    const { store, tx, logged, run } = rig([
+      upcoming(CUT, FIXTURE_TODAY),
+      upcoming(FADE, TOMORROW),
+    ]);
+    expect(unwrapOk(await run())).toEqual({
+      foldedServiceIds: [],
+      launchedServiceIds: [CUT],
+    });
+    const launched = store.get(`${Collections.Services}/${CUT}`);
+    expect(launched).toMatchObject({
+      serviceStatus: ServiceStatus.Active,
+      writeOperationId: OperationId.of('fold-1'),
+    });
+    expect(launched).not.toHaveProperty('launchLocalDate');
+    expect(store.get(`${Collections.Services}/${FADE}`)).toMatchObject({
+      serviceStatus: ServiceStatus.Upcoming,
+      launchLocalDate: TOMORROW,
+    });
+    expect(auditRowsOf(tx.plans)).toEqual([
+      expect.objectContaining({
+        auditAction: 'CATALOG_SERVICE_CHANGED',
+        actorSystemSource: SystemSource.ScheduledJob,
+      }),
+    ]);
+    expect(logged).toHaveLength(1);
+    expect(unwrapOk(await run())).toEqual({
+      foldedServiceIds: [],
+      launchedServiceIds: [],
+    });
   });
 });

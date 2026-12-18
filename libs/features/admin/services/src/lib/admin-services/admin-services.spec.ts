@@ -21,6 +21,7 @@ import {
   type CatalogCall,
   Role,
   ServiceGalleryEdit,
+  ServiceLifecycle,
   type ServiceGalleryCall,
   ServicePhotoLifecycle,
   ServiceSchedule,
@@ -465,6 +466,7 @@ describe('AdminServices', () => {
         durationMinutes: 25,
         setupMinutes: 0,
         cleanupMinutes: 0,
+        serviceStatus: ServiceStatus.Active,
         operationId: expect.stringMatching(/^operation-0123456789/),
       },
     ]);
@@ -1025,17 +1027,6 @@ describe('AdminServices', () => {
       expect(sheetOpen(fixture)).toBe(false);
     });
 
-    it('has no menu for a service not yet stored', async () => {
-      const { fixture, host } = await configure();
-      byTestId(host, 'services-add').click();
-      await settle(fixture);
-      byTestId(host, 'services-add-service').click();
-      await settle(fixture);
-      expect(host.querySelector('[data-testid="services-service-later"]')).toBe(
-        null,
-      );
-    });
-
     it('marks a drafted service in the list, opens it on its draft, and «Откажи черновата» sends DISCARD_SERVICE_DRAFT', async () => {
       const { fixture, host } = await configure(
         undefined,
@@ -1123,6 +1114,229 @@ describe('AdminServices', () => {
           operationId: expect.stringMatching(/^operation-0123456789/),
         },
       ]);
+    });
+  });
+
+  // A new service before it is published (2026-12-18 ADR): kept as a
+  // draft, or launched on a later day — staff-only until then.
+  describe('a new service before it is published', () => {
+    /** A new kids' cut, kept back as a draft. */
+    const KEPT: Service = serviceFixture({
+      id: ServiceId.of('svc-kids'),
+      name: textFixture('Kids cut', 'Детско подстригване'),
+      categoryId: HAIR.id,
+      ...termsFixture(2000, 25),
+      sortOrder: 3,
+      ...ServiceLifecycle.draft(),
+    });
+    /** The same, listed from 1 October. */
+    const SOON: Service = {
+      ...KEPT,
+      ...ServiceLifecycle.upcoming(localDate('2026-10-01')),
+    };
+    const KIDS_FIELDS = {
+      name: KEPT.name,
+      description: KEPT.description,
+      categoryId: HAIR.id,
+      priceCents: 2000,
+      currency: 'EUR',
+      durationMinutes: 25,
+      setupMinutes: 0,
+      cleanupMinutes: 0,
+    };
+
+    /** A new service's sheet, its words typed in both languages, the menu beside «Запази» open. */
+    async function newKidsCut(): Promise<{
+      fixture: ComponentFixture<AdminServices>;
+      host: HTMLElement;
+    }> {
+      const opened = await configure();
+      byTestId(opened.host, 'services-add').click();
+      await settle(opened.fixture);
+      byTestId(opened.host, 'services-add-service').click();
+      await settle(opened.fixture);
+      type(opened.host, 'services-service-name-bg', 'Детско подстригване');
+      byTestId(opened.host, 'services-language-en').click();
+      await settle(opened.fixture);
+      type(opened.host, 'services-service-name-en', 'Kids cut');
+      commit(opened.host, 'services-service-price', '20,00');
+      commit(opened.host, 'services-service-duration', '25');
+      await settle(opened.fixture);
+      byTestId(opened.host, 'services-service-later').click();
+      await settle(opened.fixture);
+      return opened;
+    }
+
+    it('keeps a new service back as a draft from the menu beside «Запази», as ADD_SERVICE in DRAFT', async () => {
+      const { fixture, host } = await newKidsCut();
+      byTestId(host, 'services-service-save-draft').click();
+      await settle(fixture);
+      expect(calls.sent).toEqual([
+        {
+          catalogEdit: CatalogEdit.AddService,
+          ...KIDS_FIELDS,
+          name: { bg: 'Детско подстригване', en: 'Kids cut' },
+          description: { bg: '', en: '' },
+          serviceStatus: ServiceStatus.Draft,
+          operationId: expect.stringMatching(/^operation-0123456789/),
+        },
+      ]);
+      expect(sheetOpen(fixture)).toBe(false);
+    });
+
+    it('launches a new service on a later day from the stacked sheet, as ADD_SERVICE in UPCOMING', async () => {
+      const { fixture, host } = await newKidsCut();
+      byTestId(host, 'services-service-schedule').click();
+      await settle(fixture);
+      expect(textOf(host, 'services-schedule-lede')).toBe(
+        'Клиентите виждат и записват услугата от избрания ден.',
+      );
+      expect(
+        host.querySelector('[data-testid="services-schedule-footer"]'),
+      ).toBe(null);
+      byTestId(host, 'services-schedule-confirm').click();
+      await settle(fixture);
+      expect(calls.sent).toEqual([
+        {
+          catalogEdit: CatalogEdit.AddService,
+          ...KIDS_FIELDS,
+          name: { bg: 'Детско подстригване', en: 'Kids cut' },
+          description: { bg: '', en: '' },
+          serviceStatus: ServiceStatus.Upcoming,
+          launchLocalDate: '2026-09-29',
+          operationId: expect.stringMatching(/^operation-0123456789/),
+        },
+      ]);
+      expect(sheetOpen(fixture)).toBe(false);
+    });
+
+    it('marks a draft in the list; its sheet says only the team sees it, has no gallery, and «Публикувай» sends LAUNCH_SERVICE', async () => {
+      const { fixture, host } = await configure([CUT, FADE, SHAVE, KEPT]);
+      expect(textOf(host, 'services-row-pending-svc-kids')).toBe('Чернова');
+      byTestId(host, 'services-row-svc-kids').click();
+      await settle(fixture);
+      expect(textOf(host, 'services-kept-notice')).toContain(
+        'Клиентите ще я видят, когато я публикуваш.',
+      );
+      expect(host.querySelector('[data-testid="services-gallery"]')).toBe(null);
+      expect(
+        host.querySelector('[data-testid="services-service-status"]'),
+      ).toBe(null);
+      expect(textOf(host, 'services-service-save')).toBe('Публикувай');
+      byTestId(host, 'services-service-save').click();
+      await settle(fixture);
+      expect(calls.sent).toEqual([
+        {
+          catalogEdit: CatalogEdit.LaunchService,
+          serviceId: KEPT.id,
+          ...KIDS_FIELDS,
+          serviceStatus: ServiceStatus.Active,
+          operationId: expect.stringMatching(/^operation-0123456789/),
+        },
+      ]);
+    });
+
+    /** A stored service's sheet open from its row, the menu beside its answer open. */
+    async function openWithMenu(service: Service): Promise<{
+      fixture: ComponentFixture<AdminServices>;
+      host: HTMLElement;
+    }> {
+      const opened = await configure([CUT, FADE, SHAVE, service]);
+      byTestId(opened.host, 'services-row-svc-kids').click();
+      await settle(opened.fixture);
+      byTestId(opened.host, 'services-service-later').click();
+      await settle(opened.fixture);
+      return opened;
+    }
+
+    it('saves a draft again as a draft, as CHANGE_SERVICE', async () => {
+      const { fixture, host } = await openWithMenu(KEPT);
+      byTestId(host, 'services-service-save-draft').click();
+      await settle(fixture);
+      expect(calls.sent).toEqual([
+        {
+          catalogEdit: CatalogEdit.ChangeService,
+          serviceId: KEPT.id,
+          ...KIDS_FIELDS,
+          operationId: expect.stringMatching(/^operation-0123456789/),
+        },
+      ]);
+    });
+
+    it('schedules a draft’s launch from the stacked sheet, as LAUNCH_SERVICE in UPCOMING', async () => {
+      const { fixture, host } = await openWithMenu(KEPT);
+      byTestId(host, 'services-service-schedule').click();
+      await settle(fixture);
+      byTestId(host, 'services-schedule-confirm').click();
+      await settle(fixture);
+      expect(calls.sent.at(-1)).toEqual({
+        catalogEdit: CatalogEdit.LaunchService,
+        serviceId: KEPT.id,
+        ...KIDS_FIELDS,
+        serviceStatus: ServiceStatus.Upcoming,
+        launchLocalDate: '2026-09-29',
+        operationId: expect.stringMatching(/^operation-0123456789/),
+      });
+    });
+
+    it('marks an upcoming service with its day, and «Откажи пускането» sends CANCEL_SERVICE_LAUNCH', async () => {
+      const { fixture, host } = await configure([CUT, FADE, SHAVE, SOON]);
+      expect(textOf(host, 'services-row-pending-svc-kids')).toBe(
+        'Нова от 1 октомври',
+      );
+      byTestId(host, 'services-row-svc-kids').click();
+      await settle(fixture);
+      expect(textOf(host, 'services-launch-title')).toBe('Нова от 1 октомври');
+      expect(textOf(host, 'services-service-save')).toBe('Запази');
+      byTestId(host, 'services-launch-cancel').click();
+      await settle(fixture);
+      expect(calls.sent).toEqual([
+        {
+          catalogEdit: CatalogEdit.CancelServiceLaunch,
+          serviceId: KEPT.id,
+          operationId: expect.stringMatching(/^operation-0123456789/),
+        },
+      ]);
+    });
+
+    it('publishes an upcoming service now from its menu, as LAUNCH_SERVICE in ACTIVE', async () => {
+      const { fixture, host } = await openWithMenu(SOON);
+      expect(
+        host.querySelector('[data-testid="services-service-save-draft"]'),
+      ).toBe(null);
+      byTestId(host, 'services-service-publish-now').click();
+      await settle(fixture);
+      expect(calls.sent.at(-1)).toEqual({
+        catalogEdit: CatalogEdit.LaunchService,
+        serviceId: KEPT.id,
+        ...KIDS_FIELDS,
+        serviceStatus: ServiceStatus.Active,
+        operationId: expect.stringMatching(/^operation-0123456789/),
+      });
+    });
+
+    it('deletes a service not published yet only after the question, as DISCARD_SERVICE', async () => {
+      const { fixture, host } = await configure([CUT, FADE, SHAVE, SOON]);
+      byTestId(host, 'services-row-svc-kids').click();
+      await settle(fixture);
+      expect(textOf(host, 'services-service-discard')).toBe('Изтрий услугата');
+      byTestId(host, 'services-service-discard').click();
+      await settle(fixture);
+      byTestId(host, 'services-discard-keep').click();
+      await settle(fixture);
+      expect(calls.sent).toEqual([]);
+      byTestId(host, 'services-service-discard').click();
+      await settle(fixture);
+      byTestId(host, 'services-discard-confirm').click();
+      await settle(fixture);
+      expect(calls.sent).toEqual([
+        {
+          catalogEdit: CatalogEdit.DiscardService,
+          serviceId: KEPT.id,
+          operationId: expect.stringMatching(/^operation-0123456789/),
+        },
+      ]);
+      expect(sheetOpen(fixture)).toBe(false);
     });
   });
 

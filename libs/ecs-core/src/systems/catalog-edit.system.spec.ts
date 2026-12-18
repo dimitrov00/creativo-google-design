@@ -8,6 +8,7 @@ import {
   CompositionKind,
   Role,
   type ServiceDraft,
+  ServiceLifecycle,
   ServiceSchedule,
   ServiceStatus,
   type ServiceVariant,
@@ -101,6 +102,12 @@ const DRAFT: ServiceDraft = {
   setupMinutes: 0,
   cleanupMinutes: 5,
 };
+
+/** A new service published at once — the sheet's «Запази». */
+const ADD_NOW = {
+  catalogEdit: CatalogEdit.AddService,
+  serviceStatus: ServiceStatus.Active,
+} as const;
 
 const plan = (request: CatalogCall.Request, facts: CatalogFacts = FACTS) =>
   CatalogEditSystem.plan(request, facts, ACT, fixtureHash);
@@ -353,9 +360,7 @@ describe('CatalogEditSystem', () => {
 
   describe('services', () => {
     it('adds a service under the act’s id: the draft’s fields, nothing else of its own, at the end, stamped', () => {
-      const writes = unwrapOk(
-        plan({ catalogEdit: CatalogEdit.AddService, ...DRAFT }),
-      );
+      const writes = unwrapOk(plan({ ...ADD_NOW, ...DRAFT }));
       const [created] = documentsOf(writes);
       expect(created).toEqual(
         WriteOp.create([Collections.Services, OP], {
@@ -396,7 +401,7 @@ describe('CatalogEditSystem', () => {
     it('a description left out whole is stored blank; written in one language alone is refused', () => {
       const writes = unwrapOk(
         plan({
-          catalogEdit: CatalogEdit.AddService,
+          ...ADD_NOW,
           ...DRAFT,
           description: text(' ', ''),
         }),
@@ -407,7 +412,7 @@ describe('CatalogEditSystem', () => {
       expect(
         unwrapErr(
           plan({
-            catalogEdit: CatalogEdit.AddService,
+            ...ADD_NOW,
             ...DRAFT,
             description: text('Down to the skin.', ''),
           }),
@@ -422,7 +427,7 @@ describe('CatalogEditSystem', () => {
       expect(
         unwrapErr(
           plan({
-            catalogEdit: CatalogEdit.AddService,
+            ...ADD_NOW,
             ...DRAFT,
             categoryId: ServiceCategoryId.of('gone'),
           }),
@@ -434,7 +439,7 @@ describe('CatalogEditSystem', () => {
       expect(
         unwrapErr(
           plan({
-            catalogEdit: CatalogEdit.AddService,
+            ...ADD_NOW,
             ...DRAFT,
             durationMinutes: 0,
           }),
@@ -446,7 +451,7 @@ describe('CatalogEditSystem', () => {
       expect(
         unwrapErr(
           plan({
-            catalogEdit: CatalogEdit.AddService,
+            ...ADD_NOW,
             ...DRAFT,
             priceCents: -1,
           }),
@@ -455,7 +460,7 @@ describe('CatalogEditSystem', () => {
       expect(
         unwrapErr(
           plan({
-            catalogEdit: CatalogEdit.AddService,
+            ...ADD_NOW,
             ...DRAFT,
             currency: 'BGN',
           }),
@@ -468,7 +473,7 @@ describe('CatalogEditSystem', () => {
       expect(
         unwrapOk(
           plan(
-            { catalogEdit: CatalogEdit.AddService, ...DRAFT },
+            { ...ADD_NOW, ...DRAFT },
             {
               services: [...SERVICES, added],
               categories: CATEGORIES,
@@ -1547,6 +1552,462 @@ describe('CatalogEditSystem', () => {
         serviceCategoryId: BEARD,
         serviceCount: 1,
       });
+    });
+  });
+
+  describe('a new service before it is published', () => {
+    const TOMORROW = localDate('2026-09-29');
+    const NEXT_WEEK = localDate('2026-10-05');
+    const DRAFTED = ServiceId.of('drafted');
+    const COMING = ServiceId.of('coming');
+    /** A draft no client sees, and one listed from next week, beside the published three. */
+    const drafted = serviceFixture({
+      id: DRAFTED,
+      categoryId: HAIR,
+      sortOrder: 3,
+      ...ServiceLifecycle.draft(),
+    });
+    const coming = serviceFixture({
+      id: COMING,
+      categoryId: HAIR,
+      sortOrder: 4,
+      ...ServiceLifecycle.upcoming(NEXT_WEEK),
+    });
+    const WAITING: CatalogFacts = {
+      ...FACTS,
+      services: [...SERVICES, drafted, coming],
+    };
+    /** The sheet's fields for a stored service, a price changed. */
+    const repriced = (service: Service): ServiceDraft => ({
+      ...CatalogEditSystem.draftOf(service),
+      priceCents: 4500,
+    });
+
+    it('asks every language’s words before a draft or a launch, as before a save (owner, 2026-12-17)', () => {
+      const english = { ...DRAFT, name: text('', 'Скин фейд') };
+      for (const opening of [
+        ServiceLifecycle.draft(),
+        ServiceLifecycle.upcoming(TOMORROW),
+      ]) {
+        expect(
+          unwrapErr(
+            plan({
+              catalogEdit: CatalogEdit.AddService,
+              ...english,
+              ...opening,
+            }),
+          ),
+        ).toEqual({
+          errorCode: CatalogErrorCode.LocalizedTextFieldEmpty,
+          locale: 'en',
+        });
+      }
+      expect(
+        unwrapErr(
+          plan(
+            {
+              catalogEdit: CatalogEdit.LaunchService,
+              serviceId: DRAFTED,
+              ...english,
+              ...ServiceLifecycle.active(),
+            },
+            WAITING,
+          ),
+        ).errorCode,
+      ).toBe(CatalogErrorCode.LocalizedTextFieldEmpty);
+    });
+
+    it('adds a draft and an upcoming service — the lifecycle at the root, the launch day only on the upcoming one', () => {
+      const draft = documentsOf(
+        unwrapOk(
+          plan({
+            catalogEdit: CatalogEdit.AddService,
+            serviceStatus: ServiceStatus.Draft,
+            ...DRAFT,
+          }),
+        ),
+      )[0] as WriteOp.Create;
+      expect(draft.body['serviceStatus']).toBe(ServiceStatus.Draft);
+      expect(draft.body).not.toHaveProperty('launchLocalDate');
+
+      const writes = unwrapOk(
+        plan({
+          catalogEdit: CatalogEdit.AddService,
+          serviceStatus: ServiceStatus.Upcoming,
+          launchLocalDate: TOMORROW,
+          ...DRAFT,
+        }),
+      );
+      const upcoming = documentsOf(writes)[0] as WriteOp.Create;
+      expect(upcoming.path).toEqual([Collections.Services, OP]);
+      expect(upcoming.body).toMatchObject({
+        serviceStatus: ServiceStatus.Upcoming,
+        launchLocalDate: TOMORROW,
+        sortOrder: 3,
+      });
+      expect(rowsOf(writes)[0]?.catalogFields).toContain('launchLocalDate');
+    });
+
+    it('refuses a launch day some shop has reached — launching today is publishing', () => {
+      expect(
+        unwrapErr(
+          plan({
+            catalogEdit: CatalogEdit.AddService,
+            serviceStatus: ServiceStatus.Upcoming,
+            launchLocalDate: TODAY,
+            ...DRAFT,
+          }),
+        ),
+      ).toEqual({
+        errorCode: CatalogErrorCode.ScheduleNotAfterToday,
+        fromLocalDate: TODAY,
+        shopLocalDate: TODAY,
+      });
+      // The latest shop's today counts: one shop a day ahead has reached tomorrow.
+      expect(
+        unwrapErr(
+          CatalogEditSystem.plan(
+            {
+              catalogEdit: CatalogEdit.AddService,
+              serviceStatus: ServiceStatus.Upcoming,
+              launchLocalDate: TOMORROW,
+              ...DRAFT,
+            },
+            FACTS,
+            { ...ACT, shopDays: [TODAY, TOMORROW] },
+            fixtureHash,
+          ),
+        ).errorCode,
+      ).toBe(CatalogErrorCode.ScheduleNotAfterToday);
+    });
+
+    it('saves a draft’s fields as they are — it stays a draft', () => {
+      const writes = unwrapOk(
+        plan(
+          {
+            catalogEdit: CatalogEdit.ChangeService,
+            serviceId: DRAFTED,
+            ...repriced(drafted),
+          },
+          WAITING,
+        ),
+      );
+      expect(documentsOf(writes)).toEqual([
+        WriteOp.update([Collections.Services, DRAFTED], {
+          priceCents: 4500,
+          writeOperationId: OP,
+        }),
+      ]);
+    });
+
+    it('publishes a draft now: its fields and its status in one update, one row naming both', () => {
+      const writes = unwrapOk(
+        plan(
+          {
+            catalogEdit: CatalogEdit.LaunchService,
+            serviceId: DRAFTED,
+            serviceStatus: ServiceStatus.Active,
+            ...repriced(drafted),
+          },
+          WAITING,
+        ),
+      );
+      expect(documentsOf(writes)).toEqual([
+        WriteOp.transition(
+          [Collections.Services, DRAFTED],
+          {
+            priceCents: 4500,
+            serviceStatus: ServiceStatus.Active,
+            writeOperationId: OP,
+          },
+          [],
+        ),
+      ]);
+      expect(rowsOf(writes)).toEqual([
+        expect.objectContaining({
+          auditAction: AuditAction.CatalogServiceChanged,
+          catalogFields: ['priceCents', 'serviceStatus'],
+        }),
+      ]);
+    });
+
+    it('publishes an upcoming service now: its launch day deleted, never left behind', () => {
+      const writes = unwrapOk(
+        plan(
+          {
+            catalogEdit: CatalogEdit.LaunchService,
+            serviceId: COMING,
+            serviceStatus: ServiceStatus.Active,
+            ...CatalogEditSystem.draftOf(coming),
+          },
+          WAITING,
+        ),
+      );
+      expect(documentsOf(writes)).toEqual([
+        WriteOp.transition(
+          [Collections.Services, COMING],
+          { serviceStatus: ServiceStatus.Active, writeOperationId: OP },
+          ['launchLocalDate'],
+        ),
+      ]);
+      expect(rowsOf(writes)[0]?.catalogFields).toEqual([
+        'launchLocalDate',
+        'serviceStatus',
+      ]);
+    });
+
+    it('schedules a draft’s launch, and moves an upcoming one’s day — only what changes', () => {
+      expect(
+        documentsOf(
+          unwrapOk(
+            plan(
+              {
+                catalogEdit: CatalogEdit.LaunchService,
+                serviceId: DRAFTED,
+                serviceStatus: ServiceStatus.Upcoming,
+                launchLocalDate: NEXT_WEEK,
+                ...CatalogEditSystem.draftOf(drafted),
+              },
+              WAITING,
+            ),
+          ),
+        ),
+      ).toEqual([
+        WriteOp.transition(
+          [Collections.Services, DRAFTED],
+          {
+            serviceStatus: ServiceStatus.Upcoming,
+            launchLocalDate: NEXT_WEEK,
+            writeOperationId: OP,
+          },
+          [],
+        ),
+      ]);
+      expect(
+        documentsOf(
+          unwrapOk(
+            plan(
+              {
+                catalogEdit: CatalogEdit.LaunchService,
+                serviceId: COMING,
+                serviceStatus: ServiceStatus.Upcoming,
+                launchLocalDate: TOMORROW,
+                ...CatalogEditSystem.draftOf(coming),
+              },
+              WAITING,
+            ),
+          ),
+        ),
+      ).toEqual([
+        WriteOp.transition(
+          [Collections.Services, COMING],
+          { launchLocalDate: TOMORROW, writeOperationId: OP },
+          [],
+        ),
+      ]);
+      // The same day again writes nothing.
+      expect(
+        unwrapOk(
+          plan(
+            {
+              catalogEdit: CatalogEdit.LaunchService,
+              serviceId: COMING,
+              serviceStatus: ServiceStatus.Upcoming,
+              launchLocalDate: NEXT_WEEK,
+              ...CatalogEditSystem.draftOf(coming),
+            },
+            WAITING,
+          ),
+        ),
+      ).toEqual([]);
+    });
+
+    it('a launch refuses a published service and a day already reached; its replay writes nothing', () => {
+      expect(
+        unwrapErr(
+          plan(
+            {
+              catalogEdit: CatalogEdit.LaunchService,
+              serviceId: CUT,
+              serviceStatus: ServiceStatus.Active,
+              ...DRAFT,
+            },
+            WAITING,
+          ),
+        ),
+      ).toEqual({
+        errorCode: CatalogErrorCode.ServiceAlreadyPublished,
+        serviceId: CUT,
+      });
+      expect(
+        unwrapErr(
+          plan(
+            {
+              catalogEdit: CatalogEdit.LaunchService,
+              serviceId: DRAFTED,
+              serviceStatus: ServiceStatus.Upcoming,
+              launchLocalDate: TODAY,
+              ...DRAFT,
+            },
+            WAITING,
+          ),
+        ).errorCode,
+      ).toBe(CatalogErrorCode.ScheduleNotAfterToday);
+      // Published by this very act: its name is on the service.
+      const launched = serviceFixture({
+        ...drafted,
+        ...ServiceLifecycle.active(),
+        writeOperationId: OP,
+      });
+      expect(
+        unwrapOk(
+          plan(
+            {
+              catalogEdit: CatalogEdit.LaunchService,
+              serviceId: DRAFTED,
+              serviceStatus: ServiceStatus.Active,
+              ...CatalogEditSystem.draftOf(drafted),
+            },
+            { ...FACTS, services: [...SERVICES, launched] },
+          ),
+        ),
+      ).toEqual([]);
+    });
+
+    it('calls an upcoming service’s launch off: a draft again, its day deleted; a draft has nothing to call off', () => {
+      const writes = unwrapOk(
+        plan(
+          { catalogEdit: CatalogEdit.CancelServiceLaunch, serviceId: COMING },
+          WAITING,
+        ),
+      );
+      expect(documentsOf(writes)).toEqual([
+        WriteOp.transition(
+          [Collections.Services, COMING],
+          { serviceStatus: ServiceStatus.Draft, writeOperationId: OP },
+          ['launchLocalDate'],
+        ),
+      ]);
+      expect(
+        unwrapOk(
+          plan(
+            {
+              catalogEdit: CatalogEdit.CancelServiceLaunch,
+              serviceId: DRAFTED,
+            },
+            WAITING,
+          ),
+        ),
+      ).toEqual([]);
+      expect(
+        unwrapErr(
+          plan(
+            { catalogEdit: CatalogEdit.CancelServiceLaunch, serviceId: CUT },
+            WAITING,
+          ),
+        ).errorCode,
+      ).toBe(CatalogErrorCode.ServiceAlreadyPublished);
+    });
+
+    it('throws a draft away — its document removed, one row naming every stored field — and its own cover after it', () => {
+      const cover = `media/services/${DRAFTED}/op-cover`;
+      const withCover = serviceFixture({
+        ...drafted,
+        coverMediaId: MediaRefId.of('op-cover'),
+        coverMediaPath: cover,
+        coverMediaWidth: 800,
+        coverMediaHeight: 800,
+        coverMediaFocalX: 0.5,
+        coverMediaFocalY: 0.5,
+      });
+      const facts: CatalogFacts = {
+        ...FACTS,
+        services: [...SERVICES, withCover],
+      };
+      const request: CatalogCall.DiscardService = {
+        catalogEdit: CatalogEdit.DiscardService,
+        serviceId: DRAFTED,
+      };
+      const writes = unwrapOk(plan(request, facts));
+      expect(documentsOf(writes)).toEqual([
+        WriteOp.remove([Collections.Services, DRAFTED]),
+      ]);
+      const { id: _id, ...stored } = withCover;
+      expect(rowsOf(writes)).toEqual([
+        expect.objectContaining({
+          auditAction: AuditAction.CatalogServiceDiscarded,
+          resourceId: AuditResourceId.forService(DRAFTED),
+          catalogFields: Object.keys(stored).sort(),
+        }),
+      ]);
+      expect(CatalogEditSystem.coverLeftBehind(request, facts, OP)).toBe(cover);
+      // Gone already — a replay: nothing to remove, nothing left behind.
+      expect(unwrapOk(plan(request))).toEqual([]);
+      expect(CatalogEditSystem.coverLeftBehind(request, FACTS, OP)).toBeNull();
+    });
+
+    it('never throws away a published service — it is archived', () => {
+      const request: CatalogCall.DiscardService = {
+        catalogEdit: CatalogEdit.DiscardService,
+        serviceId: CUT,
+      };
+      expect(unwrapErr(plan(request))).toEqual({
+        errorCode: CatalogErrorCode.ServiceAlreadyPublished,
+        serviceId: CUT,
+      });
+      expect(CatalogEditSystem.coverLeftBehind(request, FACTS, OP)).toBeNull();
+    });
+
+    it('a service nobody sees yet is never archived, drafted beside itself, or given a scheduled change', () => {
+      const refusals = [
+        plan(
+          {
+            catalogEdit: CatalogEdit.SetServiceStatus,
+            serviceId: DRAFTED,
+            serviceStatus: ServiceStatus.Archived,
+          },
+          WAITING,
+        ),
+        plan(
+          {
+            catalogEdit: CatalogEdit.SaveServiceDraft,
+            serviceId: COMING,
+            ...repriced(coming),
+          },
+          WAITING,
+        ),
+        plan(
+          {
+            catalogEdit: CatalogEdit.ScheduleServiceChange,
+            serviceId: DRAFTED,
+            fromLocalDate: NEXT_WEEK,
+            ...repriced(drafted),
+          },
+          WAITING,
+        ),
+      ];
+      expect(refusals.map((refused) => unwrapErr(refused).errorCode)).toEqual([
+        CatalogErrorCode.ServiceNotPublished,
+        CatalogErrorCode.ServiceNotPublished,
+        CatalogErrorCode.ServiceNotPublished,
+      ]);
+    });
+
+    it('is pure: same input → same output, inputs untouched', () => {
+      const facts = deepFreeze({
+        ...WAITING,
+        services: [...WAITING.services],
+      });
+      const request = deepFreeze({
+        catalogEdit: CatalogEdit.LaunchService,
+        serviceId: COMING,
+        serviceStatus: ServiceStatus.Active,
+        ...repriced(coming),
+      } as const);
+      const once = CatalogEditSystem.plan(request, facts, ACT, fixtureHash);
+      expect(CatalogEditSystem.plan(request, facts, ACT, fixtureHash)).toEqual(
+        once,
+      );
     });
   });
 

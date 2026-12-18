@@ -7,6 +7,7 @@ import {
   ErasureStatus,
   PhotoOrigin,
   Roles,
+  ServiceLifecycle,
   ServicePhotoLifecycle,
   ServicePhotoStatus,
   StaffLink,
@@ -494,7 +495,8 @@ export const ServicePhotoSystem = {
    * An add's plan, over the stored gallery: the act's photo already there
    * (a replay), or the same visit photo already in this gallery, writes
    * nothing and answers its status; else the service is
-   * there (`CATALOG_SERVICE_NOT_FOUND`), the caller may add to it
+   * there (`CATALOG_SERVICE_NOT_FOUND`) and published
+   * (`CATALOG_SERVICE_NOT_PUBLISHED`), the caller may add to it
    * ({@link mayAdd}), the gallery has room (`CATALOG_SERVICE_PHOTO_LIMIT`),
    * and the photo is created after every other one — with ONE row,
    * `CATALOG_SERVICE_PHOTO_ADDED`, naming its fields.
@@ -518,6 +520,11 @@ export const ServicePhotoSystem = {
     const service = facts.service;
     if (service === null) {
       return Result.err(CatalogError.serviceNotFound(serviceId));
+    }
+    // A gallery photo is a public copy: it waits for the service's first
+    // publication (`docs/architecture/decisions/2026-12-18-a-new-service-before-it-is-published.md`).
+    if (!ServiceLifecycle.isPublished(service)) {
+      return Result.err(CatalogError.serviceNotPublished(serviceId));
     }
     const may = ServicePhotoSystem.mayAdd(act.staff, service);
     if (!may.ok) return may;

@@ -469,6 +469,11 @@
     },
     {
       "collectionGroup": "services",
+      "fieldPath": "launchLocalDate",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "services",
       "fieldPath": "scheduledFromLocalDate",
       "indexes": []
     },

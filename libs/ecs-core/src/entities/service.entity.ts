@@ -1,8 +1,8 @@
 import type {
   BarberOffering,
-  ServiceStatus,
   LocalizedText,
   ServiceComposition,
+  ServiceLifecycle,
   ServiceSchedule,
   ServiceTerms,
   ServiceVariant,
@@ -40,7 +40,6 @@ export type ServiceMeta = {
   readonly conflictsWith: readonly ServiceId[];
   /** Offered only as an add-on to another service, never on its own. */
   readonly upsellOnly: boolean;
-  readonly serviceStatus: ServiceStatus;
   readonly sortOrder: number;
 };
 
@@ -71,9 +70,15 @@ export type ServiceCover = {
  * visit on that day by it (`ServiceScheduleSystem.asOf`). The last writing call
  * (`writeOperationId`, team onboarding D12) sits beside them: the team's
  * offerings editor stamps it, so the governed trigger knows the write was
- * audited in its own commit; `null` for the seed and the console.
+ * audited in its own commit; `null` for the seed and the console. Where the
+ * service is in its life — a draft, upcoming from a launch day, listed or
+ * archived — is the `ServiceLifecycle` slice (`serviceStatus`, and
+ * `launchLocalDate` while upcoming): only an `ACTIVE` service is listed or
+ * booked, and only the catalogue staff read a `DRAFT` or `UPCOMING` one
+ * (`docs/architecture/decisions/2026-12-18-a-new-service-before-it-is-published.md`).
  */
 export type Service = ServiceMeta &
+  ServiceLifecycle &
   ServiceTerms &
   ServiceComposition &
   ServiceCover &

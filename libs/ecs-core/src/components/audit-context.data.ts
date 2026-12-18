@@ -216,14 +216,18 @@ export const AuditAction = {
   CatalogCategoryChanged: 'CATALOG_CATEGORY_CHANGED',
   /** An empty category removed. */
   CatalogCategoryRemoved: 'CATALOG_CATEGORY_REMOVED',
-  /** A service added. */
+  /** A service added — published, kept as a draft, or launched on a later day. */
   CatalogServiceAdded: 'CATALOG_SERVICE_ADDED',
   /**
    * A service's fields, status or place in the order changed — a change
-   * scheduled for a later day or cancelled (its `scheduled*` fields), and
-   * a scheduled change folded in on its day (credited to the job).
+   * scheduled for a later day or cancelled (its `scheduled*` fields), a
+   * draft published or its launch day set or called off, and a scheduled
+   * change folded in or an upcoming service launched on its day (credited
+   * to the job).
    */
   CatalogServiceChanged: 'CATALOG_SERVICE_CHANGED',
+  /** A service never published — a draft, or upcoming — thrown away: its document deleted. */
+  CatalogServiceDiscarded: 'CATALOG_SERVICE_DISCARDED',
   /*
    * A service's gallery (`editServiceGallery`, `docs/designs/catalogue-editor.md`
    * «Gallery»): one row per photo the act writes, on the photo

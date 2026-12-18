@@ -34,9 +34,10 @@ import { observeQuery, readDoc } from './observe';
  * locations #5 (`locationStatus`, `sortOrder`); categories carry no status
  * and order by `sortOrder` alone. Only what `/book` may list: an archived
  * service, an inactive barber and a hidden shop are filtered by the query
- * itself (a barber is listed only while `PUBLIC` — a draft, a staff-only
- * and a departed barber are not), and every stream lists the whole active
- * catalogue.
+ * itself (a service only while `ACTIVE` — an archived one, and a new one
+ * still a draft or waiting for its launch day, are not; a barber only while
+ * `PUBLIC` — a draft, a staff-only and a departed barber are not), and
+ * every stream lists the whole active catalogue.
  */
 export const catalogReadPorts = (db: Firestore): CatalogReadPorts => {
   const ordered = (path: string, ...constraints: readonly QueryConstraint[]) =>
@@ -83,8 +84,11 @@ export const catalogReadPorts = (db: Firestore): CatalogReadPorts => {
  * The catalogue editor's list (`docs/designs/catalogue-editor.md`) — every
  * service by `sortOrder` (the field's automatic single-field index),
  * whatever its `serviceStatus`: an archived service stays on the editor's
- * page, to be restored. Public-read, like the active stream. Beside it
- * every saved draft (`serviceDrafts`), which only catalogue staff may read.
+ * page, to be restored, and a new one kept back (`DRAFT`) or waiting for
+ * its launch day (`UPCOMING`) is listed in its category. Only catalogue
+ * staff may run it: `firestore.rules` keeps an unpublished service from
+ * everyone else. Beside it every saved draft (`serviceDrafts`), which only
+ * catalogue staff may read.
  */
 export const catalogEditorReadPorts = (
   db: Firestore,

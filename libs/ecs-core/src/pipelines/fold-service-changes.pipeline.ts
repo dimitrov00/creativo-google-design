@@ -28,7 +28,9 @@ import { TEAM_LOCATIONS, TEAM_SERVICES } from './team-caller.pipeline';
  * (`docs/designs/catalogue-editor.md` «Drafts and scheduled changes»):
  * every service whose change is due is rewritten as it stands on the
  * change's day — the eight own fields from the `scheduled*` slice, the
- * slice emptied — in ONE commit (Law 4: the transaction is the sandwich):
+ * slice emptied — and every upcoming service whose launch day has come is
+ * listed (`docs/architecture/decisions/2026-12-18-a-new-service-before-it-is-published.md`),
+ * in ONE commit (Law 4: the transaction is the sandwich):
  *
  * 1. **Read** every service and every shop.
  * 2. **Decide** (`ServiceFoldSystem.foldPlan`): «today» is each shop's
@@ -45,9 +47,10 @@ import { TEAM_LOCATIONS, TEAM_SERVICES } from './team-caller.pipeline';
  * The run takes no command: the tick carries nothing the fold reads.
  */
 
-/** What a run folded, by service. */
+/** What a run folded and launched, by service. */
 export type FoldServiceChangesAnswer = {
   readonly foldedServiceIds: readonly ServiceId[];
+  readonly launchedServiceIds: readonly ServiceId[];
 };
 
 export type FoldServiceChangesPorts = CommitPorts &
@@ -103,12 +106,13 @@ export const foldServiceChanges =
         ),
     );
     if (!committed.ok) return committed;
-    const { foldedServiceIds } = committed.value;
-    if (foldedServiceIds.length > 0) {
+    const { foldedServiceIds, launchedServiceIds } = committed.value;
+    if (foldedServiceIds.length > 0 || launchedServiceIds.length > 0) {
       ports.log('info', LogEvent.CatalogServiceChangesFolded, {
         operationId,
         foldedServiceIds,
+        launchedServiceIds,
       });
     }
-    return Result.ok({ foldedServiceIds });
+    return Result.ok({ foldedServiceIds, launchedServiceIds });
   };

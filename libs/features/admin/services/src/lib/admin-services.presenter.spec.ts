@@ -1,4 +1,8 @@
-import { ServiceSchedule, ServiceStatus } from '@core/components';
+import {
+  ServiceLifecycle,
+  ServiceSchedule,
+  ServiceStatus,
+} from '@core/components';
 import type { ServiceCategory } from '@core/entities';
 import {
   BarberId,
@@ -154,5 +158,34 @@ describe('servicesPageVm', () => {
       })[0]?.rows.map((row) => row.pending);
     expect(rows('bg')).toEqual(['Промяна от 1 март', 'Чернова', null]);
     expect(rows('en')).toEqual(['Change from 1 March', 'Draft', null]);
+  });
+
+  it('says a new service not published yet: a draft, or the day it launches', () => {
+    const kept = { ...CUT, ...ServiceLifecycle.draft() };
+    const soon = { ...FADE, ...ServiceLifecycle.upcoming(MAR_1) };
+    const nextYear = {
+      ...SHAVE,
+      ...ServiceLifecycle.upcoming(localDate('2028-03-01')),
+    };
+    const rows = (lang: 'bg' | 'en') =>
+      servicesPageVm({
+        groups: CatalogSystem.byCategory([HAIR], [kept, soon, nextYear]),
+        locale: lang === 'bg' ? Locale.Bg : Locale.En,
+        lang: lang === 'bg' ? 'bg-BG' : 'en-GB',
+        fromLabel: 'от',
+        today: TODAY,
+        words: lang === 'bg' ? BG_WORDS : EN_WORDS,
+        drafts: [],
+      })[0]?.rows.map((row) => [row.pending, row.archived]);
+    expect(rows('bg')).toEqual([
+      ['Чернова', false],
+      ['Нова от 1 март', false],
+      ['Нова от 1 март 2028 г.', false],
+    ]);
+    expect(rows('en')).toEqual([
+      ['Draft', false],
+      ['New from 1 March', false],
+      ['New from 1 March 2028', false],
+    ]);
   });
 });

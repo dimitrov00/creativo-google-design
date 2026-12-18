@@ -277,6 +277,7 @@ export * from './service-composition.data';
 export * from './service-gallery-call.data';
 export * from './service-photo-lifecycle.data';
 export * from './service-fields.data';
+export * from './service-lifecycle.data';
 export * from './service-schedule.data';
 export * from './service-selectability.data';
 export * from './service-status.data';

@@ -9,18 +9,21 @@ import { Result } from '@core/primitives';
 import type { PipelineError } from '@core/errors';
 import { CallAnswer } from './call-answer.data';
 import type { LocalizedText } from './localized-text.data';
-import type { ServiceStatus } from './service-status.data';
+import type { ServiceLifecycle } from './service-lifecycle.data';
 import type { ServiceTermsInput } from './service-terms-input.data';
 
 /**
  * Which act an `editCatalog` call makes — the ONLY source of these strings,
  * the field `catalogEdit` (`docs/designs/catalogue-editor.md`). One
- * callable, eighteen acts, as `editBarber` is one callable of six: the
+ * callable, twenty-one acts, as `editBarber` is one callable of six: the
  * categories added, renamed, removed and ordered; the services added,
  * changed, archived or restored, and ordered; a service's cover set or
  * removed; a service's variants added, changed, removed and ordered; a
  * service's private draft saved or discarded, and a change to it scheduled
- * from a later day or called off («Drafts and scheduled changes»).
+ * from a later day or called off («Drafts and scheduled changes»); a new
+ * service not published yet launched now or from a later day, its launch
+ * called off, or thrown away
+ * (`docs/architecture/decisions/2026-12-18-a-new-service-before-it-is-published.md`).
  */
 export const CatalogEdit = {
   /** A new category, at the end of the order. */
@@ -31,7 +34,7 @@ export const CatalogEdit = {
   RemoveCategory: 'REMOVE_CATEGORY',
   /** The categories named, put in the order sent. */
   OrderCategories: 'ORDER_CATEGORIES',
-  /** A new service, at the end of the order. */
+  /** A new service, at the end of the order — published now, kept as a draft, or launched on a later day. */
   AddService: 'ADD_SERVICE',
   /** A service's own fields: names, category, price and times. */
   ChangeService: 'CHANGE_SERVICE',
@@ -59,6 +62,12 @@ export const CatalogEdit = {
   ScheduleServiceChange: 'SCHEDULE_SERVICE_CHANGE',
   /** A service's scheduled change called off before its day. */
   CancelServiceChange: 'CANCEL_SERVICE_CHANGE',
+  /** A service not published yet, its own fields saved, published now or listed from a later day. */
+  LaunchService: 'LAUNCH_SERVICE',
+  /** An upcoming service's launch day called off: it is a draft again. */
+  CancelServiceLaunch: 'CANCEL_SERVICE_LAUNCH',
+  /** A service never published thrown away, its cover with it. */
+  DiscardService: 'DISCARD_SERVICE',
 } as const;
 export type CatalogEdit = (typeof CatalogEdit)[keyof typeof CatalogEdit];
 
@@ -120,17 +129,25 @@ export namespace CatalogCall {
     /** The categories to reorder, in their new order: they take the places they hold between them. */
     readonly serviceCategoryIds: readonly ServiceCategoryId[];
   };
-  export type AddService = ServiceDraft & {
-    readonly catalogEdit: typeof CatalogEdit.AddService;
-  };
+  /**
+   * A new service and how it is born (`ServiceLifecycle.Opening`):
+   * `ACTIVE`, published now; `DRAFT`, kept for the catalogue staff; or
+   * `UPCOMING` from `launchLocalDate`, a day after today on every shop's
+   * wall clock.
+   */
+  export type AddService = ServiceDraft &
+    ServiceLifecycle.Opening & {
+      readonly catalogEdit: typeof CatalogEdit.AddService;
+    };
   export type ChangeService = ServiceDraft & {
     readonly catalogEdit: typeof CatalogEdit.ChangeService;
     readonly serviceId: ServiceId;
   };
+  /** A published service archived, or restored — never a draft's status. */
   export type SetServiceStatus = {
     readonly catalogEdit: typeof CatalogEdit.SetServiceStatus;
     readonly serviceId: ServiceId;
-    readonly serviceStatus: ServiceStatus;
+    readonly serviceStatus: ServiceLifecycle.PublishedStatus;
   };
   export type OrderServices = {
     readonly catalogEdit: typeof CatalogEdit.OrderServices;
@@ -198,6 +215,24 @@ export namespace CatalogCall {
     readonly catalogEdit: typeof CatalogEdit.CancelServiceChange;
     readonly serviceId: ServiceId;
   };
+  /**
+   * A draft or upcoming service's fields as the sheet holds them, and its
+   * launch (`ServiceLifecycle.Launch`): `ACTIVE`, published now, or
+   * `UPCOMING` from `launchLocalDate`, replacing a day set before.
+   */
+  export type LaunchService = ServiceDraft &
+    ServiceLifecycle.Launch & {
+      readonly catalogEdit: typeof CatalogEdit.LaunchService;
+      readonly serviceId: ServiceId;
+    };
+  export type CancelServiceLaunch = {
+    readonly catalogEdit: typeof CatalogEdit.CancelServiceLaunch;
+    readonly serviceId: ServiceId;
+  };
+  export type DiscardService = {
+    readonly catalogEdit: typeof CatalogEdit.DiscardService;
+    readonly serviceId: ServiceId;
+  };
   /** What one `editCatalog` call asks — flat variants on `catalogEdit`. */
   export type Request =
     | AddCategory
@@ -217,7 +252,10 @@ export namespace CatalogCall {
     | SaveServiceDraft
     | DiscardServiceDraft
     | ScheduleServiceChange
-    | CancelServiceChange;
+    | CancelServiceChange
+    | LaunchService
+    | CancelServiceLaunch
+    | DiscardService;
   /** `editCatalog` on the wire: the act and its name — an added document's id is the act's. */
   export type Edit = Request & {
     /** The act's name — the web mints one per save. */
