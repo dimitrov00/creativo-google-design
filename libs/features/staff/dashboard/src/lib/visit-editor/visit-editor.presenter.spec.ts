@@ -17,6 +17,7 @@ import { unwrapOk } from '@core/testing';
 import { catalogueWords } from '../testing/visit-editor-words';
 import type { VisitEditorServiceOption } from './staff-visit-editor';
 import {
+  addOnRunVm,
   callName,
   clientLineOf,
   clockLabel,
@@ -387,6 +388,54 @@ describe('the services’ rows', () => {
     expect(serviceRowVm(plainCut, 'ф', EN).lineRuns).toEqual([
       { text: '30 min · 20,00 €', hit: false },
     ]);
+  });
+
+  it('heads a seat’s add-ons after its service, each timed and priced under its name', () => {
+    const fade = {
+      id: 'fade',
+      serviceId: ServiceId.of('fade'),
+      variantId: null,
+      label: 'Фейд',
+      minutes: mins(45),
+      priceLabel: '28,00 €',
+    } as VisitEditorServiceOption;
+    const pomade = {
+      id: 'pomade',
+      serviceId: ServiceId.of('pomade'),
+      variantId: null,
+      label: 'Стилизиране с помада',
+      serviceLabel: 'Стилизиране с помада',
+      minutes: mins(5),
+      priceLabel: '5,00 €',
+    } as VisitEditorServiceOption;
+    const run = {
+      anchor: { seatId: SeatId.of('seat-fade') },
+      main: fade,
+      options: [pomade, longCut],
+    };
+    const bg = addOnRunVm(run, new Map([['pomade', 1]]), BG);
+    expect(bg.id).toBe('seat-fade');
+    expect(bg.title).toBe('Добавки към „Фейд“');
+    expect(addOnRunVm(run, new Map(), EN).title).toBe('Add-ons for “Фейд”');
+    // A plain add-on flows with the others; one with variants stands in a
+    // grid of its own, as the catalogue lays them out.
+    expect(bg.grids.map((grid) => grid.tiles.map((tile) => tile.id))).toEqual([
+      ['pomade'],
+      ['cut:long'],
+    ]);
+    const [tile] = bg.grids[0]?.tiles ?? [];
+    expect(tile).toMatchObject({
+      name: 'Стилизиране с помада',
+      meta: '5 мин · 5,00 €',
+      checked: true,
+      testId: 'staff-visit-add-on-pomade',
+    });
+    expect(tile?.option).toBe(pomade);
+    expect(bg.grids[1]?.tiles[0]).toMatchObject({
+      name: 'Подстригване',
+      meta: 'Дълга коса · 45 мин · 28,00 €',
+      checked: false,
+    });
   });
 
   it('promises the picks, or nothing', () => {

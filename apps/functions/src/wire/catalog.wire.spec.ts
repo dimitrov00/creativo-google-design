@@ -32,6 +32,9 @@ const DRAFT = {
   cleanupMinutes: 5,
 };
 
+/** A service sold on its own — the add-on slice every save of the sheet carries. */
+const MAIN = { upsellOnly: false, offeredWith: [] };
+
 /** A variant's fields, as the service sheet sends them. */
 const VARIANT = {
   variantName: { bg: 'Дълга коса', en: 'Long hair' },
@@ -69,12 +72,29 @@ describe('decodeEditCatalog', () => {
         serviceCategoryIds: ['beard', 'hair'],
       },
     ],
-    [{ catalogEdit: 'ADD_SERVICE', ...DRAFT, serviceStatus: 'ACTIVE' }],
-    [{ catalogEdit: 'ADD_SERVICE', ...DRAFT, serviceStatus: 'DRAFT' }],
     [
       {
         catalogEdit: 'ADD_SERVICE',
         ...DRAFT,
+        ...MAIN,
+        serviceStatus: 'ACTIVE',
+      },
+    ],
+    [{ catalogEdit: 'ADD_SERVICE', ...DRAFT, ...MAIN, serviceStatus: 'DRAFT' }],
+    [
+      {
+        catalogEdit: 'ADD_SERVICE',
+        ...DRAFT,
+        upsellOnly: true,
+        offeredWith: ['svc-cut', 'svc-fade'],
+        serviceStatus: 'ACTIVE',
+      },
+    ],
+    [
+      {
+        catalogEdit: 'ADD_SERVICE',
+        ...DRAFT,
+        ...MAIN,
         serviceStatus: 'UPCOMING',
         launchLocalDate: '2027-03-01',
       },
@@ -84,6 +104,7 @@ describe('decodeEditCatalog', () => {
         catalogEdit: 'LAUNCH_SERVICE',
         serviceId: 'svc-new',
         ...DRAFT,
+        ...MAIN,
         serviceStatus: 'ACTIVE',
       },
     ],
@@ -92,13 +113,22 @@ describe('decodeEditCatalog', () => {
         catalogEdit: 'LAUNCH_SERVICE',
         serviceId: 'svc-new',
         ...DRAFT,
+        upsellOnly: true,
+        offeredWith: [],
         serviceStatus: 'UPCOMING',
         launchLocalDate: '2027-03-01',
       },
     ],
     [{ catalogEdit: 'CANCEL_SERVICE_LAUNCH', serviceId: 'svc-new' }],
     [{ catalogEdit: 'DISCARD_SERVICE', serviceId: 'svc-new' }],
-    [{ catalogEdit: 'CHANGE_SERVICE', serviceId: 'svc-cut', ...DRAFT }],
+    [
+      {
+        catalogEdit: 'CHANGE_SERVICE',
+        serviceId: 'svc-cut',
+        ...DRAFT,
+        ...MAIN,
+      },
+    ],
     [
       {
         catalogEdit: 'SET_SERVICE_STATUS',
@@ -219,13 +249,34 @@ describe('decodeEditCatalog', () => {
       'priceCents',
     ],
     [
-      { catalogEdit: 'ADD_SERVICE', ...DRAFT, operationId: OP },
+      { catalogEdit: 'ADD_SERVICE', ...DRAFT, ...MAIN, operationId: OP },
       'serviceStatus',
     ],
     [
       {
         catalogEdit: 'ADD_SERVICE',
         ...DRAFT,
+        serviceStatus: 'ACTIVE',
+        operationId: OP,
+      },
+      'upsellOnly',
+    ],
+    [
+      {
+        catalogEdit: 'CHANGE_SERVICE',
+        serviceId: 'svc-cut',
+        ...DRAFT,
+        upsellOnly: true,
+        offeredWith: ['svc-cut', 'a/b'],
+        operationId: OP,
+      },
+      'offeredWith',
+    ],
+    [
+      {
+        catalogEdit: 'ADD_SERVICE',
+        ...DRAFT,
+        ...MAIN,
         serviceStatus: 'ARCHIVED',
         operationId: OP,
       },
@@ -235,6 +286,7 @@ describe('decodeEditCatalog', () => {
       {
         catalogEdit: 'ADD_SERVICE',
         ...DRAFT,
+        ...MAIN,
         serviceStatus: 'UPCOMING',
         operationId: OP,
       },
@@ -245,6 +297,7 @@ describe('decodeEditCatalog', () => {
         catalogEdit: 'LAUNCH_SERVICE',
         serviceId: 'svc-new',
         ...DRAFT,
+        ...MAIN,
         serviceStatus: 'DRAFT',
         operationId: OP,
       },
@@ -255,6 +308,7 @@ describe('decodeEditCatalog', () => {
         catalogEdit: 'LAUNCH_SERVICE',
         serviceId: 'svc-new',
         ...DRAFT,
+        ...MAIN,
         serviceStatus: 'UPCOMING',
         launchLocalDate: '2027-13-01',
         operationId: OP,

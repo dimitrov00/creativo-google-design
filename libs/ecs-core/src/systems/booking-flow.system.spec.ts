@@ -14,6 +14,7 @@ import {
   Party,
   PartyMember,
   SeatLabel,
+  ServiceAddOn,
 } from '@core/components';
 import {
   Result,
@@ -33,6 +34,7 @@ import {
   endMinute,
   localDate,
   minute,
+  serviceFixture,
   unwrapOk,
 } from '@core/testing';
 import {
@@ -40,8 +42,11 @@ import {
   BookingFlowEventKind as E,
 } from '@core/components';
 import { BookingFlowSystem } from './booking-flow.system';
+import type { OfferedAddOnService } from './cart-add-on.system';
 
 const LIMITS = BookingPolicy.DEFAULT;
+/** A catalogue with no add-ons — the flow walks past the add-ons step. */
+const PLAIN: readonly OfferedAddOnService[] = [];
 /** How many people one booking can seat (the legacy `MAX_PARTY_SIZE`). */
 const MAX_PARTY_SIZE = LIMITS.maxPartySize;
 
@@ -63,7 +68,7 @@ function next(
   state: BookingFlowState,
   event: BookingFlowEvent,
 ): Result<BookingFlowState, { readonly errorCode: string }> {
-  return BookingFlowSystem.next(state, event, LIMITS);
+  return BookingFlowSystem.next(state, event, LIMITS, PLAIN);
 }
 
 function newParty(): Party {
@@ -682,7 +687,9 @@ describe('BookingFlowSystem.next — the schedule step', () => {
       confirmed.bookingFlowStep === BookingFlowStep.Confirmed &&
         confirmed.confirmation.appointmentId,
     ).toBe('appt-1');
-    expect(BookingFlowSystem.currentStep(confirmed.bookingFlowStep)).toBe(4);
+    expect(
+      BookingFlowSystem.currentStep(confirmed.bookingFlowStep, false),
+    ).toBe(4);
     expect(BookingFlowSystem.canGoBack(confirmed.bookingFlowStep)).toBe(false);
   });
 });
@@ -690,10 +697,15 @@ describe('BookingFlowSystem.next — the schedule step', () => {
 describe('BookingFlowSystem — the spine', () => {
   it('numbers the steps 1…4 and lets back work only past the first', () => {
     const location = BookingFlowState.initial(newParty());
-    expect(BookingFlowSystem.currentStep(location.bookingFlowStep)).toBe(1);
+    expect(BookingFlowSystem.currentStep(location.bookingFlowStep, false)).toBe(
+      1,
+    );
     expect(BookingFlowSystem.canGoBack(location.bookingFlowStep)).toBe(false);
     const schedule = scheduleState();
-    expect(BookingFlowSystem.currentStep(schedule.bookingFlowStep)).toBe(3);
+    expect(BookingFlowSystem.currentStep(schedule.bookingFlowStep, false)).toBe(
+      3,
+    );
+    expect(BookingFlowSystem.stepCount(false)).toBe(4);
     expect(BookingFlowSystem.canGoBack(schedule.bookingFlowStep)).toBe(true);
   });
 
@@ -703,6 +715,7 @@ describe('BookingFlowSystem — the spine', () => {
       schedule,
       BookingFlowStep.Location,
       LIMITS,
+      PLAIN,
     );
     expect(rewound.bookingFlowStep).toBe(BookingFlowStep.Location);
     // The bag survives the walk back.
@@ -711,10 +724,20 @@ describe('BookingFlowSystem — the spine', () => {
         BookingCart.lineCount(rewound.cart),
     ).toBe(1);
     expect(
-      BookingFlowSystem.rewindTo(schedule, BookingFlowStep.Review, LIMITS),
+      BookingFlowSystem.rewindTo(
+        schedule,
+        BookingFlowStep.Review,
+        LIMITS,
+        PLAIN,
+      ),
     ).toBe(schedule);
     expect(
-      BookingFlowSystem.rewindTo(schedule, BookingFlowStep.Schedule, LIMITS),
+      BookingFlowSystem.rewindTo(
+        schedule,
+        BookingFlowStep.Schedule,
+        LIMITS,
+        PLAIN,
+      ),
     ).toBe(schedule);
   });
 
@@ -752,6 +775,148 @@ describe('BookingFlowSystem — the spine', () => {
   });
 });
 
+/* ── The add-ons step: only for a bag whose services offer one ── */
+
+/** The cut the specs book, as the catalogue lists it, and pomade beside every service. */
+const ADD_ON_CATALOG: readonly OfferedAddOnService[] = [
+  serviceFixture({ id: CUT.serviceId }),
+  serviceFixture({ id: ServiceId.of('pomade'), ...ServiceAddOn.withEvery() }),
+];
+
+function withAddOns(
+  state: BookingFlowState,
+  event: BookingFlowEvent,
+): Result<BookingFlowState, { readonly errorCode: string }> {
+  return BookingFlowSystem.next(state, event, LIMITS, ADD_ON_CATALOG);
+}
+
+function addOnsState(): BookingFlowState.AddOns {
+  const state = unwrapOk(
+    withAddOns(servicesStateWithOneLine(), { bookingFlowEventKind: E.Next }),
+  );
+  if (state.bookingFlowStep !== BookingFlowStep.AddOns) {
+    throw new Error('unexpected');
+  }
+  return state;
+}
+
+describe('BookingFlowSystem.next — the add-ons step', () => {
+  const POMADE: BookingCart.NewLine = {
+    ...CUT,
+    serviceId: ServiceId.of('pomade'),
+  };
+
+  it('stands between services and schedule when the bag offers an add-on, both ways', () => {
+    const addOns = addOnsState();
+    expect(addOns.cart).toEqual(servicesStateWithOneLine().cart);
+    expect(
+      unwrapOk(withAddOns(addOns, { bookingFlowEventKind: E.Back }))
+        .bookingFlowStep,
+    ).toBe(BookingFlowStep.Services);
+    const schedule = unwrapOk(
+      withAddOns(addOns, { bookingFlowEventKind: E.Next }),
+    );
+    expect(schedule).toMatchObject({
+      bookingFlowStep: BookingFlowStep.Schedule,
+      when: FlexibleWhen.empty(),
+    });
+    expect(
+      unwrapOk(withAddOns(schedule, { bookingFlowEventKind: E.Back }))
+        .bookingFlowStep,
+    ).toBe(BookingFlowStep.AddOns);
+  });
+
+  it('is walked past, both ways, when nothing in the bag offers one', () => {
+    const schedule = scheduleState();
+    expect(schedule.bookingFlowStep).toBe(BookingFlowStep.Schedule);
+    expect(
+      unwrapOk(next(schedule, { bookingFlowEventKind: E.Back }))
+        .bookingFlowStep,
+    ).toBe(BookingFlowStep.Services);
+  });
+
+  it('takes the add-on a person ticks, and one unticked away again', () => {
+    const ticked = unwrapOk(
+      withAddOns(addOnsState(), {
+        bookingFlowEventKind: E.AddLine,
+        seatKey: SELF,
+        line: POMADE,
+      }),
+    );
+    if (ticked.bookingFlowStep !== BookingFlowStep.AddOns) {
+      throw new Error('unexpected');
+    }
+    expect(BookingCart.lineCount(ticked.cart)).toBe(2);
+    const pomade = BookingCart.linesFor(ticked.cart, SELF)[1] as CartLine;
+    const unticked = unwrapOk(
+      withAddOns(ticked, {
+        bookingFlowEventKind: E.RemoveLine,
+        seatKey: SELF,
+        lineId: pomade.lineId,
+      }),
+    );
+    expect(
+      unticked.bookingFlowStep === BookingFlowStep.AddOns &&
+        BookingCart.lineCount(unticked.cart),
+    ).toBe(1);
+  });
+
+  it('refuses a party edit there — the party is the services step’s', () => {
+    const refused = withAddOns(addOnsState(), {
+      bookingFlowEventKind: E.AddGuest,
+      label: 'Maria',
+    });
+    expect(!refused.ok && refused.error.errorCode).toBe(
+      BookingFlowErrorCode.InvalidTransition,
+    );
+  });
+
+  it('counts the step only for a bag that offers one', () => {
+    expect(BookingFlowSystem.stepCount(true)).toBe(5);
+    expect(BookingFlowSystem.currentStep(BookingFlowStep.AddOns, true)).toBe(3);
+    expect(BookingFlowSystem.currentStep(BookingFlowStep.Schedule, true)).toBe(
+      4,
+    );
+    expect(BookingFlowSystem.currentStep(BookingFlowStep.Review, false)).toBe(
+      4,
+    );
+    expect(BookingFlowSystem.currentStep(BookingFlowStep.Confirmed, true)).toBe(
+      5,
+    );
+    expect(BookingFlowSystem.canGoBack(BookingFlowStep.AddOns)).toBe(true);
+  });
+
+  it('rewinds to it, or to services when the bag walks past it', () => {
+    const review = unwrapOk(
+      withAddOns(
+        unwrapOk(withAddOns(addOnsState(), { bookingFlowEventKind: E.Next })),
+        {
+          bookingFlowEventKind: E.SelectSchedule,
+          selection: selectionAt(LocationId.of('loc-center')),
+        },
+      ),
+    );
+    expect(
+      BookingFlowSystem.rewindTo(
+        review,
+        BookingFlowStep.AddOns,
+        LIMITS,
+        ADD_ON_CATALOG,
+      ).bookingFlowStep,
+    ).toBe(BookingFlowStep.AddOns);
+    expect(
+      BookingFlowSystem.rewindTo(review, BookingFlowStep.AddOns, LIMITS, PLAIN)
+        .bookingFlowStep,
+    ).toBe(BookingFlowStep.Services);
+  });
+
+  it('is restored from a draft like the services step', () => {
+    expect(BookingFlowState.is(JSON.parse(JSON.stringify(addOnsState())))).toBe(
+      true,
+    );
+  });
+});
+
 describe('BookingFlowSystem — purity and properties', () => {
   it('is pure: same input → same output, inputs untouched', () => {
     const state = deepFreeze(servicesStateWithOneLine());
@@ -760,8 +925,10 @@ describe('BookingFlowSystem — purity and properties', () => {
       label: 'Maria',
     });
     const before = JSON.stringify(state);
-    const once = BookingFlowSystem.next(state, event, LIMITS);
-    expect(BookingFlowSystem.next(state, event, LIMITS)).toEqual(once);
+    const once = BookingFlowSystem.next(state, event, LIMITS, ADD_ON_CATALOG);
+    expect(
+      BookingFlowSystem.next(state, event, LIMITS, ADD_ON_CATALOG),
+    ).toEqual(once);
     expect(JSON.stringify(state)).toBe(before);
   });
 
@@ -798,7 +965,12 @@ describe('BookingFlowSystem — purity and properties', () => {
       fc.property(fc.array(event, { maxLength: 25 }), (events) => {
         let state: BookingFlowState = BookingFlowState.initial(newParty());
         for (const e of events) {
-          const result = BookingFlowSystem.next(state, e, LIMITS);
+          const result = BookingFlowSystem.next(
+            state,
+            e,
+            LIMITS,
+            ADD_ON_CATALOG,
+          );
           if (result.ok) {
             state = result.value;
             expect(BookingFlowState.is(JSON.parse(JSON.stringify(state)))).toBe(
@@ -807,6 +979,7 @@ describe('BookingFlowSystem — purity and properties', () => {
             expect(
               state.bookingFlowStep === BookingFlowStep.Location ||
                 state.bookingFlowStep === BookingFlowStep.Services ||
+                state.bookingFlowStep === BookingFlowStep.AddOns ||
                 state.bookingFlowStep === BookingFlowStep.Schedule,
             ).toBe(true);
             if ('party' in state) {

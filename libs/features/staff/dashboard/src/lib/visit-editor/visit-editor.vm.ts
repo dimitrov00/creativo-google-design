@@ -121,6 +121,8 @@ export type VisitEditorWords = {
   readonly cancelFor: (names: string) => string;
   readonly walkInNumbered: (number: number) => string;
   readonly servicesAddCount: (count: number) => string;
+  /** «Добавки към „Фейд“» — the run of a seat's add-ons on the service page. */
+  readonly addOnsFor: (service: string) => string;
   readonly applyDiscount: (what: string) => string;
   readonly discountApplied: (count: number) => string;
   readonly discountCount: (count: number) => string;

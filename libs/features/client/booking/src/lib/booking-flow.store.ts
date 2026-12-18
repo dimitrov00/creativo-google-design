@@ -6,8 +6,9 @@ import {
   GATEWAY_PORTS,
   ID_PORTS,
 } from '@creativo/infrastructure/port-tokens';
+import { CatalogContentService } from '@creativo/features/shared/catalog';
 import { Callables } from '@core/ports';
-import type { Appointment, WaitlistRequest } from '@core/entities';
+import type { Appointment, Service, WaitlistRequest } from '@core/entities';
 import {
   type BookingCall,
   type BookingConfirmation,
@@ -52,9 +53,11 @@ import {
   PipelineErrorCode,
 } from '@core/errors';
 import {
+  type AddOnOffer,
   BookingCartSystem,
   type BookingFlowLimits,
   BookingFlowSystem,
+  CartAddOnSystem,
   type CartRider,
   GuestLabelSystem,
   MoveSystem,
@@ -101,6 +104,12 @@ export class BookingFlowStore {
   private readonly ids = inject(ID_PORTS);
   /** The visit being moved, re-read when the flow's copy may be stale. */
   private readonly appointments = inject(APPOINTMENT_READ_PORTS);
+  /**
+   * The catalogue as the client reads it — which lines are add-ons, and
+   * whether the bag's services offer one: the machine's one question about
+   * it (does the add-ons step stand in the way).
+   */
+  private readonly catalog = inject(CatalogContentService);
 
   private readonly _state = signal<BookingFlowState>(
     BookingFlowState.initial(Party.anonymous()),
@@ -275,7 +284,24 @@ export class BookingFlowStore {
       : null;
   });
 
-  readonly totalSteps = BookingFlowState.SPINE.length;
+  /**
+   * The add-ons step's offer, person by person — every add-on the bag's
+   * services offer, the line each would join, and the line holding it once
+   * ticked (`CartAddOnSystem.stepOffer`). Empty, the flow walks past it.
+   */
+  readonly addOnOffer = computed<readonly AddOnOffer<Service>[]>(() =>
+    CartAddOnSystem.stepOffer(
+      this.cart() ?? BookingCart.empty(),
+      this.catalog.services(),
+    ),
+  );
+
+  /** Whether the add-ons step stands on this bag's way — the stepper counts it only then. */
+  private readonly withAddOns = computed(() => this.addOnOffer().length > 0);
+
+  readonly totalSteps = computed(() =>
+    BookingFlowSystem.stepCount(this.withAddOns()),
+  );
 
   /**
    * The flow is OVER — confirmed or waitlisted, the states that are not on
@@ -289,7 +315,7 @@ export class BookingFlowStore {
 
   /** 1-based position on the wizard spine; terminal states report the end. */
   readonly currentStep = computed(() =>
-    BookingFlowSystem.currentStep(this.step()),
+    BookingFlowSystem.currentStep(this.step(), this.withAddOns()),
   );
 
   // Terminal states report step 4 of 4, which used to light this up on the
@@ -351,12 +377,34 @@ export class BookingFlowStore {
     });
   }
 
+  /**
+   * Remove a line — a service takes the add-ons riding on it along
+   * (`CartAddOnSystem.removalPlan`): an add-on is never booked alone.
+   */
   removeLine(seatKey: SeatKeyText, lineId: CartLineId): void {
-    this.dispatch({
-      bookingFlowEventKind: BookingFlowEventKind.RemoveLine,
-      seatKey,
-      lineId,
-    });
+    this.applyPlan(
+      CartAddOnSystem.removalPlan(
+        this.cart() ?? BookingCart.empty(),
+        seatKey,
+        lineId,
+        this.catalog.services(),
+      ),
+    );
+  }
+
+  /**
+   * Tick or untick an add-on the add-ons step offers: ticked, it joins its
+   * host right after it, on its barber; unticked, it goes
+   * (`CartAddOnSystem.togglePlan`).
+   */
+  toggleAddOn(offer: AddOnOffer): void {
+    this.applyPlan(
+      CartAddOnSystem.togglePlan(
+        this.cart() ?? BookingCart.empty(),
+        offer,
+        this.catalog.services(),
+      ),
+    );
   }
 
   setLineVariant(
@@ -372,18 +420,24 @@ export class BookingFlowStore {
     });
   }
 
-  /** Re-point a line to a barber, or back to anyone (`null`). */
+  /**
+   * Re-point a line to a barber, or back to anyone (`null`) — with every
+   * add-on riding on it: one chair (`CartAddOnSystem.barberPlan`).
+   */
   setLineBarber(
     seatKey: SeatKeyText,
     lineId: CartLineId,
     barberId: BarberId | null,
   ): void {
-    this.dispatch({
-      bookingFlowEventKind: BookingFlowEventKind.SetLineBarber,
-      seatKey,
-      lineId,
-      barberId,
-    });
+    this.applyPlan(
+      CartAddOnSystem.barberPlan(
+        this.cart() ?? BookingCart.empty(),
+        seatKey,
+        lineId,
+        barberId,
+        this.catalog.services(),
+      ),
+    );
   }
 
   /** `null` is the "any shop" answer — a choice, not the absence of one. */
@@ -797,6 +851,7 @@ export class BookingFlowStore {
             this._state(),
             { bookingFlowEventKind: BookingFlowEventKind.Back },
             FLOW_LIMITS,
+            this.catalog.services(),
           );
           if (back.ok) {
             this._state.set(back.value);
@@ -914,7 +969,12 @@ export class BookingFlowStore {
    */
   rewindTo(step: BookingFlowStep): void {
     const current = this._state();
-    const rewound = BookingFlowSystem.rewindTo(current, step, FLOW_LIMITS);
+    const rewound = BookingFlowSystem.rewindTo(
+      current,
+      step,
+      FLOW_LIMITS,
+      this.catalog.services(),
+    );
     if (rewound !== current) this._state.set(rewound);
   }
 
@@ -1258,9 +1318,25 @@ export class BookingFlowStore {
     this.persist();
   }
 
+  /**
+   * Apply a cart plan — its events in order, each through the machine;
+   * stops at the first it refuses (that refusal is {@link error}).
+   */
+  private applyPlan(plan: readonly BookingFlowEvent[]): boolean {
+    for (const event of plan) {
+      if (!this.dispatch(event)) return false;
+    }
+    return true;
+  }
+
   /** Apply one event; answers whether the machine took it. */
   private dispatch(event: BookingFlowEvent): boolean {
-    const result = BookingFlowSystem.next(this._state(), event, FLOW_LIMITS);
+    const result = BookingFlowSystem.next(
+      this._state(),
+      event,
+      FLOW_LIMITS,
+      this.catalog.services(),
+    );
     if (!result.ok) {
       this._error.set(result.error);
       return false;

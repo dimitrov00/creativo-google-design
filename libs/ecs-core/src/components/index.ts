@@ -273,6 +273,7 @@ export * from './seat-occupant.data';
 export * from './seat-outcome.data';
 export * from './seat.data';
 export * from './series-standing.data';
+export * from './service-add-on.data';
 export * from './service-composition.data';
 export * from './service-gallery-call.data';
 export * from './service-photo-lifecycle.data';

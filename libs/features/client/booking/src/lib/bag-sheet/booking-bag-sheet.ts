@@ -140,6 +140,13 @@ interface BagLineVm {
   /** Absent when the service declares no variants — an empty select is noise. */
   readonly variant: BagSelectVm | null;
   readonly performer: BagSelectVm;
+  /**
+   * An add-on — styling, a face massage: a line of its own with its own
+   * remove, but no performer pull-down (its barber is the service's it
+   * follows, and moves with it) and no way into the service sheet (an
+   * add-on is never booked from there).
+   */
+  readonly addOn: boolean;
   readonly editLabel: string;
   readonly removeLabel: string;
 }
@@ -463,6 +470,7 @@ export class BookingBagSheet {
           priceLabel: this.priceLabel(span) ?? '',
           variant: this.variantSelect(service, vm, key, variantId, barberId),
           performer: this.performerSelect(service, key, variantId, barberId),
+          addOn: service.upsellOnly,
           editLabel: this.transloco.translate('booking.bag.edit', {
             service: name,
           }),

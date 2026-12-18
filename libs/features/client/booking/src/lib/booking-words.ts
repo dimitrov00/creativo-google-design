@@ -16,6 +16,7 @@ import { MoveErrorCode, type MoveRefusal } from '@core/errors';
 export const BOOKING_STEP_WORDS = {
   [BookingFlowStep.Location]: 'location',
   [BookingFlowStep.Services]: 'services',
+  [BookingFlowStep.AddOns]: 'add-ons',
   [BookingFlowStep.Schedule]: 'schedule',
   [BookingFlowStep.Review]: 'review',
   [BookingFlowStep.Confirmed]: 'confirmed',

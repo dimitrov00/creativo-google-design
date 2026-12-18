@@ -13,6 +13,7 @@ import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import {
   CatalogEdit,
   type CatalogCall,
+  type ServiceAddOn,
   ServiceLifecycle,
   ServiceSchedule,
   type ServiceDraft,
@@ -92,6 +93,9 @@ export class ScheduleSheet {
   readonly service = input.required<Service | null>();
   /** The fields as the service sheet holds them now: the change itself. */
   readonly fields = input.required<ServiceDraft>();
+  /** Whether it is an add-on, and of whom — a launch writes it with the
+   *  fields; a change scheduled never carries it. */
+  readonly addOn = input.required<ServiceAddOn>();
   /** The change landed: the service sheet closes behind this one. */
   readonly scheduled = output<void>();
   /** The sheet finished closing: the service sheet lets it go. */
@@ -187,6 +191,7 @@ export class ScheduleSheet {
       return {
         catalogEdit: CatalogEdit.AddService,
         ...fields,
+        ...this.addOn(),
         ...ServiceLifecycle.upcoming(from),
       };
     }
@@ -195,6 +200,7 @@ export class ScheduleSheet {
           catalogEdit: CatalogEdit.LaunchService,
           serviceId: service.id,
           ...fields,
+          ...this.addOn(),
           ...ServiceLifecycle.upcoming(from),
         }
       : {

@@ -323,6 +323,7 @@ function stateOnly(value: BookingFlowState): BookingFlowState {
         locationId: value.locationId,
       };
     case BookingFlowStep.Services:
+    case BookingFlowStep.AddOns:
       return {
         bookingFlowStep: value.bookingFlowStep,
         party: value.party,

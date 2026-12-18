@@ -500,6 +500,7 @@ function serviceAt(id: string, locationIds: readonly string[]): CartService {
     ...termsFixture(2000, 30),
     variants: [],
     offerings: [],
+    upsellOnly: false,
     locationIds: locationIds.map(shop),
   };
 }
@@ -675,6 +676,7 @@ function fadeService(): CartService {
         ...termsFixture(2800, 45, 0, 15),
       },
     ],
+    upsellOnly: false,
     locationIds: [CENTER],
   };
 }
@@ -784,6 +786,7 @@ describe('BookingCartSystem.toAvailabilityLines', () => {
       ...termsFixture(1500, 30),
       variants: [],
       offerings: [],
+      upsellOnly: false,
       locationIds: [CENTER],
     };
     const cart = added(cartWithFade(), SELF, line('svc-beard'));
@@ -960,6 +963,221 @@ describe('BookingCartSystem.optionsForDay — who may take a line (team onboardi
       now: nowAt(6),
     });
     expect(options).toEqual([]);
+  });
+});
+
+describe('BookingCartSystem — a main and its add-ons, one chair back to back', () => {
+  const policy = policyWithLead(120);
+  const IVAN = barber('ivan');
+  const NIKO = barber('niko');
+
+  /**
+   * Styling, an add-on: Ivan does it in 10 minutes with 5 of setup and 5
+   * of cleanup, Niko in 12 with neither; 15 by the catalogue.
+   */
+  function stylingAddOn(): CartService {
+    return {
+      id: svc('svc-styling'),
+      ...termsFixture(800, 15),
+      variants: [],
+      offerings: [
+        { barberId: IVAN, overrides: [], ...termsFixture(800, 10, 5, 5) },
+        { barberId: NIKO, overrides: [], ...termsFixture(900, 12) },
+      ],
+      locationIds: [CENTER],
+      upsellOnly: true,
+    };
+  }
+
+  /** A face massage only Ivan does, 20 minutes. */
+  function massageAddOn(): CartService {
+    return {
+      id: svc('svc-massage'),
+      ...termsFixture(1500, 20),
+      variants: [],
+      offerings: [{ barberId: IVAN, overrides: [], ...termsFixture(1500, 20) }],
+      locationIds: [CENTER],
+      upsellOnly: true,
+    };
+  }
+
+  const beardService = (): CartService => ({
+    id: svc('svc-beard'),
+    ...termsFixture(1500, 30),
+    variants: [],
+    offerings: [],
+    locationIds: [CENTER],
+    upsellOnly: false,
+  });
+
+  const catalog = () => [
+    fadeService(),
+    stylingAddOn(),
+    massageAddOn(),
+    beardService(),
+  ];
+
+  const fadeWith = (...addOns: readonly string[]): BookingCart => {
+    let cart = cartWithFade();
+    for (const addOn of addOns) cart = added(cart, SELF, line(addOn));
+    return cart;
+  };
+
+  it('folds a main and its add-on into ONE line under the main’s id, each barber’s minutes added up', () => {
+    const cart = fadeWith('svc-styling');
+    const lines = BookingCartSystem.toAvailabilityLines(
+      cart,
+      catalog(),
+      [IVAN, NIKO],
+      [],
+    );
+
+    expect(lines).toHaveLength(1);
+    const folded = lines[0] as AvailabilityLine;
+    expect(folded.lineId).toBe(
+      (BookingCart.linesFor(cart, SELF)[0] as CartLine).lineId,
+    );
+    // The catalogue's: 40 + 15, no pads.
+    expect(folded.durationMinutes).toBe(55);
+    // Ivan: 30 + 10; the main's setup (none) before — the add-on's own
+    // setup is not; the add-on's cleanup after it.
+    expect(folded.termsByBarber[0]).toEqual(lineTerms(40, 0, 5));
+    // Niko: 45 + 12; the fade's 15 of cleanup reaches 3 past the styling.
+    expect(folded.termsByBarber[1]).toEqual(lineTerms(57, 0, 3));
+    expect(folded.barberEligible).toEqual([true, true]);
+    expect(folded.personKey).toBe('self');
+  });
+
+  it('is eligible only where the barber may take EVERY line of the fold', () => {
+    const lines = BookingCartSystem.toAvailabilityLines(
+      fadeWith('svc-massage'),
+      catalog(),
+      [IVAN, NIKO],
+      [],
+    );
+    expect(lines[0]?.barberEligible).toEqual([true, false]);
+  });
+
+  it('starts a new line at the next main, and stands an add-on with nothing before it alone', () => {
+    const cart = added(fadeWith('svc-styling'), SELF, line('svc-beard'));
+    expect(
+      BookingCartSystem.toAvailabilityLines(cart, catalog(), [IVAN], []),
+    ).toHaveLength(2);
+
+    const orphan = added(BookingCart.empty(), GUEST, line('svc-styling'));
+    const alone = BookingCartSystem.toAvailabilityLines(
+      orphan,
+      catalog(),
+      [IVAN],
+      [],
+    );
+    expect(alone).toHaveLength(1);
+    expect(alone[0]?.termsByBarber[0]).toEqual(lineTerms(10, 5, 5));
+  });
+
+  it('sells the main and then the add-on with ONE barber, back to back, each on that barber’s own minutes', () => {
+    const cart = fadeWith('svc-styling');
+    const [fadeLine, stylingLine] = BookingCart.linesFor(cart, SELF);
+    const options = optionsFor({
+      cart,
+      services: catalog(),
+      barbers: [
+        barberDay('ivan', [mins(12), mins(12, 45)]),
+        barberDay('niko', [mins(14), mins(15)]),
+      ],
+      policy,
+      now: nowAt(6),
+    });
+
+    expect(options.length).toBeGreaterThan(0);
+    const minutesBy = new Map<string, readonly number[]>();
+    for (const { option } of options) {
+      const [main, addOn] = option.assignments;
+      if (!main || !addOn || option.assignments.length !== 2) {
+        throw new Error('a main and its add-on, two seats');
+      }
+      expect(main.lineId).toBe(fadeLine?.lineId);
+      expect(addOn.lineId).toBe(stylingLine?.lineId);
+      expect(addOn.barberId).toBe(main.barberId);
+      expect(addOn.barberIndex).toBe(main.barberIndex);
+      expect(addOn.startMinutes).toBe(main.endMinutes);
+      expect(option.startMinutes).toBe(main.startMinutes);
+      expect(option.endMinutes).toBe(addOn.endMinutes);
+      minutesBy.set(main.barberId, [
+        main.endMinutes - main.startMinutes,
+        addOn.endMinutes - addOn.startMinutes,
+      ]);
+    }
+    expect(minutesBy.get(IVAN)).toEqual([30, 10]);
+    expect(minutesBy.get(NIKO)).toEqual([45, 12]);
+  });
+
+  it('never places the fold where its last cleanup does not fit', () => {
+    // Niko's whole chair time is 57 + 3: a 59-minute window holds nothing.
+    const options = optionsFor({
+      cart: fadeWith('svc-styling'),
+      services: catalog(),
+      barbers: [barberDay('niko', [mins(14), mins(14, 59)])],
+      policy,
+      now: nowAt(6),
+    });
+    expect(options).toEqual([]);
+  });
+
+  it('gives the fold only to a barber who does every line of it', () => {
+    const options = optionsFor({
+      cart: fadeWith('svc-massage'),
+      services: catalog(),
+      barbers: [
+        barberDay('ivan', [mins(12), mins(18)]),
+        barberDay('niko', [mins(9), mins(18)]),
+      ],
+      policy,
+      now: nowAt(6),
+    });
+    expect(options.length).toBeGreaterThan(0);
+    for (const { option } of options) {
+      for (const assignment of option.assignments) {
+        expect(assignment.barberId).toBe(IVAN);
+      }
+    }
+  });
+
+  it('keeps a party’s assignments in slot order, ties by line id', () => {
+    const cart = added(fadeWith('svc-styling'), GUEST, line('svc-beard'));
+    const options = optionsFor({
+      cart,
+      services: catalog(),
+      barbers: [
+        barberDay('ivan', [mins(9), mins(13)]),
+        barberDay('niko', [mins(9), mins(13)]),
+      ],
+      policy,
+      now: nowAt(6),
+    });
+
+    expect(options.length).toBeGreaterThan(0);
+    for (const { option } of options) {
+      expect(option.assignments).toHaveLength(3);
+      const sorted = [...option.assignments].sort(
+        (a, b) =>
+          a.startMinutes - b.startMinutes ||
+          (a.lineId < b.lineId ? -1 : a.lineId > b.lineId ? 1 : 0),
+      );
+      expect(option.assignments).toEqual(sorted);
+    }
+  });
+
+  it('is pure: same input → same output, inputs untouched', () => {
+    const cart = deepFreeze(fadeWith('svc-styling'));
+    const services = deepFreeze(catalog());
+    const barbers = deepFreeze([
+      barberDay('ivan', [mins(12), mins(13)]),
+      barberDay('niko', [mins(14), mins(15)]),
+    ]);
+    const run = () =>
+      optionsFor({ cart, services, barbers, policy, now: nowAt(6) });
+    expect(run()).toEqual(run());
   });
 });
 
@@ -1510,6 +1728,7 @@ describe('BookingCartSystem.restore — a draft brought back to today', () => {
       restored.state,
       { bookingFlowEventKind: BookingFlowEventKind.Next },
       limits,
+      [],
     );
     expect(!refused.ok && refused.error.errorCode).toBe(
       SchedulingErrorCode.PartyDuplicateLabel,
@@ -1525,6 +1744,7 @@ describe('BookingCartSystem.restore — a draft brought back to today', () => {
           label: 'Ani',
         },
         limits,
+        [],
       ),
     );
     const moved = unwrapOk(
@@ -1532,6 +1752,7 @@ describe('BookingCartSystem.restore — a draft brought back to today', () => {
         renamed,
         { bookingFlowEventKind: BookingFlowEventKind.Next },
         limits,
+        [],
       ),
     );
     expect(moved.bookingFlowStep).toBe(BookingFlowStep.Schedule);

@@ -16,6 +16,10 @@ import {
   SchedulingErrorCode,
 } from '@core/errors';
 import { BookingCartSystem } from './booking-cart.system';
+import {
+  CartAddOnSystem,
+  type OfferedAddOnService,
+} from './cart-add-on.system';
 
 const E = BookingFlowEventKind;
 
@@ -25,7 +29,10 @@ export type BookingFlowLimits = Pick<
   'maxPartySize' | 'maxFlexibleDays'
 >;
 
-type Assembling = BookingFlowState.Location | BookingFlowState.Services;
+type Assembling =
+  | BookingFlowState.Location
+  | BookingFlowState.Services
+  | BookingFlowState.AddOns;
 type FlowResult = Result<BookingFlowState, BookingFlowError>;
 
 /** A label the party refused, as the flow reports it: somebody else's label in its OWN words. */
@@ -145,6 +152,43 @@ function advanceCart(
   }
 }
 
+/**
+ * Why the bag cannot go on to a time yet, or `null` when it can: an empty
+ * bag, someone coming who books nothing, or two guests under one label.
+ */
+function scheduleRefusal(
+  state: BookingFlowState.Services | BookingFlowState.AddOns,
+): BookingFlowError | null {
+  // An empty bag first: «pick a service» is the truer message than naming
+  // the booker as the one holding nothing.
+  if (BookingCart.isEmpty(state.cart)) return BookingFlowError.emptyCart();
+  // Everyone coming has to be booking something — a seat with no line
+  // reappears nowhere: not on the schedule, not in the commit.
+  const bare = BookingCartSystem.firstSeatWithoutService(
+    state.party,
+    state.cart,
+  );
+  if (bare !== null) return BookingFlowError.seatWithoutService(bare);
+  // One label, one guest: only a restored draft can still hold a shared
+  // one, and one rename, here, is the fix.
+  const shared = Party.sharedLabel(state.party);
+  if (shared !== null) return SchedulingError.partyDuplicateLabel(shared);
+  return null;
+}
+
+/** The schedule step, a single-day pick, for a bag ready for it. */
+function scheduleOf(
+  state: BookingFlowState.Services | BookingFlowState.AddOns,
+): BookingFlowState.Schedule {
+  return {
+    bookingFlowStep: BookingFlowStep.Schedule,
+    party: state.party,
+    cart: state.cart,
+    locationId: state.locationId,
+    when: FlexibleWhen.empty(),
+  };
+}
+
 function invalid(state: BookingFlowState, event: BookingFlowEvent): FlowResult {
   return Result.err(
     BookingFlowError.invalidTransition(
@@ -158,10 +202,13 @@ function invalid(state: BookingFlowState, event: BookingFlowEvent): FlowResult {
  * The booking wizard as a total function over tagged unions (the legacy
  * booking `booking-flow.ts`, deleted in Phase 4b; ledger
  * `docs/architecture/flips/phase-4b-delete.md` §11.1):
- * `LOCATION → SERVICES → SCHEDULE → REVIEW → CONFIRMED`, with `WAITLISTED`
- * as the schedule step's other, equally terminal exit. Never performs I/O —
- * `CONFIRMED` and `WAITLISTED` are events the wrapping store dispatches once
- * the server has answered.
+ * `LOCATION → SERVICES → ADD_ONS → SCHEDULE → REVIEW → CONFIRMED`, with
+ * `WAITLISTED` as the schedule step's other, equally terminal exit. Never
+ * performs I/O — `CONFIRMED` and `WAITLISTED` are events the wrapping store
+ * dispatches once the server has answered. The catalogue (`services`, as
+ * the client reads it) decides one thing: whether `ADD_ONS` stands between
+ * services and schedule — it does when the bag's services offer an add-on
+ * (`CartAddOnSystem.offersAny`), both ways.
  */
 export const BookingFlowSystem = {
   /**
@@ -173,6 +220,7 @@ export const BookingFlowSystem = {
     state: BookingFlowState,
     event: BookingFlowEvent,
     limits: BookingFlowLimits,
+    services: readonly OfferedAddOnService[],
   ): FlowResult {
     switch (state.bookingFlowStep) {
       case BookingFlowStep.Location: {
@@ -207,33 +255,38 @@ export const BookingFlowSystem = {
           });
         }
         if (event.bookingFlowEventKind === E.Next) {
-          // An empty bag first: «pick a service» is the truer message than
-          // naming the booker as the one holding nothing.
-          if (BookingCart.isEmpty(state.cart)) {
-            return Result.err(BookingFlowError.emptyCart());
+          const refusal = scheduleRefusal(state);
+          if (refusal !== null) return Result.err(refusal);
+          if (CartAddOnSystem.offersAny(state.cart, services)) {
+            return Result.ok({
+              bookingFlowStep: BookingFlowStep.AddOns,
+              party: state.party,
+              cart: state.cart,
+              locationId: state.locationId,
+            });
           }
-          // Everyone coming has to be booking something — a seat with no
-          // line reappears nowhere: not on the schedule, not in the commit.
-          const bare = BookingCartSystem.firstSeatWithoutService(
-            state.party,
-            state.cart,
-          );
-          if (bare !== null) {
-            return Result.err(BookingFlowError.seatWithoutService(bare));
-          }
-          // One label, one guest: only a restored draft can still hold a
-          // shared one, and one rename, here, is the fix.
-          const shared = Party.sharedLabel(state.party);
-          if (shared !== null) {
-            return Result.err(SchedulingError.partyDuplicateLabel(shared));
-          }
+          return Result.ok(scheduleOf(state));
+        }
+        return invalid(state, event);
+      }
+
+      case BookingFlowStep.AddOns: {
+        // Ticking and unticking are cart writes like any other.
+        const cart = advanceCart(state, event);
+        if (cart !== null) return cart;
+        if (event.bookingFlowEventKind === E.Back) {
           return Result.ok({
-            bookingFlowStep: BookingFlowStep.Schedule,
+            bookingFlowStep: BookingFlowStep.Services,
             party: state.party,
             cart: state.cart,
             locationId: state.locationId,
-            when: FlexibleWhen.empty(),
           });
+        }
+        // Skipped or with extras, the same move on.
+        if (event.bookingFlowEventKind === E.Next) {
+          const refusal = scheduleRefusal(state);
+          if (refusal !== null) return Result.err(refusal);
+          return Result.ok(scheduleOf(state));
         }
         return invalid(state, event);
       }
@@ -287,7 +340,9 @@ export const BookingFlowSystem = {
             });
           case E.Back:
             return Result.ok({
-              bookingFlowStep: BookingFlowStep.Services,
+              bookingFlowStep: CartAddOnSystem.offersAny(state.cart, services)
+                ? BookingFlowStep.AddOns
+                : BookingFlowStep.Services,
               party: state.party,
               cart: state.cart,
               locationId: state.locationId,
@@ -330,10 +385,25 @@ export const BookingFlowSystem = {
     }
   },
 
-  /** 1-based position on the wizard spine; terminal steps report the end. */
-  currentStep(step: BookingFlowStep): number {
+  /**
+   * How many steps the stepper shows: the whole spine for a bag that
+   * offers an add-on (`withAddOns`), one fewer for one that does not.
+   */
+  stepCount(withAddOns: boolean): number {
+    return BookingFlowState.SPINE.length - (withAddOns ? 0 : 1);
+  },
+
+  /**
+   * 1-based position on the steps the stepper shows
+   * ({@link BookingFlowSystem.stepCount}); terminal steps report the end.
+   */
+  currentStep(step: BookingFlowStep, withAddOns: boolean): number {
     const index = BookingFlowState.spineIndex(step);
-    return index === -1 ? BookingFlowState.SPINE.length : index + 1;
+    if (index === -1) return BookingFlowSystem.stepCount(withAddOns);
+    const walkedPast =
+      !withAddOns &&
+      index > BookingFlowState.spineIndex(BookingFlowStep.AddOns);
+    return index + 1 - (walkedPast ? 1 : 0);
   },
 
   /**
@@ -343,7 +413,7 @@ export const BookingFlowSystem = {
   canGoBack(step: BookingFlowStep): boolean {
     return (
       !BookingFlowState.isTerminalStep(step) &&
-      BookingFlowSystem.currentStep(step) > 1
+      BookingFlowState.spineIndex(step) > 0
     );
   },
 
@@ -359,18 +429,21 @@ export const BookingFlowSystem = {
    * precondition a URL cannot satisfy), and so is an unknown step. Walks
    * `back` through {@link next} — the machine stays the only thing that
    * knows how to step backwards — bounded by the spine's length, stopping at
-   * the first refusal.
+   * the first refusal, or on the step before a target the bag walks past
+   * (`ADD_ONS` for a bag that offers no add-on).
    */
   rewindTo(
     state: BookingFlowState,
     step: BookingFlowStep,
     limits: BookingFlowLimits,
+    services: readonly OfferedAddOnService[],
   ): BookingFlowState {
     if (step === state.bookingFlowStep) return state;
     const target = BookingFlowState.spineIndex(step);
+    const here = BookingFlowState.spineIndex(state.bookingFlowStep);
     if (
       target === -1 ||
-      target + 1 >= BookingFlowSystem.currentStep(state.bookingFlowStep)
+      target >= (here === -1 ? BookingFlowState.SPINE.length : here)
     ) {
       return state;
     }
@@ -384,9 +457,11 @@ export const BookingFlowSystem = {
         current,
         { bookingFlowEventKind: E.Back },
         limits,
+        services,
       );
       if (!back.ok) break;
       current = back.value;
+      if (BookingFlowState.spineIndex(current.bookingFlowStep) < target) break;
     }
     return current;
   },
