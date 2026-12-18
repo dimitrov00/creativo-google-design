@@ -21,6 +21,10 @@
     --ui-phone-field-pad: var(--sys-space-compact);
     --ui-phone-field-font: var(--sys-font-footnote);
   }
+  .ui-phone-field[data-control-size='small'] .ui-phone-field__frame {
+    border-radius: var(--control-radius-regular);
+    corner-shape: var(--sys-corner-shape);
+  }
   .ui-phone-field[data-control-size='large'] {
     --ui-phone-field-size: var(--control-size-large);
     --ui-phone-field-pad: var(--sys-space-comfortable);
@@ -75,7 +79,9 @@
     inline-size: 100%;
     min-block-size: var(--ui-phone-field-size);
     border: 1px solid var(--sys-color-separator);
-    border-radius: var(--control-radius-regular);
+    /* The text field's corner: the rows' and cards' at the regular and
+       large sizes, the regular rung at small (text-field.css). */
+    border-radius: var(--control-radius-prominent);
     corner-shape: var(--sys-corner-shape);
     background: var(--sys-color-fill);
     transition:

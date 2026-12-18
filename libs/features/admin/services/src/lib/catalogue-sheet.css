@@ -15,6 +15,12 @@
     var(--ui-sheet-action-bar-clearance);
 }
 
+/* The form while the translations' page stands in its place: kept (what
+   was added and typed stays), drawn nowhere. */
+.lib-catalogue-sheet__form--away {
+  display: none;
+}
+
 .lib-catalogue-sheet__form > h2 {
   margin: 0;
 }
@@ -29,7 +35,28 @@
   margin-block-start: var(--sys-space-compact);
 }
 
-/* A caption over its control (and a hint under it), the `tight` step. */
+/* The words in every language: its fields and folds stand in the section
+   itself, spaced by its gap, as if the sheet had written them there. */
+.lib-catalogue-text {
+  display: contents;
+}
+
+/* The optional fields' «＋ Добави …» buttons, each hugging its words. The
+   row stands out by exactly the room it gives each button (one token for
+   both, whatever rung the section sets), so the plus lines up with the
+   fields' edge and their captions, as a SwiftUI plain button's ink does,
+   and its hover wash spills into the sheet's margin instead of indenting
+   it. */
+.lib-catalogue-sheet__adds {
+  --ui-button-padding-inline: var(--sys-space-regular);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sys-space-tight);
+  min-inline-size: 0;
+  margin-inline-start: calc(-1 * var(--sys-space-regular));
+}
+
+/* A caption over its control, the `tight` step. */
 .lib-catalogue-sheet__field {
   display: flex;
   flex-direction: column;
@@ -81,23 +108,6 @@
 .lib-catalogue-sheet__fold-value--gone {
   opacity: 0;
   translate: 0 var(--sys-space-tight);
-}
-
-/* WHAT UNFOLDS: one line per figure, its words leading and its field
-   trailing — a value row's own layout, inside the row's segment. */
-.lib-catalogue-sheet__fold {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sys-space-tight);
-  padding-block-end: var(--sys-space-compact);
-}
-
-.lib-catalogue-sheet__fold-line {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sys-space-regular);
-  min-block-size: var(--control-size-regular);
 }
 
 @media (prefers-reduced-motion: reduce) {

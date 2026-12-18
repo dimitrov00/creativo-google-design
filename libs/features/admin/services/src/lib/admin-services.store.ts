@@ -177,9 +177,19 @@ export class AdminServicesStore {
       ? null
       : ZonedTimeSystem.shopNow(this.openedAtUtcMs, zone).localDate;
   });
-  /** THE CATEGORY GROUPING — every category, its services under it. */
+  /** The services still offered, and the archived ones set apart. */
+  private readonly split = computed(() =>
+    CatalogSystem.splitArchived(this.services()),
+  );
+  /** THE CATEGORY GROUPING — every category, the services it offers under it. */
   readonly groups = computed(() =>
-    CatalogSystem.byCategory(this.categories(), this.services()),
+    CatalogSystem.byCategory(this.categories(), this.split().offered),
+  );
+  /** The archived services, in the catalogue's order: the page's foot. */
+  readonly archived = computed(() =>
+    CatalogSystem.byCategory(this.categories(), this.split().archived).flatMap(
+      (group) => group.services,
+    ),
   );
 
   /** The service whose gallery an open sheet shows; `null` while none does. */

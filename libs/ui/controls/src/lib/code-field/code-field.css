@@ -14,6 +14,11 @@
     --ui-code-field-pad: var(--sys-space-compact);
     --ui-code-field-font: var(--sys-font-footnote);
   }
+  .ui-code-field[data-appearance='bordered'][data-control-size='small']
+    .ui-code-field__frame {
+    border-radius: var(--control-radius-regular);
+    corner-shape: var(--sys-corner-shape);
+  }
   .ui-code-field[data-control-size='large'] {
     --ui-code-field-size: var(--control-size-large);
     --ui-code-field-pad: var(--sys-space-comfortable);
@@ -68,7 +73,9 @@
     inline-size: 100%;
     min-block-size: var(--ui-code-field-size);
     border: 1px solid var(--sys-color-separator);
-    border-radius: var(--control-radius-regular);
+    /* The text field's corner: the rows' and cards' at the regular and
+       large sizes, the regular rung at small (text-field.css). */
+    border-radius: var(--control-radius-prominent);
     corner-shape: var(--sys-corner-shape);
     background: var(--sys-color-fill);
     color: var(--sys-color-foreground);

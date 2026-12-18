@@ -108,4 +108,48 @@
     padding: 0 var(--sys-space-regular) var(--sys-space-regular);
     text-align: start;
   }
+
+  /* CONTENT MADE OF ROWS (≙ a DisclosureGroup whose content is rows, in a
+     Form: each child a row of the section under its label; owner,
+     2026-12-18 — a run nested inside the segment read as a box in a box).
+     When what the group folds is rows (`data-content="rows"`, the group's
+     own finding), they unfold as further segments of the SAME run, under
+     the label row, parted by the list's half-unit seam: the group paints
+     no segment of its own, its label row paints its own (it gets its fill
+     back, and while open its lower corners take the subtle rung of a seam
+     instead of squaring off), and each folded row is a segment of the run
+     — the subtle rung between, the run's end corners on the last one —
+     its words one step in (`--ui-list-row-indent`, ≙ a Form indenting a
+     DisclosureGroup's rows under its label), so the rows read as the
+     label's. A menu's glass keeps its content inside the segment. */
+  .ui-disclosure-group[data-group-background='segment'][data-content='rows'] {
+    background: none;
+  }
+  .ui-disclosure-group[data-group-background='segment'][data-content='rows']
+    > .ui-disclosure-group__label {
+    --ui-list-row-fill: inherit;
+  }
+  .ui-disclosure-group[data-group-background='segment'][data-content='rows'][data-expanded]
+    > .ui-disclosure-group__label {
+    --ui-list-row-end-radius: var(--control-radius-subtle);
+    --ui-list-row-press-end-radius: var(--control-radius-subtle);
+  }
+  .ui-disclosure-group[data-group-background='segment'][data-content='rows']
+    .ui-disclosure-group__body {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--sys-space-unit) / 2);
+    padding: calc(var(--sys-space-unit) / 2) 0 0;
+  }
+  .ui-disclosure-group[data-group-background='segment'][data-content='rows']
+    .ui-disclosure-group__body
+    > * {
+    --ui-list-row-start-radius: var(--control-radius-subtle);
+    --ui-list-row-indent: var(--sys-space-regular);
+  }
+  .ui-disclosure-group[data-group-background='segment'][data-content='rows']
+    .ui-disclosure-group__body
+    > :not(:last-child) {
+    --ui-list-row-end-radius: var(--control-radius-subtle);
+  }
 }

@@ -135,6 +135,9 @@
           data-testid="services-variant-add"
           (click)="add()"
         >
+          <span uiLeading
+            ><ui-icon uiName="action.add" aria-hidden="true"
+          /></span>
           {{ t('admin.services.variant.add') }}
         </button>
         }
@@ -145,11 +148,4 @@
       </p>
     </ui-stack>
   </section>
-  @if (sheet(); as open) {
-  <lib-variant-sheet
-    [service]="service()"
-    [variantId]="open.variantId"
-    (closed)="sheet.set(null)"
-  />
-  }
 </ng-container>

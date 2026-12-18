@@ -41,6 +41,11 @@
         fill adds a pill, so a state drawn as a tinted capsule is
         <code>span[uiBadge]</code>.
       </sc-practice>
+      <sc-practice scLead="Name a glyph for a state that asks for a hand.">
+        <code>uiIcon</code> puts a symbol where the dot stands, in the same tone
+        ink: the warning triangle on a row whose translation is still missing. A
+        live state, such as open or closed, keeps the dot.
+      </sc-practice>
       <sc-practice scLead="Use the element's dot, never one of your own.">
         The element draws one dot geometry. It replaced hand-rolled dots that
         had drifted to two different sizes.
@@ -56,6 +61,18 @@
     <ui-status-indicator uiTone="success">
       Open now
       <span uiDetail>Closes at 20:00</span>
+    </ui-status-indicator>
+  </sc-demo>
+
+  <sc-demo scTitle="A glyph in the dot's place">
+    <ng-container scAbout>
+      A state that asks for a hand names a symbol with <code>uiIcon</code>. It
+      is drawn in the tone's ink where the dot stands, like a SwiftUI
+      <code>Label</code> whose <code>systemImage</code> takes the tone's colour.
+      The words still say the state.
+    </ng-container>
+    <ui-status-indicator uiTone="warning" uiIcon="field.incomplete">
+      Missing: English
     </ui-status-indicator>
   </sc-demo>
 

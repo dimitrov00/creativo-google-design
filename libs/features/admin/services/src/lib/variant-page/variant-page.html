@@ -1,0 +1,107 @@
+<ng-container *transloco="let t">
+  <!-- ITS NAME'S TRANSLATIONS, a page further in: drawn in this page's
+       place, before it, so the bar folds their large title. -->
+  @if (translating()) { @if (text(); as words) {
+  <ng-container *ngTemplateOutlet="words.translationsPage()" />
+  } }
+  <section
+    class="lib-catalogue-sheet__form"
+    uiHeaderProminence="increased"
+    tabindex="-1"
+    id="services-variant-page"
+    aria-labelledby="services-variant-title"
+    data-testid="services-variant-page"
+    [class.lib-catalogue-sheet__form--away]="translating()"
+  >
+    <!-- ONE HEAD FOR EVERY PAGE, the visit sheet's. -->
+    <ui-sheet-headline>
+      <h2
+        id="services-variant-title"
+        uiSheetLargeTitle
+        uiText
+        uiFont="largeTitle"
+      >
+        {{ heading() }}
+      </h2>
+    </ui-sheet-headline>
+    @if (refusal(); as refused) {
+    <ui-notice
+      uiTone="destructive"
+      uiAnnounce="polite"
+      data-testid="services-variant-error"
+      >{{ refused }}</ui-notice
+    >
+    }
+
+    <!-- ITS NAME, as the service's: in the page's language, its
+         translations a row away; a save stopped until none misses it. -->
+    <section class="lib-catalogue-sheet__section" uiControlSize="large">
+      @if (owedNotice(); as owed) {
+      <ui-notice
+        uiTone="warning"
+        uiAnnounce="polite"
+        data-testid="services-variant-owed"
+        >{{ owed }}</ui-notice
+      >
+      }
+      <lib-catalogue-text
+        testIdPrefix="services-variant"
+        [(translating)]="translating"
+        [fields]="wordFields()"
+        [owed]="owed()"
+        [refused]="owedRefused()"
+        [readonly]="busy()"
+        (typed)="typeName($event)"
+      />
+    </section>
+
+    <!-- ITS OWN TERMS, the service's piece, in the service's currency:
+         what a booking is quoted while no barber who performs the service
+         is asked. -->
+    <lib-catalogue-terms
+      testIdPrefix="services-variant"
+      [priceCents]="draft().priceCents"
+      [currency]="service().currency"
+      [durationMinutes]="draft().durationMinutes"
+      [setupMinutes]="draft().setupMinutes"
+      [cleanupMinutes]="draft().cleanupMinutes"
+      [priceFooter]="t('admin.services.variant.priceFooter')"
+      [disabled]="busy()"
+      (priceChange)="setPrice($event)"
+      (minutesChange)="setMinutes($event)"
+    />
+
+    <!-- GONE FOR GOOD: removed with the barbers' own prices for it, asked
+         first. Booked visits keep it. -->
+    @if (variant() !== null) {
+    <section class="lib-catalogue-sheet__section">
+      <ui-stack uiSpacing="compact">
+        <ui-list-group>
+          <button
+            type="button"
+            uiListRow
+            uiSize="regular"
+            [uiInteractive]="true"
+            uiRole="destructive"
+            [disabled]="busy()"
+            data-testid="services-variant-remove"
+            (click)="asking.set(true)"
+          >
+            {{ t('admin.services.variant.remove') }}
+          </button>
+        </ui-list-group>
+        <p uiSectionFooter>{{ t('admin.services.variant.removeFooter') }}</p>
+      </ui-stack>
+    </section>
+    }
+  </section>
+  <ui-alert
+    [uiPresented]="asking()"
+    [uiTitle]="t('admin.services.variant.removeTitle', { name: heading() })"
+    [uiMessage]="removeMessage()"
+    [uiActions]="removeActions()"
+    data-testid="services-variant-remove-question"
+    (uiPicked)="answer($event)"
+    (uiDismissed)="asking.set(false)"
+  />
+</ng-container>

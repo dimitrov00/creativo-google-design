@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { ServiceStatus } from '@core/components';
 import type { Service, ServiceCategory } from '@core/entities';
 import { ServiceCategoryId, ServiceId } from '@core/primitives';
 import { deepFreeze, serviceFixture, textFixture } from '@core/testing';
@@ -103,6 +104,36 @@ describe('CatalogSystem.byCategory — the category grouping', () => {
   });
 });
 
+describe('CatalogSystem.splitArchived — the archive set apart', () => {
+  const archived = (id: string, sortOrder: number): Service => ({
+    ...service(id, 'cat_a', sortOrder),
+    serviceStatus: ServiceStatus.Archived,
+  });
+
+  it('sets the archived services apart from the offered ones, each in input order', () => {
+    const services = [
+      service('svc_1', 'cat_a', 0),
+      archived('svc_2', 1),
+      service('svc_3', 'cat_b', 0),
+      archived('svc_4', 2),
+    ];
+    const split = CatalogSystem.splitArchived(services);
+    expect(split.offered.map((s) => s.id)).toEqual(['svc_1', 'svc_3']);
+    expect(split.archived.map((s) => s.id)).toEqual(['svc_2', 'svc_4']);
+    expect(split.offered[0]).toBe(services[0]);
+  });
+
+  it('splits nothing from nothing, and an archive alone into none offered', () => {
+    expect(CatalogSystem.splitArchived([])).toEqual({
+      offered: [],
+      archived: [],
+    });
+    const split = CatalogSystem.splitArchived([archived('svc_9', 0)]);
+    expect(split.offered).toEqual([]);
+    expect(split.archived.map((s) => s.id)).toEqual(['svc_9']);
+  });
+});
+
 describe('CatalogSystem — purity', () => {
   it('is pure: same input → same output, inputs untouched', () => {
     const categories = deepFreeze([category('cat_b', 1), category('cat_a', 0)]);
@@ -115,6 +146,9 @@ describe('CatalogSystem — purity', () => {
     );
     expect(CatalogSystem.shelf(services)).toEqual(
       CatalogSystem.shelf(services),
+    );
+    expect(CatalogSystem.splitArchived(services)).toEqual(
+      CatalogSystem.splitArchived(services),
     );
     expect(categories.map((c) => c.id)).toEqual(['cat_b', 'cat_a']);
   });

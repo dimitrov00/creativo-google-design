@@ -19,7 +19,7 @@ import {
   termsFixture,
   textFixture,
 } from '@core/testing';
-import { servicesPageVm } from './admin-services.presenter';
+import { archivedServicesVm, servicesPageVm } from './admin-services.presenter';
 import {
   BG_WORDS,
   EN_WORDS,
@@ -94,21 +94,18 @@ describe('servicesPageVm', () => {
             serviceId: CUT.id,
             name: 'Класическо подстригване',
             terms: '30 мин · 28,00\u00a0€',
-            archived: false,
             pending: null,
           },
           {
             serviceId: FADE.id,
             name: 'Скин фейд',
             terms: '45 – 50 мин · от 32,50\u00a0€',
-            archived: false,
             pending: null,
           },
           {
             serviceId: SHAVE.id,
             name: 'Бръснене с гореща кърпа',
             terms: '25 мин · 22,00\u00a0€',
-            archived: true,
             pending: null,
           },
         ],
@@ -176,16 +173,38 @@ describe('servicesPageVm', () => {
         today: TODAY,
         words: lang === 'bg' ? BG_WORDS : EN_WORDS,
         drafts: [],
-      })[0]?.rows.map((row) => [row.pending, row.archived]);
+      })[0]?.rows.map((row) => row.pending);
     expect(rows('bg')).toEqual([
-      ['Чернова', false],
-      ['Нова от 1 март', false],
-      ['Нова от 1 март 2028 г.', false],
+      'Чернова',
+      'Нова от 1 март',
+      'Нова от 1 март 2028 г.',
     ]);
     expect(rows('en')).toEqual([
-      ['Draft', false],
-      ['New from 1 March', false],
-      ['New from 1 March 2028', false],
+      'Draft',
+      'New from 1 March',
+      'New from 1 March 2028',
+    ]);
+  });
+});
+
+describe('archivedServicesVm', () => {
+  it('words the archived services at the page’s foot as every row, in the order handed', () => {
+    expect(
+      archivedServicesVm([SHAVE], {
+        locale: Locale.Bg,
+        lang: 'bg-BG',
+        fromLabel: 'от',
+        today: TODAY,
+        words: BG_WORDS,
+        drafts: [],
+      }),
+    ).toEqual([
+      {
+        serviceId: SHAVE.id,
+        name: 'Бръснене с гореща кърпа',
+        terms: '25 мин · 22,00\u00a0€',
+        pending: null,
+      },
     ]);
   });
 });

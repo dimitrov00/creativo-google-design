@@ -2,6 +2,7 @@
 // Do not edit: change the docs file or the example and run `pnpm ui:docs`.
 import { DisclosureGroupUsageExample } from '@showcase/examples/patterns/disclosure-group/usage.example';
 import { DisclosureGroupALabelOfItsOwnExample } from '@showcase/examples/patterns/disclosure-group/a-label-of-its-own.example';
+import { DisclosureGroupRowsInsideExample } from '@showcase/examples/patterns/disclosure-group/rows-inside.example';
 import { DisclosureGroupStatesExample } from '@showcase/examples/patterns/disclosure-group/states.example';
 import type { ElementPageContent } from '../element-page';
 
@@ -43,6 +44,12 @@ export const PAGE: ElementPageContent = {
           'Matches `DisclosureGroup(isExpanded:content:label:)`: content written `uiDisclosureLabel` stands in the row’s label in place of `uiLabel`, here the name over a line that says what it is. A label that stacks lines wants `uiAlignment="leading"` (the list row’s own input): the row pads its lines as a stacked row does, and the value and the chevron stay centred on it. A value shown only while folded is the caller’s, and steps aside through the caller’s own class bound to `uiExpanded`.',
       },
       {
+        id: 'rows-inside',
+        title: 'Rows inside',
+        about:
+          'Matches a `DisclosureGroup` whose content is rows, in a `Form`: `ui-list-row` rows in the group unfold as further segments of the same run, under the label row and parted by the list’s seam, their words one step in so they read as the label’s. A field in them stands as it does in every row. The group finds the rows itself; content that is not rows unfolds inside the label’s segment.',
+      },
+      {
         id: 'states',
         title: 'States',
         about:
@@ -67,6 +74,7 @@ export const PAGE: ElementPageContent = {
   examples: {
     usage: DisclosureGroupUsageExample,
     'a-label-of-its-own': DisclosureGroupALabelOfItsOwnExample,
+    'rows-inside': DisclosureGroupRowsInsideExample,
     states: DisclosureGroupStatesExample,
   },
 };

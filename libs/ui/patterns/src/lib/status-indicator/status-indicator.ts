@@ -4,6 +4,7 @@ import {
   ViewEncapsulation,
   input,
 } from '@angular/core';
+import { UiIcon, type UiIconName } from '@creativo/ui/icons';
 
 export type UiStatusIndicatorTone = 'success' | 'warning' | 'destructive';
 
@@ -11,6 +12,14 @@ export type UiStatusIndicatorTone = 'success' | 'warning' | 'destructive';
  * Status line — SwiftUI parity: a `Label` whose icon is
  * `Circle().fill(tone)`. A colored dot plus label text (open/closed,
  * availability states), with an optional muted trailing detail.
+ *
+ * A GLYPH IN THE DOT'S PLACE (owner, 2026-12-18: «display with some warning
+ * icon … when something wrong or missing … with the correct icon»): a
+ * state that asks for a hand — a translation missing, a field left wrong —
+ * names a symbol with `uiIcon`, drawn in the tone's ink where the dot
+ * stands (≙ `Label(_:systemImage: "exclamationmark.triangle.fill")` with
+ * `.foregroundStyle(.orange)`). A live state (open, closed) keeps the dot.
+ * The glyph is decoration as the dot is: the words say the state.
  *
  * Deliberately NOT ui-badge: this is a flat status line (leading dot +
  * text + detail), not a tinted capsule — the badge control has no
@@ -37,15 +46,25 @@ export type UiStatusIndicatorTone = 'success' | 'warning' | 'destructive';
  * ```
  *
  * @uiPurpose A flat status line: a coloured dot, the state in words (open,
- *   closed, available) and an optional quiet detail after it.
- * @uiSwiftUI a `Label` whose icon is `Circle().fill(tone)`
+ *   closed, available) and an optional quiet detail after it; a glyph in
+ *   the dot's place for a state that asks for a hand (a translation missing).
+ * @uiSwiftUI a `Label` whose icon is `Circle().fill(tone)`, or a tinted SF Symbol
  * @uiAliases status dot, status line, open closed, availability, presence
  * @uiNotThis A state drawn as a tinted capsule is `uiBadge`.
  */
 @Component({
   selector: 'ui-status-indicator',
+  imports: [UiIcon],
   template: `
-    <span class="ui-status-indicator__dot" aria-hidden="true"></span>
+    @if (uiIcon(); as name) {
+      <ui-icon
+        class="ui-status-indicator__glyph"
+        [uiName]="name"
+        aria-hidden="true"
+      />
+    } @else {
+      <span class="ui-status-indicator__dot" aria-hidden="true"></span>
+    }
     <ng-content />
   `,
   styleUrl: './status-indicator.css',
@@ -61,4 +80,7 @@ export type UiStatusIndicatorTone = 'success' | 'warning' | 'destructive';
 })
 export class UiStatusIndicator {
   readonly uiTone = input.required<UiStatusIndicatorTone>();
+  /** A glyph in the dot's place, in the tone's ink (≙ `Label`'s
+   *  `systemImage:`): for a state that asks for a hand. Unset, the dot. */
+  readonly uiIcon = input<UiIconName | undefined>(undefined);
 }

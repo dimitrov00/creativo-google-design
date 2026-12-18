@@ -4,6 +4,7 @@ import {
   ViewEncapsulation,
   booleanAttribute,
   computed,
+  contentChildren,
   input,
   model,
 } from '@angular/core';
@@ -56,6 +57,14 @@ let nextContentId = 0;
  *   animate beautifully … the body being inside that row»). The content is
  *   inset as a row's words are. It stands where the group stands, as a
  *   SwiftUI DisclosureGroup's content does.
+ * - CONTENT MADE OF ROWS (≙ a DisclosureGroup whose content is rows, in a
+ *   `Form`; owner, 2026-12-18): when what the caller folds is rows
+ *   (`ui-list-row`), they unfold as further segments of the same run,
+ *   under the label row and parted by the list's seam, their words one
+ *   step in, so they read as the label's. The group finds them in its
+ *   content and says so on its host (`data-content="rows"`); anything else
+ *   it folds (a ticket, a line of words) unfolds inside the segment, inset
+ *   as a row's words are.
  *
  * HOW IT MOVES (a fold, «Motion by job» row 5 in
  * docs/styling-conventions.md): the segment's height eases from nothing to
@@ -101,10 +110,8 @@ let nextContentId = 0;
  *   shown only while folded is the caller's to step aside (≙ a label that
  *   reads `isExpanded`): a class of its own on it, bound to the
  *   `uiExpanded` it binds, fades it out and back.
- * @uiSlot default What unfolds under the label, inset as a row's words are.
- * @uiCssVar --ui-list-row-start-radius The segment's top corners in a list,
- *   which the run writes on its first cell (`ui-list-group`); the subtle rung
- *   when unset. Set it only on a group whose segment goes on above it.
+ * @uiSlot default What unfolds under the label, inset as a row's words are;
+ *   rows (`ui-list-row`) unfold as segments of the run, one step in.
  */
 @Component({
   selector: 'ui-disclosure-group',
@@ -153,6 +160,7 @@ let nextContentId = 0;
     '[attr.data-ui-context]': 'standing().context',
     '[attr.data-group-background]': 'background()',
     '[attr.data-expanded]': "uiExpanded() ? '' : null",
+    '[attr.data-content]': "contentRows().length > 0 ? 'rows' : null",
   },
 })
 export class UiDisclosureGroup {
@@ -182,6 +190,12 @@ export class UiDisclosureGroup {
 
   /** The content's id, which the row's `aria-controls` names. */
   protected readonly contentId = `ui-disclosure-group-${nextContentId++}`;
+
+  /**
+   * The rows the caller folds (its own label row is the template's, not
+   * the content's): any at all, and the content unfolds as a run of rows.
+   */
+  protected readonly contentRows = contentChildren(UiListRow);
 
   /** Where the group stands; its label row and its content stand there too. */
   protected readonly standing = injectUiEnvironment();

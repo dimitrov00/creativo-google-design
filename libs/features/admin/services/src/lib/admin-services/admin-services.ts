@@ -27,6 +27,7 @@ import { UiButton } from '@creativo/ui/button';
 import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {
+  UiDisclosureGroup,
   UiEmptyState,
   UiListGroup,
   UiListRow,
@@ -49,7 +50,10 @@ import {
 } from '@creativo/ui/modifiers';
 import { UiHeaderProminenceDirective } from '@creativo/ui/environment';
 import { AdminServicesStore } from '../admin-services.store';
-import { servicesPageVm } from '../admin-services.presenter';
+import {
+  archivedServicesVm,
+  servicesPageVm,
+} from '../admin-services.presenter';
 import { scheduleWordsOf } from '../service-schedule.presenter';
 import { CategorySheet } from '../category-sheet/category-sheet';
 import { RowPlace, placeIndex } from '../catalogue-form';
@@ -118,6 +122,7 @@ function inOrder<T extends { readonly id: string }>(
   selector: 'lib-admin-services',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    UiDisclosureGroup,
     CategorySheet,
     ServiceSheet,
     SiteHeaderComponent,
@@ -191,21 +196,29 @@ export class AdminServices {
     },
   );
 
+  /** How every row is worded: the language, the figures, what is to come. */
+  private readonly rowWording = computed(() => ({
+    locale: this.locale(),
+    lang: intlLocaleOf(this.lang() ?? DEFAULT_LOCALE),
+    // Read once the language is loaded (`lang` waits for it), so the
+    // word is never the key.
+    fromLabel: this.transloco.translate('landing.services.from'),
+    words: scheduleWordsOf((key, params) =>
+      this.transloco.translate(key, params),
+    ),
+    today: this.store.today(),
+    drafts: this.store.drafts(),
+  }));
+
   protected readonly sections = computed(() =>
-    servicesPageVm({
-      groups: this.groups(),
-      locale: this.locale(),
-      lang: intlLocaleOf(this.lang() ?? DEFAULT_LOCALE),
-      // Read once the language is loaded (`lang` waits for it), so the
-      // word is never the key.
-      fromLabel: this.transloco.translate('landing.services.from'),
-      words: scheduleWordsOf((key, params) =>
-        this.transloco.translate(key, params),
-      ),
-      today: this.store.today(),
-      drafts: this.store.drafts(),
-    }),
+    servicesPageVm({ ...this.rowWording(), groups: this.groups() }),
   );
+  /** The archived services, folded at the page's foot. */
+  protected readonly archivedRows = computed(() =>
+    archivedServicesVm(this.store.archived(), this.rowWording()),
+  );
+  /** The archive's fold: shut until the owner opens it. */
+  protected readonly archiveOpen = signal(false);
 
   /** Nothing stored yet: the page says where the first one comes from. */
   protected readonly empty = computed(
@@ -258,12 +271,14 @@ export class AdminServices {
     this.sheet.set({ catalogueSheet: CatalogueSheet.Category, category });
   }
 
-  protected addService(): void {
+  /** A new service: in the category whose «＋ Нова услуга» was pressed,
+   *  else (the page's «＋» menu) in the first one. */
+  protected addService(categoryId: ServiceCategoryId | null = null): void {
     this.addMenu.set(false);
     this.sheet.set({
       catalogueSheet: CatalogueSheet.Service,
       service: null,
-      categoryId: this.groups()[0]?.category.id ?? null,
+      categoryId: categoryId ?? this.groups()[0]?.category.id ?? null,
       draft: null,
     });
   }

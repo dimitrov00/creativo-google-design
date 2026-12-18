@@ -12,10 +12,7 @@ import {
   formatMinutesRange,
 } from '@creativo/ui/wall-clock';
 import type { ScheduledChangeVm } from './admin-services.vm';
-import {
-  chairTimeValue,
-  type ChairTimeWords,
-} from './service-preview.presenter';
+import { chairTimeValue, type ChairTimeWords } from './chair-time.presenter';
 
 /** The words a scheduled change and the list's quiet line are said in. */
 export type ScheduleWords = {

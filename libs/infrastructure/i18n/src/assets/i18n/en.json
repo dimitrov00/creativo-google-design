@@ -3250,16 +3250,25 @@
       "add": "Add",
       "save": "Save",
       "close": "Close",
+      "back": "Back",
       "saveFailed": "That didn't save. Try again.",
-      "language": "Language",
+      "translation": {
+        "title": "Translations",
+        "missing": "Missing: {{languages}}",
+        "missingShort": "Missing",
+        "footer": "Clients read these words in their own language: write them in each.",
+        "owed": "A translation is missing: {{languages}}.",
+        "apply": "Save translations"
+      },
       "minutes": "min",
-      "archived": "Archived",
+      "archivedTitle": "Archived",
       "category": {
         "new": "New category",
         "name": "Name",
         "edit": "Edit",
         "editName": "Edit {{name}}",
         "empty": "No services in this category yet.",
+        "newServiceIn": "New service in “{{name}}”",
         "remove": "Delete category",
         "removeFooter": "Only an empty category can be deleted. Archived services still count."
       },
@@ -3269,7 +3278,7 @@
         "about": "What it is",
         "name": "Name",
         "description": "Description",
-        "descriptionHint": "Optional. Leave it blank in every language, or write it in each.",
+        "addDescription": "Add description",
         "time": "Time",
         "category": "Category",
         "categoryFooter": "Where the service is listed when clients book.",
@@ -3296,8 +3305,8 @@
         "coverChoose": "Choose photo",
         "coverRemove": "Remove photo",
         "coverMenu": "Photo actions",
-        "previewFooter": "As clients see it when booking. The photo also shows on the home page: an image up to 5 MB.",
-        "previewFooterNew": "As clients will see it when booking. A photo can be added once the service is saved."
+        "coverFooter": "Shown when booking and on the home page: an image up to 5 MB.",
+        "coverFooterNew": "A photo can be added once the service is saved."
       },
       "schedule": {
         "more": "Save for later",
@@ -3362,8 +3371,6 @@
         "footer": "A client picks one variant when booking, such as hair length. The price and time here apply while no barber performs the service; a barber who does uses their own, set on their page in Team.",
         "full": "This service has the most variants it can have: {{max}}.",
         "new": "New variant",
-        "terms": "Price and time",
-        "termsFooter": "Clients see this price and time while no barber performs the service. A barber who does charges their own price for the variant, or their base price if they have none.",
         "remove": "Remove variant",
         "removeFooter": "Booked visits keep it. If only the name is wrong, change the name instead of removing it.",
         "removeTitle": "Remove “{{name}}”?",
@@ -3373,7 +3380,10 @@
           "other": "{{count}} barbers lose their own prices for it. New bookings can't choose it; booked visits keep it."
         },
         "removeConfirm": "Remove",
-        "keep": "Keep it"
+        "keep": "Keep it",
+        "priceFooter": "Clients see this price while no barber performs the service. A barber who does charges their own price for the variant, or their base price if they have none.",
+        "addAct": "Add variant",
+        "saveAct": "Save variant"
       },
       "gallery": {
         "title": "Gallery",

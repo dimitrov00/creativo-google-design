@@ -431,4 +431,8 @@ export const PATTERNS_WORDS: readonly WordPair[] = [
     'Без машинка отстрани, само ножица.',
     'No clippers on the sides, scissors only.',
   ],
+  ['Подготовка и почистване', 'Preparation and clean-up'],
+  ['5 + 10 мин', '5 + 10 min'],
+  ['Подготовка', 'Preparation'],
+  ['Почистване', 'Clean-up'],
 ];

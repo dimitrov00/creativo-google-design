@@ -213,6 +213,7 @@ export type UiListRowIndicatorVisibility = 'automatic' | 'hidden';
  * @uiCssVar --ui-list-row-radius The radius of a `neutral` or `prominent` row, in place of the prominent rung: a context block squares them in a card.
  * @uiCssVar --ui-list-row-press-start-radius A pressed segment's top corners, in place of the prominent rung the press morphs to.
  * @uiCssVar --ui-list-row-press-end-radius A pressed segment's bottom corners, in place of the prominent rung the press morphs to: `0` on a row whose segment continues beneath it.
+ * @uiCssVar --ui-list-row-indent How far the row's words start in past its own inset (≙ the leading edge of `.listRowInsets`): a disclosure group sets one step on the rows it folds, so they read as the label's.
  */
 @Component({
   // `li[uiListRow]` — semantic-list rows (schedules, menus that must stay

@@ -15,7 +15,11 @@
        search field's capsule) sets it transparent; focus and an invalid
        field keep their own edges. */
     border: 1px solid var(--ui-text-field-edge, var(--sys-color-separator));
-    border-radius: var(--control-radius-regular);
+    /* The rows' and cards' corner (owner, 2026-12-18: a field beside a
+       grouped list or a card draws the same squircle they do), at the
+       regular and large sizes; a small field keeps the regular rung,
+       where the prominent one would round it into a capsule. */
+    border-radius: var(--control-radius-prominent);
     corner-shape: var(--sys-corner-shape);
     background: var(--sys-color-fill);
     color: var(--sys-color-foreground);
@@ -49,6 +53,8 @@
 
   .ui-text-field[data-control-size='small'] {
     --ui-text-field-size: var(--control-size-small);
+    border-radius: var(--control-radius-regular);
+    corner-shape: var(--sys-corner-shape);
     padding-inline: var(--sys-space-compact);
     font: var(--sys-font-footnote);
   }
