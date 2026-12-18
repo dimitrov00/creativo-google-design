@@ -11,12 +11,13 @@ import {
   LocationId,
   ServiceCategoryId,
   ServiceId,
+  ServicePhotoId,
   ServiceVariantId,
 } from '@core/primitives';
 import { localDate } from '@core/testing';
 
 describe('CatalogErrorCode', () => {
-  it('keeps the 36 catalog codes, SCREAMING with the CATALOG_ prefix (flatten-spec §4.2; Phase 4a adds the zone refusal; OR-22 drops the two with no producer; the catalogue editor adds seven, its covers two, its variants two and its scheduled changes one)', () => {
+  it('keeps the 46 catalog codes, SCREAMING with the CATALOG_ prefix (flatten-spec §4.2; Phase 4a adds the zone refusal; OR-22 drops the two with no producer; the catalogue editor adds seven, its covers two, its variants two, its gallery eight, its scheduled changes one and a new service before it is published two)', () => {
     expect(Object.values(CatalogErrorCode).sort()).toEqual(
       [
         'CATALOG_ID_EMPTY',
@@ -54,7 +55,17 @@ describe('CatalogErrorCode', () => {
         'CATALOG_SERVICE_VARIANT_LIMIT',
         'CATALOG_SERVICE_COVER_MISSING',
         'CATALOG_SERVICE_COVER_INVALID',
+        'CATALOG_SERVICE_PHOTO_FORBIDDEN',
+        'CATALOG_SERVICE_PHOTO_NOT_FOUND',
+        'CATALOG_SERVICE_PHOTO_LIMIT',
+        'CATALOG_SERVICE_PHOTO_UPLOAD_MISSING',
+        'CATALOG_SERVICE_PHOTO_INVALID',
+        'CATALOG_SERVICE_PHOTO_VISIT_PHOTO_NOT_FOUND',
+        'CATALOG_SERVICE_PHOTO_VISIT_MISMATCH',
+        'CATALOG_SERVICE_PHOTO_NO_CLIENT',
         'CATALOG_SCHEDULE_NOT_AFTER_TODAY',
+        'CATALOG_SERVICE_NOT_PUBLISHED',
+        'CATALOG_SERVICE_ALREADY_PUBLISHED',
       ].sort(),
     );
   });
@@ -258,6 +269,48 @@ describe('CatalogError factories', () => {
         { errorCode: 'CATALOG_SERVICE_COVER_INVALID' },
       ],
       [
+        CatalogError.servicePhotoForbidden(ServiceId.of('svc-cut')),
+        { errorCode: 'CATALOG_SERVICE_PHOTO_FORBIDDEN', serviceId: 'svc-cut' },
+      ],
+      [
+        CatalogError.servicePhotoNotFound(ServicePhotoId.of('op-photo-1')),
+        {
+          errorCode: 'CATALOG_SERVICE_PHOTO_NOT_FOUND',
+          servicePhotoId: 'op-photo-1',
+        },
+      ],
+      [
+        CatalogError.servicePhotoLimit(ServiceId.of('svc-cut'), 12),
+        {
+          errorCode: 'CATALOG_SERVICE_PHOTO_LIMIT',
+          serviceId: 'svc-cut',
+          maxCount: 12,
+        },
+      ],
+      [
+        CatalogError.servicePhotoUploadMissing(),
+        { errorCode: 'CATALOG_SERVICE_PHOTO_UPLOAD_MISSING' },
+      ],
+      [
+        CatalogError.servicePhotoInvalid(),
+        { errorCode: 'CATALOG_SERVICE_PHOTO_INVALID' },
+      ],
+      [
+        CatalogError.servicePhotoVisitPhotoNotFound(),
+        { errorCode: 'CATALOG_SERVICE_PHOTO_VISIT_PHOTO_NOT_FOUND' },
+      ],
+      [
+        CatalogError.servicePhotoVisitMismatch(ServiceId.of('svc-cut')),
+        {
+          errorCode: 'CATALOG_SERVICE_PHOTO_VISIT_MISMATCH',
+          serviceId: 'svc-cut',
+        },
+      ],
+      [
+        CatalogError.servicePhotoNoClient(),
+        { errorCode: 'CATALOG_SERVICE_PHOTO_NO_CLIENT' },
+      ],
+      [
         CatalogError.scheduleNotAfterToday(
           localDate('2027-03-01'),
           localDate('2027-03-01'),
@@ -266,6 +319,17 @@ describe('CatalogError factories', () => {
           errorCode: 'CATALOG_SCHEDULE_NOT_AFTER_TODAY',
           fromLocalDate: '2027-03-01',
           shopLocalDate: '2027-03-01',
+        },
+      ],
+      [
+        CatalogError.serviceNotPublished(ServiceId.of('svc-cut')),
+        { errorCode: 'CATALOG_SERVICE_NOT_PUBLISHED', serviceId: 'svc-cut' },
+      ],
+      [
+        CatalogError.serviceAlreadyPublished(ServiceId.of('svc-cut')),
+        {
+          errorCode: 'CATALOG_SERVICE_ALREADY_PUBLISHED',
+          serviceId: 'svc-cut',
         },
       ],
     ];

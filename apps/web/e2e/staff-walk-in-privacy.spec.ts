@@ -1,5 +1,5 @@
 import { expect, test, type Download, type Page } from '@playwright/test';
-import { ErasureStatus, Role } from '@core/components';
+import { ClientPrivacyCall, ErasureStatus, Role } from '@core/components';
 import { Collections } from '@core/entities';
 // Types only (erased): the bundle's shape, as the server's system builds it.
 import type { ClientExportBundle } from '@core/systems';
@@ -129,7 +129,7 @@ test.describe('client card — a walk-in’s record (client.privacy on, S-WS-F)'
       `creativo-client-${walkIn.customerId}.json`,
     );
     const bundle = JSON.parse(await textOf(download)) as ClientExportBundle;
-    expect(bundle.clientExportVersion).toBe(1);
+    expect(bundle.clientExportVersion).toBe(ClientPrivacyCall.EXPORT_VERSION);
     expect(bundle.exportedCustomerId).toBe(walkIn.customerId);
     expect(bundle.customers.map(({ id }) => id)).toEqual([walkIn.customerId]);
     expect(bundle.users).toEqual([]);

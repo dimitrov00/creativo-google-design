@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BarberStatus, StaffSetupItem } from '@core/components';
-import { BarberId, MediaRefId } from '@core/primitives';
+import { BarberId, MediaRefId, UtcEpochMs } from '@core/primitives';
 import {
   barberFixture,
   barberScheduleFixture,
@@ -219,5 +219,41 @@ describe('StaffSetupSystem.doneCountOf', () => {
         ),
       ).toBe(false);
     });
+  });
+});
+
+describe('StaffSetupSystem.setupCardDue — the ✕ puts it away for a week (account first, A5)', () => {
+  const DAY_MS = 86_400_000;
+  const at = (ms: number) => UtcEpochMs.plusMs(FIXTURE_NOW_UTC_MS, ms);
+
+  it('is due on a device that never put it away', () => {
+    expect(StaffSetupSystem.setupCardDue(null, FIXTURE_NOW_UTC_MS)).toBe(true);
+  });
+
+  it('stays away from the press for exactly a week of real time, then is due again', () => {
+    const snoozed = FIXTURE_NOW_UTC_MS;
+    expect(StaffSetupSystem.setupCardDue(snoozed, snoozed)).toBe(false);
+    expect(StaffSetupSystem.setupCardDue(snoozed, at(DAY_MS))).toBe(false);
+    expect(StaffSetupSystem.setupCardDue(snoozed, at(7 * DAY_MS - 1))).toBe(
+      false,
+    );
+    expect(StaffSetupSystem.setupCardDue(snoozed, at(7 * DAY_MS))).toBe(true);
+    expect(StaffSetupSystem.setupCardDue(snoozed, at(30 * DAY_MS))).toBe(true);
+  });
+
+  it('never stays away longer than the week it promised: a stamp later than now is due', () => {
+    expect(StaffSetupSystem.setupCardDue(at(1), FIXTURE_NOW_UTC_MS)).toBe(true);
+    expect(
+      StaffSetupSystem.setupCardDue(at(365 * DAY_MS), FIXTURE_NOW_UTC_MS),
+    ).toBe(true);
+  });
+
+  it('is pure: same input → same output, inputs untouched', () => {
+    const snoozed = FIXTURE_NOW_UTC_MS;
+    const now = at(3 * DAY_MS);
+    const once = StaffSetupSystem.setupCardDue(snoozed, now);
+    expect(StaffSetupSystem.setupCardDue(snoozed, now)).toBe(once);
+    expect(snoozed).toBe(FIXTURE_NOW_UTC_MS);
+    expect(now).toBe(at(3 * DAY_MS));
   });
 });

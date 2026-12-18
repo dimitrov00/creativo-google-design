@@ -29,6 +29,7 @@ const FOOTPRINT_FIELDS = [
   ['appointments', 'contactEmail'],
   ['appointmentPhotos', 'clientCustomerId'],
   ['appointmentPhotos', 'appointmentId'],
+  ['servicePhotos', 'subjectCustomerId'],
   ['couponGrants', 'customerId'],
   ['giftVouchers', 'issuedToCustomerId'],
   ['clientJournal', 'customerId'],
@@ -53,7 +54,11 @@ describe('firestore.indexes.json — the privacy footprint and the erasure stamp
     });
   }
 
-  for (const fieldPath of ['erasureStartedAtUtcMs', 'erasedAtUtcMs']) {
+  for (const fieldPath of [
+    'erasureStartedAtUtcMs',
+    'erasedAtUtcMs',
+    'photoConsentAtUtcMs',
+  ]) {
     it(`switches off customers.${fieldPath} — a stamp no query reads`, () => {
       assert.deepEqual(overrideOf('customers', fieldPath), {
         collectionGroup: 'customers',

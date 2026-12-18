@@ -11,13 +11,19 @@ import {
 } from 'rxjs';
 import {
   AuthDeployment,
+  type DocBody,
   NotificationPayload,
   Placement,
   PushSupport,
   type StaffPermissions,
   TenantConfig,
 } from '@core/components';
-import type { Appointment, InboxNotification, User } from '@core/entities';
+import {
+  type Appointment,
+  Collections,
+  type InboxNotification,
+  type User,
+} from '@core/entities';
 import {
   PipelineError,
   PipelineErrorCode,
@@ -27,6 +33,7 @@ import { type StaffAnalyticsPorts, staffAnalytics } from '@core/pipelines';
 import {
   type AnalyticsCallPorts,
   type AppointmentNotePorts,
+  type AppointmentPhotoPorts,
   type BarberAheadPorts,
   type BookingDraftPorts,
   type CallableName,
@@ -60,6 +67,8 @@ import {
   memoryAnalyticsReadPorts,
   memoryAvatarPorts,
   memoryCatalogEditorReadPorts,
+  memoryServiceGalleryReadPorts,
+  memoryServiceGalleryStaffReadPorts,
   memoryCatalogReadPorts,
   memoryClientJournalPorts,
   memoryClientStatsReadPorts,
@@ -140,10 +149,14 @@ import {
   PROGRAMS_PORTS,
   PROGRAM_IMAGE_CALL_PORTS,
   PROGRAM_IMAGE_RESOLVE_PORTS,
+  PHOTO_CONSENT_PORTS,
   READ_AS_CALL_PORTS,
   READ_AS_SESSION_PORTS,
   ROLES_ADMIN_PORTS,
   SCHEDULING_READ_PORTS,
+  SERVICE_GALLERY_EDIT_PORTS,
+  SERVICE_GALLERY_READ_PORTS,
+  SERVICE_GALLERY_STAFF_READ_PORTS,
   SHOP_EVENT_BODY_READ_PORTS,
   SHOP_EVENT_READ_PORTS,
   STAFF_PERMISSIONS_PORTS,
@@ -163,9 +176,11 @@ import {
 import {
   clientPrivacyPorts,
   catalogEditPorts,
+  photoConsentPorts,
   programImageCallPorts,
   readAsCallPorts,
   rolesAdminPorts,
+  serviceGalleryEditPorts,
   teamAdminPorts,
 } from '@creativo/infrastructure/functions-client';
 import { DataState, type FrameSettings } from '../world/frame-settings';
@@ -543,6 +558,22 @@ export function framePorts(
     signInWithReadAsToken: async () => Result.ok(undefined),
   };
 
+  // A visit's photos, as the shop's store holds them: the lived-in ones
+  // (`shop-gallery.ts`) and every one taken here — a browser write in
+  // production, kept in the store so the gallery's server finds it.
+  const visitPhotos: AppointmentPhotoPorts = {
+    ...memoryAppointmentPhotoPorts(tables.appointmentPhotos),
+    saveAppointmentPhoto: async (photo) => {
+      const { id, ...body } = photo;
+      shop.keep(`${Collections.AppointmentPhotos}/${id}`, body as DocBody);
+      return Result.ok(undefined);
+    },
+    deleteAppointmentPhoto: async (photo) => {
+      shop.keep(`${Collections.AppointmentPhotos}/${photo.id}`, null);
+      return Result.ok(undefined);
+    },
+  };
+
   // The tab's pictures (`shop-bucket.ts`): an upload lands where the shop's
   // server copies it from, and every phone draws what it copied.
   const staged = ShopBucket.stagedUploadPorts(sessionStorage);
@@ -606,6 +637,8 @@ export function framePorts(
     call(CLIENT_PRIVACY_PORTS, clientPrivacyPorts(gateway)),
     call(PROGRAM_IMAGE_CALL_PORTS, programImageCallPorts(gateway)),
     call(CATALOG_EDIT_PORTS, catalogEditPorts(gateway)),
+    call(SERVICE_GALLERY_EDIT_PORTS, serviceGalleryEditPorts(gateway)),
+    call(PHOTO_CONSENT_PORTS, photoConsentPorts(gateway)),
 
     // ── The shop's reads ──
     read(
@@ -622,6 +655,16 @@ export function framePorts(
       memoryCatalogEditorReadPorts({
         services: tables.services,
         drafts: tables.serviceDrafts,
+      }),
+    ),
+    read(
+      SERVICE_GALLERY_READ_PORTS,
+      memoryServiceGalleryReadPorts({ servicePhotos: tables.servicePhotos }),
+    ),
+    read(
+      SERVICE_GALLERY_STAFF_READ_PORTS,
+      memoryServiceGalleryStaffReadPorts({
+        servicePhotos: tables.servicePhotos,
       }),
     ),
     read(
@@ -648,7 +691,7 @@ export function framePorts(
     read(AUDIT_READ_PORTS, memoryAuditReadPorts([])),
     read(TEAM_BARBER_PORTS, teamBarbers),
     read(APPOINTMENT_NOTE_PORTS, notes),
-    read(APPOINTMENT_PHOTO_PORTS, memoryAppointmentPhotoPorts([])),
+    read(APPOINTMENT_PHOTO_PORTS, visitPhotos),
     read(CUSTOMER_PORTS, memoryCustomerPorts(tables.customers)),
     read(USER_SEARCH_PORTS, memoryUserSearchPorts(tables.users)),
     read(CUSTOMER_SEARCH_PORTS, memoryCustomerSearchPorts(tables.customers)),

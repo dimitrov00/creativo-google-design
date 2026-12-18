@@ -1,5 +1,5 @@
 import { computed, signal, type ElementRef, type Signal } from '@angular/core';
-import type { AppointmentPhotoId } from '@core/primitives';
+import type { AppointmentPhotoId, ServiceId } from '@core/primitives';
 import type { CLOCK_PORTS } from '@creativo/infrastructure/port-tokens';
 import {
   type PhotoMomentVm,
@@ -21,6 +21,7 @@ import type {
   PageArrival,
   VisitEditorBarberOption,
   VisitEditorClientOption,
+  VisitEditorGalleryPick,
   VisitEditorLibraryImage,
   VisitEditorPhoto,
   VisitEditorVm,
@@ -57,6 +58,7 @@ export interface VisitEditorPhotosDeps {
   readonly pop: () => void;
   readonly emitPhotoPicked: (file: File) => void;
   readonly emitPhotoRemoved: (photoKey: AppointmentPhotoId) => void;
+  readonly emitPhotoToGallery: (pick: VisitEditorGalleryPick) => void;
   readonly emitLibraryPicked: (image: VisitEditorLibraryImage) => void;
 }
 
@@ -238,6 +240,30 @@ export function createVisitEditorPhotos(deps: VisitEditorPhotosDeps) {
     deps.pop();
   }
 
+  /** «Добави в галерията на услугата» opens its menu — the services on offer. */
+  const galleryMenuOpen = signal(false);
+
+  /**
+   * The photo on the page into `serviceId`'s gallery — one of the services
+   * its offer names, never a past cut's (read-only here) and never while
+   * an add is on its way. The page stays; the notice says where it went.
+   */
+  function addToGallery(serviceId: ServiceId): void {
+    galleryMenuOpen.set(false);
+    const photo = currentPhoto();
+    const gallery = photo?.gallery ?? null;
+    if (
+      photo === null ||
+      photoReadOnly() ||
+      gallery === null ||
+      gallery.busy ||
+      !gallery.services.some((service) => service.id === serviceId)
+    ) {
+      return;
+    }
+    deps.emitPhotoToGallery({ photoId: photo.id, serviceId });
+  }
+
   function clearLibrarySelection(): void {
     librarySelection.set(new Set());
   }
@@ -263,6 +289,8 @@ export function createVisitEditorPhotos(deps: VisitEditorPhotosDeps) {
     adoptSelected,
     pickPhotos,
     removePhoto,
+    galleryMenuOpen,
+    addToGallery,
     photoWhen,
     photoDay,
     photoTime,

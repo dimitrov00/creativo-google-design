@@ -554,6 +554,74 @@
 </ui-stack>
 }
 
+<!-- J · СНИМКИ ОТ ПОСЕЩЕНИЯТА — whether the shop may show photos of the
+     client's visits in a service's gallery: the answer as the record holds
+     it (who recorded it under the name), and — for staff who work the
+     book, on a record not being erased, online — the one act recording
+     the client's answer told in person («Съгласи се лично») or its
+     withdrawal. The footnote says what the answer does; the act's line
+     under it is a STATUS, announced when it appears. -->
+@if (photoConsent(); as consent) {
+<ui-stack uiSpacing="compact" data-testid="client-photo-consent">
+  <ul uiListGroup [attr.aria-label]="consent.title">
+    <li uiListRow uiSize="large" data-testid="client-photo-consent-row">
+      <span uiLeading>
+        <ui-icon uiName="client.photos" aria-hidden="true" />
+      </span>
+      <ui-stack uiSpacing="none">
+        <span>{{ consent.title }}</span>
+        @if (consent.source; as source) {
+        <span
+          uiText
+          uiFont="footnote"
+          uiForegroundStyle="secondary"
+          data-testid="client-photo-consent-source"
+          >{{ source }}</span
+        >
+        }
+      </ui-stack>
+      <span uiTrailing data-testid="client-photo-consent-stance"
+        >{{ consent.stance }}</span
+      >
+    </li>
+    @if (consent.action; as action) {
+    <li>
+      <button
+        uiListRow
+        uiSize="large"
+        type="button"
+        [uiInteractive]="true"
+        [disabled]="consent.busy"
+        [attr.aria-busy]="consent.busy ? 'true' : null"
+        data-testid="client-photo-consent-act"
+        (click)="setPhotoConsent(action.photoConsent)"
+      >
+        {{ action.label }} @if (consent.busy) {
+        <span uiTrailing>
+          <ui-progress-view uiControlSize="small" />
+        </span>
+        }
+      </button>
+    </li>
+    }
+  </ul>
+  <p uiSectionFooter data-testid="client-photo-consent-note">
+    {{ consent.note }}
+  </p>
+  @if (consent.consentStatus; as status) {
+  <p
+    uiText
+    uiFont="footnote"
+    uiForegroundStyle="secondary"
+    role="status"
+    data-testid="client-photo-consent-status"
+  >
+    {{ status }}
+  </p>
+  }
+</ui-stack>
+}
+
 <!-- K · THE EXITS — the page's one list group: taking the person off the
      visit, one act whatever the party (the editor decides what follows). -->
 @if (overview().canRemove) {

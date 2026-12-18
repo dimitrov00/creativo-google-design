@@ -375,6 +375,14 @@ describe('AuditResourceId — the one id that may hold a slash', () => {
     expect(unwrapOk(AuditResourceId.parse(draft))).toBe(draft);
   });
 
+  it('names a gallery photo by its collection path — the restated name is the registry’s (editServiceGallery)', () => {
+    const photo = AuditResourceId.forServicePhoto(
+      Ids.ServicePhotoId.of('op-photo-1'),
+    );
+    expect(photo).toBe(`${Collections.ServicePhotos}/op-photo-1`);
+    expect(unwrapOk(AuditResourceId.parse(photo))).toBe(photo);
+  });
+
   it('names the staff permissions document by its collection path — the restated name is the registry’s, and the governed trigger’s spelling (staff permissions P11)', () => {
     const resource = AuditResourceId.forStaffPermissions(
       StaffPermissionsSettingsId.FIXED,

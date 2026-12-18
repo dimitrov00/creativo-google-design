@@ -3,6 +3,7 @@ import {
   CatalogEdit,
   type LocalizedText,
   type ServiceDraft,
+  ServiceLifecycle,
   ServiceStatus,
   type ServiceTermsInput,
   type VariantDraft,
@@ -141,6 +142,36 @@ function categoryIdOf(payload: Payload): ServiceCategoryId | null {
   );
 }
 
+/**
+ * How a new service opens (`serviceStatus`, and `launchLocalDate` when it
+ * is `UPCOMING`) — `DRAFT` only where `draftAllowed`, as `ADD_SERVICE`
+ * reads it; `LAUNCH_SERVICE` takes `ACTIVE` or `UPCOMING`. Whether the day
+ * is after today is the system's question, on each shop's clock.
+ */
+function openingOf(
+  payload: Payload,
+  draftAllowed: boolean,
+): Result<ServiceLifecycle.Opening, EdgeError> {
+  const serviceStatus = StoredFields.field(payload, 'serviceStatus');
+  switch (serviceStatus) {
+    case ServiceStatus.Active:
+      return Result.ok(ServiceLifecycle.active());
+    case ServiceStatus.Draft:
+      return draftAllowed
+        ? Result.ok(ServiceLifecycle.draft())
+        : invalid('serviceStatus');
+    case ServiceStatus.Upcoming: {
+      const raw = StoredFields.field(payload, 'launchLocalDate');
+      const day = typeof raw === 'string' ? LocalDate.parse(raw) : null;
+      return day === null || !day.ok
+        ? invalid('launchLocalDate')
+        : Result.ok(ServiceLifecycle.upcoming(day.value));
+    }
+    default:
+      return invalid('serviceStatus');
+  }
+}
+
 /** The act's request half — or the first unreadable field. */
 function requestOf(
   catalogEdit: CatalogEdit,
@@ -178,7 +209,23 @@ function requestOf(
     }
     case CatalogEdit.AddService: {
       const draft = draftOf(payload);
-      return draft.ok ? Result.ok({ ...draft.value, catalogEdit }) : draft;
+      if (!draft.ok) return draft;
+      const opening = openingOf(payload, true);
+      return opening.ok
+        ? Result.ok({ ...draft.value, ...opening.value, catalogEdit })
+        : opening;
+    }
+    case CatalogEdit.LaunchService: {
+      const serviceId = serviceIdOf(payload);
+      if (serviceId === null) return invalid('serviceId');
+      const draft = draftOf(payload);
+      if (!draft.ok) return draft;
+      const opening = openingOf(payload, false);
+      if (!opening.ok) return opening;
+      const launch = opening.value;
+      return launch.serviceStatus === ServiceStatus.Draft
+        ? invalid('serviceStatus')
+        : Result.ok({ ...draft.value, ...launch, catalogEdit, serviceId });
     }
     case CatalogEdit.ChangeService: {
       const serviceId = serviceIdOf(payload);
@@ -192,7 +239,7 @@ function requestOf(
       const serviceId = serviceIdOf(payload);
       if (serviceId === null) return invalid('serviceId');
       const serviceStatus = StoredFields.field(payload, 'serviceStatus');
-      return Tag.has(ServiceStatus, serviceStatus)
+      return ServiceLifecycle.isPublishedStatus(serviceStatus)
         ? Result.ok({ catalogEdit, serviceId, serviceStatus })
         : invalid('serviceStatus');
     }
@@ -261,7 +308,9 @@ function requestOf(
     }
     case CatalogEdit.RemoveServiceCover:
     case CatalogEdit.DiscardServiceDraft:
-    case CatalogEdit.CancelServiceChange: {
+    case CatalogEdit.CancelServiceChange:
+    case CatalogEdit.CancelServiceLaunch:
+    case CatalogEdit.DiscardService: {
       const serviceId = serviceIdOf(payload);
       return serviceId === null
         ? invalid('serviceId')

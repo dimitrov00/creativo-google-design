@@ -1,0 +1,55 @@
+/* THE SETUP CARD'S FOLD (styling conventions, «Motion by job», the fold
+   row): the card stands in the page's flow above the schedule, so its
+   arrival and its leaving move what follows. Its one row opens from `0fr`
+   and closes back, the notice's own margin folding with it, while the card
+   fades on the same timing — on `-deliberate` as it arrives and `-regular`
+   as it leaves (the appear-and-leave row), with the standard ease. Plain CSS
+   animations, not Angular's `animate.enter`/`animate.leave`: those would
+   bring Angular's animation runtime (about 11 kB) into the chunk every
+   route loads for this one card. The arrival plays as the card is inserted;
+   the leaving class is the component's, which removes the card when the
+   fold ends. The global reduced-motion switch cuts both to a millisecond.
+   Every selector is `staff-setup-card`-prefixed. */
+.staff-setup-card {
+  display: grid;
+  grid-template-rows: 1fr;
+  animation: staff-setup-card-fold var(--sys-motion-duration-deliberate)
+    var(--sys-motion-ease-standard) backwards;
+}
+
+.staff-setup-card__fold {
+  min-block-size: 0;
+  animation: staff-setup-card-clip var(--sys-motion-duration-deliberate) linear
+    backwards;
+}
+
+.staff-setup-card--leaving {
+  animation: staff-setup-card-fold var(--sys-motion-duration-regular)
+    var(--sys-motion-ease-standard) reverse both;
+}
+
+.staff-setup-card--leaving > .staff-setup-card__fold {
+  overflow: clip;
+  animation: none;
+}
+
+@keyframes staff-setup-card-fold {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+
+  to {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+}
+
+/* Clipped only while it folds, so nothing of a resting card is cut: a
+   constant clip for the arrival's length, gone once it ends. */
+@keyframes staff-setup-card-clip {
+  from,
+  to {
+    clip-path: inset(0);
+  }
+}

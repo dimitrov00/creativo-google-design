@@ -35,6 +35,7 @@ import type { ImpersonationScope } from './impersonation-scope.data';
 import type { OtpDestinationType } from './otp-destination-type.data';
 import type { OtpPurpose } from './otp-purpose.data';
 import type { OtpRefusalReason } from './otp-refusal-reason.data';
+import type { PhotoConsent, PhotoConsentSource } from './photo-consent.data';
 import type { ProfileAction } from './profile-action.data';
 import type { Role } from './role.data';
 import type { RescheduleDelta } from './reschedule-delta.data';
@@ -215,14 +216,38 @@ export const AuditAction = {
   CatalogCategoryChanged: 'CATALOG_CATEGORY_CHANGED',
   /** An empty category removed. */
   CatalogCategoryRemoved: 'CATALOG_CATEGORY_REMOVED',
-  /** A service added. */
+  /** A service added — published, kept as a draft, or launched on a later day. */
   CatalogServiceAdded: 'CATALOG_SERVICE_ADDED',
   /**
    * A service's fields, status or place in the order changed — a change
-   * scheduled for a later day or cancelled (its `scheduled*` fields), and
-   * a scheduled change folded in on its day (credited to the job).
+   * scheduled for a later day or cancelled (its `scheduled*` fields), a
+   * draft published or its launch day set or called off, and a scheduled
+   * change folded in or an upcoming service launched on its day (credited
+   * to the job).
    */
   CatalogServiceChanged: 'CATALOG_SERVICE_CHANGED',
+  /** A service never published — a draft, or upcoming — thrown away: its document deleted. */
+  CatalogServiceDiscarded: 'CATALOG_SERVICE_DISCARDED',
+  /*
+   * A service's gallery (`editServiceGallery`, `docs/designs/catalogue-editor.md`
+   * «Gallery»): one row per photo the act writes, on the photo
+   * (`servicePhotos/<id>`), credited to the caller, naming the changed
+   * fields — never the picture.
+   */
+  /** A photo added to a service's gallery, published or waiting for its client. */
+  CatalogServicePhotoAdded: 'CATALOG_SERVICE_PHOTO_ADDED',
+  /** A gallery photo's place in the order changed. */
+  CatalogServicePhotoChanged: 'CATALOG_SERVICE_PHOTO_CHANGED',
+  /** A photo taken out of a service's gallery. */
+  CatalogServicePhotoRemoved: 'CATALOG_SERVICE_PHOTO_REMOVED',
+  /**
+   * A client's answer to "may the shop show photos of my visits?" recorded
+   * on their record (`setPhotoConsent`): written inside the record's commit,
+   * credited to the caller (the client, or the staff member told in
+   * person), targeted at the record — the answer before and after and who
+   * recorded it, tags only.
+   */
+  PrivacyPhotoConsentSet: 'PRIVACY_PHOTO_CONSENT_SET',
   /** A service's private draft saved, or replaced (`serviceDrafts/{id}`). */
   CatalogServiceDraftSaved: 'CATALOG_SERVICE_DRAFT_SAVED',
   /** A service's private draft discarded — by hand, or saved or scheduled away. */
@@ -286,7 +311,8 @@ export type AuditContext =
   | AuditContext.TeamOfferings
   | AuditContext.TeamDayExceptions
   | AuditContext.TeamPermissions
-  | AuditContext.Catalog;
+  | AuditContext.Catalog
+  | AuditContext.PhotoConsentSet;
 
 /** A profile row's six tag fields when none of `roles`, `accountStatus` and `linkedBarberId` changed. */
 const NO_TAGS: Omit<AuditContext.Profile, 'auditAction' | 'profileFields'> = {
@@ -566,6 +592,19 @@ export const AuditContext = {
     return {
       auditAction: AuditAction.TeamPermissionsChanged,
       permissionChanges,
+    };
+  },
+  /** A client's photo consent recorded: the answer before and after, and who recorded it. */
+  photoConsentSet(
+    photoConsentFrom: PhotoConsent,
+    photoConsentTo: PhotoConsent,
+    photoConsentBy: PhotoConsentSource,
+  ): AuditContext.PhotoConsentSet {
+    return {
+      auditAction: AuditAction.PrivacyPhotoConsentSet,
+      photoConsentFrom,
+      photoConsentTo,
+      photoConsentBy,
     };
   },
   /** A catalogue document written by `editCatalog`: the verb and the changed field names. */
@@ -892,6 +931,18 @@ export namespace AuditContext {
    * the caller. Field NAMES only: the names, descriptions and prices stay
    * in the document (R36 / T5).
    */
+  /**
+   * A client's photo consent recorded (`setPhotoConsent`) — the resource is
+   * `customers/<id>`, the target the record, the actor the caller. Tags
+   * only: no name, no photo.
+   */
+  export type PhotoConsentSet = {
+    readonly auditAction: typeof AuditAction.PrivacyPhotoConsentSet;
+    readonly photoConsentFrom: PhotoConsent;
+    readonly photoConsentTo: PhotoConsent;
+    /** Who recorded it: the client themselves, or staff told in person. */
+    readonly photoConsentBy: PhotoConsentSource;
+  };
   export type Catalog = {
     readonly auditAction: CatalogAction;
     /** The document's changed top-level field NAMES, ascending, each once — a creation's or a removal's whole key list. */

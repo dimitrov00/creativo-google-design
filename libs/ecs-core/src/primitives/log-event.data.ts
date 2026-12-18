@@ -58,7 +58,13 @@ export const LogEvent = {
   CapacitySweepFailed: 'capacity sweep failed for barber',
   /** A service's cover landed or was removed, but an object it leaves behind (the staged upload, the cover it replaced) was not deleted: paths only. */
   CatalogCoverCleanupFailed: 'catalog.cover_cleanup_failed',
-  /** The daily fold wrote services' scheduled changes into their own fields: ids only. */
+  /** A gallery photo landed, moved or went, but an object it leaves behind (the staged upload, a public copy) was not deleted: paths only. */
+  CatalogGalleryCleanupFailed: 'catalog.gallery_cleanup_failed',
+  /** A client's consent changed and their gallery photos followed it: the record, the direction and how many moved — counts and ids only. */
+  CatalogGalleryConsentSynced: 'catalog.gallery_consent_synced',
+  /** A waiting gallery photo could not be published: the visit picture it was taken from is gone. Ids only. */
+  CatalogGallerySourceMissing: 'catalog.gallery_source_missing',
+  /** The daily fold wrote services' scheduled changes into their own fields, and listed the upcoming ones due: ids only. */
   CatalogServiceChangesFolded: 'catalog.service_changes_folded',
   ClientIssueBatchRefused: 'client issue batch refused',
   DocumentDropped: 'malformed document dropped',

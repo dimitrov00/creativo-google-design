@@ -19,7 +19,10 @@ import {
   type GeoPoint,
   CompositionKind,
   type ServiceComposition,
+  type ServicePhotoLifecycle,
+  ServicePhotoStatus,
   type ServiceFields,
+  ServiceLifecycle,
   ServiceSchedule,
   type ServiceTerms,
   type StaffPermissions,
@@ -36,6 +39,12 @@ import type { Barber, BarberAvatar, BarberMeta } from './barber.entity';
 import type { BookingPolicySettings } from './booking-policy-settings.entity';
 import type { CapacityMonth } from './capacity-month.entity';
 import type { ServiceCategory } from './service-category.entity';
+import type {
+  ServicePhoto,
+  ServicePhotoMedia,
+  ServicePhotoMeta,
+  ServicePhotoSource,
+} from './service-photo.entity';
 import type {
   ServiceDraftRecord,
   ServiceDraftRecordMeta,
@@ -139,10 +148,58 @@ export const noPhone: unknown = shop.phone;
 // @ts-expect-error — the zone is `timeZone: TimeZone` (Law 7), never `zone`
 export const noShopZone: unknown = shop.zone;
 
-/* ── Service = Meta & ServiceTerms & ServiceComposition & ServiceCover & ServiceSchedule & WriteProvenance ── */
+/* ── ServicePhoto = Meta & Media & Source & Lifecycle (the gallery, 2026-12-17) ── */
+
+export const servicePhotoNotNever: IsNever<ServicePhoto> = false;
+export const servicePhotoFlat: EveryVariantFlat<ServicePhoto> = true;
+export const servicePhotoDisjoint: [
+  Disjoint<ServicePhotoMeta, ServicePhotoMedia>,
+  Disjoint<ServicePhotoMeta, ServicePhotoSource>,
+  Disjoint<ServicePhotoMeta, ServicePhotoLifecycle>,
+  Disjoint<ServicePhotoMedia, ServicePhotoSource>,
+  Disjoint<ServicePhotoMedia, ServicePhotoLifecycle>,
+  Disjoint<ServicePhotoSource, ServicePhotoLifecycle>,
+] = [true, true, true, true, true, true];
+/** Neither variant collapses the archetype to `never`. */
+export const servicePhotoVariantsNotNever: [
+  IsNever<Extract<ServicePhoto, { readonly servicePhotoStatus: 'PUBLISHED' }>>,
+  IsNever<
+    Extract<ServicePhoto, { readonly servicePhotoStatus: 'AWAITING_CONSENT' }>
+  >,
+] = [false, false];
+declare const servicePhoto: ServicePhoto;
+// The media sits at the root, by prefix — never nested under `media` (N9).
+export const servicePhotoRoot: readonly unknown[] = [
+  servicePhoto.photoMediaPath,
+  servicePhoto.photoMediaFocalX,
+  servicePhoto.sourceAppointmentId,
+  servicePhoto.subjectCustomerId,
+  servicePhoto.addedByBarberId,
+];
+// @ts-expect-error — the picture is flat, never a nested `media`
+export const noPhotoMedia: unknown = servicePhoto.media;
+export const publishedAt: unknown =
+  servicePhoto.servicePhotoStatus === ServicePhotoStatus.Published
+    ? servicePhoto.publishedAtUtcMs
+    : servicePhoto.consentAwaitedSinceUtcMs;
+export const waitingIsNotPublished: unknown =
+  servicePhoto.servicePhotoStatus === ServicePhotoStatus.AwaitingConsent
+    ? // @ts-expect-error — a waiting photo was never published
+      servicePhoto.publishedAtUtcMs
+    : null;
+
+/* ── Service = Meta & ServiceLifecycle & ServiceTerms & ServiceComposition & ServiceCover & ServiceSchedule & WriteProvenance ── */
 
 export const serviceNotNever: IsNever<Service> = false;
 export const serviceFlat: EveryVariantFlat<Service> = true;
+export const serviceLifecycleDisjoint: [
+  Disjoint<ServiceMeta, ServiceLifecycle>,
+  Disjoint<ServiceLifecycle, ServiceTerms>,
+  Disjoint<ServiceLifecycle, ServiceComposition>,
+  Disjoint<ServiceLifecycle, ServiceCover>,
+  Disjoint<ServiceLifecycle, ServiceSchedule>,
+  Disjoint<ServiceLifecycle, WriteProvenance>,
+] = [true, true, true, true, true, true];
 export const serviceDisjoint: [
   Disjoint<ServiceMeta, ServiceTerms>,
   Disjoint<ServiceMeta, ServiceComposition>,
@@ -169,6 +226,22 @@ export const serviceRoot: readonly unknown[] = [
   service.serviceStatus === ServiceStatus.Active,
   service.writeOperationId,
 ];
+// The lifecycle narrows on `serviceStatus`: only an upcoming service has a
+// launch day (Law 6), and no other state carries one.
+export const launchDay: unknown =
+  service.serviceStatus === ServiceStatus.Upcoming
+    ? service.launchLocalDate
+    : null;
+export const draftHasNoLaunch: unknown =
+  service.serviceStatus === ServiceStatus.Draft
+    ? // @ts-expect-error — a draft has no launch day
+      service.launchLocalDate
+    : null;
+export const listedHasNoLaunch: unknown =
+  service.serviceStatus === ServiceStatus.Active
+    ? // @ts-expect-error — a listed service launched already
+      service.launchLocalDate
+    : null;
 // The composition narrows on its own discriminator.
 export const bundleParts: unknown =
   service.compositionKind === CompositionKind.Bundle

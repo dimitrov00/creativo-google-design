@@ -68,4 +68,6 @@ export const CALLABLE_READ_AS_ACCESS: {
   [Callables.SetStaffPermissions]: ReadAsAccess.Closed,
   [Callables.AddProgramImage]: ReadAsAccess.Closed,
   [Callables.EditCatalog]: ReadAsAccess.Closed,
+  [Callables.EditServiceGallery]: ReadAsAccess.Closed,
+  [Callables.SetPhotoConsent]: ReadAsAccess.Closed,
 };

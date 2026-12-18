@@ -6,6 +6,7 @@ import {
   ErasureLifecycle,
   ErasureStatus,
   WriteProvenance,
+  CustomerPhotoConsent,
 } from '@core/components';
 import { CustomerId, Result, UserId } from '@core/primitives';
 import { RepositoryErrorCode } from '@core/errors';
@@ -97,6 +98,7 @@ describe('customerPorts.loadCustomerForUser, guarded — the SINGLE rule (edge h
     createdAtUtcMs: 1_790_575_200_000,
     customerOrigin: 'FIRST_BOOKING',
     erasureStatus: ErasureStatus.None,
+    ...CustomerPhotoConsent.NONE,
   };
 
   it('answers a malformed record as REPOSITORY_MALFORMED — never ok(null), never “no record yet”', async () => {
@@ -148,6 +150,7 @@ describe('customerPorts.loadCustomer — one client record by its id, the walk-i
     createdAtUtcMs: 1_790_575_200_000,
     customerOrigin: CustomerOrigin.StaffWalkIn,
     erasureStatus: ErasureStatus.None,
+    ...CustomerPhotoConsent.NONE,
   };
 
   it('reads customers/{id} — one document, no query — and answers the record', async () => {
@@ -240,6 +243,7 @@ describe('customerSearchPorts.searchCustomers — the client records the desk ca
         userId === null ? CustomerOrigin.StaffWalkIn : CustomerOrigin.Seed,
       ...WriteProvenance.NONE,
       ...ErasureLifecycle.none(),
+      ...CustomerPhotoConsent.NONE,
     };
   }
   const MARIA = record('cus_maria', 'Мария', '+359888123456', null);

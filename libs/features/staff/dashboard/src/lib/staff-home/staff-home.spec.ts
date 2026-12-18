@@ -5,8 +5,18 @@ import { provideTransloco } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Barber } from '@core/entities';
-import { AccessScope, BarberId, UserId } from '@core/primitives';
-import { barberFixture } from '@core/testing';
+import {
+  AccessScope,
+  BarberId,
+  MediaRefId,
+  UserId,
+  UtcEpochMs,
+} from '@core/primitives';
+import {
+  barberFixture,
+  FIXTURE_NOW_UTC_MS,
+  memoryClockPorts,
+} from '@core/testing';
 import {
   AccountStateService,
   StaffAccessService,
@@ -15,6 +25,7 @@ import {
   type BarberVm,
   TeamCatalogService,
 } from '@creativo/features/shared/catalog';
+import { CLOCK_PORTS } from '@creativo/infrastructure/port-tokens';
 import { StaffDayStore } from '../staff-day.store';
 import type { WelcomeFaceVm } from './staff-home.vm';
 import { setupCardVm } from './staff-setup-card.presenter';
@@ -61,6 +72,8 @@ async function render<T>(
     /** Whether their own page opens for them; it does unless told. */
     readonly opensOwn?: boolean;
     readonly colleagues?: readonly BarberVm[];
+    /** The clock's instant; the fixtures' now unless told. */
+    readonly nowUtcMs?: UtcEpochMs;
   } = {},
 ) {
   const linked = options.linked === undefined ? OWN : options.linked;
@@ -124,6 +137,10 @@ async function render<T>(
         },
       },
       { provide: StaffDayStore, useValue: { todayKey: signal(null) } },
+      {
+        provide: CLOCK_PORTS,
+        useValue: memoryClockPorts(options.nowUtcMs ?? FIXTURE_NOW_UTC_MS),
+      },
     ],
   });
   const fixture = TestBed.createComponent(component);
@@ -169,6 +186,77 @@ describe('StaffSetupCard', () => {
       .mockResolvedValue(true);
     piece('staff-setup-card-open')?.click();
     expect(navigate).toHaveBeenCalledWith(['/staff/profile']);
+  });
+
+  it('goes once every detail of the profile is there', async () => {
+    const { piece } = await render(StaffSetupCard, {
+      barber: barberFixture({
+        id: OWN,
+        avatarMediaId: MediaRefId.of('m-own'),
+        instagramHandle: 'ivan.cuts',
+      }),
+    });
+    expect(piece('staff-setup-card')).toBeNull();
+  });
+
+  // A5, as amended 2026-12-18: ≙ a TipView's close button.
+  it('puts itself away for a week on this device at the ✕, then asks again while the profile is not done', async () => {
+    const DAY_MS = 86_400_000;
+    const first = await render(StaffSetupCard);
+    const card = first.piece('staff-setup-card');
+    const dismiss = card?.querySelector<HTMLButtonElement>(
+      '.ui-notice__dismiss',
+    );
+    expect(dismiss).toBeTruthy();
+    dismiss?.click();
+    first.fixture.detectChanges();
+    await first.fixture.whenStable();
+    expect(first.piece('staff-setup-card')).toBeNull();
+    // Stamped on the device, keyed by the account, at the clock's instant.
+    expect(localStorage.getItem(`staff-setup-card-snoozed:${ME}`)).toBe(
+      String(FIXTURE_NOW_UTC_MS),
+    );
+    TestBed.resetTestingModule();
+
+    // A reload within the week: still away.
+    const later = await render(StaffSetupCard, {
+      nowUtcMs: UtcEpochMs.plusMs(FIXTURE_NOW_UTC_MS, 7 * DAY_MS - 1),
+    });
+    expect(later.piece('staff-setup-card')).toBeNull();
+    TestBed.resetTestingModule();
+
+    // A week on, the profile still not done: back.
+    const weekOn = await render(StaffSetupCard, {
+      nowUtcMs: UtcEpochMs.plusDays(FIXTURE_NOW_UTC_MS, 7),
+    });
+    expect(weekOn.piece('staff-setup-card')).not.toBeNull();
+  });
+
+  it('puts itself away only for the account that pressed the ✕', async () => {
+    localStorage.setItem(
+      'staff-setup-card-snoozed:u-someone-else',
+      String(FIXTURE_NOW_UTC_MS),
+    );
+    const { piece } = await render(StaffSetupCard);
+    expect(piece('staff-setup-card')).not.toBeNull();
+  });
+
+  it('hands focus on from the ✕ to the next control after the card', async () => {
+    const { fixture, host } = await render(StaffSetupCard);
+    const after = document.createElement('button');
+    after.textContent = 'next';
+    document.body.append(after);
+    try {
+      const dismiss = host.querySelector<HTMLButtonElement>(
+        '.ui-notice__dismiss',
+      );
+      dismiss?.focus();
+      dismiss?.click();
+      fixture.detectChanges();
+      expect(document.activeElement).toBe(after);
+    } finally {
+      after.remove();
+    }
   });
 
   it('says nothing to an account with no record of its own, nor to one whose own page would not open', async () => {

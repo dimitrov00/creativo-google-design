@@ -91,8 +91,12 @@ service firebase.storage {
     // resolved client-side by `mediaResolvePorts`): public marketing/catalog
     // content, FETCHED by anyone who knows its path; written only with admin
     // credentials (staff tooling, and the `setBarberPhoto`, `editCatalog`
-    // (a service's cover) and `addProgramImage` callables — all bypass
-    // rules), never by clients.
+    // (a service's cover), `editServiceGallery` (a service's gallery photo,
+    // `media/services/{id}/gallery/{photoId}`) and `addProgramImage`
+    // callables, and the gallery's consent pass — all bypass rules), never
+    // by clients. A gallery photo taken from a visit is copied here only
+    // once its client agreed, BARE: the visit object's custom metadata
+    // names the client, so the bytes are re-saved without it.
     //
     // `get`, never `list`: a barber record in preparation is staff-only, and
     // its photo's unguessable object name is all that keeps the face from
@@ -114,7 +118,8 @@ service firebase.storage {
     // PENDING uploads (`stagedUploadPorts`): a file waiting for a callable to
     // take it — a barber's photo, `setBarberPhoto`
     // (docs/architecture/decisions/2026-11-15-one-photo-per-barber.md), a
-    // service's cover, `editCatalog` (docs/designs/catalogue-editor.md), and a
+    // service's cover, `editCatalog`, and a service's gallery photo,
+    // `editServiceGallery` (docs/designs/catalogue-editor.md), and a
     // picture for a role's, a course's or an event's description,
     // `addProgramImage`
     // (docs/architecture/decisions/2026-11-27-rich-text-for-programs-and-posts.md). The
@@ -141,8 +146,11 @@ service firebase.storage {
     // The shop's photos of a visit (`appointmentPhotoPorts`, one object
     // per photo under its visit): staff-only both ways, like the Firestore
     // document beside each — a client never reads the shop's pictures of
-    // them here. Create/update and delete are split as for avatars: on a
-    // DELETE `request.resource` is null.
+    // them here. A service gallery photo taken from a visit and still
+    // waiting for its client's consent shows this object to staff; only
+    // the client's yes makes a public copy under `media/`. Create/update
+    // and delete are split as for avatars: on a DELETE `request.resource`
+    // is null.
     match /appointmentPhotos/{appointmentId}/{photoId} {
       allow read: if worksTheBook();
       allow create, update: if worksTheBook() && notReadAs()

@@ -5,7 +5,8 @@
     their corner, no border, no shadow), and the glyph and a wash at
     <code>--sys-alpha-tint</code> carry its tone, never the title's ink. Its
     slots are <code>[uiNoticeTitle]</code>, the facts and
-    <code>[uiNoticeActions]</code>.
+    <code>[uiNoticeActions]</code>; an invitation may also carry a ✕
+    (<code>uiDismissible</code>).
   </ng-container>
 
   <sc-anatomy
@@ -39,10 +40,33 @@
       <sc-practice
         scLead="Reach for a toast when the message leaves by itself."
       >
-        A notice never dismisses itself and never floats. A receipt that leaves
-        by itself is <code>ui-toast</code>; a question that blocks the screen
-        until it is answered is <code>ui-alert</code>.
+        A notice never hides itself and never floats. A receipt that leaves by
+        itself is <code>ui-toast</code>; a question that blocks the screen until
+        it is answered is <code>ui-alert</code>.
       </sc-practice>
+      <sc-practice scLead="Let a person put away an invitation, never a fact.">
+        <code>uiDismissible</code> is for an invitation the person may decline:
+        finish your profile, try a suggestion. A restriction in force, a
+        refusal, a failed load with its retry and data read offline stay until
+        the fact changes, because hiding one would not change it. The notice
+        only says <code>uiDismiss</code>; its caller decides what that means
+        (the setup card stays away a week on that device), runs the fold that
+        takes it out, and keeps the task somewhere lasting.
+      </sc-practice>
+      <sc-do-dont scDo="Give an invitation a ✕." scDont="Give a fact a ✕.">
+        <ng-container scDoSample>
+          <ui-notice uiTone="accent" uiIcon="account.profile" uiDismissible>
+            <h3 uiNoticeTitle>Довърши профила си</h3>
+            <p>2 от 5 готови.</p>
+          </ui-notice>
+        </ng-container>
+        <ng-container scDontSample>
+          <ui-notice uiTone="warning" uiIcon="loyalty.freeze" uiDismissible>
+            <h3 uiNoticeTitle>Онлайн записването е спряно</h3>
+            <p>до 12.10 · 3 неявявания за 60 дни</p>
+          </ui-notice>
+        </ng-container>
+      </sc-do-dont>
       <sc-do-dont
         scDo="Give the action the regular size."
         scDont="Shrink the action to the small size."
@@ -155,6 +179,55 @@
       <p scCaption scLive>
         retries={{ retries() }} (the first retry fails, the second loads)
       </p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="Dismissible">
+    <ng-container scAbout>
+      <code>uiDismissible</code> draws a quiet ✕ at the trailing top (≙ the
+      close button of a TipKit <code>TipView</code>): the plain button at the
+      small size, 44 to the touch, in the description's ink, named with the
+      design system's own word. Pressed, it says <code>uiDismiss</code> and
+      nothing more: the notice stays until its caller takes it out, here with
+      the fold a caller runs, because what follows the notice moves.
+    </ng-container>
+    <ui-stack uiSpacing="regular" uiAlignment="stretch" class="notice__column">
+      @if (invitationShown()) {
+      <div
+        class="notice__fold"
+        animate.enter="notice__fold--entering"
+        animate.leave="notice__fold--leaving"
+      >
+        <div class="notice__fold-content">
+          <ui-notice
+            uiTone="accent"
+            uiIcon="account.profile"
+            uiDismissible
+            (uiDismiss)="dismissInvitation()"
+          >
+            <h3 uiNoticeTitle tabindex="-1">Довърши профила си</h3>
+            <p>
+              2 от 5 готови. Снимката и няколко думи за теб са това, което
+              клиентите виждат.
+            </p>
+            <button uiNoticeActions uiButton type="button">Продължи</button>
+          </ui-notice>
+        </div>
+      </div>
+      } @else {
+      <button
+        uiButton
+        uiButtonStyle="bordered"
+        uiTint="neutral"
+        uiControlSize="small"
+        type="button"
+        class="notice__hug"
+        (click)="invitationShown.set(true)"
+      >
+        Покажи пак
+      </button>
+      }
+      <p scCaption scLive>uiDismiss × {{ dismissals() }}</p>
     </ui-stack>
   </sc-demo>
 

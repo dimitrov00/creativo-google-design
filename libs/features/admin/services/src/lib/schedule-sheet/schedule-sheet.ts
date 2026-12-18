@@ -12,6 +12,8 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import {
   CatalogEdit,
+  type CatalogCall,
+  ServiceLifecycle,
   ServiceSchedule,
   type ServiceDraft,
 } from '@core/components';
@@ -53,6 +55,14 @@ import { AdminServicesStore } from '../admin-services.store';
  * server judges the day again on every shop's wall clock and the sheet
  * words a refusal. A change that lands closes this sheet and the service
  * sheet behind it.
+ *
+ * «НАСРОЧИ ПУСКАНЕТО» — the same sheet for a service not published yet
+ * (`docs/architecture/decisions/2026-12-18-a-new-service-before-it-is-published.md`):
+ * a new one (`service` is `null`) is added as `UPCOMING`, a draft or an
+ * upcoming one moved to its launch day (`LAUNCH_SERVICE`). It opens on the
+ * launch day already set, else on the first day offered. What a launch
+ * reaches is the whole service, so the footer on a change's scope is not
+ * said.
  */
 @Component({
   selector: 'lib-schedule-sheet',
@@ -78,8 +88,8 @@ export class ScheduleSheet {
   private readonly store = inject(AdminServicesStore);
   private readonly transloco = inject(TranslocoService);
 
-  /** The service the change is scheduled on, as stored. */
-  readonly service = input.required<Service>();
+  /** The service the change or launch is scheduled on, as stored; `null` for a new one. */
+  readonly service = input.required<Service | null>();
   /** The fields as the service sheet holds them now: the change itself. */
   readonly fields = input.required<ServiceDraft>();
   /** The change landed: the service sheet closes behind this one. */
@@ -100,10 +110,16 @@ export class ScheduleSheet {
   /** Why the change was refused, worded; `null` while none was. */
   protected readonly refusal = signal<string | null>(null);
 
+  /** The service is not published yet: its launch day is asked, not a change's. */
+  protected readonly launching = computed(() => {
+    const service = this.service();
+    return service === null || !ServiceLifecycle.isPublished(service);
+  });
   /** Clients are quoted the service's own terms — else a barber's own, never scheduled. */
-  protected readonly ownPriceQuoted = computed(() =>
-    CatalogPricingSystem.quotesOwnTerms(this.service()),
-  );
+  protected readonly ownPriceQuoted = computed(() => {
+    const service = this.service();
+    return service === null || CatalogPricingSystem.quotesOwnTerms(service);
+  });
   /** The shop's today; `null` until its zone is read. */
   protected readonly today = this.store.today;
   /** The first day a change may start: the day after the shop's today. */
@@ -111,13 +127,24 @@ export class ScheduleSheet {
     const today = this.today();
     return today === null ? null : ServiceScheduleSystem.earliestStart([today]);
   });
-  /** The day picked: the change already scheduled, else the first day offered. */
+  /**
+   * The day picked: the launch day or the change already scheduled, else
+   * the first day offered.
+   */
   protected readonly from = linkedSignal((): LocalDate | null => {
     const earliest = this.earliest();
-    const scheduled = ServiceSchedule.changeOf(this.service())?.fromLocalDate;
-    if (scheduled === undefined || earliest === null) return earliest;
+    const scheduled = this.scheduledDay();
+    if (scheduled === null || earliest === null) return earliest;
     return LocalDate.later(scheduled, earliest);
   });
+  /** The launch day, or the day a change is scheduled from; `null` while none is set. */
+  private scheduledDay(): LocalDate | null {
+    const service = this.service();
+    if (service === null) return null;
+    if (this.launching()) return ServiceLifecycle.launchOf(service);
+    return ServiceSchedule.changeOf(service)?.fromLocalDate ?? null;
+  }
+
   /** The day picked is one a change may start on — the rule the server asks. */
   protected readonly canSchedule = computed(() => {
     const from = this.from();
@@ -134,12 +161,7 @@ export class ScheduleSheet {
     if (from === null || !this.canSchedule() || this.saving()) return;
     this.saving.set(true);
     this.refusal.set(null);
-    const answer = await this.store.edit({
-      catalogEdit: CatalogEdit.ScheduleServiceChange,
-      serviceId: this.service().id,
-      fromLocalDate: from,
-      ...this.fields(),
-    });
+    const answer = await this.store.edit(this.requestOf(from));
     this.saving.set(false);
     if (answer.ok) {
       this.closing.set(true);
@@ -151,6 +173,36 @@ export class ScheduleSheet {
         translateCodedError(this.transloco, { ...params, errorCode: code }),
       ) ?? this.transloco.translate('admin.services.saveFailed'),
     );
+  }
+
+  /**
+   * The act the day is sent with: a change scheduled on a published
+   * service; a new service added as upcoming; an unpublished one moved to
+   * its launch day.
+   */
+  private requestOf(from: LocalDate): CatalogCall.Request {
+    const service = this.service();
+    const fields = this.fields();
+    if (service === null) {
+      return {
+        catalogEdit: CatalogEdit.AddService,
+        ...fields,
+        ...ServiceLifecycle.upcoming(from),
+      };
+    }
+    return this.launching()
+      ? {
+          catalogEdit: CatalogEdit.LaunchService,
+          serviceId: service.id,
+          ...fields,
+          ...ServiceLifecycle.upcoming(from),
+        }
+      : {
+          catalogEdit: CatalogEdit.ScheduleServiceChange,
+          serviceId: service.id,
+          fromLocalDate: from,
+          ...fields,
+        };
   }
 
   protected dismiss(): void {

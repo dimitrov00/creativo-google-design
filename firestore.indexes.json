@@ -15,6 +15,38 @@
       ]
     },
     {
+      "collectionGroup": "servicePhotos",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "serviceId",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "servicePhotoStatus",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "sortOrder",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "servicePhotos",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "serviceId",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "sortOrder",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
       "collectionGroup": "barbers",
       "queryScope": "COLLECTION",
       "fields": [
@@ -433,6 +465,11 @@
     {
       "collectionGroup": "services",
       "fieldPath": "writeOperationId",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "services",
+      "fieldPath": "launchLocalDate",
       "indexes": []
     },
     {
@@ -1109,6 +1146,11 @@
     {
       "collectionGroup": "customers",
       "fieldPath": "erasedAtUtcMs",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "customers",
+      "fieldPath": "photoConsentAtUtcMs",
       "indexes": []
     },
     {

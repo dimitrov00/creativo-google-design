@@ -1,6 +1,7 @@
 import type { AppointmentPhoto } from '@core/entities';
 import {
   type AppointmentId,
+  type AppointmentPhotoId,
   type BarberId,
   BookingStatus,
   type CouponGrantId,
@@ -196,7 +197,39 @@ export interface VisitEditorServiceOption {
 export type VisitEditorPhoto = AppointmentPhoto & {
   readonly barberName: string | null;
   readonly clientAvatarSrc?: string | null;
+  /** Its way into a service's gallery; absent or `null` — the page offers none. */
+  readonly gallery?: VisitEditorPhotoGallery | null;
 };
+
+/** A service whose gallery a visit photo may go into, named. */
+export interface VisitEditorGalleryService {
+  readonly id: ServiceId;
+  readonly label: string;
+}
+
+/**
+ * «Добави в галерията на услугата» on a visit photo's page: the services
+ * the system offers it to for the person at the book
+ * (`ServicePhotoSystem.galleryServicesOf` — never empty here), and what
+ * becomes of it there, said before the tap.
+ */
+export interface VisitEditorPhotoGallery {
+  readonly services: readonly VisitEditorGalleryService[];
+  /**
+   * The client's record lets it show (`ServicePhotoSystem.consentHolds`):
+   * `true` it shows at once, `false` it waits for their yes, seen only by
+   * the team; `null` while the record is unread or could not be read.
+   */
+  readonly showsNow: boolean | null;
+  /** An add is on its way. */
+  readonly busy: boolean;
+}
+
+/** «Добави в галерията на услугата», picked: this photo, that service's gallery. */
+export interface VisitEditorGalleryPick {
+  readonly photoId: AppointmentPhotoId;
+  readonly serviceId: ServiceId;
+}
 
 /** One of the shop's own pictures — a catalogue cover, a work shot — on offer to a visit. */
 export interface VisitEditorLibraryImage {

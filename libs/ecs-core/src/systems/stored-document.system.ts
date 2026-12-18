@@ -2,6 +2,7 @@ import {
   BookingContact,
   BookingLifecycle,
   CustomerOrigin,
+  CustomerPhotoConsent,
   ErasureLifecycle,
   MinuteBlock,
   Seat,
@@ -193,6 +194,8 @@ function customerFault(doc: StoredDocument): string | null {
   if (!Tag.has(CustomerOrigin, doc['customerOrigin'])) return 'customerOrigin';
   const erasure = ErasureLifecycle.fieldFault(doc);
   if (erasure !== null) return erasure;
+  const consent = CustomerPhotoConsent.fieldFault(doc);
+  if (consent !== null) return consent;
   return WriteProvenance.fieldFault(doc);
 }
 
@@ -330,7 +333,9 @@ function appointmentNote(
  *   explicit link); `displayName` (a string); `phone`, `email` (a string or
  *   `null`); `createdAtUtcMs`; `customerOrigin` (a `CustomerOrigin`
  *   member); the erasure tag (`ErasureLifecycle.fieldFault`, STRICT — see
- *   below); `writeOperationId` (`WriteProvenance.fieldFault`).
+ *   below); the photo consent (`CustomerPhotoConsent.fieldFault`, STRICT
+ *   as well: every writer creates `NOT_GIVEN`); `writeOperationId`
+ *   (`WriteProvenance.fieldFault`).
  *   An erased record (its name the marker, its contact `null`, the
  *   `ERASING` / `ERASED` stamps) is admitted like any other, as the same
  *   object.

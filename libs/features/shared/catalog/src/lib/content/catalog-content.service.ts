@@ -24,7 +24,12 @@ import {
 } from '@creativo/infrastructure/port-tokens';
 import { MediaRef, Principal, PrincipalKind } from '@core/components';
 import type { MediaRefId, ServiceId } from '@core/primitives';
-import type { Barber, Service, ShopLocation } from '@core/entities';
+import type {
+  Barber,
+  Service,
+  ServicePhoto,
+  ShopLocation,
+} from '@core/entities';
 import { CatalogListingSystem } from '@core/systems';
 import { CATALOG_ART } from './catalog-art';
 import { type BarberVm, type ServiceVm } from './catalog.vm';
@@ -237,6 +242,20 @@ export class CatalogContentService {
     this.avatarSources.update((sources) => [...sources, source]);
   }
 
+  /**
+   * Media the catalogue itself does not name — a service's gallery photos
+   * (`ServiceGalleryStore`) — resolved through the session's one cache:
+   * each object once, whichever surface asks first. Safe on every emission.
+   */
+  requestMedia(refs: Iterable<MediaRef>): void {
+    this.media.request(refs);
+  }
+
+  /** A media object's resolved URL, `undefined` while unknown. Reactive. */
+  mediaUrl(ref: MediaRef | null): string | undefined {
+    return this.media.url(ref);
+  }
+
   /** Every cover, avatar and shop photo the catalogue names. */
   private readonly mediaRefs = computed<readonly MediaRef[]>(() => [
     ...this.allServices().flatMap((service) => {
@@ -346,6 +365,33 @@ export function serviceCoverRefOf(service: Service): MediaRef | null {
     service.coverMediaFocalX,
     service.coverMediaFocalY,
   );
+}
+
+/**
+ * The size a gallery photo reads as when its visit kept none: the resolve
+ * keys on the path alone and the gallery crops every picture to its own
+ * frame, so the size names nothing there — but a `MediaRef` needs one.
+ */
+const UNKNOWN_PIXELS = 1;
+
+/**
+ * A gallery photo as the media resolver reads it — {@link serviceCoverRefOf}'s
+ * seam, for `photoMedia*`, under the photo's own id. A photo from a visit
+ * that kept no size reads as {@link UNKNOWN_PIXELS}; `null` only for a
+ * picture the guard refuses (a placeholder, never a broken gallery).
+ * Exported for the gallery editor, which shows the same pictures.
+ */
+export function servicePhotoRefOf(photo: ServicePhoto): MediaRef | null {
+  const ref = MediaRef.parse({
+    mediaId: photo.id,
+    mediaPath: photo.photoMediaPath,
+    mediaWidth: photo.photoMediaWidth ?? UNKNOWN_PIXELS,
+    mediaHeight: photo.photoMediaHeight ?? UNKNOWN_PIXELS,
+    mediaBlurhash: photo.photoMediaBlurhash,
+    mediaFocalX: photo.photoMediaFocalX,
+    mediaFocalY: photo.photoMediaFocalY,
+  });
+  return ref.ok ? ref.value : null;
 }
 
 /** The avatar as the media resolver reads it — {@link serviceCoverRefOf}'s seam, for `avatarMedia*`. */

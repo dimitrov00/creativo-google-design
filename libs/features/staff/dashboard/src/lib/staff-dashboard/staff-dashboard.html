@@ -1464,6 +1464,7 @@
       [uiLibrary]="visitLibraryImages()"
       (photoPicked)="attachPhotoFromEditor(editorVm, $event)"
       (photoRemoved)="removePhotoFromEditor($event)"
+      (photoToGallery)="addPhotoToGallery($event)"
       (libraryPicked)="adoptPhotoFromEditor(editorVm, $event)"
       (peerPicked)="hopToPeer($event)"
       (rebooked)="rebookFromEditor(editorVm)"

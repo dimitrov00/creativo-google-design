@@ -1,4 +1,5 @@
 import { BehaviorSubject, type Observable } from 'rxjs';
+import type { DocBody } from '@core/components';
 import type { PipelineError } from '@core/errors';
 import type { CallableName, CallableWire, IdPorts } from '@core/ports';
 import type { Result } from '@core/primitives';
@@ -47,6 +48,13 @@ export type FrameShop = {
     callable: N,
     input: CallableWire[N]['input'],
   ) => Promise<Result<CallableWire[N]['answer'], PipelineError>>;
+  /**
+   * A browser's own write — one the rules let the app make without a
+   * callable (a visit's photo): kept in the store and heard by every read,
+   * `null` removing the document. Not journaled: the other phones of the
+   * tab do not see it.
+   */
+  readonly keep: (path: string, body: DocBody | null) => void;
   /** The acts the replay could not perform, with the server's answer. */
   readonly refused: readonly {
     readonly act: ShopAct;
@@ -187,12 +195,19 @@ export async function openFrameShop(
   };
   if (journal !== null) addEventListener('storage', hear);
 
+  const keep = (path: string, body: DocBody | null) => {
+    if (body === null) store.delete(path);
+    else store.set(path, body);
+    changed();
+  };
+
   return {
     store,
     tables,
     base,
     changes,
     call,
+    keep,
     refused,
     close: () => removeEventListener('storage', hear),
   };

@@ -65,8 +65,30 @@
       <!-- WHAT IS STILL TO COME («Drafts and scheduled changes»): a draft
            the form opened on — private, clients still see the service as
            stored — and a change scheduled from a later day, each with the
-           way to call it off. A thing in progress: the accent tone. -->
-      @if (draft() !== null) {
+           way to call it off. A thing in progress: the accent tone. A new
+           service not published yet says so the same way: kept as a draft,
+           or launched from a day, with the way back to a draft. -->
+      @if (kept()) {
+      <ui-notice uiTone="accent" data-testid="services-kept-notice">
+        <p uiNoticeTitle>{{ t('admin.services.schedule.draftTitle') }}</p>
+        {{ t('admin.services.launch.draftNote') }}
+      </ui-notice>
+      } @if (launchNotice(); as launch) {
+      <ui-notice uiTone="accent" data-testid="services-launch-notice">
+        <p uiNoticeTitle data-testid="services-launch-title">{{ launch }}</p>
+        {{ t('admin.services.launch.upcomingNote') }}
+        <button
+          uiNoticeActions
+          type="button"
+          uiButton
+          [disabled]="busy()"
+          data-testid="services-launch-cancel"
+          (click)="cancelLaunch()"
+        >
+          {{ t('admin.services.launch.cancel') }}
+        </button>
+      </ui-notice>
+      } @if (draft() !== null) {
       <ui-notice uiTone="accent" data-testid="services-draft-notice">
         <p uiNoticeTitle>{{ t('admin.services.schedule.draftTitle') }}</p>
         {{ t('admin.services.schedule.draftNote') }}
@@ -197,6 +219,14 @@
         </ui-stack>
       </section>
 
+      <!-- ITS GALLERY, a published service's: the photos clients see
+           under it, right after the card they stand under. Each act is
+           saved at once, as the cover's is. A gallery photo is public, so
+           a service not published yet has none. -->
+      @if (gallery(); as stored) {
+      <lib-service-gallery [service]="stored" [disabled]="busy()" />
+      }
+
       <!-- WHAT IT IS, in the language the page speaks (owner, 2026-12-18),
            and under it «文A Преводи», which opens the other languages'
            sheet and says which still miss their words. A save is stopped
@@ -304,14 +334,14 @@
            own chunk (the date row and its month), fetched while the page
            is idle. -->
       @defer (when scheduling() !== null; prefetch on idle) { @if (scheduling();
-      as fields) { @if (live(); as stored) {
+      as fields) {
       <lib-schedule-sheet
-        [service]="stored"
+        [service]="live()"
         [fields]="fields"
         (scheduled)="closing.set(true)"
         (closed)="scheduling.set(null)"
       />
-      } } }
+      } }
 
       <!-- «НОВА КАТЕГОРИЯ» from the category menu: the category sheet,
            stacked on this one; the service takes the category it adds. -->
@@ -326,7 +356,7 @@
       <!-- ON THE BOOKING PAGE OR OFF IT: a stored service is archived,
            never deleted — its visits and its place stay — and an archived
            one comes back the same way. Saved at once. -->
-      @if (service() !== null) {
+      @if (published()) {
       <section class="lib-catalogue-sheet__section">
         <ui-stack uiSpacing="compact">
           <ui-list-group>
@@ -348,6 +378,30 @@
             {{ archived() ? t('admin.services.service.restoreFooter') :
             t('admin.services.service.archiveFooter') }}
           </p>
+        </ui-stack>
+      </section>
+      } @else if (service() !== null) {
+      <!-- NOT PUBLISHED YET: no client has seen or booked it, so it is
+           deleted, not archived — after a question, for it goes with its
+           variants and its photo. -->
+      <section class="lib-catalogue-sheet__section">
+        <ui-stack uiSpacing="compact">
+          <ui-list-group>
+            <button
+              type="button"
+              uiListRow
+              uiSize="regular"
+              [uiInteractive]="true"
+              uiRole="destructive"
+              [disabled]="busy()"
+              data-testid="services-service-discard"
+              (click)="askDiscard()"
+            >
+              {{ kept() ? t('admin.services.launch.discardDraft') :
+              t('admin.services.launch.discardService') }}
+            </button>
+          </ui-list-group>
+          <p uiSectionFooter>{{ t('admin.services.launch.discardFooter') }}</p>
         </ui-stack>
       </section>
       }
@@ -393,15 +447,16 @@
         t('admin.services.variant.saveAct') }}
       </button>
       } @else {
-      <!-- SAVE FOR LATER, a stored service's: the one answer stays
-           «Запази» (saved now); the two ways to keep it from clients for
-           now stand in a menu on the secondary button beside it (HIG: the
-           alternatives of a primary action, behind a pull-down). -->
-      @if (service() !== null) {
+      <!-- SAVE FOR LATER: the one answer stays «Запази» (saved now) —
+           «Публикувай» on a new service kept as a draft; the ways to keep
+           it from clients for now stand in a menu on the secondary button
+           beside it (HIG: the alternatives of a primary action, behind a
+           pull-down). An upcoming service is already kept: its menu
+           publishes it now or moves its day. -->
       <ui-menu
         uiAlignment="leading"
         [uiPresented]="laterMenu()"
-        [uiLabel]="t('admin.services.schedule.more')"
+        [uiLabel]="launchNotice() === null ? t('admin.services.schedule.more') : t('admin.services.launch.more')"
         (uiDismissed)="laterMenu.set(false)"
       >
         <button
@@ -413,10 +468,12 @@
           (click)="laterMenu.set(!laterMenu())"
         >
           <ui-label uiLabelStyle="iconOnly"
-            ><ui-icon uiLabelIcon uiName="action.more" />{{
-            t('admin.services.schedule.more') }}</ui-label
+            ><ui-icon uiLabelIcon uiName="action.more" />{{ launchNotice() ===
+            null ? t('admin.services.schedule.more') :
+            t('admin.services.launch.more') }}</ui-label
           >
         </button>
+        @if (launchNotice() === null) {
         <button
           uiMenuItem
           type="button"
@@ -425,6 +482,16 @@
         >
           {{ t('admin.services.schedule.saveDraft') }}
         </button>
+        } @else {
+        <button
+          uiMenuItem
+          type="button"
+          data-testid="services-service-publish-now"
+          (click)="publishNow()"
+        >
+          {{ t('admin.services.launch.publishNow') }}
+        </button>
+        }
         <button
           uiMenuItem
           type="button"
@@ -434,7 +501,6 @@
           {{ t('admin.services.schedule.schedule') }}
         </button>
       </ui-menu>
-      }
       <button
         type="button"
         uiButton
@@ -444,9 +510,21 @@
         data-testid="services-service-save"
         (click)="save()"
       >
-        {{ t('admin.services.save') }}
+        {{ kept() ? t('admin.services.launch.publish') :
+        t('admin.services.save') }}
       </button>
       }
     </ui-sheet-action-bar>
   </ui-modal-sheet>
+
+  <!-- «Изтрий» is asked first: an unpublished service goes for good. -->
+  <ui-alert
+    [uiPresented]="discarding()"
+    [uiTitle]="discardTitle()"
+    [uiMessage]="t('admin.services.launch.discardMessage')"
+    [uiActions]="discardActions()"
+    data-testid="services-discard-question"
+    (uiPicked)="answerDiscard($event)"
+    (uiDismissed)="discarding.set(false)"
+  />
 </ng-container>

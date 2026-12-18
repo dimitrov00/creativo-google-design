@@ -22,6 +22,7 @@ import {
   type CatalogCall,
   LocalizedText,
   type ServiceDraft,
+  ServiceLifecycle,
   ServiceStatus,
 } from '@core/components';
 import type {
@@ -54,6 +55,8 @@ import {
 import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {
+  UiAlert,
+  type UiAlertAction,
   UiListGroup,
   UiListRow,
   UiMenu,
@@ -81,6 +84,7 @@ import type {
   CatalogueTextTyped,
 } from '../catalogue-text/catalogue-text.vm';
 import { CategorySheet } from '../category-sheet/category-sheet';
+import { ServiceGallery } from '../service-gallery/service-gallery';
 import { ScheduleSheet } from '../schedule-sheet/schedule-sheet';
 import {
   ServiceVariants,
@@ -92,9 +96,16 @@ import {
   type CatalogueMinutes,
 } from '../catalogue-terms/catalogue-terms';
 import {
+  launchLine,
   scheduleWordsOf,
   scheduledChangeVm,
 } from '../service-schedule.presenter';
+
+/** The answers of the «Изтрий» question. */
+const DiscardAnswer = {
+  Discard: 'DISCARD',
+  Keep: 'KEEP',
+} as const;
 
 /** A new service starts at these terms; the owner types the real ones. */
 const NEW_TERMS = {
@@ -124,12 +135,25 @@ const NEW_TERMS = {
  * «Запази» publishes a draft. ✕ leaves without saving. Whether a service reads as popular is counted from
  * bookings, never set here (owner, 2026-12-17).
  *
+ * A NEW service can wait too
+ * (`docs/architecture/decisions/2026-12-18-a-new-service-before-it-is-published.md`):
+ * the same menu keeps it as a draft (`DRAFT`), or «Насрочи…» asks the day
+ * it launches (`UPCOMING`). A draft opens under a notice that only the team
+ * sees it; its answer is «Публикувай», and the menu saves it again as a
+ * draft or schedules it. An upcoming one says from when («Нова от 1
+ * март»), with «Откажи пускането» (back to a draft); «Запази» keeps the
+ * day, and the menu publishes it now or moves the day. Neither has a
+ * gallery yet — a gallery photo is public — and neither is archived: it is
+ * deleted («Изтрий черновата», «Изтрий услугата»), after a question.
+ *
  * A stored service also offers «Архивирай» — off the booking page, kept
  * for its history and its place — or, archived, «Върни в каталога». Each
  * is saved at once and closes the sheet. So is its cover («Снимка»),
  * which keeps the sheet open: with none, the one action IS the picker;
  * with one, a menu offers another or none (the profile photo's grammar).
- * Nothing is judged here: the
+ * Under the card, a stored service's gallery («Галерия»,
+ * `ServiceGallery`): the photos clients see under it, each act saved at
+ * once. Nothing is judged here: the
  * callable's `CatalogEditSystem` refuses what it refuses, and the sheet
  * words the refusal (`errors.<errorCode>`).
  */
@@ -140,6 +164,7 @@ const NEW_TERMS = {
     UiSheetLeading,
     NgTemplateOutlet,
     TranslocoDirective,
+    UiAlert,
     UiButton,
     UiChoiceMenu,
     UiControlSizeDirective,
@@ -164,6 +189,7 @@ const NEW_TERMS = {
     CatalogueTerms,
     CatalogueText,
     CategorySheet,
+    ServiceGallery,
     ScheduleSheet,
     ServiceVariants,
     VariantPage,
@@ -207,6 +233,8 @@ export class ServiceSheet {
   protected readonly coverMenu = signal(false);
   /** The dock's menu of ways to save for later. */
   protected readonly laterMenu = signal(false);
+  /** The «Изтрий» question is asked. */
+  protected readonly discarding = signal(false);
   /** The fields the stacked «Насрочи» sheet schedules; `null` while it is shut. */
   protected readonly scheduling = signal<ServiceDraft | null>(null);
   /** A cover act on its way: the picker shows it, and the sheet waits. */
@@ -373,6 +401,56 @@ export class ServiceSheet {
   protected readonly archived = computed(
     () => this.service()?.serviceStatus === ServiceStatus.Archived,
   );
+  /** A stored service clients may have booked: `ACTIVE` or `ARCHIVED`. */
+  protected readonly published = computed(() => {
+    const service = this.service();
+    return service !== null && ServiceLifecycle.isPublished(service);
+  });
+  /** A new service kept back: only the team sees it. */
+  protected readonly kept = computed(
+    () => this.service()?.serviceStatus === ServiceStatus.Draft,
+  );
+  /** «Нова от 1 март» — an upcoming service's launch day; `null` in every other state. */
+  protected readonly launchNotice = computed((): string | null => {
+    const service = this.service();
+    const day = service === null ? null : ServiceLifecycle.launchOf(service);
+    return day === null
+      ? null
+      : launchLine(day, {
+          today: this.store.today(),
+          lang: this.figureLang(),
+          words: scheduleWordsOf((key, params) => this.translate(key, params)),
+        });
+  });
+  /** The service as stored, once it is published — what its gallery hangs on. */
+  protected readonly gallery = computed((): Service | null => {
+    const stored = this.live();
+    return stored !== null && ServiceLifecycle.isPublished(stored)
+      ? stored
+      : null;
+  });
+  /** The «Изтрий» question's two answers. */
+  protected readonly discardActions = computed((): readonly UiAlertAction[] => [
+    {
+      id: DiscardAnswer.Keep,
+      label: this.translate('admin.services.launch.discardKeep'),
+      role: 'cancel',
+      defaultAction: true,
+      testId: 'services-discard-keep',
+    },
+    {
+      id: DiscardAnswer.Discard,
+      label: this.translate('admin.services.launch.discardConfirm'),
+      role: 'destructive',
+      testId: 'services-discard-confirm',
+    },
+  ]);
+  /** «Да изтрия ли „Детско подстригване“?» */
+  protected readonly discardTitle = computed(() =>
+    this.translate('admin.services.launch.discardTitle', {
+      name: this.service()?.name[this.pageLocale()] ?? '',
+    }),
+  );
 
   protected readonly categoryOptions = computed(() =>
     this.categories().map((category) => ({
@@ -516,41 +594,115 @@ export class ServiceSheet {
     };
   }
 
-  /** «Запази» — saved now; a draft is published with it. */
+  /**
+   * «Запази» — saved now: a new service published, a stored one changed (a
+   * draft of a change published with it). On a new service kept as a
+   * draft the answer is «Публикувай»: published now. An upcoming one keeps
+   * its day.
+   */
   protected async save(): Promise<void> {
     const draft = this.fields();
     if (draft === null) return;
     const service = this.service();
+    if (service === null) {
+      await this.send({
+        catalogEdit: CatalogEdit.AddService,
+        ...draft,
+        ...ServiceLifecycle.active(),
+      });
+      return;
+    }
+    if (this.kept()) {
+      await this.publishNow();
+      return;
+    }
+    await this.send({
+      catalogEdit: CatalogEdit.ChangeService,
+      serviceId: service.id,
+      ...draft,
+    });
+  }
+
+  /**
+   * «Запази като чернова» — kept private: a new service added as a draft,
+   * a draft saved again, and a published one's changes kept in its draft
+   * while clients still see the service as stored.
+   */
+  protected async saveDraft(): Promise<void> {
+    this.laterMenu.set(false);
+    const service = this.service();
+    const draft = this.fields();
+    if (draft === null) return;
+    if (service === null) {
+      await this.send({
+        catalogEdit: CatalogEdit.AddService,
+        ...draft,
+        ...ServiceLifecycle.draft(),
+      });
+      return;
+    }
     await this.send(
-      service === null
-        ? { catalogEdit: CatalogEdit.AddService, ...draft }
-        : {
+      this.kept()
+        ? {
             catalogEdit: CatalogEdit.ChangeService,
+            serviceId: service.id,
+            ...draft,
+          }
+        : {
+            catalogEdit: CatalogEdit.SaveServiceDraft,
             serviceId: service.id,
             ...draft,
           },
     );
   }
 
-  /** «Запази като чернова» — kept private; clients still see the service as stored. */
-  protected async saveDraft(): Promise<void> {
+  /** «Публикувай» / «Публикувай сега» — a service not published yet, listed now. */
+  protected async publishNow(): Promise<void> {
     this.laterMenu.set(false);
     const service = this.service();
     const draft = this.fields();
     if (service === null || draft === null) return;
     await this.send({
-      catalogEdit: CatalogEdit.SaveServiceDraft,
+      catalogEdit: CatalogEdit.LaunchService,
       serviceId: service.id,
       ...draft,
+      ...ServiceLifecycle.active(),
     });
   }
 
-  /** «Насрочи…» — the stacked sheet asks from which day. */
+  /** «Насрочи…» — the stacked sheet asks from which day: a change's, or a launch's. */
   protected openSchedule(): void {
     this.laterMenu.set(false);
-    if (this.service() === null || this.busy()) return;
+    if (this.busy()) return;
     const draft = this.fields();
     if (draft !== null) this.scheduling.set(draft);
+  }
+
+  /** «Откажи пускането» — an upcoming service kept back again, as a draft. */
+  protected async cancelLaunch(): Promise<void> {
+    const service = this.service();
+    if (service === null) return;
+    await this.send({
+      catalogEdit: CatalogEdit.CancelServiceLaunch,
+      serviceId: service.id,
+    });
+  }
+
+  /** «Изтрий черновата» / «Изтрий услугата» — asked first. */
+  protected askDiscard(): void {
+    if (this.busy()) return;
+    this.discarding.set(true);
+  }
+
+  /** The question's answer: deleted for good, or kept. */
+  protected async answerDiscard(id: string): Promise<void> {
+    this.discarding.set(false);
+    const service = this.service();
+    if (id !== DiscardAnswer.Discard || service === null) return;
+    await this.send({
+      catalogEdit: CatalogEdit.DiscardService,
+      serviceId: service.id,
+    });
   }
 
   /** «Откажи черновата» — the draft is thrown away; the service stays as stored. */

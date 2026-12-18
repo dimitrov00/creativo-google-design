@@ -326,6 +326,13 @@ export const PATTERNS_WORDS: readonly WordPair[] = [
   ['Помоли друг управител.', 'Ask another manager.'],
   ['Възстанови записването', 'Resume booking'],
   ['Закачена бележка', 'Pinned note'],
+  ['Довърши профила си', 'Finish your profile'],
+  ['2 от 5 готови.', '2 of 5 done.'],
+  [
+    '2 от 5 готови. Снимката и няколко думи за теб са това, което клиентите виждат.',
+    '2 of 5 done. Your photo and a few words about you are what clients see.',
+  ],
+  ['Покажи пак', 'Show again'],
   ['Само при Иван · иска час сутрин', 'Only with Ivan · wants a morning slot'],
   ['Без връзка', 'Offline'],
   ['Без връзка · запазени данни', 'Offline · saved data'],

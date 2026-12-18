@@ -3,10 +3,12 @@ import {
   ClientStatsPolicy,
   E164,
   PolicyPassStamp,
+  ServiceLifecycle,
   WriteAction,
 } from '@core/components';
 import type {
   Appointment,
+  AppointmentPhoto,
   Barber,
   BarberBusyDay,
   BarberSchedule,
@@ -17,6 +19,7 @@ import type {
   ScheduleException,
   Service,
   ServiceCategory,
+  ServicePhoto,
   ShopEvent,
   ShopLocation,
 } from '@core/entities';
@@ -57,6 +60,7 @@ import { formatWallClock } from '@creativo/ui/wall-clock';
 import { DataState } from './frame-settings';
 import { SHOP_ZONE, SHOWCASE_CLOCK, onShowcaseDay } from './showcase-clock';
 import { SHOP_ACTS } from './shop-acts';
+import { shopGallery } from './shop-gallery';
 import { type HeldChair, shopHistory } from './shop-history';
 
 /**
@@ -86,6 +90,9 @@ export type Shop = {
   readonly busyDays: readonly BarberBusyDay[];
   readonly visits: readonly Appointment[];
   readonly customers: readonly Customer[];
+  /** The services' galleries (`servicePhotos`), and the visit photos some came from. */
+  readonly servicePhotos: readonly ServicePhoto[];
+  readonly appointmentPhotos: readonly AppointmentPhoto[];
   readonly policy: BookingPolicy;
   /** What the public pages and the content editor show: careers, courses, events. */
   readonly positions: readonly Position[];
@@ -171,6 +178,32 @@ const services: readonly Service[] = [
     offerings: everyone(1800, 20),
     locationIds: [centre, mladost],
     sortOrder: 3,
+  }),
+  // Two new services before they are published (2026-12-18 ADR): the
+  // Services page lists them, `/book` and the home page do not.
+  serviceFixture({
+    id: ServiceId.of('svc-kids'),
+    name: textFixture('Kids cut', 'Детско подстригване'),
+    description: textFixture('Up to twelve.', 'До дванадесет години.'),
+    ...termsFixture(2000, 25),
+    offerings: [],
+    locationIds: [centre, mladost],
+    sortOrder: 4,
+    ...ServiceLifecycle.upcoming(LocalDate.addDays(FIXTURE_TODAY, 12)),
+  }),
+  serviceFixture({
+    id: ServiceId.of('svc-hot-towel'),
+    name: textFixture('Hot towel shave', 'Бръснене с гореща кърпа'),
+    description: textFixture(
+      'Razor and a hot towel.',
+      'Бръснач и гореща кърпа.',
+    ),
+    categoryId: GROOMING,
+    ...termsFixture(3000, 40),
+    offerings: [],
+    locationIds: [centre],
+    sortOrder: 5,
+    ...ServiceLifecycle.draft(),
   }),
 ];
 
@@ -290,8 +323,11 @@ const ASKED = new Map<ServiceId, number>([
   [ServiceId.of('svc-beard'), 2],
   [ServiceId.of('svc-scissor'), 1],
 ]);
+/** What clients have booked: the published services only. */
 const MENU: readonly Service[] = services.flatMap((service) =>
-  Array.from({ length: ASKED.get(service.id) ?? 1 }, () => service),
+  ServiceLifecycle.isPublished(service)
+    ? Array.from({ length: ASKED.get(service.id) ?? 1 }, () => service)
+    : [],
 );
 
 /** Once, on first use: the history is a few thousand visits, built only for a phone that opens the shop. */
@@ -366,6 +402,7 @@ const livedIn = once((): Shop => {
     timeZone: SHOP_ZONE,
   });
   const visits = [...history.visits, ...storyVisits];
+  const gallery = shopGallery(storyVisits, storyCustomers);
   return onShowcaseDay<Shop>({
     locations,
     barbers,
@@ -375,7 +412,9 @@ const livedIn = once((): Shop => {
     exceptions: ANALYTICS_FIXTURE_DEPARTURES,
     busyDays: busyDaysOf(visits),
     visits,
-    customers: [...storyCustomers, ...history.customers],
+    customers: [...gallery.customers, ...history.customers],
+    servicePhotos: gallery.servicePhotos,
+    appointmentPhotos: gallery.appointmentPhotos,
     policy: BookingPolicy.DEFAULT,
     positions,
     courses,
@@ -393,6 +432,8 @@ const EMPTY = onShowcaseDay<Shop>({
   busyDays: [],
   visits: [],
   customers: [],
+  servicePhotos: [],
+  appointmentPhotos: [],
   policy: BookingPolicy.DEFAULT,
   positions: [],
   courses: [],

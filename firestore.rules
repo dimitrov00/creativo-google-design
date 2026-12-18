@@ -628,8 +628,30 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // A service is public once published (`ACTIVE`, or `ARCHIVED` — a past
+    // visit still names it); a new one kept back (`DRAFT`) or waiting for
+    // its launch day (`UPCOMING`) is the catalogue staff's alone
+    // (`docs/architecture/decisions/2026-12-18-a-new-service-before-it-is-published.md`).
+    // `/book` queries `serviceStatus == 'ACTIVE'`, which the engine proves
+    // against this rule; the Services page lists every service as staff.
     match /services/{serviceId} {
-      allow read: if true;
+      allow read: if resource.data.serviceStatus in ['ACTIVE', 'ARCHIVED']
+        || isCatalogManager();
+      allow write: if false;
+    }
+
+    // `servicePhotos/{photoId}` — a service's gallery
+    // (`docs/designs/catalogue-editor.md` «Gallery»). Anyone reads a
+    // `PUBLISHED` photo: the service sheet's query names
+    // `servicePhotoStatus == 'PUBLISHED'` (the flat root key), which the
+    // engine proves against this rule. Staff read every photo, one
+    // `AWAITING_CONSENT` too — its picture is still the visit's own,
+    // staff-only in `storage.rules` — so the Services page and the visit
+    // show what waits for a client's yes. No client writes it:
+    // callable-only (`editServiceGallery`, and the consent pass on
+    // `customers/{id}`), the Admin SDK the one writer.
+    match /servicePhotos/{photoId} {
+      allow read: if resource.data.servicePhotoStatus == 'PUBLISHED' || isStaff();
       allow write: if false;
     }
 

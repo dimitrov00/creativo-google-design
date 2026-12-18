@@ -32,6 +32,7 @@ import {
   Role,
   StaffLink,
   WriteProvenance,
+  CustomerPhotoConsent,
 } from '@core/components';
 import {
   ANALYTICS_RECOMPUTE_DOC,
@@ -234,6 +235,7 @@ export async function seedCustomerRecord(uid: string): Promise<CustomerId> {
     customerOrigin: CustomerOrigin.Seed,
     ...WriteProvenance.NONE,
     ...ErasureLifecycle.none(),
+    ...CustomerPhotoConsent.NONE,
   } satisfies Omit<Customer, 'id'>;
   await db.collection(Collections.Customers).doc(id).set(body);
   return id;
@@ -912,6 +914,7 @@ export async function seedWalkInRecord(
     customerOrigin: CustomerOrigin.StaffWalkIn,
     ...WriteProvenance.NONE,
     ...ErasureLifecycle.none(),
+    ...CustomerPhotoConsent.NONE,
   } satisfies Omit<Customer, 'id'>;
   await getFirestore(adminApp())
     .collection(Collections.Customers)

@@ -946,7 +946,70 @@
       </li>
       }
     </ul>
-    } } @case (EditorPage.Camera) {
+    @if (!photoReadOnly() && photo.gallery; as gallery) {
+    <!-- INTO A SERVICE'S GALLERY (owner ruling 2026-12-17, catalogue-editor
+         «Gallery»): the services the system lets this person put the photo
+         into — a barber, a service they perform, from a seat of their own;
+         the owner and the content editor, any of the visit's. A menu of
+         them, as «Добави снимка» opens its doors: each item names the
+         gallery it goes to. The line under it says BEFORE the tap what
+         becomes of the photo there — shown at once, or waiting for the
+         client's yes, seen only by the team; the notice after says what
+         the server found. A past cut is read-only here: no offer. -->
+    <ui-stack uiSpacing="compact">
+      <ul
+        uiListGroup
+        class="staff-visit__group"
+        [attr.aria-label]="t('staff.visit.galleryGroup')"
+        data-testid="staff-visit-photo-gallery"
+      >
+        <li>
+          <ui-menu
+            [uiPresented]="galleryMenuOpen()"
+            [uiLabel]="t('staff.visit.galleryMenu')"
+            (uiDismissed)="galleryMenuOpen.set(false)"
+          >
+            <button
+              uiListRow
+              uiSize="large"
+              type="button"
+              uiMenuTrigger
+              [uiInteractive]="true"
+              [disabled]="gallery.busy"
+              [attr.aria-busy]="gallery.busy ? 'true' : null"
+              data-testid="staff-visit-photo-gallery-add"
+              (click)="galleryMenuOpen.set(true)"
+            >
+              <span uiLeading>
+                <ui-icon uiName="media.gallery" aria-hidden="true" />
+              </span>
+              {{ t('staff.visit.galleryAdd') }} @if (gallery.busy) {
+              <span uiTrailing>
+                <ui-progress-view uiControlSize="small" />
+              </span>
+              }
+            </button>
+            @for (service of gallery.services; track service.id) {
+            <button
+              uiMenuItem
+              type="button"
+              [attr.data-testid]="'staff-visit-photo-gallery-' + service.id"
+              (click)="addToGallery(service.id)"
+            >
+              {{ service.label }}
+            </button>
+            }
+          </ui-menu>
+        </li>
+      </ul>
+      @if (gallery.showsNow !== null) {
+      <p uiSectionFooter data-testid="staff-visit-photo-gallery-note">
+        {{ gallery.showsNow ? t('staff.visit.galleryShowsNow') :
+        t('staff.visit.galleryWaits') }}
+      </p>
+      }
+    </ui-stack>
+    } } } @case (EditorPage.Camera) {
     <!-- THE SHUTTER'S PAGE (owner, 2026-09-17: "take a photo doesn't open
          the camera"): the DS viewfinder, asked for at the moment of use,
          showing exactly what the shutter takes; the shutter is the dock's.

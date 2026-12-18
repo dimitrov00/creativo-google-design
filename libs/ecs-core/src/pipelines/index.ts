@@ -82,3 +82,7 @@ export * from './set-day-exceptions.pipeline';
 export * from './list-bookings-ahead.pipeline';
 export * from './load-lingering-keys.pipeline';
 export * from './list-team.pipeline';
+export * from './add-service-photo.pipeline';
+export * from './edit-service-gallery.pipeline';
+export * from './set-photo-consent.pipeline';
+export * from './sync-service-photo-consent.pipeline';

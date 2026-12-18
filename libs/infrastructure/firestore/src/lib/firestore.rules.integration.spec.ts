@@ -73,6 +73,7 @@ import {
   VoucherLifecycle,
   WaitlistLifecycle,
   WriteProvenance,
+  CustomerPhotoConsent,
 } from '@core/components';
 import type {
   AppointmentNote,
@@ -1742,6 +1743,82 @@ describe('firestore.rules', () => {
     );
   });
 
+  // A new service before it is published (2026-12-18 ADR): a `DRAFT` or
+  // `UPCOMING` service is the catalogue staff's alone — no client, barber or
+  // front desk reads it until it is `ACTIVE`.
+  describe('services — public once published, a new one kept back is staff’s', () => {
+    const withStatus = (serviceStatus: string, extra = {}) => ({
+      ...SERVICE_BODY,
+      serviceStatus,
+      ...extra,
+    });
+    const seedEvery = async () => {
+      await seed('services/live', withStatus(ServiceStatus.Active));
+      await seed('services/retired', withStatus(ServiceStatus.Archived));
+      await seed('services/kept', withStatus(ServiceStatus.Draft));
+      await seed(
+        'services/soon',
+        withStatus(ServiceStatus.Upcoming, { launchLocalDate: '2027-03-01' }),
+      );
+    };
+
+    it('lets anyone list the ACTIVE services — the query /book runs — and get a published one', async () => {
+      await seedEvery();
+      for (const db of [
+        testEnv.unauthenticatedContext().firestore(),
+        signedIn('client-1', 'client').firestore(),
+        signedIn('staff-1', 'barber').firestore(),
+      ]) {
+        await assertSucceeds(
+          getDocs(
+            query(
+              collection(db, 'services'),
+              where('serviceStatus', '==', ServiceStatus.Active),
+            ),
+          ),
+        );
+        await assertSucceeds(getDoc(doc(db, 'services', 'live')));
+        await assertSucceeds(getDoc(doc(db, 'services', 'retired')));
+      }
+    });
+
+    it.each(['anonymous', 'client', 'barber', 'receptionist'])(
+      'a %s reads no draft and no upcoming service, and lists no unfiltered catalogue',
+      async (role) => {
+        await seedEvery();
+        const db =
+          role === 'anonymous'
+            ? testEnv.unauthenticatedContext().firestore()
+            : signedIn(`actor-${role}`, role).firestore();
+
+        await assertFails(getDoc(doc(db, 'services', 'kept')));
+        await assertFails(getDoc(doc(db, 'services', 'soon')));
+        await assertFails(getDocs(collection(db, 'services')));
+        await assertFails(
+          getDocs(
+            query(
+              collection(db, 'services'),
+              where('serviceStatus', '==', ServiceStatus.Draft),
+            ),
+          ),
+        );
+      },
+    );
+
+    it.each(CATALOGUE_ROLES)(
+      'a %s reads every service — the Services page lists them all',
+      async (role) => {
+        await seedEvery();
+        const db = signedIn(`actor-${role}`, role).firestore();
+
+        await assertSucceeds(getDoc(doc(db, 'services', 'kept')));
+        await assertSucceeds(getDoc(doc(db, 'services', 'soon')));
+        const every = await assertSucceeds(getDocs(collection(db, 'services')));
+        expect(every.size).toBe(4);
+      },
+    );
+  });
+
   describe('barbers — public unless DRAFT (team onboarding D3)', () => {
     const withStatus = (barberStatus: string) => ({
       ...BARBER_BODY,
@@ -1811,6 +1888,110 @@ describe('firestore.rules', () => {
           collection(testEnv.unauthenticatedContext().firestore(), 'barbers'),
         ),
       );
+    });
+  });
+
+  describe('servicePhotos — anyone reads a PUBLISHED photo, staff every one, nobody writes (the service gallery)', () => {
+    const PHOTO_BODY = {
+      serviceId: 'svc-cut',
+      sortOrder: 0,
+      addedByUserId: 'staff-1',
+      addedByBarberId: 'ivan',
+      addedAtUtcMs: 1_760_000_000_000,
+      photoMediaPath: 'media/services/svc-cut/gallery/photo-shown',
+      photoMediaWidth: 1200,
+      photoMediaHeight: 1500,
+      photoMediaBlurhash: null,
+      photoMediaFocalX: 0.5,
+      photoMediaFocalY: 0.5,
+      sourceAppointmentId: 'appt-1',
+      sourceAppointmentPhotoId: 'photo-1',
+      subjectCustomerId: 'cus-1',
+    };
+    const shown = {
+      ...PHOTO_BODY,
+      servicePhotoStatus: 'PUBLISHED',
+      publishedAtUtcMs: 1_760_000_000_000,
+    };
+    const waiting = {
+      ...PHOTO_BODY,
+      photoMediaPath: 'appointmentPhotos/appt-1/photo-2',
+      sourceAppointmentPhotoId: 'photo-2',
+      servicePhotoStatus: 'AWAITING_CONSENT',
+      consentAwaitedSinceUtcMs: 1_760_000_000_000,
+    };
+
+    it('lets anyone list a service’s PUBLISHED photos in order — the query the service sheet runs', async () => {
+      await seed('servicePhotos/photo-shown', shown);
+      await seed('servicePhotos/photo-waiting', waiting);
+
+      await assertSucceeds(
+        getDocs(
+          query(
+            collection(
+              testEnv.unauthenticatedContext().firestore(),
+              'servicePhotos',
+            ),
+            where('serviceId', '==', 'svc-cut'),
+            where('servicePhotoStatus', '==', 'PUBLISHED'),
+            orderBy('sortOrder'),
+            limit(12),
+          ),
+        ),
+      );
+    });
+
+    it('hides a photo waiting for consent from a visitor and a client, and shows it to staff', async () => {
+      await seed('servicePhotos/photo-waiting', waiting);
+      const path = 'servicePhotos/photo-waiting';
+
+      await assertFails(
+        getDoc(doc(testEnv.unauthenticatedContext().firestore(), path)),
+      );
+      await assertFails(
+        getDoc(doc(signedIn('client-1', 'client').firestore(), path)),
+      );
+      for (const role of [
+        'barber',
+        'receptionist',
+        'content_manager',
+        'admin',
+      ]) {
+        await assertSucceeds(
+          getDoc(doc(signedIn('staff-1', role).firestore(), path)),
+        );
+      }
+    });
+
+    it('lets staff list a whole gallery, a waiting photo included; refuses that list to a client — it could reach one', async () => {
+      await seed('servicePhotos/photo-shown', shown);
+      await seed('servicePhotos/photo-waiting', waiting);
+      const gallery = (ctx: RulesTestContext) =>
+        query(
+          collection(ctx.firestore(), 'servicePhotos'),
+          where('serviceId', '==', 'svc-cut'),
+          orderBy('sortOrder'),
+          limit(13),
+        );
+
+      await assertSucceeds(getDocs(gallery(signedIn('staff-1', 'barber'))));
+      await assertFails(getDocs(gallery(signedIn('client-1', 'client'))));
+    });
+
+    it('refuses every client write — staff and the admin included: callable-only', async () => {
+      await seed('servicePhotos/photo-shown', shown);
+      for (const ctx of [
+        signedIn('client-1', 'client'),
+        signedIn('staff-1', 'barber'),
+        signedIn('owner-1', 'admin'),
+      ]) {
+        const db = ctx.firestore();
+        await assertFails(setDoc(doc(db, 'servicePhotos/new-one'), shown));
+        await assertFails(
+          updateDoc(doc(db, 'servicePhotos/photo-shown'), { sortOrder: 3 }),
+        );
+        await assertFails(deleteDoc(doc(db, 'servicePhotos/photo-shown')));
+      }
     });
   });
 
@@ -2243,6 +2424,7 @@ describe('firestore.rules', () => {
           userId === null ? CustomerOrigin.StaffWalkIn : CustomerOrigin.Seed,
         ...WriteProvenance.NONE,
         ...ErasureLifecycle.none(),
+        ...CustomerPhotoConsent.NONE,
       }) satisfies Omit<Customer, 'id'>;
 
     beforeEach(async () => {

@@ -10,7 +10,7 @@ import {
 import type { ClientPrivacyCall, Role, VisitLeg } from '@core/components';
 import type { BarberId, CouponGrantId, CustomerId } from '@core/primitives';
 import { VisitCard } from '@creativo/features/shared/visits';
-import { UiBadge, UiButton } from '@creativo/ui/button';
+import { UiBadge, UiButton, UiProgressView } from '@creativo/ui/button';
 import {
   UiAvatar,
   UiPersonTile,
@@ -37,6 +37,7 @@ import {
   UiNotice,
   UiQuickAction,
   UiQuickActions,
+  UiSectionFooter,
   UiSectionHeader,
 } from '@creativo/ui/patterns';
 import { shareOrDownloadFile } from '@creativo/infrastructure/web-storage';
@@ -158,6 +159,8 @@ const PLACEHOLDER = {
     UiQuickAction,
     UiQuickActions,
     UiRadiusDirective,
+    UiProgressView,
+    UiSectionFooter,
     UiSectionHeader,
     UiSkeleton,
     UiStack,
@@ -216,6 +219,9 @@ export class ClientCard {
   protected readonly erasure = this.store.erasure;
   /** «Роли» — the admin's roles block; `null` is no block. */
   protected readonly roles = this.store.roles;
+  /** «Снимки от посещенията» — the client's photo consent and its one act; `null` is no group. */
+  protected readonly photoConsent = this.store.photoConsent;
+  protected readonly setPhotoConsent = this.store.setPhotoConsent;
   protected readonly online = this.store.online;
 
   protected readonly placeholder = PLACEHOLDER;

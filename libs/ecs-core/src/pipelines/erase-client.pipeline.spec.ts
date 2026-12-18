@@ -6,12 +6,14 @@ import {
   E164,
   ErasureCensus,
   ErasureStatus,
+  PhotoConsent,
   FlagName,
   PrivacyMarker,
   RedemptionCount,
   Role,
   SeatLabel,
   SeatOccupant,
+  ServicePhotoLifecycle,
   type DocBody,
   type WriteOp,
 } from '@core/components';
@@ -25,6 +27,7 @@ import {
   OperationId,
   Result,
   SeatId,
+  ServicePhotoId,
   type UserId,
 } from '@core/primitives';
 import {
@@ -65,7 +68,9 @@ import {
   privacyWorld,
   recordingTelemetry,
   seatFixture,
+  servicePhotoFixture,
   storeClientFootprintPorts,
+  storeClientServicePhotoPorts,
   unwrapErr,
   unwrapOk,
   withSeatRemoved,
@@ -180,6 +185,7 @@ function rig(
       options.flagOn === false ? [] : [FlagName.ClientPrivacy],
     ),
     ...storeClientFootprintPorts(store),
+    ...storeClientServicePhotoPorts(store),
     ...memoryAuthRolesPorts(stores, options.script),
     ...memoryAuthEraserPorts(stores, options.script),
     ...memoryObjectEraserPorts(stores, options.script),
@@ -470,6 +476,9 @@ describe('eraseClient — one call, start to finish', () => {
       createdAtUtcMs: r.world.personFootprint.record.createdAtUtcMs,
       customerOrigin: r.world.personFootprint.record.customerOrigin,
       writeOperationId: OPERATION,
+      photoConsent: PhotoConsent.NotGiven,
+      photoConsentAtUtcMs: null,
+      photoConsentSource: null,
       erasureStatus: ErasureStatus.Erased,
       erasureStartedAtUtcMs: FIXTURE_NOW_UTC_MS,
       erasedAtUtcMs: FIXTURE_NOW_UTC_MS,
@@ -1515,6 +1524,78 @@ describe('eraseClient — the photos a staff member writes (P3-DEP-30, P3-DEP-31
       ...RESIDUE,
     });
     expect(stores.labels.has(library)).toBe(false);
+  });
+});
+
+describe('eraseClient — the gallery photos showing the person', () => {
+  function galleryWorld(script: ErasureStoresScript = {}) {
+    const world = privacyWorld();
+    const store = footprintStoreOf(world.state);
+    const shows = (id: string, customerId: CustomerId, published: boolean) =>
+      servicePhotoFixture({
+        id: ServicePhotoId.of(id),
+        subjectCustomerId: customerId,
+        sourceAppointmentId: world.visits.solo.id,
+        ...(published
+          ? {}
+          : {
+              photoMediaPath: `appointmentPhotos/${world.visits.solo.id}/x`,
+              ...ServicePhotoLifecycle.awaitingConsent(FIXTURE_NOW_UTC_MS),
+            }),
+      });
+    const pPublic = shows('sp-p-public', world.person.customerId, true);
+    const pWaiting = shows('sp-p-waiting', world.person.customerId, false);
+    const qPublic = shows('sp-q-public', world.other.customerId, true);
+    for (const photo of [pPublic, pWaiting, qPublic]) {
+      store.set(`${Collections.ServicePhotos}/${photo.id}`, bodyOf(photo));
+    }
+    const stores = memoryErasureStores({
+      authUsers: new Map<UserId, readonly Role[]>([
+        [world.person.userId, [Role.Client]],
+        [world.other.userId, [Role.Client]],
+      ]),
+      objects: [
+        ...objectsOf(world),
+        pPublic.photoMediaPath,
+        qPublic.photoMediaPath,
+      ],
+    });
+    return { world, store, stores, script, pPublic, pWaiting, qPublic };
+  }
+
+  it('P’s photos go — the public copy deleted before the documents, a waiting photo’s visit picture never handed over as the gallery’s; Q’s kept', async () => {
+    const { world, store, stores, pPublic, pWaiting, qPublic } = galleryWorld();
+    const r = rig({ world, store, stores });
+    expect(unwrapOk(await r.erase())).toMatchObject({
+      erasureStatus: ErasureStatus.Erased,
+      erasureDone: true,
+      erasurePhotoCount: 0,
+    });
+    const gallery = stores.calls.filter(
+      (call) =>
+        call === `deleteStoredObject:${pPublic.photoMediaPath}` ||
+        call === `commit:${Collections.ServicePhotos}`,
+    );
+    expect(gallery).toEqual([
+      `deleteStoredObject:${pPublic.photoMediaPath}`,
+      `commit:${Collections.ServicePhotos}`,
+    ]);
+    expect(stores.calls).not.toContain(
+      `deleteStoredObject:${pWaiting.photoMediaPath}`,
+    );
+    expect(store.has(`${Collections.ServicePhotos}/${pPublic.id}`)).toBe(false);
+    expect(store.has(`${Collections.ServicePhotos}/${pWaiting.id}`)).toBe(
+      false,
+    );
+    expect(store.get(`${Collections.ServicePhotos}/${qPublic.id}`)).toEqual(
+      bodyOf(qPublic),
+    );
+    expect(stores.objects.has(qPublic.photoMediaPath)).toBe(true);
+    // The STARTED row counted them as P's photos.
+    const started = rowsNamed(store, AuditAction.PrivacyClientErasureStarted);
+    expect(started[0]).toMatchObject({
+      erasurePhotoCount: BEFORE.erasurePhotoCount + 2,
+    });
   });
 });
 

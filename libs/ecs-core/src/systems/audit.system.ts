@@ -669,6 +669,14 @@ export const AuditSystem = {
     clientExported(operationId: OperationId): string {
       return `export:${operationId}`;
     },
+    /**
+     * A client's photo consent recorded (`setPhotoConsent`): the act's
+     * operation id — required on its wire — so a replay plans the same row
+     * (and finds the record as its own act left it: no row at all).
+     */
+    photoConsentSet(operationId: OperationId): string {
+      return `photo-consent:${operationId}`;
+    },
     /*
      * An admin's data-subject erasure (audit-hardening Phase 3 WS-D,
      * P3-RU-22). The start and the completion are keyed by STATE, never by

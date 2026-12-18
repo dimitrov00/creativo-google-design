@@ -44,6 +44,26 @@ older barber with no smartphone, a guest for two weeks, a course student.
 | A8  | Are the earlier working periods kept?        | Yes, on the record: a short list of the periods worked before the current one, so the page says «Работил: 03.2024 – 11.2025 · от 02.2027». The audit log keeps every leave and return as before.                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | A9  | Does a return bring the account back?        | It offers to: «Със същия профил (Георги Иванов)», on by default when the account that left with the record can still be linked. Off, the record returns with no account, as before.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 
+### A5, amended (2026-12-18): the card may be put away for a week
+
+Owner question, 2026-12-18, looking at the staff schedule: should «Довърши
+профила си» be dismissable? The recommendation, built here: yes, as a
+TipKit tip is. The card stands at the
+top of the screen a barber opens every working day and pushes the schedule
+down by about 176 px on a phone, and a barber who chooses not to add a
+photo would otherwise be asked forever. Apple's own «Finish setting up» is
+a Settings row, not a banner over the working surface.
+
+- A quiet ✕ at its trailing top (`ui-notice` `uiDismissible`, ≙ a
+  `TipView`'s close button) puts it away **on that device for a week**
+  (`StaffSetupSystem.setupCardDue`, an elapsed-time rule on a stamp); then
+  it asks again while the profile is still not done. Finishing the profile
+  still removes it for good.
+- The stamp is the device's own (local storage, keyed by the account), as
+  «По-късно» on the welcome is: still nothing on the server (A6).
+- The profile page's checklist stays the lasting home of the task; the
+  card is an invitation, never the only way in.
+
 ## Order
 
 1. A2, A3, A7–A9: buildable now (stage 1c, first PR).

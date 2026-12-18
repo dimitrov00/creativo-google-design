@@ -71,10 +71,14 @@ import {
   AVATAR_PORTS,
   CATALOG_PORTS,
   CLOCK_PORTS,
+  CUSTOMER_PORTS,
   CUSTOMER_SEARCH_PORTS,
+  ID_PORTS,
   PROFILE_PORTS,
+  SERVICE_GALLERY_EDIT_PORTS,
   USER_SEARCH_PORTS,
 } from '@creativo/infrastructure/port-tokens';
+import { AccountStateService } from '@creativo/features/client/account-state';
 import { AGENDA_FIELDS, AgendaField, AgendaFields } from '../agenda-fields';
 import {
   StaffVisitEditor,
@@ -772,6 +776,12 @@ export class StaffDashboard {
     getRowWaitMs: () => this.rowWaitMs,
     isVisitEditorDirty: () => Boolean(this.visitEditorRef()?.dirty()),
     isCreateEditorDirty: () => Boolean(this.createEditorRef()?.dirty()),
+    gallery: {
+      staff: inject(AccountStateService).account,
+      customers: inject(CUSTOMER_PORTS, { optional: true }),
+      edit: inject(SERVICE_GALLERY_EDIT_PORTS, { optional: true }),
+      ids: inject(ID_PORTS),
+    },
   });
 
   private eventsFor(
@@ -1180,32 +1190,18 @@ export class StaffDashboard {
   }
   protected readonly visitSheetRow = this.visits.visitSheetRow;
   protected readonly visitEditorVm = this.visits.visitEditorVm;
-  protected openFoundVisit(id: AppointmentId): void {
-    this.visits.openFoundVisit(id);
-  }
-  protected openVisitSheet(row: DayRowVm): void {
-    this.visits.openVisitSheet(row);
-  }
+  protected readonly openFoundVisit = this.visits.openFoundVisit;
+  protected readonly openVisitSheet = this.visits.openVisitSheet;
   protected readonly discardPending = this.visits.discardPending;
-  protected dismissVisitSheet(): void {
-    this.visits.dismissVisitSheet();
-  }
-  protected dismissCreateSheet(): void {
-    this.visits.dismissCreateSheet();
-  }
-  protected confirmDiscard(): void {
-    this.visits.confirmDiscard();
-  }
+  protected readonly dismissVisitSheet = this.visits.dismissVisitSheet;
+  protected readonly dismissCreateSheet = this.visits.dismissCreateSheet;
+  protected readonly confirmDiscard = this.visits.confirmDiscard;
   protected readonly discardActions = this.visits.discardActions;
-  protected onDiscardPick(id: string): void {
-    this.visits.onDiscardPick(id);
-  }
+  protected readonly onDiscardPick = this.visits.onDiscardPick;
   protected readonly zoneActions = computed<readonly UiAlertAction[]>(() =>
     zoneActionsOf(this.chromeWords()),
   );
-  protected closeVisitSheet(): void {
-    this.visits.closeVisitSheet();
-  }
+  protected readonly closeVisitSheet = this.visits.closeVisitSheet;
   protected readonly visitCodeResult = this.visits.visitCodeResult;
   protected resolveCodeFromEditor(code: string): Promise<void> {
     return this.visits.resolveCodeFromEditor(code);
@@ -1264,6 +1260,7 @@ export class StaffDashboard {
   protected removePhotoFromEditor(photoId: AppointmentPhotoId): Promise<void> {
     return this.visits.removePhotoFromEditor(photoId);
   }
+  protected readonly addPhotoToGallery = this.visits.addPhotoToGallery;
   protected commitFromEditor(
     appointmentId: AppointmentId | null,
     commit: VisitEditorCommit,

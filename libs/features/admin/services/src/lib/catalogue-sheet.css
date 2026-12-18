@@ -115,3 +115,11 @@
     transition: none;
   }
 }
+
+/* A GALLERY PHOTO: the whole cell is its press — it fills the menu's
+   anchor box, which the grid stretches across its column. */
+.lib-catalogue-sheet__photo {
+  display: block;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}

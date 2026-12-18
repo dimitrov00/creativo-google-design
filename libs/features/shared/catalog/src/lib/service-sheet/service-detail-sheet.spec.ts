@@ -1,6 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { ApplicationRef, Component, signal, type Type } from '@angular/core';
+import {
+  ApplicationRef,
+  Component,
+  type Provider,
+  signal,
+  type Type,
+} from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import {
@@ -13,22 +19,34 @@ import { Observable, of } from 'rxjs';
 import {
   CATALOG_PORTS,
   MEDIA_RESOLVE_PORTS,
+  SERVICE_GALLERY_READ_PORTS,
 } from '@creativo/infrastructure/port-tokens';
 import { ServiceDetailSheetComponent } from './service-detail-sheet';
-import { CompositionKind, ServiceComposition } from '@core/components';
+import {
+  CompositionKind,
+  ServiceComposition,
+  ServicePhotoLifecycle,
+} from '@core/components';
 import type { Service } from '@core/entities';
+import { RepositoryError } from '@core/errors';
 import {
   BarberId,
   Currency,
+  CustomerId,
+  Result,
   ServiceId,
+  ServicePhotoId,
   ServiceVariantId,
 } from '@core/primitives';
 import {
   cents,
   duration,
   memoryCatalogReadPorts,
+  FIXTURE_NOW_UTC_MS,
   memoryMediaResolvePorts,
+  memoryServiceGalleryReadPorts,
   serviceFixture,
+  servicePhotoFixture,
   termsFixture,
   performersOf,
 } from '@core/testing';
@@ -173,10 +191,11 @@ const CATALOG: readonly Service[] = [
   stored('svc-wash-trim', 330, 25, ['svc-wash', 'svc-trim']),
 ];
 
-async function render(host: Type<unknown>) {
+async function render(host: Type<unknown>, extra: readonly Provider[] = []) {
   await TestBed.configureTestingModule({
     imports: [host],
     providers: [
+      ...extra,
       provideRouter([]),
       {
         provide: CATALOG_PORTS,
@@ -596,5 +615,115 @@ describe('ServiceDetailSheetComponent — the module heads (client card #10, R13
     toggle?.click();
     TestBed.inject(ApplicationRef).tick();
     expect(host.querySelector('button.service-performer')).not.toBeNull();
+  });
+});
+
+/*
+ * THE SHOP'S OWN GALLERY (`docs/designs/catalogue-editor.md` «Gallery»):
+ * the photos the shop published for the service lead the sheet's gallery,
+ * the editorial art follows them; a read that fails leaves the art alone.
+ */
+const ART = ['/work/art-1.jpg', '/work/art-2.jpg'] as const;
+
+/** A host whose service carries editorial art. */
+@Component({
+  imports: [ServiceDetailSheetComponent],
+  template: `<cr-service-detail-sheet
+    [service]="service()"
+    [barbers]="barbers()"
+  />`,
+})
+class ArtHost {
+  readonly service = signal<ServiceVm>({ ...SERVICE, gallery: ART });
+  readonly barbers = signal(BARBERS);
+}
+
+/** A published photo of the classic cut at place `sortOrder`. */
+function cutPhoto(id: string, sortOrder: number) {
+  return servicePhotoFixture({
+    id: ServicePhotoId.of(id),
+    serviceId: SERVICE.id,
+    sortOrder,
+    photoMediaPath: `media/services/${SERVICE.id}/gallery/${id}`,
+  });
+}
+
+/** The gallery's pictures, in their order — `[]` when no gallery is drawn. */
+function framesOf(host: HTMLElement): readonly (string | null)[] {
+  return Array.from(
+    host.querySelectorAll('cr-showcase-gallery ui-async-image img'),
+    (image) => image.getAttribute('src'),
+  );
+}
+
+/** The read's answer and the pictures' resolves land a few promise turns later. */
+async function settleGallery(): Promise<void> {
+  const app = TestBed.inject(ApplicationRef);
+  for (let pass = 0; pass < 4; pass++) {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    app.tick();
+  }
+}
+
+describe('ServiceDetailSheetComponent — the shop’s own photos lead the gallery', () => {
+  it('shows the published photos first, in their places, then the editorial art', async () => {
+    const waiting = servicePhotoFixture({
+      ...cutPhoto('op-wait', 0),
+      subjectCustomerId: CustomerId.of('cus-petar'),
+      ...ServicePhotoLifecycle.awaitingConsent(FIXTURE_NOW_UTC_MS),
+    });
+    const host = await render(ArtHost, [
+      {
+        provide: SERVICE_GALLERY_READ_PORTS,
+        useValue: memoryServiceGalleryReadPorts({
+          servicePhotos: [cutPhoto('op-b', 2), waiting, cutPhoto('op-a', 1)],
+        }),
+      },
+    ]);
+    await settleGallery();
+
+    expect(framesOf(host)).toEqual([
+      `https://media.test/media/services/${SERVICE.id}/gallery/op-a`,
+      `https://media.test/media/services/${SERVICE.id}/gallery/op-b`,
+      ...ART,
+    ]);
+  });
+
+  it('keeps the editorial art alone when the photos’ read fails', async () => {
+    const host = await render(ArtHost, [
+      {
+        provide: SERVICE_GALLERY_READ_PORTS,
+        useValue: {
+          observePublishedServicePhotos: () =>
+            of(Result.err(RepositoryError.unavailable())),
+        },
+      },
+    ]);
+    await settleGallery();
+
+    expect(framesOf(host)).toEqual([...ART]);
+  });
+
+  it('draws a gallery from the photos alone when the service has no art', async () => {
+    const host = await render(DefaultHost, [
+      {
+        provide: SERVICE_GALLERY_READ_PORTS,
+        useValue: memoryServiceGalleryReadPorts({
+          servicePhotos: [cutPhoto('op-a', 0)],
+        }),
+      },
+    ]);
+    await settleGallery();
+
+    expect(framesOf(host)).toEqual([
+      `https://media.test/media/services/${SERVICE.id}/gallery/op-a`,
+    ]);
+  });
+
+  it('draws no gallery at all with neither photos nor art', async () => {
+    const host = await render(DefaultHost);
+    await settleGallery();
+
+    expect(host.querySelector('cr-showcase-gallery')).toBeNull();
   });
 });

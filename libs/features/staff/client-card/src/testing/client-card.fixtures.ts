@@ -91,6 +91,7 @@ import {
   type VisitFact,
   WaitlistLifecycle,
   WriteProvenance,
+  CustomerPhotoConsent,
 } from '@core/components';
 import type {
   Appointment,
@@ -932,6 +933,7 @@ export function fixtureCustomers(): readonly Customer[] {
     customerOrigin: CustomerOrigin.Registration,
     ...WriteProvenance.NONE,
     ...ErasureLifecycle.none(),
+    ...CustomerPhotoConsent.NONE,
   });
   return [
     recordOf(GEORGI, 'Георги Петров', '+359881234567', 'georgi@example.test'),

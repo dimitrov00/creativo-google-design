@@ -186,6 +186,7 @@
     "PRIVACY_ERASURE_STAFF_ACCOUNT": "A staff account can't be erased here.",
     "PRIVACY_ACCOUNT_LINK_MISMATCH": "The account doesn't match the client's record. Contact support.",
     "PRIVACY_ERASURE_TOO_LARGE": "There are too many records for one erasure. Contact support.",
+    "PRIVACY_PHOTO_CONSENT_ERASED": "This client's data has been erased, so the agreement cannot be recorded.",
     "GOVERNANCE_ROLES_FORBIDDEN": "You don't have access to this. Sign in again or ask an admin.",
     "GOVERNANCE_ROLES_TARGET_NOT_FOUND": "We couldn't find this account.",
     "GOVERNANCE_ROLES_TARGET_NOT_REGISTERED": "This person hasn't finished signing up yet.",
@@ -247,11 +248,21 @@
     "CATALOG_SERVICE_VARIANT_NOT_FOUND": "This variant is no longer part of the service. Close the sheet and try again.",
     "CATALOG_SERVICE_VARIANT_LIMIT": "This service already has the most variants it can have: {{maxCount}}.",
     "CATALOG_SERVICE_NOT_FOUND": "This service is no longer in the catalogue. Close the sheet and try again.",
+    "CATALOG_SERVICE_NOT_PUBLISHED": "This service isn't published yet. Publish it, then try again.",
+    "CATALOG_SERVICE_ALREADY_PUBLISHED": "This service is already published, and clients may have booked it. Archive it instead.",
     "CATALOG_SCHEDULE_NOT_AFTER_TODAY": "Schedule the change for a day after today. A change from today is saved with Save.",
     "CATALOG_CATEGORY_NOT_FOUND": "This category is no longer in the catalogue. Pick another one.",
     "CATALOG_CATEGORY_IN_USE": "This category still holds services, archived ones too. Move them to another category first.",
     "CATALOG_SERVICE_COVER_MISSING": "The photo was not uploaded. Pick it again.",
     "CATALOG_SERVICE_COVER_INVALID": "This photo cannot be used. Pick an image up to 5 MB.",
+    "CATALOG_SERVICE_PHOTO_FORBIDDEN": "You can add photos only to services you perform.",
+    "CATALOG_SERVICE_PHOTO_NOT_FOUND": "This photo is no longer in the gallery.",
+    "CATALOG_SERVICE_PHOTO_LIMIT": "The gallery already holds 12 photos. Remove one to add another.",
+    "CATALOG_SERVICE_PHOTO_UPLOAD_MISSING": "The photo was not uploaded. Pick it again.",
+    "CATALOG_SERVICE_PHOTO_INVALID": "This photo cannot be used. Pick an image up to 5 MB.",
+    "CATALOG_SERVICE_PHOTO_VISIT_PHOTO_NOT_FOUND": "This visit photo is gone.",
+    "CATALOG_SERVICE_PHOTO_VISIT_MISMATCH": "This service was not part of your visit.",
+    "CATALOG_SERVICE_PHOTO_NO_CLIENT": "This photo is not linked to a client, so nobody can agree to showing it.",
     "PIPELINE_UNAUTHENTICATED": "Something went wrong. Try again.",
     "PIPELINE_SLOT_UNAVAILABLE": "Something went wrong. Try again.",
     "PIPELINE_CATALOG_CHANGED": "Something went wrong. Try again.",
@@ -301,7 +312,8 @@
     },
     "ui": {
       "close": "Close",
-      "confirm": "Done"
+      "confirm": "Done",
+      "dismiss": "Dismiss"
     }
   },
   "auth": {
@@ -679,7 +691,8 @@
       },
       "sections": {
         "personal": "Personal details",
-        "contact": "Contact"
+        "contact": "Contact",
+        "photos": "Photos"
       },
       "rows": {
         "name": "Name",
@@ -690,6 +703,10 @@
         "emailEmpty": "Not added"
       },
       "contactLocked": "Changing your phone or email isn't available yet.",
+      "photoConsent": {
+        "switch": "Allow the shop to show photos of my visits",
+        "footer": "Photos from your visits are shown in that service's gallery. Turn this off and they come down."
+      },
       "edit": {
         "close": "Close",
         "save": "Save",
@@ -1876,6 +1893,14 @@
       "photoRemove": "Delete the photo",
       "photoFailed": "The photo didn't upload. Try again.",
       "photoRemoveFailed": "The photo wasn't deleted. Try again.",
+      "galleryGroup": "Service gallery",
+      "galleryAdd": "Add to the service gallery",
+      "galleryMenu": "Which service’s gallery",
+      "galleryShowsNow": "The client has agreed — the photo will show at once.",
+      "galleryWaits": "The client hasn't agreed yet — the photo will wait, seen only by the team.",
+      "galleryAdded": "The photo is in the “{{service}}” gallery.",
+      "galleryAwaiting": "The photo is in the “{{service}}” gallery and will show once the client agrees.",
+      "galleryFailed": "The photo didn't go into the gallery. Try again.",
       "photoOpen": "Photo from {{when}}",
       "notePlaceholder": "E.g. preferences, allergies, reminders…",
       "title": "Appointment",
@@ -2590,6 +2615,23 @@
       "eraseConfirm": "Erase",
       "eraseKeep": "Cancel"
     },
+    "photoConsent": {
+      "title": "Photos from visits",
+      "stance": {
+        "granted": "Agreed",
+        "declined": "Declined",
+        "notAsked": "Not asked"
+      },
+      "source": {
+        "staff": "Told the team in person",
+        "client": "Set it in their account"
+      },
+      "grant": "Agreed in person",
+      "withdraw": "Withdraw consent",
+      "granted": "Consent recorded.",
+      "withdrawn": "Consent withdrawn.",
+      "note": "A photo from a visit shows in the service’s gallery only with the client’s consent. Without it, the photo waits, seen only by the team."
+    },
     "roles": {
       "groupLabel": "Roles",
       "role": {
@@ -3291,6 +3333,24 @@
         "scope": "Variants are not scheduled: a change to them applies at once.",
         "scopeOwn": "The barbers who perform this service have their own price, and clients see theirs — it and the variants are not scheduled."
       },
+      "launch": {
+        "more": "More",
+        "publish": "Publish",
+        "publishNow": "Publish now",
+        "from": "New from {{day}}",
+        "draftNote": "Only the team sees it. Clients see it once you publish it.",
+        "upcomingNote": "Until then only the team sees it. From that day clients see and book it.",
+        "cancel": "Cancel launch",
+        "title": "Schedule the launch",
+        "lede": "Clients see and book the service from the day you pick.",
+        "discardDraft": "Delete draft",
+        "discardService": "Delete service",
+        "discardFooter": "This service isn't published yet, so it is deleted rather than archived.",
+        "discardTitle": "Delete “{{name}}”?",
+        "discardMessage": "It goes with its variants and photo. This can't be undone.",
+        "discardConfirm": "Delete",
+        "discardKeep": "Cancel"
+      },
       "order": {
         "start": "Arrange",
         "done": "Done",
@@ -3324,6 +3384,24 @@
         "priceFooter": "Clients see this price while no barber performs the service. A barber who does charges their own price for the variant, or their base price if they have none.",
         "addAct": "Add variant",
         "saveAct": "Save variant"
+      },
+      "gallery": {
+        "title": "Gallery",
+        "add": "Add photos",
+        "adding": "Adding photo {{index}} of {{count}}…",
+        "footer": "Clients see these photos under the service when they book. A photo from a visit shows once its client agrees — until then it is marked “Awaiting consent”. Up to {{max}} photos.",
+        "full": "The gallery is full: {{max}} photos. Remove one to add another.",
+        "leftOut": "The gallery holds up to {{max}} photos — not every photo you picked fit.",
+        "failed": "The gallery didn't load.",
+        "waiting": "Awaiting consent",
+        "photo": "Photo {{place}} of {{count}}",
+        "photoWaiting": "Photo {{place}} of {{count}}, waiting for the client's consent",
+        "first": "To the start",
+        "earlier": "One earlier",
+        "later": "One later",
+        "last": "To the end",
+        "remove": "Remove from gallery",
+        "moved": "The photo is now {{place}} of {{count}}."
       }
     },
     "programs": {

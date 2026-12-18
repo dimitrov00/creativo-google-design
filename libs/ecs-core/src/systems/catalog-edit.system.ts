@@ -9,6 +9,7 @@ import {
   ServiceComposition,
   type ServiceDraft,
   type ServiceFields,
+  ServiceLifecycle,
   ServiceSchedule,
   ServiceStatus,
   ServiceTerms,
@@ -40,6 +41,7 @@ import {
 import { AuditSystem } from './audit.system';
 import { ServiceCoverSystem } from './service-cover.system';
 import { ServiceFieldsSystem } from './service-fields.system';
+import { ServiceLaunchSystem } from './service-launch.system';
 import { ServiceScheduleSystem } from './service-schedule.system';
 
 /**
@@ -72,6 +74,14 @@ import { ServiceScheduleSystem } from './service-schedule.system';
  *   scheduled change is the service's `scheduled*` slice. Saving the
  *   service now, or scheduling it, publishes the draft: the draft goes in
  *   the same commit, with its own row.
+ * - **A new service may wait** before its first publication
+ *   (`docs/architecture/decisions/2026-12-18-a-new-service-before-it-is-published.md`):
+ *   born a `DRAFT` or `UPCOMING` from a later day, it is saved as it is,
+ *   then launched (`LAUNCH_SERVICE`), sent back to a draft
+ *   (`CANCEL_SERVICE_LAUNCH`) or thrown away (`DISCARD_SERVICE`). Those
+ *   acts refuse a published service (`CATALOG_SERVICE_ALREADY_PUBLISHED`);
+ *   archiving, a draft of a change and a scheduled change refuse an
+ *   unpublished one (`CATALOG_SERVICE_NOT_PUBLISHED`).
  */
 
 /** What every act decides on: the whole stored catalogue, whatever its status. */
@@ -111,6 +121,9 @@ const DESCRIPTION_MAX = 500;
 
 /** How many variants one service may declare — a choice, not a price list. */
 const VARIANTS_MAX = 10;
+
+/** A stored body: the entity minus `id`, variant by variant. */
+type BodyOf<E> = E extends unknown ? Omit<E, 'id'> : never;
 
 /** The first error of a guard that reports them all — the editor shows one at a time. */
 function firstOf<T, E>(result: Result<T, readonly E[]>): Result<T, E> {
@@ -189,19 +202,19 @@ function nextPlace(
 }
 
 /** One document moved to a new place. */
-type Placed<I> = { readonly id: I; readonly sortOrder: number };
+export type Placed<I> = { readonly id: I; readonly sortOrder: number };
 
 /**
  * The places the documents named take, in the order sent: the `sortOrder`
  * values they hold between them, ascending — strictly rising, so two that
  * shared a place come apart — and only the documents whose place changes.
  */
-function permuted<I extends string>(
+function permuted<I extends string, E>(
   documents: readonly { readonly id: I; readonly sortOrder: number }[],
   ids: readonly I[],
-  unknown: (id: I) => CatalogEditError,
+  unknown: (id: I) => E,
   field: string,
-): Result<readonly Placed<I>[], CatalogEditError> {
+): Result<readonly Placed<I>[], E | CatalogError.EditInvalidInput> {
   const named: { readonly id: I; readonly sortOrder: number }[] = [];
   for (const id of ids) {
     if (named.some((document) => document.id === id)) {
@@ -407,6 +420,8 @@ function addService(
   if (findService(facts.services, id.value) !== null) return Result.ok([]);
   const fields = CatalogEditSystem.serviceFields(request, facts.categories);
   if (!fields.ok) return fields;
+  const lifecycle = openingOf(request, act);
+  if (!lifecycle.ok) return lifecycle;
   const body = {
     ...fields.value,
     variants: [],
@@ -414,7 +429,7 @@ function addService(
     locationIds: [],
     conflictsWith: [],
     upsellOnly: false,
-    serviceStatus: ServiceStatus.Active,
+    ...lifecycle.value,
     sortOrder: nextPlace(facts.services),
     ...ServiceComposition.single(),
     coverMediaId: null,
@@ -426,7 +441,7 @@ function addService(
     coverMediaFocalY: null,
     ...ServiceSchedule.none(),
     ...WriteProvenance.of(act.operationId),
-  } satisfies Omit<Service, 'id'>;
+  } satisfies BodyOf<Service>;
   return Result.ok(
     withRows(
       [WriteOp.create([Collections.Services, id.value], body)],
@@ -441,6 +456,27 @@ function addService(
       hash,
     ),
   );
+}
+
+/**
+ * The state a request asks a service to stand in, through the one guard a
+ * state has: a launch day after today on every shop's wall clock
+ * (`ServiceScheduleSystem.startsAfterToday`, the rule a scheduled change
+ * keeps) — launching today is publishing now.
+ */
+function openingOf<L extends ServiceLifecycle.Opening>(
+  request: L,
+  act: CatalogAct,
+): Result<ServiceLifecycle.Opening, CatalogEditError> {
+  const opening: ServiceLifecycle.Opening = request;
+  if (opening.serviceStatus !== ServiceStatus.Upcoming) {
+    return Result.ok({ serviceStatus: opening.serviceStatus });
+  }
+  const from = ServiceScheduleSystem.startsAfterToday(
+    opening.launchLocalDate,
+    act.shopDays,
+  );
+  return from.ok ? Result.ok(ServiceLifecycle.upcoming(from.value)) : from;
 }
 
 /**
@@ -553,6 +589,10 @@ function setServiceStatus(
   const service = findService(facts.services, request.serviceId);
   if (service === null) {
     return Result.err(CatalogError.serviceNotFound(request.serviceId));
+  }
+  // A draft is thrown away, never archived; it is published by its launch.
+  if (!ServiceLifecycle.isPublished(service)) {
+    return Result.err(CatalogError.serviceNotPublished(service.id));
   }
   if (service.serviceStatus === request.serviceStatus) return Result.ok([]);
   return Result.ok(
@@ -894,6 +934,11 @@ function saveServiceDraft(
   if (service === null) {
     return Result.err(CatalogError.serviceNotFound(request.serviceId));
   }
+  // A service nobody sees yet is private as it stands: its own fields are
+  // saved, never drafted beside it.
+  if (!ServiceLifecycle.isPublished(service)) {
+    return Result.err(CatalogError.serviceNotPublished(service.id));
+  }
   // A draft passes the save's own guards, so it can always be saved or
   // scheduled as it stands.
   const fields = ownFieldsOf(service, request, facts.categories);
@@ -1001,6 +1046,10 @@ function scheduleServiceChange(
   if (service === null) {
     return Result.err(CatalogError.serviceNotFound(request.serviceId));
   }
+  // A service nobody sees yet changes now, or launches on a day of its own.
+  if (!ServiceLifecycle.isPublished(service)) {
+    return Result.err(CatalogError.serviceNotPublished(service.id));
+  }
   const fields = ownFieldsOf(service, request, facts.categories);
   if (!fields.ok) return fields;
   const from = ServiceScheduleSystem.startsAfterToday(
@@ -1047,6 +1096,135 @@ function cancelServiceChange(
   );
 }
 
+/* ── A new service before it is published ─────────────────────────────── */
+
+/**
+ * The unpublished service an act is for — `CATALOG_SERVICE_NOT_FOUND` when
+ * it is gone, `CATALOG_SERVICE_ALREADY_PUBLISHED` once clients may have
+ * booked it.
+ */
+function unpublishedOf(
+  facts: CatalogFacts,
+  serviceId: ServiceId,
+): Result<Service, CatalogEditError> {
+  const service = findService(facts.services, serviceId);
+  if (service === null) {
+    return Result.err(CatalogError.serviceNotFound(serviceId));
+  }
+  return ServiceLifecycle.isPublished(service)
+    ? Result.err(CatalogError.serviceAlreadyPublished(service.id))
+    : Result.ok(service);
+}
+
+/**
+ * The service's own fields that change and its move to `next`, as ONE
+ * update of the document — the stale variant field deleted — stamped, with
+ * one row naming every field written; nothing when it stands there already.
+ */
+function lifecycleWrites(
+  service: Service,
+  fields: ServiceFields | null,
+  next: ServiceLifecycle,
+  act: CatalogAct,
+  hash: (input: string) => string,
+): readonly WriteOp[] {
+  const changed =
+    fields === null ? [] : ServiceFieldsSystem.changedOf(service, fields);
+  const move = ServiceLaunchSystem.moveOf(service, next);
+  if (changed.length === 0 && move.fields.length === 0) return [];
+  return withRows(
+    [
+      WriteOp.transition(
+        [Collections.Services, service.id],
+        {
+          ...(fields === null
+            ? {}
+            : ServiceFieldsSystem.valuesOf(fields, changed)),
+          ...move.values,
+          ...WriteProvenance.of(act.operationId),
+        },
+        move.deleteFields,
+      ),
+    ],
+    [
+      {
+        action: AuditAction.CatalogServiceChanged,
+        resourceId: AuditResourceId.forService(service.id),
+        fields: [...changed, ...move.fields].sort(),
+      },
+    ],
+    act,
+    hash,
+  );
+}
+
+function launchService(
+  request: CatalogCall.LaunchService,
+  facts: CatalogFacts,
+  act: CatalogAct,
+  hash: (input: string) => string,
+): Result<readonly WriteOp[], CatalogEditError> {
+  // The replay: this act already wrote the service — it stands published,
+  // or upcoming, with this act's name on it.
+  const stamped = findService(facts.services, request.serviceId);
+  if (stamped !== null && stamped.writeOperationId === act.operationId) {
+    return Result.ok([]);
+  }
+  const service = unpublishedOf(facts, request.serviceId);
+  if (!service.ok) return service;
+  const fields = ownFieldsOf(service.value, request, facts.categories);
+  if (!fields.ok) return fields;
+  const next = openingOf(request, act);
+  if (!next.ok) return next;
+  return Result.ok(
+    lifecycleWrites(service.value, fields.value, next.value, act, hash),
+  );
+}
+
+function cancelServiceLaunch(
+  request: CatalogCall.CancelServiceLaunch,
+  facts: CatalogFacts,
+  act: CatalogAct,
+  hash: (input: string) => string,
+): Result<readonly WriteOp[], CatalogEditError> {
+  const service = unpublishedOf(facts, request.serviceId);
+  if (!service.ok) return service;
+  // A draft already — a replay, or called off meanwhile: nothing to write.
+  return Result.ok(
+    lifecycleWrites(service.value, null, ServiceLifecycle.draft(), act, hash),
+  );
+}
+
+function discardService(
+  request: CatalogCall.DiscardService,
+  facts: CatalogFacts,
+  act: CatalogAct,
+  hash: (input: string) => string,
+): Result<readonly WriteOp[], CatalogEditError> {
+  // Already gone — this act's own replay, or another's: nothing to remove.
+  if (findService(facts.services, request.serviceId) === null) {
+    return Result.ok([]);
+  }
+  const service = unpublishedOf(facts, request.serviceId);
+  if (!service.ok) return service;
+  const { id, ...stored } = service.value;
+  const writes: WriteOp[] = [WriteOp.remove([Collections.Services, id])];
+  const rows: ActRow[] = [
+    {
+      action: AuditAction.CatalogServiceDiscarded,
+      resourceId: AuditResourceId.forService(id),
+      fields: Object.keys(stored).sort(),
+    },
+  ];
+  const draft = findDraft(facts.drafts, id);
+  if (draft !== null) {
+    const removal = draftRemoval(draft);
+    writes.push(removal.write);
+    rows.push(removal.row);
+  }
+  return Result.ok(withRows(writes, rows, act, hash));
+}
+
 export const CatalogEditSystem = {
   /** A name's bound in one language, in characters. */
   NAME_MAX,
@@ -1054,6 +1232,16 @@ export const CatalogEditSystem = {
   DESCRIPTION_MAX,
   /** How many variants one service may declare. */
   VARIANTS_MAX,
+
+  /**
+   * The places the documents named take, in the order sent — the
+   * `sortOrder` values they hold between them, ascending, strictly rising —
+   * and only the documents whose place changes. An id named twice is
+   * `CATALOG_EDIT_INVALID_INPUT` naming `field`; one not among `documents`
+   * is `unknown(id)`. The services' and categories' order, and a gallery's
+   * (`ServicePhotoSystem`).
+   */
+  permuted,
 
   /**
    * The editor's draft through every guard, the first refusal named: both
@@ -1230,14 +1418,21 @@ export const CatalogEditSystem = {
         return scheduleServiceChange(request, facts, act, hash);
       case CatalogEdit.CancelServiceChange:
         return cancelServiceChange(request, facts, act, hash);
+      case CatalogEdit.LaunchService:
+        return launchService(request, facts, act, hash);
+      case CatalogEdit.CancelServiceLaunch:
+        return cancelServiceLaunch(request, facts, act, hash);
+      case CatalogEdit.DiscardService:
+        return discardService(request, facts, act, hash);
     }
   },
 
   /**
    * The object a cover act leaves behind once it lands — the service's
    * cover before it, when it was one of its own and the act replaces or
-   * removes it — for the pipeline to delete after the commit. `null` for
-   * every other act, a service that is gone, and a replay.
+   * removes it, or throws away the unpublished service that held it — for
+   * the pipeline to delete after the commit. `null` for every other act, a
+   * service that is gone, and a replay.
    */
   coverLeftBehind(
     request: CatalogCall.Request,
@@ -1246,16 +1441,23 @@ export const CatalogEditSystem = {
   ): string | null {
     if (
       request.catalogEdit !== CatalogEdit.SetServiceCover &&
-      request.catalogEdit !== CatalogEdit.RemoveServiceCover
+      request.catalogEdit !== CatalogEdit.RemoveServiceCover &&
+      request.catalogEdit !== CatalogEdit.DiscardService
     ) {
       return null;
     }
     const service = findService(facts.services, request.serviceId);
     if (service === null) return null;
+    if (
+      request.catalogEdit === CatalogEdit.DiscardService &&
+      ServiceLifecycle.isPublished(service)
+    ) {
+      return null;
+    }
     const nextPath =
-      request.catalogEdit === CatalogEdit.RemoveServiceCover
-        ? null
-        : ServiceCoverSystem.pathOf(service.id, operationId);
+      request.catalogEdit === CatalogEdit.SetServiceCover
+        ? ServiceCoverSystem.pathOf(service.id, operationId)
+        : null;
     return ServiceCoverSystem.replacedPathOf(service, nextPath);
   },
 } as const;

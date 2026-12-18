@@ -3,6 +3,7 @@ import {
   BlockReason,
   CustomerOrigin,
   E164,
+  CustomerPhotoConsent,
   ErasureLifecycle,
   Identifier,
   ImpersonationLifecycle,
@@ -167,6 +168,7 @@ export function customerFixture(overrides: Partial<Customer> = {}): Customer {
     customerOrigin: CustomerOrigin.FirstBooking,
     ...WriteProvenance.NONE,
     ...ErasureLifecycle.none(),
+    ...CustomerPhotoConsent.NONE,
   };
   // A spread of a partial union is wider than the union; the override is the
   // spec's own choice of variant (an erasure passes its stamps too).

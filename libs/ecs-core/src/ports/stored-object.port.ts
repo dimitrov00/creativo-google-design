@@ -27,6 +27,18 @@ export type CopyStoredObject = (
 ) => Promise<Result<void, RepositoryError>>;
 
 /**
+ * Copy one object's bytes and type onto a PUBLIC path, and nothing else —
+ * no custom metadata rides along (a visit photo's object names its client
+ * and its visit beside its bytes; a public copy names nobody). Replaces
+ * what was there. A source that is not there is a failure: the caller stats
+ * it first.
+ */
+export type PublishStoredObject = (
+  fromPath: string,
+  toPath: string,
+) => Promise<Result<void, RepositoryError>>;
+
+/**
  * Every object under a prefix, each with when it was written — a folder's
  * listing for a sweep (`sweepProgramImages`). A prefix that holds nothing
  * answers `[]`.
@@ -41,6 +53,11 @@ export type ListStoredObjects = (
 export type StoredObjectCopyPorts = {
   readonly statStoredObject: StatStoredObject;
   readonly copyStoredObject: CopyStoredObject;
+};
+
+/** One object copied out bare, for everyone to read — `storedObjectPublishPorts` (functions). */
+export type StoredObjectPublishPorts = {
+  readonly publishStoredObject: PublishStoredObject;
 };
 
 /** A folder's listing — `storedObjectListPorts` (functions). */

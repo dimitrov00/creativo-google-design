@@ -119,6 +119,7 @@ describe('AuditAction', () => {
       'PRIVACY_CLIENT_ERASURE_STARTED',
       'PRIVACY_CLIENT_ERASED',
       'PRIVACY_CLIENT_ERASURE_RESWEPT',
+      'PRIVACY_PHOTO_CONSENT_SET',
     ]);
   });
 
@@ -141,7 +142,8 @@ describe('AuditAction', () => {
       | typeof AuditAction.AnalyticsGoalCleared
       | typeof AuditAction.TeamBarberOfferingsChanged
       | typeof AuditAction.TeamDayExceptionsChanged
-      | typeof AuditAction.TeamPermissionsChanged;
+      | typeof AuditAction.TeamPermissionsChanged
+      | typeof AuditAction.PrivacyPhotoConsentSet;
     type Groups = [
       PlacementAction,
       TransitionAction,

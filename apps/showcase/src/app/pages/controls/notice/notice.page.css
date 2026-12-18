@@ -10,3 +10,39 @@
 .notice__hug {
   align-self: flex-start;
 }
+
+/* The caller's fold (styling conventions, «Motion by job», the fold row):
+   the notice stands in the flow, so what follows it moves as it comes and
+   goes. The notice never animates itself. */
+.notice__fold {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+
+.notice__fold--entering > .notice__fold-content,
+.notice__fold--leaving > .notice__fold-content {
+  min-block-size: 0;
+  overflow: clip;
+}
+
+.notice__fold--entering {
+  animation: notice-fold var(--sys-motion-duration-deliberate)
+    var(--sys-motion-ease-standard) both;
+}
+
+.notice__fold--leaving {
+  animation: notice-fold var(--sys-motion-duration-regular)
+    var(--sys-motion-ease-standard) reverse both;
+}
+
+@keyframes notice-fold {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+
+  to {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+}

@@ -43,6 +43,7 @@ import {
   type Principal,
   SessionKind,
   WriteProvenance,
+  CustomerPhotoConsent,
 } from '@core/components';
 import {
   AppointmentId,
@@ -1070,6 +1071,7 @@ describe('memoryCustomerPorts — the signed-in account’s client record', () =
       customerOrigin: CustomerOrigin.FirstBooking,
       ...WriteProvenance.NONE,
       erasureStatus: ErasureStatus.None,
+      ...CustomerPhotoConsent.NONE,
     };
     const ports = memoryCustomerPorts([record]);
     expect(unwrapOk(await ports.loadCustomerForUser(ANA))).toBe(record);
@@ -1089,6 +1091,7 @@ describe('memoryCustomerPorts — the signed-in account’s client record', () =
       customerOrigin: CustomerOrigin.StaffWalkIn,
       ...WriteProvenance.NONE,
       erasureStatus: ErasureStatus.None,
+      ...CustomerPhotoConsent.NONE,
     };
     const ports = memoryCustomerPorts([walkIn]);
     expect(unwrapOk(await ports.loadCustomer(walkIn.id))).toBe(walkIn);
@@ -1149,6 +1152,7 @@ describe('memoryCustomerSearchPorts — the staff client search over the records
     customerOrigin: CustomerOrigin.StaffWalkIn,
     ...WriteProvenance.NONE,
     erasureStatus: ErasureStatus.None,
+    ...CustomerPhotoConsent.NONE,
   });
 
   it('answers the records whose prefixes contain the query, by searchName then id, cut at the limit', async () => {

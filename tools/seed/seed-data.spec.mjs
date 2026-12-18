@@ -25,6 +25,7 @@ import {
   Placement,
   RegistrationState,
   Seat,
+  ServicePhotoStatus,
   TimeCoordinate,
   WriteAction,
 } from '@core/components';
@@ -36,6 +37,7 @@ import {
   ClientStatsSystem,
   ProfileEditSystem,
   RegistrationSystem,
+  ServicePhotoSystem,
   StoredDocumentSystem,
   ZonedTimeSystem,
 } from '@core/systems';
@@ -46,6 +48,7 @@ import {
   BARBERS,
   EXCEPTION_EARLIEST_OFFSET,
   SCHEDULES,
+  SERVICE_PHOTOS,
   SERVICES,
   busyDayBody,
   busyKeyOf,
@@ -62,11 +65,13 @@ import {
   calledOffAt,
 } from './fixtures/appointments.fixtures.ts';
 import { CLIENTS } from './fixtures/book.fixtures.ts';
+import { GALLERY_ADDED_BY } from './fixtures/catalog.fixtures.ts';
 import { customerIdOf } from './fixtures/customers.fixtures.ts';
 import {
   BOOKING_POLICY,
   CANCELLATION_WINDOW_HOURS,
 } from './fixtures/settings.fixtures.ts';
+import { STAFF_ACCOUNT_UID } from './fixtures/users.fixtures.ts';
 import { createChairBook, placeVisit } from './history.mjs';
 
 const ZONE = 'Europe/Sofia';
@@ -1358,5 +1363,42 @@ describe('the seed’s documents pass the read-time guards (edge hardening D-1)'
     });
     expect(rebuilt.length).toBeGreaterThan(0);
     expect(refusalsOf(StoredDocumentSystem.busyDay, rebuilt)).toEqual([]);
+  });
+});
+
+describe('the dev seed gallery', () => {
+  it('writes published staff uploads, each under its own service’s public folder, within a gallery’s cap', () => {
+    expect(SERVICE_PHOTOS.length).toBeGreaterThan(0);
+    const serviceIds = new Set(SERVICES.map(({ id }) => id));
+    const ids = new Set(SERVICE_PHOTOS.map(({ id }) => id));
+    expect(ids.size).toBe(SERVICE_PHOTOS.length);
+    for (const { id, body } of SERVICE_PHOTOS) {
+      expect(serviceIds.has(body.serviceId), id).toBe(true);
+      expect(body.servicePhotoStatus, id).toBe(ServicePhotoStatus.Published);
+      expect(body.photoMediaPath, id).toBe(
+        ServicePhotoSystem.publicPathOf(body.serviceId, id),
+      );
+      expect(ServicePhotoSystem.holdsPublicCopy({ id, ...body }), id).toBe(
+        true,
+      );
+      // An upload shows nobody: no visit, no client, no consent to ask.
+      expect(body.subjectCustomerId, id).toBeNull();
+      expect(body.sourceAppointmentPhotoId, id).toBeNull();
+    }
+    for (const serviceId of serviceIds) {
+      const gallery = SERVICE_PHOTOS.filter(
+        ({ body }) => body.serviceId === serviceId,
+      );
+      expect(gallery.length).toBeLessThanOrEqual(
+        ServicePhotoSystem.MAX_PER_SERVICE,
+      );
+      expect(new Set(gallery.map(({ body }) => body.sortOrder)).size).toBe(
+        gallery.length,
+      );
+    }
+  });
+
+  it('names the seeded staff account as the one that added them', () => {
+    expect(GALLERY_ADDED_BY).toBe(STAFF_ACCOUNT_UID);
   });
 });

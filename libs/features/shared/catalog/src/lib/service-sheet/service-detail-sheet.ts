@@ -43,12 +43,14 @@ import {
 } from '../content/catalog.vm';
 import {
   serviceDurationRange,
+  serviceGalleryFrames,
   servicePriceFrom,
   termsPrice,
   termsToVm,
 } from '../content/catalog.presenter';
 import { ShowcaseGalleryComponent } from '../gallery/showcase-gallery';
 import { type CapsuleVm, CapsuleListComponent } from './capsule-list';
+import { ServiceGalleryStore } from './service-gallery.store';
 import { ServiceRowComponent } from './service-row';
 
 /** The mark each variant kind wears — keyed on the view model's own union. */
@@ -66,7 +68,8 @@ interface PerformerVm {
 
 /**
  * The service-detail bottom sheet: the editorial story leads (title +
- * summary with duration/price), then the showcase gallery, then capsule
+ * summary with duration/price), then the gallery — the shop's own published
+ * photos of the service, then the editorial art — then capsule
  * variant chips, the bundle "includes" list in the same chip language, and
  * the performer rows (circular avatars + each barber's own price/duration
  * for this service, with a grid layout alternative). The book CTA lives in
@@ -102,6 +105,7 @@ interface PerformerVm {
   ],
   templateUrl: './service-detail-sheet.html',
   styleUrl: './service-detail-sheet.css',
+  providers: [ServiceGalleryStore],
 })
 export class ServiceDetailSheetComponent {
   /** The service on show. Following a reference REOPENS this sheet on the
@@ -140,6 +144,8 @@ export class ServiceDetailSheetComponent {
    * stored entities (integer cents), never re-derived from the view model.
    */
   private readonly catalog = inject(CatalogContentService);
+  /** The shop's own published photos of the service on show. */
+  private readonly gallery = inject(ServiceGalleryStore);
   /** The dictionary, for the template's bundle badge (never a bare literal). */
   protected readonly CompositionKind = CompositionKind;
 
@@ -162,6 +168,8 @@ export class ServiceDetailSheetComponent {
     // happened to be in the previous one. The first run is skipped: the
     // shell already starts a freshly-opened sheet at the top.
     let firstSubject = true;
+    // The shop's own gallery follows the subject the sheet shows.
+    effect(() => this.gallery.show(this.service().id));
     effect(() => {
       this.service();
       if (firstSubject) {
@@ -180,6 +188,15 @@ export class ServiceDetailSheetComponent {
    *  reads faster at a glance than a name-by-name list (owner ruling
    *  2026-07-24); the toggle still offers the list for a denser scan. */
   protected readonly performersGrid = signal(true);
+
+  /**
+   * The gallery's frames: the shop's published photos of this service
+   * first, then the editorial art (`serviceGalleryFrames`). The art alone
+   * while the photos are on their way, or when their read failed.
+   */
+  protected readonly frames = computed(() =>
+    serviceGalleryFrames(this.gallery.photoUrls(), this.service().gallery),
+  );
 
   protected readonly duration = computed(() => {
     const range = serviceDurationRange(this.service());

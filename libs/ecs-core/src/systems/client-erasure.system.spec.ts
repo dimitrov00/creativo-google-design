@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  CustomerPhotoConsent,
   AccountLifecycle,
   AccountStatus,
   Actor,
@@ -16,6 +17,7 @@ import {
   PhotoOrigin,
   PrivacyMarker,
   Role,
+  ServicePhotoLifecycle,
   SeatLabel,
   SeatOccupant,
   SubjectRelationship,
@@ -32,6 +34,7 @@ import {
   OperationId,
   OtpId,
   SeatId,
+  ServicePhotoId,
 } from '@core/primitives';
 import {
   type Appointment,
@@ -56,6 +59,7 @@ import {
   PRIVACY_SENTINELS,
   privacyWorld,
   seatFixture,
+  servicePhotoFixture,
   utcMs,
   WALK_IN_SENTINELS,
   withSeatRemoved,
@@ -107,6 +111,7 @@ function pFootprint(): ErasureFootprint {
         note.id === world.visits.solo.id || note.id === world.visits.party.id,
     ),
     photos: footprint.photos,
+    servicePhotos: [],
     notifications: footprint.notifications,
     pushDevices: footprint.pushDevices,
     waitlistRequests: footprint.waitlistRequests,
@@ -125,6 +130,7 @@ function wFootprint(): ErasureFootprint {
     visits: [world.visits.walkInParty, world.visits.walkInThird],
     notes: [],
     photos: [],
+    servicePhotos: [],
     notifications: [],
     pushDevices: [],
     waitlistRequests: [],
@@ -380,6 +386,38 @@ describe('ClientErasureSystem.census — what still holds a personal value (P3-R
     );
   });
 
+  it('each gallery photo showing the person is a photo of theirs — a waiting one too; another client’s is not', () => {
+    const p = personOf(P);
+    const shows = (id: string, published: boolean) =>
+      servicePhotoFixture({
+        id: ServicePhotoId.of(id),
+        subjectCustomerId: p.record.id,
+        ...(published
+          ? {}
+          : {
+              photoMediaPath: `appointmentPhotos/appt-x/${id}`,
+              ...ServicePhotoLifecycle.awaitingConsent(STARTED),
+            }),
+      });
+    const census = ClientErasureSystem.census(
+      {
+        ...pFootprint(),
+        servicePhotos: [
+          shows('sp-public', true),
+          shows('sp-waiting', false),
+          servicePhotoFixture({
+            id: ServicePhotoId.of('sp-other'),
+            subjectCustomerId: CustomerId.of('cus_other'),
+          }),
+        ],
+      },
+      fixtureWalkInHash,
+    );
+    expect(census.erasurePhotoCount).toBe(
+      EXPECTED_P_CENSUS.erasurePhotoCount + 2,
+    );
+  });
+
   it('a staff party [WALK_IN W, ANONYMOUS] with no owner carries W’s contact (the keyed-hash arm); W’s labels count', () => {
     expect(ClientErasureSystem.census(wFootprint(), fixtureWalkInHash)).toEqual(
       {
@@ -597,6 +635,8 @@ describe('ClientErasureSystem.stampWrites — the FIRST commit (P3-RU-21)', () =
           phone: null,
           email: null,
           ...SearchFieldsSystem.searchFields(null, null, null, null),
+          // The consent back to "never asked": nobody is left to agree.
+          ...CustomerPhotoConsent.NONE,
           writeOperationId: OPERATION,
           erasureStatus: ErasureStatus.Erasing,
           erasureStartedAtUtcMs: STARTED,
@@ -1130,6 +1170,61 @@ describe('ClientErasureSystem.photoPlan — objects first, documents after (P3-L
       labelPaths: [],
       writes: [],
     });
+  });
+});
+
+describe('ClientErasureSystem.servicePhotoPlan — the gallery photos showing the person', () => {
+  const customerId = personOf(P).record.id;
+  const published = servicePhotoFixture({
+    id: ServicePhotoId.of('sp-public'),
+    subjectCustomerId: customerId,
+  });
+  const waiting = servicePhotoFixture({
+    id: ServicePhotoId.of('sp-waiting'),
+    subjectCustomerId: customerId,
+    photoMediaPath: `appointmentPhotos/appt-x/photo-x`,
+    ...ServicePhotoLifecycle.awaitingConsent(STARTED),
+  });
+
+  it('every photo showing them goes; only a public copy is handed to Storage — a waiting photo’s object is the visit’s', () => {
+    expect(
+      ClientErasureSystem.servicePhotoPlan([published, waiting], customerId),
+    ).toEqual({
+      objectPaths: [published.photoMediaPath],
+      writes: [
+        WriteOp.remove([Collections.ServicePhotos, published.id]),
+        WriteOp.remove([Collections.ServicePhotos, waiting.id]),
+      ],
+    });
+  });
+
+  it('another client’s photo, an upload showing nobody, and a photo met twice — each kept or planned once', () => {
+    const others = servicePhotoFixture({
+      id: ServicePhotoId.of('sp-other'),
+      subjectCustomerId: CustomerId.of('cus_other'),
+    });
+    const upload = servicePhotoFixture({ id: ServicePhotoId.of('sp-upload') });
+    expect(
+      ClientErasureSystem.servicePhotoPlan(
+        [others, upload, published, published],
+        customerId,
+      ),
+    ).toEqual({
+      objectPaths: [published.photoMediaPath],
+      writes: [WriteOp.remove([Collections.ServicePhotos, published.id])],
+    });
+    expect(ClientErasureSystem.servicePhotoPlan([], customerId)).toEqual({
+      objectPaths: [],
+      writes: [],
+    });
+  });
+
+  it('is pure: same input → same output, inputs untouched', () => {
+    const photos = deepFreeze([published, waiting]);
+    const once = ClientErasureSystem.servicePhotoPlan(photos, customerId);
+    expect(ClientErasureSystem.servicePhotoPlan(photos, customerId)).toEqual(
+      once,
+    );
   });
 });
 

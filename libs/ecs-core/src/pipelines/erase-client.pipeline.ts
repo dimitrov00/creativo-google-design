@@ -38,6 +38,7 @@ import type {
   AuthRolesPorts,
   CallerRolesPorts,
   ClientFootprintPorts,
+  ClientServicePhotoPorts,
   ClockPorts,
   CommitPorts,
   FlagsPorts,
@@ -103,8 +104,10 @@ import type { ClientPrivacyCommand } from './export-client-data.pipeline';
  *    outside read, in chunks of `ERASURE_CHUNK_SIZE`, each re-read and
  *    re-decided in its transaction; the photos (the `SHOT` objects deleted
  *    and the `LIBRARY` objects' `clientLabel` cleared FIRST, the documents
- *    only once every object of the chunk is done); the account's loose
- *    documents. A spent budget answers "not done" with the residue.
+ *    only once every object of the chunk is done); the service gallery
+ *    photos showing the person (their public copies deleted FIRST, then the
+ *    documents — `docs/designs/catalogue-editor.md` «Gallery»); the
+ *    account's loose documents. A spent budget answers "not done" with the residue.
  * 6. **Account and avatar** (linked only, idempotent): the `avatars/<uid>/`
  *    prefix deleted, then the Auth user (a failure answers its error).
  * 7. **Residue** — the footprint read again, the census AFTER. `ERASING`
@@ -123,6 +126,7 @@ export type PreviewClientErasurePorts = ClockPorts &
   CallerRolesPorts &
   FlagsPorts &
   ClientFootprintPorts &
+  ClientServicePhotoPorts &
   AuthRolesPorts &
   TelemetryPorts;
 
@@ -133,6 +137,7 @@ export type EraseClientPorts = CommitPorts &
   CallerRolesPorts &
   FlagsPorts &
   ClientFootprintPorts &
+  ClientServicePhotoPorts &
   AuthRolesPorts &
   AuthEraserPorts &
   ObjectEraserPorts &
@@ -277,6 +282,7 @@ async function readFootprint(
     notes,
     photosOfClient,
     visitPhotos,
+    galleryPhotos,
     journal,
     notifications,
     pushDevices,
@@ -289,6 +295,7 @@ async function readFootprint(
     soleSubjectVisitIds.size === 0
       ? none<never>()
       : ports.listVisitPhotos([...soleSubjectVisitIds], LIST_LIMIT),
+    ports.listServicePhotosOfClient(customerId, LIST_LIMIT),
     ports.listClientJournal(customerId, LIST_LIMIT),
     userId === null
       ? none<never>()
@@ -311,6 +318,8 @@ async function readFootprint(
   if (!ofClient.ok) return ofClient;
   const ofVisits = capped(visitPhotos);
   if (!ofVisits.ok) return ofVisits;
+  const gallery = capped(galleryPhotos);
+  if (!gallery.ok) return gallery;
   const journalRows = capped(journal);
   if (!journalRows.ok) return journalRows;
   const inbox = capped(notifications);
@@ -328,6 +337,7 @@ async function readFootprint(
     visits: visits.value,
     notes: notes.value,
     photos: [...ofClient.value, ...ofVisits.value],
+    servicePhotos: gallery.value,
     notifications: inbox.value,
     pushDevices: devices.value,
     waitlistRequests: requests.value,
@@ -774,6 +784,31 @@ function unitsOf(
         return committed.ok ? Result.ok(true) : committed;
       });
     }
+  }
+
+  // The service gallery photos showing the person: every public copy of a
+  // chunk deleted FIRST, the documents only once all of them are done (a
+  // failure keeps the paths for a resume).
+  for (const chunk of chunksOf(
+    ClientPrivacySystem.distinct(footprint.servicePhotos),
+    ERASURE_CHUNK_SIZE,
+  )) {
+    const plan = ClientErasureSystem.servicePhotoPlan(chunk, person.record.id);
+    if (plan.writes.length === 0) continue;
+    units.push(async () => {
+      let objectsDone = true;
+      for (const path of plan.objectPaths) {
+        const deleted = await ports.deleteStoredObject(path);
+        if (!deleted.ok) objectsDone = false;
+      }
+      if (!objectsDone) return Result.ok(false);
+      const committed = await ports.commit(
+        async () => null,
+        (): Result<{ readonly writes: readonly WriteOp[] }, never> =>
+          Result.ok({ writes: plan.writes }),
+      );
+      return committed.ok ? Result.ok(true) : committed;
+    });
   }
 
   // The loose documents: removals as they are; the marks re-decided on the

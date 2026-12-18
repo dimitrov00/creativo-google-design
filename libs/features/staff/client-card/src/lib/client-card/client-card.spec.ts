@@ -10,17 +10,22 @@ import {
 import {
   ClientPrivacyCall,
   CouponOccasion,
+  CustomerPhotoConsent,
   ErasureCensus,
   ErasureLifecycle,
   ErasureStatus,
+  PhotoConsent,
+  type PhotoConsentCall,
+  PhotoConsentSource,
   Role,
   type VisitLeg,
 } from '@core/components';
 import { PipelineError, PipelineErrorCode } from '@core/errors';
-import type { ClientPrivacyGatewayPorts } from '@core/ports';
+import type { ClientPrivacyGatewayPorts, PhotoConsentPorts } from '@core/ports';
 import {
   CLIENT_PRIVACY_PORTS,
   ID_PORTS,
+  PHOTO_CONSENT_PORTS,
   ROLES_ADMIN_PORTS,
 } from '@creativo/infrastructure/port-tokens';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -1601,5 +1606,158 @@ describe('lib-client-card — the admin’s roles block', () => {
       rig: { flags: { ...ALL_LOYALTY_FLAGS, 'client.privacy': true } },
     });
     expect(byId('client-roles')).toBeNull();
+  });
+});
+
+/*
+ * J — «Снимки от посещенията» (catalogue-editor «Gallery», owner ruling
+ * 2026-12-17): whether the shop may show photos of the client's visits,
+ * and the act recording the answer the client gave in person.
+ */
+describe('lib-client-card — the photo consent', () => {
+  /** The consent callable answering what it was sent (or `refuse`), every call saved as sent. */
+  function bindConsent(
+    refuse: PipelineError | null = null,
+  ): PhotoConsentCall.Set[] {
+    const calls: PhotoConsentCall.Set[] = [];
+    const consent: PhotoConsentPorts = {
+      setPhotoConsent: async (call) => {
+        calls.push(call);
+        return refuse === null
+          ? Result.ok({ photoConsent: call.photoConsent })
+          : Result.err(refuse);
+      },
+    };
+    let minted = 0;
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: PHOTO_CONSENT_PORTS, useValue: consent },
+        {
+          provide: ID_PORTS,
+          useValue: { nextId: () => `op-card-consent-${(minted += 1)}-00000` },
+        },
+      ],
+    });
+    return calls;
+  }
+
+  /** Георги's record saying what `consent` says. */
+  const georgiSaying = (consent: CustomerPhotoConsent) =>
+    customerPortsOf(
+      fixtureCustomers().map((record) =>
+        record.id === GEORGI_CUSTOMER_ID ? { ...record, ...consent } : record,
+      ),
+    );
+
+  it('sits after the photos and before the exits: nobody asked, and the barber may record a yes', async () => {
+    bindConsent();
+    const { byId, text, before } = await mount();
+    const block = must(byId('client-photo-consent'));
+    expect(before(must(byId('client-photos')), block)).toBe(true);
+    expect(before(block, must(byId('client-exits')))).toBe(true);
+    expect(must(block.querySelector('ul')).getAttribute('aria-label')).toBe(
+      'Снимки от посещенията',
+    );
+    const row = must(byId('client-photo-consent-row'));
+    expect(row.tagName).toBe('LI');
+    expect(
+      row.querySelector('[uileading] ui-icon')?.getAttribute('uiName'),
+    ).toBe('client.photos');
+    expect(text(must(byId('client-photo-consent-stance')))).toBe('Не е питан');
+    expect(byId('client-photo-consent-source')).toBeNull();
+    const act = must(byId<HTMLButtonElement>('client-photo-consent-act'));
+    expect(act.parentElement?.tagName).toBe('LI');
+    expect(text(act)).toBe('Съгласи се лично');
+    expect(text(must(byId('client-photo-consent-note')))).toContain(
+      'само със съгласието на клиента',
+    );
+    expect(byId('client-photo-consent-status')).toBeNull();
+  });
+
+  it('records «Съгласи се лично» on HIS record under a minted id, says so, and offers the withdrawal', async () => {
+    const calls = bindConsent();
+    const { byId, click, text, render } = await mount();
+
+    await click('client-photo-consent-act');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await render();
+
+    expect(calls).toEqual([
+      {
+        customerId: GEORGI_CUSTOMER_ID,
+        photoConsent: PhotoConsent.Granted,
+        operationId: 'op-card-consent-1-00000',
+      },
+    ]);
+    expect(text(must(byId('client-photo-consent-stance')))).toBe('Съгласен');
+    expect(text(must(byId('client-photo-consent-source')))).toBe(
+      'Каза го лично на екипа',
+    );
+    const status = must(byId('client-photo-consent-status'));
+    expect(status.matches('[role=status]')).toBe(true);
+    expect(text(status)).toBe('Съгласието е записано.');
+    expect(text(must(byId('client-photo-consent-act')))).toBe(
+      'Оттегли съгласието',
+    );
+  });
+
+  it('a yes the client gave in their account: «Съгласен», from their account, the withdrawal offered', async () => {
+    bindConsent();
+    const { byId, text } = await mount({
+      rig: {
+        customers: georgiSaying(
+          CustomerPhotoConsent.recorded(
+            PhotoConsent.Granted,
+            NOW_MS,
+            PhotoConsentSource.Client,
+          ),
+        ),
+      },
+    });
+    expect(text(must(byId('client-photo-consent-stance')))).toBe('Съгласен');
+    expect(text(must(byId('client-photo-consent-source')))).toBe(
+      'Отбеляза го в профила си',
+    );
+    expect(text(must(byId('client-photo-consent-act')))).toBe(
+      'Оттегли съгласието',
+    );
+  });
+
+  it('a refusal is said in the server’s words; the answer stays as it was', async () => {
+    const calls = bindConsent(
+      PipelineError.fromWire('functions/failed-precondition', {
+        errorCode: 'PRIVACY_PHOTO_CONSENT_ERASED',
+      }),
+    );
+    const { byId, click, text, render } = await mount();
+
+    await click('client-photo-consent-act');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await render();
+
+    expect(calls).toHaveLength(1);
+    expect(text(must(byId('client-photo-consent-status')))).toBe(
+      'Данните на този клиент са изтрити, затова съгласието не може да се запише.',
+    );
+    expect(text(must(byId('client-photo-consent-stance')))).toBe('Не е питан');
+  });
+
+  it('shows the answer without the act to a content editor, and is absent without the callable', async () => {
+    bindConsent();
+    const { byId } = await mount({
+      context: georgiContext({
+        viewer: {
+          userId: UserId.of('dev-content'),
+          roles: [Role.ContentManager],
+        },
+      }),
+    });
+    expect(byId('client-photo-consent')).not.toBeNull();
+    expect(byId('client-photo-consent-act')).toBeNull();
+  });
+
+  it('is absent when the consent callable is not bound', async () => {
+    const { byId } = await mount();
+    expect(byId('client-photo-consent')).toBeNull();
   });
 });

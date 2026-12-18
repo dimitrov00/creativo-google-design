@@ -145,6 +145,29 @@ export function barberToVm(
   };
 }
 
+/**
+ * The service sheet's gallery frames: the shop's own published photos, in
+ * the order they arrive (`ServiceGallerySystem.ordered` — the input's, decided
+ * there), then the hand-authored art. The art has no business meaning (see
+ * the top of this file), so where it stands is this surface's composition,
+ * not a rule: real work leads, art fills in after it. A picture named by
+ * both shows once, where the photos put it; no photos — the art as it is.
+ */
+export function serviceGalleryFrames(
+  photoUrls: readonly string[],
+  art: readonly string[],
+): readonly string[] {
+  if (photoUrls.length === 0) return art;
+  const frames: string[] = [];
+  const named = new Set<string>();
+  for (const url of [...photoUrls, ...art]) {
+    if (named.has(url)) continue;
+    named.add(url);
+    frames.push(url);
+  }
+  return frames;
+}
+
 // ─── Formatting ─────────────────────────────────────────────────────────
 //
 // Neither money nor minutes are formatted here. A price is `formatCents`

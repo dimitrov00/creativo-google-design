@@ -28,6 +28,7 @@ import type {
   AuditTimelinePorts,
   CallerRolesPorts,
   ClientFootprintPorts,
+  ClientServicePhotoPorts,
   ClientStatsLoadPorts,
   ClockPorts,
   CommitPorts,
@@ -82,6 +83,7 @@ export type ExportClientDataPorts = CommitPorts &
   CallerRolesPorts &
   FlagsPorts &
   ClientFootprintPorts &
+  ClientServicePhotoPorts &
   LoyaltyAccountReadPorts &
   ClientStatsLoadPorts &
   AuditTimelinePorts &
@@ -234,6 +236,7 @@ async function readFootprint(
     notes,
     photosOfClient,
     visitPhotos,
+    servicePhotos,
     couponGrants,
     giftVouchers,
     loyaltyAccount,
@@ -254,6 +257,7 @@ async function readFootprint(
     soleSubjectVisitIds.length === 0
       ? none<never>()
       : ports.listVisitPhotos(soleSubjectVisitIds, LIST_LIMIT),
+    ports.listServicePhotosOfClient(customerId, LIST_LIMIT),
     ports.listClientGrants(customerId, LIST_LIMIT),
     ports.listClientVouchers(customerId, LIST_LIMIT),
     ports.loadLoyaltyAccount(customerId),
@@ -278,6 +282,7 @@ async function readFootprint(
   if (!notes.ok) return notes;
   if (!photosOfClient.ok) return photosOfClient;
   if (!visitPhotos.ok) return visitPhotos;
+  if (!servicePhotos.ok) return servicePhotos;
   if (!couponGrants.ok) return couponGrants;
   if (!giftVouchers.ok) return giftVouchers;
   if (!loyaltyAccount.ok) return loyaltyAccount;
@@ -297,6 +302,7 @@ async function readFootprint(
     visits,
     notes: notes.value,
     photos: [...photosOfClient.value, ...visitPhotos.value],
+    servicePhotos: servicePhotos.value,
     couponGrants: couponGrants.value,
     giftVouchers: giftVouchers.value,
     loyaltyAccount: loyaltyAccount.value,
