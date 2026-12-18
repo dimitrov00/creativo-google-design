@@ -12,7 +12,9 @@ import {
  * its standard controls): the name a `close` or `confirm` button says when
  * its caller gives it no label, as SwiftUI's `Button(role: .close)` and
  * `Button(role: .confirm)` draw their default label (iOS 26,
- * `init(role:action:)`, «a button that displays a default label»). An
+ * `init(role:action:)`, «a button that displays a default label»), and the
+ * name of the ✕ a dismissible notice draws (≙ the close button of a
+ * TipKit `TipView`). An
  * element that draws a standard label reads them here; an app hands them
  * over in its own language at its root, from its translations
  * (`provideUiWords`). Until it does they are English, as every other word
@@ -25,12 +27,18 @@ export type UiWords = {
   readonly close: string;
   /** The name of a `confirm` button with no label of its own (≙ «Done»). */
   readonly confirm: string;
+  /**
+   * The name of the ✕ that puts a dismissible notice away (`ui-notice`
+   * `uiDismissible`, ≙ a `TipView`'s close button): «Dismiss».
+   */
+  readonly dismiss: string;
 };
 
 /** What the elements say until an app provides its own words. */
 export const UI_DEFAULT_WORDS: UiWords = {
   close: 'Close',
   confirm: 'Done',
+  dismiss: 'Dismiss',
 };
 
 const defaultWords = (): Signal<UiWords> =>
@@ -64,7 +72,12 @@ function isReader(
  *   provideUiWords(() => {
  *     const close = translateSignal('shell.ui.close');
  *     const confirm = translateSignal('shell.ui.confirm');
- *     return computed(() => ({ close: close(), confirm: confirm() }));
+ *     const dismiss = translateSignal('shell.ui.dismiss');
+ *     return computed(() => ({
+ *       close: close(),
+ *       confirm: confirm(),
+ *       dismiss: dismiss(),
+ *     }));
  *   })
  */
 export function provideUiWords(

@@ -130,6 +130,30 @@
     display: none;
   }
 
+  /* THE ✕ OF A DISMISSIBLE NOTICE (≙ a TipView's close button): the plain
+     small button, 36 shown and 44 answered, trailing. Its box is centred
+     on the title's first line — the leading glyph's line,
+     `--ui-icon-medium` — negative on both block sides, so the ✕ never
+     makes the notice taller. It reaches past the padding into the corner
+     by half of what its box has round its own small glyph, so the ✕'s ink
+     stands on the padding's edge, as the leading glyph's does on the other
+     side. Its ink is the description's: the secondary ink measured on this
+     very ground, where the stock secondary label drops near 3:1 on a dark
+     wash. */
+  .ui-notice__dismiss {
+    --ui-button-ink: color-mix(
+      in srgb,
+      var(--sys-color-foreground) 72%,
+      var(--ui-notice-ground)
+    );
+
+    flex: none;
+    margin-block: calc((var(--ui-icon-medium) - var(--control-size-small)) / 2);
+    margin-inline-end: calc(
+      (var(--ui-icon-small) - var(--control-size-small)) / 2
+    );
+  }
+
   /* COMPACT — no title: one line of facts, its glyph centred on it, and
      an action (a module's «Опитай пак») hugged at the trailing end of the
      same line, wrapping under the facts only when the line is full. The

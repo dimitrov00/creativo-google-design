@@ -8174,7 +8174,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     className: 'UiNotice',
     file: 'libs/ui/patterns/src/lib/notice/notice.ts',
     purpose:
-      'A standing message in the flow of a page (a pause, a warning, a failed load with its retry) that stays until the fact changes.',
+      'A standing message in the flow of a page (a pause, a warning, a failed load with its retry) that stays until the fact changes; an invitation (finish your profile) may carry a ✕ its caller answers.',
     swiftUI: 'App pattern',
     aliases: [
       'banner',
@@ -8183,6 +8183,9 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       'info box',
       'error message',
       'retry',
+      'tip',
+      'dismissible banner',
+      'setup reminder',
     ],
     notThis:
       'A receipt that leaves by itself is `ui-toast`; a question that blocks the screen until it is answered is `ui-alert`.',
@@ -8223,6 +8226,24 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         default: 'null',
         required: false,
         doc: 'The accessible name when no title is projected (a compact notice).',
+      },
+      {
+        name: 'uiDismissible',
+        apiKind: 'INPUT',
+        valueType: 'boolean',
+        values: '',
+        default: 'false',
+        required: false,
+        doc: "Draws the ✕ that asks to put the notice away (≙ a `TipView`'s close button). For an invitation only — never for a fact (a restriction, a refusal, a failed load).",
+      },
+      {
+        name: 'uiDismiss',
+        apiKind: 'OUTPUT',
+        valueType: 'void',
+        values: '',
+        default: null,
+        required: false,
+        doc: 'The ✕ was pressed. The notice stays where it is: its caller decides what a dismissal means and takes it out.',
       },
     ],
     slots: [

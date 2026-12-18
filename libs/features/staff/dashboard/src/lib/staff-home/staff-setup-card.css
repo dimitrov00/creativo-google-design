@@ -1,0 +1,42 @@
+/* THE SETUP CARD'S FOLD (styling conventions, «Motion by job», the fold
+   row): the card stands in the page's flow above the schedule, so its
+   arrival and its leaving move what follows. Its one row opens from `0fr`
+   and closes back, the notice's own margin folding with it, while the card
+   fades on the same timing — on `-deliberate` as it arrives and `-regular`
+   as it leaves (the appear-and-leave row), with the standard ease. Angular
+   keeps the card mounted until the fold ends (`animate.leave`); the global
+   reduced-motion switch cuts both to a millisecond. Every selector is
+   `staff-setup-card`-prefixed. */
+.staff-setup-card {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+
+/* Clipped only while it folds, so nothing of a resting card is cut. */
+.staff-setup-card--entering > .staff-setup-card__fold,
+.staff-setup-card--leaving > .staff-setup-card__fold {
+  min-block-size: 0;
+  overflow: clip;
+}
+
+.staff-setup-card--entering {
+  animation: staff-setup-card-fold var(--sys-motion-duration-deliberate)
+    var(--sys-motion-ease-standard) both;
+}
+
+.staff-setup-card--leaving {
+  animation: staff-setup-card-fold var(--sys-motion-duration-regular)
+    var(--sys-motion-ease-standard) reverse both;
+}
+
+@keyframes staff-setup-card-fold {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+
+  to {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+}

@@ -4,17 +4,21 @@ import {
   ElementRef,
   ViewEncapsulation,
   afterEveryRender,
+  booleanAttribute,
   computed,
   inject,
   input,
+  output,
   signal,
 } from '@angular/core';
+import { UiButton } from '@creativo/ui/button';
 import {
+  injectUiWords,
   provideUiEnvironment,
   uiEnvironment,
   type UiEnvironmentSource,
 } from '@creativo/ui/environment';
-import { UiIcon, type UiIconName } from '@creativo/ui/icons';
+import { UiIcon, UiLabel, type UiIconName } from '@creativo/ui/icons';
 
 /**
  * What the notice is about, carried by its glyph and its wash — never by
@@ -93,15 +97,32 @@ let nextTitleId = 0;
  * sets the fill on its own element, as a custom view takes a
  * `backgroundStyle`. A tone's wash stays the tone's.
  *
- * It never dismisses itself, never floats and never holds a disabled
- * action: a notice with nothing left for the viewer to do shows its facts
- * alone. It does not animate itself either — a consumer inserting one
- * live runs the enter on its own host.
+ * It never hides itself, never floats and never holds a disabled action: a
+ * notice with nothing left for the viewer to do shows its facts alone. It
+ * does not animate itself either — a consumer inserting or removing one
+ * live runs the motion on its own element (a fold: the notice stands in
+ * the page's flow, so what follows it moves).
+ *
+ * DISMISSIBLE, ON ITS CALLER'S WORD (2026-12-18; ≙ a TipKit `TipView`'s
+ * close button). `uiDismissible` draws a quiet ✕ at the trailing top: the
+ * plain button at the small rung (36, answering 44), in the description's
+ * secondary ink, its glyph `role.close`, named with the design
+ * system's own word (`provideUiWords`, «Скрий» in the product). Pressed,
+ * it says `uiDismiss` — and that is all: the notice stays until its caller
+ * takes it out, as a `TipView` stays until the tip is invalidated. The
+ * caller decides what a dismissal means (an invitation put away for a
+ * week on this device, say) and where focus goes after it. Only an
+ * INVITATION is dismissible — a suggestion or a setup nudge the person may
+ * decline. A FACT never is: a restriction in force, a refusal, a failed
+ * load with its retry or data read offline stays until the fact changes,
+ * because hiding it would not change it.
  *
  * @uiPurpose A standing message in the flow of a page (a pause, a warning,
- *   a failed load with its retry) that stays until the fact changes.
+ *   a failed load with its retry) that stays until the fact changes; an
+ *   invitation (finish your profile) may carry a ✕ its caller answers.
  * @uiSwiftUI none
- * @uiAliases banner, callout, inline alert, info box, error message, retry
+ * @uiAliases banner, callout, inline alert, info box, error message, retry,
+ *   tip, dismissible banner, setup reminder
  * @uiNotThis A receipt that leaves by itself is `ui-toast`; a question that
  *   blocks the screen until it is answered is `ui-alert`.
  * @uiCssVar --ui-notice-fill The neutral notice's fill, the ground its words
@@ -110,7 +131,7 @@ let nextTitleId = 0;
  */
 @Component({
   selector: 'ui-notice',
-  imports: [UiIcon],
+  imports: [UiButton, UiIcon, UiLabel],
   template: `
     @if (glyph(); as icon) {
       <ui-icon class="ui-notice__glyph" [uiName]="icon" uiImageScale="medium" />
@@ -122,6 +143,29 @@ let nextTitleId = 0;
         <ng-content select="[uiNoticeActions]" />
       </div>
     </div>
+    @if (uiDismissible()) {
+      <!-- The ✕ (≙ a TipView's close button): plain, small, in the
+           description's secondary ink (notice.css), centred on the title's
+           first line at the trailing corner. Its style is written here,
+           against the bordered accent the notice gives its actions: it is
+           the notice's own control, not one of them. The glyph steps down
+           to the small rung, as the toast's ✕ does, so it reads as a way
+           out, not an action. -->
+      <button
+        type="button"
+        uiButton
+        uiRole="close"
+        uiButtonStyle="plain"
+        uiControlSize="small"
+        class="ui-notice__dismiss"
+        (click)="uiDismiss.emit()"
+      >
+        <ui-label uiLabelStyle="iconOnly">
+          <ui-icon uiLabelIcon uiName="role.close" uiImageScale="small" />
+          {{ words().dismiss }}
+        </ui-label>
+      </button>
+    }
   `,
   styleUrl: './notice.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -148,6 +192,21 @@ export class UiNotice implements UiEnvironmentSource {
   readonly uiAnnounce = input<UiNoticeAnnounce>('off');
   /** The accessible name when no title is projected (a compact notice). */
   readonly uiLabel = input<string | null>(null);
+  /**
+   * Draws the ✕ that asks to put the notice away (≙ a `TipView`'s close
+   * button). For an invitation only — never for a fact (a restriction, a
+   * refusal, a failed load).
+   */
+  readonly uiDismissible = input(false, { transform: booleanAttribute });
+
+  /**
+   * The ✕ was pressed. The notice stays where it is: its caller decides
+   * what a dismissal means and takes it out.
+   */
+  readonly uiDismiss = output<void>();
+
+  /** The design system's own words: the ✕'s name. */
+  protected readonly words = injectUiWords();
 
   private readonly host =
     inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;

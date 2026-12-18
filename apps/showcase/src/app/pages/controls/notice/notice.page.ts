@@ -113,4 +113,14 @@ export class NoticePage {
 
   /** A notice that lands while the page is open, announced politely. */
   protected readonly liveStatus = signal(false);
+
+  /** The dismissible demo: the invitation, and how often its ✕ spoke. */
+  protected readonly invitationShown = signal(true);
+  protected readonly dismissals = signal(0);
+
+  /** The caller's answer to `uiDismiss`: it takes the notice out. */
+  protected dismissInvitation(): void {
+    this.dismissals.update((count) => count + 1);
+    this.invitationShown.set(false);
+  }
 }
