@@ -3,6 +3,7 @@ import {
   ClientStatsPolicy,
   E164,
   PolicyPassStamp,
+  ServiceLifecycle,
   WriteAction,
 } from '@core/components';
 import type {
@@ -178,6 +179,32 @@ const services: readonly Service[] = [
     locationIds: [centre, mladost],
     sortOrder: 3,
   }),
+  // Two new services before they are published (2026-12-18 ADR): the
+  // Services page lists them, `/book` and the home page do not.
+  serviceFixture({
+    id: ServiceId.of('svc-kids'),
+    name: textFixture('Kids cut', 'Детско подстригване'),
+    description: textFixture('Up to twelve.', 'До дванадесет години.'),
+    ...termsFixture(2000, 25),
+    offerings: [],
+    locationIds: [centre, mladost],
+    sortOrder: 4,
+    ...ServiceLifecycle.upcoming(LocalDate.addDays(FIXTURE_TODAY, 12)),
+  }),
+  serviceFixture({
+    id: ServiceId.of('svc-hot-towel'),
+    name: textFixture('Hot towel shave', 'Бръснене с гореща кърпа'),
+    description: textFixture(
+      'Razor and a hot towel.',
+      'Бръснач и гореща кърпа.',
+    ),
+    categoryId: GROOMING,
+    ...termsFixture(3000, 40),
+    offerings: [],
+    locationIds: [centre],
+    sortOrder: 5,
+    ...ServiceLifecycle.draft(),
+  }),
 ];
 
 const categories: readonly ServiceCategory[] = [
@@ -296,8 +323,11 @@ const ASKED = new Map<ServiceId, number>([
   [ServiceId.of('svc-beard'), 2],
   [ServiceId.of('svc-scissor'), 1],
 ]);
+/** What clients have booked: the published services only. */
 const MENU: readonly Service[] = services.flatMap((service) =>
-  Array.from({ length: ASKED.get(service.id) ?? 1 }, () => service),
+  ServiceLifecycle.isPublished(service)
+    ? Array.from({ length: ASKED.get(service.id) ?? 1 }, () => service)
+    : [],
 );
 
 /** Once, on first use: the history is a few thousand visits, built only for a phone that opens the shop. */

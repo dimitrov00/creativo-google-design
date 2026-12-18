@@ -1743,6 +1743,82 @@ describe('firestore.rules', () => {
     );
   });
 
+  // A new service before it is published (2026-12-18 ADR): a `DRAFT` or
+  // `UPCOMING` service is the catalogue staff's alone — no client, barber or
+  // front desk reads it until it is `ACTIVE`.
+  describe('services — public once published, a new one kept back is staff’s', () => {
+    const withStatus = (serviceStatus: string, extra = {}) => ({
+      ...SERVICE_BODY,
+      serviceStatus,
+      ...extra,
+    });
+    const seedEvery = async () => {
+      await seed('services/live', withStatus(ServiceStatus.Active));
+      await seed('services/retired', withStatus(ServiceStatus.Archived));
+      await seed('services/kept', withStatus(ServiceStatus.Draft));
+      await seed(
+        'services/soon',
+        withStatus(ServiceStatus.Upcoming, { launchLocalDate: '2027-03-01' }),
+      );
+    };
+
+    it('lets anyone list the ACTIVE services — the query /book runs — and get a published one', async () => {
+      await seedEvery();
+      for (const db of [
+        testEnv.unauthenticatedContext().firestore(),
+        signedIn('client-1', 'client').firestore(),
+        signedIn('staff-1', 'barber').firestore(),
+      ]) {
+        await assertSucceeds(
+          getDocs(
+            query(
+              collection(db, 'services'),
+              where('serviceStatus', '==', ServiceStatus.Active),
+            ),
+          ),
+        );
+        await assertSucceeds(getDoc(doc(db, 'services', 'live')));
+        await assertSucceeds(getDoc(doc(db, 'services', 'retired')));
+      }
+    });
+
+    it.each(['anonymous', 'client', 'barber', 'receptionist'])(
+      'a %s reads no draft and no upcoming service, and lists no unfiltered catalogue',
+      async (role) => {
+        await seedEvery();
+        const db =
+          role === 'anonymous'
+            ? testEnv.unauthenticatedContext().firestore()
+            : signedIn(`actor-${role}`, role).firestore();
+
+        await assertFails(getDoc(doc(db, 'services', 'kept')));
+        await assertFails(getDoc(doc(db, 'services', 'soon')));
+        await assertFails(getDocs(collection(db, 'services')));
+        await assertFails(
+          getDocs(
+            query(
+              collection(db, 'services'),
+              where('serviceStatus', '==', ServiceStatus.Draft),
+            ),
+          ),
+        );
+      },
+    );
+
+    it.each(CATALOGUE_ROLES)(
+      'a %s reads every service — the Services page lists them all',
+      async (role) => {
+        await seedEvery();
+        const db = signedIn(`actor-${role}`, role).firestore();
+
+        await assertSucceeds(getDoc(doc(db, 'services', 'kept')));
+        await assertSucceeds(getDoc(doc(db, 'services', 'soon')));
+        const every = await assertSucceeds(getDocs(collection(db, 'services')));
+        expect(every.size).toBe(4);
+      },
+    );
+  });
+
   describe('barbers — public unless DRAFT (team onboarding D3)', () => {
     const withStatus = (barberStatus: string) => ({
       ...BARBER_BODY,

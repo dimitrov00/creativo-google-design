@@ -22,6 +22,7 @@ import {
   type ServicePhotoLifecycle,
   ServicePhotoStatus,
   type ServiceFields,
+  ServiceLifecycle,
   ServiceSchedule,
   type ServiceTerms,
   type StaffPermissions,
@@ -187,10 +188,18 @@ export const waitingIsNotPublished: unknown =
       servicePhoto.publishedAtUtcMs
     : null;
 
-/* ── Service = Meta & ServiceTerms & ServiceComposition & ServiceCover & ServiceSchedule & WriteProvenance ── */
+/* ── Service = Meta & ServiceLifecycle & ServiceTerms & ServiceComposition & ServiceCover & ServiceSchedule & WriteProvenance ── */
 
 export const serviceNotNever: IsNever<Service> = false;
 export const serviceFlat: EveryVariantFlat<Service> = true;
+export const serviceLifecycleDisjoint: [
+  Disjoint<ServiceMeta, ServiceLifecycle>,
+  Disjoint<ServiceLifecycle, ServiceTerms>,
+  Disjoint<ServiceLifecycle, ServiceComposition>,
+  Disjoint<ServiceLifecycle, ServiceCover>,
+  Disjoint<ServiceLifecycle, ServiceSchedule>,
+  Disjoint<ServiceLifecycle, WriteProvenance>,
+] = [true, true, true, true, true, true];
 export const serviceDisjoint: [
   Disjoint<ServiceMeta, ServiceTerms>,
   Disjoint<ServiceMeta, ServiceComposition>,
@@ -217,6 +226,22 @@ export const serviceRoot: readonly unknown[] = [
   service.serviceStatus === ServiceStatus.Active,
   service.writeOperationId,
 ];
+// The lifecycle narrows on `serviceStatus`: only an upcoming service has a
+// launch day (Law 6), and no other state carries one.
+export const launchDay: unknown =
+  service.serviceStatus === ServiceStatus.Upcoming
+    ? service.launchLocalDate
+    : null;
+export const draftHasNoLaunch: unknown =
+  service.serviceStatus === ServiceStatus.Draft
+    ? // @ts-expect-error — a draft has no launch day
+      service.launchLocalDate
+    : null;
+export const listedHasNoLaunch: unknown =
+  service.serviceStatus === ServiceStatus.Active
+    ? // @ts-expect-error — a listed service launched already
+      service.launchLocalDate
+    : null;
 // The composition narrows on its own discriminator.
 export const bundleParts: unknown =
   service.compositionKind === CompositionKind.Bundle

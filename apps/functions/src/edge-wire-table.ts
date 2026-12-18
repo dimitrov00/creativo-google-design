@@ -767,6 +767,10 @@ const CATALOG_WIRE = uniform(CatalogErrorCode, fields(S.InvalidArgument), {
   [CatalogErrorCode.ServiceVariantNotFound]: fields(S.NotFound),
   [CatalogErrorCode.ServiceVariantLimit]: fields(S.FailedPrecondition),
   [CatalogErrorCode.ServiceCoverMissing]: fields(S.FailedPrecondition),
+  // A new service before it is published: an act for the other side of
+  // its first publication.
+  [CatalogErrorCode.ServiceNotPublished]: fields(S.FailedPrecondition),
+  [CatalogErrorCode.ServiceAlreadyPublished]: fields(S.FailedPrecondition),
   // `editServiceGallery`: who may change which gallery, and what the stored
   // gallery, the staged upload and the visit refuse.
   [CatalogErrorCode.ServicePhotoForbidden]: fields(S.PermissionDenied),

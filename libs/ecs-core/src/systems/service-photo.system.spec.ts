@@ -8,6 +8,7 @@ import {
   PhotoConsentSource,
   PhotoOrigin,
   Role,
+  ServiceLifecycle,
   ServicePhotoLifecycle,
   ServicePhotoStatus,
   StoredObjectFacts,
@@ -43,6 +44,7 @@ import {
   FIXTURE_IDS,
   FIXTURE_NOW_UTC_MS,
   FIXTURE_SERVICE_PHOTO_ID,
+  FIXTURE_TODAY,
   fixtureHash,
   registeredUserFixture,
   seatFixture,
@@ -883,6 +885,26 @@ describe('ServicePhotoSystem.addPlan', () => {
         fixtureHash,
       ).ok,
     ).toBe(true);
+  });
+
+  it('refuses a draft or an upcoming service: a gallery photo waits for the first publication', () => {
+    for (const lifecycle of [
+      ServiceLifecycle.draft(),
+      ServiceLifecycle.upcoming(FIXTURE_TODAY),
+    ]) {
+      expect(
+        unwrapErr(
+          ServicePhotoSystem.addPlan(
+            facts({ service: { ...SERVICE, ...lifecycle } }),
+            CUT,
+            PHOTO_ID,
+            UPLOAD,
+            actOf(OWNER),
+            fixtureHash,
+          ),
+        ),
+      ).toEqual(CatalogError.serviceNotPublished(CUT));
+    }
   });
 });
 

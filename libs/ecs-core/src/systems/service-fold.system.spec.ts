@@ -5,7 +5,9 @@ import {
   AuditAction,
   type AuditContext,
   type ServiceFields,
+  ServiceLifecycle,
   ServiceSchedule,
+  ServiceStatus,
   SystemSource,
   WriteAction,
   WriteOp,
@@ -107,7 +109,62 @@ describe('ServiceFoldSystem', () => {
           ACT,
           fixtureHash,
         ),
-      ).toEqual({ foldedServiceIds: [], writes: [] });
+      ).toEqual({ foldedServiceIds: [], launchedServiceIds: [], writes: [] });
+    });
+
+    it('lists an upcoming service once every shop has reached its day: its launch day deleted, one row', () => {
+      const NEW = ServiceId.of('new');
+      const upcoming = serviceFixture({
+        id: NEW,
+        ...ServiceLifecycle.upcoming(MAR_1),
+      });
+      // A shop still on 28 February keeps it hidden everywhere.
+      expect(
+        ServiceFoldSystem.foldPlan(
+          [upcoming],
+          [MAR_1, FEB_28],
+          ACT,
+          fixtureHash,
+        ).writes,
+      ).toEqual([]);
+      const fold = ServiceFoldSystem.foldPlan(
+        [stored, upcoming, SCHEDULED],
+        [MAR_1, MAR_2],
+        ACT,
+        fixtureHash,
+      );
+      expect(fold.launchedServiceIds).toEqual([NEW]);
+      expect(fold.foldedServiceIds).toEqual([CUT]);
+      expect(
+        fold.writes.filter((write) => write.path[0] !== Collections.AuditLog),
+      ).toEqual([
+        WriteOp.transition(
+          [Collections.Services, NEW],
+          { serviceStatus: ServiceStatus.Active, writeOperationId: OP },
+          ['launchLocalDate'],
+        ),
+        WriteOp.update([Collections.Services, CUT], {
+          name: NEXT.name,
+          priceCents: NEXT.priceCents,
+          ...ServiceSchedule.none(),
+          writeOperationId: OP,
+        }),
+      ]);
+      expect(rowsOf(fold.writes)[0]).toMatchObject({
+        auditAction: AuditAction.CatalogServiceChanged,
+        resourceId: AuditResourceId.forService(NEW),
+        catalogFields: ['launchLocalDate', 'serviceStatus'],
+        actorSystemSource: SystemSource.ScheduledJob,
+      });
+      // A draft waits for a person: the fold never lists it.
+      expect(
+        ServiceFoldSystem.foldPlan(
+          [serviceFixture({ id: NEW, ...ServiceLifecycle.draft() })],
+          [MAR_2],
+          ACT,
+          fixtureHash,
+        ).writes,
+      ).toEqual([]);
     });
 
     it('a second run after the fold writes nothing', () => {

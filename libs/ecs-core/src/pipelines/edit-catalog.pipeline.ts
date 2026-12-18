@@ -48,8 +48,12 @@ import { TEAM_LOCATIONS, TEAM_SERVICES } from './team-caller.pipeline';
 /**
  * `editCatalog` — the shop's catalogue, edited in the app
  * (`docs/designs/catalogue-editor.md`): a category added, renamed, removed
- * or reordered; a service added, changed, archived or restored, or
- * reordered — ONE act per call, on `catalogEdit`.
+ * or reordered; a service added — published, as a draft, or from a launch
+ * day — changed, archived or restored, or reordered; a new service not
+ * published yet launched, sent back to a draft or thrown away, its own
+ * cover deleted after the commit
+ * (`docs/architecture/decisions/2026-12-18-a-new-service-before-it-is-published.md`)
+ * — ONE act per call, on `catalogEdit`.
  *
  * 1. **Who may**, on the VERIFIED token: a signed-in session
  *    (`CATALOG_EDIT_UNAUTHENTICATED`) holding a role that writes the

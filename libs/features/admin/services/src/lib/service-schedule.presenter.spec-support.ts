@@ -3,7 +3,7 @@ import type { ScheduleWords } from './service-schedule.presenter';
 
 /*
  * The schedule's words as the two i18n files say them
- * (`admin.services.schedule.*`), shared by the presenters' specs.
+ * (`admin.services.schedule.*`, `admin.services.launch.from`), shared by the presenters' specs.
  */
 
 /** The shop's today in these specs: 1 March is in its year. */
@@ -13,6 +13,7 @@ export const BG_WORDS: ScheduleWords = {
   from: (day) => `От ${day}`,
   changeFrom: (day) => `Промяна от ${day}`,
   draft: 'Чернова',
+  launchFrom: (day) => `Нова от ${day}`,
   name: (name) => `име „${name}“`,
   description: 'ново описание',
   category: (name) => `в „${name}“`,
@@ -28,6 +29,7 @@ export const EN_WORDS: ScheduleWords = {
   from: (day) => `From ${day}`,
   changeFrom: (day) => `Change from ${day}`,
   draft: 'Draft',
+  launchFrom: (day) => `New from ${day}`,
   name: (name) => `named “${name}”`,
   description: 'new description',
   category: (name) => `in “${name}”`,

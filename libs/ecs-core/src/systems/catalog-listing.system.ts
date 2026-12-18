@@ -1,8 +1,9 @@
-import type { BarberOffering } from '@core/components';
+import { type BarberOffering, ServiceStatus } from '@core/components';
 import type { BarberId } from '@core/primitives';
 
-/** What the listing reads of a service: who performs it. A whole `Service` passes. */
+/** What the listing reads of a service: where it is in its life, and who performs it. A whole `Service` passes. */
 export type ListableService = {
+  readonly serviceStatus: ServiceStatus;
   readonly offerings: readonly BarberOffering[];
 };
 
@@ -15,12 +16,16 @@ export type ListedBarber = {
  * CatalogListingSystem — the catalogue as the public sees it (team
  * onboarding D3): a service's prices, «от» figures, «anyone» spans and
  * performer lists count only barbers who are LISTED (the public barber
- * list), never a draft's or a staff-only barber's offering.
+ * list), never a draft's or a staff-only barber's offering — and only an
+ * `ACTIVE` service is listed at all: a draft, one upcoming from a launch
+ * day and an archived one never reach booking, whichever read brought them
+ * (`docs/architecture/decisions/2026-12-18-a-new-service-before-it-is-published.md`).
  */
 export const CatalogListingSystem = {
   /**
    * Every service as the public sees it, in the given order:
    *
+   * - a service that is not `ACTIVE` — dropped: nobody books it;
    * - a service that lists no performer is everyone's, at its own terms —
    *   kept as it is;
    * - a service whose performers are all listed — kept as it is (the same
@@ -45,6 +50,7 @@ export const CatalogListingSystem = {
     const out: S[] = [];
     for (let i = 0; i < services.length; i++) {
       const service = services[i] as S;
+      if (service.serviceStatus !== ServiceStatus.Active) continue;
       const offerings = service.offerings;
       if (offerings.length === 0) {
         out.push(service);

@@ -248,6 +248,8 @@
     "CATALOG_SERVICE_VARIANT_NOT_FOUND": "This variant is no longer part of the service. Close the sheet and try again.",
     "CATALOG_SERVICE_VARIANT_LIMIT": "This service already has the most variants it can have: {{maxCount}}.",
     "CATALOG_SERVICE_NOT_FOUND": "This service is no longer in the catalogue. Close the sheet and try again.",
+    "CATALOG_SERVICE_NOT_PUBLISHED": "This service isn't published yet. Publish it, then try again.",
+    "CATALOG_SERVICE_ALREADY_PUBLISHED": "This service is already published, and clients may have booked it. Archive it instead.",
     "CATALOG_SCHEDULE_NOT_AFTER_TODAY": "Schedule the change for a day after today. A change from today is saved with Save.",
     "CATALOG_CATEGORY_NOT_FOUND": "This category is no longer in the catalogue. Pick another one.",
     "CATALOG_CATEGORY_IN_USE": "This category still holds services, archived ones too. Move them to another category first.",
@@ -3321,6 +3323,24 @@
         "footer": "Visits on this day and after are booked at the new terms, including those booked today for then. Visits already booked keep their price.",
         "scope": "Variants are not scheduled: a change to them applies at once.",
         "scopeOwn": "The barbers who perform this service have their own price, and clients see theirs — it and the variants are not scheduled."
+      },
+      "launch": {
+        "more": "More",
+        "publish": "Publish",
+        "publishNow": "Publish now",
+        "from": "New from {{day}}",
+        "draftNote": "Only the team sees it. Clients see it once you publish it.",
+        "upcomingNote": "Until then only the team sees it. From that day clients see and book it.",
+        "cancel": "Cancel launch",
+        "title": "Schedule the launch",
+        "lede": "Clients see and book the service from the day you pick.",
+        "discardDraft": "Delete draft",
+        "discardService": "Delete service",
+        "discardFooter": "This service isn't published yet, so it is deleted rather than archived.",
+        "discardTitle": "Delete “{{name}}”?",
+        "discardMessage": "It goes with its variants and photo. This can't be undone.",
+        "discardConfirm": "Delete",
+        "discardKeep": "Cancel"
       },
       "order": {
         "start": "Arrange",

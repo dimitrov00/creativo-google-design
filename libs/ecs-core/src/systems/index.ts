@@ -35,6 +35,7 @@ export * from './service-gallery.system';
 export * from './service-photo.system';
 export * from './photo-consent.system';
 export * from './service-fields.system';
+export * from './service-launch.system';
 export * from './service-schedule.system';
 export * from './service-fold.system';
 export * from './catalog-listing.system';

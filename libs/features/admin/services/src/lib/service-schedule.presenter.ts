@@ -1,4 +1,8 @@
-import { ServiceSchedule } from '@core/components';
+import {
+  ServiceLifecycle,
+  ServiceSchedule,
+  ServiceStatus,
+} from '@core/components';
 import type { Service, ServiceCategory } from '@core/entities';
 import type { LocalDate, Locale } from '@core/primitives';
 import { ServiceFieldsSystem, type ServiceFieldName } from '@core/systems';
@@ -21,6 +25,8 @@ export type ScheduleWords = {
   readonly changeFrom: (day: string) => string;
   /** «Чернова» — the list's line. */
   readonly draft: string;
+  /** «Нова от 1 март» — a new service's launch day, on the list and the sheet. */
+  readonly launchFrom: (day: string) => string;
   /** «име „Фейд“» */
   readonly name: (name: string) => string;
   /** «ново описание» */
@@ -96,20 +102,30 @@ export function scheduledChangeVm(
 
 /**
  * A list row's quiet line: «Чернова», «Промяна от 1 март», both, or
- * `null` while the service has neither.
+ * `null` while the service has neither. A new service not published yet
+ * says so instead: «Чернова», or the day it launches — «Нова от 1 март».
  */
 export function pendingLine(
   service: Service,
   drafted: boolean,
   input: DayWording,
 ): string | null {
+  const launch = ServiceLifecycle.launchOf(service);
+  if (launch !== null) return launchLine(launch, input);
   const change = ServiceSchedule.changeOf(service);
   const parts: string[] = [];
-  if (drafted) parts.push(input.words.draft);
+  if (drafted || service.serviceStatus === ServiceStatus.Draft) {
+    parts.push(input.words.draft);
+  }
   if (change !== null) {
     parts.push(input.words.changeFrom(dayOf(change.fromLocalDate, input)));
   }
   return parts.length === 0 ? null : parts.join(' · ');
+}
+
+/** «Нова от 1 март» — the day a new service is listed from. */
+export function launchLine(day: LocalDate, input: DayWording): string {
+  return input.words.launchFrom(dayOf(day, input));
 }
 
 /** «1 март» · «1 март 2028 г.» — the year only outside the shop's today's. */
@@ -131,6 +147,7 @@ export function scheduleWordsOf(translate: Translate): ScheduleWords {
     from: (day) => translate(key('from'), { day }),
     changeFrom: (day) => translate(key('changeFrom'), { day }),
     draft: translate(key('draft')),
+    launchFrom: (day) => translate('admin.services.launch.from', { day }),
     name: (name) => translate(key('name'), { name }),
     description: translate(key('description')),
     category: (name) => translate(key('category'), { name }),

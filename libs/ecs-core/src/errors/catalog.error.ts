@@ -142,6 +142,22 @@ export const CatalogErrorCode = {
    * `null` with no shop to read a day from): what starts today is saved now.
    */
   ScheduleNotAfterToday: 'CATALOG_SCHEDULE_NOT_AFTER_TODAY',
+  /*
+   * A new service before it is published
+   * (`docs/architecture/decisions/2026-12-18-a-new-service-before-it-is-published.md`).
+   */
+  /**
+   * The act needs a published service — archived or restored, a draft of a
+   * change, a change scheduled, a gallery photo — and this one is still a
+   * draft or upcoming: its own fields are saved as they are.
+   */
+  ServiceNotPublished: 'CATALOG_SERVICE_NOT_PUBLISHED',
+  /**
+   * The act is for a service not published yet — launched, its launch
+   * called off, thrown away — and this one has been: clients may have
+   * booked it.
+   */
+  ServiceAlreadyPublished: 'CATALOG_SERVICE_ALREADY_PUBLISHED',
 } as const;
 export type CatalogErrorCode =
   (typeof CatalogErrorCode)[keyof typeof CatalogErrorCode];
@@ -205,7 +221,9 @@ export type CatalogError =
   | CatalogError.ServicePhotoVisitPhotoNotFound
   | CatalogError.ServicePhotoVisitMismatch
   | CatalogError.ServicePhotoNoClient
-  | CatalogError.ScheduleNotAfterToday;
+  | CatalogError.ScheduleNotAfterToday
+  | CatalogError.ServiceNotPublished
+  | CatalogError.ServiceAlreadyPublished;
 
 export const CatalogError = {
   idEmpty(idType: string): CatalogError.IdEmpty {
@@ -477,6 +495,14 @@ export const CatalogError = {
       shopLocalDate,
     };
   },
+  serviceNotPublished(serviceId: ServiceId): CatalogError.ServiceNotPublished {
+    return { errorCode: CatalogErrorCode.ServiceNotPublished, serviceId };
+  },
+  serviceAlreadyPublished(
+    serviceId: ServiceId,
+  ): CatalogError.ServiceAlreadyPublished {
+    return { errorCode: CatalogErrorCode.ServiceAlreadyPublished, serviceId };
+  },
 
   /** Narrows an error to one code — `CatalogError.is(e, CatalogErrorCode.IdEmpty)`. */
   is<C extends CatalogErrorCode>(
@@ -669,6 +695,14 @@ export namespace CatalogError {
     readonly errorCode: typeof CatalogErrorCode.ScheduleNotAfterToday;
     readonly fromLocalDate: LocalDate;
     readonly shopLocalDate: LocalDate | null;
+  };
+  export type ServiceNotPublished = {
+    readonly errorCode: typeof CatalogErrorCode.ServiceNotPublished;
+    readonly serviceId: ServiceId;
+  };
+  export type ServiceAlreadyPublished = {
+    readonly errorCode: typeof CatalogErrorCode.ServiceAlreadyPublished;
+    readonly serviceId: ServiceId;
   };
   /**
    * Every way a raw terms struct can fail its edge guard

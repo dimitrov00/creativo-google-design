@@ -34,7 +34,7 @@ and the callable all ask the same set.
 | `RENAME_CATEGORY`         | A category's name.                                                                                    |
 | `REMOVE_CATEGORY`         | Deletes an empty category. Refused while any service sits in it, an archived one included.            |
 | `ORDER_CATEGORIES`        | The categories' order.                                                                                |
-| `ADD_SERVICE`             | A new single service: name, description, category, price, duration, preparation, clean-up.            |
+| `ADD_SERVICE`             | A new single service: its words, category and terms; published now, as a draft, or later.             |
 | `CHANGE_SERVICE`          | The same fields of a stored service. Everything else on it (offerings, variants, cover) is untouched. |
 | `SET_SERVICE_STATUS`      | Archives a service (it leaves the booking page; its visits stay) or puts it back.                     |
 | `ORDER_SERVICES`          | One category's services in a new order.                                                               |
@@ -48,6 +48,9 @@ and the callable all ask the same set.
 | `DISCARD_SERVICE_DRAFT`   | Throws the draft away. Nothing to discard writes nothing.                                             |
 | `SCHEDULE_SERVICE_CHANGE` | Sets the service's own fields to take effect from a later shop day, replacing any change scheduled.   |
 | `CANCEL_SERVICE_CHANGE`   | Calls a scheduled change off before its day.                                                          |
+| `LAUNCH_SERVICE`          | A service not published yet, with its fields: published now, or from a later day.                     |
+| `CANCEL_SERVICE_LAUNCH`   | An upcoming service kept back again, as a draft.                                                      |
+| `DISCARD_SERVICE`         | Deletes a service not published yet. A published one is archived, never deleted.                      |
 
 ## Decisions
 
@@ -409,6 +412,33 @@ change scheduled says from when and what («От 1 март: 32,00 €»), with
 «Откажи промяната». The services list marks either quietly under the
 name («Чернова», «Промяна от 1 март»).
 
+### A new service before it is published (2026-12-18)
+
+#239's one stated limit, «a service not saved yet can't be drafted», is
+lifted by a lifecycle on the service document itself
+(`docs/architecture/decisions/2026-12-18-a-new-service-before-it-is-published.md`):
+`serviceStatus` gains `DRAFT` (kept back, only the catalogue staff read it)
+and `UPCOMING` with `launchLocalDate` (listed from that shop day). Both come
+only before a service's first publication; once `ACTIVE`, its changes are
+a draft of a change or a scheduled change, as above. Every client read
+already filters `serviceStatus == 'ACTIVE'`, the read rule keeps the two
+new tags from everyone but the catalogue staff, and `CatalogListingSystem`
+drops them again. The launch day follows the change's rule (after today on
+every shop), and the nightly fold lists an upcoming service once every
+shop has reached its day (`ServiceLaunchSystem.isDue`), with one
+`CATALOG_SERVICE_CHANGED` row by the job.
+
+**The screens.** On a new service the menu beside «Запази» keeps it as a
+draft or schedules its launch; the stacked sheet is titled «Насрочи
+пускането». A draft opens under a notice that only the team sees it, and
+its answer is «Публикувай». An upcoming service says «Нова от 1 март»
+with «Откажи пускането»; «Запази» keeps the day, and the menu publishes it
+now or moves the day. Neither has a gallery yet (a gallery photo is
+public), and neither is archived: «Изтрий черновата» / «Изтрий услугата»
+deletes it after a question (`DISCARD_SERVICE`, one
+`CATALOG_SERVICE_DISCARDED` row naming every field, its own cover removed
+after the commit). The list marks them «Чернова» and «Нова от 1 март».
+
 ## Refusals
 
 Each is worded as `errors.<code>` in both languages:
@@ -429,7 +459,9 @@ Each is worded as `errors.<code>` in both languages:
 | `CATALOG_CATEGORY_IN_USE`              | `failed-precondition` | A category still holds services.                                                     |
 | `CATALOG_SERVICE_COVER_MISSING`        | `failed-precondition` | The staged picture is not there (never uploaded, or already used).                   |
 | `CATALOG_SERVICE_COVER_INVALID`        | `invalid-argument`    | The picture is not a JPEG, PNG or WebP of at most 5 MB, or could not be measured.    |
-| `CATALOG_SCHEDULE_NOT_AFTER_TODAY`     | `invalid-argument`    | A change is scheduled for a day some shop has already reached.                       |
+| `CATALOG_SCHEDULE_NOT_AFTER_TODAY`     | `invalid-argument`    | A change or a launch is set for a day some shop has already reached.                 |
+| `CATALOG_SERVICE_NOT_PUBLISHED`        | `failed-precondition` | Archive, draft, scheduled change or gallery photo, on a service not published yet.   |
+| `CATALOG_SERVICE_ALREADY_PUBLISHED`    | `failed-precondition` | Launch, cancel a launch or delete, on a service clients may have booked.             |
 
 ## Where it lives
 
