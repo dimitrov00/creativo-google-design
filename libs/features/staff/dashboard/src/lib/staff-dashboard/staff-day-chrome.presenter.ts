@@ -1,4 +1,8 @@
-import { OfferingPriceSystem, ServiceScheduleSystem } from '@core/systems';
+import {
+  AddOnSystem,
+  OfferingPriceSystem,
+  ServiceScheduleSystem,
+} from '@core/systems';
 import type { LocalizedText, Money } from '@core/components';
 import type { Service, ShopLocation } from '@core/entities';
 import {
@@ -115,7 +119,9 @@ export interface ServiceOptionNames extends StaffCatalogNames {
  * their own currency, worded as the client's catalogue words them. On the
  * visit's day `localDate` (`ServiceScheduleSystem.asOf`): a change
  * scheduled from it on is what the server charges a seat added there;
- * `null` (no day yet) quotes the stored terms.
+ * `null` (no day yet) quotes the stored terms. Each option says whether it
+ * is an add-on and names the add-ons offered beside it
+ * (`AddOnSystem.offeredWith`, over the services listed here).
  */
 export function serviceOptionsOf(
   services: readonly {
@@ -127,6 +133,12 @@ export function serviceOptionsOf(
   localDate: LocalDate | null,
   names: ServiceOptionNames,
 ): readonly VisitEditorServiceOption[] {
+  // The stored services once: the add-on links are read off them.
+  const catalogue: Service[] = [];
+  for (const vm of services) {
+    const stored = names.findService(vm.id);
+    if (stored !== undefined) catalogue.push(stored);
+  }
   return services.flatMap((vm): VisitEditorServiceOption[] => {
     const stored = names.findService(vm.id);
     // The VM is the entity's own (`serviceVms` maps `services`); one the list
@@ -137,6 +149,11 @@ export function serviceOptionsOf(
         ? stored
         : ServiceScheduleSystem.asOf(stored, localDate);
     const name = names.text(vm.name);
+    // Which add-ons go beside it is `AddOnSystem`'s answer; the link is
+    // never drafted or scheduled, so the stored service holds it.
+    const addOnIds = AddOnSystem.offeredWith(stored, catalogue).map(
+      (addOn) => addOn.id,
+    );
     return OfferingPriceSystem.offersOf(service, barberId).map(
       ({ variant, terms }): VisitEditorServiceOption => {
         const priced = {
@@ -148,6 +165,8 @@ export function serviceOptionsOf(
             amountCents: terms.priceCents,
             currency: terms.currency,
           }),
+          upsellOnly: stored.upsellOnly,
+          addOnIds,
         };
         return variant === null
           ? {

@@ -16,6 +16,7 @@ import {
   VariantIcon,
   WriteAction,
   WriteOp,
+  ServiceAddOn,
 } from '@core/components';
 import {
   AuditResourceId,
@@ -107,6 +108,7 @@ const DRAFT: ServiceDraft = {
 /** A new service published at once — the sheet's «Запази». */
 const ADD_NOW = {
   catalogEdit: CatalogEdit.AddService,
+  ...ServiceAddOn.none(),
   serviceStatus: ServiceStatus.Active,
 } as const;
 
@@ -374,6 +376,7 @@ describe('CatalogEditSystem', () => {
           locationIds: [],
           conflictsWith: [],
           upsellOnly: false,
+          offeredWith: [],
           serviceStatus: ServiceStatus.Active,
           sortOrder: 3,
           compositionKind: CompositionKind.Single,
@@ -490,6 +493,7 @@ describe('CatalogEditSystem', () => {
       const writes = unwrapOk(
         plan({
           catalogEdit: CatalogEdit.ChangeService,
+          ...ServiceAddOn.none(),
           serviceId: FADE,
           ...CatalogEditSystem.draftOf(stored),
           priceCents: stored.priceCents + 500,
@@ -514,6 +518,7 @@ describe('CatalogEditSystem', () => {
         unwrapOk(
           plan({
             catalogEdit: CatalogEdit.ChangeService,
+            ...ServiceAddOn.none(),
             serviceId: CUT,
             ...CatalogEditSystem.draftOf(stored),
           }),
@@ -526,6 +531,7 @@ describe('CatalogEditSystem', () => {
         unwrapErr(
           plan({
             catalogEdit: CatalogEdit.ChangeService,
+            ...ServiceAddOn.none(),
             serviceId: ServiceId.of('gone'),
             ...DRAFT,
           }),
@@ -1199,6 +1205,7 @@ describe('CatalogEditSystem', () => {
           plan(
             {
               catalogEdit: CatalogEdit.ChangeService,
+              ...ServiceAddOn.none(),
               serviceId: CUT,
               ...CatalogEditSystem.draftOf(unperformed),
               currency: 'EUR',
@@ -1388,6 +1395,7 @@ describe('CatalogEditSystem', () => {
         plan(
           {
             catalogEdit: CatalogEdit.ChangeService,
+            ...ServiceAddOn.none(),
             serviceId: CUT,
             ...repriced,
           },
@@ -1639,6 +1647,7 @@ describe('CatalogEditSystem', () => {
           unwrapErr(
             plan({
               catalogEdit: CatalogEdit.AddService,
+              ...ServiceAddOn.none(),
               ...english,
               ...opening,
             }),
@@ -1653,6 +1662,7 @@ describe('CatalogEditSystem', () => {
           plan(
             {
               catalogEdit: CatalogEdit.LaunchService,
+              ...ServiceAddOn.none(),
               serviceId: DRAFTED,
               ...english,
               ...ServiceLifecycle.active(),
@@ -1668,6 +1678,7 @@ describe('CatalogEditSystem', () => {
         unwrapOk(
           plan({
             catalogEdit: CatalogEdit.AddService,
+            ...ServiceAddOn.none(),
             serviceStatus: ServiceStatus.Draft,
             ...DRAFT,
           }),
@@ -1679,6 +1690,7 @@ describe('CatalogEditSystem', () => {
       const writes = unwrapOk(
         plan({
           catalogEdit: CatalogEdit.AddService,
+          ...ServiceAddOn.none(),
           serviceStatus: ServiceStatus.Upcoming,
           launchLocalDate: TOMORROW,
           ...DRAFT,
@@ -1699,6 +1711,7 @@ describe('CatalogEditSystem', () => {
         unwrapErr(
           plan({
             catalogEdit: CatalogEdit.AddService,
+            ...ServiceAddOn.none(),
             serviceStatus: ServiceStatus.Upcoming,
             launchLocalDate: TODAY,
             ...DRAFT,
@@ -1715,6 +1728,7 @@ describe('CatalogEditSystem', () => {
           CatalogEditSystem.plan(
             {
               catalogEdit: CatalogEdit.AddService,
+              ...ServiceAddOn.none(),
               serviceStatus: ServiceStatus.Upcoming,
               launchLocalDate: TOMORROW,
               ...DRAFT,
@@ -1732,6 +1746,7 @@ describe('CatalogEditSystem', () => {
         plan(
           {
             catalogEdit: CatalogEdit.ChangeService,
+            ...ServiceAddOn.none(),
             serviceId: DRAFTED,
             ...repriced(drafted),
           },
@@ -1751,6 +1766,7 @@ describe('CatalogEditSystem', () => {
         plan(
           {
             catalogEdit: CatalogEdit.LaunchService,
+            ...ServiceAddOn.none(),
             serviceId: DRAFTED,
             serviceStatus: ServiceStatus.Active,
             ...repriced(drafted),
@@ -1782,6 +1798,7 @@ describe('CatalogEditSystem', () => {
         plan(
           {
             catalogEdit: CatalogEdit.LaunchService,
+            ...ServiceAddOn.none(),
             serviceId: COMING,
             serviceStatus: ServiceStatus.Active,
             ...CatalogEditSystem.draftOf(coming),
@@ -1809,6 +1826,7 @@ describe('CatalogEditSystem', () => {
             plan(
               {
                 catalogEdit: CatalogEdit.LaunchService,
+                ...ServiceAddOn.none(),
                 serviceId: DRAFTED,
                 serviceStatus: ServiceStatus.Upcoming,
                 launchLocalDate: NEXT_WEEK,
@@ -1835,6 +1853,7 @@ describe('CatalogEditSystem', () => {
             plan(
               {
                 catalogEdit: CatalogEdit.LaunchService,
+                ...ServiceAddOn.none(),
                 serviceId: COMING,
                 serviceStatus: ServiceStatus.Upcoming,
                 launchLocalDate: TOMORROW,
@@ -1857,6 +1876,7 @@ describe('CatalogEditSystem', () => {
           plan(
             {
               catalogEdit: CatalogEdit.LaunchService,
+              ...ServiceAddOn.none(),
               serviceId: COMING,
               serviceStatus: ServiceStatus.Upcoming,
               launchLocalDate: NEXT_WEEK,
@@ -1874,6 +1894,7 @@ describe('CatalogEditSystem', () => {
           plan(
             {
               catalogEdit: CatalogEdit.LaunchService,
+              ...ServiceAddOn.none(),
               serviceId: CUT,
               serviceStatus: ServiceStatus.Active,
               ...DRAFT,
@@ -1890,6 +1911,7 @@ describe('CatalogEditSystem', () => {
           plan(
             {
               catalogEdit: CatalogEdit.LaunchService,
+              ...ServiceAddOn.none(),
               serviceId: DRAFTED,
               serviceStatus: ServiceStatus.Upcoming,
               launchLocalDate: TODAY,
@@ -1910,6 +1932,7 @@ describe('CatalogEditSystem', () => {
           plan(
             {
               catalogEdit: CatalogEdit.LaunchService,
+              ...ServiceAddOn.none(),
               serviceId: DRAFTED,
               serviceStatus: ServiceStatus.Active,
               ...CatalogEditSystem.draftOf(drafted),
@@ -2046,6 +2069,7 @@ describe('CatalogEditSystem', () => {
       });
       const request = deepFreeze({
         catalogEdit: CatalogEdit.LaunchService,
+        ...ServiceAddOn.none(),
         serviceId: COMING,
         serviceStatus: ServiceStatus.Active,
         ...repriced(coming),
@@ -2054,6 +2078,204 @@ describe('CatalogEditSystem', () => {
       expect(CatalogEditSystem.plan(request, facts, ACT, fixtureHash)).toEqual(
         once,
       );
+    });
+  });
+
+  describe('add-ons', () => {
+    const POMADE = ServiceId.of('pomade');
+    const MASSAGE = ServiceId.of('massage');
+    /** A catalogue with one add-on offered with the cut by name. */
+    const withPomade: CatalogFacts = {
+      ...FACTS,
+      services: [
+        ...SERVICES,
+        serviceFixture({
+          id: POMADE,
+          categoryId: HAIR,
+          sortOrder: 3,
+          ...ServiceAddOn.with([CUT]),
+        }),
+      ],
+    };
+    const change = (
+      serviceId: ServiceId,
+      addOn: ServiceAddOn,
+      facts: CatalogFacts = withPomade,
+    ) => {
+      const stored = facts.services.find(
+        (service) => service.id === serviceId,
+      ) as Service;
+      return plan(
+        {
+          catalogEdit: CatalogEdit.ChangeService,
+          serviceId,
+          ...CatalogEditSystem.draftOf(stored),
+          ...addOn,
+        },
+        facts,
+      );
+    };
+
+    it('adds a service as an add-on offered with the services named', () => {
+      const writes = unwrapOk(
+        plan({ ...ADD_NOW, ...DRAFT, ...ServiceAddOn.with([CUT, FADE]) }),
+      );
+      expect(documentsOf(writes)[0]).toMatchObject({
+        body: { upsellOnly: true, offeredWith: [CUT, FADE] },
+      });
+    });
+
+    it('adds an add-on offered with every service as an empty list', () => {
+      const writes = unwrapOk(
+        plan({ ...ADD_NOW, ...DRAFT, ...ServiceAddOn.withEvery() }),
+      );
+      expect(documentsOf(writes)[0]).toMatchObject({
+        body: { upsellOnly: true, offeredWith: [] },
+      });
+    });
+
+    it('stores no list on a service sold on its own, whatever was sent', () => {
+      const writes = unwrapOk(
+        plan({
+          ...ADD_NOW,
+          ...DRAFT,
+          upsellOnly: false,
+          offeredWith: [CUT],
+        }),
+      );
+      expect(documentsOf(writes)[0]).toMatchObject({
+        body: { upsellOnly: false, offeredWith: [] },
+      });
+    });
+
+    it('turns a service into an add-on, writing both fields and naming them in its row', () => {
+      const writes = unwrapOk(change(TRIM, ServiceAddOn.with([CUT])));
+      expect(documentsOf(writes)).toEqual([
+        WriteOp.update([Collections.Services, TRIM], {
+          offeredWith: [CUT],
+          upsellOnly: true,
+          writeOperationId: OP,
+        }),
+      ]);
+      expect(rowsOf(writes).map((row) => row.catalogFields)).toEqual([
+        ['offeredWith', 'upsellOnly'],
+      ]);
+    });
+
+    it('writes only the list when the services it is offered with change', () => {
+      const writes = unwrapOk(change(POMADE, ServiceAddOn.with([FADE, CUT])));
+      expect(documentsOf(writes)).toEqual([
+        WriteOp.update([Collections.Services, POMADE], {
+          offeredWith: [FADE, CUT],
+          writeOperationId: OP,
+        }),
+      ]);
+    });
+
+    it('writes nothing when the same services come back in another order', () => {
+      const facts: CatalogFacts = {
+        ...withPomade,
+        services: withPomade.services.map((service) =>
+          service.id === POMADE
+            ? { ...service, ...ServiceAddOn.with([CUT, FADE]) }
+            : service,
+        ),
+      };
+      expect(
+        unwrapOk(change(POMADE, ServiceAddOn.with([FADE, CUT]), facts)),
+      ).toEqual([]);
+    });
+
+    it('refuses an add-on offered with itself', () => {
+      expect(unwrapErr(change(POMADE, ServiceAddOn.with([POMADE])))).toEqual({
+        errorCode: CatalogErrorCode.AddOnOfItself,
+        serviceId: POMADE,
+      });
+    });
+
+    it('refuses an add-on offered with a service that is not stored', () => {
+      expect(
+        unwrapErr(change(POMADE, ServiceAddOn.with([ServiceId.of('gone')]))),
+      ).toEqual({
+        errorCode: CatalogErrorCode.AddOnServiceNotFound,
+        serviceId: 'gone',
+      });
+    });
+
+    it('refuses an add-on offered with another add-on', () => {
+      expect(
+        unwrapErr(
+          plan(
+            { ...ADD_NOW, ...DRAFT, ...ServiceAddOn.with([CUT, POMADE]) },
+            withPomade,
+          ),
+        ),
+      ).toEqual({
+        errorCode: CatalogErrorCode.AddOnOfAddOn,
+        serviceId: POMADE,
+      });
+    });
+
+    it('refuses a service named twice', () => {
+      expect(unwrapErr(change(POMADE, ServiceAddOn.with([CUT, CUT])))).toEqual({
+        errorCode: CatalogErrorCode.EditInvalidInput,
+        field: 'offeredWith',
+      });
+    });
+
+    it('refuses to make an add-on of a service another add-on is offered with', () => {
+      expect(unwrapErr(change(CUT, ServiceAddOn.withEvery()))).toEqual({
+        errorCode: CatalogErrorCode.AddOnHasAddOns,
+        serviceId: CUT,
+        addOnServiceId: POMADE,
+      });
+    });
+
+    it('lets a service become an add-on beside one offered with every service', () => {
+      const facts: CatalogFacts = {
+        ...FACTS,
+        services: [
+          ...SERVICES,
+          serviceFixture({
+            id: MASSAGE,
+            sortOrder: 3,
+            ...ServiceAddOn.withEvery(),
+          }),
+        ],
+      };
+      expect(change(TRIM, ServiceAddOn.withEvery(), facts).ok).toBe(true);
+    });
+
+    it('launches a draft as an add-on, the link in the same write', () => {
+      const drafted = serviceFixture({
+        id: ServiceId.of('drafted'),
+        categoryId: HAIR,
+        sortOrder: 3,
+        ...ServiceLifecycle.draft(),
+      });
+      const facts: CatalogFacts = {
+        ...FACTS,
+        services: [...SERVICES, drafted],
+      };
+      const writes = unwrapOk(
+        plan(
+          {
+            catalogEdit: CatalogEdit.LaunchService,
+            serviceId: drafted.id,
+            ...CatalogEditSystem.draftOf(drafted),
+            ...ServiceAddOn.with([CUT]),
+            ...ServiceLifecycle.active(),
+          },
+          facts,
+        ),
+      );
+      expect(documentsOf(writes)[0]).toMatchObject({
+        fields: {
+          offeredWith: [CUT],
+          upsellOnly: true,
+          serviceStatus: ServiceStatus.Active,
+        },
+      });
     });
   });
 

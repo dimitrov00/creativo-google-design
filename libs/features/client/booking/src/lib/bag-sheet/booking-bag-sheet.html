@@ -136,7 +136,11 @@
             class="bag-line"
             [attr.data-testid]="'booking-bag-line-' + line.key"
           >
-            <span class="bag-line__grid">
+            <!-- An add-on with no variant to choose has no third band. -->
+            <span
+              class="bag-line__grid"
+              [class.bag-line__grid--bare]="line.addOn && !line.variant"
+            >
               <!--
                   The service's own photo, as a THUMBNAIL — a square that
                   crops well, not a full-height strip. Run to the row's height
@@ -165,7 +169,21 @@
 
               <!-- The name IS the way back into the full sheet — a real
                      <button> stripped to label ink, because a control-shaped
-                     name inside a row would read as a fourth control. -->
+                     name inside a row would read as a fourth control. An
+                     add-on's is its name only: it is never booked from that
+                     sheet. -->
+              @if (line.addOn) {
+              <span
+                uiText
+                uiFont="body"
+                uiWeight="semibold"
+                uiLineLimit="2"
+                class="bag-line__title"
+                [attr.data-testid]="'booking-bag-name-' + line.key"
+              >
+                {{ line.name }}
+              </span>
+              } @else {
               <button
                 type="button"
                 class="bag-line__name"
@@ -180,6 +198,7 @@
                   {{ line.name }}
                 </span>
               </button>
+              }
 
               <!-- Destructive ink, like every other way this flow offers to
                      remove something: the service sheet's remove button and
@@ -246,6 +265,7 @@
                   at the large tier carrying a 36pt portrait simply does not
                   share a phone row with another one.
                 -->
+              @if (!line.addOn || line.variant) {
               <ui-stack
                 uiSpacing="compact"
                 uiAlignment="leading"
@@ -261,6 +281,9 @@
                       }"
                 />
                 }
+                <!-- An add-on's barber is the service's it follows: the
+                     pull-down on that line moves both. -->
+                @if (!line.addOn) {
                 <ng-container
                   [ngTemplateOutlet]="pulldown"
                   [ngTemplateOutletContext]="{
@@ -269,7 +292,9 @@
                       seat: group.seat,
                     }"
                 />
+                }
               </ui-stack>
+              }
             </span>
           </li>
           }

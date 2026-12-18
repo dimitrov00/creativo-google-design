@@ -29,7 +29,9 @@ import {
   type ShopNow,
 } from '@core/components';
 import {
+  type AvailabilityAssignment,
   BookingCartSystem,
+  CartAddOnSystem,
   type CartLocatedOption,
   type DayQuery,
   MoveSystem,
@@ -344,6 +346,28 @@ export class BookingTimeSheet {
   );
 
   /**
+   * The picked arrangement's seats as the party reads them — each person's
+   * services, without the add-ons riding on them
+   * (`CartAddOnSystem.addOnLineIds`): an add-on follows its service in the
+   * same chair, so it says nothing about who sits when.
+   */
+  private readonly partySeats = computed<readonly AvailabilityAssignment[]>(
+    () => {
+      const option = this.selectedOption();
+      const cart = this.store.cart();
+      if (!option || !cart) return [];
+      const addOns = CartAddOnSystem.addOnLineIds(
+        cart,
+        this.catalog.services(),
+      );
+      if (addOns.length === 0) return option.option.assignments;
+      return option.option.assignments.filter(
+        (assignment) => !addOns.includes(assignment.lineId),
+      );
+    },
+  );
+
+  /**
    * Who serves whom, and when — rendered only for a party, since one person
    * being served by one barber at the time they just tapped explains itself.
    */
@@ -367,7 +391,7 @@ export class BookingTimeSheet {
         this.identity.displayName(),
         this.transloco.translate('booking.party.you'),
       );
-      return option.option.assignments.map((assignment) => {
+      return this.partySeats().map((assignment) => {
         const seatKey = seatByLineId.get(assignment.lineId);
         return {
           barberName: this.barberName(assignment.barberId),
@@ -394,9 +418,7 @@ export class BookingTimeSheet {
   protected readonly arrangementKind = computed(
     () =>
       SEAT_ARRANGEMENT_WORDS[
-        BookingCartSystem.arrangementOf(
-          this.selectedOption()?.option.assignments ?? [],
-        )
+        BookingCartSystem.arrangementOf(this.partySeats())
       ],
   );
 

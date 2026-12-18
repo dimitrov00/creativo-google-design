@@ -196,7 +196,7 @@
     </p>
     } @else {
     <ui-grid [uiColumns]="2" uiSpacing="compact" data-testid="booking-catalog">
-      @for (service of catalog.serviceVms(); track service.id) {
+      @for (service of gridServices(); track service.id) {
       <cr-service-card
         [uiServiceId]="service.id"
         [uiName]="content.text(service.name)"

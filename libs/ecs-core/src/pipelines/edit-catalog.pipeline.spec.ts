@@ -9,6 +9,7 @@ import {
   ServiceLifecycle,
   ServiceStatus,
   StoredObjectFacts,
+  ServiceAddOn,
   VariantIcon,
 } from '@core/components';
 import {
@@ -280,6 +281,7 @@ describe('editCatalog', () => {
           call(
             {
               catalogEdit: CatalogEdit.ChangeService,
+              ...ServiceAddOn.none(),
               serviceId: CUT,
               ...repriced,
             },
@@ -368,6 +370,7 @@ describe('editCatalog', () => {
         await run(
           call({
             catalogEdit: CatalogEdit.AddService,
+            ...ServiceAddOn.none(),
             serviceStatus: ServiceStatus.Draft,
             ...draft,
           }),
@@ -385,6 +388,7 @@ describe('editCatalog', () => {
           call(
             {
               catalogEdit: CatalogEdit.LaunchService,
+              ...ServiceAddOn.none(),
               serviceId: ADDED,
               serviceStatus: ServiceStatus.Upcoming,
               launchLocalDate: LAUNCH,
@@ -404,6 +408,7 @@ describe('editCatalog', () => {
           call(
             {
               catalogEdit: CatalogEdit.LaunchService,
+              ...ServiceAddOn.none(),
               serviceId: ADDED,
               serviceStatus: ServiceStatus.Active,
               ...draft,
@@ -443,6 +448,7 @@ describe('editCatalog', () => {
           await run(
             call({
               catalogEdit: CatalogEdit.AddService,
+              ...ServiceAddOn.none(),
               serviceStatus: ServiceStatus.Upcoming,
               launchLocalDate: FIXTURE_TODAY,
               ...draft,

@@ -58,6 +58,7 @@ describe('BookingFlowStep', () => {
     expect(Object.values(BookingFlowStep)).toEqual([
       'LOCATION',
       'SERVICES',
+      'ADD_ONS',
       'SCHEDULE',
       'REVIEW',
       'CONFIRMED',
@@ -81,10 +82,11 @@ describe('BookingFlowState', () => {
     expect(BookingFlowState.SPINE).toEqual([
       'LOCATION',
       'SERVICES',
+      'ADD_ONS',
       'SCHEDULE',
       'REVIEW',
     ]);
-    expect(BookingFlowState.spineIndex(BookingFlowStep.Schedule)).toBe(2);
+    expect(BookingFlowState.spineIndex(BookingFlowStep.Schedule)).toBe(3);
     expect(BookingFlowState.spineIndex(BookingFlowStep.Confirmed)).toBe(-1);
     const party = Party.anonymous();
     expect(BookingFlowState.isTerminal(BookingFlowState.initial(party))).toBe(

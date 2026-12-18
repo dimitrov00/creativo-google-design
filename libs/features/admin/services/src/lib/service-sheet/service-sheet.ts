@@ -21,6 +21,7 @@ import {
   CatalogEdit,
   type CatalogCall,
   LocalizedText,
+  ServiceAddOn,
   type ServiceDraft,
   ServiceLifecycle,
   ServiceStatus,
@@ -35,13 +36,19 @@ import {
   Currency,
   type Result,
   type ServiceCategoryId,
+  type ServiceId,
 } from '@core/primitives';
-import { CatalogPricingSystem } from '@core/systems';
+import {
+  AddOnSystem,
+  CatalogPricingSystem,
+  CatalogSystem,
+} from '@core/systems';
 import {
   DEFAULT_LOCALE,
   intlLocaleOf,
   loadedLanguage,
   localeFor,
+  pluralForm,
   translateCodedError,
   wordServerRefusal,
 } from '@creativo/infrastructure/i18n';
@@ -51,12 +58,15 @@ import {
   UiMediaCard,
   UiModalSheet,
   UiSheetLeading,
+  UiSwitch,
 } from '@creativo/ui/controls';
 import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {
   UiAlert,
   type UiAlertAction,
+  type UiCheckOption,
+  UiCheckList,
   UiListGroup,
   UiListRow,
   UiMenu,
@@ -66,6 +76,7 @@ import {
   UiSectionFooter,
   UiSectionHeader,
   UiSheetActionBar,
+  UiSheetHeadline,
 } from '@creativo/ui/patterns';
 import {
   UiForegroundStyleDirective,
@@ -153,7 +164,17 @@ const NEW_TERMS = {
  * with one, a menu offers another or none (the profile photo's grammar).
  * Under the card, a stored service's gallery («Галерия»,
  * `ServiceGallery`): the photos clients see under it, each act saved at
- * once. Nothing is judged here: the
+ * once.
+ *
+ * AN ADD-ON (`docs/designs/catalogue-editor.md` «Add-ons») — styling,
+ * a face massage — is a service with «Само като добавка» on: never booked
+ * on its own, only beside a service it is offered with, from the same
+ * barber, right after it. Its «Предлага се с» row pushes a page of every
+ * service sold on its own, headed by «Всички услуги» (all of them, those
+ * added later too — stored as none named). The link is written only by
+ * «Запази»: booking offers add-ons before a day is picked, so it is never
+ * drafted or scheduled, and while it differs from the stored one the two
+ * ways to save for later wait. Nothing is judged here: the
  * callable's `CatalogEditSystem` refuses what it refuses, and the sheet
  * words the refusal (`errors.<errorCode>`).
  */
@@ -166,6 +187,7 @@ const NEW_TERMS = {
     TranslocoDirective,
     UiAlert,
     UiButton,
+    UiCheckList,
     UiChoiceMenu,
     UiControlSizeDirective,
     UiForegroundStyleDirective,
@@ -183,6 +205,8 @@ const NEW_TERMS = {
     UiSectionFooter,
     UiSectionHeader,
     UiSheetActionBar,
+    UiSheetHeadline,
+    UiSwitch,
     UiRadiusDirective,
     UiStack,
     UiTextDirective,
@@ -347,6 +371,7 @@ export class ServiceSheet {
   protected readonly depth = computed(
     () =>
       (this.translating() ? 1 : 0) +
+      (this.offering() ? 1 : 0) +
       (this.variantOpen() === null ? 0 : 1) +
       (this.variantPage()?.translating() ? 1 : 0),
   );
@@ -355,6 +380,9 @@ export class ServiceSheet {
     const variant = this.variantPage();
     if (this.translating() || variant?.translating()) {
       return this.translate('admin.services.translation.title');
+    }
+    if (this.offering()) {
+      return this.translate('admin.services.addOn.offeredWith');
     }
     if (this.variantOpen() !== null) {
       return variant?.heading() ?? this.translate('admin.services.variant.new');
@@ -459,6 +487,68 @@ export class ServiceSheet {
     })),
   );
 
+  // ── The add-on: written now, by «Запази», never drafted or scheduled ──
+  protected readonly upsellOnly = linkedSignal(
+    (): boolean => this.service()?.upsellOnly ?? false,
+  );
+  protected readonly offeredWith = linkedSignal(
+    (): readonly ServiceId[] => this.service()?.offeredWith ?? [],
+  );
+  /** The add-on as «Запази» sends it: a service's own is none. */
+  protected readonly addOn = computed((): ServiceAddOn =>
+    this.upsellOnly()
+      ? ServiceAddOn.with(this.offeredWith())
+      : ServiceAddOn.none(),
+  );
+  /**
+   * The add-on differs from the stored one on a published service: the
+   * ways to save for later wait, for they keep only its own fields.
+   */
+  protected readonly addOnUnsaved = computed(() => {
+    const stored = this.service();
+    return (
+      stored !== null &&
+      this.published() &&
+      !ServiceAddOn.equals(this.addOn(), stored)
+    );
+  });
+  /** The services it may be offered with — the «Предлага се с» page's
+   *  rows, in the order the Services page lists them. */
+  private readonly mains = computed(() =>
+    AddOnSystem.mainServices(
+      this.service()?.id ?? null,
+      CatalogSystem.byCategory(
+        this.categories(),
+        this.store.services(),
+      ).flatMap((group) => group.services),
+    ),
+  );
+  protected readonly mainOptions = computed((): readonly UiCheckOption[] =>
+    this.mains().map((main) => ({
+      id: main.id,
+      label: main.name[this.pageLocale()],
+      testId: `services-offering-${main.id}`,
+    })),
+  );
+  /** «Всички услуги», or how many it is offered with. */
+  protected readonly offeredWithValue = computed((): string => {
+    const named = this.offeredWith();
+    if (AddOnSystem.withEveryMain(named, this.mains())) {
+      return this.translate('admin.services.addOn.every');
+    }
+    return this.translate(
+      `admin.services.addOn.count.${pluralForm(named.length, this.figureLang())}`,
+      { count: named.length },
+    );
+  });
+  /** The «Предлага се с» page is up, in place of the form. */
+  protected readonly offering = signal(false);
+  /** What is ticked on the page, until its ✓ hands it to the form. */
+  protected readonly offeringTicks = signal<readonly string[]>([]);
+  /** The ✓ was pressed with nothing ticked: the list says so in red. */
+  protected readonly offeringOwed = signal(false);
+  private offeringReturnTop = 0;
+
   constructor() {
     // The category the stacked sheet added: picked as soon as it is listed.
     effect(() => {
@@ -481,6 +571,7 @@ export class ServiceSheet {
     const variant = this.variantPage();
     if (variant?.translating()) variant.closeTranslations();
     else if (this.variantOpen() !== null) this.popVariant();
+    else if (this.offering()) this.popOffering();
     else this.text()?.closeTranslations();
   }
 
@@ -496,6 +587,75 @@ export class ServiceSheet {
         if (scroller !== null) scroller.scrollTop = 0;
         this.host.nativeElement
           .querySelector<HTMLElement>('#services-variant-page')
+          ?.focus({ preventScroll: true });
+      },
+      { injector: this.injector },
+    );
+  }
+
+  /** «Само като добавка» — on, offered with every service until the page
+   *  narrows it; off, offered with none. */
+  protected turnAddOn(on: boolean): void {
+    this.upsellOnly.set(on);
+    this.offeredWith.set([]);
+  }
+
+  /** «Предлага се с» — its page, pushed in the form's place, every
+   *  service ticked while it is offered with all of them. */
+  protected pushOffering(): void {
+    if (this.busy() || this.depth() > 0) return;
+    const named = this.offeredWith();
+    this.offeringTicks.set(
+      named.length === 0 ? this.mains().map((main) => main.id) : named,
+    );
+    this.offeringOwed.set(false);
+    this.offeringReturnTop = this.scroller()?.scrollTop ?? 0;
+    this.offering.set(true);
+    afterNextRender(
+      () => {
+        const scroller = this.scroller();
+        if (scroller !== null) scroller.scrollTop = 0;
+        this.host.nativeElement
+          .querySelector<HTMLElement>('#services-offering-page')
+          ?.focus({ preventScroll: true });
+      },
+      { injector: this.injector },
+    );
+  }
+
+  protected tickOffering(ids: readonly string[]): void {
+    this.offeringTicks.set(ids);
+    if (ids.length > 0) this.offeringOwed.set(false);
+  }
+
+  /** The page's ✓: what is ticked becomes the form's — all of it stored as
+   *  none named, so a service added later is offered it too. */
+  protected applyOffering(): void {
+    const mains = this.mains();
+    const ticked = mains
+      .filter((main) => this.offeringTicks().includes(main.id))
+      .map((main) => main.id);
+    if (ticked.length === 0) {
+      this.offeringOwed.set(true);
+      return;
+    }
+    this.offeredWith.set(
+      AddOnSystem.withEveryMain(ticked, mains) ? [] : ticked,
+    );
+    this.popOffering();
+  }
+
+  /** Back to the form where it was left, the focus on «Предлага се с». */
+  protected popOffering(): void {
+    this.offering.set(false);
+    afterNextRender(
+      () => {
+        const scroller = this.scroller();
+        if (scroller !== null) scroller.scrollTop = this.offeringReturnTop;
+        this.host.nativeElement
+          .querySelector<HTMLElement>(
+            '[data-testid="services-service-offered-with"]',
+          )
           ?.focus({ preventScroll: true });
       },
       { injector: this.injector },
@@ -608,6 +768,7 @@ export class ServiceSheet {
       await this.send({
         catalogEdit: CatalogEdit.AddService,
         ...draft,
+        ...this.addOn(),
         ...ServiceLifecycle.active(),
       });
       return;
@@ -620,6 +781,7 @@ export class ServiceSheet {
       catalogEdit: CatalogEdit.ChangeService,
       serviceId: service.id,
       ...draft,
+      ...this.addOn(),
     });
   }
 
@@ -630,6 +792,7 @@ export class ServiceSheet {
    */
   protected async saveDraft(): Promise<void> {
     this.laterMenu.set(false);
+    if (this.addOnUnsaved()) return;
     const service = this.service();
     const draft = this.fields();
     if (draft === null) return;
@@ -637,6 +800,7 @@ export class ServiceSheet {
       await this.send({
         catalogEdit: CatalogEdit.AddService,
         ...draft,
+        ...this.addOn(),
         ...ServiceLifecycle.draft(),
       });
       return;
@@ -647,6 +811,7 @@ export class ServiceSheet {
             catalogEdit: CatalogEdit.ChangeService,
             serviceId: service.id,
             ...draft,
+            ...this.addOn(),
           }
         : {
             catalogEdit: CatalogEdit.SaveServiceDraft,
@@ -666,6 +831,7 @@ export class ServiceSheet {
       catalogEdit: CatalogEdit.LaunchService,
       serviceId: service.id,
       ...draft,
+      ...this.addOn(),
       ...ServiceLifecycle.active(),
     });
   }
@@ -673,7 +839,7 @@ export class ServiceSheet {
   /** «Насрочи…» — the stacked sheet asks from which day: a change's, or a launch's. */
   protected openSchedule(): void {
     this.laterMenu.set(false);
-    if (this.busy()) return;
+    if (this.busy() || this.addOnUnsaved()) return;
     const draft = this.fields();
     if (draft !== null) this.scheduling.set(draft);
   }

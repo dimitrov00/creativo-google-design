@@ -18,6 +18,7 @@ import {
   ServiceStatus,
   type GeoPoint,
   CompositionKind,
+  type ServiceAddOn,
   type ServiceComposition,
   type ServicePhotoLifecycle,
   ServicePhotoStatus,
@@ -188,7 +189,7 @@ export const waitingIsNotPublished: unknown =
       servicePhoto.publishedAtUtcMs
     : null;
 
-/* ── Service = Meta & ServiceLifecycle & ServiceTerms & ServiceComposition & ServiceCover & ServiceSchedule & WriteProvenance ── */
+/* ── Service = Meta & ServiceAddOn & ServiceLifecycle & ServiceTerms & ServiceComposition & ServiceCover & ServiceSchedule & WriteProvenance ── */
 
 export const serviceNotNever: IsNever<Service> = false;
 export const serviceFlat: EveryVariantFlat<Service> = true;
@@ -214,6 +215,15 @@ export const serviceDisjoint: [
   Disjoint<ServiceCover, ServiceSchedule>,
   Disjoint<ServiceSchedule, WriteProvenance>,
 ] = [true, true, true, true, true, true, true, true, true, true, true, true];
+export const serviceAddOnDisjoint: [
+  Disjoint<ServiceMeta, ServiceAddOn>,
+  Disjoint<ServiceAddOn, ServiceLifecycle>,
+  Disjoint<ServiceAddOn, ServiceTerms>,
+  Disjoint<ServiceAddOn, ServiceComposition>,
+  Disjoint<ServiceAddOn, ServiceCover>,
+  Disjoint<ServiceAddOn, ServiceSchedule>,
+  Disjoint<ServiceAddOn, WriteProvenance>,
+] = [true, true, true, true, true, true, true];
 
 declare const service: Service;
 // The terms sit at the root — no `baseTerms` wrapper is left (Law 6.1).

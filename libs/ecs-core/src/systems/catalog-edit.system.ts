@@ -6,6 +6,7 @@ import {
   type CatalogCall,
   CatalogEdit,
   LocalizedText,
+  ServiceAddOn,
   ServiceComposition,
   type ServiceDraft,
   type ServiceFields,
@@ -83,6 +84,10 @@ import { ServiceScheduleSystem } from './service-schedule.system';
  *   acts refuse a published service (`CATALOG_SERVICE_ALREADY_PUBLISHED`);
  *   archiving, a draft of a change and a scheduled change refuse an
  *   unpublished one (`CATALOG_SERVICE_NOT_PUBLISHED`).
+ * - **An add-on** («Add-ons», {@link CatalogEditSystem.addOnOf}) is saved
+ *   with the act that writes the service now — `ADD_SERVICE`,
+ *   `CHANGE_SERVICE`, `LAUNCH_SERVICE` — never in a draft or a scheduled
+ *   change: booking asks for add-ons before a day is picked.
  */
 
 /** What every act decides on: the whole stored catalogue, whatever its status. */
@@ -422,6 +427,8 @@ function addService(
   if (findService(facts.services, id.value) !== null) return Result.ok([]);
   const fields = CatalogEditSystem.serviceFields(request, facts.categories);
   if (!fields.ok) return fields;
+  const addOn = CatalogEditSystem.addOnOf(request, id.value, facts.services);
+  if (!addOn.ok) return addOn;
   const lifecycle = openingOf(request, act);
   if (!lifecycle.ok) return lifecycle;
   const body = {
@@ -430,7 +437,7 @@ function addService(
     offerings: [],
     locationIds: [],
     conflictsWith: [],
-    upsellOnly: false,
+    ...addOn.value,
     ...lifecycle.value,
     sortOrder: nextPlace(facts.services),
     ...ServiceComposition.single(),
@@ -541,6 +548,29 @@ function draftRemoval(draft: ServiceDraftRecord): {
   };
 }
 
+/** The add-on fields `next` changes on `stored`, ascending — `[]` when none. */
+function addOnChangedOf(
+  stored: ServiceAddOn,
+  next: ServiceAddOn,
+): readonly (typeof ServiceAddOn.FIELDS)[number][] {
+  const changed: (typeof ServiceAddOn.FIELDS)[number][] = [];
+  if (!ServiceAddOn.sameServices(stored.offeredWith, next.offeredWith)) {
+    changed.push('offeredWith');
+  }
+  if (stored.upsellOnly !== next.upsellOnly) changed.push('upsellOnly');
+  return changed;
+}
+
+/** The named add-on fields' values — a root-field update (Law 5). */
+function addOnValuesOf(
+  addOn: ServiceAddOn,
+  names: readonly (typeof ServiceAddOn.FIELDS)[number][],
+): { readonly [field: string]: unknown } {
+  const values: { [field: string]: unknown } = {};
+  for (const name of names) values[name] = addOn[name];
+  return values;
+}
+
 function changeService(
   request: CatalogCall.ChangeService,
   facts: CatalogFacts,
@@ -553,20 +583,24 @@ function changeService(
   }
   const fields = ownFieldsOf(service, request, facts.categories);
   if (!fields.ok) return fields;
+  const addOn = CatalogEditSystem.addOnOf(request, service.id, facts.services);
+  if (!addOn.ok) return addOn;
   const changed = ServiceFieldsSystem.changedOf(service, fields.value);
+  const addOnChanged = addOnChangedOf(service, addOn.value);
   const writes: WriteOp[] = [];
   const rows: ActRow[] = [];
-  if (changed.length > 0) {
+  if (changed.length > 0 || addOnChanged.length > 0) {
     writes.push(
       WriteOp.update([Collections.Services, service.id], {
         ...ServiceFieldsSystem.valuesOf(fields.value, changed),
+        ...addOnValuesOf(addOn.value, addOnChanged),
         ...WriteProvenance.of(act.operationId),
       }),
     );
     rows.push({
       action: AuditAction.CatalogServiceChanged,
       resourceId: AuditResourceId.forService(service.id),
-      fields: changed,
+      fields: [...changed, ...addOnChanged].sort(),
     });
   }
   // Saved now, the sheet's fields published its draft — the sheet opens
@@ -1128,14 +1162,22 @@ function unpublishedOf(
 function lifecycleWrites(
   service: Service,
   fields: ServiceFields | null,
+  addOn: ServiceAddOn | null,
   next: ServiceLifecycle,
   act: CatalogAct,
   hash: (input: string) => string,
 ): readonly WriteOp[] {
   const changed =
     fields === null ? [] : ServiceFieldsSystem.changedOf(service, fields);
+  const addOnChanged = addOn === null ? [] : addOnChangedOf(service, addOn);
   const move = ServiceLaunchSystem.moveOf(service, next);
-  if (changed.length === 0 && move.fields.length === 0) return [];
+  if (
+    changed.length === 0 &&
+    addOnChanged.length === 0 &&
+    move.fields.length === 0
+  ) {
+    return [];
+  }
   return withRows(
     [
       WriteOp.transition(
@@ -1144,6 +1186,7 @@ function lifecycleWrites(
           ...(fields === null
             ? {}
             : ServiceFieldsSystem.valuesOf(fields, changed)),
+          ...(addOn === null ? {} : addOnValuesOf(addOn, addOnChanged)),
           ...move.values,
           ...WriteProvenance.of(act.operationId),
         },
@@ -1154,7 +1197,7 @@ function lifecycleWrites(
       {
         action: AuditAction.CatalogServiceChanged,
         resourceId: AuditResourceId.forService(service.id),
-        fields: [...changed, ...move.fields].sort(),
+        fields: [...changed, ...addOnChanged, ...move.fields].sort(),
       },
     ],
     act,
@@ -1178,10 +1221,23 @@ function launchService(
   if (!service.ok) return service;
   const fields = ownFieldsOf(service.value, request, facts.categories);
   if (!fields.ok) return fields;
+  const addOn = CatalogEditSystem.addOnOf(
+    request,
+    service.value.id,
+    facts.services,
+  );
+  if (!addOn.ok) return addOn;
   const next = openingOf(request, act);
   if (!next.ok) return next;
   return Result.ok(
-    lifecycleWrites(service.value, fields.value, next.value, act, hash),
+    lifecycleWrites(
+      service.value,
+      fields.value,
+      addOn.value,
+      next.value,
+      act,
+      hash,
+    ),
   );
 }
 
@@ -1195,7 +1251,14 @@ function cancelServiceLaunch(
   if (!service.ok) return service;
   // A draft already — a replay, or called off meanwhile: nothing to write.
   return Result.ok(
-    lifecycleWrites(service.value, null, ServiceLifecycle.draft(), act, hash),
+    lifecycleWrites(
+      service.value,
+      null,
+      null,
+      ServiceLifecycle.draft(),
+      act,
+      hash,
+    ),
   );
 }
 
@@ -1274,6 +1337,53 @@ export const CatalogEditSystem = {
       description: description.value,
       categoryId: draft.categoryId,
     });
+  },
+
+  /**
+   * Whether `serviceId` is an add-on, and beside which services, as a
+   * request asks it — through every guard, the first refusal named. A
+   * service sold on its own offers with nothing (its list is stored empty,
+   * whatever was sent). An add-on is offered with services sold on their
+   * own: never itself (`CATALOG_ADD_ON_OF_ITSELF`), never a service the
+   * catalogue does not hold (`CATALOG_ADD_ON_SERVICE_NOT_FOUND`), never
+   * another add-on (`CATALOG_ADD_ON_OF_ADD_ON`), none twice
+   * (`CATALOG_EDIT_INVALID_INPUT`, `offeredWith`); an empty list is every
+   * one of them. And a service another add-on is offered with by name does
+   * not become one (`CATALOG_ADD_ON_HAS_ADD_ONS`): it would be an add-on's
+   * add-on. A service of any state may be named — a draft's link waits
+   * for its launch, an archived one's for its return.
+   */
+  addOnOf(
+    request: ServiceAddOn,
+    serviceId: ServiceId,
+    services: readonly Service[],
+  ): Result<ServiceAddOn, CatalogEditError> {
+    if (!request.upsellOnly) return Result.ok(ServiceAddOn.none());
+    for (const other of services) {
+      if (
+        other.id !== serviceId &&
+        other.upsellOnly &&
+        other.offeredWith.includes(serviceId)
+      ) {
+        return Result.err(CatalogError.addOnHasAddOns(serviceId, other.id));
+      }
+    }
+    const named: ServiceId[] = [];
+    for (const id of request.offeredWith) {
+      if (named.includes(id)) {
+        return Result.err(CatalogError.editInvalidInput('offeredWith'));
+      }
+      if (id === serviceId) {
+        return Result.err(CatalogError.addOnOfItself(serviceId));
+      }
+      const target = findService(services, id);
+      if (target === null) {
+        return Result.err(CatalogError.addOnServiceNotFound(id));
+      }
+      if (target.upsellOnly) return Result.err(CatalogError.addOnOfAddOn(id));
+      named.push(id);
+    }
+    return Result.ok(ServiceAddOn.with(named));
   },
 
   /**

@@ -182,6 +182,7 @@ class TestTranslationLoader implements TranslocoLoader {
       'staff.visit.servicesAddOne': 'Добави',
       'staff.visit.servicesApply': 'Приложи',
       'staff.visit.servicesAddCount': 'Добави {{count}} услуги',
+      'staff.visit.addOnsFor': 'Добавки към „{{service}}“',
       'staff.visit.removeServiceNamed': 'Премахни услугата: {{name}}',
       'staff.visit.addClient': 'Добави клиент',
       'staff.visit.addNote': 'Добави бележка',
@@ -1832,6 +1833,169 @@ describe('StaffVisitEditor', () => {
       click(host, 'staff-visit-add-service');
       expect(query(host)?.value).toBe('');
       expect(rows(host)).toBe(CATALOGUE.length);
+    });
+
+    /*
+     * ADD-ONS (2026-12-18): a pomade sold only beside a cut, a face massage
+     * only beside a beard (`AddOnSystem.offeredWith`, carried on each
+     * option); a wash offers none. The visit holds a cut in Иван's chair
+     * and a beard in Нико's.
+     */
+    describe('a seat’s add-ons', () => {
+      const POMADE = ServiceId.of('pomade');
+      const MASSAGE = ServiceId.of('massage');
+      const WITH_ADD_ONS: readonly VisitEditorServiceOption[] = [
+        ...CATALOGUE.map((option) =>
+          option.serviceId === ServiceId.of('cut')
+            ? { ...option, addOnIds: [POMADE] }
+            : option.serviceId === ServiceId.of('beard')
+              ? { ...option, addOnIds: [MASSAGE] }
+              : { ...option, addOnIds: [] },
+        ),
+        {
+          id: 'pomade',
+          serviceId: POMADE,
+          variantId: null,
+          label: 'Стилизиране с помада',
+          minutes: mins(5),
+          priceLabel: '5,00 €',
+          priceCents: cents(500),
+          currency: Currency.EUR,
+          upsellOnly: true,
+          addOnIds: [],
+        },
+        {
+          id: 'massage',
+          serviceId: MASSAGE,
+          variantId: null,
+          label: 'Масаж на лицето',
+          minutes: mins(10),
+          priceLabel: '7,00 €',
+          priceCents: cents(700),
+          currency: Currency.EUR,
+          upsellOnly: true,
+          addOnIds: [],
+        },
+      ];
+      const withAddOns = (vm: VisitEditorVm = visit()) => {
+        const host = render(vm);
+        fixture.componentRef.setInput('uiServices', WITH_ADD_ONS);
+        fixture.detectChanges();
+        return host;
+      };
+      const legsOfCommit = (host: HTMLElement) => {
+        const commits: VisitEditorCommit[] = [];
+        fixture.componentInstance.committed.subscribe((commit) =>
+          commits.push(commit),
+        );
+        click(host, 'staff-visit-save');
+        return commits[0]?.legs ?? [];
+      };
+
+      it('offers the add-ons of each seat’s service above the catalogue, timed and priced, and never twice', () => {
+        const host = withAddOns();
+        click(host, 'staff-visit-add-service');
+        const cut = find(host, 'staff-visit-add-ons-seat-cut');
+        const beard = find(host, 'staff-visit-add-ons-seat-beard');
+        expect(text(host, 'staff-visit-add-ons-seat-cut')).toContain(
+          'Добавки към „Подстригване“',
+        );
+        expect(
+          cut?.querySelector('[data-testid="staff-visit-add-on-pomade"]')
+            ?.textContent,
+        ).toContain('5 мин · 5,00 €');
+        expect(
+          beard?.querySelector('[data-testid="staff-visit-add-on-massage"]'),
+        ).not.toBeNull();
+        // The runs head the page, the catalogue under its own heading —
+        // and an add-on a run offers is not offered again below it.
+        const list = find(host, 'staff-visit-service-list');
+        expect(cut).not.toBeNull();
+        expect(
+          list === null
+            ? 0
+            : (cut?.compareDocumentPosition(list) ?? 0) &
+                Node.DOCUMENT_POSITION_FOLLOWING,
+        ).toBeTruthy();
+        expect(text(host, 'staff-visit-service-list-title')).toBe('Услуги');
+        expect(find(host, 'staff-visit-service-pomade')).toBeNull();
+        expect(find(host, 'staff-visit-service-massage')).toBeNull();
+        expect(rows(host)).toBe(CATALOGUE.length);
+      });
+
+      it('offers none for a service that has none', () => {
+        const host = withAddOns(
+          visit({
+            legs: [
+              {
+                seatId: SeatId.of('seat-wash'),
+                serviceId: ServiceId.of('wash'),
+                variantId: null,
+                serviceLabel: 'Измиване',
+                durationMinutes: mins(10),
+                priceCents: cents(500),
+                currency: Currency.EUR,
+                priceLabel: '5,00 €',
+                barberId: BarberId.of('ivan'),
+                barberName: 'Иван',
+                barberTone: 0,
+                overridden: false,
+              },
+            ],
+          }),
+        );
+        click(host, 'staff-visit-add-service');
+        expect(
+          host.querySelector('[data-testid^="staff-visit-add-ons-"]'),
+        ).toBeNull();
+        expect(find(host, 'staff-visit-service-list-title')).toBeNull();
+        // Nothing to place one beside: the add-ons stay in the catalogue,
+        // as every service does for the staff.
+        expect(find(host, 'staff-visit-service-pomade')).not.toBeNull();
+      });
+
+      it('seats a picked add-on right after its service, in that service’s chair', () => {
+        const host = withAddOns();
+        click(host, 'staff-visit-add-service');
+        click(host, 'staff-visit-add-on-massage');
+        click(host, 'staff-visit-add-on-pomade');
+        expect(
+          find(host, 'staff-visit-add-on-massage')?.hasAttribute(
+            'data-checked',
+          ),
+        ).toBe(true);
+        expect(applyName(host)).toBe('Добави 2 услуги');
+        click(host, 'staff-visit-service-apply');
+        const legs = legsOfCommit(host);
+        expect(
+          legs.map((leg) => [String(leg.serviceId), String(leg.barberId)]),
+        ).toEqual([
+          ['cut', 'ivan'],
+          ['pomade', 'ivan'],
+          ['beard', 'niko'],
+          ['massage', 'niko'],
+        ]);
+        expect(new Set(legs.map((leg) => leg.clientId)).size).toBe(1);
+      });
+
+      it('seats an add-on ticked with its service in one go right after it', () => {
+        const host = withAddOns(visit({ legs: [] }));
+        click(host, 'staff-visit-add-service');
+        click(host, 'staff-visit-service-pomade');
+        click(host, 'staff-visit-service-wash');
+        click(host, 'staff-visit-service-cut:short');
+        click(host, 'staff-visit-service-apply');
+        expect(
+          legsOfCommit(host).map((leg) => [
+            String(leg.serviceId),
+            String(leg.barberId),
+          ]),
+        ).toEqual([
+          ['wash', 'ivan'],
+          ['cut', 'ivan'],
+          ['pomade', 'ivan'],
+        ]);
+      });
     });
   });
 

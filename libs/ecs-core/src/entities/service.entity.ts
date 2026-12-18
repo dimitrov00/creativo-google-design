@@ -1,6 +1,7 @@
 import type {
   BarberOffering,
   LocalizedText,
+  ServiceAddOn,
   ServiceComposition,
   ServiceLifecycle,
   ServiceSchedule,
@@ -27,7 +28,8 @@ import {
  * on the matrix shares the service's `currency`
  * (`BarberOffering.mixedCurrency`). Empty `locationIds` means every
  * location; `conflictsWith` names services that cannot be booked beside this
- * one.
+ * one. Whether it is an add-on, and beside which services, is the
+ * `ServiceAddOn` slice.
  */
 export type ServiceMeta = {
   readonly id: ServiceId;
@@ -38,8 +40,6 @@ export type ServiceMeta = {
   readonly offerings: readonly BarberOffering[];
   readonly locationIds: readonly LocationId[];
   readonly conflictsWith: readonly ServiceId[];
-  /** Offered only as an add-on to another service, never on its own. */
-  readonly upsellOnly: boolean;
   readonly sortOrder: number;
 };
 
@@ -78,6 +78,7 @@ export type ServiceCover = {
  * (`docs/architecture/decisions/2026-12-18-a-new-service-before-it-is-published.md`).
  */
 export type Service = ServiceMeta &
+  ServiceAddOn &
   ServiceLifecycle &
   ServiceTerms &
   ServiceComposition &

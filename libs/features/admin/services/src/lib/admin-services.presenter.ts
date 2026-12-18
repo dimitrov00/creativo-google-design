@@ -18,6 +18,8 @@ export type ServiceRowWording = DayWording & {
   readonly lang: string;
   /** «от» / «from», before a price some barber charges more than. */
   readonly fromLabel: string;
+  /** «Добавка» / «Add-on» — first on the quiet line of a service sold only beside another. */
+  readonly addOnLabel: string;
   /** Every private draft: a drafted service's row says so. */
   readonly drafts: readonly ServiceDraftRecord[];
 };
@@ -34,8 +36,9 @@ export type ServicesPageInput = ServiceRowWording & {
  * line (`formatServiceMeta`), so the editor never quotes a price the
  * booking page does not. Those are each barber's own offering terms; the
  * service's terms show only while nobody performs it
- * (`CatalogPricingSystem`). Under the name, quietly, what is still to come:
- * a private draft, a change scheduled from a day (`pendingLine`). The
+ * (`CatalogPricingSystem`). Under the name, quietly, that it is an add-on
+ * («Add-ons»), then what is still to come: a private draft, a change
+ * scheduled from a day (`pendingLine`). The
  * grouping and the order arrive decided; this only words them.
  */
 export function servicesPageVm(
@@ -75,10 +78,19 @@ function serviceRowVm(
       fromLabel: input.fromLabel,
       spread,
     }),
-    pending: pendingLine(
-      service,
-      input.drafts.some((draft) => draft.id === service.id),
-      input,
+    pending: quietLine(
+      service.upsellOnly ? input.addOnLabel : null,
+      pendingLine(
+        service,
+        input.drafts.some((draft) => draft.id === service.id),
+        input,
+      ),
     ),
   };
+}
+
+/** The parts of a row's quiet line that are there, «·» between — `null` when none is. */
+function quietLine(...parts: readonly (string | null)[]): string | null {
+  const said = parts.filter((part): part is string => part !== null);
+  return said.length === 0 ? null : said.join(' · ');
 }

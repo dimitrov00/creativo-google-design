@@ -17,6 +17,7 @@ describe('the booking flow’s lowercase words', () => {
     expect(BOOKING_STEP_WORDS).toEqual({
       LOCATION: 'location',
       SERVICES: 'services',
+      ADD_ONS: 'add-ons',
       SCHEDULE: 'schedule',
       REVIEW: 'review',
       CONFIRMED: 'confirmed',

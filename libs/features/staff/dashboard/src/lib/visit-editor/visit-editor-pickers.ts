@@ -29,11 +29,13 @@ import {
   searchGlyphOf,
 } from './visit-client-row.presenter';
 import {
+  addOnRunVm,
   serviceApplyVm,
   serviceCoverTilesOf,
   servicePeopleVm,
   serviceRowVm,
 } from './visit-editor.presenter';
+import { addOnRunsOf, withAddOnAfter } from './add-on-runs';
 import {
   pickDiffOf,
   picksOf,
@@ -140,10 +142,41 @@ export function createVisitEditorPickers(deps: VisitEditorPickersDeps) {
 
   const serviceOptions = computed(() => deps.uiServices());
 
+  /*
+   * THE ADD-ONS OF THE PERSON'S SEATS, above the catalogue: each seat's
+   * run of the add-ons its service offers (`AddOnSystem`, via the options),
+   * an add-on once, beside the first seat it goes with. Read off the visit's
+   * seats, never the page's ticks, so a tick never moves the cards under
+   * the thumb; a service ticked here shows its add-ons once it is added.
+   */
+  const addOnRuns = computed(() =>
+    addOnRunsOf(deps.draft().legs, servicePerson(), serviceOptions()),
+  );
+
+  const addOnRunRows = computed(() => {
+    const [q, w, picks] = [deps.query(), deps.words(), currentPicks()];
+    return addOnRuns()
+      .map((run) => ({
+        ...run,
+        options: run.options.filter((option) =>
+          TextMatchSystem.matches(option.label, q),
+        ),
+      }))
+      .filter((run) => run.options.length > 0)
+      .map((run) => addOnRunVm(run, picks, w));
+  });
+
+  /** The catalogue below the runs: every service but the add-ons a run already offers. */
   const serviceRows = computed(() => {
     const [q, w] = [deps.query(), deps.words()];
+    const inRuns = new Set(
+      addOnRuns().flatMap((run) => run.options.map((option) => option.id)),
+    );
     return serviceOptions()
-      .filter((service) => TextMatchSystem.matches(service.label, q))
+      .filter(
+        (service) =>
+          !inRuns.has(service.id) && TextMatchSystem.matches(service.label, q),
+      )
       .map((option) => serviceRowVm(option, q, w));
   });
 
@@ -186,6 +219,49 @@ export function createVisitEditorPickers(deps: VisitEditorPickersDeps) {
         ],
       };
     });
+  }
+
+  /**
+   * An ADD-ON's seat, for the person, with the barber of the seat whose run
+   * offers it and RIGHT AFTER that seat (`withAddOnAfter`); one no seat of
+   * theirs offers is seated last, as any service.
+   */
+  function addAddOnLeg(
+    option: VisitEditorServiceOption,
+    forClientId: DraftPersonKey,
+  ): void {
+    const run = addOnRunsOf(
+      deps.draft().legs,
+      forClientId,
+      serviceOptions(),
+    ).find((entry) =>
+      entry.options.some((offered) => offered.id === option.id),
+    );
+    if (run === undefined) {
+      addServiceLeg(option, forClientId);
+      return;
+    }
+    const { anchor } = run;
+    deps.draft.update((draft) => ({
+      ...draft,
+      durationOverride: null,
+      legs: withAddOnAfter(draft.legs, anchor.seatId, run.main.addOnIds ?? [], {
+        seatId: mintSeatId(option),
+        serviceId: option.serviceId,
+        variantId: option.variantId,
+        serviceLabel: option.serviceLabel ?? option.label,
+        durationMinutes: option.minutes,
+        priceCents: option.priceCents,
+        currency: option.currency,
+        priceLabel: option.priceLabel,
+        typedPriceCents: null,
+        barberId: anchor.barberId,
+        barberName: anchor.barberName,
+        barberTone: anchor.barberTone,
+        overridden: false,
+        clientId: forClientId,
+      }),
+    }));
   }
 
   function countService(option: VisitEditorServiceOption, count: number): void {
@@ -252,11 +328,20 @@ export function createVisitEditorPickers(deps: VisitEditorPickersDeps) {
         legs: withoutPicks(draft.legs, person, diff.remove),
         durationOverride: null,
       }));
-      for (const [id, count] of diff.add) {
+      const added = [...diff.add].flatMap(([id, count]) => {
         const option = options.get(id);
-        for (let seat = 0; option && seat < count; seat += 1) {
+        return option === undefined
+          ? []
+          : Array.from({ length: count }, () => option);
+      });
+      // The services first, then their add-ons — so an add-on ticked with
+      // its service in one go still lands right after it.
+      for (const option of added) {
+        if (!option.upsellOnly)
           addServiceLeg(option, DraftPersonKey.of(person));
-        }
+      }
+      for (const option of added) {
+        if (option.upsellOnly) addAddOnLeg(option, DraftPersonKey.of(person));
       }
     }
     const forSomeone = deps.page()?.subjectId != null;
@@ -440,12 +525,13 @@ export function createVisitEditorPickers(deps: VisitEditorPickersDeps) {
   const enterPending = signal(false);
 
   function focusFirstResult(event: Event | null): void {
+    // The service page's first card is a run's add-on when one heads it.
     const list =
       deps.page()?.editorPage === EditorPage.Service
-        ? 'staff-visit-service-list'
-        : 'staff-visit-client-results';
+        ? '[data-testid="staff-visit-page"] cr-service-cover-grid'
+        : '[data-testid="staff-visit-client-results"]';
     const first = deps.host.nativeElement.querySelector<HTMLElement>(
-      `[data-testid="${list}"] [role="checkbox"]`,
+      `${list} [role="checkbox"]`,
     );
     if (first === null) return;
     event?.preventDefault();
@@ -606,8 +692,8 @@ export function createVisitEditorPickers(deps: VisitEditorPickersDeps) {
     serviceOptions,
     serviceRows,
     serviceGrids,
+    addOnRunRows,
     pickService,
-    countService,
     serviceApply,
     applyServices,
     openServicePage,

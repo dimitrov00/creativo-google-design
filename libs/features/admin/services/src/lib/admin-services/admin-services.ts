@@ -203,6 +203,7 @@ export class AdminServices {
     // Read once the language is loaded (`lang` waits for it), so the
     // word is never the key.
     fromLabel: this.transloco.translate('landing.services.from'),
+    addOnLabel: this.transloco.translate('admin.services.addOn.row'),
     words: scheduleWordsOf((key, params) =>
       this.transloco.translate(key, params),
     ),

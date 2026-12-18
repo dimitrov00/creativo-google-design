@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { BarberId, LocalDate, ServiceVariantId } from '@core/primitives';
-import { ServiceSchedule } from '@core/components';
+import {
+  BarberId,
+  LocalDate,
+  ServiceId,
+  ServiceVariantId,
+} from '@core/primitives';
+import { ServiceAddOn, ServiceSchedule } from '@core/components';
 import {
   cents,
   FIXTURE_TIME_ZONE,
@@ -283,6 +288,38 @@ describe('the sheets’ catalogue options', () => {
       })[0]?.priceCents;
     expect(quoted(localDate('2027-02-28'))).toBe(stored.priceCents);
     expect(quoted(localDate('2027-03-01'))).toBe(4200);
+  });
+
+  it('names the add-ons offered beside each service, and none beside an add-on', () => {
+    const fade = serviceFixture({ id: ServiceId.of('fade') });
+    const wash = serviceFixture({ id: ServiceId.of('wash') });
+    const pomade = serviceFixture({
+      id: ServiceId.of('pomade'),
+      ...ServiceAddOn.with([fade.id]),
+    });
+    const massage = serviceFixture({
+      id: ServiceId.of('massage'),
+      ...ServiceAddOn.withEvery(),
+    });
+    const optionsOf = (catalogue: readonly (typeof fade)[]) =>
+      new Map(
+        serviceOptionsOf(catalogue, IVAN, null, {
+          ...names,
+          findService: (id) => catalogue.find((service) => service.id === id),
+        }).map((option) => [option.id, option] as const),
+      );
+    const options = optionsOf([fade, wash, pomade, massage]);
+    expect(options.get('fade')).toMatchObject({
+      upsellOnly: false,
+      addOnIds: [pomade.id, massage.id],
+    });
+    expect(options.get('wash')?.addOnIds).toEqual([massage.id]);
+    expect(options.get('pomade')).toMatchObject({
+      upsellOnly: true,
+      addOnIds: [],
+    });
+    // A service no add-on goes with offers none.
+    expect(optionsOf([fade, wash, pomade]).get('wash')?.addOnIds).toEqual([]);
   });
 
   it('offers nothing for a service the list no longer holds', () => {
