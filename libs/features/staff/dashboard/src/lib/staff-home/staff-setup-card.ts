@@ -2,7 +2,9 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  Injector,
   ViewEncapsulation,
+  afterNextRender,
   computed,
   inject,
   linkedSignal,
@@ -109,6 +111,9 @@ function nextTabbable(host: HTMLElement): HTMLElement | null {
  * row): the card stands in the page's flow above the schedule, so its
  * arrival and its leaving move the schedule — the rows open and close on
  * `grid-template-rows` while the card fades with them (`staff-setup-card.css`).
+ * Plain CSS: the arrival plays as the card is inserted, and the ✕ marks the
+ * card leaving and removes it once that fold has run — not Angular's
+ * `animate.leave`, whose runtime would ride the chunk every route loads.
  * The notice never animates itself; its consumer runs the motion. Focus on
  * the ✕ moves on to the next control after the card.
  */
@@ -119,8 +124,7 @@ function nextTabbable(host: HTMLElement): HTMLElement | null {
     @if (card(); as card) {
       <div
         class="staff-setup-card"
-        animate.enter="staff-setup-card--entering"
-        animate.leave="staff-setup-card--leaving"
+        [class.staff-setup-card--leaving]="leaving()"
       >
         <div class="staff-setup-card__fold">
           <ui-notice
@@ -158,6 +162,7 @@ export class StaffSetupCard {
   private readonly transloco = inject(TranslocoService);
   private readonly router = inject(Router);
   private readonly clock = inject(CLOCK_PORTS);
+  private readonly injector = inject(Injector);
   private readonly host =
     inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
@@ -168,6 +173,8 @@ export class StaffSetupCard {
   private readonly snoozedAtUtcMs = linkedSignal(() =>
     snoozedHere(this.session.userId()),
   );
+  /** The ✕ was pressed: the card folds away, then goes. */
+  protected readonly leaving = signal(false);
 
   protected readonly card = computed<SetupCardVm | null>(() => {
     this.copyTable();
@@ -205,15 +212,48 @@ export class StaffSetupCard {
     void this.router.navigate(['/staff/profile']);
   }
 
-  /** The ✕: away for a week on this device, and focus moves on. */
+  /**
+   * The ✕: away for a week on this device, focus moves on, and the card
+   * folds away before it goes.
+   */
   protected dismiss(): void {
+    if (this.leaving()) return;
     const at = this.clock.nowUtcMs();
     rememberSnoozed(this.session.userId(), at);
     const focused = this.host.ownerDocument.activeElement;
     if (focused instanceof HTMLElement && this.host.contains(focused)) {
       nextTabbable(this.host)?.focus();
     }
-    this.nowUtcMs.set(at);
-    this.snoozedAtUtcMs.set(at);
+    this.leaving.set(true);
+    afterNextRender(
+      { read: () => this.goAfterFold(at) },
+      {
+        injector: this.injector,
+      },
+    );
+  }
+
+  /**
+   * Removes the card once its leaving fold has run: at once where nothing
+   * animates (no Web Animations, as in a test's DOM), and also when the
+   * fold is cancelled.
+   */
+  private goAfterFold(at: UtcEpochMs): void {
+    const go = (): void => {
+      this.leaving.set(false);
+      this.nowUtcMs.set(at);
+      this.snoozedAtUtcMs.set(at);
+    };
+    const folds =
+      this.host
+        .querySelector<HTMLElement>('.staff-setup-card')
+        ?.getAnimations?.() ?? [];
+    if (folds.length === 0) {
+      go();
+      return;
+    }
+    void Promise.all(
+      folds.map((fold) => fold.finished.catch(() => undefined)),
+    ).then(go);
   }
 }
