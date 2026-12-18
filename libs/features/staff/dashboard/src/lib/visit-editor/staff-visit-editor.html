@@ -484,7 +484,7 @@
         {{ t('staff.visit.addService') }}
       </h2>
     </ui-sheet-headline>
-    @if (serviceRows().length === 0) {
+    @if (serviceRows().length === 0 && addOnRuns().length === 0) {
     <!-- NOTHING MATCHED: the client search's own quiet figure — the
          glyph over one line — never a bare footnote at a row's inset. -->
     <figure
@@ -497,16 +497,51 @@
       </figcaption>
     </figure>
     } @else {
+    <!-- A SEAT'S ADD-ONS FIRST (2026-12-18): for each service the person
+         already has on the visit, the add-ons the catalogue offers with it
+         (`AddOnSystem`), under «Добавки към „Фейд“» — the same cover cards,
+         each timed and priced under its name, as an add-on is chosen by
+         what it adds. A tick rides the dock's ✓ with the rest, and the
+         add-on is seated right after its service, in its barber's chair.
+         Read off the visit, never the ticks: ticking never moves a card. -->
+    @for (run of addOnRuns(); track run.id) {
+    <ui-stack
+      uiSpacing="tight"
+      [attr.data-testid]="'staff-visit-add-ons-' + run.id"
+    >
+      <ui-section-header>
+        <h3 uiTitle [id]="'staff-visit-add-ons-title-' + run.id">
+          {{ run.title }}
+        </h3>
+      </ui-section-header>
+      <cr-service-cover-grid
+        role="group"
+        [attr.aria-labelledby]="'staff-visit-add-ons-title-' + run.id"
+        [uiGrids]="run.grids"
+        (uiPicked)="pickService($event.option)"
+      />
+    </ui-stack>
+    } @if (serviceRows().length > 0) {
     <!-- The shared picker grid (`cr-service-cover-grid`), the search
-         sheet's and the rhythm rule's too. -->
-    <cr-service-cover-grid
-      role="group"
-      [attr.aria-label]="t('staff.visit.addService')"
-      data-testid="staff-visit-service-list"
-      [uiGrids]="serviceGrids()"
-      (uiPicked)="pickService($event.option)"
-    />
-    } } @case (EditorPage.Discount) {
+         sheet's and the rhythm rule's too — headed «Услуги» only under a
+         run of add-ons, so the two read apart. -->
+    <ui-stack uiSpacing="tight">
+      @if (addOnRuns().length > 0) {
+      <ui-section-header>
+        <h3 uiTitle data-testid="staff-visit-service-list-title">
+          {{ t('staff.visit.services') }}
+        </h3>
+      </ui-section-header>
+      }
+      <cr-service-cover-grid
+        role="group"
+        [attr.aria-label]="t('staff.visit.addService')"
+        data-testid="staff-visit-service-list"
+        [uiGrids]="serviceGrids()"
+        (uiPicked)="pickService($event.option)"
+      />
+    </ui-stack>
+    } } } @case (EditorPage.Discount) {
     <!-- THE DISCOUNT PAGE (owner, 2026-09-17: "adding a discount → push
          sheet / page; the bottom toolbar for applying goes to the main
          sheet; applied discounts live in the push sheet"; then: "it

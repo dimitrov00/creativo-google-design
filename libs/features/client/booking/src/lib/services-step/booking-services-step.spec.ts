@@ -73,6 +73,8 @@ function service(props: {
   performers?: readonly { id: string; minor: number; minutes: number }[];
   /** A cover at this Storage path. None by default. */
   cover?: string;
+  /** An ADD-ON, offered beside these services; sold on its own by default. */
+  addOnOf?: readonly string[];
 }): Service {
   return serviceFixture({
     ...(props.cover === undefined
@@ -104,6 +106,12 @@ function service(props: {
     ...(props.includes
       ? ServiceComposition.bundle(props.includes.map((id) => ServiceId.of(id)))
       : ServiceComposition.single()),
+    ...(props.addOnOf === undefined
+      ? {}
+      : {
+          upsellOnly: true,
+          offeredWith: props.addOnOf.map((id) => ServiceId.of(id)),
+        }),
     sortOrder: 0,
   });
 }
@@ -1335,6 +1343,221 @@ describe('BookingServicesStep', () => {
           ?.hasAttribute('data-selected'),
       ).toBe(true);
     });
+  });
+});
+
+describe('BookingAddOnsStep — the extras after the services', () => {
+  /** Pomade, an add-on offered beside the fade only: Ivan, 8,00 € for 10 minutes. */
+  const WITH_ADD_ON = [
+    ...CATALOG,
+    service({
+      id: 'pomade',
+      addOnOf: ['fade'],
+      performers: [{ id: 'ivan', minor: 800, minutes: 10 }],
+    }),
+  ];
+
+  beforeEach(() => {
+    sessionStorage.clear();
+    TestBed.resetTestingModule();
+  });
+
+  const storeOf = (fixture: ComponentFixture<ClientBooking>) =>
+    fixture.debugElement.injector.get(BookingFlowStore);
+
+  const text = (fixture: ComponentFixture<ClientBooking>, testId: string) =>
+    host(fixture)
+      .querySelector(`[data-testid="${testId}"]`)
+      ?.textContent?.replace(/\s+/g, ' ')
+      .trim() ?? '';
+
+  const servicesIn = (fixture: ComponentFixture<ClientBooking>) => {
+    const cart = storeOf(fixture).cart();
+    return cart === null ? [] : BookingCart.linesFor(cart, SELF);
+  };
+
+  async function settle(fixture: ComponentFixture<ClientBooking>) {
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+  }
+
+  /** Press an add-on's card — its press is the toggle. */
+  async function tick(fixture: ComponentFixture<ClientBooking>, key: string) {
+    host(fixture)
+      .querySelector<HTMLElement>(
+        `[data-testid="booking-add-on-${key}"] [data-testid^="service-card-"]`,
+      )
+      ?.click();
+    await settle(fixture);
+  }
+
+  /**
+   * Press a button and leave the render alone — the schedule step it may
+   * lead to reads ports this rig does not provide.
+   */
+  const press = (fixture: ComponentFixture<ClientBooking>, testId: string) =>
+    host(fixture)
+      .querySelector<HTMLButtonElement>(`[data-testid="${testId}"]`)
+      ?.click();
+
+  /** The fade in the bag, then on from the services step. */
+  async function toAddOns(): Promise<ComponentFixture<ClientBooking>> {
+    const fixture = await toServices({ catalog: WITH_ADD_ON });
+    await addLine(fixture, 'service-card-fade');
+    click(fixture, 'booking-services-continue');
+    await settle(fixture);
+    return fixture;
+  }
+
+  it('never lays an add-on out as a card of its own on the services step', async () => {
+    const fixture = await toServices({ catalog: WITH_ADD_ON });
+    expect(
+      host(fixture).querySelector('[data-testid="service-card-fade"]'),
+    ).not.toBeNull();
+    expect(
+      host(fixture).querySelector('[data-testid="service-card-pomade"]'),
+    ).toBeNull();
+  });
+
+  it('prices the service sheet on the service alone', async () => {
+    const fixture = await toServices({ catalog: WITH_ADD_ON });
+    click(fixture, 'service-card-fade');
+    await settle(fixture);
+    answer(fixture);
+    expect(
+      host(fixture).querySelector('[data-testid="booking-add-ons"]'),
+    ).toBeNull();
+    expect(text(fixture, 'booking-add-to-bag')).toContain('14,50');
+  });
+
+  it('stands after the services when the bag offers an add-on, with «Пропусни» until one is ticked', async () => {
+    const fixture = await toAddOns();
+    expect(storeOf(fixture).step()).toBe(BookingFlowStep.AddOns);
+    expect(text(fixture, 'booking-add-on-self:pomade')).toContain('8,00');
+    expect(text(fixture, 'booking-add-on-self:pomade')).toContain('10');
+    expect(text(fixture, 'booking-add-ons-continue')).toBe(
+      'booking.addOns.skip',
+    );
+    expect(text(fixture, 'booking-add-ons-total')).toContain('14,50');
+    // One person: nobody is named.
+    expect(host(fixture).querySelector('ui-avatar')).toBeNull();
+  });
+
+  it('ticks the add-on in right after its service, on its barber, and counts it', async () => {
+    const fixture = await toAddOns();
+    await tick(fixture, 'self:pomade');
+
+    const lines = servicesIn(fixture);
+    expect(lines.map((line) => line.serviceId)).toEqual(['fade', 'pomade']);
+    expect(lines[1]?.barberId).toBe(lines[0]?.barberId);
+    expect(
+      host(fixture)
+        .querySelector('[data-testid="booking-add-on-self:pomade"]')
+        ?.hasAttribute('data-selected'),
+    ).toBe(true);
+    // 14,50 + 8,00.
+    expect(text(fixture, 'booking-add-ons-total')).toContain('22,50');
+    expect(text(fixture, 'booking-add-ons-continue')).toBe('booking.continue');
+
+    await tick(fixture, 'self:pomade');
+    expect(servicesIn(fixture).map((line) => line.serviceId)).toEqual(['fade']);
+  });
+
+  it('goes on to the schedule skipped, and Back from there comes back to it', async () => {
+    const fixture = await toAddOns();
+    press(fixture, 'booking-add-ons-continue');
+    expect(storeOf(fixture).step()).toBe(BookingFlowStep.Schedule);
+    expect(servicesIn(fixture)).toHaveLength(1);
+
+    storeOf(fixture).back();
+    await settle(fixture);
+    expect(storeOf(fixture).step()).toBe(BookingFlowStep.AddOns);
+  });
+
+  it('is walked past, both ways, for a bag that offers none — and the stepper counts one fewer', async () => {
+    const fixture = await toServices({ catalog: WITH_ADD_ON });
+    await addLine(fixture, 'service-card-beard');
+    expect(storeOf(fixture).totalSteps()).toBe(4);
+    press(fixture, 'booking-services-continue');
+    expect(storeOf(fixture).step()).toBe(BookingFlowStep.Schedule);
+
+    storeOf(fixture).back();
+    await settle(fixture);
+    expect(storeOf(fixture).step()).toBe(BookingFlowStep.Services);
+
+    await addLine(fixture, 'service-card-fade');
+    expect(storeOf(fixture).totalSteps()).toBe(5);
+  });
+
+  it('lists the add-on in the bag as a line of its own: its own remove, no barber pull-down', async () => {
+    const fixture = await toAddOns();
+    await tick(fixture, 'self:pomade');
+    storeOf(fixture).back();
+    await settle(fixture);
+    click(fixture, 'booking-bag-trigger');
+
+    expect(bagLines(fixture)).toHaveLength(2);
+    const addOn = servicesIn(fixture)[1];
+    if (!addOn) throw new Error('bad fixture');
+    expect(
+      host(fixture).querySelector(
+        `[data-testid="booking-bag-barber-${addOn.lineId}"]`,
+      ),
+    ).toBeNull();
+    expect(
+      host(fixture).querySelector(
+        `[data-testid="booking-bag-edit-${addOn.lineId}"]`,
+      ),
+    ).toBeNull();
+    expect(text(fixture, 'booking-bag-total')).toContain('22,50');
+
+    click(fixture, `booking-bag-remove-${addOn.lineId}`);
+    expect(servicesIn(fixture).map((line) => line.serviceId)).toEqual(['fade']);
+  });
+
+  it('takes the add-on along when its service is removed', async () => {
+    const fixture = await toAddOns();
+    await tick(fixture, 'self:pomade');
+    storeOf(fixture).back();
+    await settle(fixture);
+    click(fixture, 'booking-bag-trigger');
+
+    bagRemoves(fixture)[0]?.click();
+    fixture.detectChanges();
+
+    expect(servicesIn(fixture)).toEqual([]);
+  });
+
+  it('heads each person’s add-ons with their face and name once the bag holds more than one', async () => {
+    const fixture = await toServices({ catalog: WITH_ADD_ON });
+    await addLine(fixture, 'service-card-fade');
+    const store = storeOf(fixture);
+    store.addGuest('Мария');
+    const guest = store.guests()[0];
+    if (!guest) throw new Error('bad fixture');
+    const guestSeat = SeatKey.text(SeatKey.guest(guest.guestId));
+    store.addLine(guestSeat, {
+      serviceId: ServiceId.of('fade'),
+      variantId: null,
+      barberId: null,
+      locationId: null,
+    });
+    store.next();
+    await settle(fixture);
+
+    expect(store.step()).toBe(BookingFlowStep.AddOns);
+    expect(text(fixture, 'booking-add-ons-person-self')).not.toBe('');
+    expect(text(fixture, `booking-add-ons-person-${guestSeat}`)).toContain(
+      'Мария',
+    );
+    await tick(fixture, `${guestSeat}:pomade`);
+    expect(
+      BookingCart.linesFor(store.cart() ?? BookingCart.empty(), guestSeat).map(
+        (line) => line.serviceId,
+      ),
+    ).toEqual(['fade', 'pomade']);
+    expect(servicesIn(fixture).map((line) => line.serviceId)).toEqual(['fade']);
   });
 });
 

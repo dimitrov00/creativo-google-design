@@ -111,6 +111,17 @@ lib-booking-bag-sheet {
    free focus handling) stripped back to plain label ink — NOT a uiButton,
    because a control-shaped name inside a list row would read as a fourth
    control competing with the three that are already there. */
+.bag-line__grid--bare {
+  grid-template-areas:
+    'art title remove'
+    'art facts facts';
+}
+
+.bag-line__title {
+  grid-area: title;
+  min-inline-size: 0;
+}
+
 .bag-line__name {
   grid-area: title;
   min-inline-size: 0;

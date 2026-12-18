@@ -164,6 +164,8 @@ function serviceFromVm(vm: AuthoredService): Service {
     conflictsWith: [],
     ...composition,
     upsellOnly: vm.upsellOnly,
+    // The demo's add-ons go beside every service sold on its own.
+    offeredWith: [],
     serviceStatus: ServiceStatus.Active,
     sortOrder: 0,
     ...coverOf(vm),

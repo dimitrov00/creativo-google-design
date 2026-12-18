@@ -20,6 +20,7 @@ import {
   CatalogEdit,
   type CatalogCall,
   Role,
+  ServiceAddOn,
   ServiceGalleryEdit,
   ServiceLifecycle,
   type ServiceGalleryCall,
@@ -553,6 +554,7 @@ describe('AdminServices', () => {
         durationMinutes: 25,
         setupMinutes: 0,
         cleanupMinutes: 0,
+        ...ServiceAddOn.none(),
         serviceStatus: ServiceStatus.Active,
         operationId: expect.stringMatching(/^operation-0123456789/),
       },
@@ -1703,6 +1705,7 @@ describe('AdminServices', () => {
         {
           catalogEdit: CatalogEdit.AddService,
           ...KIDS_FIELDS,
+          ...ServiceAddOn.none(),
           name: { bg: 'Детско подстригване', en: 'Kids cut' },
           description: { bg: '', en: '' },
           serviceStatus: ServiceStatus.Draft,
@@ -1728,6 +1731,7 @@ describe('AdminServices', () => {
         {
           catalogEdit: CatalogEdit.AddService,
           ...KIDS_FIELDS,
+          ...ServiceAddOn.none(),
           name: { bg: 'Детско подстригване', en: 'Kids cut' },
           description: { bg: '', en: '' },
           serviceStatus: ServiceStatus.Upcoming,
@@ -1758,6 +1762,7 @@ describe('AdminServices', () => {
           catalogEdit: CatalogEdit.LaunchService,
           serviceId: KEPT.id,
           ...KIDS_FIELDS,
+          ...ServiceAddOn.none(),
           serviceStatus: ServiceStatus.Active,
           operationId: expect.stringMatching(/^operation-0123456789/),
         },
@@ -1786,6 +1791,7 @@ describe('AdminServices', () => {
           catalogEdit: CatalogEdit.ChangeService,
           serviceId: KEPT.id,
           ...KIDS_FIELDS,
+          ...ServiceAddOn.none(),
           operationId: expect.stringMatching(/^operation-0123456789/),
         },
       ]);
@@ -1801,6 +1807,7 @@ describe('AdminServices', () => {
         catalogEdit: CatalogEdit.LaunchService,
         serviceId: KEPT.id,
         ...KIDS_FIELDS,
+        ...ServiceAddOn.none(),
         serviceStatus: ServiceStatus.Upcoming,
         launchLocalDate: '2026-09-29',
         operationId: expect.stringMatching(/^operation-0123456789/),
@@ -1838,6 +1845,7 @@ describe('AdminServices', () => {
         catalogEdit: CatalogEdit.LaunchService,
         serviceId: KEPT.id,
         ...KIDS_FIELDS,
+        ...ServiceAddOn.none(),
         serviceStatus: ServiceStatus.Active,
         operationId: expect.stringMatching(/^operation-0123456789/),
       });
@@ -1865,6 +1873,202 @@ describe('AdminServices', () => {
         },
       ]);
       expect(sheetOpen(fixture)).toBe(false);
+    });
+  });
+
+  describe('add-ons', () => {
+    /** Styling with pomade: sold only beside the classic cut. */
+    const POMADE = serviceFixture({
+      id: ServiceId.of('svc-pomade'),
+      name: textFixture('Styling with pomade', 'Стайлинг с помада'),
+      categoryId: HAIR.id,
+      ...termsFixture(800, 10),
+      ...ServiceAddOn.with([CUT.id]),
+      sortOrder: 3,
+    });
+    const checked = (host: HTMLElement, testId: string) =>
+      byTestId(host, testId).getAttribute('aria-checked');
+
+    it('says «Добавка» on an add-on’s row', async () => {
+      const { host } = await configure([CUT, FADE, SHAVE, POMADE]);
+      expect(textOf(host, 'services-row-pending-svc-pomade')).toBe('Добавка');
+    });
+
+    it('makes a service an add-on, offered with every service until its page narrows it, sent with «Запази»', async () => {
+      const { fixture, host } = await configure([CUT, FADE, SHAVE, LENGTHS]);
+      byTestId(host, 'services-row-svc-fade').click();
+      await settle(fixture);
+      expect(
+        host.querySelector('[data-testid="services-service-offered-with"]'),
+      ).toBeNull();
+
+      byTestId(host, 'services-service-add-on').click();
+      await settle(fixture);
+      expect(textOf(host, 'services-service-offered-with-value')).toBe(
+        'Всички услуги',
+      );
+      byTestId(host, 'services-service-save').click();
+      await settle(fixture);
+      expect(calls.sent.at(-1)).toMatchObject({
+        catalogEdit: CatalogEdit.ChangeService,
+        serviceId: FADE.id,
+        upsellOnly: true,
+        offeredWith: [],
+      });
+    });
+
+    it('narrows it on «Предлага се с», a page of the sheet: «Всички услуги» at its head, ‹ in the bar, ✓ in the dock', async () => {
+      const { fixture, host } = await configure([
+        CUT,
+        FADE,
+        SHAVE,
+        LENGTHS,
+        POMADE,
+      ]);
+      byTestId(host, 'services-row-svc-pomade').click();
+      await settle(fixture);
+      expect(textOf(host, 'services-service-offered-with-value')).toBe(
+        '1 услуга',
+      );
+
+      byTestId(host, 'services-service-offered-with').click();
+      await settle(fixture);
+      expect(byTestId(host, 'services-offering-page')).toBeTruthy();
+      expect(byTestId(host, 'services-service-back')).toBeTruthy();
+      expect(
+        byTestId(host, 'services-offering-apply').getAttribute('title'),
+      ).toBe('Запази избора');
+      expect(
+        host.querySelector('[data-testid="services-service-save"]'),
+      ).toBeNull();
+      // Every service sold on its own: not the add-on, not the archived.
+      expect(textOf(host, 'services-offering-all')).toBe('Всички услуги');
+      expect(checked(host, 'services-offering-all')).toBe('mixed');
+      expect(checked(host, 'services-offering-svc-cut')).toBe('true');
+      expect(checked(host, 'services-offering-svc-fade')).toBe('false');
+      expect(byTestId(host, 'services-offering-svc-lengths')).toBeTruthy();
+      expect(
+        host.querySelector('[data-testid="services-offering-svc-shave"]'),
+      ).toBeNull();
+      expect(
+        host.querySelector('[data-testid="services-offering-svc-pomade"]'),
+      ).toBeNull();
+
+      // Nothing ticked: the ✓ stays, and says what is owed.
+      byTestId(host, 'services-offering-svc-cut').click();
+      await settle(fixture);
+      byTestId(host, 'services-offering-apply').click();
+      await settle(fixture);
+      expect(textOf(host, 'services-offering-owed')).toBe(
+        'Избери поне една услуга.',
+      );
+      expect(byTestId(host, 'services-offering-page')).toBeTruthy();
+
+      byTestId(host, 'services-offering-svc-cut').click();
+      await settle(fixture);
+      byTestId(host, 'services-offering-svc-fade').click();
+      await settle(fixture);
+      expect(
+        host.querySelector('[data-testid="services-offering-owed"]'),
+      ).toBeNull();
+      byTestId(host, 'services-offering-apply').click();
+      await settle(fixture);
+      expect(
+        host.querySelector('[data-testid="services-offering-page"]'),
+      ).toBeNull();
+      expect(textOf(host, 'services-service-offered-with-value')).toBe(
+        '2 услуги',
+      );
+      expect(calls.sent).toEqual([]);
+
+      byTestId(host, 'services-service-save').click();
+      await settle(fixture);
+      expect(calls.sent.at(-1)).toMatchObject({
+        catalogEdit: CatalogEdit.ChangeService,
+        serviceId: POMADE.id,
+        upsellOnly: true,
+        offeredWith: [CUT.id, FADE.id],
+      });
+    });
+
+    it('stores every service ticked as none named, so one added later offers it too', async () => {
+      const { fixture, host } = await configure([
+        CUT,
+        FADE,
+        SHAVE,
+        LENGTHS,
+        POMADE,
+      ]);
+      byTestId(host, 'services-row-svc-pomade').click();
+      await settle(fixture);
+      byTestId(host, 'services-service-offered-with').click();
+      await settle(fixture);
+      byTestId(host, 'services-offering-all').click();
+      await settle(fixture);
+      expect(checked(host, 'services-offering-all')).toBe('true');
+      byTestId(host, 'services-offering-apply').click();
+      await settle(fixture);
+      expect(textOf(host, 'services-service-offered-with-value')).toBe(
+        'Всички услуги',
+      );
+      byTestId(host, 'services-service-save').click();
+      await settle(fixture);
+      expect(calls.sent.at(-1)).toMatchObject({ offeredWith: [] });
+    });
+
+    it('leaves the add-on out of drafts and scheduled changes: changed, both wait, and the footer says why', async () => {
+      const { fixture, host } = await configure([CUT, FADE, SHAVE, LENGTHS]);
+      byTestId(host, 'services-row-svc-fade').click();
+      await settle(fixture);
+      expect(textOf(host, 'services-service-add-on-footer')).not.toContain(
+        '«Запази»',
+      );
+      byTestId(host, 'services-service-add-on').click();
+      await settle(fixture);
+      expect(textOf(host, 'services-service-add-on-footer')).toContain(
+        'Добавката се записва само със «Запази»',
+      );
+      byTestId(host, 'services-service-later').click();
+      await settle(fixture);
+      expect(
+        byTestId<HTMLButtonElement>(host, 'services-service-save-draft')
+          .disabled,
+      ).toBe(true);
+      expect(
+        byTestId<HTMLButtonElement>(host, 'services-service-schedule').disabled,
+      ).toBe(true);
+
+      // Turned back as stored, both are open again.
+      byTestId(host, 'services-service-add-on').click();
+      await settle(fixture);
+      expect(
+        byTestId<HTMLButtonElement>(host, 'services-service-save-draft')
+          .disabled,
+      ).toBe(false);
+    });
+
+    it('adds a new service as an add-on, launched with the rest of its fields', async () => {
+      const { fixture, host } = await configure([CUT, FADE, SHAVE, LENGTHS]);
+      byTestId(host, 'services-add').click();
+      await settle(fixture);
+      byTestId(host, 'services-add-service').click();
+      await settle(fixture);
+      type(host, 'services-service-name-bg', 'Вежди');
+      await settle(fixture);
+      await translate(fixture, host, 'services-service', 'name', 'Eyebrows');
+      byTestId(host, 'services-service-add-on').click();
+      await settle(fixture);
+      // A new service may wait: the add-on goes with it.
+      byTestId(host, 'services-service-later').click();
+      await settle(fixture);
+      byTestId(host, 'services-service-save-draft').click();
+      await settle(fixture);
+      expect(calls.sent.at(-1)).toMatchObject({
+        catalogEdit: CatalogEdit.AddService,
+        upsellOnly: true,
+        offeredWith: [],
+        serviceStatus: ServiceStatus.Draft,
+      });
     });
   });
 

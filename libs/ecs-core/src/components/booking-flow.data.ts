@@ -9,13 +9,16 @@ import type { WaitlistedSummary } from './waitlisted-summary.data';
 /**
  * The booking wizard's steps — the ONLY source of these strings, named after
  * the field it types (`bookingFlowStep`, N15): `LOCATION → SERVICES →
- * SCHEDULE → REVIEW → CONFIRMED`, with `WAITLISTED` as the schedule step's
- * OTHER, equally terminal exit.
+ * ADD_ONS → SCHEDULE → REVIEW → CONFIRMED`, with `WAITLISTED` as the
+ * schedule step's OTHER, equally terminal exit. `ADD_ONS` stands only when
+ * the bag's services offer an add-on; the flow walks past it otherwise.
  */
 export const BookingFlowStep = {
   /** WHERE — asked first, and optional: `null` is "any shop", a choice. */
   Location: 'LOCATION',
   Services: 'SERVICES',
+  /** The extras the bag's services offer — styling, a face massage. */
+  AddOns: 'ADD_ONS',
   Schedule: 'SCHEDULE',
   Review: 'REVIEW',
   Confirmed: 'CONFIRMED',
@@ -39,15 +42,21 @@ export type BookingFlowStep =
 export type BookingFlowState =
   | BookingFlowState.Location
   | BookingFlowState.Services
+  | BookingFlowState.AddOns
   | BookingFlowState.Schedule
   | BookingFlowState.Review
   | BookingFlowState.Confirmed
   | BookingFlowState.Waitlisted;
 
-/** The ordered wizard spine — drives the stepper and `?step=` rewinding. */
+/**
+ * The ordered wizard spine — drives the stepper and `?step=` rewinding.
+ * `ADD_ONS` is on it, and the stepper counts it only for a bag that
+ * offers an add-on (`BookingFlowSystem.stepCount`).
+ */
 const SPINE: readonly BookingFlowStep[] = [
   BookingFlowStep.Location,
   BookingFlowStep.Services,
+  BookingFlowStep.AddOns,
   BookingFlowStep.Schedule,
   BookingFlowStep.Review,
 ];
@@ -111,6 +120,7 @@ export const BookingFlowState = {
     switch (state['bookingFlowStep']) {
       case BookingFlowStep.Location:
       case BookingFlowStep.Services:
+      case BookingFlowStep.AddOns:
         return (
           Party.is(state['party']) &&
           BookingCart.is(state['cart']) &&
@@ -170,6 +180,12 @@ export namespace BookingFlowState {
   };
   export type Services = {
     readonly bookingFlowStep: typeof BookingFlowStep.Services;
+    readonly party: Party;
+    readonly cart: BookingCart;
+    readonly locationId: LocationId | null;
+  };
+  export type AddOns = {
+    readonly bookingFlowStep: typeof BookingFlowStep.AddOns;
     readonly party: Party;
     readonly cart: BookingCart;
     readonly locationId: LocationId | null;

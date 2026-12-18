@@ -158,6 +158,23 @@ export const CatalogErrorCode = {
    * booked it.
    */
   ServiceAlreadyPublished: 'CATALOG_SERVICE_ALREADY_PUBLISHED',
+  /*
+   * An add-on (`upsellOnly`), sold only beside the services it is offered
+   * with (`offeredWith`, empty for every service — `docs/designs/catalogue-editor.md`
+   * «Add-ons»).
+   */
+  /** An add-on is offered with a service that is not stored (`serviceId`). */
+  AddOnServiceNotFound: 'CATALOG_ADD_ON_SERVICE_NOT_FOUND',
+  /** An add-on is offered with another add-on (`serviceId`): only a service sold on its own carries one. */
+  AddOnOfAddOn: 'CATALOG_ADD_ON_OF_ADD_ON',
+  /** A service is offered as an add-on to itself. */
+  AddOnOfItself: 'CATALOG_ADD_ON_OF_ITSELF',
+  /**
+   * A service would become an add-on while another add-on is offered with it
+   * by name (`addOnServiceId`, the first such): it would be an add-on of an
+   * add-on.
+   */
+  AddOnHasAddOns: 'CATALOG_ADD_ON_HAS_ADD_ONS',
 } as const;
 export type CatalogErrorCode =
   (typeof CatalogErrorCode)[keyof typeof CatalogErrorCode];
@@ -223,7 +240,11 @@ export type CatalogError =
   | CatalogError.ServicePhotoNoClient
   | CatalogError.ScheduleNotAfterToday
   | CatalogError.ServiceNotPublished
-  | CatalogError.ServiceAlreadyPublished;
+  | CatalogError.ServiceAlreadyPublished
+  | CatalogError.AddOnServiceNotFound
+  | CatalogError.AddOnOfAddOn
+  | CatalogError.AddOnOfItself
+  | CatalogError.AddOnHasAddOns;
 
 export const CatalogError = {
   idEmpty(idType: string): CatalogError.IdEmpty {
@@ -503,6 +524,27 @@ export const CatalogError = {
   ): CatalogError.ServiceAlreadyPublished {
     return { errorCode: CatalogErrorCode.ServiceAlreadyPublished, serviceId };
   },
+  addOnServiceNotFound(
+    serviceId: ServiceId,
+  ): CatalogError.AddOnServiceNotFound {
+    return { errorCode: CatalogErrorCode.AddOnServiceNotFound, serviceId };
+  },
+  addOnOfAddOn(serviceId: ServiceId): CatalogError.AddOnOfAddOn {
+    return { errorCode: CatalogErrorCode.AddOnOfAddOn, serviceId };
+  },
+  addOnOfItself(serviceId: ServiceId): CatalogError.AddOnOfItself {
+    return { errorCode: CatalogErrorCode.AddOnOfItself, serviceId };
+  },
+  addOnHasAddOns(
+    serviceId: ServiceId,
+    addOnServiceId: ServiceId,
+  ): CatalogError.AddOnHasAddOns {
+    return {
+      errorCode: CatalogErrorCode.AddOnHasAddOns,
+      serviceId,
+      addOnServiceId,
+    };
+  },
 
   /** Narrows an error to one code — `CatalogError.is(e, CatalogErrorCode.IdEmpty)`. */
   is<C extends CatalogErrorCode>(
@@ -703,6 +745,23 @@ export namespace CatalogError {
   export type ServiceAlreadyPublished = {
     readonly errorCode: typeof CatalogErrorCode.ServiceAlreadyPublished;
     readonly serviceId: ServiceId;
+  };
+  export type AddOnServiceNotFound = {
+    readonly errorCode: typeof CatalogErrorCode.AddOnServiceNotFound;
+    readonly serviceId: ServiceId;
+  };
+  export type AddOnOfAddOn = {
+    readonly errorCode: typeof CatalogErrorCode.AddOnOfAddOn;
+    readonly serviceId: ServiceId;
+  };
+  export type AddOnOfItself = {
+    readonly errorCode: typeof CatalogErrorCode.AddOnOfItself;
+    readonly serviceId: ServiceId;
+  };
+  export type AddOnHasAddOns = {
+    readonly errorCode: typeof CatalogErrorCode.AddOnHasAddOns;
+    readonly serviceId: ServiceId;
+    readonly addOnServiceId: ServiceId;
   };
   /**
    * Every way a raw terms struct can fail its edge guard

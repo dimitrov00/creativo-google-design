@@ -1,0 +1,18 @@
+/* The step's host is not the flex child — the layout inside it is (see
+   `booking-step-layout.ts`), so the bar lands in the thumb zone. */
+:host {
+  display: contents;
+}
+
+/* The bar's two-part anatomy, as the review step's: the sum clusters
+   leading as a plain block, the primary docks trailing. */
+.booking-add-ons__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sys-space-comfortable);
+}
+
+.booking-add-ons__total {
+  flex: 1;
+  min-inline-size: 0;
+}

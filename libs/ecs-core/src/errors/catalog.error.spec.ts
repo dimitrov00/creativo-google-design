@@ -17,7 +17,7 @@ import {
 import { localDate } from '@core/testing';
 
 describe('CatalogErrorCode', () => {
-  it('keeps the 46 catalog codes, SCREAMING with the CATALOG_ prefix (flatten-spec §4.2; Phase 4a adds the zone refusal; OR-22 drops the two with no producer; the catalogue editor adds seven, its covers two, its variants two, its gallery eight, its scheduled changes one and a new service before it is published two)', () => {
+  it('keeps the 50 catalog codes, SCREAMING with the CATALOG_ prefix (flatten-spec §4.2; Phase 4a adds the zone refusal; OR-22 drops the two with no producer; the catalogue editor adds seven, its covers two, its variants two, its gallery eight, its scheduled changes one, a new service before it is published two and add-ons four)', () => {
     expect(Object.values(CatalogErrorCode).sort()).toEqual(
       [
         'CATALOG_ID_EMPTY',
@@ -66,6 +66,10 @@ describe('CatalogErrorCode', () => {
         'CATALOG_SCHEDULE_NOT_AFTER_TODAY',
         'CATALOG_SERVICE_NOT_PUBLISHED',
         'CATALOG_SERVICE_ALREADY_PUBLISHED',
+        'CATALOG_ADD_ON_SERVICE_NOT_FOUND',
+        'CATALOG_ADD_ON_OF_ADD_ON',
+        'CATALOG_ADD_ON_OF_ITSELF',
+        'CATALOG_ADD_ON_HAS_ADD_ONS',
       ].sort(),
     );
   });
@@ -330,6 +334,32 @@ describe('CatalogError factories', () => {
         {
           errorCode: 'CATALOG_SERVICE_ALREADY_PUBLISHED',
           serviceId: 'svc-cut',
+        },
+      ],
+      [
+        CatalogError.addOnServiceNotFound(ServiceId.of('svc-gone')),
+        {
+          errorCode: 'CATALOG_ADD_ON_SERVICE_NOT_FOUND',
+          serviceId: 'svc-gone',
+        },
+      ],
+      [
+        CatalogError.addOnOfAddOn(ServiceId.of('svc-pomade')),
+        { errorCode: 'CATALOG_ADD_ON_OF_ADD_ON', serviceId: 'svc-pomade' },
+      ],
+      [
+        CatalogError.addOnOfItself(ServiceId.of('svc-pomade')),
+        { errorCode: 'CATALOG_ADD_ON_OF_ITSELF', serviceId: 'svc-pomade' },
+      ],
+      [
+        CatalogError.addOnHasAddOns(
+          ServiceId.of('svc-cut'),
+          ServiceId.of('svc-pomade'),
+        ),
+        {
+          errorCode: 'CATALOG_ADD_ON_HAS_ADD_ONS',
+          serviceId: 'svc-cut',
+          addOnServiceId: 'svc-pomade',
         },
       ],
     ];

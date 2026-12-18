@@ -9,9 +9,8 @@ export type ServiceRowVm = {
   readonly name: string;
   readonly terms: string;
   /**
-   * The quiet line under the name — «Чернова», «Промяна от 1 март», or
-   * both — `null` while the service has neither a draft nor a change
-   * scheduled.
+   * The quiet line under the name — «Добавка», «Чернова», «Промяна от 1
+   * март», each that holds, «·» between — `null` while none does.
    */
   readonly pending: string | null;
 };

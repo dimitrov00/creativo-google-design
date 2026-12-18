@@ -7,6 +7,7 @@ import {
   GATEWAY_PORTS,
   ID_PORTS,
 } from '@creativo/infrastructure/port-tokens';
+import { CatalogContentService } from '@creativo/features/shared/catalog';
 import {
   type AppointmentReadPorts,
   type BookingDraftPorts,
@@ -246,6 +247,8 @@ function createStore(
       { provide: GATEWAY_PORTS, useValue: gateway.gateway },
       { provide: ID_PORTS, useValue: ids },
       { provide: APPOINTMENT_READ_PORTS, useValue: appointments.ports() },
+      // No add-ons: the flow walks past their step.
+      { provide: CatalogContentService, useValue: { services: () => [] } },
       BookingFlowStore,
     ],
   });

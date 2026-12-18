@@ -17,7 +17,11 @@ import type {
   UiMapPin,
   UiSegment,
 } from '@creativo/ui/controls';
-import type { ServiceCoverTile } from '@creativo/features/shared/catalog';
+import {
+  type ServiceCoverGrid,
+  type ServiceCoverTile,
+  coverRowsOf,
+} from '@creativo/features/shared/catalog';
 import { listWords } from '@creativo/features/shared/visits';
 import { ClockClosing, formatClock } from '@creativo/ui/wall-clock';
 import { ROW_VERB_WORD } from '../row-verb';
@@ -146,6 +150,7 @@ export function visitEditorWordsOf(
       translate('staff.visit.walkInNumbered', { number }),
     servicesAddCount: (count) =>
       translate('staff.visit.servicesAddCount', { count }),
+    addOnsFor: (service) => translate('staff.visit.addOnsFor', { service }),
     applyDiscount: (what) => translate('staff.visit.applyDiscount', { what }),
     discountApplied: (count) =>
       translate('staff.visit.discountApplied', { count }),
@@ -677,6 +682,54 @@ export function serviceCoverTilesOf(
     testId: `staff-visit-service-${option.id}`,
     option,
   }));
+}
+
+/** A seat's add-ons on the service page, worded: their heading and their tiles. */
+export type AddOnRunVm = {
+  /** The seat they are placed after — the run's key. */
+  readonly id: SeatId;
+  /** «Добавки към „Фейд“». */
+  readonly title: string;
+  readonly grids: readonly ServiceCoverGrid<ServiceCoverTileVm>[];
+};
+
+/**
+ * A SEAT'S ADD-ONS, as the page's cover tiles (which ones is
+ * `AddOnSystem.offeredWith`'s answer, gathered per seat by `addOnRunsOf`):
+ * headed after the seat's service, «Добавки към „Фейд“», and each tile
+ * timed and priced under its name as a catalogue row words it —
+ * «5 мин · 5,00 €»: an add-on is chosen by what it adds to the visit.
+ * Ticked while the person holds it (`picks`, by option key), as the
+ * catalogue's cards are.
+ */
+export function addOnRunVm(
+  run: {
+    readonly anchor: { readonly seatId: SeatId };
+    readonly main: VisitEditorServiceOption;
+    readonly options: readonly VisitEditorServiceOption[];
+  },
+  picks: ReadonlyMap<string, number>,
+  words: VisitEditorWords,
+): AddOnRunVm {
+  const tiles = run.options.map((option): ServiceCoverTileVm => ({
+    id: option.id,
+    serviceId: option.serviceId,
+    name: option.serviceLabel ?? option.label,
+    meta: serviceOptionLine(option, words),
+    coverSrc: option.coverSrc ?? null,
+    checked: (picks.get(option.id) ?? 0) > 0,
+    testId: `staff-visit-add-on-${option.id}`,
+    option,
+  }));
+  return {
+    id: run.anchor.seatId,
+    title: words.addOnsFor(run.main.serviceLabel ?? run.main.label),
+    grids: coverRowsOf(
+      tiles,
+      (tile) => tile.serviceId,
+      (tile) => tile.option.variantId !== null,
+    ),
+  };
 }
 
 /**
