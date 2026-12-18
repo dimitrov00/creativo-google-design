@@ -771,6 +771,10 @@ const CATALOG_WIRE = uniform(CatalogErrorCode, fields(S.InvalidArgument), {
   // its first publication.
   [CatalogErrorCode.ServiceNotPublished]: fields(S.FailedPrecondition),
   [CatalogErrorCode.ServiceAlreadyPublished]: fields(S.FailedPrecondition),
+  // An add-on's link: a service gone is not found, one another add-on
+  // names a precondition; naming itself or another add-on is the input's.
+  [CatalogErrorCode.AddOnServiceNotFound]: fields(S.NotFound),
+  [CatalogErrorCode.AddOnHasAddOns]: fields(S.FailedPrecondition),
   // `editServiceGallery`: who may change which gallery, and what the stored
   // gallery, the staged upload and the visit refuse.
   [CatalogErrorCode.ServicePhotoForbidden]: fields(S.PermissionDenied),

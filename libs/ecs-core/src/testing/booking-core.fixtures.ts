@@ -292,6 +292,7 @@ export function serviceFixture(overrides: Partial<Service> = {}): Service {
     conflictsWith: [],
     compositionKind: CompositionKind.Unspecified,
     upsellOnly: false,
+    offeredWith: [],
     serviceStatus: ServiceStatus.Active,
     sortOrder: 0,
     coverMediaId: null,

@@ -1,0 +1,74 @@
+<ng-container *transloco="let t">
+  <lib-booking-step-layout>
+    <ui-section-header>
+      <h1 uiTitle libStepTitle>{{ t('booking.addOns.title') }}</h1>
+    </ui-section-header>
+
+    <!-- Each add-on as the services step's own cover card, its press the
+         toggle — so its empty ring is the checkbox (`always`, as
+         onboarding's picks). Its minutes and price are on the barber of the
+         service it joins. -->
+    <ui-stack uiSpacing="loose">
+      @for (person of people(); track person.key) {
+      <ui-stack
+        uiSpacing="compact"
+        [attr.data-testid]="'booking-add-ons-person-' + person.key"
+      >
+        <!-- Whom it is for, only once the bag holds more than one person:
+             the bag's own heading, face and name. -->
+        @if (multiPerson()) {
+        <ui-stack uiAxis="horizontal" uiAlignment="center" uiSpacing="compact">
+          <ui-avatar
+            [uiSrc]="person.avatarSrc"
+            [uiName]="person.monogramName"
+            uiControlSize="small"
+          />
+          <span uiText uiFont="headline" uiLineLimit="1">
+            {{ person.label }}
+          </span>
+        </ui-stack>
+        }
+        <ui-grid [uiColumns]="2" uiSpacing="compact">
+          @for (card of person.cards; track card.key) {
+          <cr-service-card
+            [uiServiceId]="card.offer.addOn.id"
+            [uiName]="card.name"
+            [uiMeta]="card.meta"
+            [uiCoverUrl]="card.coverSrc"
+            [uiSelected]="card.ticked"
+            [uiShowDetails]="false"
+            [attr.data-testid]="'booking-add-on-' + card.key"
+            (uiPressed)="toggle(card)"
+          />
+          }
+        </ui-grid>
+      </ui-stack>
+      }
+    </ui-stack>
+
+    <!-- What the bag comes to now, then the way on: «Пропусни» until
+         something is ticked. One group, as every step's bar. -->
+    <div stepActions uiPageActions uiFill class="booking-add-ons__actions">
+      <ui-stack uiSpacing="none" class="booking-add-ons__total">
+        <span uiText uiFont="footnote" uiForegroundStyle="secondary">
+          {{ summaryLabel() }}
+        </span>
+        @if (totalLabel(); as total) {
+        <span uiText uiFont="title3" data-testid="booking-add-ons-total">
+          {{ total }}
+        </span>
+        }
+      </ui-stack>
+
+      <button
+        type="button"
+        uiButton
+        uiPrimaryAction
+        data-testid="booking-add-ons-continue"
+        (click)="advance()"
+      >
+        {{ anyTicked() ? t('booking.continue') : t('booking.addOns.skip') }}
+      </button>
+    </div>
+  </lib-booking-step-layout>
+</ng-container>

@@ -937,6 +937,7 @@ function service(
     variants: [],
     offerings: [],
     locationIds,
+    upsellOnly: false,
   };
 }
 

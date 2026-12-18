@@ -34,13 +34,16 @@ import {
   Result,
   type BarberId,
   CartLineId,
+  DurationMinutes,
+  EndMinute,
   GuestId,
   type LocationId,
+  MinuteCount,
   SeatKeyText,
   type ServiceId,
   type UserId,
   type LocalDate,
-  type MinuteOfDay,
+  MinuteOfDay,
 } from '@core/primitives';
 import { SchedulingError } from '@core/errors';
 import type {
@@ -51,6 +54,7 @@ import type {
   ShopLocation,
 } from '@core/entities';
 import {
+  type AvailabilityAssignment,
   type AvailabilityLine,
   type AvailabilityOption,
   type AvailabilityRider,
@@ -63,6 +67,7 @@ import {
   BarberBookabilitySystem,
   type BookableBarber,
 } from './barber-bookability.system';
+import { CartAddOnSystem, type CartLineGroup } from './cart-add-on.system';
 import { GuestLabelSystem } from './guest-label.system';
 import { LocationScopeSystem } from './location-scope.system';
 import { MoveSystem } from './move.system';
@@ -74,8 +79,9 @@ import { ServiceScheduleSystem } from './service-schedule.system';
 /**
  * What the cart math reads off a catalogue service — the terms matrix (the
  * five `ServiceTerms` fields at the root, the variants with their own terms
- * and the offerings) and the shop scope. A whole `Service` passes straight
- * in.
+ * and the offerings), the shop scope, and whether it is an add-on (an
+ * add-on line is searched as one chair with the main it rides on). A whole
+ * `Service` passes straight in.
  */
 export type CartService = Pick<
   Service,
@@ -88,6 +94,7 @@ export type CartService = Pick<
   | 'variants'
   | 'offerings'
   | 'locationIds'
+  | 'upsellOnly'
 >;
 
 /** What the shop rule reads off a catalogue service — its id and its shop scope. */
@@ -339,6 +346,232 @@ function lineTermsOf(terms: ServiceTerms): LineTerms {
   };
 }
 
+/** One cart line inside a fold, with its own terms per barber of the pool. */
+type FoldMember = {
+  readonly lineId: CartLineId;
+  /** Dense and parallel to the pool, like `AvailabilityLine.termsByBarber`. */
+  readonly termsByBarber: readonly LineTerms[];
+};
+
+/**
+ * One engine line and the cart lines it stands for: a main and the add-ons
+ * riding on it, searched as ONE chair (one barber, back to back), or a line
+ * on its own (one member).
+ */
+type FoldedLine = {
+  readonly line: AvailabilityLine;
+  readonly members: readonly FoldMember[];
+};
+
+/** A known line of a fold: the cart line and its catalogue service. */
+type KnownLine = {
+  readonly line: CartLine;
+  readonly service: CartService;
+};
+
+/**
+ * The terms of a fold's lines done back to back by one barber: the
+ * services add up, the first line's setup goes before, and after it as
+ * long as the line whose cleanup reaches furthest needs — every line's own
+ * cleanup fits, however short what follows it.
+ */
+function foldedTerms(terms: readonly LineTerms[]): LineTerms {
+  const first = terms[0] as LineTerms;
+  let duration = first.durationMinutes;
+  let reach = MinuteCount.add(
+    MinuteCount.fromDuration(duration),
+    first.padAfterMinutes,
+  );
+  for (let i = 1; i < terms.length; i++) {
+    const next = terms[i] as LineTerms;
+    duration = DurationMinutes.sum(duration, next.durationMinutes);
+    const end = MinuteCount.add(
+      MinuteCount.fromDuration(duration),
+      next.padAfterMinutes,
+    );
+    if (end > reach) reach = end;
+  }
+  return {
+    durationMinutes: duration,
+    padBeforeMinutes: first.padBeforeMinutes,
+    padAfterMinutes: MinuteCount.minus(
+      reach,
+      MinuteCount.fromDuration(duration),
+    ),
+  };
+}
+
+/**
+ * A fold's known lines as ONE engine line (`lineId` the first's): per
+ * barber the lines' terms folded ({@link foldedTerms}), eligible only where
+ * the barber may take EVERY line (`BarberBookabilitySystem.takesLine`, each
+ * line's own preference); the flat defaults are the catalogue's terms
+ * folded likewise. A line alone is the line as it always was.
+ */
+function foldLine(
+  known: readonly KnownLine[],
+  seatKey: SeatKeyText,
+  barberIds: readonly BarberId[],
+  joinsAnyPool: readonly boolean[],
+): FoldedLine {
+  const head = known[0] as KnownLine;
+  const members: FoldMember[] = [];
+  const defaults: LineTerms[] = [];
+  for (let m = 0; m < known.length; m++) {
+    const { line, service } = known[m] as KnownLine;
+    defaults.push(
+      lineTermsOf(OfferingPriceSystem.termsFor(service, null, line.variantId)),
+    );
+    const termsByBarber: LineTerms[] = [];
+    for (let b = 0; b < barberIds.length; b++) {
+      termsByBarber.push(
+        lineTermsOf(
+          OfferingPriceSystem.termsFor(
+            service,
+            barberIds[b] as BarberId,
+            line.variantId,
+          ),
+        ),
+      );
+    }
+    members.push({ lineId: line.lineId, termsByBarber });
+  }
+  const pref = BarberPref.fromBarberId(head.line.barberId);
+  const termsByBarber: LineTerms[] = [];
+  const barberEligible: boolean[] = [];
+  const perBarber: LineTerms[] = [];
+  for (let b = 0; b < barberIds.length; b++) {
+    const barberId = barberIds[b] as BarberId;
+    let eligible = true;
+    perBarber.length = 0;
+    for (let m = 0; m < known.length; m++) {
+      const { line, service } = known[m] as KnownLine;
+      const own = BarberPref.fromBarberId(line.barberId);
+      // The head's own preference is the engine's to match (the line's
+      // `BarberPref`); an add-on pinned elsewhere cannot share its chair.
+      if (
+        eligible &&
+        ((m > 0 && !BarberPref.matches(own, barberId)) ||
+          !BarberBookabilitySystem.takesLine(
+            service,
+            barberId,
+            joinsAnyPool[b] ?? true,
+            own.barberPreference,
+          ))
+      ) {
+        eligible = false;
+      }
+      perBarber.push((members[m] as FoldMember).termsByBarber[b] as LineTerms);
+    }
+    barberEligible.push(eligible);
+    termsByBarber.push(
+      known.length === 1 ? (perBarber[0] as LineTerms) : foldedTerms(perBarber),
+    );
+  }
+  const flat =
+    known.length === 1 ? (defaults[0] as LineTerms) : foldedTerms(defaults);
+  return {
+    line: {
+      lineId: head.line.lineId,
+      ...pref,
+      durationMinutes: flat.durationMinutes,
+      padBeforeMinutes: flat.padBeforeMinutes,
+      padAfterMinutes: flat.padAfterMinutes,
+      termsByBarber,
+      barberEligible,
+      personKey: seatKey,
+    },
+    members,
+  };
+}
+
+/**
+ * The cart as engine lines, each main FOLDED with the add-ons riding on it
+ * (`CartAddOnSystem.groupsOf`) — one per group, in cart order. A line whose
+ * service the catalogue does not hold is dropped from its group; a group
+ * left with none is no line at all.
+ */
+function foldedLines(
+  cart: BookingCart,
+  services: readonly CartService[],
+  barberIds: readonly BarberId[],
+  joinsAnyPool: readonly boolean[],
+): readonly FoldedLine[] {
+  const folded: FoldedLine[] = [];
+  const known: KnownLine[] = [];
+  for (let s = 0; s < cart.cartSeats.length; s++) {
+    const seat = cart.cartSeats[s] as CartSeatLines;
+    const groups = CartAddOnSystem.groupsOf(seat.lines, services);
+    for (let g = 0; g < groups.length; g++) {
+      const group = groups[g] as CartLineGroup;
+      known.length = 0;
+      const main = findService(services, group.main.serviceId);
+      if (main !== null) known.push({ line: group.main, service: main });
+      for (let a = 0; a < group.addOns.length; a++) {
+        const addOn = group.addOns[a] as CartLine;
+        const service = findService(services, addOn.serviceId);
+        if (service !== null) known.push({ line: addOn, service });
+      }
+      if (known.length === 0) continue;
+      folded.push(foldLine(known, seat.seatKey, barberIds, joinsAnyPool));
+    }
+  }
+  return folded;
+}
+
+function compareAssignments(
+  a: AvailabilityAssignment,
+  b: AvailabilityAssignment,
+): number {
+  return a.startMinutes - b.startMinutes || compareIds(a.lineId, b.lineId);
+}
+
+/**
+ * An option on folded lines, opened back out: each folded assignment
+ * becomes its lines one after another on the barber the engine gave it —
+ * the main from the fold's start, each add-on from where the line before it
+ * ends, each on its own minutes with that barber — and the option's
+ * assignments are put back in slot order, ties by `lineId`. The envelope is
+ * the fold's own. `folds` holds only the folds of more than one line.
+ */
+function expanded(
+  option: AvailabilityOption,
+  folds: ReadonlyMap<CartLineId, FoldedLine>,
+): AvailabilityOption {
+  let touched = false;
+  const assignments: AvailabilityAssignment[] = [];
+  for (let a = 0; a < option.assignments.length; a++) {
+    const assignment = option.assignments[a] as AvailabilityAssignment;
+    const fold = folds.get(assignment.lineId);
+    if (fold === undefined) {
+      assignments.push(assignment);
+      continue;
+    }
+    touched = true;
+    let cursor: number = assignment.startMinutes;
+    for (let m = 0; m < fold.members.length; m++) {
+      const member = fold.members[m] as FoldMember;
+      const terms = member.termsByBarber[assignment.barberIndex] as LineTerms;
+      const end = cursor + terms.durationMinutes;
+      assignments.push({
+        lineId: member.lineId,
+        barberId: assignment.barberId,
+        barberIndex: assignment.barberIndex,
+        startMinutes: MinuteOfDay.ofProven(cursor),
+        endMinutes: EndMinute.ofProven(end),
+      });
+      cursor = end;
+    }
+  }
+  if (!touched) return option;
+  assignments.sort(compareAssignments);
+  return {
+    startMinutes: option.startMinutes,
+    endMinutes: option.endMinutes,
+    assignments,
+  };
+}
+
 /** Does the catalogue say `serviceId` is offered at `locationId`? `null` when it does not know the service. */
 function offers(
   services: readonly CartServiceScope[],
@@ -473,12 +706,18 @@ export const BookingCartSystem = {
   /**
    * Cart → engine lines (`cartToAvailabilityLines`,
    * `observe-availability.use-case.ts:105-148`). One line per cart line, in
-   * cart order; `personKey` is the seat key (one person never sits in two
-   * chairs at once); the flat terms are the catalogue's before anyone picks
-   * a barber; `termsByBarber` is DENSE and parallel to `barberIds` — each
-   * barber measured on their own terms (`OfferingPriceSystem.termsFor`). A
-   * line whose service the catalogue does not hold is DROPPED: offering a
-   * time for a service that no longer exists would only fail at the write.
+   * cart order — but a MAIN and the add-ons riding on it
+   * (`CartAddOnSystem.groupsOf`) are ONE line under the main's `lineId`:
+   * one barber does them back to back, so they are searched as one chair
+   * ({@link optionsForDay} opens each answer back out into its lines).
+   * `personKey` is the seat key (one person never sits in two chairs at
+   * once); the flat terms are the catalogue's before anyone picks a barber;
+   * `termsByBarber` is DENSE and parallel to `barberIds` — each barber
+   * measured on their own terms (`OfferingPriceSystem.termsFor`), a fold's
+   * lines added up with that barber; `barberEligible` holds only where the
+   * barber may take every line of it. A line whose service the catalogue
+   * does not hold is DROPPED: offering a time for a service that no longer
+   * exists would only fail at the write.
    */
   toAvailabilityLines(
     cart: BookingCart,
@@ -486,49 +725,10 @@ export const BookingCartSystem = {
     barberIds: readonly BarberId[],
     joinsAnyPool: readonly boolean[],
   ): readonly AvailabilityLine[] {
+    const folded = foldedLines(cart, services, barberIds, joinsAnyPool);
     const lines: AvailabilityLine[] = [];
-    for (let s = 0; s < cart.cartSeats.length; s++) {
-      const seat = cart.cartSeats[s] as CartSeatLines;
-      for (let k = 0; k < seat.lines.length; k++) {
-        const line = seat.lines[k] as CartLine;
-        const service = findService(services, line.serviceId);
-        if (service === null) continue;
-        const defaults = lineTermsOf(
-          OfferingPriceSystem.termsFor(service, null, line.variantId),
-        );
-        const pref = BarberPref.fromBarberId(line.barberId);
-        const termsByBarber: LineTerms[] = [];
-        const barberEligible: boolean[] = [];
-        for (let b = 0; b < barberIds.length; b++) {
-          barberEligible.push(
-            BarberBookabilitySystem.takesLine(
-              service,
-              barberIds[b] as BarberId,
-              joinsAnyPool[b] ?? true,
-              pref.barberPreference,
-            ),
-          );
-          termsByBarber.push(
-            lineTermsOf(
-              OfferingPriceSystem.termsFor(
-                service,
-                barberIds[b] as BarberId,
-                line.variantId,
-              ),
-            ),
-          );
-        }
-        lines.push({
-          lineId: line.lineId,
-          ...pref,
-          durationMinutes: defaults.durationMinutes,
-          padBeforeMinutes: defaults.padBeforeMinutes,
-          padAfterMinutes: defaults.padAfterMinutes,
-          termsByBarber,
-          barberEligible,
-          personKey: seat.seatKey,
-        });
-      }
+    for (let i = 0; i < folded.length; i++) {
+      lines.push((folded[i] as FoldedLine).line);
     }
     return lines;
   },
@@ -590,7 +790,10 @@ export const BookingCartSystem = {
 
   /**
    * A shop day's arrangements, each at ONE shop (`optionsForDay`,
-   * `observe-availability.use-case.ts:224-306`). The engine is shop-blind, so
+   * `observe-availability.use-case.ts:224-306`). A main and its add-ons are
+   * searched as one chair ({@link toAvailabilityLines}) and come back as
+   * their own assignments, one barber, back to back — the main from the
+   * start, each add-on from the end of the line before it. The engine is shop-blind, so
    * the pool is partitioned by the shop on each roster window and the engine
    * runs once per shop, in shop-id order (code units, runtime-locale
    * independent); BUSY is not partitioned — a barber booked at the other shop
@@ -674,12 +877,19 @@ export const BookingCartSystem = {
           blocks: [],
         });
       }
-      const lines = BookingCartSystem.toAvailabilityLines(
+      const folded = foldedLines(
         query.cart,
         query.services,
         ids,
         poolJoinsAny[index] as boolean[],
       );
+      const lines: AvailabilityLine[] = [];
+      const folds = new Map<CartLineId, FoldedLine>();
+      for (let f = 0; f < folded.length; f++) {
+        const fold = folded[f] as FoldedLine;
+        lines.push(fold.line);
+        if (fold.members.length > 1) folds.set(fold.line.lineId, fold);
+      }
       const result = AvailabilitySystem.availableStarts(
         {
           lines,
@@ -693,9 +903,10 @@ export const BookingCartSystem = {
       );
       const run: CartLocatedOption[] = [];
       for (let o = 0; o < result.options.length; o++) {
+        const option = result.options[o] as AvailabilityOption;
         run.push({
           locationId,
-          option: result.options[o] as AvailabilityOption,
+          option: folds.size === 0 ? option : expanded(option, folds),
         });
       }
       runs.push(run);

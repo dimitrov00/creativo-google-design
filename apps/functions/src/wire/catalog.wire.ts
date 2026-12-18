@@ -2,6 +2,7 @@ import {
   type CatalogCall,
   CatalogEdit,
   type LocalizedText,
+  type ServiceAddOn,
   type ServiceDraft,
   ServiceLifecycle,
   ServiceStatus,
@@ -119,6 +120,24 @@ function draftOf(payload: Payload): Result<ServiceDraft, EdgeError> {
   });
 }
 
+/**
+ * Whether the service is an add-on, and the services it is offered with,
+ * as sent — or the first unreadable field. Whether those services exist,
+ * and are no add-ons themselves, is the system's question.
+ */
+function addOnOf(payload: Payload): Result<ServiceAddOn, EdgeError> {
+  const upsellOnly = StoredFields.field(payload, 'upsellOnly');
+  if (typeof upsellOnly !== 'boolean') return invalid('upsellOnly');
+  const offeredWith = idsOf(
+    StoredFields.field(payload, 'offeredWith'),
+    ServiceId.parse,
+    ORDER_MAX,
+  );
+  return offeredWith === null
+    ? invalid('offeredWith')
+    : Result.ok({ upsellOnly, offeredWith });
+}
+
 /** A variant's own fields as sent — or the first unreadable one. */
 function variantDraftOf(payload: Payload): Result<VariantDraft, EdgeError> {
   const variantName = localizedOf(payload, 'variantName');
@@ -210,9 +229,16 @@ function requestOf(
     case CatalogEdit.AddService: {
       const draft = draftOf(payload);
       if (!draft.ok) return draft;
+      const addOn = addOnOf(payload);
+      if (!addOn.ok) return addOn;
       const opening = openingOf(payload, true);
       return opening.ok
-        ? Result.ok({ ...draft.value, ...opening.value, catalogEdit })
+        ? Result.ok({
+            ...draft.value,
+            ...addOn.value,
+            ...opening.value,
+            catalogEdit,
+          })
         : opening;
     }
     case CatalogEdit.LaunchService: {
@@ -220,20 +246,30 @@ function requestOf(
       if (serviceId === null) return invalid('serviceId');
       const draft = draftOf(payload);
       if (!draft.ok) return draft;
+      const addOn = addOnOf(payload);
+      if (!addOn.ok) return addOn;
       const opening = openingOf(payload, false);
       if (!opening.ok) return opening;
       const launch = opening.value;
       return launch.serviceStatus === ServiceStatus.Draft
         ? invalid('serviceStatus')
-        : Result.ok({ ...draft.value, ...launch, catalogEdit, serviceId });
+        : Result.ok({
+            ...draft.value,
+            ...addOn.value,
+            ...launch,
+            catalogEdit,
+            serviceId,
+          });
     }
     case CatalogEdit.ChangeService: {
       const serviceId = serviceIdOf(payload);
       if (serviceId === null) return invalid('serviceId');
       const draft = draftOf(payload);
-      return draft.ok
-        ? Result.ok({ ...draft.value, catalogEdit, serviceId })
-        : draft;
+      if (!draft.ok) return draft;
+      const addOn = addOnOf(payload);
+      return addOn.ok
+        ? Result.ok({ ...draft.value, ...addOn.value, catalogEdit, serviceId })
+        : addOn;
     }
     case CatalogEdit.SetServiceStatus: {
       const serviceId = serviceIdOf(payload);

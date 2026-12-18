@@ -484,6 +484,7 @@ const LISTED = {
   categoryId: CATEGORY.id,
   locationIds: [],
   upsellOnly: false,
+  offeredWith: [],
   serviceStatus: ServiceStatus.Active,
   scheduledFromLocalDate: null,
   scheduledName: null,

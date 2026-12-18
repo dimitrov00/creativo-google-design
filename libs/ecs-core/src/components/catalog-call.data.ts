@@ -9,6 +9,7 @@ import { Result } from '@core/primitives';
 import type { PipelineError } from '@core/errors';
 import { CallAnswer } from './call-answer.data';
 import type { LocalizedText } from './localized-text.data';
+import type { ServiceAddOn } from './service-add-on.data';
 import type { ServiceLifecycle } from './service-lifecycle.data';
 import type { ServiceTermsInput } from './service-terms-input.data';
 
@@ -78,7 +79,9 @@ export type CatalogEdit = (typeof CatalogEdit)[keyof typeof CatalogEdit];
  * (`ServiceTerms.parse` reads them). Whether it reads as popular is counted
  * from bookings, never sent (owner, 2026-12-17). What a barber charges is theirs (`setBarberOfferings`); the variants are
  * their own acts ({@link VariantDraft}); the cover, shops and conflicts are
- * not the editor's yet.
+ * not the editor's yet. Whether it is an add-on (`ServiceAddOn`) rides
+ * beside it on the acts that write the service now — never on a draft or a
+ * scheduled change.
  */
 export type ServiceDraft = ServiceTermsInput & {
   readonly name: LocalizedText;
@@ -133,16 +136,23 @@ export namespace CatalogCall {
    * A new service and how it is born (`ServiceLifecycle.Opening`):
    * `ACTIVE`, published now; `DRAFT`, kept for the catalogue staff; or
    * `UPCOMING` from `launchLocalDate`, a day after today on every shop's
-   * wall clock.
+   * wall clock — and whether it is an add-on, beside which services
+   * (`ServiceAddOn`).
    */
   export type AddService = ServiceDraft &
+    ServiceAddOn &
     ServiceLifecycle.Opening & {
       readonly catalogEdit: typeof CatalogEdit.AddService;
     };
-  export type ChangeService = ServiceDraft & {
-    readonly catalogEdit: typeof CatalogEdit.ChangeService;
-    readonly serviceId: ServiceId;
-  };
+  /**
+   * A service's own fields, and whether it is an add-on — the link is
+   * written now, whatever the draft or the change scheduled holds.
+   */
+  export type ChangeService = ServiceDraft &
+    ServiceAddOn & {
+      readonly catalogEdit: typeof CatalogEdit.ChangeService;
+      readonly serviceId: ServiceId;
+    };
   /** A published service archived, or restored — never a draft's status. */
   export type SetServiceStatus = {
     readonly catalogEdit: typeof CatalogEdit.SetServiceStatus;
@@ -218,9 +228,11 @@ export namespace CatalogCall {
   /**
    * A draft or upcoming service's fields as the sheet holds them, and its
    * launch (`ServiceLifecycle.Launch`): `ACTIVE`, published now, or
-   * `UPCOMING` from `launchLocalDate`, replacing a day set before.
+   * `UPCOMING` from `launchLocalDate`, replacing a day set before — and
+   * whether it is an add-on (`ServiceAddOn`).
    */
   export type LaunchService = ServiceDraft &
+    ServiceAddOn &
     ServiceLifecycle.Launch & {
       readonly catalogEdit: typeof CatalogEdit.LaunchService;
       readonly serviceId: ServiceId;

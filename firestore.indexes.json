@@ -454,6 +454,11 @@
     },
     {
       "collectionGroup": "services",
+      "fieldPath": "offeredWith",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "services",
       "fieldPath": "locationIds",
       "indexes": []
     },

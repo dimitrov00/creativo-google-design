@@ -191,6 +191,14 @@ export interface VisitEditorServiceOption {
   readonly currency: Currency;
   readonly priceLabel: string | null;
   readonly coverSrc?: string | null;
+  /** An ADD-ON (`ServiceAddOn.upsellOnly`): sold beside another service, seated right after it. */
+  readonly upsellOnly?: boolean;
+  /**
+   * The add-ons offered beside this service (`AddOnSystem.offeredWith`), in
+   * catalogue order — none for a service that offers none, nor for an
+   * add-on itself.
+   */
+  readonly addOnIds?: readonly ServiceId[];
 }
 
 /** One of the shop's photos of the visit, as the sheet shows it. */

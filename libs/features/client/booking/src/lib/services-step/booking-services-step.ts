@@ -32,6 +32,7 @@ import type { BookingFlowError } from '@core/errors';
 import {
   BookingCartSystem,
   CatalogPricingSystem,
+  CatalogSystem,
   OfferingPriceSystem,
   ServiceConflictSystem,
   TermsSpanSystem,
@@ -220,6 +221,15 @@ export class BookingServicesStep {
       }),
     ];
   });
+
+  /**
+   * The grid's cards: every public service but the add-ons
+   * (`CatalogSystem.shelf`) — an add-on is never booked on its own; the
+   * add-ons step offers it beside the services in the bag.
+   */
+  protected readonly gridServices = computed<readonly ServiceVm[]>(() =>
+    CatalogSystem.shelf(this.catalog.serviceVms()),
+  );
 
   /** The lines a seat holds, in the order they were added. */
   private linesOf(seat: SeatScopeVm): readonly CartLine[] {
@@ -1037,6 +1047,9 @@ export class BookingServicesStep {
   }
 
   protected openDetails(serviceId: ServiceId): void {
+    // An add-on is never booked on its own — the add-ons step offers it,
+    // never this sheet (a bundle's member link can name one).
+    if (this.catalog.findService(serviceId)?.upsellOnly) return;
     // A service this person ALREADY has opens for editing, not for a second
     // add. One person cannot have two of the same service, so "add again" is
     // not a thing the sheet could do — and a press that silently changed

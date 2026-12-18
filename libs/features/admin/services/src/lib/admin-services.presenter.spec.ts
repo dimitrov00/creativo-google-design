@@ -1,4 +1,5 @@
 import {
+  ServiceAddOn,
   ServiceLifecycle,
   ServiceSchedule,
   ServiceStatus,
@@ -81,6 +82,7 @@ describe('servicesPageVm', () => {
         locale: Locale.Bg,
         lang: 'bg-BG',
         fromLabel: 'от',
+        addOnLabel: 'Добавка',
         today: TODAY,
         words: BG_WORDS,
         drafts: [],
@@ -120,6 +122,7 @@ describe('servicesPageVm', () => {
       locale: Locale.En,
       lang: 'en-GB',
       fromLabel: 'from',
+      addOnLabel: 'Add-on',
       today: TODAY,
       words: EN_WORDS,
       drafts: [],
@@ -149,6 +152,7 @@ describe('servicesPageVm', () => {
         locale: lang === 'bg' ? Locale.Bg : Locale.En,
         lang: lang === 'bg' ? 'bg-BG' : 'en-GB',
         fromLabel: 'от',
+        addOnLabel: 'Добавка',
         today: TODAY,
         words: lang === 'bg' ? BG_WORDS : EN_WORDS,
         drafts: [draft],
@@ -170,6 +174,7 @@ describe('servicesPageVm', () => {
         locale: lang === 'bg' ? Locale.Bg : Locale.En,
         lang: lang === 'bg' ? 'bg-BG' : 'en-GB',
         fromLabel: 'от',
+        addOnLabel: 'Добавка',
         today: TODAY,
         words: lang === 'bg' ? BG_WORDS : EN_WORDS,
         drafts: [],
@@ -185,6 +190,27 @@ describe('servicesPageVm', () => {
       'New from 1 March 2028',
     ]);
   });
+  it('says an add-on first on the quiet line, before what is still to come', () => {
+    const pomade = {
+      ...CUT,
+      ...ServiceAddOn.withEvery(),
+      ...ServiceLifecycle.draft(),
+    };
+    const massage = { ...FADE, ...ServiceAddOn.with([CUT.id]) };
+    const rows = (lang: 'bg' | 'en') =>
+      servicesPageVm({
+        groups: CatalogSystem.byCategory([HAIR], [pomade, massage, SHAVE]),
+        locale: lang === 'bg' ? Locale.Bg : Locale.En,
+        lang: lang === 'bg' ? 'bg-BG' : 'en-GB',
+        fromLabel: lang === 'bg' ? 'от' : 'from',
+        addOnLabel: lang === 'bg' ? 'Добавка' : 'Add-on',
+        today: TODAY,
+        words: lang === 'bg' ? BG_WORDS : EN_WORDS,
+        drafts: [],
+      })[0]?.rows.map((row) => row.pending);
+    expect(rows('bg')).toEqual(['Добавка · Чернова', 'Добавка', null]);
+    expect(rows('en')).toEqual(['Add-on · Draft', 'Add-on', null]);
+  });
 });
 
 describe('archivedServicesVm', () => {
@@ -194,6 +220,7 @@ describe('archivedServicesVm', () => {
         locale: Locale.Bg,
         lang: 'bg-BG',
         fromLabel: 'от',
+        addOnLabel: 'Добавка',
         today: TODAY,
         words: BG_WORDS,
         drafts: [],

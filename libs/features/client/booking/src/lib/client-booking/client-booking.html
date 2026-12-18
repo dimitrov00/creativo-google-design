@@ -73,12 +73,12 @@
                be a step of. -->
           @if (!refusal()) {
           <ui-stepper
-            [uiSteps]="store.totalSteps"
+            [uiSteps]="store.totalSteps()"
             [uiCurrent]="store.currentStep()"
             [uiLabel]="
               t('booking.steps.label', {
                 current: store.currentStep(),
-                total: store.totalSteps
+                total: store.totalSteps()
               })
             "
             uiLabelsHidden
@@ -214,6 +214,8 @@
     <lib-booking-location-step />
     } @case (Step.Services) {
     <lib-booking-services-step />
+    } @case (Step.AddOns) {
+    <lib-booking-add-ons-step />
     } @case (Step.Schedule) {
     <lib-booking-schedule-step />
     } @case (Step.Review) {

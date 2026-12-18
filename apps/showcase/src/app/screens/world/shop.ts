@@ -3,6 +3,7 @@ import {
   ClientStatsPolicy,
   E164,
   PolicyPassStamp,
+  ServiceAddOn,
   ServiceLifecycle,
   WriteAction,
 } from '@core/components';
@@ -205,6 +206,53 @@ const services: readonly Service[] = [
     sortOrder: 5,
     ...ServiceLifecycle.draft(),
   }),
+  // Three add-ons (`docs/designs/catalogue-editor.md` «Add-ons»): never
+  // booked on their own, offered right after a service, from its barber —
+  // styling with every service, the rest with the ones named.
+  serviceFixture({
+    id: ServiceId.of('svc-styling'),
+    name: textFixture('Styling with pomade', 'Стайлинг с помада'),
+    description: textFixture(
+      'Shaped and set to last the day.',
+      'Оформяне, което държи цял ден.',
+    ),
+    ...termsFixture(800, 10),
+    offerings: everyone(800, 10),
+    locationIds: [centre, mladost],
+    sortOrder: 6,
+    ...ServiceAddOn.withEvery(),
+  }),
+  serviceFixture({
+    id: ServiceId.of('svc-brows'),
+    name: textFixture('Eyebrows and ears', 'Вежди и уши'),
+    description: textFixture(
+      'Brows shaped, ears tidied.',
+      'Оформени вежди, почистени уши.',
+    ),
+    ...termsFixture(600, 10),
+    offerings: everyone(600, 10),
+    locationIds: [centre, mladost],
+    sortOrder: 7,
+    ...ServiceAddOn.with([
+      FIXTURE_IDS.service,
+      ServiceId.of('svc-fade'),
+      ServiceId.of('svc-scissor'),
+    ]),
+  }),
+  serviceFixture({
+    id: ServiceId.of('svc-face-massage'),
+    name: textFixture('Face massage', 'Масаж на лицето'),
+    description: textFixture(
+      'Hot towel and a slow massage.',
+      'Гореща кърпа и бавен масаж.',
+    ),
+    categoryId: GROOMING,
+    ...termsFixture(1200, 15),
+    offerings: everyone(1200, 15),
+    locationIds: [centre, mladost],
+    sortOrder: 8,
+    ...ServiceAddOn.with([ServiceId.of('svc-beard')]),
+  }),
 ];
 
 const categories: readonly ServiceCategory[] = [
@@ -323,9 +371,9 @@ const ASKED = new Map<ServiceId, number>([
   [ServiceId.of('svc-beard'), 2],
   [ServiceId.of('svc-scissor'), 1],
 ]);
-/** What clients have booked: the published services only. */
+/** What clients have booked: the published services sold on their own. */
 const MENU: readonly Service[] = services.flatMap((service) =>
-  ServiceLifecycle.isPublished(service)
+  ServiceLifecycle.isPublished(service) && !service.upsellOnly
     ? Array.from({ length: ASKED.get(service.id) ?? 1 }, () => service)
     : [],
 );

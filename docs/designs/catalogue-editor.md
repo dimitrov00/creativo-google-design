@@ -28,29 +28,29 @@ and the callable all ask the same set.
 
 `editCatalog` takes one act per call (`CatalogEdit`, `catalog-call.data.ts`):
 
-| Act                       | What it does                                                                                          |
-| ------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `ADD_CATEGORY`            | A new category, named in every language, placed last.                                                 |
-| `RENAME_CATEGORY`         | A category's name.                                                                                    |
-| `REMOVE_CATEGORY`         | Deletes an empty category. Refused while any service sits in it, an archived one included.            |
-| `ORDER_CATEGORIES`        | The categories' order.                                                                                |
-| `ADD_SERVICE`             | A new single service: its words, category and terms; published now, as a draft, or later.             |
-| `CHANGE_SERVICE`          | The same fields of a stored service. Everything else on it (offerings, variants, cover) is untouched. |
-| `SET_SERVICE_STATUS`      | Archives a service (it leaves the booking page; its visits stay) or puts it back.                     |
-| `ORDER_SERVICES`          | One category's services in a new order.                                                               |
-| `SET_SERVICE_COVER`       | Names a picture the caller staged as the service's cover, replacing any it had.                       |
-| `REMOVE_SERVICE_COVER`    | Clears the cover: the booking page draws the service's placeholder again.                             |
-| `ADD_VARIANT`             | A new variant of a stored service, named in every language, with its own terms, placed last.          |
-| `CHANGE_VARIANT`          | A variant's name and its own terms. Barbers' own prices for it are untouched.                         |
-| `REMOVE_VARIANT`          | Takes a variant off a service, and every barber's own price for it with it (see «Variants» below).    |
-| `ORDER_VARIANTS`          | A service's variants in a new order.                                                                  |
-| `SAVE_SERVICE_DRAFT`      | Keeps a stored service's own fields as its private draft (`serviceDrafts/{id}`), replacing any.       |
-| `DISCARD_SERVICE_DRAFT`   | Throws the draft away. Nothing to discard writes nothing.                                             |
-| `SCHEDULE_SERVICE_CHANGE` | Sets the service's own fields to take effect from a later shop day, replacing any change scheduled.   |
-| `CANCEL_SERVICE_CHANGE`   | Calls a scheduled change off before its day.                                                          |
-| `LAUNCH_SERVICE`          | A service not published yet, with its fields: published now, or from a later day.                     |
-| `CANCEL_SERVICE_LAUNCH`   | An upcoming service kept back again, as a draft.                                                      |
-| `DISCARD_SERVICE`         | Deletes a service not published yet. A published one is archived, never deleted.                      |
+| Act                       | What it does                                                                                           |
+| ------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `ADD_CATEGORY`            | A new category, named in every language, placed last.                                                  |
+| `RENAME_CATEGORY`         | A category's name.                                                                                     |
+| `REMOVE_CATEGORY`         | Deletes an empty category. Refused while any service sits in it, an archived one included.             |
+| `ORDER_CATEGORIES`        | The categories' order.                                                                                 |
+| `ADD_SERVICE`             | A new single service: its words, category, terms and add-on link; published now, as a draft, or later. |
+| `CHANGE_SERVICE`          | The same fields of a stored service. Everything else on it (offerings, variants, cover) is untouched.  |
+| `SET_SERVICE_STATUS`      | Archives a service (it leaves the booking page; its visits stay) or puts it back.                      |
+| `ORDER_SERVICES`          | One category's services in a new order.                                                                |
+| `SET_SERVICE_COVER`       | Names a picture the caller staged as the service's cover, replacing any it had.                        |
+| `REMOVE_SERVICE_COVER`    | Clears the cover: the booking page draws the service's placeholder again.                              |
+| `ADD_VARIANT`             | A new variant of a stored service, named in every language, with its own terms, placed last.           |
+| `CHANGE_VARIANT`          | A variant's name and its own terms. Barbers' own prices for it are untouched.                          |
+| `REMOVE_VARIANT`          | Takes a variant off a service, and every barber's own price for it with it (see «Variants» below).     |
+| `ORDER_VARIANTS`          | A service's variants in a new order.                                                                   |
+| `SAVE_SERVICE_DRAFT`      | Keeps a stored service's own fields as its private draft (`serviceDrafts/{id}`), replacing any.        |
+| `DISCARD_SERVICE_DRAFT`   | Throws the draft away. Nothing to discard writes nothing.                                              |
+| `SCHEDULE_SERVICE_CHANGE` | Sets the service's own fields to take effect from a later shop day, replacing any change scheduled.    |
+| `CANCEL_SERVICE_CHANGE`   | Calls a scheduled change off before its day.                                                           |
+| `LAUNCH_SERVICE`          | A service not published yet, with its fields: published now, or from a later day.                      |
+| `CANCEL_SERVICE_LAUNCH`   | An upcoming service kept back again, as a draft.                                                       |
+| `DISCARD_SERVICE`         | Deletes a service not published yet. A published one is archived, never deleted.                       |
 
 ## Decisions
 
@@ -439,6 +439,62 @@ deletes it after a question (`DISCARD_SERVICE`, one
 `CATALOG_SERVICE_DISCARDED` row naming every field, its own cover removed
 after the commit). The list marks them «Чернова» and «Нова от 1 март».
 
+### Add-ons (2026-12-18)
+
+An ADD-ON is a service sold only beside another, in the same visit, from
+the same barber, right after it: styling with pomade, a face massage,
+eyebrows, ears. The owner ruled where the link lives and what «every»
+means (2026-12-18):
+
+- **On the add-on.** `ServiceAddOn` (`service-add-on.data.ts`) puts
+  `upsellOnly` and `offeredWith: ServiceId[]` at the service's root. The
+  link is one id array on the add-on, as `conflictsWith` is, so a main
+  service never changes when an add-on is made or narrowed.
+- **Empty means every.** `offeredWith: []` on an add-on is every service
+  sold on its own, those added later included (as empty `locationIds` is
+  every location). It is the normal case: an add-on stands on its own and
+  goes with anything, and turning the switch on starts there; naming
+  services narrows it. A service that is no add-on stores `[]` too.
+- **Written now, never drafted or scheduled.** Booking offers add-ons
+  before a day is picked, so the link cannot depend on a day. It is not one
+  of `ServiceFields`: `ADD_SERVICE`, `CHANGE_SERVICE` and `LAUNCH_SERVICE`
+  carry it; `SAVE_SERVICE_DRAFT` and `SCHEDULE_SERVICE_CHANGE` do not. A
+  `CHANGE_SERVICE` that only turns the switch or narrows the list writes
+  those two fields and names them in its `CATALOG_SERVICE_CHANGED` row; the
+  same set in another order writes nothing.
+- **One level.** An add-on is offered only with services sold on their
+  own, never with itself or another add-on, and a service another add-on
+  names cannot become one. `CatalogEditSystem.addOnOf` refuses each
+  (below). `AddOnSystem` answers the reads: which listed add-ons a service
+  offers (`offeredWith`), and which services an add-on may name
+  (`mainServices`: not itself, not an add-on, not archived).
+
+**The sheet.** Under the category, «Само като добавка» is a switch with a
+footer that says what it means. Turned on, «Предлага се с» appears under
+it, valued «Всички услуги» or «2 услуги», and pushes a page of the sheet as
+«Преводи» does: the round ‹ in the bar, the ✓ in the dock. The page is a
+`ui-check-list` headed «Всички услуги»; every service ticked is stored as
+`[]`, and none ticked turns the rings red with «Избери поне една услуга.»
+On a published service, while the switch or the list differs from what is
+stored, «Запази като чернова» and «Насрочи…» wait in the dock's menu and
+the footer adds that the add-on is saved only with «Запази». An add-on's
+row in the list says «Добавка» on its quiet line.
+
+**Booking.** Add-ons have a step of their own, `ADD_ONS`, between the
+services and the time (owner, 2026-12-18). It stands only when the bag's
+services offer one (`CartAddOnSystem.stepOffer`); otherwise the flow walks
+past it both ways and the stepper counts one step fewer. Each add-on is the
+services step's cover card, its press the toggle, with its minutes and price
+on the barber of the service it joins; the dock holds the bag's total and
+«Пропусни», which reads «Напред» once something is ticked. A ticked add-on
+joins the last of its person's services that offers it, right after it, on
+that service's barber. With more than one person in the bag, each person's
+add-ons stand under their face and name, as the bag heads them. The service
+sheet prices the service alone, and an add-on is never a card of the
+services grid. In the bag an add-on is a line of its own with its own
+remove; it has no barber pull-down (it moves with its service) and does not
+open the service sheet. Removing its service removes it too.
+
 ## Refusals
 
 Each is worded as `errors.<code>` in both languages:
@@ -462,6 +518,10 @@ Each is worded as `errors.<code>` in both languages:
 | `CATALOG_SCHEDULE_NOT_AFTER_TODAY`     | `invalid-argument`    | A change or a launch is set for a day some shop has already reached.                 |
 | `CATALOG_SERVICE_NOT_PUBLISHED`        | `failed-precondition` | Archive, draft, scheduled change or gallery photo, on a service not published yet.   |
 | `CATALOG_SERVICE_ALREADY_PUBLISHED`    | `failed-precondition` | Launch, cancel a launch or delete, on a service clients may have booked.             |
+| `CATALOG_ADD_ON_SERVICE_NOT_FOUND`     | `not-found`           | An add-on names a service that is gone.                                              |
+| `CATALOG_ADD_ON_OF_ADD_ON`             | `invalid-argument`    | An add-on names another add-on.                                                      |
+| `CATALOG_ADD_ON_OF_ITSELF`             | `invalid-argument`    | An add-on names itself.                                                              |
+| `CATALOG_ADD_ON_HAS_ADD_ONS`           | `failed-precondition` | A service another add-on names is made an add-on.                                    |
 
 ## Where it lives
 
@@ -498,8 +558,8 @@ Each is a follow-up of its own:
   no blurhash; choosing where the card crops it is its own change.
 - **A barber's overrides** for a variant: set on the team member's page,
   never here. The editor only removes them with their variant.
-- **Bundles and add-ons:** `compositionKind`, `bundleServiceIds`,
-  `upsellOnly`, `conflictsWith`. The editor writes single services only and
-  leaves these as stored.
+- **Bundles:** `compositionKind`, `bundleServiceIds`, `conflictsWith`. The
+  editor writes single services only and leaves these as stored. Add-ons
+  are above.
 - **Shop scoping** (`locationIds`) for a tenant with more than one shop.
 - **The booking policy** (`settings/bookingPolicy`).

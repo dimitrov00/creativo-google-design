@@ -38,7 +38,54 @@
       [variantId]="open.variantId"
       (done)="popVariant()"
     />
-    } }
+    } } @if (offering()) {
+    <!-- «ПРЕДЛАГА СЕ С», A PAGE OF THIS SHEET, pushed as the translations
+         are: every service sold on its own, headed by «Всички услуги» —
+         all of them, those added later too. The ✓ in the dock hands the
+         ticks to the form; the bar's ‹ leaves without them. -->
+    <section
+      class="lib-catalogue-sheet__form"
+      uiHeaderProminence="increased"
+      tabindex="-1"
+      id="services-offering-page"
+      aria-labelledby="services-offering-title"
+      data-testid="services-offering-page"
+    >
+      <ui-sheet-headline>
+        <h2
+          id="services-offering-title"
+          uiSheetLargeTitle
+          uiText
+          uiFont="largeTitle"
+        >
+          {{ t('admin.services.addOn.offeredWith') }}
+        </h2>
+      </ui-sheet-headline>
+      <section class="lib-catalogue-sheet__section">
+        <ui-stack uiSpacing="compact">
+          <ui-check-list
+            [uiOptions]="mainOptions()"
+            [uiSelectedIds]="offeringTicks()"
+            [uiAllLabel]="t('admin.services.addOn.every')"
+            [uiLabel]="t('admin.services.addOn.offeredWith')"
+            [uiInvalid]="offeringOwed()"
+            uiAllTestId="services-offering-all"
+            (uiSelectedIdsChange)="tickOffering($event)"
+          />
+          @if (offeringOwed()) {
+          <span
+            uiText
+            uiFont="footnote"
+            uiForegroundStyle="destructive"
+            role="alert"
+            data-testid="services-offering-owed"
+            >{{ t('admin.services.addOn.owed') }}</span
+          >
+          }
+        </ui-stack>
+      </section>
+    </section>
+    }
     <div
       class="lib-catalogue-sheet__form"
       uiHeaderProminence="increased"
@@ -299,6 +346,55 @@
         </ui-stack>
       </section>
 
+      <!-- AN ADD-ON — styling, a face massage — is never booked on its
+           own: a client takes it with a service it is offered with, from
+           the same barber, right after it. «Предлага се с» pushes its page;
+           the row says «Всички услуги» or how many. Written only by
+           «Запази», so while it differs from the stored one the footer
+           says the ways to save for later leave it out. -->
+      <section class="lib-catalogue-sheet__section">
+        <ui-stack uiSpacing="compact">
+          <ul uiListGroup>
+            <li uiListRow uiSize="regular" uiLabelWraps>
+              <span>{{ t('admin.services.addOn.only') }}</span>
+              <button
+                uiSwitch
+                uiTrailing
+                [uiOn]="upsellOnly()"
+                [disabled]="busy()"
+                [attr.aria-label]="t('admin.services.addOn.only')"
+                data-testid="services-service-add-on"
+                (uiOnChange)="turnAddOn($event)"
+              ></button>
+            </li>
+            @if (upsellOnly()) {
+            <li>
+              <button
+                type="button"
+                uiListRow
+                uiSize="regular"
+                [uiInteractive]="true"
+                [disabled]="busy()"
+                data-testid="services-service-offered-with"
+                (click)="pushOffering()"
+              >
+                <span>{{ t('admin.services.addOn.offeredWith') }}</span>
+                <span
+                  uiTrailing
+                  data-testid="services-service-offered-with-value"
+                  >{{ offeredWithValue() }}</span
+                >
+              </button>
+            </li>
+            }
+          </ul>
+          <p uiSectionFooter data-testid="services-service-add-on-footer">
+            {{ t('admin.services.addOn.footer') }} @if (addOnUnsaved()) { {{
+            t('admin.services.addOn.later') }} }
+          </p>
+        </ui-stack>
+      </section>
+
       <!-- THE TERMS — the price, the time and the chair's fold — one piece
            with each variant's (owner, 2026-12-18: «reused», not hand-rolled
            twice). -->
@@ -338,6 +434,7 @@
       <lib-schedule-sheet
         [service]="live()"
         [fields]="fields"
+        [addOn]="addOn()"
         (scheduled)="closing.set(true)"
         (closed)="scheduling.set(null)"
       />
@@ -433,6 +530,19 @@
           >{{ t('admin.services.translation.apply') }}</ui-label
         >
       </button>
+      } @else if (offering()) {
+      <button
+        type="button"
+        uiButton
+        uiRole="confirm"
+        [title]="t('admin.services.addOn.apply')"
+        data-testid="services-offering-apply"
+        (click)="applyOffering()"
+      >
+        <ui-label uiLabelStyle="iconOnly"
+          >{{ t('admin.services.addOn.apply') }}</ui-label
+        >
+      </button>
       } @else if (variant !== undefined && variantOpen(); as open) {
       <button
         type="button"
@@ -477,6 +587,7 @@
         <button
           uiMenuItem
           type="button"
+          [disabled]="addOnUnsaved()"
           data-testid="services-service-save-draft"
           (click)="saveDraft()"
         >
@@ -495,6 +606,7 @@
         <button
           uiMenuItem
           type="button"
+          [disabled]="addOnUnsaved()"
           data-testid="services-service-schedule"
           (click)="openSchedule()"
         >

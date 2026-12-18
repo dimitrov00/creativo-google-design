@@ -179,6 +179,7 @@ import {
   UiMenuItem,
   UiMenuTrigger,
   UiSectionFooter,
+  UiSectionHeader,
   UiSheetActionBar,
   UiSheetHeadline,
   UiSwipeAction,
@@ -268,6 +269,7 @@ const TRACK_DAY_END: TrackMinute = TrackMinute.ofProven(DAY_MINUTES);
     UiListGroup,
     UiListRow,
     UiSectionFooter,
+    UiSectionHeader,
     UiMenu,
     UiMenuItem,
     UiMenuTrigger,
@@ -1619,14 +1621,9 @@ export class StaffVisitEditor {
   protected readonly serviceOptions = this.pickers.serviceOptions;
   protected readonly serviceRows = this.pickers.serviceRows;
   protected readonly serviceGrids = this.pickers.serviceGrids;
+  protected readonly addOnRuns = this.pickers.addOnRunRows;
   protected pickService(option: VisitEditorServiceOption): void {
     this.pickers.pickService(option);
-  }
-  protected countService(
-    option: VisitEditorServiceOption,
-    count: number,
-  ): void {
-    this.pickers.countService(option, count);
   }
   protected readonly serviceApply = this.pickers.serviceApply;
   protected applyServices(): void {

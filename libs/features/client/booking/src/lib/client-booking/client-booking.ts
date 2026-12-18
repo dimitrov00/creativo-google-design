@@ -59,6 +59,7 @@ import { BookingWaitlistedStep } from '../waitlisted-step/booking-waitlisted-ste
 import { BookingLocationStep } from '../location-step/booking-location-step';
 import { BookingReviewStep } from '../review-step/booking-review-step';
 import { BookingScheduleStep } from '../schedule-step/booking-schedule-step';
+import { BookingAddOnsStep } from '../add-ons-step/booking-add-ons-step';
 import { BookingServicesStep } from '../services-step/booking-services-step';
 import { BookingStepLayout } from '../step-layout/booking-step-layout';
 
@@ -92,6 +93,7 @@ import { BookingStepLayout } from '../step-layout/booking-step-layout';
 @Component({
   selector: 'lib-client-booking',
   imports: [
+    BookingAddOnsStep,
     BookingChromeHeight,
     NgTemplateOutlet,
     BookingConfirmedStep,
