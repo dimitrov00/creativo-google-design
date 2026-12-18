@@ -1,3 +1,5 @@
+import { NgTemplateOutlet } from '@angular/common';
+import { UiLabel } from '@creativo/ui/icons';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -7,26 +9,20 @@ import {
   linkedSignal,
   output,
   signal,
+  viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { CatalogEdit, type CatalogCall, LocalizedText } from '@core/components';
 import type { ServiceCategory } from '@core/entities';
-import { Locale, Tag } from '@core/primitives';
 import {
-  DEFAULT_LOCALE,
   loadedLanguage,
   localeFor,
   translateCodedError,
   wordServerRefusal,
 } from '@creativo/infrastructure/i18n';
 import { UiButton } from '@creativo/ui/button';
-import {
-  UiModalSheet,
-  UiSegmentedControl,
-  UiTextField,
-  type UiSegment,
-} from '@creativo/ui/controls';
+import { UiModalSheet, UiSheetLeading } from '@creativo/ui/controls';
 import { UiStack } from '@creativo/ui/layout';
 import {
   UiListGroup,
@@ -39,13 +35,24 @@ import {
   UiForegroundStyleDirective,
   UiTextDirective,
 } from '@creativo/ui/modifiers';
-import { UiHeaderProminenceDirective } from '@creativo/ui/environment';
+import {
+  UiControlSizeDirective,
+  UiHeaderProminenceDirective,
+} from '@creativo/ui/environment';
 import { AdminServicesStore } from '../admin-services.store';
-import { ENDONYM, inputValue } from '../catalogue-form';
+import { CatalogueText } from '../catalogue-text/catalogue-text';
+import { languageNames } from '../catalogue-text/catalogue-text.presenter';
+import type {
+  CatalogueTextField,
+  CatalogueTextTyped,
+} from '../catalogue-text/catalogue-text.vm';
 
 /**
  * THE CATEGORY SHEET — a category added or renamed in the house form
- * sheet: its name one language at a time and «Запази» in the dock. A
+ * sheet: its name one language at a time, a dot on each that still owes
+ * it and a save stopped until none does, and «Запази» in the dock — from the
+ * page, or stacked on the service sheet from its category menu, which
+ * takes the category it adds (`saved`). A
  * stored category also offers «Изтрий категорията», which the callable
  * refuses while any service — archived ones too — is filed under it
  * (`CATALOG_CATEGORY_IN_USE`): the sheet then says to move them first.
@@ -54,8 +61,12 @@ import { ENDONYM, inputValue } from '../catalogue-form';
   selector: 'lib-category-sheet',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    UiSheetLeading,
+    UiLabel,
+    NgTemplateOutlet,
     TranslocoDirective,
     UiButton,
+    UiControlSizeDirective,
     UiForegroundStyleDirective,
     UiHeaderProminenceDirective,
     UiListGroup,
@@ -63,11 +74,10 @@ import { ENDONYM, inputValue } from '../catalogue-form';
     UiModalSheet,
     UiNotice,
     UiSectionFooter,
-    UiSegmentedControl,
     UiSheetActionBar,
     UiStack,
     UiTextDirective,
-    UiTextField,
+    CatalogueText,
   ],
   templateUrl: './category-sheet.html',
   styleUrl: '../catalogue-sheet.css',
@@ -78,6 +88,8 @@ export class CategorySheet {
 
   /** The category renamed, or `null` for a new one. */
   readonly category = input.required<ServiceCategory | null>();
+  /** A new category was saved: the sheet it was opened from may take it. */
+  readonly saved = output<void>();
   /** The sheet finished closing: the page lets it go. */
   readonly closed = output<void>();
 
@@ -90,35 +102,59 @@ export class CategorySheet {
   protected readonly saving = signal(false);
   protected readonly refusal = signal<string | null>(null);
 
-  protected readonly language = signal<Locale>(DEFAULT_LOCALE);
   protected readonly name = linkedSignal(
     () => this.category()?.name ?? LocalizedText.blank(),
   );
-  protected readonly manyLanguages = Tag.values(Locale).length > 1;
-  protected readonly languageSegments = computed((): readonly UiSegment[] =>
-    Tag.values(Locale).map((entry) => ({
-      id: entry,
-      label: ENDONYM[entry],
-      testId: `services-category-language-${entry}`,
-    })),
+  /** The name in every language: owed in each. */
+  protected readonly wordFields = computed(
+    (): readonly CatalogueTextField[] => [
+      {
+        id: 'name',
+        label: this.translate('admin.services.category.name'),
+        add: null,
+        multiline: false,
+        required: true,
+        text: this.name(),
+      },
+    ],
   );
+  /** The languages a save would still be refused for. */
+  protected readonly owed = computed(() =>
+    LocalizedText.owedLocales(this.wordFields()),
+  );
+  /** A save was stopped for what is owed: the notice and the field say so. */
+  protected readonly owedRefused = signal(false);
+  /** What a stopped save is still owed, worded; `null` once nothing is. */
+  protected readonly owedNotice = computed((): string | null => {
+    const owed = this.owed();
+    if (!this.owedRefused() || owed.length === 0) return null;
+    return this.translate('admin.services.translation.owed', {
+      languages: languageNames(owed),
+    });
+  });
+  /** The words' component: its translations' page, drawn in place of the
+   *  form while `translating` holds, and its way back. */
+  protected readonly text = viewChild(CatalogueText);
+  /** The translations' page is up, in place of the form. */
+  protected readonly translating = signal(false);
   protected readonly title = computed(() => {
     const category = this.category();
     return category === null ? null : category.name[this.pageLocale()];
   });
 
-  protected pickLanguage(id: string): void {
-    const next = Tag.values(Locale).find((entry) => entry === id);
-    if (next !== undefined) this.language.set(next);
-  }
-
-  protected typeName(event: Event): void {
-    const language = this.language();
-    const text = inputValue(event);
-    this.name.update((name) => ({ ...name, [language]: text }));
+  /** The name typed in one language. */
+  protected typeName({ locale, text }: CatalogueTextTyped): void {
+    this.name.update((name) => LocalizedText.with(name, locale, text));
   }
 
   protected async save(): Promise<void> {
+    // A translation is owed: nothing is sent; the sheet turns to it.
+    if (this.owed().length > 0) {
+      this.owedRefused.set(true);
+      this.refusal.set(null);
+      this.text()?.showOwed();
+      return;
+    }
     const category = this.category();
     await this.send(
       category === null
@@ -147,6 +183,7 @@ export class CategorySheet {
     const answer = await this.store.edit(request);
     this.saving.set(false);
     if (answer.ok) {
+      if (request.catalogEdit === CatalogEdit.AddCategory) this.saved.emit();
       this.closing.set(true);
       return;
     }
@@ -155,6 +192,15 @@ export class CategorySheet {
         translateCodedError(this.transloco, { ...params, errorCode: code }),
       ) ?? this.transloco.translate('admin.services.saveFailed'),
     );
+  }
+
+  /**
+   * A word in the page's language, read again when the language loads —
+   * `lang()` is read so a `computed` that words through here follows it.
+   */
+  private translate(key: string, params?: Record<string, unknown>): string {
+    this.lang();
+    return this.transloco.translate(key, params);
   }
 
   protected dismiss(): void {

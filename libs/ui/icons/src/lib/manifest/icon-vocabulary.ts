@@ -276,6 +276,21 @@ export const UI_ICON_REGISTRY = {
   'field.popUp': 'unfold_more',
   /** The search field's own clear — the circled ✕ of the platform's field. */
   'field.clear': 'cancel',
+  /**
+   * WORDS WRITTEN IN EVERY LANGUAGE — the 文A of SF Symbols' `translate`,
+   * leading a catalogue sheet's «Преводи» row and, in the sheet it opens,
+   * each language's heading (owner, 2026-12-18). Not `prefs.language`'s
+   * globe, which picks the language the app speaks.
+   */
+  'field.translation': 'translate',
+  /**
+   * SOMETHING IN IT IS STILL MISSING OR WRONG — the warning triangle at the
+   * trailing edge of a row whose content asks for a hand («⚠ Липсва:
+   * English» on «Преводи»), drawn by `ui-status-indicator` in the warning
+   * ink (owner, 2026-12-18). A glyph a notice already wears
+   * (`notice.warning`), named for this intent.
+   */
+  'field.incomplete': 'warning',
 
   /* ── Lists ──────────────────────────────────────────────────────── */
   /**

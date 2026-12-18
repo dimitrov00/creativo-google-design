@@ -4,6 +4,7 @@ import {
   computed,
   inject,
   input,
+  output,
   signal,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -19,7 +20,7 @@ import {
   localeFor,
 } from '@creativo/infrastructure/i18n';
 import { UiButton } from '@creativo/ui/button';
-import { UiLabel } from '@creativo/ui/icons';
+import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {
   UiListGroup,
@@ -39,17 +40,21 @@ import {
 } from '@creativo/ui/modifiers';
 import { AdminServicesStore } from '../admin-services.store';
 import { RowPlace, placeIndex } from '../catalogue-form';
-import { VariantSheet } from '../variant-sheet/variant-sheet';
 import { variantRowsVm } from './service-variants.presenter';
 
-/** The variant sheet open: the variant changed, or `null` for a new one. */
-type OpenVariant = { readonly variantId: ServiceVariantId | null };
+/** A variant's page asked for: the variant, or `null` for a new one, and
+ *  the row that asked — where the way back lands. */
+export type VariantOpened = {
+  readonly variantId: ServiceVariantId | null;
+  readonly originTestId: string;
+};
 
 /**
  * THE SERVICE'S VARIANTS — a section of the service sheet, for a stored
  * service (`docs/designs/catalogue-editor.md` «Variants»): each variant a
- * row with its own terms, opening the variant sheet stacked on this one;
- * «Добави вариант» under them while the service may take one more.
+ * row with its own terms, asking the service sheet to push the variant's
+ * page in its place (`opened`); «＋ Добави вариант» under them while the
+ * service may take one more.
  *
  * Order is arranged in the list, the page's grammar said again: the
  * heading's «Подреди» gives every row a place menu and a handle, each move
@@ -62,6 +67,7 @@ type OpenVariant = { readonly variantId: ServiceVariantId | null };
   imports: [
     TranslocoDirective,
     UiButton,
+    UiIcon,
     UiLabel,
     UiListGroup,
     UiListRow,
@@ -75,7 +81,6 @@ type OpenVariant = { readonly variantId: ServiceVariantId | null };
     UiSectionHeader,
     UiStack,
     UiVisuallyHiddenDirective,
-    VariantSheet,
   ],
   templateUrl: './service-variants.html',
   styleUrl: '../catalogue-sheet.css',
@@ -102,7 +107,8 @@ export class ServiceVariants {
   protected readonly announcement = signal('');
   /** The row whose place menu is open; `null` while none is. */
   protected readonly placeMenu = signal<ServiceVariantId | null>(null);
-  protected readonly sheet = signal<OpenVariant | null>(null);
+  /** A variant's page asked for: the sheet pushes it in its place. */
+  readonly opened = output<VariantOpened>();
   /** A move shown before the store answers: the variants in their new order. */
   private readonly pendingOrder = signal<readonly ServiceVariant[] | null>(
     null,
@@ -129,13 +135,16 @@ export class ServiceVariants {
     this.announcement.set('');
   }
 
-  /** A variant's sheet; never a second over one still on its way out. */
+  /** A variant's page, pushed inside the service sheet. */
   protected open(variantId: ServiceVariantId): void {
-    if (this.sheet() === null) this.sheet.set({ variantId });
+    this.opened.emit({
+      variantId,
+      originTestId: `services-variant-${variantId}`,
+    });
   }
 
   protected add(): void {
-    if (this.sheet() === null) this.sheet.set({ variantId: null });
+    this.opened.emit({ variantId: null, originTestId: 'services-variant-add' });
   }
 
   /** A row's place menu: a place by name, turned into the move it means. */

@@ -15,7 +15,7 @@ import {
   termsFixture,
   textFixture,
 } from '@core/testing';
-import { servicesPageVm } from './admin-services.presenter';
+import { archivedServicesVm, servicesPageVm } from './admin-services.presenter';
 import {
   BG_WORDS,
   EN_WORDS,
@@ -90,21 +90,18 @@ describe('servicesPageVm', () => {
             serviceId: CUT.id,
             name: 'Класическо подстригване',
             terms: '30 мин · 28,00\u00a0€',
-            archived: false,
             pending: null,
           },
           {
             serviceId: FADE.id,
             name: 'Скин фейд',
             terms: '45 – 50 мин · от 32,50\u00a0€',
-            archived: false,
             pending: null,
           },
           {
             serviceId: SHAVE.id,
             name: 'Бръснене с гореща кърпа',
             terms: '25 мин · 22,00\u00a0€',
-            archived: true,
             pending: null,
           },
         ],
@@ -154,5 +151,27 @@ describe('servicesPageVm', () => {
       })[0]?.rows.map((row) => row.pending);
     expect(rows('bg')).toEqual(['Промяна от 1 март', 'Чернова', null]);
     expect(rows('en')).toEqual(['Change from 1 March', 'Draft', null]);
+  });
+});
+
+describe('archivedServicesVm', () => {
+  it('words the archived services at the page’s foot as every row, in the order handed', () => {
+    expect(
+      archivedServicesVm([SHAVE], {
+        locale: Locale.Bg,
+        lang: 'bg-BG',
+        fromLabel: 'от',
+        today: TODAY,
+        words: BG_WORDS,
+        drafts: [],
+      }),
+    ).toEqual([
+      {
+        serviceId: SHAVE.id,
+        name: 'Бръснене с гореща кърпа',
+        terms: '25 мин · 22,00\u00a0€',
+        pending: null,
+      },
+    ]);
   });
 });

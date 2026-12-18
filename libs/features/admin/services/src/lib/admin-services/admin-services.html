@@ -195,7 +195,7 @@
             </button>
             }
           </ui-section-header>
-          @if (section.rows.length === 0) {
+          @if (section.rows.length === 0 && arranging()) {
           <p
             uiText
             uiFont="callout"
@@ -315,13 +315,82 @@
               <span
                 uiTrailing
                 [attr.data-testid]="'services-row-terms-' + row.serviceId"
-                >{{ row.archived ? t('admin.services.archived') : row.terms
-                }}</span
+                >{{ row.terms }}</span
               >
             </button>
             } }
+            <!-- A NEW SERVICE, RIGHT HERE (owner, 2026-12-18: «at the bottom
+                 … a plus button or row», as a board's column ends): the
+                 section's last row, the plus leading — the HIG's add row at
+                 the end of a list (Contacts' «add phone», Reminders' «New
+                 Reminder»), the visit editor's «＋ Добави услуга». It opens
+                 the new service in this category. Gone while arranging: the
+                 list then holds only what moves. -->
+            @if (!arranging()) {
+            <button
+              type="button"
+              uiListRow
+              [uiInteractive]="true"
+              [attr.aria-label]="
+                t('admin.services.category.newServiceIn', { name: section.name })
+              "
+              [attr.data-testid]="
+                'services-category-add-' + section.serviceCategoryId
+              "
+              (click)="addService(section.serviceCategoryId)"
+            >
+              <span uiLeading>
+                <ui-icon uiName="action.add" aria-hidden="true" />
+              </span>
+              {{ t('admin.services.service.new') }}
+            </button>
+            }
           </ui-list-group>
           }
+        </section>
+        }
+        <!-- THE ARCHIVE, SET APART (owner, 2026-12-18: «a separation for
+             the archived services … or not show them»): off the booking
+             page, so out of the categories, folded at the page's foot (≙
+             Reminders' completed ones behind «Show»); a service opened
+             from here is restored from its sheet. Not deleted for good:
+             visits, records and figures still name it. Gone while
+             arranging, which moves only what is offered. -->
+        @if (archivedRows().length > 0 && !arranging()) {
+        <section
+          class="lib-admin-services__section"
+          data-testid="services-archived"
+        >
+          <ui-list-group>
+            <ui-disclosure-group
+              [uiLabel]="t('admin.services.archivedTitle')"
+              [(uiExpanded)]="archiveOpen"
+              uiTestId="services-archived-fold"
+            >
+              <span
+                uiTrailing
+                uiForegroundStyle="secondary"
+                data-testid="services-archived-count"
+                >{{ archivedRows().length }}</span
+              >
+              @for (row of archivedRows(); track row.serviceId) {
+              <button
+                type="button"
+                uiListRow
+                [uiInteractive]="true"
+                [attr.data-testid]="'services-row-' + row.serviceId"
+                (click)="openService(row.serviceId)"
+              >
+                <span>{{ row.name }}</span>
+                <span
+                  uiTrailing
+                  [attr.data-testid]="'services-row-terms-' + row.serviceId"
+                  >{{ row.terms }}</span
+                >
+              </button>
+              }
+            </ui-disclosure-group>
+          </ui-list-group>
         </section>
         }
       </div>

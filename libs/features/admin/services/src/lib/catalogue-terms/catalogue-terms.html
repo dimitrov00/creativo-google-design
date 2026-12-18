@@ -1,0 +1,103 @@
+<ng-container *transloco="let t">
+  <!-- THE PRICE, the sum the card quotes: written large, typed or stepped a
+       euro at a time with − / + (the visit sheet's own amount field — the
+       tip, the discount). -->
+  <section class="lib-catalogue-sheet__section">
+    <ui-section-header
+      ><h3 uiTitle>
+        {{ t('admin.services.service.price') }}
+      </h3></ui-section-header
+    >
+    <ui-stack uiSpacing="compact">
+      <ui-amount-field
+        [uiId]="testIdPrefix() + '-price'"
+        [uiValue]="priceCents()"
+        [uiUnit]="priceUnit()"
+        uiReserve="000,00"
+        [uiStep]="100"
+        [uiLabel]="t('admin.services.service.price')"
+        [uiDecreaseLabel]="t('admin.services.service.priceDown')"
+        [uiIncreaseLabel]="t('admin.services.service.priceUp')"
+        [uiTestId]="testIdPrefix() + '-price'"
+        (uiValueChange)="setPrice($event)"
+      />
+      <p uiSectionFooter>{{ priceFooter() }}</p>
+    </ui-stack>
+  </section>
+
+  <!-- THE TIME it takes, then — folded, because few ever set them — the
+       chair held before and after (HIG: progressive disclosure). -->
+  <section class="lib-catalogue-sheet__section">
+    <ui-section-header
+      ><h3 uiTitle>
+        {{ t('admin.services.service.time') }}
+      </h3></ui-section-header
+    >
+    <ui-stack uiSpacing="compact">
+      <ul uiListGroup>
+        <li uiListRow uiSize="regular" uiLabelWraps>
+          <span>{{ t('admin.services.service.duration') }}</span>
+          <ui-unit-field
+            uiTrailing
+            uiInputMode="numeric"
+            [uiValue]="'' + durationMinutes()"
+            [uiUnit]="t('admin.services.minutes')"
+            [uiMin]="1"
+            [uiLabel]="t('admin.services.service.duration')"
+            [uiDisabled]="disabled()"
+            [uiTestId]="testIdPrefix() + '-duration'"
+            (uiValueChange)="setMinutes('duration', $event)"
+          />
+        </li>
+        <li>
+          <ui-disclosure-group
+            [uiLabel]="t('admin.services.service.chairTime')"
+            [(uiExpanded)]="chairOpen"
+            [uiTestId]="testIdPrefix() + '-chair'"
+          >
+            <span
+              uiTrailing
+              uiForegroundStyle="secondary"
+              class="lib-catalogue-sheet__fold-value"
+              [class.lib-catalogue-sheet__fold-value--gone]="chairOpen()"
+              [attr.data-testid]="testIdPrefix() + '-chair-value'"
+              >{{ chairValue() }}</span
+            >
+            <!-- Each a row of its own under the label (≙ a
+                 DisclosureGroup's rows in a Form): the group unfolds them
+                 as further segments of the run, one step in. -->
+            <ui-list-row uiSize="regular" uiLabelWraps>
+              <span>{{ t('admin.services.service.setup') }}</span>
+              <ui-unit-field
+                uiTrailing
+                uiInputMode="numeric"
+                [uiValue]="'' + setupMinutes()"
+                [uiUnit]="t('admin.services.minutes')"
+                [uiMin]="0"
+                [uiLabel]="t('admin.services.service.setup')"
+                [uiDisabled]="disabled()"
+                [uiTestId]="testIdPrefix() + '-setup'"
+                (uiValueChange)="setMinutes('setup', $event)"
+              />
+            </ui-list-row>
+            <ui-list-row uiSize="regular" uiLabelWraps>
+              <span>{{ t('admin.services.service.cleanup') }}</span>
+              <ui-unit-field
+                uiTrailing
+                uiInputMode="numeric"
+                [uiValue]="'' + cleanupMinutes()"
+                [uiUnit]="t('admin.services.minutes')"
+                [uiMin]="0"
+                [uiLabel]="t('admin.services.service.cleanup')"
+                [uiDisabled]="disabled()"
+                [uiTestId]="testIdPrefix() + '-cleanup'"
+                (uiValueChange)="setMinutes('cleanup', $event)"
+              />
+            </ui-list-row>
+          </ui-disclosure-group>
+        </li>
+      </ul>
+      <p uiSectionFooter>{{ t('admin.services.service.timeFooter') }}</p>
+    </ui-stack>
+  </section>
+</ng-container>

@@ -1,4 +1,3 @@
-import { ServiceStatus } from '@core/components';
 import type {
   Service,
   ServiceCategory,
@@ -11,10 +10,8 @@ import { formatCents, formatMinutesRange } from '@creativo/ui/wall-clock';
 import type { CategorySectionVm, ServiceRowVm } from './admin-services.vm';
 import { type DayWording, pendingLine } from './service-schedule.presenter';
 
-/** What the editor's list is worded from. */
-export type ServicesPageInput = DayWording & {
-  /** `CatalogSystem.byCategory`'s answer — the grouping and the order are its. */
-  readonly groups: readonly CategoryGroup<ServiceCategory, Service>[];
+/** What each row of the editor's list is worded from. */
+export type ServiceRowWording = DayWording & {
   /** The language in view: which text of each name is shown. */
   readonly locale: Locale;
   /** The `Intl` locale the figures are written in. */
@@ -23,6 +20,12 @@ export type ServicesPageInput = DayWording & {
   readonly fromLabel: string;
   /** Every private draft: a drafted service's row says so. */
   readonly drafts: readonly ServiceDraftRecord[];
+};
+
+/** What the editor's list is worded from. */
+export type ServicesPageInput = ServiceRowWording & {
+  /** `CatalogSystem.byCategory`'s answer — the grouping and the order are its. */
+  readonly groups: readonly CategoryGroup<ServiceCategory, Service>[];
 };
 
 /**
@@ -45,9 +48,21 @@ export function servicesPageVm(
   }));
 }
 
+/**
+ * The archived services at the page's foot, worded as every row — the
+ * catalogue's order and the set apart arrive decided
+ * (`CatalogSystem.splitArchived`).
+ */
+export function archivedServicesVm(
+  services: readonly Service[],
+  input: ServiceRowWording,
+): readonly ServiceRowVm[] {
+  return services.map((service) => serviceRowVm(service, input));
+}
+
 function serviceRowVm(
   service: Service,
-  input: ServicesPageInput,
+  input: ServiceRowWording,
 ): ServiceRowVm {
   const { cheapestCents, spread } = CatalogPricingSystem.cardPrice(service);
   const minutes = CatalogPricingSystem.durationRange(service);
@@ -60,7 +75,6 @@ function serviceRowVm(
       fromLabel: input.fromLabel,
       spread,
     }),
-    archived: service.serviceStatus === ServiceStatus.Archived,
     pending: pendingLine(
       service,
       input.drafts.some((draft) => draft.id === service.id),

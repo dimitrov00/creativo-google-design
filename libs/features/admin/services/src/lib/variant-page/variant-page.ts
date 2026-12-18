@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -8,22 +9,19 @@ import {
   output,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import {
   CatalogEdit,
   type CatalogCall,
+  LocalizedText,
   ServiceVariant,
   type VariantDraft,
 } from '@core/components';
 import type { Service } from '@core/entities';
-import {
-  Locale,
-  PriceCents,
-  type ServiceVariantId,
-  Tag,
-} from '@core/primitives';
+import type { ServiceVariantId } from '@core/primitives';
 import { CatalogEditSystem } from '@core/systems';
 import {
   DEFAULT_LOCALE,
@@ -34,34 +32,32 @@ import {
   translateCodedError,
   wordServerRefusal,
 } from '@creativo/infrastructure/i18n';
-import { UiButton } from '@creativo/ui/button';
-import {
-  UiModalSheet,
-  UiSegmentedControl,
-  UiTextField,
-  UiUnitField,
-  parseAmountFigure,
-  type UiSegment,
-} from '@creativo/ui/controls';
 import { UiStack } from '@creativo/ui/layout';
 import {
   UiAlert,
-  type UiAlertAction,
   UiListGroup,
   UiListRow,
   UiNotice,
   UiSectionFooter,
-  UiSectionHeader,
-  UiSheetActionBar,
+  UiSheetHeadline,
+  type UiAlertAction,
 } from '@creativo/ui/patterns';
+import { UiTextDirective } from '@creativo/ui/modifiers';
 import {
-  UiForegroundStyleDirective,
-  UiTextDirective,
-} from '@creativo/ui/modifiers';
-import { UiHeaderProminenceDirective } from '@creativo/ui/environment';
-import { formatCentsFigure, formatCurrencyUnit } from '@creativo/ui/wall-clock';
+  UiControlSizeDirective,
+  UiHeaderProminenceDirective,
+} from '@creativo/ui/environment';
 import { AdminServicesStore } from '../admin-services.store';
-import { ENDONYM, inputValue } from '../catalogue-form';
+import {
+  CatalogueTerms,
+  type CatalogueMinutes,
+} from '../catalogue-terms/catalogue-terms';
+import { CatalogueText } from '../catalogue-text/catalogue-text';
+import { languageNames } from '../catalogue-text/catalogue-text.presenter';
+import type {
+  CatalogueTextField,
+  CatalogueTextTyped,
+} from '../catalogue-text/catalogue-text.vm';
 
 /** The removal question's answers — the field `id` of its actions. */
 const RemoveAnswer = {
@@ -70,43 +66,45 @@ const RemoveAnswer = {
 } as const;
 
 /**
- * THE VARIANT SHEET — one variant of a service added or changed, stacked
- * on the service sheet (`docs/designs/catalogue-editor.md` «Variants»): its
- * name one language at a time, its own terms as a settings list, and ONE
- * answer, «Запази», in the dock. The price is in the service's currency.
+ * THE VARIANT PAGE — one variant of a service added or changed, pushed
+ * inside the service sheet (owner, 2026-12-18: «adding a variant also should
+ * be in a page in the sheet … like it is in appointment details sheet for
+ * adding service»): its name one language at a time, its translations a
+ * page further in; then its terms — the SAME price, time and chair fold as
+ * the service's (`lib-catalogue-terms`), in the service's currency.
  *
+ * The sheet draws the page's way back in its bar and its one act in its
+ * dock: `save()` writes the variant on its own (ADD_VARIANT /
+ * CHANGE_VARIANT) and says `done`, and the sheet pops back to the service.
  * A stored variant also offers «Премахни варианта», asked first: the
- * question says how many barbers lose their own price for it with it, and
- * that booked visits keep it. Nothing is judged here: the callable's
- * `CatalogEditSystem` refuses what it refuses, and the sheet words the
- * refusal (`errors.<errorCode>`).
+ * question says how many barbers lose their own price for it, and that
+ * booked visits keep it. Nothing is judged here: the callable's
+ * `CatalogEditSystem` refuses what it refuses, and the page words it.
  */
 @Component({
-  selector: 'lib-variant-sheet',
+  selector: 'lib-variant-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    NgTemplateOutlet,
     TranslocoDirective,
     UiAlert,
-    UiButton,
-    UiForegroundStyleDirective,
+    UiControlSizeDirective,
     UiHeaderProminenceDirective,
     UiListGroup,
     UiListRow,
-    UiModalSheet,
     UiNotice,
     UiSectionFooter,
-    UiSectionHeader,
-    UiSegmentedControl,
-    UiSheetActionBar,
+    UiSheetHeadline,
     UiStack,
     UiTextDirective,
-    UiTextField,
-    UiUnitField,
+    CatalogueTerms,
+    CatalogueText,
   ],
-  templateUrl: './variant-sheet.html',
+  templateUrl: './variant-page.html',
   styleUrl: '../catalogue-sheet.css',
+  host: { class: 'lib-variant-page' },
 })
-export class VariantSheet {
+export class VariantPage {
   private readonly store = inject(AdminServicesStore);
   private readonly transloco = inject(TranslocoService);
 
@@ -114,25 +112,30 @@ export class VariantSheet {
   readonly service = input.required<Service>();
   /** The variant changed, or `null` for a new one. */
   readonly variantId = input.required<ServiceVariantId | null>();
-  /** The sheet finished closing: the section lets it go. */
-  readonly closed = output<void>();
+  /** Saved or removed: the sheet goes back to the service. */
+  readonly done = output<void>();
 
   private readonly lang = toSignal(loadedLanguage(this.transloco), {
     initialValue: null,
   });
-  /** The `Intl` locale figures are written in. */
-  protected readonly figureLang = computed(() =>
+  private readonly figureLang = computed(() =>
     intlLocaleOf(this.lang() ?? DEFAULT_LOCALE),
   );
   private readonly pageLocale = computed(() => localeFor(this.lang()));
 
-  protected readonly closing = signal(false);
-  protected readonly saving = signal(false);
+  private readonly saving = signal(false);
+  /** A write on its way: the dock's act waits, the figures hold still. */
+  readonly busy = this.saving.asReadonly();
   /** Why the last save was refused, worded; `null` while none was. */
   protected readonly refusal = signal<string | null>(null);
   /** The removal question is up. */
   protected readonly asking = signal(false);
-  protected readonly language = signal<Locale>(DEFAULT_LOCALE);
+  /** A save was stopped for what is owed: the notice and the field say so. */
+  protected readonly owedRefused = signal(false);
+  /** The words' component: its translations' page, pushed further in. */
+  protected readonly text = viewChild(CatalogueText);
+  /** The name's translations are pushed, in place of this page. */
+  readonly translating = signal(false);
 
   /** The variant as stored; `null` for a new one. */
   protected readonly variant = computed(() => {
@@ -159,34 +162,40 @@ export class VariantSheet {
     });
   });
 
-  protected readonly languageSegments = computed((): readonly UiSegment[] =>
-    Tag.values(Locale).map((entry) => ({
-      id: entry,
-      label: ENDONYM[entry],
-      testId: `services-variant-language-${entry}`,
-    })),
+  /** The name in every language: owed in each. */
+  protected readonly wordFields = computed(
+    (): readonly CatalogueTextField[] => [
+      {
+        id: 'name',
+        label: this.translate('admin.services.service.name'),
+        add: null,
+        multiline: false,
+        required: true,
+        text: this.draft().variantName,
+      },
+    ],
   );
-  protected readonly manyLanguages = Tag.values(Locale).length > 1;
+  /** The languages a save would still be refused for. */
+  protected readonly owed = computed(() =>
+    LocalizedText.owedLocales(this.wordFields()),
+  );
 
-  protected readonly title = computed(() => {
+  /** What a stopped save is still owed, worded; `null` once nothing is. */
+  protected readonly owedNotice = computed((): string | null => {
+    const owed = this.owed();
+    if (!this.owedRefused() || owed.length === 0) return null;
+    return this.translate('admin.services.translation.owed', {
+      languages: languageNames(owed),
+    });
+  });
+
+  /** The page's name: the variant's, else «Нов вариант» — the bar's too. */
+  readonly heading = computed(() => {
     const variant = this.variant();
-    return variant === null ? null : variant.name[this.pageLocale()];
+    return variant === null
+      ? this.translate('admin.services.variant.new')
+      : variant.name[this.pageLocale()];
   });
-
-  /** The figures as the fields show them: «34,00», «45». */
-  protected readonly priceText = computed(() => {
-    const cents = PriceCents.of(this.draft().priceCents);
-    return cents.ok
-      ? formatCentsFigure(
-          cents.value,
-          this.service().currency,
-          this.figureLang(),
-        )
-      : '';
-  });
-  protected readonly priceUnit = computed(() =>
-    formatCurrencyUnit(this.service().currency, this.figureLang()),
-  );
 
   /** How many barbers price this variant with an override of their own. */
   private readonly overrides = computed(() => {
@@ -224,40 +233,47 @@ export class VariantSheet {
     ];
   });
 
-  protected pickLanguage(id: string): void {
-    const next = Tag.values(Locale).find((entry) => entry === id);
-    if (next !== undefined) this.language.set(next);
-  }
-
-  protected typeName(event: Event): void {
-    const language = this.language();
-    const text = inputValue(event);
+  /** The name typed in one language. */
+  protected typeName({ locale, text }: CatalogueTextTyped): void {
     this.draft.update((draft) => ({
       ...draft,
-      variantName: { ...draft.variantName, [language]: text },
+      variantName: LocalizedText.with(draft.variantName, locale, text),
     }));
   }
 
-  /** A typed price: kept when it reads as money, else the field springs back. */
-  protected setPrice(typed: string): void {
-    const cents = parseAmountFigure(typed, 2);
-    if (cents !== null) {
-      this.draft.update((draft) => ({ ...draft, priceCents: cents }));
-    }
+  protected setPrice(cents: number): void {
+    this.draft.update((draft) => ({ ...draft, priceCents: cents }));
   }
 
-  /** A typed time: kept when it is whole minutes, else the field springs back. */
-  protected setMinutes(
-    field: 'durationMinutes' | 'setupMinutes' | 'cleanupMinutes',
-    typed: string,
-  ): void {
-    const minutes = parseAmountFigure(typed, 0);
-    if (minutes !== null) {
-      this.draft.update((draft) => ({ ...draft, [field]: minutes }));
-    }
+  protected setMinutes({ field, minutes }: CatalogueMinutes): void {
+    this.draft.update((draft) =>
+      field === 'duration'
+        ? { ...draft, durationMinutes: minutes }
+        : field === 'setup'
+          ? { ...draft, setupMinutes: minutes }
+          : { ...draft, cleanupMinutes: minutes },
+    );
   }
 
-  protected async save(): Promise<void> {
+  /** The bar's ‹ while the translations are pushed. */
+  closeTranslations(): void {
+    this.text()?.closeTranslations();
+  }
+
+  /** The dock's ✓ while the translations are pushed. */
+  applyTranslations(): void {
+    this.text()?.applyTranslations();
+  }
+
+  /** The dock's act: the variant written on its own. */
+  async save(): Promise<void> {
+    // A translation is owed: nothing is sent; the page turns to it.
+    if (this.owed().length > 0) {
+      this.owedRefused.set(true);
+      this.refusal.set(null);
+      this.text()?.showOwed();
+      return;
+    }
     const service = this.service();
     const draft = { ...this.draft(), currency: service.currency };
     const variantId = this.variantId();
@@ -296,7 +312,7 @@ export class VariantSheet {
     const answer = await this.store.edit(request);
     this.saving.set(false);
     if (answer.ok) {
-      this.closing.set(true);
+      this.done.emit();
       return;
     }
     this.refusal.set(
@@ -306,12 +322,12 @@ export class VariantSheet {
     );
   }
 
-  protected dismiss(): void {
-    if (this.saving()) return;
-    this.closing.set(true);
-  }
-
-  protected finished(): void {
-    this.closed.emit();
+  /**
+   * A word in the page's language, read again when the language loads —
+   * `lang()` is read so a `computed` that words through here follows it.
+   */
+  private translate(key: string, params?: Record<string, unknown>): string {
+    this.lang();
+    return this.transloco.translate(key, params);
   }
 }

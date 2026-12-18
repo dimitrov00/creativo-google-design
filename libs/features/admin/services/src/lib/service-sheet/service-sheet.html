@@ -12,11 +12,38 @@
     <!-- A TASK TITLE, not the service's name (≙ Calendar's «Edit Event»):
          the name is a field being typed, and the card under the title is
          where it shows as it changes. -->
-    <span sheet-title
-      >{{ service() === null ? t('admin.services.service.new') :
-      t('admin.services.service.edit') }}</span
+    <!-- THE SHEET'S PAGES (owner, 2026-12-18: «the same as in appointment
+         details»): the translations and a variant are pushed in the form's
+         place, a variant's translations one further in. The way back is
+         the visit sheet's round ‹ in the bar opposite the ✕
+         (`UiSheetLeading` stands it in the bar), one page at a time; it
+         leaves a page without what was typed on it. -->
+    @if (depth() > 0) {
+    <button
+      sheet-leading
+      type="button"
+      uiButton
+      data-testid="services-service-back"
+      (click)="back()"
     >
-    <div class="lib-catalogue-sheet__form" uiHeaderProminence="increased">
+      <ui-label uiIcon="nav.back">{{ t('admin.services.back') }}</ui-label>
+    </button>
+    }
+    <span sheet-title>{{ barTitle() }}</span>
+    @if (translating()) { @if (text(); as words) {
+    <ng-container *ngTemplateOutlet="words.translationsPage()" />
+    } } @if (variantOpen(); as open) { @if (live(); as stored) {
+    <lib-variant-page
+      [service]="stored"
+      [variantId]="open.variantId"
+      (done)="popVariant()"
+    />
+    } }
+    <div
+      class="lib-catalogue-sheet__form"
+      uiHeaderProminence="increased"
+      [class.lib-catalogue-sheet__form--away]="depth() > 0"
+    >
       <h2
         id="services-service-sheet-title"
         uiSheetLargeTitle
@@ -74,16 +101,13 @@
       </ui-notice>
       }
 
-      <!-- AS CLIENTS SEE IT: the booking card itself — its cover, its name
-           and its price tag — drawn from what the sheet holds NOW, so the
-           name, the price and the photo show here as they change (the
-           answer to "editing the name does not change the title": the
-           title names the task, the card shows the result, and there is
-           no separate preview mode to switch to). The photo is the card's,
-           so its action stands under it, a stored service's only: with
-           none, the one action IS the picker (a label over the hidden
-           input); with one, a menu offers another or none — the profile
-           photo's grammar (HIG: a lone action is never buried in a menu). -->
+      <!-- ITS PHOTO, and nothing over it (owner, 2026-12-18: «just show its
+           photo», no preview card): the cover clients see, or the
+           placeholder booking draws without one. Its action stands under
+           it, a stored service's only: with none, the one action IS the
+           picker (a label over the hidden input); with one, a menu offers
+           another or none — the profile photo's grammar (HIG: a lone
+           action is never buried in a menu). -->
       <section class="lib-catalogue-sheet__section">
         <ui-stack uiSpacing="compact">
           <ui-stack uiAlignment="center" uiSpacing="regular">
@@ -91,8 +115,9 @@
               <ui-media-card
                 uiRadius="prominent"
                 uiRatio="1 / 1"
+                [uiScrim]="false"
                 [uiSrc]="coverUrl()"
-                data-testid="services-preview"
+                data-testid="services-cover"
               >
                 <span uiPlaceholder class="lib-catalogue-sheet__cover-fallback">
                   <ui-icon
@@ -100,26 +125,6 @@
                     uiForegroundStyle="secondary"
                   />
                 </span>
-                <span
-                  uiCaption
-                  uiText
-                  uiFont="callout"
-                  uiWeight="bold"
-                  [attr.lang]="language()"
-                  [uiForegroundStyle]="preview().named ? undefined : 'secondary'"
-                  data-testid="services-preview-name"
-                  >{{ preview().name }}</span
-                >
-                @if (preview().meta; as meta) {
-                <span
-                  uiCaption
-                  uiText
-                  uiFont="footnote"
-                  uiForegroundStyle="secondary"
-                  data-testid="services-preview-price"
-                  >{{ meta }}</span
-                >
-                }
               </ui-media-card>
             </span>
             @if (service() !== null) { @if (hasCover()) {
@@ -186,66 +191,42 @@
             } }
           </ui-stack>
           <p uiSectionFooter>
-            {{ service() === null ? t('admin.services.service.previewFooterNew')
-            : t('admin.services.service.previewFooter') }}
+            {{ service() === null ? t('admin.services.service.coverFooterNew') :
+            t('admin.services.service.coverFooter') }}
           </p>
         </ui-stack>
       </section>
 
-      <!-- WHAT IT IS, one language at a time (the programs sheets' rule,
-           owner 2026-11-27): the switch names each language under its own
-           name, and the two fields show the one in view. The section is
-           the large rung (≙ `.controlSize(.large)` on the section): the
-           switch stands as tall as the fields it switches, as one group. -->
+      <!-- WHAT IT IS, in the language the page speaks (owner, 2026-12-18),
+           and under it «文A Преводи», which opens the other languages'
+           sheet and says which still miss their words. A save is stopped
+           while one does, says which here, and takes the caret to it. The
+           section is the large rung (≙ `.controlSize(.large)` on the
+           section), the fields the size of the price and the time below. -->
       <section class="lib-catalogue-sheet__section" uiControlSize="large">
         <ui-section-header
           ><h3 uiTitle>
             {{ t('admin.services.service.about') }}
           </h3></ui-section-header
         >
-        @if (manyLanguages) {
-        <ui-segmented-control
-          [uiSegments]="languageSegments()"
-          [uiSelectedId]="language()"
-          [uiLabel]="t('admin.services.language')"
-          data-testid="services-language"
-          (uiPicked)="pickLanguage($event)"
-        />
-        }
-        <label class="lib-catalogue-sheet__field" for="services-service-name"
-          ><span uiText uiFont="footnote" uiForegroundStyle="secondary"
-            >{{ t('admin.services.service.name') }}</span
-          ><input
-            id="services-service-name"
-            type="text"
-            uiTextField
-            autocomplete="off"
-            [attr.data-sheet-autofocus]="service() === null ? '' : null"
-            [attr.lang]="language()"
-            [attr.data-testid]="'services-service-name-' + language()"
-            [readonly]="saving()"
-            [value]="name()[language()]"
-            (input)="typeName($event)"
-        /></label>
-        <label
-          class="lib-catalogue-sheet__field"
-          for="services-service-description"
-          ><span uiText uiFont="footnote" uiForegroundStyle="secondary"
-            >{{ t('admin.services.service.description') }}</span
-          ><textarea
-            id="services-service-description"
-            uiTextField
-            rows="3"
-            [attr.lang]="language()"
-            [attr.data-testid]="'services-service-description-' + language()"
-            [readonly]="saving()"
-            [value]="description()[language()]"
-            (input)="typeDescription($event)"
-          ></textarea
-          ><span uiText uiFont="footnote" uiForegroundStyle="secondary"
-            >{{ t('admin.services.service.descriptionHint') }}</span
-          ></label
+        @if (owedNotice(); as owed) {
+        <ui-notice
+          uiTone="warning"
+          uiAnnounce="polite"
+          data-testid="services-service-owed"
+          >{{ owed }}</ui-notice
         >
+        }
+        <lib-catalogue-text
+          testIdPrefix="services-service"
+          [(translating)]="translating"
+          [fields]="wordFields()"
+          [owed]="owed()"
+          [refused]="owedRefused()"
+          [readonly]="saving()"
+          [autofocus]="service() === null"
+          (typed)="typeWords($event)"
+        />
       </section>
 
       <!-- WHERE IT IS LISTED: one choice, its own group (≙ a menu Picker
@@ -263,7 +244,23 @@
                 uiTestId="services-service-category"
                 [(uiPresented)]="categoryMenu"
                 (uiPicked)="pickCategory($event)"
-              />
+              >
+                <!-- A category of its own, made in place (≙ Notes'
+                     «New Folder» in its folder picker): the category
+                     sheet stacks on this one, and the new category is
+                     picked once it is saved. -->
+                <ui-list-group>
+                  <button
+                    type="button"
+                    uiMenuItem
+                    data-testid="services-service-category-new"
+                    (click)="newCategory()"
+                  >
+                    <ui-icon uiName="action.add" />
+                    {{ t('admin.services.category.new') }}
+                  </button>
+                </ui-list-group>
+              </ui-choice-menu>
             </li>
           </ul>
           <p uiSectionFooter>
@@ -272,115 +269,34 @@
         </ui-stack>
       </section>
 
-      <!-- THE PRICE, the sum the card quotes: written large, typed or
-           stepped a euro at a time with − / + (the visit sheet's own
-           amount field — the tip, the discount). -->
-      <section class="lib-catalogue-sheet__section">
-        <ui-section-header
-          ><h3 uiTitle>
-            {{ t('admin.services.service.price') }}
-          </h3></ui-section-header
-        >
-        <ui-stack uiSpacing="compact">
-          <ui-amount-field
-            uiId="services-service-price"
-            [uiValue]="priceCents()"
-            [uiUnit]="priceUnit()"
-            uiReserve="000,00"
-            [uiStep]="100"
-            [uiLabel]="t('admin.services.service.price')"
-            [uiDecreaseLabel]="t('admin.services.service.priceDown')"
-            [uiIncreaseLabel]="t('admin.services.service.priceUp')"
-            uiTestId="services-service-price"
-            (uiValueChange)="setPrice($event)"
-          />
-          <p uiSectionFooter>
-            {{ ownPriceQuoted() ? t('admin.services.service.priceFooter') :
-            t('admin.services.service.priceFooterOwn') }}
-          </p>
-        </ui-stack>
-      </section>
+      <!-- THE TERMS — the price, the time and the chair's fold — one piece
+           with each variant's (owner, 2026-12-18: «reused», not hand-rolled
+           twice). -->
+      <lib-catalogue-terms
+        testIdPrefix="services-service"
+        [priceCents]="priceCents()"
+        [currency]="currency()"
+        [durationMinutes]="durationMinutes()"
+        [setupMinutes]="setupMinutes()"
+        [cleanupMinutes]="cleanupMinutes()"
+        [priceFooter]="
+          ownPriceQuoted()
+            ? t('admin.services.service.priceFooter')
+            : t('admin.services.service.priceFooterOwn')
+        "
+        [disabled]="saving()"
+        (priceChange)="priceCents.set($event)"
+        (minutesChange)="setMinutes($event)"
+      />
 
-      <!-- THE TIME it takes, then — folded, because few services ever set
-           them — the chair held before and after (HIG: progressive
-           disclosure; ≙ a DisclosureGroup in the Form section, its value
-           what the fold comes to). Each a typed figure in its row (owner,
-           2026-09-04: a duration is a quantity one knows, not a choice). -->
-      <section class="lib-catalogue-sheet__section">
-        <ui-section-header
-          ><h3 uiTitle>
-            {{ t('admin.services.service.time') }}
-          </h3></ui-section-header
-        >
-        <ui-stack uiSpacing="compact">
-          <ul uiListGroup>
-            <li uiListRow uiSize="regular" uiLabelWraps>
-              <span>{{ t('admin.services.service.duration') }}</span>
-              <ui-unit-field
-                uiTrailing
-                uiInputMode="numeric"
-                [uiValue]="'' + durationMinutes()"
-                [uiUnit]="t('admin.services.minutes')"
-                [uiMin]="1"
-                [uiLabel]="t('admin.services.service.duration')"
-                [uiDisabled]="saving()"
-                uiTestId="services-service-duration"
-                (uiValueChange)="setMinutes('duration', $event)"
-              />
-            </li>
-            <li>
-              <ui-disclosure-group
-                [uiLabel]="t('admin.services.service.chairTime')"
-                [(uiExpanded)]="chairOpen"
-                uiTestId="services-service-chair"
-              >
-                <span
-                  uiTrailing
-                  uiForegroundStyle="secondary"
-                  class="lib-catalogue-sheet__fold-value"
-                  [class.lib-catalogue-sheet__fold-value--gone]="chairOpen()"
-                  data-testid="services-service-chair-value"
-                  >{{ chairValue() }}</span
-                >
-                <div class="lib-catalogue-sheet__fold">
-                  <div class="lib-catalogue-sheet__fold-line">
-                    <span>{{ t('admin.services.service.setup') }}</span>
-                    <ui-unit-field
-                      uiInputMode="numeric"
-                      [uiValue]="'' + setupMinutes()"
-                      [uiUnit]="t('admin.services.minutes')"
-                      [uiMin]="0"
-                      [uiLabel]="t('admin.services.service.setup')"
-                      [uiDisabled]="saving()"
-                      uiTestId="services-service-setup"
-                      (uiValueChange)="setMinutes('setup', $event)"
-                    />
-                  </div>
-                  <div class="lib-catalogue-sheet__fold-line">
-                    <span>{{ t('admin.services.service.cleanup') }}</span>
-                    <ui-unit-field
-                      uiInputMode="numeric"
-                      [uiValue]="'' + cleanupMinutes()"
-                      [uiUnit]="t('admin.services.minutes')"
-                      [uiMin]="0"
-                      [uiLabel]="t('admin.services.service.cleanup')"
-                      [uiDisabled]="saving()"
-                      uiTestId="services-service-cleanup"
-                      (uiValueChange)="setMinutes('cleanup', $event)"
-                    />
-                  </div>
-                </div>
-              </ui-disclosure-group>
-            </li>
-          </ul>
-          <p uiSectionFooter>{{ t('admin.services.service.timeFooter') }}</p>
-        </ui-stack>
-      </section>
-
-      <!-- ITS VARIANTS, a stored service's: each saved from its own
-           sheet, stacked on this one. -->
+      <!-- ITS VARIANTS, a stored service's: each saved from its own page,
+           pushed in this form's place. -->
       @if (live(); as stored) {
-      <lib-service-variants [service]="stored" [disabled]="busy()" />
+      <lib-service-variants
+        [service]="stored"
+        [disabled]="busy()"
+        (opened)="pushVariant($event)"
+      />
       }
 
       <!-- «НАСРОЧИ»: the fields as they stand, from a later day — a short
@@ -396,6 +312,16 @@
         (closed)="scheduling.set(null)"
       />
       } } }
+
+      <!-- «НОВА КАТЕГОРИЯ» from the category menu: the category sheet,
+           stacked on this one; the service takes the category it adds. -->
+      @if (addingCategory()) {
+      <lib-category-sheet
+        [category]="null"
+        (saved)="categorySaved.set(true)"
+        (closed)="categorySheetClosed()"
+      />
+      }
 
       <!-- ON THE BOOKING PAGE OR OFF IT: a stored service is archived,
            never deleted — its visits and its place stay — and an archived
@@ -427,6 +353,46 @@
       }
     </div>
     <ui-sheet-action-bar sheet-overlay [uiVisible]="true">
+      <!-- ON A PAGE the dock carries that page's own act, as the visit
+           sheet's pages do: on the translations the ✓ (≙
+           `.confirmationAction`) that hands them to the form and goes
+           back; on a variant's page the variant written on its own. The
+           service's own acts wait for the form. -->
+      @let variant = variantPage(); @if (translating() ||
+      variant?.translating()) {
+      <button
+        type="button"
+        uiButton
+        uiRole="confirm"
+        [title]="t('admin.services.translation.apply')"
+        [attr.data-testid]="
+          (translating() ? 'services-service' : 'services-variant') +
+          '-translations-apply'
+        "
+        (click)="
+          translating()
+            ? text()?.applyTranslations()
+            : variant?.applyTranslations()
+        "
+      >
+        <ui-label uiLabelStyle="iconOnly"
+          >{{ t('admin.services.translation.apply') }}</ui-label
+        >
+      </button>
+      } @else if (variant !== undefined && variantOpen(); as open) {
+      <button
+        type="button"
+        uiButton
+        uiPrimaryAction
+        [uiLoading]="variant.busy()"
+        [disabled]="variant.busy()"
+        data-testid="services-variant-save"
+        (click)="variant.save()"
+      >
+        {{ open.variantId === null ? t('admin.services.variant.addAct') :
+        t('admin.services.variant.saveAct') }}
+      </button>
+      } @else {
       <!-- SAVE FOR LATER, a stored service's: the one answer stays
            «Запази» (saved now); the two ways to keep it from clients for
            now stand in a menu on the secondary button beside it (HIG: the
@@ -480,6 +446,7 @@
       >
         {{ t('admin.services.save') }}
       </button>
+      }
     </ui-sheet-action-bar>
   </ui-modal-sheet>
 </ng-container>

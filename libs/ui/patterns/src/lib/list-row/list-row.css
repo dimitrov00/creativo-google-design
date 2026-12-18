@@ -5,6 +5,12 @@
     gap: var(--sys-space-regular);
     min-block-size: var(--control-size-large);
     padding: var(--sys-space-compact) var(--sys-space-regular);
+    /* The row's indent (`--ui-list-row-indent`, ≙ the leading edge of
+       `.listRowInsets`): a row that belongs to the row above it — a
+       disclosure group's folded row — starts its words one step in. */
+    padding-inline-start: calc(
+      var(--sys-space-regular) + var(--ui-list-row-indent, 0px)
+    );
     font: var(--sys-font-callout);
     /* Row labels read at medium — a deliberate weight override on the
        callout role (which bakes 400); part of the list-row recipe, not a

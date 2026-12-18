@@ -1,3 +1,4 @@
+import { ServiceStatus } from '@core/components';
 import type { Service, ServiceCategory } from '@core/entities';
 
 /** What the shelf reads of a service — whether it is an upsell-only add-on. */
@@ -8,6 +9,15 @@ export type GroupedCategory = Pick<ServiceCategory, 'id' | 'sortOrder'>;
 
 /** What the grouping reads of a service — its category and its place in it. */
 export type GroupedService = Pick<Service, 'categoryId' | 'sortOrder'>;
+
+/** What the archive split reads of a service — whether it is still offered. */
+export type StatusedService = Pick<Service, 'serviceStatus'>;
+
+/** The services still offered and the archived ones, each as given. */
+export type ArchiveSplit<S> = {
+  readonly offered: readonly S[];
+  readonly archived: readonly S[];
+};
 
 /** One category of the catalogue with its services, each as given. */
 export type CategoryGroup<C, S> = {
@@ -24,8 +34,9 @@ function bySortOrder(
 
 /**
  * CatalogSystem — which catalogue services a surface lists, and how it
- * groups them: the marketing shelf (`LandingContentService.shelfServices`)
- * and the category grouping (the admin rhythm page's services sheet). Each
+ * groups them: the marketing shelf (`LandingContentService.shelfServices`),
+ * the archive set apart and the category grouping (the admin Services
+ * page, the admin rhythm page's services sheet). Each
  * service and category is returned as given (Law 3: zero inbound mapping),
  * so a view model carrying the same fields passes as well as the entity.
  */
@@ -41,6 +52,28 @@ export const CatalogSystem = {
       if (!service.upsellOnly) shelf.push(service);
     }
     return shelf;
+  },
+
+  /**
+   * THE ARCHIVE APART (owner, 2026-12-18: «a separation for the archived
+   * services»): the services still offered — the ones a category lists —
+   * and the archived ones, set aside to be restored; each list in input
+   * order, one pass.
+   */
+  splitArchived<S extends StatusedService>(
+    services: readonly S[],
+  ): ArchiveSplit<S> {
+    const offered: S[] = [];
+    const archived: S[] = [];
+    for (let i = 0; i < services.length; i++) {
+      const service = services[i] as S;
+      if (service.serviceStatus === ServiceStatus.Archived) {
+        archived.push(service);
+      } else {
+        offered.push(service);
+      }
+    }
+    return { offered, archived };
   },
 
   /**

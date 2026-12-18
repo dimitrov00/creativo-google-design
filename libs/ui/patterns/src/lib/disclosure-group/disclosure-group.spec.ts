@@ -4,6 +4,7 @@ import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { UiIcon } from '@creativo/ui/icons';
 import { UiListGroup } from '../list-group/list-group';
+import { UiListRow } from '../list-row/list-row';
 import { UiDisclosureGroup } from './disclosure-group';
 
 @Component({
@@ -209,6 +210,67 @@ describe('UiDisclosureGroup · a label of its own', () => {
   });
 });
 
+/**
+ * Content made of rows (≙ a DisclosureGroup whose content is rows, in a
+ * Form): the group finds rows folded directly in it and says so on its
+ * host; a list nested in its content, or content that is not rows, is not
+ * rows of the group's own.
+ */
+@Component({
+  imports: [UiDisclosureGroup, UiListGroup, UiListRow],
+  template: `
+    <ui-list-group>
+      <ui-disclosure-group uiLabel="Подготовка и почистване" uiTestId="rows">
+        <ui-list-row data-testid="setup">Подготовка</ui-list-row>
+        @if (cleanup()) {
+          <ui-list-row data-testid="cleanup">Почистване</ui-list-row>
+        }
+      </ui-disclosure-group>
+      <ui-disclosure-group uiLabel="Салон" uiTestId="nested">
+        <ul uiListGroup>
+          <li uiListRow>Център</li>
+        </ul>
+      </ui-disclosure-group>
+      <ui-disclosure-group uiLabel="Бележка" uiTestId="words">
+        <p>Текст</p>
+      </ui-disclosure-group>
+    </ui-list-group>
+  `,
+})
+class WithRows {
+  readonly cleanup = signal(true);
+}
+
+describe('UiDisclosureGroup · content made of rows', () => {
+  let fixture: ComponentFixture<WithRows>;
+  const host = (id: string): HTMLElement =>
+    fixture.nativeElement
+      .querySelector(`[data-testid="${id}"]`)
+      .closest('ui-disclosure-group');
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [WithRows],
+      errorOnUnknownElements: true,
+      errorOnUnknownProperties: true,
+    }).compileComponents();
+    fixture = TestBed.createComponent(WithRows);
+    fixture.detectChanges();
+  });
+
+  it('says its content is rows when rows are folded in it, a row in a block included', () => {
+    expect(host('rows').getAttribute('data-content')).toBe('rows');
+    fixture.componentInstance.cleanup.set(false);
+    fixture.detectChanges();
+    expect(host('rows').getAttribute('data-content')).toBe('rows');
+  });
+
+  it('says nothing of a list nested in its content, or of words', () => {
+    expect(host('nested').hasAttribute('data-content')).toBe(false);
+    expect(host('words').hasAttribute('data-content')).toBe(false);
+  });
+});
+
 describe('disclosure-group.css', () => {
   const css = readFileSync(resolve(__dirname, 'disclosure-group.css'), 'utf8')
     .replace(/\/\*[\s\S]*?\*\//g, '')
@@ -239,6 +301,37 @@ describe('disclosure-group.css', () => {
     expect(
       rule('.ui-disclosure-group[data-expanded] > .ui-disclosure-group__label'),
     ).toContain('--ui-list-row-end-radius: 0');
+  });
+
+  it('unfolds rows as segments of the same run under the label, one step in', () => {
+    const rows =
+      ".ui-disclosure-group[data-group-background='segment'][data-content='rows']";
+    // The group paints no segment; the label row paints its own again.
+    expect(rule(rows)).toContain('background: none');
+    expect(rule(`${rows} > .ui-disclosure-group__label`)).toContain(
+      '--ui-list-row-fill: inherit',
+    );
+    // Open, the label ends on a seam's corners, not squared off.
+    const open = rule(`${rows}[data-expanded] > .ui-disclosure-group__label`);
+    expect(open).toContain(
+      '--ui-list-row-end-radius: var(--control-radius-subtle)',
+    );
+    expect(open).toContain(
+      '--ui-list-row-press-end-radius: var(--control-radius-subtle)',
+    );
+    // The list's half-unit seam between the rows and under the label.
+    const body = rule(`${rows} .ui-disclosure-group__body`);
+    expect(body).toContain('gap: calc(var(--sys-space-unit) / 2)');
+    expect(body).toContain('padding: calc(var(--sys-space-unit) / 2) 0 0');
+    // The subtle rung between; the run's end corners reach the last row.
+    const row = rule(`${rows} .ui-disclosure-group__body > *`);
+    expect(row).toContain(
+      '--ui-list-row-start-radius: var(--control-radius-subtle)',
+    );
+    expect(row).toContain('--ui-list-row-indent: var(--sys-space-regular)');
+    expect(
+      rule(`${rows} .ui-disclosure-group__body > :not(:last-child)`),
+    ).toContain('--ui-list-row-end-radius: var(--control-radius-subtle)');
   });
 
   it('grows the fold from nothing to the content’s height on the fold’s job, and clips it meanwhile', () => {

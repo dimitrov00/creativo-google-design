@@ -7006,17 +7006,10 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       },
       {
         select: '',
-        doc: "What unfolds under the label, inset as a row's words are.",
+        doc: "What unfolds under the label, inset as a row's words are; rows (`ui-list-row`) unfold as segments of the run, one step in.",
       },
     ],
-    cssVars: [
-      {
-        name: '--ui-list-row-start-radius',
-        cssVarAccess: 'SET',
-        value: 'var(--control-radius-subtle)',
-        doc: "The segment's top corners in a list, which the run writes on its first cell (`ui-list-group`); the subtle rung when unset. Set it only on a group whose segment goes on above it.",
-      },
-    ],
+    cssVars: [],
     hostAttrs: [
       {
         name: 'data-ui-context',
@@ -7034,6 +7027,12 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         name: 'data-expanded',
         values: '',
         inputs: ['uiExpanded'],
+        doc: '',
+      },
+      {
+        name: 'data-content',
+        values: "'rows'",
+        inputs: [],
         doc: '',
       },
     ],
@@ -7453,6 +7452,12 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       },
     ],
     cssVars: [
+      {
+        name: '--ui-list-row-indent',
+        cssVarAccess: 'SET',
+        value: '0px',
+        doc: "How far the row's words start in past its own inset (≙ the leading edge of `.listRowInsets`): a disclosure group sets one step on the rows it folds, so they read as the label's.",
+      },
       {
         name: '--ui-list-row-radius',
         cssVarAccess: 'SET',
@@ -9480,8 +9485,9 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     className: 'UiStatusIndicator',
     file: 'libs/ui/patterns/src/lib/status-indicator/status-indicator.ts',
     purpose:
-      'A flat status line: a coloured dot, the state in words (open, closed, available) and an optional quiet detail after it.',
-    swiftUI: 'a `Label` whose icon is `Circle().fill(tone)`',
+      "A flat status line: a coloured dot, the state in words (open, closed, available) and an optional quiet detail after it; a glyph in the dot's place for a state that asks for a hand (a translation missing).",
+    swiftUI:
+      'a `Label` whose icon is `Circle().fill(tone)`, or a tinted SF Symbol',
     aliases: [
       'status dot',
       'status line',
@@ -9500,6 +9506,15 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         default: null,
         required: true,
         doc: '',
+      },
+      {
+        name: 'uiIcon',
+        apiKind: 'INPUT',
+        valueType: 'UiIconName | undefined',
+        values: '',
+        default: 'undefined',
+        required: false,
+        doc: "A glyph in the dot's place, in the tone's ink (≙ `Label`'s `systemImage:`): for a state that asks for a hand. Unset, the dot.",
       },
     ],
     slots: [

@@ -1,0 +1,217 @@
+<!-- ONE FIELD, in a language: its caption and the field (a line or a text
+     area). The sheet's own language and every translation draw
+     it alike, so a field reads the same wherever it is typed. `stem` keeps
+     the ids of a field the translations' page shows again apart from the
+     sheet's own; `staged` keeps what is typed there on the page. -->
+<ng-template
+  #fieldIn
+  let-field
+  let-locale="locale"
+  let-focus="focus"
+  let-stem="stem"
+  let-staged="staged"
+>
+  <label
+    class="lib-catalogue-sheet__field"
+    [for]="stem + '-' + field.id + '-' + locale"
+    ><span uiText uiFont="footnote" uiForegroundStyle="secondary"
+      >{{ field.label }}</span
+    >
+    @if (field.multiline) {
+    <textarea
+      uiTextField
+      rows="3"
+      [id]="stem + '-' + field.id + '-' + locale"
+      [uiInvalid]="owes(field.id, locale)"
+      [attr.data-owed]="owes(field.id, locale) ? '' : null"
+      [attr.data-sheet-autofocus]="focus ? '' : null"
+      [attr.lang]="locale"
+      [attr.data-testid]="stem + '-' + field.id + '-' + locale"
+      [readonly]="readonly()"
+      [value]="field.text[locale]"
+      (input)="staged ? stage(field.id, locale, $event) : type(field.id, locale, $event)"
+    ></textarea>
+    } @else {
+    <input
+      type="text"
+      uiTextField
+      autocomplete="off"
+      [id]="stem + '-' + field.id + '-' + locale"
+      [uiInvalid]="owes(field.id, locale)"
+      [attr.data-owed]="owes(field.id, locale) ? '' : null"
+      [attr.data-sheet-autofocus]="focus ? '' : null"
+      [attr.lang]="locale"
+      [attr.data-testid]="stem + '-' + field.id + '-' + locale"
+      [readonly]="readonly()"
+      [value]="field.text[locale]"
+      (input)="staged ? stage(field.id, locale, $event) : type(field.id, locale, $event)"
+    />
+    }
+  </label>
+</ng-template>
+
+<!-- THE WORDS IN THE LANGUAGE THE SHEET SPEAKS: the fields themselves, with
+     nothing to pick above them. -->
+@for (field of shown(); track field.id; let first = $first) {
+<ng-container
+  *ngTemplateOutlet="
+    fieldIn;
+    context: {
+      $implicit: field,
+      locale: main(),
+      focus: autofocus() && first,
+      stem: testIdPrefix(),
+    }
+  "
+/>
+}
+
+<!-- AN OPTIONAL FIELD WAITS BEHIND ITS BUTTON (owner, 2026-12-18: «+ Add
+     description» … «should appear for all languages»; then: not "that large
+     button"): a plain text button where the field would stand, the plus
+     before its words. Pressed, the field comes in here and in every
+     language of the translations, the caret in it. Added and left blank,
+     it is saved as none, and the button is back next time. -->
+@if (addable().length > 0) {
+<div class="lib-catalogue-sheet__adds">
+  @for (field of addable(); track field.id) {
+  <button
+    type="button"
+    uiButton
+    uiButtonStyle="plain"
+    uiTint="neutral"
+    [disabled]="readonly()"
+    [attr.data-testid]="testIdPrefix() + '-' + field.id + '-add'"
+    (click)="addField(field)"
+  >
+    <ui-icon uiName="action.add" />
+    {{ field.add }}
+  </button>
+  }
+</div>
+}
+
+<!-- ITS TRANSLATIONS, one row under the words (≙ a Form's row that opens
+     a page of its own, its label `Label("Преводи", systemImage:
+     "translate")`): the languages they are in, or — the warning triangle
+     before it — what is still missing. -->
+@if (others().length > 0) {
+<ui-stack uiSpacing="compact">
+  <ui-list-group>
+    <button
+      type="button"
+      uiListRow
+      uiSize="regular"
+      [uiInteractive]="true"
+      [disabled]="readonly()"
+      [attr.data-testid]="testIdPrefix() + '-translations'"
+      (click)="openTranslations()"
+    >
+      <ui-icon uiLeading uiName="field.translation" />
+      <span>{{ word('admin.services.translation.title') }}</span>
+      @if (missing(); as missing) {
+      <ui-status-indicator
+        uiTrailing
+        uiTone="warning"
+        uiIcon="field.incomplete"
+        [attr.data-testid]="testIdPrefix() + '-translations-value'"
+        >{{ missing }}</ui-status-indicator
+      >
+      } @else {
+      <span
+        uiTrailing
+        [attr.data-testid]="testIdPrefix() + '-translations-value'"
+        >{{ otherNames() }}</span
+      >
+      }
+    </button>
+  </ui-list-group>
+  <p uiSectionFooter>{{ word('admin.services.translation.footer') }}</p>
+</ui-stack>
+}
+
+<!-- THE TRANSLATIONS, A PAGE OF THIS SHEET (owner, 2026-12-18: not a
+     nested sheet but «a paged sheet … it moves the sheet and has at the top
+     a back button», as the visit sheet and the team's offerings push
+     theirs): every language's fields, the sheet's own first — the same
+     words as the fields under the title, so a slip seen while translating
+     is mended where it is seen. The sheet draws this template in place of
+     its form while `translating` holds (owner, 2026-12-18: «the same as in
+     appointment details»): the round ‹ in the bar opposite the ✕ leaves
+     without what was typed here, and the dock's ✓ in place of «Запази»
+     hands it to the sheet — the translations, not the service, which
+     «Запази» still saves. -->
+<ng-template #translationsPage>
+  <section
+    class="lib-catalogue-sheet__form"
+    uiHeaderProminence="increased"
+    tabindex="-1"
+    [id]="testIdPrefix() + '-translations-page'"
+    [attr.aria-labelledby]="testIdPrefix() + '-translations-title'"
+    [attr.data-testid]="testIdPrefix() + '-translations-page'"
+  >
+    <!-- ONE HEAD FOR EVERY PAGE, the visit sheet's: `ui-sheet-headline`
+       with the large title, which folds into the bar on scroll. -->
+    <ui-sheet-headline>
+      <h2
+        [id]="testIdPrefix() + '-translations-title'"
+        uiSheetLargeTitle
+        uiText
+        uiFont="largeTitle"
+      >
+        {{ word('admin.services.translation.title') }}
+      </h2>
+    </ui-sheet-headline>
+    @if (owedNotice(); as owed) {
+    <ui-notice
+      uiTone="warning"
+      uiAnnounce="polite"
+      [attr.data-testid]="testIdPrefix() + '-translations-owed'"
+      >{{ owed }}</ui-notice
+    >
+    }
+
+    <!-- EVERY LANGUAGE ALIKE (owner, 2026-12-18: «the same look for each
+       language»): a heading with the 文A the «Преводи» row wears, then
+       its fields. The sheet's own language stands first — the same words
+       as the fields under the sheet's title, there to mend a slip — and a
+       language still missing its words says so on its heading, with the
+       warning triangle the row wears. -->
+    @for (locale of languages(); track locale) {
+    <section
+      class="lib-catalogue-sheet__section"
+      uiControlSize="large"
+      [attr.data-testid]="testIdPrefix() + '-translations-' + locale"
+    >
+      <ui-section-header uiIcon="field.translation"
+        ><h3 uiTitle [attr.lang]="locale">{{ name(locale) }}</h3>
+        @if (misses(locale)) {
+        <span uiSectionDetail
+          ><ui-status-indicator
+            uiTone="warning"
+            uiIcon="field.incomplete"
+            [attr.data-testid]="testIdPrefix() + '-translations-' + locale + '-missing'"
+            >{{ word('admin.services.translation.missingShort')
+            }}</ui-status-indicator
+          ></span
+        >
+        }</ui-section-header
+      >
+      @for (field of shown(); track field.id) {
+      <ng-container
+        *ngTemplateOutlet="
+        fieldIn;
+        context: {
+          $implicit: field,
+          locale: locale,
+          focus: false,
+          stem: testIdPrefix() + '-translations',
+          staged: true,
+        }
+      "
+      />
+      }
+    </section>
+    }
+  </section>
+</ng-template>

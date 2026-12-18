@@ -14,7 +14,7 @@ import {
   TranslocoService,
   provideTransloco,
 } from '@jsverse/transloco';
-import { Observable, firstValueFrom, of } from 'rxjs';
+import { BehaviorSubject, Observable, firstValueFrom, of } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import {
   CatalogEdit,
@@ -33,7 +33,7 @@ import {
   PipelineErrorCode,
   RepositoryError,
 } from '@core/errors';
-import type { CatalogEditorReadPorts } from '@core/ports';
+import type { CatalogEditorReadPorts, CatalogReadPorts } from '@core/ports';
 import {
   BarberId,
   MediaRefId,
@@ -216,6 +216,7 @@ async function configure(
   services: readonly Service[] = [CUT, FADE, SHAVE],
   categories: readonly ServiceCategory[] = [HAIR, BEARD],
   reads: CatalogEditorReadPorts = memoryCatalogEditorReadPorts({ services }),
+  catalog: CatalogReadPorts = memoryCatalogReadPorts({ categories }),
 ): Promise<{ fixture: ComponentFixture<AdminServices>; host: HTMLElement }> {
   TestBed.overrideComponent(AdminServices, {
     remove: { imports: [SiteHeaderComponent] },
@@ -226,10 +227,7 @@ async function configure(
     providers: [
       ...provideTestI18n(),
       { provide: CATALOG_EDITOR_READ_PORTS, useValue: reads },
-      {
-        provide: CATALOG_PORTS,
-        useValue: memoryCatalogReadPorts({ categories }),
-      },
+      { provide: CATALOG_PORTS, useValue: catalog },
       { provide: ID_PORTS, useValue: memoryIdPorts('operation-0123456789') },
       { provide: MEDIA_RESOLVE_PORTS, useValue: memoryMediaResolvePorts() },
       // The shop's today: 28 September 2026 on its own wall clock.
@@ -301,6 +299,23 @@ function type(host: HTMLElement, testId: string, value: string): void {
   field.dispatchEvent(new Event('input'));
 }
 
+/** Pushes a sheet's «Преводи», types a field in a language there and
+ *  hands it to the sheet with the page's ✓. */
+async function translate(
+  fixture: ComponentFixture<AdminServices>,
+  host: HTMLElement,
+  prefix: string,
+  field: string,
+  text: string,
+): Promise<void> {
+  byTestId(host, `${prefix}-translations`).click();
+  await settle(fixture);
+  type(host, `${prefix}-translations-${field}-en`, text);
+  await settle(fixture);
+  byTestId(host, `${prefix}-translations-apply`).click();
+  await settle(fixture);
+}
+
 /** A typed figure, committed as the field commits it (on `change`). */
 function commit(host: HTMLElement, testId: string, value: string): void {
   const field = byTestId<HTMLInputElement>(host, testId);
@@ -317,12 +332,9 @@ function pressInDocument(testId: string): void {
   found.click();
 }
 
-/** Is the variant sheet up, stacked on the service sheet? */
-function variantSheetOpen(fixture: ComponentFixture<AdminServices>): boolean {
-  const sheet = fixture.debugElement.query(
-    By.css('[data-testid="services-variant-sheet"]'),
-  );
-  return sheet !== null && !(sheet.componentInstance as UiModalSheet).closing();
+/** Is a variant's page pushed, in the service form's place? */
+function variantPageOpen(host: HTMLElement): boolean {
+  return host.querySelector('[data-testid="services-variant-page"]') !== null;
 }
 
 /** The services page with the length cut listed, its service sheet open. */
@@ -343,7 +355,7 @@ function sheetOpen(fixture: ComponentFixture<AdminServices>): boolean {
 }
 
 describe('AdminServices', () => {
-  it('lists every category under its name, its services with the terms clients see, an archived one worded so', async () => {
+  it('lists every category under its name, its services with the terms clients see', async () => {
     const { host } = await configure();
     const hair = byTestId(host, 'services-category-hair');
     expect(hair.querySelector('h2')?.textContent?.trim()).toBe('Коса');
@@ -351,27 +363,104 @@ describe('AdminServices', () => {
     expect(textOf(host, 'services-row-terms-svc-fade')).toBe(
       '45 мин · 32,50 €',
     );
-    expect(textOf(host, 'services-row-terms-svc-shave')).toBe('Архивирана');
     expect(
       byTestId(host, 'services-category-beard').querySelector('h2')
         ?.textContent,
     ).toContain('Брада');
   });
 
-  it('shows a new service as its booking card, redrawn as the name and the price are typed', async () => {
+  it('shows a service’s photo alone, nothing over it: a new one its placeholder', async () => {
     const { fixture, host } = await configure();
     byTestId(host, 'services-add').click();
     await settle(fixture);
     byTestId(host, 'services-add-service').click();
     await settle(fixture);
 
-    expect(textOf(host, 'services-preview-name')).toBe('Нова услуга');
-    type(host, 'services-service-name-bg', 'Детска прическа');
-    commit(host, 'services-service-price', '18,50');
+    const cover = byTestId(host, 'services-cover');
+    expect(cover.querySelector('[uiCaption]')).toBeNull();
+    expect(
+      cover.querySelector('ui-icon[data-name="service.placeholder"]'),
+    ).not.toBeNull();
+  });
+
+  it('adds a service right in its category from the row at the category’s foot', async () => {
+    const { fixture, host } = await configure();
+    const add = byTestId(host, 'services-category-add-beard');
+    expect(add.textContent?.trim()).toBe('Нова услуга');
+    expect(add.getAttribute('aria-label')).toBe('Нова услуга в „Брада“');
+
+    add.click();
+    await settle(fixture);
+    expect(sheetOpen(fixture)).toBe(true);
+    expect(textOf(host, 'services-service-category-value')).toBe('Брада');
+  });
+
+  it('pushes the translations as a page of the sheet, the visit sheet’s way: ‹ in the bar, its own ✓ in the dock', async () => {
+    const { fixture, host } = await configure();
+    byTestId(host, 'services-row-svc-fade').click();
     await settle(fixture);
 
-    expect(textOf(host, 'services-preview-name')).toBe('Детска прическа');
-    expect(textOf(host, 'services-preview-price')).toBe('18,50 €');
+    byTestId(host, 'services-service-translations').click();
+    await settle(fixture);
+    expect(byTestId(host, 'services-service-translations-page')).toBeTruthy();
+    expect(
+      byTestId(host, 'services-service-sheet').querySelectorAll(
+        'ui-modal-sheet',
+      ).length,
+    ).toBe(0);
+    // The ‹ stands in the bar as the bar's (`UiSheetLeading`): round, the
+    // chevron alone, as the ✕ opposite it.
+    const back = byTestId(host, 'services-service-back');
+    expect(back.dataset['uiContext']).toBe('topBar');
+    expect(back.hasAttribute('data-icon-only')).toBe(true);
+    // The dock carries the page's ✓, not the service's acts.
+    expect(
+      byTestId(host, 'services-service-translations-apply').getAttribute(
+        'title',
+      ),
+    ).toBe('Запази преводите');
+    expect(
+      host.querySelector('[data-testid="services-service-save"]'),
+    ).toBeNull();
+    expect(
+      host.querySelector('[data-testid="services-service-later"]'),
+    ).toBeNull();
+
+    // ‹ leaves without what was typed on the page, back on the row that
+    // pushed it (a spy: another test's sheet may still take the document's
+    // focus in this run).
+    type(host, 'services-service-translations-name-en', 'Fade');
+    await settle(fixture);
+    const row = byTestId(host, 'services-service-translations');
+    const focused = vi.spyOn(row, 'focus');
+    back.click();
+    await settle(fixture);
+    expect(
+      host.querySelector('[data-testid="services-service-translations-page"]'),
+    ).toBeNull();
+    expect(
+      host.querySelector('[data-testid="services-service-back"]'),
+    ).toBeNull();
+    expect(focused).toHaveBeenCalledWith({ preventScroll: true });
+    expect(byTestId(host, 'services-service-save')).toBeTruthy();
+
+    // ✓ hands the translations to the sheet; nothing is sent until «Запази».
+    byTestId(host, 'services-service-translations').click();
+    await settle(fixture);
+    expect(
+      byTestId<HTMLInputElement>(host, 'services-service-translations-name-en')
+        .value,
+    ).toBe('Skin fade');
+    type(host, 'services-service-translations-name-en', 'Fade');
+    await settle(fixture);
+    byTestId(host, 'services-service-translations-apply').click();
+    await settle(fixture);
+    expect(calls.sent).toEqual([]);
+    byTestId(host, 'services-service-save').click();
+    await settle(fixture);
+    expect(calls.sent).toEqual([
+      expect.objectContaining({ name: { bg: 'Скин фейд', en: 'Fade' } }),
+    ]);
   });
 
   it('folds preparation and clean-up away, its value what the chair is held for', async () => {
@@ -404,9 +493,7 @@ describe('AdminServices', () => {
     expect(sheetOpen(fixture)).toBe(true);
 
     type(host, 'services-service-name-bg', 'Детска прическа');
-    byTestId(host, 'services-language-en').click();
-    await settle(fixture);
-    type(host, 'services-service-name-en', 'Kids cut');
+    await translate(fixture, host, 'services-service', 'name', 'Kids cut');
     commit(host, 'services-service-price', '18,50');
     commit(host, 'services-service-duration', '25');
     await settle(fixture);
@@ -430,7 +517,354 @@ describe('AdminServices', () => {
     expect(sheetOpen(fixture)).toBe(false);
   });
 
-  it('archives a stored service from its sheet, and restores an archived one', async () => {
+  it('writes the words in the page’s language, the other languages a «Преводи» row away', async () => {
+    const { fixture, host } = await configure();
+    byTestId(host, 'services-row-svc-fade').click();
+    await settle(fixture);
+
+    expect(byTestId(host, 'services-service-name-bg')).toBeTruthy();
+    expect(
+      host.querySelector('[data-testid="services-service-name-en"]'),
+    ).toBeNull();
+    expect(
+      byTestId(host, 'services-service-translations').querySelector(
+        'ui-icon[data-name="field.translation"]',
+      ),
+    ).not.toBeNull();
+    expect(textOf(host, 'services-service-translations-value')).toBe('English');
+
+    byTestId(host, 'services-service-translations').click();
+    await settle(fixture);
+
+    expect(
+      byTestId<HTMLInputElement>(host, 'services-service-translations-name-en')
+        .value,
+    ).toBe('Skin fade');
+    // Pushed from its row, the page takes the focus itself: no control
+    // does (the visit sheet's pages').
+    expect(
+      byTestId(host, 'services-service-translations-page').querySelector(
+        '[data-sheet-autofocus]',
+      ),
+    ).toBeNull();
+    // Every language alike: a heading with the 文A, its own first.
+    const sections = [
+      ...byTestId(host, 'services-service-translations-page').querySelectorAll(
+        'section',
+      ),
+    ];
+    expect(sections.map((s) => s.getAttribute('data-testid'))).toEqual([
+      'services-service-translations-bg',
+      'services-service-translations-en',
+    ]);
+    for (const section of sections) {
+      expect(
+        section
+          .querySelector('ui-section-header ui-icon')
+          ?.getAttribute('data-name'),
+      ).toBe('field.translation');
+    }
+    expect(
+      host.querySelector(
+        '[data-testid="services-service-translations-en-missing"]',
+      ),
+    ).toBeNull();
+  });
+
+  it('mends the sheet’s own words from the translations too: one text, two places to type it', async () => {
+    const { fixture, host } = await configure();
+    byTestId(host, 'services-row-svc-fade').click();
+    await settle(fixture);
+    byTestId(host, 'services-service-translations').click();
+    await settle(fixture);
+
+    const own = byTestId<HTMLInputElement>(
+      host,
+      'services-service-translations-name-bg',
+    );
+    expect(own.value).toBe('Скин фейд');
+    type(host, 'services-service-translations-name-bg', 'Фейд');
+    await settle(fixture);
+    byTestId(host, 'services-service-translations-apply').click();
+    await settle(fixture);
+
+    expect(
+      byTestId<HTMLInputElement>(host, 'services-service-name-bg').value,
+    ).toBe('Фейд');
+  });
+
+  it('says on the row which translation still misses its words, as it happens', async () => {
+    const { fixture, host } = await configure();
+    byTestId(host, 'services-row-svc-fade').click();
+    await settle(fixture);
+
+    await translate(fixture, host, 'services-service', 'description', '');
+
+    expect(textOf(host, 'services-service-translations-value')).toBe(
+      'Липсва: English',
+    );
+    expect(
+      byTestId(host, 'services-service-translations-value').querySelector(
+        'ui-icon[data-name="field.incomplete"]',
+      ),
+    ).not.toBeNull();
+  });
+
+  it('keeps a new service’s description behind «Добави описание»: pressed, it comes in in every language, the caret in it', async () => {
+    const { fixture, host } = await configure();
+    byTestId(host, 'services-add').click();
+    await settle(fixture);
+    byTestId(host, 'services-add-service').click();
+    await settle(fixture);
+
+    expect(
+      host.querySelector('[data-testid="services-service-description-bg"]'),
+    ).toBeNull();
+    const add = byTestId(host, 'services-service-description-add');
+    expect(add.textContent?.trim()).toBe('Добави описание');
+    expect(add.querySelector('ui-icon[data-name="action.add"]')).not.toBeNull();
+
+    add.click();
+    await settle(fixture);
+    expect(
+      host.querySelector('[data-testid="services-service-description-add"]'),
+    ).toBeNull();
+    expect(document.activeElement).toBe(
+      byTestId(host, 'services-service-description-bg'),
+    );
+
+    byTestId(host, 'services-service-translations').click();
+    await settle(fixture);
+    expect(
+      byTestId(host, 'services-service-translations-description-en'),
+    ).toBeTruthy();
+  });
+
+  it('draws a description already written, with no row to add it', async () => {
+    const { fixture, host } = await configure();
+    byTestId(host, 'services-row-svc-fade').click();
+    await settle(fixture);
+
+    expect(
+      byTestId<HTMLTextAreaElement>(host, 'services-service-description-bg')
+        .value.length,
+    ).toBeGreaterThan(0);
+    expect(
+      host.querySelector('[data-testid="services-service-description-add"]'),
+    ).toBeNull();
+  });
+
+  it('marks the heading of a language that misses its words, the sheet’s own included', async () => {
+    const { fixture, host } = await configure();
+    byTestId(host, 'services-add').click();
+    await settle(fixture);
+    byTestId(host, 'services-add-service').click();
+    await settle(fixture);
+
+    type(host, 'services-service-name-bg', 'Детска прическа');
+    await settle(fixture);
+    byTestId(host, 'services-service-translations').click();
+    await settle(fixture);
+
+    const missing = byTestId(host, 'services-service-translations-en-missing');
+    expect(missing.textContent?.trim()).toBe('Липсва');
+    expect(
+      missing.querySelector('ui-icon[data-name="field.incomplete"]'),
+    ).not.toBeNull();
+    expect(
+      host.querySelector(
+        '[data-testid="services-service-translations-bg-missing"]',
+      ),
+    ).toBeNull();
+
+    type(host, 'services-service-translations-name-en', 'Kids cut');
+    await settle(fixture);
+    expect(
+      host.querySelector(
+        '[data-testid="services-service-translations-en-missing"]',
+      ),
+    ).toBeNull();
+
+    type(host, 'services-service-translations-name-bg', '');
+    await settle(fixture);
+    expect(
+      textOf(host, 'services-service-translations-bg-missing').trim(),
+    ).toBe('Липсва');
+  });
+
+  it('stops a save while a translation misses its words: says which and opens the translations at the word missing', async () => {
+    const { fixture, host } = await configure();
+    byTestId(host, 'services-add').click();
+    await settle(fixture);
+    byTestId(host, 'services-add-service').click();
+    await settle(fixture);
+
+    type(host, 'services-service-name-bg', 'Детска прическа');
+    await settle(fixture);
+    byTestId(host, 'services-service-save').click();
+    await settle(fixture);
+
+    expect(calls.sent).toEqual([]);
+    expect(sheetOpen(fixture)).toBe(true);
+    expect(textOf(host, 'services-service-owed')).toBe(
+      'Липсва превод на: English.',
+    );
+    expect(textOf(host, 'services-service-translations-owed')).toBe(
+      'Липсва превод на: English.',
+    );
+    const english = byTestId<HTMLInputElement>(
+      host,
+      'services-service-translations-name-en',
+    );
+    expect(english.getAttribute('aria-invalid')).toBe('true');
+    expect(english.hasAttribute('data-owed')).toBe(true);
+
+    type(host, 'services-service-translations-name-en', 'Kids cut');
+    await settle(fixture);
+    expect(
+      host.querySelector('[data-testid="services-service-translations-owed"]'),
+    ).toBeNull();
+    byTestId(host, 'services-service-translations-apply').click();
+    await settle(fixture);
+    expect(
+      host.querySelector('[data-testid="services-service-owed"]'),
+    ).toBeNull();
+    byTestId(host, 'services-service-save').click();
+    await settle(fixture);
+    expect(calls.sent).toHaveLength(1);
+  });
+
+  it('puts the caret in its own field when the page’s language misses the word', async () => {
+    const { fixture, host } = await configure();
+    byTestId(host, 'services-add').click();
+    await settle(fixture);
+    byTestId(host, 'services-add-service').click();
+    await settle(fixture);
+
+    await translate(fixture, host, 'services-service', 'name', 'Kids cut');
+    byTestId(host, 'services-service-save').click();
+    await settle(fixture);
+
+    expect(calls.sent).toEqual([]);
+    expect(textOf(host, 'services-service-owed')).toBe(
+      'Липсва превод на: Български.',
+    );
+    expect(
+      host.querySelector('[data-testid="services-service-translations-page"]'),
+    ).toBeNull();
+    const own = byTestId<HTMLInputElement>(host, 'services-service-name-bg');
+    expect(own.getAttribute('aria-invalid')).toBe('true');
+    expect(document.activeElement).toBe(own);
+  });
+
+  it('stops a draft and a schedule as it stops a save', async () => {
+    const { fixture, host } = await configure();
+    byTestId(host, 'services-row-svc-fade').click();
+    await settle(fixture);
+    await translate(fixture, host, 'services-service', 'name', '');
+    await settle(fixture);
+    byTestId(host, 'services-service-later').click();
+    await settle(fixture);
+    byTestId(host, 'services-service-save-draft').click();
+    await settle(fixture);
+
+    expect(calls.sent).toEqual([]);
+    expect(textOf(host, 'services-service-owed')).toBe(
+      'Липсва превод на: English.',
+    );
+  });
+
+  it('makes a category in place from the category menu: the category sheet stacks, and the service takes what it adds', async () => {
+    const categories = new BehaviorSubject<
+      Result<readonly ServiceCategory[], RepositoryError>
+    >(Result.ok([HAIR, BEARD]));
+    const { fixture, host } = await configure(
+      [CUT, FADE, SHAVE],
+      [HAIR, BEARD],
+      undefined,
+      {
+        ...memoryCatalogReadPorts({ categories: [HAIR, BEARD] }),
+        observeCategories: () => categories,
+      },
+    );
+    byTestId(host, 'services-row-svc-cut').click();
+    await settle(fixture);
+    byTestId(host, 'services-service-category').click();
+    await settle(fixture);
+    byTestId(host, 'services-service-category-new').click();
+    await settle(fixture);
+
+    type(host, 'services-category-name-bg', 'Деца');
+    await translate(fixture, host, 'services-category', 'name', 'Kids');
+    await settle(fixture);
+    byTestId(host, 'services-category-save').click();
+    await settle(fixture);
+    expect(calls.sent).toEqual([
+      expect.objectContaining({
+        catalogEdit: CatalogEdit.AddCategory,
+        categoryName: { bg: 'Деца', en: 'Kids' },
+      }),
+    ]);
+
+    const KIDS: ServiceCategory = {
+      id: ServiceCategoryId.of('kids'),
+      name: textFixture('Kids', 'Деца'),
+      sortOrder: 2,
+    };
+    categories.next(Result.ok([HAIR, BEARD, KIDS]));
+    await settle(fixture);
+    expect(sheetOpen(fixture)).toBe(true);
+    byTestId(host, 'services-service-save').click();
+    await settle(fixture);
+    expect(calls.sent.at(-1)).toMatchObject({
+      catalogEdit: CatalogEdit.ChangeService,
+      categoryId: KIDS.id,
+    });
+  });
+
+  it('sets the archived services apart, folded at the page’s foot, and opens one there to be restored', async () => {
+    const { fixture, host } = await configure();
+    // Out of its category: the category lists what clients can book.
+    expect(
+      byTestId(host, 'services-category-beard').querySelector(
+        '[data-testid="services-row-svc-shave"]',
+      ),
+    ).toBeNull();
+    const archive = byTestId(host, 'services-archived');
+    expect(textOf(host, 'services-archived-fold')).toContain('Архивирани');
+    expect(textOf(host, 'services-archived-count')).toBe('1');
+    const fold = byTestId(host, 'services-archived-fold');
+    expect(fold.getAttribute('aria-expanded')).toBe('false');
+    fold.click();
+    await settle(fixture);
+    expect(fold.getAttribute('aria-expanded')).toBe('true');
+    expect(
+      archive.querySelector('[data-testid="services-row-svc-shave"]'),
+    ).not.toBeNull();
+    expect(textOf(host, 'services-row-terms-svc-shave')).toBe(
+      '30 мин · 28,00 €',
+    );
+
+    byTestId(host, 'services-row-svc-shave').click();
+    await settle(fixture);
+    expect(textOf(host, 'services-service-status')).toBe('Върни в каталога');
+    byTestId(host, 'services-service-status').click();
+    await settle(fixture);
+    expect(calls.sent.at(-1)).toMatchObject({
+      catalogEdit: CatalogEdit.SetServiceStatus,
+      serviceId: SHAVE.id,
+      serviceStatus: ServiceStatus.Active,
+    });
+  });
+
+  it('keeps the archive out of arranging: only what is offered moves', async () => {
+    const { fixture, host } = await configure();
+    byTestId(host, 'services-order-start').click();
+    await settle(fixture);
+    expect(host.querySelector('[data-testid="services-archived"]')).toBeNull();
+  });
+
+  it('archives a stored service from its sheet', async () => {
     const { fixture, host } = await configure();
     byTestId(host, 'services-row-svc-cut').click();
     await settle(fixture);
@@ -510,7 +944,7 @@ describe('AdminServices', () => {
       await settle(fixture);
 
       expect(
-        byTestId(host, 'services-preview')
+        byTestId(host, 'services-cover')
           .querySelector('img')
           ?.getAttribute('src'),
       ).toBe(`https://media.test/${COVER_PATH}`);
@@ -590,7 +1024,74 @@ describe('AdminServices', () => {
   });
 
   describe('a service’s variants, in its sheet', () => {
-    it('lists each with its own terms, and sends a repriced one as CHANGE_VARIANT from the sheet stacked on the service’s', async () => {
+    it('pushes a variant as a page of the sheet, the visit sheet’s way: ‹ in the bar, its own act in the dock, back on its row', async () => {
+      const { fixture, host } = await openLengths();
+      // The add row leads with its plus, as every add row of the sheet.
+      expect(
+        byTestId(host, 'services-variant-add').querySelector(
+          'ui-icon[data-name="action.add"]',
+        ),
+      ).not.toBeNull();
+
+      const row = byTestId(host, 'services-variant-long');
+      row.click();
+      await settle(fixture);
+      expect(variantPageOpen(host)).toBe(true);
+      // One sheet: the page stands in the form's place, no sheet over it.
+      expect(
+        byTestId(host, 'services-service-sheet').querySelectorAll(
+          'ui-modal-sheet',
+        ).length,
+      ).toBe(0);
+      expect(
+        byTestId(host, 'services-variant-page')
+          .querySelector('h2')
+          ?.textContent?.trim(),
+      ).toBe('Дълга коса');
+      const back = byTestId(host, 'services-service-back');
+      expect(back.dataset['uiContext']).toBe('topBar');
+      expect(back.hasAttribute('data-icon-only')).toBe(true);
+      // The dock carries the variant's act alone, not the service's.
+      expect(textOf(host, 'services-variant-save')).toBe('Запази варианта');
+      expect(
+        host.querySelector('[data-testid="services-service-save"]'),
+      ).toBeNull();
+      // The service's own price piece, the same field and footer kind.
+      expect(
+        byTestId(host, 'services-variant-price').closest('ui-amount-field'),
+      ).not.toBeNull();
+
+      // ‹ leaves without what was typed, back on the row that pushed it.
+      commit(host, 'services-variant-price', '99,00');
+      await settle(fixture);
+      const focused = vi.spyOn(
+        byTestId(host, 'services-variant-long'),
+        'focus',
+      );
+      back.click();
+      await settle(fixture);
+      expect(variantPageOpen(host)).toBe(false);
+      expect(focused).toHaveBeenCalledWith({ preventScroll: true });
+      expect(byTestId(host, 'services-service-save')).toBeTruthy();
+      expect(calls.sent).toEqual([]);
+    });
+
+    it('words a new variant’s page and act as an addition', async () => {
+      const { fixture, host } = await openLengths();
+      byTestId(host, 'services-variant-add').click();
+      await settle(fixture);
+      expect(
+        byTestId(host, 'services-variant-page')
+          .querySelector('h2')
+          ?.textContent?.trim(),
+      ).toBe('Нов вариант');
+      expect(textOf(host, 'services-variant-save')).toBe('Добави варианта');
+      expect(
+        host.querySelector('[data-testid="services-variant-remove"]'),
+      ).toBeNull();
+    });
+
+    it('lists each with its own terms, and sends a repriced one as CHANGE_VARIANT from its page', async () => {
       const { fixture, host } = await openLengths();
       expect(textOf(host, 'services-variant-terms-short')).toBe(
         '30 мин · 28,00 €',
@@ -600,8 +1101,7 @@ describe('AdminServices', () => {
       );
       byTestId(host, 'services-variant-long').click();
       await settle(fixture);
-      expect(variantSheetOpen(fixture)).toBe(true);
-      expect(sheetOpen(fixture)).toBe(true);
+      expect(variantPageOpen(host)).toBe(true);
 
       commit(host, 'services-variant-price', '35,00');
       await settle(fixture);
@@ -622,7 +1122,8 @@ describe('AdminServices', () => {
           operationId: expect.stringMatching(/^operation-0123456789/),
         },
       ]);
-      expect(variantSheetOpen(fixture)).toBe(false);
+      // Saved: back on the service, its sheet still up.
+      expect(variantPageOpen(host)).toBe(false);
       expect(sheetOpen(fixture)).toBe(true);
     });
 
@@ -631,9 +1132,7 @@ describe('AdminServices', () => {
       byTestId(host, 'services-variant-add').click();
       await settle(fixture);
       type(host, 'services-variant-name-bg', 'Средна коса');
-      byTestId(host, 'services-variant-language-en').click();
-      await settle(fixture);
-      type(host, 'services-variant-name-en', 'Medium hair');
+      await translate(fixture, host, 'services-variant', 'name', 'Medium hair');
       commit(host, 'services-variant-duration', '40');
       await settle(fixture);
       byTestId(host, 'services-variant-save').click();
@@ -654,6 +1153,29 @@ describe('AdminServices', () => {
       ]);
     });
 
+    it('folds its preparation and clean-up away, as the service’s', async () => {
+      const { fixture, host } = await openLengths();
+      byTestId(host, 'services-variant-long').click();
+      await settle(fixture);
+
+      expect(textOf(host, 'services-variant-chair-value')).toBe('Няма');
+      expect(
+        byTestId(host, 'services-variant-chair').getAttribute('aria-expanded'),
+      ).toBe('false');
+      byTestId(host, 'services-variant-chair').click();
+      await settle(fixture);
+      commit(host, 'services-variant-cleanup', '10');
+      await settle(fixture);
+
+      expect(textOf(host, 'services-variant-chair-value')).toBe('10 мин след');
+      byTestId(host, 'services-variant-save').click();
+      await settle(fixture);
+      expect(calls.sent.at(-1)).toMatchObject({
+        catalogEdit: CatalogEdit.ChangeVariant,
+        cleanupMinutes: 10,
+      });
+    });
+
     it('asks before it removes one, naming the barbers who lose their own price for it, and sends REMOVE_VARIANT only on «Премахни»', async () => {
       const { fixture, host } = await openLengths();
       byTestId(host, 'services-variant-long').click();
@@ -671,7 +1193,7 @@ describe('AdminServices', () => {
       pressInDocument('services-variant-remove-keep');
       await settle(fixture);
       expect(calls.sent).toEqual([]);
-      expect(variantSheetOpen(fixture)).toBe(true);
+      expect(variantPageOpen(host)).toBe(true);
 
       byTestId(host, 'services-variant-remove').click();
       await settle(fixture);

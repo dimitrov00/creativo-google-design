@@ -30,6 +30,13 @@
     background: currentColor;
   }
 
+  /* A glyph in the dot's place keeps its size beside a label that wraps,
+     and takes the tone's ink as the dot does (the glyph fills with
+     currentColor). */
+  .ui-status-indicator__glyph {
+    flex-shrink: 0;
+  }
+
   /* Slot attributes are lowercased by the HTML parser (uiDetail →
      uidetail) — selectors use the DOM form. Detail reads at secondary
      ink, independent of the tone: on a fill (a chosen row, a segment on a

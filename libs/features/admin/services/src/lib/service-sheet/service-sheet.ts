@@ -1,12 +1,19 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
+  Injector,
+  afterNextRender,
   computed,
+  effect,
   inject,
   input,
   linkedSignal,
   output,
   signal,
+  untracked,
+  viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
@@ -16,7 +23,6 @@ import {
   LocalizedText,
   type ServiceDraft,
   ServiceStatus,
-  ServiceTerms,
 } from '@core/components';
 import type {
   Service,
@@ -26,12 +32,10 @@ import type {
 import { CatalogErrorCode, type PipelineError } from '@core/errors';
 import {
   Currency,
-  Locale,
   type Result,
   type ServiceCategoryId,
-  Tag,
 } from '@core/primitives';
-import { CatalogPricingSystem, type CatalogPriced } from '@core/systems';
+import { CatalogPricingSystem } from '@core/systems';
 import {
   DEFAULT_LOCALE,
   intlLocaleOf,
@@ -42,20 +46,14 @@ import {
 } from '@creativo/infrastructure/i18n';
 import { UiButton } from '@creativo/ui/button';
 import {
-  UiAmountField,
   UiChoiceMenu,
   UiMediaCard,
   UiModalSheet,
-  UiSegmentedControl,
-  UiTextField,
-  UiUnitField,
-  parseAmountFigure,
-  type UiSegment,
+  UiSheetLeading,
 } from '@creativo/ui/controls';
 import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {
-  UiDisclosureGroup,
   UiListGroup,
   UiListRow,
   UiMenu,
@@ -75,12 +73,24 @@ import {
   UiControlSizeDirective,
   UiHeaderProminenceDirective,
 } from '@creativo/ui/environment';
-import { formatCurrencyUnit } from '@creativo/ui/wall-clock';
 import { AdminServicesStore } from '../admin-services.store';
-import { ENDONYM, inputValue } from '../catalogue-form';
+import { CatalogueText } from '../catalogue-text/catalogue-text';
+import { languageNames } from '../catalogue-text/catalogue-text.presenter';
+import type {
+  CatalogueTextField,
+  CatalogueTextTyped,
+} from '../catalogue-text/catalogue-text.vm';
+import { CategorySheet } from '../category-sheet/category-sheet';
 import { ScheduleSheet } from '../schedule-sheet/schedule-sheet';
-import { ServiceVariants } from '../service-variants/service-variants';
-import { chairTimeValue, servicePreviewVm } from '../service-preview.presenter';
+import {
+  ServiceVariants,
+  type VariantOpened,
+} from '../service-variants/service-variants';
+import { VariantPage } from '../variant-page/variant-page';
+import {
+  CatalogueTerms,
+  type CatalogueMinutes,
+} from '../catalogue-terms/catalogue-terms';
 import {
   scheduleWordsOf,
   scheduledChangeVm,
@@ -99,8 +109,11 @@ const NEW_TERMS = {
  * (`ui-modal-sheet`, as the programs and team sheets). Under a title that
  * names the task («Нова услуга», «Промяна на услугата»), the service AS
  * CLIENTS SEE IT — the booking card, redrawn as the fields change — then
- * one group per kind of fact: the words, one language at a time; the
- * category; the price, written large; the time, with the chair held before
+ * one group per kind of fact: the words, one language at a time, a dot on
+ * each language that still owes them and a save stopped until none does;
+ * the category,
+ * with «Нова категория» in its menu (the category sheet stacks on this
+ * one, and the service takes the category it adds); the price, written large; the time, with the chair held before
  * and after folded away. ONE answer, «Запази», in the dock — beside it,
  * for a stored service, a menu of the two ways to save for later
  * («Drafts and scheduled changes»): «Запази като чернова», private to the
@@ -124,12 +137,12 @@ const NEW_TERMS = {
   selector: 'lib-service-sheet',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    UiSheetLeading,
+    NgTemplateOutlet,
     TranslocoDirective,
-    UiAmountField,
     UiButton,
     UiChoiceMenu,
     UiControlSizeDirective,
-    UiDisclosureGroup,
     UiForegroundStyleDirective,
     UiHeaderProminenceDirective,
     UiIcon,
@@ -144,15 +157,16 @@ const NEW_TERMS = {
     UiNotice,
     UiSectionFooter,
     UiSectionHeader,
-    UiSegmentedControl,
     UiSheetActionBar,
     UiRadiusDirective,
     UiStack,
     UiTextDirective,
-    UiTextField,
-    UiUnitField,
+    CatalogueTerms,
+    CatalogueText,
+    CategorySheet,
     ScheduleSheet,
     ServiceVariants,
+    VariantPage,
   ],
   templateUrl: './service-sheet.html',
   styleUrl: '../catalogue-sheet.css',
@@ -160,6 +174,8 @@ const NEW_TERMS = {
 export class ServiceSheet {
   private readonly store = inject(AdminServicesStore);
   private readonly transloco = inject(TranslocoService);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
 
   /** The service changed, or `null` for a new one. */
   readonly service = input.required<Service | null>();
@@ -179,8 +195,9 @@ export class ServiceSheet {
   protected readonly figureLang = computed(() =>
     intlLocaleOf(this.lang() ?? DEFAULT_LOCALE),
   );
-  /** The language of the page, which names the title and the menu. */
-  private readonly pageLocale = computed(() => localeFor(this.lang()));
+  /** The language of the page, which names the title and the menu, and
+   *  the one its words are written in (the others are translations). */
+  protected readonly pageLocale = computed(() => localeFor(this.lang()));
 
   protected readonly closing = signal(false);
   protected readonly saving = signal(false);
@@ -222,7 +239,6 @@ export class ServiceSheet {
 
   // ── The form, seeded from the draft, else the service (or a new one's defaults) ──
   private readonly seed = computed(() => this.draft() ?? this.service());
-  protected readonly language = signal<Locale>(DEFAULT_LOCALE);
   protected readonly name = linkedSignal(
     () => this.seed()?.name ?? LocalizedText.blank(),
   );
@@ -248,43 +264,86 @@ export class ServiceSheet {
   protected readonly cleanupMinutes = linkedSignal(
     (): number => this.seed()?.cleanupMinutes ?? NEW_TERMS.cleanupMinutes,
   );
-  private readonly currency = computed(
+  protected readonly currency = computed(
     (): Currency => this.service()?.currency ?? Currency.EUR,
   );
 
-  protected readonly languageSegments = computed((): readonly UiSegment[] =>
-    Tag.values(Locale).map((entry) => ({
-      id: entry,
-      label: ENDONYM[entry],
-      testId: `services-language-${entry}`,
-    })),
+  /** The words in every language: the name, owed in each; the description, in all or none. */
+  protected readonly wordFields = computed(
+    (): readonly CatalogueTextField[] => [
+      {
+        id: 'name',
+        label: this.translate('admin.services.service.name'),
+        add: null,
+        multiline: false,
+        required: true,
+        text: this.name(),
+      },
+      {
+        id: 'description',
+        label: this.translate('admin.services.service.description'),
+        add: this.translate('admin.services.service.addDescription'),
+        multiline: true,
+        required: false,
+        text: this.description(),
+      },
+    ],
   );
-  protected readonly manyLanguages = Tag.values(Locale).length > 1;
-
-  /** The preparation and clean-up fold: closed until the owner opens it. */
-  protected readonly chairOpen = signal(false);
-
-  /**
-   * The terms as typed, over the stored variants and barbers' offerings —
-   * what the booking card would quote now; `null` while a figure does not
-   * parse (the card then keeps no price line).
-   */
-  private readonly priced = computed((): CatalogPriced | null => {
-    const terms = ServiceTerms.parse({
-      priceCents: this.priceCents(),
-      currency: this.currency(),
-      durationMinutes: this.durationMinutes(),
-      setupMinutes: this.setupMinutes(),
-      cleanupMinutes: this.cleanupMinutes(),
+  /** The languages a save would still be refused for (`LocalizedText.owedLocales`). */
+  protected readonly owed = computed(() =>
+    LocalizedText.owedLocales(this.wordFields()),
+  );
+  /** A save was stopped for what is owed: the notice and the fields say so. */
+  protected readonly owedRefused = signal(false);
+  /** What a stopped save is still owed, worded; `null` once nothing is. */
+  protected readonly owedNotice = computed((): string | null => {
+    const owed = this.owed();
+    if (!this.owedRefused() || owed.length === 0) return null;
+    return this.translate('admin.services.translation.owed', {
+      languages: languageNames(owed),
     });
-    if (!terms.ok) return null;
-    const stored = this.live();
-    return {
-      ...terms.value,
-      variants: stored?.variants ?? [],
-      offerings: stored?.offerings ?? [],
-    };
   });
+  /** The words' component: its translations' page, drawn in place of the
+   *  form while `translating` holds, and its way back. */
+  protected readonly text = viewChild(CatalogueText);
+  /** The translations' page is up, in place of the form. */
+  protected readonly translating = signal(false);
+
+  /** A variant's page, pushed from the variants section; `null` at the form. */
+  protected readonly variantOpen = signal<VariantOpened | null>(null);
+  /** The variant's page as drawn: its act, its name, its translations. */
+  protected readonly variantPage = viewChild(VariantPage);
+  /** Where the form was scrolled when the variant was pushed: ‹ lands there. */
+  private variantReturnTop = 0;
+  /** How many pages stand over the form: the bar's ‹ while any does. */
+  protected readonly depth = computed(
+    () =>
+      (this.translating() ? 1 : 0) +
+      (this.variantOpen() === null ? 0 : 1) +
+      (this.variantPage()?.translating() ? 1 : 0),
+  );
+  /** The bar names the page on top (≙ the visit sheet's `pageTitle`). */
+  protected readonly barTitle = computed(() => {
+    const variant = this.variantPage();
+    if (this.translating() || variant?.translating()) {
+      return this.translate('admin.services.translation.title');
+    }
+    if (this.variantOpen() !== null) {
+      return variant?.heading() ?? this.translate('admin.services.variant.new');
+    }
+    return this.translate(
+      this.service() === null
+        ? 'admin.services.service.new'
+        : 'admin.services.service.edit',
+    );
+  });
+
+  /** The category sheet stacked on this one, from the menu's «Нова категория». */
+  protected readonly addingCategory = signal(false);
+  /** It saved: the category it added is the service's, once it is listed. */
+  protected readonly categorySaved = signal(false);
+  /** The categories before the stacked sheet opened; `null` while none waits. */
+  private readonly categoriesBefore = signal<ReadonlySet<string> | null>(null);
 
   /**
    * Whether clients are quoted the price typed here — only while no barber
@@ -297,31 +356,6 @@ export class ServiceSheet {
     return stored === null || CatalogPricingSystem.quotesOwnTerms(stored);
   });
 
-  /** The booking card's two lines, as the sheet holds the service now. */
-  protected readonly preview = computed(() =>
-    servicePreviewVm({
-      priced: this.priced(),
-      name: this.name()[this.language()],
-      words: {
-        from: this.translate('landing.services.from'),
-        untitled: this.translate('admin.services.service.new'),
-      },
-      lang: this.figureLang(),
-    }),
-  );
-
-  /** What the closed fold says the chair is held for. */
-  protected readonly chairValue = computed(() =>
-    chairTimeValue(this.setupMinutes(), this.cleanupMinutes(), {
-      none: this.translate('admin.services.service.chairNone'),
-      before: (minutes) =>
-        this.translate('admin.services.service.chairBefore', { minutes }),
-      after: (minutes) =>
-        this.translate('admin.services.service.chairAfter', { minutes }),
-      both: (before, after) =>
-        this.translate('admin.services.service.chairBoth', { before, after }),
-    }),
-  );
   /** The change scheduled on the service, worded: from when, and what. */
   protected readonly scheduledChange = computed(() => {
     const stored = this.live();
@@ -347,42 +381,99 @@ export class ServiceSheet {
     })),
   );
 
-  protected readonly priceUnit = computed(() =>
-    formatCurrencyUnit(this.currency(), this.figureLang()),
-  );
-
-  protected pickLanguage(id: string): void {
-    const next = Tag.values(Locale).find((entry) => entry === id);
-    if (next !== undefined) this.language.set(next);
+  constructor() {
+    // The category the stacked sheet added: picked as soon as it is listed.
+    effect(() => {
+      const before = this.categoriesBefore();
+      if (before === null) return;
+      const added = this.categories().find(
+        (category) => !before.has(category.id),
+      );
+      if (added === undefined) return;
+      untracked(() => {
+        this.category.set(added.id);
+        this.categoriesBefore.set(null);
+      });
+    });
   }
 
-  protected typeName(event: Event): void {
-    const language = this.language();
-    const text = inputValue(event);
-    this.name.update((name) => ({ ...name, [language]: text }));
+  /** The bar's ‹: one page back — a variant's translations, the variant,
+   *  else the service's translations. */
+  protected back(): void {
+    const variant = this.variantPage();
+    if (variant?.translating()) variant.closeTranslations();
+    else if (this.variantOpen() !== null) this.popVariant();
+    else this.text()?.closeTranslations();
   }
 
-  protected typeDescription(event: Event): void {
-    const language = this.language();
-    const text = inputValue(event);
-    this.description.update((description) => ({
-      ...description,
-      [language]: text,
-    }));
+  /** A variant's page, pushed in the form's place (≙ the visit sheet's
+   *  «Добави услуга»): at its top, the focus on the page itself. */
+  protected pushVariant(opened: VariantOpened): void {
+    if (this.busy() || this.variantOpen() !== null) return;
+    this.variantReturnTop = this.scroller()?.scrollTop ?? 0;
+    this.variantOpen.set(opened);
+    afterNextRender(
+      () => {
+        const scroller = this.scroller();
+        if (scroller !== null) scroller.scrollTop = 0;
+        this.host.nativeElement
+          .querySelector<HTMLElement>('#services-variant-page')
+          ?.focus({ preventScroll: true });
+      },
+      { injector: this.injector },
+    );
   }
 
-  /** A typed or stepped price, in cents; a cleared field keeps the last one. */
-  protected setPrice(cents: number | null): void {
-    if (cents !== null) this.priceCents.set(cents);
+  /** Back to the form where it was left, the focus on the row that pushed
+   *  the page — after a save, the variant as it now stands. */
+  protected popVariant(): void {
+    const opened = this.variantOpen();
+    if (opened === null) return;
+    this.variantOpen.set(null);
+    afterNextRender(
+      () => {
+        const scroller = this.scroller();
+        if (scroller !== null) scroller.scrollTop = this.variantReturnTop;
+        this.host.nativeElement
+          .querySelector<HTMLElement>(`[data-testid="${opened.originTestId}"]`)
+          ?.focus({ preventScroll: true });
+      },
+      { injector: this.injector },
+    );
   }
 
-  /** A typed time: kept when it is whole minutes, else the field springs back. */
-  protected setMinutes(
-    field: 'duration' | 'setup' | 'cleanup',
-    typed: string,
-  ): void {
-    const minutes = parseAmountFigure(typed, 0);
-    if (minutes === null) return;
+  /** The sheet's scroller, which the form and its pages share. */
+  private scroller(): HTMLElement | null {
+    return this.host.nativeElement.querySelector<HTMLElement>(
+      '.modal-sheet__scroll',
+    );
+  }
+
+  /** A field typed in one language. */
+  protected typeWords({ field, locale, text }: CatalogueTextTyped): void {
+    const words = field === 'name' ? this.name : this.description;
+    words.update((typed) => LocalizedText.with(typed, locale, text));
+  }
+
+  /** «Нова категория» in the category menu: the category sheet stacks on this one. */
+  protected newCategory(): void {
+    this.categoryMenu.set(false);
+    if (this.busy()) return;
+    this.categoriesBefore.set(
+      new Set(this.categories().map((category) => category.id)),
+    );
+    this.categorySaved.set(false);
+    this.addingCategory.set(true);
+  }
+
+  /** The stacked category sheet is gone; left unsaved, nothing waits for it. */
+  protected categorySheetClosed(): void {
+    this.addingCategory.set(false);
+    if (!this.categorySaved()) this.categoriesBefore.set(null);
+  }
+
+  /** A time typed in its row. */
+  protected setMinutes({ field, minutes }: CatalogueMinutes): void {
     if (field === 'duration') this.durationMinutes.set(minutes);
     else if (field === 'setup') this.setupMinutes.set(minutes);
     else this.cleanupMinutes.set(minutes);
@@ -397,6 +488,15 @@ export class ServiceSheet {
    * (the refusal said) while the category picked is gone.
    */
   private fields(): ServiceDraft | null {
+    // A translation is owed: nothing is sent. The sheet says which, and
+    // the words take the caret to the first one missing — in their fields,
+    // or in the translations' sheet, opened at it.
+    if (this.owed().length > 0) {
+      this.owedRefused.set(true);
+      this.refusal.set(null);
+      this.text()?.showOwed();
+      return null;
+    }
     const categoryId = this.categories().find(
       (category) => category.id === this.category(),
     )?.id;

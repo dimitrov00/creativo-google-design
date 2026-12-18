@@ -9,8 +9,33 @@
     (dismissed)="dismiss()"
     (closeFinished)="finished()"
   >
-    <span sheet-title>{{ title() ?? t('admin.services.category.new') }}</span>
-    <div class="lib-catalogue-sheet__form" uiHeaderProminence="increased">
+    <!-- THE TRANSLATIONS' PAGE is this sheet's (owner, 2026-12-18: «the
+         same as in appointment details»): the visit sheet's round ‹ in the
+         bar opposite the ✕ (`UiSheetLeading` stands it in the bar), which
+         leaves the page without what was typed on it. -->
+    @if (translating()) {
+    <button
+      sheet-leading
+      type="button"
+      uiButton
+      data-testid="services-category-back"
+      (click)="text()?.closeTranslations()"
+    >
+      <ui-label uiIcon="nav.back">{{ t('admin.services.back') }}</ui-label>
+    </button>
+    }
+    <span sheet-title
+      >{{ translating() ? t('admin.services.translation.title') : title() ??
+      t('admin.services.category.new') }}</span
+    >
+    @if (translating()) { @if (text(); as words) {
+    <ng-container *ngTemplateOutlet="words.translationsPage()" />
+    } }
+    <div
+      class="lib-catalogue-sheet__form"
+      uiHeaderProminence="increased"
+      [class.lib-catalogue-sheet__form--away]="translating()"
+    >
       <h2
         id="services-category-sheet-title"
         uiSheetLargeTitle
@@ -27,32 +52,27 @@
         >{{ refused }}</ui-notice
       >
       }
-      <section class="lib-catalogue-sheet__section">
-        @if (manyLanguages) {
-        <ui-segmented-control
-          [uiSegments]="languageSegments()"
-          [uiSelectedId]="language()"
-          [uiLabel]="t('admin.services.language')"
-          data-testid="services-category-language"
-          (uiPicked)="pickLanguage($event)"
-        />
+      <!-- ITS NAME, in the page's language, its translations a row away;
+           a save is stopped until none misses it, and says which here. -->
+      <section class="lib-catalogue-sheet__section" uiControlSize="large">
+        @if (owedNotice(); as owed) {
+        <ui-notice
+          uiTone="warning"
+          uiAnnounce="polite"
+          data-testid="services-category-owed"
+          >{{ owed }}</ui-notice
+        >
         }
-        <label class="lib-catalogue-sheet__field" for="services-category-name"
-          ><span uiText uiFont="footnote" uiForegroundStyle="secondary"
-            >{{ t('admin.services.category.name') }}</span
-          ><input
-            id="services-category-name"
-            type="text"
-            uiTextField
-            uiControlSize="large"
-            autocomplete="off"
-            [attr.data-sheet-autofocus]="category() === null ? '' : null"
-            [attr.lang]="language()"
-            [attr.data-testid]="'services-category-name-' + language()"
-            [readonly]="saving()"
-            [value]="name()[language()]"
-            (input)="typeName($event)"
-        /></label>
+        <lib-catalogue-text
+          testIdPrefix="services-category"
+          [(translating)]="translating"
+          [fields]="wordFields()"
+          [owed]="owed()"
+          [refused]="owedRefused()"
+          [readonly]="saving()"
+          [autofocus]="category() === null"
+          (typed)="typeName($event)"
+        />
       </section>
 
       <!-- A stored category goes only once it is empty: the callable
@@ -80,6 +100,24 @@
       }
     </div>
     <ui-sheet-action-bar sheet-overlay [uiVisible]="true">
+      <!-- ON THE TRANSLATIONS' PAGE the dock carries the page's own act,
+           the visit sheet's pages' ✓ (≙ `.confirmationAction`): it hands
+           the translations to this sheet and goes back to it. The
+           service's own acts wait for the form. -->
+      @if (translating()) {
+      <button
+        type="button"
+        uiButton
+        uiRole="confirm"
+        [title]="t('admin.services.translation.apply')"
+        data-testid="services-category-translations-apply"
+        (click)="text()?.applyTranslations()"
+      >
+        <ui-label uiLabelStyle="iconOnly"
+          >{{ t('admin.services.translation.apply') }}</ui-label
+        >
+      </button>
+      } @else {
       <button
         type="button"
         uiButton
@@ -91,6 +129,7 @@
       >
         {{ t('admin.services.save') }}
       </button>
+      }
     </ui-sheet-action-bar>
   </ui-modal-sheet>
 </ng-container>
