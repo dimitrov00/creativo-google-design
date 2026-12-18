@@ -66,29 +66,30 @@
 />
 }
 
-<!-- AN OPTIONAL FIELD WAITS BEHIND ITS BUTTON (owner, 2026-12-18: «+ Add
-     description» … «should appear for all languages»; then: not "that large
-     button"): a plain text button where the field would stand, the plus
-     before its words. Pressed, the field comes in here and in every
+<!-- AN OPTIONAL FIELD WAITS BEHIND ITS ADD ROW (owner, 2026-12-18: «+ Add
+     description» … «should appear for all languages»; then: it follows the
+     form's containers): the row the sheet adds everything with — the plus
+     leading, as «＋ Добави вариант» and Contacts' «add phone» — where the
+     field would stand. Pressed, the field comes in here and in every
      language of the translations, the caret in it. Added and left blank,
-     it is saved as none, and the button is back next time. -->
+     it is saved as none, and the row is back next time. -->
 @if (addable().length > 0) {
-<div class="lib-catalogue-sheet__adds">
+<ui-list-group>
   @for (field of addable(); track field.id) {
   <button
     type="button"
-    uiButton
-    uiButtonStyle="plain"
-    uiTint="neutral"
+    uiListRow
+    uiSize="regular"
+    [uiInteractive]="true"
     [disabled]="readonly()"
     [attr.data-testid]="testIdPrefix() + '-' + field.id + '-add'"
     (click)="addField(field)"
   >
-    <ui-icon uiName="action.add" />
+    <span uiLeading><ui-icon uiName="action.add" aria-hidden="true" /></span>
     {{ field.add }}
   </button>
   }
-</div>
+</ui-list-group>
 }
 
 <!-- ITS TRANSLATIONS, one row under the words (≙ a Form's row that opens

@@ -653,7 +653,7 @@ describe('AdminServices', () => {
     ).not.toBeNull();
   });
 
-  it('keeps a new service’s description behind «Добави описание»: pressed, it comes in in every language, the caret in it', async () => {
+  it('keeps a new service’s description behind the «＋ Добави описание» row: pressed, it comes in in every language, the caret in it', async () => {
     const { fixture, host } = await configure();
     byTestId(host, 'services-add').click();
     await settle(fixture);
@@ -666,15 +666,23 @@ describe('AdminServices', () => {
     const add = byTestId(host, 'services-service-description-add');
     expect(add.textContent?.trim()).toBe('Добави описание');
     expect(add.querySelector('ui-icon[data-name="action.add"]')).not.toBeNull();
+    // An add row of the form, in its grouped container, as «＋ Добави
+    // вариант»: its plus where the rows' glyphs stand.
+    expect(add.hasAttribute('uiListRow')).toBe(true);
+    expect(add.closest('ui-list-group')).not.toBeNull();
 
+    // The caret goes to the new field: read off the focus call itself, as
+    // another test's sheet may still hold the document's focus in this run.
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus');
     add.click();
     await settle(fixture);
     expect(
       host.querySelector('[data-testid="services-service-description-add"]'),
     ).toBeNull();
-    expect(document.activeElement).toBe(
+    expect(focus.mock.contexts).toContain(
       byTestId(host, 'services-service-description-bg'),
     );
+    focus.mockRestore();
 
     byTestId(host, 'services-service-translations').click();
     await settle(fixture);

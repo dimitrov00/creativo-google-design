@@ -41,21 +41,6 @@
   display: contents;
 }
 
-/* The optional fields' «＋ Добави …» buttons, each hugging its words. The
-   row stands out by exactly the room it gives each button (one token for
-   both, whatever rung the section sets), so the plus lines up with the
-   fields' edge and their captions, as a SwiftUI plain button's ink does,
-   and its hover wash spills into the sheet's margin instead of indenting
-   it. */
-.lib-catalogue-sheet__adds {
-  --ui-button-padding-inline: var(--sys-space-regular);
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sys-space-tight);
-  min-inline-size: 0;
-  margin-inline-start: calc(-1 * var(--sys-space-regular));
-}
-
 /* A caption over its control, the `tight` step. */
 .lib-catalogue-sheet__field {
   display: flex;
