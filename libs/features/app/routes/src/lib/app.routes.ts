@@ -135,7 +135,9 @@ export const appRoutes: Route[] = [
     canActivate: [activeGuard],
     data: { tab: AppTab.Profile },
     loadComponent: () =>
-      import('@creativo/features/client/account').then((m) => m.ClientLoyalty),
+      import('@creativo/features/client/account/loyalty').then(
+        (m) => m.ClientLoyalty,
+      ),
   },
   {
     path: 'account/achievements',
@@ -143,7 +145,7 @@ export const appRoutes: Route[] = [
     canActivate: [activeGuard],
     data: { tab: AppTab.Profile },
     loadComponent: () =>
-      import('@creativo/features/client/account').then(
+      import('@creativo/features/client/account/achievements').then(
         (m) => m.ClientAchievements,
       ),
   },

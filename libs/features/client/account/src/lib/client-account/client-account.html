@@ -153,17 +153,12 @@
             [dateTile]="upcomingDateTile()"
             (open)="openUpcoming(card.id)"
           />
-          @if (moreUpcomingRows().length > 0) {
-          <ul uiListGroup data-testid="account-upcoming-more">
-            @for (row of moreUpcomingRows(); track row.id) {
-            <lib-visit-row
-              [vm]="row"
-              [perspective]="VisitPerspective.Client"
-              (open)="openUpcoming(row.id)"
-            />
-            }
-          </ul>
-          }
+          @if (moreUpcomingRows().length > 0) { @defer (on immediate) {
+          <lib-account-upcoming-more
+            [rows]="moreUpcomingRows()"
+            (openRow)="openUpcoming($event)"
+          />
+          } }
           <div class="account-upcoming__foot">
             <a
               uiButton
@@ -269,61 +264,12 @@
 
       <!-- RHYTHM / STREAK — tappable summary card with `<ui-streak-track>`,
            opening the Client Loyalty view (`/account/loyalty`). -->
-      @if (rhythmVm(); as rhythm) {
-      <a
-        uiCard
-        uiPadding="comfortable"
-        [uiInteractive]="true"
-        routerLink="/account/loyalty"
-        class="account-rhythm"
-        data-testid="account-rhythm"
-      >
-        <ui-stack uiSpacing="regular">
-          <div class="account-rhythm__head">
-            <div class="account-rhythm__title">
-              <span uiText uiFont="subheadline" uiForegroundStyle="secondary">
-                {{ t('account.rhythm.title') }}
-              </span>
-              <p class="account-rhythm__figure">
-                <span uiText uiFont="title2" class="account-rhythm__count">
-                  {{ rhythm.count }}
-                </span>
-                <span uiText uiFont="callout" uiForegroundStyle="secondary">
-                  {{ rhythm.unit }}
-                </span>
-              </p>
-            </div>
-            <ui-icon
-              class="account-rhythm__chevron"
-              uiName="nav.disclosure"
-              uiForegroundStyle="tertiary"
-              aria-hidden="true"
-            />
-          </div>
-          <ui-streak-track
-            uiControlSize="regular"
-            uiCountHidden
-            uiProtectedIcon="loyalty.freeze"
-            [uiPeriods]="rhythm.periods"
-            [uiCount]="rhythm.count"
-            [uiCountLabel]="rhythm.unit"
-            [uiLabel]="rhythm.trackName"
-            [uiFrozen]="rhythm.frozen"
-            data-testid="account-rhythm-track"
-          />
-          <div class="account-rhythm__foot">
-            <span uiText uiFont="footnote" uiForegroundStyle="secondary">
-              {{ rhythm.stateLine }}
-            </span>
-            @if (rhythm.bestLabel; as best) {
-            <span uiText uiFont="footnote" uiForegroundStyle="secondary">
-              {{ best }}
-            </span>
-            }
-          </div>
-        </ui-stack>
-      </a>
-      } @if (completion(); as progress) {
+      @if (rhythmVm(); as rhythm) { @defer (on immediate) {
+      <lib-account-rhythm-card
+        [rhythm]="rhythm"
+        [title]="t('account.rhythm.title')"
+      />
+      } } @if (completion(); as progress) {
       <ui-card
         uiPadding="comfortable"
         data-testid="account-completion"

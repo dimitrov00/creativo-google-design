@@ -163,6 +163,8 @@ test.describe('account appointments', () => {
   test('cancelling an own appointment runs the domain cancel() transition and persists it', async ({
     page,
   }) => {
+    // A scan mid-fade reads a blended colour as a contrast failure.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     const uid = `e2e-appts-cancel-${test.info().testId}`;
     const appointmentId = `appt-${uid}`;
     await seedUserProfile(uid);
@@ -186,22 +188,16 @@ test.describe('account appointments', () => {
 
     // The row opens the visit; cancelling lives in its sheet.
     await row.click();
-    const visitSheet = page.getByTestId('appointment-visit-sheet');
-    await expect(visitSheet).toHaveAttribute('data-open', '');
-    await visitSheet.evaluate((sheet) =>
-      Promise.all(
-        sheet.getAnimations({ subtree: true }).map((a) => a.finished),
-      ),
+    await expect(page.getByTestId('appointment-visit-sheet')).toHaveAttribute(
+      'data-open',
+      '',
     );
     // Both sheets need a seeded visit, so they are scanned in this flow.
     await expectNoAxeViolations(page);
     await page.getByTestId('appointment-cancel-trigger').click();
-    const cancelSheet = page.getByTestId('appointment-cancel-sheet');
-    await expect(cancelSheet).toHaveAttribute('data-open', '');
-    await cancelSheet.evaluate((sheet) =>
-      Promise.all(
-        sheet.getAnimations({ subtree: true }).map((a) => a.finished),
-      ),
+    await expect(page.getByTestId('appointment-cancel-sheet')).toHaveAttribute(
+      'data-open',
+      '',
     );
     await expectNoAxeViolations(page);
     // The reason is optional and starts empty.

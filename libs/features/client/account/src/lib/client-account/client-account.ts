@@ -64,7 +64,6 @@ import {
   VisitCardSlot,
   type VisitCardWords,
   type VisitLookup,
-  VisitRow,
   type VisitWords,
   visitCardOf,
   visitLookupOf,
@@ -82,7 +81,6 @@ import {
   UiListRow,
   UiNotice,
   UiSheetHeadline,
-  UiStreakTrack,
 } from '@creativo/ui/patterns';
 import {
   UiForegroundStyleDirective,
@@ -91,6 +89,8 @@ import {
   UiTextDirective,
 } from '@creativo/ui/modifiers';
 import { loadedLanguage, pluralForm } from '@creativo/infrastructure/i18n';
+import { AccountRhythmCard } from './account-rhythm-card';
+import { AccountUpcomingMore } from './account-upcoming-more';
 import { clientRhythmVm } from './client-rhythm.presenter';
 import type { ClientRhythmVm, ClientRhythmWords } from './client-rhythm.vm';
 import { sameAgainVm } from './same-again.presenter';
@@ -197,6 +197,8 @@ const SAME_AGAIN_HISTORY_LIMIT = 10;
 @Component({
   selector: 'lib-client-account',
   imports: [
+    AccountRhythmCard,
+    AccountUpcomingMore,
     RouterLink,
     SiteHeaderComponent,
     TranslocoDirective,
@@ -215,10 +217,8 @@ const SAME_AGAIN_HISTORY_LIMIT = 10;
     UiSheetHeadline,
     UiSkeleton,
     UiStack,
-    UiStreakTrack,
     UiTextDirective,
     VisitCard,
-    VisitRow,
   ],
   templateUrl: './client-account.html',
   styleUrl: './client-account.css',
@@ -309,8 +309,6 @@ export class ClientAccount {
 
   /** The load states, for the template's `@switch`. */
   protected readonly LoadState = LoadState;
-  /** Perspective tag for follow-up upcoming `<lib-visit-row>` rows. */
-  protected readonly VisitPerspective = VisitPerspective;
   /** The onboarding link's `?phase=` word, for the checklist rows (D-8.2). */
   protected readonly OnboardingPhase = OnboardingPhase;
 
