@@ -61,12 +61,21 @@ const ROUTES: Readonly<Record<string, { exit: Exit; visit: string | null }>> = {
   terms: { exit: Exit.Menu, visit: '/terms' },
   privacy: { exit: Exit.Menu, visit: '/privacy' },
   account: { exit: Exit.Tab, visit: '/account' },
+  'account/achievements': {
+    exit: Exit.Back,
+    visit: '/account/achievements',
+  },
   'account/appointments': { exit: Exit.Tab, visit: '/account/appointments' },
+  'account/loyalty': { exit: Exit.Back, visit: '/account/loyalty' },
   'account/notifications': {
     exit: Exit.Back,
     visit: '/account/notifications',
   },
   'account/profile': { exit: Exit.Tab, visit: '/account/profile' },
+  'account/profile/personal': {
+    exit: Exit.Back,
+    visit: '/account/profile/personal',
+  },
   'staff/schedule': { exit: Exit.Tab, visit: '/staff/schedule' },
   'staff/analytics': { exit: Exit.Tab, visit: '/staff/analytics' },
   'staff/analytics/:card': {
@@ -223,6 +232,9 @@ test.describe('no page is a dead end', () => {
     );
     const testId = await chair.first().getAttribute('data-testid');
     const barberId = testId?.replace('staff-scope-', '') ?? '';
+    // The multi-select barber list starts with everyone checked: clear all
+    // first, then pick the first chair alone so only that barber stays selected.
+    await sheet.getByTestId('staff-scope-all').click();
     await chair.first().click();
     await page.getByTestId('staff-status-apply').click();
     await expect(page).toHaveURL(

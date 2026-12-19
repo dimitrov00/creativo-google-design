@@ -124,6 +124,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/controls/src/lib/modal-sheet/modal-sheet.ts': [
     {
+      date: '2026-12-19',
+      subject:
+        'feat(ui,client,staff,showcase): polish navigation bars, client home/loyalty/profile hub, sheets, and multi-step showcase workflows',
+    },
+    {
       date: '2026-12-17',
       subject:
         "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
@@ -156,11 +161,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-15',
       subject: 'feat(ui): every container says where its content stands (#220)',
-    },
-    {
-      date: '2026-12-15',
-      subject:
-        'feat(ui): an environment that containers provide and elements read (#219)',
     },
   ],
   'libs/ui/controls/src/lib/ambient-video/ambient-video.ts': [
@@ -340,6 +340,10 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/controls/src/lib/choice-menu/choice-menu.ts': [
     {
+      date: '2026-12-18',
+      subject: 'feat(catalog): an optional icon for a service variant (#246)',
+    },
+    {
       date: '2026-12-17',
       subject:
         "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
@@ -373,13 +377,12 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         "feat(ui): the rich text editor takes Notion's look — a bare page, tools over the selection and a «/» menu of blocks (#167)",
     },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
   ],
   'libs/ui/controls/src/lib/choice-tiles/choice-tiles.ts': [
+    {
+      date: '2026-12-18',
+      subject: 'feat(catalog): an optional icon for a service variant (#246)',
+    },
     {
       date: '2026-12-17',
       subject: 'fix(ui): render defects found by the open-state probe (#232)',
@@ -834,6 +837,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/controls/src/lib/search-field/search-field.ts': [
     {
+      date: '2026-12-19',
+      subject:
+        'feat(ui,client,staff,showcase): polish navigation bars, client home/loyalty/profile hub, sheets, and multi-step showcase workflows',
+    },
+    {
       date: '2026-12-17',
       subject:
         "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
@@ -866,11 +874,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-06',
       subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
-    },
-    {
-      date: '2026-12-01',
-      subject:
-        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
     },
   ],
   'libs/ui/controls/src/lib/segmented-control/segmented-control.ts': [
@@ -1386,6 +1389,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/layout/src/lib/sheet/sheet.ts': [
     {
+      date: '2026-12-19',
+      subject:
+        'feat(ui,client,staff,showcase): polish navigation bars, client home/loyalty/profile hub, sheets, and multi-step showcase workflows',
+    },
+    {
       date: '2026-12-17',
       subject:
         "feat(catalog): edit a service's variants on the admin Services page (#236)",
@@ -1418,11 +1426,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-26',
       subject:
         'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-11-07',
-      subject:
-        'perf(sheets): no forced layout on open, and the block sheet staged',
     },
   ],
   'libs/ui/layout/src/lib/spacer/spacer.ts': [
@@ -1501,6 +1504,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/layout/src/lib/sheet/sheet-behavior.ts': [
     {
+      date: '2026-12-19',
+      subject:
+        'feat(ui,client,staff,showcase): polish navigation bars, client home/loyalty/profile hub, sheets, and multi-step showcase workflows',
+    },
+    {
       date: '2026-12-17',
       subject:
         "feat(catalog): edit a service's variants on the admin Services page (#236)",
@@ -1533,11 +1541,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-26',
       subject:
         'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-11-07',
-      subject:
-        'perf(sheets): no forced layout on open, and the block sheet staged',
     },
   ],
   'libs/ui/patterns/src/lib/alert/alert.ts': [
@@ -1839,6 +1842,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/patterns/src/lib/detent-sheet/detent-sheet.ts': [
     {
+      date: '2026-12-19',
+      subject:
+        'feat(ui,client,staff,showcase): polish navigation bars, client home/loyalty/profile hub, sheets, and multi-step showcase workflows',
+    },
+    {
       date: '2026-12-16',
       subject:
         'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
@@ -1968,6 +1976,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/patterns/src/lib/list-row/list-row.ts': [
     {
+      date: '2026-12-19',
+      subject:
+        'feat(ui,client,staff,showcase): polish navigation bars, client home/loyalty/profile hub, sheets, and multi-step showcase workflows',
+    },
+    {
       date: '2026-12-18',
       subject:
         'feat(catalog): one sheet for a service, its translations and variants as pages in it (#243)',
@@ -1999,11 +2012,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-06',
       subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
-    },
-    {
-      date: '2026-12-02',
-      subject:
-        'fix(ui): cards lift without greying, and list rows press as one surface (#168)',
     },
   ],
   'libs/ui/patterns/src/lib/mark-scale/mark-scale.ts': [
@@ -2083,6 +2091,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/patterns/src/lib/menu/menu.ts': [
     {
+      date: '2026-12-19',
+      subject:
+        'feat(ui,client,staff,showcase): polish navigation bars, client home/loyalty/profile hub, sheets, and multi-step showcase workflows',
+    },
+    {
       date: '2026-12-17',
       subject:
         "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
@@ -2115,10 +2128,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-09',
       subject:
         'refactor(showcase): button, menu and modal-sheet pages are generated from docs beside the element (#185)',
-    },
-    {
-      date: '2026-12-06',
-      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
     },
   ],
   'libs/ui/patterns/src/lib/metric/metric.ts': [

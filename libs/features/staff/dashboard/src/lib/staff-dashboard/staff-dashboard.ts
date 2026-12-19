@@ -61,7 +61,6 @@ import {
 } from '@core/components';
 import {
   AppointmentLifecycleSystem,
-  BarberToneSystem,
   GridLayoutSystem,
   LocationScopeSystem,
   ScheduleFilterSystem,
@@ -198,9 +197,12 @@ import {
 import { refusalSentence } from './staff-day-error.words';
 import { StaffBlockFailurePipe } from './staff-block-failure.pipe';
 import {
+  barberToneMapOf,
+  periodLabelsOf,
   scopeChoicesOf,
   scopeFaceOf,
   shopOptionsOf,
+  STAFF_VIEWS,
   staffChromeWordsOf,
   type StaffCatalogNames,
   viewChoicesOf,
@@ -226,7 +228,6 @@ import {
   staffDayWordsOf,
   whenWords,
 } from './staff-day.presenter';
-import { periodLabelsOf } from './staff-day-chrome.presenter';
 import { StaffSearchSheet } from '../staff-search-sheet/staff-search-sheet';
 import { StaffStatusFilterSheet } from '../staff-status-filter-sheet/staff-status-filter-sheet';
 import { ScheduleStatusFilter } from '../schedule-status-filter';
@@ -517,15 +518,7 @@ export class StaffDashboard {
     if (dayKey === this.store.todayKey()) this.nowAnchor.again();
   }
 
-  protected readonly views = [
-    { id: StaffView.Agenda, icon: 'calendar.viewAgenda' },
-    { id: StaffView.Day, icon: 'calendar.viewDay' },
-    { id: StaffView.ThreeDay, icon: 'calendar.viewThreeDay' },
-    { id: StaffView.Week, icon: 'calendar.viewWeek' },
-  ] as const satisfies readonly {
-    readonly id: StaffView;
-    readonly icon: UiIconName;
-  }[];
+  protected readonly views = STAFF_VIEWS;
 
   protected readonly currentViewIcon = computed(
     () =>
@@ -556,13 +549,9 @@ export class StaffDashboard {
     () => this.store.view() !== StaffView.Agenda,
   );
 
-  protected readonly barberTones = computed<ReadonlyMap<string, number>>(() => {
-    const ids = this.team.teamBarberVms().map((vm) => vm.id);
-    const tones = BarberToneSystem.assignBarberTones(ids);
-    return new Map<string, number>(
-      ids.map((id, index) => [id, tones.at(index) ?? 0]),
-    );
-  });
+  protected readonly barberTones = computed(() =>
+    barberToneMapOf(this.team.teamBarberVms().map((vm) => vm.id)),
+  );
 
   protected toneOf(barberId: string): number {
     return this.barberTones().get(barberId) ?? 0;

@@ -629,7 +629,7 @@ test.describe('a team member’s page', () => {
     // THE CLIENT'S OWN PHOTO, picked on their account page while they are
     // nobody's barber: theirs to add, with a menu to change or remove it.
     await signInAs(page, clientUid, ['client']);
-    await page.goto('/account/profile', { waitUntil: 'commit' });
+    await page.goto('/account/profile/personal', { waitUntil: 'commit' });
     await expect(page.getByTestId('profile-photo-pick')).toHaveText(
       'Добави снимка',
       { timeout: 30_000 },
@@ -697,7 +697,7 @@ test.describe('a team member’s page', () => {
     // THE BARBER'S OWN ACCOUNT PAGE: the photo is the shop's — one picker,
     // nothing to remove, and a line saying who sees it.
     await signInAs(page, clientUid, ['client', 'barber']);
-    await page.goto('/account/profile', { waitUntil: 'commit' });
+    await page.goto('/account/profile/personal', { waitUntil: 'commit' });
     await expect(page.getByTestId('profile-photo-barber-note')).toContainText(
       'снимката ти в салона',
       { timeout: 30_000 },

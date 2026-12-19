@@ -1,5 +1,6 @@
 import {
   AddOnSystem,
+  BarberToneSystem,
   OfferingPriceSystem,
   ServiceScheduleSystem,
 } from '@core/systems';
@@ -28,6 +29,7 @@ import type {
   VisitEditorServiceOption,
   VisitEditorShopOption,
 } from '../visit-editor/staff-visit-editor';
+import { StaffView } from '../store/staff-day-geometry';
 import {
   DiscardAnswer,
   SCOPE_ALL,
@@ -534,6 +536,27 @@ export function discardActionsOf(
       testId: 'staff-discard-keep',
     },
   ];
+}
+
+/** The view picker's four options in display order, paired with their icons. */
+export const STAFF_VIEWS = [
+  { id: StaffView.Agenda, icon: 'calendar.viewAgenda' },
+  { id: StaffView.Day, icon: 'calendar.viewDay' },
+  { id: StaffView.ThreeDay, icon: 'calendar.viewThreeDay' },
+  { id: StaffView.Week, icon: 'calendar.viewWeek' },
+] as const satisfies readonly {
+  readonly id: StaffView;
+  readonly icon: UiIconName;
+}[];
+
+/** Stable tone index per barber id, read from `BarberToneSystem`. */
+export function barberToneMapOf(
+  ids: readonly BarberId[],
+): ReadonlyMap<string, number> {
+  const tones = BarberToneSystem.assignBarberTones(ids);
+  return new Map<string, number>(
+    ids.map((id, index) => [id, tones.at(index) ?? 0]),
+  );
 }
 
 /** The zone notice's one way out. */

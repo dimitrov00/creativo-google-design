@@ -61,7 +61,7 @@ test.describe('support read-as', () => {
 
     // A write is refused: the profile's save goes to a callable the
     // read-as table closes.
-    await page.goto('/account/profile');
+    await page.goto('/account/profile/personal');
     await expect(banner).toBeVisible({ timeout: 30_000 });
     await page.getByTestId('profile-row-name').click();
     await page.getByTestId('profile-first-name').fill('Променено');

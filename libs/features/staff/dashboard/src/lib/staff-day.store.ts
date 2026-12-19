@@ -96,13 +96,7 @@ import {
   writeStoredView,
 } from './store/staff-day-geometry';
 import { createStaffDayPen } from './store/staff-day-pen';
-import {
-  normalizeBarberScope,
-  parseRouteBarbers,
-  pruneBarberScope,
-  resolveScopedBarbers,
-  sameBarberScope,
-} from './store/barber-scope';
+import * as BarberScope from './store/barber-scope';
 import { scheduleSpotlight } from './store/schedule-spotlight';
 import { createStaffDayRoster } from './store/staff-day-roster';
 import { createStaffDaySearch } from './store/staff-day-search';
@@ -481,15 +475,13 @@ export class StaffDayStore {
     effect(() => {
       const selected = this._selectedBarbers();
       const barbers = this.team.liveBarbers();
-      if (
-        selected.length === 0 ||
-        !this.team.teamKnown() ||
-        this.todayKey() === null ||
-        barbers.length === 0
-      ) {
-        return;
-      }
-      const known = pruneBarberScope(selected, barbers, this.leavers());
+      if (selected.length === 0 || !this.team.teamKnown()) return;
+      if (this.todayKey() === null || barbers.length === 0) return;
+      const known = BarberScope.pruneBarberScope(
+        selected,
+        barbers,
+        this.leavers(),
+      );
       if (known.length !== selected.length) {
         untracked(() => this.setSelectedBarbers(known));
       }
@@ -715,7 +707,7 @@ export class StaffDayStore {
   readonly spotlight = scheduleSpotlight(this._dayKey, this.view, this.scope);
 
   setSelectedBarbers(barberIds: readonly BarberId[]): void {
-    const next = normalizeBarberScope(
+    const next = BarberScope.normalizeBarberScope(
       barberIds,
       this.team.liveBarbers().map((b) => b.id),
     );
@@ -728,11 +720,11 @@ export class StaffDayStore {
   }
 
   applyRouteBarber(requested: string | null | undefined): void {
-    const { ids, hadInvalid } = parseRouteBarbers(requested);
+    const { ids, hadInvalid } = BarberScope.parseRouteBarbers(requested);
     if (hadInvalid && ids.length === 0) {
       this._published.update((stated) => ({ ...stated, barber: undefined }));
     }
-    if (!sameBarberScope(ids, this._selectedBarbers()))
+    if (!BarberScope.sameBarberScope(ids, this._selectedBarbers()))
       this.setSelectedBarbers(ids);
     else this.publishQuery({ barber: ids.length === 0 ? null : ids.join(',') });
   }
@@ -810,7 +802,7 @@ export class StaffDayStore {
     const leavers = this.leavers();
     const selected = this._selectedBarbers();
     if (selected.length > 0) {
-      const picked = resolveScopedBarbers(selected, live, leavers);
+      const picked = BarberScope.resolveScopedBarbers(selected, live, leavers);
       return picked.length === 0 ? NO_BARBERS : picked;
     }
     const lingering = EmploymentSystem.lingeringOn(

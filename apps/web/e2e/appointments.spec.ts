@@ -186,16 +186,22 @@ test.describe('account appointments', () => {
 
     // The row opens the visit; cancelling lives in its sheet.
     await row.click();
-    await expect(page.getByTestId('appointment-visit-sheet')).toHaveAttribute(
-      'data-open',
-      '',
+    const visitSheet = page.getByTestId('appointment-visit-sheet');
+    await expect(visitSheet).toHaveAttribute('data-open', '');
+    await visitSheet.evaluate((sheet) =>
+      Promise.all(
+        sheet.getAnimations({ subtree: true }).map((a) => a.finished),
+      ),
     );
     // Both sheets need a seeded visit, so they are scanned in this flow.
     await expectNoAxeViolations(page);
     await page.getByTestId('appointment-cancel-trigger').click();
-    await expect(page.getByTestId('appointment-cancel-sheet')).toHaveAttribute(
-      'data-open',
-      '',
+    const cancelSheet = page.getByTestId('appointment-cancel-sheet');
+    await expect(cancelSheet).toHaveAttribute('data-open', '');
+    await cancelSheet.evaluate((sheet) =>
+      Promise.all(
+        sheet.getAnimations({ subtree: true }).map((a) => a.finished),
+      ),
     );
     await expectNoAxeViolations(page);
     // The reason is optional and starts empty.
