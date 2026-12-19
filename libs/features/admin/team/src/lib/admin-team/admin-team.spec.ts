@@ -357,7 +357,7 @@ describe('AdminTeam — the ＋: a barber, or a role for a registered account (�
     for (const option of root.querySelectorAll(
       '[data-testid^="admin-team-add-"]',
     )) {
-      expect(option.getAttribute('data-menu-item-style')).toBe('command');
+      expect(option.getAttribute('data-menu-item-style')).toBe('row');
       expect(option.getAttribute('role')).toBe('menuitem');
     }
     // Nothing is open yet: the menu only asks which.

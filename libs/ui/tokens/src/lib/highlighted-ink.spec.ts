@@ -2303,9 +2303,9 @@ describe('a popover’s rows are fills as well', () => {
     );
   });
 
-  it('a popover that holds a list paints the regular material, whatever fill its surface names', () => {
+  it('a popover that holds a list paints the opaque surface, whatever fill its surface names', () => {
     expect(said(MENU, HOLDS_A_LIST, 'background-color')).toBe(
-      'var(--sys-material-fill)',
+      'var(--sys-color-surface)',
     );
     // The search field's card draws the same recipe in its own sheet.
     expect(ruleOf(SEARCH_FIELD, CARD_HOLDS_A_LIST).body).toBe(
@@ -2314,7 +2314,7 @@ describe('a popover’s rows are fills as well', () => {
     // A menu's surface and the search field's card each name a fill of
     // their own, on one class…
     expect(said(MENU, '.ui-menu__surface', 'background-color')).toBe(
-      'color-mix(in srgb, var(--sys-color-surface) 92%, transparent)',
+      'var(--sys-color-surface)',
     );
     expect(
       said(SEARCH_FIELD, '.ui-search-field__dropdown', 'background-color'),
@@ -2448,16 +2448,11 @@ describe('why a popover’s row names its quiet lines', () => {
   const dark = measurePopover('dark', 'no-preference');
   const light = measurePopover('light', 'no-preference');
 
-  it('in dark the plain ink fell under 4.5:1 at rest over every ground but the page', () => {
-    // 4.20:1 with the popover over an elevated card, 4.23 over a grouped
-    // segment, 4.28 over the accent card, 4.38 over a sheet.
-    for (const ground of GROUND_NAMES.filter((name) => name !== 'the page')) {
+  it('in dark the plain ink fell under 4.5:1 at rest over every ground', () => {
+    // 4.38:1 on the opaque surface over any ground.
+    for (const ground of GROUND_NAMES) {
       expect(dark.atRest(WORD, dark.row(ground))).toBeLessThan(WCAG_AA_TEXT);
     }
-    // 4.65 over the page.
-    expect(dark.atRest(WORD, dark.row('the page'))).toBeGreaterThanOrEqual(
-      WORD_FLOOR,
-    );
   });
 
   it('under the layer it held already: the grammar gave it the twin for a bare ground', () => {
@@ -2653,30 +2648,32 @@ describe('what a popover still leaves, dark theme', () => {
   const popover = measurePopover('dark', 'no-preference');
   const ELEVATED = 'an elevated card';
 
-  it('a green word in a row that is not chosen is a hair under the house floor at rest, and under 4.5:1 pressed', () => {
+  it('a green word in a row that is not chosen holds the house floor at rest and hovered, and stays above WCAG AA pressed', () => {
     const row = popover.row(ELEVATED);
-    // 4.59:1 at rest with the popover over an elevated card.
+    // 4.78:1 at rest on the opaque surface.
     const resting = popover.atRest(TONE_WORD.success, row);
-    expect(resting).toBeGreaterThanOrEqual(WCAG_AA_TEXT);
-    expect(resting).toBeLessThan(WORD_FLOOR);
-    // 4.77 hovered, 4.35 pressed.
+    expect(resting).toBeGreaterThanOrEqual(WORD_FLOOR);
+    // Above 4.6 hovered, 4.52 pressed (above 4.5 WCAG AA, just under 4.6 house floor).
     expect(
       popover.inside(highlightedOf(TONE_WORD.success), row, 'hovered'),
     ).toBeGreaterThanOrEqual(WORD_FLOOR);
-    expect(
-      popover.inside(highlightedOf(TONE_WORD.success), row, 'pressed'),
-    ).toBeLessThan(WCAG_AA_TEXT);
+    const pressed = popover.inside(
+      highlightedOf(TONE_WORD.success),
+      row,
+      'pressed',
+    );
+    expect(pressed).toBeGreaterThanOrEqual(WCAG_AA_TEXT);
+    expect(pressed).toBeLessThan(WORD_FLOOR);
   });
 
-  it('an amber word there is under the house floor pressed', () => {
-    // 4.53:1.
+  it('an amber word there holds the house floor pressed on the opaque surface', () => {
+    // 4.71:1.
     const pressed = popover.inside(
       highlightedOf(TONE_WORD.warning),
       popover.row(ELEVATED),
       'pressed',
     );
-    expect(pressed).toBeGreaterThanOrEqual(WCAG_AA_TEXT);
-    expect(pressed).toBeLessThan(WORD_FLOOR);
+    expect(pressed).toBeGreaterThanOrEqual(WORD_FLOOR);
   });
 
   it.each(TONE_OVER_GROUND)(

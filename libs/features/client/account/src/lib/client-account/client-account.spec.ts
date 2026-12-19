@@ -449,11 +449,12 @@ describe('ClientAccount', () => {
     expect(upcoming?.tagName).toBe('BUTTON');
     expect(upcoming?.closest('lib-visit-card')).toBe(card);
     expect(upcoming?.classList.contains('ui-card')).toBe(true);
-    expect(upcoming?.getAttribute('data-tone')).toBe('plain');
-    expect(upcoming?.getAttribute('data-padding')).toBe('comfortable');
+    expect(upcoming?.getAttribute('data-tone')).toBe('muted');
+    expect(upcoming?.getAttribute('data-padding')).toBe('regular');
     expect(upcoming?.hasAttribute('aria-label')).toBe(false);
+    expect(upcoming?.querySelector('ui-date-tile')).not.toBeNull();
     expect(upcoming?.textContent?.trim()).toMatch(
-      /^Предстоящ час.*10:00\s·\sИван\s*Потвърден$/s,
+      /Предстоящ час.*10:00\s·\sИван\s*Потвърден$/s,
     );
     const label = upcoming?.querySelector('.visit-card__label');
     expect(label?.textContent?.trim()).toBe('Предстоящ час');
@@ -1283,20 +1284,64 @@ describe('ClientAccount — «Пак същото» when nothing is next (owner 
     ).toBeNull();
   });
 
-  it('opens no history read while a visit is next — the next visit leads the slot', async () => {
+  it('keeps quick repeat available alongside the upcoming visit when the client has a past visit', async () => {
     const asked: number[] = [];
     const fixture = await configure(ready(), [appointment()], {
       history: [pastVisit('appt_past')],
       observeHistory: (_owner, limit) => {
         asked.push(limit);
-        return NEVER;
+        return of(EcsResult.ok([pastVisit('appt_past')]));
       },
     });
     await settle(fixture);
 
     const host: HTMLElement = fixture.nativeElement;
     expect(host.getAttribute('data-lead')).toBe('next');
-    expect(host.querySelector('[data-testid="account-same-again"]')).toBeNull();
-    expect(asked).toEqual([]);
+    expect(
+      host.querySelector('[data-testid="account-upcoming"]'),
+    ).not.toBeNull();
+    expect(
+      host.querySelector('[data-testid="account-upcoming-all"]'),
+    ).not.toBeNull();
+    expect(
+      host.querySelector('[data-testid="account-same-again"]'),
+    ).not.toBeNull();
+    expect(asked).toEqual([10]);
+  });
+
+  it('renders up to three follow-up upcoming visits as list rows beneath the featured lead card', async () => {
+    const v1 = appointment('Europe/Sofia', {
+      id: 'appt_1',
+      startMinute: 600,
+      localDate: '2030-01-01',
+    });
+    const v2 = appointment('Europe/Sofia', {
+      id: 'appt_2',
+      startMinute: 600,
+      localDate: '2030-01-02',
+    });
+    const v3 = appointment('Europe/Sofia', {
+      id: 'appt_3',
+      startMinute: 600,
+      localDate: '2030-01-03',
+    });
+    const v4 = appointment('Europe/Sofia', {
+      id: 'appt_4',
+      startMinute: 600,
+      localDate: '2030-01-04',
+    });
+    const v5 = appointment('Europe/Sofia', {
+      id: 'appt_5',
+      startMinute: 600,
+      localDate: '2030-01-05',
+    });
+    const fixture = await configure(ready(), [v3, v1, v5, v2, v4]);
+    await settle(fixture);
+
+    const host: HTMLElement = fixture.nativeElement;
+    const more = host.querySelectorAll(
+      '[data-testid="account-upcoming-more"] lib-visit-row',
+    );
+    expect(more.length).toBe(3);
   });
 });

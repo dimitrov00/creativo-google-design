@@ -88,8 +88,7 @@
     padding: var(--sys-space-comfortable) var(--ui-sheet-inset);
     transform: translateY(100%);
     transition:
-      transform var(--sys-motion-duration-deliberate)
-        var(--sys-motion-ease-emphasized),
+      transform var(--sys-motion-spring-smooth),
       opacity var(--sys-motion-duration-regular) var(--sys-motion-ease-standard);
   }
 
@@ -193,6 +192,43 @@
   }
   .ui-sheet[data-placement='end'][data-presented] .ui-sheet__surface {
     transform: translateX(0);
+  }
+
+  /* FIRST-FRAME REVEAL (@starting-style): a sheet mounted already open
+     (`@if (open()) { <ui-modal-sheet [open]="true"> }`) or promoted into the
+     top layer via `showPopover()` still starts off-screen / scaled down so the
+     smooth spring reveal plays instead of snapping open instantly. */
+  @starting-style {
+    .ui-sheet[data-presented] {
+      opacity: 0;
+    }
+
+    .ui-sheet[data-presented] .ui-sheet__surface {
+      transform: translateY(100%);
+    }
+
+    .ui-sheet[data-placement='center'][data-presented] .ui-sheet__surface {
+      transform: scale(0.95);
+      opacity: 0;
+    }
+
+    .ui-sheet[data-placement='end'][data-presented] .ui-sheet__surface {
+      transform: translateX(100%);
+    }
+
+    .ui-sheet[data-placement='end'][data-presented]
+      .ui-sheet__surface:dir(rtl) {
+      transform: translateX(-100%);
+    }
+  }
+
+  @media (min-width: 761px) {
+    @starting-style {
+      .ui-sheet[data-placement='bottom'][data-presented] .ui-sheet__surface {
+        transform: scale(0.95);
+        opacity: 0;
+      }
+    }
   }
 
   /* Size: wide — set-piece sheets (galleries, location detail) trade the

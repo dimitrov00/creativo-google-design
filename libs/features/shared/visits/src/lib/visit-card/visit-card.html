@@ -135,11 +135,29 @@
   [attr.data-testid]="vm().testId"
   (click)="open.emit()"
 >
+  @if (dateTile(); as tile) {
+  <span class="visit-card__row">
+    <ui-date-tile
+      class="visit-card__tile"
+      uiControlSize="large"
+      aria-hidden="true"
+      [uiCaption]="tile.caption"
+      [uiDay]="tile.day"
+      [uiTone]="tile.tone"
+    />
+    <span class="visit-card__main">
+      <span class="visit-card__words">
+        <ng-container *ngTemplateOutlet="words" />
+      </span>
+      <ng-container *ngTemplateOutlet="capsule; context: { drawn: false }" />
+    </span>
+  </span>
+  } @else {
   <span class="visit-card__words">
     <ng-container *ngTemplateOutlet="words" />
   </span>
   <ng-container *ngTemplateOutlet="capsule; context: { drawn: false }" />
-  @if (vm().photos.length > 0) {
+  } @if (vm().photos.length > 0) {
   <!-- The thumbs' room at the card's foot: a control may not sit inside a
        button, so they lie over this room from outside it. -->
   <span class="visit-card__room" aria-hidden="true"></span>

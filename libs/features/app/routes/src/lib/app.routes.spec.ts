@@ -519,8 +519,11 @@ describe('the tab bar', () => {
     expect(tabbed).toEqual([
       ['account', AppTab.Home],
       ['account/appointments', AppTab.Visits],
+      ['account/loyalty', AppTab.Profile],
+      ['account/achievements', AppTab.Profile],
       ['account/notifications', AppTab.Profile],
       ['account/profile', AppTab.Profile],
+      ['account/profile/personal', AppTab.Profile],
       ['staff/schedule', AppTab.Schedule],
       ['staff/analytics', AppTab.Analytics],
       ['staff/analytics/:card', AppTab.Analytics],

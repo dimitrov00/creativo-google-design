@@ -60,38 +60,48 @@
                 }}</ui-label
               >
             </button>
-            <button
-              type="button"
-              uiMenuItem
-              [disabled]="index === 0"
-              (click)="placeRow(index, RowPlace.Top, count)"
-            >
-              {{ t('admin.services.order.top') }}
-            </button>
-            <button
-              type="button"
-              uiMenuItem
-              [disabled]="index === 0"
-              (click)="placeRow(index, RowPlace.Up, count)"
-            >
-              {{ t('admin.services.order.up') }}
-            </button>
-            <button
-              type="button"
-              uiMenuItem
-              [disabled]="index === count - 1"
-              (click)="placeRow(index, RowPlace.Down, count)"
-            >
-              {{ t('admin.services.order.down') }}
-            </button>
-            <button
-              type="button"
-              uiMenuItem
-              [disabled]="index === count - 1"
-              (click)="placeRow(index, RowPlace.Bottom, count)"
-            >
-              {{ t('admin.services.order.bottom') }}
-            </button>
+            <ui-list-group>
+              <button
+                type="button"
+                uiMenuItem
+                uiListRow
+                [uiInteractive]="true"
+                [disabled]="index === 0"
+                (click)="placeRow(index, RowPlace.Top, count)"
+              >
+                {{ t('admin.services.order.top') }}
+              </button>
+              <button
+                type="button"
+                uiMenuItem
+                uiListRow
+                [uiInteractive]="true"
+                [disabled]="index === 0"
+                (click)="placeRow(index, RowPlace.Up, count)"
+              >
+                {{ t('admin.services.order.up') }}
+              </button>
+              <button
+                type="button"
+                uiMenuItem
+                uiListRow
+                [uiInteractive]="true"
+                [disabled]="index === count - 1"
+                (click)="placeRow(index, RowPlace.Down, count)"
+              >
+                {{ t('admin.services.order.down') }}
+              </button>
+              <button
+                type="button"
+                uiMenuItem
+                uiListRow
+                [uiInteractive]="true"
+                [disabled]="index === count - 1"
+                (click)="placeRow(index, RowPlace.Bottom, count)"
+              >
+                {{ t('admin.services.order.bottom') }}
+              </button>
+            </ui-list-group>
           </ui-menu>
           <span>{{ row.name }}</span>
           <button

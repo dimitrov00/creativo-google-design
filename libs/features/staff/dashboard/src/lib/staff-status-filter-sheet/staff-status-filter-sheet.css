@@ -1,5 +1,4 @@
-/* The body on the sheet system's own gutters, clear of the bar's «Покажи
-   всички» (the dashboard's `.staff-cancel__body`, unreachable from here). */
+/* The body on the sheet system's own gutters, clear of the docked action bar. */
 .staff-status-filter__body {
   padding-inline: var(--ui-sheet-inset, var(--sys-space-comfortable));
   padding-block-end: var(
@@ -13,12 +12,19 @@
   --ui-sheet-headline-gap: var(--sys-space-loose);
 }
 
+/* Section header row: section label on the leading edge, quiet All / Clear
+   button on the trailing edge. */
+.staff-filter-section__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sys-space-compact);
+}
+
 /* THE LEGEND: each chair's colour, badged to its portrait. The rails down
    the left of every card in the calendar views teach an alphabet; this is
    its key. Badged to the portrait's corner it lines up however long the
-   names run, and with its cut-out ring it never touches the photograph —
-   the same grammar as the card's "+N guests" mark. Moved here with the
-   chair from the toolbar's face menu (2026-12-14). */
+   names run, and with its cut-out ring it never touches the photograph. */
 .staff-scope__face {
   position: relative;
   display: inline-flex;

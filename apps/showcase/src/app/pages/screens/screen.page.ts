@@ -20,6 +20,7 @@ import { ScScreenSettings } from '../../screens/screen-settings';
 import { ScShopSaves } from '../../screens/shop-saves';
 import { type Screen, screenOf } from '../../screens/screens';
 import {
+  FrameSettings,
   PERSONA_WORDS,
   type Persona,
 } from '../../screens/world/frame-settings';
@@ -86,6 +87,27 @@ export class ScreenPage {
     persona,
     label: PERSONA_WORDS[persona].label,
   }));
+
+  protected readonly workflowSteps = computed(() => {
+    const steps = this.screen.workflow;
+    if (!steps || steps.length === 0) return [];
+    const base = this.settings();
+    return steps.map((step, index) => {
+      const persona = step.persona ?? base.persona;
+      const personLabel = PERSONA_WORDS[persona].label;
+      return {
+        index,
+        title: step.title,
+        caption: step.caption,
+        personLabel,
+        frameTitle: `Step ${index + 1} of ${steps.length}: ${step.title}, seen as ${personLabel}`,
+        src: FrameSettings.frameUrl(step.url, {
+          ...base,
+          persona,
+        }),
+      };
+    });
+  });
 
   protected choose(choice: ScreenChoice): void {
     void this.router.navigate([], {

@@ -44,6 +44,24 @@
   min-inline-size: 0;
 }
 
+.visit-card__row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sys-space-regular);
+  min-inline-size: 0;
+}
+
+.visit-card__tile {
+  flex: none;
+}
+
+.visit-card__main {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
 /* ── THE HEAD: the label over the services, the face in the corner ─────
    The face hangs from the card's top-trailing corner and the words keep
    their own column, so a long list of services wraps beside the face and

@@ -22,23 +22,30 @@ const IVAN: ScopeChoiceVm = {
   tone: 2,
   testId: 'staff-scope-ivan',
 };
+const NIKO: ScopeChoiceVm = {
+  id: 'niko',
+  label: 'Нико',
+  avatarSrc: null,
+  tone: 3,
+  testId: 'staff-scope-niko',
+};
 
 @Component({
   imports: [StaffStatusFilterSheet],
   template: `@if (open()) {
     <lib-staff-status-filter-sheet
       [barbers]="barbers()"
-      [scopeNow]="scopeNow()"
-      (scopePicked)="picked.push($event)"
+      [selectedBarbersNow]="selectedBarbersNow()"
+      (selectedBarbersPicked)="picked.push($event)"
       (closed)="open.set(false)"
     />
   }`,
 })
 class Host {
   readonly open = signal(true);
-  readonly barbers = signal<readonly ScopeChoiceVm[]>([EVERYONE, IVAN]);
-  readonly scopeNow = signal<string>(SCOPE_ALL);
-  readonly picked: string[] = [];
+  readonly barbers = signal<readonly ScopeChoiceVm[]>([EVERYONE, IVAN, NIKO]);
+  readonly selectedBarbersNow = signal<readonly string[]>([]);
+  readonly picked: (readonly string[])[] = [];
 }
 
 describe('StaffStatusFilterSheet', () => {
@@ -47,7 +54,7 @@ describe('StaffStatusFilterSheet', () => {
   afterEach(() => localStorage.clear());
 
   async function mount(
-    barbers: readonly ScopeChoiceVm[] = [EVERYONE, IVAN],
+    barbers: readonly ScopeChoiceVm[] = [EVERYONE, IVAN, NIKO],
   ): Promise<ScheduleStatusFilter> {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
@@ -114,14 +121,19 @@ describe('StaffStatusFilterSheet', () => {
     expect(fixture.componentInstance.open()).toBe(false);
   });
 
-  it('greys «Нулирай» until something is hidden, and resets the draft only', async () => {
+  it('greys «Нулирай» until something is filtered, and resets barbers, statuses, and switches in the draft', async () => {
     const filter = await mount();
     expect(el<HTMLButtonElement>('staff-status-reset')?.disabled).toBe(true);
+    press('staff-scope-niko');
     press('staff-status-NO_SHOW');
     expect(el<HTMLButtonElement>('staff-status-reset')?.disabled).toBe(false);
 
     press('staff-status-reset');
     expect(el<HTMLButtonElement>('staff-status-reset')?.disabled).toBe(true);
+    expect(el('staff-scope-all')?.getAttribute('data-all-selected')).toBe(
+      'true',
+    );
+    expect(el('staff-status-all')).toBeNull();
     expect(filter.hidden()).toEqual([]);
   });
 
@@ -134,61 +146,56 @@ describe('StaffStatusFilterSheet', () => {
     expect(el('staff-status-COMPLETED')?.getAttribute('aria-checked')).toBe(
       'false',
     );
+    expect(el('staff-status-all')).not.toBeNull();
     expect(el<HTMLButtonElement>('staff-status-reset')?.disabled).toBe(false);
   });
 
-  describe('whose day (2026-12-14)', () => {
-    it('leads with the chairs: everyone with the any-glyph, each barber in their colour, the one shown marked', async () => {
+  describe('barber multi-select list', () => {
+    it('leads with all barbers checked (with colour swatches) and narrows to a subset on «Приложи»', async () => {
       await mount();
-      expect(el('staff-scope-all')?.getAttribute('aria-pressed')).toBe('true');
-      expect(el('staff-scope-ivan')?.getAttribute('aria-pressed')).toBe(
-        'false',
+      expect(el('staff-scope-all')?.getAttribute('data-all-selected')).toBe(
+        'true',
       );
-      expect(el('staff-scope-all')?.querySelector('.staff-scope__swatch')).toBe(
-        null,
-      );
+      expect(el('staff-scope-ivan')?.getAttribute('aria-checked')).toBe('true');
+      expect(el('staff-scope-niko')?.getAttribute('aria-checked')).toBe('true');
       expect(
         el('staff-scope-ivan')
           ?.querySelector('.staff-scope__swatch')
           ?.getAttribute('data-barber-tone'),
       ).toBe('2');
-      // Before the states, as the toolbar read: whose day, then what of it.
-      const group = el('staff-scope-group');
-      const states = el('staff-status-CANCELLED');
-      expect(
-        group !== null &&
-          states !== null &&
-          (group.compareDocumentPosition(states) &
-            Node.DOCUMENT_POSITION_FOLLOWING) !==
-            0,
-      ).toBe(true);
-    });
 
-    it('sends a new chair on «Приложи», and nothing for the chair already shown', async () => {
-      await mount();
-      press('staff-scope-ivan');
-      expect(el('staff-scope-ivan')?.getAttribute('aria-pressed')).toBe('true');
+      // Uncheck Niko → only Ivan selected.
+      press('staff-scope-niko');
+      expect(el('staff-scope-all')?.getAttribute('data-all-selected')).toBe(
+        'false',
+      );
       expect(fixture.componentInstance.picked).toEqual([]);
-      press('staff-status-apply');
-      expect(fixture.componentInstance.picked).toEqual(['ivan']);
 
+      press('staff-status-apply');
+      expect(fixture.componentInstance.picked).toEqual([['ivan']]);
+
+      // Reopen with Ivan already selected; applying unchanged emits nothing.
       fixture.componentInstance.open.set(true);
-      fixture.componentInstance.scopeNow.set('ivan');
+      fixture.componentInstance.selectedBarbersNow.set(['ivan']);
       fixture.detectChanges();
       press('staff-status-apply');
-      expect(fixture.componentInstance.picked).toEqual(['ivan']);
+      expect(fixture.componentInstance.picked).toEqual([['ivan']]);
     });
 
-    it('«Нулирай» resets what is hidden, not whose day it is', async () => {
+    it('disables Apply when zero barbers are checked mid-selection', async () => {
       await mount();
+      press('staff-scope-all');
+      expect(el('staff-scope-all')?.getAttribute('data-all-selected')).toBe(
+        'false',
+      );
+      expect(el<HTMLButtonElement>('staff-status-apply')?.disabled).toBe(true);
+
       press('staff-scope-ivan');
-      press('staff-status-NO_SHOW');
-      press('staff-status-reset');
-      expect(el('staff-scope-ivan')?.getAttribute('aria-pressed')).toBe('true');
+      expect(el<HTMLButtonElement>('staff-status-apply')?.disabled).toBe(false);
     });
 
-    it('has no chairs to pick in a shop of one', async () => {
-      await mount([EVERYONE]);
+    it('hides the barber tree when there is only one barber', async () => {
+      await mount([EVERYONE, IVAN]);
       expect(el('staff-scope-group')).toBeNull();
       expect(el('staff-status-CANCELLED')).not.toBeNull();
     });

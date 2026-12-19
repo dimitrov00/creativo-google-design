@@ -96,19 +96,9 @@
     border: 1px solid var(--sys-color-separator);
     border-radius: var(--control-radius-regular);
     corner-shape: var(--sys-corner-shape);
-    /* ≙ .thickMaterial. A menu opens FROM a glass control and lands over the
-       same busy content, so it has to be at least as substantial as the
-       button that summoned it — a flat surface fill read thinner than its own
-       trigger, which is backwards for the thing on top. */
-    background-color: color-mix(
-      in srgb,
-      var(--sys-color-surface) 92%,
-      transparent
-    );
-    -webkit-backdrop-filter: blur(var(--sys-material-thick-blur))
-      saturate(var(--sys-material-saturation));
-    backdrop-filter: blur(var(--sys-material-thick-blur))
-      saturate(var(--sys-material-saturation));
+    /* Opaque popover surface — never lets busy content or high-contrast
+       text behind the menu bleed through in light or dark themes. */
+    background-color: var(--sys-color-surface);
     box-shadow: var(--sys-elevation-overlay);
     visibility: hidden;
     opacity: 0;
@@ -141,11 +131,7 @@
       var(--control-radius-prominent) + var(--sys-space-tight)
     );
     corner-shape: var(--sys-corner-shape);
-    background-color: var(--sys-material-fill);
-    -webkit-backdrop-filter: blur(var(--sys-material-regular-blur))
-      saturate(var(--sys-material-saturation));
-    backdrop-filter: blur(var(--sys-material-regular-blur))
-      saturate(var(--sys-material-saturation));
+    background-color: var(--sys-color-surface);
   }
 
   .ui-menu__surface[data-open] {

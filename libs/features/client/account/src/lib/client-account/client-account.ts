@@ -14,18 +14,21 @@ import {
   APPOINTMENT_READ_PORTS,
   CATALOG_PORTS,
   CLOCK_PORTS,
+  CUSTOMER_PORTS,
+  LOYALTY_ACCOUNT_READ_PORTS,
   ShopZoneService,
   TEAM_BARBER_PORTS,
   distinctLocationIds,
   nowOfZones,
   sameLocationIds,
 } from '@creativo/infrastructure/port-tokens';
-import type { Appointment, Barber } from '@core/entities';
+import type { Appointment, Barber, LoyaltyAccount } from '@core/entities';
 import {
   LocalizedText,
   Principal,
   ProfileCompletionKey,
   type ShopNow,
+  VisitGrain,
   VisitPerspective,
 } from '@core/components';
 import {
@@ -56,6 +59,7 @@ import {
 } from '@creativo/features/shared/shell';
 import {
   type AppointmentCardVm,
+  type AppointmentRowVm,
   VisitCard,
   VisitCardSlot,
   type VisitCardWords,
@@ -63,6 +67,7 @@ import {
   type VisitWords,
   visitCardOf,
   visitLookupOf,
+  visitRowOf,
   visitWordsOf,
 } from '@creativo/features/shared/visits';
 import { UiButton } from '@creativo/ui/button';
@@ -84,6 +89,10 @@ import {
   UiTextDirective,
 } from '@creativo/ui/modifiers';
 import { loadedLanguage, pluralForm } from '@creativo/infrastructure/i18n';
+import { AccountRhythmCard } from './account-rhythm-card';
+import { AccountUpcomingMore } from './account-upcoming-more';
+import { clientRhythmVm } from './client-rhythm.presenter';
+import type { ClientRhythmVm, ClientRhythmWords } from './client-rhythm.vm';
 import { sameAgainVm } from './same-again.presenter';
 import type { SameAgainVm, SameAgainWords } from './same-again.vm';
 
@@ -126,9 +135,14 @@ interface CardWords {
   readonly cardWords: VisitCardWords;
   /** «Предстоящ час» — the card's own heading (`account.upcoming.title`). */
   readonly label: string;
-  /** «Пак същото» — the lead card when nothing is next (`account.sameAgain.*`). */
+  /** «Пак същото» — the quick-repeat card (`account.sameAgain.*`). */
   readonly sameAgain: SameAgainWords;
+  /** «Твоят ритъм» — the client's streak card (`account.rhythm.*`). */
+  readonly rhythm: ClientRhythmWords;
 }
+
+/** At most this many follow-up upcoming visits render as rows beneath the featured lead card. */
+const MORE_UPCOMING_LIMIT = 3;
 
 /**
  * How many of the account's newest visits «Пак същото» reads — only while
@@ -183,6 +197,8 @@ const SAME_AGAIN_HISTORY_LIMIT = 10;
 @Component({
   selector: 'lib-client-account',
   imports: [
+    AccountRhythmCard,
+    AccountUpcomingMore,
     RouterLink,
     SiteHeaderComponent,
     TranslocoDirective,
@@ -284,6 +300,10 @@ export class ClientAccount {
    * unnamed. Read again only when the set of such barbers changes.
    */
   private readonly offListReads = inject(TEAM_BARBER_PORTS, { optional: true });
+  private readonly customerReads = inject(CUSTOMER_PORTS, { optional: true });
+  private readonly loyaltyReads = inject(LOYALTY_ACCOUNT_READ_PORTS, {
+    optional: true,
+  });
 
   protected readonly accountState = inject(AccountStateService);
 
@@ -419,6 +439,19 @@ export class ClientAccount {
   });
 
   /**
+   * All upcoming live visits ordered soonest first on their own shop's wall
+   * clock (`VisitListSystem.upcomingOrdered`).
+   */
+  private readonly upcomingOrdered = computed<readonly Appointment[]>(() => {
+    const result = this.upcomingResult();
+    if (!result?.ok || result.value.length === 0) return [];
+    if (this.cardZones.error() !== undefined) return [];
+    const nowOf = this.nowOf();
+    if (nowOf === null) return [];
+    return VisitListSystem.upcomingOrdered(result.value, nowOf);
+  });
+
+  /**
    * The next visit: the soonest live one that has not begun on its OWN
    * shop's wall clock (`VisitListSystem.nextUpcoming`, OR-8). It waits for
    * the live shops' zones — a visit is not judged before its shop's clock
@@ -440,7 +473,7 @@ export class ClientAccount {
       if (this.cardZones.error() !== undefined) return LoadSlice.failed;
       const nowOf = this.nowOf();
       if (nowOf === null) return LoadSlice.loading;
-      const next = VisitListSystem.nextUpcoming(result.value, nowOf);
+      const next = this.upcomingOrdered()[0] ?? null;
       if (next !== null) return LoadSlice.ready(next);
       return this.cardZoneFailed() ? LoadSlice.failed : LoadSlice.empty;
     },
@@ -488,6 +521,23 @@ export class ClientAccount {
           ),
         serviceGoneUnnamed: translate('account.sameAgain.serviceGoneUnnamed'),
       },
+      rhythm: {
+        title: translate('account.rhythm.title'),
+        unitOne: translate('account.rhythm.unitOne'),
+        unitMany: translate('account.rhythm.unitMany'),
+        best: translate('account.rhythm.best', { best: '{{best}}' }),
+        dueBy: translate('account.rhythm.dueBy', { date: '{{date}}' }),
+        active: translate('account.rhythm.active'),
+        frozen: translate('account.rhythm.frozen'),
+        broken: translate('account.rhythm.broken'),
+        periodKept: translate('account.rhythm.periodKept'),
+        periodProtected: translate('account.rhythm.periodProtected'),
+        periodMissed: translate('account.rhythm.periodMissed'),
+        periodOpen: translate('account.rhythm.periodOpen', {
+          date: '{{date}}',
+        }),
+        openLabel: translate('account.rhythm.openLabel'),
+      },
     };
   });
 
@@ -498,8 +548,14 @@ export class ClientAccount {
       const listed = new Set(this.publicBarbers().map((barber) => barber.id));
       const ids = new Set<BarberId>();
       const visits: Appointment[] = [];
-      const next = this.upcoming();
-      if (next.loadState === LoadState.Ready) visits.push(next.data);
+      const upcomingList = this.upcomingOrdered();
+      for (
+        let i = 0;
+        i < Math.min(upcomingList.length, 1 + MORE_UPCOMING_LIMIT);
+        i++
+      ) {
+        visits.push(upcomingList[i] as Appointment);
+      }
       const source = this.sameAgainSource();
       if (source !== null) visits.push(source);
       for (const visit of visits) {
@@ -579,16 +635,118 @@ export class ClientAccount {
   });
 
   /**
-   * Whose history «Пак същото» reads: the signed-in account, and only
-   * once nothing is next — a next visit leads the slot, and two booking
-   * prompts would be one too many, so the read is not opened then.
+   * The featured 52px date tile for the closest upcoming visit (matching the
+   * month/day tile grammar of the follow-up `<lib-visit-row>` rows below it).
+   */
+  protected readonly upcomingDateTile = computed(() => {
+    const state = this.upcoming();
+    const words = this.cardWords();
+    if (state.loadState !== LoadState.Ready || words === null) return null;
+    if (!this.catalogueAnswered()) return null;
+    const { locationId } = state.data;
+    const answer = this.cardZoneAnswers()?.get(locationId);
+    const now = this.nowOf()?.(locationId) ?? null;
+    if (answer === undefined || !answer.ok || now === null) return null;
+    return (
+      visitRowOf(
+        state.data,
+        {
+          perspective: VisitPerspective.Client,
+          grain: VisitGrain.Month,
+          subjectUserId: null,
+          currentAppointmentId: null,
+          now,
+          timeZone: answer.value,
+          locale: words.lang,
+          words: words.words,
+        },
+        { ...this.lookup(), locationTimeZone: () => answer.value },
+      ).tile ?? null
+    );
+  });
+
+  /**
+   * The next up to {@link MORE_UPCOMING_LIMIT} upcoming visits after the
+   * featured lead card, formatted identically to the Visits list rows.
+   */
+  protected readonly moreUpcomingRows = computed<readonly AppointmentRowVm[]>(
+    () => {
+      const words = this.cardWords();
+      if (words === null || !this.catalogueAnswered()) return [];
+      const more = this.upcomingOrdered().slice(1, 1 + MORE_UPCOMING_LIMIT);
+      if (more.length === 0) return [];
+      const answers = this.cardZoneAnswers();
+      const nowOf = this.nowOf();
+      if (answers === null || nowOf === null) return [];
+      const rows: AppointmentRowVm[] = [];
+      for (const visit of more) {
+        const answer = answers.get(visit.locationId);
+        const now = nowOf(visit.locationId);
+        if (answer === undefined || !answer.ok || now === null) continue;
+        rows.push(
+          visitRowOf(
+            visit,
+            {
+              perspective: VisitPerspective.Client,
+              grain: VisitGrain.Month,
+              subjectUserId: null,
+              currentAppointmentId: null,
+              now,
+              timeZone: answer.value,
+              locale: words.lang,
+              words: words.words,
+            },
+            { ...this.lookup(), locationTimeZone: () => answer.value },
+          ),
+        );
+      }
+      return rows;
+    },
+  );
+
+  /**
+   * Whose history «Пак същото» reads: the signed-in account, so quick repeat
+   * is always offered whenever a rebookable previous visit exists — even when
+   * an upcoming visit is already scheduled.
    */
   private readonly historyOwner = computed<UserId | null>(() => {
     const principal = this.accountState.principal();
-    if (!Principal.isActive(principal)) return null;
-    return this.upcoming().loadState === LoadState.Empty
-      ? principal.userId
-      : null;
+    return Principal.isActive(principal) ? principal.userId : null;
+  });
+
+  /**
+   * The signed-in client's loyalty account (resolved via `CUSTOMER_PORTS` →
+   * `LOYALTY_ACCOUNT_READ_PORTS`) for the Home rhythm streak card.
+   */
+  private readonly loyaltyAccountRead = resource<
+    LoyaltyAccount | null,
+    UserId | undefined
+  >({
+    params: () => {
+      if (this.customerReads === null || this.loyaltyReads === null) {
+        return undefined;
+      }
+      const principal = this.accountState.principal();
+      return Principal.isActive(principal) ? principal.userId : undefined;
+    },
+    loader: async ({ params }) => {
+      const customer = await this.customerReads?.loadCustomerForUser(params);
+      if (!customer?.ok || customer.value === null) return null;
+      const account = await this.loyaltyReads?.loadLoyaltyAccount(
+        customer.value.id,
+      );
+      return account?.ok ? account.value : null;
+    },
+  });
+
+  /** The active rhythm streak worded for the Home card (`null` when none). */
+  protected readonly rhythmVm = computed<ClientRhythmVm | null>(() => {
+    const words = this.cardWords();
+    if (words === null || !this.loyaltyAccountRead.hasValue()) return null;
+    const account = this.loyaltyAccountRead.value();
+    const streak = account?.streaks[0] ?? null;
+    if (streak === null) return null;
+    return clientRhythmVm(streak, words.lang, words.rhythm);
   });
 
   /**

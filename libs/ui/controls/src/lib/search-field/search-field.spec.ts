@@ -554,10 +554,7 @@ describe('search-field.css', () => {
     expect(recipe).toContain(
       'border-radius: calc(var(--control-radius-prominent) + var(--sys-space-tight));',
     );
-    expect(recipe).toContain('background-color: var(--sys-material-fill);');
-    expect(recipe).toContain(
-      'backdrop-filter: blur(var(--sys-material-regular-blur)) saturate(var(--sys-material-saturation));',
-    );
+    expect(recipe).toContain('background-color: var(--sys-color-surface);');
   });
 
   it('stands its capsule on the glass button’s own surface, token for token, laid once', () => {

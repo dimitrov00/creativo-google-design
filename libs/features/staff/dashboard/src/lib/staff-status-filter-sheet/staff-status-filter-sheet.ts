@@ -34,20 +34,14 @@ import { statusFilterRowsVm } from '../staff-dashboard/schedule-status-filter.pr
 import { staffSearchWordsOf } from '../staff-dashboard/staff-search.words';
 
 /**
- * THE SCHEDULE'S FILTER — whose day it shows and which of it. Since
- * 2026-12-14 it holds the chair too, which the toolbar's face menu picked
- * before: one barber or everyone, each face wearing its calendar colour.
- * Then the booking states the schedule draws, in every view (owner,
- * 2026-11-05): a row per state with the calendar's own mark for it and a
- * switch (≙ the «Status» show-list of Cursor's and Luma's filters), and the
- * time that is not a visit — free and blocked — in a group of its own.
+ * THE SCHEDULE'S FILTER — Apple Calendar grouped lists with multi-select
+ * circular checkmarks: barbers (with avatars and calendar colour swatches),
+ * visit statuses (with their calendar icons), plus binary switches for free
+ * time and blocked time.
  *
- * Everything edits a DRAFT (owner, 2026-11-05: "apply and reset"): the
- * bar's «Приложи» takes it to the schedule and closes, ✕ leaves the
- * schedule as it was, and «Нулирай» sets the states back to everything
- * drawn — Zocdoc's «Clear all» · «Show results», Insight Timer's switches
- * over the same pair. It leaves the chair: whose day it is, not what of it
- * is hidden, and a barber lands on their own.
+ * Everything edits a DRAFT: «Apply» commits barbers, statuses, and time
+ * toggles together and closes; ✕ leaves the schedule untouched; «Reset»
+ * restores all three sections to defaults.
  */
 @Component({
   selector: 'lib-staff-status-filter-sheet',
@@ -74,24 +68,81 @@ export class StaffStatusFilterSheet {
   readonly closed = output<void>();
   /** The chairs to pick from, everyone first (`scopeChoicesOf`). */
   readonly barbers = input<readonly ScopeChoiceVm[]>([]);
-  /** The chair the schedule shows now, or `SCOPE_ALL`. */
-  readonly scopeNow = input<string>(SCOPE_ALL);
-  /** The chair picked, sent on «Приложи» when it changed. */
-  readonly scopePicked = output<string>();
-
-  /** The draft pick, seeded from the schedule; «Приложи» sends it. */
-  protected readonly scope = linkedSignal(() => this.scopeNow());
+  /** The selected barber ids now (`[]` = everyone). */
+  readonly selectedBarbersNow = input<readonly string[]>([]);
+  /** The selected barber ids sent on «Apply» (`[]` = everyone). */
+  readonly selectedBarbersPicked = output<readonly string[]>();
 
   protected readonly filter = inject(ScheduleStatusFilter);
   private readonly transloco = inject(TranslocoService);
 
   private readonly copyTable = toSignal(this.transloco.selectTranslation());
-  protected readonly t = (key: string): string => {
+  protected readonly t = (
+    key: string,
+    params?: Record<string, unknown>,
+  ): string => {
     this.copyTable();
-    return this.transloco.translate<string>(key);
+    return this.transloco.translate<string>(key, params);
   };
 
-  // ── The draft, seeded from what the schedule draws now ──────────────
+  /** Concrete barbers (excluding the synthetic `SCOPE_ALL` row). */
+  protected readonly concreteBarbers = computed(() =>
+    this.barbers().filter((choice) => choice.id !== SCOPE_ALL),
+  );
+
+  protected readonly allBarbersLabel = computed(
+    () =>
+      this.barbers().find((choice) => choice.id === SCOPE_ALL)?.label ??
+      this.t('staff.day.scopeAll'),
+  );
+
+  /** Draft barber selection; empty `selectedBarbersNow` seeds all barbers checked. */
+  protected readonly selectedBarberIds = linkedSignal<readonly string[]>(() => {
+    const allIds = this.concreteBarbers().map((barber) => barber.id);
+    const now = this.selectedBarbersNow();
+    if (now.length === 0) return allIds;
+    const valid = now.filter((id) => allIds.includes(id));
+    return valid.length === 0 ? allIds : valid;
+  });
+
+  protected readonly allBarbersSelected = computed(
+    () =>
+      this.concreteBarbers().length > 0 &&
+      this.selectedBarberIds().length === this.concreteBarbers().length,
+  );
+
+  protected readonly barberSummary = computed<string | null>(() => {
+    const total = this.concreteBarbers().length;
+    const count = this.selectedBarberIds().length;
+    if (total === 0 || count === total) return null;
+    return this.t('staff.day.fieldsCount', { count, total });
+  });
+
+  protected isBarberSelected(id: string): boolean {
+    return this.selectedBarberIds().includes(id);
+  }
+
+  protected toggleBarber(id: string): void {
+    const allIds = this.concreteBarbers().map((barber) => barber.id);
+    this.selectedBarberIds.update((held) => {
+      const next = new Set(held);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return allIds.filter((barberId) => next.has(barberId));
+    });
+  }
+
+  protected toggleAllBarbers(): void {
+    if (this.allBarbersSelected()) {
+      this.selectedBarberIds.set([]);
+    } else {
+      this.selectedBarberIds.set(
+        this.concreteBarbers().map((barber) => barber.id),
+      );
+    }
+  }
+
+  // ── The status & time draft, seeded from what the schedule draws now ──
   private readonly hidden = signal<readonly BookingStatus[]>(
     this.filter.hidden(),
   );
@@ -108,7 +159,7 @@ export class StaffStatusFilterSheet {
     );
   });
 
-  protected readonly rows = computed(() => {
+  protected readonly statusRows = computed(() => {
     this.copyTable();
     const words = staffSearchWordsOf((key, params) =>
       this.transloco.translate<string>(key, params),
@@ -120,13 +171,18 @@ export class StaffStatusFilterSheet {
     });
   });
 
-  /** The draft is off the defaults — «Нулирай» has work to do. */
-  protected readonly resettable = computed(
-    () =>
-      this.hidden().length > 0 || this.blocksHidden() || this.freeTimeShown(),
+  protected readonly allStatusesSelected = computed(
+    () => this.hidden().length === 0,
   );
 
-  protected toggle(status: BookingStatus): void {
+  protected readonly statusSummary = computed<string | null>(() => {
+    const total = SCHEDULE_STATUSES.length;
+    const count = total - this.hidden().length;
+    if (count === total) return null;
+    return this.t('staff.day.fieldsCount', { count, total });
+  });
+
+  protected toggleStatus(status: BookingStatus): void {
     this.hidden.update((held) =>
       held.includes(status)
         ? held.filter((state) => state !== status)
@@ -134,15 +190,51 @@ export class StaffStatusFilterSheet {
     );
   }
 
-  /** Back to the defaults: every state and blocked time drawn, free time not. */
+  protected selectAllStatuses(): void {
+    this.hidden.set([]);
+  }
+
+  private readonly barbersFiltered = computed(() => {
+    const total = this.concreteBarbers().length;
+    return total > 1 && this.selectedBarberIds().length < total;
+  });
+
+  /** The draft is off the defaults — «Reset» has work to do. */
+  protected readonly resettable = computed(
+    () =>
+      this.barbersFiltered() ||
+      this.hidden().length > 0 ||
+      this.blocksHidden() ||
+      this.freeTimeShown(),
+  );
+
+  /** Prevent applying a zero-barber filter when multiple barbers exist. */
+  protected readonly canApply = computed(
+    () =>
+      this.concreteBarbers().length <= 1 || this.selectedBarberIds().length > 0,
+  );
+
+  /** Back to the defaults: all barbers, all visits, blocked time on, free time off. */
   protected reset(): void {
+    this.selectedBarberIds.set(
+      this.concreteBarbers().map((barber) => barber.id),
+    );
     this.hidden.set([]);
     this.blocksHidden.set(false);
     this.freeTimeShown.set(false);
   }
 
   protected apply(): void {
-    if (this.scope() !== this.scopeNow()) this.scopePicked.emit(this.scope());
+    if (!this.canApply()) return;
+    const allIds = this.concreteBarbers().map((barber) => barber.id);
+    const chosen = this.selectedBarberIds();
+    const nextBarbers =
+      allIds.length > 0 && chosen.length === allIds.length ? [] : chosen;
+    const now = this.selectedBarbersNow();
+    const changed =
+      nextBarbers.length !== now.length ||
+      nextBarbers.some((id, index) => id !== now[index]);
+    if (changed) this.selectedBarbersPicked.emit(nextBarbers);
     this.filter.apply({
       hidden: this.hidden(),
       blocksHidden: this.blocksHidden(),

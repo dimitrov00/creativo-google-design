@@ -81,4 +81,53 @@
       </p>
     </aside>
   </div>
+
+  @if (workflowSteps().length > 0) {
+  <section
+    class="sc-screen__workflow"
+    aria-label="Workflow steps"
+    data-testid="screen-workflow"
+  >
+    <div class="sc-screen__workflow-head">
+      <h2 uiText uiFont="title2">Workflow steps</h2>
+      <p uiText uiFont="footnote" uiForegroundStyle="secondary">
+        All stages of this multi-step flow side by side, live in the current
+        language and theme.
+      </p>
+    </div>
+    <ol class="sc-screen__workflow-strip">
+      @for (step of workflowSteps(); track step.index) {
+      <li
+        class="sc-screen__workflow-step"
+        [attr.data-workflow-step]="step.index + 1"
+      >
+        <sc-phone-frame
+          [scSrc]="step.src"
+          [scTitle]="step.frameTitle"
+          [scScale]="0.55"
+          [scTheme]="choice().theme"
+          [scLazy]="false"
+        />
+        <span uiText uiFont="footnote" uiForegroundStyle="secondary">
+          {{ step.index + 1 }} · {{ step.personLabel }}
+        </span>
+        <strong uiText uiFont="headline">{{ step.title }}</strong>
+        <p uiText uiFont="footnote" uiForegroundStyle="secondary">
+          {{ step.caption }}
+        </p>
+        <a
+          class="sc-screen__workflow-open"
+          uiText
+          uiFont="footnote"
+          target="_blank"
+          rel="noopener"
+          [href]="step.src"
+        >
+          Open on its own
+        </a>
+      </li>
+      }
+    </ol>
+  </section>
+  }
 </sc-page>

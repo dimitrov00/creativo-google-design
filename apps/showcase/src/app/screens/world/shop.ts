@@ -3,8 +3,11 @@ import {
   ClientStatsPolicy,
   E164,
   PolicyPassStamp,
+  Seat,
+  SeatOccupant,
   ServiceAddOn,
   ServiceLifecycle,
+  SubjectRelationship,
   WriteAction,
 } from '@core/components';
 import type {
@@ -26,8 +29,9 @@ import type {
 } from '@core/entities';
 import { Callables } from '@core/ports';
 import {
+  AppointmentId,
   BarberBusyDayId,
-  type BusyKey,
+  BusyKey,
   type CustomerId,
   LocalDate,
   ServiceCategoryId,
@@ -46,12 +50,14 @@ import {
   FIXTURE_EVENT_DAY,
   FIXTURE_IDS,
   FIXTURE_TODAY,
+  appointmentFixture,
   at,
   barberFixture,
   courseOf,
   customerFixture,
   customerOf,
   positionOf,
+  seatFixture,
   serviceFixture,
   shopEventOf,
   termsFixture,
@@ -111,10 +117,21 @@ const LOCATION_NAMES = new Map([
   [mladost, textFixture('Mladost', 'Младост')],
 ]);
 
+const LOCATION_ADDRESSES = new Map([
+  [
+    mladost,
+    textFixture(
+      '12 Aleksandar Malinov Blvd, Sofia',
+      'бул. Александър Малинов 12, София',
+    ),
+  ],
+]);
+
 const locations: readonly ShopLocation[] = ANALYTICS_FIXTURE_LOCATIONS.map(
   (location) => ({
     ...location,
     name: LOCATION_NAMES.get(location.id) ?? location.name,
+    address: LOCATION_ADDRESSES.get(location.id) ?? location.address,
   }),
 );
 
@@ -291,8 +308,8 @@ const storyCustomers: readonly Customer[] = CLIENT_NAMES.map(([raw, name]) => {
 const CONTACTS = new Map(
   CLIENT_NAMES.map(([raw, name, phone]) => [raw, { name, phone }]),
 );
-const storyVisits: readonly Appointment[] = ANALYTICS_FIXTURE_VISITS.map(
-  (visit) => {
+const storyVisits: readonly Appointment[] = [
+  ...ANALYTICS_FIXTURE_VISITS.map((visit) => {
     const contact =
       visit.ownerUserId === null ? undefined : CONTACTS.get(visit.ownerUserId);
     return contact === undefined
@@ -302,8 +319,63 @@ const storyVisits: readonly Appointment[] = ANALYTICS_FIXTURE_VISITS.map(
           contactName: contact.name,
           contactPhone: E164.of(contact.phone),
         };
-  },
-);
+  }),
+  // Additional future visits for Petar so the Client Home upcoming-visits card
+  // demonstrates both the featured closest visit and follow-up visit rows.
+  ...[
+    {
+      id: 'sc-petar-ahead-2',
+      day: LocalDate.addDays(FIXTURE_TODAY, 22),
+      locationId: centre,
+      barberId: ivan,
+      serviceId: ServiceId.of('svc-fade'),
+      startMinutes: at(11),
+    },
+    {
+      id: 'sc-petar-ahead-3',
+      day: LocalDate.addDays(FIXTURE_TODAY, 36),
+      locationId: mladost,
+      barberId: niko,
+      serviceId: ServiceId.of('svc-beard'),
+      startMinutes: at(15, 30),
+    },
+  ].map((spec) => {
+    const petarId = UserId.of('u-petar');
+    const petarCustomer = customerOf(petarId);
+    const service =
+      services.find((s) => s.id === spec.serviceId) ??
+      defect(`showcase upcoming visit missing service ${spec.serviceId}`);
+    const seat = seatFixture({
+      barberId: spec.barberId,
+      serviceId: spec.serviceId,
+      startMinutes: spec.startMinutes,
+      terms: Seat.termsOf(service, null),
+      occupant: SeatOccupant.account(
+        petarId,
+        petarCustomer,
+        SubjectRelationship.Self,
+      ),
+    });
+    const utc = ZonedTimeSystem.toUtc(spec.day, spec.startMinutes, SHOP_ZONE);
+    if (!utc.ok) defect(`showcase upcoming visit ${spec.id} fell in a DST gap`);
+    return appointmentFixture({
+      id: AppointmentId.of(spec.id),
+      locationId: spec.locationId,
+      ownerUserId: petarId,
+      ownerCustomerId: petarCustomer,
+      subjectCustomerIds: [petarCustomer],
+      barberIds: [spec.barberId],
+      busyKeys: [BusyKey.of(spec.barberId, spec.day)],
+      localDate: spec.day,
+      startMinutes: spec.startMinutes,
+      endMinutes: Seat.endMinutes(seat),
+      utcEpochMs: utc.value,
+      contactName: 'Petar Ivanov',
+      contactPhone: E164.of('+359888100201'),
+      seats: [seat],
+    });
+  }),
+];
 
 const positions: readonly Position[] = [
   positionOf('pos-barber', { locationIds: [centre, mladost] }),

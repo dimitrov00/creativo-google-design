@@ -85,3 +85,54 @@
 .sc-screens__name:hover {
   text-decoration: underline;
 }
+
+/* MULTI-STEP WORKFLOW STRIP: all stages of a flow side by side on its screen page. */
+.sc-screen__workflow {
+  display: grid;
+  gap: 1.25rem;
+  margin-block-start: 2.5rem;
+  padding-block-start: 2rem;
+  border-block-start: 1px solid var(--sys-color-separator);
+}
+
+.sc-screen__workflow-head {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.sc-screen__workflow-head h2,
+.sc-screen__workflow-head p {
+  margin: 0;
+}
+
+.sc-screen__workflow-strip {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: max-content;
+  gap: 1.75rem;
+  margin: 0;
+  padding: 0 0 1rem;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+
+.sc-screen__workflow-step {
+  display: grid;
+  gap: 0.375rem;
+  align-content: start;
+  justify-items: start;
+  inline-size: min-content;
+}
+
+.sc-screen__workflow-step sc-phone-frame {
+  margin-block-end: 0.5rem;
+}
+
+.sc-screen__workflow-step p {
+  margin: 0;
+}
+
+.sc-screen__workflow-open {
+  color: inherit;
+}

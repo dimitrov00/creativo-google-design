@@ -63,6 +63,15 @@ export const SCREEN_AREAS: readonly ScreenAreaInfo[] = [
   },
 ];
 
+/** One stage of a multi-step workflow screen, shown side-by-side in the showcase. */
+export type ScreenWorkflowStep = {
+  readonly title: string;
+  readonly caption: string;
+  readonly url: string;
+  /** Persona override for this stage; defaults to the screen's active persona. */
+  readonly persona?: Persona;
+};
+
 export type Screen = {
   /** The screen's own address in the showcase: `/screens/<slug>`. */
   readonly slug: string;
@@ -84,6 +93,8 @@ export type Screen = {
   readonly personas: readonly Persona[];
   /** The data states worth looking at; the first is the one it opens with. */
   readonly data: readonly DataState[];
+  /** Multi-step workflow stages shown as a side-by-side strip on the screen page. */
+  readonly workflow?: readonly ScreenWorkflowStep[];
 };
 
 /** Every state: the screen reads the shop. */
@@ -121,6 +132,26 @@ export const SCREENS: readonly Screen[] = [
     summary: 'Place, barber, service and time — the booking flow.',
     personas: [Persona.Client, Persona.Visitor],
     data: READS,
+    workflow: [
+      {
+        title: 'Location & services',
+        caption: 'Start a new booking: pick a shop, service, and barber.',
+        url: '/book',
+      },
+      {
+        title: 'Quick repeat · Schedule',
+        caption:
+          'Pre-filled from a previous visit, landing straight on day & time.',
+        url: '/book?repeat=an-august',
+        persona: Persona.Client,
+      },
+      {
+        title: 'Reschedule',
+        caption: 'Moving an upcoming appointment to a new time.',
+        url: '/book?reschedule=an-follow-up',
+        persona: Persona.Client,
+      },
+    ],
   },
   {
     slug: 'careers',
@@ -178,9 +209,29 @@ export const SCREENS: readonly Screen[] = [
     url: '/auth',
     name: 'Sign in',
     area: ScreenArea.SignIn,
-    summary: 'A phone number, then the code sent to it.',
+    summary: 'An email address, then the code sent to it.',
     personas: [Persona.Visitor],
     data: STILL,
+    workflow: [
+      {
+        title: 'Identify',
+        caption: 'Enter email or phone and accept terms to request a code.',
+        url: '/auth',
+        persona: Persona.Visitor,
+      },
+      {
+        title: 'New account',
+        caption: 'First-time sign-in collects name and registration details.',
+        url: '/onboarding',
+        persona: Persona.Onboarding,
+      },
+      {
+        title: 'Signed-in Home',
+        caption: 'Returning clients land straight on their Home tab.',
+        url: '/account',
+        persona: Persona.Client,
+      },
+    ],
   },
   {
     slug: 'onboarding',
@@ -191,6 +242,26 @@ export const SCREENS: readonly Screen[] = [
     summary: 'A new sign-up’s name, birthday and terms.',
     personas: [Persona.Onboarding],
     data: STILL,
+    workflow: [
+      {
+        title: 'About you',
+        caption: 'Name and required details to activate the account.',
+        url: '/onboarding',
+        persona: Persona.Onboarding,
+      },
+      {
+        title: 'Personalize · Birthday',
+        caption: 'Optional birthday step resumed from the profile checklist.',
+        url: '/onboarding?phase=personalize&step=birthday',
+        persona: Persona.Client,
+      },
+      {
+        title: 'Personalize · Photo',
+        caption: 'Optional profile portrait upload step.',
+        url: '/onboarding?phase=personalize&step=avatar',
+        persona: Persona.Client,
+      },
+    ],
   },
   {
     slug: 'account',
@@ -214,6 +285,26 @@ export const SCREENS: readonly Screen[] = [
     data: READS,
   },
   {
+    slug: 'loyalty',
+    route: 'account/loyalty',
+    url: '/account/loyalty',
+    name: 'Loyalty',
+    area: ScreenArea.Client,
+    summary: 'Points balance, tier, active rhythm streak and coupons.',
+    personas: [Persona.Client],
+    data: READS,
+  },
+  {
+    slug: 'achievements',
+    route: 'account/achievements',
+    url: '/account/achievements',
+    name: 'Achievements',
+    area: ScreenArea.Client,
+    summary: 'Earned and in-progress achievement medals.',
+    personas: [Persona.Client],
+    data: READS,
+  },
+  {
     slug: 'notifications',
     route: 'account/notifications',
     url: '/account/notifications',
@@ -230,7 +321,41 @@ export const SCREENS: readonly Screen[] = [
     name: 'Profile',
     area: ScreenArea.Client,
     summary:
-      'The account menu: personal details, language, theme and sign-out.',
+      'The account menu: personal details, loyalty, achievements, preferences and sign-out.',
+    personas: [Persona.Client, Persona.Barber, Persona.Owner],
+    data: READS,
+    workflow: [
+      {
+        title: 'Profile hub',
+        caption: 'Centered avatar hero, completion notice and grouped rows.',
+        url: '/account/profile',
+      },
+      {
+        title: 'Personal information',
+        caption: 'Name, birthday, phone, email and portrait photo.',
+        url: '/account/profile/personal',
+      },
+      {
+        title: 'Loyalty',
+        caption: 'Points balance, tier, rhythm streak and active coupons.',
+        url: '/account/loyalty',
+        persona: Persona.Client,
+      },
+      {
+        title: 'Achievements',
+        caption: 'Earned and in-progress achievement medals.',
+        url: '/account/achievements',
+        persona: Persona.Client,
+      },
+    ],
+  },
+  {
+    slug: 'profile-personal',
+    route: 'account/profile/personal',
+    url: '/account/profile/personal',
+    name: 'Personal information',
+    area: ScreenArea.Client,
+    summary: 'Name, birthday, contact details and profile portrait.',
     personas: [Persona.Client, Persona.Barber, Persona.Owner],
     data: READS,
   },

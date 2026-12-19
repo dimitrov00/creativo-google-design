@@ -66,18 +66,7 @@
           >
             <cr-locale-theme-toggle variant="toolbar" />
             <ui-spacer />
-            @if (isAuthed()) {
-            <a
-              routerLink="/account/profile"
-              uiButton
-              data-testid="menu-profile"
-              (click)="close()"
-            >
-              <ui-label uiIcon="account.profile" uiLabelStyle="iconOnly"
-                >{{ t('landing.menu.profile') }}</ui-label
-              >
-            </a>
-            } @if (closeButton()) {
+            @if (closeButton()) {
             <!-- The menu's own ✕, on a page with no site header (the
                      schedule): there the header's trigger, which doubles
                      as the ✕ everywhere else, does not exist. -->
@@ -114,7 +103,7 @@
 
         <a
           class="cr-menu__identity"
-          routerLink="/account"
+          routerLink="/account/profile/personal"
           uiInteractive
           uiRadius="prominent"
           data-testid="menu-identity"

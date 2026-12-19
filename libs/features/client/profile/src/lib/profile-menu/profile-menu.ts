@@ -18,14 +18,14 @@ import {
   menuRowsVm,
 } from '@creativo/features/shared/shell';
 import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/port-tokens';
-import { UiBadge, UiProgressView } from '@creativo/ui/button';
+import { UiBadge, UiButton, UiProgressView } from '@creativo/ui/button';
 import { UiIcon } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {
   UiForegroundStyleDirective,
   UiTextDirective,
 } from '@creativo/ui/modifiers';
-import { UiListGroup, UiListRow } from '@creativo/ui/patterns';
+import { UiListGroup, UiListRow, UiNotice } from '@creativo/ui/patterns';
 
 /** Which part of the menu to draw — the `menuSection` input. */
 export const ProfileMenuSection = {
@@ -53,10 +53,12 @@ export type ProfileMenuSection =
     RouterLink,
     TranslocoDirective,
     UiBadge,
+    UiButton,
     UiForegroundStyleDirective,
     UiIcon,
     UiListGroup,
     UiListRow,
+    UiNotice,
     UiProgressView,
     UiStack,
     UiTextDirective,

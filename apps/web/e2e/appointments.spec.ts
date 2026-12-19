@@ -163,6 +163,8 @@ test.describe('account appointments', () => {
   test('cancelling an own appointment runs the domain cancel() transition and persists it', async ({
     page,
   }) => {
+    // A scan mid-fade reads a blended colour as a contrast failure.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     const uid = `e2e-appts-cancel-${test.info().testId}`;
     const appointmentId = `appt-${uid}`;
     await seedUserProfile(uid);

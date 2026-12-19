@@ -58,6 +58,12 @@
       "@creativo/features/client/account": [
         "./libs/features/client/account/src/index.ts"
       ],
+      "@creativo/features/client/account/loyalty": [
+        "./libs/features/client/account/src/loyalty.route.ts"
+      ],
+      "@creativo/features/client/account/achievements": [
+        "./libs/features/client/account/src/achievements.route.ts"
+      ],
       "@creativo/features/staff/dashboard": [
         "./libs/features/staff/dashboard/src/index.ts"
       ],

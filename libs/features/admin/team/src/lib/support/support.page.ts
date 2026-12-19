@@ -6,6 +6,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import type { UserId } from '@core/primitives';
@@ -84,9 +85,11 @@ export class SupportPage {
   });
 
   constructor() {
-    inject(Title).setTitle(
-      this.transloco.translate('admin.support.documentTitle'),
-    );
+    const title = inject(Title);
+    this.transloco
+      .selectTranslate('admin.support.documentTitle')
+      .pipe(takeUntilDestroyed())
+      .subscribe((words: string) => title.setTitle(words));
   }
 
   protected openLookup(): void {

@@ -1,0 +1,104 @@
+<ng-container *transloco="let t">
+  <ui-toolbar uiSticky uiToolbarBackground="scrim">
+    <ui-stack
+      uiAxis="horizontal"
+      uiAlignment="center"
+      uiFrame
+      uiFrameMaxWidth="infinity"
+      uiFrameMinHeight="var(--control-size-large)"
+    >
+      <a
+        uiButton
+        routerLink="/account/profile"
+        data-testid="client-achievements-back"
+      >
+        <ui-label uiIcon="nav.back">{{ t('landing.nav.back') }}</ui-label>
+      </a>
+    </ui-stack>
+  </ui-toolbar>
+
+  <ui-stack
+    uiSpacing="comfortable"
+    uiFrame
+    [uiFrameMaxWidth]="'var(--sys-container-content)'"
+    uiPaddingHorizontal="regular"
+    class="client-achievements"
+  >
+    <ui-sheet-headline class="client-achievements__head">
+      <h1 uiText uiFont="largeTitle" data-testid="client-achievements-title">
+        {{ t('account.achievements.title') }}
+      </h1>
+    </ui-sheet-headline>
+
+    @if (loading()) {
+    <ui-stack
+      uiSpacing="comfortable"
+      data-testid="client-achievements-skeleton"
+    >
+      <ui-skeleton uiFrame uiFrameHeight="10rem" />
+      <ui-skeleton uiFrame uiFrameHeight="10rem" />
+    </ui-stack>
+    } @else if (vm(); as data) {
+    <ui-stack uiSpacing="comfortable">
+      @if (data.earned.length > 0) {
+      <ui-stack uiSpacing="compact" data-testid="client-achievements-earned">
+        <ui-section-header>
+          <h2 uiText uiFont="headline">
+            {{ t('account.achievements.earned') }}
+          </h2>
+        </ui-section-header>
+        <ui-card uiPadding="comfortable">
+          <ui-grid [uiAdaptiveMinimum]="'6rem'" uiSpacing="comfortable">
+            @for (medal of data.earned; track medal.id) {
+            <ui-medal
+              [uiState]="medal.state"
+              [uiIcon]="medal.icon"
+              [uiLevel]="medal.level"
+              [uiTitle]="medal.title"
+              [uiCaption]="medal.caption"
+              [uiValue]="medal.value"
+              [uiLabel]="medal.label"
+            />
+            }
+          </ui-grid>
+        </ui-card>
+      </ui-stack>
+      } @if (data.inProgress.length > 0) {
+      <ui-stack
+        uiSpacing="compact"
+        data-testid="client-achievements-in-progress"
+      >
+        <ui-section-header>
+          <h2 uiText uiFont="headline">
+            {{ t('account.achievements.inProgress') }}
+          </h2>
+        </ui-section-header>
+        <ui-card uiPadding="comfortable">
+          <ui-grid [uiAdaptiveMinimum]="'6rem'" uiSpacing="comfortable">
+            @for (medal of data.inProgress; track medal.id) {
+            <ui-medal
+              [uiState]="medal.state"
+              [uiIcon]="medal.icon"
+              [uiLevel]="medal.level"
+              [uiTitle]="medal.title"
+              [uiCaption]="medal.caption"
+              [uiValue]="medal.value"
+              [uiLabel]="medal.label"
+            />
+            }
+          </ui-grid>
+        </ui-card>
+      </ui-stack>
+      }
+    </ui-stack>
+    } @else {
+    <ui-card uiPadding="comfortable" data-testid="client-achievements-empty">
+      <ui-empty-state>
+        <p uiText uiFont="body" uiForegroundStyle="secondary">
+          {{ t('account.achievements.empty') }}
+        </p>
+      </ui-empty-state>
+    </ui-card>
+    }
+  </ui-stack>
+</ng-container>

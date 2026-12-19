@@ -34,7 +34,6 @@ import {
   CustomerPhotoConsent,
   Email,
   type IdentityCall,
-  PhotoConsent,
   type PhotoConsentCall,
   type Principal,
   Role,
@@ -760,17 +759,19 @@ describe('ClientProfile', () => {
     ).toBeNull();
   });
 
-  it('keeps sign-out on the phone’s Profile tab even with no profile to show', async () => {
+  it('keeps the back link to /account/profile even with no profile to show', async () => {
     const { host } = await render({ profile: null });
 
     expect(host.querySelector('[data-testid="profile-empty"]')).not.toBeNull();
-    expect(
-      host.querySelector('[data-testid="profile-menu-sign-out"]'),
-    ).not.toBeNull();
+    const back = host.querySelector<HTMLAnchorElement>(
+      '[data-testid="profile-personal-back"]',
+    );
+    expect(back).not.toBeNull();
+    expect(back?.getAttribute('href')).toBe('/account/profile');
   });
 });
 
-describe('ClientProfile — the client’s say over photos of their visits', () => {
+describe('ClientProfile — photo consent hidden from personal info', () => {
   /** Ада's own client record, nobody having asked yet. */
   const ADA: Customer = customerFixture({
     id: CustomerId.of('cus-ada'),
@@ -778,51 +779,11 @@ describe('ClientProfile — the client’s say over photos of their visits', () 
     ...CustomerPhotoConsent.NONE,
   });
 
-  it('draws no photos section for an account with no client record', async () => {
-    const { host } = await render();
+  it('does not render photo consent on personal information (consent is asked in person by the barber)', async () => {
+    const { host } = await render({ customer: ADA, lang: 'bg' });
 
     expect(
       host.querySelector('[data-testid="profile-photo-consent"]'),
     ).toBeNull();
-  });
-
-  it('draws the switch under the contact rows, off until the client says yes', async () => {
-    const { host } = await render({ customer: ADA, lang: 'bg' });
-    const section = host.querySelector('[data-testid="profile-photo-consent"]');
-    const toggle = host.querySelector<HTMLButtonElement>(
-      '[data-testid="profile-photo-consent-switch"]',
-    );
-
-    expect(section).not.toBeNull();
-    expect(
-      host
-        .querySelector('[data-testid="profile-rows-contact"]')
-        ?.compareDocumentPosition(section as Node),
-    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-    expect(toggle?.getAttribute('role')).toBe('switch');
-    expect(toggle?.getAttribute('aria-checked')).toBe('false');
-    expect(toggle?.getAttribute('aria-describedby')).toBe(
-      'profile-photo-consent-footer',
-    );
-  });
-
-  it('records a yes for the client’s own record when the switch is flipped on', async () => {
-    const { host, consents, settle } = await render({ customer: ADA });
-
-    click(host, 'profile-photo-consent-switch');
-    await settle();
-
-    expect(consents).toEqual([
-      {
-        customerId: null,
-        photoConsent: PhotoConsent.Granted,
-        operationId: 'minted-id-00000001',
-      },
-    ]);
-    expect(
-      host
-        .querySelector('[data-testid="profile-photo-consent-switch"]')
-        ?.getAttribute('aria-checked'),
-    ).toBe('true');
   });
 });

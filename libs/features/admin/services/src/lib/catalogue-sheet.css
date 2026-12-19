@@ -138,3 +138,39 @@
   flex: 1 1 auto;
   min-inline-size: 0;
 }
+
+/* ADD-PHOTO TILE: sits in the 3-column gallery grid matching the 1:1 photo
+   tiles, with a centered + glyph and a visually hidden file input. */
+.lib-catalogue-sheet__add-tile {
+  --ui-icon-size: 1.5rem;
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1 / 1;
+  box-sizing: border-box;
+  border: var(--sys-stroke-mark) dashed var(--sys-color-separator);
+  border-radius: var(--control-radius-regular);
+  corner-shape: var(--sys-corner-shape);
+  background: var(--sys-color-surface-secondary);
+  color: var(--sys-color-secondary-label);
+  cursor: pointer;
+}
+
+.lib-catalogue-sheet__add-tile > input[type='file'] {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.lib-catalogue-sheet__add-tile:has(input:focus-visible) {
+  outline: var(--sys-focus-ring-width) solid var(--sys-color-ring);
+  outline-offset: var(--sys-focus-ring-offset);
+}
+
+.lib-catalogue-sheet__add-tile:has(input:disabled) {
+  cursor: default;
+  opacity: var(--sys-opacity-disabled);
+}

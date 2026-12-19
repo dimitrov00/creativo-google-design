@@ -4049,7 +4049,7 @@ describe('StaffDashboard', () => {
     ).click();
   }
 
-  /** Whose day, from the toolbar's filter (2026-12-14): open, pick, apply. */
+  /** Whose day, from the toolbar's filter: open, pick via check-list tree, apply. */
   function pickChair(id: string): void {
     (
       host().querySelector(
@@ -4057,12 +4057,26 @@ describe('StaffDashboard', () => {
       ) as HTMLButtonElement
     ).click();
     fixture.detectChanges();
-    (
-      host().querySelector(
-        `[data-testid="staff-scope-${id}"]`,
-      ) as HTMLButtonElement
-    ).click();
-    fixture.detectChanges();
+    const all = host().querySelector(
+      '[data-testid="staff-scope-all"]',
+    ) as HTMLButtonElement;
+    if (id === 'all') {
+      if (all.getAttribute('data-all-selected') !== 'true') {
+        all.click();
+        fixture.detectChanges();
+      }
+    } else {
+      if (all.getAttribute('data-all-selected') === 'true') {
+        all.click();
+        fixture.detectChanges();
+      }
+      (
+        host().querySelector(
+          `[data-testid="staff-scope-${id}"]`,
+        ) as HTMLButtonElement
+      ).click();
+      fixture.detectChanges();
+    }
     (
       host().querySelector(
         '[data-testid="staff-status-apply"]',
@@ -4372,32 +4386,21 @@ describe('StaffDashboard', () => {
 
     trigger.click();
     fixture.detectChanges();
-    // In the sheet, "everyone" rides the SAME control a barber does —
-    // `ui-avatar` with a glyph in place of the monogram, the booking flow's
-    // "Anyone" exactly — and each barber wears their calendar colour, the
-    // key to the cards' rails.
-    expect(
-      host().querySelector(
-        '[data-testid="staff-scope-all"] [uiLeading] ui-avatar',
-      ),
-    ).not.toBeNull();
-    expect(
-      host().querySelector(
-        '[data-testid="staff-scope-all"] .staff-scope__swatch',
-      ),
-    ).toBeNull();
+    // In the sheet, barbers ride a `ui-check-list` tree: all barbers checked
+    // at rest, unchecking the head lets a user pick specific chairs.
+    const allBarbers = host().querySelector(
+      '[data-testid="staff-scope-all"]',
+    ) as HTMLButtonElement;
+    expect(allBarbers?.getAttribute('data-all-selected')).toBe('true');
     expect(
       host()
         .querySelector('[data-testid="staff-scope-ivan"] .staff-scope__swatch')
         ?.hasAttribute('data-barber-tone'),
     ).toBe(true);
-    expect(
-      host()
-        .querySelector('[data-testid="staff-scope-all"]')
-        ?.getAttribute('aria-pressed'),
-    ).toBe('true');
 
     // A pick is a draft until «Приложи».
+    allBarbers.click();
+    fixture.detectChanges();
     (
       host().querySelector(
         '[data-testid="staff-scope-ivan"]',
@@ -8080,9 +8083,7 @@ describe('StaffDashboard', () => {
     ).not.toBeNull();
   });
 
-  it('draws the ＋ menu’s acts as the menu’s commands, each its glyph then its word, never as rows (R13)', () => {
-    // ≙ a SwiftUI `Menu` of Buttons, each a Label: a popover anchored to
-    // the ＋ is a menu, never a list of rows (which is a sheet of commands).
+  it('draws the ＋ menu’s acts as list-row menu items inside a list group, each with its glyph and label', () => {
     (
       host().querySelector(
         '[data-testid="staff-add-trigger"]',
@@ -8096,13 +8097,12 @@ describe('StaffDashboard', () => {
       '[data-testid="staff-add-block"]',
     );
     for (const item of [booking, block]) {
-      expect(item?.dataset['menuItemStyle']).toBe('command');
-      expect(item?.hasAttribute('uilistrow')).toBe(false);
+      expect(item?.dataset['menuItemStyle']).toBe('row');
+      expect(item?.hasAttribute('uilistrow')).toBe(true);
       expect(item?.querySelector('ui-icon')).not.toBeNull();
     }
     const menu = booking?.closest('ui-menu');
-    expect(menu?.querySelector('ui-list-group')).toBeNull();
-    expect(menu?.querySelector('[uilistrow]')).toBeNull();
+    expect(menu?.querySelector('ui-list-group')).not.toBeNull();
   });
 
   it('keeps what the cards carry under the view menu, and the states under the toolbar’s filter', () => {
@@ -8133,10 +8133,15 @@ describe('StaffDashboard', () => {
     expect(
       host().querySelector('[data-testid="staff-status-filter-sheet"]'),
     ).not.toBeNull();
-    // Five states, free time and blocked time.
+    // Five visit state checkboxes (in `ui-check-list`) + two time switches.
+    expect(
+      host().querySelectorAll(
+        '[data-testid="staff-status-group"] [role="checkbox"]:not([data-testid="staff-status-all"])',
+      ),
+    ).toHaveLength(5);
     expect(
       host().querySelectorAll('[data-testid^="staff-status-"][uiswitch]'),
-    ).toHaveLength(7);
+    ).toHaveLength(2);
   });
   it('prints the contact details the owner asked for, behind their fields', () => {
     // REVERSED, deliberately. An earlier ruling kept digits out of the run

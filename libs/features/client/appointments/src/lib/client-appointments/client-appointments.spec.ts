@@ -1489,11 +1489,9 @@ describe('ClientAppointments', () => {
         }),
     );
 
-    expect(declared.get('inset-block-end')).toBe(
-      'var(--cr-tab-bar-inset, 0px)',
-    );
+    expect(declared.get('inset-block-end')).toBe('0');
     expect(declared.get('padding-block-end')).toBe(
-      'max(var(--sys-space-compact), env(safe-area-inset-bottom, 0px) - var(--cr-tab-bar-inset, 0px))',
+      'calc(var(--cr-tab-bar-inset, 0px) + max(var(--sys-space-compact), env(safe-area-inset-bottom, 0px) - var(--cr-tab-bar-inset, 0px)))',
     );
   });
 
@@ -1571,11 +1569,8 @@ describe('ClientAppointments', () => {
   });
 
   describe('the bar', () => {
-    /** The page's own bar: the one that holds the book button. */
-    const bar = (host: HTMLElement) =>
-      host
-        .querySelector('[data-testid="appointments-book-cta"]')
-        ?.closest('ui-toolbar') ?? null;
+    /** The page's own top toolbar. */
+    const bar = (host: HTMLElement) => host.querySelector('ui-toolbar');
 
     it('stands as a pinned header over the calendar and as a scrim over the list', async () => {
       const fixture = await configure([]);
@@ -1598,25 +1593,22 @@ describe('ClientAppointments', () => {
       expect(bar(host)?.getAttribute('data-toolbar-background')).toBe('scrim');
     });
 
-    it('centres the view switch as the bar’s principal item, as tall as the bar’s buttons', async () => {
+    it('centres the view switch as the bar’s principal item at the regular bar rung', async () => {
       const host = await render(await configure([]));
 
       const toggle = bar(host)?.querySelector(
         '.ui-toolbar__principal > ui-segmented-control',
       );
-      const book = host.querySelector('[data-testid="appointments-book-cta"]');
       expect(toggle).not.toBeNull();
       // R4 revised: the bar gives its switch the rung of its buttons.
       expect(toggle?.getAttribute('data-control-size')).toBe('regular');
-      expect(toggle?.getAttribute('data-control-size')).toBe(
-        book?.getAttribute('data-control-size'),
-      );
     });
 
-    it('makes booking the bar’s primary action, which a top bar draws filled', async () => {
+    it('docks booking as the bottom action bar’s primary action', async () => {
       const host = await render(await configure([]));
 
       const book = host.querySelector('[data-testid="appointments-book-cta"]');
+      expect(book?.closest('ui-page-action-bar')).not.toBeNull();
       expect(book?.hasAttribute('data-primary-action')).toBe(true);
       expect(book?.getAttribute('data-button-style')).toBe('borderedProminent');
       expect(book?.getAttribute('href')).toBe('/book');

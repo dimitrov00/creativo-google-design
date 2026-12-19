@@ -23,30 +23,42 @@
       </p>
     </ui-sheet-headline>
 
-    <!-- WHOSE DAY (2026-12-14): the schedule's one filter holds the chair
-         and the states, so the toolbar keeps one control for both. One
-         barber or everyone, as the toolbar's menu offered. Each face wears
-         its colour in the calendar views, the key to the cards' rails. -->
-    @if (barbers().length > 1) {
+    <!-- BARBERS — Apple Calendar grouped list: each barber keeps their avatar
+         and calendar colour swatch, with multi-select circular checkmarks and
+         a section-level All / Clear toggle. -->
+    @if (concreteBarbers().length > 1) {
     <ui-stack uiSpacing="compact" data-testid="staff-scope-group">
-      <p uiText uiFont="footnote" uiForegroundStyle="secondary">
-        {{ t('staff.day.scopeLabel') }}
-      </p>
+      <div class="staff-filter-section__head">
+        <p uiText uiFont="footnote" uiForegroundStyle="secondary">
+          {{ t('staff.day.scopeLabel') }}@if (barberSummary(); as summary) { ·
+          {{ summary }}}
+        </p>
+        <button
+          type="button"
+          uiButton
+          uiButtonStyle="plain"
+          uiControlSize="small"
+          data-testid="staff-scope-all"
+          [attr.data-all-selected]="allBarbersSelected()"
+          (click)="toggleAllBarbers()"
+        >
+          {{ allBarbersLabel() }}
+        </button>
+      </div>
       <ui-list-group>
-        @for (barber of barbers(); track barber.id) {
+        @for (barber of concreteBarbers(); track barber.id) { @let selected =
+        isBarberSelected(barber.id);
         <button
           type="button"
           uiListRow
           uiSize="large"
+          role="checkbox"
           [uiInteractive]="true"
-          [attr.aria-pressed]="barber.id === scope()"
+          [attr.aria-checked]="selected"
           [attr.data-testid]="barber.testId"
-          (click)="scope.set(barber.id)"
+          (click)="toggleBarber(barber.id)"
         >
           <span uiLeading>
-            @if (barber.tone === null) {
-            <ui-avatar uiIcon="booking.anyBarber" />
-            } @else {
             <span class="staff-scope__face">
               <ui-avatar [uiSrc]="barber.avatarSrc" [uiName]="barber.label" />
               <span
@@ -55,49 +67,66 @@
                 aria-hidden="true"
               ></span>
             </span>
-            }
           </span>
-          {{ barber.label }} @if (barber.id === scope()) {
+          {{ barber.label }}
           <ui-icon
             uiTrailing
-            uiName="list.checkmark"
-            uiForegroundStyle="accent"
+            [uiName]="selected ? 'checklist.complete' : 'checklist.pending'"
+            [uiForegroundStyle]="selected ? 'accent' : 'tertiary'"
           />
-          }
         </button>
         }
       </ui-list-group>
     </ui-stack>
     }
 
-    <ui-stack uiSpacing="compact">
-      <p uiText uiFont="footnote" uiForegroundStyle="secondary">
-        {{ t('staff.day.filterStates') }}
-      </p>
+    <!-- VISIT STATUSES — matching grouped list with each state's calendar icon
+         and multi-select circular checkmark, plus a section-level All toggle. -->
+    <ui-stack uiSpacing="compact" data-testid="staff-status-group">
+      <div class="staff-filter-section__head">
+        <p uiText uiFont="footnote" uiForegroundStyle="secondary">
+          {{ t('staff.day.filterStates') }}@if (statusSummary(); as summary) { ·
+          {{ summary }}}
+        </p>
+        @if (!allStatusesSelected()) {
+        <button
+          type="button"
+          uiButton
+          uiButtonStyle="plain"
+          uiControlSize="small"
+          data-testid="staff-status-all"
+          (click)="selectAllStatuses()"
+        >
+          {{ t('staff.day.filterStatesAll') }}
+        </button>
+        }
+      </div>
       <ui-list-group>
-        @for (row of rows(); track row.bookingStatus) {
-        <ui-list-row uiSize="large">
+        @for (row of statusRows(); track row.bookingStatus) {
+        <button
+          type="button"
+          uiListRow
+          uiSize="large"
+          role="checkbox"
+          [uiInteractive]="true"
+          [attr.aria-checked]="row.shown"
+          [attr.data-testid]="'staff-status-' + row.bookingStatus"
+          (click)="toggleStatus(row.bookingStatus)"
+        >
           <span uiLeading><ui-icon [uiName]="row.glyph" /></span>
           {{ row.label }}
-          <button
-            uiSwitch
+          <ui-icon
             uiTrailing
-            [uiOn]="row.shown"
-            [attr.aria-label]="row.label"
-            [attr.data-testid]="'staff-status-' + row.bookingStatus"
-            (uiOnChange)="toggle(row.bookingStatus)"
-          ></button>
-        </ui-list-row>
+            [uiName]="row.shown ? 'checklist.complete' : 'checklist.pending'"
+            [uiForegroundStyle]="row.shown ? 'accent' : 'tertiary'"
+          />
+        </button>
         }
       </ui-list-group>
     </ui-stack>
 
-    <!-- THE TIME THAT IS NOT A VISIT, its own group: free time (off by
-         default — the run would be mostly holes) and blocked time. The
-         states and blocked time filter EVERY view; free time is a row of
-         the list alone — a grid draws it as the empty space between blocks
-         — so its row says where it works (owner, 2026-11-06), the settings
-         row's subtitle under the name. -->
+    <!-- SCHEDULE TIME — independent binary display switches: free time
+         (off by default; list view only) and blocked time (on by default). -->
     <ui-list-group>
       <ui-list-row uiSize="large" uiAlignment="leading">
         <span uiLeading><ui-icon uiName="booking.slot" /></span>
@@ -135,9 +164,8 @@
     </ui-list-group>
   </ui-stack>
 
-  <!-- RESET · APPLY (Zocdoc, Beli, Insight Timer): the quiet reset on the
-       leading side, greyed while nothing is hidden; the primary on the
-       thumb side, hugging its word. ✕ leaves the schedule as it was. -->
+  <!-- RESET · APPLY: Reset restores every section; Apply stays disabled only
+       while zero barbers are checked mid-selection. -->
   <ui-sheet-action-bar sheet-overlay [uiVisible]="true">
     <button
       type="button"
@@ -152,6 +180,7 @@
       type="button"
       uiButton
       uiPrimaryAction
+      [disabled]="!canApply()"
       data-testid="staff-status-apply"
       (click)="apply()"
     >

@@ -1,0 +1,138 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  resource,
+} from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import {
+  CUSTOMER_PORTS,
+  LOYALTY_ACCOUNT_READ_PORTS,
+  LOYALTY_CATALOG_READ_PORTS,
+} from '@creativo/infrastructure/port-tokens';
+import { Principal } from '@core/components';
+import type { BadgeProgress, BadgeSeries } from '@core/entities';
+import type { UserId } from '@core/primitives';
+import { AccountStateService } from '@creativo/features/client/account-state';
+import { LanguageService } from '@creativo/features/shared/shell';
+import { loadedLanguage } from '@creativo/infrastructure/i18n';
+import { UiButton } from '@creativo/ui/button';
+import { UiSkeleton } from '@creativo/ui/controls';
+import { UiLabel } from '@creativo/ui/icons';
+import { UiGrid, UiStack, UiToolbar } from '@creativo/ui/layout';
+import {
+  UiCard,
+  UiEmptyState,
+  UiMedal,
+  UiSectionHeader,
+  UiSheetHeadline,
+} from '@creativo/ui/patterns';
+import {
+  UiForegroundStyleDirective,
+  UiFrameDirective,
+  UiPaddingDirective,
+  UiTextDirective,
+} from '@creativo/ui/modifiers';
+import { clientAchievementsVm } from './client-achievements.presenter';
+import type { ClientAchievementsVm } from './client-achievements.vm';
+
+interface AchievementsSnapshot {
+  readonly series: readonly BadgeSeries[];
+  readonly progress: readonly BadgeProgress[];
+}
+
+/**
+ * `/account/achievements` — pushed client sub-page showing earned and
+ * in-progress achievement medals.
+ */
+@Component({
+  selector: 'lib-client-achievements',
+  imports: [
+    RouterLink,
+    TranslocoDirective,
+    UiButton,
+    UiCard,
+    UiEmptyState,
+    UiForegroundStyleDirective,
+    UiFrameDirective,
+    UiGrid,
+    UiLabel,
+    UiMedal,
+    UiPaddingDirective,
+    UiSectionHeader,
+    UiSheetHeadline,
+    UiSkeleton,
+    UiStack,
+    UiTextDirective,
+    UiToolbar,
+  ],
+  templateUrl: './client-achievements.html',
+  styleUrl: './client-achievements.css',
+  host: {
+    'data-testid': 'client-achievements-page',
+  },
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ClientAchievements {
+  private readonly accountState = inject(AccountStateService);
+  private readonly transloco = inject(TranslocoService);
+  private readonly language = inject(LanguageService);
+  private readonly customerReads = inject(CUSTOMER_PORTS, { optional: true });
+  private readonly loyaltyReads = inject(LOYALTY_ACCOUNT_READ_PORTS, {
+    optional: true,
+  });
+  private readonly catalogReads = inject(LOYALTY_CATALOG_READ_PORTS, {
+    optional: true,
+  });
+
+  private readonly loadedLang = toSignal(loadedLanguage(this.transloco), {
+    initialValue: null,
+  });
+
+  private readonly snapshot = resource<
+    AchievementsSnapshot | null,
+    UserId | undefined
+  >({
+    params: () => {
+      const principal = this.accountState.principal();
+      return Principal.isActive(principal) ? principal.userId : undefined;
+    },
+    loader: async ({ params }): Promise<AchievementsSnapshot> => {
+      const catalogRes =
+        (await this.catalogReads?.loadLoyaltyCatalog()) ?? null;
+      const series =
+        catalogRes !== null && catalogRes.ok ? catalogRes.value.series : [];
+      if (this.customerReads === null || this.loyaltyReads === null) {
+        return { series, progress: [] };
+      }
+      const customer = await this.customerReads.loadCustomerForUser(params);
+      if (!customer.ok || customer.value === null) {
+        return { series, progress: [] };
+      }
+      const progressRes = await this.loyaltyReads.listBadgeProgress(
+        customer.value.id,
+      );
+      const progress = progressRes.ok ? progressRes.value : [];
+      return { series, progress };
+    },
+  });
+
+  protected readonly loading = computed(
+    () => this.accountState.accountLoading() || this.snapshot.isLoading(),
+  );
+
+  protected readonly vm = computed<ClientAchievementsVm | null>(() => {
+    const lang = this.loadedLang();
+    if (lang === null || !this.snapshot.hasValue()) return null;
+    const snap = this.snapshot.value();
+    if (snap === null || snap.series.length === 0) return null;
+    return clientAchievementsVm({
+      series: snap.series,
+      progress: snap.progress,
+      lang: this.language.activeLang(),
+    });
+  });
+}

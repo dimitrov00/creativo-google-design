@@ -7311,7 +7311,8 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
   {
     name: 'ui-list-row',
     names: ['ui-list-row', 'uiListRow'],
-    selector: 'ui-list-row, a[uiListRow], button[uiListRow], li[uiListRow]',
+    selector:
+      'ui-list-row, a[uiListRow], button[uiListRow], label[uiListRow], li[uiListRow]',
     library: 'patterns',
     importFrom: '@creativo/ui/patterns',
     className: 'UiListRow',

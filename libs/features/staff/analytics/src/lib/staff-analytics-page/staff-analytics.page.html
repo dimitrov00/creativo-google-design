@@ -10,14 +10,13 @@
   data-testid="staff-analytics"
   [attr.data-load]="store.analyticsLoad()"
 >
-  @if (vm(); as vm) {
+  @if (vm(); as vm) { @if (!backIsTab()) {
   <div class="staff-analytics__bar">
     <a
       uiButton
       routerLink="/staff/schedule"
       uiButtonStyle="bordered"
       uiTint="neutral"
-      [class.staff-analytics__back--tab]="backIsTab()"
       data-testid="analytics-back"
     >
       <ui-label uiIcon="nav.back" uiLabelStyle="iconOnly"
@@ -25,6 +24,7 @@
       >
     </a>
   </div>
+  }
 
   <!-- The modules' heads are module headings, said once for all of them
        (≙ `.headerProminence(.increased)` on the stack). -->

@@ -39,6 +39,8 @@ export function menuRowsVm(input: MenuRowsInput): MenuRowsVm {
     account: offered([
       [!tab(AppTab.Visits), MENU_ROWS.bookings],
       [!tab(AppTab.Home), MENU_ROWS.rewards],
+      [true, MENU_ROWS.clientLoyalty],
+      [true, MENU_ROWS.clientAchievements],
       [true, MENU_ROWS.notifications],
     ]),
     manage: offered([

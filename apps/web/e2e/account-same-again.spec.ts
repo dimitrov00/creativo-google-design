@@ -55,7 +55,7 @@ test.describe('the client home — «Пак същото»', () => {
     );
   });
 
-  test('a visit booked ahead leads the home instead — one booking prompt, never two', async ({
+  test('a visit booked ahead leads the home while «Пак същото» stays available alongside it', async ({
     page,
   }) => {
     const run = attemptKey(test.info());
@@ -80,6 +80,6 @@ test.describe('the client home — «Пак същото»', () => {
       { timeout: 20_000 },
     );
     await expect(page.getByTestId('account-upcoming')).toBeVisible();
-    await expect(page.getByTestId('account-same-again')).toHaveCount(0);
+    await expect(page.getByTestId('account-same-again')).toBeVisible();
   });
 });

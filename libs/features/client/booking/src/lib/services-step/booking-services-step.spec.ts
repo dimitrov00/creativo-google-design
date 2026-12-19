@@ -452,7 +452,7 @@ describe('BookingServicesStep', () => {
 
     const menu = host(fixture).querySelector('ui-menu.booking-seat-menu');
     expect(menu).not.toBeNull();
-    expect(menu?.querySelector('ui-list-group, [data-interactive]')).toBeNull();
+    expect(menu?.querySelector('ui-list-group')).not.toBeNull();
     const items = [
       ...(menu?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []),
     ];
@@ -461,8 +461,8 @@ describe('BookingServicesStep', () => {
       'booking-seat-remove-guest-0',
     ]);
     expect(items.map((item) => item.dataset['menuItemStyle'])).toEqual([
-      'command',
-      'command',
+      'row',
+      'row',
     ]);
     expect(items.map((item) => item.dataset['role'])).toEqual([
       'default',
@@ -471,10 +471,9 @@ describe('BookingServicesStep', () => {
     // The glyphs take the small step, as the profile's photo menu writes
     // them: the menu gives a glyph no step of its own, so two command menus
     // in one app draw their glyphs alike only when both say it.
+    // List-row menu items use the list-row leading icon slot (`[uiLeading]`).
     for (const item of items) {
-      expect(item.querySelector('ui-icon')?.getAttribute('data-scale')).toBe(
-        'small',
-      );
+      expect(item.querySelector('ui-icon[uileading]')).not.toBeNull();
     }
   });
 

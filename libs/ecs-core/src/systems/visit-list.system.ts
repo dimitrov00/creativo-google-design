@@ -560,6 +560,27 @@ export const VisitListSystem = {
   },
 
   /**
+   * All visits still to come, ordered soonest first on their own shop's wall
+   * clock (id breaks ties). Uses the exact rule of {@link nextUpcoming}: a
+   * visit whose shop zone is unknown or that has already begun is omitted.
+   */
+  upcomingOrdered<T extends UpcomingVisit>(
+    items: readonly T[],
+    nowOf: (locationId: LocationId) => ShopNow | null,
+  ): readonly T[] {
+    const out: T[] = [];
+    for (let i = 0; i < items.length; i++) {
+      const item = items[i] as T;
+      const now = nowOf(item.locationId);
+      if (now === null || VisitListSystem.isHistory(item, now)) continue;
+      out.push(item);
+    }
+    return out.sort(
+      (a, b) => byStart(a, b) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
+    );
+  },
+
+  /**
    * How many visits are still to come — the menu badge's figure, by the
    * rule of {@link nextUpcoming} (not history on its own shop's clock; an
    * unknown zone skipped). One linear scan.

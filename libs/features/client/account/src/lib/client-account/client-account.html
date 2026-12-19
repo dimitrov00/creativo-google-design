@@ -13,12 +13,9 @@
     uiPaddingHorizontal="regular"
     class="account-main"
   >
-    <!-- On a phone this is the Home tab: no logo header, the tab's own word
-         for a title, and the menu's rows on the Profile tab. The tab root's
-         title is the one page head (ruling I65, as «Часове» and the inbox
-         draw theirs): the large title under the empty bar row, so switching
-         tabs never moves it. Each width shows its own heading; one font
-         cannot be two roles. -->
+    <!-- On a phone this is the Home tab: the shared site header carries the
+         Creativo logo inside its page bar (matching other pages that have it),
+         followed by the Home tab's large title. -->
     <h1 uiText uiFont="title" class="account-title--wide">
       {{ t('account.header.title') }}
     </h1>
@@ -37,21 +34,41 @@
     } @else {
     <ui-stack uiSpacing="comfortable">
       <ui-grid
-        [uiAdaptiveMinimum]="'9rem'"
+        [uiAdaptiveMinimum]="'12rem'"
         uiSpacing="regular"
         data-testid="account-tiles"
       >
         <a
           uiCard
+          uiTone="accent"
           uiPadding="comfortable"
           [uiInteractive]="true"
           routerLink="/book"
+          class="account-tile account-tile--primary"
           data-testid="account-tile-book"
         >
-          <p uiText uiFont="headline">{{ t('account.tiles.book.title') }}</p>
-          <p uiText uiFont="footnote" uiForegroundStyle="secondary">
-            {{ t('account.tiles.book.subtitle') }}
-          </p>
+          <div class="account-tile__row">
+            <span
+              class="account-tile__badge account-tile__badge--accent"
+              aria-hidden="true"
+            >
+              <ui-icon uiName="appointment.book" uiForegroundStyle="accent" />
+            </span>
+            <span class="account-tile__copy">
+              <span uiText uiFont="headline"
+                >{{ t('account.tiles.book.title') }}</span
+              >
+              <span uiText uiFont="footnote" uiForegroundStyle="secondary">
+                {{ t('account.tiles.book.subtitle') }}
+              </span>
+            </span>
+            <ui-icon
+              class="account-tile__chevron"
+              uiName="nav.disclosure"
+              uiForegroundStyle="tertiary"
+              aria-hidden="true"
+            />
+          </div>
         </a>
         <!-- Live since goal 6.4 — the tile sat disabled with a "coming
              soon" badge for weeks after the screen it names shipped, which
@@ -61,15 +78,28 @@
           uiPadding="comfortable"
           [uiInteractive]="true"
           routerLink="/account/appointments"
-          class="account-tile--tabbed"
+          class="account-tile account-tile--tabbed"
           data-testid="account-tile-appointments"
         >
-          <p uiText uiFont="headline">
-            {{ t('account.tiles.appointments.title') }}
-          </p>
-          <p uiText uiFont="footnote" uiForegroundStyle="secondary">
-            {{ t('account.tiles.appointments.subtitle') }}
-          </p>
+          <div class="account-tile__row">
+            <span class="account-tile__badge" aria-hidden="true">
+              <ui-icon uiName="tab.visits" uiForegroundStyle="secondary" />
+            </span>
+            <span class="account-tile__copy">
+              <span uiText uiFont="headline">
+                {{ t('account.tiles.appointments.title') }}
+              </span>
+              <span uiText uiFont="footnote" uiForegroundStyle="secondary">
+                {{ t('account.tiles.appointments.subtitle') }}
+              </span>
+            </span>
+            <ui-icon
+              class="account-tile__chevron"
+              uiName="nav.disclosure"
+              uiForegroundStyle="tertiary"
+              aria-hidden="true"
+            />
+          </div>
         </a>
         <!-- Was an inert "Settings — coming soon" placeholder; now the
              live personal-information screen it was standing in for. -->
@@ -78,76 +108,73 @@
           uiPadding="comfortable"
           [uiInteractive]="true"
           routerLink="/account/profile"
-          class="account-tile--tabbed"
+          class="account-tile account-tile--tabbed"
           data-testid="account-tile-profile"
         >
-          <p uiText uiFont="headline">{{ t('account.tiles.profile.title') }}</p>
-          <p uiText uiFont="footnote" uiForegroundStyle="secondary">
-            {{ t('account.tiles.profile.subtitle') }}
-          </p>
+          <div class="account-tile__row">
+            <span class="account-tile__badge" aria-hidden="true">
+              <ui-icon uiName="tab.profile" uiForegroundStyle="secondary" />
+            </span>
+            <span class="account-tile__copy">
+              <span uiText uiFont="headline"
+                >{{ t('account.tiles.profile.title') }}</span
+              >
+              <span uiText uiFont="footnote" uiForegroundStyle="secondary">
+                {{ t('account.tiles.profile.subtitle') }}
+              </span>
+            </span>
+            <ui-icon
+              class="account-tile__chevron"
+              uiName="nav.disclosure"
+              uiForegroundStyle="tertiary"
+              aria-hidden="true"
+            />
+          </div>
         </a>
       </ui-grid>
 
-      <!-- THE LEAD SLOT — one card, filled once (owner ruling Q6 of the
-           role-aware homes brief): the next visit, else «Пак същото», else
-           the honest empty state. Its state is the host's `data-lead`; the
-           next visit's own stays `data-upcoming`.
-
-           THE NEXT VISIT — the SHARED visit card (client-card revision 3
-           §3.10, R2-I), the one the staff glance draws too: «Предстоящ час»
-           as the card's own heading, the services and the barber's face
-           (Q6), the day and the hour on the visit's own calendar (the
-           shop's zone, never the device's), the status in the appointments
-           screen's words as a capsule that hugs its word. The whole card is
-           a button (`account-upcoming`, its capsule
-           `account-upcoming-status`): it opens the visit on «Моите часове».
-           Plain, like every card on this page (in light the same white
-           card as `elevated`; in dark it stays level with its neighbours). -->
+      <!-- UPCOMING VISITS CARD — one compact-padded grouped card: featured
+           closest visit with large 52px date tile, followed by up to 3
+           follow-up upcoming visits as grouped `<lib-visit-row>` rows, and a
+           muted plain-text «Виж всички» button at the foot. -->
       @if (upcomingCard(); as card) {
-      <lib-visit-card
-        headerProminence="increased"
-        tone="plain"
-        interactive
-        [vm]="card"
-        (open)="openUpcoming(card.id)"
-      />
-      } @else if (sameAgain(); as again) {
-      <!-- «ПАК СЪЩОТО» — nothing is next: the visit the person had last,
-           as the same card in its LAST slot, a card to READ (its sentence
-           names it). At its foot what booking it again changes, and the
-           way to book it: `/book?repeat=<id>`, the bag rebuilt from the
-           same answer the notes word (`SameAgainSystem`). -->
-      <lib-visit-card
-        headerProminence="increased"
-        tone="plain"
-        [vm]="again.card"
+      <ui-card
+        uiPadding="compact"
+        class="account-upcoming-card"
+        data-testid="account-upcoming-section"
       >
-        <ui-stack
-          visitCardFoot
-          class="account-same-again__foot"
-          uiSpacing="regular"
-        >
-          @for (note of again.notes; track $index) {
-          <p
-            uiText
-            uiFont="footnote"
-            uiForegroundStyle="secondary"
-            data-testid="account-same-again-note"
-          >
-            {{ note }}
-          </p>
-          }
-          <a
-            uiButton
-            routerLink="/book"
-            [queryParams]="{ repeat: again.card.id }"
-            data-testid="account-same-again-book"
-          >
-            {{ t('account.sameAgain.book') }}
-          </a>
+        <ui-stack uiSpacing="compact">
+          <lib-visit-card
+            headerProminence="increased"
+            tone="muted"
+            padding="regular"
+            interactive
+            [vm]="card"
+            [dateTile]="upcomingDateTile()"
+            (open)="openUpcoming(card.id)"
+          />
+          @if (moreUpcomingRows().length > 0) { @defer (on immediate) {
+          <lib-account-upcoming-more
+            [rows]="moreUpcomingRows()"
+            (openRow)="openUpcoming($event)"
+          />
+          } }
+          <div class="account-upcoming__foot">
+            <a
+              uiButton
+              uiButtonStyle="plain"
+              uiTint="neutral"
+              uiControlSize="small"
+              routerLink="/account/appointments"
+              class="account-upcoming__all"
+              data-testid="account-upcoming-all"
+            >
+              {{ t('account.upcoming.seeAll') }}
+            </a>
+          </div>
         </ui-stack>
-      </lib-visit-card>
-      } @else {
+      </ui-card>
+      } @else if (sameAgain() === null) {
       <!-- Before a card: loading, an error, or the honest empty. Loading
            is its own state, never the empty one: a client with a booking
            must not be told "no upcoming appointments" while the live query
@@ -197,7 +224,52 @@
         </ui-empty-state>
         } }
       </ui-card>
-      } @if (completion(); as progress) {
+      }
+
+      <!-- QUICK REPEAT («Пак същото») — always offered whenever the client has
+           a rebookable previous visit, jumping straight into `/book?repeat=<id>`
+           (which pre-fills the basket and lands on schedule selection). -->
+      @if (sameAgain(); as again) {
+      <lib-visit-card
+        headerProminence="increased"
+        tone="plain"
+        [vm]="again.card"
+      >
+        <ui-stack
+          visitCardFoot
+          class="account-same-again__foot"
+          uiSpacing="regular"
+        >
+          @for (note of again.notes; track $index) {
+          <p
+            uiText
+            uiFont="footnote"
+            uiForegroundStyle="secondary"
+            data-testid="account-same-again-note"
+          >
+            {{ note }}
+          </p>
+          }
+          <a
+            uiButton
+            routerLink="/book"
+            [queryParams]="{ repeat: again.card.id }"
+            data-testid="account-same-again-book"
+          >
+            {{ t('account.sameAgain.book') }}
+          </a>
+        </ui-stack>
+      </lib-visit-card>
+      }
+
+      <!-- RHYTHM / STREAK — tappable summary card with `<ui-streak-track>`,
+           opening the Client Loyalty view (`/account/loyalty`). -->
+      @if (rhythmVm(); as rhythm) { @defer (on immediate) {
+      <lib-account-rhythm-card
+        [rhythm]="rhythm"
+        [title]="t('account.rhythm.title')"
+      />
+      } } @if (completion(); as progress) {
       <ui-card
         uiPadding="comfortable"
         data-testid="account-completion"

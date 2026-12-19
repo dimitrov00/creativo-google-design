@@ -50,11 +50,15 @@
               #title
               uiTitle
               class="cr-hiring__title"
+              [attr.aria-label]="titleText() || null"
               [attr.data-motion]="motionReady() ? '' : null"
               [attr.data-revealed]="revealed() ? '' : null"
             >
               @for (word of words(); track $index) {
-              <span class="cr-hiring__word" [style.--word-i]="$index"
+              <span
+                class="cr-hiring__word"
+                aria-hidden="true"
+                [style.--word-i]="$index"
                 >{{ word }}</span
               >
               }

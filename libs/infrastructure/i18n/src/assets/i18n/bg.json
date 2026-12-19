@@ -658,9 +658,41 @@
     },
     "upcoming": {
       "title": "Предстоящ час",
+      "seeAll": "Виж всички",
       "empty": "Нямаш предстоящи часове.",
       "none": "Още нямаш записани часове.",
       "failed": "Предстоящият час не се зареди."
+    },
+    "rhythm": {
+      "title": "Твоят ритъм",
+      "unitOne": "посещение в ритъм",
+      "unitMany": "посещения в ритъм",
+      "best": "Рекорд: {{best}}",
+      "dueBy": "Следващ час до {{date}}",
+      "active": "Поддържаш редовния си ритъм.",
+      "frozen": "Ритъмът ти е на пауза.",
+      "broken": "Запази час за нов ритъм.",
+      "periodKept": "Посетено",
+      "periodProtected": "Защитено",
+      "periodMissed": "Пропуснато",
+      "periodOpen": "До {{date}}",
+      "openLabel": "Текущ"
+    },
+    "loyalty": {
+      "title": "Лоялност",
+      "points": "{{count}} т.",
+      "balanceLabel": "Налични точки",
+      "tierLabel": "Ниво",
+      "couponsTitle": "Активни купони",
+      "couponsEmpty": "В момента нямаш активни купони.",
+      "empty": "Картата за лоялност ще се появи след първото ти посещение."
+    },
+    "achievements": {
+      "title": "Постижения",
+      "earned": "Спечелени",
+      "inProgress": "В процес",
+      "progress": "{{done}} от {{total}}",
+      "empty": "Постиженията ти ще се отключват с посещенията ти."
     },
     "sameAgain": {
       "title": "Пак същото",
@@ -821,6 +853,8 @@
       "completeProfile": "Завърши профила си",
       "bookings": "Моите резервации",
       "rewards": "Моите награди",
+      "loyalty": "Лоялност",
+      "achievements": "Постижения",
       "notifications": "Известия",
       "openPositions": "Отворени позиции",
       "signOut": "Изход",
@@ -1559,6 +1593,11 @@
       "filterLabelOn": "Филтър: {{who}}, скрити посещения",
       "filterLede": "Чий график и кои посещения да се виждат.",
       "filterStates": "Посещения",
+      "filterStatesAll": "Всички посещения",
+      "filterActiveLabel": "Активни филтри",
+      "filterStatusesHiddenOne": "1 скрит статус",
+      "filterStatusesHiddenMany": "{{count}} скрити статуса",
+      "filterBlocksHidden": "Скрито блокирано време",
       "statusFilterReset": "Нулирай",
       "statusFilterApply": "Приложи",
       "statusFilterBlocks": "Блокирано време",

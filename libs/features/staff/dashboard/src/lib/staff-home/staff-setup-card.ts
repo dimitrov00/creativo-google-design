@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
   Injector,
   ViewEncapsulation,
@@ -175,6 +176,25 @@ export class StaffSetupCard {
   );
   /** The ✕ was pressed: the card folds away, then goes. */
   protected readonly leaving = signal(false);
+
+  constructor() {
+    if (typeof window !== 'undefined') {
+      const onStorage = (event: StorageEvent) => {
+        if (
+          event.storageArea !== localStorage ||
+          (event.key !== null && !event.key.startsWith(SNOOZED_KEY))
+        ) {
+          return;
+        }
+        this.leaving.set(false);
+        this.snoozedAtUtcMs.set(snoozedHere(this.session.userId()));
+      };
+      window.addEventListener('storage', onStorage);
+      inject(DestroyRef).onDestroy(() =>
+        window.removeEventListener('storage', onStorage),
+      );
+    }
+  }
 
   protected readonly card = computed<SetupCardVm | null>(() => {
     this.copyTable();

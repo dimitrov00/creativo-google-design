@@ -6,6 +6,7 @@ import { ROW_WAIT_MS } from './staff-day-save';
 import { StaffWeekStrip } from './week-strip';
 import { bindRouteInputs } from './route-inputs';
 import { AnalyticsEntry } from './analytics-entry';
+import { scheduleFilterSummaryVm } from './schedule-status-filter.presenter';
 import { StaffHome } from '../staff-home/staff-home';
 import { AccountMenuComponent } from '@creativo/features/shared/shell/account-menu';
 import { transitionOf } from './transition-of';
@@ -60,7 +61,6 @@ import {
 } from '@core/components';
 import {
   AppointmentLifecycleSystem,
-  BarberToneSystem,
   GridLayoutSystem,
   LocationScopeSystem,
   ScheduleFilterSystem,
@@ -188,7 +188,6 @@ import type { ClientCardCatalog } from '@creativo/features/staff/client-card';
 import { ArrivalVerb, ROW_VERB_WORD, type RowVerb } from '../row-verb';
 import {
   AgendaRow,
-  SCOPE_ALL,
   type AgendaGroupVm,
   type DayRowVm,
   type GapRowVm,
@@ -198,9 +197,12 @@ import {
 import { refusalSentence } from './staff-day-error.words';
 import { StaffBlockFailurePipe } from './staff-block-failure.pipe';
 import {
+  barberToneMapOf,
+  periodLabelsOf,
   scopeChoicesOf,
   scopeFaceOf,
   shopOptionsOf,
+  STAFF_VIEWS,
   staffChromeWordsOf,
   type StaffCatalogNames,
   viewChoicesOf,
@@ -226,7 +228,6 @@ import {
   staffDayWordsOf,
   whenWords,
 } from './staff-day.presenter';
-import { periodLabelsOf } from './staff-day-chrome.presenter';
 import { StaffSearchSheet } from '../staff-search-sheet/staff-search-sheet';
 import { StaffStatusFilterSheet } from '../staff-status-filter-sheet/staff-status-filter-sheet';
 import { ScheduleStatusFilter } from '../schedule-status-filter';
@@ -355,7 +356,6 @@ export class StaffDashboard {
   protected readonly CreateIntent = CreateIntent;
   protected readonly StaffView = StaffView;
   protected readonly DayPicker = DayPicker;
-  protected readonly SCOPE_ALL = SCOPE_ALL;
   protected readonly AgendaField = AgendaField;
   private readonly transloco = inject(TranslocoService);
   private readonly copyTable = toSignal(this.transloco.selectTranslation());
@@ -518,15 +518,7 @@ export class StaffDashboard {
     if (dayKey === this.store.todayKey()) this.nowAnchor.again();
   }
 
-  protected readonly views = [
-    { id: StaffView.Agenda, icon: 'calendar.viewAgenda' },
-    { id: StaffView.Day, icon: 'calendar.viewDay' },
-    { id: StaffView.ThreeDay, icon: 'calendar.viewThreeDay' },
-    { id: StaffView.Week, icon: 'calendar.viewWeek' },
-  ] as const satisfies readonly {
-    readonly id: StaffView;
-    readonly icon: UiIconName;
-  }[];
+  protected readonly views = STAFF_VIEWS;
 
   protected readonly currentViewIcon = computed(
     () =>
@@ -536,10 +528,17 @@ export class StaffDashboard {
 
   protected readonly openPicker = signal<DayPicker | null>(null);
 
-  protected readonly scopeLabel = computed(() => {
-    const scope = this.store.scope();
-    if (scope === null) return this.chromeWords().scopeAll;
-    return this.barberNameOf(scope);
+  protected readonly filterSummary = computed(() => {
+    this.copyTable();
+    return scheduleFilterSummaryVm({
+      selected: this.store.selectedBarbers(),
+      totalBarbers: this.scopeOptions().length,
+      allLabel: this.chromeWords().scopeAll,
+      nameOf: (id) => this.barberNameOf(id),
+      hiddenStatusCount: this.statusFilter.hidden().length,
+      blocksHidden: !this.statusFilter.blocksShown(),
+      translate: (key, params) => this.transloco.translate<string>(key, params),
+    });
   });
 
   protected readonly scopeAvatar = computed(() =>
@@ -550,13 +549,9 @@ export class StaffDashboard {
     () => this.store.view() !== StaffView.Agenda,
   );
 
-  protected readonly barberTones = computed<ReadonlyMap<string, number>>(() => {
-    const ids = this.team.teamBarberVms().map((vm) => vm.id);
-    const tones = BarberToneSystem.assignBarberTones(ids);
-    return new Map<string, number>(
-      ids.map((id, index) => [id, tones.at(index) ?? 0]),
-    );
-  });
+  protected readonly barberTones = computed(() =>
+    barberToneMapOf(this.team.teamBarberVms().map((vm) => vm.id)),
+  );
 
   protected toneOf(barberId: string): number {
     return this.barberTones().get(barberId) ?? 0;
@@ -1438,8 +1433,12 @@ export class StaffDashboard {
     scopeChoicesOf(this.scopeOptions(), this.chromeWords()),
   );
 
-  protected pickScope(id: string): void {
-    this.store.setScope(id === SCOPE_ALL ? null : BarberId.of(id));
+  protected pickBarbers(ids: readonly string[]): void {
+    this.store.setSelectedBarbers(ids.map((id) => BarberId.of(id)));
+  }
+  protected resetAllFilters(): void {
+    this.store.setSelectedBarbers([]);
+    this.statusFilter.showAll();
   }
 
   private copyOf(key: string): string | null {

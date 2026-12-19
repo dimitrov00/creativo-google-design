@@ -14,6 +14,8 @@ import {
   UiCard,
   type UiCardPadding,
   type UiCardTone,
+  UiDateTile,
+  type UiDateTileTone,
 } from '@creativo/ui/patterns';
 import {
   UiForegroundStyleDirective,
@@ -116,6 +118,7 @@ function hung(text: string): string {
     UiAvatar,
     UiBadge,
     UiCard,
+    UiDateTile,
     UiForegroundStyleDirective,
     UiInteractiveDirective,
     UiMediaCard,
@@ -145,6 +148,12 @@ export class VisitCard {
   readonly interactive = input(false, { transform: booleanAttribute });
   /** False leaves the services line out. */
   readonly showServices = input(true, { transform: booleanAttribute });
+  /** Optional featured 52px leading date tile (matching list rows beneath it). */
+  readonly dateTile = input<{
+    readonly caption: string;
+    readonly day: number;
+    readonly tone: UiDateTileTone;
+  } | null>(null);
   /** The card was tapped (`interactive` only): the host opens the visit. */
   readonly open = output<void>();
   /** A thumb was tapped: the photo's id. */

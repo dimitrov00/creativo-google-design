@@ -98,9 +98,15 @@ const ROUTES: Readonly<Record<string, Scan>> = {
   terms: { as: As.Public, visit: '/terms' },
   privacy: { as: As.Public, visit: '/privacy' },
   account: { as: As.Client, visit: '/account' },
+  'account/achievements': { as: As.Client, visit: '/account/achievements' },
   'account/appointments': { as: As.Client, visit: '/account/appointments' },
+  'account/loyalty': { as: As.Client, visit: '/account/loyalty' },
   'account/notifications': { as: As.Client, visit: '/account/notifications' },
   'account/profile': { as: As.Client, visit: '/account/profile' },
+  'account/profile/personal': {
+    as: As.Client,
+    visit: '/account/profile/personal',
+  },
   'staff/schedule': {
     as: As.Owner,
     visit: '/staff/schedule',
@@ -330,7 +336,7 @@ const OVERLAYS: readonly Overlay[] = [
   },
   {
     name: 'the profile edit sheet',
-    on: 'account/profile',
+    on: 'account/profile/personal',
     taps: ['profile-row-name'],
     opened: '#profile-edit-sheet',
   },

@@ -96,6 +96,7 @@ import {
   writeStoredView,
 } from './store/staff-day-geometry';
 import { createStaffDayPen } from './store/staff-day-pen';
+import * as BarberScope from './store/barber-scope';
 import { scheduleSpotlight } from './store/schedule-spotlight';
 import { createStaffDayRoster } from './store/staff-day-roster';
 import { createStaffDaySearch } from './store/staff-day-search';
@@ -409,7 +410,7 @@ export class StaffDayStore {
   private readonly _published = signal<{
     readonly day: LocalDate | null | undefined;
     readonly view: StaffView | null | undefined;
-    readonly barber: BarberId | null | undefined;
+    readonly barber: string | null | undefined;
   }>({ day: null, view: undefined, barber: null });
   readonly published = this._published.asReadonly();
 
@@ -471,22 +472,18 @@ export class StaffDayStore {
       }
     });
 
-    // A chair named in a link that the catalogue does not know — a barber
-    // who left, a hand-edited id — resolves to everyone once the catalogue
-    // has answered, rather than to a schedule of nobody.
     effect(() => {
-      const scope = this._scope();
+      const selected = this._selectedBarbers();
       const barbers = this.team.liveBarbers();
-      const leavers = this.leavers();
-      if (
-        scope !== null &&
-        this.team.teamKnown() &&
-        this.todayKey() !== null &&
-        barbers.length > 0 &&
-        !barbers.some((barber) => barber.id === scope) &&
-        !leavers.some((barber) => barber.id === scope)
-      ) {
-        untracked(() => this.setScope(null));
+      if (selected.length === 0 || !this.team.teamKnown()) return;
+      if (this.todayKey() === null || barbers.length === 0) return;
+      const known = BarberScope.pruneBarberScope(
+        selected,
+        barbers,
+        this.leavers(),
+      );
+      if (known.length !== selected.length) {
+        untracked(() => this.setSelectedBarbers(known));
       }
     });
 
@@ -574,7 +571,7 @@ export class StaffDayStore {
     patch: Partial<{
       readonly day: LocalDate | null;
       readonly view: StaffView | null;
-      readonly barber: BarberId | null;
+      readonly barber: string | null;
     }>,
   ): void {
     const current = untracked(this._published);
@@ -701,31 +698,35 @@ export class StaffDayStore {
     });
   }
 
-  /**
-   * Which barber the sheet is about. `null` is everyone.
-   */
-  private readonly _scope = signal<BarberId | null>(null);
-  readonly scope = this._scope.asReadonly();
-  /** The visit a notice opened the schedule on (`store/schedule-spotlight.ts`). */
+  private readonly _selectedBarbers = signal<readonly BarberId[]>([]);
+  readonly selectedBarbers = this._selectedBarbers.asReadonly();
+  readonly scope = computed<BarberId | null>(() => {
+    const ids = this._selectedBarbers();
+    return ids.length === 1 ? (ids[0] ?? null) : null;
+  });
   readonly spotlight = scheduleSpotlight(this._dayKey, this.view, this.scope);
 
-  setScope(barberId: BarberId | null): void {
-    this._scope.set(barberId);
-    this.publishQuery({ barber: barberId });
+  setSelectedBarbers(barberIds: readonly BarberId[]): void {
+    const next = BarberScope.normalizeBarberScope(
+      barberIds,
+      this.team.liveBarbers().map((b) => b.id),
+    );
+    this._selectedBarbers.set(next);
+    this.publishQuery({ barber: next.length === 0 ? null : next.join(',') });
   }
 
-  /**
-   * The URL's say on the chair — read ONCE, here at its edge
-   * (`BarberId.parse`, Law 7.4).
-   */
+  setScope(barberId: BarberId | null): void {
+    this.setSelectedBarbers(barberId === null ? [] : [barberId]);
+  }
+
   applyRouteBarber(requested: string | null | undefined): void {
-    const parsed = requested ? BarberId.parse(requested) : null;
-    const barber = parsed !== null && parsed.ok ? parsed.value : null;
-    if (parsed !== null && !parsed.ok) {
+    const { ids, hadInvalid } = BarberScope.parseRouteBarbers(requested);
+    if (hadInvalid && ids.length === 0) {
       this._published.update((stated) => ({ ...stated, barber: undefined }));
     }
-    if (barber !== this._scope()) this.setScope(barber);
-    else this.publishQuery({ barber });
+    if (!BarberScope.sameBarberScope(ids, this._selectedBarbers()))
+      this.setSelectedBarbers(ids);
+    else this.publishQuery({ barber: ids.length === 0 ? null : ids.join(',') });
   }
 
   /** How many days each view spans. */
@@ -799,12 +800,10 @@ export class StaffDayStore {
   private readonly scopedBarbers = computed<readonly Barber[]>(() => {
     const live = this.team.liveBarbers();
     const leavers = this.leavers();
-    const scope = this._scope();
-    if (scope !== null) {
-      const chair =
-        live.find((barber) => barber.id === scope) ??
-        leavers.find((barber) => barber.id === scope);
-      return chair === undefined ? NO_BARBERS : [chair];
+    const selected = this._selectedBarbers();
+    if (selected.length > 0) {
+      const picked = BarberScope.resolveScopedBarbers(selected, live, leavers);
+      return picked.length === 0 ? NO_BARBERS : picked;
     }
     const lingering = EmploymentSystem.lingeringOn(
       leavers,

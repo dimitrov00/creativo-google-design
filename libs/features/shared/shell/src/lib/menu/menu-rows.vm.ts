@@ -65,6 +65,18 @@ export const MENU_ROWS = {
     glyph: 'account.rewards',
     word: 'landing.menu.rewards',
   },
+  clientLoyalty: {
+    id: 'client-loyalty',
+    link: '/account/loyalty',
+    glyph: 'loyalty.program',
+    word: 'landing.menu.loyalty',
+  },
+  clientAchievements: {
+    id: 'client-achievements',
+    link: '/account/achievements',
+    glyph: 'loyalty.badge',
+    word: 'landing.menu.achievements',
+  },
   notifications: {
     id: 'notifications',
     link: '/account/notifications',
