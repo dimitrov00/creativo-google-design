@@ -3846,6 +3846,10 @@ describe('StaffVisitEditor', () => {
       expect(
         find(host, 'staff-visit-page')?.getAttribute('data-visit-page'),
       ).toBe('service');
+      // A large title, so straight under the bar («Large titles»).
+      expect(
+        find(host, 'staff-visit-page')?.hasAttribute('data-title-in-bar'),
+      ).toBe(false);
       expect(servedFor(host)).toBe('Иван');
       click(host, 'staff-visit-service-fade');
       click(host, 'staff-visit-service-apply');
@@ -5139,6 +5143,25 @@ describe('StaffVisitEditor', () => {
       // …so the shell shows the bar's title from rest: no large title will
       // ever scroll under it to bring the compact one in.
       expect(fixture.componentInstance.pageHasNoLargeTitle()).toBe(true);
+      // A page pads nothing above a large title: the title is its bar's
+      // second row («Large titles», docs/styling-conventions.md). A page
+      // the bar names from rest, as this one, keeps the regular room above
+      // its first thing (measured in the showcase frame: 9 from the bar's
+      // buttons to every page's title; the photo and the wallet 16 under
+      // the bar).
+      expect(
+        find(host, 'staff-visit-page')?.hasAttribute('data-title-in-bar'),
+      ).toBe(true);
+      const sheet = readFileSync(
+        resolve(__dirname, 'staff-visit-editor.css'),
+        'utf8',
+      );
+      expect(sheet).toMatch(
+        /\.staff-visit__page \{\s*padding-block-start: 0;\s*\}/,
+      );
+      expect(sheet).toMatch(
+        /\.staff-visit__page\[data-title-in-bar\] \{\s*padding-block-start: var\(--sys-space-regular\);\s*\}/,
+      );
       // The picture, full-bleed, in its own shape — nothing drawn over it.
       const hero = find(host, 'staff-visit-photo-page');
       expect(hero?.classList.contains('staff-visit__photo-hero')).toBe(true);

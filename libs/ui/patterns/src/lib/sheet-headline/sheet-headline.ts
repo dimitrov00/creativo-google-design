@@ -158,9 +158,9 @@ interface HeadlineRing {
  *   there, its frame fixed beforehand).
  * - THE PLATE (`[uiHeadlinePlate]`) stands on the ring box's bottom edge.
  * - THE RISE (`--ui-sheet-headline-rise`, the consumer's) lifts the head
- *   into the bar's row, between ‹ and ✕. The glance sets
- *   `calc(var(--modal-sheet-chrome-height) - var(--sys-space-comfortable))`;
- *   the medal's page sets none.
+ *   into the bar's row, between ‹ and ✕. The glance, its head straight
+ *   under the bar, sets the chrome less 40 (`comfortable` + `regular`), its
+ *   ring's top 35 under the grabber; the medal's page sets none.
  * - THE STAGE (`uiMediaStage`) gives the face a panel of its own: an
  *   accent wash the column wide, a white spotlight under the ring, the
  *   pass's two discs in its trailing part. A medal's page, not a person's.

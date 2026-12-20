@@ -306,7 +306,7 @@ describe('lib-client-card — Георги, every flag on, his next visit open',
         '--ui-sheet-headline-rise',
       ),
     ).toBe(
-      'calc( var(--modal-sheet-chrome-height) - var(--sys-space-comfortable) )',
+      'calc( var(--modal-sheet-chrome-height) - var(--sys-space-comfortable) - var(--sys-space-regular) )',
     );
     // The modules stand `loose` (32) apart, the head's own block `regular`.
     expect(cssRule('client-card/client-card.css', ':host').get('gap')).toBe(

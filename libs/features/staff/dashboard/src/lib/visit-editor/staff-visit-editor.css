@@ -52,6 +52,21 @@
   padding-block: var(--sys-space-regular) var(--sys-space-comfortable);
 }
 
+/* A PAGE'S LARGE TITLE IS ITS BAR'S SECOND ROW (2026-12-21, «Large
+   titles», docs/styling-conventions.md): the head stands straight under
+   the sheet's bar, whose own 8 under its buttons is the whole gap, and the
+   room is below it, at the page's gap. A page whose bar names it from rest
+   (`pageHasNoLargeTitle`: the wallet, the photo) has no title to stand
+   there; it keeps the regular room above its first thing, as the visit's
+   own ladder does. */
+.staff-visit__page {
+  padding-block-start: 0;
+}
+
+.staff-visit__page[data-title-in-bar] {
+  padding-block-start: var(--sys-space-regular);
+}
+
 /* A page's own container is the focus landing on push; it is not a control
    and must never draw a ring as if it were one. */
 .staff-visit__page:focus-visible {
