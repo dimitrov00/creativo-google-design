@@ -30,10 +30,7 @@ import type {
   ServicePhoto,
   ShopLocation,
 } from '@core/entities';
-import {
-  CatalogListingSystem,
-  StoredMediaSystem,
-} from '@core/systems';
+import { CatalogListingSystem, StoredMediaSystem } from '@core/systems';
 import { CATALOG_ART } from './catalog-art';
 import { type BarberVm, type ServiceVm } from './catalog.vm';
 import { barberToVm, serviceToVm } from './catalog.presenter';
