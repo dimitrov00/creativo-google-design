@@ -1,8 +1,9 @@
 /**
- * THE PHONE'S TABS (2026-12-14). Which tab a page belongs to is route data
- * (`data.tab`), so a child page such as the inbox keeps its section's tab
- * lit and the bar stays up. A route without it (booking, sign-in, the
- * marketing pages, the admin pages) has no tab bar.
+ * THE TABS (2026-12-14; at every width and on every signed-in page since
+ * 2026-12-21). Which tab a page belongs to is route data (`data.tab`), so a
+ * child page such as the inbox or an admin page keeps its section's tab lit
+ * and the bar stays up. A route without it (booking, sign-in, onboarding,
+ * the public pages) has no tab bar.
  */
 export const AppTab = {
   /** A client's: their account home. */

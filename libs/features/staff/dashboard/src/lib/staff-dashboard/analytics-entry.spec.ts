@@ -1,14 +1,9 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { AccessScope, BarberId, LocalDate, UserId } from '@core/primitives';
-import {
-  barberFixture,
-  localDate,
-  principalFixture,
-  unwrapOk,
-} from '@core/testing';
+import { barberFixture, localDate, principalFixture } from '@core/testing';
 import type { Barber } from '@core/entities';
 import {
   AccountStateService,
@@ -17,38 +12,7 @@ import {
 import { TeamCatalogService } from '@creativo/features/shared/catalog';
 import { AppTabs } from '@creativo/features/shared/shell';
 import { StaffDayStore } from '../staff-day.store';
-import { AnalyticsEntry, analyticsEntryQueryOf } from './analytics-entry';
-
-const DAY = unwrapOk(LocalDate.parse('2026-08-05'));
-const IVAN = BarberId.of('ivan');
-
-describe('analyticsEntryQueryOf', () => {
-  it('a reader of the shop’s viewing one chair opens that barber’s day', () => {
-    expect(analyticsEntryQueryOf(true, IVAN, DAY)).toEqual({
-      span: 'DAY',
-      from: DAY,
-      barber: IVAN,
-    });
-  });
-
-  it('a reader of the shop’s viewing every chair opens the shop (no barber)', () => {
-    expect(analyticsEntryQueryOf(true, null, DAY)).toEqual({
-      span: 'DAY',
-      from: DAY,
-    });
-  });
-
-  it('a reader of their own opens their own, whatever chair the book shows', () => {
-    expect(analyticsEntryQueryOf(false, IVAN, DAY)).toEqual({
-      span: 'DAY',
-      from: DAY,
-    });
-    expect(analyticsEntryQueryOf(false, null, DAY)).toEqual({
-      span: 'DAY',
-      from: DAY,
-    });
-  });
-});
+import { AnalyticsEntry } from './analytics-entry';
 
 /*
  * THE BADGE (owner ruling 2026-11-25, Q2): how many decisions «Анализи»
@@ -134,24 +98,7 @@ describe('AnalyticsEntry.pending', () => {
     expect(entry({ barbers: team, today: null }).pending()).toBe(0);
   });
 
-  it('stands on the bar for a reader, and never on a phone, where the tab stands in for it', () => {
-    const team = [ending('georgi', 3)];
-    expect(entry({ barbers: team }).shown()).toBe(true);
-    expect(entry({ barbers: team, reads: false }).shown()).toBe(false);
-    // A phone's window (the tab bar's own breakpoint, read by `AppTabs`).
-    vi.stubGlobal('matchMedia', () => ({
-      matches: true,
-      addEventListener: () => undefined,
-      removeEventListener: () => undefined,
-    }));
-    try {
-      expect(entry({ barbers: team }).shown()).toBe(false);
-    } finally {
-      vi.unstubAllGlobals();
-    }
-  });
-
-  it('puts the count on the phone’s «Анализи» tab, once it is an answer', () => {
+  it('puts the count on the «Анализи» tab, once it is an answer', () => {
     const team = [ending('georgi', 0), ending('martin', 3)];
     entry({ barbers: team });
     const tabs = TestBed.inject(AppTabs);

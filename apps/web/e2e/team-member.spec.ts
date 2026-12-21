@@ -1054,7 +1054,7 @@ test.describe('a team member’s page', () => {
       .toEqual([[Role.Client, Role.Barber], added]);
   });
 
-  test('a last day three days off is a reminder on the Team page and on top of «Анализи», counted on the schedule’s chart button, and «Удължи» lands in that barber’s working period', async ({
+  test('a last day three days off is a reminder on the Team page and on top of «Анализи», counted on the «Анализи» tab, and «Удължи» lands in that barber’s working period', async ({
     page,
   }) => {
     test.setTimeout(180_000);
@@ -1126,24 +1126,25 @@ test.describe('a team member’s page', () => {
     );
 
     // The schedule only COUNTS it (owner ruling 2026-11-25, Q2): a badge on
-    // the chart button, nothing above the day to push it down. Other specs
-    // share the emulator, so the count is at least this one.
+    // the «Анализи» tab (2026-12-21), nothing above the day to push it
+    // down. Other specs share the emulator, so the count is at least this
+    // one.
     await page.goto('/staff/schedule', { waitUntil: 'commit' });
-    const chart = page.getByTestId('staff-analytics-open');
-    await expect(chart.locator('.ui-badge[data-corner]')).toHaveText(
+    const tab = page.getByTestId('tab-analytics');
+    await expect(tab.locator('.ui-badge[data-corner]')).toHaveText(
       /^[1-9]\d*$/,
       {
         timeout: 60_000,
       },
     );
-    // Its name is its label's title, which carries the count.
-    await expect(chart).toHaveAccessibleName(/за решаване/);
+    // Its name carries the count in words.
+    await expect(tab).toHaveAccessibleName(/за решаване/);
     await expect(
       page.locator('ui-notice[data-testid^="schedule-reminder"]'),
     ).toHaveCount(0);
 
-    // «Анализи» opens with it on top, with the same way in.
-    await chart.click();
+    // «Анализи» opens with it on top, through the same tab.
+    await tab.click();
     await expect(page).toHaveURL(/\/staff\/analytics/, { timeout: 30_000 });
     const onAnalytics = page.getByTestId(`analytics-reminder-${added}`);
     await expect(onAnalytics).toContainText('Последният ден на Нов е', {

@@ -12,6 +12,8 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { SessionAccessSystem } from '@core/systems';
+import { HOME_PATH } from '@creativo/features/client/account-state';
 import { UiButton } from '@creativo/ui/button';
 import { UiAvatar } from '@creativo/ui/controls';
 import { UiIcon, UiLabel, UiLogo } from '@creativo/ui/icons';
@@ -30,9 +32,14 @@ import {
  * transparent, inset-floating while the hero is in view (art-directed 44px
  * gutters aligning with the hero card's own padding), then a solid toolbar
  * bar once scrolled past 80px. The wordmark rides white over the video (or
- * in dark theme) and black on the light solid bar. Right cluster is
- * auth-aware: signed-out shows the Login pill; the hamburger morphs to ✕
- * while the guest menu is open.
+ * in dark theme) and black on the light solid bar.
+ *
+ * It stands on the PUBLIC pages only (owner, 2026-12-21): a signed-in page
+ * draws no logo bar, and the tab bar is its way around. Its trailing
+ * cluster follows who is looking: a visitor gets the «Вход» pill and the ☰
+ * that opens the visitor's menu (morphing to ✕ while it is open); a
+ * signed-in person on a public page gets their face, which takes them back
+ * to their home and its tabs.
  *
  * `uiOverHero` gates that whole float/morph behavior — content pages with
  * no hero underneath (`/careers`, `/courses`, `/events`, …) pass `false`
@@ -70,28 +77,26 @@ export class SiteHeaderComponent {
    *  solid bar. */
   readonly uiOverHero = input(true);
 
-  /** Name + photo for the trigger's account circle — the SAME read model
-   *  the menu's identity portrait uses (Apple HIG profile-circle grammar:
-   *  photo when one exists, initials otherwise). */
+  /** Name + photo for the face (Apple HIG profile-circle grammar: photo
+   *  when one exists, initials otherwise). */
   protected readonly identity = inject(SessionIdentityService);
   protected readonly isAuthed = this.identity.isAuthed;
-  protected readonly isStaffMember = this.identity.isStaffMember;
-  /** The menu's «График» row — whoever works the book. */
-  protected readonly worksTheBook = this.identity.worksTheBook;
-  /** The menu's «Програми» row — whoever manages the programs. */
-  protected readonly managesCatalog = this.identity.managesCatalog;
-  /** The admin pair — the menu's «Лоялност» entry (client-card revision 3 §3.17). */
-  protected readonly isAdmin = this.identity.isAdmin;
-  /** The menu's «Поддръжка» row — the vendor's support account (OR-24). */
-  protected readonly runsReadAs = this.identity.runsReadAs;
-  /** The menu's «Анализи» row — whoever the `ANALYTICS` capability reaches. */
-  protected readonly readsAnalytics = this.identity.readsAnalytics;
-  /** The menu's «Екип» row — whoever the Team page opens for. */
-  protected readonly opensTeam = this.identity.opensTeam;
-  /** The menu's «Моят профил» row — a linked barber whose own page opens. */
-  protected readonly opensOwnProfile = this.identity.opensOwnProfile;
 
-  protected readonly menuOpen = signal(false);
+  /**
+   * Where the face leads: the person's home by role (owner rulings
+   * 2026-11-25) — the schedule, the programs or the account. The schedule
+   * opens on the person's own chair by itself.
+   */
+  protected readonly homePath = computed(
+    () => HOME_PATH[SessionAccessSystem.homeOf(this.identity.principal())],
+  );
+
+  private readonly menuRequested = signal(false);
+
+  /** The visitor's menu is open — never for a signed-in person, who has none. */
+  protected readonly menuOpen = computed(
+    () => this.menuRequested() && !this.isAuthed(),
+  );
   protected readonly isScrolled = signal(false);
   protected readonly yOffset = signal(0);
 
@@ -113,7 +118,7 @@ export class SiteHeaderComponent {
         this.yOffset.set(Math.max(0, window.scrollY));
         // Snapping back to the top closes the menu — it can only open
         // from the solid bar (v2 behavior).
-        if (window.scrollY <= 80) this.menuOpen.set(false);
+        if (window.scrollY <= 80) this.menuRequested.set(false);
       };
       window.addEventListener('scroll', onScroll, { passive: true });
       onScroll();
@@ -124,6 +129,10 @@ export class SiteHeaderComponent {
   }
 
   protected toggleMenu(): void {
-    this.menuOpen.update((open) => !open);
+    this.menuRequested.update((open) => !open);
+  }
+
+  protected closeMenu(): void {
+    this.menuRequested.set(false);
   }
 }

@@ -464,31 +464,16 @@ describe('ClientAppointments', () => {
     fixture.detectChanges();
   }
 
-  describe('the way back (the tab bar, 2026-12-14)', () => {
+  describe('the way back (the tab bar, at every width since 2026-12-21)', () => {
     const back = (host: HTMLElement) =>
       host.querySelector('[data-testid="appointments-back"]');
-    const onAPhone = () =>
-      vi.stubGlobal('matchMedia', (media: string) => ({
-        matches: media === '(max-width: 760px)',
-        addEventListener: vi.fn(),
-        removeEventListener: vi.fn(),
-      }));
 
-    afterEach(() => vi.unstubAllGlobals());
-
-    it('leads back to the account on a wider screen', async () => {
-      const host = await render(await configure([]));
-      expect(back(host)?.getAttribute('href')).toBe('/account');
-    });
-
-    it('has none on a client’s phone, where «Часове» is a tab', async () => {
-      onAPhone();
+    it('has none for a client, whose tab «Часове» is', async () => {
       const host = await render(await configure([]));
       expect(back(host)).toBeNull();
     });
 
-    it('leads back to the Profile tab on the phone of one who works the book, who opens it from there', async () => {
-      onAPhone();
+    it('leads back to the Profile tab for one who works the book, who opens it from there', async () => {
       const host = await render(
         await configure([], cancelled, [], [], { worksTheBook: true }),
       );
@@ -1454,7 +1439,7 @@ describe('ClientAppointments', () => {
   });
 
   /*
-   * On a phone the «Днес» bar stands on the tab bar's top edge
+   * The «Днес» bar stands on the tab bar's top edge
    * (`--cr-tab-bar-inset`), a compact breath above it as the schedule's ＋
    * is. The inset already holds the home indicator's strip, so the bar's
    * own floor (`max(compact, the safe area)`) must not count it again: that
@@ -1471,13 +1456,9 @@ describe('ClientAppointments', () => {
       .replace(/\s+/g, ' ')
       .replace(/\( /g, '(')
       .replace(/ \)/g, ')');
-    const phone = css.slice(css.indexOf('@media (max-width: 760px)'));
-    const at = phone.indexOf('.appointments__anchor {');
+    const at = css.indexOf('.appointments__anchor {');
     expect(at).toBeGreaterThan(-1);
-    const body = phone.slice(
-      phone.indexOf('{', at) + 1,
-      phone.indexOf('}', at),
-    );
+    const body = css.slice(css.indexOf('{', at) + 1, css.indexOf('}', at));
     const declared = new Map(
       body
         .split(';')

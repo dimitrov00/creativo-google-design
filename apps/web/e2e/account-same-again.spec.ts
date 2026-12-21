@@ -16,7 +16,7 @@ import { farVisitDay } from './support/suite-clock';
  * that asks when. The rebooking edge it stores is
  * `client-card-rebook.spec.ts`'s; the card's states are the page spec's.
  */
-test.describe('the client home — «Пак същото»', () => {
+test.describe('the client home — «Запази пак»', () => {
   test('one tap from the home to the booking flow with the last visit’s bag', async ({
     page,
   }) => {
@@ -38,9 +38,22 @@ test.describe('the client home — «Пак същото»', () => {
     await expect(home).toHaveAttribute('data-upcoming', 'empty');
 
     const card = page.getByTestId('account-same-again');
-    await expect(card).toContainText(/Пак същото|Same again/);
+    await expect(card).toContainText(/Запази пак|Book again/);
+    // The day said as the last visit, never a bare date (round 9).
+    await expect(page.getByTestId('account-same-again-when')).toContainText(
+      /Последно посещение|Last visit/,
+    );
     // The barber by name (Q6): the visit's own chair.
-    await expect(card).toContainText(/Иван|Ivan/);
+    await expect(page.getByTestId('account-same-again-who')).toContainText(
+      /Иван|Ivan/,
+    );
+    // Something else is the quiet row under the card, not a second
+    // primary button.
+    await expect(page.getByTestId('account-book-else')).toHaveAttribute(
+      'href',
+      '/book',
+    );
+    await expect(page.getByTestId('account-book')).toHaveCount(0);
 
     await page.getByTestId('account-same-again-book').click();
     await expect(page).toHaveURL(
@@ -55,7 +68,7 @@ test.describe('the client home — «Пак същото»', () => {
     );
   });
 
-  test('a visit booked ahead leads the home while «Пак същото» stays available alongside it', async ({
+  test('a visit booked ahead leads the home, and «Запази пак» copies it to line up the next', async ({
     page,
   }) => {
     const run = attemptKey(test.info());
@@ -81,5 +94,14 @@ test.describe('the client home — «Пак същото»', () => {
     );
     await expect(page.getByTestId('account-upcoming')).toBeVisible();
     await expect(page.getByTestId('account-same-again')).toBeVisible();
+    // The latest booking that stands is the one still ahead: the card says
+    // so, and books the same again after it.
+    await expect(page.getByTestId('account-same-again-when')).toContainText(
+      /Предстоящ час|Upcoming appointment/,
+    );
+    await expect(page.getByTestId('account-same-again-book')).toHaveAttribute(
+      'href',
+      `/book?repeat=e2e-same-again-ahead-${run}`,
+    );
   });
 });

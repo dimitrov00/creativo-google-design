@@ -161,6 +161,19 @@ describe('TabBar', () => {
     ]);
   });
 
+  it('calls the tab the current page whatever its query holds — the schedule on one chair', async () => {
+    const fixture = await render(
+      AppTab.Schedule,
+      '/staff/schedule?barber=ivan',
+      {
+        worksTheBook: true,
+      },
+    );
+    const schedule = tabsOf(fixture.nativeElement)[0];
+
+    expect(schedule?.getAttribute('aria-current')).toBe('page');
+  });
+
   it('keeps a child page’s section lit without calling it the current page', async () => {
     const fixture = await render(AppTab.Profile, '/account/notifications');
     const profile = tabsOf(fixture.nativeElement)[2];

@@ -37,9 +37,10 @@ const adminRhythmLeaveGuard: CanDeactivateFn<
   return isObservable(answer) ? firstValueFrom(answer) : answer;
 };
 
-// Route tree per blueprint §1.4 — 1:1 with v2. Feature libs are still
-// placeholder screens (Phase 6 lands real UI); this phase only wires the
-// guard/redirect shape v2 has today.
+// Route tree per blueprint §1.4. A signed-in page names its tab
+// (`data.tab`): the tab bar is its way out at every width, and a page that is
+// not a tab of its own — the inbox, every admin page — lights «Профил», where
+// it is reached from (owner, 2026-12-21).
 export const appRoutes: Route[] = [
   {
     path: '',
@@ -240,7 +241,7 @@ export const appRoutes: Route[] = [
       activeGuard,
       capabilityGuard(...RouteCapabilities.OwnProfile),
     ],
-    data: { self: true },
+    data: { self: true, tab: AppTab.Profile },
     loadComponent: () =>
       import('@creativo/features/admin/team/member').then(
         (m) => m.AdminTeamMember,
@@ -271,6 +272,7 @@ export const appRoutes: Route[] = [
     // content_manager's own tier plus the admin pair the rules fold in.
     path: 'admin/programs',
     canActivate: [activeGuard, rolesGuard(...Roles.CATALOG)],
+    data: { tab: AppTab.Profile },
     loadComponent: () =>
       import('@creativo/features/admin/programs').then((m) => m.AdminPrograms),
   },
@@ -280,6 +282,7 @@ export const appRoutes: Route[] = [
     // `isCatalogManager()`; `editCatalog` checks the stored account again.
     path: 'admin/services',
     canActivate: [activeGuard, rolesGuard(...Roles.CATALOG)],
+    data: { tab: AppTab.Profile },
     loadComponent: () =>
       import('@creativo/features/admin/services').then((m) => m.AdminServices),
   },
@@ -291,6 +294,7 @@ export const appRoutes: Route[] = [
     path: 'admin/team',
     title: 'Team · Creativo Admin',
     canActivate: [activeGuard, capabilityGuard(...RouteCapabilities.Team)],
+    data: { tab: AppTab.Profile },
     loadComponent: () =>
       import('@creativo/features/admin/team').then((m) => m.AdminTeam),
   },
@@ -301,6 +305,7 @@ export const appRoutes: Route[] = [
     path: 'admin/team/permissions',
     title: 'Permissions · Creativo Admin',
     canActivate: [activeGuard, rolesGuard(...Roles.ASSIGN)],
+    data: { tab: AppTab.Profile },
     loadComponent: () =>
       import('@creativo/features/admin/team/permissions').then(
         (m) => m.AdminPermissions,
@@ -312,6 +317,7 @@ export const appRoutes: Route[] = [
     path: 'admin/team/permissions/:level',
     title: 'Permissions · Creativo Admin',
     canActivate: [activeGuard, rolesGuard(...Roles.ASSIGN)],
+    data: { tab: AppTab.Profile },
     loadComponent: () =>
       import('@creativo/features/admin/team/permissions').then(
         (m) => m.AdminPermissionLevel,
@@ -325,6 +331,7 @@ export const appRoutes: Route[] = [
     path: 'admin/team/member/:barberId',
     title: 'Team · Creativo Admin',
     canActivate: [activeGuard, capabilityGuard(...RouteCapabilities.Team)],
+    data: { tab: AppTab.Profile },
     loadComponent: () =>
       import('@creativo/features/admin/team/member').then(
         (m) => m.AdminTeamMember,
@@ -339,6 +346,7 @@ export const appRoutes: Route[] = [
     path: 'admin/team/account/:userId',
     title: 'Team · Creativo Admin',
     canActivate: [activeGuard, capabilityGuard(...RouteCapabilities.Team)],
+    data: { tab: AppTab.Profile },
     loadComponent: () =>
       import('@creativo/features/admin/team/account').then(
         (m) => m.AdminTeamAccount,
@@ -363,6 +371,7 @@ export const appRoutes: Route[] = [
     title: 'Rhythm · Creativo Admin',
     canActivate: [activeGuard, rolesGuard(...Roles.ADMIN)],
     canDeactivate: [adminRhythmLeaveGuard],
+    data: { tab: AppTab.Profile },
     loadComponent: () =>
       import('@creativo/features/admin/loyalty').then((m) => m.AdminRhythm),
   },
@@ -373,6 +382,7 @@ export const appRoutes: Route[] = [
     // gate on. The callables judge the token again.
     path: 'support',
     canActivate: [activeGuard, rolesGuard(...Roles.SUPPORT)],
+    data: { tab: AppTab.Profile },
     loadComponent: () =>
       import('@creativo/features/admin/team/support').then(
         (m) => m.SupportPage,

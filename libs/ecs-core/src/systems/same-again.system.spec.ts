@@ -2,21 +2,26 @@ import { describe, expect, it } from 'vitest';
 import {
   AppointmentId,
   BarberId,
+  CustomerId,
   LocationId,
   ServiceId,
   ServiceVariantId,
+  UserId,
   UtcEpochMs,
 } from '@core/primitives';
 import {
   BookingLifecycle,
   CancellationReason,
   CancellationReasonSet,
+  RebookFor,
   SameAgainReach,
+  SameAgainWhen,
   SeatLabel,
   type Seat,
   SeatOccupant,
   SeatRebook,
   type ShopNow,
+  SubjectRelationship,
 } from '@core/components';
 import type { Appointment } from '@core/entities';
 import {
@@ -56,7 +61,7 @@ function visit(
     id: AppointmentId.of(id),
     utcEpochMs: at,
     // Within the pinned day while the start stays at or after midnight;
-    // the day before otherwise — what `wasHad` reads is the wall clock.
+    // the day before otherwise — what `whenOf` reads is the wall clock.
     localDate: start >= 0 ? FIXTURE_NOW.localDate : localDate('2026-09-20'),
     startMinutes: minute(start >= 0 ? start : 600),
     lifecycle,
@@ -75,52 +80,73 @@ const cancelled = (): BookingLifecycle =>
 /** Every shop on the fixture clock. */
 const everywhere = (): ShopNow | null => FIXTURE_NOW;
 
-describe('SameAgainSystem.wasHad', () => {
-  it('a completed visit was had, whatever its hour', () => {
-    expect(S.wasHad(visit('a', 30, completed), FIXTURE_NOW)).toBe(true);
-    const later = appointmentFixture({ lifecycle: completed });
-    expect(S.wasHad(later, FIXTURE_NOW)).toBe(true);
-  });
-
-  it('a confirmed visit was had once it began on its shop’s clock', () => {
-    expect(S.wasHad(visit('a', 1, confirmed), FIXTURE_NOW)).toBe(true);
-    // Its start minute is the shop's "now": begun.
-    expect(S.wasHad(visit('a', 0, confirmed), FIXTURE_NOW)).toBe(true);
-  });
-
-  it('a confirmed visit still to come was not', () => {
-    const later = appointmentFixture({ lifecycle: confirmed });
-    expect(S.wasHad(later, FIXTURE_NOW)).toBe(false);
-  });
-
-  it('pending, no-show and cancelled visits were not had', () => {
+describe('SameAgainSystem.stands', () => {
+  it('a completed, confirmed or pending booking stands, whatever its hour', () => {
     const pending = BookingLifecycle.pending(FIXTURE_NOW_UTC_MS);
+    expect(S.stands(visit('a', 30, completed))).toBe(true);
+    expect(S.stands(visit('a', 1, confirmed))).toBe(true);
+    expect(S.stands(appointmentFixture({ lifecycle: confirmed }))).toBe(true);
+    expect(S.stands(visit('a', 5, pending))).toBe(true);
+  });
+
+  it('a no-show and a cancelled visit do not', () => {
     const noShow = BookingLifecycle.noShow(FIXTURE_NOW_UTC_MS);
-    expect(S.wasHad(visit('a', 5, pending), FIXTURE_NOW)).toBe(false);
-    expect(S.wasHad(visit('a', 5, noShow), FIXTURE_NOW)).toBe(false);
-    expect(S.wasHad(visit('a', 5, cancelled()), FIXTURE_NOW)).toBe(false);
+    expect(S.stands(visit('a', 5, noShow))).toBe(false);
+    expect(S.stands(visit('a', 5, cancelled()))).toBe(false);
+  });
+});
+
+describe('SameAgainSystem.whenOf', () => {
+  it('completed is behind, whatever its hour', () => {
+    expect(S.whenOf(visit('a', 30, completed), FIXTURE_NOW)).toBe(
+      SameAgainWhen.Past,
+    );
+    const later = appointmentFixture({ lifecycle: completed });
+    expect(S.whenOf(later, FIXTURE_NOW)).toBe(SameAgainWhen.Past);
+  });
+
+  it('a confirmed visit is behind once it began on its shop’s clock, ahead before', () => {
+    expect(S.whenOf(visit('a', 1, confirmed), FIXTURE_NOW)).toBe(
+      SameAgainWhen.Past,
+    );
+    // Its start minute is the shop's "now": begun.
+    expect(S.whenOf(visit('a', 0, confirmed), FIXTURE_NOW)).toBe(
+      SameAgainWhen.Past,
+    );
+    const later = appointmentFixture({ lifecycle: confirmed });
+    expect(S.whenOf(later, FIXTURE_NOW)).toBe(SameAgainWhen.Upcoming);
   });
 });
 
 describe('SameAgainSystem.sourceOf', () => {
-  it('picks the newest visit the person had, in any input order', () => {
+  it('picks the latest booking that stands, in any input order', () => {
     const older = visit('older', 30, completed);
     const newer = visit('newer', 2, confirmed);
     expect(S.sourceOf([older, newer], everywhere)?.id).toBe('newer');
     expect(S.sourceOf([newer, older], everywhere)?.id).toBe('newer');
   });
 
-  it('skips a newer visit that did not happen, and one still to come', () => {
+  it('a visit still ahead counts — the client lines several up at once', () => {
     const had = visit('had', 30, completed);
-    const called = visit('called', 2, cancelled());
     const ahead = appointmentFixture({
       id: AppointmentId.of('ahead'),
       lifecycle: confirmed,
     });
-    expect(S.sourceOf([ahead, called, had], everywhere)?.id).toBe('had');
+    expect(S.sourceOf([had, ahead], everywhere)?.id).toBe('ahead');
   });
 
-  it('judges each visit on its own shop’s clock, and skips a shop with none', () => {
+  it('skips a newer visit that was called off or missed', () => {
+    const had = visit('had', 30, completed);
+    const called = visit('called', 2, cancelled());
+    const missed = visit(
+      'missed',
+      3,
+      BookingLifecycle.noShow(FIXTURE_NOW_UTC_MS),
+    );
+    expect(S.sourceOf([called, missed, had], everywhere)?.id).toBe('had');
+  });
+
+  it('skips a visit at a shop with no clock', () => {
     const elsewhere = visit('elsewhere', 2, completed, {
       locationId: OTHER_SHOP,
     });
@@ -136,7 +162,7 @@ describe('SameAgainSystem.sourceOf', () => {
     expect(S.sourceOf([b, a], everywhere)?.id).toBe('a');
   });
 
-  it('answers null when nothing was had', () => {
+  it('answers null when nothing stands', () => {
     expect(S.sourceOf([], everywhere)).toBeNull();
     expect(S.sourceOf([visit('c', 2, cancelled())], everywhere)).toBeNull();
   });
@@ -236,6 +262,129 @@ describe('SameAgainSystem.reachOf', () => {
   });
 });
 
+describe('SameAgainSystem.layoutOf', () => {
+  const ivan = barberFixture();
+  const petar = barberFixture({ id: PETAR });
+  // No listed performer: everyone's, so Петър keeps his seats too.
+  const cut = serviceFixture({ offerings: [] });
+  const beard = serviceFixture({ id: BEARD, offerings: [] });
+  const me = FIXTURE_IDS.client;
+  const guest = (n: number) => `Гост ${n}`;
+  const martin = SeatOccupant.anonymous(SeatLabel.of('Мартин'));
+  const companion = SeatOccupant.account(
+    UserId.of('u-companion'),
+    CustomerId.of('c-companion'),
+    SubjectRelationship.Companion,
+  );
+  const layoutOf = (seats: readonly Seat[], barbers = [ivan, petar]) =>
+    S.layoutOf(seats, S.reachOf(seats, barbers, [cut, beard]), me, guest);
+
+  it('one person, one barber: one group of the booker, the barber said once', () => {
+    expect(
+      layoutOf([seatFixture(), seatFixture({ serviceId: BEARD })]),
+    ).toEqual({
+      sameAgainParty: false,
+      sameAgainOneBarber: true,
+      sameAgainPeople: [
+        {
+          rebookFor: RebookFor.Booker,
+          personGroups: [{ groupBarberId: IVAN, groupSeatIndexes: [0, 1] }],
+        },
+      ],
+    });
+  });
+
+  it('one person, two barbers: a group per barber', () => {
+    const layout = layoutOf([
+      seatFixture(),
+      seatFixture({ serviceId: BEARD, barberId: PETAR }),
+    ]);
+    expect(layout.sameAgainParty).toBe(false);
+    expect(layout.sameAgainOneBarber).toBe(false);
+    expect(
+      layout.sameAgainPeople[0]?.personGroups.map((g) => g.groupBarberId),
+    ).toEqual([IVAN, PETAR]);
+  });
+
+  it('a party with one barber: a person each, the barber still said once', () => {
+    const layout = layoutOf([
+      seatFixture(),
+      seatFixture({ occupant: martin }),
+      seatFixture({ serviceId: BEARD }),
+    ]);
+    expect(layout).toEqual({
+      sameAgainParty: true,
+      sameAgainOneBarber: true,
+      sameAgainPeople: [
+        {
+          rebookFor: RebookFor.Booker,
+          personGroups: [{ groupBarberId: IVAN, groupSeatIndexes: [0, 2] }],
+        },
+        {
+          rebookFor: RebookFor.Guest,
+          rebookGuestLabel: 'Мартин',
+          personGroups: [{ groupBarberId: IVAN, groupSeatIndexes: [1] }],
+        },
+      ],
+    });
+  });
+
+  it('a party with two barbers: the barber said per group', () => {
+    const layout = layoutOf([
+      seatFixture(),
+      seatFixture({ occupant: martin, barberId: PETAR }),
+    ]);
+    expect(layout.sameAgainOneBarber).toBe(false);
+  });
+
+  it('someone the reader cannot name takes the first placeholder no stored guest holds', () => {
+    const taken = SeatOccupant.anonymous(SeatLabel.of('Гост 1'));
+    const layout = layoutOf([
+      seatFixture(),
+      seatFixture({ occupant: companion }),
+      seatFixture({ occupant: taken }),
+    ]);
+    expect(
+      layout.sameAgainPeople.map((person) =>
+        person.rebookFor === RebookFor.Guest ? person.rebookGuestLabel : 'me',
+      ),
+    ).toEqual(['me', 'Гост 2', 'Гост 1']);
+  });
+
+  it('a barber who left opens the group; a gone seat is left out', () => {
+    const layout = layoutOf(
+      [
+        seatFixture({ barberId: PETAR }),
+        seatFixture({ serviceId: ServiceId.of('svc-gone') }),
+      ],
+      [ivan],
+    );
+    expect(layout).toEqual({
+      sameAgainParty: false,
+      sameAgainOneBarber: true,
+      sameAgainPeople: [
+        {
+          rebookFor: RebookFor.Booker,
+          personGroups: [{ groupBarberId: null, groupSeatIndexes: [0] }],
+        },
+      ],
+    });
+  });
+
+  it('a seat of another account is not the reader’s own', () => {
+    const layout = S.layoutOf(
+      [seatFixture()],
+      S.reachOf([seatFixture()], [ivan], [cut]),
+      UserId.of('u-someone-else'),
+      guest,
+    );
+    expect(layout.sameAgainPeople[0]).toMatchObject({
+      rebookFor: RebookFor.Guest,
+      rebookGuestLabel: 'Гост 1',
+    });
+  });
+});
+
 describe('SameAgainSystem.rebookSeats', () => {
   const ivan = barberFixture();
   const cut = serviceFixture();
@@ -272,6 +421,14 @@ describe('SameAgainSystem purity', () => {
     );
     expect(S.reachOf(seats, barbers, services)).toEqual(
       S.reachOf(seats, barbers, services),
+    );
+    const reach = S.reachOf(seats, barbers, services);
+    const label = (n: number) => `Гост ${n}`;
+    expect(S.layoutOf(seats, reach, FIXTURE_IDS.client, label)).toEqual(
+      S.layoutOf(seats, reach, FIXTURE_IDS.client, label),
+    );
+    expect(visits.map((v) => S.whenOf(v, FIXTURE_NOW))).toEqual(
+      visits.map((v) => S.whenOf(v, FIXTURE_NOW)),
     );
     expect(S.rebookSeats(seats, barbers, services)).toEqual(
       S.rebookSeats(seats, barbers, services),

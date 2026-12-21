@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NgTemplateOutlet } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { Title } from '@angular/platform-browser';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import {
@@ -23,7 +24,6 @@ import type { Course, Position, ShopEvent } from '@core/entities';
 import { Locale, Tag } from '@core/primitives';
 import { ProgramsSystem } from '@core/systems';
 import { CONTACT_ICON } from '@creativo/features/shared/catalog';
-import { SiteHeaderComponent } from '@creativo/features/shared/shell';
 import { AUTH_DEPLOYMENT_PORTS } from '@creativo/infrastructure/port-tokens';
 import {
   DEFAULT_LOCALE,
@@ -54,6 +54,7 @@ import {
   UiPageActionBar,
   UiSectionHeader,
   UiSheetActionBar,
+  UiSheetHeader,
   UiSheetHeadline,
   UiSwipeAction,
   UiSwipeActions,
@@ -109,8 +110,7 @@ import {
  * (`LocationScopeSystem.isMultiShop`) — or when the edited program holds a
  * stored shop the list does not: that id stays, as an extra option worded
  * hidden («Център (скрит)») or deleted («Изтрит салон») from one read of
- * it, and is never dropped silently. A hidden picker leaves the stored
- * value as it was.
+ * it, never dropped silently; a hidden picker keeps the stored value.
  */
 @Component({
   selector: 'lib-admin-programs',
@@ -121,7 +121,7 @@ import {
     UiHeaderProminenceDirective,
     UiPhoneField,
     UiTextEditor,
-    SiteHeaderComponent,
+    RouterLink,
     TranslocoDirective,
     UiButton,
     UiCheckList,
@@ -145,6 +145,7 @@ import {
     UiSectionHeader,
     UiSegmentedControl,
     UiSheetActionBar,
+    UiSheetHeader,
     UiStack,
     UiSwipeAction,
     UiSwipeActions,

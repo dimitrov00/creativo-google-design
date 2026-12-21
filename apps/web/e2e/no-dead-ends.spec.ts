@@ -9,15 +9,16 @@ import { emulateInstalledApp } from './support/standalone';
 
 /**
  * NO PAGE IS A DEAD END (2026-11-24). The installed app has no browser
- * back, so every page must carry its own way out: a ROOT page (one a person
- * lands on) carries the account menu — the site header's, or the account
- * face on a page whose own toolbar fills the top (the schedule) — and a
+ * back, so every page must carry its own way out. Signed in, the tab bar is
+ * that way at every width (owner, 2026-12-21): a TAB page carries it alone
+ * (a client's account pages, and the schedule and «Анализи» for whoever
+ * works the book), and its Profile tab holds the menu, sign-out included; a
  * CHILD page carries an icon-only back to a fixed parent, never browser
- * history. On a phone the tab pages carry the tab bar instead (2026-12-14):
- * a client's account pages, and the schedule and «Анализи» for whoever
- * works the book. Its Profile tab holds what the menu does, sign-out
- * included. Each page here is opened COLD, as an installed app opens it: a
- * fresh navigation, nothing behind it to go back to.
+ * history — the shop's pages back to «Профил», where «Салонът» lists them.
+ * A PUBLIC page carries the logo bar: the visitor's ☰ menu, or a signed-in
+ * person's face, which leads home. Each page here is opened COLD, as an
+ * installed app opens it: a fresh navigation, nothing behind it to go back
+ * to.
  *
  * Before this spec: the schedule had no menu, `/admin/programs` had nothing,
  * the rhythm page's back went to `/admin`, which redirects to the rhythm page,
@@ -26,9 +27,9 @@ import { emulateInstalledApp } from './support/standalone';
 
 /** How a page lets a person leave it. */
 const Exit = {
-  /** The site header's menu, or the account face that opens the same menu. */
-  Menu: 'MENU',
-  /** A tab page: the tab bar on a phone; wider, the menu or a back. */
+  /** A public page's logo bar: the visitor's menu, or the face that leads home. */
+  Header: 'HEADER',
+  /** A tab page: the tab bar, at every width. */
   Tab: 'TAB',
   /** An icon-only back to a fixed parent. */
   Back: 'BACK',
@@ -48,18 +49,20 @@ type Exit = (typeof Exit)[keyof typeof Exit];
  * opens; `null` where the page needs a seeded record (a team member, an
  * account, the person's own barber record) — those three take the same
  * fixed back link as the team list, proven in their own specs — and on
- * `/support`, which only the sysadmin opens: its own test below.
+ * `/support`, which only the sysadmin opens: its own test below. The
+ * landing (`''`) and the program pages need a seeded shop: the header's own
+ * spec proves them.
  */
 const ROUTES: Readonly<Record<string, { exit: Exit; visit: string | null }>> = {
-  '': { exit: Exit.Menu, visit: null },
+  '': { exit: Exit.Header, visit: null },
   auth: { exit: Exit.Flow, visit: null },
   onboarding: { exit: Exit.Flow, visit: null },
   book: { exit: Exit.Flow, visit: null },
-  careers: { exit: Exit.Menu, visit: null },
-  courses: { exit: Exit.Menu, visit: null },
-  events: { exit: Exit.Menu, visit: null },
-  terms: { exit: Exit.Menu, visit: '/terms' },
-  privacy: { exit: Exit.Menu, visit: '/privacy' },
+  careers: { exit: Exit.Header, visit: null },
+  courses: { exit: Exit.Header, visit: null },
+  events: { exit: Exit.Header, visit: null },
+  terms: { exit: Exit.Header, visit: '/terms' },
+  privacy: { exit: Exit.Header, visit: '/privacy' },
   account: { exit: Exit.Tab, visit: '/account' },
   'account/achievements': {
     exit: Exit.Back,
@@ -85,8 +88,8 @@ const ROUTES: Readonly<Record<string, { exit: Exit; visit: string | null }>> = {
   'staff/profile': { exit: Exit.Back, visit: null },
   staff: { exit: Exit.Redirect, visit: null },
   admin: { exit: Exit.Redirect, visit: null },
-  'admin/programs': { exit: Exit.Menu, visit: '/admin/programs' },
-  'admin/services': { exit: Exit.Menu, visit: '/admin/services' },
+  'admin/programs': { exit: Exit.Back, visit: '/admin/programs' },
+  'admin/services': { exit: Exit.Back, visit: '/admin/services' },
   'admin/team': { exit: Exit.Back, visit: '/admin/team' },
   'admin/team/permissions': {
     exit: Exit.Back,
@@ -100,7 +103,7 @@ const ROUTES: Readonly<Record<string, { exit: Exit; visit: string | null }>> = {
   'admin/team/account/:userId': { exit: Exit.Back, visit: null },
   'admin/loyalty': { exit: Exit.Redirect, visit: null },
   'admin/loyalty/rhythm': { exit: Exit.Back, visit: '/admin/loyalty/rhythm' },
-  support: { exit: Exit.Menu, visit: null },
+  support: { exit: Exit.Back, visit: null },
   forbidden: { exit: Exit.Home, visit: null },
   '**': { exit: Exit.Home, visit: null },
 };
@@ -124,8 +127,6 @@ function visitsOf(exit: Exit): readonly string[] {
   );
 }
 
-const MENU_TRIGGER =
-  '[data-testid="nav-menu-trigger"]:visible, [data-testid="account-menu-trigger"]:visible';
 const BACK =
   'a:visible:has(ui-icon[data-name="nav.back"]), button:visible:has(ui-icon[data-name="nav.back"])';
 
@@ -145,16 +146,17 @@ test.describe('no page is a dead end', () => {
     expect([...declaredPaths()].sort()).toEqual(Object.keys(ROUTES).sort());
   });
 
-  test('a root page opens the account menu, which can sign out', async ({
+  test('a public page leads a signed-in person home through their face, and draws no menu', async ({
     page,
   }) => {
     await signInAsOwner(page);
-    for (const visit of visitsOf(Exit.Menu)) {
+    for (const visit of visitsOf(Exit.Header)) {
       await page.goto(visit);
-      const trigger = page.locator(MENU_TRIGGER).first();
-      await expect(trigger, visit).toBeVisible();
-      await trigger.click();
-      await expect(page.getByTestId('menu-sign-out'), visit).toBeVisible();
+      await expect(page.getByTestId('nav-menu-trigger'), visit).toHaveCount(0);
+      await page.getByTestId('site-home-face').click();
+      // The owner works the book: home is the schedule, with its tabs.
+      await expect(page, visit).toHaveURL(/\/staff\/schedule/);
+      await expect(page.getByTestId('tab-schedule'), visit).toBeVisible();
     }
   });
 
@@ -178,12 +180,14 @@ test.describe('no page is a dead end', () => {
   }) => {
     await signInAsOwner(page);
     await page.goto('/staff/schedule');
-    // The tab bar is the way out: no account face over it.
+    // The tab bar is the way out: no logo bar, no account face, and no
+    // chart button — «Анализи» is a tab.
     await expect(page.getByTestId('tab-schedule')).toHaveAttribute(
       'aria-current',
       'page',
     );
-    await expect(page.getByTestId('account-menu-trigger')).toBeHidden();
+    await expect(page.getByTestId('site-header')).toHaveCount(0);
+    await expect(page.getByTestId('staff-analytics-open')).toHaveCount(0);
 
     await page.getByTestId('tab-analytics').click();
     await expect(page).toHaveURL(/\/staff\/analytics/);
@@ -194,11 +198,21 @@ test.describe('no page is a dead end', () => {
     await page.getByTestId('tab-profile').click();
     await expect(page).toHaveURL(/\/account\/profile$/);
     // The menu's rows, less the tabs: no «Анализи» row, but booking, the
-    // person's own visits and their client home are all there.
+    // person's own visits and their client home are all there, and
+    // «Салонът» holds the shop's pages.
     await expect(page.getByTestId('profile-menu-staff-analytics')).toHaveCount(
       0,
     );
     await expect(page.getByTestId('profile-menu-book')).toBeVisible();
+    await expect(page.getByTestId('profile-menu-shop')).toBeVisible();
+    await page.getByTestId('profile-menu-admin-team').click();
+    await expect(page).toHaveURL(/\/admin\/team$/);
+    await expect(page.getByTestId('tab-profile')).toHaveAttribute(
+      'data-selected',
+      '',
+    );
+    await page.getByTestId('admin-team-back').click();
+    await expect(page).toHaveURL(/\/account\/profile$/);
     await page.getByTestId('profile-menu-rewards').click();
     await expect(page).toHaveURL(/\/account$/);
     await expect(page.getByTestId('tab-profile')).toHaveAttribute(
@@ -272,17 +286,27 @@ test.describe('no page is a dead end', () => {
     await page.goto('/account');
     // A client's tabs: nobody here works the book.
     await expect(page.getByTestId('tab-schedule')).toHaveCount(0);
+    // Начало holds the booking, as for any client.
+    await expect(page.getByTestId('account-title')).toBeVisible();
     await page.getByTestId('tab-profile').click();
+    await expect(page.getByTestId('profile-menu-book')).toHaveCount(0);
     await expect(page.getByTestId('profile-menu-admin-programs')).toBeVisible();
     await page.getByTestId('profile-menu-admin-programs').click();
     await expect(page).toHaveURL(/\/admin\/programs$/);
+    // Under «Профил», with the tab bar and a back to it.
+    await expect(page.getByTestId('tab-profile')).toHaveAttribute(
+      'data-selected',
+      '',
+    );
+    await page.getByTestId('admin-programs-back').click();
+    await expect(page).toHaveURL(/\/account\/profile$/);
 
     // The schedule's guard is the rules' `worksTheBook()`: not this person.
     await page.goto('/staff/schedule');
     await expect(page).toHaveURL(/\/forbidden$/);
   });
 
-  test('/support, the sysadmin’s own root page, opens the account menu', async ({
+  test('/support, the sysadmin’s page, sits under «Профил» and leads back there', async ({
     page,
   }) => {
     const uid = `e2e-no-dead-ends-support-${test.info().testId}`;
@@ -291,53 +315,53 @@ test.describe('no page is a dead end', () => {
     await signInAs(page, uid, [Role.Sysadmin]);
 
     await page.goto('/support');
-    const trigger = page.locator(MENU_TRIGGER).first();
-    await expect(trigger).toBeVisible();
-    await trigger.click();
-    await expect(page.getByTestId('menu-sign-out')).toBeVisible();
-    await expect(page.getByTestId('menu-support')).toBeVisible();
+    await expect(page.getByTestId('tab-bar')).toBeVisible();
+    await page.getByTestId('support-back').click();
+    await expect(page).toHaveURL(/\/account\/profile$/);
+    await expect(page.getByTestId('profile-menu-support')).toBeVisible();
+    await expect(page.getByTestId('profile-menu-sign-out')).toBeVisible();
   });
 
   test.describe('on a wider screen', () => {
     test.use({ viewport: { width: 1280, height: 800 } });
 
-    test('the tab pages keep the header’s menu or their back, and no tab bar', async ({
+    test('the tab bar stands on every signed-in page, and no logo bar does (2026-12-21)', async ({
       page,
     }) => {
       await signInAsOwner(page);
-      for (const visit of ['/account', '/account/profile']) {
+      for (const visit of [
+        '/account',
+        '/account/profile',
+        '/staff/schedule',
+        '/admin/programs',
+      ]) {
         await page.goto(visit);
-        const trigger = page.getByTestId('nav-menu-trigger');
-        await expect(trigger, visit).toBeVisible();
-        await expect(page.getByTestId('tab-bar'), visit).toBeHidden();
-        await trigger.click();
-        await expect(page.getByTestId('menu-sign-out'), visit).toBeVisible();
+        await expect(page.getByTestId('tab-bar'), visit).toBeVisible();
+        await expect(page.getByTestId('site-header'), visit).toHaveCount(0);
       }
 
+      // «Часове» is not this person's tab: its back leads to «Профил».
       await page.goto('/account/appointments');
-      await expect(page.getByTestId('tab-bar')).toBeHidden();
       await page.getByTestId('appointments-back').click();
-      await expect(page).toHaveURL(/\/account$/);
+      await expect(page).toHaveURL(/\/account\/profile$/);
     });
 
-    test('the schedule menu closes with its own ✕ and draws over the thumb bar', async ({
-      page,
-    }) => {
+    test('a page’s bottom bar stands over the tab bar', async ({ page }) => {
       await signInAsOwner(page);
-      await page.goto('/staff/schedule');
-      // The account face: on a phone the tab bar stands in for it.
-      await expect(page.getByTestId('tab-bar')).toBeHidden();
-      await page.getByTestId('account-menu-trigger').click();
-      const menu = page.getByTestId('site-menu');
-      await expect(menu).toBeVisible();
-      // In the top layer, so the schedule's own bars never paint over it.
-      expect(await menu.evaluate((el) => el.matches(':popover-open'))).toBe(
-        true,
-      );
-      await expect(page.getByTestId('menu-admin-programs')).toBeVisible();
-      await page.getByTestId('menu-close').click();
-      await expect(menu).toHaveCount(0);
-      await expect(page).toHaveURL(/\/staff\/schedule/);
+      for (const [visit, control] of [
+        ['/staff/schedule', 'staff-add-trigger'],
+        ['/admin/programs', 'admin-new'],
+      ] as const) {
+        await page.goto(visit);
+        const [dock, bar] = await Promise.all([
+          page.getByTestId(control).boundingBox(),
+          page.getByTestId('tab-bar').boundingBox(),
+        ]);
+        expect(dock, visit).not.toBeNull();
+        expect(bar, visit).not.toBeNull();
+        if (dock === null || bar === null) return;
+        expect(dock.y + dock.height, visit).toBeLessThanOrEqual(bar.y);
+      }
     });
   });
 

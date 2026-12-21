@@ -1,26 +1,48 @@
 <ng-container *transloco="let t">
-  <cr-site-header [uiOverHero]="false" />
   <main
     uiFrame
     [uiFrameMaxWidth]="'var(--sys-container-content)'"
     uiPaddingHorizontal="regular"
     class="support-page__main"
   >
-    <ui-stack uiSpacing="comfortable" uiAlignment="leading">
-      <h1 uiText uiFont="largeTitle">{{ t('admin.support.title') }}</h1>
-      <p uiText uiFont="body" uiForegroundStyle="secondary">
+    <!-- A page under «Профил» (owner, 2026-12-21): the tab bar is the way
+         around, and the bar's back leads to the Profile tab, where
+         «Салонът» lists this page. -->
+    <ui-sheet-header uiPage class="team-page__bar">
+      <a
+        uiLeading
+        uiButton
+        routerLink="/account/profile"
+        data-testid="support-back"
+      >
+        <ui-label uiIcon="nav.back">{{ t('admin.team.back') }}</ui-label>
+      </a>
+      <span uiTitle>{{ t('admin.support.title') }}</span>
+    </ui-sheet-header>
+
+    <ui-sheet-headline>
+      <h1
+        uiSheetLargeTitle
+        uiText
+        uiFont="largeTitle"
+        data-testid="support-title"
+      >
+        {{ t('admin.support.title') }}
+      </h1>
+      <p uiText uiFont="subheadline" uiForegroundStyle="secondary">
         {{ t('admin.support.lede') }}
       </p>
-      <button
-        type="button"
-        uiButton
-        uiControlSize="large"
-        data-testid="support-find"
-        (click)="openLookup()"
-      >
-        {{ t('admin.support.find') }}
-      </button>
-    </ui-stack>
+    </ui-sheet-headline>
+    <button
+      type="button"
+      uiButton
+      uiControlSize="large"
+      class="support-page__find"
+      data-testid="support-find"
+      (click)="openLookup()"
+    >
+      {{ t('admin.support.find') }}
+    </button>
   </main>
 
   @if (lookupOpen()) {

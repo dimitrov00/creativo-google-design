@@ -171,32 +171,30 @@
   scroll-margin-block-start: var(--sys-space-comfortable);
 }
 
-/* On a phone the tab bar floats over the page, for clients and staff. */
-@media (max-width: 760px) {
-  .appointments {
-    padding-block-end: var(--sys-space-comfortable);
-  }
+/* The tab bar floats over the page, for clients and staff, at every width. */
+.appointments {
+  padding-block-end: var(--sys-space-comfortable);
+}
 
-  /* The calendar fills the screen, so its last month stays clear of both the
-     bottom action bar and the floating tab bar. */
-  .appointments__calendar {
-    --ui-calendar-scroller-floor: calc(
-      var(--sys-space-spacious) + var(--control-size-large) +
-        var(--cr-tab-bar-inset, 0px)
-    );
-  }
+/* The calendar fills the screen, so its last month stays clear of both the
+   bottom action bar and the floating tab bar. */
+.appointments__calendar {
+  --ui-calendar-scroller-floor: calc(
+    var(--sys-space-spacious) + var(--control-size-large) +
+      var(--cr-tab-bar-inset, 0px)
+  );
+}
 
-  /* Anchors at the viewport floor (same as `.staff-bar` on `/staff/schedule`)
-     and lifts its controls a compact breath over the tab bar so the fade
-     merges seamlessly with the tab bar. */
-  .appointments__anchor {
-    inset-block-end: 0;
-    padding-block-end: calc(
-      var(--cr-tab-bar-inset, 0px) +
-        max(
-          var(--sys-space-compact),
-          env(safe-area-inset-bottom, 0px) - var(--cr-tab-bar-inset, 0px)
-        )
-    );
-  }
+/* Anchors at the viewport floor (same as `.staff-bar` on `/staff/schedule`)
+   and lifts its controls a compact breath over the tab bar so the fade
+   merges seamlessly with the tab bar. */
+.appointments__anchor {
+  inset-block-end: 0;
+  padding-block-end: calc(
+    var(--cr-tab-bar-inset, 0px) +
+      max(
+        var(--sys-space-compact),
+        env(safe-area-inset-bottom, 0px) - var(--cr-tab-bar-inset, 0px)
+      )
+  );
 }

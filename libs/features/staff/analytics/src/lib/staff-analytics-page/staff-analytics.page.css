@@ -16,7 +16,11 @@
   max-inline-size: var(--sys-container-content);
   min-block-size: 100dvh;
   margin-inline: auto;
-  padding-block-start: var(--sys-space-regular);
+  /* No bar above the title on the tab's own page: the top safe area and a
+     comfortable step, so no empty placeholder bar pushes the title down. */
+  padding-block-start: calc(
+    env(safe-area-inset-top) + var(--sys-space-comfortable)
+  );
 }
 
 .staff-analytics__bar {
@@ -157,14 +161,4 @@
   flex-direction: column;
   gap: 0.125rem;
   min-inline-size: 0;
-}
-
-/* On a phone tab root, clear the top safe area cleanly without an empty
-   placeholder bar pushing the title down. */
-@media (max-width: 760px) {
-  .staff-analytics {
-    padding-block-start: calc(
-      env(safe-area-inset-top) + var(--sys-space-comfortable)
-    );
-  }
 }

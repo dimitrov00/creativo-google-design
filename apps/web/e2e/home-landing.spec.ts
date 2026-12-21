@@ -48,7 +48,10 @@ test.describe('the installed app opens on each person’s home', () => {
         url.searchParams.get('barber') === DEV_CHAIR.barberId,
       { timeout: 30_000 },
     );
-    await expect(page.getByTestId('account-menu-trigger')).toBeVisible();
+    await expect(page.getByTestId('tab-schedule')).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
   });
 
   test('an owner with no chair, and the front desk: the schedule, every chair', async ({

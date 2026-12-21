@@ -223,7 +223,7 @@ export async function renderAnalyticsScreen<T>(
           linkedBarberId: signal(IVAN),
         },
       },
-      // Who is signed in, as the phone's tabs (`AppTabs`) read it.
+      // Who is signed in, as the tabs (`AppTabs`) read it.
       { provide: AccountStateService, useValue: { principal } },
       {
         // The owner's cells on the standard, asked with the session's roles.

@@ -49,7 +49,7 @@ SwiftUI-parity rulings). Exceptions belong in
   in `tokens.css`. Feature components are `lib-*`, except three folders that
   keep the apps' own `cr-` prefix: the older marketing pages
   (`libs/features/marketing/*`), the site shell
-  (`libs/features/shared/shell`: `cr-site-header`, `cr-account-menu`, …) and
+  (`libs/features/shared/shell`: `cr-site-header`, `cr-tab-bar`, …) and
   the shared catalogue (`libs/features/shared/catalog`: `cr-service-card`,
   …). `cr-root` and the showcase pages keep it too; the showcase scaffold is
   `sc-`. Feature and app section classes are unprefixed BEM blocks (`hero`,
@@ -353,14 +353,10 @@ comment.
     - The footer's external-link arrow (`site-footer.css`, `transform` on
       `-regular`) and the menu icon's bars (`icons.css`, `transform` on
       `-deliberate`): snappy.
-    - The header's monogram and the account menu's face each press as the
-      `ui-button` they are the face of, which draws none of its chrome and
-      keeps its press scale («Left out entirely» below holds it): the
-      monogram's `[uiSharedBackgroundVisibility]` is `hidden` while it shows
-      (`site-header.html`); the face's trigger writes
-      `uiSharedBackgroundVisibility="hidden"` (`account-menu.ts`). The face's
-      own class, `.cr-account-menu__face` (`account-menu.css`), only sets the
-      avatar's ground knob, `--ui-avatar-ground`, so the face is an opaque disc.
+    - The header's signed-in face presses as the `ui-button` it is the face
+      of, which draws none of its chrome and keeps its press scale («Left out
+      entirely» below holds it): it writes
+      `uiSharedBackgroundVisibility="hidden"` (`site-header.html`).
   - **The staff dashboard (`libs/features/staff/dashboard`):**
     - The week strip's disc carriage (`staff-dashboard.chrome.css`,
       `transform` on `-instant`): snappy.
@@ -647,25 +643,31 @@ var(--sys-color-ring)` at `--sys-focus-ring-offset`, ink and not a hue —
   app's `sys-base` rule); an inline link inside running copy is `uiLink`
   (secondary ink at rest, primary on hover and press). A DS-control anchor
   (`a[uiButton]`, `a[uiCard]`, `a[uiListRow]`) never takes link colour.
-- **Ways out.** Every route has a way out (owner, 2026-11-24). A root page
-  carries the account menu: the site header's, or `cr-account-menu`
-  (`@creativo/features/shared/shell/account-menu`) where the page's own
-  toolbar fills the top, its face first on the schedule's bottom bar. A
-  child page carries an icon-only back (`nav.back`) in the bar's leading
-  slot: a real `routerLink` to a fixed parent, never `history.back()`,
-  because an installed app has no browser back (sign-in and onboarding
-  already say so for their own bar: `docs/design-research/auth-flow-design.md`
-  § 7). `apps/web/e2e/no-dead-ends.spec.ts` holds every route to it.
-- **A phone has tabs** (owner, 2026-12-14,
-  [the tab bar](./architecture/decisions/2026-12-14-tab-bar.md)). At
-  ≤ 760 px the tab pages drop the site header for a floating bar: Home,
-  Visits, Profile for a client; Schedule, Analytics, Profile for whoever
-  works the book. Profile is the account menu, in its order and words
-  (`MENU_ROWS`), sign-out included, minus any row that opens a tab. A page
-  hides its back only where it is the person's own tab (`AppTabs.holds`).
-  Navigation only: an action is a button on the page. A route joins with
-  `data.tab`; its page keeps clear of the bar with
-  `var(--cr-tab-bar-inset, 0px)`.
+- **Ways out.** Every route has a way out (owner, 2026-11-24). A public
+  page carries the site header: the visitor's ☰ menu, or a signed-in
+  person's face, which leads to their home. A tab page carries the tab bar.
+  Any other page carries an icon-only back (`nav.back`) in the bar's
+  leading slot: a real `routerLink` to a fixed parent, never
+  `history.back()`, because an installed app has no browser back (sign-in
+  and onboarding already say so for their own bar:
+  `docs/design-research/auth-flow-design.md` § 7). The shop's pages go
+  back to Profile. `apps/web/e2e/no-dead-ends.spec.ts` holds every route to
+  it.
+- **Signed in, the tabs are the navigation** (owner, 2026-12-14 and
+  2026-12-21,
+  [the tab bar](./architecture/decisions/2026-12-14-tab-bar.md),
+  [signed-in navigation](./architecture/decisions/2026-12-21-signed-in-navigation.md)).
+  Every signed-in page drops the site header for a floating bar, at every
+  width: Home, Visits, Profile for a client (the content editor too);
+  Schedule, Analytics, Profile for whoever works the book. Each page leads
+  with its own large title. Profile lists «Моите», «Салонът» (only the
+  shop's pages the person's rights open) and «Сайтът», from `MENU_ROWS`,
+  with sign-out last, and never a row that opens one of the person's tabs.
+  A page hides its back only where it is the person's own tab
+  (`AppTabs.holds`). Navigation only: an action is a button on the page. A
+  route joins with `data.tab`. Its page keeps clear of the bar with
+  `var(--cr-tab-bar-inset, 0px)`, and a page's bottom bar stands on
+  `var(--cr-bar-floor)`.
 - **A new page opens at its top** (owner, 2026-12-15). Back and forward
   return to where the person was. A navigation that keeps the path (the
   schedule's day and filter, the analytics period, a booking step) leaves

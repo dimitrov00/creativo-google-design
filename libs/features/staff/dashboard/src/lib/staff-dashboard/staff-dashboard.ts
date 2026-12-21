@@ -8,7 +8,6 @@ import { bindRouteInputs } from './route-inputs';
 import { AnalyticsEntry } from './analytics-entry';
 import { scheduleFilterSummaryVm } from './schedule-status-filter.presenter';
 import { StaffHome } from '../staff-home/staff-home';
-import { AccountMenuComponent } from '@creativo/features/shared/shell/account-menu';
 import { transitionOf } from './transition-of';
 import {
   ChangeDetectionStrategy,
@@ -291,7 +290,6 @@ const MIDNIGHT = MinuteOfDay.ofProven(0);
 @Component({
   selector: 'lib-staff-dashboard',
   imports: [
-    AccountMenuComponent,
     NgTemplateOutlet,
     StaffHome,
     StaffBlockFailurePipe,

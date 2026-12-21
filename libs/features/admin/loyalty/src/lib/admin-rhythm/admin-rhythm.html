@@ -3,9 +3,9 @@
        the modules 32 apart, the dock floored by the column. The bar is the
        DS's collapsing title, as on the team pages (the bar draws its back
        chip and lands «Ритъм» when the large title scrolls under it). The
-       back leads to the schedule, as the team page's does: `/admin`
-       redirects HERE, so a back to /admin reopened this same page and left
-       the admin nowhere to go (2026-11-24). -->
+       back leads to «Профил», where «Салонът» lists this page (owner,
+       2026-12-21), as the team page's does: never to `/admin`, which
+       redirects HERE (2026-11-24). -->
   <main
     class="admin-rhythm"
     uiPaddingHorizontal="regular"
@@ -16,7 +16,7 @@
       <a
         uiLeading
         uiButton
-        routerLink="/staff/schedule"
+        routerLink="/account/profile"
         data-testid="admin-rhythm-back"
       >
         <ui-label uiIcon="nav.back">{{ t('admin.rhythm.back') }}</ui-label>
@@ -828,7 +828,10 @@
 
     <!-- MM · the dock: hugged, trailing; present only with a valid draft that differs. -->
     @if (store.canSave()) {
-    <ui-page-action-bar data-testid="admin-rhythm-dock">
+    <ui-page-action-bar
+      class="admin-rhythm__dock"
+      data-testid="admin-rhythm-dock"
+    >
       <button
         type="button"
         uiButton

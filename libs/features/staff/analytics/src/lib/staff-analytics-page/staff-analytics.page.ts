@@ -112,9 +112,13 @@ export class StaffAnalyticsPage {
   private readonly screen = injectAnalyticsScreen(this.store);
   private readonly appTabs = inject(AppTabs);
 
-  /** «Анализи» is the person's tab on a phone: a tab's page has no back. */
-  protected readonly backIsTab = computed(
-    () => this.appTabs.phone() && this.appTabs.holds(AppTab.Analytics),
+  /**
+   * «Анализи» is the person's tab: a tab's page has no back. Whoever reads
+   * the figures without working the book opens them from «Профил», and the
+   * back leads there.
+   */
+  protected readonly backIsTab = computed(() =>
+    this.appTabs.holds(AppTab.Analytics),
   );
 
   /**

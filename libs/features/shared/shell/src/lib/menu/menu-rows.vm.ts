@@ -1,6 +1,6 @@
 import type { UiIconName } from '@creativo/ui/icons';
 
-/** One destination the account menu and the phone's Profile tab both list. */
+/** One destination the visitor's menu or the Profile tab lists. */
 export type MenuRowVm = {
   /** Stable key — each surface prefixes it for the row's test id. */
   readonly id: string;
@@ -11,27 +11,31 @@ export type MenuRowVm = {
   readonly word: string;
 };
 
-/** The shared destinations, in the runs both surfaces draw them in. */
+/** The shared destinations, in the runs the surfaces draw them in. */
 export type MenuRowsVm = {
   /** A barber's own: «Анализи», «Моят профил». */
   readonly own: readonly MenuRowVm[];
-  /** «Избери час», the row each surface draws on its own. */
-  readonly book: MenuRowVm;
+  /**
+   * «Запази час», the row each surface draws on its own; `null` where
+   * «Начало» is a tab, whose page holds the booking action.
+   */
+  readonly book: MenuRowVm | null;
   /** The person's account: «Моите резервации», «Моите награди», «Известия». */
   readonly account: readonly MenuRowVm[];
   /** What one manages: «Екип», «Лоялност», «Програми», «Поддръжка». */
   readonly manage: readonly MenuRowVm[];
-  /** The landing's drawn sections — full-page anchors. */
+  /** The landing's drawn sections — full-page anchors; the visitor's menu only. */
   readonly anchors: readonly MenuRowVm[];
   /** The site's own pages. */
   readonly pages: readonly MenuRowVm[];
 };
 
 /**
- * THE TABLE OF DESTINATIONS. A page the menu should offer is added here
- * once, and both surfaces draw it, in one order and in one set of words
- * (owner, 2026-12-14: the Profile tab matches the menu). Only the schedule's
- * filled row, the finish-your-profile row and sign-out stay in the
+ * THE TABLE OF DESTINATIONS. A page to offer is added here once, in one
+ * order and one set of words. Signed in, the Profile tab is the menu
+ * (owner, 2026-12-21): «Моите», «Салонът», «Сайтът». Signed out, the
+ * visitor's ☰ menu draws the booking row, the locked account rows and the
+ * site. Only the finish-your-profile row and sign-out stay in the
  * templates; a row's count is the surface's, found by its `id`.
  */
 export const MENU_ROWS = {

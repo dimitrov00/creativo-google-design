@@ -8,7 +8,7 @@ import {
   StaffAccessService,
 } from '@creativo/features/client/account-state';
 import { AppTab } from './app-tab';
-import { AppTabs, PHONE_MEDIA } from './app-tabs.service';
+import { AppTabs } from './app-tabs.service';
 
 const CLIENT = principalFixture.client();
 const BARBER = principalFixture.staff(UserId.of('ivan'), [Role.Barber]);
@@ -34,8 +34,6 @@ function tabsFor(reach: { principal: Principal; readsAnalytics: boolean }) {
 }
 
 describe('AppTabs', () => {
-  afterEach(() => vi.unstubAllGlobals());
-
   it('follows the session: a role granted mid-session changes the bar', () => {
     const { tabs, principal } = tabsFor({
       principal: CLIENT,
@@ -60,22 +58,6 @@ describe('AppTabs', () => {
       AppTab.Profile,
     ]);
     expect(asked).toContainEqual(RouteCapabilities.Analytics);
-  });
-
-  it('knows a phone by the bar’s own breakpoint, and follows a rotation', () => {
-    let change: ((event: { matches: boolean }) => void) | undefined;
-    vi.stubGlobal('matchMedia', (media: string) => ({
-      matches: media === PHONE_MEDIA,
-      addEventListener: (_: string, listener: typeof change) => {
-        change = listener;
-      },
-      removeEventListener: vi.fn(),
-    }));
-    const { tabs } = tabsFor({ principal: CLIENT, readsAnalytics: false });
-    expect(tabs.phone()).toBe(true);
-
-    change?.({ matches: false });
-    expect(tabs.phone()).toBe(false);
   });
 
   it('holds the count «Анализи» opens with, as last reported', () => {

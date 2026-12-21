@@ -511,7 +511,7 @@ describe('appRoutes — /terms, /privacy and an address no route answers', () =>
 });
 
 describe('the tab bar', () => {
-  it('is on the account’s and the shop’s tab pages and their children, and on no other route', () => {
+  it('is on every signed-in page — the admin pages and one’s own page under «Профил» — and on no public or flow route', () => {
     const tabbed = appRoutes.flatMap((route) =>
       route.data?.['tab'] ? [[route.path, route.data['tab']]] : [],
     );
@@ -527,6 +527,16 @@ describe('the tab bar', () => {
       ['staff/schedule', AppTab.Schedule],
       ['staff/analytics', AppTab.Analytics],
       ['staff/analytics/:card', AppTab.Analytics],
+      ['staff/profile', AppTab.Profile],
+      ['admin/programs', AppTab.Profile],
+      ['admin/services', AppTab.Profile],
+      ['admin/team', AppTab.Profile],
+      ['admin/team/permissions', AppTab.Profile],
+      ['admin/team/permissions/:level', AppTab.Profile],
+      ['admin/team/member/:barberId', AppTab.Profile],
+      ['admin/team/account/:userId', AppTab.Profile],
+      ['admin/loyalty/rhythm', AppTab.Profile],
+      ['support', AppTab.Profile],
     ]);
   });
 });

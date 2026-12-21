@@ -2,8 +2,12 @@
   display: block;
 }
 
+/* The Profile tab, at every width (owner, 2026-12-21): no bar above the
+   preferences, so the page clears the top safe area and a spacious step,
+   and keeps sign-out clear of the floating tab bar. */
 .profile-hub {
-  padding-block: var(--landing-header-offset) var(--sys-space-spacious);
+  padding-block: calc(env(safe-area-inset-top) + var(--sys-space-spacious))
+    calc(var(--sys-space-spacious) + var(--cr-tab-bar-inset, 0px));
 }
 
 .profile-hub__identity {
@@ -20,15 +24,4 @@
   align-items: center;
   gap: var(--sys-space-micro);
   margin-block-start: var(--sys-space-micro);
-}
-
-@media (max-width: 760px) {
-  cr-site-header {
-    display: none;
-  }
-
-  .profile-hub {
-    padding-block: calc(env(safe-area-inset-top) + var(--sys-space-spacious))
-      calc(var(--sys-space-spacious) + var(--cr-tab-bar-inset, 0px));
-  }
 }

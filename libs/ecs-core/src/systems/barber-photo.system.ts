@@ -182,6 +182,36 @@ export const BarberPhotoSystem = {
       : Result.err(TeamError.photoInvalid());
   },
 
+  /**
+   * The face the avatar fields hold, through the edge guard
+   * (`MediaRef.parse`: a malformed stored ref never reaches Storage) —
+   * `ServiceCoverSystem.refOf`'s twin for `avatarMedia*`. `null` with no
+   * face, or one the guard refuses; half a focal point is none, as the
+   * stored ref always read.
+   */
+  avatarRefOf(barber: Barber): MediaRef | null {
+    if (
+      barber.avatarMediaId === null ||
+      barber.avatarMediaPath === null ||
+      barber.avatarMediaWidth === null ||
+      barber.avatarMediaHeight === null
+    ) {
+      return null;
+    }
+    const focused =
+      barber.avatarMediaFocalX !== null && barber.avatarMediaFocalY !== null;
+    const ref = MediaRef.parse({
+      mediaId: barber.avatarMediaId,
+      mediaPath: barber.avatarMediaPath,
+      mediaWidth: barber.avatarMediaWidth,
+      mediaHeight: barber.avatarMediaHeight,
+      mediaBlurhash: barber.avatarMediaBlurhash,
+      mediaFocalX: focused ? barber.avatarMediaFocalX : null,
+      mediaFocalY: focused ? barber.avatarMediaFocalY : null,
+    });
+    return ref.ok ? ref.value : null;
+  },
+
   /** The record already holds this photo: the act landed before, and is being replayed. */
   isHeld(barber: Barber, media: MediaRef): boolean {
     return barber.avatarMediaPath === media.mediaPath;

@@ -1,0 +1,103 @@
+:host {
+  display: block;
+}
+
+/* The pictures' column, the gutter beside it and the barber's face,
+   shared by every service line and the barber line. */
+.account-same-again__people,
+.account-same-again__barber {
+  --account-same-again-media: var(--control-size-regular);
+  --account-same-again-gutter: calc(var(--sys-space-unit) * 3);
+  --account-same-again-face: calc(var(--sys-space-unit) * 6);
+}
+
+/* The placeholder the catalogue's cards draw for a service with no cover:
+   the quiet glyph on a neutral ground, the tile's own size. */
+.account-same-again__fallback {
+  --ui-icon-size: 1.5rem;
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  block-size: 100%;
+  background: color-mix(
+    in srgb,
+    var(--sys-color-foreground) 8%,
+    var(--sys-color-background)
+  );
+}
+
+/* The people: a plain list, a person each, set apart a gutter. */
+.account-same-again__people {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sys-space-regular);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* One person: whom for, the service lines, the barber line. */
+.account-same-again__person {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--sys-space-compact);
+}
+
+/* A service line: its picture, then its words, centred on each other. */
+.account-same-again__service {
+  display: flex;
+  align-items: center;
+  gap: var(--account-same-again-gutter);
+}
+
+/* A thing's tile, not a face: the regular rung, the catalogue row's
+   radius (services are things, so no capsule). */
+.account-same-again__thumb {
+  inline-size: var(--account-same-again-media);
+  flex: none;
+}
+
+/*
+ * The name and the variant chosen in it, side by side; the variant wraps
+ * under the name when both do not fit, never clipping either.
+ */
+.account-same-again__name {
+  flex: 1;
+  min-inline-size: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sys-space-tight) var(--sys-space-compact);
+  overflow-wrap: anywhere;
+}
+
+/* The barber: a label (≙ SwiftUI's `Label`) — the small face centred
+   under the pictures, «с Иван» a compact step after it (8, the icon-to-
+   title spacing of a `Label` or a default `HStack`). */
+.account-same-again__barber {
+  display: flex;
+  align-items: center;
+  gap: var(--sys-space-compact);
+  min-inline-size: 0;
+  padding-inline-start: calc(
+    (var(--account-same-again-media) - var(--account-same-again-face)) / 2
+  );
+}
+
+/* A mark beside the words, not a portrait: 24 on the unit grid, through
+   the avatar's documented fit knob; the monogram keeps the small rung's
+   type (the appointments month's face, the same size). */
+.account-same-again__face {
+  --ui-avatar-fit: var(--account-same-again-face);
+  flex: none;
+}
+
+.account-same-again__note {
+  margin: 0;
+}
+
+/* Each change its own sentence, a breath apart. */
+.account-same-again__note + .account-same-again__note {
+  margin-block-start: var(--sys-space-tight);
+}

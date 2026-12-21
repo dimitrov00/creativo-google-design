@@ -58,10 +58,7 @@ describe('the app’s tab bar inset', () => {
     const host = sheet(
       'libs/features/shared/shell/src/lib/tab-bar/tab-bar.css',
     );
-    const floor = declared(
-      host.slice(host.indexOf('@media (max-width: 760px)')),
-      'inset-block-end',
-    );
+    const floor = declared(rule(host, ':host'), 'inset-block-end');
 
     const app = sheet('apps/web/src/styles.css');
     const tabs = app.slice(app.indexOf(':root:has(cr-tab-bar) {'));

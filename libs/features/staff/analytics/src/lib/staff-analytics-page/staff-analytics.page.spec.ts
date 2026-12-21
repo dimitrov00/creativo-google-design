@@ -46,11 +46,12 @@ describe('StaffAnalyticsPage — the shop’s clock did not load', () => {
     const { host, fixture, sent, zoneRetries } = await render({
       zoneFailed: true,
     });
-    // The page keeps its name and its way back: only the figures failed.
+    // The page keeps its name, and the tab bar is its way out: «Анализи»
+    // is this person's tab, so it draws no back of its own.
     expect(byTestId(host, 'analytics-title')?.textContent?.trim()).toBe(
       'Анализи',
     );
-    expect(byTestId(host, 'analytics-back')).not.toBeNull();
+    expect(byTestId(host, 'analytics-back')).toBeNull();
     const notice = byTestId(host, 'analytics-zone-failed');
     expect(notice?.textContent).toContain('Анализите не се заредиха.');
     // No "today", so no period, no figures asked for and no skeleton held.

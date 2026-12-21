@@ -2,15 +2,23 @@
   display: block;
 }
 
-/* A COLUMN floored by the dock: the fixed site header's clearance on top,
-   as `/account` keeps it, and the page's bottom bar sticking to the
-   viewport's floor (the bar needs a column parent to do so). */
+/* A COLUMN floored by the dock: the collapsing bar on top, and the page's
+   bottom bar sticking to the viewport's floor (the bar needs a column
+   parent to do so). The bar and the large title it lands share the
+   headline's timeline: the page holds both (ui-sheet-header, ON A PAGE). */
 .lib-admin-services__main {
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
   min-block-size: 100dvh;
-  padding-block-start: var(--landing-header-offset);
+  padding-block-start: var(--sys-space-regular);
+  timeline-scope: --ui-sheet-headline;
+}
+
+/* The dock stands a compact breath over the tab bar (the app's shared
+   floor, `--cr-bar-floor`), as the schedule's bar does. */
+.lib-admin-services__dock {
+  padding-block-end: var(--cr-bar-floor);
 }
 
 /* One clear screen step under the last row, so the dock's scrim never

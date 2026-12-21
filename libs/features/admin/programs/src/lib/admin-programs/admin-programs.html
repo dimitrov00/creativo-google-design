@@ -1,14 +1,25 @@
 <ng-container *transloco="let t">
-  <!-- THE shared site header (one navigation component app-wide, owner
-       ruling 2026-07-27), as on every signed-in content page: this is the
-       content manager's own page, and without it the page had no way out —
-       no menu, no back, no sign-out (2026-11-24). -->
-  <cr-site-header [uiOverHero]="false" />
   <main
     uiFrame
     [uiFrameMaxWidth]="'var(--sys-container-content)'"
     class="lib-admin-programs__main"
   >
+    <!-- A page under «Профил» (owner, 2026-12-21): the tab bar is the way
+         around, and the bar's back leads to the Profile tab, where
+         «Салонът» lists this page — the content manager's home included.
+         The bar is the DS's collapsing title; the back chip is icon-only. -->
+    <ui-sheet-header uiPage>
+      <a
+        uiLeading
+        uiButton
+        routerLink="/account/profile"
+        data-testid="admin-programs-back"
+      >
+        <ui-label uiIcon="nav.back">{{ t('landing.nav.back') }}</ui-label>
+      </a>
+      <span uiTitle>{{ t('admin.programs.title') }}</span>
+    </ui-sheet-header>
+
     <!-- The gutter is the content's, not the page's: the dock below brings
          its own, and the two must not add up. -->
     <ui-stack
@@ -16,10 +27,19 @@
       uiPaddingHorizontal="regular"
       class="lib-admin-programs__content"
     >
-      <ui-section-header uiAlignment="leading">
-        <h1 uiTitle>{{ t('admin.programs.title') }}</h1>
-        <p uiLede>{{ t('admin.programs.lede') }}</p>
-      </ui-section-header>
+      <ui-sheet-headline>
+        <h1
+          uiSheetLargeTitle
+          uiText
+          uiFont="largeTitle"
+          data-testid="admin-programs-title"
+        >
+          {{ t('admin.programs.title') }}
+        </h1>
+        <p uiText uiFont="subheadline" uiForegroundStyle="secondary">
+          {{ t('admin.programs.lede') }}
+        </p>
+      </ui-sheet-headline>
 
       <!-- A VIEW TOGGLE (decided 2026-11-26): three views of one screen,
            one shown at a time — Picker(.segmented), a radiogroup with one
@@ -737,7 +757,10 @@
          stood (Edit turns into Done in place) and ＋ keeps its place.
          The controls are the schedule bar's: the large rung, medium
          glyphs. -->
-    <ui-page-action-bar data-testid="admin-programs-dock">
+    <ui-page-action-bar
+      class="lib-admin-programs__dock"
+      data-testid="admin-programs-dock"
+    >
       @if (arranging()) {
       <button
         type="button"

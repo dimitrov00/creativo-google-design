@@ -5,18 +5,29 @@ import {
   type LocalDate,
   type LocationId,
   type MinuteOfDay,
+  PersonKey,
   type ServiceId,
   type ServiceVariantId,
+  type UserId,
   UtcEpochMs,
 } from '@core/primitives';
 import {
+  type AccountOccupant,
+  RebookFor,
   type SameAgain,
+  type SameAgainGroup,
+  type SameAgainLayout,
+  type SameAgainPerson,
   SameAgainReach,
+  SameAgainWhen,
+  Seat,
   SeatRebook,
+  SeatSubject,
   type ShopNow,
   WallTime,
 } from '@core/components';
 import type { PrefillSeat } from './booking-cart.system';
+import { GuestLabelSystem } from './guest-label.system';
 import { VisitListSystem } from './visit-list.system';
 
 /** What the source pick reads of a visit. A whole `Appointment` passes. */
@@ -50,7 +61,7 @@ export type SameAgainBarber = {
 
 /**
  * «THE SAME AGAIN» (owner ruling Q6 of the role-aware homes brief,
- * 2026-11-25): which past visit a client books again from, and what of it
+ * 2026-11-25): which visit a client books again from, and what of it
  * today's public catalogue can still book. ONE answer for both sides of
  * the promise — the card on `/account` words it, and the booking flow's
  * pre-fill (`/book?repeat=<id>`) rebuilds the basket from it — so the card
@@ -58,22 +69,19 @@ export type SameAgainBarber = {
  */
 export const SameAgainSystem = {
   /**
-   * Did the person HAVE this visit? Completed, or confirmed and begun on
-   * its own shop's wall clock (`now`): a visit nobody stamped is still a
-   * visit that happened (the owner ruled every stamp optional; the nightly
-   * settle of ruling Q1 marks it done later). Pending, cancelled and
-   * no-show visits were not had.
+   * Does the booking still STAND — one the person had or still has ahead:
+   * completed, confirmed, or pending its confirmation, whatever its hour.
+   * A cancelled visit and a no-show do not: nobody books again what they
+   * called off or did not come to. (Owner, 2026-12-21: a client books the
+   * same again from a visit still ahead too — to line several up at once
+   * — so a visit need not have happened yet.)
    */
-  wasHad(visit: SameAgainVisit, now: ShopNow): boolean {
+  stands(visit: SameAgainVisit): boolean {
     switch (visit.bookingStatus) {
       case BookingStatus.Completed:
-        return true;
       case BookingStatus.Confirmed:
-        return VisitListSystem.hasStarted(
-          WallTime.of(visit.localDate, visit.startMinutes),
-          now,
-        );
       case BookingStatus.Pending:
+        return true;
       case BookingStatus.NoShow:
       case BookingStatus.Cancelled:
         return false;
@@ -81,14 +89,32 @@ export const SameAgainSystem = {
   },
 
   /**
-   * The visit «the same again» starts from: the newest one the person had
-   * ({@link wasHad}, each judged on its OWN shop's clock, `nowOf` its
-   * `locationId`). A visit whose shop has no known clock (`nowOf` answers
-   * `null` — a shop no longer active) is skipped, completed or not: it
-   * cannot be dated, nor booked again there. Newest by its start instant
-   * (stamp order, T2); on an equal instant the code-unit smaller id wins,
-   * whatever the input's order. One linear scan, no sort and no copy.
-   * `null` when none was had.
+   * Is the visit behind the person or still ahead, on its own shop's wall
+   * clock (`now`)? Completed is behind whatever its hour; anything else is
+   * behind once it has begun ({@link VisitListSystem.hasStarted}) — a
+   * visit nobody stamped is still a visit that happened (the owner ruled
+   * every stamp optional; the nightly settle of ruling Q1 marks it done
+   * later).
+   */
+  whenOf(visit: SameAgainVisit, now: ShopNow): SameAgainWhen {
+    return visit.bookingStatus === BookingStatus.Completed ||
+      VisitListSystem.hasStarted(
+        WallTime.of(visit.localDate, visit.startMinutes),
+        now,
+      )
+      ? SameAgainWhen.Past
+      : SameAgainWhen.Upcoming;
+  },
+
+  /**
+   * The visit «the same again» starts from: the person's LATEST booking
+   * that {@link stands} — had or still ahead, so a client with a visit
+   * booked can book the same again after it, and again after that. A
+   * visit whose shop has no known clock (`nowOf` answers `null` — a shop
+   * no longer active) is skipped: it cannot be dated, nor booked again
+   * there. Latest by its start instant (stamp order, T2); on an equal
+   * instant the code-unit smaller id wins, whatever the input's order.
+   * One linear scan, no sort and no copy. `null` when none stands.
    */
   sourceOf<V extends SameAgainVisit>(
     visits: readonly V[],
@@ -97,8 +123,9 @@ export const SameAgainSystem = {
     let best: V | null = null;
     for (let i = 0; i < visits.length; i++) {
       const visit = visits[i] as V;
-      const now = nowOf(visit.locationId);
-      if (now === null || !SameAgainSystem.wasHad(visit, now)) continue;
+      if (!SameAgainSystem.stands(visit) || nowOf(visit.locationId) === null) {
+        continue;
+      }
       if (best === null) {
         best = visit;
         continue;
@@ -164,6 +191,116 @@ export const SameAgainSystem = {
       seatRebooks,
       awayBarberIds,
       goneServiceIds,
+    };
+  },
+
+  /**
+   * Who books again with whom, by {@link reachOf}: the seats that book
+   * again (a gone seat is left out), one entry per person in the order
+   * each first sits, and within a person one group per barber — the
+   * barber a kept seat's, `null` for an `ANY_BARBER` seat, so a person
+   * whose barber left reads as one group with the barber open. Whom a
+   * person is is who the booking flow's pre-fill seats (`BookingCartSystem.
+   * prefill`, a new booking): the reader's own seat
+   * ({@link Seat.isMovableByBooker}) is theirs, everyone else a guest — by
+   * the label the visit stored, or, someone the reader cannot name (a
+   * companion's account), by the pre-fill's placeholder
+   * (`GuestLabelSystem.firstUnusedLabel` over `guestLabel`, stepping round
+   * every stored label). `sameAgainParty` when more than one person books
+   * again; `sameAgainOneBarber` when every group books with the same
+   * barber (or every one is open). One scan of the seats; the people and
+   * their groups are a party's handful.
+   */
+  layoutOf(
+    seats: readonly (SameAgainSeat & AccountOccupant)[],
+    reach: SameAgain,
+    reader: UserId | null,
+    guestLabel: (ordinal: number) => string,
+  ): SameAgainLayout {
+    const people: PersonKey[] = [];
+    const bookers: boolean[] = [];
+    const labels: (string | null)[] = [];
+    const groupBarbers: (BarberId | null)[][] = [];
+    const groupSeats: number[][][] = [];
+    for (let i = 0; i < seats.length; i++) {
+      const rebook = reach.seatRebooks[i];
+      if (rebook === undefined || rebook === SeatRebook.Gone) continue;
+      const seat = seats[i] as SameAgainSeat & AccountOccupant;
+      const account = seat.seatSubject === SeatSubject.Account;
+      const booker = account && Seat.isMovableByBooker(seat, reader);
+      const person = booker
+        ? PersonKey.self()
+        : account
+          ? PersonKey.account(seat.subjectUserId)
+          : PersonKey.guest(seat.guestLabel);
+      let at = people.indexOf(person);
+      if (at === -1) {
+        at = people.length;
+        people.push(person);
+        bookers.push(booker);
+        labels.push(account ? null : seat.guestLabel);
+        groupBarbers.push([]);
+        groupSeats.push([]);
+      }
+      const barberId = rebook === SeatRebook.Kept ? seat.barberId : null;
+      const barbers = groupBarbers[at] as (BarberId | null)[];
+      const seatsOf = groupSeats[at] as number[][];
+      let group = barbers.indexOf(barberId);
+      if (group === -1) {
+        group = barbers.length;
+        barbers.push(barberId);
+        seatsOf.push([]);
+      }
+      (seatsOf[group] as number[]).push(i);
+    }
+
+    // Stored labels first, so a placeholder steps round every one of them.
+    const taken: string[] = [];
+    for (let p = 0; p < labels.length; p++) {
+      const label = labels[p] as string | null;
+      if (label !== null && !taken.includes(label)) taken.push(label);
+    }
+    for (let p = 0; p < people.length; p++) {
+      if (bookers[p] === true || labels[p] !== null) continue;
+      const placeholder = GuestLabelSystem.firstUnusedLabel(
+        taken,
+        guestLabel,
+        1,
+      );
+      taken.push(placeholder);
+      labels[p] = placeholder;
+    }
+
+    const out: SameAgainPerson[] = [];
+    let first: BarberId | null | undefined;
+    let oneBarber = true;
+    for (let p = 0; p < people.length; p++) {
+      const barbers = groupBarbers[p] as (BarberId | null)[];
+      const seatsOf = groupSeats[p] as number[][];
+      const personGroups: SameAgainGroup[] = [];
+      for (let g = 0; g < barbers.length; g++) {
+        const groupBarberId = barbers[g] as BarberId | null;
+        if (first === undefined) first = groupBarberId;
+        else if (groupBarberId !== first) oneBarber = false;
+        personGroups.push({
+          groupBarberId,
+          groupSeatIndexes: seatsOf[g] as number[],
+        });
+      }
+      out.push(
+        bookers[p] === true
+          ? { rebookFor: RebookFor.Booker, personGroups }
+          : {
+              rebookFor: RebookFor.Guest,
+              rebookGuestLabel: labels[p] as string,
+              personGroups,
+            },
+      );
+    }
+    return {
+      sameAgainParty: people.length > 1,
+      sameAgainOneBarber: oneBarber,
+      sameAgainPeople: out,
     };
   },
 

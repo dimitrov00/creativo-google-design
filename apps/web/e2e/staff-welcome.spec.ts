@@ -47,19 +47,12 @@ test.describe('a newly linked barber’s first visit', () => {
     });
     await signInAs(page, ownerUid, ['admin']);
     // The owner reaches everyone's profile and has no record of their own:
-    // the menu has «Екип» and no «Моят профил». (The menu sits behind the
-    // header's monogram, which the account page carries.)
-    await page.goto('/account', { waitUntil: 'commit' });
-    await expect(page.getByTestId('account-page')).toHaveAttribute(
-      'data-state',
-      'ready',
-      { timeout: 30_000 },
-    );
-    await page.getByTestId('nav-menu-trigger').click();
-    await expect(page.getByTestId('menu-admin-team')).toBeVisible({
+    // «Профил» has «Екип» and no «Моят профил».
+    await page.goto('/account/profile', { waitUntil: 'commit' });
+    await expect(page.getByTestId('profile-menu-admin-team')).toBeVisible({
       timeout: 30_000,
     });
-    await expect(page.getByTestId('menu-staff-profile')).toHaveCount(0);
+    await expect(page.getByTestId('profile-menu-staff-profile')).toHaveCount(0);
     await page.goto('/admin/team', { waitUntil: 'commit' });
     await expect(page.getByTestId('admin-team')).toHaveAttribute(
       'data-load',
@@ -123,7 +116,8 @@ test.describe('a newly linked barber’s first visit', () => {
     await expect(page.getByTestId('staff-welcome')).toHaveCount(0);
 
     // «Продължи»: their own page, where the profile is set — the profile
-    // opens for them, the rest is the owner's; back leads to the schedule.
+    // opens for them, the rest is the owner's; back leads to «Профил», the
+    // page's fixed parent, which lists it.
     await card.getByTestId('staff-setup-card-open').click();
     await expect(page).toHaveURL((url) => url.pathname === '/staff/profile', {
       timeout: 30_000,
@@ -139,21 +133,14 @@ test.describe('a newly linked barber’s first visit', () => {
       page.locator('button[data-testid="member-row-period"]'),
     ).toHaveCount(0);
     await page.getByTestId('admin-team-member-back').click();
-    await expect(page).toHaveURL((url) => url.pathname === '/staff/schedule', {
+    await expect(page).toHaveURL((url) => url.pathname === '/account/profile', {
       timeout: 30_000,
     });
 
-    // With nothing finished and the welcome let go, the menu is the way
+    // With nothing finished and the welcome let go, «Профил» is the way
     // back that never leaves: «Моят профил» opens their own page, and back
-    // returns to where the menu was opened.
-    await page.goto('/account', { waitUntil: 'commit' });
-    await expect(page.getByTestId('account-page')).toHaveAttribute(
-      'data-state',
-      'ready',
-      { timeout: 30_000 },
-    );
-    await page.getByTestId('nav-menu-trigger').click();
-    const ownProfile = page.getByTestId('menu-staff-profile');
+    // returns to it.
+    const ownProfile = page.getByTestId('profile-menu-staff-profile');
     await expect(ownProfile).toContainText('Моят профил', { timeout: 30_000 });
     await ownProfile.click();
     await expect(page).toHaveURL((url) => url.pathname === '/staff/profile', {
@@ -163,14 +150,9 @@ test.describe('a newly linked barber’s first visit', () => {
       `Нов Посрещнат ${key}`,
       { timeout: 30_000 },
     );
-    await page.goBack();
-    await expect(page).toHaveURL((url) => url.pathname === '/account', {
+    await page.getByTestId('admin-team-member-back').click();
+    await expect(page).toHaveURL((url) => url.pathname === '/account/profile', {
       timeout: 30_000,
     });
-    await expect(page.getByTestId('account-page')).toHaveAttribute(
-      'data-state',
-      'ready',
-      { timeout: 30_000 },
-    );
   });
 });

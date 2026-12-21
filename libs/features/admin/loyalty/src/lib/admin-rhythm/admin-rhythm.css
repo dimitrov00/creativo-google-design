@@ -231,3 +231,10 @@ lib-admin-rhythm {
     grid-column: auto;
   }
 }
+
+/* The dock stands a compact breath over the tab bar (the app's shared
+   floor, `--cr-bar-floor`), as the schedule's bar does: the page sits
+   under «Профил» (owner, 2026-12-21). */
+.admin-rhythm__dock {
+  padding-block-end: var(--cr-bar-floor);
+}

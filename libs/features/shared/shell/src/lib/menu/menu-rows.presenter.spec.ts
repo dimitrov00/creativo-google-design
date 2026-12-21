@@ -17,7 +17,7 @@ const linksOf = (input: Partial<MenuRowsInput>) => {
   const rows = menuRowsVm({ ...NOBODY, ...input });
   return {
     own: rows.own.map((row) => row.link),
-    book: rows.book.link,
+    book: rows.book?.link ?? null,
     account: rows.account.map((row) => row.link),
     manage: rows.manage.map((row) => row.link),
     anchors: rows.anchors.map((row) => row.link),
@@ -83,14 +83,23 @@ describe('menuRowsVm', () => {
     ).toEqual(['/#team', '/#visit']);
   });
 
-  describe('under the phone’s tabs (2026-12-14)', () => {
-    it('leaves a client’s visits and home to their tabs, and keeps the inbox', () => {
+  it('links no landing section on a surface that links none — the Profile tab (2026-12-21)', () => {
+    expect(linksOf({ sections: null }).anchors).toEqual([]);
+  });
+
+  describe('under the tabs (2026-12-14; every width since 2026-12-21)', () => {
+    it('leaves a client’s visits, home and booking to their tabs — «Начало» holds «Запази час» — and keeps the inbox', () => {
       const tabs = tabsOf({ worksTheBook: false, readsAnalytics: false });
       expect(linksOf({ tabs }).account).toEqual([
         '/account/loyalty',
         '/account/achievements',
         '/account/notifications',
       ]);
+      expect(linksOf({ tabs }).book).toBeNull();
+    });
+
+    it('offers booking to whoever has no «Начало» tab', () => {
+      const tabs = tabsOf({ worksTheBook: true, readsAnalytics: true });
       expect(linksOf({ tabs }).book).toBe('/book');
     });
 
@@ -120,7 +129,7 @@ describe('menuRowsVm', () => {
 
     it('words each row as the menu does', () => {
       const rows = menuRowsVm({ ...NOBODY, tabs: [] });
-      expect(rows.book.word).toBe('landing.hero.cta');
+      expect(rows.book?.word).toBe('landing.hero.cta');
       expect(rows.account.map((row) => row.word)).toEqual([
         'landing.menu.bookings',
         'landing.menu.rewards',

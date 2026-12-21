@@ -5,7 +5,11 @@ import {
   inject,
   input,
 } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import {
+  type IsActiveMatchOptions,
+  RouterLink,
+  RouterLinkActive,
+} from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { AppTabs } from '../tabs/app-tabs.service';
 import { AppTab, litTabOf } from '../tabs/app-tab';
@@ -45,13 +49,13 @@ const TAB_LOOKS: Readonly<Record<AppTab, TabLook>> = {
 };
 
 /**
- * THE PHONE'S TAB BAR (ruled 2026-12-14), floating at the bottom of a phone
- * (≤ 760 px) in place of the logo header and the schedule's account face.
- * It follows who the person is (`AppTabs`): a client gets Начало · Часове ·
- * Профил, whoever works the book График · Анализи · Профил. Navigation only:
- * booking stays a button on the page, because a tab never performs an action
- * (Apple HIG, Tab bars). Profile carries what the account menu holds,
- * sign-out included.
+ * THE TAB BAR (ruled 2026-12-14 for phones; at every width since
+ * 2026-12-21, when the logo bar left the signed-in pages), floating at the
+ * bottom of every signed-in page. It follows who the person is (`AppTabs`):
+ * a client gets Начало · Часове · Профил, whoever works the book График ·
+ * Анализи · Профил. Navigation only: booking stays a button on the page,
+ * because a tab never performs an action (Apple HIG, Tab bars). Profile is
+ * the account menu: what the person manages, sign-out included.
  *
  * The capsule, its tabs and the selection are the design system's
  * `ui-tab-bar` (2026-12-15: the bar had been drawn here, out of reach of
@@ -83,6 +87,18 @@ export class TabBar {
   );
 
   protected readonly AppTab = AppTab;
+
+  /**
+   * A tab is the current page on its own path, whatever the page keeps in
+   * its query (the schedule's `?barber=`, the analytics period): the path
+   * alone says which page it is.
+   */
+  protected readonly currentPage: IsActiveMatchOptions = {
+    paths: 'exact',
+    queryParams: 'ignored',
+    matrixParams: 'ignored',
+    fragment: 'ignored',
+  };
 
   /** Tapping the tab you are on goes back to the top, as on iOS. */
   protected toTop(tab: AppTab): void {

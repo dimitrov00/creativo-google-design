@@ -637,31 +637,17 @@
     }
   },
   "account": {
-    "header": {
-      "title": "My account",
-      "signOut": "Sign out"
-    },
-    "tiles": {
-      "book": {
-        "title": "Book a visit",
-        "subtitle": "Pick a barber, service and time"
-      },
-      "appointments": {
-        "title": "Appointments",
-        "subtitle": "Upcoming and past"
-      },
-      "profile": {
-        "title": "Personal information",
-        "subtitle": "Name, birthday, photo"
-      },
-      "comingSoon": "Coming soon"
-    },
     "upcoming": {
       "title": "Upcoming appointment",
       "seeAll": "See all",
       "empty": "You have no upcoming appointments.",
       "none": "You have no bookings yet.",
       "failed": "Your upcoming appointment did not load."
+    },
+    "book": {
+      "now": "Book a visit",
+      "else": "Book something else",
+      "elseHint": "Another service, barber or time"
     },
     "rhythm": {
       "title": "Your rhythm",
@@ -695,18 +681,25 @@
       "empty": "Your achievements will unlock as you visit."
     },
     "sameAgain": {
-      "title": "Same again",
-      "book": "Book the same again",
+      "lastVisit": "Last visit: {{date}}",
+      "upcomingVisit": "Upcoming appointment: {{date}}",
+      "withBarber": "with {{name}}",
+      "withBarberUnnamed": "with the same barber",
+      "anyBarber": "with the first available barber",
+      "forYou": "For you",
+      "forGuest": "For {{name}}",
       "barberAway": {
-        "one": "{{names}} no longer takes online bookings — pick a time with another barber.",
-        "other": "{{names}} no longer take online bookings — pick a time with another barber."
+        "one": "{{names}} no longer takes online bookings, so you’ll pick a time with another barber.",
+        "other": "{{names}} no longer take online bookings, so you’ll pick a time with another barber."
       },
-      "barberAwayUnnamed": "Your barber no longer takes online bookings — pick a time with another barber.",
+      "barberAwayUnnamed": "Your barber no longer takes online bookings, so you’ll pick a time with another barber.",
       "serviceGone": {
-        "one": "{{names}} is no longer offered.",
-        "other": "{{names}} are no longer offered."
+        "one": "{{names}} is no longer offered, so it won’t be in the new booking.",
+        "other": "{{names}} are no longer offered, so they won’t be in the new booking."
       },
-      "serviceGoneUnnamed": "Some of the services are no longer offered."
+      "serviceGoneUnnamed": "Some of the services are no longer offered, so they won’t be in the new booking.",
+      "notesTitle": "What’s different this time",
+      "book": "Book again"
     },
     "completion": {
       "title": "Complete your profile",
@@ -840,6 +833,7 @@
   "landing": {
     "nav": {
       "login": "Log in",
+      "account": "My account",
       "menu": "Menu",
       "primary": "Navigation",
       "locale": "Switch language",
@@ -865,7 +859,12 @@
       "team": "Team",
       "services": "Services",
       "programs": "Programs",
-      "support": "Support"
+      "support": "Support",
+      "sections": {
+        "mine": "Yours",
+        "shop": "The shop",
+        "site": "The site"
+      }
     },
     "prefs": {
       "language": "Language",
@@ -1523,8 +1522,6 @@
         "hours": "Working hours"
       },
       "searchLabel": "Search",
-      "analyticsLabel": "Analytics",
-      "analyticsPendingSuffix": ", {{count}} to decide",
       "searchPlaceholder": "Name, phone, email, service…",
       "searchClear": "Clear search",
       "searchScope": "Looks through upcoming and past visits.",

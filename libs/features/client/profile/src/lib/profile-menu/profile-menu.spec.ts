@@ -22,7 +22,6 @@ import {
   LocaleThemeToggleComponent,
   OnboardingStepHint,
   SessionIdentityService,
-  SiteSectionsService,
 } from '@creativo/features/shared/shell';
 import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/port-tokens';
 import { Role } from '@core/components';
@@ -130,12 +129,6 @@ async function render(
         useValue: { unreadCount: signal(options.unread ?? 0) },
       },
       {
-        provide: SiteSectionsService,
-        useValue: {
-          sections: () => signal({ team: true, services: true, visit: false }),
-        },
-      },
-      {
         provide: AUTH_SESSION_PORTS,
         useValue: memoryAuthSessionPorts({ signOut: options.signOut }),
       },
@@ -160,29 +153,39 @@ describe('ProfileMenu', () => {
     expect(host.querySelectorAll('a')).toHaveLength(0);
   });
 
-  describe('the destinations, in the menu’s order (2026-12-14)', () => {
-    it('gives a client booking, the inbox and the site — their visits and home are tabs', async () => {
+  describe('the menu, in three sections under the person (2026-12-21)', () => {
+    /** Each section's heading and its rows' links, in the order drawn. */
+    const sectionsOf = (host: HTMLElement) =>
+      Array.from(host.querySelectorAll('section'), (section) => ({
+        heading: section.querySelector('h2')?.id,
+        links: Array.from(section.querySelectorAll('a'), (link) =>
+          link.getAttribute('href'),
+        ),
+      }));
+
+    it('gives a client their own rows and the site — their visits, home and booking are on their tabs', async () => {
       const fixture = await render(ProfileMenuSection.Destinations);
       const host: HTMLElement = fixture.nativeElement;
 
-      expect(hrefs(host)).toEqual([
-        '/book',
-        '/account/loyalty',
-        '/account/achievements',
-        '/account/notifications',
-        '/#team',
-        '/#services',
-        '/careers',
+      expect(sectionsOf(host)).toEqual([
+        {
+          heading: 'profile-menu-mine',
+          links: [
+            '/account/loyalty',
+            '/account/achievements',
+            '/account/notifications',
+          ],
+        },
+        { heading: 'profile-menu-site', links: ['/careers'] },
       ]);
-      // Filled, as in the menu: booking is a client's one loud row.
+      // «Начало» holds «Запази час», and no landing anchor bounces home.
       expect(
-        host
-          .querySelector('[data-testid="profile-menu-book"]')
-          ?.getAttribute('data-variant'),
-      ).toBe('prominent');
+        host.querySelector('[data-testid="profile-menu-book"]'),
+      ).toBeNull();
+      expect(hrefs(host).some((link) => link?.startsWith('/#'))).toBe(false);
     });
 
-    it('gives whoever works the book every row of the menu but the ones their tabs open', async () => {
+    it('gives whoever works the book their own rows, booking among them, and «Салонът» for what their rights open', async () => {
       const fixture = await render(ProfileMenuSection.Destinations, {
         reach: {
           worksTheBook: true,
@@ -198,29 +201,54 @@ describe('ProfileMenu', () => {
 
       // «График» and «Анализи» are this person's tabs; their own visits
       // and their client home («Моите награди») are not.
-      expect(hrefs(host)).toEqual([
-        '/staff/profile',
-        '/book',
-        '/account/appointments',
-        '/account',
-        '/account/loyalty',
-        '/account/achievements',
-        '/account/notifications',
-        '/admin/team',
-        '/admin/loyalty/rhythm',
-        '/admin/services',
-        '/admin/programs',
-        '/support',
-        '/#team',
-        '/#services',
-        '/careers',
+      expect(sectionsOf(host)).toEqual([
+        {
+          heading: 'profile-menu-mine',
+          links: [
+            '/staff/profile',
+            '/book',
+            '/account/appointments',
+            '/account',
+            '/account/loyalty',
+            '/account/achievements',
+            '/account/notifications',
+          ],
+        },
+        {
+          heading: 'profile-menu-shop',
+          links: [
+            '/admin/team',
+            '/admin/loyalty/rhythm',
+            '/admin/services',
+            '/admin/programs',
+            '/support',
+          ],
+        },
+        { heading: 'profile-menu-site', links: ['/careers'] },
       ]);
-      // The schedule holds the fill; booking steps back, as in the menu.
+      // A plain row in its group: the page's one loud action is its own.
       expect(
         host
           .querySelector('[data-testid="profile-menu-book"]')
           ?.getAttribute('data-variant'),
-      ).toBe('neutral');
+      ).not.toBe('prominent');
+    });
+
+    it('gives a content editor the client’s rows and «Салонът» with the programs and the services', async () => {
+      const fixture = await render(ProfileMenuSection.Destinations, {
+        reach: { isStaffMember: true, managesCatalog: true },
+      });
+      const host: HTMLElement = fixture.nativeElement;
+
+      expect(
+        host
+          .querySelector('[data-testid="profile-menu-shop"]')
+          ?.querySelectorAll('a').length,
+      ).toBe(2);
+      expect(hrefs(host)).toContain('/admin/services');
+      expect(hrefs(host)).toContain('/admin/programs');
+      // A client's tabs: «Начало» holds the booking.
+      expect(hrefs(host)).not.toContain('/book');
     });
 
     it('keeps «Анализи» a row for one who reads the figures but has no tab for them', async () => {
@@ -233,9 +261,7 @@ describe('ProfileMenu', () => {
       });
       const links = hrefs(fixture.nativeElement);
 
-      expect(links.slice(0, 2)).toEqual(['/staff/analytics', '/book']);
-      expect(links).toContain('/admin/services');
-      expect(links).toContain('/admin/programs');
+      expect(links[0]).toBe('/staff/analytics');
       expect(links).not.toContain('/staff/schedule');
     });
 
@@ -319,6 +345,7 @@ describe('ProfileMenu', () => {
       ).toHaveLength(0);
       expect(rows.filter((row) => row.disclosed).map((row) => row.to)).toEqual([
         '/staff/profile',
+        '/book',
         '/account/appointments',
         '/account',
         '/account/loyalty',
@@ -331,10 +358,9 @@ describe('ProfileMenu', () => {
         '/support',
         '/careers',
       ]);
-      // The filled booking row, the in-page anchors (≙ a Link) and
-      // sign-out carry none.
+      // Sign-out carries none.
       expect(rows.filter((row) => !row.disclosed).map((row) => row.to)).toEqual(
-        ['/book', '/#team', '/#services', 'profile-menu-sign-out'],
+        ['profile-menu-sign-out'],
       );
     });
 

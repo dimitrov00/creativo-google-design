@@ -35,19 +35,27 @@ import {
   CancellationReasonSet,
   type Principal,
   Seat,
+  SeatLabel,
+  SeatOccupant,
+  SubjectRelationship,
 } from '@core/components';
 import {
   AppointmentId,
   BarberId,
   BusyKey,
+  CustomerId,
   LocalDate,
   LocationId,
+  MediaRefId,
+  ServiceId,
+  ServiceVariantId,
   Result as EcsResult,
   UserId,
 } from '@core/primitives';
 import { RepositoryError } from '@core/errors';
 import { ZonedTimeSystem } from '@core/systems';
 import {
+  FIXTURE_TERMS,
   appointmentFixture,
   barberFixture,
   locationFixture,
@@ -353,23 +361,13 @@ describe('ClientAccount', () => {
 
     const host: HTMLElement = fixture.nativeElement;
     expect(host.getAttribute('data-state')).toBe('ready');
-    expect(
-      host.querySelector('[data-testid="account-tile-book"]'),
-    ).not.toBeNull();
 
     const upcoming = host.querySelector('[data-testid="account-upcoming"]');
     expect(upcoming?.getAttribute('data-state')).toBe('empty');
     expect(host.getAttribute('data-upcoming')).toBe('empty');
-    // Words alone (R1): the «Запази час» tile is the way to book, on
-    // screen beside the empty card, so the card offers no button of its own.
-    expect(
-      host.querySelector('[data-testid="account-tile-book"]'),
-    ).not.toBeNull();
-    expect(
-      host.querySelector(
-        '[data-testid="account-upcoming"] a, [data-testid="account-upcoming"] button',
-      ),
-    ).toBeNull();
+    // Nothing to book again: «Запази час» is the empty card's primary
+    // action, and the only way to book on screen.
+    expectBookNow(host);
 
     // The completion card waits for the avatar existence answer (a
     // microtask off the stubbed AVATAR_PORTS.findAvatar) before rendering.
@@ -581,6 +579,12 @@ describe('ClientAccount', () => {
     expect(
       host.querySelector('[data-testid="account-upcoming"] ui-empty-state'),
     ).toBeNull();
+    // Booking never waits on the read that failed: «Запази час» stays,
+    // the primary action, under the notice.
+    const book = upcoming?.querySelector('[data-testid="account-book"]');
+    expect(book?.hasAttribute('uiPrimaryAction')).toBe(true);
+    expect(book?.getAttribute('href')).toBe('/book');
+    expect(host.querySelector('[data-testid="account-book-else"]')).toBeNull();
   });
 
   it('reads the next visit again on «Опитай пак» — a fresh listener, not the failed one', async () => {
@@ -764,16 +768,9 @@ describe('ClientAccount', () => {
     const host: HTMLElement = fixture.nativeElement;
     expect(host.getAttribute('data-upcoming')).toBe('empty');
     expect(host.querySelector('lib-visit-card')).toBeNull();
-    // Words alone (R1): the «Запази час» tile is the way to book, on
-    // screen beside the empty card, so the card offers no button of its own.
-    expect(
-      host.querySelector('[data-testid="account-tile-book"]'),
-    ).not.toBeNull();
-    expect(
-      host.querySelector(
-        '[data-testid="account-upcoming"] a, [data-testid="account-upcoming"] button',
-      ),
-    ).toBeNull();
+    // Nothing to book again: «Запази час» is the empty card's primary
+    // action, and the only way to book on screen.
+    expectBookNow(host);
   });
 
   it('judges each visit on its OWN shop’s clock — two shops, two zones (OR-8)', async () => {
@@ -1002,7 +999,7 @@ describe('ClientAccount', () => {
     }
   });
 
-  it('heads the page twice, one per width: the account’s title wide, the Home tab’s large title on a phone (ruling I65)', async () => {
+  it('heads the page with the Home tab’s large title at every width, under no logo bar, and no tile repeats a tab (2026-12-21)', async () => {
     const fixture = await configure(
       accountStateStub({ accountLoading: false, account: user() }),
       [],
@@ -1010,17 +1007,15 @@ describe('ClientAccount', () => {
     await settle(fixture);
 
     const host: HTMLElement = fixture.nativeElement;
-    // Each width shows its own heading (the sheet hides the other at
-    // 760px): one font cannot be two roles.
-    const wide = host.querySelector('h1.account-title--wide');
-    expect(wide?.getAttribute('data-font')).toBe('title');
     // The tab root's title stands where «Часове» and the inbox draw
     // theirs: the large title, in the headline that heads a tab's page.
-    const phone = host.querySelector(
-      '.account-title--phone ui-sheet-headline h1',
-    );
-    expect(phone?.getAttribute('data-font')).toBe('largeTitle');
-    expect(phone?.textContent?.trim()).toBeTruthy();
+    expect(host.querySelectorAll('h1')).toHaveLength(1);
+    const title = host.querySelector('ui-sheet-headline h1');
+    expect(title?.getAttribute('data-font')).toBe('largeTitle');
+    expect(title?.textContent?.trim()).toBeTruthy();
+    expect(host.querySelector('cr-site-header')).toBeNull();
+    // «Часове» and «Профил» are tabs, so no tile on the page opens them.
+    expect(host.querySelector('[data-testid="account-tiles"]')).toBeNull();
   });
 
   it('reports an open profile while an item is still missing', async () => {
@@ -1106,6 +1101,7 @@ function pastVisit(
     ),
   ),
   seat = seatFixture(),
+  more: readonly Seat[] = [],
 ): Appointment {
   const day = unwrapOk(LocalDate.parse('2026-09-20'));
   return appointmentFixture({
@@ -1121,18 +1117,72 @@ function pastVisit(
         unwrapOk(ZonedTimeSystem.checkZone('Europe/Sofia')),
       ),
     ),
-    seats: [seat],
+    seats: [seat, ...more],
     barberIds: [seat.barberId],
     busyKeys: [BusyKey.of(seat.barberId, day)],
     lifecycle,
   });
 }
 
-describe('ClientAccount — «Пак същото» when nothing is next (owner ruling Q6)', () => {
+/** The trimmed texts of the elements under `root` with the test id, in order. */
+/**
+ * With nothing to book again, booking is the call to action: «Запази час»,
+ * the empty card's primary button, and no other way to book on screen.
+ */
+function expectBookNow(host: HTMLElement): void {
+  const books = host.querySelectorAll<HTMLAnchorElement>(
+    '[data-testid="account-upcoming"] a, [data-testid="account-upcoming"] button',
+  );
+  expect(books).toHaveLength(1);
+  const book = books.item(0);
+  expect(book.dataset['testid']).toBe('account-book');
+  expect(book.parentElement?.tagName.toLowerCase()).toBe('ui-empty-state');
+  expect(book.hasAttribute('uiActions')).toBe(true);
+  expect(book.hasAttribute('uiButton')).toBe(true);
+  expect(book.hasAttribute('uiPrimaryAction')).toBe(true);
+  expect(book.getAttribute('href')).toBe('/book');
+  expect(host.querySelector('[data-testid="account-book-else"]')).toBeNull();
+  expect(
+    host.querySelector('[data-testid="account-same-again-book"]'),
+  ).toBeNull();
+}
+
+/**
+ * Beside a visit to book again or one booked, a fresh booking is the quiet
+ * row right under the cards: «Запази нещо друго», never a second primary
+ * button.
+ */
+function expectBookElse(host: HTMLElement): void {
+  const row = host.querySelector<HTMLAnchorElement>(
+    '[data-testid="account-book-else"]',
+  );
+  expect(row?.getAttribute('href')).toBe('/book');
+  expect(row?.hasAttribute('uiPrimaryAction')).toBe(false);
+  // The page's own words, by key (this harness reads them untranslated).
+  expect(row?.textContent).toContain('account.book.else');
+  expect(row?.textContent).toContain('account.book.elseHint');
+  expect(host.querySelector('[data-testid="account-book"]')).toBeNull();
+  const above = host.querySelector(
+    '[data-testid="account-same-again"], [data-testid="account-upcoming-section"]',
+  );
+  expect(
+    above && row
+      ? above.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING
+      : 0,
+  ).toBeTruthy();
+}
+
+function textsOf(root: Element | null | undefined, testId: string): string[] {
+  return [...(root?.querySelectorAll(`[data-testid="${testId}"]`) ?? [])].map(
+    (element) => element.textContent?.trim() ?? '',
+  );
+}
+
+describe('ClientAccount — «Запази пак», the last visit offered again (owner ruling Q6)', () => {
   const ready = () =>
     accountStateStub({ accountLoading: false, account: user() });
 
-  it('leads with the last visit the person had: the cut, the barber, and the way to book it again', async () => {
+  it('leads with the last visit the person had: when it was, the cut, the barber, and the way to book it again', async () => {
     const fixture = await configure(ready(), [], {
       history: [pastVisit('appt_past')],
     });
@@ -1141,35 +1191,224 @@ describe('ClientAccount — «Пак същото» when nothing is next (owner 
     const host: HTMLElement = fixture.nativeElement;
     expect(host.getAttribute('data-upcoming')).toBe('empty');
     expect(host.getAttribute('data-lead')).toBe('same-again');
-    // The shared card in its LAST slot, a card to read.
     const card = host.querySelector<HTMLElement>(
       '[data-testid="account-same-again"]',
     );
-    expect(card?.getAttribute('role')).toBe('group');
-    expect(card?.closest('lib-visit-card')?.getAttribute('data-kind')).toBe(
-      'last',
-    );
-    expect(card?.querySelector('.visit-card__label')?.textContent?.trim()).toBe(
-      'Пак същото',
-    );
+    expect(card).not.toBeNull();
+    // The day is said as the LAST VISIT, never a bare date that could
+    // read as the one being booked.
     expect(
-      card?.querySelector('.visit-card__services')?.textContent?.trim(),
-    ).toBe('Класическо подстригване');
-    expect(card?.querySelector('.visit-card__face')).not.toBeNull();
-    // Nothing changed, so nothing to say before the button.
+      card
+        ?.querySelector('[data-testid="account-same-again-when"]')
+        ?.textContent?.trim(),
+    ).toBe('Последно посещение: 20 септември');
     expect(
-      host.querySelectorAll('[data-testid="account-same-again-note"]'),
-    ).toHaveLength(0);
-    const book = host.querySelector<HTMLAnchorElement>(
+      card?.querySelectorAll('[data-testid="account-same-again-person"]'),
+    ).toHaveLength(1);
+    expect(textsOf(card, 'account-same-again-service')).toEqual([
+      'Класическо подстригване',
+    ]);
+    // One person: no «за кого», just the barber — once, by a small face
+    // (his monogram while he has no photo) beside his name.
+    expect(textsOf(card, 'account-same-again-for')).toEqual([]);
+    expect(textsOf(card, 'account-same-again-who')).toEqual(['с Иван']);
+    expect(
+      card?.querySelector(
+        '[data-testid="account-same-again-barber"] ui-avatar',
+      ),
+    ).not.toBeNull();
+    // The service's own picture leads its line: its placeholder while it
+    // has none.
+    expect(
+      card?.querySelector('[data-testid="account-same-again-cover"]'),
+    ).not.toBeNull();
+    expect(card?.querySelector('img')).toBeNull();
+    // The button is the card's ONE control — a link, its primary action —
+    // and the card itself is no link around it.
+    const book = card?.querySelector<HTMLAnchorElement>(
       '[data-testid="account-same-again-book"]',
     );
-    expect(book?.textContent?.trim()).toBe('Запази пак същото');
+    expect(book?.tagName.toLowerCase()).toBe('a');
+    expect(book?.hasAttribute('uiButton')).toBe(true);
+    expect(book?.hasAttribute('uiPrimaryAction')).toBe(true);
+    expect(book?.textContent?.trim()).toBe('Запази пак');
     expect(book?.getAttribute('href')).toBe('/book?repeat=appt_past');
+    expect(card?.closest('a')).toBeNull();
+    // Nothing changed, so no notice.
+    expect(
+      card?.querySelector('[data-testid="account-same-again-notice"]'),
+    ).toBeNull();
     // The waiting card has gone: the slot is filled once.
     expect(host.querySelector('[data-testid="account-upcoming"]')).toBeNull();
+    // Something else is the quiet row under the card.
+    expectBookElse(host);
   });
 
-  it('says so when the barber no longer takes online bookings — by name, read by id', async () => {
+  it('draws the barber’s face when he has a photo, resolved once', async () => {
+    const fixture = await configure(ready(), [], {
+      history: [pastVisit('appt_past')],
+      catalog: {
+        services: [serviceFixture()],
+        barbers: [
+          barberFixture({
+            avatarMediaId: MediaRefId.of('face-ivan'),
+            avatarMediaPath: 'barbers/ivan.jpg',
+            avatarMediaWidth: 400,
+            avatarMediaHeight: 400,
+          }),
+        ],
+        locations: [locationFixture()],
+      },
+    });
+    await settle(fixture);
+
+    const card = fixture.nativeElement.querySelector(
+      '[data-testid="account-same-again"]',
+    );
+    expect(
+      card
+        ?.querySelector('[data-testid="account-same-again-barber"] img')
+        ?.getAttribute('src'),
+    ).toBe('https://media.test/barbers/ivan.jpg');
+  });
+
+  it('draws the service’s cover beside the words, resolved once', async () => {
+    const fixture = await configure(ready(), [], {
+      history: [pastVisit('appt_past')],
+      catalog: {
+        services: [
+          serviceFixture({
+            coverMediaId: MediaRefId.of('cover-cut'),
+            coverMediaPath: 'services/cut.jpg',
+            coverMediaWidth: 800,
+            coverMediaHeight: 800,
+          }),
+        ],
+        barbers: [barberFixture()],
+        locations: [locationFixture()],
+      },
+    });
+    await settle(fixture);
+
+    const card = fixture.nativeElement.querySelector(
+      '[data-testid="account-same-again"]',
+    );
+    expect(
+      card
+        ?.querySelector('[data-testid="account-same-again-cover"] img')
+        ?.getAttribute('src'),
+    ).toBe('https://media.test/services/cut.jpg');
+  });
+
+  it('gives two distinct services two pictures, never one for both', async () => {
+    const kids = ServiceId.of('svc-kids');
+    const pictured = (id: ServiceId, path: string, bg: string) =>
+      serviceFixture({
+        id,
+        name: { bg, en: bg },
+        coverMediaId: MediaRefId.of(`cover-${path}`),
+        coverMediaPath: `services/${path}.jpg`,
+        coverMediaWidth: 800,
+        coverMediaHeight: 800,
+      });
+    const fixture = await configure(ready(), [], {
+      history: [
+        pastVisit('appt_past', undefined, seatFixture(), [
+          seatFixture({ serviceId: kids, startMinutes: minute(690) }),
+        ]),
+      ],
+      catalog: {
+        services: [
+          pictured(serviceFixture().id, 'cut', 'Класическо подстригване'),
+          pictured(kids, 'kids', 'Детско подстригване'),
+        ],
+        barbers: [barberFixture()],
+        locations: [locationFixture()],
+      },
+    });
+    await settle(fixture);
+
+    const card = fixture.nativeElement.querySelector(
+      '[data-testid="account-same-again"]',
+    );
+    expect(textsOf(card, 'account-same-again-service')).toEqual([
+      'Класическо подстригване',
+      'Детско подстригване',
+    ]);
+    expect(
+      [
+        ...(card?.querySelectorAll(
+          '[data-testid="account-same-again-cover"] img',
+        ) ?? []),
+      ].map((img) => img.getAttribute('src')),
+    ).toEqual([
+      'https://media.test/services/cut.jpg',
+      'https://media.test/services/kids.jpg',
+    ]);
+  });
+
+  it('names the variant chosen within the service, beside it', async () => {
+    const long = ServiceVariantId.of('var-long');
+    const fixture = await configure(ready(), [], {
+      history: [
+        pastVisit('appt_past', undefined, seatFixture({ variantId: long })),
+      ],
+      catalog: {
+        services: [
+          serviceFixture({
+            variants: [
+              {
+                variantId: long,
+                variantIcon: null,
+                name: { bg: 'Дълга коса', en: 'Long hair' },
+                ...FIXTURE_TERMS,
+              },
+            ],
+          }),
+        ],
+        barbers: [barberFixture()],
+        locations: [locationFixture()],
+      },
+    });
+    await settle(fixture);
+
+    const card = fixture.nativeElement.querySelector(
+      '[data-testid="account-same-again"]',
+    );
+    expect(textsOf(card, 'account-same-again-service')).toEqual([
+      'Класическо подстригване',
+    ]);
+    expect(textsOf(card, 'account-same-again-variant')).toEqual(['Дълга коса']);
+  });
+
+  it('a party with one barber: each person named, the barber said once', async () => {
+    const mine = seatFixture({
+      occupant: SeatOccupant.account(
+        PRINCIPAL.userId,
+        CustomerId.of('cus_jane'),
+        SubjectRelationship.Self,
+      ),
+    });
+    const martin = seatFixture({
+      occupant: SeatOccupant.anonymous(SeatLabel.of('Мартин')),
+      startMinutes: minute(690),
+    });
+    const fixture = await configure(ready(), [], {
+      history: [pastVisit('appt_past', undefined, mine, [martin])],
+    });
+    await settle(fixture);
+
+    const card = fixture.nativeElement.querySelector(
+      '[data-testid="account-same-again"]',
+    );
+    expect(textsOf(card, 'account-same-again-for')).toEqual([
+      'За теб',
+      'За Мартин',
+    ]);
+    expect(textsOf(card, 'account-same-again-who')).toEqual(['с Иван']);
+  });
+
+  it('says so in a warning notice when the barber no longer takes online bookings — by name, read by id', async () => {
     const petar = barberFixture({
       id: BarberId.of('b-petar'),
       name: { bg: 'Петър', en: 'Petar' },
@@ -1186,14 +1425,60 @@ describe('ClientAccount — «Пак същото» when nothing is next (owner 
     });
     await settle(fixture);
 
-    const notes = [
-      ...fixture.nativeElement.querySelectorAll(
-        '[data-testid="account-same-again-note"]',
-      ),
-    ].map((note: Element) => note.textContent?.trim());
-    expect(notes).toEqual([
-      'Иван вече не приема онлайн часове — избери час при друг бръснар.',
+    const card = fixture.nativeElement.querySelector(
+      '[data-testid="account-same-again"]',
+    );
+    const notice = card?.querySelector(
+      '[data-testid="account-same-again-notice"]',
+    );
+    expect(notice?.getAttribute('data-tone')).toBe('warning');
+    expect(notice?.querySelector('[uiNoticeTitle]')?.textContent?.trim()).toBe(
+      'Какво ще е различно',
+    );
+    expect(textsOf(card, 'account-same-again-note')).toEqual([
+      'Иван вече не приема онлайн часове, затова ще избереш час при друг бръснар.',
     ]);
+    // The row says what will be booked: the barber left open.
+    expect(textsOf(card, 'account-same-again-who')).toEqual([
+      'с първия свободен бръснар',
+    ]);
+  });
+
+  it('books again from a visit still ahead, said as the upcoming one', async () => {
+    // The person's own visit (the history reads by owner), still ahead.
+    const ahead: Appointment = {
+      ...appointment('Europe/Sofia', { id: 'appt_ahead', startMinute: 600 }),
+      ownerUserId: PRINCIPAL.userId,
+    };
+    const fixture = await configure(ready(), [ahead], {
+      history: [ahead, pastVisit('appt_past')],
+    });
+    await settle(fixture);
+
+    const card = fixture.nativeElement.querySelector(
+      '[data-testid="account-same-again"]',
+    );
+    expect(textsOf(card, 'account-same-again-when')[0]).toMatch(
+      /^Предстоящ час: 1 януари 2030/,
+    );
+    expect(
+      card
+        ?.querySelector('[data-testid="account-same-again-book"]')
+        ?.getAttribute('href'),
+    ).toBe('/book?repeat=appt_ahead');
+    expectBookElse(fixture.nativeElement);
+  });
+
+  it('beside a visit booked and nothing to copy, a fresh booking is still the quiet row', async () => {
+    const fixture = await configure(ready(), [
+      appointment('Europe/Sofia', { id: 'appt_next', startMinute: 600 }),
+    ]);
+    await settle(fixture);
+
+    const host: HTMLElement = fixture.nativeElement;
+    expect(host.getAttribute('data-lead')).toBe('next');
+    expect(host.querySelector('[data-testid="account-same-again"]')).toBeNull();
+    expectBookElse(host);
   });
 
   it('skips a newer visit that did not happen, and books from the one before it', async () => {
@@ -1236,19 +1521,12 @@ describe('ClientAccount — «Пак същото» when nothing is next (owner 
         .querySelector('[data-testid="account-upcoming"]')
         ?.getAttribute('data-state'),
     ).toBe('empty');
-    // Words alone (R1): the «Запази час» tile is the way to book, on
-    // screen beside the empty card, so the card offers no button of its own.
-    expect(
-      host.querySelector('[data-testid="account-tile-book"]'),
-    ).not.toBeNull();
-    expect(
-      host.querySelector(
-        '[data-testid="account-upcoming"] a, [data-testid="account-upcoming"] button',
-      ),
-    ).toBeNull();
+    // Nothing to book again: «Запази час» is the empty card's primary
+    // action, and the only way to book on screen.
+    expectBookNow(host);
   });
 
-  it('tells an account that has booked nothing yet so, and leaves the booking to the tile', async () => {
+  it('tells an account that has booked nothing yet so, «Запази час» its primary action', async () => {
     const fixture = await configure(ready(), []);
     await settle(fixture);
 
@@ -1256,16 +1534,9 @@ describe('ClientAccount — «Пак същото» when nothing is next (owner 
     const waiting = host.querySelector('[data-testid="account-upcoming"]');
     expect(waiting?.getAttribute('data-state')).toBe('empty');
     expect(waiting?.textContent).toContain('account.upcoming.none');
-    // Words alone (R1): the «Запази час» tile is the way to book, on
-    // screen beside the empty card, so the card offers no button of its own.
-    expect(
-      host.querySelector('[data-testid="account-tile-book"]'),
-    ).not.toBeNull();
-    expect(
-      host.querySelector(
-        '[data-testid="account-upcoming"] a, [data-testid="account-upcoming"] button',
-      ),
-    ).toBeNull();
+    // Nothing to book again: «Запази час» is the empty card's primary
+    // action, and the only way to book on screen.
+    expectBookNow(host);
   });
 
   it('holds the skeleton, never the empty state, while the history has not answered', async () => {

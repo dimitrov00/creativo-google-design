@@ -17,7 +17,7 @@
       [routerLink]="item.path"
       routerLinkActive
       ariaCurrentWhenActive="page"
-      [routerLinkActiveOptions]="{ exact: true }"
+      [routerLinkActiveOptions]="currentPage"
       [attr.aria-label]="
         count > 0 ? t('tabs.analyticsPending', { count }) : null
       "

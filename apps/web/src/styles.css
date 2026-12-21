@@ -216,9 +216,10 @@
   }
 }
 
-/* The tab bar floats over the page. While it is up (a phone only), pages
-   that read `--cr-tab-bar-inset` keep their last row and bottom controls
-   clear of it, and toasts rise above it.
+/* The tab bar floats over the page. While it is up (every signed-in page
+   with a tab, at every width: owner, 2026-12-21), pages that read
+   `--cr-tab-bar-inset` keep their last row and bottom controls clear of it,
+   and toasts rise above it.
 
    The inset is the bar's TOP EDGE, measured from the screen's bottom (≙ the
    safe area a `TabView`'s bar adds to its pages): the bar's own height —
@@ -236,15 +237,30 @@
    itself (`toast.css`), so counting it here too raised every tab page's
    toast a second strip on a notched phone (the schedule's own clearance
    counts it the same way, `staff-dashboard.chrome.css`). */
-@media (max-width: 760px) {
-  :root:has(cr-tab-bar) {
-    --cr-tab-bar-inset: calc(
-      3.25rem + 2 * var(--sys-space-tight) + 2 * 1px +
-        max(var(--sys-space-compact), env(safe-area-inset-bottom))
-    );
-    --ui-toast-clearance: max(
-      0px,
-      var(--cr-tab-bar-inset, 0px) - env(safe-area-inset-bottom, 0px)
-    );
-  }
+:root:has(cr-tab-bar) {
+  --cr-tab-bar-inset: calc(
+    3.25rem + 2 * var(--sys-space-tight) + 2 * 1px +
+      max(var(--sys-space-compact), env(safe-area-inset-bottom))
+  );
+  --ui-toast-clearance: max(
+    0px,
+    var(--cr-tab-bar-inset, 0px) - env(safe-area-inset-bottom, 0px)
+  );
+}
+
+/* THE FLOOR A PAGE'S BOTTOM BAR STANDS ON (≙ a bar laid with SwiftUI's
+   `.safeAreaInset(edge: .bottom)`): a compact breath over the tab bar's top
+   edge where one floats, and over the home indicator where none does — the
+   page action bar's own floor then. The inset already holds the home
+   indicator's strip, so the bar's floor gives way to the compact step over
+   it. A page's dock pads its end by this (the schedule's `.staff-bar` and
+   the visits calendar's «Днес» say the same sum in their own sheets). */
+:root {
+  --cr-bar-floor: calc(
+    var(--cr-tab-bar-inset, 0px) +
+      max(
+        var(--sys-space-compact),
+        env(safe-area-inset-bottom, 0px) - var(--cr-tab-bar-inset, 0px)
+      )
+  );
 }

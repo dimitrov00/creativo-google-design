@@ -267,17 +267,10 @@ test.describe('«Анализи» — staff analytics', () => {
     await lockBarberLink('ivan', uid);
     await signInAs(page, uid, [Role.Barber]);
 
-    // The menu sits behind the header's monogram on the account page (the
-    // schedule opens the same menu from its thumb bar's face): open it from
-    // the account page, as the shell specs do.
-    await page.goto('/account');
-    await expect(page.getByTestId('account-page')).toHaveAttribute(
-      'data-state',
-      'ready',
-      { timeout: 30_000 },
-    );
-    await page.getByTestId('nav-menu-trigger').click();
-    const entry = page.getByTestId('menu-staff-analytics');
+    // «Анализи» is a tab for whoever works the book and reads the figures,
+    // at every width (2026-12-21).
+    await page.goto('/staff/schedule');
+    const entry = page.getByTestId('tab-analytics');
     await expect(entry).toBeVisible();
     await entry.click();
     // The store's first write-back states the month it opened on.
@@ -542,105 +535,6 @@ test.describe('«Анализи» — staff analytics', () => {
     await expect(page.getByTestId('staff-gap-row').first()).toBeVisible({
       timeout: 30_000,
     });
-  });
-
-  /**
-   * THE SCHEDULE'S CHART BUTTON (staff-analytics-v2, «Entry from the
-   * schedule», PR 1): the day on screen and the chair an admin is viewing;
-   * Back lands on the same day, view and chair.
-   */
-  test('the schedule’s chart button opens «Анализи» on this day and chair, and Back restores the schedule', async ({
-    page,
-  }) => {
-    test.setTimeout(120_000);
-    await pinBrowserClock(page);
-    const adminUid = `e2e-an-entry-${attemptKey(test.info())}`;
-    await seedUserProfile(adminUid, {
-      firstName: 'Админ',
-      lastName: 'Вход',
-      roles: [Role.Admin],
-    });
-    await signInAs(page, adminUid, [Role.Admin]);
-
-    const day = suiteDay();
-    await page.goto(`/staff/schedule?day=${day}&view=agenda&barber=ivan`);
-    const button = page.getByTestId('staff-analytics-open');
-    await expect(button).toBeVisible({ timeout: 30_000 });
-    await button.click();
-
-    // The admin was viewing Ivan's chair: Ivan's figures, the day on screen.
-    await expect(page).toHaveURL(/\/staff\/analytics\?/);
-    await expect
-      .poll(() => {
-        const url = new URL(page.url());
-        return {
-          span: url.searchParams.get('span'),
-          from: url.searchParams.get('from'),
-          barber: url.searchParams.get('barber'),
-        };
-      })
-      .toEqual({ span: 'DAY', from: day, barber: 'ivan' });
-    await reportReady(page);
-
-    // THE DAY: the period button reads «Днес» (the suite's day is today),
-    // and a day's takings card has no bars — one bucket is no graph.
-    await expect(page.getByTestId('analytics-period')).toHaveText('Днес');
-    await expect(
-      currentPage(page)
-        .getByTestId('analytics-card-takings')
-        .locator('ui-spark-bars'),
-    ).toHaveCount(0);
-
-    // Back: the schedule, on the same day, view and chair. The schedule
-    // writes no `day` for today (its canonical URL), so the suite's day
-    // reads back as the absent parameter.
-    await page.goBack();
-    await expect(page).toHaveURL(/\/staff\/schedule\?/);
-    await expect
-      .poll(() => {
-        const url = new URL(page.url());
-        return {
-          day: url.searchParams.get('day') ?? day,
-          view: url.searchParams.get('view'),
-          barber: url.searchParams.get('barber'),
-        };
-      })
-      .toEqual({ day, view: 'agenda', barber: 'ivan' });
-    await expect(button).toBeVisible({ timeout: 30_000 });
-  });
-
-  test('a barber’s chart button opens their own figures, whatever chair the book shows', async ({
-    page,
-  }) => {
-    test.setTimeout(120_000);
-    await pinBrowserClock(page);
-    const uid = `e2e-an-entry-barber-${attemptKey(test.info())}`;
-    await seedUserProfile(uid, {
-      firstName: 'Иван',
-      lastName: 'Вход',
-      roles: [Role.Barber],
-      linkedBarberId: 'ivan',
-    });
-    await lockBarberLink('ivan', uid);
-    await signInAs(page, uid, [Role.Barber]);
-
-    const day = suiteDay();
-    await page.goto(`/staff/schedule?day=${day}&view=agenda&barber=niko`);
-    const button = page.getByTestId('staff-analytics-open');
-    await expect(button).toBeVisible({ timeout: 30_000 });
-    await button.click();
-
-    // Niko's chair on the book, but a barber's figures are their own: no
-    // `barber` in the query (a colleague's would be refused).
-    await expect(page).toHaveURL(/\/staff\/analytics\?/);
-    await expect
-      .poll(() => new URL(page.url()).searchParams.get('barber'))
-      .toBeNull();
-    await expect
-      .poll(() => new URL(page.url()).searchParams.get('span'))
-      .toBe('DAY');
-    await reportReady(page);
-    await expect(page.getByTestId('analytics-scope-menu')).toHaveCount(0);
   });
 
   /**
