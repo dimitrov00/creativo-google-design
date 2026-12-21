@@ -192,35 +192,6 @@ export const ServiceCoverSystem = {
   },
 
   /**
-   * The reference the cover fields hold, through the edge guard
-   * (`MediaRef.parse`: a malformed stored ref never reaches Storage) —
-   * {@link coverOf} read back. `null` with no cover, or one the guard
-   * refuses; half a focal point is none, as the stored ref always read.
-   */
-  refOf(cover: ServiceCover): MediaRef | null {
-    if (
-      cover.coverMediaId === null ||
-      cover.coverMediaPath === null ||
-      cover.coverMediaWidth === null ||
-      cover.coverMediaHeight === null
-    ) {
-      return null;
-    }
-    const focused =
-      cover.coverMediaFocalX !== null && cover.coverMediaFocalY !== null;
-    const ref = MediaRef.parse({
-      mediaId: cover.coverMediaId,
-      mediaPath: cover.coverMediaPath,
-      mediaWidth: cover.coverMediaWidth,
-      mediaHeight: cover.coverMediaHeight,
-      mediaBlurhash: cover.coverMediaBlurhash,
-      mediaFocalX: focused ? cover.coverMediaFocalX : null,
-      mediaFocalY: focused ? cover.coverMediaFocalY : null,
-    });
-    return ref.ok ? ref.value : null;
-  },
-
-  /**
    * What turning `service`'s cover into `next` writes: the fields that
    * differ, ascending, and their values — none when it holds `next`
    * already (a replay, or removing a cover that is not there).

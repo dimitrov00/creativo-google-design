@@ -33,9 +33,9 @@ import {
 } from '@core/primitives';
 import {
   CatalogSystem,
-  ServiceCoverSystem,
   ServiceGallerySystem,
   ServicePhotoSystem,
+  StoredMediaSystem,
   ZonedTimeSystem,
 } from '@core/systems';
 import { AccountStateService } from '@creativo/features/client/account-state';
@@ -246,7 +246,7 @@ export class AdminServicesStore {
   private readonly mediaRefs = computed((): readonly MediaRef[] => {
     const refs: MediaRef[] = [];
     for (const service of this.services()) {
-      const ref = ServiceCoverSystem.refOf(service);
+      const ref = StoredMediaSystem.coverRefOf(service);
       if (ref !== null) refs.push(ref);
     }
     for (const photo of this.gallery()) {
@@ -270,7 +270,7 @@ export class AdminServicesStore {
    * while it has none, or while its address is on its way.
    */
   coverUrlOf(service: Service): string | null {
-    return this.media.url(ServiceCoverSystem.refOf(service)) ?? null;
+    return this.media.url(StoredMediaSystem.coverRefOf(service)) ?? null;
   }
 
   /**

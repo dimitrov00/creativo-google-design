@@ -31,9 +31,8 @@ import type {
   ShopLocation,
 } from '@core/entities';
 import {
-  BarberPhotoSystem,
   CatalogListingSystem,
-  ServiceCoverSystem,
+  StoredMediaSystem,
 } from '@core/systems';
 import { CATALOG_ART } from './catalog-art';
 import { type BarberVm, type ServiceVm } from './catalog.vm';
@@ -215,7 +214,7 @@ export class CatalogContentService {
   barberVmOf(barber: Barber): BarberVm {
     return barberToVm(
       barber,
-      this.media.url(BarberPhotoSystem.avatarRefOf(barber)),
+      this.media.url(StoredMediaSystem.avatarRefOf(barber)),
       this.art.barbers[barber.id],
     );
   }
@@ -263,14 +262,14 @@ export class CatalogContentService {
   /** Every cover, avatar and shop photo the catalogue names. */
   private readonly mediaRefs = computed<readonly MediaRef[]>(() => [
     ...this.allServices().flatMap((service) => {
-      const cover = ServiceCoverSystem.refOf(service);
+      const cover = StoredMediaSystem.coverRefOf(service);
       return cover ? [cover] : [];
     }),
     ...[
       ...this.barbers(),
       ...this.avatarSources().flatMap((source) => source()),
     ].flatMap((barber) => {
-      const avatar = BarberPhotoSystem.avatarRefOf(barber);
+      const avatar = StoredMediaSystem.avatarRefOf(barber);
       return avatar ? [avatar] : [];
     }),
     ...this.locations().flatMap((location) => location.photos),
@@ -320,7 +319,7 @@ export class CatalogContentService {
    * catalogue — a grid that asks per card on every pass stays linear.
    */
   coverUrlOf(service: Service): string | undefined {
-    return this.media.url(ServiceCoverSystem.refOf(service));
+    return this.media.url(StoredMediaSystem.coverRefOf(service));
   }
 
   /**
@@ -358,7 +357,7 @@ export class CatalogContentService {
 const UNKNOWN_PIXELS = 1;
 
 /**
- * A gallery photo as the media resolver reads it — `ServiceCoverSystem.refOf`'s
+ * A gallery photo as the media resolver reads it — `StoredMediaSystem.coverRefOf`'s
  * seam, for `photoMedia*`, under the photo's own id. A photo from a visit
  * that kept no size reads as {@link UNKNOWN_PIXELS}; `null` only for a
  * picture the guard refuses (a placeholder, never a broken gallery).

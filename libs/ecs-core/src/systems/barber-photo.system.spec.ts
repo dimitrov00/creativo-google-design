@@ -192,37 +192,6 @@ describe('BarberPhotoSystem — what a record holds and what a change leaves beh
     expect(BarberPhotoSystem.replacedPathOf(withPhoto, withPhoto)).toBeNull();
   });
 
-  it('avatarRefOf reads the face back into the reference — none, or a refused one, is null', () => {
-    const face = barberFixture({
-      id: IVAN,
-      avatarMediaId: plan.media.mediaId,
-      avatarMediaPath: plan.media.mediaPath,
-      avatarMediaWidth: plan.media.mediaWidth,
-      avatarMediaHeight: plan.media.mediaHeight,
-      avatarMediaBlurhash: plan.media.mediaBlurhash,
-      avatarMediaFocalX: plan.media.mediaFocalX,
-      avatarMediaFocalY: plan.media.mediaFocalY,
-    });
-    expect(BarberPhotoSystem.avatarRefOf(face)).toEqual(plan.media);
-    expect(
-      BarberPhotoSystem.avatarRefOf(barberFixture({ id: IVAN })),
-    ).toBeNull();
-    expect(
-      BarberPhotoSystem.avatarRefOf({ ...face, avatarMediaWidth: 0 }),
-    ).toBeNull();
-    expect(
-      BarberPhotoSystem.avatarRefOf({
-        ...face,
-        avatarMediaFocalX: 0.5,
-        avatarMediaFocalY: null,
-      }),
-    ).toEqual({ ...plan.media, mediaFocalX: null, mediaFocalY: null });
-    const frozen = deepFreeze(face);
-    expect(BarberPhotoSystem.avatarRefOf(frozen)).toEqual(
-      BarberPhotoSystem.avatarRefOf(frozen),
-    );
-  });
-
   it('names the linked account’s one avatar object', () => {
     expect(BarberPhotoSystem.accountAvatarPathOf(UserId.of('u-ivan'))).toBe(
       'avatars/u-ivan/original',

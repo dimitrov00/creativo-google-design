@@ -187,22 +187,6 @@ describe('ServiceCoverSystem — what a change writes and leaves behind', () => 
     ).toBeNull();
   });
 
-  it('refOf reads the fields back into the reference — none, or a refused one, is null', () => {
-    expect(ServiceCoverSystem.refOf(ServiceCoverSystem.coverOf(media))).toEqual(
-      media,
-    );
-    expect(ServiceCoverSystem.refOf(ServiceCoverSystem.coverOf(null))).toBe(
-      null,
-    );
-    const covers = ServiceCoverSystem.coverOf(media);
-    expect(
-      ServiceCoverSystem.refOf({ ...covers, coverMediaWidth: 0 }),
-    ).toBeNull();
-    expect(
-      ServiceCoverSystem.refOf({ ...covers, coverMediaFocalY: null }),
-    ).toEqual({ ...media, mediaFocalX: null, mediaFocalY: null });
-  });
-
   it('is pure: same input → same output, inputs untouched', () => {
     const input = deepFreeze({ ...INPUT });
     const before = deepFreeze(serviceFixture({ id: CUT }));
@@ -212,9 +196,6 @@ describe('ServiceCoverSystem — what a change writes and leaves behind', () => 
     );
     expect(ServiceCoverSystem.changeOf(before, next)).toEqual(
       ServiceCoverSystem.changeOf(before, next),
-    );
-    expect(ServiceCoverSystem.refOf(next)).toEqual(
-      ServiceCoverSystem.refOf(next),
     );
   });
 });

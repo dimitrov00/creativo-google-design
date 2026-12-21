@@ -44,10 +44,9 @@ import {
   type UtcEpochMs,
 } from '@core/primitives';
 import {
-  BarberPhotoSystem,
   CatalogListingSystem,
   SameAgainSystem,
-  ServiceCoverSystem,
+  StoredMediaSystem,
   VisitListSystem,
 } from '@core/systems';
 import {
@@ -890,7 +889,7 @@ export class ClientAccount {
               continue;
             }
             const service = services.find((s) => s.id === serviceId);
-            const ref = service ? ServiceCoverSystem.refOf(service) : null;
+            const ref = service ? StoredMediaSystem.coverRefOf(service) : null;
             if (ref !== null) covers.push({ serviceId, ref });
           }
         }
@@ -942,7 +941,7 @@ export class ClientAccount {
             continue;
           }
           const barber = barbers.find((candidate) => candidate.id === barberId);
-          const ref = barber ? BarberPhotoSystem.avatarRefOf(barber) : null;
+          const ref = barber ? StoredMediaSystem.avatarRefOf(barber) : null;
           if (ref !== null) faces.push({ barberId, ref });
         }
       }
