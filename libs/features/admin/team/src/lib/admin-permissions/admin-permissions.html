@@ -17,7 +17,7 @@
     </ui-sheet-header>
 
     <div class="team-page__modules">
-      <header class="team-page__head">
+      <ui-sheet-headline>
         <h1
           uiSheetLargeTitle
           uiText
@@ -29,7 +29,7 @@
         <p uiText uiFont="subheadline" uiForegroundStyle="secondary">
           {{ t('admin.permissions.lede') }}
         </p>
-      </header>
+      </ui-sheet-headline>
 
       @if (refusal(); as line) {
       <ui-notice

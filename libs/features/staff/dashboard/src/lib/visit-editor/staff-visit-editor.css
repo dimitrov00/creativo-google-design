@@ -52,6 +52,20 @@
   padding-block: var(--sys-space-regular) var(--sys-space-comfortable);
 }
 
+/* A page opens with its head, the bar's large-title row, which places
+   itself under the bar («Large titles», docs/styling-conventions.md), so
+   nothing pads above it. The root has no large title (the sheet's name is
+   the bar's), and neither has a page the bar names from rest
+   (`pageHasNoLargeTitle`: the wallet, the photo): those keep the `regular`
+   beat under the bar. */
+.staff-visit__page {
+  padding-block-start: 0;
+}
+
+.staff-visit__page[data-title-in-bar] {
+  padding-block-start: var(--sys-space-regular);
+}
+
 /* A page's own container is the focus landing on push; it is not a control
    and must never draw a ring as if it were one. */
 .staff-visit__page:focus-visible {

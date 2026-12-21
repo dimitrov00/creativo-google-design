@@ -118,6 +118,7 @@ const FACES_SHOWN = 3;
   templateUrl: './achievement-detail.html',
   styleUrl: './achievement-detail.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[attr.data-hero]': "hero() ? '' : null" },
 })
 export class AchievementDetailPage {
   protected readonly store = inject(ClientCardStore);

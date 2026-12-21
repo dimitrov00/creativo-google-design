@@ -54,6 +54,7 @@ import {
   UiPageActionBar,
   UiSectionHeader,
   UiSheetActionBar,
+  UiSheetHeadline,
   UiSwipeAction,
   UiSwipeActions,
 } from '@creativo/ui/patterns';
@@ -115,6 +116,7 @@ import {
   selector: 'lib-admin-programs',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    UiSheetHeadline,
     NgTemplateOutlet,
     UiHeaderProminenceDirective,
     UiPhoneField,

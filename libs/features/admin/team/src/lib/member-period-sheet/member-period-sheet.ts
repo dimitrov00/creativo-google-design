@@ -26,6 +26,7 @@ import {
   UiListGroup,
   UiNotice,
   UiSheetActionBar,
+  UiSheetHeadline,
 } from '@creativo/ui/patterns';
 import { BookingsAheadStore } from '../bookings-ahead.store';
 import { LeftoverSearch } from '../leftover-search/leftover-search';
@@ -72,6 +73,7 @@ import { TeamWording } from '../team-wording.service';
 @Component({
   selector: 'lib-member-period-sheet',
   imports: [
+    UiSheetHeadline,
     LeftoverSearch,
     TranslocoDirective,
     UiAlert,

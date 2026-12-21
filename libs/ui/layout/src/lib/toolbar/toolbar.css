@@ -11,8 +11,21 @@
      (`--ui-sheet-header-clearance`, its height fixed by its own items). The
      ramps below draw from it, so what is published is what is drawn. On
      `:root`, because what reads it is never inside the bar. */
+  /* WHERE A PAGE UNDER THE BAR STARTS (`--ui-toolbar-large-title-inset`,
+     docs/styling-conventions.md «Large titles»): a one-row sticky bar
+     reserves no flow space, so the page it heads starts where a navigation
+     bar's edge would stand under the bar's button row — the bottom of the
+     44 row (the 52 bar centres it) plus the room every bar leaves under its
+     buttons (`--sys-bar-edge-room`). From there the head
+     (`ui-sheet-headline`) adds the rest of the large-title row itself, so a
+     large title stands `--sys-large-title-gap` under the buttons here
+     exactly as it does under a `ui-sheet-header`. */
   :root {
     --ui-toolbar-fade-clearance: 3rem;
+    --ui-toolbar-large-title-inset: calc(
+      (var(--control-size-large) + var(--control-size-regular)) / 2 +
+        var(--sys-bar-edge-room)
+    );
   }
 
   .ui-toolbar {
@@ -140,6 +153,24 @@
 
   .ui-toolbar[data-toolbar-background='scrim'][data-sticky] {
     background: transparent;
+  }
+
+  /* ≙ `.toolbarBackgroundVisibility(.automatic)` — a navigation bar's
+     scroll-edge appearance (`uiBackgroundVisibility="automatic"`): the
+     fade is clear while the page's large title stands under the bar at
+     rest, `compact` under its buttons where the ramp's near-opaque top
+     would wash it, and comes in once that title has passed under the bar
+     (`data-landed`, toolbar.ts) — the page bar's own gate
+     (ui-sheet-header ON A PAGE). A header is solid whatever it says: only
+     the scrim waits. */
+  .ui-toolbar[data-toolbar-background='scrim'][data-background-visibility='automatic']::before {
+    opacity: 0;
+    transition: opacity var(--sys-motion-duration-regular)
+      var(--sys-motion-ease-standard);
+  }
+
+  .ui-toolbar[data-toolbar-background='scrim'][data-background-visibility='automatic'][data-landed]::before {
+    opacity: 1;
   }
 
   /* THE PRINCIPAL ITEM (≙ ToolbarItem(placement: .principal)): centred on

@@ -91,15 +91,17 @@
       uiHeaderProminence="increased"
       [class.lib-catalogue-sheet__form--away]="depth() > 0"
     >
-      <h2
-        id="services-service-sheet-title"
-        uiSheetLargeTitle
-        uiText
-        uiFont="largeTitle"
-      >
-        {{ service() === null ? t('admin.services.service.new') :
-        t('admin.services.service.edit') }}
-      </h2>
+      <ui-sheet-headline>
+        <h2
+          id="services-service-sheet-title"
+          uiSheetLargeTitle
+          uiText
+          uiFont="largeTitle"
+        >
+          {{ service() === null ? t('admin.services.service.new') :
+          t('admin.services.service.edit') }}
+        </h2>
+      </ui-sheet-headline>
       @if (refusal(); as refused) {
       <ui-notice
         uiTone="destructive"

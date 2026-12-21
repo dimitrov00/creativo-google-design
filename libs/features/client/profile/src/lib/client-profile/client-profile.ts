@@ -46,7 +46,7 @@ import {
   UiTextField,
 } from '@creativo/ui/controls';
 import { UiIcon, UiLabel } from '@creativo/ui/icons';
-import { UiStack, UiToolbar } from '@creativo/ui/layout';
+import { UiStack } from '@creativo/ui/layout';
 import {
   UiForegroundStyleDirective,
   UiFrameDirective,
@@ -63,6 +63,7 @@ import {
   UiMenuItem,
   UiMenuTrigger,
   UiSheetActionBar,
+  UiSheetHeader,
   UiSheetHeadline,
 } from '@creativo/ui/patterns';
 import { ProfileStore } from '../profile.store';
@@ -121,12 +122,12 @@ type ProfileEdit =
     UiMultilineTextAlignmentDirective,
     UiPaddingDirective,
     UiSheetActionBar,
+    UiSheetHeader,
     UiSheetHeadline,
     UiSkeleton,
     UiStack,
     UiTextDirective,
     UiTextField,
-    UiToolbar,
   ],
   providers: [ProfileStore],
   templateUrl: './client-profile.html',

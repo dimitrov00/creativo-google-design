@@ -122,6 +122,20 @@ interface HeadlineRing {
  * them. The fold takes the page's own gap with it; a container spaced other
  * than `comfortable` says so with `--ui-sheet-headline-gap`.
  *
+ * WHERE IT STANDS (docs/styling-conventions.md «Large titles»). The head
+ * is its bar's second row, as UINavigationBar's large-title row is the row
+ * under its 44 pt one, and it places itself, as SwiftUI places a
+ * `.navigationTitle`: its title's line box stands `--sys-large-title-gap`
+ * (18) under the bar's buttons — the capitals ≈22, as iOS 26 — on a page
+ * and in a sheet, under a `ui-sheet-header` or a one-row sticky
+ * `ui-toolbar` alike. The bar leaves `--sys-bar-edge-room` under its
+ * buttons (a page under a toolbar starts at `--ui-toolbar-large-title-inset`,
+ * which says the same) and the head's own top margin adds the rest, so its
+ * container pads nothing above it and no screen does the sum. A hero rises
+ * into the bar's row instead (`--ui-sheet-headline-rise`); a folded head
+ * gives its row back. The room is BELOW the head: what follows stands at
+ * the container's own gap (`comfortable`, 24).
+ *
  * A FACE, TRAILING (2026-09-28; `standard`): one `[uiHeadlineMedia]`
  * control at the trailing edge, the title column floored at the disc's
  * height and centred in it — a one-line title with its line sits balanced
@@ -191,9 +205,9 @@ interface HeadlineRing {
  * The ring, the plate and the stage belong to the hero: on a `standard`
  * head they draw nothing, and development says so once.
  *
- * @uiPurpose The head of a sheet page in its content: the large title, up
- *   to two quiet lines under it and an optional face, folding away while a
- *   search is engaged.
+ * @uiPurpose The head of a page or a sheet page in its content, straight
+ *   under its bar: the large title, up to two quiet lines under it and an
+ *   optional face, folding away while a search is engaged.
  * @uiSwiftUI a large `.navigationTitle` with a `.navigationSubtitle`; the
  *   fold is the `.searchable` grammar
  * @uiAliases large title, page title, headline, hero header, profile

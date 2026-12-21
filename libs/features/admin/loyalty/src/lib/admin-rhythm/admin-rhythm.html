@@ -26,7 +26,7 @@
 
     <div class="admin-rhythm__modules" uiHeaderProminence="increased">
       <!-- MA · MB -->
-      <header class="admin-rhythm__module admin-rhythm__module--head">
+      <ui-sheet-headline class="admin-rhythm__head">
         <h1
           uiSheetLargeTitle
           uiText
@@ -43,7 +43,7 @@
         >
           {{ t('admin.rhythm.lede') }}
         </p>
-      </header>
+      </ui-sheet-headline>
 
       @switch (state()) { @case (LoadState.Loading) {
       <!-- MC as one block; each group as its rows' skeleton. -->

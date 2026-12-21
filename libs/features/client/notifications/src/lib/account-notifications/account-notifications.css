@@ -1,28 +1,24 @@
 /*
  * THE INBOX — layout only: the DS draws the bar, the head, the rows and
- * their states. What is the page's own is the clearance under the sticky
- * bar and the unread DOT.
+ * their states. What is the page's own is the room under the last row and
+ * the unread DOT.
  */
 
 :host {
   display: block;
+  /* The page holds its bar and the large title the bar lands
+     (ui-sheet-header ON A PAGE): their scroll-linked cross-fade shares the
+     title's timeline. */
+  timeline-scope: --ui-sheet-headline;
 }
 
-/* The bar floats over a scrim and reserves no flow space (the sticky
-   toolbar, as on /account/appointments), so the content pads itself down
-   by the bar's height plus a gutter. */
+/* The large title stands straight under the page's bar, which is in the
+   flow: nothing pads above it («Large titles», docs/styling-conventions.md). */
 .notifications {
-  padding-block-start: calc(
-    var(--control-size-large) + var(--sys-space-regular)
-  );
   /* Plus the room the phone's tab bar takes, while it is up. */
   padding-block-end: calc(
     var(--sys-space-spacious) + var(--cr-tab-bar-inset, 0px)
   );
-}
-
-.notifications__head {
-  padding-block-start: var(--sys-space-spacious);
 }
 
 /* The age, then the dot, on one line — centred on the row (the list row's

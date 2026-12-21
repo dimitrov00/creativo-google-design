@@ -24,6 +24,7 @@ import {
   UiNotice,
   UiSectionHeader,
   UiSheetActionBar,
+  UiSheetHeadline,
 } from '@creativo/ui/patterns';
 import { UiHeaderProminenceDirective } from '@creativo/ui/environment';
 import { TeamMemberStore } from '../team-member.store';
@@ -54,6 +55,7 @@ function authored(bg: string, en: string): AuthoredText {
 @Component({
   selector: 'lib-member-profile-sheet',
   imports: [
+    UiSheetHeadline,
     TranslocoDirective,
     UiButton,
     UiForegroundStyleDirective,

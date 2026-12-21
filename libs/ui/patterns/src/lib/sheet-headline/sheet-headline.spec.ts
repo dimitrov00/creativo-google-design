@@ -573,6 +573,16 @@ describe('sheet-headline.css', () => {
     return found;
   }
 
+  it('stands as its bar’s large-title row: the gap under the buttons, less the room the bar leaves', () => {
+    expect(rule('.ui-sheet-headline').get('margin-block-start')).toBe(
+      'calc(var(--sys-large-title-gap) - var(--sys-bar-edge-room))',
+    );
+    // A folded head gives its row back with the rest of it.
+    const folded = rule('.ui-sheet-headline[data-folded]');
+    expect(folded.get('margin-block-start')).toBe('0');
+    expect(folded.get('grid-template-rows')).toBe('0fr');
+  });
+
   it("moves the body's old recipe one box in, and hides the media column without a face", () => {
     const text = rule('.ui-sheet-headline__text');
     expect(text.get('display')).toBe('flex');

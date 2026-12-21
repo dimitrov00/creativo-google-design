@@ -11,19 +11,14 @@
 }
 
 /*
- * The page clears the sticky toolbar the same way `/book`'s steps do: the
- * bar floats over a scrim and reserves no flow space, so the content pads
- * itself down by the bar's height plus a gutter.
+ * The bar floats over the page and reserves no flow space, so the content
+ * starts where the toolbar says a navigation bar's edge would stand (its
+ * published inset); the head places its large title from there, as under
+ * any bar («Large titles», docs/styling-conventions.md).
  */
 .appointments {
-  padding-block-start: calc(
-    var(--control-size-large) + var(--sys-space-regular)
-  );
+  padding-block-start: var(--ui-toolbar-large-title-inset);
   padding-block-end: var(--sys-space-spacious);
-}
-
-.appointments__head {
-  padding-block-start: var(--sys-space-spacious);
 }
 
 /*

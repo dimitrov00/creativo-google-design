@@ -101,6 +101,124 @@ describe('UiToolbar', () => {
   });
 });
 
+/*
+ * THE AUTOMATIC BACKGROUND (≙ `.toolbarBackgroundVisibility(.automatic)`):
+ * the bar watches the page's large title and lands once it is under it.
+ * jsdom has no IntersectionObserver, so a fake stands in and the test
+ * says where the title is.
+ */
+@Component({
+  imports: [UiToolbar],
+  template: `<div>
+    <ui-toolbar
+      uiSticky
+      uiToolbarBackground="scrim"
+      [uiBackgroundVisibility]="visibility()"
+      data-testid="toolbar"
+    ></ui-toolbar>
+    <div role="dialog">
+      <h2 uisheetlargetitle data-testid="sheet-title">Лист</h2>
+    </div>
+    <h1 uisheetlargetitle data-testid="page-title">Посещения</h1>
+  </div>`,
+})
+class AutomaticHostComponent {
+  visibility = signal<'visible' | 'automatic'>('automatic');
+}
+
+describe('UiToolbar uiBackgroundVisibility="automatic"', () => {
+  type Callback = (entries: Partial<IntersectionObserverEntry>[]) => void;
+  const observers: { callback: Callback; targets: Element[] }[] = [];
+  const realObserver = globalThis.IntersectionObserver;
+
+  beforeEach(async () => {
+    observers.length = 0;
+    globalThis.IntersectionObserver = class {
+      private readonly record: { callback: Callback; targets: Element[] };
+      constructor(callback: Callback) {
+        this.record = { callback, targets: [] };
+        observers.push(this.record);
+      }
+      observe(target: Element): void {
+        this.record.targets.push(target);
+      }
+      disconnect(): void {
+        this.record.targets.length = 0;
+      }
+    } as unknown as typeof IntersectionObserver;
+    await TestBed.configureTestingModule({
+      imports: [AutomaticHostComponent],
+    }).compileComponents();
+  });
+
+  afterEach(() => {
+    globalThis.IntersectionObserver = realObserver;
+  });
+
+  const render = async (): Promise<
+    ComponentFixture<AutomaticHostComponent>
+  > => {
+    const fixture = TestBed.createComponent(AutomaticHostComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    // The bar starts watching a frame after its first render.
+    await new Promise<void>((done) => requestAnimationFrame(() => done()));
+    return fixture;
+  };
+  const bar = (
+    fixture: ComponentFixture<AutomaticHostComponent>,
+  ): HTMLElement =>
+    fixture.nativeElement.querySelector('[data-testid="toolbar"]');
+  const watched = (): Element[] => observers.flatMap((o) => o.targets);
+  const titleAt = (bottom: number, isIntersecting: boolean): void => {
+    for (const observer of observers) {
+      observer.callback([
+        {
+          isIntersecting,
+          boundingClientRect: { bottom } as DOMRectReadOnly,
+          rootBounds: { top: 52 } as DOMRectReadOnly,
+        },
+      ]);
+    }
+  };
+
+  it('watches the page’s own large title, never one a dialog holds', async () => {
+    const fixture = await render();
+    expect(bar(fixture).dataset['backgroundVisibility']).toBe('automatic');
+    expect(watched().map((t) => t.getAttribute('data-testid'))).toEqual([
+      'page-title',
+    ]);
+  });
+
+  it('rests clear, and lands once the title is wholly under the bar', async () => {
+    const fixture = await render();
+    expect(bar(fixture).hasAttribute('data-landed')).toBe(false);
+    // Still showing under the bar: not landed.
+    titleAt(80, true);
+    fixture.detectChanges();
+    expect(bar(fixture).hasAttribute('data-landed')).toBe(false);
+    // Its bottom edge has passed the bar's: landed.
+    titleAt(40, false);
+    fixture.detectChanges();
+    expect(bar(fixture).getAttribute('data-landed')).toBe('');
+    // Back at rest.
+    titleAt(120, true);
+    fixture.detectChanges();
+    expect(bar(fixture).hasAttribute('data-landed')).toBe(false);
+  });
+
+  it('watches nothing, and never lands, where the fade is always drawn', async () => {
+    const fixture = TestBed.createComponent(AutomaticHostComponent);
+    fixture.componentInstance.visibility.set('visible');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    await new Promise<void>((done) => requestAnimationFrame(() => done()));
+    expect(observers).toHaveLength(0);
+    expect(bar(fixture).hasAttribute('data-background-visibility')).toBe(false);
+    expect(bar(fixture).hasAttribute('data-landed')).toBe(false);
+  });
+});
+
 @Component({
   imports: [UiToolbar, UiToolbarItemGroup],
   template: `<ui-toolbar
@@ -152,13 +270,32 @@ describe('toolbar.css', () => {
   });
 
   it('publishes the depth of its fade on :root, and draws both ramps from it', () => {
-    expect(bodyOf(':root')).toBe('--ui-toolbar-fade-clearance: 3rem;');
+    expect(bodyOf(':root')).toContain('--ui-toolbar-fade-clearance: 3rem;');
     // The scrim's ramp crests over the bar and hangs the same depth past it.
     expect(bodyOf(`${SHARED}::before`)).toContain(
       'block-size: calc(100% + var(--ui-toolbar-fade-clearance));',
     );
     // No ramp keeps a depth of its own.
     expect(css).not.toMatch(/block-size:[^;]*\b3rem/);
+  });
+
+  it('publishes where a page starts under a one-row bar: a navigation bar’s edge under its button row, from the shared tokens', () => {
+    expect(bodyOf(':root')).toContain(
+      '--ui-toolbar-large-title-inset: calc( (var(--control-size-large) + var(--control-size-regular)) / 2 + var(--sys-bar-edge-room) );',
+    );
+  });
+
+  it('keeps an automatic scrim’s fade clear until its title has landed, and only a scrim’s', () => {
+    const AUTO =
+      ".ui-toolbar[data-toolbar-background='scrim'][data-background-visibility='automatic']";
+    expect(bodyOf(`${AUTO}::before`)).toContain('opacity: 0;');
+    expect(bodyOf(`${AUTO}[data-landed]::before`)).toBe('opacity: 1;');
+    // After the shared ramp it narrows, so the gate is the last word.
+    expect(indexOf(`${AUTO}::before`)).toBeGreaterThan(
+      indexOf(`${SHARED}::before`),
+    );
+    // A header is solid whatever the visibility says.
+    expect(css).not.toMatch(/pinnedHeader'\]\[data-background-visibility/);
   });
 
   it('never makes a sticky pinned header transparent: only the scrim’s sticky rule clears the fill', () => {

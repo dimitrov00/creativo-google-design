@@ -33,10 +33,10 @@ lib-admin-rhythm {
 
 /* THE BAR is the DS's collapsing title (ui-sheet-header on a page), as on
    the team pages. The page only runs it edge to edge — its own inset is
-   the page's gutter — and keeps the gap to the large title. */
+   the page's gutter; the large title stands straight under it («Large
+   titles», docs/styling-conventions.md). */
 .admin-rhythm__bar {
   margin-inline: calc(-1 * var(--sys-space-regular));
-  margin-block-end: var(--sys-space-regular);
 }
 
 /* THE MODULES: 32 apart (§2.0), and one clear screen under the last so the
@@ -56,15 +56,10 @@ lib-admin-rhythm {
   min-inline-size: 0;
 }
 
-/* The head: title over its lede, the name's `tight` step. */
-.admin-rhythm__module--head {
-  gap: var(--sys-space-tight);
-}
-
 /* Their place in the column on a phone — the aside is transparent to the
    flow (`display: contents`) so the rule and the preview take their own
    order among the modules. */
-.admin-rhythm__module--head {
+.admin-rhythm__head {
   order: 0;
 }
 .admin-rhythm__module--notice {
@@ -214,6 +209,7 @@ lib-admin-rhythm {
     align-items: start;
   }
 
+  .admin-rhythm__head,
   .admin-rhythm__module {
     grid-column: 1;
   }

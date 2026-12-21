@@ -3,7 +3,12 @@ import { UiButton } from '@creativo/ui/button';
 import { UiModalSheet } from '@creativo/ui/controls';
 import { UiStack } from '@creativo/ui/layout';
 import { UiTextDirective } from '@creativo/ui/modifiers';
-import { UiReference, UiSheetActionBar, UiToast } from '@creativo/ui/patterns';
+import {
+  UiReference,
+  UiSheetActionBar,
+  UiSheetHeadline,
+  UiToast,
+} from '@creativo/ui/patterns';
 import { ScCaption } from '@showcase/shared/caption';
 import { ScDemo } from '@showcase/shared/demo';
 import { type ScKey, ScKeys } from '@showcase/shared/keys';
@@ -19,6 +24,7 @@ type ToastSample =
   selector: 'cr-toast-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    UiSheetHeadline,
     ScCaption,
     ScDemo,
     ScKeys,

@@ -472,6 +472,57 @@ of its own until it lands. Quick actions behind a row are `ui-swipe-actions`:
 the row gives up room rather than sliding out of the list, and each action is
 a segment of the group growing out of the edge.
 
+## Large titles
+
+**Ruled 2026-12-21, measured on iOS 26** (Apple Fitness's and TIDE's native
+sheets): the large title's capitals stand about 22 pt under the bar's 44 pt
+buttons. Our `largeTitle` line box carries its capitals 3.8 below its top, so
+the line box stands 18 under the buttons, on a page and in a sheet, under
+either bar. (The 2026-12-20 rule put the capitals about 12 under the buttons,
+13 on Visits; that read as cramped against iOS.)
+
+**The head places itself, as `.navigationTitle` does in SwiftUI.** A screen
+declares its title, and the design system stands it there:
+
+- The head is `ui-sheet-headline` holding an `[uiSheetLargeTitle]` (and any
+  lines under it). Never a bare `h1`/`h2` with `uiSheetLargeTitle`, never a
+  feature wrapper that restacks title and lede.
+- Two tokens own the distance (`libs/ui/tokens/tokens.css`):
+  `--sys-large-title-gap` (18, buttons to the line box) and
+  `--sys-bar-edge-room` (`compact` + 1, the room a navigation bar leaves under
+  its buttons: its padding and hairline). The standard headline adds
+  `margin-block-start: calc(gap − edge-room)`. A hero head rises instead
+  (`--ui-sheet-headline-rise`), and a folded head gives the margin back.
+- **Under `ui-sheet-header`** (a sheet's bar, or `uiPage` on a pushed page),
+  the container pads nothing above the head: no `padding-block-start` on the
+  body that holds it and no `margin-block-end` on the bar.
+- **A pushed page with a back button and a title** stands its bar as
+  `ui-sheet-header uiPage`, never a `ui-toolbar` with a hand-placed title, so
+  its large title folds into the bar as on iOS. The element that holds the bar
+  and the head declares `timeline-scope: --ui-sheet-headline`.
+- **Under a one-row sticky `ui-toolbar`** (a tab root whose bar holds a
+  principal control, as Visits does), the bar floats and reserves no room, so
+  the page starts at `--ui-toolbar-large-title-inset`: where a navigation
+  bar's edge would stand under the toolbar's button row
+  (`(52 + 44) / 2 + edge-room`). The head then places itself as under any
+  bar. The bar sets `uiBackgroundVisibility="automatic"` (≙
+  `.toolbarBackgroundVisibility(.automatic)`): its fade stays clear at rest,
+  so it never washes the title, and lands when the large title passes under
+  it.
+- **Under the site header on a phone** (Home's tab title), the page starts
+  at `compact` (the header's band) plus the toolbar inset.
+- **A page without a large title** (the visit editor's root, wallet and
+  photo; a bar that names its page from rest) keeps `regular` above its first
+  thing.
+- **Below the head** comes the container's own gap: `comfortable` on a page,
+  the body's `regular` in a sheet.
+
+Composed heads that are not a title with lines read the two tokens directly
+(the Analytics card's name over its figure, `.analytics-card__head`). Not on
+this rule: the cover-photo sheets (the landing's locations, the catalogue's
+contact sheet), whose title sits on the photo, and the Analytics tab root,
+which has no bar.
+
 ## Interaction grammar
 
 - **One hover/press grammar.** A pressable card, row or tile carries

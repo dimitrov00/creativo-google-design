@@ -9,6 +9,7 @@ import {
   type UiAlertAction,
   UiListGroup,
   UiListRow,
+  UiSheetHeadline,
   UiSwipeAction,
   UiSwipeActions,
 } from '@creativo/ui/patterns';
@@ -23,6 +24,7 @@ import { ScSection } from '@showcase/shared/section';
   selector: 'cr-swipe-actions-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    UiSheetHeadline,
     ScCaption,
     ScDemo,
     ScKeys,

@@ -256,6 +256,55 @@
     </ui-stack>
   </sc-demo>
 
+  <sc-demo scTitle="A large title under the bar">
+    <ng-container scAbout>
+      A one-row sticky scrim bar over a page with a large title (a tab root
+      whose bar holds a control, as Visits) sets
+      <code>uiBackgroundVisibility="automatic"</code> (≙
+      <code>.toolbarBackgroundVisibility(.automatic)</code>): its fade stays
+      clear at rest, so it never washes the title, and lands once the large
+      title (<code>[uiSheetLargeTitle]</code>) has passed under the bar. The
+      page starts at <code>--ui-toolbar-large-title-inset</code>, where a
+      navigation bar's edge would stand, and the head
+      (<code>ui-sheet-headline</code>) places its title from there, its line box
+      <code>--sys-large-title-gap</code> (18) under the bar's buttons, as iOS's
+      large-title row does. Scroll the framed box.
+    </ng-container>
+    <ui-stack uiSpacing="tight" uiAlignment="stretch">
+      <div class="toolbar__frame">
+        <ui-toolbar
+          [uiSticky]="true"
+          uiToolbarBackground="scrim"
+          uiBackgroundVisibility="automatic"
+        >
+          <button type="button" uiButton>
+            <ui-label uiIcon="nav.back">Back</ui-label>
+          </button>
+          <button type="button" uiButton>Today</button>
+        </ui-toolbar>
+        <div
+          class="toolbar__frame-scroll toolbar__frame-scroll--large-title"
+          tabindex="0"
+          role="region"
+          aria-label="Visits"
+        >
+          <ui-sheet-headline class="toolbar__large-title">
+            <h3 uiSheetLargeTitle uiText uiFont="largeTitle">Visits</h3>
+          </ui-sheet-headline>
+          @for (line of scrollLines; track line) {
+          <p uiText uiFont="body" uiForegroundStyle="secondary">
+            Scrollable content line {{ line }} — the toolbar above stays pinned
+            to the top of this box while you scroll.
+          </p>
+          }
+        </div>
+      </div>
+      <p scCaption>
+        uiToolbarBackground=scrim · uiBackgroundVisibility=automatic
+      </p>
+    </ui-stack>
+  </sc-demo>
+
   <sc-demo scTitle="Hidden background" scTone="media">
     <ng-container scAbout>
       Matches SwiftUI's <code>.toolbarBackground(.hidden)</code>: transparent

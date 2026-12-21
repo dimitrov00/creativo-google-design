@@ -16,7 +16,11 @@ import {
   UiForegroundStyleDirective,
   UiTextDirective,
 } from '@creativo/ui/modifiers';
-import { UiNotice, UiSheetActionBar } from '@creativo/ui/patterns';
+import {
+  UiNotice,
+  UiSheetActionBar,
+  UiSheetHeadline,
+} from '@creativo/ui/patterns';
 import { TeamWording } from '../team-wording.service';
 import { ReadAsStartStore } from './read-as-start.store';
 
@@ -29,6 +33,7 @@ import { ReadAsStartStore } from './read-as-start.store';
 @Component({
   selector: 'lib-read-as-sheet',
   imports: [
+    UiSheetHeadline,
     TranslocoDirective,
     UiButton,
     UiForegroundStyleDirective,

@@ -37,6 +37,7 @@ import {
   UiListRow,
   UiSectionFooter,
   UiSheetActionBar,
+  UiSheetHeadline,
 } from '@creativo/ui/patterns';
 import { BookingContactStore } from './booking-contact.store';
 
@@ -79,6 +80,7 @@ import { BookingContactStore } from './booking-contact.store';
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   imports: [
+    UiSheetHeadline,
     TranslocoDirective,
     UiButton,
     UiForegroundStyleDirective,

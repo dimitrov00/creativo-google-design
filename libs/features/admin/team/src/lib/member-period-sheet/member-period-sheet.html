@@ -12,14 +12,16 @@
     <span sheet-title>{{ t('admin.team.period.title') }}</span>
 
     <div class="team-page__form">
-      <h2
-        id="member-period-sheet-title"
-        uiSheetLargeTitle
-        uiText
-        uiFont="largeTitle"
-      >
-        {{ t('admin.team.period.title') }}
-      </h2>
+      <ui-sheet-headline>
+        <h2
+          id="member-period-sheet-title"
+          uiSheetLargeTitle
+          uiText
+          uiFont="largeTitle"
+        >
+          {{ t('admin.team.period.title') }}
+        </h2>
+      </ui-sheet-headline>
 
       @if (refusal(); as line) {
       <ui-notice

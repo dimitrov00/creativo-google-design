@@ -22,12 +22,13 @@ import { loadedLanguage } from '@creativo/infrastructure/i18n';
 import { UiButton } from '@creativo/ui/button';
 import { UiSkeleton } from '@creativo/ui/controls';
 import { UiLabel } from '@creativo/ui/icons';
-import { UiGrid, UiStack, UiToolbar } from '@creativo/ui/layout';
+import { UiGrid, UiStack } from '@creativo/ui/layout';
 import {
   UiCard,
   UiEmptyState,
   UiMedal,
   UiSectionHeader,
+  UiSheetHeader,
   UiSheetHeadline,
 } from '@creativo/ui/patterns';
 import {
@@ -63,11 +64,11 @@ interface AchievementsSnapshot {
     UiMedal,
     UiPaddingDirective,
     UiSectionHeader,
+    UiSheetHeader,
     UiSheetHeadline,
     UiSkeleton,
     UiStack,
     UiTextDirective,
-    UiToolbar,
   ],
   templateUrl: './client-achievements.html',
   styleUrl: './client-achievements.css',

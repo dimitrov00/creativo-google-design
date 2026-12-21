@@ -3,7 +3,7 @@ import { UiButton } from '@creativo/ui/button';
 import { UiChoiceMenu, type UiChoiceOption } from '@creativo/ui/controls';
 import { UiLabel } from '@creativo/ui/icons';
 import { UiStack, UiToolbar, UiToolbarItemGroup } from '@creativo/ui/layout';
-import { UiMenuTrigger } from '@creativo/ui/patterns';
+import { UiMenuTrigger, UiSheetHeadline } from '@creativo/ui/patterns';
 import { UiTextDirective } from '@creativo/ui/modifiers';
 import { ScDemo } from '@showcase/shared/demo';
 import {
@@ -21,6 +21,7 @@ import { ScGivesProbe, ScGivesTable } from '@showcase/shared/gives-table';
   selector: 'cr-toolbar-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    UiSheetHeadline,
     ScGivesProbe,
     ScGivesTable,
     ScCaption,

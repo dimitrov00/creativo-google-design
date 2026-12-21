@@ -23,7 +23,7 @@
 
     <div class="team-page__modules" uiHeaderProminence="increased">
       @if (vm(); as page) {
-      <header class="team-page__head">
+      <ui-sheet-headline>
         <h1
           uiSheetLargeTitle
           uiText
@@ -42,7 +42,7 @@
           {{ page.applies }}
         </p>
         }
-      </header>
+      </ui-sheet-headline>
 
       @if (refusal(); as line) {
       <ui-notice

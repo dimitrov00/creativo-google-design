@@ -30,6 +30,7 @@ import {
   UiNotice,
   UiSectionFooter,
   UiSheetActionBar,
+  UiSheetHeadline,
 } from '@creativo/ui/patterns';
 import {
   UiForegroundStyleDirective,
@@ -61,6 +62,7 @@ import type {
   selector: 'lib-category-sheet',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    UiSheetHeadline,
     UiSheetLeading,
     UiLabel,
     NgTemplateOutlet,

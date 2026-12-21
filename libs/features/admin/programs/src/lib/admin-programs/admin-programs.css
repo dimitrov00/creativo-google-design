@@ -21,19 +21,15 @@
 
 /* THE SHEET'S FORM — the team sheets' own rhythm: fields a `comfortable`
    step apart inside the sheet's safe inset, and room under the last one
-   for the docked «Запази». */
+   for the docked «Запази». Nothing above the head: the large title is the
+   bar's second row (docs/styling-conventions.md «Large titles»). */
 .lib-admin-programs__form {
   display: flex;
   flex-direction: column;
   gap: var(--sys-space-comfortable);
   min-inline-size: 0;
   padding-inline: var(--modal-sheet-safe);
-  padding-block: var(--sys-space-comfortable)
-    var(--ui-sheet-action-bar-clearance);
-}
-
-.lib-admin-programs__form > h2 {
-  margin: 0;
+  padding-block: 0 var(--ui-sheet-action-bar-clearance);
 }
 
 /* A caption over its control, the name's `tight` step; a hint under it

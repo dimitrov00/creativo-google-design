@@ -23,11 +23,12 @@
 }
 
 /* THE BAR is the DS's collapsing title (ui-sheet-header on a page). The
-   page only runs it edge to edge — its own inset is the page's gutter —
-   and keeps the gap to the large title. */
+   page only runs it edge to edge — its own inset is the page's gutter. The
+   large title is the bar's second row, straight under it: the head places
+   itself, and nothing pads above it («Large titles»,
+   docs/styling-conventions.md). */
 .team-page__bar {
   margin-inline: calc(-1 * var(--sys-space-regular));
-  margin-block-end: var(--sys-space-regular);
 }
 
 /* THE MODULES: 32 apart, and one clear screen under the last so the dock's
@@ -54,18 +55,6 @@
   flex-direction: column;
   gap: var(--sys-space-compact);
   min-inline-size: 0;
-}
-
-/* The head: the title over its lede, the name's `tight` step. */
-.team-page__head {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sys-space-tight);
-}
-
-.team-page__head > * {
-  margin: 0;
-  text-wrap: pretty;
 }
 
 /* A name over its quiet line: the two wrap inside the row, never past it. */
@@ -104,20 +93,17 @@
 
 /* ── a form in a sheet ───────────────────────────────────────────────── */
 
-/* The sheet's body: on the sheet's own gutter, its parts 24 apart, and
-   clear of the docked action bar at scroll end (the profile sheet's box). */
+/* The sheet's body: on the sheet's own gutter, its parts 24 apart, its
+   large title straight under the sheet's bar (nothing above it: «Large
+   titles», docs/styling-conventions.md), and clear of the docked action
+   bar at scroll end (the profile sheet's box). */
 .team-page__form {
   display: flex;
   flex-direction: column;
   gap: var(--sys-space-comfortable);
   min-inline-size: 0;
   padding-inline: var(--modal-sheet-safe);
-  padding-block: var(--sys-space-comfortable)
-    var(--ui-sheet-action-bar-clearance);
-}
-
-.team-page__form > h2 {
-  margin: 0;
+  padding-block: 0 var(--ui-sheet-action-bar-clearance);
 }
 
 /* A label over its field, the name's `tight` step. */
