@@ -1,6 +1,7 @@
 <ng-container *transloco="let t">
   <main
     class="team-page"
+    [class.team-page--undocked]="!store.dirty()"
     uiPaddingHorizontal="regular"
     data-testid="admin-permissions"
   >

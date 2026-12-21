@@ -8,6 +8,7 @@
        redirects HERE (2026-11-24). -->
   <main
     class="admin-rhythm"
+    [class.admin-rhythm--undocked]="!store.canSave()"
     uiPaddingHorizontal="regular"
     data-testid="admin-rhythm"
     [attr.data-state]="stateWord()"

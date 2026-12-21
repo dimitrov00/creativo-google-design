@@ -3,6 +3,7 @@
        own anatomy — the DS's collapsing title, an icon-only back chip. -->
   <main
     class="team-page"
+    [class.team-page--undocked]="!store.canSave()"
     uiPaddingHorizontal="regular"
     data-testid="admin-team-account"
   >

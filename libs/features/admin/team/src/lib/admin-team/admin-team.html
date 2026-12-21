@@ -3,6 +3,7 @@
        collapsing title; the back chip is icon-only (quiet HIG chrome). -->
   <main
     class="team-page"
+    [class.team-page--undocked]="!(addOptions().length > 1 || soleAdd())"
     uiPaddingHorizontal="regular"
     data-testid="admin-team"
     [attr.data-load]="store.loadState()"
