@@ -187,49 +187,11 @@
             </button>
             }
 
-            <!-- «Анализи» one tap from the day (staff-analytics-v2, «Entry
-               from the schedule»): the week of this day, this chair's figures
-               for an admin, their own for a barber. A plain navigation — the
-               router's own view transition carries it. The group runs
-               view · chart · find · who. Only for someone the owner lets
-               read analytics (staff permissions P8): the route would turn
-               anyone else away; and never on a phone, where «Анализи» is a
-               tab (`analytics.shown()`, 2026-12-14).
-               THE SHOP'S VIEW (owner ruling 2026-11-25, Q2): no route of its
-               own — this button, its word «Анализи» from 600px of bar (a
-               phone's bar has no room: the day pill would cut), and a badge
-               counting the decisions the page opens with. A count never
-               moves the day; the notices it replaced did. -->
-            @if (analytics.shown()) {
-            <button
-              type="button"
-              uiButton
-              [uiBadgeCount]="analytics.pending()"
-              class="staff-analytics-open"
-              data-testid="staff-analytics-open"
-              (click)="analytics.open(store.scope(), store.dayKey() ?? store.todayKey())"
-            >
-              <!-- The label's title names the button, the count included
-                 (heard, never shown: the badge shows it). The bar shows its
-                 glyph alone; from 600px of bar the title joins it
-                 (≙ `.labelStyle(.titleAndIcon)` under a regular size class),
-                 and the button draws its capsule round both. -->
-              <ui-label
-                uiIcon="analytics.chart"
-                [uiLabelStyle]="toolbarRegular() ? 'titleAndIcon' : 'automatic'"
-                >{{ t('staff.day.analyticsLabel') }}@if (analytics.pending() >
-                0) {<span uiVisuallyHidden
-                  >{{ t('staff.day.analyticsPendingSuffix', { count:
-                  analytics.pending() }) }}</span
-                >}</ui-label
-              >
-            </button>
-            }
-
-            <!-- Search sits between the chart and the person — the trailing
-               group runs view · chart · find · who, which is the order HIG
-               puts a toolbar in: what you are looking at, how you read it,
-               how you find something in it, then whose it is. Here from
+            <!-- Search sits between the view and the person — the trailing
+               group runs view · find · who, which is the order HIG puts a
+               toolbar in: what you are looking at, how you find something
+               in it, then whose it is. «Анализи» is a tab, never an item
+               here (2026-12-14; at every width since 2026-12-21). Here from
                600px of bar, and on a phone, where the tab bar holds the
                thumb (2026-12-14); a compact bar wider than a phone finds it
                at the thumb, in the bottom bar (Mail's). -->
@@ -1056,20 +1018,6 @@
       class="staff-bar"
       [uiAnchor]="isGrid() ? 'pane' : 'page'"
     >
-      <!-- WHO YOU ARE (2026-11-24): the SAME menu the site header opens —
-           sign-out, notifications, one's own bookings, the team — on a page
-           with no site header, where the installed app has no browser back.
-           In the thumb bar, not the top bar: the top row has no width left
-           (the day pill already ellipsises at 375px). Leading, the far reach
-           for a right thumb: the menu is the rare act, the pen the common
-           one. Never beside the top bar's filter, which shows WHOSE DAY this
-           is. On a phone the tab bar's «Профил» holds this menu, and the face
-           is hidden (2026-12-14). It writes nothing about its look: the
-           floating bar hands its controls the large rung, as a container's
-           `.controlSize` flows down to what it holds in SwiftUI, and the
-           face is an opaque disc with no chrome of its own
-           (`.sharedBackgroundVisibility(.hidden)`, account-menu.ts). -->
-      <cr-account-menu />
       <!-- Back to today, in the bar rather than the header — the same
            anatomy and the same glyph the appointments calendar uses, so the
            two calendars answer "take me back" identically. Leading, because

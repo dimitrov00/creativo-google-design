@@ -1,6 +1,5 @@
 import { EnvironmentProviders, Injectable } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import {
   Translation,
@@ -36,7 +35,6 @@ import {
   memoryStaffPermissionsStreamPorts,
   memoryProgramsWorld,
 } from '@core/testing';
-import { SiteMenuComponent } from '../menu/site-menu';
 import { SiteHeaderComponent } from './site-header';
 
 const ANONYMOUS_PRINCIPAL = Principal.anonymous();
@@ -60,6 +58,7 @@ const bg: Translation = {
       menu: 'Меню',
       close: 'Затвори',
       primary: 'Навигация',
+      account: 'Моят акаунт',
     },
     menu: {
       bookings: 'Моите резервации',
@@ -215,122 +214,75 @@ describe('SiteHeaderComponent', () => {
     }
   });
 
-  /**
-   * Signed in, the account face IS the trigger (≙ a toolbar item with
-   * `.sharedBackgroundVisibility(.hidden)`): the button draws no chrome of
-   * its own while the face shows. A guest's ☰ and the open menu's ✕ wear
-   * the bar's chrome.
+  /*
+   * Signed in, a public page's header holds the person's face, which leads
+   * home (owner, 2026-12-21): no menu — the tab bar is the way around, and
+   * «Профил» holds what the menu held. The face IS the button (≙ a toolbar
+   * item with `.sharedBackgroundVisibility(.hidden)`).
    */
-  describe('the trigger’s shared chrome', () => {
-    async function trigger(
-      fixture: ComponentFixture<SiteHeaderComponent>,
-    ): Promise<HTMLButtonElement> {
+  describe('for a signed-in person', () => {
+    async function settled(principal: Principal): Promise<HTMLElement> {
+      const fixture = await configure(principal);
       fixture.detectChanges();
       await fixture.whenStable();
       fixture.detectChanges();
-      const host: HTMLElement = fixture.nativeElement;
-      const button = host.querySelector<HTMLButtonElement>(
-        '[data-testid="nav-menu-trigger"]',
-      );
-      if (!button) throw new Error('the header draws no menu trigger');
-      return button;
+      return fixture.nativeElement;
     }
 
-    it('drops it while the signed-in face is the button, and wears it again for the ✕', async () => {
-      const fixture = await configure(active(['client']));
-      const button = await trigger(fixture);
+    it('draws the face, chromeless, named and leading to the person’s home — and no menu', async () => {
+      const host = await settled(active(['client']));
+      const face = host.querySelector<HTMLAnchorElement>(
+        '[data-testid="site-home-face"]',
+      );
 
-      expect(button.querySelector('ui-avatar')).not.toBeNull();
-      expect(button.getAttribute('data-shared-background')).toBe('hidden');
-
-      button.click();
-      fixture.detectChanges();
-      await fixture.whenStable();
-      fixture.detectChanges();
-
-      expect(button.querySelector('ui-avatar')).toBeNull();
-      expect(button.hasAttribute('data-shared-background')).toBe(false);
+      expect(face?.getAttribute('href')).toBe('/account');
+      expect(face?.querySelector('ui-avatar')).not.toBeNull();
+      expect(face?.getAttribute('data-shared-background')).toBe('hidden');
+      expect(face?.textContent).toContain('Моят акаунт');
+      expect(host.querySelector('[data-testid="nav-menu-trigger"]')).toBeNull();
+      expect(host.querySelector('[data-testid="site-login-pill"]')).toBeNull();
+      expect(host.querySelector('cr-site-menu')).toBeNull();
     });
 
-    it('keeps it for a guest’s menu glyph', async () => {
-      const button = await trigger(await configure());
+    it('leads whoever works the book to the schedule, and a content manager to the programs', async () => {
+      const barber = await settled(active(['barber']));
+      expect(
+        barber
+          .querySelector('[data-testid="site-home-face"]')
+          ?.getAttribute('href'),
+      ).toBe('/staff/schedule');
 
-      expect(button.querySelector('ui-avatar')).toBeNull();
-      expect(button.hasAttribute('data-shared-background')).toBe(false);
+      TestBed.resetTestingModule();
+      const editor = await settled(active(['content_manager']));
+      expect(
+        editor
+          .querySelector('[data-testid="site-home-face"]')
+          ?.getAttribute('href'),
+      ).toBe('/admin/programs');
     });
   });
 
-  /**
-   * The header owns the menu and hands it the session's three flags off the
-   * one shared identity read model — `isAuthed`, `isStaffMember` and, since
-   * client-card revision 3 (§3.17), `isAdmin`: the admin pair the menu's
-   * «Лоялност» entry follows.
-   */
-  describe('what it hands the menu', () => {
-    async function settled(fixture: ComponentFixture<SiteHeaderComponent>) {
+  describe('for a visitor', () => {
+    it('opens the visitor’s menu on the ☰, which wears the bar’s chrome', async () => {
+      const fixture = await configure();
       fixture.detectChanges();
       await fixture.whenStable();
       fixture.detectChanges();
-      return fixture.debugElement.query(By.directive(SiteMenuComponent))
-        .componentInstance as SiteMenuComponent;
-    }
-
-    it('flags the admin pair for the menu — an admin is staff too', async () => {
-      const menu = await settled(await configure(active(['admin'])));
-
-      expect(menu.isAuthed()).toBe(true);
-      expect(menu.isStaffMember()).toBe(true);
-      expect(menu.isAdmin()).toBe(true);
-      expect(menu.readsAnalytics()).toBe(true);
-      // The owner reaches the team.
-      expect(menu.opensTeam()).toBe(true);
-    });
-
-    it('keeps a barber out of the pair', async () => {
-      const menu = await settled(await configure(active(['barber'])));
-
-      expect(menu.isAuthed()).toBe(true);
-      expect(menu.isStaffMember()).toBe(true);
-      expect(menu.isAdmin()).toBe(false);
-      // A barber reads their own analytics.
-      expect(menu.readsAnalytics()).toBe(true);
-      // …and edits their own profile only: the Team page is not theirs.
-      expect(menu.opensTeam()).toBe(false);
-    });
-
-    it('keeps a receptionist away from the analytics row', async () => {
-      const menu = await settled(await configure(active(['receptionist'])));
-      expect(menu.isStaffMember()).toBe(true);
-      expect(menu.readsAnalytics()).toBe(false);
-    });
-
-    it('hands a guest none of the three', async () => {
-      const menu = await settled(await configure());
-
-      expect(menu.isAuthed()).toBe(false);
-      expect(menu.isStaffMember()).toBe(false);
-      expect(menu.isAdmin()).toBe(false);
-      expect(menu.readsAnalytics()).toBe(false);
-    });
-
-    it('opens, on the trigger, a menu holding the admin entry for an admin', async () => {
-      const fixture = await configure(active(['admin']));
-      await settled(fixture);
       const host: HTMLElement = fixture.nativeElement;
+      const trigger = host.querySelector<HTMLButtonElement>(
+        '[data-testid="nav-menu-trigger"]',
+      )!;
+      expect(trigger.querySelector('ui-avatar')).toBeNull();
+      expect(trigger.hasAttribute('data-shared-background')).toBe(false);
 
-      host
-        .querySelector<HTMLButtonElement>('[data-testid="nav-menu-trigger"]')!
-        .click();
+      trigger.click();
       fixture.detectChanges();
       await fixture.whenStable();
       fixture.detectChanges();
 
+      expect(trigger.getAttribute('aria-expanded')).toBe('true');
       expect(host.querySelector('[data-testid="site-menu"]')).not.toBeNull();
-      const row = host.querySelector<HTMLAnchorElement>(
-        '[data-testid="menu-admin-loyalty"]',
-      );
-      expect(row).not.toBeNull();
-      expect(row!.getAttribute('href')).toBe('/admin/loyalty/rhythm');
+      expect(host.querySelector('[data-testid="site-home-face"]')).toBeNull();
     });
   });
 });

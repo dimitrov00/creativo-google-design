@@ -3,6 +3,7 @@ import type {
   BarberId,
   LocationId,
   ServiceId,
+  ServiceVariantId,
   TimeZone,
 } from '@core/primitives';
 import type { VisitLookup } from './visit-lookup.contracts';
@@ -14,8 +15,16 @@ import type { VisitLookup } from './visit-lookup.contracts';
  * catalogue service of its own.
  */
 export interface VisitCatalogue {
-  /** A service as STORED, every performer included (`findAnyService`). */
-  findService(id: ServiceId): { readonly name: LocalizedText } | undefined;
+  /** A service as STORED, every performer and variant included (`findAnyService`). */
+  findService(id: ServiceId):
+    | {
+        readonly name: LocalizedText;
+        readonly variants: readonly {
+          readonly variantId: ServiceVariantId;
+          readonly name: LocalizedText;
+        }[];
+      }
+    | undefined;
   /** Every barber the viewer can name, a past visit's included (`namedBarberVms`). */
   readonly barbers: readonly {
     readonly id: BarberId;
@@ -50,6 +59,12 @@ export function visitLookupOf(catalogue: VisitCatalogue): VisitLookup {
     serviceName: (id) => {
       const service = catalogue.findService(id);
       return service ? catalogue.text(service.name) : null;
+    },
+    variantName: (serviceId, variantId) => {
+      const variant = catalogue
+        .findService(serviceId)
+        ?.variants.find((candidate) => candidate.variantId === variantId);
+      return variant ? catalogue.text(variant.name) : null;
     },
     barberName: (id) => {
       const barber = barbers.get(id);

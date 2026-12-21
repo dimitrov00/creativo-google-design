@@ -1,21 +1,43 @@
 <ng-container *transloco="let t">
-  <!-- THE shared site header, as on every signed-in content page: the
-       menu, back and sign-out. -->
-  <cr-site-header [uiOverHero]="false" />
   <main
     uiFrame
     [uiFrameMaxWidth]="'var(--sys-container-content)'"
     class="lib-admin-services__main"
   >
+    <!-- A page under «Профил» (owner, 2026-12-21): the tab bar is the way
+         around, and the bar's back leads to the Profile tab, where
+         «Салонът» lists this page. The bar is the DS's collapsing title;
+         the back chip is icon-only. -->
+    <ui-sheet-header uiPage>
+      <a
+        uiLeading
+        uiButton
+        routerLink="/account/profile"
+        data-testid="admin-services-back"
+      >
+        <ui-label uiIcon="nav.back">{{ t('admin.services.back') }}</ui-label>
+      </a>
+      <span uiTitle>{{ t('admin.services.title') }}</span>
+    </ui-sheet-header>
+
     <ui-stack
       uiSpacing="loose"
       uiPaddingHorizontal="regular"
       class="lib-admin-services__content"
     >
-      <ui-section-header uiAlignment="leading">
-        <h1 uiTitle>{{ t('admin.services.title') }}</h1>
-        <p uiLede>{{ t('admin.services.lede') }}</p>
-      </ui-section-header>
+      <ui-sheet-headline>
+        <h1
+          uiSheetLargeTitle
+          uiText
+          uiFont="largeTitle"
+          data-testid="admin-services-title"
+        >
+          {{ t('admin.services.title') }}
+        </h1>
+        <p uiText uiFont="subheadline" uiForegroundStyle="secondary">
+          {{ t('admin.services.lede') }}
+        </p>
+      </ui-sheet-headline>
 
       @if (arranging()) {
       <p
@@ -431,7 +453,10 @@
     <!-- THE PAGE'S DOCK, the programs page's: the arrange mark leads (it
          turns into «Готово» in place), ＋ is the bar's primary on the
          trailing edge — a menu of the two things it adds. -->
-    <ui-page-action-bar data-testid="services-dock">
+    <ui-page-action-bar
+      class="lib-admin-services__dock"
+      data-testid="services-dock"
+    >
       @if (arranging()) {
       <button
         type="button"

@@ -1,14 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { UiTextEditor } from '@creativo/ui/controls/text-editor';
-import {
-  Component,
-  EnvironmentProviders,
-  Injectable,
-  input,
-  signal,
-} from '@angular/core';
+import { EnvironmentProviders, Injectable, signal } from '@angular/core';
 import {
   Translation,
   TranslocoLoader,
@@ -41,7 +36,6 @@ import {
   PipelineErrorCode,
   RepositoryError,
 } from '@core/errors';
-import { SiteHeaderComponent } from '@creativo/features/shared/shell';
 import {
   type ProgramsWorld,
   type ProgramsWorldSeed,
@@ -249,17 +243,6 @@ class TestTranslationLoader implements TranslocoLoader {
   }
 }
 
-/** The shared site header, inert: the page's own suite does not sign anyone in. */
-@Component({
-  // eslint-disable-next-line @angular-eslint/component-selector -- a test double answers to the shell selector it stands in for.
-  selector: 'cr-site-header',
-  template: '',
-  host: { '[attr.data-over-hero]': 'uiOverHero()' },
-})
-class InertSiteHeader {
-  readonly uiOverHero = input(true);
-}
-
 function provideTestI18n(): EnvironmentProviders[] {
   return provideTransloco({
     config: {
@@ -315,16 +298,10 @@ async function configure(
   const locations: readonly ShopLocation[] = seed.locations ?? [CENTER];
   const world = memoryProgramsWorld({ ...seed, locations });
   const programs = memoryProgramsPorts(world);
-  // The page's header is the shared shell's, proven in its own specs; here
-  // it stands in as an inert element, so the session it reads is not this
-  // suite's concern.
-  TestBed.overrideComponent(AdminPrograms, {
-    remove: { imports: [SiteHeaderComponent] },
-    add: { imports: [InertSiteHeader] },
-  });
   await TestBed.configureTestingModule({
     imports: [AdminPrograms],
     providers: [
+      provideRouter([]),
       ...provideTestI18n(),
       {
         provide: PROGRAMS_PORTS,
@@ -455,11 +432,19 @@ function pickShop(
 }
 
 describe('AdminPrograms', () => {
-  it('carries the site header, its way to the menu, solid over no hero', async () => {
+  it('draws no logo bar: its back leads to «Профил», where «Салонът» lists it (2026-12-21)', async () => {
     const { host } = await configure();
-    const header = host.querySelector('cr-site-header');
-    expect(header).not.toBeNull();
-    expect(header?.getAttribute('data-over-hero')).toBe('false');
+    expect(host.querySelector('cr-site-header')).toBeNull();
+    expect(
+      host
+        .querySelector('[data-testid="admin-programs-back"]')
+        ?.getAttribute('href'),
+    ).toBe('/account/profile');
+    expect(
+      host
+        .querySelector('[data-testid="admin-programs-title"]')
+        ?.hasAttribute('uisheetlargetitle'),
+    ).toBe(true);
   });
 
   it('lists positions on the default tab', async () => {

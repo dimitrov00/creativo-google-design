@@ -7,6 +7,7 @@ import {
   signal,
 } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { NgTemplateOutlet } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { of, startWith, switchMap } from 'rxjs';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
@@ -16,6 +17,7 @@ import {
   CLOCK_PORTS,
   CUSTOMER_PORTS,
   LOYALTY_ACCOUNT_READ_PORTS,
+  MEDIA_RESOLVE_PORTS,
   ShopZoneService,
   TEAM_BARBER_PORTS,
   distinctLocationIds,
@@ -25,6 +27,7 @@ import {
 import type { Appointment, Barber, LoyaltyAccount } from '@core/entities';
 import {
   LocalizedText,
+  type MediaRef,
   Principal,
   ProfileCompletionKey,
   type ShopNow,
@@ -36,12 +39,14 @@ import {
   type BarberId,
   type LocationId,
   Result,
+  type ServiceId,
   type UserId,
   type UtcEpochMs,
 } from '@core/primitives';
 import {
   CatalogListingSystem,
   SameAgainSystem,
+  StoredMediaSystem,
   VisitListSystem,
 } from '@core/systems';
 import {
@@ -55,7 +60,6 @@ import {
   OnboardingPhase,
   OnboardingStepHint,
   SessionIdentityService,
-  SiteHeaderComponent,
 } from '@creativo/features/shared/shell';
 import {
   type AppointmentCardVm,
@@ -73,7 +77,7 @@ import {
 import { UiButton } from '@creativo/ui/button';
 import { UiProgressRing, UiSkeleton } from '@creativo/ui/controls';
 import { UiIcon } from '@creativo/ui/icons';
-import { UiGrid, UiStack } from '@creativo/ui/layout';
+import { UiStack } from '@creativo/ui/layout';
 import {
   UiCard,
   UiEmptyState,
@@ -90,6 +94,7 @@ import {
 } from '@creativo/ui/modifiers';
 import { loadedLanguage, pluralForm } from '@creativo/infrastructure/i18n';
 import { AccountRhythmCard } from './account-rhythm-card';
+import { AccountSameAgain } from './account-same-again';
 import { AccountUpcomingMore } from './account-upcoming-more';
 import { clientRhythmVm } from './client-rhythm.presenter';
 import type { ClientRhythmVm, ClientRhythmWords } from './client-rhythm.vm';
@@ -135,8 +140,14 @@ interface CardWords {
   readonly cardWords: VisitCardWords;
   /** «Предстоящ час» — the card's own heading (`account.upcoming.title`). */
   readonly label: string;
-  /** «Пак същото» — the quick-repeat card (`account.sameAgain.*`). */
+  /** «Запази пак» — the quick-repeat card (`account.sameAgain.*`). */
   readonly sameAgain: SameAgainWords;
+  /**
+   * «Гост 1» — the placeholder a person the client cannot name is seated
+   * under when the visit is booked again: the booking flow's own
+   * (`booking.party.guest`), so the card names them as the basket will.
+   */
+  partyGuest(ordinal: number): string;
   /** «Твоят ритъм» — the client's streak card (`account.rhythm.*`). */
   readonly rhythm: ClientRhythmWords;
 }
@@ -198,16 +209,16 @@ const SAME_AGAIN_HISTORY_LIMIT = 10;
   selector: 'lib-client-account',
   imports: [
     AccountRhythmCard,
+    AccountSameAgain,
     AccountUpcomingMore,
+    NgTemplateOutlet,
     RouterLink,
-    SiteHeaderComponent,
     TranslocoDirective,
     UiButton,
     UiCard,
     UiEmptyState,
     UiForegroundStyleDirective,
     UiFrameDirective,
-    UiGrid,
     UiIcon,
     UiListGroup,
     UiListRow,
@@ -508,7 +519,15 @@ export class ClientAccount {
       },
       label: translate('account.upcoming.title'),
       sameAgain: {
-        title: translate('account.sameAgain.title'),
+        lastVisit: (date) => translate('account.sameAgain.lastVisit', { date }),
+        upcomingVisit: (date) =>
+          translate('account.sameAgain.upcomingVisit', { date }),
+        withBarber: (name) =>
+          translate('account.sameAgain.withBarber', { name }),
+        withBarberUnnamed: translate('account.sameAgain.withBarberUnnamed'),
+        anyBarber: translate('account.sameAgain.anyBarber'),
+        forYou: translate('account.sameAgain.forYou'),
+        forGuest: (name) => translate('account.sameAgain.forGuest', { name }),
         barberAway: (names, count) =>
           translate(`account.sameAgain.barberAway.${pluralForm(count, lang)}`, {
             names,
@@ -520,7 +539,11 @@ export class ClientAccount {
             { names },
           ),
         serviceGoneUnnamed: translate('account.sameAgain.serviceGoneUnnamed'),
+        notesTitle: translate('account.sameAgain.notesTitle'),
+        book: translate('account.sameAgain.book'),
       },
+      partyGuest: (ordinal) =>
+        translate('booking.party.guest', { number: ordinal }),
       rhythm: {
         title: translate('account.rhythm.title'),
         unitOne: translate('account.rhythm.unitOne'),
@@ -792,8 +815,170 @@ export class ClientAccount {
   });
 
   /**
-   * «Пак същото» — the lead card when nothing is next: the last visit
-   * the person had, what today's catalogue can book of it
+   * What today's catalogue can book of the visit «Пак същото» starts from
+   * (`SameAgainSystem.reachOf`, the answer the booking flow's pre-fill
+   * rebuilds the basket from) — the public catalogue (team onboarding D3):
+   * offerings of listed barbers only. `null` until the catalogue has
+   * answered successfully, and with no visit to start from.
+   */
+  private readonly sameAgainReach = computed(() => {
+    const source = this.sameAgainSource();
+    if (source === null || !this.catalogueKnown()) return null;
+    return SameAgainSystem.reachOf(
+      source.seats,
+      this.publicBarbers(),
+      CatalogListingSystem.listedServices(
+        this.storedServices(),
+        this.publicBarbers(),
+      ),
+    );
+  });
+
+  /**
+   * Whom and with whom «Запази пак» books again (`SameAgainSystem.layoutOf`):
+   * each person named as the booking flow's pre-fill seats them, their
+   * seats grouped by barber, and whether one barber serves them all.
+   * `null` until the reach and the words are known.
+   */
+  private readonly sameAgainLayout = computed(() => {
+    const source = this.sameAgainSource();
+    const reach = this.sameAgainReach();
+    const words = this.cardWords();
+    if (source === null || reach === null || words === null) return null;
+    return SameAgainSystem.layoutOf(
+      source.seats,
+      reach,
+      this.historyOwner(),
+      words.partyGuest,
+    );
+  });
+
+  /**
+   * THE PICTURES ON «ЗАПАЗИ ПАК», each resolved through
+   * `MEDIA_RESOLVE_PORTS` — a request per picture, not the catalogue's
+   * whole cache and its chunk:
+   *
+   * - the COVER of each service the card lists (owner, 2026-12-21: two
+   *   distinct services are two pictures, never one standing for both) —
+   *   the placeholder glyph while it resolves, for a service with none, and
+   *   when the resolve fails;
+   * - the small FACE of each barber the card names (round 10, 2026-12-21)
+   *   — a monogram until then, and for a barber with no photo.
+   */
+  private readonly mediaResolve = inject(MEDIA_RESOLVE_PORTS, {
+    optional: true,
+  });
+  private readonly sameAgainCoverRefs = computed(
+    () => {
+      const source = this.sameAgainSource();
+      const layout = this.sameAgainLayout();
+      if (source === null || layout === null) return [];
+      const services = this.storedServices();
+      const covers: {
+        readonly serviceId: ServiceId;
+        readonly ref: MediaRef;
+      }[] = [];
+      for (const person of layout.sameAgainPeople) {
+        for (const group of person.personGroups) {
+          for (const index of group.groupSeatIndexes) {
+            const serviceId = source.seats.at(index)?.serviceId;
+            if (
+              serviceId === undefined ||
+              covers.some((c) => c.serviceId === serviceId)
+            ) {
+              continue;
+            }
+            const service = services.find((s) => s.id === serviceId);
+            const ref = service ? StoredMediaSystem.coverRefOf(service) : null;
+            if (ref !== null) covers.push({ serviceId, ref });
+          }
+        }
+      }
+      return covers;
+    },
+    {
+      equal: (a, b) =>
+        a.length === b.length &&
+        a.every(
+          (cover, i) =>
+            cover.serviceId === b.at(i)?.serviceId &&
+            cover.ref.mediaPath === b.at(i)?.ref.mediaPath,
+        ),
+    },
+  );
+  private readonly sameAgainCoversRead = resource({
+    params: () => {
+      const covers = this.sameAgainCoverRefs();
+      return covers.length === 0 ? undefined : covers;
+    },
+    loader: async ({ params }) => {
+      const urls = new Map<ServiceId, string>();
+      await Promise.all(
+        params.map(async (cover) => {
+          const answer = await this.mediaResolve?.resolveMedia(cover.ref);
+          // Narrowest first: a cover here is a small tile.
+          const url = answer?.ok ? answer.value[0]?.url : undefined;
+          if (url !== undefined) urls.set(cover.serviceId, url);
+        }),
+      );
+      return urls;
+    },
+  });
+  private readonly sameAgainFaceRefs = computed(
+    () => {
+      const layout = this.sameAgainLayout();
+      if (layout === null) return [];
+      const offList = this.offListRead.hasValue()
+        ? this.offListRead.value()
+        : [];
+      const barbers = [...this.publicBarbers(), ...offList];
+      const faces: { readonly barberId: BarberId; readonly ref: MediaRef }[] =
+        [];
+      for (const person of layout.sameAgainPeople) {
+        for (const group of person.personGroups) {
+          const barberId = group.groupBarberId;
+          if (barberId === null || faces.some((f) => f.barberId === barberId)) {
+            continue;
+          }
+          const barber = barbers.find((candidate) => candidate.id === barberId);
+          const ref = barber ? StoredMediaSystem.avatarRefOf(barber) : null;
+          if (ref !== null) faces.push({ barberId, ref });
+        }
+      }
+      return faces;
+    },
+    {
+      equal: (a, b) =>
+        a.length === b.length &&
+        a.every(
+          (face, i) =>
+            face.barberId === b.at(i)?.barberId &&
+            face.ref.mediaPath === b.at(i)?.ref.mediaPath,
+        ),
+    },
+  );
+  private readonly sameAgainFacesRead = resource({
+    params: () => {
+      const faces = this.sameAgainFaceRefs();
+      return faces.length === 0 ? undefined : faces;
+    },
+    loader: async ({ params }) => {
+      const urls = new Map<BarberId, string>();
+      await Promise.all(
+        params.map(async (face) => {
+          const answer = await this.mediaResolve?.resolveMedia(face.ref);
+          // Narrowest first: a face is a small disc.
+          const url = answer?.ok ? answer.value[0]?.url : undefined;
+          if (url !== undefined) urls.set(face.barberId, url);
+        }),
+      );
+      return urls;
+    },
+  });
+
+  /**
+   * «Запази пак» — the latest booking the person has, behind them or still
+   * ahead, what today's catalogue can book of it
    * (`SameAgainSystem.reachOf`, the answer the booking flow's pre-fill
    * rebuilds the basket from) and the way to book it. Null until the
    * catalogue has answered successfully, and when nothing of the visit is
@@ -802,32 +987,39 @@ export class ClientAccount {
   protected readonly sameAgain = computed<SameAgainVm | null>(() => {
     const source = this.sameAgainSource();
     const words = this.cardWords();
-    if (source === null || words === null) return null;
-    if (!this.catalogueKnown()) return null;
-    const now = this.catalogueNowOf()(source.locationId);
-    const timeZone = this.lookup().locationTimeZone?.(source.locationId);
-    if (now === null || timeZone === undefined || timeZone === null) {
+    const reach = this.sameAgainReach();
+    const layout = this.sameAgainLayout();
+    if (
+      source === null ||
+      words === null ||
+      reach === null ||
+      layout === null
+    ) {
       return null;
     }
+    // "Now" on the visit's own shop's clock: whether the visit is behind
+    // or ahead, and its day said against that shop's today (the year only
+    // when it differs).
+    const now = this.catalogueNowOf()(source.locationId);
+    if (now === null) return null;
+    const covers = this.sameAgainCoversRead.hasValue()
+      ? this.sameAgainCoversRead.value()
+      : null;
+    const faces = this.sameAgainFacesRead.hasValue()
+      ? this.sameAgainFacesRead.value()
+      : null;
     return sameAgainVm({
       source,
-      // The public catalogue (team onboarding D3): offerings of listed
-      // barbers only — the rule the booking flow books by.
-      reach: SameAgainSystem.reachOf(
-        source.seats,
-        this.publicBarbers(),
-        CatalogListingSystem.listedServices(
-          this.storedServices(),
-          this.publicBarbers(),
-        ),
-      ),
+      reach,
+      layout,
       now,
-      timeZone,
       locale: words.lang,
-      words: words.words,
-      cardWords: words.cardWords,
-      sameAgainWords: words.sameAgain,
-      lookup: this.lookup(),
+      words: words.sameAgain,
+      lookup: {
+        ...this.lookup(),
+        barberAvatarSrc: (id) => faces?.get(id) ?? null,
+      },
+      coverSrc: (id) => covers?.get(id) ?? null,
     });
   });
 

@@ -1,13 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import {
-  Component,
-  EnvironmentProviders,
-  Injectable,
-  input,
-  signal,
-} from '@angular/core';
+import { EnvironmentProviders, Injectable, signal } from '@angular/core';
+import { provideRouter } from '@angular/router';
 import {
   Translation,
   TranslocoLoader,
@@ -69,7 +64,6 @@ import {
   textFixture,
 } from '@core/testing';
 import { AccountStateService } from '@creativo/features/client/account-state';
-import { SiteHeaderComponent } from '@creativo/features/shared/shell';
 import {
   CATALOG_EDIT_PORTS,
   CATALOG_EDITOR_READ_PORTS,
@@ -216,16 +210,6 @@ class TestTranslationLoader implements TranslocoLoader {
   }
 }
 
-/** The shared site header, inert: the page's own suite signs nobody in. */
-@Component({
-  // eslint-disable-next-line @angular-eslint/component-selector -- a test double answers to the shell selector it stands in for.
-  selector: 'cr-site-header',
-  template: '',
-})
-class InertSiteHeader {
-  readonly uiOverHero = input(true);
-}
-
 function provideTestI18n(): EnvironmentProviders[] {
   return provideTransloco({
     config: {
@@ -246,13 +230,10 @@ async function configure(
   servicePhotos: readonly ServicePhoto[] = [],
   catalog: CatalogReadPorts = memoryCatalogReadPorts({ categories }),
 ): Promise<{ fixture: ComponentFixture<AdminServices>; host: HTMLElement }> {
-  TestBed.overrideComponent(AdminServices, {
-    remove: { imports: [SiteHeaderComponent] },
-    add: { imports: [InertSiteHeader] },
-  });
   await TestBed.configureTestingModule({
     imports: [AdminServices],
     providers: [
+      provideRouter([]),
       ...provideTestI18n(),
       { provide: CATALOG_EDITOR_READ_PORTS, useValue: reads },
       { provide: CATALOG_PORTS, useValue: catalog },
@@ -401,6 +382,17 @@ function sheetOpen(fixture: ComponentFixture<AdminServices>): boolean {
 }
 
 describe('AdminServices', () => {
+  it('draws no logo bar: its back leads to «Профил», where «Салонът» lists it (2026-12-21)', async () => {
+    const { host } = await configure();
+    expect(host.querySelector('cr-site-header')).toBeNull();
+    expect(byTestId(host, 'admin-services-back').getAttribute('href')).toBe(
+      '/account/profile',
+    );
+    expect(
+      byTestId(host, 'admin-services-title').hasAttribute('uisheetlargetitle'),
+    ).toBe(true);
+  });
+
   it('lists every category under its name, its services with the terms clients see', async () => {
     const { host } = await configure();
     const hair = byTestId(host, 'services-category-hair');

@@ -10,12 +10,17 @@ export type MenuRowsInput = {
   readonly isAdmin: boolean;
   readonly managesCatalog: boolean;
   readonly runsReadAs: boolean;
-  /** Which landing sections are drawn. */
-  readonly sections: SiteSections;
   /**
-   * The phone's tabs this surface sits under (`AppTabs.tabs`): a row that
-   * opens one of them is left out. None for the menu, which no tab bar
-   * stands beside.
+   * Which landing sections are drawn, for a surface that links them; `null`
+   * on the Profile tab, which links none (owner, 2026-12-21): in the
+   * installed app `/` is the person's home, so an anchor there bounces, and
+   * «Екип» and «Услуги» would read as the shop's own pages.
+   */
+  readonly sections: SiteSections | null;
+  /**
+   * The tabs this surface sits under (`AppTabs.tabs`): a row that opens one
+   * of them is left out, and «Запази час» where «Начало» holds it. None for
+   * the visitor's menu, which no tab bar stands beside.
    */
   readonly tabs: readonly AppTab[];
 };
@@ -35,7 +40,7 @@ export function menuRowsVm(input: MenuRowsInput): MenuRowsVm {
       ],
       [input.opensOwnProfile, MENU_ROWS.ownProfile],
     ]),
-    book: MENU_ROWS.book,
+    book: tab(AppTab.Home) ? null : MENU_ROWS.book,
     account: offered([
       [!tab(AppTab.Visits), MENU_ROWS.bookings],
       [!tab(AppTab.Home), MENU_ROWS.rewards],
@@ -50,11 +55,14 @@ export function menuRowsVm(input: MenuRowsInput): MenuRowsVm {
       [input.managesCatalog, MENU_ROWS.programs],
       [input.runsReadAs, MENU_ROWS.support],
     ]),
-    anchors: offered([
-      [input.sections.team, MENU_ROWS.sectionTeam],
-      [input.sections.services, MENU_ROWS.sectionServices],
-      [input.sections.visit, MENU_ROWS.sectionVisit],
-    ]),
+    anchors:
+      input.sections === null
+        ? []
+        : offered([
+            [input.sections.team, MENU_ROWS.sectionTeam],
+            [input.sections.services, MENU_ROWS.sectionServices],
+            [input.sections.visit, MENU_ROWS.sectionVisit],
+          ]),
     pages: [MENU_ROWS.careers],
   };
 }

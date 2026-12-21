@@ -4422,109 +4422,15 @@ describe('StaffDashboard', () => {
     expect(trigger.querySelector('ui-avatar')).not.toBeNull();
   });
 
-  describe('«Анализи» from the toolbar (staff-analytics-v2, PR 1)', () => {
-    const openAnalytics = (): void => {
-      (
-        host().querySelector(
-          '[data-testid="staff-analytics-open"]',
-        ) as HTMLButtonElement
-      ).click();
-      fixture.detectChanges();
-    };
-
-    it('an admin viewing every chair opens the shop’s week of this day', () => {
-      const navigate = vi
-        .spyOn(TestBed.inject(Router), 'navigate')
-        .mockResolvedValue(true);
-      openAnalytics();
-      expect(navigate).toHaveBeenCalledWith(['/staff/analytics'], {
-        queryParams: { span: 'DAY', from: '2026-08-05' },
-      });
-    });
-
-    it('an admin viewing one chair opens that barber’s', () => {
-      pickChair('ivan');
-      const navigate = vi
-        .spyOn(TestBed.inject(Router), 'navigate')
-        .mockResolvedValue(true);
-      openAnalytics();
-      expect(navigate).toHaveBeenCalledWith(['/staff/analytics'], {
-        queryParams: { span: 'DAY', from: '2026-08-05', barber: 'ivan' },
-      });
-    });
-
-    it('a barber opens their own, whatever chair the book shows', () => {
-      principal$.next(
-        principalFixture.staff(AccountId.of('dev-staff-ivan'), [Role.Barber]),
-      );
-      fixture.detectChanges();
-      pickChair('ivan');
-      const navigate = vi
-        .spyOn(TestBed.inject(Router), 'navigate')
-        .mockResolvedValue(true);
-      openAnalytics();
-      expect(navigate).toHaveBeenCalledWith(['/staff/analytics'], {
-        queryParams: { span: 'DAY', from: '2026-08-05' },
-      });
-      principal$.next(
-        principalFixture.staff(AccountId.of('dev-staff-ivan'), [
-          Role.Barber,
-          Role.Admin,
-        ]),
-      );
-    });
-
-    describe('the chart button follows the ANALYTICS capability (staff permissions P8)', () => {
-      const chart = (): HTMLButtonElement | null =>
-        host().querySelector('[data-testid="staff-analytics-open"]');
-      const atTheBook = (...roles: Role[]): void => {
-        principal$.next(
-          principalFixture.staff(AccountId.of('dev-staff-ivan'), roles),
-        );
-        fixture.detectChanges();
-      };
-      const saved = (stored: Record<string, unknown>): void => {
-        permissions$.next(PortResult.ok(StaffPermissions.read(stored)));
-        fixture.detectChanges();
-      };
-
-      afterEach(() => {
-        permissions$.next(PortResult.ok(StaffPermissions.UNSET));
-        atTheBook(Role.Barber, Role.Admin);
-      });
-
-      it('is there for a barber and the admin, and not for the front desk, who reads none', () => {
-        expect(chart()).not.toBeNull();
-        atTheBook(Role.Barber);
-        expect(chart()).not.toBeNull();
-        atTheBook(Role.Receptionist);
-        expect(chart()).toBeNull();
-      });
-
-      it('goes and comes with the owner’s save, with no new sign-in', () => {
-        atTheBook(Role.Barber);
-        expect(chart()).not.toBeNull();
-
-        saved({ barberAnalyticsScope: AccessScope.None });
-        expect(chart()).toBeNull();
-
-        saved({});
-        expect(chart()).not.toBeNull();
-      });
-
-      it('a level the owner gave everyone’s figures opens the chair on screen, as the admin does', () => {
-        atTheBook(Role.Receptionist);
-        saved({ receptionistAnalyticsScope: AccessScope.All });
-        pickChair('ivan');
-        const navigate = vi
-          .spyOn(TestBed.inject(Router), 'navigate')
-          .mockResolvedValue(true);
-        openAnalytics();
-        expect(navigate).toHaveBeenCalledWith(['/staff/analytics'], {
-          queryParams: { span: 'DAY', from: '2026-08-05', barber: 'ivan' },
-        });
-      });
-    });
+  /*
+   * «Анализи» is a tab for whoever works the book and reads the figures
+   * (2026-12-14; at every width since 2026-12-21): the toolbar holds no
+   * chart button.
+   */
+  it('holds no chart button: «Анализи» is a tab', () => {
+    expect(
+      host().querySelector('[data-testid="staff-analytics-open"]'),
+    ).toBeNull();
   });
 
   /** The search sheet's typing pause (80 ms) has passed and the window is scanned. */
@@ -9106,68 +9012,6 @@ describe('StaffDashboard', () => {
       catalogBarbers = null;
     });
 
-    describe('the chart button’s title', () => {
-      const bar = (): HTMLElement => {
-        const found = host().querySelector<HTMLElement>('.staff-toolbar');
-        if (found === null) throw new Error('the toolbar did not render');
-        return found;
-      };
-      const chart = (): HTMLElement => {
-        const found = host().querySelector<HTMLElement>(
-          '[data-testid="staff-analytics-open"]',
-        );
-        if (found === null) throw new Error('the chart button did not render');
-        return found;
-      };
-      const labelStyle = (): string | null =>
-        chart().querySelector('ui-label')?.getAttribute('data-label-style') ??
-        null;
-      const barAt = (width: number): void => {
-        watcherOf(bar())([{ contentRect: { width } }]);
-        fixture.detectChanges();
-      };
-
-      it('joins the glyph from 600px of bar, and leaves again below it', () => {
-        barAt(599);
-        expect(labelStyle()).toBe('iconOnly');
-        barAt(600);
-        expect(labelStyle()).toBe('titleAndIcon');
-        barAt(599);
-        expect(labelStyle()).toBe('iconOnly');
-      });
-
-      it('is there on the first measure, before any observer reports', () => {
-        // A wide bar's first paint: the content box is read in the render
-        // hook itself, so the capsule never widens a frame late.
-        Object.defineProperty(bar(), 'clientWidth', {
-          configurable: true,
-          value: 700,
-        });
-        const before = watchers.length;
-        (
-          fixture.componentInstance as unknown as {
-            watchToolbar: () => boolean;
-          }
-        ).watchToolbar();
-        fixture.detectChanges();
-        // A fresh observer, not yet fired: the answer came from the measure.
-        expect(watchers.length).toBe(before + 1);
-        expect(labelStyle()).toBe('titleAndIcon');
-      });
-
-      it('names the decisions it opens with, heard and never shown, at both widths', () => {
-        for (const width of [599, 600]) {
-          barAt(width);
-          const heard = chart().querySelector('[uiVisuallyHidden]');
-          // The empty table words a key as itself.
-          expect(heard?.textContent).toContain(
-            'staff.day.analyticsPendingSuffix',
-          );
-          expect(chart().textContent).toContain('staff.day.analyticsLabel');
-        }
-      });
-    });
-
     describe('the toolbar item group (≙ ToolbarItemGroup)', () => {
       const bar = (): HTMLElement => {
         const found = host().querySelector<HTMLElement>('.staff-toolbar');
@@ -9194,11 +9038,10 @@ describe('StaffDashboard', () => {
         fixture.detectChanges();
       };
 
-      it('runs view · chart · find · who on a compact bar', () => {
+      it('runs view · find · who on a compact bar', () => {
         barAt(599);
         expect(items()).toEqual([
           'staff-view-trigger',
-          'staff-analytics-open',
           'staff-search-open',
           'staff-filter-open',
         ]);
@@ -9213,7 +9056,6 @@ describe('StaffDashboard', () => {
         ).toBeNull();
         expect(items()).toEqual([
           'staff-view-options',
-          'staff-analytics-open',
           'staff-search-open',
           'staff-filter-open',
         ]);
@@ -11042,14 +10884,14 @@ describe('StaffDashboard', () => {
 });
 
 /*
- * THE BAR'S FLOOR ON A PHONE: a compact breath over the tab bar's top edge
+ * THE BAR'S FLOOR: a compact breath over the tab bar's top edge
  * where the tab bar stands (its inset already holds the home indicator's
  * strip), and the bar's own `max(compact, the safe area)` floor where it
  * does not (the inset is 0 before the deferred tab bar mounts). A bare
  * `inset + compact` dropped that floor and stood ＋ a compact step over the
  * home indicator. The same form as the visits calendar's «Днес».
  */
-describe('the schedule bar’s floor on a phone', () => {
+describe('the schedule bar’s floor over the tab bar', () => {
   it('stands a compact step over the tab bar, and over the safe area where none stands', () => {
     const css = readFileSync(
       resolve(__dirname, 'staff-dashboard.chrome.css'),
@@ -11059,13 +10901,10 @@ describe('the schedule bar’s floor on a phone', () => {
       .replace(/\s+/g, ' ')
       .replace(/\( /g, '(')
       .replace(/ \)/g, ')');
-    const phone = css.slice(css.indexOf('@media (max-width: 760px)'));
-    const at = phone.indexOf('.staff-bar {');
+    // The base rule names the bar's container; the floor is its last rule.
+    const at = css.lastIndexOf('.staff-bar {');
     expect(at).toBeGreaterThan(-1);
-    const body = phone.slice(
-      phone.indexOf('{', at) + 1,
-      phone.indexOf('}', at),
-    );
+    const body = css.slice(css.indexOf('{', at) + 1, css.indexOf('}', at));
 
     expect(body.trim()).toBe(
       'padding-block-end: calc(var(--cr-tab-bar-inset, 0px) + max(var(--sys-space-compact), env(safe-area-inset-bottom, 0px) - var(--cr-tab-bar-inset, 0px)));',

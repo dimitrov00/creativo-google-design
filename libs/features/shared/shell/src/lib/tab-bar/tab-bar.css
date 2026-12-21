@@ -1,53 +1,47 @@
-/* A phone's bar only: wider screens keep the header, and the schedule its
-   account face. 760 px is the breakpoint where a sheet stops being a
-   phone's bottom sheet (`PHONE_MEDIA`). The capsule itself is the design
-   system's `ui-tab-bar`; this host only floats it. */
+/* The bar floats at the bottom of every signed-in page that has a tab, at
+   every width (owner, 2026-12-21: the logo bar left the signed-in pages, so
+   the tabs are the way to steer wherever the window is). The capsule itself
+   is the design system's `ui-tab-bar`; this host only floats it. */
 :host {
-  display: none;
+  display: flex;
+  justify-content: center;
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: max(var(--sys-space-compact), env(safe-area-inset-bottom));
+  padding-inline: var(--sys-space-regular);
+  z-index: var(--sys-layer-header);
+  /* The gap beside the capsule must not swallow taps on the page. */
+  pointer-events: none;
 }
 
-@media (max-width: 760px) {
-  :host {
-    display: flex;
-    justify-content: center;
-    position: fixed;
-    inset-inline: 0;
-    inset-block-end: max(var(--sys-space-compact), env(safe-area-inset-bottom));
-    padding-inline: var(--sys-space-regular);
-    z-index: var(--sys-layer-header);
-    /* The gap beside the capsule must not swallow taps on the page. */
-    pointer-events: none;
-  }
-
-  /* THE house chrome fade — identical quintic smootherstep alpha ramp
-     (6t⁵−15t⁴+10t³ sampled every 12.5%, owner ruling 2026-07-27) as
-     ui-page-action-bar, so every tabbed screen dissolves cleanly under the
-     floating tab bar without needing a page action bar of its own. */
-  :host::before {
-    content: '';
-    position: absolute;
-    inset-inline: 0;
-    inset-block-end: calc(
-      -1 * max(var(--sys-space-compact), env(safe-area-inset-bottom))
-    );
-    block-size: calc(
-      100% + max(var(--sys-space-compact), env(safe-area-inset-bottom)) + 3rem
-    );
-    background: linear-gradient(
-      to top,
-      var(--sys-color-background) 0%,
-      color-mix(in srgb, var(--sys-color-background) 98%, transparent) 12.5%,
-      color-mix(in srgb, var(--sys-color-background) 90%, transparent) 25%,
-      color-mix(in srgb, var(--sys-color-background) 73%, transparent) 37.5%,
-      color-mix(in srgb, var(--sys-color-background) 50%, transparent) 50%,
-      color-mix(in srgb, var(--sys-color-background) 27%, transparent) 62.5%,
-      color-mix(in srgb, var(--sys-color-background) 10%, transparent) 75%,
-      color-mix(in srgb, var(--sys-color-background) 2%, transparent) 87.5%,
-      transparent 100%
-    );
-    pointer-events: none;
-    z-index: -1;
-  }
+/* THE house chrome fade — identical quintic smootherstep alpha ramp
+   (6t⁵−15t⁴+10t³ sampled every 12.5%, owner ruling 2026-07-27) as
+   ui-page-action-bar, so every tabbed screen dissolves cleanly under the
+   floating tab bar without needing a page action bar of its own. */
+:host::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: calc(
+    -1 * max(var(--sys-space-compact), env(safe-area-inset-bottom))
+  );
+  block-size: calc(
+    100% + max(var(--sys-space-compact), env(safe-area-inset-bottom)) + 3rem
+  );
+  background: linear-gradient(
+    to top,
+    var(--sys-color-background) 0%,
+    color-mix(in srgb, var(--sys-color-background) 98%, transparent) 12.5%,
+    color-mix(in srgb, var(--sys-color-background) 90%, transparent) 25%,
+    color-mix(in srgb, var(--sys-color-background) 73%, transparent) 37.5%,
+    color-mix(in srgb, var(--sys-color-background) 50%, transparent) 50%,
+    color-mix(in srgb, var(--sys-color-background) 27%, transparent) 62.5%,
+    color-mix(in srgb, var(--sys-color-background) 10%, transparent) 75%,
+    color-mix(in srgb, var(--sys-color-background) 2%, transparent) 87.5%,
+    transparent 100%
+  );
+  pointer-events: none;
+  z-index: -1;
 }
 
 .tab-bar {

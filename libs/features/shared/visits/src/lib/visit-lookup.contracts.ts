@@ -2,6 +2,7 @@ import type {
   BarberId,
   LocationId,
   ServiceId,
+  ServiceVariantId,
   TimeZone,
 } from '@core/primitives';
 
@@ -24,6 +25,15 @@ import type {
  */
 export interface VisitLookup {
   serviceName(id: ServiceId): string | null;
+  /**
+   * The variant chosen within a service («Дълга коса»), in the active
+   * language — `null` when the catalogue no longer holds it. Optional: a
+   * lookup that names none leaves the variant unsaid.
+   */
+  variantName?(
+    serviceId: ServiceId,
+    variantId: ServiceVariantId,
+  ): string | null;
   barberName(id: BarberId): string | null;
   barberAvatarSrc(id: BarberId): string | null;
   /**

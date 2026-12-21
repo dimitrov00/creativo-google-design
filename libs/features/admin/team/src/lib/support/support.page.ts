@@ -8,11 +8,12 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
+import { RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import type { UserId } from '@core/primitives';
-import { SiteHeaderComponent } from '@creativo/features/shared/shell';
-import { UiStack } from '@creativo/ui/layout';
 import { UiButton } from '@creativo/ui/button';
+import { UiLabel } from '@creativo/ui/icons';
+import { UiSheetHeader, UiSheetHeadline } from '@creativo/ui/patterns';
 import {
   UiForegroundStyleDirective,
   UiFrameDirective,
@@ -33,8 +34,9 @@ type Target = { readonly userId: UserId; readonly name: string };
  * `/support` — THE SUPPORT READ-AS PAGE (OR-24, docs/designs/
  * support-read-as.md): the vendor's sysadmin finds an account with the
  * Team's one lookup sheet and reads the app as that person — read-only,
- * up to 15 minutes, the reason written down. A root page: the site header
- * carries the menu. The sysadmin opens no Team page (its permissions hold
+ * up to 15 minutes, the reason written down. A page under «Профил»: its
+ * back leads there, and the tab bar is the way around. The sysadmin opens
+ * no Team page (its permissions hold
  * no team column), so this page is support's door, behind `Roles.SUPPORT`.
  */
 @Component({
@@ -42,13 +44,15 @@ type Target = { readonly userId: UserId; readonly name: string };
   imports: [
     AccountPickSheet,
     ReadAsSheet,
-    SiteHeaderComponent,
+    RouterLink,
     TranslocoDirective,
     UiButton,
     UiForegroundStyleDirective,
     UiFrameDirective,
+    UiLabel,
     UiPaddingDirective,
-    UiStack,
+    UiSheetHeader,
+    UiSheetHeadline,
     UiTextDirective,
   ],
   providers: [AccountLookupStore],

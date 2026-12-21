@@ -5,20 +5,22 @@
   display: block;
 }
 
-/* Content clears the FIXED shared site header via the same app-wide
-   clearance token every header-bearing content page uses (careers &co). */
+/* The Home tab (owner, 2026-12-21): no bar above the large title, so the
+   page clears the top safe area and a comfortable step, as «Анализи»
+   does, and keeps its last card clear of the floating tab bar. */
 .account-main {
-  padding-block: var(--landing-header-offset) var(--sys-space-spacious);
+  padding-block: calc(env(safe-area-inset-top) + var(--sys-space-comfortable))
+    calc(var(--sys-space-spacious) + var(--cr-tab-bar-inset, 0px));
 }
 
-/* ── On a phone this is the Home tab (the tab bar) ───────────────────
-   The shared site header stays visible with the Creativo logo inside its
-   page bar, matching other pages that have it. */
-.account-title--phone {
-  display: none;
+/* «Запази час», the primary action when there is nothing to book again:
+   it hugs its label on the leading edge wherever it stands — the empty
+   state places its action so; a card's column would stretch it. */
+.account-book {
+  align-self: flex-start;
 }
 
-/* ── Action tiles (Booking hero CTA + desktop navigation tiles) ────── */
+/* ── «Запази нещо друго» ─────────────────────────────────────────── */
 .account-tile {
   text-decoration: none;
 }
@@ -42,10 +44,6 @@
   background: var(--sys-color-fill);
 }
 
-.account-tile__badge--accent {
-  background: color-mix(in srgb, var(--sys-color-accent) 14%, transparent);
-}
-
 .account-tile__copy {
   display: flex;
   flex-direction: column;
@@ -56,30 +54,6 @@
 
 .account-tile__chevron {
   flex: none;
-}
-
-@media (max-width: 760px) {
-  .account-title--wide,
-  .account-tile--tabbed {
-    display: none;
-  }
-
-  .account-title--phone {
-    display: flex;
-    flex-direction: column;
-  }
-
-  /* The Home tab's large title is the site header's second row, as every
-     page's is its bar's («Large titles», docs/styling-conventions.md): the
-     header is a `ui-toolbar` in a `compact`-padded band, so the page starts
-     where the toolbar says a bar's edge stands, that band below, and the
-     head places its title from there. */
-  .account-main {
-    padding-block: calc(
-        var(--sys-space-compact) + var(--ui-toolbar-large-title-inset)
-      )
-      calc(var(--sys-space-spacious) + var(--cr-tab-bar-inset, 0px));
-  }
 }
 
 /* ── Upcoming visits footer («Виж всички») ─────────────────────────── */

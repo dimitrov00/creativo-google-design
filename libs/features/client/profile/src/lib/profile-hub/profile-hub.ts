@@ -6,10 +6,7 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import {
-  SessionIdentityService,
-  SiteHeaderComponent,
-} from '@creativo/features/shared/shell';
+import { SessionIdentityService } from '@creativo/features/shared/shell';
 import { UiAvatar } from '@creativo/ui/controls';
 import { UiIcon } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
@@ -44,7 +41,6 @@ import { ProfileMenu, ProfileMenuSection } from '../profile-menu/profile-menu';
   imports: [
     ProfileMenu,
     RouterLink,
-    SiteHeaderComponent,
     TranslocoDirective,
     UiAvatar,
     UiForegroundStyleDirective,

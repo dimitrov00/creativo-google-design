@@ -5,12 +5,12 @@
     <cr-locale-theme-toggle variant="toolbar" />
   </ui-stack>
   } @else {
-  <!-- The menu's own run, in its order and words, less the rows that open
-       one of the person's tabs. A row that pushes another page carries the
-       disclosure chevron (≙ a NavigationLink in a List; ruling I27: › means
-       «goes to a new page»); the in-page anchors (≙ a Link), the filled
-       booking row and sign-out carry none. -->
-  <ui-stack uiSpacing="regular" data-testid="profile-menu-destinations">
+  <!-- Signed in, this is the menu (owner, 2026-12-21): three sections
+       under the person, less the rows that open one of their tabs, then
+       sign-out. A row that pushes another page carries the disclosure
+       chevron (≙ a NavigationLink in a List; ruling I27: › means «goes to
+       a new page»); sign-out carries none. -->
+  <ui-stack uiSpacing="loose" data-testid="profile-menu-destinations">
     @if (identity.completion(); as progress) {
     <ui-notice
       uiIcon="account.profile"
@@ -49,93 +49,116 @@
         {{ t('onboarding.about.continue') }}
       </a>
     </ui-notice>
-    } @if (rows().own.length > 0) {
-    <ui-list-group>
-      @for (row of rows().own; track row.id) {
-      <a
-        [routerLink]="row.link"
-        uiListRow
-        uiSize="large"
-        [uiInteractive]="true"
-        [attr.data-testid]="'profile-menu-' + row.id"
-      >
-        <ui-icon uiLeading [uiName]="row.glyph" />
-        {{ t(row.word) }}
-      </a>
-      }
-    </ui-list-group>
     }
 
-    <!-- Filled for a client, as in the menu; neutral for staff, whose
-         filled row is the schedule. -->
-    @let book = rows().book;
-    <a
-      [routerLink]="book.link"
-      uiListRow
-      uiSize="large"
-      [uiVariant]="identity.isStaffMember() ? 'neutral' : 'prominent'"
-      [uiInteractive]="true"
-      [attr.data-testid]="'profile-menu-' + book.id"
-    >
-      <ui-icon uiLeading [uiName]="book.glyph" />
-      {{ t(book.word) }}
-    </a>
-
-    <ui-list-group>
-      @for (row of rows().account; track row.id) {
-      <a
-        [routerLink]="row.link"
-        uiListRow
-        uiSize="large"
-        [uiInteractive]="true"
-        [attr.data-testid]="'profile-menu-' + row.id"
-      >
-        <ui-icon uiLeading [uiName]="row.glyph" />
-        {{ t(row.word) }} @if (row.id === MENU_ROWS.notifications.id &&
-        unread()) {
-        <span uiTrailing uiBadge data-testid="profile-menu-notifications-count"
-          >{{ unread() }}</span
+    <!-- «Моите»: what is the person's own — their page, booking where no
+         «Начало» tab holds it, their visits, rewards and inbox. -->
+    <section class="profile-menu__section" aria-labelledby="profile-menu-mine">
+      <ui-section-header>
+        <h2 uiTitle id="profile-menu-mine">
+          {{ t('landing.menu.sections.mine') }}
+        </h2>
+      </ui-section-header>
+      <ui-list-group>
+        @for (row of rows().own; track row.id) {
+        <a
+          [routerLink]="row.link"
+          uiListRow
+          uiSize="large"
+          [uiInteractive]="true"
+          [attr.data-testid]="'profile-menu-' + row.id"
         >
+          <ui-icon uiLeading [uiName]="row.glyph" />
+          {{ t(row.word) }}
+        </a>
+        } @if (rows().book; as book) {
+        <a
+          [routerLink]="book.link"
+          uiListRow
+          uiSize="large"
+          [uiInteractive]="true"
+          [attr.data-testid]="'profile-menu-' + book.id"
+        >
+          <ui-icon uiLeading [uiName]="book.glyph" />
+          {{ t(book.word) }}
+        </a>
+        } @for (row of rows().account; track row.id) {
+        <a
+          [routerLink]="row.link"
+          uiListRow
+          uiSize="large"
+          [uiInteractive]="true"
+          [attr.data-testid]="'profile-menu-' + row.id"
+        >
+          <ui-icon uiLeading [uiName]="row.glyph" />
+          {{ t(row.word) }} @if (row.id === MENU_ROWS.notifications.id &&
+          unread()) {
+          <span
+            uiTrailing
+            uiBadge
+            data-testid="profile-menu-notifications-count"
+            >{{ unread() }}</span
+          >
+          }
+        </a>
         }
-      </a>
-      }
-    </ui-list-group>
+      </ui-list-group>
+    </section>
 
     @if (rows().manage.length > 0) {
-    <ui-list-group>
-      @for (row of rows().manage; track row.id) {
-      <a
-        [routerLink]="row.link"
-        uiListRow
-        uiSize="large"
-        [uiInteractive]="true"
-        [attr.data-testid]="'profile-menu-' + row.id"
-      >
-        <ui-icon uiLeading [uiName]="row.glyph" />
-        {{ t(row.word) }}
-      </a>
-      }
-    </ui-list-group>
+    <!-- «Салонът»: exactly the shop's pages this person's rights open —
+         none for most, one for a barber who manages the team, all for the
+         owner (owner, 2026-12-21: no tab of its own). -->
+    <section
+      class="profile-menu__section"
+      aria-labelledby="profile-menu-shop"
+      data-testid="profile-menu-shop"
+    >
+      <ui-section-header>
+        <h2 uiTitle id="profile-menu-shop">
+          {{ t('landing.menu.sections.shop') }}
+        </h2>
+      </ui-section-header>
+      <ui-list-group>
+        @for (row of rows().manage; track row.id) {
+        <a
+          [routerLink]="row.link"
+          uiListRow
+          uiSize="large"
+          [uiInteractive]="true"
+          [attr.data-testid]="'profile-menu-' + row.id"
+        >
+          <ui-icon uiLeading [uiName]="row.glyph" />
+          {{ t(row.word) }}
+        </a>
+        }
+      </ui-list-group>
+    </section>
     }
 
-    <ui-list-group>
-      @for (row of rows().anchors; track row.id) {
-      <a [href]="row.link" uiListRow uiSize="large" [uiInteractive]="true">
-        <ui-icon uiLeading [uiName]="row.glyph" />
-        {{ t(row.word) }}
-      </a>
-      } @for (row of rows().pages; track row.id) {
-      <a
-        [routerLink]="row.link"
-        uiListRow
-        uiSize="large"
-        [uiInteractive]="true"
-      >
-        <ui-icon uiLeading [uiName]="row.glyph" />
-        {{ t(row.word) }}
-      </a>
-      }
-    </ui-list-group>
+    <!-- «Сайтът»: the site's own pages. No landing anchors: in the
+         installed app they bounce to the person's home. -->
+    <section class="profile-menu__section" aria-labelledby="profile-menu-site">
+      <ui-section-header>
+        <h2 uiTitle id="profile-menu-site">
+          {{ t('landing.menu.sections.site') }}
+        </h2>
+      </ui-section-header>
+      <ui-list-group>
+        @for (row of rows().pages; track row.id) {
+        <a
+          [routerLink]="row.link"
+          uiListRow
+          uiSize="large"
+          [uiInteractive]="true"
+          [attr.data-testid]="'profile-menu-' + row.id"
+        >
+          <ui-icon uiLeading [uiName]="row.glyph" />
+          {{ t(row.word) }}
+        </a>
+        }
+      </ui-list-group>
+    </section>
 
     <ui-list-group>
       <button

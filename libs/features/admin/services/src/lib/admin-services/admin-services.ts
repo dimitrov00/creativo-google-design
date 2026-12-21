@@ -7,6 +7,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
+import { RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { CatalogEdit, type CatalogCall } from '@core/components';
 import type {
@@ -16,7 +17,6 @@ import type {
 } from '@core/entities';
 import type { ServiceCategoryId, ServiceId } from '@core/primitives';
 import { type CategoryGroup, ProgramsSystem } from '@core/systems';
-import { SiteHeaderComponent } from '@creativo/features/shared/shell';
 import {
   DEFAULT_LOCALE,
   intlLocaleOf,
@@ -37,6 +37,8 @@ import {
   UiNotice,
   UiPageActionBar,
   UiSectionHeader,
+  UiSheetHeader,
+  UiSheetHeadline,
 } from '@creativo/ui/patterns';
 import {
   UiForegroundStyleDirective,
@@ -125,7 +127,7 @@ function inOrder<T extends { readonly id: string }>(
     UiDisclosureGroup,
     CategorySheet,
     ServiceSheet,
-    SiteHeaderComponent,
+    RouterLink,
     TranslocoDirective,
     UiButton,
     UiEmptyState,
@@ -145,6 +147,8 @@ function inOrder<T extends { readonly id: string }>(
     UiReorderHandle,
     UiReorderList,
     UiSectionHeader,
+    UiSheetHeader,
+    UiSheetHeadline,
     UiStack,
     UiTextDirective,
     UiVisuallyHiddenDirective,

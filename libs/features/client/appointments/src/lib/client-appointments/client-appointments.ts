@@ -314,15 +314,13 @@ export class ClientAppointments {
   private readonly appTabs = inject(AppTabs);
 
   /**
-   * Where the back leads: the account, beside the header's menu, on a wider
-   * screen. On a phone, `null` where «Часове» is the person's tab (a tab's
+   * Where the back leads: `null` where «Часове» is the person's tab (a tab's
    * page has no back), and the Profile tab where it is not: whoever works
    * the book reaches their own visits from there.
    */
-  protected readonly backPath = computed(() => {
-    if (!this.appTabs.phone()) return '/account';
-    return this.appTabs.holds(AppTab.Visits) ? null : '/account/profile';
-  });
+  protected readonly backPath = computed(() =>
+    this.appTabs.holds(AppTab.Visits) ? null : '/account/profile',
+  );
 
   /** The load states, for the template's `@switch`. */
   protected readonly LoadState = LoadState;

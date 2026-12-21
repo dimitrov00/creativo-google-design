@@ -1384,7 +1384,7 @@ describe('AdminTeamMember — one’s own page (`/staff/profile`, account first 
     schedules: [rosterOf(IVAN.barberId)],
   };
 
-  it('is the record the account is linked to: the profile opens, the rest is read, and back leads to the schedule', async () => {
+  it('is the record the account is linked to: the profile opens, the rest is read, and back leads to «Профил»', async () => {
     const { piece, text } = await render('', ivanHimself);
 
     expect(text(piece('member-name'))).toBe('Иван Петров');
@@ -1393,7 +1393,7 @@ describe('AdminTeamMember — one’s own page (`/staff/profile`, account first 
     expect(piece('member-row-services')?.tagName).not.toBe('BUTTON');
     expect(piece('member-delete')).toBeNull();
     expect(piece('admin-team-member-back')?.getAttribute('href')).toBe(
-      '/staff/schedule',
+      '/account/profile',
     );
   });
 

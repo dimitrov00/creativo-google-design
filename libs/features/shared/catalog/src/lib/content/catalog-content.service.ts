@@ -23,14 +23,14 @@ import {
   MEDIA_RESOLVE_PORTS,
 } from '@creativo/infrastructure/port-tokens';
 import { MediaRef, Principal, PrincipalKind } from '@core/components';
-import type { MediaRefId, ServiceId } from '@core/primitives';
+import type { ServiceId } from '@core/primitives';
 import type {
   Barber,
   Service,
   ServicePhoto,
   ShopLocation,
 } from '@core/entities';
-import { CatalogListingSystem } from '@core/systems';
+import { CatalogListingSystem, StoredMediaSystem } from '@core/systems';
 import { CATALOG_ART } from './catalog-art';
 import { type BarberVm, type ServiceVm } from './catalog.vm';
 import { barberToVm, serviceToVm } from './catalog.presenter';
@@ -211,7 +211,7 @@ export class CatalogContentService {
   barberVmOf(barber: Barber): BarberVm {
     return barberToVm(
       barber,
-      this.media.url(avatarRefOf(barber)),
+      this.media.url(StoredMediaSystem.avatarRefOf(barber)),
       this.art.barbers[barber.id],
     );
   }
@@ -259,14 +259,14 @@ export class CatalogContentService {
   /** Every cover, avatar and shop photo the catalogue names. */
   private readonly mediaRefs = computed<readonly MediaRef[]>(() => [
     ...this.allServices().flatMap((service) => {
-      const cover = serviceCoverRefOf(service);
+      const cover = StoredMediaSystem.coverRefOf(service);
       return cover ? [cover] : [];
     }),
     ...[
       ...this.barbers(),
       ...this.avatarSources().flatMap((source) => source()),
     ].flatMap((barber) => {
-      const avatar = avatarRefOf(barber);
+      const avatar = StoredMediaSystem.avatarRefOf(barber);
       return avatar ? [avatar] : [];
     }),
     ...this.locations().flatMap((location) => location.photos),
@@ -316,7 +316,7 @@ export class CatalogContentService {
    * catalogue — a grid that asks per card on every pass stays linear.
    */
   coverUrlOf(service: Service): string | undefined {
-    return this.media.url(serviceCoverRefOf(service));
+    return this.media.url(StoredMediaSystem.coverRefOf(service));
   }
 
   /**
@@ -347,27 +347,6 @@ export class CatalogContentService {
 }
 
 /**
- * The cover as the media resolver reads it — the entity stores the seven
- * `coverMedia*` fields flat, all `null` together (N9); the `MediaRef` is
- * built at this one seam through its edge guard (`MediaRef.parse`, R9: a
- * malformed stored ref never reaches Storage). `null` when there is no
- * cover, or one the guard refuses — a placeholder, exactly as an unreadable
- * ref read before. Exported for the catalogue editor, which resolves the
- * covers of archived services too.
- */
-export function serviceCoverRefOf(service: Service): MediaRef | null {
-  return mediaRefOf(
-    service.coverMediaId,
-    service.coverMediaPath,
-    service.coverMediaWidth,
-    service.coverMediaHeight,
-    service.coverMediaBlurhash,
-    service.coverMediaFocalX,
-    service.coverMediaFocalY,
-  );
-}
-
-/**
  * The size a gallery photo reads as when its visit kept none: the resolve
  * keys on the path alone and the gallery crops every picture to its own
  * frame, so the size names nothing there — but a `MediaRef` needs one.
@@ -375,7 +354,7 @@ export function serviceCoverRefOf(service: Service): MediaRef | null {
 const UNKNOWN_PIXELS = 1;
 
 /**
- * A gallery photo as the media resolver reads it — {@link serviceCoverRefOf}'s
+ * A gallery photo as the media resolver reads it — `StoredMediaSystem.coverRefOf`'s
  * seam, for `photoMedia*`, under the photo's own id. A photo from a visit
  * that kept no size reads as {@link UNKNOWN_PIXELS}; `null` only for a
  * picture the guard refuses (a placeholder, never a broken gallery).
@@ -390,45 +369,6 @@ export function servicePhotoRefOf(photo: ServicePhoto): MediaRef | null {
     mediaBlurhash: photo.photoMediaBlurhash,
     mediaFocalX: photo.photoMediaFocalX,
     mediaFocalY: photo.photoMediaFocalY,
-  });
-  return ref.ok ? ref.value : null;
-}
-
-/** The avatar as the media resolver reads it — {@link serviceCoverRefOf}'s seam, for `avatarMedia*`. */
-function avatarRefOf(barber: Barber): MediaRef | null {
-  return mediaRefOf(
-    barber.avatarMediaId,
-    barber.avatarMediaPath,
-    barber.avatarMediaWidth,
-    barber.avatarMediaHeight,
-    barber.avatarMediaBlurhash,
-    barber.avatarMediaFocalX,
-    barber.avatarMediaFocalY,
-  );
-}
-
-function mediaRefOf(
-  id: MediaRefId | null,
-  path: string | null,
-  width: number | null,
-  height: number | null,
-  blurhash: string | null,
-  focalX: number | null,
-  focalY: number | null,
-): MediaRef | null {
-  if (id === null || path === null || width === null || height === null) {
-    return null;
-  }
-  // Half a focal point is none, as the stored ref always read (not a refusal).
-  const focused = focalX !== null && focalY !== null;
-  const ref = MediaRef.parse({
-    mediaId: id,
-    mediaPath: path,
-    mediaWidth: width,
-    mediaHeight: height,
-    mediaBlurhash: blurhash,
-    mediaFocalX: focused ? focalX : null,
-    mediaFocalY: focused ? focalY : null,
   });
   return ref.ok ? ref.value : null;
 }

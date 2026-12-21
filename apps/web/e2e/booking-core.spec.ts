@@ -379,7 +379,7 @@ test.describe('booking core (flip 1) — live', () => {
       });
   });
 
-  test('the shell menu counts the unread notifications of the inbox', async ({
+  test('«Профил» counts the unread notifications of the inbox', async ({
     page,
   }) => {
     const uid = `e2e-inbox-${attemptKey(test.info())}`;
@@ -393,12 +393,14 @@ test.describe('booking core (flip 1) — live', () => {
       'ready',
       { timeout: 20_000 },
     );
-    await page.getByTestId('nav-menu-trigger').click();
-    await expect(page.getByTestId('menu-notifications')).toBeVisible();
-    await expect(page.getByTestId('menu-notifications-count')).toHaveText('2');
+    await page.getByTestId('tab-profile').click();
+    await expect(page.getByTestId('profile-menu-notifications')).toBeVisible();
+    await expect(
+      page.getByTestId('profile-menu-notifications-count'),
+    ).toHaveText('2');
   });
 
-  test('the inbox page reads every notification: the menu badge clears, and a waitlist match deep-links to /book', async ({
+  test('the inbox page reads every notification: the badge on «Профил» clears, and a waitlist match deep-links to /book', async ({
     page,
   }) => {
     test.setTimeout(90_000);
@@ -420,10 +422,12 @@ test.describe('booking core (flip 1) — live', () => {
     await page.goto('/account', { waitUntil: 'commit' });
     await accountReady();
 
-    // The menu row counts the two unread and leads to the inbox itself.
-    await page.getByTestId('nav-menu-trigger').click();
-    await expect(page.getByTestId('menu-notifications-count')).toHaveText('2');
-    await page.getByTestId('menu-notifications').click();
+    // The row on «Профил» counts the two unread and leads to the inbox.
+    await page.getByTestId('tab-profile').click();
+    await expect(
+      page.getByTestId('profile-menu-notifications-count'),
+    ).toHaveText('2');
+    await page.getByTestId('profile-menu-notifications').click();
     await expect(page).toHaveURL(/\/account\/notifications$/);
     const inbox = page.getByTestId('notifications-page');
     await expect(inbox).toHaveAttribute('data-state', 'ready', {
@@ -436,18 +440,17 @@ test.describe('booking core (flip 1) — live', () => {
       page.locator('[data-testid="notifications-row"][data-unread]'),
     ).toHaveCount(2);
 
-    // Entering was the receipt: back on the account, the badge is gone.
+    // Entering was the receipt: back on «Профил», the badge is gone.
     await page.getByTestId('notifications-back').click();
-    await accountReady();
-    await page.getByTestId('nav-menu-trigger').click();
-    await expect(page.getByTestId('menu-notifications')).toBeVisible();
-    await expect(page.getByTestId('menu-notifications-count')).toHaveCount(0, {
-      timeout: 10_000,
-    });
+    await expect(page).toHaveURL(/\/account\/profile$/);
+    await expect(page.getByTestId('profile-menu-notifications')).toBeVisible();
+    await expect(
+      page.getByTestId('profile-menu-notifications-count'),
+    ).toHaveCount(0, { timeout: 10_000 });
 
     // A second visit finds nothing unread, and the match leads to /book on
     // the freed day.
-    await page.getByTestId('menu-notifications').click();
+    await page.getByTestId('profile-menu-notifications').click();
     await expect(inbox).toHaveAttribute('data-state', 'ready', {
       timeout: 20_000,
     });

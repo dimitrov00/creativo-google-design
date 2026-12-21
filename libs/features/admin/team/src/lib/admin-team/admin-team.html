@@ -3,6 +3,7 @@
        collapsing title; the back chip is icon-only (quiet HIG chrome). -->
   <main
     class="team-page"
+    [class.team-page--undocked]="!(addOptions().length > 1 || soleAdd())"
     uiPaddingHorizontal="regular"
     data-testid="admin-team"
     [attr.data-load]="store.loadState()"
@@ -11,7 +12,7 @@
       <a
         uiLeading
         uiButton
-        routerLink="/staff/schedule"
+        routerLink="/account/profile"
         data-testid="admin-team-back"
       >
         <ui-label uiIcon="nav.back">{{ t('admin.team.back') }}</ui-label>
@@ -280,7 +281,7 @@
          Programs, and Visits): opens a menu when multiple roles can be added,
          or acts directly when there is only one option. -->
     @if (addOptions().length > 1 || soleAdd()) {
-    <ui-page-action-bar data-testid="admin-team-dock">
+    <ui-page-action-bar class="team-page__dock" data-testid="admin-team-dock">
       @if (addOptions().length > 1) {
       <ui-menu
         uiPrimaryAction

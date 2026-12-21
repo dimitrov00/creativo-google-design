@@ -13,18 +13,12 @@
 }
 
 /* The large title stands straight under the page's bar, which is in the
-   flow: nothing pads above it («Large titles», docs/styling-conventions.md). */
+   flow: nothing pads above it («Large titles», docs/styling-conventions.md).
+   Room under the last row for the floating tab bar, at every width. */
 .profile-main {
-  padding-block-end: var(--sys-space-spacious);
-}
-
-/* On a phone, leave room for the floating tab bar below. */
-@media (max-width: 760px) {
-  .profile-main {
-    padding-block-end: calc(
-      var(--sys-space-spacious) + var(--cr-tab-bar-inset, 0px)
-    );
-  }
+  padding-block-end: calc(
+    var(--sys-space-spacious) + var(--cr-tab-bar-inset, 0px)
+  );
 }
 
 /* The modal-sheet scroller is full-bleed (it cancels the surface padding),

@@ -35,6 +35,13 @@ lib-admin-rhythm {
    the team pages. The page only runs it edge to edge — its own inset is
    the page's gutter; the large title stands straight under it («Large
    titles», docs/styling-conventions.md). */
+/* A PAGE WITH NO DOCK clears the tab bar itself, or its last row ends
+   under the bar at scroll end (the team pages' `team-page--undocked`).
+   With the dock up, the dock is the last box and stands on the floor. */
+.admin-rhythm--undocked {
+  padding-block-end: var(--cr-tab-bar-inset, 0px);
+}
+
 .admin-rhythm__bar {
   margin-inline: calc(-1 * var(--sys-space-regular));
 }
@@ -230,4 +237,11 @@ lib-admin-rhythm {
   .admin-rhythm__aside > .admin-rhythm__module {
     grid-column: auto;
   }
+}
+
+/* The dock stands a compact breath over the tab bar (the app's shared
+   floor, `--cr-bar-floor`), as the schedule's bar does: the page sits
+   under «Профил» (owner, 2026-12-21). */
+.admin-rhythm__dock {
+  padding-block-end: var(--cr-bar-floor);
 }

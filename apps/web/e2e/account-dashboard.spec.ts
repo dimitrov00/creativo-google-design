@@ -33,17 +33,16 @@ test.describe('account dashboard', () => {
       'data-state',
       'ready',
     );
-    await expect(page.getByTestId('account-tile-book')).toBeVisible();
-
     await expect(page.getByTestId('account-upcoming')).toHaveAttribute(
       'data-state',
       'empty',
     );
-    // Words alone (R1): the «Запази час» tile above is the way to book, so
-    // the empty card offers no button of its own.
-    await expect(
-      page.getByTestId('account-upcoming').getByRole('link'),
-    ).toHaveCount(0);
+    // Nothing to book again: «Запази час» is the empty card's primary
+    // action, and the only way to book on screen.
+    const book = page.getByTestId('account-upcoming').getByRole('link');
+    await expect(book).toHaveCount(1);
+    await expect(book).toHaveAttribute('href', '/book');
+    await expect(page.getByTestId('account-book-else')).toHaveCount(0);
 
     await expect(page.getByTestId('account-page')).toHaveAttribute(
       'data-completion',
@@ -107,10 +106,9 @@ test.describe('account dashboard', () => {
       'data-state',
       'ready',
     );
-    // Sign-out lives in the shared shell menu (one nav component app-wide),
-    // behind the monogram trigger.
-    await page.getByTestId('nav-menu-trigger').click();
-    await page.getByTestId('menu-sign-out').click();
+    // Sign-out lives at the foot of «Профил», the third tab (2026-12-21).
+    await page.getByTestId('tab-profile').click();
+    await page.getByTestId('profile-menu-sign-out').click();
     await expect(page).toHaveURL(/\/$/, { timeout: 10_000 });
 
     // Signed out, not merely sent home: the header offers the login again,

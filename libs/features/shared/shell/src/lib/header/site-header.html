@@ -29,70 +29,63 @@
         [uiButtonStyle]="isSolid() ? undefined : 'glass'"
         [uiBackdrop]="isSolid() ? undefined : 'media'"
       >
-        @if (!isAuthed()) {
-        <!-- «Вход» means "sign me in", not "take me to my account": no
-               `?redirect=`, so the person lands on their own home (owner
-               rulings 2026-11-25) — the schedule for whoever works it. -->
-        <a routerLink="/auth" uiButton data-testid="site-login-pill">
-          <ui-icon uiName="auth.locked" />
-          {{ t('landing.nav.login') }}
-        </a>
-        }
-
-        <!-- Signed in, the face IS the button (owner ruling: no glass ring
+        @if (isAuthed()) {
+        <!-- Signed in, the face is the way back to the person's home and
+             its tabs (owner, 2026-12-21): no menu, the tab bar is the way
+             around. The face IS the button (owner ruling: no glass ring
              around a smaller circle): the item drops its shared chrome
-             (≙ `.sharedBackgroundVisibility(.hidden)`) while the monogram
-             shows, and keeps its box, target, press scale and focus ring.
-             The ✕ of the open menu wears the bar's chrome again. -->
-        <button
-          type="button"
+             (≙ `.sharedBackgroundVisibility(.hidden)`) and keeps its box,
+             target, press scale and focus ring. Its NAME is its label's
+             title, never an aria-label over what it draws: the face is an
+             identity, not a label (WCAG 2.5.3); the avatar is hidden from
+             a reader, since a photo's alt would add the account's name. -->
+        <a
           uiButton
-          [uiSelected]="menuOpen()"
-          [uiSharedBackgroundVisibility]="
-            isAuthed() && !menuOpen() ? 'hidden' : 'automatic'
-          "
-          data-testid="nav-menu-trigger"
-          [attr.aria-expanded]="menuOpen()"
-          (click)="toggleMenu()"
+          [routerLink]="homePath()"
+          uiSharedBackgroundVisibility="hidden"
+          data-testid="site-home-face"
         >
-          <!-- The trigger's NAME is its label's title, never an aria-label
-               over what it draws: the face is an identity, not a label
-               (WCAG 2.5.3), and a label over its initials would name the
-               button with words it does not show. In the bar the label
-               shows the glyph alone and keeps the title for a reader.
-               Signed in, the glyph is the account monogram (Apple HIG:
-               App-Store-style profile circle, initials fallback), which
-               morphs back to the ✕ while the menu is open; it is hidden
-               from a reader, since a photo's alt would add the account's
-               name to the title. -->
           <ui-label>
-            @if (isAuthed() && !menuOpen()) {
             <ui-avatar
               uiLabelIcon
               aria-hidden="true"
               [uiSrc]="identity.avatarUrl()"
               [uiName]="identity.displayName()"
             />
-            } @else {
+            {{ t('landing.nav.account') }}
+          </ui-label>
+        </a>
+        } @else {
+        <!-- «Вход» means "sign me in", not "take me to my account": no
+             `?redirect=`, so the person lands on their own home (owner
+             rulings 2026-11-25) — the schedule for whoever works it. -->
+        <a routerLink="/auth" uiButton data-testid="site-login-pill">
+          <ui-icon uiName="auth.locked" />
+          {{ t('landing.nav.login') }}
+        </a>
+
+        <!-- The visitor's menu. The trigger's NAME is its label's title; in
+             the bar the label shows the glyph alone and keeps the title for
+             a reader. The glyph morphs to the ✕ while the menu is open. -->
+        <button
+          type="button"
+          uiButton
+          [uiSelected]="menuOpen()"
+          data-testid="nav-menu-trigger"
+          [attr.aria-expanded]="menuOpen()"
+          (click)="toggleMenu()"
+        >
+          <ui-label>
             <cr-menu-icon uiLabelIcon [open]="menuOpen()" />
-            } {{ menuOpen() ? t('landing.nav.close') : t('landing.nav.menu') }}
+            {{ menuOpen() ? t('landing.nav.close') : t('landing.nav.menu') }}
           </ui-label>
         </button>
+        }
       </ui-stack>
     </ui-toolbar>
   </header>
 
-  <cr-site-menu
-    [open]="menuOpen()"
-    [isAuthed]="isAuthed()"
-    [isStaffMember]="isStaffMember()"
-    [worksTheBook]="worksTheBook()"
-    [managesCatalog]="managesCatalog()"
-    [isAdmin]="isAdmin()"
-    [runsReadAs]="runsReadAs()"
-    [readsAnalytics]="readsAnalytics()"
-    [opensTeam]="opensTeam()"
-    [opensOwnProfile]="opensOwnProfile()"
-    (closed)="menuOpen.set(false)"
-  />
+  @if (!isAuthed()) {
+  <cr-site-menu [open]="menuOpen()" (closed)="closeMenu()" />
+  }
 </ng-container>

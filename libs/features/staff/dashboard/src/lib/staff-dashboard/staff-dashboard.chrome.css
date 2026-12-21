@@ -760,46 +760,45 @@
   );
 }
 
-/* ── ON A PHONE THE SCHEDULE IS A TAB (2026-12-14) ─────────────────────
- * The tab bar is the way out there: «Анализи» is a tab (the chart button
- * leaves the toolbar's group, `AnalyticsEntry.shown`), and so is
- * «Профил», which holds the menu the account face opened. The toolbar keeps
- * what you look at and how — view · search · filter — and the bottom bar
- * keeps the way back to now and ＋, raised above the tabs. The breakpoint is
- * the tab bar's own. */
+/* ── THE SCHEDULE IS A TAB (2026-12-14; at every width since 2026-12-21) ──
+ * The tab bar is the way out: «Анализи» is a tab (the chart button leaves
+ * the toolbar's group, `AnalyticsEntry.shown`), and so is «Профил», which
+ * holds what the account face opened. The bottom bar keeps the way back to
+ * now and ＋, raised above the tabs.
+ *
+ * The bar's controls stand a compact breath over the tab bar's top edge,
+ * and over the home indicator where no tab bar stands (≙ a bar laid with
+ * SwiftUI's `.safeAreaInset(edge: .bottom)`: the safe area it stands on is
+ * the tab bar's when there is one, the device's when there is not). The
+ * inset already holds the home indicator's strip, so the bar's own floor
+ * (`max(compact, the safe area)`) gives way to the compact step over it;
+ * where no tab bar stands (yet: it loads deferred) the inset is 0 and the
+ * bar keeps that floor, rather than dropping to a bare compact step over
+ * the home indicator. The same form as the visits calendar's «Днес»
+ * (`client-appointments.css` `.appointments__anchor`). */
+.staff-bar {
+  padding-block-end: calc(
+    var(--cr-tab-bar-inset, 0px) +
+      max(
+        var(--sys-space-compact),
+        env(safe-area-inset-bottom, 0px) - var(--cr-tab-bar-inset, 0px)
+      )
+  );
+}
+
+/* ＋ docks trailing: nothing leads it but «Към сега», when it shows. */
+.staff-bar > :last-child {
+  margin-inline-start: auto;
+}
+
+/* On a phone the tab bar takes the thumb, so the search waits in the
+   toolbar: view · search · filter. The breakpoint is the sheets' own. */
 @media (max-width: 760px) {
-  .staff-bar cr-account-menu,
   .staff-search-entry {
     display: none;
   }
 
   .staff-search-open {
     display: inline-flex;
-  }
-
-  /* The bar's controls stand a compact breath over the tab bar's top edge,
-     and over the home indicator where no tab bar stands (≙ a bar laid with
-     SwiftUI's `.safeAreaInset(edge: .bottom)`: the safe area it stands on
-     is the tab bar's when there is one, the device's when there is not).
-     The inset already holds the home indicator's strip, so the bar's own
-     floor (`max(compact, the safe area)`) gives way to the compact step
-     over it; where no tab bar stands (yet: it loads deferred) the inset is
-     0 and the bar keeps that floor, rather than dropping to a bare compact
-     step over the home indicator. The same form as the visits calendar's
-     «Днес» (`client-appointments.css` `.appointments__anchor`), whose
-     inset is its `inset-block-end`. */
-  .staff-bar {
-    padding-block-end: calc(
-      var(--cr-tab-bar-inset, 0px) +
-        max(
-          var(--sys-space-compact),
-          env(safe-area-inset-bottom, 0px) - var(--cr-tab-bar-inset, 0px)
-        )
-    );
-  }
-
-  /* ＋ docks trailing once nothing leads it. */
-  .staff-bar > :last-child {
-    margin-inline-start: auto;
   }
 }

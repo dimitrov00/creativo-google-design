@@ -35,13 +35,11 @@ import {
   CatalogSystem,
   ServiceGallerySystem,
   ServicePhotoSystem,
+  StoredMediaSystem,
   ZonedTimeSystem,
 } from '@core/systems';
 import { AccountStateService } from '@creativo/features/client/account-state';
-import {
-  mediaUrlCache,
-  serviceCoverRefOf,
-} from '@creativo/features/shared/catalog';
+import { mediaUrlCache } from '@creativo/features/shared/catalog';
 import {
   CATALOG_EDIT_PORTS,
   CATALOG_EDITOR_READ_PORTS,
@@ -248,7 +246,7 @@ export class AdminServicesStore {
   private readonly mediaRefs = computed((): readonly MediaRef[] => {
     const refs: MediaRef[] = [];
     for (const service of this.services()) {
-      const ref = serviceCoverRefOf(service);
+      const ref = StoredMediaSystem.coverRefOf(service);
       if (ref !== null) refs.push(ref);
     }
     for (const photo of this.gallery()) {
@@ -272,7 +270,7 @@ export class AdminServicesStore {
    * while it has none, or while its address is on its way.
    */
   coverUrlOf(service: Service): string | null {
-    return this.media.url(serviceCoverRefOf(service)) ?? null;
+    return this.media.url(StoredMediaSystem.coverRefOf(service)) ?? null;
   }
 
   /**

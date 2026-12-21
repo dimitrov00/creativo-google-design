@@ -1,11 +1,4 @@
 <ng-container *transloco="let t">
-  <!-- THE shared site header (owner ruling 2026-07-27: one nav component
-       app-wide, never per-page chrome) — brand → home, and for this
-       signed-in page the monogram menu trigger, whose menu carries the
-       account rows, prefs and sign-out. `uiOverHero=false` = permanently
-       solid content-page bar. -->
-  <cr-site-header [uiOverHero]="false" />
-
   <ui-stack
     uiSpacing="comfortable"
     uiFrame
@@ -13,17 +6,14 @@
     uiPaddingHorizontal="regular"
     class="account-main"
   >
-    <!-- On a phone this is the Home tab: the shared site header carries the
-         Creativo logo inside its page bar (matching other pages that have it),
-         followed by the Home tab's large title. -->
-    <h1 uiText uiFont="title" class="account-title--wide">
-      {{ t('account.header.title') }}
-    </h1>
-    <div class="account-title--phone">
-      <ui-sheet-headline>
-        <h1 uiText uiFont="largeTitle">{{ t('tabs.home') }}</h1>
-      </ui-sheet-headline>
-    </div>
+    <!-- The Home tab (owner, 2026-12-21: no logo bar on a signed-in page;
+         the tab bar is the way around, at every width): the tab's large
+         title heads the page, as «Часове» and the inbox head theirs. -->
+    <ui-sheet-headline>
+      <h1 uiText uiFont="largeTitle" data-testid="account-title">
+        {{ t('tabs.home') }}
+      </h1>
+    </ui-sheet-headline>
 
     @if (accountState.accountLoading()) {
     <ui-stack uiSpacing="comfortable" data-testid="account-skeleton">
@@ -33,106 +23,6 @@
     </ui-stack>
     } @else {
     <ui-stack uiSpacing="comfortable">
-      <ui-grid
-        [uiAdaptiveMinimum]="'12rem'"
-        uiSpacing="regular"
-        data-testid="account-tiles"
-      >
-        <a
-          uiCard
-          uiTone="accent"
-          uiPadding="comfortable"
-          [uiInteractive]="true"
-          routerLink="/book"
-          class="account-tile account-tile--primary"
-          data-testid="account-tile-book"
-        >
-          <div class="account-tile__row">
-            <span
-              class="account-tile__badge account-tile__badge--accent"
-              aria-hidden="true"
-            >
-              <ui-icon uiName="appointment.book" uiForegroundStyle="accent" />
-            </span>
-            <span class="account-tile__copy">
-              <span uiText uiFont="headline"
-                >{{ t('account.tiles.book.title') }}</span
-              >
-              <span uiText uiFont="footnote" uiForegroundStyle="secondary">
-                {{ t('account.tiles.book.subtitle') }}
-              </span>
-            </span>
-            <ui-icon
-              class="account-tile__chevron"
-              uiName="nav.disclosure"
-              uiForegroundStyle="tertiary"
-              aria-hidden="true"
-            />
-          </div>
-        </a>
-        <!-- Live since goal 6.4 — the tile sat disabled with a "coming
-             soon" badge for weeks after the screen it names shipped, which
-             is the one kind of placeholder that costs more than it saves. -->
-        <a
-          uiCard
-          uiPadding="comfortable"
-          [uiInteractive]="true"
-          routerLink="/account/appointments"
-          class="account-tile account-tile--tabbed"
-          data-testid="account-tile-appointments"
-        >
-          <div class="account-tile__row">
-            <span class="account-tile__badge" aria-hidden="true">
-              <ui-icon uiName="tab.visits" uiForegroundStyle="secondary" />
-            </span>
-            <span class="account-tile__copy">
-              <span uiText uiFont="headline">
-                {{ t('account.tiles.appointments.title') }}
-              </span>
-              <span uiText uiFont="footnote" uiForegroundStyle="secondary">
-                {{ t('account.tiles.appointments.subtitle') }}
-              </span>
-            </span>
-            <ui-icon
-              class="account-tile__chevron"
-              uiName="nav.disclosure"
-              uiForegroundStyle="tertiary"
-              aria-hidden="true"
-            />
-          </div>
-        </a>
-        <!-- Was an inert "Settings — coming soon" placeholder; now the
-             live personal-information screen it was standing in for. -->
-        <a
-          uiCard
-          uiPadding="comfortable"
-          [uiInteractive]="true"
-          routerLink="/account/profile"
-          class="account-tile account-tile--tabbed"
-          data-testid="account-tile-profile"
-        >
-          <div class="account-tile__row">
-            <span class="account-tile__badge" aria-hidden="true">
-              <ui-icon uiName="tab.profile" uiForegroundStyle="secondary" />
-            </span>
-            <span class="account-tile__copy">
-              <span uiText uiFont="headline"
-                >{{ t('account.tiles.profile.title') }}</span
-              >
-              <span uiText uiFont="footnote" uiForegroundStyle="secondary">
-                {{ t('account.tiles.profile.subtitle') }}
-              </span>
-            </span>
-            <ui-icon
-              class="account-tile__chevron"
-              uiName="nav.disclosure"
-              uiForegroundStyle="tertiary"
-              aria-hidden="true"
-            />
-          </div>
-        </a>
-      </ui-grid>
-
       <!-- UPCOMING VISITS CARD — one compact-padded grouped card: featured
            closest visit with large 52px date tile, followed by up to 3
            follow-up upcoming visits as grouped `<lib-visit-row>` rows, and a
@@ -212,54 +102,86 @@
             {{ t('visits.retry') }}
           </button>
         </ui-notice>
+        <!-- Booking never waits on the read that failed. -->
+        <ng-container [ngTemplateOutlet]="bookNow" />
         } @default {
-        <!-- Words alone (owner ruling R1, 2026-12-16): the «Запази час» tile
-             above is on screen whenever this is, and it is the way to book,
-             so the empty state offers no second button for the same place
-             (≙ a ContentUnavailableView with no actions). -->
+        <!-- Nothing to book again — never booked, or nothing of it is
+             offered any more: booking IS the call to action (owner,
+             2026-12-21), the primary button on the copy's leading edge,
+             hugging its label (≙ a ContentUnavailableView with a
+             `.borderedProminent` action). Still one place for one thing
+             (R1): no other way to book is on screen in this state. -->
         <ui-empty-state>
           <p uiText uiFont="body" uiForegroundStyle="secondary">
             {{ t(emptyKey()) }}
           </p>
+          <ng-container
+            ngProjectAs="[uiActions]"
+            [ngTemplateOutlet]="bookNow"
+          />
         </ui-empty-state>
         } }
       </ui-card>
       }
 
-      <!-- QUICK REPEAT («Пак същото») — always offered whenever the client has
-           a rebookable previous visit, jumping straight into `/book?repeat=<id>`
-           (which pre-fills the basket and lands on schedule selection). -->
-      @if (sameAgain(); as again) {
-      <lib-visit-card
-        headerProminence="increased"
-        tone="plain"
-        [vm]="again.card"
-      >
-        <ui-stack
-          visitCardFoot
-          class="account-same-again__foot"
-          uiSpacing="regular"
+      <ng-template #bookNow>
+        <a
+          uiActions
+          uiButton
+          uiPrimaryAction
+          routerLink="/book"
+          class="account-book"
+          data-testid="account-book"
+          ><ui-icon uiName="appointment.book" />{{ t('account.book.now') }}</a
         >
-          @for (note of again.notes; track $index) {
-          <p
-            uiText
-            uiFont="footnote"
-            uiForegroundStyle="secondary"
-            data-testid="account-same-again-note"
-          >
-            {{ note }}
-          </p>
-          }
-          <a
-            uiButton
-            routerLink="/book"
-            [queryParams]="{ repeat: again.card.id }"
-            data-testid="account-same-again-book"
-          >
-            {{ t('account.sameAgain.book') }}
-          </a>
-        </ui-stack>
-      </lib-visit-card>
+      </ng-template>
+
+      <!-- QUICK REPEAT («Запази пак», round 10's «P, for every booking»,
+           2026-12-21): which booking it copies and when that is — the
+           last visit, or one still ahead, to line several up — each
+           service with its own picture and its variant, the barber by a
+           small face (once when the visit had one), what changed as a
+           warning notice, and the card's primary button, which books it
+           again (`/book?repeat=<id>`: the basket pre-filled, landing on
+           schedule selection). Offered whenever there is a booking to
+           copy, right under the lead — even beside a visit already
+           booked. -->
+      @if (sameAgain(); as again) {
+      <lib-account-same-again [vm]="again" />
+      }
+
+      <!-- BOOK SOMETHING ELSE — beside a visit to book again or one
+           already booked, a fresh booking is the quiet second way (owner,
+           2026-12-21): a row under the card, never a second primary
+           button. With neither, the empty card above carries «Запази час»
+           as the primary action instead. -->
+      @if (upcomingCard() !== null || sameAgain() !== null) {
+      <a
+        uiCard
+        uiPadding="comfortable"
+        [uiInteractive]="true"
+        routerLink="/book"
+        class="account-tile"
+        data-testid="account-book-else"
+      >
+        <div class="account-tile__row">
+          <span class="account-tile__badge" aria-hidden="true">
+            <ui-icon uiName="appointment.book" uiForegroundStyle="secondary" />
+          </span>
+          <span class="account-tile__copy">
+            <span uiText uiFont="headline">{{ t('account.book.else') }}</span>
+            <span uiText uiFont="footnote" uiForegroundStyle="secondary">
+              {{ t('account.book.elseHint') }}
+            </span>
+          </span>
+          <ui-icon
+            class="account-tile__chevron"
+            uiName="nav.disclosure"
+            uiForegroundStyle="tertiary"
+            aria-hidden="true"
+          />
+        </div>
+      </a>
       }
 
       <!-- RHYTHM / STREAK — tappable summary card with `<ui-streak-track>`,

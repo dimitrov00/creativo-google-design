@@ -435,12 +435,12 @@ describe('AccountNotifications — the inbox page', () => {
     expect(receipts).not.toHaveBeenCalled();
   });
 
-  it('leads back to the account with an icon-only back', async () => {
+  it('leads back to the Profile tab, where it is opened from, with an icon-only back', async () => {
     const inbox$ = new BehaviorSubject<InboxAnswer | null>(Result.ok([]));
     const { host } = await render({ inbox$ });
 
     const back = host.querySelector('[data-testid="notifications-back"]');
-    expect(back?.getAttribute('href')).toBe('/account');
+    expect(back?.getAttribute('href')).toBe('/account/profile');
     // Named by its label's title, kept for a reader but never drawn.
     const title = back?.querySelector('.ui-label__title');
     expect(title?.textContent?.trim()).toBe('Назад');
@@ -451,26 +451,6 @@ describe('AccountNotifications — the inbox page', () => {
       ?.querySelectorAll('[data-visually-hidden]')
       .forEach((hidden) => hidden.remove());
     expect(drawn?.textContent?.trim()).toBe('');
-  });
-
-  it('leads back to the Profile tab on a phone, where it is opened from', async () => {
-    vi.stubGlobal('matchMedia', (media: string) => ({
-      matches: media === '(max-width: 760px)',
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-    }));
-    try {
-      const inbox$ = new BehaviorSubject<InboxAnswer | null>(Result.ok([]));
-      const { host } = await render({ inbox$ });
-
-      expect(
-        host
-          .querySelector('[data-testid="notifications-back"]')
-          ?.getAttribute('href'),
-      ).toBe('/account/profile');
-    } finally {
-      vi.unstubAllGlobals();
-    }
   });
 });
 

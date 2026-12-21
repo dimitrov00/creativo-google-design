@@ -319,9 +319,12 @@ export class AdminTeamMember implements OnInit {
     }
   }
 
-  /** Where the bar's back leads: the Team list, or the schedule from one's own page. */
+  /**
+   * Where the bar's back leads: the Team list, or «Профил» from one's own
+   * page, where «Моите» lists it (owner, 2026-12-21).
+   */
   protected readonly backLink = computed(() =>
-    this.self() ? '/staff/schedule' : '/admin/team',
+    this.self() ? '/account/profile' : '/admin/team',
   );
 
   constructor() {

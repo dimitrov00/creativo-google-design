@@ -1,6 +1,7 @@
 <ng-container *transloco="let t">
   <main
     class="team-page"
+    [class.team-page--undocked]="!store.dirty()"
     uiPaddingHorizontal="regular"
     data-testid="admin-permissions"
   >
@@ -90,7 +91,10 @@
 
     <!-- The dock: hugged, trailing; present only while the draft differs. -->
     @if (store.dirty()) {
-    <ui-page-action-bar data-testid="admin-permissions-dock">
+    <ui-page-action-bar
+      class="team-page__dock"
+      data-testid="admin-permissions-dock"
+    >
       <button
         type="button"
         uiButton

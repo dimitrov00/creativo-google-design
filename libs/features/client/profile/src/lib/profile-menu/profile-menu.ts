@@ -14,7 +14,6 @@ import {
   MENU_ROWS,
   OnboardingPhase,
   SessionIdentityService,
-  SiteSectionsService,
   menuRowsVm,
 } from '@creativo/features/shared/shell';
 import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/port-tokens';
@@ -25,7 +24,12 @@ import {
   UiForegroundStyleDirective,
   UiTextDirective,
 } from '@creativo/ui/modifiers';
-import { UiListGroup, UiListRow, UiNotice } from '@creativo/ui/patterns';
+import {
+  UiListGroup,
+  UiListRow,
+  UiNotice,
+  UiSectionHeader,
+} from '@creativo/ui/patterns';
 
 /** Which part of the menu to draw — the `menuSection` input. */
 export const ProfileMenuSection = {
@@ -38,12 +42,13 @@ export type ProfileMenuSection =
   (typeof ProfileMenuSection)[keyof typeof ProfileMenuSection];
 
 /**
- * THE ACCOUNT MENU ON THE PHONE'S PROFILE TAB, where no header and no
- * account face draw the menu (the tab bar, 2026-12-14). It is the menu's
- * own run, in its order and its words (owner, 2026-12-14: the tab matches
- * the menu): the rows are `MENU_ROWS`, and a row that opens one of the
- * person's tabs is left out (`AppTabs`). The menu's other rows are the
- * page's own: its portrait is the person, its fields their details.
+ * THE MENU, ON THE PROFILE TAB. Signed in there is no other (owner,
+ * 2026-12-21: the logo bar and its menu left the signed-in pages). Under
+ * the person, three sections: «Моите» (their own pages, visits, rewards,
+ * inbox), «Салонът» (the shop's pages their rights open, no tab of its
+ * own) and «Сайтът», then sign-out. The rows are `MENU_ROWS`; a row that
+ * opens one of the person's tabs is left out (`AppTabs`), and so are the
+ * landing's anchors.
  */
 @Component({
   selector: 'lib-profile-menu',
@@ -60,6 +65,7 @@ export type ProfileMenuSection =
     UiListRow,
     UiNotice,
     UiProgressView,
+    UiSectionHeader,
     UiStack,
     UiTextDirective,
   ],
@@ -75,7 +81,6 @@ export class ProfileMenu {
   protected readonly identity = inject(SessionIdentityService);
   private readonly tabs = inject(AppTabs);
   protected readonly unread = inject(InboxStore).unreadCount;
-  private readonly sections = inject(SiteSectionsService).sections();
   private readonly session = inject(AUTH_SESSION_PORTS);
   private readonly router = inject(Router);
 
@@ -88,7 +93,7 @@ export class ProfileMenu {
       isAdmin: this.identity.isAdmin(),
       managesCatalog: this.identity.managesCatalog(),
       runsReadAs: this.identity.runsReadAs(),
-      sections: this.sections(),
+      sections: null,
       tabs: this.tabs.tabs(),
     }),
   );

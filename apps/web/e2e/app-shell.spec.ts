@@ -57,7 +57,7 @@ test.describe('app shell', () => {
     await expect(page.locator('h1')).toHaveText(/forbidden|забранено/i);
   });
 
-  test('the menu offers the admin «Лоялност», which opens the rhythm rule', async ({
+  test('«Профил» offers the admin «Лоялност», which opens the rhythm rule', async ({
     page,
   }) => {
     const uid = `e2e-admin-${test.info().testId}`;
@@ -69,10 +69,11 @@ test.describe('app shell', () => {
       'data-state',
       'ready',
     );
-    // The entry sits in a group of its own after the account's rows (X2-3:
-    // mine, then what I manage, then the site), behind the monogram.
-    await page.getByTestId('nav-menu-trigger').click();
-    const entry = page.getByTestId('menu-admin-loyalty');
+    // The entry sits in «Салонът», after the person's own rows (mine, then
+    // what I manage, then the site), under the Profile tab (2026-12-21).
+    await page.getByTestId('tab-profile').click();
+    await expect(page.getByTestId('profile-menu-shop')).toBeVisible();
+    const entry = page.getByTestId('profile-menu-admin-loyalty');
     await expect(entry).toBeVisible();
     await entry.click();
     // The route is the admin pair's (`rolesGuard('admin', 'sysadmin')`):
@@ -80,7 +81,7 @@ test.describe('app shell', () => {
     await expect(page).toHaveURL(/\/admin\/loyalty\/rhythm$/);
   });
 
-  test('a client finds no admin entry in the menu', async ({ page }) => {
+  test('a client finds no admin entry under «Профил»', async ({ page }) => {
     const uid = `e2e-client-menu-${test.info().testId}`;
     await seedUserProfile(uid);
     await signInAs(page, uid, [Role.Client]);
@@ -90,9 +91,10 @@ test.describe('app shell', () => {
       'data-state',
       'ready',
     );
-    await page.getByTestId('nav-menu-trigger').click();
-    // The menu is open (its sign-out is there) and the admin row is not.
-    await expect(page.getByTestId('menu-sign-out')).toBeVisible();
-    await expect(page.getByTestId('menu-admin-loyalty')).toHaveCount(0);
+    await page.getByTestId('tab-profile').click();
+    // The menu is there (its sign-out is) and «Салонът» is not.
+    await expect(page.getByTestId('profile-menu-sign-out')).toBeVisible();
+    await expect(page.getByTestId('profile-menu-shop')).toHaveCount(0);
+    await expect(page.getByTestId('profile-menu-admin-loyalty')).toHaveCount(0);
   });
 });

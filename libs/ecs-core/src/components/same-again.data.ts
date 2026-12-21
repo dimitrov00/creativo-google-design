@@ -48,3 +48,80 @@ export type SameAgain = {
   /** The services of the `GONE` seats, each once, in seat order. */
   readonly goneServiceIds: readonly ServiceId[];
 };
+
+/**
+ * Whom a person of the card is — the discriminator `rebookFor` of
+ * {@link SameAgainPerson}: the person the booking flow's pre-fill seats
+ * (`BookingCartSystem.prefill`, a new booking), so the card names each
+ * person as the basket will.
+ */
+export const RebookFor = {
+  /** The reader's own seat. */
+  Booker: 'BOOKER',
+  /**
+   * Anyone else: a guest by the label the visit stored, and someone the
+   * reader cannot name (a companion's account) by the placeholder the
+   * pre-fill seats them under («Гост 1»).
+   */
+  Guest: 'GUEST',
+} as const;
+export type RebookFor = (typeof RebookFor)[keyof typeof RebookFor];
+
+/**
+ * Where the visit «the same again» starts from stands against "now" — the
+ * discriminator `sameAgainWhen` the card words its date by: a visit had
+ * («Последно посещение») or one still ahead («Предстоящо посещение»),
+ * which a client books again to line several up at once.
+ */
+export const SameAgainWhen = {
+  /** Done, or begun on its shop's wall clock. */
+  Past: 'PAST',
+  /** Still to come on its shop's wall clock. */
+  Upcoming: 'UPCOMING',
+} as const;
+export type SameAgainWhen = (typeof SameAgainWhen)[keyof typeof SameAgainWhen];
+
+/**
+ * One person's seats that book again with one barber — `groupBarberId`
+ * `null` where the barber is left open (`ANY_BARBER`); `groupSeatIndexes`
+ * index the visit's seats, ascending.
+ */
+export type SameAgainGroup = {
+  readonly groupBarberId: BarberId | null;
+  readonly groupSeatIndexes: readonly number[];
+};
+
+/**
+ * One person of «the same again» (round 10 of the client Home,
+ * 2026-12-21) and their seats, grouped by barber in the order they first
+ * sit.
+ */
+export type SameAgainPerson = SameAgainPerson.Booker | SameAgainPerson.Guest;
+
+export namespace SameAgainPerson {
+  export type Booker = {
+    readonly rebookFor: typeof RebookFor.Booker;
+    readonly personGroups: readonly SameAgainGroup[];
+  };
+  export type Guest = {
+    readonly rebookFor: typeof RebookFor.Guest;
+    /** The label the pre-fill seats them under. */
+    readonly rebookGuestLabel: string;
+    readonly personGroups: readonly SameAgainGroup[];
+  };
+}
+
+/**
+ * Who books again with whom: the people in the order they first sit, and
+ * the two facts the card is drawn by.
+ */
+export type SameAgainLayout = {
+  /** More than one person books again: each names whom their seats are for. */
+  readonly sameAgainParty: boolean;
+  /**
+   * Every group books with the one barber (or every one is left open):
+   * the barber is said once, under them all, never once per group.
+   */
+  readonly sameAgainOneBarber: boolean;
+  readonly sameAgainPeople: readonly SameAgainPerson[];
+};

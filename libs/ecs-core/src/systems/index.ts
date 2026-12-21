@@ -33,6 +33,7 @@ export * from './canonical-json.system';
 export * from './capacity.system';
 export * from './catalog-edit.system';
 export * from './service-cover.system';
+export * from './stored-media.system';
 export * from './service-gallery.system';
 export * from './service-photo.system';
 export * from './photo-consent.system';
