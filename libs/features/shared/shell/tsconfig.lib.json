@@ -41,9 +41,6 @@
       "path": "../../../infrastructure/i18n/tsconfig.lib.json"
     },
     {
-      "path": "../../client/notifications/tsconfig.lib.json"
-    },
-    {
       "path": "../../client/account-state/tsconfig.lib.json"
     },
     {
