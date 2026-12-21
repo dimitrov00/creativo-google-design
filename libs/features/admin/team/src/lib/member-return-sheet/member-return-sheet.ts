@@ -36,6 +36,7 @@ import {
   UiNotice,
   UiSectionFooter,
   UiSheetActionBar,
+  UiSheetHeadline,
 } from '@creativo/ui/patterns';
 import { TeamMemberStore } from '../team-member.store';
 import { TeamWording } from '../team-wording.service';
@@ -57,6 +58,7 @@ import { firstWord } from '../team.format';
 @Component({
   selector: 'lib-member-return-sheet',
   imports: [
+    UiSheetHeadline,
     UiDateRow,
     TranslocoDirective,
     UiButton,

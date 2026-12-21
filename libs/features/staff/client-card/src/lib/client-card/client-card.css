@@ -29,12 +29,15 @@
   gap: var(--sys-space-regular);
 }
 
-/* THE RISE (R2-C, DV-G): the hero climbs 37 of the bar's 61 into its row,
-   between ‹ and ✕, so the ring's top stands 35 under the grabber. The
-   chrome's height is what `ui-modal-sheet` writes on its scroller. */
+/* THE RISE (R2-C, DV-G): the hero climbs into the bar's row, between ‹ and
+   ✕, so the ring's top stands 35 under the grabber — 21 of the bar's 61
+   from the page's top edge, which pads nothing above its head («Large
+   titles»; it padded `regular` when the rise was 37). The chrome's height
+   is what `ui-modal-sheet` writes on its scroller. */
 .client-card__head {
   --ui-sheet-headline-rise: calc(
-    var(--modal-sheet-chrome-height) - var(--sys-space-comfortable)
+    var(--modal-sheet-chrome-height) - var(--sys-space-comfortable) -
+      var(--sys-space-regular)
   );
 }
 

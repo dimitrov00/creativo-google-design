@@ -74,6 +74,7 @@ import {
   UiReference,
   UiSectionHeader,
   UiSheetActionBar,
+  UiSheetHeadline,
 } from '@creativo/ui/patterns';
 import {
   SessionIdentityService,
@@ -169,6 +170,7 @@ interface ReviewGroupVm {
 @Component({
   selector: 'lib-booking-review-step',
   imports: [
+    UiSheetHeadline,
     BookingContactSheet,
     BookingStepLayout,
     BookingStepTitle,

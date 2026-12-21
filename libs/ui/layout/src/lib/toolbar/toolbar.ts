@@ -2,10 +2,16 @@ import {
   ChangeDetectionStrategy,
   Component,
   Directive,
+  ElementRef,
+  Injector,
   ViewEncapsulation,
+  afterNextRender,
   booleanAttribute,
   computed,
+  effect,
+  inject,
   input,
+  signal,
 } from '@angular/core';
 import {
   UI_CONTROL_BACKDROP_FROSTED,
@@ -13,6 +19,7 @@ import {
   uiEnvironment,
   type UiEnvironmentSource,
 } from '@creativo/ui/environment';
+import { nearestScroller } from '../scroll/nearest-scroller';
 
 /** SwiftUI parity: `ToolbarItemPlacement` top bar vs `.bottomBar`. */
 export type UiToolbarPlacement = 'top' | 'bottom';
@@ -37,6 +44,20 @@ export type UiToolbarPlacement = 'top' | 'bottom';
  */
 export type UiToolbarBackground =
   'automatic' | 'hidden' | 'scrim' | 'pinnedHeader';
+
+/**
+ * ≙ SwiftUI `.toolbarBackgroundVisibility(_:for:)`, for a `scrim` bar.
+ * `visible` draws the fade from rest (a bar over a map, which must keep
+ * its controls legible before anything scrolls). `automatic` is a
+ * navigation bar's: clear while the page's large title stands under it at
+ * rest, and in once that title has passed under the bar (≙
+ * UINavigationBar's scroll-edge appearance). A header (`pinnedHeader`) is
+ * solid whatever this says.
+ */
+export type UiToolbarBackgroundVisibility = 'visible' | 'automatic';
+
+/** DOM form of the large-title marker (`uiSheetLargeTitle`, lowercased). */
+const LARGE_TITLE_SELECTOR = '[uisheetlargetitle]';
 
 /**
  * Horizontal bar — app header / action bar (top), or a bottom action bar.
@@ -67,6 +88,23 @@ export type UiToolbarBackground =
  * the caller measures it — unlike `ui-sheet-header`, whose height its own
  * items fix and whose `--ui-sheet-header-clearance` is the whole room.
  *
+ * A LARGE TITLE UNDER THE BAR (docs/styling-conventions.md «Large
+ * titles»). A page's large title is its bar's second row, as
+ * UINavigationBar's large-title row is the row under its 44 pt one: its
+ * line box stands `--sys-large-title-gap` (18; the capitals ≈22, as iOS 26)
+ * under the bar's buttons, the same under every bar. A one-row sticky bar
+ * reserves no flow space, so the page starts its content at
+ * `--ui-toolbar-large-title-inset` (on `:root`): where a navigation bar's
+ * edge would stand under this bar's button row. The head
+ * (`ui-sheet-headline`) adds the rest of the row itself, as it does under a
+ * `ui-sheet-header`. A fade drawn at rest would wash the title there, so
+ * such a bar is `uiBackgroundVisibility="automatic"`: its scrim stays clear
+ * until the page's large title (`uiSheetLargeTitle`, the sheet header's
+ * own marker) has passed under it, or, on a page with none, until the page
+ * scrolls.
+ * The title it watches is the page's: the first marked one beside or
+ * under the bar that no dialog holds.
+ *
  * @uiPurpose A horizontal bar for a page header or a bottom action bar that
  *   holds its title and actions.
  * @uiSwiftUI `.toolbar` with `ToolbarItem`
@@ -74,6 +112,8 @@ export type UiToolbarBackground =
  * @uiNotThis A sheet's own top bar is `ui-sheet-header`; a page's docked
  *   actions are `ui-page-action-bar`.
  * @uiCssVar --ui-toolbar-fade-clearance The depth of the fade a `scrim` or `pinnedHeader` bar hangs below its edge (3rem): what a page scrolls to under the bar adds it to the bar's height in its `scroll-margin-block-start`, so it lands past the ramp. Published on `:root`; the bar's own height is the caller's to measure.
+ * @uiCssVar --ui-toolbar-large-title-inset Where a page's content starts under a one-row sticky bar when its large title leads it: where a navigation bar's edge would stand under the bar's button row (its 44 row's bottom plus `--sys-bar-edge-room`), so the head under it stands its title `--sys-large-title-gap` under the buttons, as under a `ui-sheet-header`. Published on `:root`.
+ * @uiState data-landed An `automatic` bar's large title has passed under it (or, with none, the page has scrolled): its scrim is drawn.
  */
 @Component({
   selector: 'ui-toolbar',
@@ -91,6 +131,9 @@ export type UiToolbarBackground =
     '[attr.data-sticky]': "uiSticky() ? '' : null",
     '[attr.data-placement]': 'uiPlacement()',
     '[attr.data-toolbar-background]': 'uiToolbarBackground()',
+    '[attr.data-background-visibility]':
+      "uiBackgroundVisibility() === 'automatic' ? 'automatic' : null",
+    '[attr.data-landed]': "landed() ? '' : null",
     '[style.--ui-control-backdrop]': 'controlBackdrop()',
   },
 })
@@ -98,6 +141,48 @@ export class UiToolbar implements UiEnvironmentSource {
   readonly uiSticky = input(false, { transform: booleanAttribute });
   readonly uiPlacement = input<UiToolbarPlacement>('top');
   readonly uiToolbarBackground = input<UiToolbarBackground>('automatic');
+  /**
+   * ≙ `.toolbarBackgroundVisibility(_:for:)`: `automatic` keeps a scrim
+   * bar's fade clear until the page's large title has passed under it.
+   */
+  readonly uiBackgroundVisibility =
+    input<UiToolbarBackgroundVisibility>('visible');
+
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
+
+  /** An `automatic` bar's title is under it: its scrim is drawn. */
+  protected readonly landed = signal(false);
+
+  constructor() {
+    // Watched only where it is asked for (the cost rule): a bar whose fade
+    // is always drawn reads no layout and observes nothing. One frame past
+    // the first render, as the sheet header waits, so the page is laid out
+    // when the bar measures itself and finds its title.
+    effect((onCleanup) => {
+      if (this.uiBackgroundVisibility() !== 'automatic') {
+        this.landed.set(false);
+        return;
+      }
+      let frame = 0;
+      let stop: (() => void) | undefined;
+      const render = afterNextRender(
+        () => {
+          frame = requestAnimationFrame(() => {
+            stop = watchLargeTitle(this.host.nativeElement, (landed) =>
+              this.landed.set(landed),
+            );
+          });
+        },
+        { injector: this.injector },
+      );
+      onCleanup(() => {
+        render.destroy();
+        cancelAnimationFrame(frame);
+        stop?.();
+      });
+    });
+  }
 
   /** The CSS channel beside the environment: a sticky scrim bar is the one
    *  that content scrolls under, so its translucent controls frost. */
@@ -117,6 +202,84 @@ export class UiToolbar implements UiEnvironmentSource {
       backgroundProminence: paints ? 'standard' : undefined,
     };
   });
+}
+
+/**
+ * THE PAGE'S LARGE TITLE, as an `automatic` bar watches it: the first
+ * `uiSheetLargeTitle` in the bar's own parent (the page it heads) that no
+ * dialog holds — a sheet open over the page names its own.
+ */
+function pageLargeTitle(scope: Element): Element | null {
+  for (const title of Array.from(
+    scope.querySelectorAll(LARGE_TITLE_SELECTOR),
+  )) {
+    if (title.closest('dialog, [role="dialog"]') === null) return title;
+  }
+  return null;
+}
+
+/**
+ * Reports whether the page's large title has passed under the bar: its
+ * bottom edge above the bar's (the sheet header's own crossing, measured
+ * the same way: the bar's height off the top of whatever scrolls the
+ * title). With no large title, whether the page has scrolled at all. The
+ * title is looked up again whenever the page's content changes (a view
+ * that swaps its head). Returns the way to stop; without an
+ * IntersectionObserver (jsdom) it reports nothing and the fade stays clear.
+ */
+function watchLargeTitle(
+  bar: HTMLElement,
+  report: (landed: boolean) => void,
+): () => void {
+  const scope = bar.parentElement;
+  if (scope === null || typeof IntersectionObserver === 'undefined') {
+    return () => undefined;
+  }
+  let title: Element | null = null;
+  let observer: IntersectionObserver | undefined;
+  const onScroll = (): void => {
+    if (title === null) report(window.scrollY > 0);
+  };
+  const sync = (): void => {
+    const next = pageLargeTitle(scope);
+    if (next === title) return;
+    observer?.disconnect();
+    observer = undefined;
+    title = next;
+    if (next === null) {
+      onScroll();
+      return;
+    }
+    observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          report(
+            !entry.isIntersecting &&
+              entry.boundingClientRect.bottom <= (entry.rootBounds?.top ?? 0),
+          );
+        }
+      },
+      {
+        // A page's title rides the viewport (`null`); a framed one, its box.
+        root: nearestScroller(next),
+        rootMargin: `-${bar.offsetHeight}px 0px 0px 0px`,
+        threshold: 0,
+      },
+    );
+    observer.observe(next);
+  };
+  sync();
+  window.addEventListener('scroll', onScroll, { passive: true });
+  const mutations =
+    typeof MutationObserver === 'undefined'
+      ? undefined
+      : new MutationObserver(sync);
+  mutations?.observe(scope, { childList: true, subtree: true });
+  return () => {
+    observer?.disconnect();
+    mutations?.disconnect();
+    window.removeEventListener('scroll', onScroll);
+  };
 }
 
 /**

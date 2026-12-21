@@ -1,20 +1,18 @@
 <ng-container *transloco="let t">
-  <!-- Chrome as /account/appointments: a sticky bar over a scrim, the way
-       out icon-only (quiet HIG chrome) — to where the inbox is opened from
-       (`backPath`). -->
-  <ui-toolbar uiSticky uiToolbarBackground="scrim">
-    <ui-stack
-      uiAxis="horizontal"
-      uiAlignment="center"
-      uiFrame
-      uiFrameMaxWidth="infinity"
-      uiFrameMinHeight="var(--control-size-large)"
+  <!-- The page's navigation bar (≙ a pushed page's large title that lands
+       in the bar on scroll), clear at rest, the way out icon-only (quiet HIG
+       chrome) — to where the inbox is opened from (`backPath`). -->
+  <ui-sheet-header uiPage>
+    <a
+      uiLeading
+      uiButton
+      [routerLink]="backPath()"
+      data-testid="notifications-back"
     >
-      <a uiButton [routerLink]="backPath()" data-testid="notifications-back">
-        <ui-label uiIcon="nav.back">{{ t('landing.nav.back') }}</ui-label>
-      </a>
-    </ui-stack>
-  </ui-toolbar>
+      <ui-label uiIcon="nav.back">{{ t('landing.nav.back') }}</ui-label>
+    </a>
+    <span uiTitle>{{ t('landing.menu.notifications') }}</span>
+  </ui-sheet-header>
 
   <ui-stack
     uiSpacing="comfortable"
@@ -24,8 +22,13 @@
     class="notifications"
   >
     <!-- The page's head: the menu row's own word, «Известия». -->
-    <ui-sheet-headline class="notifications__head">
-      <h1 uiText uiFont="largeTitle" data-testid="notifications-title">
+    <ui-sheet-headline>
+      <h1
+        uiSheetLargeTitle
+        uiText
+        uiFont="largeTitle"
+        data-testid="notifications-title"
+      >
         {{ t('landing.menu.notifications') }}
       </h1>
     </ui-sheet-headline>

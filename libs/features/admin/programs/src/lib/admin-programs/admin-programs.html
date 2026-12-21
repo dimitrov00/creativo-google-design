@@ -389,14 +389,16 @@
       >
         <span sheet-title>{{ sheetTitle() }}</span>
         <div class="lib-admin-programs__form" uiHeaderProminence="increased">
-          <h2
-            id="admin-programs-sheet-title"
-            uiSheetLargeTitle
-            uiText
-            uiFont="largeTitle"
-          >
-            {{ sheetTitle() }}
-          </h2>
+          <ui-sheet-headline>
+            <h2
+              id="admin-programs-sheet-title"
+              uiSheetLargeTitle
+              uiText
+              uiFont="largeTitle"
+            >
+              {{ sheetTitle() }}
+            </h2>
+          </ui-sheet-headline>
           @if (saveRefusals() !== null) {
           <ui-notice
             uiTone="destructive"

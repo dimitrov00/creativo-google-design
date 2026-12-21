@@ -12,14 +12,16 @@
     <span sheet-title>{{ t('admin.team.add.title') }}</span>
 
     <div class="team-page__form">
-      <h2
-        id="team-add-sheet-title"
-        uiSheetLargeTitle
-        uiText
-        uiFont="largeTitle"
-      >
-        {{ t('admin.team.add.title') }}
-      </h2>
+      <ui-sheet-headline>
+        <h2
+          id="team-add-sheet-title"
+          uiSheetLargeTitle
+          uiText
+          uiFont="largeTitle"
+        >
+          {{ t('admin.team.add.title') }}
+        </h2>
+      </ui-sheet-headline>
 
       <!-- A refused add says why; a copy that failed says the record is
            there and what is left. -->

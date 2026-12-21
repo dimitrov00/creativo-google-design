@@ -1,16 +1,15 @@
 :host {
   display: block;
+  /* The page holds its bar and the large title the bar lands
+     (ui-sheet-header ON A PAGE): their scroll-linked cross-fade shares the
+     title's timeline. */
+  timeline-scope: --ui-sheet-headline;
 }
 
+/* The large title stands straight under the page's bar, which is in the
+   flow: nothing pads above it («Large titles», docs/styling-conventions.md). */
 .client-achievements {
-  padding-block-start: calc(
-    var(--control-size-large) + var(--sys-space-regular)
-  );
   padding-block-end: calc(
     var(--sys-space-spacious) + var(--cr-tab-bar-inset, 0px)
   );
-}
-
-.client-achievements__head {
-  padding-block-start: var(--sys-space-comfortable);
 }

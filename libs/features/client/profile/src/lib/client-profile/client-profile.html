@@ -1,23 +1,18 @@
 <ng-container *transloco="let t">
-  <!-- Pushed sub-page chrome (≙ Apple Settings → Personal Information):
-       sticky scrim toolbar with a back button returning to `/account/profile`. -->
-  <ui-toolbar uiSticky uiToolbarBackground="scrim">
-    <ui-stack
-      uiAxis="horizontal"
-      uiAlignment="center"
-      uiFrame
-      uiFrameMaxWidth="infinity"
-      uiFrameMinHeight="var(--control-size-large)"
+  <!-- Pushed sub-page chrome (≙ Apple Settings → Personal Information): the
+       page's navigation bar, clear at rest, with a back button returning to
+       `/account/profile`; the large title lands in it on scroll. -->
+  <ui-sheet-header uiPage>
+    <a
+      uiLeading
+      uiButton
+      routerLink="/account/profile"
+      data-testid="profile-personal-back"
     >
-      <a
-        uiButton
-        routerLink="/account/profile"
-        data-testid="profile-personal-back"
-      >
-        <ui-label uiIcon="nav.back">{{ t('landing.nav.back') }}</ui-label>
-      </a>
-    </ui-stack>
-  </ui-toolbar>
+      <ui-label uiIcon="nav.back">{{ t('landing.nav.back') }}</ui-label>
+    </a>
+    <span uiTitle>{{ t('account.profile.sections.personal') }}</span>
+  </ui-sheet-header>
 
   <ui-stack
     uiSpacing="comfortable"
@@ -26,8 +21,13 @@
     uiPaddingHorizontal="regular"
     class="profile-main"
   >
-    <ui-sheet-headline class="profile-main__head">
-      <h1 uiText uiFont="largeTitle" data-testid="profile-personal-title">
+    <ui-sheet-headline>
+      <h1
+        uiSheetLargeTitle
+        uiText
+        uiFont="largeTitle"
+        data-testid="profile-personal-title"
+      >
         {{ t('account.profile.sections.personal') }}
       </h1>
     </ui-sheet-headline>
@@ -281,7 +281,7 @@
     <span sheet-title>{{ t(titleKey) }}</span>
     } @if (editing(); as edit) {
     <ui-stack uiSpacing="comfortable" class="profile-edit__body">
-      <ui-stack uiSpacing="tight">
+      <ui-sheet-headline>
         <h2
           id="profile-edit-sheet-title"
           uiSheetLargeTitle
@@ -293,7 +293,7 @@
         <p uiText uiFont="body" uiForegroundStyle="secondary">
           {{ t(sheetLedeKey() ?? '') }}
         </p>
-      </ui-stack>
+      </ui-sheet-headline>
 
       @switch (edit.profileEditField) { @case (ProfileEditField.Name) {
       <!-- Both fields at the large rung, said once on the form's stack

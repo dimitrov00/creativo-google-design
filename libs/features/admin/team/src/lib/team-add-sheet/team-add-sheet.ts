@@ -31,6 +31,7 @@ import {
   UiListRow,
   UiNotice,
   UiSheetActionBar,
+  UiSheetHeadline,
 } from '@creativo/ui/patterns';
 import type { BarberAccountPick } from '../team-barber-account-sheet/team-barber-account-sheet';
 import { TeamAddStore } from '../team-add.store';
@@ -53,6 +54,7 @@ const COPY_FROM_NOBODY = '';
 @Component({
   selector: 'lib-team-add-sheet',
   imports: [
+    UiSheetHeadline,
     UiDateRow,
     TranslocoDirective,
     UiButton,

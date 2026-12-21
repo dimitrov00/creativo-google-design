@@ -28,12 +28,13 @@ import { loadedLanguage } from '@creativo/infrastructure/i18n';
 import { UiBadge, UiButton } from '@creativo/ui/button';
 import { UiSkeleton } from '@creativo/ui/controls';
 import { UiIcon, UiLabel } from '@creativo/ui/icons';
-import { UiStack, UiToolbar } from '@creativo/ui/layout';
+import { UiStack } from '@creativo/ui/layout';
 import {
   UiCard,
   UiCouponCard,
   UiEmptyState,
   UiSectionHeader,
+  UiSheetHeader,
   UiSheetHeadline,
   UiStreakTrack,
 } from '@creativo/ui/patterns';
@@ -74,12 +75,12 @@ interface LoyaltySnapshot {
     UiLabel,
     UiPaddingDirective,
     UiSectionHeader,
+    UiSheetHeader,
     UiSheetHeadline,
     UiSkeleton,
     UiStack,
     UiStreakTrack,
     UiTextDirective,
-    UiToolbar,
   ],
   templateUrl: './client-loyalty.html',
   styleUrl: './client-loyalty.css',

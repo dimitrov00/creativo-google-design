@@ -41,6 +41,7 @@ import {
   UiNotice,
   UiSectionFooter,
   UiSheetActionBar,
+  UiSheetHeadline,
 } from '@creativo/ui/patterns';
 import { AdminServicesStore } from '../admin-services.store';
 
@@ -69,6 +70,7 @@ import { AdminServicesStore } from '../admin-services.store';
   selector: 'lib-schedule-sheet',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    UiSheetHeadline,
     TranslocoDirective,
     UiButton,
     UiDateRow,

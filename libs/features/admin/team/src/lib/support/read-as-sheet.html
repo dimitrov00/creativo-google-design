@@ -14,12 +14,19 @@
     >
 
     <div class="team-page__form">
-      <h2 id="read-as-sheet-title" uiSheetLargeTitle uiText uiFont="largeTitle">
-        {{ t('admin.support.sheetTitle', { name: uiName() }) }}
-      </h2>
-      <p uiText uiFont="subheadline" uiForegroundStyle="secondary">
-        {{ t('admin.support.sheetLede') }}
-      </p>
+      <ui-sheet-headline>
+        <h2
+          id="read-as-sheet-title"
+          uiSheetLargeTitle
+          uiText
+          uiFont="largeTitle"
+        >
+          {{ t('admin.support.sheetTitle', { name: uiName() }) }}
+        </h2>
+        <p uiText uiFont="subheadline" uiForegroundStyle="secondary">
+          {{ t('admin.support.sheetLede') }}
+        </p>
+      </ui-sheet-headline>
 
       @if (refusal(); as line) {
       <ui-notice

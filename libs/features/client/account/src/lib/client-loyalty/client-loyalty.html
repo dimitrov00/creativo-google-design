@@ -1,21 +1,15 @@
 <ng-container *transloco="let t">
-  <ui-toolbar uiSticky uiToolbarBackground="scrim">
-    <ui-stack
-      uiAxis="horizontal"
-      uiAlignment="center"
-      uiFrame
-      uiFrameMaxWidth="infinity"
-      uiFrameMinHeight="var(--control-size-large)"
+  <ui-sheet-header uiPage>
+    <a
+      uiLeading
+      uiButton
+      routerLink="/account/profile"
+      data-testid="client-loyalty-back"
     >
-      <a
-        uiButton
-        routerLink="/account/profile"
-        data-testid="client-loyalty-back"
-      >
-        <ui-label uiIcon="nav.back">{{ t('landing.nav.back') }}</ui-label>
-      </a>
-    </ui-stack>
-  </ui-toolbar>
+      <ui-label uiIcon="nav.back">{{ t('landing.nav.back') }}</ui-label>
+    </a>
+    <span uiTitle>{{ t('account.loyalty.title') }}</span>
+  </ui-sheet-header>
 
   <ui-stack
     uiSpacing="comfortable"
@@ -24,8 +18,13 @@
     uiPaddingHorizontal="regular"
     class="client-loyalty"
   >
-    <ui-sheet-headline class="client-loyalty__head">
-      <h1 uiText uiFont="largeTitle" data-testid="client-loyalty-title">
+    <ui-sheet-headline>
+      <h1
+        uiSheetLargeTitle
+        uiText
+        uiFont="largeTitle"
+        data-testid="client-loyalty-title"
+      >
         {{ t('account.loyalty.title') }}
       </h1>
     </ui-sheet-headline>

@@ -9,12 +9,16 @@
        scrolling up dissolves under the key instead of showing through the
        ‹ chip and the switch (≙ `.toolbarBackgroundVisibility(.visible)`
        over the soft scroll edge; iOS Calendar's month view). The list
-       keeps the scrim its large title dissolves into. -->
+       keeps the scrim its large title dissolves into, clear at rest while
+       that title stands right under the bar (≙ a navigation bar's
+       `.toolbarBackgroundVisibility(.automatic)`; «Large titles»,
+       docs/styling-conventions.md). -->
   <ui-toolbar
     uiSticky
     [uiToolbarBackground]="
       view() === AppointmentsView.Calendar ? 'pinnedHeader' : 'scrim'
     "
+    uiBackgroundVisibility="automatic"
   >
     <ui-stack uiSpacing="none" uiFrame uiFrameMaxWidth="infinity">
       <!-- Row one is the same in both views, at the bar's standing height, so
@@ -91,8 +95,13 @@
   >
     <!-- ── LIST ──────────────────────────────────────────────────────── -->
     @if (view() === AppointmentsView.List) {
-    <ui-stack uiSpacing="none" class="appointments__head">
-      <h1 uiText uiFont="largeTitle">{{ t('appointments.header.title') }}</h1>
+    <!-- The page's head, as every page's and sheet's: the large title in the
+         bar's second row, right under it (≙ a large navigation title), and
+         its one quiet line. -->
+    <ui-sheet-headline>
+      <h1 uiSheetLargeTitle uiText uiFont="largeTitle">
+        {{ t('appointments.header.title') }}
+      </h1>
       @if (totalVisits() > 0) {
       <p
         uiText
@@ -103,7 +112,7 @@
         {{ countLabel() }}
       </p>
       }
-    </ui-stack>
+    </ui-sheet-headline>
 
     <!-- The shared visits BROWSER, in the client's perspective (client-card
          revision 3 §3.11): the jump pills over the list — one per section

@@ -30,6 +30,7 @@ import {
   UiPageActionBar,
   UiSectionHeader,
   UiSheetHeader,
+  UiSheetHeadline,
   UiToast,
 } from '@creativo/ui/patterns';
 import { UiHeaderProminenceDirective } from '@creativo/ui/environment';
@@ -53,6 +54,7 @@ import type { LevelPageVm } from '../team.vm';
 @Component({
   selector: 'lib-admin-permission-level',
   imports: [
+    UiSheetHeadline,
     RouterLink,
     TranslocoDirective,
     UiButton,

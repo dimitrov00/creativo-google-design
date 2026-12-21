@@ -15,24 +15,26 @@
       t('admin.services.schedule.title') }}</span
     >
     <div class="lib-catalogue-sheet__form" uiHeaderProminence="increased">
-      <h2
-        id="services-schedule-sheet-title"
-        uiSheetLargeTitle
-        uiText
-        uiFont="largeTitle"
-      >
-        {{ launching() ? t('admin.services.launch.title') :
-        t('admin.services.schedule.title') }}
-      </h2>
-      <p
-        uiText
-        uiFont="subheadline"
-        uiForegroundStyle="secondary"
-        data-testid="services-schedule-lede"
-      >
-        {{ launching() ? t('admin.services.launch.lede') :
-        t('admin.services.schedule.lede') }}
-      </p>
+      <ui-sheet-headline>
+        <h2
+          id="services-schedule-sheet-title"
+          uiSheetLargeTitle
+          uiText
+          uiFont="largeTitle"
+        >
+          {{ launching() ? t('admin.services.launch.title') :
+          t('admin.services.schedule.title') }}
+        </h2>
+        <p
+          uiText
+          uiFont="subheadline"
+          uiForegroundStyle="secondary"
+          data-testid="services-schedule-lede"
+        >
+          {{ launching() ? t('admin.services.launch.lede') :
+          t('admin.services.schedule.lede') }}
+        </p>
+      </ui-sheet-headline>
       @if (refusal(); as refused) {
       <ui-notice
         uiTone="destructive"

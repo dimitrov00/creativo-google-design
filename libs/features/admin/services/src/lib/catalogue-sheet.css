@@ -4,25 +4,22 @@
 
 /* THE SHEET'S FORM — the programs and team sheets' own rhythm: fields a
    `comfortable` step apart inside the sheet's safe inset, and room under
-   the last one for the docked «Запази». */
+   the last one for the docked «Запази». Nothing above the head: the large
+   title is the bar's second row, and the head places itself under the bar
+   (docs/styling-conventions.md «Large titles»). */
 .lib-catalogue-sheet__form {
   display: flex;
   flex-direction: column;
   gap: var(--sys-space-comfortable);
   min-inline-size: 0;
   padding-inline: var(--modal-sheet-safe);
-  padding-block: var(--sys-space-comfortable)
-    var(--ui-sheet-action-bar-clearance);
+  padding-block: 0 var(--ui-sheet-action-bar-clearance);
 }
 
 /* The form while the translations' page stands in its place: kept (what
    was added and typed stays), drawn nowhere. */
 .lib-catalogue-sheet__form--away {
   display: none;
-}
-
-.lib-catalogue-sheet__form > h2 {
-  margin: 0;
 }
 
 /* A section of the sheet under its heading, its fields the form's step

@@ -36,14 +36,16 @@
       uiHeaderProminence="increased"
       [class.lib-catalogue-sheet__form--away]="translating()"
     >
-      <h2
-        id="services-category-sheet-title"
-        uiSheetLargeTitle
-        uiText
-        uiFont="largeTitle"
-      >
-        {{ title() ?? t('admin.services.category.new') }}
-      </h2>
+      <ui-sheet-headline>
+        <h2
+          id="services-category-sheet-title"
+          uiSheetLargeTitle
+          uiText
+          uiFont="largeTitle"
+        >
+          {{ title() ?? t('admin.services.category.new') }}
+        </h2>
+      </ui-sheet-headline>
       @if (refusal(); as refused) {
       <ui-notice
         uiTone="destructive"

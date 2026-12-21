@@ -42,6 +42,7 @@ import {
   UiPageActionBar,
   UiSectionHeader,
   UiSheetHeader,
+  UiSheetHeadline,
 } from '@creativo/ui/patterns';
 import { UiHeaderProminenceDirective } from '@creativo/ui/environment';
 import { TeamAddSheet } from '../team-add-sheet/team-add-sheet';
@@ -75,6 +76,7 @@ import type { TeamAddOptionVm, TeamPageVm } from '../team.vm';
 @Component({
   selector: 'lib-admin-team',
   imports: [
+    UiSheetHeadline,
     RouterLink,
     TeamAddSheet,
     TeamBarberAccountSheet,

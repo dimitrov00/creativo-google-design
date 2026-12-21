@@ -126,7 +126,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-19',
       subject:
-        'feat(ui,client,staff,showcase): polish navigation bars, client home/loyalty/profile hub, sheets, and multi-step showcase workflows',
+        'feat(ui,client,staff,showcase): polish navigation bars, client home/loyalty/profile hub, sheets, and multi-step showcase workflows (#247)',
     },
     {
       date: '2026-12-17',
@@ -839,7 +839,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-19',
       subject:
-        'feat(ui,client,staff,showcase): polish navigation bars, client home/loyalty/profile hub, sheets, and multi-step showcase workflows',
+        'feat(ui,client,staff,showcase): polish navigation bars, client home/loyalty/profile hub, sheets, and multi-step showcase workflows (#247)',
     },
     {
       date: '2026-12-17',
@@ -1391,7 +1391,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-19',
       subject:
-        'feat(ui,client,staff,showcase): polish navigation bars, client home/loyalty/profile hub, sheets, and multi-step showcase workflows',
+        'feat(ui,client,staff,showcase): polish navigation bars, client home/loyalty/profile hub, sheets, and multi-step showcase workflows (#247)',
     },
     {
       date: '2026-12-17',
@@ -1506,7 +1506,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-19',
       subject:
-        'feat(ui,client,staff,showcase): polish navigation bars, client home/loyalty/profile hub, sheets, and multi-step showcase workflows',
+        'feat(ui,client,staff,showcase): polish navigation bars, client home/loyalty/profile hub, sheets, and multi-step showcase workflows (#247)',
     },
     {
       date: '2026-12-17',
@@ -1844,7 +1844,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-19',
       subject:
-        'feat(ui,client,staff,showcase): polish navigation bars, client home/loyalty/profile hub, sheets, and multi-step showcase workflows',
+        'feat(ui,client,staff,showcase): polish navigation bars, client home/loyalty/profile hub, sheets, and multi-step showcase workflows (#247)',
     },
     {
       date: '2026-12-16',
@@ -1978,7 +1978,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-19',
       subject:
-        'feat(ui,client,staff,showcase): polish navigation bars, client home/loyalty/profile hub, sheets, and multi-step showcase workflows',
+        'feat(ui,client,staff,showcase): polish navigation bars, client home/loyalty/profile hub, sheets, and multi-step showcase workflows (#247)',
     },
     {
       date: '2026-12-18',
@@ -2093,7 +2093,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-19',
       subject:
-        'feat(ui,client,staff,showcase): polish navigation bars, client home/loyalty/profile hub, sheets, and multi-step showcase workflows',
+        'feat(ui,client,staff,showcase): polish navigation bars, client home/loyalty/profile hub, sheets, and multi-step showcase workflows (#247)',
     },
     {
       date: '2026-12-17',

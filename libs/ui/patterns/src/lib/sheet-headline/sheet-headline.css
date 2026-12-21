@@ -1,12 +1,26 @@
 @layer sys-components {
   /* The grid rung the sheet's other folds use: 1fr at rest, 0fr folded,
      and the container's own gap folds with it so what follows lands right
-     under the bar. */
+     under the bar.
+
+     THE LARGE-TITLE ROW (docs/styling-conventions.md «Large titles»): the
+     head is its bar's second row, so it stands its title
+     `--sys-large-title-gap` under the bar's buttons — on a page, in a
+     sheet, under any bar. The bar already leaves `--sys-bar-edge-room`
+     under its buttons (a `ui-sheet-header`'s padding and hairline; a page
+     under a one-row `ui-toolbar` starts there), and the head adds the rest.
+     Its container pads nothing above it. Folded, the row folds with it; a
+     hero rises into the bar's row instead (below). */
   .ui-sheet-headline {
     display: grid;
     grid-template-rows: 1fr;
+    margin-block-start: calc(
+      var(--sys-large-title-gap) - var(--sys-bar-edge-room)
+    );
     transition:
       grid-template-rows var(--sys-motion-duration-slow)
+        var(--sys-motion-ease-emphasized),
+      margin-block-start var(--sys-motion-duration-slow)
         var(--sys-motion-ease-emphasized),
       margin-block-end var(--sys-motion-duration-slow)
         var(--sys-motion-ease-emphasized);
@@ -387,6 +401,7 @@
 
   .ui-sheet-headline[data-folded] {
     grid-template-rows: 0fr;
+    margin-block-start: 0;
     margin-block-end: calc(
       -1 * var(--ui-sheet-headline-gap, var(--sys-space-comfortable))
     );

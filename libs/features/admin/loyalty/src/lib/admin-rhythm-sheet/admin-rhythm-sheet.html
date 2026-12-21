@@ -59,14 +59,18 @@
       }
     </div>
     } @case (RhythmSheet.Protections) {
+    <div class="admin-rhythm-sheet__head">
+      <ui-sheet-headline>
+        <h2 uiSheetLargeTitle [id]="titleId" uiText uiFont="largeTitle">
+          {{ title() }}
+        </h2>
+      </ui-sheet-headline>
+    </div>
     <div
       class="admin-rhythm-sheet__body"
       data-testid="admin-rhythm-sheet-protections"
     >
       <ui-stack uiSpacing="comfortable">
-        <h2 uiSheetLargeTitle [id]="titleId" uiText uiFont="largeTitle">
-          {{ title() }}
-        </h2>
         <ui-stack uiSpacing="compact">
           <ul uiListGroup>
             <!-- P8. A row whose trailing is a FIXED control (a switch, a
@@ -138,14 +142,18 @@
       </ui-stack>
     </div>
     } @case (RhythmSheet.Excuses) {
+    <div class="admin-rhythm-sheet__head">
+      <ui-sheet-headline>
+        <h2 uiSheetLargeTitle [id]="titleId" uiText uiFont="largeTitle">
+          {{ title() }}
+        </h2>
+      </ui-sheet-headline>
+    </div>
     <div
       class="admin-rhythm-sheet__body"
       data-testid="admin-rhythm-sheet-excuses"
     >
       <ui-stack uiSpacing="comfortable">
-        <h2 uiSheetLargeTitle [id]="titleId" uiText uiFont="largeTitle">
-          {{ title() }}
-        </h2>
         <ui-stack uiSpacing="compact">
           <!-- P9 · four switches; the shop's three say what switching one off means -->
           <ul uiListGroup>
@@ -208,14 +216,18 @@
       </ui-stack>
     </div>
     } @case (RhythmSheet.AfterMiss) {
+    <div class="admin-rhythm-sheet__head">
+      <ui-sheet-headline>
+        <h2 uiSheetLargeTitle [id]="titleId" uiText uiFont="largeTitle">
+          {{ title() }}
+        </h2>
+      </ui-sheet-headline>
+    </div>
     <div
       class="admin-rhythm-sheet__body"
       data-testid="admin-rhythm-sheet-afterMiss"
     >
       <ui-stack uiSpacing="comfortable">
-        <h2 uiSheetLargeTitle [id]="titleId" uiText uiFont="largeTitle">
-          {{ title() }}
-        </h2>
         <!-- P12 -->
         <ul uiListGroup>
           <li uiListRow uiSize="regular" uiTrailingDrops>
@@ -277,14 +289,18 @@
     </div>
     } @case (RhythmSheet.Day) {
     <!-- The day IS the answer: a tap chooses and closes; no dock. -->
+    <div class="admin-rhythm-sheet__head">
+      <ui-sheet-headline>
+        <h2 uiSheetLargeTitle [id]="titleId" uiText uiFont="largeTitle">
+          {{ title() }}
+        </h2>
+      </ui-sheet-headline>
+    </div>
     <div
       class="admin-rhythm-sheet__body admin-rhythm-sheet__body--undocked"
       data-testid="admin-rhythm-sheet-day"
     >
       <ui-stack uiSpacing="comfortable">
-        <h2 uiSheetLargeTitle [id]="titleId" uiText uiFont="largeTitle">
-          {{ title() }}
-        </h2>
         @if (store.effectiveFrom(); as selected) {
         <ui-month-picker
           [uiSelected]="selected"

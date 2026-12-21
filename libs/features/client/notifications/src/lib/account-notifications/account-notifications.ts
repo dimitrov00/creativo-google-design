@@ -21,7 +21,7 @@ import { NotificationSystem } from '@core/systems';
 import { UiButton } from '@creativo/ui/button';
 import { UiSkeleton, UiSwitch } from '@creativo/ui/controls';
 import { UiIcon, UiLabel } from '@creativo/ui/icons';
-import { UiStack, UiToolbar } from '@creativo/ui/layout';
+import { UiStack } from '@creativo/ui/layout';
 import {
   UiEmptyState,
   UiListGroup,
@@ -29,6 +29,7 @@ import {
   UiNotice,
   UiSectionFooter,
   UiSectionHeader,
+  UiSheetHeader,
   UiSheetHeadline,
 } from '@creativo/ui/patterns';
 import {
@@ -100,12 +101,12 @@ const PHONE_MEDIA = '(max-width: 760px)';
     UiPaddingDirective,
     UiSectionFooter,
     UiSectionHeader,
+    UiSheetHeader,
     UiSheetHeadline,
     UiSkeleton,
     UiStack,
     UiSwitch,
     UiTextDirective,
-    UiToolbar,
     UiVisuallyHiddenDirective,
     UiWeightDirective,
   ],

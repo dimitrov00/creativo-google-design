@@ -5879,6 +5879,15 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         required: false,
         doc: '',
       },
+      {
+        name: 'uiBackgroundVisibility',
+        apiKind: 'INPUT',
+        valueType: 'UiToolbarBackgroundVisibility',
+        values: "'visible' | 'automatic'",
+        default: "'visible'",
+        required: false,
+        doc: "≙ `.toolbarBackgroundVisibility(_:for:)`: `automatic` keeps a scrim bar's fade clear until the page's large title has passed under it.",
+      },
     ],
     slots: [
       {
@@ -5892,6 +5901,13 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         cssVarAccess: 'READ',
         value: '3rem',
         doc: "The depth of the fade a `scrim` or `pinnedHeader` bar hangs below its edge (3rem): what a page scrolls to under the bar adds it to the bar's height in its `scroll-margin-block-start`, so it lands past the ramp. Published on `:root`; the bar's own height is the caller's to measure.",
+      },
+      {
+        name: '--ui-toolbar-large-title-inset',
+        cssVarAccess: 'READ',
+        value:
+          'calc( (var(--control-size-large) + var(--control-size-regular)) / 2 + var(--sys-bar-edge-room) )',
+        doc: "Where a page's content starts under a one-row sticky bar when its large title leads it: where a navigation bar's edge would stand under the bar's button row (its 44 row's bottom plus `--sys-bar-edge-room`), so the head under it stands its title `--sys-large-title-gap` under the buttons, as under a `ui-sheet-header`. Published on `:root`.",
       },
     ],
     hostAttrs: [
@@ -5918,6 +5934,18 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: "'automatic' | 'hidden' | 'scrim' | 'pinnedHeader'",
         inputs: ['uiToolbarBackground'],
         doc: '',
+      },
+      {
+        name: 'data-background-visibility',
+        values: "'automatic'",
+        inputs: ['uiBackgroundVisibility'],
+        doc: '',
+      },
+      {
+        name: 'data-landed',
+        values: '',
+        inputs: [],
+        doc: "An `automatic` bar's large title has passed under it (or, with none, the page has scrolled): its scrim is drawn.",
       },
     ],
   },
@@ -9367,7 +9395,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     className: 'UiSheetHeadline',
     file: 'libs/ui/patterns/src/lib/sheet-headline/sheet-headline.ts',
     purpose:
-      'The head of a sheet page in its content: the large title, up to two quiet lines under it and an optional face, folding away while a search is engaged.',
+      'The head of a page or a sheet page in its content, straight under its bar: the large title, up to two quiet lines under it and an optional face, folding away while a search is engaged.',
     swiftUI:
       'a large `.navigationTitle` with a `.navigationSubtitle`; the fold is the `.searchable` grammar',
     aliases: [

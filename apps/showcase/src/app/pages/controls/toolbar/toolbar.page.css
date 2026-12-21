@@ -56,3 +56,15 @@
     var(--control-size-large) + var(--ui-toolbar-fade-clearance)
   );
 }
+
+/* A page under a floating bar starts where a navigation bar's edge would
+   stand; the head places its title from there
+   (docs/styling-conventions.md «Large titles»). */
+.toolbar__frame-scroll--large-title {
+  padding-block-start: var(--ui-toolbar-large-title-inset);
+}
+
+/* The room goes below the head, before the content. */
+.toolbar__large-title {
+  margin-block-end: var(--sys-space-comfortable);
+}

@@ -69,8 +69,15 @@
     flex-direction: column;
   }
 
+  /* The Home tab's large title is the site header's second row, as every
+     page's is its bar's («Large titles», docs/styling-conventions.md): the
+     header is a `ui-toolbar` in a `compact`-padded band, so the page starts
+     where the toolbar says a bar's edge stands, that band below, and the
+     head places its title from there. */
   .account-main {
-    padding-block: var(--landing-header-offset)
+    padding-block: calc(
+        var(--sys-space-compact) + var(--ui-toolbar-large-title-inset)
+      )
       calc(var(--sys-space-spacious) + var(--cr-tab-bar-inset, 0px));
   }
 }

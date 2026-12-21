@@ -72,6 +72,7 @@ import {
   UiSectionFooter,
   UiSectionHeader,
   UiSheetHeader,
+  UiSheetHeadline,
   UiStreakTrack,
   UiToast,
 } from '@creativo/ui/patterns';
@@ -193,6 +194,7 @@ let sequence = 0;
 @Component({
   selector: 'lib-admin-rhythm',
   imports: [
+    UiSheetHeadline,
     RouterLink,
     TranslocoDirective,
     AdminRhythmSheet,

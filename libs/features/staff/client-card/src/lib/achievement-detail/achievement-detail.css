@@ -19,6 +19,14 @@
   container-type: inline-size;
 }
 
+/* The medal's stage is a hero, not a large-title row, and it does not
+   rise: it keeps the `regular` beat under the bar its page gave it before
+   pages stopped padding above their head («Large titles»). The standard
+   head (no medal to stand there) places itself, as every page's does. */
+:host([data-hero]) {
+  padding-block-start: var(--sys-space-regular);
+}
+
 /* DD — a fact inside the quiet line stays whole: the head balances its
    lines (`text-wrap: balance`, the DS), and a balanced line would part a
    date from its «г.» (D3-4). */

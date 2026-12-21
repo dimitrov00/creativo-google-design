@@ -5,10 +5,11 @@
   display: contents;
 }
 
+/* Straight under the bar: the large title is its second row
+   (docs/styling-conventions.md «Large titles»). */
 .analytics-rows__head {
   --ui-sheet-headline-gap: 0px;
   padding-inline: var(--ui-sheet-inset, var(--sys-space-regular));
-  padding-block-start: var(--sys-space-compact);
 }
 
 .analytics-rows__body {

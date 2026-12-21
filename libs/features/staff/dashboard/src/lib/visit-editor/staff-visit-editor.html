@@ -18,6 +18,7 @@
     [attr.aria-labelledby]="'staff-visit-page-title'"
     data-testid="staff-visit-page"
     [attr.data-visit-page]="editorPageWords[page.editorPage]"
+    [attr.data-title-in-bar]="pageHasNoLargeTitle() ? '' : null"
   >
     <!-- NO BACK BUTTON HERE (owner, 2026-09-09): the way back lives in the
          sheet's header bar, opposite the ✕, drawn by the shell that owns the

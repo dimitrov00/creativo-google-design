@@ -29,6 +29,7 @@ import {
   UiPageActionBar,
   UiSectionFooter,
   UiSheetHeader,
+  UiSheetHeadline,
   UiToast,
 } from '@creativo/ui/patterns';
 import { PermissionsStore } from '../permissions.store';
@@ -48,6 +49,7 @@ import type { LevelsVm } from '../team.vm';
 @Component({
   selector: 'lib-admin-permissions',
   imports: [
+    UiSheetHeadline,
     RouterLink,
     TranslocoDirective,
     UiButton,

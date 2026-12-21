@@ -12,22 +12,24 @@
     <span sheet-title>{{ t('admin.team.return.title') }}</span>
 
     <div class="team-page__form">
-      <h2
-        id="member-return-sheet-title"
-        uiSheetLargeTitle
-        uiText
-        uiFont="largeTitle"
-      >
-        {{ t('admin.team.return.title') }}
-      </h2>
-      <p
-        uiText
-        uiFont="subheadline"
-        uiForegroundStyle="secondary"
-        data-testid="member-return-lede"
-      >
-        {{ lede() }}
-      </p>
+      <ui-sheet-headline>
+        <h2
+          id="member-return-sheet-title"
+          uiSheetLargeTitle
+          uiText
+          uiFont="largeTitle"
+        >
+          {{ t('admin.team.return.title') }}
+        </h2>
+        <p
+          uiText
+          uiFont="subheadline"
+          uiForegroundStyle="secondary"
+          data-testid="member-return-lede"
+        >
+          {{ lede() }}
+        </p>
+      </ui-sheet-headline>
 
       @if (refusal(); as line) {
       <ui-notice

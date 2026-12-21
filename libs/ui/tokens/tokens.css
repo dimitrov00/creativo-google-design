@@ -98,6 +98,20 @@
     --sys-size-dot: 0.5rem;
     --control-size-regular: calc(var(--sys-space-unit) * 11);
     --control-size-large: calc(var(--sys-space-unit) * 13);
+    /* THE LARGE-TITLE ROW (2026-12-21, ≙ UINavigationBar under
+       `.navigationBarTitleDisplayMode(.large)`): the page's large title is
+       the bar's second row, the same distance under the bar's 44 buttons on
+       every page and in every sheet. iOS 26 stands the title's capitals
+       ≈22 pt under the bar's buttons (measured on Apple Fitness's and
+       TIDE's native sheets, 0.761 px/pt captures); `largeTitle`'s capitals
+       sit 3.8 inside its line box, so its line box stands 18 under them.
+       `--sys-bar-edge-room` is what a bar already leaves under its buttons —
+       its block padding and its hairline, there even while transparent —
+       so a head under a bar adds only the difference. Only
+       `ui-sheet-headline` and the bars read these; a screen never does the
+       sum itself. */
+    --sys-large-title-gap: calc(var(--sys-space-unit) * 4.5);
+    --sys-bar-edge-room: calc(var(--sys-space-compact) + 1px);
     /* The TILE FACE — a square action or choice tile (ui-quick-actions,
        ui-choice-tiles): 64, one step past `large`, because a tile stacks
        its glyph over its word and the 52pt button rung has room for only
