@@ -156,32 +156,19 @@
            button. With neither, the empty card above carries «Запази час»
            as the primary action instead. -->
       @if (upcomingCard() !== null || sameAgain() !== null) {
-      <a
-        uiCard
-        uiPadding="comfortable"
-        [uiInteractive]="true"
-        routerLink="/book"
-        class="account-tile"
-        data-testid="account-book-else"
-      >
-        <div class="account-tile__row">
-          <span class="account-tile__badge" aria-hidden="true">
-            <ui-icon uiName="appointment.book" uiForegroundStyle="secondary" />
-          </span>
-          <span class="account-tile__copy">
-            <span uiText uiFont="headline">{{ t('account.book.else') }}</span>
-            <span uiText uiFont="footnote" uiForegroundStyle="secondary">
-              {{ t('account.book.elseHint') }}
-            </span>
-          </span>
-          <ui-icon
-            class="account-tile__chevron"
-            uiName="nav.disclosure"
-            uiForegroundStyle="tertiary"
-            aria-hidden="true"
-          />
-        </div>
-      </a>
+      <ui-list-group>
+        <a
+          uiListRow
+          uiLabelWraps
+          [uiInteractive]="true"
+          routerLink="/book"
+          data-testid="account-book-else"
+        >
+          <ui-icon uiLeading uiName="appointment.book" />
+          {{ t('account.book.else') }}
+          <span uiSubtitle>{{ t('account.book.elseHint') }}</span>
+        </a>
+      </ui-list-group>
       }
 
       <!-- RHYTHM / STREAK — tappable summary card with `<ui-streak-track>`,
@@ -191,114 +178,12 @@
         [rhythm]="rhythm"
         [title]="t('account.rhythm.title')"
       />
-      } } @if (completion(); as progress) {
-      <ui-card
-        uiPadding="comfortable"
-        data-testid="account-completion"
-        [attr.data-state]="progress.complete ? 'complete' : 'open'"
-      >
-        <!-- Gauge-first reading (Apple ring grammar): the ring carries
-             the "how far along" answer at a glance, the fraction at its
-             center (the card leaves once the profile completes). As
-             generous as the dashboard tiles above (owner ruling
-             2026-07-27): a bigger ring, comfortable spacing. -->
-        <ui-stack
-          uiAxis="horizontal"
-          uiSpacing="comfortable"
-          uiAlignment="center"
-          uiPaddingVertical="compact"
-        >
-          <!-- The card only renders while INCOMPLETE (a finished profile
-               shows no nudge at all), so the center is always the
-               fraction. Unlabelled on purpose: the progress line beside
-               it says the same thing in words, so the ring stays the DS
-               default, decorative (aria-hidden, no role) — a `uiLabel`
-               here would make readers hear the progress twice. -->
-          <ui-progress-ring
-            [uiValue]="progress.done / progress.total"
-            uiFrame
-            uiFrameWidth="4.5rem"
-            data-testid="account-completion-ring"
-          >
-            <span uiText uiFont="headline"
-              >{{ progress.done }}/{{ progress.total }}</span
-            >
-          </ui-progress-ring>
-          <ui-stack uiSpacing="tight">
-            <p uiText uiFont="headline">{{ t('account.completion.title') }}</p>
-            <p uiText uiFont="footnote" uiForegroundStyle="secondary">
-              {{ t('account.completion.progress', { done: progress.done, total:
-              progress.total }) }}
-            </p>
-          </ui-stack>
-        </ui-stack>
+      } }
 
-        <!-- The items as REAL rows — the segmented grouped list (menu
-             precedent). An OPEN item's row IS the way back in (owner
-             ruling 2026-07-27, replacing the separate continue CTA): it
-             deep-links into the onboarding personalization phase at its
-             own step, with the iOS disclosure chevron as the affordance (the
-             row draws it: a router row in a list, ≙ a NavigationLink) —
-             and it is a CONTROL to the hand as well as to the eye
-             (`uiInteractive`: the house hover and press, which a bare
-             anchor on a row never had; client-card revision 3 §1.3 T0).
-             Settled rows stay inert — no hover promise on a dead surface
-             (case-study §2.5).
-
-             HIG colour budget (owner ruling 2026-07-27): the ring is the ONE
-             accent on this card; every status glyph (the filled check disc,
-             the pending ring) is informational grey, as Reminders draws its circles —
-             the caller's own `.foregroundStyle(.secondary)` on each glyph,
-             not a list's look. A settled row recedes whole to secondary
-             ink; an open row keeps full-ink words, so the eye lands on
-             what is LEFT. Its disclosure is the row's own, in the
-             tertiary ink iOS draws a disclosure in.
-
-             Each item is ONE line beside a 20 status glyph and no disc, so
-             it takes the `regular` rung (44, ≙ a one-line List row, as
-             Reminders draws its items), not a list row's default `large`
-             rung (52). -->
-        <ui-list-group role="list" data-testid="account-completion-items">
-          @for (item of progress.items; track item.profileCompletionKey) { @if
-          (item.done) {
-          <ui-list-row
-            role="listitem"
-            uiSize="regular"
-            uiForegroundStyle="secondary"
-            data-done="true"
-            [attr.data-testid]="'account-completion-' + keyWord(item.profileCompletionKey)"
-          >
-            <ui-icon
-              uiLeading
-              uiName="checklist.complete"
-              uiForegroundStyle="secondary"
-            />
-            {{ t('account.completion.items.' +
-            keyWord(item.profileCompletionKey)) }}
-          </ui-list-row>
-          } @else {
-          <a
-            uiListRow
-            uiSize="regular"
-            [uiInteractive]="true"
-            role="listitem"
-            data-done="false"
-            routerLink="/onboarding"
-            [queryParams]="{ phase: OnboardingPhase.Personalize, step: personalizeStep(item.profileCompletionKey) }"
-            [attr.data-testid]="'account-completion-' + keyWord(item.profileCompletionKey)"
-          >
-            <ui-icon
-              uiLeading
-              uiName="checklist.pending"
-              uiForegroundStyle="secondary"
-            />
-            {{ t('account.completion.items.' +
-            keyWord(item.profileCompletionKey)) }}
-          </a>
-          } }
-        </ui-list-group>
-      </ui-card>
-      }
+      <!-- FINISH YOUR PROFILE — the page's last row (owner, 2026-12-22),
+           the same one the Profile tab shows. A finished profile shows
+           nothing. -->
+      <cr-finish-profile-row />
     </ui-stack>
     }
   </ui-stack>

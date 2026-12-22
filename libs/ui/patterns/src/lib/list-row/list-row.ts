@@ -122,6 +122,21 @@ export type UiListRowIndicatorVisibility = 'automatic' | 'hidden';
  * it. Emphasis that borrows a state's signal is not emphasis; it is
  * ambiguity.
  *
+ * TWO LINES (owner, 2026-12-22: the same row read in two sizes on two
+ * pages; ≙ a List row whose label holds two `Text`s, which SwiftUI draws as
+ * a title and its subtitle, `UIListContentConfiguration.subtitleCell()`). A
+ * detail line goes in the `uiSubtitle` slot and the ROW draws it: under the
+ * title, a tight step below, in the footnote role and the quiet ink. The
+ * title keeps the row's own type, so it reads as the one-line rows round it
+ * do, and the caller sets no font, weight or gap.
+ * ```html
+ * <a uiListRow routerLink="…" [uiInteractive]="true">
+ *   <ui-icon uiLeading uiName="…" />
+ *   Title
+ *   <span uiSubtitle>Detail</span>
+ * </a>
+ * ```
+ *
  * WHERE IT STANDS (docs/designs/contextual-styling.md § 5.8,
  * `list-row.context.ts`): the row stamps `data-ui-context`, and draws what
  * its place gives it, stamped as `data-row-background` and
@@ -203,11 +218,13 @@ export type UiListRowIndicatorVisibility = 'automatic' | 'hidden';
  * back, so it rides the floor in every row, and the padding is given back
  * once.
  *
- * @uiPurpose One row of a list: a leading glyph or avatar, a label and a
- *   trailing detail, as a link, a button or a static row.
+ * @uiPurpose One row of a list: a leading glyph or avatar, a label with an
+ *   optional second line and a trailing detail, as a link, a button or a
+ *   static row.
  * @uiSwiftUI a `List` row / `LabeledContent`; the prominent rung is
  *   `.listRowBackground`
- * @uiAliases row, list item, cell, table row, nav row, settings row
+ * @uiAliases row, list item, cell, table row, nav row, settings row,
+ *   subtitle row, two-line row
  * @uiNotThis An action inside a `ui-menu` is `uiMenuItem`.
  * @uiCssVar --ui-list-row-fill A segment's fill, in place of the segment grey: a context block sets the control fill for a glass segment in a menu.
  * @uiCssVar --ui-list-row-radius The radius of a `neutral` or `prominent` row, in place of the prominent rung: a context block squares them in a card.
@@ -222,7 +239,9 @@ export type UiListRowIndicatorVisibility = 'automatic' | 'hidden';
     'ui-list-row, a[uiListRow], button[uiListRow], label[uiListRow], li[uiListRow]',
   template: `
     <ng-content select="[uiLeading]" />
-    <span class="ui-list-row__label"><ng-content /></span>
+    <span class="ui-list-row__label"
+      ><ng-content /><ng-content select="[uiSubtitle]"
+    /></span>
     <ng-content select="[uiTrailing]" />
     @if (pushes()) {
       <ui-icon class="ui-list-row__disclosure" uiName="nav.disclosure" />

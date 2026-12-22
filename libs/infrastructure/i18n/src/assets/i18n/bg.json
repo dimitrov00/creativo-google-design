@@ -703,13 +703,7 @@
     },
     "completion": {
       "title": "Завърши профила си",
-      "progress": "{{done}} от {{total}} завършени",
-      "items": {
-        "name": "Име",
-        "phone": "Телефон",
-        "birthday": "Дата на раждане",
-        "photo": "Профилна снимка"
-      }
+      "progress": "{{done}} от {{total}} готови"
     },
     "profile": {
       "title": "Лична информация",
@@ -844,7 +838,6 @@
     "menu": {
       "account": "Акаунт",
       "profile": "Лична информация",
-      "completeProfile": "Завърши профила си",
       "bookings": "Моите резервации",
       "rewards": "Моите награди",
       "loyalty": "Лоялност",

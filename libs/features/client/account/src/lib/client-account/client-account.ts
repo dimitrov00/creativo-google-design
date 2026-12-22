@@ -29,7 +29,6 @@ import {
   LocalizedText,
   type MediaRef,
   Principal,
-  ProfileCompletionKey,
   type ShopNow,
   VisitGrain,
   VisitPerspective,
@@ -56,9 +55,8 @@ import {
 } from '@creativo/shared/view-state';
 import { AccountStateService } from '@creativo/features/client/account-state';
 import {
+  FinishProfileRow,
   LanguageService,
-  OnboardingPhase,
-  OnboardingStepHint,
   SessionIdentityService,
 } from '@creativo/features/shared/shell';
 import {
@@ -75,7 +73,7 @@ import {
   visitWordsOf,
 } from '@creativo/features/shared/visits';
 import { UiButton } from '@creativo/ui/button';
-import { UiProgressRing, UiSkeleton } from '@creativo/ui/controls';
+import { UiSkeleton } from '@creativo/ui/controls';
 import { UiIcon } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {
@@ -100,25 +98,6 @@ import { clientRhythmVm } from './client-rhythm.presenter';
 import type { ClientRhythmVm, ClientRhythmWords } from './client-rhythm.vm';
 import { sameAgainVm } from './same-again.presenter';
 import type { SameAgainVm, SameAgainWords } from './same-again.vm';
-
-/**
- * The checklist item keys as the copy and the DOM spell them — lowercase,
- * as today (Phase 4a 4A-10: one table, the SCREAMING dictionary mapped once).
- */
-const COMPLETION_KEY_WORDS = {
-  [ProfileCompletionKey.Name]: 'name',
-  [ProfileCompletionKey.Phone]: 'phone',
-  [ProfileCompletionKey.Birthday]: 'birthday',
-  [ProfileCompletionKey.Photo]: 'photo',
-} as const satisfies Record<ProfileCompletionKey, string>;
-
-/** The onboarding step slug (`?step=`) an open checklist item resumes at. */
-const PERSONALIZE_STEP_SLUGS = {
-  [ProfileCompletionKey.Name]: OnboardingStepHint.Services,
-  [ProfileCompletionKey.Phone]: OnboardingStepHint.Services,
-  [ProfileCompletionKey.Birthday]: OnboardingStepHint.Birthday,
-  [ProfileCompletionKey.Photo]: OnboardingStepHint.Avatar,
-} as const satisfies Record<ProfileCompletionKey, OnboardingStepHint>;
 
 /**
  * Where the next visit stands, as the host's `data-upcoming` and the waiting
@@ -183,15 +162,13 @@ const SAME_AGAIN_HISTORY_LIMIT = 10;
  *    the way to the visit on «Моите часове», where its sheet opens on
  *    arrival. Before it: loading, or an error line, or the honest empty
  *    state with a booking CTA. Loading is never shown as empty.
- *  - The profile-completion nudge while the profile is incomplete: a
- *    decorative `ui-progress-ring` (the line beside it says the progress in
- *    words) and one row per checklist item, where an open item is a REAL
- *    control (`uiInteractive`: the house hover and press) that deep-links
- *    into its onboarding personalization step. It waits for the photo
- *    lookup, and leaves once the profile is complete; the host's
- *    `data-completion` (`checking` / `open` / `complete`) tells those
- *    apart from outside, as its `data-upcoming` tells the next visit's
- *    state (the drawn card is a button and wears none of its own).
+ *  - The profile-completion nudge while the profile is incomplete: one
+ *    quiet row, the page's last (owner, 2026-12-22) — `FinishProfileRow`,
+ *    the very row the Profile tab shows. It waits for the photo lookup, and
+ *    leaves once the profile is complete; the host's `data-completion`
+ *    (`checking` / `open` / `complete`) tells those apart from outside, as
+ *    its `data-upcoming` tells the next visit's state (the drawn card is a
+ *    button and wears none of its own).
  *
  * The principal and the profile come from `AccountStateService`'s one live
  * account snapshot, and the photo lookup and the completion from
@@ -211,6 +188,7 @@ const SAME_AGAIN_HISTORY_LIMIT = 10;
     AccountRhythmCard,
     AccountSameAgain,
     AccountUpcomingMore,
+    FinishProfileRow,
     NgTemplateOutlet,
     RouterLink,
     TranslocoDirective,
@@ -224,7 +202,6 @@ const SAME_AGAIN_HISTORY_LIMIT = 10;
     UiListRow,
     UiNotice,
     UiPaddingDirective,
-    UiProgressRing,
     UiSheetHeadline,
     UiSkeleton,
     UiStack,
@@ -320,8 +297,6 @@ export class ClientAccount {
 
   /** The load states, for the template's `@switch`. */
   protected readonly LoadState = LoadState;
-  /** The onboarding link's `?phase=` word, for the checklist rows (D-8.2). */
-  protected readonly OnboardingPhase = OnboardingPhase;
 
   /** The host's `data-state` — the account snapshot loading, or ready. */
   protected readonly accountDataState = computed(
@@ -331,7 +306,7 @@ export class ClientAccount {
       ],
   );
 
-  /** The photo lookup and the checklist — the shell's, shared with the header and the menu. */
+  /** The photo lookup and the completion — the shell's, shared with the header and the menu. */
   private readonly identity = inject(SessionIdentityService);
 
   /**
@@ -343,15 +318,10 @@ export class ClientAccount {
    */
   private readonly openedAtUtcMs: UtcEpochMs = inject(CLOCK_PORTS).nowUtcMs();
 
-  /** The nudge card's model — null while loading AND once complete: a
-   *  finished profile shows no completion card at all (Apple's suggestion
-   *  cards disappear when done; owner ruling 2026-07-27). */
-  protected readonly completion = this.identity.completion;
-
   /**
-   * The same answer as a state, on the host: with the card gone once the
-   * profile is complete, "complete" and "not known yet" would otherwise look
-   * identical from outside — an absent card either way.
+   * How far along the profile is, as a state on the host: with the finish
+   * row gone once the profile is complete, "complete" and "not known yet"
+   * would otherwise look identical from outside — an absent row either way.
    */
   protected readonly completionState = computed(() => {
     const progress = this.identity.profileProgress();
@@ -1103,16 +1073,6 @@ export class ClientAccount {
     void this.router.navigate(['/account/appointments'], {
       queryParams: { visit: id },
     });
-  }
-
-  /** A checklist item's word — its `account.completion.items.<word>` key and `account-completion-<word>` test id. */
-  protected keyWord(key: ProfileCompletionKey): string {
-    return COMPLETION_KEY_WORDS[key];
-  }
-
-  /** Which onboarding personalization step an open checklist item deep-links into (`?step=`). Name/phone are registration facts (always done for an active account) — their entry covers any future key honestly. */
-  protected personalizeStep(key: ProfileCompletionKey): OnboardingStepHint {
-    return PERSONALIZE_STEP_SLUGS[key];
   }
 
   /**

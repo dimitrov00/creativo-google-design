@@ -2,6 +2,7 @@ export * from './lib/header/site-header';
 export * from './lib/identity/session-identity.service';
 export * from './lib/identity/avatar-refusal';
 export * from './lib/identity/onboarding-link';
+export * from './lib/identity/finish-profile-row';
 export * from './lib/menu/site-menu';
 export * from './lib/menu/menu-rows.presenter';
 export * from './lib/menu/menu-rows.vm';

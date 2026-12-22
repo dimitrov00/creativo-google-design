@@ -49,6 +49,49 @@ class HostComponent {
   interactive = signal(false);
 }
 
+@Component({
+  imports: [UiListRow],
+  template: `
+    <ui-list-row>
+      <span uiLeading>glyph</span>
+      Title
+      <span uiSubtitle>Detail</span>
+      <span uiTrailing>value</span>
+    </ui-list-row>
+  `,
+})
+class TwoLineHost {}
+
+describe('UiListRow, two lines (owner, 2026-12-22)', () => {
+  it('draws the subtitle after the title, inside the label', () => {
+    const fixture = TestBed.createComponent(TwoLineHost);
+    fixture.detectChanges();
+    const label = (fixture.nativeElement as HTMLElement).querySelector(
+      '.ui-list-row__label',
+    );
+    expect(label?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      'Title Detail',
+    );
+    expect(label?.lastElementChild?.hasAttribute('uisubtitle')).toBe(true);
+  });
+
+  it('owns the detail line’s type, gap and ink', () => {
+    const css = listRowStyles();
+    const at = css.indexOf('.ui-list-row__label > [uisubtitle] {');
+    expect(at).toBeGreaterThan(-1);
+    const rule = css.slice(at, css.indexOf('}', at));
+    expect(rule).toContain('margin-block-start: var(--sys-space-tight)');
+    expect(rule).toContain('font: var(--sys-font-footnote)');
+    // The ink stands apart, at a single type selector's weight, so a badge
+    // in the slot keeps its own (badge.spec.ts holds every such rule).
+    expect(rule).not.toMatch(/[^-]color:/);
+    const ink = css.slice(css.indexOf('}', at));
+    expect(ink.replace(/\s+/g, ' ')).toMatch(
+      /^\} :where\( \.ui-list-row:not\(\[data-variant='prominent'\]\) > \.ui-list-row__label > \[uisubtitle\] \):not\(svg\) \{ color: var\(--ui-quiet-ink,/,
+    );
+  });
+});
+
 describe('UiListRow', () => {
   let fixture: ComponentFixture<HostComponent>;
 

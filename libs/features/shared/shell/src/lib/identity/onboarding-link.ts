@@ -1,7 +1,7 @@
 /**
  * The onboarding deep link's words — a URL contract (pass D D-8.2), so the
- * values keep the link's lower-case spelling: the menu's and the account
- * checklist's «finish your profile» rows link to
+ * values keep the link's lower-case spelling: Home's and the Profile tab's
+ * «finish your profile» rows link to
  * `/onboarding?phase=personalize&step=<step>`, and the onboarding screen
  * reads `?phase=` back.
  *

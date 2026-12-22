@@ -39,9 +39,9 @@ async function gotoAccountWithTheme(
  * — "Add a Playwright screenshot spec... per screen"), once per theme
  * (`support/theme.ts`).
  *
- * The profile is three quarters done (birthday in, no photo), so the
- * completion card and its ring are part of the picture — a complete profile
- * shows no card at all.
+ * The profile is three quarters done (birthday in, no photo), so the page
+ * ends in its «finish your profile» row — a complete profile shows none. The
+ * row is half under the tab bar here; the axe scan still reads it.
  */
 test.describe(
   'account dashboard — screenshot baseline',
@@ -65,7 +65,7 @@ test.describe(
           'populated',
         );
         await expect(page.getByTestId('account-upcoming')).toBeVisible();
-        // The ring waits for the photo lookup (a Storage round trip).
+        // The row waits for the photo lookup (a Storage round trip).
         await expect(page.getByTestId('account-page')).toHaveAttribute(
           'data-completion',
           'open',

@@ -5,8 +5,8 @@ import type { User } from '@core/entities';
  * ProfileCompletionSystem — how complete a profile is (blueprint §2.8), the
  * pure port of the legacy accounts application lib's read-model
  * `profile-completion.ts`. One definition of "complete" and one item order,
- * read by the `/account` completion card and the shell menu's "finish your
- * profile" row, so the two can never disagree about what is still missing.
+ * read by the "finish your profile" rows on `/account` and the Profile tab,
+ * so the two can never disagree about how much is still missing.
  *
  * `NAME` and `PHONE` are always set at registration (the "you've started"
  * beat); `BIRTHDAY` and `PHOTO` are the optional enhancements the nudge

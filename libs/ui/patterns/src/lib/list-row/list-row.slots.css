@@ -90,6 +90,29 @@
     white-space: nowrap;
   }
 
+  /* TWO LINES (`uiSubtitle`, list-row.ts «TWO LINES»): the row draws the
+     detail under its title, so no page sets a font or a gap of its own and
+     two pages cannot draw the same row in two sizes (owner, 2026-12-22).
+     Its ink is the trailing detail's (below), said at the same weight, a
+     single type selector: an element that draws its own ink keeps it (a
+     badge as the second line), and a prominent row is left out, so there
+     the line inherits the on-primary ink. */
+  .ui-list-row__label > [uisubtitle] {
+    display: block;
+    margin-block-start: var(--sys-space-tight);
+    overflow: inherit;
+    text-overflow: inherit;
+    font: var(--sys-font-footnote);
+    font-variant-numeric: tabular-nums;
+  }
+  :where(
+    .ui-list-row:not([data-variant='prominent'])
+      > .ui-list-row__label
+      > [uisubtitle]
+  ):not(svg) {
+    color: var(--ui-quiet-ink, var(--sys-color-secondary-label));
+  }
+
   /* A label that HOLDS a pop-up's trigger — a choice menu as the row's own
      title — must not clip it. The surface itself rides the top layer
      (menu.ts, 2026-09-09) and no clip reaches it; what the ellipsis's

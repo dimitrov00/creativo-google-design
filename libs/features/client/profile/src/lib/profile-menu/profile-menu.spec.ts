@@ -265,32 +265,45 @@ describe('ProfileMenu', () => {
       expect(links).not.toContain('/staff/schedule');
     });
 
-    it('asks to finish the profile in a progress notice while it is incomplete', async () => {
+    it('asks to finish the profile in one quiet row above the sections while it is incomplete (2026-12-22)', async () => {
       const open = await render(ProfileMenuSection.Destinations, {
         completion: { done: 2, total: 4 },
       });
-      const notice = open.nativeElement.querySelector(
-        '[data-testid="profile-menu-complete-profile"]',
-      ) as HTMLElement | null;
-      const action = open.nativeElement.querySelector(
-        '[data-testid="profile-menu-complete-profile-action"]',
+      const row = open.nativeElement.querySelector(
+        '[data-testid="finish-profile"]',
       ) as HTMLAnchorElement | null;
-      expect(action?.getAttribute('href')).toBe(
+      expect(row?.getAttribute('href')).toBe(
         '/onboarding?phase=personalize&step=birthday',
       );
-      expect(notice?.textContent).toContain('2/4');
-      // The bar is named, as axe asks of every progress bar.
-      expect(
-        notice?.querySelector('ui-progress-view')?.getAttribute('aria-label'),
-      ).toBeTruthy();
+      // The words say how far along, so the ring stays decorative.
+      expect(row?.textContent).toContain('account.completion.progress');
+      const ring = row?.querySelector<HTMLElement>('ui-progress-ring');
+      expect(ring?.style.getPropertyValue('--ui-progress-ring-value')).toBe(
+        '0.5',
+      );
+      expect(ring?.getAttribute('aria-hidden')).toBe('true');
+      // A list of its own, before «Моите».
+      expect(open.nativeElement.querySelector('a')).toBe(row);
+      expect(row?.closest('section')).toBeNull();
 
       TestBed.resetTestingModule();
       const done = await render(ProfileMenuSection.Destinations);
       expect(
-        done.nativeElement.querySelector(
-          '[data-testid="profile-menu-complete-profile"]',
-        ),
+        done.nativeElement.querySelector('[data-testid="finish-profile"]'),
       ).toBeNull();
+    });
+
+    it('titles its sections as list labels, never in the landing’s display type (2026-12-22)', async () => {
+      const fixture = await render(ProfileMenuSection.Destinations, {
+        reach: { isAdmin: true, opensTeam: true },
+      });
+      const headers = Array.from<HTMLElement>(
+        fixture.nativeElement.querySelectorAll('ui-section-header'),
+      );
+      expect(headers.length).toBeGreaterThan(1);
+      expect(
+        headers.map((header) => header.getAttribute('data-header-prominence')),
+      ).toEqual(headers.map(() => 'standard'));
     });
 
     it('counts what is unread on the inbox row, and shows no count at zero', async () => {
@@ -344,6 +357,7 @@ describe('ProfileMenu', () => {
         ),
       ).toHaveLength(0);
       expect(rows.filter((row) => row.disclosed).map((row) => row.to)).toEqual([
+        '/onboarding?phase=personalize&step=birthday',
         '/staff/profile',
         '/book',
         '/account/appointments',
