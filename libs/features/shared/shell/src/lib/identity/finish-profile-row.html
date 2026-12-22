@@ -1,0 +1,28 @@
+@if (identity.completion(); as progress) {
+<ui-list-group *transloco="let t">
+  <a
+    uiListRow
+    uiLabelWraps
+    [uiInteractive]="true"
+    routerLink="/onboarding"
+    [queryParams]="{
+      phase: OnboardingPhase.Personalize,
+      step: identity.nextOpenStep(),
+    }"
+    data-testid="finish-profile"
+  >
+    <ui-progress-ring
+      uiLeading
+      class="finish-profile__ring"
+      [uiValue]="progress.done / progress.total"
+      uiFrame
+      uiFrameWidth="1.25rem"
+    />
+    {{ t('account.completion.title') }}
+    <span uiSubtitle>
+      {{ t('account.completion.progress', { done: progress.done, total:
+      progress.total }) }}
+    </span>
+  </a>
+</ui-list-group>
+}

@@ -251,7 +251,7 @@ export const SCREENS: readonly Screen[] = [
       },
       {
         title: 'Personalize · Birthday',
-        caption: 'Optional birthday step resumed from the profile checklist.',
+        caption: 'Optional birthday step, resumed from «Finish your profile».',
         url: '/onboarding?phase=personalize&step=birthday',
         persona: Persona.Client,
       },
@@ -327,7 +327,8 @@ export const SCREENS: readonly Screen[] = [
     workflow: [
       {
         title: 'Profile hub',
-        caption: 'Centered avatar hero, completion notice and grouped rows.',
+        caption:
+          'Centered avatar hero, what is left to fill in and grouped rows.',
         url: '/account/profile',
       },
       {

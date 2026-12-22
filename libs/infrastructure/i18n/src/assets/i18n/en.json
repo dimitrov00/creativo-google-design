@@ -702,14 +702,8 @@
       "book": "Book again"
     },
     "completion": {
-      "title": "Complete your profile",
-      "progress": "{{done}} of {{total}} complete",
-      "items": {
-        "name": "Name",
-        "phone": "Phone",
-        "birthday": "Birthday",
-        "photo": "Profile photo"
-      }
+      "title": "Finish your profile",
+      "progress": "{{done}} of {{total}} done"
     },
     "profile": {
       "title": "Personal information",
@@ -844,7 +838,6 @@
     "menu": {
       "account": "Account",
       "profile": "Personal information",
-      "completeProfile": "Finish your profile",
       "bookings": "My bookings",
       "rewards": "My rewards",
       "loyalty": "Loyalty",

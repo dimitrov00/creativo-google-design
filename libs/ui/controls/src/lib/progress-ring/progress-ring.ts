@@ -26,6 +26,9 @@ import {
  *
  * Sizing rides the consumer's uiFrame (the SVG fills the host); stroke
  * scales with the viewBox so every size keeps the same ring weight.
+ * That weight is made for a ring round a figure. At a glyph's size (20–24,
+ * a row's leading slot) it is a hairline beside the icons, so there the
+ * caller sets `--ui-progress-ring-stroke: 6`, the heaviest the box holds.
  *
  * **Accessibility — two modes, one switch (`uiLabel`).**
  * - *Named* (`uiLabel` set): announced as what it is, a determinate
@@ -73,6 +76,7 @@ import {
  *   donut
  * @uiNotThis A spinner or a linear bar is `ui-progress-view`; a standing level
  *   such as loyalty points is `ui-gauge`.
+ * @uiCssVar --ui-progress-ring-stroke The ring's stroke, in 48ths of its box, in place of 3.5: `6`, the most that fits, where the ring stands at a glyph's size.
  */
 @Component({
   selector: 'ui-progress-ring',

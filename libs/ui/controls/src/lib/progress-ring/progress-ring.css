@@ -15,7 +15,7 @@
   .ui-progress-ring__track {
     fill: none;
     stroke: var(--sys-color-separator);
-    stroke-width: 3.5;
+    stroke-width: var(--ui-progress-ring-stroke, 3.5);
   }
 
   /* The value arc — accent, rounded caps, drawn from 12 o'clock
@@ -24,7 +24,7 @@
   .ui-progress-ring__value {
     fill: none;
     stroke: var(--sys-color-accent);
-    stroke-width: 3.5;
+    stroke-width: var(--ui-progress-ring-stroke, 3.5);
     stroke-linecap: round;
     stroke-dasharray: 1;
     stroke-dashoffset: calc(1 - var(--ui-progress-ring-value, 0));

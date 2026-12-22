@@ -304,7 +304,7 @@ async function configure(
         provide: AVATAR_PORTS,
         useValue: {
           ...memoryAvatarPorts(),
-          // No photo unless a spec says so — keeps the completion card
+          // No photo unless a spec says so — keeps the completion row
           // visible for the others.
           findAvatar:
             options.find ??
@@ -368,32 +368,6 @@ describe('ClientAccount', () => {
     // Nothing to book again: «Запази час» is the empty card's primary
     // action, and the only way to book on screen.
     expectBookNow(host);
-
-    // The completion card waits for the avatar existence answer (a
-    // microtask off the stubbed AVATAR_PORTS.findAvatar) before rendering.
-    await Promise.resolve();
-    fixture.detectChanges();
-
-    const birthday = host.querySelector(
-      '[data-testid="account-completion-birthday"]',
-    );
-    expect(birthday?.getAttribute('data-done')).toBe('false');
-    // Photo joins the checklist as an open, deep-linking row.
-    const photo = host.querySelector(
-      '[data-testid="account-completion-photo"]',
-    );
-    expect(photo?.getAttribute('data-done')).toBe('false');
-    expect(photo?.getAttribute('href')).toContain('step=avatar');
-    // One chevron on an open row, and it is the row's own (a router row in
-    // a list draws it, ≙ a NavigationLink); a settled row draws none.
-    const chevrons = photo?.querySelectorAll('[uiname="nav.disclosure"]');
-    expect(chevrons?.length).toBe(1);
-    expect(chevrons?.[0]?.classList).toContain('ui-list-row__disclosure');
-    expect(
-      host
-        .querySelector('[data-testid="account-completion-name"]')
-        ?.querySelector('[uiname="nav.disclosure"]') ?? null,
-    ).toBeNull();
   });
 
   it('keeps the completion ring decorative — the progress line says it in words', async () => {
@@ -403,12 +377,12 @@ describe('ClientAccount', () => {
     );
     fixture.detectChanges();
     await fixture.whenStable();
-    // The card waits for the avatar existence answer (a microtask).
+    // The row waits for the avatar existence answer (a microtask).
     await Promise.resolve();
     fixture.detectChanges();
 
     const ring = (fixture.nativeElement as HTMLElement).querySelector(
-      '[data-testid="account-completion-ring"]',
+      '[data-testid="finish-profile"] ui-progress-ring',
     );
     expect(ring).not.toBeNull();
     // The DS default (no `uiLabel`): hidden, and never an unnamed role
@@ -920,7 +894,7 @@ describe('ClientAccount', () => {
     ).toBeNull();
   });
 
-  it('says on the host whether the profile is complete, with the card gone once it is', async () => {
+  it('says on the host whether the profile is complete, with the row gone once it is', async () => {
     const fixture = await configure(
       accountStateStub({
         accountLoading: false,
@@ -939,10 +913,10 @@ describe('ClientAccount', () => {
     fixture.detectChanges();
 
     expect(host.getAttribute('data-completion')).toBe('complete');
-    expect(host.querySelector('[data-testid="account-completion"]')).toBeNull();
+    expect(host.querySelector('[data-testid="finish-profile"]')).toBeNull();
   });
 
-  it('makes an open checklist row a control to the hand as well as to the eye, and leaves a settled one inert', async () => {
+  it('asks to finish the profile in ONE quiet row, the page’s last: how far along, and the way to the first step still open (2026-12-22)', async () => {
     const fixture = await configure(
       accountStateStub({ accountLoading: false, account: user() }),
       [],
@@ -950,53 +924,25 @@ describe('ClientAccount', () => {
     await settle(fixture);
 
     const host: HTMLElement = fixture.nativeElement;
-    // Open: a link into onboarding, with the house hover and press
-    // (client-card revision 3 §1.3 T0: the row used to be a bare anchor,
-    // brown by the page's link rule and dead to the pointer).
-    const open = host.querySelector(
-      '[data-testid="account-completion-birthday"]',
+    const row = host.querySelector('[data-testid="finish-profile"]');
+    // The whole row is the link, with the house hover and press.
+    expect(row?.tagName).toBe('A');
+    expect(row?.hasAttribute('data-interactive')).toBe(true);
+    expect(row?.getAttribute('href')).toBe(
+      '/onboarding?phase=personalize&step=birthday',
     );
-    expect(open?.tagName).toBe('A');
-    expect(open?.getAttribute('data-done')).toBe('false');
-    expect(open?.hasAttribute('data-interactive')).toBe(true);
-    expect(open?.getAttribute('href')).toContain('step=birthday');
-    // Settled: no promise on a dead surface.
-    const done = host.querySelector('[data-testid="account-completion-name"]');
-    expect(done?.tagName).toBe('UI-LIST-ROW');
-    expect(done?.getAttribute('data-done')).toBe('true');
-    expect(done?.hasAttribute('data-interactive')).toBe(false);
-  });
-
-  it('draws each checklist item as a one-line row on the 44 rung, open or settled', async () => {
-    const fixture = await configure(
-      accountStateStub({ accountLoading: false, account: user() }),
-      [],
+    // Name and phone are in from registration: two of the four.
+    const ring = row?.querySelector<HTMLElement>('ui-progress-ring');
+    expect(ring?.style.getPropertyValue('--ui-progress-ring-value')).toBe(
+      '0.5',
     );
-    await settle(fixture);
-
-    const host: HTMLElement = fixture.nativeElement;
-    // One line beside a status glyph and no disc: the `regular` rung, not
-    // a list row's default `large` (52) rung.
-    const rows = host.querySelectorAll(
-      '[data-testid="account-completion-items"] > [data-done]',
-    );
-    expect(rows.length).toBeGreaterThan(1);
-    for (const row of Array.from(rows)) {
-      expect(row.getAttribute('data-size')).toBe('regular');
-    }
+    expect(row?.textContent).toContain('account.completion.progress');
+    expect(row?.querySelectorAll('[uiname="nav.disclosure"]').length).toBe(1);
+    // No checklist under it, and nothing after it.
+    expect(row?.querySelector('a, button, [role="list"]')).toBeNull();
     expect(
-      Array.from(rows).map((row) => row.getAttribute('data-done')),
-    ).toEqual(expect.arrayContaining(['true', 'false']));
-    // ≙ Reminders: a settled item is the filled check disc of its pending
-    // ring, not a bare check beside an empty circle.
-    for (const row of Array.from(rows)) {
-      const glyph = row.querySelector('ui-icon[uiLeading]');
-      expect(glyph?.getAttribute('data-name')).toBe(
-        row.getAttribute('data-done') === 'true'
-          ? 'checklist.complete'
-          : 'checklist.pending',
-      );
-    }
+      row?.closest('cr-finish-profile-row')?.nextElementSibling,
+    ).toBeNull();
   });
 
   it('heads the page with the Home tab’s large title at every width, under no logo bar, and no tile repeats a tab (2026-12-21)', async () => {
@@ -1030,12 +976,9 @@ describe('ClientAccount', () => {
 
     const host: HTMLElement = fixture.nativeElement;
     expect(host.getAttribute('data-completion')).toBe('open');
-    expect(
-      host
-        .querySelector('[data-testid="account-completion"]')
-        ?.getAttribute('data-state'),
-    ).toBe('open');
+    expect(host.querySelector('[data-testid="finish-profile"]')).not.toBeNull();
   });
+
   it('asks Storage for the photo once — the page and the header share one lookup', async () => {
     const find = vi.fn<FindAvatar>(() => Promise.resolve(EcsResult.ok(null)));
     const fixture = await configure(
@@ -1054,7 +997,7 @@ describe('ClientAccount', () => {
     ).toBe('open');
   });
 
-  it('follows the shared lookup — a photo uploaded this session closes its item once the lookup re-runs', async () => {
+  it('follows the shared lookup — a photo uploaded this session finishes the profile once the lookup re-runs', async () => {
     const find = vi
       .fn<FindAvatar>()
       .mockResolvedValueOnce(EcsResult.ok(null))
@@ -1072,11 +1015,12 @@ describe('ClientAccount', () => {
     await settle(fixture);
     const host: HTMLElement = fixture.nativeElement;
     expect(host.getAttribute('data-completion')).toBe('open');
+    // The birthday is in, so the row resumes at the photo.
     expect(
       host
-        .querySelector('[data-testid="account-completion-photo"]')
-        ?.getAttribute('data-done'),
-    ).toBe('false');
+        .querySelector('[data-testid="finish-profile"]')
+        ?.getAttribute('href'),
+    ).toContain('step=avatar');
 
     // What an upload does (the profile screen's store; onboarding's
     // avatar step): re-run the ONE lookup, and every reader follows.
@@ -1084,7 +1028,7 @@ describe('ClientAccount', () => {
     await settle(fixture);
 
     expect(host.getAttribute('data-completion')).toBe('complete');
-    expect(host.querySelector('[data-testid="account-completion"]')).toBeNull();
+    expect(host.querySelector('[data-testid="finish-profile"]')).toBeNull();
   });
 });
 

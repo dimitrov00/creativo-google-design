@@ -10,46 +10,17 @@
        sign-out. A row that pushes another page carries the disclosure
        chevron (≙ a NavigationLink in a List; ruling I27: › means «goes to
        a new page»); sign-out carries none. -->
-  <ui-stack uiSpacing="loose" data-testid="profile-menu-destinations">
-    @if (identity.completion(); as progress) {
-    <ui-notice
-      uiIcon="account.profile"
-      [uiLabel]="t('landing.menu.completeProfile')"
-      data-testid="profile-menu-complete-profile"
-    >
-      <ui-stack uiSpacing="tight">
-        <ui-stack uiAxis="horizontal" uiAlignment="center" uiSpacing="compact">
-          <span uiText uiFont="subheadline" uiWeight="semibold"
-            >{{ t('landing.menu.completeProfile') }}</span
-          >
-          <span uiText uiFont="footnote" uiForegroundStyle="secondary"
-            >{{ progress.done }}/{{ progress.total }}</span
-          >
-        </ui-stack>
-        <ui-progress-view
-          [uiValue]="progress.done / progress.total"
-          [uiLabel]="
-            t('account.completion.progress', {
-              done: progress.done,
-              total: progress.total,
-            })
-          "
-        />
-      </ui-stack>
-      <a
-        uiNoticeActions
-        uiButton
-        routerLink="/onboarding"
-        [queryParams]="{
-          phase: OnboardingPhase.Personalize,
-          step: identity.nextOpenStep(),
-        }"
-        data-testid="profile-menu-complete-profile-action"
-      >
-        {{ t('onboarding.about.continue') }}
-      </a>
-    </ui-notice>
-    }
+  <!-- The titles are list labels (≙ a List's Section header), as on the
+       pages this menu opens: said once here, or each would take the
+       landing's display title, the heading's voice on a bare page. -->
+  <ui-stack
+    uiSpacing="loose"
+    uiHeaderProminence="standard"
+    data-testid="profile-menu-destinations"
+  >
+    <!-- The row Home ends with, as a list of its own above the sections
+         (owner, 2026-12-22). -->
+    <cr-finish-profile-row />
 
     <!-- «Моите»: what is the person's own — their page, booking where no
          «Начало» tab holds it, their visits, rewards and inbox. -->

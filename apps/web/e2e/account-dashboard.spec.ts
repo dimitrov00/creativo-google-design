@@ -48,9 +48,10 @@ test.describe('account dashboard', () => {
       'data-completion',
       'open',
     );
-    await expect(
-      page.getByTestId('account-completion-birthday'),
-    ).toHaveAttribute('data-done', 'false');
+    await expect(page.getByTestId('finish-profile')).toHaveAttribute(
+      'href',
+      '/onboarding?phase=personalize&step=birthday',
+    );
   });
 
   test('shows the upcoming appointment once one is live and a complete profile', async ({
@@ -85,13 +86,13 @@ test.describe('account dashboard', () => {
       /Потвърден|Confirmed/,
     );
 
-    // Complete — birthday and photo both in — so the nudge card has left
-    // (owner ruling 2026-07-27: a finished profile shows no card at all).
+    // Complete — birthday and photo both in — so the nudge row has left
+    // (owner ruling 2026-07-27: a finished profile shows no nudge at all).
     await expect(page.getByTestId('account-page')).toHaveAttribute(
       'data-completion',
       'complete',
     );
-    await expect(page.getByTestId('account-completion')).toHaveCount(0);
+    await expect(page.getByTestId('finish-profile')).toHaveCount(0);
   });
 
   test('signing out returns to the marketing landing page', async ({

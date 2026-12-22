@@ -3384,7 +3384,14 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: '',
       },
     ],
-    cssVars: [],
+    cssVars: [
+      {
+        name: '--ui-progress-ring-stroke',
+        cssVarAccess: 'SET',
+        value: '3.5',
+        doc: "The ring's stroke, in 48ths of its box, in place of 3.5: `6`, the most that fits, where the ring stands at a glyph's size.",
+      },
+    ],
     hostAttrs: [
       {
         name: 'data-complete',
@@ -7346,7 +7353,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     className: 'UiListRow',
     file: 'libs/ui/patterns/src/lib/list-row/list-row.ts',
     purpose:
-      'One row of a list: a leading glyph or avatar, a label and a trailing detail, as a link, a button or a static row.',
+      'One row of a list: a leading glyph or avatar, a label with an optional second line and a trailing detail, as a link, a button or a static row.',
     swiftUI:
       'a `List` row / `LabeledContent`; the prominent rung is `.listRowBackground`',
     aliases: [
@@ -7356,6 +7363,8 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       'table row',
       'nav row',
       'settings row',
+      'subtitle row',
+      'two-line row',
     ],
     notThis: 'An action inside a `ui-menu` is `uiMenuItem`.',
     partOf: null,
@@ -7476,6 +7485,10 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       },
       {
         select: '',
+        doc: '',
+      },
+      {
+        select: '[uiSubtitle]',
         doc: '',
       },
       {

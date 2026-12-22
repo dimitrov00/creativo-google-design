@@ -1,0 +1,11 @@
+/* No box of its own: with nothing to finish, the stack around it holds
+   nothing and spaces nothing. */
+:host {
+  display: contents;
+}
+
+/* The ring leads its row as a glyph leads the rows round it (20), so it
+   weighs as one. */
+.finish-profile__ring {
+  --ui-progress-ring-stroke: 6;
+}

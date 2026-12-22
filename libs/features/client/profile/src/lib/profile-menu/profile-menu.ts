@@ -10,26 +10,19 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { InboxStore } from '@creativo/features/client/notifications/inbox';
 import {
   AppTabs,
+  FinishProfileRow,
   LocaleThemeToggleComponent,
   MENU_ROWS,
-  OnboardingPhase,
   SessionIdentityService,
   menuRowsVm,
 } from '@creativo/features/shared/shell';
 import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/port-tokens';
-import { UiBadge, UiButton, UiProgressView } from '@creativo/ui/button';
+import { UiBadge } from '@creativo/ui/button';
+import { UiHeaderProminenceDirective } from '@creativo/ui/environment';
 import { UiIcon } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
-import {
-  UiForegroundStyleDirective,
-  UiTextDirective,
-} from '@creativo/ui/modifiers';
-import {
-  UiListGroup,
-  UiListRow,
-  UiNotice,
-  UiSectionHeader,
-} from '@creativo/ui/patterns';
+import { UiForegroundStyleDirective } from '@creativo/ui/modifiers';
+import { UiListGroup, UiListRow, UiSectionHeader } from '@creativo/ui/patterns';
 
 /** Which part of the menu to draw — the `menuSection` input. */
 export const ProfileMenuSection = {
@@ -54,20 +47,18 @@ export type ProfileMenuSection =
   selector: 'lib-profile-menu',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    FinishProfileRow,
     LocaleThemeToggleComponent,
     RouterLink,
     TranslocoDirective,
     UiBadge,
-    UiButton,
     UiForegroundStyleDirective,
+    UiHeaderProminenceDirective,
     UiIcon,
     UiListGroup,
     UiListRow,
-    UiNotice,
-    UiProgressView,
     UiSectionHeader,
     UiStack,
-    UiTextDirective,
   ],
   templateUrl: './profile-menu.html',
   styleUrl: './profile-menu.css',
@@ -76,7 +67,6 @@ export class ProfileMenu {
   readonly menuSection = input.required<ProfileMenuSection>();
 
   protected readonly ProfileMenuSection = ProfileMenuSection;
-  protected readonly OnboardingPhase = OnboardingPhase;
   protected readonly MENU_ROWS = MENU_ROWS;
   protected readonly identity = inject(SessionIdentityService);
   private readonly tabs = inject(AppTabs);

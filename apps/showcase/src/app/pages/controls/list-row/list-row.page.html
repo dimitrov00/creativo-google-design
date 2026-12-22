@@ -34,6 +34,10 @@
         It stamps the one sanctioned grammar: the state layer, the press scale
         and the focus ring. Rows never invent their own hover treatment.
       </sc-practice>
+      <sc-practice scLead="Put a second line in uiSubtitle.">
+        The row draws the detail under its title. A pair of lines styled by hand
+        drifts from the next page's.
+      </sc-practice>
       <sc-practice scLead="Keep one prominent row in a stack.">
         Two adjacent <code>prominent</code> rows are two competing primaries.
         <code>uiVariant="neutral"</code> is for the second standalone row, a
@@ -167,6 +171,27 @@
         </button>
       </ui-list-group>
       <p scCaption>ui-list-group</p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="Two lines">
+    <ng-container scAbout>
+      Matches a <code>List</code> row whose label holds two <code>Text</code>s,
+      a title and its subtitle. The detail goes in the
+      <code>uiSubtitle</code> slot and the row draws it under the title, in the
+      footnote role and the quiet ink. A caller sets no font, weight or gap, so
+      a two-line row reads the same on every page.
+    </ng-container>
+    <ui-stack uiSpacing="tight" uiAlignment="leading">
+      <ui-list-group uiFrame [uiFrameWidth]="'24rem'">
+        <button uiListRow type="button" [uiInteractive]="true">
+          <ui-icon uiLeading uiName="account.profile" />
+          Finish setup
+          <span uiSubtitle>2 items left</span>
+          <span uiTrailing>2/4</span>
+        </button>
+      </ui-list-group>
+      <p scCaption>uiSubtitle</p>
     </ui-stack>
   </sc-demo>
 
