@@ -82,8 +82,12 @@ describe('UiListRow, two lines (owner, 2026-12-22)', () => {
     const rule = css.slice(at, css.indexOf('}', at));
     expect(rule).toContain('margin-block-start: var(--sys-space-tight)');
     expect(rule).toContain('font: var(--sys-font-footnote)');
-    expect(rule).toContain(
-      'color: var(--ui-quiet-ink, var(--sys-color-secondary-label))',
+    // The ink stands apart, at a single type selector's weight, so a badge
+    // in the slot keeps its own (badge.spec.ts holds every such rule).
+    expect(rule).not.toMatch(/[^-]color:/);
+    const ink = css.slice(css.indexOf('}', at));
+    expect(ink.replace(/\s+/g, ' ')).toMatch(
+      /^\} :where\( \.ui-list-row:not\(\[data-variant='prominent'\]\) > \.ui-list-row__label > \[uisubtitle\] \):not\(svg\) \{ color: var\(--ui-quiet-ink,/,
     );
   });
 });
