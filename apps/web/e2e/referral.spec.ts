@@ -15,6 +15,14 @@ import { signInAs } from './support/sign-in';
  * the two calls, the trigger, and that the inviter's own reads are allowed.
  */
 
+/**
+ * How long a seeded visit may take to reach the inviter's row. The emulator
+ * runs its background triggers one at a time, and the analytics spec's
+ * rebuild holds that queue for seconds a step: the visit's trigger waits
+ * behind it, so it gets what `waitForAnalyticsRecompute` allows.
+ */
+const VISIT_FOLLOWED_TIMEOUT_MS = 120_000;
+
 /** The share sheet belongs to the phone: this one keeps what it was handed. */
 async function withShareSheet(page: Page): Promise<void> {
   await page.addInitScript(() => {
@@ -30,7 +38,7 @@ async function withShareSheet(page: Page): Promise<void> {
 test('an invitation is shared, accepted, followed and paid', async ({
   browser,
 }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(300_000);
   const run = attemptKey(test.info());
   const inviter = `e2e-inviter-${run}`;
   const friend = `e2e-friend-${run}`;
@@ -80,13 +88,13 @@ test('an invitation is shared, accepted, followed and paid', async ({
   await seedUpcomingAppointment(visit, friend, '2030-06-01T10:00:00');
   await expect(row).toContainText(
     /Остава първото посещение|First visit still ahead/,
-    {
-      timeout: 30_000,
-    },
+    { timeout: VISIT_FOLLOWED_TIMEOUT_MS },
   );
 
   await seedWorkedAppointment(visit, friend, '2026-09-01T10:00:00');
-  await expect(row).toContainText(/\+30 (точки|points)/, { timeout: 30_000 });
+  await expect(row).toContainText(/\+30 (точки|points)/, {
+    timeout: VISIT_FOLLOWED_TIMEOUT_MS,
+  });
   await row.click();
   await expect(home.getByTestId('referral-sheet')).toContainText(
     /Точките са при вас|You both have your points/,
