@@ -90,11 +90,12 @@ import { loadStaffCaller } from './team-caller.pipeline';
  *    its hours (`atLocation`), the visits to those booked there
  *    (`visitsAt`). A location reads no goal.
  * 5. **The stored days.** With `FlagName.AnalyticsStoredDays` on (read
- *    inside the handler), the period's day documents are read in one range
- *    (`loadAnalyticsDays(barberIds, from, to)`; the adapter's bound is 366 ×
- *    the barbers — over it the read is REFUSED, `resource-exhausted`, never
- *    a truncated report) and those of THIS definition are kept
- *    (`currentStoredOf`); with it off, `loadAnalyticsDays` is never called.
+ *    inside the handler), the day documents of the scope's barbers alone are
+ *    read over the period (`loadAnalyticsDays(barberIds, from, to)`; the
+ *    bound is 366 a barber asked for — over it the read is REFUSED,
+ *    `resource-exhausted`, never a truncated report) and those of THIS
+ *    definition are kept (`currentStoredOf`); with it off,
+ *    `loadAnalyticsDays` is never called.
  *    Every other barber-day of the period — the live days, and the past
  *    days with no current document — is computed LIVE: its visits are read
  *    by busy key (`liveKeysOf`; the adapter's caps bound the read, so a

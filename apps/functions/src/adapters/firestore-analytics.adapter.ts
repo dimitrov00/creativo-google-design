@@ -236,14 +236,15 @@ export const firestoreAnalyticsPorts = (
  * The stored days' reads over the Admin SDK (`AnalyticsDayReadPorts`, staff
  * analytics v2, «Ports»), outside any transaction:
  *
- * - `loadAnalyticsDays` — one barber: `analyticsDays where barberId == …
- *   and localDate >= … and localDate <= …` over the `(barberId, localDate)`
- *   composite; the shop (several barbers): one `localDate` range over the
- *   collection, the rows of the barbers asked for kept. Bounded at
- *   366 × the barbers + 1: past it the read is refused (`overBound`,
- *   `resource-exhausted`), never truncated. A malformed body
- *   (`DayFigures.is`) is dropped and logged — the caller computes that day
- *   live.
+ * - `loadAnalyticsDays` — `analyticsDays where barberId in … and localDate
+ *   >= … and localDate <= …` over the `(barberId, localDate)` composite,
+ *   `IN_CHUNK` barbers a query, the queries' answers concatenated. Only the
+ *   barbers asked for are read, so the days of a colleague outside the
+ *   scope, or those a deleted record left behind, never count against the
+ *   bound. Each query is bounded at 366 × its barbers, read at the bound
+ *   + 1: past it the read is refused (`overBound`, `resource-exhausted`),
+ *   never truncated. A malformed body (`DayFigures.is`) is dropped and
+ *   logged — the caller computes that day live.
  * - `loadAnalyticsDaysByKeys` — the Admin SDK's `getAll` over at most
  *   `PAGE_SIZE` (100) references a round trip, one answer per key in
  *   order: the day, or `null` where no document exists or the body is
@@ -271,30 +272,47 @@ export const firestoreAnalyticsDayPorts = (
     return null;
   };
 
+  /** One query's days — `chunk` is at most `IN_CHUNK` barbers. */
+  const daysOfChunk = async (
+    chunk: readonly BarberId[],
+    fromLocalDate: LocalDate,
+    toLocalDate: LocalDate,
+  ): Promise<Result<readonly BarberAnalyticsDay[], RepositoryError>> => {
+    const cap = DAYS_PER_BARBER * chunk.length;
+    let page;
+    try {
+      page = await db
+        .collection(Collections.AnalyticsDays)
+        .where('barberId', QueryOp.In, [...chunk])
+        .where('localDate', QueryOp.Gte, fromLocalDate)
+        .where('localDate', QueryOp.Lte, toLocalDate)
+        .limit(cap + 1)
+        .get();
+    } catch (error) {
+      return Result.err(readFailed(Collections.AnalyticsDays, error));
+    }
+    if (page.docs.length > cap) {
+      return Result.err(overBound(Collections.AnalyticsDays));
+    }
+    const rows: BarberAnalyticsDay[] = [];
+    for (const snap of page.docs) {
+      const day = admitted(snap.id, snap.data());
+      if (day !== null) rows.push(day);
+    }
+    return Result.ok(rows);
+  };
+
   return {
     loadAnalyticsDays: async (barberIds, fromLocalDate, toLocalDate) => {
-      if (barberIds.length === 0) return Result.ok([]);
-      const cap = DAYS_PER_BARBER * barberIds.length;
-      let page;
-      try {
-        let query: Query = db
-          .collection(Collections.AnalyticsDays)
-          .where('localDate', QueryOp.Gte, fromLocalDate)
-          .where('localDate', QueryOp.Lte, toLocalDate);
-        if (barberIds.length === 1) {
-          query = query.where('barberId', QueryOp.Eq, barberIds[0]);
-        }
-        page = await query.limit(cap + 1).get();
-      } catch (error) {
-        return Result.err(readFailed(Collections.AnalyticsDays, error));
-      }
-      if (page.docs.length > cap) {
-        return Result.err(overBound(Collections.AnalyticsDays));
-      }
+      const answers = await Promise.all(
+        BackfillPlanSystem.chunk(barberIds, IN_CHUNK).map((chunk) =>
+          daysOfChunk(chunk, fromLocalDate, toLocalDate),
+        ),
+      );
       const rows: BarberAnalyticsDay[] = [];
-      for (const snap of page.docs) {
-        const day = admitted(snap.id, snap.data());
-        if (day !== null && barberIds.includes(day.barberId)) rows.push(day);
+      for (const answer of answers) {
+        if (!answer.ok) return answer;
+        rows.push(...answer.value);
       }
       return Result.ok(rows);
     },
