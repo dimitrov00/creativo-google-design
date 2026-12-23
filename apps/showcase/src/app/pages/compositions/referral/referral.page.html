@@ -1,0 +1,721 @@
+<sc-page scTitle="Refer a friend">
+  <ng-container scLede>
+    Inviting a friend, on the client's Home: the card before anyone is invited,
+    the card while friends are on their way, and the one sheet both open. The
+    shop chooses how the reward is told: exactly, as «up to», or as a surprise
+    to open. The pieces are the real <code>&#64;creativo/ui</code> pieces; the
+    people are samples. Tap «Как става» or a friend to open the sheet for real.
+  </ng-container>
+
+  <!-- HOME, AS A STAND-IN: the tab's large title, the rows the card stands
+       between today, and the card itself. -->
+  <ng-template #home let-card let-with="with">
+    <div class="referral__page">
+      <ui-sheet-headline>
+        <h3 uiText uiFont="largeTitle">Начало</h3>
+      </ui-sheet-headline>
+      <ui-list-group>
+        <a
+          uiListRow
+          uiLabelWraps
+          [uiInteractive]="true"
+          routerLink="."
+          fragment="referral"
+        >
+          <ui-icon uiLeading uiName="appointment.book" />
+          Запази нещо друго
+          <span uiSubtitle>Друга услуга, бръснар или повече хора</span>
+        </a>
+      </ui-list-group>
+      <ng-container
+        [ngTemplateOutlet]="card"
+        [ngTemplateOutletContext]="{ $implicit: with }"
+      />
+      <ui-list-group>
+        <a
+          uiListRow
+          uiLabelWraps
+          [uiInteractive]="true"
+          routerLink="."
+          fragment="referral"
+        >
+          <ui-progress-ring
+            uiLeading
+            class="referral__row-ring"
+            [uiValue]="0.5"
+            uiFrame
+            uiFrameWidth="1.25rem"
+          />
+          Завърши профила си
+          <span uiSubtitle>2 от 4 готови</span>
+        </a>
+      </ui-list-group>
+    </div>
+  </ng-template>
+
+  <!-- THE SHEET'S BODY, one for every state. For a friend a done step is the
+       settled disc and a step ahead its ring, as the product's checklists
+       draw them; before anyone is on the way the steps are numbered. -->
+  <ng-template #stepsBody let-sheet let-titleId="titleId">
+    <div class="referral__body" uiHeaderProminence="standard">
+      <div class="referral__hero">
+        @if (sheet.friend; as friend) {
+        <ui-progress-ring
+          class="referral__hero-ring"
+          [uiValue]="friend.done / 3"
+          uiFrame
+          uiFrameWidth="4.5rem"
+        >
+          <ui-avatar uiControlSize="large" [uiName]="friend.name" />
+        </ui-progress-ring>
+        }
+        <ui-sheet-headline>
+          <h3 [attr.id]="titleId" uiSheetLargeTitle uiText uiFont="largeTitle">
+            {{ sheet.title }}
+          </h3>
+          <p uiText uiFont="subheadline" uiForegroundStyle="secondary">
+            {{ sheet.lede }}
+          </p>
+        </ui-sheet-headline>
+      </div>
+
+      <ul uiListGroup>
+        @for (step of sheet.steps; track step.id; let index = $index) {
+        <li
+          uiListRow
+          uiLabelWraps
+          [attr.aria-current]="step.next ? 'step' : null"
+          [attr.data-testid]="'composition-referral-step-' + step.id"
+        >
+          @if (sheet.friend) {
+          <ui-icon uiLeading [uiName]="step.glyph" />
+          } @else {
+          <span
+            uiLeading
+            class="referral__number"
+            uiText
+            uiFont="headline"
+            uiForegroundStyle="secondary"
+            >{{ index + 1 }}</span
+          >
+          } {{ step.label }} @if (step.next) {
+          <span uiTrailing>Следва</span>
+          }
+        </li>
+        }
+      </ul>
+
+      <section class="referral__module">
+        <ui-section-header>
+          <h4 uiTitle>Наградата</h4>
+        </ui-section-header>
+        <ul uiListGroup>
+          <li uiListRow uiTrailingProminence="primary">
+            За теб
+            <span uiTrailing>{{ sheet.yourReward }}</span>
+          </li>
+          <li uiListRow uiTrailingProminence="primary">
+            {{ sheet.friendReward }}
+            <span uiTrailing>20 точки</span>
+          </li>
+        </ul>
+        @if (sheet.rewardNote; as note) {
+        <p uiSectionFooter>{{ note }}</p>
+        }
+      </section>
+    </div>
+  </ng-template>
+
+  <!-- THE GIFT, closed and opened: the friend's ring, now whole, round the
+       disc the invitation started with; opened, the same ring holds what was
+       inside. The live one arrives and bursts, a stand-in is still. -->
+  <ng-template #giftBody let-sheet let-titleId="titleId" let-live="live">
+    <div class="referral__gift">
+      <span class="referral__gift-seat">
+        @if (live && sheet.prize) {
+        <ui-confetti class="referral__burst" [uiCount]="120" />
+        }
+        <ui-progress-ring
+          class="referral__gift-ring"
+          [uiValue]="1"
+          uiFrame
+          uiFrameWidth="8rem"
+        >
+          @if (!sheet.prize) {
+          <ui-avatar class="referral__open-face" uiIcon="loyalty.reward" />
+          } @else if (sheet.prize.figure; as figure) {
+          <span uiReveal uiRevealTrigger="mount" uiText uiFont="title"
+            >{{ figure }}</span
+          >
+          } @else {
+          <ui-avatar
+            uiReveal
+            uiRevealTrigger="mount"
+            class="referral__open-face"
+            [uiIcon]="sheet.prize.glyph"
+          />
+          }
+        </ui-progress-ring>
+      </span>
+      <ui-stack uiSpacing="tight" uiAlignment="center">
+        <h3
+          [attr.id]="titleId"
+          class="referral__gift-word"
+          uiText
+          uiFont="largeTitle"
+        >
+          {{ sheet.title }}
+        </h3>
+        <p
+          class="referral__gift-word"
+          uiText
+          uiFont="body"
+          uiForegroundStyle="secondary"
+        >
+          {{ sheet.lede }}
+        </p>
+      </ui-stack>
+    </div>
+  </ng-template>
+
+  <!-- THE SHEET, AS A STAND-IN: its bar, its body, and the button hugged at
+       the thumb's side when there is something to do. -->
+  <ng-template #sheetScreen let-sheet>
+    <div
+      class="referral__screen referral__screen--sheet"
+      uiHeaderProminence="standard"
+      [attr.data-testid]="'composition-referral-sheet-' + sheet.id"
+    >
+      <ui-sheet-header [uiCollapsed]="false">
+        <div uiTitle aria-hidden="true">{{ sheet.title }}</div>
+        <span uiTrailing uiButton aria-hidden="true">
+          <ui-label uiIcon="sheet.close">Затвори</ui-label>
+        </span>
+      </ui-sheet-header>
+      <ng-container
+        [ngTemplateOutlet]="
+          sheet.sheetFace === SheetFace.Steps ? stepsBody : giftBody
+        "
+        [ngTemplateOutletContext]="{ $implicit: sheet, titleId: null }"
+      />
+      @if (sheet.action; as action) {
+      <div class="referral__dock">
+        <button type="button" uiButton uiControlSize="large">
+          {{ action }}
+        </button>
+      </div>
+      }
+    </div>
+  </ng-template>
+
+  <!-- THE INVITATION, in the words of the way its reward is told. -->
+  <ng-template #inviteCard let-mode let-lead="lead">
+    <!-- Alone it is a card on the page; over the friends it leads their card
+         as the next visit leads the upcoming ones: the same words on the
+         quiet ground. -->
+    <ui-card
+      [uiTone]="lead ? 'muted' : 'plain'"
+      [uiPadding]="lead ? 'regular' : 'comfortable'"
+      data-testid="composition-referral-invite"
+    >
+      <ui-stack uiSpacing="regular">
+        <div class="referral__pitch">
+          <ui-stack uiSpacing="tight" class="referral__words">
+            <h4 uiText uiFont="title3">Покани приятел</h4>
+            <p uiText uiFont="subheadline" uiForegroundStyle="secondary">
+              {{ pitch(mode) }}
+            </p>
+          </ui-stack>
+          <!-- The friends card's ring, still empty: the seat a friend takes,
+               and the ring they fill. Where the reward is opened, the gift
+               stands in it. -->
+          <ui-progress-ring
+            class="referral__open-seat"
+            [uiValue]="0"
+            uiFrame
+            uiFrameWidth="3.5rem"
+          >
+            <ui-avatar
+              class="referral__open-face"
+              [uiIcon]="
+                mode === RewardMode.Exact ? 'party.addGuest' : 'loyalty.reward'
+              "
+            />
+          </ui-progress-ring>
+        </div>
+        <div class="referral__actions">
+          <button
+            type="button"
+            uiButton
+            uiButtonStyle="bordered"
+            uiTint="neutral"
+          >
+            Сподели покана
+          </button>
+          <button
+            type="button"
+            uiButton
+            uiButtonStyle="plain"
+            uiTint="neutral"
+            data-testid="composition-referral-how"
+            (click)="explain(mode)"
+          >
+            Как става
+          </button>
+        </div>
+      </ui-stack>
+    </ui-card>
+  </ng-template>
+
+  <!-- THE FRIENDS ON THE WAY: the upcoming visits' own card. The invitation
+       leads it, unchanged, and the friends are the rows under it, in one run
+       with no heading between; «Виж всички» at the foot past three. -->
+  <ng-template #friendsCard let-state>
+    <ui-card uiPadding="compact">
+      <ui-stack uiSpacing="compact">
+        <ng-container
+          [ngTemplateOutlet]="inviteCard"
+          [ngTemplateOutletContext]="{ $implicit: state.mode, lead: true }"
+        />
+        <ui-list-group
+          role="group"
+          [attr.aria-label]="samples.say('Поканени приятели', 'Invited friends')"
+        >
+          @for (friend of state.friends; track friend.id) {
+          <button
+            type="button"
+            uiListRow
+            uiLabelWraps
+            [uiInteractive]="true"
+            aria-haspopup="dialog"
+            [attr.data-testid]="'composition-referral-friend-' + friend.id"
+            (click)="follow(friend, state.mode)"
+          >
+            <ui-progress-ring
+              uiLeading
+              class="referral__face"
+              [uiValue]="friend.done / 3"
+              uiFrame
+              uiFrameWidth="2.75rem"
+            >
+              @if (sealed(friend, state.mode)) {
+              <ui-avatar
+                class="referral__open-face"
+                uiControlSize="small"
+                uiIcon="loyalty.reward"
+              />
+              } @else {
+              <ui-avatar uiControlSize="small" [uiName]="friend.name" />
+              }
+            </ui-progress-ring>
+            {{ friend.name }}
+            <span uiSubtitle>{{ rowLine(friend, state.mode) }}</span>
+            <span uiTrailing class="referral__value">
+              @if (friend.done === 3 && state.mode === RewardMode.Exact) {
+              <span>+30 точки</span>
+              }
+              <ui-icon uiName="nav.disclosure" />
+            </span>
+          </button>
+          }
+        </ui-list-group>
+        @if (state.more) {
+        <div class="referral__foot">
+          <button
+            type="button"
+            uiButton
+            uiButtonStyle="plain"
+            uiTint="neutral"
+            uiControlSize="small"
+            class="referral__all"
+          >
+            Виж всички
+          </button>
+        </div>
+        }
+      </ui-stack>
+    </ui-card>
+  </ng-template>
+
+  <section class="referral__plate" aria-labelledby="referral-plate-invite">
+    <header class="referral__lead">
+      <h2 id="referral-plate-invite" uiText uiFont="title2">Before anyone</h2>
+      <p uiText uiFont="body" uiForegroundStyle="secondary">
+        One card, three ways to tell the reward. What the friend gets is always
+        said exactly: it is their reason to come. The button is the gray one:
+        Home's black button is the booking.
+      </p>
+    </header>
+    <div class="referral__stage" data-sc-sample>
+      @for (invite of invites; track invite.id) {
+      <figure class="referral__figure">
+        <div
+          class="referral__screen"
+          [attr.data-testid]="'composition-referral-home-' + invite.id"
+        >
+          @if (invite.mode === RewardMode.Exact) {
+          <ng-container
+            [ngTemplateOutlet]="home"
+            [ngTemplateOutletContext]="{ $implicit: inviteCard, with: invite.mode }"
+          />
+          } @else {
+          <div class="referral__page">
+            <ng-container
+              [ngTemplateOutlet]="inviteCard"
+              [ngTemplateOutletContext]="{ $implicit: invite.mode }"
+            />
+          </div>
+          }
+        </div>
+        <figcaption class="referral__caption" data-sc-prose>
+          <p uiText uiFont="footnote" uiForegroundStyle="secondary">
+            {{ invite.caption }}
+          </p>
+        </figcaption>
+      </figure>
+      }
+      <figure class="referral__figure">
+        <ng-container
+          [ngTemplateOutlet]="sheetScreen"
+          [ngTemplateOutletContext]="{ $implicit: how }"
+        />
+        <figcaption class="referral__caption" data-sc-prose>
+          <p uiText uiFont="footnote" uiForegroundStyle="secondary">
+            «Как става», with a surprise at the end
+          </p>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="referral__plate" aria-labelledby="referral-plate-way">
+    <header class="referral__lead">
+      <h2 id="referral-plate-way" uiText uiFont="title2">On the way</h2>
+      <p uiText uiFont="body" uiForegroundStyle="secondary">
+        The invitation stays, and the friends who accepted stand under it, as
+        the upcoming visits stand under the next one. The ring is how far each
+        one is, the line under the name is what is left, and a tap opens the
+        steps. When the reward is not known yet, a whole ring turns the face
+        into the gift.
+      </p>
+    </header>
+    <div class="referral__stage" data-sc-sample>
+      @for (state of homes; track state.id) {
+      <figure class="referral__figure">
+        <div
+          class="referral__screen"
+          [attr.data-testid]="'composition-referral-home-' + state.id"
+        >
+          <ng-container
+            [ngTemplateOutlet]="home"
+            [ngTemplateOutletContext]="{ $implicit: friendsCard, with: state }"
+          />
+        </div>
+        <figcaption class="referral__caption" data-sc-prose>
+          <p uiText uiFont="footnote" uiForegroundStyle="secondary">
+            {{ state.caption }}
+          </p>
+          @if (state.id === 'gift' && won()) {
+          <button
+            type="button"
+            uiButton
+            uiButtonStyle="bordered"
+            uiTint="neutral"
+            uiControlSize="small"
+            data-testid="composition-referral-seal"
+            (click)="sealAgain()"
+          >
+            Wrap another prize
+          </button>
+          }
+        </figcaption>
+      </figure>
+      }
+    </div>
+  </section>
+
+  <section class="referral__plate" aria-labelledby="referral-plate-left">
+    <header class="referral__lead">
+      <h2 id="referral-plate-left" uiText uiFont="title2">What is left</h2>
+      <p uiText uiFont="body" uiForegroundStyle="secondary">
+        One sheet at the three states a friend can be in. «Напомни» is there
+        only while a reminder helps: once the visit is booked, it is waiting.
+        The day and time of the friend's visit are never shown.
+      </p>
+    </header>
+    <div class="referral__stage" data-sc-sample>
+      @for (sheet of friendSheets; track sheet.id) {
+      <figure class="referral__figure">
+        <ng-container
+          [ngTemplateOutlet]="sheetScreen"
+          [ngTemplateOutletContext]="{ $implicit: sheet }"
+        />
+      </figure>
+      }
+    </div>
+  </section>
+
+  <section class="referral__plate" aria-labelledby="referral-plate-gift">
+    <header class="referral__lead">
+      <h2 id="referral-plate-gift" uiText uiFont="title2">The gift</h2>
+      <p uiText uiFont="body" uiForegroundStyle="secondary">
+        Closed, then each prize it can turn out to be. One tap opens it: no
+        scratching, no wheel. Tap Elena on the third Home above to open one for
+        real, with the confetti.
+      </p>
+    </header>
+    <div class="referral__stage" data-sc-sample>
+      @for (sheet of giftSheets; track sheet.id) {
+      <figure class="referral__figure">
+        <ng-container
+          [ngTemplateOutlet]="sheetScreen"
+          [ngTemplateOutletContext]="{ $implicit: sheet }"
+        />
+      </figure>
+      }
+    </div>
+  </section>
+
+  <section class="referral__plate" aria-labelledby="referral-plate-setting">
+    <header class="referral__lead">
+      <h2 id="referral-plate-setting" uiText uiFont="title2">
+        The shop's setting
+      </h2>
+      <p uiText uiFont="body" uiForegroundStyle="secondary">
+        Where the owner chooses, live. The card in the middle is the client's
+        own card, so the choice is seen and not described. The way it is told
+        can hold always or for a period, with the exact reward outside it.
+      </p>
+    </header>
+    <div class="referral__stage" data-sc-sample>
+      <figure class="referral__figure">
+        <div
+          class="referral__screen"
+          data-testid="composition-referral-setting"
+          uiHeaderProminence="standard"
+        >
+          <ui-sheet-header [uiCollapsed]="false">
+            <span uiLeading uiButton aria-hidden="true">
+              <ui-label uiIcon="nav.back">Назад</ui-label>
+            </span>
+            <div uiTitle aria-hidden="true">Покани приятел</div>
+          </ui-sheet-header>
+          <div class="referral__body">
+            <ui-sheet-headline>
+              <h3 uiSheetLargeTitle uiText uiFont="largeTitle">
+                Покани приятел
+              </h3>
+            </ui-sheet-headline>
+
+            <ul uiListGroup>
+              <li uiListRow uiSize="regular">
+                <span>Клиентите канят приятели</span>
+                <button
+                  uiSwitch
+                  uiTrailing
+                  aria-label="Клиентите канят приятели"
+                  data-testid="composition-referral-setting-on"
+                  [uiOn]="invitesOn()"
+                  (uiOnChange)="invitesOn.set($event)"
+                ></button>
+              </li>
+            </ul>
+
+            @if (invitesOn()) {
+            <section class="referral__module">
+              <ui-section-header>
+                <h4 uiTitle>Награда за поканилия</h4>
+              </ui-section-header>
+              <ui-choice-tiles
+                uiLabel="Награда за поканилия"
+                [uiTiles]="modeTiles"
+                [uiSelectedId]="mode()"
+                [uiColumns]="3"
+                (uiPicked)="pickMode($event)"
+              />
+            </section>
+
+            <section class="referral__module">
+              <ui-section-header>
+                <h4 uiTitle>Клиентът вижда</h4>
+              </ui-section-header>
+              <div inert data-testid="composition-referral-setting-preview">
+                <ng-container
+                  [ngTemplateOutlet]="inviteCard"
+                  [ngTemplateOutletContext]="{ $implicit: mode() }"
+                />
+              </div>
+            </section>
+
+            @if (!drawn()) {
+            <ul uiListGroup>
+              <li>
+                <button
+                  type="button"
+                  uiListRow
+                  uiSize="regular"
+                  [uiInteractive]="true"
+                >
+                  За всеки приятел
+                  <span uiTrailing class="referral__value">
+                    <span>30 точки</span>
+                    <ui-icon uiName="nav.disclosure" />
+                  </span>
+                </button>
+              </li>
+            </ul>
+            } @if (drawn()) {
+            <section
+              class="referral__module"
+              data-testid="composition-referral-setting-prizes"
+            >
+              <ui-section-header>
+                <h4 uiTitle>Какво може да се падне</h4>
+              </ui-section-header>
+              <ul uiListGroup>
+                @for (prize of prizes; track prize.id) {
+                <li uiListRow uiSize="regular" uiLabelWraps>
+                  <ui-icon uiLeading [uiName]="prize.glyph" />
+                  <span>{{ prize.title }}</span>
+                  <ui-choice-menu
+                    uiTrailing
+                    [uiLabel]="prize.title"
+                    [uiTestId]="'composition-referral-chance-' + prize.id"
+                    [uiOptions]="chanceOptions"
+                    [uiSelectedId]="chanceOf(prize)"
+                    [uiPresented]="openMenu() === prize.id"
+                    (uiPresentedChange)="openMenu.set($event ? prize.id : null)"
+                    (uiPicked)="pickChance(prize, $event)"
+                  />
+                </li>
+                }
+                <li>
+                  <button
+                    type="button"
+                    uiListRow
+                    uiSize="regular"
+                    [uiInteractive]="true"
+                  >
+                    <ui-icon uiLeading uiName="action.add" />
+                    Добави награда
+                  </button>
+                </li>
+              </ul>
+              @if (mode() === RewardMode.UpTo) {
+              <p uiSectionFooter>«До 20 €» е най-голямата награда тук.</p>
+              }
+            </section>
+
+            <section class="referral__module">
+              <ul uiListGroup>
+                <li uiListRow uiSize="regular">
+                  <span>Кога</span>
+                  <ui-choice-menu
+                    uiTrailing
+                    uiLabel="Кога"
+                    uiTestId="composition-referral-when"
+                    [uiOptions]="whenOptions"
+                    [uiSelectedId]="when()"
+                    [uiPresented]="openMenu() === 'when'"
+                    (uiPresentedChange)="openMenu.set($event ? 'when' : null)"
+                    (uiPicked)="when.set($event)"
+                  />
+                </li>
+                @if (when() === 'period') {
+                <ui-date-row
+                  uiTestId="composition-referral-from"
+                  [uiLabel]="samples.say('От', 'From')"
+                  [uiSelected]="from()"
+                  [uiToday]="today"
+                  [uiLocale]="samples.locale()"
+                  uiPreviousLabel="Предишен месец"
+                  uiNextLabel="Следващ месец"
+                  (uiPicked)="from.set($event)"
+                />
+                <ui-date-row
+                  uiTestId="composition-referral-until"
+                  [uiLabel]="samples.say('До', 'To')"
+                  [uiSelected]="until()"
+                  [uiToday]="today"
+                  [uiLocale]="samples.locale()"
+                  uiPreviousLabel="Предишен месец"
+                  uiNextLabel="Следващ месец"
+                  (uiPicked)="until.set($event)"
+                />
+                <li>
+                  <button
+                    type="button"
+                    uiListRow
+                    uiSize="regular"
+                    uiTrailingDrops
+                    [uiInteractive]="true"
+                  >
+                    През останалото време
+                    <span uiTrailing class="referral__value">
+                      <span>30 точки</span>
+                      <ui-icon uiName="nav.disclosure" />
+                    </span>
+                  </button>
+                </li>
+                }
+              </ul>
+            </section>
+            }
+            <p uiSectionFooter>
+              Споделените покани пазят наградата, с която са пратени.
+            </p>
+            }
+          </div>
+          <div class="referral__dock">
+            <button type="button" uiButton uiControlSize="large">Запази</button>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <!-- THE SHEET, LIVE. -->
+  <div data-sc-sample>
+    <ui-modal-sheet
+      sheetId="composition-referral-live"
+      labelledBy="composition-referral-live-title"
+      closeLabel="Затвори"
+      uiPresentationSizing="automatic"
+      [fitted]="true"
+      [open]="sheetOpen()"
+      [closing]="sheetClosing()"
+      (dismissed)="requestClose()"
+      (closeFinished)="finishClose()"
+    >
+      <span sheet-title>{{ presented().title }}</span>
+      <div
+        aria-live="polite"
+        [class.referral__docked]="presented().action !== null"
+      >
+        <ng-container
+          [ngTemplateOutlet]="
+            presented().sheetFace === SheetFace.Steps ? stepsBody : giftBody
+          "
+          [ngTemplateOutletContext]="{
+            $implicit: presented(),
+            titleId: 'composition-referral-live-title',
+            live: true
+          }"
+        />
+      </div>
+      @if (presented().action; as action) {
+      <ui-sheet-action-bar sheet-overlay [uiVisible]="true">
+        <button
+          type="button"
+          uiButton
+          uiPrimaryAction
+          data-testid="composition-referral-action"
+          (click)="act()"
+        >
+          {{ action }}
+        </button>
+      </ui-sheet-action-bar>
+      }
+    </ui-modal-sheet>
+  </div>
+</sc-page>

@@ -487,6 +487,16 @@ describe('appRoutes — /terms, /privacy and an address no route answers', () =>
     }
   }, 30_000);
 
+  test('an invite link is public: a visitor reads the offer before they have a profile', async () => {
+    for (const principal of [
+      principalFixture.anonymous(),
+      principalFixture.onboarding(),
+      principalFixture.client(),
+    ]) {
+      expect(await landingOf(principal, '/invite/inv-1')).toBe('/invite/inv-1');
+    }
+  }, 30_000);
+
   test('an unknown address keeps its URL and draws the not-found page', async () => {
     expect(await landingOf(principalFixture.anonymous(), '/no-such-page')).toBe(
       '/no-such-page',

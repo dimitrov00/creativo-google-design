@@ -23,8 +23,9 @@ import type { TimeError } from './time.error';
 
 /**
  * The engagement context's error codes — coupons, grants, gift vouchers,
- * points, invitations, the loyalty catalogue, the rhythm's rule and the
- * programs pages (blueprint §2.3). The legacy
+ * invitations, the loyalty catalogue, the rhythm's rule and the programs
+ * pages (blueprint §2.3); an amount of points has its own two
+ * (`points.error.ts`). The legacy
  * `DomainError` subclasses of the engagement and notifications domain
  * libraries (deleted in Phase 4b), and the programs classes (deleted by
  * flip 4), collapsed into ONE dictionary of flat `{ errorCode, … }` structs
@@ -124,21 +125,22 @@ export const EngagementErrorCode = {
   GiftVoucherOverRestore: 'ENGAGEMENT_GIFT_VOUCHER_OVER_RESTORE',
   GiftVoucherCurrencyMismatch: 'ENGAGEMENT_GIFT_VOUCHER_CURRENCY_MISMATCH',
 
-  // ── Points ────────────────────────────────────────────────────────────
-  PointsInvalid: 'ENGAGEMENT_POINTS_INVALID',
-  /** A deduction larger than the balance — refused, never clamped. */
-  PointsInsufficient: 'ENGAGEMENT_POINTS_INSUFFICIENT',
-
   // ── Invitations ───────────────────────────────────────────────────────
   InvitationRedemptionCountInvalid:
     'ENGAGEMENT_INVITATION_INVALID_REDEMPTION_COUNT',
   InvitationSelfRedemption: 'ENGAGEMENT_INVITATION_SELF_REDEMPTION',
   /** `redeemInvitation`: no `invitations/{id}` (Phase 4a, F3-2). */
   InvitationNotFound: 'ENGAGEMENT_INVITATION_NOT_FOUND',
-  /** `redeemInvitation`: the caller's redemption exists — existence alone prevents a second one. */
+  /** `redeemInvitation`: the caller has a referral already, whoever invited them. */
   InvitationAlreadyRedeemed: 'ENGAGEMENT_INVITATION_ALREADY_REDEEMED',
-  /** `redeemInvitation` called without a signed-in session. */
+  /** `createInvitation` or `redeemInvitation` called without a signed-in session. */
   InvitationUnauthenticated: 'ENGAGEMENT_INVITATION_UNAUTHENTICATED',
+  /** Referrals are off here, or the points that would reward one are. */
+  InvitationSwitchedOff: 'ENGAGEMENT_INVITATION_SWITCHED_OFF',
+  /** The caller's account has not finished registering. */
+  InvitationRegistrationRequired: 'ENGAGEMENT_INVITATION_REGISTRATION_REQUIRED',
+  /** `redeemInvitation`: the caller has already been to the shop. */
+  InvitationNotNewClient: 'ENGAGEMENT_INVITATION_NOT_NEW_CLIENT',
 
   // ── The loyalty catalogue ─────────────────────────────────────────────
   LoyaltyCatalogDanglingCategory:
@@ -248,13 +250,14 @@ export type EngagementError =
   | EngagementError.GiftVoucherInsufficientBalance
   | EngagementError.GiftVoucherOverRestore
   | EngagementError.GiftVoucherCurrencyMismatch
-  | EngagementError.PointsInvalid
-  | EngagementError.PointsInsufficient
   | EngagementError.InvitationRedemptionCountInvalid
   | EngagementError.InvitationSelfRedemption
   | EngagementError.InvitationNotFound
   | EngagementError.InvitationAlreadyRedeemed
   | EngagementError.InvitationUnauthenticated
+  | EngagementError.InvitationSwitchedOff
+  | EngagementError.InvitationRegistrationRequired
+  | EngagementError.InvitationNotNewClient
   | EngagementError.LoyaltyCatalogDanglingCategory
   | EngagementError.LoyaltyCatalogDanglingSeason
   | EngagementError.LoyaltyCatalogDuplicateId
@@ -427,21 +430,6 @@ export const EngagementError = {
     };
   },
 
-  // ── Points ────────────────────────────────────────────────────────────
-  pointsInvalid(attempted: number): EngagementError.PointsInvalid {
-    return { errorCode: EngagementErrorCode.PointsInvalid, attempted };
-  },
-  pointsInsufficient(
-    requested: number,
-    balance: number,
-  ): EngagementError.PointsInsufficient {
-    return {
-      errorCode: EngagementErrorCode.PointsInsufficient,
-      requested,
-      balance,
-    };
-  },
-
   // ── Invitations ───────────────────────────────────────────────────────
   invitationRedemptionCountInvalid(
     attempted: number,
@@ -469,6 +457,15 @@ export const EngagementError = {
   },
   invitationUnauthenticated(): EngagementError.InvitationUnauthenticated {
     return { errorCode: EngagementErrorCode.InvitationUnauthenticated };
+  },
+  invitationSwitchedOff(): EngagementError.InvitationSwitchedOff {
+    return { errorCode: EngagementErrorCode.InvitationSwitchedOff };
+  },
+  invitationRegistrationRequired(): EngagementError.InvitationRegistrationRequired {
+    return { errorCode: EngagementErrorCode.InvitationRegistrationRequired };
+  },
+  invitationNotNewClient(): EngagementError.InvitationNotNewClient {
+    return { errorCode: EngagementErrorCode.InvitationNotNewClient };
   },
 
   // ── The loyalty catalogue ─────────────────────────────────────────────
@@ -694,7 +691,7 @@ export const EngagementError = {
     return { errorCode: EngagementErrorCode.ProgramImagesFull };
   },
 
-  /** Narrows an error to one code — `EngagementError.is(e, EngagementErrorCode.PointsInsufficient)`. */
+  /** Narrows an error to one code — `EngagementError.is(e, EngagementErrorCode.CouponGrantNotActive)`. */
   is<C extends EngagementErrorCode>(
     error: EngagementError,
     errorCode: C,
@@ -761,17 +758,6 @@ export namespace EngagementError {
     readonly errorCode: typeof EngagementErrorCode.GiftVoucherCurrencyMismatch;
     readonly expected: Currency;
     readonly found: Currency;
-  };
-
-  export type PointsInvalid = {
-    readonly errorCode: typeof EngagementErrorCode.PointsInvalid;
-    readonly attempted: number;
-  };
-  export type PointsInsufficient = {
-    readonly errorCode: typeof EngagementErrorCode.PointsInsufficient;
-    readonly requested: number;
-    /** The most that may be taken («може да се отнемат до 280 т.»). */
-    readonly balance: number;
   };
 
   export type InvitationRedemptionCountInvalid = {
@@ -974,5 +960,14 @@ export namespace EngagementError {
   };
   export type InvitationUnauthenticated = Bare<
     typeof EngagementErrorCode.InvitationUnauthenticated
+  >;
+  export type InvitationSwitchedOff = Bare<
+    typeof EngagementErrorCode.InvitationSwitchedOff
+  >;
+  export type InvitationRegistrationRequired = Bare<
+    typeof EngagementErrorCode.InvitationRegistrationRequired
+  >;
+  export type InvitationNotNewClient = Bare<
+    typeof EngagementErrorCode.InvitationNotNewClient
   >;
 }

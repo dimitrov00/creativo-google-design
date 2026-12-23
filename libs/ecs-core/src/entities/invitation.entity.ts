@@ -1,20 +1,25 @@
-import type { RedemptionCount } from '@core/components';
+import type { RedemptionCount, ReferralReward } from '@core/components';
 import type { InvitationId, UserId, UtcEpochMs } from '@core/primitives';
 
 /**
- * `invitations/{id}` — an invitation a user issued; the id IS the shareable
- * code, so anyone with the link can try to redeem it. No `code` and no
- * `status` are stored. `inviterUserId` stays a `UserId` for good — referral
- * is an account act (D29). No reader or writer exists today (the referral
- * surface is off); `redemptionCount` will be server-written, together with
- * the `redemptions/{refereeUserId}` document, in ONE commit by Phase 4's
- * `redeemInvitation` pipeline (ReferralSystem refuses self-redemption).
+ * Who invites, and how many accepted. `inviterUserId` stays a `UserId` for
+ * good — referral is an account act (D29). `redemptionCount` moves only in
+ * the commit that writes the `Referral` it counts.
  */
-export type Invitation = {
+export type InvitationMeta = {
   readonly id: InvitationId;
   readonly inviterUserId: UserId;
-  /** Trimmed, never blank. */
-  readonly inviterName: string;
+  /** The first name, trimmed; `null` when the profile holds none. */
+  readonly inviterName: string | null;
   readonly redemptionCount: RedemptionCount;
   readonly createdAtUtcMs: UtcEpochMs;
 };
+
+/**
+ * `invitations/{id}` — an invitation a user issued; the id IS the shareable
+ * code (`InvitationId.forInviter`), so anyone with the link can accept it.
+ * No `code` and no `status` are stored. It carries the reward promised on
+ * the day it was made. Written by `createInvitation` and
+ * `redeemInvitation`; read by no client.
+ */
+export type Invitation = InvitationMeta & ReferralReward;

@@ -598,6 +598,13 @@ export const CATALOG: readonly CatalogGroup[] = [
         elements: [],
         summary: 'The admin’s team list, a barber’s card and its states.',
       },
+      {
+        name: 'Refer a friend',
+        icon: 'docs.page.referral',
+        path: '/compositions/referral',
+        elements: [],
+        summary: 'The invite card, the friends on their way and their steps.',
+      },
     ],
   },
   {

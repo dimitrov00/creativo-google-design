@@ -378,6 +378,12 @@ const analyticsPorts = once(() => ({
   ...paramFlagsPorts(),
 }));
 
+/** Refer a friend's ports (`createInvitation`, `redeemInvitation`, `trackReferrals`): its two flags are read at the act. */
+const referralPorts = once(() => ({
+  ...serverPorts(),
+  ...paramFlagsPorts(),
+}));
+
 /**
  * The notices' ports (`noticeAppointmentWrite`, `sweepReminders`): server
  * ports and one operation's audit rows, which name who made a write.
@@ -428,6 +434,7 @@ export const root = {
   erasure: erasurePorts,
   roles: rolesPorts,
   analytics: analyticsPorts,
+  referral: referralPorts,
   notices: noticePorts,
   delivery: deliveryPorts,
   photo: photoPorts,

@@ -3856,91 +3856,113 @@ describe('firestore.rules', () => {
     );
   });
 
-  describe('invitations — a code is looked up, only the callable redeems (4A-3 (5))', () => {
+  describe('refer a friend — the server writes all of it, the inviter reads their own copy', () => {
     const INVITATION = 'invitations/inv-1';
-    const invitationBody = { inviterUserId: 'client-1', redemptionCount: 0 };
+    const REFERRAL = 'referrals/cus-friend';
+    const COPY = 'users/client-1/invitedFriends/inv-1_000001';
+    const invitationBody = {
+      inviterUserId: 'client-1',
+      inviterName: 'Мария',
+      redemptionCount: 1,
+      inviterRewardPoints: 30,
+      friendRewardPoints: 20,
+    };
+    const copyBody = {
+      friendFirstName: 'Георги',
+      friendJoinedAtUtcMs: SEPT_FIRST,
+      referralStep: 'JOINED',
+      inviterRewardPoints: 30,
+      friendRewardPoints: 20,
+    };
 
     beforeEach(async () => {
       await seed(INVITATION, invitationBody);
-      await seed(`${INVITATION}/redemptions/client-3`, {
-        redeemedAtUtcMs: SEPT_FIRST,
+      await seed(REFERRAL, {
+        inviterUserId: 'client-1',
+        invitedFriendId: 'inv-1_000001',
+        referralStep: 'JOINED',
       });
+      await seed(COPY, copyBody);
     });
 
-    it('lets a signed-in client get an invitation, and the staff list them — the reads are unchanged', async () => {
-      await assertSucceeds(
-        getDoc(doc(signedIn('client-2', 'client').firestore(), INVITATION)),
-      );
-      await assertSucceeds(
-        getDocs(
-          collection(signedIn('staff-1', 'barber').firestore(), 'invitations'),
-        ),
-      );
-    });
-
-    it('refuses a client listing every invitation', async () => {
+    it('an invitation is the staff’s to read; no client gets or lists one, the inviter included', async () => {
+      const staff = signedIn('staff-1', 'barber').firestore();
+      await assertSucceeds(getDoc(doc(staff, INVITATION)));
+      await assertSucceeds(getDocs(collection(staff, 'invitations')));
+      for (const uid of ['client-1', 'client-2']) {
+        const client = signedIn(uid, 'client').firestore();
+        await assertFails(getDoc(doc(client, INVITATION)));
+        await assertFails(getDocs(collection(client, 'invitations')));
+      }
       await assertFails(
-        getDocs(
-          collection(signedIn('client-2', 'client').firestore(), 'invitations'),
-        ),
+        getDoc(doc(testEnv.unauthenticatedContext().firestore(), INVITATION)),
       );
     });
 
-    it('refuses a signed-in create of one’s own invitation, and the redemption’s +1', async () => {
+    it('no client makes an invitation, raises its reward or counts it', async () => {
       const inviter = signedIn('client-1', 'client').firestore();
       await assertFails(
         setDoc(doc(inviter, 'invitations', 'inv-2'), {
-          inviterUserId: 'client-1',
-          redemptionCount: 0,
+          ...invitationBody,
+          inviterRewardPoints: 5000,
         }),
       );
+      for (const change of [
+        { redemptionCount: 2 },
+        { inviterRewardPoints: 5000 },
+      ]) {
+        await assertFails(updateDoc(doc(inviter, INVITATION), change));
+      }
+    });
+
+    it('a referral is nobody’s to read or write — the inviter, the friend and the staff alike', async () => {
+      for (const context of [
+        signedIn('client-1', 'client'),
+        signedIn('client-2', 'client'),
+        signedIn('staff-1', 'barber'),
+      ]) {
+        const db = context.firestore();
+        await assertFails(getDoc(doc(db, REFERRAL)));
+        await assertFails(getDocs(collection(db, 'referrals')));
+        await assertFails(
+          updateDoc(doc(db, REFERRAL), { referralStep: 'COMPLETED' }),
+        );
+      }
+    });
+
+    it('the inviter reads and lists their invited friends; nobody else does, the staff included', async () => {
+      const own = signedIn('client-1', 'client').firestore();
+      await assertSucceeds(getDoc(doc(own, COPY)));
+      await assertSucceeds(
+        getDocs(collection(own, 'users/client-1/invitedFriends')),
+      );
+      for (const context of [
+        signedIn('client-2', 'client'),
+        signedIn('staff-1', 'barber'),
+      ]) {
+        const db = context.firestore();
+        await assertFails(getDoc(doc(db, COPY)));
+        await assertFails(
+          getDocs(collection(db, 'users/client-1/invitedFriends')),
+        );
+      }
+    });
+
+    it('the inviter moves no friend along, adds none and removes none', async () => {
+      const own = signedIn('client-1', 'client').firestore();
       await assertFails(
-        updateDoc(doc(signedIn('client-2', 'client').firestore(), INVITATION), {
-          redemptionCount: 1,
+        updateDoc(doc(own, COPY), {
+          referralStep: 'COMPLETED',
+          referralRewardOutcome: 'PAID',
         }),
       );
-    });
-
-    it('lets a signed-in client get a redemption, and the staff list them — the reads are unchanged', async () => {
-      await assertSucceeds(
-        getDoc(
-          doc(
-            signedIn('client-2', 'client').firestore(),
-            `${INVITATION}/redemptions/client-3`,
-          ),
-        ),
-      );
-      await assertSucceeds(
-        getDocs(
-          collection(
-            signedIn('staff-1', 'barber').firestore(),
-            `${INVITATION}/redemptions`,
-          ),
-        ),
-      );
-    });
-
-    it('refuses a client listing the redemptions — the referral graph', async () => {
-      await assertFails(
-        getDocs(
-          collection(
-            signedIn('client-2', 'client').firestore(),
-            `${INVITATION}/redemptions`,
-          ),
-        ),
-      );
-    });
-
-    it('refuses the referee’s own redemption create — the callable records it', async () => {
       await assertFails(
         setDoc(
-          doc(
-            signedIn('client-2', 'client').firestore(),
-            `${INVITATION}/redemptions/client-2`,
-          ),
-          { redeemedAtUtcMs: SEPT_FIRST },
+          doc(own, 'users/client-1/invitedFriends/inv-1_000002'),
+          copyBody,
         ),
       );
+      await assertFails(deleteDoc(doc(own, COPY)));
     });
   });
 

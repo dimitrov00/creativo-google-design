@@ -249,6 +249,8 @@ async function readFootprint(
     pushDevices,
     waitlistRequests,
     invitations,
+    invitedFriends,
+    referral,
   ] = await Promise.all([
     soleSubjectVisitIds.length === 0
       ? none<never>()
@@ -278,6 +280,10 @@ async function readFootprint(
     userId === null
       ? none<never>()
       : ports.listAccountInvitations(userId, LIST_LIMIT),
+    userId === null
+      ? none<never>()
+      : ports.listAccountInvitedFriends(userId, LIST_LIMIT),
+    ports.loadClientReferral(customerId),
   ]);
   if (!notes.ok) return notes;
   if (!photosOfClient.ok) return photosOfClient;
@@ -295,6 +301,8 @@ async function readFootprint(
   if (!pushDevices.ok) return pushDevices;
   if (!waitlistRequests.ok) return waitlistRequests;
   if (!invitations.ok) return invitations;
+  if (!invitedFriends.ok) return invitedFriends;
+  if (!referral.ok) return referral;
 
   const base: ClientFootprint = {
     record,
@@ -315,6 +323,8 @@ async function readFootprint(
     pushDevices: pushDevices.value,
     waitlistRequests: waitlistRequests.value,
     invitations: invitations.value,
+    invitedFriends: invitedFriends.value,
+    referral: referral.value,
     auditRows: [],
   };
   const auditRows = await readAuditRows(ports, base, ownRowId);

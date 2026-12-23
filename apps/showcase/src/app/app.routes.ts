@@ -625,6 +625,13 @@ export const appRoutes: Route[] = [
       ),
   },
   {
+    path: 'compositions/referral',
+    loadComponent: () =>
+      import('./pages/compositions/referral/referral.page').then(
+        (m) => m.ReferralCompositionPage,
+      ),
+  },
+  {
     path: 'screens',
     loadComponent: () =>
       import('./pages/screens/screens-index.page').then(

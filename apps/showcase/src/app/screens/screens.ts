@@ -204,6 +204,16 @@ export const SCREENS: readonly Screen[] = [
     data: STILL,
   },
   {
+    slug: 'invite',
+    route: 'invite/:invitationId',
+    url: '/invite/inv-sample',
+    name: 'Invitation',
+    area: ScreenArea.Public,
+    summary: 'What a friend’s invitation link opens: the reward and the steps.',
+    personas: [Persona.Visitor, Persona.Client],
+    data: STILL,
+  },
+  {
     slug: 'sign-in',
     route: 'auth',
     url: '/auth',

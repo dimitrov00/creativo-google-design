@@ -5,18 +5,20 @@ import type {
   VoucherCode,
 } from '@core/components';
 import type {
-  Result,
   CouponGrantId,
   CouponId,
   CustomerId,
+  Result,
   StreakDefinitionId,
+  UserId,
 } from '@core/primitives';
 import type { RepositoryError, StreakPublishError } from '@core/errors';
 import type {
   BadgeProgress,
-  CouponGrant,
   Coupon,
+  CouponGrant,
   GiftVoucher,
+  InvitedFriend,
   JournalEntry,
   LoyaltyAccount,
   LoyaltyCatalogParts,
@@ -214,6 +216,16 @@ export type WithdrawStreakRule = (
   call: StreakPublishCall.Withdraw,
 ) => Promise<Result<void, StreakPublishError | RepositoryError>>;
 
+/**
+ * The friends an account invited (`users/{uid}/invitedFriends`), live: the
+ * latest twenty to accept, newest first (`orderBy friendJoinedAtUtcMs desc
+ * limit 20`, single-field). The order they are READ in is
+ * `ReferralSystem.inReadingOrder`'s.
+ */
+export type ObserveInvitedFriends = (
+  userId: UserId,
+) => Observable<Result<readonly InvitedFriend[], RepositoryError>>;
+
 // ── Focused bundles (Law 9 — composed with `&`, never sliced) ─────────────
 
 /** A coupon by its typed code — the visit edit's discount check (server and web). */
@@ -289,9 +301,15 @@ export type StreakPublishGatewayPorts = {
   readonly withdrawStreakRule: WithdrawStreakRule;
 };
 
+/** The friends the signed-in account invited — the web's `INVITED_FRIENDS_PORTS`. */
+export type InvitedFriendsReadPorts = {
+  readonly observeInvitedFriends: ObserveInvitedFriends;
+};
+
 /** The engagement context's whole port suite — an intersection of its bundles. */
 export type EngagementPorts = CouponVoucherPorts &
   LoyaltyReadPorts &
   ClientJournalPorts &
   StreakDefinitionPorts &
-  StreakPublishGatewayPorts;
+  StreakPublishGatewayPorts &
+  InvitedFriendsReadPorts;

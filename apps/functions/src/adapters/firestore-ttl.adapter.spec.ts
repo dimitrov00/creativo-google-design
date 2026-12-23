@@ -83,6 +83,20 @@ describe('purgeAtFor — the one purgeAt stamp (F1-7)', () => {
     ).toBe(utcMidnight('2026-09-14') + 400 * DAY);
   });
 
+  it('invitedFriends: friendJoinedAtUtcMs + 180 days, under the inviter', () => {
+    const friendJoinedAtUtcMs = Date.UTC(2026, 9, 7, 9, 5);
+    expect(
+      millisOf(
+        purgeAtFor(['users', 'u1', 'invitedFriends', 'inv_000001'], {
+          friendJoinedAtUtcMs,
+        }),
+      ),
+    ).toBe(friendJoinedAtUtcMs + 180 * DAY);
+    expect(
+      purgeAtFor(['users', 'u1', 'invitedFriends', 'inv_000001'], {}),
+    ).toBeNull();
+  });
+
   it('otps: expiresAtUtcMs + 24 hours (the pre-flip OTP repository’s formula, F2-11)', () => {
     const expiresAtUtcMs = Date.UTC(2026, 9, 7, 9, 5);
     expect(

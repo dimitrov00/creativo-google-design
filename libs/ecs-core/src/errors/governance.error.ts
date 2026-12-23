@@ -598,5 +598,5 @@ export type SetRolesError = GovernanceError | RepositoryError;
 /** What `endImpersonation` answers with: a governance refusal or the store's failure. */
 export type EndImpersonationError = GovernanceError | RepositoryError;
 
-/** What `redeemInvitation` answers with: the referral's refusal (`EngagementError`) or the store's failure. */
-export type RedeemInvitationError = EngagementError | RepositoryError;
+/** What `createInvitation` and `redeemInvitation` answer with: the referral's refusal (`EngagementError`) or the store's failure. */
+export type InvitationCallError = EngagementError | RepositoryError;

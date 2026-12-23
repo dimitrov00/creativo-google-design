@@ -10,14 +10,17 @@ import type {
   ImpersonationSession,
   InboxNotification,
   Invitation,
+  InvitedFriend,
   JournalEntry,
   Otp,
   PushDevice,
+  Referral,
   WaitlistRequest,
 } from '@core/entities';
 import type {
   AppointmentId,
   CustomerId,
+  InvitedFriendId,
   Result,
   UserId,
 } from '@core/primitives';
@@ -169,6 +172,28 @@ export type ListAccountInvitations = (
 ) => Promise<Result<readonly Invitation[], RepositoryError>>;
 
 /**
+ * The friends the account invited, as its owner reads them —
+ * `users/{userId}/invitedFriends` listed, at most `limit`: each holds
+ * another person's first name, so the erasure removes them and the export
+ * leaves the name out.
+ */
+export type ListAccountInvitedFriends = (
+  userId: UserId,
+  limit: number,
+) => Promise<Result<readonly InvitedFriend[], RepositoryError>>;
+
+/** The referral that brought the record in — `referrals/{customerId}`; `null` when nobody invited them. */
+export type LoadClientReferral = (
+  customerId: CustomerId,
+) => Promise<Result<Referral | null, RepositoryError>>;
+
+/** One invited friend as their inviter reads them — `users/{inviterUserId}/invitedFriends/{id}`; `null` once purged. */
+export type LoadInvitedFriend = (
+  inviterUserId: UserId,
+  invitedFriendId: InvitedFriendId,
+) => Promise<Result<InvitedFriend | null, RepositoryError>>;
+
+/**
  * The impersonation sessions that targeted the account —
  * `impersonationSessions where targetUserId ==`, at most `limit` (the
  * erasure pseudonymises their admin-typed `reason`, P3-RU-24).
@@ -289,6 +314,9 @@ export type FootprintRecordPorts = {
   readonly listAccountPushDevices: ListAccountPushDevices;
   readonly listAccountWaitlist: ListAccountWaitlist;
   readonly listAccountInvitations: ListAccountInvitations;
+  readonly listAccountInvitedFriends: ListAccountInvitedFriends;
+  readonly loadClientReferral: LoadClientReferral;
+  readonly loadInvitedFriend: LoadInvitedFriend;
   readonly listAccountSessions: ListAccountSessions;
   readonly listOtpsByDestination: ListOtpsByDestination;
 };

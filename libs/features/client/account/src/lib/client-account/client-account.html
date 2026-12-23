@@ -180,6 +180,12 @@
       />
       } }
 
+      <!-- REFER A FRIEND — the invitation and the friends on the way, only
+           where the shop offers it; fetched on demand. -->
+      @if (referralsOffered) { @defer (on immediate) {
+      <lib-client-referral />
+      } }
+
       <!-- FINISH YOUR PROFILE — the page's last row (owner, 2026-12-22),
            the same one the Profile tab shows. A finished profile shows
            nothing. -->

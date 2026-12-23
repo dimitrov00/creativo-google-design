@@ -43,8 +43,8 @@ describe('the journal vocabularies', () => {
     ]);
     // i18n message keys: an external contract, unchanged (flatten-spec §0.4).
     const labelCodes = Object.values(LabelCode);
-    expect(labelCodes).toHaveLength(26);
-    expect(new Set(labelCodes).size).toBe(26);
+    expect(labelCodes).toHaveLength(28);
+    expect(new Set(labelCodes).size).toBe(28);
     expect(labelCodes[0]).toBe('points.opening');
     expect(labelCodes.at(-1)).toBe('choice.upcomingBooking');
   });

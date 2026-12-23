@@ -172,6 +172,13 @@
     "ENGAGEMENT_PROGRAM_IMAGES_FULL": "Описанието вече има твърде много снимки. Запази го и опитай пак по-късно.",
     "ENGAGEMENT_REPOSITORY_FAILURE": "Нещо се обърка от наша страна. Опитай пак.",
     "ENGAGEMENT_SHOP_EVENT_LOCATION_UNKNOWN": "Този салон вече не съществува. Избери друг.",
+    "ENGAGEMENT_INVITATION_SELF_REDEMPTION": "Това е твоята покана. Сподели я с приятел.",
+    "ENGAGEMENT_INVITATION_NOT_FOUND": "Тази покана не съществува или вече не важи.",
+    "ENGAGEMENT_INVITATION_ALREADY_REDEEMED": "Вече имаш приета покана.",
+    "ENGAGEMENT_INVITATION_UNAUTHENTICATED": "Влез в профила си и опитай пак.",
+    "ENGAGEMENT_INVITATION_SWITCHED_OFF": "Поканите не са активни в момента.",
+    "ENGAGEMENT_INVITATION_REGISTRATION_REQUIRED": "Завърши регистрацията си и опитай пак.",
+    "ENGAGEMENT_INVITATION_NOT_NEW_CLIENT": "Поканата е за първо посещение, а твоето вече мина.",
     "LOYALTY_STREAK_PUBLISH_STALE": "Правилото беше променено от друг. Виж новото.",
     "LOYALTY_STREAK_PUBLISH_TOO_EARLY": "Най-ранният възможен ден е {{date}}.",
     "LOYALTY_STREAK_PUBLISH_INVALID": "Поправи: {{field}}.",
@@ -664,6 +671,58 @@
       "periodOpen": "До {{date}}",
       "openLabel": "Текущ"
     },
+    "referral": {
+      "title": "Покани приятел",
+      "pitch": "{{mine}} точки за теб и {{theirs}} за приятеля ти, щом дойде за първи път.",
+      "points": {
+        "one": "{{count}} точка",
+        "other": "{{count}} точки"
+      },
+      "share": "Сподели покана",
+      "how": "Как става",
+      "friends": "Поканени приятели",
+      "failed": "Поканените приятели не се заредиха.",
+      "unnamed": "Приятел",
+      "seeAll": "Виж всички",
+      "seeFewer": "Покажи по-малко",
+      "line": {
+        "joined": "Остава да запази час",
+        "booked": "Остава първото посещение",
+        "completed": "Готово",
+        "unpaid": "Готово, без точки"
+      },
+      "message": "Запази първия си час в Creativo. Щом дойдеш, получаваш {{points}}.",
+      "reminder": "Следва първият ти час в Creativo. Избери кога.",
+      "toast": {
+        "copied": "Линкът е копиран.",
+        "ready": "Поканата е готова.",
+        "share": "Сподели",
+        "retry": "Опитай пак",
+        "dismiss": "Затвори"
+      },
+      "steps": {
+        "join": "Приема поканата и си прави профил",
+        "book": "Запазва първия си час",
+        "visit": "Идва на посещението",
+        "next": "Следва",
+        "done": "Готово"
+      },
+      "sheet": {
+        "close": "Затвори",
+        "lede": "Сподели линка си. Останалото е при приятеля ти.",
+        "joined": "Вече има профил. Остава да запази час и да дойде.",
+        "booked": "Часът е запазен. Следва посещението.",
+        "completed": "Първото посещение мина. Точките са при вас.",
+        "unpaid": "Първото посещение мина. Наградите са до {{count}} на {{days}} дни, затова тази е без точки за теб.",
+        "reward": "Наградата",
+        "mine": "За теб",
+        "theirs": "За приятеля ти",
+        "theirsNamed": "За {{name}}",
+        "none": "Без точки",
+        "limit": "До {{count}} награди на {{days}} дни.",
+        "remind": "Напомни"
+      }
+    },
     "loyalty": {
       "title": "Лоялност",
       "points": "{{count}} т.",
@@ -751,6 +810,32 @@
         "monthPlaceholder": "ММ",
         "yearPlaceholder": "ГГГГ"
       }
+    }
+  },
+  "invite": {
+    "offer": {
+      "title": "Приятел те кани в Creativo",
+      "lede": "Щом дойдеш за първи път, получаваш точки.",
+      "accept": "Приеми поканата",
+      "note": "Приятелят ти също печели точки. Ще вижда първото ти име и коя стъпка следва."
+    },
+    "steps": {
+      "join": "Правиш си профил",
+      "book": "Запазваш първия си час",
+      "visit": "Идваш на посещението"
+    },
+    "accepted": {
+      "title": "Поканата е приета",
+      "from": "Поканата е от {{name}}.",
+      "lede": "Щом дойдеш за първи път, получаваш {{points}}.",
+      "book": "Запази час",
+      "visits": "Виж часа си"
+    },
+    "refused": {
+      "title": "Поканата не може да се приеме",
+      "failed": "Нещо се обърка. Опитай пак.",
+      "retry": "Опитай пак",
+      "home": "Към началото"
     }
   },
   "notifications": {
@@ -1588,7 +1673,7 @@
       "filterStatusesHiddenOne": "1 скрит статус",
       "filterStatusesHiddenMany": "{{count}} скрити статуса",
       "filterBlocksHidden": "Скрито блокирано време",
-      "statusFilterReset": "Нулирай",
+      "statusFilterReset": "Изчисти филтрите",
       "statusFilterApply": "Приложи",
       "statusFilterBlocks": "Блокирано време",
       "statusFilterFreeTime": "Свободно време",
@@ -1662,7 +1747,7 @@
       "rangeLastCaption": "От {{from}} · избери последния ден",
       "placeholderShort": "Търси…",
       "scopedPlaceholder": "Търси в „{{key}}“…",
-      "clearFilters": "Махни филтрите",
+      "clearFilters": "Изчисти филтрите",
       "tokenLabel": "{{key}}: {{value}}. Промени филтъра",
       "tokenBuilding": "{{key}}: избери стойност",
       "chipTyped": "{{key}}: „{{text}}“",
@@ -2361,6 +2446,8 @@
         "level": "Постижение: {{title}} {{level}}",
         "redemption": "Размяна: {{reward}}",
         "goodwill": "Бонус от салона",
+        "referral": "Препоръка на приятел",
+        "invited": "Посещение по покана",
         "serviceIssue": "Компенсация от салона",
         "correction": "Корекция от салона",
         "reverses": "отменя запис от {{date}}",

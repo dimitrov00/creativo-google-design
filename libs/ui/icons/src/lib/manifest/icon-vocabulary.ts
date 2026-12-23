@@ -919,6 +919,7 @@ export const UI_ICON_REGISTRY = {
   'docs.page.medal': 'radio_button_unchecked',
   'docs.page.clientCard': 'radio_button_unchecked',
   'docs.page.team': 'radio_button_unchecked',
+  'docs.page.referral': 'radio_button_unchecked',
   /* The pages of 2026-12-01 that no earlier mark fits. Every key here is
      bytes in the product, so a page whose sibling already has a mark draws
      that one (the documentation site's `PAGE_ICONS`), and only these five

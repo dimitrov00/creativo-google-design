@@ -2,7 +2,7 @@ import { RetentionGroup, type RetentionAnchor } from '@core/components';
 import { LocalDate, UtcEpochMs } from '@core/primitives';
 
 /**
- * THE RETENTION POLICY (pass C, P-34 — the eight formulas of
+ * THE RETENTION POLICY (pass C, P-34 — the formulas of
  * `firestore-ttl.adapter.ts`, homed here; runbook §2.1): when the TTL
  * service may purge a document, from the anchor its group reads. The TTL
  * adapter keeps the SDK side — which group a path names, reading and
@@ -19,6 +19,7 @@ import { LocalDate, UtcEpochMs } from '@core/primitives';
  * | `OTPS`                   | `expiresAtUtcMs` + 24 h                       |
  * | `IMPERSONATION_SESSIONS` | (`endedAtUtcMs` ?? `expiresAtUtcMs`) + 30 d   |
  * | `ANALYTICS_DAYS`         | UTC midnight of `localDate` + 400 d           |
+ * | `INVITED_FRIENDS`        | `friendJoinedAtUtcMs` + 180 d                 |
  *
  * A TTL is an elapsed-time rule (flatten-spec §2.3 T2): every addition goes
  * through `UtcEpochMs.plusDays` / `plusHours`. A `LocalDate` anchor is that
@@ -52,6 +53,8 @@ const IMPERSONATION_KEEP_DAYS = 30;
  * anchored on `localDate`, so a rebuild never extends it.
  */
 const ANALYTICS_DAYS_KEEP_DAYS = 400;
+/** Days an inviter's copy of a referral is kept past the friend's joining. */
+const INVITED_FRIEND_KEEP_DAYS = 180;
 
 /** The floor a waitlist request watching no day is anchored on — epoch day 0. */
 const EPOCH_FLOOR_DAY: LocalDate = LocalDate.fromEpochDay(0);
@@ -90,6 +93,7 @@ export const RetentionSystem = {
   OTP_KEEP_HOURS,
   IMPERSONATION_KEEP_DAYS,
   ANALYTICS_DAYS_KEEP_DAYS,
+  INVITED_FRIEND_KEEP_DAYS,
   EPOCH_FLOOR_DAY,
 
   /**
@@ -123,6 +127,11 @@ export const RetentionSystem = {
       }
       case RetentionGroup.AnalyticsDays:
         return daysAfter(anchor.localDate, ANALYTICS_DAYS_KEEP_DAYS);
+      case RetentionGroup.InvitedFriends:
+        return UtcEpochMs.plusDays(
+          anchor.friendJoinedAtUtcMs,
+          INVITED_FRIEND_KEEP_DAYS,
+        );
     }
   },
 } as const;

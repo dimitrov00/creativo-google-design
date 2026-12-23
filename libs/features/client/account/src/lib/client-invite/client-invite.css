@@ -1,0 +1,49 @@
+/* THE INVITE PAGE — layout only: every surface, ink and type role is a
+   design-system piece's own. */
+:host {
+  display: block;
+}
+
+/* Clears the site header, and stands on the site's own side gutter
+   (`marketing-careers.css`, the same sum). */
+.client-invite {
+  padding-block: calc(var(--landing-header-offset) + var(--sys-space-loose))
+    var(--sys-space-spacious);
+  padding-inline: var(--landing-gutter);
+}
+
+.client-invite__hero {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sys-space-comfortable);
+}
+
+.client-invite__words > * {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+/* The seat that is theirs, in the accent: a shape, never a word. */
+.client-invite__ring {
+  --ui-avatar-fit: calc(var(--sys-space-unit) * 13);
+
+  flex: none;
+}
+
+.client-invite__face {
+  --ui-avatar-fill: var(--sys-color-accent);
+  --ui-avatar-ink: var(--sys-color-on-accent);
+}
+
+/* A numeral takes the box a row's glyph takes, so the words line up. */
+.client-invite__number {
+  inline-size: calc(var(--sys-space-unit) * 5);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Hugging its label at the leading edge, as the offer's own button does. */
+.client-invite__way-on {
+  align-self: flex-start;
+}

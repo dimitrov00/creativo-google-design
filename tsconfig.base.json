@@ -58,6 +58,9 @@
       "@creativo/features/client/account": [
         "./libs/features/client/account/src/index.ts"
       ],
+      "@creativo/features/client/account/invite": [
+        "./libs/features/client/account/src/invite.route.ts"
+      ],
       "@creativo/features/client/account/loyalty": [
         "./libs/features/client/account/src/loyalty.route.ts"
       ],

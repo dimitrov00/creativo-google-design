@@ -1,0 +1,273 @@
+<ng-container *transloco="let t">
+  @if (card(); as invite) {
+  <!-- THE INVITATION: alone it is a card on the page; over the friends it
+       leads their card as the next visit leads the upcoming ones, the same
+       words on the quiet ground. -->
+  <ng-template #inviteCard let-lead>
+    <ui-card
+      [uiTone]="lead ? 'muted' : 'plain'"
+      [uiPadding]="lead ? 'regular' : 'comfortable'"
+      data-testid="referral-invite"
+    >
+      <ui-stack uiSpacing="regular">
+        <div class="client-referral__pitch">
+          <ui-stack uiSpacing="tight" class="client-referral__words">
+            <h2 uiText uiFont="title3">{{ invite.title }}</h2>
+            <p uiText uiFont="subheadline" uiForegroundStyle="secondary">
+              {{ invite.pitch }}
+            </p>
+          </ui-stack>
+          <!-- The friends' own ring, still empty: the seat a friend takes. -->
+          <ui-progress-ring
+            class="client-referral__open-seat"
+            [uiValue]="0"
+            uiFrame
+            uiFrameWidth="3.5rem"
+          >
+            <ui-avatar
+              class="client-referral__open-face"
+              uiIcon="party.addGuest"
+            />
+          </ui-progress-ring>
+        </div>
+        <div class="client-referral__actions">
+          <button
+            type="button"
+            uiButton
+            uiButtonStyle="bordered"
+            uiTint="neutral"
+            [uiLoading]="store.sharing()"
+            data-testid="referral-share"
+            (click)="share()"
+          >
+            {{ t('account.referral.share') }}
+          </button>
+          <button
+            type="button"
+            uiButton
+            uiButtonStyle="plain"
+            uiTint="neutral"
+            aria-haspopup="dialog"
+            data-testid="referral-how"
+            (click)="explain()"
+          >
+            {{ t('account.referral.how') }}
+          </button>
+        </div>
+      </ui-stack>
+    </ui-card>
+  </ng-template>
+
+  @switch (store.friends().loadState) { @case (LoadState.Loading) {
+  <ui-skeleton uiFrame uiFrameHeight="10rem" data-testid="referral-loading" />
+  } @default { @if (rows().length > 0 || friendsFailed()) {
+  <ui-card uiPadding="compact" data-testid="referral-friends">
+    <ui-stack uiSpacing="compact">
+      <ng-container
+        [ngTemplateOutlet]="inviteCard"
+        [ngTemplateOutletContext]="{ $implicit: true }"
+      />
+      @if (friendsFailed()) {
+      <ui-notice
+        uiAnnounce="polite"
+        [uiLabel]="t('account.referral.failed')"
+        data-testid="referral-friends-failed"
+      >
+        {{ t('account.referral.failed') }}
+        <button
+          uiNoticeActions
+          type="button"
+          uiButton
+          data-testid="referral-friends-retry"
+          (click)="store.retry()"
+        >
+          {{ t('visits.retry') }}
+        </button>
+      </ui-notice>
+      } @else {
+      <ui-list-group
+        role="group"
+        [attr.aria-label]="t('account.referral.friends')"
+        [attr.id]="friendsId"
+      >
+        @for (friend of rows(); track friend.id) {
+        <button
+          type="button"
+          uiListRow
+          uiLabelWraps
+          [uiInteractive]="true"
+          aria-haspopup="dialog"
+          data-testid="referral-friend"
+          (click)="follow(friend.id)"
+        >
+          <ui-progress-ring
+            uiLeading
+            class="client-referral__face"
+            [uiValue]="friend.progress"
+            uiFrame
+            uiFrameWidth="2.75rem"
+          >
+            <ui-avatar uiControlSize="small" [uiName]="friend.name" />
+          </ui-progress-ring>
+          {{ friend.name }}
+          <span uiSubtitle>{{ friend.line }}</span>
+          <span uiTrailing class="client-referral__value">
+            @if (friend.reward; as reward) {
+            <span>{{ reward }}</span>
+            }
+            <ui-icon uiName="nav.disclosure" />
+          </span>
+        </button>
+        }
+      </ui-list-group>
+      @if (foldable()) {
+      <div class="client-referral__foot">
+        <button
+          type="button"
+          uiButton
+          uiButtonStyle="plain"
+          uiTint="neutral"
+          uiControlSize="small"
+          class="client-referral__all"
+          [attr.aria-expanded]="showingAll()"
+          [attr.aria-controls]="friendsId"
+          data-testid="referral-all"
+          (click)="showingAll.set(!showingAll())"
+        >
+          {{ t(showingAll() ? 'account.referral.seeFewer' :
+          'account.referral.seeAll') }}
+        </button>
+      </div>
+      } }
+    </ui-stack>
+  </ui-card>
+  } @else {
+  <ng-container
+    [ngTemplateOutlet]="inviteCard"
+    [ngTemplateOutletContext]="{ $implicit: false }"
+  />
+  } } } }
+
+  <!-- THE ONE SHEET: how it works, or what one friend still has to do. -->
+  <ui-modal-sheet
+    sheetId="client-referral"
+    labelledBy="client-referral-title"
+    [closeLabel]="t('account.referral.sheet.close')"
+    uiPresentationSizing="automatic"
+    [fitted]="true"
+    [open]="sheetOpen()"
+    [closing]="sheetClosing()"
+    (dismissed)="requestClose()"
+    (closeFinished)="finishClose()"
+  >
+    <span sheet-title>{{ sheet()?.title }}</span>
+    @if (sheet(); as steps) {
+    <div
+      class="client-referral__body"
+      uiHeaderProminence="standard"
+      [class.client-referral__body--docked]="steps.action !== null"
+      data-testid="referral-sheet"
+    >
+      <div class="client-referral__hero">
+        @if (steps.friend; as friend) {
+        <ui-progress-ring
+          class="client-referral__hero-ring"
+          [uiValue]="friend.progress"
+          uiFrame
+          uiFrameWidth="4.5rem"
+        >
+          <ui-avatar uiControlSize="large" [uiName]="friend.name" />
+        </ui-progress-ring>
+        }
+        <ui-sheet-headline>
+          <h2
+            id="client-referral-title"
+            uiSheetLargeTitle
+            uiText
+            uiFont="largeTitle"
+          >
+            {{ steps.title }}
+          </h2>
+          <p uiText uiFont="subheadline" uiForegroundStyle="secondary">
+            {{ steps.lede }}
+          </p>
+        </ui-sheet-headline>
+      </div>
+
+      <ul uiListGroup>
+        @for (step of steps.steps; track step.id) {
+        <li
+          uiListRow
+          uiLabelWraps
+          [attr.aria-current]="step.nextWord ? 'step' : null"
+          data-testid="referral-step"
+        >
+          @if (step.ordinal; as ordinal) {
+          <span
+            uiLeading
+            class="client-referral__number"
+            uiText
+            uiFont="headline"
+            uiForegroundStyle="secondary"
+            >{{ ordinal }}</span
+          >
+          } @else {
+          <ui-icon
+            uiLeading
+            [uiName]="step.done ? 'checklist.complete' : 'checklist.pending'"
+          />
+          } {{ step.label }} @if (step.doneWord; as done) {
+          <span uiVisuallyHidden>, {{ done }}</span>
+          } @if (step.nextWord; as next) {
+          <span uiTrailing>{{ next }}</span>
+          }
+        </li>
+        }
+      </ul>
+
+      <section class="client-referral__module">
+        <ui-section-header>
+          <h3 uiTitle>{{ t('account.referral.sheet.reward') }}</h3>
+        </ui-section-header>
+        <ul uiListGroup>
+          <li uiListRow uiTrailingProminence="primary">
+            {{ t('account.referral.sheet.mine') }}
+            <span uiTrailing>{{ steps.mine }}</span>
+          </li>
+          <li uiListRow uiTrailingProminence="primary">
+            {{ steps.theirsLabel }}
+            <span uiTrailing>{{ steps.theirs }}</span>
+          </li>
+        </ul>
+        @if (steps.limit; as limit) {
+        <p uiSectionFooter>{{ limit }}</p>
+        }
+      </section>
+    </div>
+    } @if (sheet()?.action; as action) {
+    <ui-sheet-action-bar sheet-overlay [uiVisible]="true">
+      <button
+        type="button"
+        uiButton
+        uiPrimaryAction
+        data-testid="referral-act"
+        (click)="act(action.referralAct)"
+      >
+        {{ action.label }}
+      </button>
+    </ui-sheet-action-bar>
+    }
+  </ui-modal-sheet>
+
+  <!-- Mounted from the start: its live region speaks only what arrives in it. -->
+  <ui-toast
+    [uiPresented]="toast() !== null"
+    [uiLabel]="toast()?.label ?? ''"
+    [uiActionLabel]="toast()?.action ?? ''"
+    [uiAnnounce]="toast()?.refused ? 'assertive' : 'polite'"
+    [uiDismissLabel]="t('account.referral.toast.dismiss')"
+    data-testid="referral-toast"
+    (uiAction)="answerToast()"
+    (uiDismissed)="store.dismissNote()"
+  />
+</ng-container>

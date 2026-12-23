@@ -7,6 +7,7 @@ import {
   ClientPrivacyCall,
   PrivacyMarker,
   RedemptionCount,
+  ReferralReward,
   ServicePhotoLifecycle,
 } from '@core/components';
 import { PrivacyErrorCode } from '@core/errors';
@@ -21,7 +22,7 @@ import {
   UserId,
   UtcEpochMs,
 } from '@core/primitives';
-import type { Invitation } from '@core/entities';
+import type { Invitation, InvitedFriend } from '@core/entities';
 import {
   deepFreeze,
   FIXTURE_NOW_UTC_MS,
@@ -123,6 +124,8 @@ function walkInFootprint(): ClientFootprint {
     pushDevices: [],
     waitlistRequests: [],
     invitations: [],
+    invitedFriends: [],
+    referral: null,
     auditRows: [],
   };
 }
@@ -137,6 +140,7 @@ function sizedFootprint(count: number): ClientFootprint {
       inviterUserId: world.person.userId,
       inviterName: 'x',
       redemptionCount: RedemptionCount.zero(),
+      ...ReferralReward.IN_FORCE,
       createdAtUtcMs: NOW,
     });
   }
@@ -165,9 +169,11 @@ describe('ClientExportSystem.bundleOf — the sections', () => {
         'exportedUserId',
         'giftVouchers',
         'invitations',
+        'invitedFriends',
         'loyaltyAccounts',
         'notifications',
         'pushDevices',
+        'referrals',
         'seasonProgress',
         'servicePhotos',
         'users',
@@ -218,6 +224,12 @@ describe('ClientExportSystem.bundleOf — the sections', () => {
     expect(bundle.pushDevices.map((entry) => entry.id)).toEqual(['device-p-1']);
     expect(bundle.waitlistRequests.map((entry) => entry.id)).toEqual(['wl-p']);
     expect(bundle.invitations.map((entry) => entry.id)).toEqual(['inv-p']);
+    expect(bundle.invitedFriends.map((entry) => entry.id)).toEqual([
+      'inv-p_000001',
+    ]);
+    expect(bundle.referrals.map((entry) => entry.id)).toEqual([
+      world.person.customerId,
+    ]);
     expect(bundle.auditLog.map((entry) => entry.id)).toEqual([
       'row-p-record',
       'row-p-account',
@@ -239,6 +251,14 @@ describe('ClientExportSystem.bundleOf — the sections', () => {
     expect(solo?.seats).toEqual(world.visits.solo.seats);
     expect(bundle.appointmentNotes[0]?.text).toBe(PRIVACY_SENTINELS.note);
     expect(bundle.invitations[0]?.inviterName).toBe(PRIVACY_SENTINELS.name);
+  });
+
+  it('an invited friend leaves without their first name, everything else as stored', () => {
+    const world = privacyWorld();
+    const [stored] = world.personFootprint.invitedFriends;
+    const { friendFirstName, ...rest } = stored as InvitedFriend;
+    expect(friendFirstName).toBe(OTHER_SENTINELS.name);
+    expect(bundleOf(world.personFootprint).invitedFriends).toEqual([rest]);
   });
 
   it('the gallery photos showing the person — a waiting one too — by id, as stored; another client’s and an upload are not theirs', () => {

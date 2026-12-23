@@ -10,6 +10,7 @@ import { PRESENTATION_WORDS } from './words/presentation.words';
 import { SELECTION_WORDS } from './words/selection.words';
 import { STATUS_WORDS } from './words/status.words';
 import { TEAM_WORDS } from './words/team.words';
+import { REFERRAL_WORDS } from './words/referral.words';
 import { FIGURES_WORDS } from './words/figures.words';
 import { PICKERS_WORDS } from './words/pickers.words';
 import { SHEETS_WORDS } from './words/sheets.words';
@@ -32,6 +33,7 @@ export const SAMPLE_WORD_PAIRS: readonly WordPair[] = [
   ...CARDS_WORDS,
   ...CLIENT_CARD_WORDS,
   ...TEAM_WORDS,
+  ...REFERRAL_WORDS,
   ...PRESENTATION_WORDS,
   ...SELECTION_WORDS,
   ...ACTIONS_WORDS,

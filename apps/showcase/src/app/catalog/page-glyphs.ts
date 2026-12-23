@@ -77,6 +77,7 @@ export const PAGE_GLYPHS = {
   'docs.page.medal': 'military_tech',
   'docs.page.clientCard': 'contact_page',
   'docs.page.team': 'groups',
+  'docs.page.referral': 'group_add',
   'docs.page.map': 'map',
   'docs.page.camera': 'photo_camera',
   'docs.page.ambientVideo': 'play_arrow',

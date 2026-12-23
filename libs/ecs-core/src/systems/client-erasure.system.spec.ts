@@ -115,6 +115,10 @@ function pFootprint(): ErasureFootprint {
     notifications: footprint.notifications,
     pushDevices: footprint.pushDevices,
     waitlistRequests: footprint.waitlistRequests,
+    invitedFriends: footprint.invitedFriends,
+    referral: footprint.referral,
+    referralCopy:
+      world.state.invitedFriends.get(world.other.userId)?.[0] ?? null,
     invitations: footprint.invitations,
     sessions: world.state.sessions.filter(
       (session) => session.targetUserId === P_USER,
@@ -134,6 +138,9 @@ function wFootprint(): ErasureFootprint {
     notifications: [],
     pushDevices: [],
     waitlistRequests: [],
+    invitedFriends: [],
+    referral: null,
+    referralCopy: null,
     invitations: [],
     sessions: [],
     journalCount: 0,
@@ -192,8 +199,9 @@ const EXPECTED_P_CENSUS: ErasureCensus = {
   erasureLabelCount: 0,
   erasureNoteCount: 2,
   erasurePhotoCount: 3,
-  // P's notification, push device and waitlist request.
-  erasureDocumentCount: 3,
+  // P's notification, push device, waitlist request and invited friend, and
+  // P's own name under the one who invited them.
+  erasureDocumentCount: 5,
   erasurePseudonymCount: 2,
   erasureVisitCount: 2,
   erasureContactKeptCount: 1,
@@ -554,6 +562,7 @@ describe('ClientErasureSystem.census — what still holds a personal value (P3-R
           notifications: pFootprint().notifications,
           pushDevices: pFootprint().pushDevices,
           waitlistRequests: pFootprint().waitlistRequests,
+          invitedFriends: pFootprint().invitedFriends,
           invitations: pFootprint().invitations,
           sessions: pFootprint().sessions,
         },
@@ -1252,6 +1261,19 @@ describe('ClientErasureSystem.looseWrites — the account’s loose documents (P
         'device-p-1',
       ]),
       WriteOp.remove([Collections.WaitlistRequests, 'wl-p']),
+      WriteOp.remove([
+        Collections.Users,
+        P_USER,
+        Subcollections.InvitedFriends,
+        'inv-p_000001',
+      ]),
+      // P's own name, under the account that invited them.
+      WriteOp.remove([
+        Collections.Users,
+        world.other.userId,
+        Subcollections.InvitedFriends,
+        'inv-q_000001',
+      ]),
       WriteOp.update([Collections.Invitations, 'inv-p'], {
         inviterName: PrivacyMarker.TEXT,
       }),
@@ -1269,6 +1291,8 @@ describe('ClientErasureSystem.looseWrites — the account’s loose documents (P
         notifications: [],
         pushDevices: [],
         waitlistRequests: [],
+        invitedFriends: [],
+        referralCopy: null,
         invitations: footprint.invitations.map((invitation) => ({
           ...invitation,
           inviterName: PrivacyMarker.TEXT,
