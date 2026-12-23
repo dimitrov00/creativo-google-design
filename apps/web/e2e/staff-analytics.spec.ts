@@ -87,6 +87,29 @@ function currentPage(page: Page): Locator {
   return page.locator('.analytics-carousel__page[data-current]');
 }
 
+/** The dev catalogue's barbers (`tools/seed/fixtures/catalog.fixtures.ts`), as the Bulgarian screen names them. */
+const CATALOGUE_BARBERS = [
+  { id: 'ivan', name: 'Иван Колев' },
+  { id: 'niko', name: 'Нико Димов' },
+  { id: 'stefan', name: 'Стефан Петров' },
+] as const;
+
+/** The barber ids behind the test ids that start with `prefix`, in the page's order. */
+async function idsUnder(
+  page: Page,
+  prefix: string,
+): Promise<readonly string[]> {
+  return page
+    .locator(`[data-testid^="${prefix}"]`)
+    .evaluateAll(
+      (nodes, from) =>
+        nodes.map((node) =>
+          (node.getAttribute('data-testid') ?? '').slice(from),
+        ),
+      prefix.length,
+    );
+}
+
 /** Opens a card of the page on screen and waits for its own screen's report. */
 async function openCard(page: Page, card: string): Promise<void> {
   await currentPage(page).getByTestId(`analytics-card-${card}`).click();
@@ -556,7 +579,10 @@ test.describe('«Анализи» — staff analytics', () => {
     });
     // The pass over the full reach: every past barber-day of the catalogue
     // becomes a document before the year is read.
-    await startAnalyticsRecompute(`${suiteDay()}T10:00:00.000+02:00`);
+    await startAnalyticsRecompute(
+      `${suiteDay()}T10:00:00.000+02:00`,
+      CATALOGUE_BARBERS.map((barber) => barber.id),
+    );
     await waitForAnalyticsRecompute();
     await signInAs(page, adminUid, [Role.Admin]);
 
@@ -592,7 +618,21 @@ test.describe('«Анализи» — staff analytics', () => {
     await expect(radars.getByTestId('analytics-radars-base')).toHaveText(
       'спрямо най-добрия в салона',
     );
-    await expect(radars.locator('ui-radar')).toHaveCount(3);
+    // Each barber of the catalogue has one radar, under their own name. By
+    // identity, never a total: the specs that add a barber run beside this
+    // one, and the report counts every record there is while it is computed.
+    for (const { id, name } of CATALOGUE_BARBERS) {
+      const card = radars.getByTestId(`analytics-radar-${id}`);
+      await expect(card).toContainText(name);
+      await expect(card.locator('ui-radar')).toHaveCount(1);
+    }
+    // And one per barber of the shop: the radars are the team's rows, the
+    // same barbers in the same order, each drawn once.
+    await expect(async () => {
+      const team = await idsUnder(page, 'analytics-team-');
+      expect(await idsUnder(page, 'analytics-radar-')).toEqual(team);
+      expect(await radars.locator('ui-radar').count()).toBe(team.length);
+    }).toPass({ timeout: 15_000 });
 
     // A custom range on the takings screen: «1М» first (the sheet opens on
     // the period on screen), then «…» — «От» the month's first day, «До» the

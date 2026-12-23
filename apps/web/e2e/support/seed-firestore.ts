@@ -1107,17 +1107,23 @@ export async function readAuditActionsFor(
 /**
  * A NEW FULL-REACH RECOMPUTE PASS (staff-analytics-v2 PR 4b, plan item 79):
  * writes `backfillJobs/analyticsRecompute` through the Admin SDK with the
- * body `startAnalyticsRecompute` writes — the barbers of the catalogue in
- * their sorted order, the full reach on `nowIso`'s shop day — which fires
+ * body `startAnalyticsRecompute` writes — `barbers` in their sorted order,
+ * the full reach on `nowIso`'s shop day — which fires
  * `continueAnalyticsRecomputeOnJobWrite` in the functions emulator. No
  * functions export, no `runJob` change.
+ *
+ * The caller names the barbers, and names only the catalogue's: a pass over
+ * every record there is would also write a year of days for a barber another
+ * spec added for a moment, those days outlive the record, and the shop's
+ * year is refused once it holds more days than its barbers account for
+ * (`loadAnalyticsDays`, 366 a barber).
  */
-export async function startAnalyticsRecompute(nowIso: string): Promise<void> {
+export async function startAnalyticsRecompute(
+  nowIso: string,
+  barbers: readonly string[],
+): Promise<void> {
   const db = getFirestore(adminApp());
-  const barbers = await db.collection(Collections.Barbers).get();
-  const barberIds = barbers.docs
-    .map((snapshot) => BarberId.of(snapshot.id))
-    .sort();
+  const barberIds = barbers.map((id) => BarberId.of(id)).sort();
   const nowUtcMs = sure(ZonedTimeSystem.parseOffsetIso(nowIso), 'now');
   const today = ZonedTimeSystem.shopNow(nowUtcMs, SHOP_TIME_ZONE).localDate;
   const extent = AnalyticsRecomputeJobSystem.extentOf(
