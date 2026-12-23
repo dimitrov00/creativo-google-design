@@ -8,6 +8,10 @@ import type { LabelParam } from './label-param.data';
 export const LabelCode = {
   PointsOpening: 'points.opening',
   PointsRule: 'points.rule',
+  /** A friend the client invited has come for the first time. */
+  PointsReferral: 'points.referral',
+  /** The client came for the first time on a friend's invitation. */
+  PointsInvited: 'points.invited',
   PointsGoodwill: 'points.goodwill',
   PointsServiceIssue: 'points.serviceIssue',
   PointsCorrection: 'points.correction',

@@ -43,3 +43,9 @@ if (!window.ResizeObserver) {
     }
   } as unknown as typeof ResizeObserver;
 }
+
+// jsdom does not measure a Range — `ui-choice-tiles` reads its labels' own
+// width with one, in a frame that may run after the test has moved on.
+if (!Range.prototype.getBoundingClientRect) {
+  Range.prototype.getBoundingClientRect = () => new DOMRect();
+}

@@ -230,7 +230,7 @@ export interface SearchSheetVm {
   readonly commitRow: CommitRowVm | null;
   /** The result groups: a heading and its event cards. */
   readonly groups: readonly VisitSectionVm[];
-  /** «Махни филтрите» on an empty result with filters; else null. */
+  /** «Изчисти филтрите» on an empty result with filters; else null. */
   readonly clearFilters: string | null;
   /** The quiet notes under the sheet: capped, out of date, more than shown. */
   readonly footnotes: readonly string[];

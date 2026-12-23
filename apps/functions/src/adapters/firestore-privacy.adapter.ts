@@ -13,13 +13,15 @@ import {
   type CouponGrant,
   type Customer,
   type GiftVoucher,
-  type InboxNotification,
   type ImpersonationSession,
+  type InboxNotification,
   type Invitation,
+  type InvitedFriend,
   type JournalEntry,
   type LoyaltyAccount,
   type Otp,
   type PushDevice,
+  type Referral,
   type SeasonProgress,
   Subcollections,
   type User,
@@ -60,11 +62,15 @@ import { IN_CHUNK, readFailed } from './store-answer';
  *   `listAccountPushDevices` — `users/{uid}/pushDevices`;
  *   `listAccountWaitlist` — `waitlistRequests where ownerUserId ==`;
  *   `listAccountInvitations` — `invitations where inviterUserId ==`;
+ *   `listAccountInvitedFriends` — `users/{uid}/invitedFriends`;
  *   `listAccountSessions` — `impersonationSessions where targetUserId ==`;
  * - `listOtpsByDestination` — `otps where destination ==` (the erasure's
  *   sweep, WS-D): a failure names the COLLECTION only
  *   (`RepositoryError.readFailed('otps', code)`) — never the destination, a
  *   person's phone or e-mail (the `firestore-otps.adapter.ts` idiom);
+ * - `loadClientReferral` — `referrals/{id}`; `loadInvitedFriend` — one of
+ *   another account's `invitedFriends`, the person's name under whoever
+ *   invited them;
  * - `loadLoyaltyAccount`, `listBadgeProgress`, `listSeasonProgress` —
  *   `loyaltyAccounts/{id}` and its two subcollections; `loadClientStats`,
  *   `loadClientMoney` — `clientStats/{id}` and its `restricted/money`.
@@ -73,6 +79,7 @@ import { IN_CHUNK, readFailed } from './store-answer';
  * and one, so a person past the cap is refused, never truncated). Bodies
  * spread as stored (`{ id, ...data }`, Law 5 — zero mapping) but for the
  * TTL stamp: the adapter-stamped root `purgeAt` (`notifications`,
+ * `invitedFriends`,
  * `waitlistRequests`, `impersonationSessions`, `otps`) is part of no entity
  * (`firestore-layout.md`), so it is never read into one — the export's
  * bundle IS the entities (P3-RU-37 (i)). The guarded
@@ -334,6 +341,24 @@ export const firestorePrivacyPorts = (
         'inviterUserId',
         userId,
         limit,
+      ),
+
+    listAccountInvitedFriends: (userId, limit) => {
+      const path = `${Collections.Users}/${userId}/${Subcollections.InvitedFriends}`;
+      return many<InvitedFriend>(
+        () => db.collection(path).limit(limit),
+        path,
+        null,
+      );
+    },
+
+    loadClientReferral: (customerId) =>
+      one<Referral>(`${Collections.Referrals}/${customerId}`, null),
+
+    loadInvitedFriend: (inviterUserId, invitedFriendId) =>
+      one<InvitedFriend>(
+        `${Collections.Users}/${inviterUserId}/${Subcollections.InvitedFriends}/${invitedFriendId}`,
+        null,
       ),
 
     listAccountSessions: (userId, limit) =>

@@ -4,6 +4,7 @@ import {
   AuditContext,
   AuditedProfileField,
   AuditTargetRef,
+  ClientStatsPolicy,
   CouponValue,
   E164,
   Email,
@@ -13,6 +14,11 @@ import {
   Identifier,
   NotificationPayload,
   PhotoOrigin,
+  PolicyPassStamp,
+  RedemptionCount,
+  ReferralProgress,
+  ReferralReward,
+  ReferralStep,
   Role,
   SeatLabel,
   SeatOccupant,
@@ -21,9 +27,6 @@ import {
   VoucherLifecycle,
   type VoucherRedemption,
   WaitlistLifecycle,
-  RedemptionCount,
-  PolicyPassStamp,
-  ClientStatsPolicy,
 } from '@core/components';
 import {
   AppointmentId,
@@ -37,6 +40,7 @@ import {
   GiftVoucherId,
   ImpersonationSessionId,
   InvitationId,
+  InvitedFriendId,
   JournalEntryId,
   Locale,
   NotificationId,
@@ -59,9 +63,11 @@ import type {
   GiftVoucher,
   InboxNotification,
   Invitation,
+  InvitedFriend,
   JournalEntry,
   LoyaltyAccount,
   PushDevice,
+  Referral,
   SeasonProgress,
   WaitlistRequest,
 } from '@core/entities';
@@ -316,6 +322,37 @@ function invitation(
     inviterName,
     redemptionCount: RedemptionCount.zero(),
     createdAtUtcMs: daysAgo(40),
+    ...ReferralReward.IN_FORCE,
+  };
+}
+
+/** One friend as their inviter reads them: joined, nothing booked yet. */
+function invitedFriend(id: string, friendFirstName: string): InvitedFriend {
+  return {
+    id: InvitedFriendId.of(id),
+    friendFirstName,
+    friendJoinedAtUtcMs: daysAgo(20),
+    ...ReferralReward.IN_FORCE,
+    ...ReferralProgress.open(ReferralStep.Joined),
+  };
+}
+
+/** The referral behind {@link invitedFriend}: the friend's record, ids only. */
+function referral(
+  friendCustomerId: CustomerId,
+  inviterUserId: UserId,
+  invitationId: string,
+  invitedFriendId: string,
+): Referral {
+  return {
+    id: friendCustomerId,
+    invitationId: InvitationId.of(invitationId),
+    inviterUserId,
+    invitedFriendId: InvitedFriendId.of(invitedFriendId),
+    friendJoinedAtUtcMs: daysAgo(20),
+    referralCompletedAtUtcMs: null,
+    ...ReferralReward.IN_FORCE,
+    ...ReferralProgress.open(ReferralStep.Joined),
   };
 }
 
@@ -702,6 +739,12 @@ export function privacyWorld(): PrivacyWorld {
       AuditResourceId.forCustomer(q),
     ),
   ];
+  // P invited somebody else; Q invited P, so Q reads P's name.
+  const invitedFriends = new Map<UserId, readonly InvitedFriend[]>([
+    [pUser, [invitedFriend('inv-p_000001', OTHER_SENTINELS.name)]],
+    [qUser, [invitedFriend('inv-q_000001', PRIVACY_SENTINELS.name)]],
+  ]);
+  const pReferral = referral(p, qUser, 'inv-q', 'inv-q_000001');
   const state: ClientFootprintState = {
     records: [pRecord, qRecord, wRecord, qwRecord],
     users: [pAccount, qAccount],
@@ -721,6 +764,8 @@ export function privacyWorld(): PrivacyWorld {
       pInvitation,
       invitation('inv-q', qUser, OTHER_SENTINELS.name),
     ],
+    invitedFriends,
+    referrals: [pReferral],
     sessions: [
       pSession,
       impersonationSessionFixture({
@@ -779,6 +824,8 @@ export function privacyWorld(): PrivacyWorld {
     pushDevices: pushDevices.get(pUser) ?? [],
     waitlistRequests: [pWaitlist],
     invitations: [pInvitation],
+    invitedFriends: invitedFriends.get(pUser) ?? [],
+    referral: pReferral,
     auditRows: auditRows.filter((row) => PERSON_ROW_IDS.includes(row.id)),
   };
   return {

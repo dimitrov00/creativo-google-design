@@ -53,11 +53,9 @@ import {
   type MatchWaitlistCommand,
   type NoticeAppointmentWriteCommand,
   type ProjectClientStatsCommand,
-  type RebuildBusyAnswer,
   type RebuildBusyCommand,
   type RebuildCapacityCommand,
   type StartPolicyRecomputeCommand,
-  type WriteAnalyticsDayAnswer,
   type WriteAnalyticsDayCommand,
 } from '@core/pipelines';
 import {
@@ -656,21 +654,22 @@ function failuresOf(
 }
 
 /**
- * The appointment trigger's two answers as ONE attempt report (staff
+ * One appointment event's two answers as ONE attempt report (staff
  * analytics v2, «Failure semantics»): the busy rebuild's and the day
- * writer's failures judged together — `TriggerAttemptSystem
- * .decisiveFailure` over both lists, transient when any one is (the
- * redelivery re-runs both, each idempotent), else the first; no survived
- * failure. The writer runs whatever the busy rebuild answered.
+ * writer's, or the client statistics' and the referrals', their failures
+ * judged together — `TriggerAttemptSystem.decisiveFailure` over both lists,
+ * transient when any one is (the redelivery re-runs both, each idempotent),
+ * else the first; no survived failure. The second runs whatever the first
+ * answered.
  */
 export function combinedReport(
-  busy: Result<RebuildBusyAnswer, RepositoryError>,
-  day: Result<WriteAnalyticsDayAnswer, RepositoryError>,
+  first: Result<{ readonly failures: readonly unknown[] }, RepositoryError>,
+  second: Result<{ readonly failures: readonly unknown[] }, RepositoryError>,
 ): AttemptReport {
   return {
     attemptFailure: TriggerAttemptSystem.decisiveFailure([
-      ...failuresOf(busy),
-      ...failuresOf(day),
+      ...failuresOf(first),
+      ...failuresOf(second),
     ]),
     survivedFailure: null,
   };

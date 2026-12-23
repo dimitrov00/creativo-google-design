@@ -60,6 +60,7 @@ export type RetentionGroupDictionaryHolds = [
       | 'OTPS'
       | 'IMPERSONATION_SESSIONS'
       | 'ANALYTICS_DAYS'
+      | 'INVITED_FRIENDS'
     >
   >,
   Expect<Screaming<RetentionGroup>>,
@@ -115,6 +116,12 @@ export type RetentionAnchorPairs = [
     Equals<
       keyof AnchorOf<typeof RetentionGroup.AnalyticsDays>,
       'retentionGroup' | 'localDate'
+    >
+  >,
+  Expect<
+    Equals<
+      keyof AnchorOf<typeof RetentionGroup.InvitedFriends>,
+      'retentionGroup' | 'friendJoinedAtUtcMs'
     >
   >,
   Expect<EveryVariantFlat<RetentionAnchor>>,

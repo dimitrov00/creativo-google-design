@@ -53,7 +53,9 @@ import type { PipelineError } from '@core/errors';
  * permissions adds `setStaffPermissions`, the owner's save of what a staff
  * level may do (`docs/designs/staff-permissions.md`, P6); the catalogue
  * editor adds `editCatalog`, one act on the services and their categories
- * (`docs/designs/catalogue-editor.md`).
+ * (`docs/designs/catalogue-editor.md`); refer a friend adds
+ * `createInvitation`, the caller's own invitation to share
+ * (`docs/design-research/referral-rewards-design.md`).
  * Triggers and schedules are never dialled, so they are not here.
  */
 export const Callables = {
@@ -75,6 +77,7 @@ export const Callables = {
   PublishStreakDefinition: 'publishStreakDefinition',
   StartImpersonation: 'startImpersonation',
   EndImpersonation: 'endImpersonation',
+  CreateInvitation: 'createInvitation',
   RedeemInvitation: 'redeemInvitation',
   ReportClientIssues: 'reportClientIssues',
   ExportClientData: 'exportClientData',
@@ -180,6 +183,11 @@ export type CallableWire = {
   readonly [Callables.EndImpersonation]: {
     readonly input: GovernanceCall.End;
     readonly answer: GovernanceCall.Ended;
+  };
+  /** The caller's invitation to share: nothing is asked beyond who calls. */
+  readonly [Callables.CreateInvitation]: {
+    readonly input: Record<string, never>;
+    readonly answer: InvitationCall.Created;
   };
   readonly [Callables.RedeemInvitation]: {
     readonly input: InvitationCall;
@@ -390,6 +398,7 @@ export const OPERATION_ID_FIELD: {
   [Callables.PublishStreakDefinition]: 'requestId',
   [Callables.StartImpersonation]: 'operationId',
   [Callables.EndImpersonation]: 'operationId',
+  [Callables.CreateInvitation]: 'operationId',
   [Callables.RedeemInvitation]: 'operationId',
   [Callables.ReportClientIssues]: null,
   [Callables.ExportClientData]: 'operationId',
@@ -458,6 +467,7 @@ export const CALLABLE_APP_CHECK_TOKEN: {
   [Callables.PublishStreakDefinition]: AppCheckTokenUse.Standard,
   [Callables.StartImpersonation]: AppCheckTokenUse.LimitedUse,
   [Callables.EndImpersonation]: AppCheckTokenUse.Standard,
+  [Callables.CreateInvitation]: AppCheckTokenUse.Standard,
   [Callables.RedeemInvitation]: AppCheckTokenUse.Standard,
   [Callables.ReportClientIssues]: AppCheckTokenUse.Standard,
   [Callables.ExportClientData]: AppCheckTokenUse.LimitedUse,
@@ -536,6 +546,7 @@ export const CALLABLE_ANSWER_DECODERS: {
   [Callables.PublishStreakDefinition]: StreakPublishCall.decodeAnswer,
   [Callables.StartImpersonation]: GovernanceCall.decodeStarted,
   [Callables.EndImpersonation]: GovernanceCall.decodeEnded,
+  [Callables.CreateInvitation]: InvitationCall.decodeCreated,
   [Callables.RedeemInvitation]: InvitationCall.decodeRedeemed,
   [Callables.ReportClientIssues]: decodeIssuesLogged,
   [Callables.ExportClientData]: ClientPrivacyCall.decodeExported,

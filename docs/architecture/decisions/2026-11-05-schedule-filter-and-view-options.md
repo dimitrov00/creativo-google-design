@@ -31,7 +31,8 @@
    (`lib-staff-status-filter-sheet`) with a row per booking state — the
    calendar's own mark (`BOOKING_STATUS_ICONS`), the search's word, a
    switch. The switches edit a DRAFT (owner: "apply and reset"): the bar's
-   «Нулирай» (leading, greyed while nothing is hidden) sets it back to
+   «Изчисти филтрите» (leading, greyed while nothing is hidden; it read
+   «Нулирай» until 2026-12-22) sets it back to
    everything drawn, «Приложи» (trailing, the primary) takes it to the
    schedule and closes, ✕ leaves the schedule as it was — the Zocdoc,
    Beli and Insight Timer bar. It applies in EVERY view (list and grid), so the
@@ -70,7 +71,7 @@
    menu as ＋"). «Свободно време» (`booking.slot`) moved from the card's
    fields to the filter's second group, OFF by default as before, read
    once from a device's old `staff-agenda-fields` choice. Showing it draws
-   MORE, so it never lights the funnel; «Нулирай» returns to the defaults.
+   MORE, so it never lights the funnel; «Изчисти филтрите» returns to the defaults.
    A sellable hole in the list is the trigger of the ＋'s own menu, «Нов
    час · Блокирай време», on that hole's chair: a booking starts at the
    hole's start, a block takes the whole hole (`openCreate(intent, gap)`).

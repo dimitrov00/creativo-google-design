@@ -99,4 +99,10 @@ export const Profile = {
   fullName(user: Pick<User, 'firstName' | 'lastName'>): string {
     return `${user.firstName ?? ''} ${user.lastName ?? ''}`.trim();
   },
+
+  /** The first name alone, trimmed; `null` when there is none — what one client may know of another. */
+  givenName(user: Pick<User, 'firstName'>): string | null {
+    const name = (user.firstName ?? '').trim();
+    return name.length === 0 ? null : name;
+  },
 } as const;

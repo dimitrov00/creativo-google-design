@@ -227,6 +227,17 @@ function worldDocuments(
   for (const invitation of world.state.invitations) {
     put(Collections.Invitations, invitation);
   }
+  for (const [userId, friends] of world.state.invitedFriends) {
+    for (const friend of friends) {
+      put(
+        `${Collections.Users}/${userId}/${Subcollections.InvitedFriends}`,
+        friend,
+      );
+    }
+  }
+  for (const referral of world.state.referrals) {
+    put(Collections.Referrals, referral);
+  }
   for (const [customerId, account] of world.loyalty.accounts) {
     put(Collections.LoyaltyAccounts, account);
     for (const progress of world.loyalty.badgeProgress.get(customerId) ?? []) {
@@ -368,12 +379,12 @@ const OTHER_VALUES: readonly string[] = [
  * Q's own documents (and the row where P only acted on Q) — none may reach
  * P's bundle. Q's voucher is not listed: its id stays on the party's
  * redemption line, an opaque id already on the shared visit (P3-RU-18) —
- * its document and its `code` never leave.
+ * its document and its `code` never leave. Nor is Q's invitation: P accepted
+ * it, so P's own referral names it, and the test holds it to that one place.
  */
 const OTHER_DOCUMENT_IDS: readonly string[] = [
   'grant-q',
   'wl-q',
-  'inv-q',
   'note-q-1',
   'device-q-1',
   'row-q-record',
@@ -603,6 +614,12 @@ describe('exportClientData (emulator)', () => {
     }
     expect(sectionIds(bundle, 'waitlistRequests')).toEqual(['wl-p']);
     expect(sectionIds(bundle, 'invitations')).toEqual(['inv-p']);
+    // The friends P invited, without their names; and P's own referral.
+    expect(sectionIds(bundle, 'invitedFriends')).toEqual(['inv-p_000001']);
+    for (const friend of Reflect.get(bundle, 'invitedFriends') as Data[]) {
+      expect(friend).not.toHaveProperty('friendFirstName');
+    }
+    expect(sectionIds(bundle, 'referrals')).toEqual([p]);
     // Filed against the record or the account, oldest first.
     expect(sectionIds(bundle, 'auditLog')).toEqual([
       'row-p-record',
@@ -668,6 +685,15 @@ describe('exportClientData (emulator)', () => {
     ]) {
       expect(answer.exportJson, value).not.toContain(value);
     }
+    // Q invited P: P's own referral names the code P accepted, and nothing
+    // else of Q's invitation leaves — not its document, not Q's name.
+    const { referrals, ...rest } = bundleOf(answer) as {
+      readonly referrals: readonly Data[];
+    };
+    expect(referrals.map((referral) => referral['invitationId'])).toEqual([
+      'inv-q',
+    ]);
+    expect(JSON.stringify(rest)).not.toContain('inv-q');
     expect(answer.exportJson).not.toContain('"code"');
     expect(answer.exportJson).not.toContain('"url"');
     expect(answer.exportJson).not.toContain('"pushEndpoint"');
@@ -910,6 +936,7 @@ describe('exportClientData (emulator)', () => {
       listAccountPushDevices: vi.fn(real.listAccountPushDevices),
       listAccountWaitlist: vi.fn(real.listAccountWaitlist),
       listAccountInvitations: vi.fn(real.listAccountInvitations),
+      listAccountInvitedFriends: vi.fn(real.listAccountInvitedFriends),
       pageAuditByTargetUser: vi.fn(real.pageAuditByTargetUser),
     };
     const before = await auditRows();

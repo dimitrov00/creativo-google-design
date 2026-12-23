@@ -21,6 +21,7 @@ import type {
   ClientStatsReadPorts,
   ClockPorts,
   CouponVoucherPorts,
+  CourseBodyReadPorts,
   CourseReadPorts,
   CustomerReadPorts,
   CustomerSearchPorts,
@@ -29,22 +30,21 @@ import type {
   GatewayPorts,
   IdPorts,
   InboxPorts,
-  PushBrowserPorts,
-  PushDeviceWritePorts,
+  InvitedFriendsReadPorts,
   LocationLoadPorts,
   LoyaltyAccountReadPorts,
   LoyaltyCatalogReadPorts,
   MediaResolvePorts,
   OtpChallengePorts,
   PhotoConsentPorts,
-  CourseBodyReadPorts,
   PositionBodyReadPorts,
-  ShopEventBodyReadPorts,
   PositionReadPorts,
   ProfilePorts,
   ProgramImageCallPorts,
   ProgramImageResolvePorts,
   ProgramsPorts,
+  PushBrowserPorts,
+  PushDeviceWritePorts,
   ReadAsCallPorts,
   ReadAsSessionPorts,
   RolesAdminPorts,
@@ -52,6 +52,7 @@ import type {
   ServiceGalleryEditPorts,
   ServiceGalleryReadPorts,
   ServiceGalleryStaffReadPorts,
+  ShopEventBodyReadPorts,
   ShopEventReadPorts,
   StaffPermissionsStreamPorts,
   StagedUploadPorts,
@@ -182,6 +183,10 @@ export const TEAM_BARBER_PORTS = new InjectionToken<TeamBarberPorts>(
 export const COUPON_VOUCHER_PORTS = new InjectionToken<CouponVoucherPorts>(
   'COUPON_VOUCHER_PORTS',
 );
+
+/** The friends the signed-in account invited (`InvitedFriendsReadPorts`). */
+export const INVITED_FRIENDS_PORTS =
+  new InjectionToken<InvitedFriendsReadPorts>('INVITED_FRIENDS_PORTS');
 
 /** The signed-in account's inbox (`InboxPorts`). */
 export const INBOX_PORTS = new InjectionToken<InboxPorts>('INBOX_PORTS');

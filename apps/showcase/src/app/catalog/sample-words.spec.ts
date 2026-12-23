@@ -147,6 +147,8 @@ const HOMONYMS: readonly string[] = [
   'No-show',
   // A time field's «Start», and the tab bar's «Home» (written in English).
   'Начало',
+  // The product says it to a client («Завърши») and to staff («Довърши»).
+  'Finish your profile',
   // Short months, dotted in running text and bare on an axis.
   'Aug',
   'Sep',

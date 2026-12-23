@@ -8,6 +8,7 @@ import {
   eraseClient as eraseClientPipeline,
   exportClientData as exportClientDataPipeline,
   previewClientErasure as previewClientErasurePipeline,
+  createInvitation as createInvitationPipeline,
   redeemInvitation as redeemInvitationPipeline,
   reportClientIssues as reportClientIssuesPipeline,
   runBackfill as runBackfillPipeline,
@@ -38,7 +39,10 @@ import {
   decodeSetStaffPermissions,
   decodeStartImpersonation,
 } from '../wire/governance.wire';
-import { decodeRedeemInvitation } from '../wire/invitation.wire';
+import {
+  decodeCreateInvitation,
+  decodeRedeemInvitation,
+} from '../wire/invitation.wire';
 import { answerStreakPublish } from '../wire/loyalty.wire';
 import {
   decodeRunBackfill,
@@ -132,12 +136,24 @@ export function createOperationsAndPrivacyEndpoints() {
     ),
   );
 
-  /** A signed-in user redeems an invitation (4A-3 (5)) — the only writer of its count and redemptions. */
+  /** A registered client's own invitation to share — made the first time, answered as it is after. */
+  const createInvitation = onCall(
+    LOG_DIGEST_SECRETS,
+    wiredCallable(
+      plain(Callables.CreateInvitation, null),
+      root.referral,
+      decodeCreateInvitation,
+      (ports, cmd) => createInvitationPipeline(ports)(cmd),
+      refusalOf,
+    ),
+  );
+
+  /** A signed-in user accepts an invitation (4A-3 (5)) — the only writer of its count and of a new referral. */
   const redeemInvitation = onCall(
     LOG_DIGEST_SECRETS,
     wiredCallable(
       plain(Callables.RedeemInvitation, null),
-      root.ports,
+      root.referral,
       decodeRedeemInvitation,
       (ports, cmd) => redeemInvitationPipeline(ports)(cmd),
       refusalOf,
@@ -295,6 +311,7 @@ export function createOperationsAndPrivacyEndpoints() {
     publishStreakDefinition,
     startImpersonation,
     endImpersonation,
+    createInvitation,
     redeemInvitation,
     setRoles,
     setStaffPermissions,

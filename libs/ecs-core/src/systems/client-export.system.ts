@@ -35,9 +35,11 @@ import type {
   GiftVoucher,
   InboxNotification,
   Invitation,
+  InvitedFriend,
   JournalEntry,
   LoyaltyAccount,
   PushDevice,
+  Referral,
   SeasonProgress,
   ServicePhoto,
   User,
@@ -78,7 +80,8 @@ type Without<E, K extends PropertyKey> = E extends unknown ? Omit<E, K> : never;
  * the notes of the visits only the person sat, the photos that may be the
  * person's (every origin naming the record, and those of the person's
  * sole-subject visits), money, loyalty, statistics, the journal, the
- * account's inbox, push devices, waitlist requests and invitations, and
+ * account's inbox, push devices, waitlist requests, invitations and invited
+ * friends, the referral that brought the person in, and
  * the audit rows filed against the record or the account. In no promised
  * order: the system orders, filters and redacts.
  */
@@ -102,6 +105,10 @@ export type ClientFootprint = {
   readonly pushDevices: readonly PushDevice[];
   readonly waitlistRequests: readonly WaitlistRequest[];
   readonly invitations: readonly Invitation[];
+  /** The friends the account invited, as its owner reads them. */
+  readonly invitedFriends: readonly InvitedFriend[];
+  /** The referral that brought the person in. */
+  readonly referral: Referral | null;
   readonly auditRows: readonly AuditEntry[];
 };
 
@@ -124,6 +131,9 @@ export type ExportedPushDevice = Without<
   PushDevice,
   'pushEndpoint' | 'pushAuth'
 >;
+
+/** An invited friend as stored, without their first name — another person's value. */
+export type ExportedInvitedFriend = Without<InvitedFriend, 'friendFirstName'>;
 
 /**
  * A visit as stored, but for the redactions (P3-RU-18): no voucher `code`
@@ -174,6 +184,10 @@ export type ClientExportBundle = {
   readonly pushDevices: readonly ExportedPushDevice[];
   readonly waitlistRequests: readonly WaitlistRequest[];
   readonly invitations: readonly Invitation[];
+  /** The friends the person invited, by id; no `friendFirstName`. */
+  readonly invitedFriends: readonly ExportedInvitedFriend[];
+  /** `[]` or the referral that brought the person in. */
+  readonly referrals: readonly Referral[];
   /**
    * The rows filed AGAINST the person (`targetCustomerId` = the record,
    * `targetUserId` = the account), in `AuditSystem.chronological` order —
@@ -219,6 +233,7 @@ type Sections = {
   readonly pushDevices: readonly PushDevice[];
   readonly waitlistRequests: readonly WaitlistRequest[];
   readonly invitations: readonly Invitation[];
+  readonly invitedFriends: readonly InvitedFriend[];
   readonly auditRows: readonly AuditEntry[];
 };
 
@@ -328,6 +343,9 @@ function sectionsOf(
       ClientPrivacySystem.distinct(footprint.waitlistRequests),
     ),
     invitations: byId(ClientPrivacySystem.distinct(footprint.invitations)),
+    invitedFriends: byId(
+      ClientPrivacySystem.distinct(footprint.invitedFriends),
+    ),
     auditRows: AuditSystem.chronological(auditRows),
   };
 }
@@ -352,6 +370,8 @@ function countOf(footprint: ClientFootprint, sections: Sections): number {
     sections.pushDevices.length +
     sections.waitlistRequests.length +
     sections.invitations.length +
+    sections.invitedFriends.length +
+    (footprint.referral === null ? 0 : 1) +
     sections.auditRows.length
   );
 }
@@ -466,6 +486,15 @@ function bundleFrom(
       ),
     );
   }
+  const friends: ExportedInvitedFriend[] = [];
+  for (let i = 0; i < sections.invitedFriends.length; i++) {
+    friends.push(
+      withoutKey(
+        sections.invitedFriends[i] as InvitedFriend,
+        'friendFirstName',
+      ),
+    );
+  }
   return {
     clientExportVersion: ClientPrivacyCall.EXPORT_VERSION,
     exportedAtUtcMs,
@@ -489,6 +518,8 @@ function bundleFrom(
     pushDevices: devices,
     waitlistRequests: sections.waitlistRequests,
     invitations: sections.invitations,
+    invitedFriends: friends,
+    referrals: listOf(footprint.referral),
     auditLog: sections.auditRows,
   };
 }
@@ -500,7 +531,8 @@ function bundleFrom(
  * another person's values or a bearer capability (P3-L-5): every document
  * the person owns leaves as stored, except that no photo `url`, no
  * voucher `code` (their own or anybody's) and no push device's
- * `pushEndpoint` or `pushAuth` is exported, a shared visit's other seats'
+ * `pushEndpoint` or `pushAuth` is exported, an invited friend leaves
+ * without their name, a shared visit's other seats'
  * labels are markers ({@link PrivacyMarker}), a visit contact
  * not provably the person's is withheld
  * ({@link ClientPrivacySystem.contactIsPersons}), and a party visit's note

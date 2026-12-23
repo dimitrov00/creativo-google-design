@@ -1,5 +1,5 @@
 import { type Brand, Result } from '@core/primitives';
-import { EngagementError } from '@core/errors';
+import { PointsError } from '@core/errors';
 
 /**
  * Whole reward points, never negative — a brand over the plain number
@@ -18,10 +18,10 @@ export const Points = {
   },
 
   /** The edge guard — the only way a raw number becomes points: a non-negative integer. */
-  parse(raw: number): Result<Points, EngagementError.PointsInvalid> {
+  parse(raw: number): Result<Points, PointsError.Invalid> {
     return Number.isInteger(raw) && raw >= 0
       ? Result.ok(Points.of(raw + 0))
-      : Result.err(EngagementError.pointsInvalid(raw));
+      : Result.err(PointsError.invalid(raw));
   },
 
   zero(): Points {
@@ -33,12 +33,9 @@ export const Points = {
   },
 
   /** `from − take`, or a refusal naming the most that may be taken. */
-  sub(
-    from: Points,
-    take: Points,
-  ): Result<Points, EngagementError.PointsInsufficient> {
+  sub(from: Points, take: Points): Result<Points, PointsError.Insufficient> {
     return take > from
-      ? Result.err(EngagementError.pointsInsufficient(take, from))
+      ? Result.err(PointsError.insufficient(take, from))
       : Result.ok(Points.of(from - take));
   },
 } as const;

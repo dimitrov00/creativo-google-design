@@ -565,6 +565,11 @@
   min-inline-size: 0;
 }
 
+/* The chips wrap, the way out does not: its label stays on one line. */
+.staff-active-filters > button {
+  flex: none;
+}
+
 /* ── ALL-DAY: WHO IS NOT IN ──────────────────────────────────────────
  *
  * A barber being off was a line of grey footnote type UNDER the whole run,

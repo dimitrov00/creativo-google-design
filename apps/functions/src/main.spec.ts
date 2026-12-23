@@ -48,6 +48,7 @@ const seam = vi.hoisted(() => {
     'completeRegistration',
     'continueAnalyticsRecompute',
     'continuePolicyRecompute',
+    'createInvitation',
     'deleteDraftBarber',
     'deliverNotice',
     'editAppointment',
@@ -92,6 +93,7 @@ const seam = vi.hoisted(() => {
     'sweepProgramImages',
     'sweepReminders',
     'syncServicePhotoConsent',
+    'trackReferrals',
     'transitionAppointment',
     'updateProfile',
     'verifyOtp',
@@ -294,7 +296,7 @@ const daily = (schedule: string) => ({
  * streak publish's plain `onCall` stays as its Phase 3a row declared it
  * (flip 3); Phase 4a's three new callables (`startImpersonation`,
  * `endImpersonation`, `redeemInvitation`, 4A-3 (4), (5)) declare no option
- * either. Edge-hardening D-5 flipped three retry flags — the projection
+ * either, nor does `createInvitation`. Edge-hardening D-5 flipped three retry flags — the projection
  * triggers `rebuildBusyOnAppointmentChange`, `rebuildCapacityOnBusyChange`
  * and `matchWaitlistOnBusyChange` retry now (the allowlist's deployed half)
  * — and pass E (E-1, DEP-1) four more: the capacity triggers
@@ -465,6 +467,7 @@ const ENDPOINTS = {
   publishStreakDefinition: tracedCallable,
   startImpersonation: tracedCallable,
   endImpersonation: tracedCallable,
+  createInvitation: tracedCallable,
   redeemInvitation: tracedCallable,
   setRoles: tracedCallable,
   setStaffPermissions: tracedCallable,
@@ -1560,6 +1563,11 @@ const FLIPPED: { readonly [name: string]: Case } = {
     command: { customerIds: [] },
     answer: ok({ written: 0, failures: [], attemptFailure: null }),
     expected: undefined,
+    also: {
+      pipeline: 'trackReferrals',
+      command: { customerIds: [] },
+      answer: ok({ written: 0, failures: [], attemptFailure: null }),
+    },
   },
   recomputeClientStatsOnPolicyChange: {
     pipeline: 'startPolicyRecompute',
@@ -1761,12 +1769,37 @@ const FLIPPED: { readonly [name: string]: Case } = {
     answer: ok({ sessionId: 'imp-1', impersonationEndReason: 'ADMIN_ENDED' }),
     expected: { sessionId: 'imp-1', impersonationEndReason: 'ADMIN_ENDED' },
   },
+  createInvitation: {
+    pipeline: 'createInvitation',
+    input: request({}, CLIENT),
+    command: { callerUserId: 'u-client' },
+    answer: ok({
+      invitationId: 'inv-1',
+      inviterRewardPoints: 30,
+      friendRewardPoints: 20,
+    }),
+    expected: {
+      invitationId: 'inv-1',
+      inviterRewardPoints: 30,
+      friendRewardPoints: 20,
+    },
+  },
   redeemInvitation: {
     pipeline: 'redeemInvitation',
     input: request({ invitationId: 'inv-1' }, CLIENT),
     command: { invitationId: 'inv-1', refereeUserId: 'u-client' },
-    answer: ok({ invitationId: 'inv-1', redemptionCount: 3 }),
-    expected: { invitationId: 'inv-1', redemptionCount: 3 },
+    answer: ok({
+      invitationId: 'inv-1',
+      inviterName: 'Иван',
+      friendRewardPoints: 20,
+      referralStep: 'JOINED',
+    }),
+    expected: {
+      invitationId: 'inv-1',
+      inviterName: 'Иван',
+      friendRewardPoints: 20,
+      referralStep: 'JOINED',
+    },
   },
   // ── security hardening: the admin's roles change (S-DEP-6) ──
   setRoles: {
@@ -1997,7 +2030,7 @@ describe('main.ts — the composition root', () => {
 
   it('covers every export with a pipeline case — no export runs a Phase 3a handler', () => {
     expect(FLIPPED_EXPORTS).toEqual([...EXPORTS]);
-    expect(FLIPPED_EXPORTS).toHaveLength(81);
+    expect(FLIPPED_EXPORTS).toHaveLength(82);
   });
 
   describe('flips 1–3, Phase 4a and pass F — every export runs exactly its own pipeline', () => {
@@ -2417,6 +2450,9 @@ describe('main.ts — the composition root', () => {
         'listAccountPushDevices',
         'listAccountWaitlist',
         'listAccountInvitations',
+        'listAccountInvitedFriends',
+        'loadClientReferral',
+        'loadInvitedFriend',
         'listAccountSessions',
         'listOtpsByDestination',
         'loadAuthRoles',
@@ -2857,6 +2893,10 @@ describe('main.ts — the composition root', () => {
           'projectClientStats',
           ok({ written: 0, failures: [], attemptFailure: null }),
         );
+        seam.answers.set(
+          'trackReferrals',
+          ok({ written: 0, failures: [], attemptFailure: null }),
+        );
         const bobsVisit: typeof visit = { ...visit, subjectCustomerIds: [bob] };
         const anasVisit: typeof visit = { ...visit, subjectCustomerIds: [ana] };
         await expect(
@@ -2867,8 +2907,11 @@ describe('main.ts — the composition root', () => {
         ).resolves.toBeUndefined();
         expect(seam.calls.map((call) => call.pipeline)).toEqual([
           'projectClientStats',
+          'trackReferrals',
         ]);
-        expect(seam.calls[0]?.args[0]).toEqual({ customerIds: [ana, bob] });
+        for (const call of seam.calls) {
+          expect(call.args[0]).toEqual({ customerIds: [ana, bob] });
+        }
         expect(refusalLines()).toEqual([
           { path: `appointments/${visit.id}`, field: 'seats[0].startMinutes' },
         ]);

@@ -231,6 +231,8 @@ export * from './recurrence-pattern.data';
 export * from './recurrence-rule.data';
 export * from './redeem-problem.data';
 export * from './redemption-count.data';
+export * from './referral-progress.data';
+export * from './referral-reward.data';
 export * from './registration-fields.data';
 export * from './registration.data';
 export * from './repeat-preset.data';

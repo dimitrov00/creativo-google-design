@@ -302,6 +302,16 @@ service cloud.firestore {
         allow create, delete: if false;
       }
 
+      match /invitedFriends/{invitedFriendId} {
+        // The friends this account invited (`InvitedFriend`): a first name,
+        // the step they are at and what each reward is. Written only by the
+        // server beside the referral it copies (`redeemInvitation`,
+        // `trackReferrals`, the admin erasure) — a client that could write
+        // here could show itself a visit that never happened.
+        allow read: if isOwner(uid);
+        allow write: if false;
+      }
+
       match /pushDevices/{deviceId} {
         // The devices this account receives push notices on (`PushDevice`,
         // docs/designs/notifications.md §5): written by the account's own
@@ -895,28 +905,23 @@ service cloud.firestore {
     }
 
     match /invitations/{invitationId} {
-      // GET only for a plain user: the client flow is a point lookup of a
-      // code someone handed you. `read` covered `list` too, which let any
-      // fresh account enumerate every invitation and self-redeem it.
-      allow get: if isSignedIn();
-      allow list: if isStaff();
-      // No client writes an invitation (Phase 4a 4A-3 (5)): its count moves
-      // only inside the `redeemInvitation` callable's transaction, beside the
-      // redemption it records — a client `+1` could count a redemption that
-      // was never written, or skip the self-redemption check.
-      allow create, update, delete: if false;
+      // Staff only. A client never needs the document: the inviter gets the
+      // code and its promise back from `createInvitation`, and the friend
+      // learns who invited them from `redeemInvitation`, once they have
+      // signed in and accepted. A signed-in `get` would tell anybody holding
+      // a code the inviter's first name and account id.
+      allow read: if isStaff();
+      // No client writes an invitation (Phase 4a 4A-3 (5)): it is made by
+      // `createInvitation` with the reward the shop has in force, and its
+      // count moves only inside `redeemInvitation`'s transaction.
+      allow write: if false;
+    }
 
-      match /redemptions/{refereeUserId} {
-        // Same split: doc ids ARE referee uids, so a listing is a referral
-        // graph dump.
-        allow get: if isSignedIn();
-        allow list: if isStaff();
-        // Doc id IS the referee's uid — existence alone prevents double
-        // redemption. Written only by the `redeemInvitation` callable (Admin
-        // SDK), which refuses a self-redemption and moves the invitation's
-        // count in the same transaction (Phase 4a 4A-3 (5)).
-        allow create, update, delete: if false;
-      }
+    match /referrals/{friendCustomerId} {
+      // Who invited whom, and what it paid (`Referral`): nobody reads it from
+      // a client, the two people included. The inviter reads their own copy
+      // (`users/{uid}/invitedFriends`), which names no id and no day.
+      allow read, write: if false;
     }
 
     // ── governance (admin-tier only) ───────────────────────────────────

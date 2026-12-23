@@ -3,18 +3,19 @@ import {
   AccountStatus,
   AuditAction,
   BookingContact,
+  type DocBody,
   E164,
   ErasureCensus,
   ErasureStatus,
-  PhotoConsent,
   FlagName,
+  PhotoConsent,
   PrivacyMarker,
   RedemptionCount,
+  ReferralReward,
   Role,
   SeatLabel,
   SeatOccupant,
   ServicePhotoLifecycle,
-  type DocBody,
   type WriteOp,
 } from '@core/components';
 import { PrivacyError, RepositoryError } from '@core/errors';
@@ -256,7 +257,7 @@ const BEFORE: ErasureCensus = {
   erasureLabelCount: 0,
   erasureNoteCount: 2,
   erasurePhotoCount: 3,
-  erasureDocumentCount: 3,
+  erasureDocumentCount: 5,
   erasurePseudonymCount: 2,
   erasureVisitCount: 2,
   erasureContactKeptCount: 1,
@@ -387,6 +388,7 @@ describe('eraseClient — the gate, before any write', () => {
               inviterUserId: userId,
               inviterName: 'x',
               redemptionCount: RedemptionCount.zero(),
+              ...ReferralReward.IN_FORCE,
               createdAtUtcMs: FIXTURE_NOW_UTC_MS,
             });
           }
@@ -540,8 +542,18 @@ describe('eraseClient — one call, start to finish', () => {
         key.endsWith('photo-q-shot') ||
         key.endsWith('photo-party-nobody'),
     );
+    // Q invited P: Q's own copy of that referral holds P's name, and goes.
+    const copy = `${Collections.Users}/${world.other.userId}/${Subcollections.InvitedFriends}/inv-q_000001`;
+    expect(kept).toContain(copy);
+    expect(r.store.has(copy)).toBe(false);
     expect(kept.length).toBeGreaterThan(10);
-    for (const key of kept) expect(r.store.get(key)).toEqual(before.get(key));
+    for (const key of kept) {
+      if (key !== copy) expect(r.store.get(key)).toEqual(before.get(key));
+    }
+    // The referral itself names nobody: ids, a step and two figures.
+    const referral = `${Collections.Referrals}/${world.person.customerId}`;
+    expect(before.has(referral)).toBe(true);
+    expect(r.store.get(referral)).toEqual(before.get(referral));
     // The solo visit: only the contact and the call that wrote it changed.
     const solo = `${Collections.Appointments}/${world.visits.solo.id}`;
     expect(r.store.get(solo)).toEqual({
@@ -1727,6 +1739,9 @@ describe('eraseClient — every failure is answered, never swallowed', () => {
     'listAccountPushDevices',
     'listAccountWaitlist',
     'listAccountInvitations',
+    'listAccountInvitedFriends',
+    'loadClientReferral',
+    'loadInvitedFriend',
     'listAccountSessions',
     'listOtpsByDestination',
   ] as const;

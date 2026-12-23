@@ -532,6 +532,19 @@ describe('activityGroups: a row by its kind (§2.2.5)', () => {
     expect(rowsOf([correction]).get('e-43')?.title).toBe('Корекция от салона');
   });
 
+  it('names the points an invitation brought, on either side, and never the other person', () => {
+    const titled = (labelCode: LabelCode) =>
+      rowsOf([{ ...GOODWILL, labelCode, labelParams: [] }]).get('e-43');
+    expect(titled('points.referral')).toMatchObject({
+      icon: 'party.addGuest',
+      title: 'Препоръка на приятел',
+    });
+    expect(titled('points.invited')).toMatchObject({
+      icon: 'party.addGuest',
+      title: 'Посещение по покана',
+    });
+  });
+
   it('titles points that lapsed by what happened to them', () => {
     expect(rows.get('e-35')).toEqual({
       entryId: 'e-35',

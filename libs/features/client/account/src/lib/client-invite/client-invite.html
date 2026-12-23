@@ -1,0 +1,144 @@
+<ng-container *transloco="let t">
+  <div data-page-shell>
+    <cr-site-header [uiOverHero]="false" />
+
+    <main
+      class="client-invite"
+      uiFrame
+      uiFrameMaxWidth="28rem"
+      uiHeaderProminence="standard"
+      aria-live="polite"
+    >
+      @if (refused(); as refusal) {
+      <ui-stack
+        uiSpacing="comfortable"
+        uiAlignment="leading"
+        data-testid="invite-refused"
+      >
+        <ui-stack uiSpacing="compact">
+          <h1 uiText uiFont="largeTitle">{{ t('invite.refused.title') }}</h1>
+          <p
+            uiText
+            uiFont="body"
+            uiForegroundStyle="secondary"
+            data-testid="invite-refused-reason"
+          >
+            {{ refusal.line }}
+          </p>
+        </ui-stack>
+        @if (refusal.retry) {
+        <button
+          type="button"
+          uiButton
+          uiPrimaryAction
+          data-testid="invite-retry"
+          (click)="accept()"
+        >
+          {{ t('invite.refused.retry') }}
+        </button>
+        } @else {
+        <a uiButton [routerLink]="home()" data-testid="invite-home">
+          {{ t('invite.refused.home') }}
+        </a>
+        }
+      </ui-stack>
+      } @else if (invite(); as page) {
+      <ui-stack
+        uiSpacing="loose"
+        [attr.data-testid]="booked() === null ? 'invite-offer' : 'invite-accepted'"
+      >
+        <div class="client-invite__hero">
+          <ui-progress-ring
+            class="client-invite__ring"
+            [uiValue]="page.progress"
+            uiFrame
+            uiFrameWidth="4.5rem"
+          >
+            <ui-avatar class="client-invite__face" uiIcon="party.addGuest" />
+          </ui-progress-ring>
+          <ui-stack uiSpacing="compact" class="client-invite__words">
+            <h1 uiText uiFont="largeTitle">{{ page.title }}</h1>
+            <p uiText uiFont="body" uiForegroundStyle="secondary">
+              @if (page.from; as from) { {{ from }} } {{ page.lede }}
+            </p>
+          </ui-stack>
+        </div>
+
+        <ul uiListGroup>
+          @for (step of page.steps; track step.id) {
+          <li
+            uiListRow
+            uiLabelWraps
+            [attr.aria-current]="step.nextWord ? 'step' : null"
+            data-testid="invite-step"
+          >
+            @if (step.ordinal; as ordinal) {
+            <span
+              uiLeading
+              class="client-invite__number"
+              uiText
+              uiFont="headline"
+              uiForegroundStyle="secondary"
+              >{{ ordinal }}</span
+            >
+            } @else {
+            <ui-icon
+              uiLeading
+              [uiName]="step.done ? 'checklist.complete' : 'checklist.pending'"
+            />
+            } {{ step.label }} @if (step.doneWord; as done) {
+            <span uiVisuallyHidden>, {{ done }}</span>
+            } @if (step.nextWord; as next) {
+            <span uiTrailing>{{ next }}</span>
+            }
+          </li>
+          }
+        </ul>
+
+        @switch (booked()) { @case (null) {
+        <ui-stack uiSpacing="regular" uiAlignment="leading">
+          <p uiText uiFont="footnote" uiForegroundStyle="secondary">
+            {{ t('invite.offer.note') }}
+          </p>
+          <button
+            type="button"
+            uiButton
+            uiPrimaryAction
+            uiControlSize="large"
+            [uiLoading]="accepting()"
+            data-testid="invite-accept"
+            (click)="accept()"
+          >
+            {{ t('invite.offer.accept') }}
+          </button>
+        </ui-stack>
+        } @case (true) {
+        <a
+          class="client-invite__way-on"
+          uiButton
+          uiPrimaryAction
+          uiControlSize="large"
+          routerLink="/account/appointments"
+          data-testid="invite-visits"
+        >
+          {{ t('invite.accepted.visits') }}
+        </a>
+        } @case (false) {
+        <a
+          class="client-invite__way-on"
+          uiButton
+          uiPrimaryAction
+          uiControlSize="large"
+          routerLink="/book"
+          data-testid="invite-book"
+        >
+          {{ t('invite.accepted.book') }}
+        </a>
+        } }
+      </ui-stack>
+      }
+    </main>
+
+    <cr-site-footer />
+  </div>
+</ng-container>
