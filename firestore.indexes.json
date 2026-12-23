@@ -419,6 +419,24 @@
           "order": "DESCENDING"
         }
       ]
+    },
+    {
+      "collectionGroup": "referrals",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "inviterUserId",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "referralRewardOutcome",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "referralCompletedAtUtcMs",
+          "order": "ASCENDING"
+        }
+      ]
     }
   ],
   "fieldOverrides": [
@@ -1198,6 +1216,12 @@
     {
       "collectionGroup": "pushDevices",
       "fieldPath": "pushAuth",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "invitedFriends",
+      "fieldPath": "purgeAt",
+      "ttl": true,
       "indexes": []
     },
     {

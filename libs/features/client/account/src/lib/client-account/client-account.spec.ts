@@ -16,7 +16,10 @@ import {
   CATALOG_PORTS,
   CLOCK_PORTS,
   DEFAULT_LOCATION_PORTS,
+  FLAGS_PORTS,
+  GATEWAY_PORTS,
   INBOX_PORTS,
+  INVITED_FRIENDS_PORTS,
   LOCATION_LOAD_PORTS,
   MEDIA_RESOLVE_PORTS,
   ShopZoneService,
@@ -33,6 +36,7 @@ import {
   BookingLifecycle,
   CancellationReason,
   CancellationReasonSet,
+  FlagName,
   type Principal,
   Seat,
   SeatLabel,
@@ -65,7 +69,9 @@ import {
   memoryCatalogReadPorts,
   memoryClockPorts,
   memoryDefaultLocationPorts,
+  memoryFlagsPorts,
   memoryInboxPorts,
+  memoryInvitedFriendsPorts,
   memoryLocationLoadPorts,
   memoryMediaResolvePorts,
   memoryProgramsWorld,
@@ -73,6 +79,7 @@ import {
   principalFixture,
   registeredUserFixture,
   seatFixture,
+  scriptedGatewayPorts,
   serviceFixture,
   unwrapOk,
 } from '@core/testing';
@@ -216,6 +223,8 @@ async function configure(
     readonly observeHistory?: AppointmentReadPorts['observeHistory'];
     /** Barber records off the public list, read by id. */
     readonly offList?: readonly Barber[];
+    /** The switches that are on — every other is off. */
+    readonly flags?: readonly FlagName[];
   } = {},
 ): Promise<ComponentFixture<ClientAccount>> {
   const upcoming$ = Array.isArray(upcoming)
@@ -242,6 +251,12 @@ async function configure(
       },
       // The catalogue resolves its covers and faces (none in this one).
       { provide: MEDIA_RESOLVE_PORTS, useValue: memoryMediaResolvePorts() },
+      { provide: FLAGS_PORTS, useValue: memoryFlagsPorts(options.flags ?? []) },
+      { provide: GATEWAY_PORTS, useValue: scriptedGatewayPorts() },
+      {
+        provide: INVITED_FRIENDS_PORTS,
+        useValue: memoryInvitedFriendsPorts(new Map()),
+      },
       {
         // A past visit's barber off the public list is read by id.
         provide: TEAM_BARBER_PORTS,
@@ -1522,6 +1537,23 @@ describe('ClientAccount — «Запази пак», the last visit offered agai
       host.querySelector('[data-testid="account-same-again"]'),
     ).not.toBeNull();
     expect(asked).toEqual([10]);
+  });
+
+  it('invites a friend only where the shop offers referrals: the invitations and the points, both', async () => {
+    const drawn = async (flags: readonly FlagName[]) => {
+      const fixture = await configure(ready(), [], { flags });
+      await settle(fixture);
+      const host: HTMLElement = fixture.nativeElement;
+      const card = host.querySelector('[data-testid="client-referral"]');
+      TestBed.resetTestingModule();
+      return card !== null;
+    };
+    expect(await drawn([])).toBe(false);
+    expect(await drawn([FlagName.LoyaltyPoints])).toBe(false);
+    expect(await drawn([FlagName.ReferralsInvitations])).toBe(false);
+    expect(
+      await drawn([FlagName.ReferralsInvitations, FlagName.LoyaltyPoints]),
+    ).toBe(true);
   });
 
   it('renders up to three follow-up upcoming visits as list rows beneath the featured lead card', async () => {

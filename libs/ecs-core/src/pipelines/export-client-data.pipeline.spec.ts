@@ -6,6 +6,7 @@ import {
   FlagName,
   Identifier,
   RedemptionCount,
+  ReferralReward,
   Role,
   WriteAction,
 } from '@core/components';
@@ -76,6 +77,8 @@ const READS = new Set([
   'listAccountPushDevices',
   'listAccountWaitlist',
   'listAccountInvitations',
+  'listAccountInvitedFriends',
+  'loadClientReferral',
   'loadLoyaltyAccount',
   'listBadgeProgress',
   'listSeasonProgress',
@@ -491,6 +494,7 @@ describe('exportClientData — the reads', () => {
       'listAccountPushDevices',
       'listAccountWaitlist',
       'listAccountInvitations',
+      'listAccountInvitedFriends',
       'pageAuditByTargetUser',
     ]) {
       expect(r.reads).not.toContain(port);
@@ -524,6 +528,8 @@ describe('exportClientData — the reads', () => {
     'listAccountPushDevices',
     'listAccountWaitlist',
     'listAccountInvitations',
+    'listAccountInvitedFriends',
+    'loadClientReferral',
     'pageAuditByTargetCustomer',
     'pageAuditByTargetUser',
   ] as const)(
@@ -599,6 +605,7 @@ describe('exportClientData — the cap', () => {
               inviterUserId: userId,
               inviterName: 'x',
               redemptionCount: RedemptionCount.zero(),
+              ...ReferralReward.IN_FORCE,
               createdAtUtcMs: FIXTURE_NOW_UTC_MS,
             });
           }

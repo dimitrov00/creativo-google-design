@@ -38,8 +38,10 @@ import {
   type ImpersonationSession,
   type InboxNotification,
   type Invitation,
+  type InvitedFriend,
   type Otp,
   type PushDevice,
+  type Referral,
   type ServicePhoto,
   Subcollections,
   type User,
@@ -68,8 +70,9 @@ export const ERASURE_MAX_DOCUMENTS = 5_000;
  * The account-keyed documents an erasure removes or marks (P3-RU-24) — the
  * slice of {@link ErasureFootprint} {@link ClientErasureSystem.looseWrites}
  * reads: the inbox, the push devices and the waitlist requests (deleted —
- * they exist only for the account), the invitations the account sent
- * (`inviterName` marked) and the impersonation sessions that targeted it
+ * they exist only for the account), the friends it invited and the copy its
+ * own inviter reads (deleted — each holds one person's first name for
+ * another), the invitations the account sent (`inviterName` marked) and the impersonation sessions that targeted it
  * (`reason` marked).
  */
 export type ErasureLooseDocuments = {
@@ -77,6 +80,11 @@ export type ErasureLooseDocuments = {
   readonly notifications: readonly InboxNotification[];
   readonly pushDevices: readonly PushDevice[];
   readonly waitlistRequests: readonly WaitlistRequest[];
+  readonly invitedFriends: readonly InvitedFriend[];
+  /** The referral that brought the person in; ids only, kept. */
+  readonly referral: Referral | null;
+  /** What that referral's inviter reads of the person; `null` once it is gone. */
+  readonly referralCopy: InvitedFriend | null;
   readonly invitations: readonly Invitation[];
   readonly sessions: readonly ImpersonationSession[];
 };
@@ -472,6 +480,8 @@ export const ClientErasureSystem = {
               notifications: [],
               pushDevices: [],
               waitlistRequests: [],
+              invitedFriends: [],
+              referralCopy: null,
             }).length,
       erasureVisitCount: visitIds.size,
       erasureContactKeptCount,
@@ -778,7 +788,8 @@ export const ClientErasureSystem = {
 
   /**
    * The account's loose documents (P3-RU-24): its notifications, push
-   * devices and waitlist requests removed; the invitations it sent with
+   * devices, waitlist requests and invited friends removed, and the copy
+   * its own inviter reads of it; the invitations it sent with
    * `inviterName` → {@link PrivacyMarker.TEXT}; the impersonation sessions
    * that targeted it with `reason` → the marker — each once, only what is
    * the account's and still holds a value (idempotent). `[]` for a record
@@ -815,6 +826,27 @@ export const ClientErasureSystem = {
       const request = requests[i] as WaitlistRequest;
       if (request.ownerUserId !== userId) continue;
       writes.push(WriteOp.remove([Collections.WaitlistRequests, request.id]));
+    }
+    const friends = ClientPrivacySystem.distinct(loose.invitedFriends);
+    for (let i = 0; i < friends.length; i++) {
+      writes.push(
+        WriteOp.remove([
+          Collections.Users,
+          userId,
+          Subcollections.InvitedFriends,
+          (friends[i] as InvitedFriend).id,
+        ]),
+      );
+    }
+    if (loose.referral !== null && loose.referralCopy !== null) {
+      writes.push(
+        WriteOp.remove([
+          Collections.Users,
+          loose.referral.inviterUserId,
+          Subcollections.InvitedFriends,
+          loose.referralCopy.id,
+        ]),
+      );
     }
     const invitations = ClientPrivacySystem.distinct(loose.invitations);
     for (let i = 0; i < invitations.length; i++) {

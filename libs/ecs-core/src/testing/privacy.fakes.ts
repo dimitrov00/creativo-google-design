@@ -11,9 +11,11 @@ import {
   type ImpersonationSession,
   type InboxNotification,
   type Invitation,
+  type InvitedFriend,
   type JournalEntry,
   type Otp,
   type PushDevice,
+  type Referral,
   Subcollections,
   type User,
   type WaitlistRequest,
@@ -56,6 +58,9 @@ export type ClientFootprintState = {
   readonly pushDevices: ReadonlyMap<UserId, readonly PushDevice[]>;
   readonly waitlist: readonly WaitlistRequest[];
   readonly invitations: readonly Invitation[];
+  /** Each account's invited friends by its uid — the path names the inviter, the body none. */
+  readonly invitedFriends: ReadonlyMap<UserId, readonly InvitedFriend[]>;
+  readonly referrals: readonly Referral[];
   /** Impersonation sessions — the erasure pseudonymises their target's `reason` (P3-RU-24). */
   readonly sessions: readonly ImpersonationSession[];
   /** Sign-in challenges — the erasure deletes those stored under the person's contact (P3-RU-21). */
@@ -140,6 +145,20 @@ export function memoryClientFootprintPorts(
         (state.invitations ?? [])
           .filter((invitation) => invitation.inviterUserId === userId)
           .slice(0, limit),
+      ),
+    listAccountInvitedFriends: async (userId, limit) =>
+      Result.ok((state.invitedFriends?.get(userId) ?? []).slice(0, limit)),
+    loadClientReferral: async (customerId) =>
+      Result.ok(
+        (state.referrals ?? []).find(
+          (referral) => referral.id === customerId,
+        ) ?? null,
+      ),
+    loadInvitedFriend: async (inviterUserId, invitedFriendId) =>
+      Result.ok(
+        (state.invitedFriends?.get(inviterUserId) ?? []).find(
+          (friend) => friend.id === invitedFriendId,
+        ) ?? null,
       ),
     listAccountSessions: async (userId, limit) =>
       Result.ok(
@@ -284,6 +303,22 @@ export function storeClientFootprintPorts(
         (invitation) => invitation.inviterUserId === userId,
         limit,
       ),
+    listAccountInvitedFriends: (userId, limit) =>
+      listed<InvitedFriend>(
+        `${Collections.Users}/${userId}/${Subcollections.InvitedFriends}`,
+        () => true,
+        limit,
+      ),
+    loadClientReferral: async (customerId) =>
+      Result.ok(storedAt<Referral>(store, Collections.Referrals, customerId)),
+    loadInvitedFriend: async (inviterUserId, invitedFriendId) =>
+      Result.ok(
+        storedAt<InvitedFriend>(
+          store,
+          `${Collections.Users}/${inviterUserId}/${Subcollections.InvitedFriends}`,
+          invitedFriendId,
+        ),
+      ),
     listAccountSessions: (userId, limit) =>
       listed<ImpersonationSession>(
         Collections.ImpersonationSessions,
@@ -302,8 +337,9 @@ export function storeClientFootprintPorts(
 /**
  * A {@link MemoryStore} holding the state's documents at their paths — each
  * body the entity minus `id` (Law 5), an inbox under
- * `users/{uid}/notifications` and the push devices under
- * `users/{uid}/pushDevices` — for {@link storeClientFootprintPorts} and
+ * `users/{uid}/notifications`, the push devices under
+ * `users/{uid}/pushDevices` and the invited friends under
+ * `users/{uid}/invitedFriends` — for {@link storeClientFootprintPorts} and
  * the `memoryTxPorts` of the same spec.
  */
 export function footprintStoreOf(
@@ -340,6 +376,13 @@ export function footprintStoreOf(
   }
   put(Collections.WaitlistRequests, state.waitlist);
   put(Collections.Invitations, state.invitations);
+  for (const [userId, friends] of state.invitedFriends ?? []) {
+    put(
+      `${Collections.Users}/${userId}/${Subcollections.InvitedFriends}`,
+      friends,
+    );
+  }
+  put(Collections.Referrals, state.referrals);
   put(Collections.ImpersonationSessions, state.sessions);
   put(Collections.Otps, state.otps);
   return store;

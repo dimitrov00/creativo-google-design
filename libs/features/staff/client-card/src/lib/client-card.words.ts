@@ -610,6 +610,10 @@ export interface ClientCardWords {
     readonly level: (title: string, level: string) => string;
     readonly redemption: (reward: string) => string;
     readonly goodwill: string;
+    /** «Препоръка на приятел» — a friend this client brought. */
+    readonly referral: string;
+    /** «Посещение по покана» — this client's own first visit, by a friend's invitation. */
+    readonly invited: string;
     readonly serviceIssue: string;
     readonly correction: string;
     readonly reverses: (date: string) => string;
@@ -1419,6 +1423,8 @@ export function clientCardWordsOf(
       redemption: (reward) =>
         translate('clientCard.ledger.source.redemption', { reward }),
       goodwill: translate('clientCard.ledger.source.goodwill'),
+      referral: translate('clientCard.ledger.source.referral'),
+      invited: translate('clientCard.ledger.source.invited'),
       serviceIssue: translate('clientCard.ledger.source.serviceIssue'),
       correction: translate('clientCard.ledger.source.correction'),
       reverses: (date) =>

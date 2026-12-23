@@ -9,15 +9,16 @@ import {
   RepositoryError,
 } from '@core/errors';
 import { type EdgeError, toHttpsError } from '../edge';
-import { decodeRedeemInvitation } from './invitation.wire';
+import {
+  decodeCreateInvitation,
+  decodeRedeemInvitation,
+} from './invitation.wire';
 import { refusalOf, type WireRequest } from './wire-read';
 
 /*
- * The `redeemInvitation` callable's wire (Phase 4a 4A-3 (5)) — new with the
- * rules tightening that took the client's direct create/update away: the
- * referee is the VERIFIED caller, read first; the request is
- * `InvitationCall`, the answer `InvitationCall.Redeemed`, a refusal its
- * struct projected.
+ * The two invitation callables' wire (Phase 4a 4A-3 (5)): both people are
+ * the VERIFIED caller, read first; making an invitation reads no payload,
+ * accepting one is `InvitationCall`; a refusal is its struct projected.
  */
 
 const request = (data: unknown, uid: string | null): WireRequest => ({
@@ -30,6 +31,23 @@ function wire(result: Result<unknown, EdgeError>) {
   const thrown = toHttpsError(result.error);
   return { code: thrown.code, details: thrown.details };
 }
+
+describe('createInvitation — the wire', () => {
+  it('refuses nobody signed in', () => {
+    expect(wire(decodeCreateInvitation(request({}, null)))).toEqual({
+      code: 'unauthenticated',
+      details: { errorCode: EngagementErrorCode.InvitationUnauthenticated },
+    });
+  });
+
+  it('the inviter is the verified caller — never one the payload names, nor a reward', () => {
+    expect(
+      decodeCreateInvitation(
+        request({ inviterUserId: 'u-forged', inviterRewardPoints: 999 }, 'u-1'),
+      ),
+    ).toEqual({ ok: true, value: { callerUserId: 'u-1' } });
+  });
+});
 
 describe('redeemInvitation — the wire', () => {
   it('refuses nobody before the payload is read', () => {

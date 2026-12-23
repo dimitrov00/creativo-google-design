@@ -207,6 +207,7 @@ const FITS: Readonly<Record<string, Fit>> = {
   'reward-moment': fit(0.8),
   'client-card': fit(0.8),
   team: fit(1),
+  referral: fit(1),
 };
 
 /** The pages `sc-thumb` draws, by the last segment of their route. */

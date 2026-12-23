@@ -1,4 +1,4 @@
-import { BehaviorSubject, map, type Observable } from 'rxjs';
+import { BehaviorSubject, map, type Observable, of } from 'rxjs';
 import {
   Actor,
   CouponStatus,
@@ -14,6 +14,7 @@ import {
   Result,
   type StreakDefinitionId,
   UserId,
+  UtcEpochMs,
 } from '@core/primitives';
 import { RepositoryError, type StreakPublishError } from '@core/errors';
 import {
@@ -24,6 +25,7 @@ import {
   type Coupon,
   type CouponGrant,
   type GiftVoucher,
+  type InvitedFriend,
   type JournalEntry,
   type LoyaltyAccount,
   type LoyaltyCatalogParts,
@@ -34,6 +36,7 @@ import {
 import type {
   ClientJournalPorts,
   CouponVoucherPorts,
+  InvitedFriendsReadPorts,
   LoyaltyAccountReadPorts,
   LoyaltyCatalogReadPorts,
   NowUtcMs,
@@ -448,5 +451,28 @@ export function memoryStreakPublishGatewayPorts(
       world.changed();
       return Result.ok(undefined);
     },
+  };
+}
+
+// ── Refer a friend ───────────────────────────────────────────────────────
+
+/** `INVITED_FRIENDS_PORTS`' read bound (`limit 20`). */
+const INVITED_FRIENDS_LIMIT = 20;
+
+/** `INVITED_FRIENDS_PORTS` — each account's invited friends, read once: the latest twenty to accept, newest first. */
+export function memoryInvitedFriendsPorts(
+  friends: ReadonlyMap<UserId, readonly InvitedFriend[]>,
+): InvitedFriendsReadPorts {
+  return {
+    observeInvitedFriends: (userId) =>
+      of(
+        Result.ok(
+          [...(friends.get(userId) ?? [])]
+            .sort((a, b) =>
+              UtcEpochMs.compare(b.friendJoinedAtUtcMs, a.friendJoinedAtUtcMs),
+            )
+            .slice(0, INVITED_FRIENDS_LIMIT),
+        ),
+      ),
   };
 }

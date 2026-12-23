@@ -325,6 +325,21 @@ function adjustedDraft(source: string, input: ActivityInput): RowDraft {
   };
 }
 
+/**
+ * Points an invitation brought, either side of it: named by what they were
+ * for, and never by who the other person is — the entry does not know.
+ */
+function invitationDraft(source: string, input: ActivityInput): RowDraft {
+  return {
+    ...DRAFT,
+    icon: 'party.addGuest',
+    tone: ActivityTone.Accent,
+    verb: input.words.ledger.verb(LedgerVerbWord.Earned),
+    named: source,
+    spoken: source,
+  };
+}
+
 /** A reward taken for points, named by its reward. */
 function spentDraft(entry: JournalEntry, input: ActivityInput): RowDraft {
   const ledger = input.words.ledger;
@@ -437,6 +452,10 @@ function draftOf(
       return levelDraft(leading, line.paid, line.revoked, input);
     case LedgerLine.VisitEarned:
       return visitDraft(event, leading, input);
+    case LedgerLine.Referral:
+      return invitationDraft(ledger.referral, input);
+    case LedgerLine.Invited:
+      return invitationDraft(ledger.invited, input);
     case LedgerLine.Goodwill:
       return adjustedDraft(ledger.goodwill, input);
     case LedgerLine.ServiceIssue:

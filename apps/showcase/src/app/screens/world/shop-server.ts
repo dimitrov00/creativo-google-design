@@ -8,6 +8,9 @@ import {
   Placement,
   type Role,
   Roles,
+  ReferralProgress,
+  ReferralReward,
+  ReferralStep,
 } from '@core/components';
 import {
   BookingError,
@@ -22,6 +25,7 @@ import {
   PrivacyError,
   StaffEditError,
   StaffEditErrorCode,
+  EngagementError,
 } from '@core/errors';
 import type {
   AccountContact,
@@ -647,9 +651,20 @@ export const SHOP_SERVER: ShopServer = {
   [Callables.EndImpersonation]: {
     notKept: 'Reading as someone is the persona switch here.',
   },
-  [Callables.RedeemInvitation]: {
-    notKept: 'An invitation arrives by message; the showcase sends none.',
+  [Callables.CreateInvitation]: {
+    notKept: 'Inviting a friend sends a real link; the showcase makes none.',
   },
+  // Any code is good and nothing is written: the shop's people have all been
+  // here before, and an invitation is for somebody who has not.
+  [Callables.RedeemInvitation]: async (input, caller) =>
+    caller.userId === null
+      ? Result.err(refused(EngagementError.invitationUnauthenticated()))
+      : Result.ok({
+          invitationId: input.invitationId,
+          inviterName: 'Иван',
+          friendRewardPoints: ReferralReward.IN_FORCE.friendRewardPoints,
+          ...ReferralProgress.open(ReferralStep.Joined),
+        }),
   [Callables.ExportClientData]: {
     notKept: 'An export downloads a file; the showcase makes none.',
   },

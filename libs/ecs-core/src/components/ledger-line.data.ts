@@ -12,6 +12,8 @@
  * - `TIER` — a new status;
  * - `LEVEL` — a level of a family (with or without the points it paid);
  * - `VISIT_EARNED` — the points a visit earned;
+ * - `REFERRAL` — the points for a friend who came; `INVITED` — the points
+ *   for coming on a friend's invitation;
  * - `POINTS_REDEEMED`, `GOODWILL`, `SERVICE_ISSUE`, `POINTS_EXPIRED`,
  *   `DEBT_CLEARED` — a point row by what its label says moved the points;
  * - `CORRECTION` — any other point row (the default).
@@ -27,6 +29,8 @@ export const LedgerLine = {
   Tier: 'TIER',
   Level: 'LEVEL',
   VisitEarned: 'VISIT_EARNED',
+  Referral: 'REFERRAL',
+  Invited: 'INVITED',
   PointsRedeemed: 'POINTS_REDEEMED',
   Goodwill: 'GOODWILL',
   ServiceIssue: 'SERVICE_ISSUE',

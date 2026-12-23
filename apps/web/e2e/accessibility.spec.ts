@@ -95,6 +95,7 @@ const ROUTES: Readonly<Record<string, Scan>> = {
   careers: { as: As.Public, visit: '/careers' },
   courses: { as: As.Public, visit: '/courses' },
   events: { as: As.Public, visit: '/events' },
+  'invite/:invitationId': { as: As.Public, visit: '/invite/inv-e2e' },
   terms: { as: As.Public, visit: '/terms' },
   privacy: { as: As.Public, visit: '/privacy' },
   account: { as: As.Client, visit: '/account' },

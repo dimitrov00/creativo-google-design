@@ -985,7 +985,7 @@ describe('searchSheetVm — the edges', () => {
         SearchQuery.withFilter(text('zzzz-no-such'), SearchFilter.note()),
       ),
     );
-    expect(chipped.clearFilters).toBe('Махни филтрите');
+    expect(chipped.clearFilters).toBe('Изчисти филтрите');
   });
 
   it('adds the capped and out-of-date footnotes, in the reader’s words', () => {

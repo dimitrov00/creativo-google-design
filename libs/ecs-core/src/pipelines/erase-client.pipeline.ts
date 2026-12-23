@@ -289,6 +289,8 @@ async function readFootprint(
     waitlistRequests,
     invitations,
     sessions,
+    invitedFriends,
+    referral,
   ] = await Promise.all([
     visitIds.length === 0 ? none<never>() : ports.loadVisitNotes(visitIds),
     ports.listPhotosOfClient(customerId, LIST_LIMIT),
@@ -312,6 +314,10 @@ async function readFootprint(
     userId === null
       ? none<never>()
       : ports.listAccountSessions(userId, LIST_LIMIT),
+    userId === null
+      ? none<never>()
+      : ports.listAccountInvitedFriends(userId, LIST_LIMIT),
+    ports.loadClientReferral(customerId),
   ]);
   if (!notes.ok) return notes;
   const ofClient = capped(photosOfClient);
@@ -332,6 +338,18 @@ async function readFootprint(
   if (!sent.ok) return sent;
   const targeted = capped(sessions);
   if (!targeted.ok) return targeted;
+  const friends = capped(invitedFriends);
+  if (!friends.ok) return friends;
+  if (!referral.ok) return referral;
+  // The person's name as their own inviter reads it: named by the referral.
+  const referralCopy =
+    referral.value === null
+      ? Result.ok(null)
+      : await ports.loadInvitedFriend(
+          referral.value.inviterUserId,
+          referral.value.invitedFriendId,
+        );
+  if (!referralCopy.ok) return referralCopy;
   const footprint: ErasureFootprint = {
     person,
     visits: visits.value,
@@ -341,6 +359,9 @@ async function readFootprint(
     notifications: inbox.value,
     pushDevices: devices.value,
     waitlistRequests: requests.value,
+    invitedFriends: friends.value,
+    referral: referral.value,
+    referralCopy: referralCopy.value,
     invitations: sent.value,
     sessions: targeted.value,
     journalCount: journalRows.value.length,
@@ -818,6 +839,9 @@ function unitsOf(
     notifications: [],
     pushDevices: [],
     waitlistRequests: [],
+    invitedFriends: [],
+    referral: null,
+    referralCopy: null,
     invitations: [],
     sessions: [],
   };
@@ -826,6 +850,9 @@ function unitsOf(
     notifications: footprint.notifications,
     pushDevices: footprint.pushDevices,
     waitlistRequests: footprint.waitlistRequests,
+    invitedFriends: footprint.invitedFriends,
+    referral: footprint.referral,
+    referralCopy: footprint.referralCopy,
   });
   for (const chunk of chunksOf(removals, ERASURE_CHUNK_SIZE)) {
     units.push(async () => {

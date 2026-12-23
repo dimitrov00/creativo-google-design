@@ -1,0 +1,105 @@
+/* THE REFERRAL CARD — layout only: every surface, ink and type role is a
+   design-system piece's own. The sample is the showcase's «Refer a friend»
+   (`compositions/referral`). */
+:host {
+  display: block;
+}
+
+/* ── the invitation ──────────────────────────────────────────────────── */
+
+.client-referral__pitch {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sys-space-regular);
+}
+
+.client-referral__words {
+  min-inline-size: 0;
+}
+
+.client-referral__words > * {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.client-referral__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sys-space-compact);
+}
+
+/* The seat still open, in the accent: a shape, never a word. */
+.client-referral__open-seat {
+  --ui-avatar-fit: calc(var(--sys-space-unit) * 10);
+
+  flex: none;
+}
+
+.client-referral__open-face {
+  --ui-avatar-fill: var(--sys-color-accent);
+  --ui-avatar-ink: var(--sys-color-on-accent);
+}
+
+/* ── the friends on the way ──────────────────────────────────────────── */
+
+/* The face stands inside its ring with a breath of ground between them. */
+.client-referral__face {
+  --ui-avatar-fit: calc(var(--sys-space-unit) * 7.5);
+}
+
+/* The figure and the way in, one quiet run. */
+.client-referral__value {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sys-space-tight);
+}
+
+.client-referral__foot {
+  display: flex;
+  justify-content: center;
+}
+
+.client-referral__all {
+  --ui-button-ink: var(--sys-color-foreground-secondary);
+}
+
+/* ── the sheet ───────────────────────────────────────────────────────── */
+
+.client-referral__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sys-space-loose);
+  padding: 0 var(--ui-sheet-inset) var(--sys-space-loose);
+}
+
+/* Over a docked button the last row scrolls clear of it. */
+.client-referral__body--docked {
+  padding-block-end: var(--ui-sheet-action-bar-clearance);
+}
+
+.client-referral__hero {
+  display: flex;
+  align-items: center;
+  gap: var(--sys-space-regular);
+}
+
+.client-referral__hero-ring {
+  --ui-avatar-fit: calc(var(--sys-space-unit) * 13);
+
+  flex: none;
+}
+
+/* A numeral takes the box a row's glyph takes, so the words line up. */
+.client-referral__number {
+  inline-size: calc(var(--sys-space-unit) * 5);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.client-referral__module {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sys-space-compact);
+}

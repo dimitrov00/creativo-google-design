@@ -620,6 +620,8 @@ describe('LedgerLine', () => {
       'TIER',
       'LEVEL',
       'VISIT_EARNED',
+      'REFERRAL',
+      'INVITED',
       'POINTS_REDEEMED',
       'GOODWILL',
       'SERVICE_ISSUE',
@@ -702,6 +704,12 @@ describe('LedgerSystem.lineOf (ledger.presenter.spec.ts `activityGroups`: a row 
     expect(
       lineAt([labelled(GOODWILL, LabelCode.PointsServiceIssue)], 'e-43'),
     ).toEqual(plain(LedgerLine.ServiceIssue));
+    expect(
+      lineAt([labelled(GOODWILL, LabelCode.PointsReferral)], 'e-43'),
+    ).toEqual(plain(LedgerLine.Referral));
+    expect(
+      lineAt([labelled(GOODWILL, LabelCode.PointsInvited)], 'e-43'),
+    ).toEqual(plain(LedgerLine.Invited));
     expect(
       lineAt([labelled(GOODWILL, LabelCode.PointsCorrection)], 'e-43'),
     ).toEqual(plain(LedgerLine.Correction));

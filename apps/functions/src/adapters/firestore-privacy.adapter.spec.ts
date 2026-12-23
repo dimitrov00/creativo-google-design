@@ -75,6 +75,17 @@ function seeded() {
   for (const invitation of world.state.invitations) {
     put(Collections.Invitations, invitation);
   }
+  for (const [userId, friends] of world.state.invitedFriends) {
+    for (const friend of friends) {
+      put(
+        `${Collections.Users}/${userId}/${Subcollections.InvitedFriends}`,
+        friend,
+      );
+    }
+  }
+  for (const referral of world.state.referrals) {
+    put(Collections.Referrals, referral);
+  }
   for (const session of world.state.sessions) {
     put(Collections.ImpersonationSessions, session);
   }
@@ -169,6 +180,7 @@ describe('firestorePrivacyPorts — the query shapes', () => {
     await ports.listAccountPushDevices(u, 17);
     await ports.listAccountWaitlist(u, 18);
     await ports.listAccountInvitations(u, 19);
+    await ports.listAccountInvitedFriends(u, 20);
     await ports.listBadgeProgress(p);
     await ports.listSeasonProgress(p);
     expect(shapes).toEqual([
@@ -228,6 +240,10 @@ describe('firestorePrivacyPorts — the query shapes', () => {
           ['where', 'inviterUserId', '==', u],
           ['limit', 19],
         ],
+      },
+      {
+        path: `${Collections.Users}/${u}/${Subcollections.InvitedFriends}`,
+        steps: [['limit', 20]],
       },
       {
         path: `${Collections.LoyaltyAccounts}/${p}/${Subcollections.BadgeProgress}`,
@@ -503,6 +519,27 @@ describe('firestorePrivacyPorts — the documents', () => {
       ok: true,
       value: world.state.invitations.filter((i) => i.inviterUserId === u),
     });
+    expect(await ports.listAccountInvitedFriends(u, 50)).toEqual({
+      ok: true,
+      value: world.state.invitedFriends.get(u),
+    });
+    // The person's own referral, and their name as whoever invited them reads it.
+    const referral = world.state.referrals.find((r) => r.id === p);
+    if (referral === undefined) throw new Error('the world invited nobody');
+    expect(await ports.loadClientReferral(p)).toEqual({
+      ok: true,
+      value: referral,
+    });
+    const copies = world.state.invitedFriends.get(referral.inviterUserId) ?? [];
+    expect(
+      await ports.loadInvitedFriend(
+        referral.inviterUserId,
+        referral.invitedFriendId,
+      ),
+    ).toEqual({
+      ok: true,
+      value: copies.find((copy) => copy.id === referral.invitedFriendId),
+    });
     expect(await ports.loadLoyaltyAccount(p)).toEqual({
       ok: true,
       value: world.loyalty.accounts.get(p),
@@ -560,14 +597,18 @@ describe('firestorePrivacyPorts — the documents', () => {
       fake.docs.set(path, { ...(fake.docs.get(path) ?? {}), purgeAt });
     };
     const [notification] = world.state.notifications.get(u) ?? [];
+    const [friend] = world.state.invitedFriends.get(u) ?? [];
     const [request] = world.state.waitlist.filter((r) => r.ownerUserId === u);
     const [session] = world.state.sessions.filter((s) => s.targetUserId === u);
     const [otp] = world.state.otps;
-    if (!notification || !request || !session || !otp) {
+    if (!notification || !friend || !request || !session || !otp) {
       throw new Error('the world must hold one of each TTL group');
     }
     stamped(
       `${Collections.Users}/${u}/${Subcollections.Notifications}/${notification.id}`,
+    );
+    stamped(
+      `${Collections.Users}/${u}/${Subcollections.InvitedFriends}/${friend.id}`,
     );
     stamped(`${Collections.WaitlistRequests}/${request.id}`);
     stamped(`${Collections.ImpersonationSessions}/${session.id}`);
@@ -579,12 +620,14 @@ describe('firestorePrivacyPorts — the documents', () => {
     );
     const reads = [
       await ports.listAccountNotifications(u, 50),
+      await ports.listAccountInvitedFriends(u, 50),
       await ports.listAccountWaitlist(u, 50),
       await ports.listAccountSessions(u, 50),
       await ports.listOtpsByDestination(otp.destination, 50),
     ];
     expect(reads).toEqual([
       { ok: true, value: [notification] },
+      { ok: true, value: [friend] },
       { ok: true, value: [request] },
       { ok: true, value: [session] },
       { ok: true, value: [otp] },

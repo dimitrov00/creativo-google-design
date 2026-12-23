@@ -16,13 +16,14 @@ import {
   CATALOG_PORTS,
   CLOCK_PORTS,
   CUSTOMER_PORTS,
+  distinctLocationIds,
+  FLAGS_PORTS,
   LOYALTY_ACCOUNT_READ_PORTS,
   MEDIA_RESOLVE_PORTS,
-  ShopZoneService,
-  TEAM_BARBER_PORTS,
-  distinctLocationIds,
   nowOfZones,
   sameLocationIds,
+  ShopZoneService,
+  TEAM_BARBER_PORTS,
 } from '@creativo/infrastructure/port-tokens';
 import type { Appointment, Barber, LoyaltyAccount } from '@core/entities';
 import {
@@ -44,6 +45,7 @@ import {
 } from '@core/primitives';
 import {
   CatalogListingSystem,
+  ReferralOfferSystem,
   SameAgainSystem,
   StoredMediaSystem,
   VisitListSystem,
@@ -91,6 +93,7 @@ import {
   UiTextDirective,
 } from '@creativo/ui/modifiers';
 import { loadedLanguage, pluralForm } from '@creativo/infrastructure/i18n';
+import { ClientReferral } from '../client-referral/client-referral';
 import { AccountRhythmCard } from './account-rhythm-card';
 import { AccountSameAgain } from './account-same-again';
 import { AccountUpcomingMore } from './account-upcoming-more';
@@ -162,6 +165,8 @@ const SAME_AGAIN_HISTORY_LIMIT = 10;
  *    the way to the visit on «Моите часове», where its sheet opens on
  *    arrival. Before it: loading, or an error line, or the honest empty
  *    state with a booking CTA. Loading is never shown as empty.
+ *  - Refer a friend (`lib-client-referral`), where the shop offers it: the
+ *    invitation, and the friends on the way under it.
  *  - The profile-completion nudge while the profile is incomplete: one
  *    quiet row, the page's last (owner, 2026-12-22) — `FinishProfileRow`,
  *    the very row the Profile tab shows. It waits for the photo lookup, and
@@ -188,6 +193,7 @@ const SAME_AGAIN_HISTORY_LIMIT = 10;
     AccountRhythmCard,
     AccountSameAgain,
     AccountUpcomingMore,
+    ClientReferral,
     FinishProfileRow,
     NgTemplateOutlet,
     RouterLink,
@@ -292,6 +298,11 @@ export class ClientAccount {
   private readonly loyaltyReads = inject(LOYALTY_ACCOUNT_READ_PORTS, {
     optional: true,
   });
+
+  /** Whether the shop offers referrals — a build's flags, so read once. */
+  protected readonly referralsOffered = ReferralOfferSystem.isOffered(
+    inject(FLAGS_PORTS).flagOn,
+  );
 
   protected readonly accountState = inject(AccountStateService);
 

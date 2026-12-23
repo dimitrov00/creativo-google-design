@@ -47,6 +47,7 @@ describe('LogEvent', () => {
       ImpersonationEndRefused: 'impersonation.end.refused',
       ImpersonationStarted: 'impersonation.started',
       ImpersonationStartRefused: 'impersonation.start.refused',
+      InvitationCreateRefused: 'invitation.create.refused',
       InvitationRedeemRefused: 'invitation.redeem.refused',
       LeadTimeSampleFailed: 'lead-time sample failed for barber',
       NoticeDelivered: 'notice.delivered',
