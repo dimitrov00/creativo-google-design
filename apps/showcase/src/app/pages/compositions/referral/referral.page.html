@@ -607,8 +607,9 @@
             </section>
 
             <section class="referral__module">
-              <ul uiListGroup>
-                <li uiListRow uiSize="regular">
+              <!-- Not a <ul>: a date row is not a list item. -->
+              <ui-list-group>
+                <ui-list-row uiSize="regular">
                   <span>Кога</span>
                   <ui-choice-menu
                     uiTrailing
@@ -620,7 +621,7 @@
                     (uiPresentedChange)="openMenu.set($event ? 'when' : null)"
                     (uiPicked)="when.set($event)"
                   />
-                </li>
+                </ui-list-row>
                 @if (when() === 'period') {
                 <ui-date-row
                   uiTestId="composition-referral-from"
@@ -642,23 +643,21 @@
                   uiNextLabel="Следващ месец"
                   (uiPicked)="until.set($event)"
                 />
-                <li>
-                  <button
-                    type="button"
-                    uiListRow
-                    uiSize="regular"
-                    uiTrailingDrops
-                    [uiInteractive]="true"
-                  >
-                    През останалото време
-                    <span uiTrailing class="referral__value">
-                      <span>30 точки</span>
-                      <ui-icon uiName="nav.disclosure" />
-                    </span>
-                  </button>
-                </li>
+                <button
+                  type="button"
+                  uiListRow
+                  uiSize="regular"
+                  uiTrailingDrops
+                  [uiInteractive]="true"
+                >
+                  През останалото време
+                  <span uiTrailing class="referral__value">
+                    <span>30 точки</span>
+                    <ui-icon uiName="nav.disclosure" />
+                  </span>
+                </button>
                 }
-              </ul>
+              </ui-list-group>
             </section>
             }
             <p uiSectionFooter>
