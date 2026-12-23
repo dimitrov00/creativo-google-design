@@ -15,9 +15,12 @@ import {
   AVATAR_PORTS,
   CATALOG_PORTS,
   CLOCK_PORTS,
+  CUSTOMER_PORTS,
   DEFAULT_LOCATION_PORTS,
+  FLAGS_PORTS,
   INBOX_PORTS,
   LOCATION_LOAD_PORTS,
+  LOYALTY_ACCOUNT_READ_PORTS,
   MEDIA_RESOLVE_PORTS,
   ShopZoneService,
   TEAM_BARBER_PORTS,
@@ -33,6 +36,7 @@ import {
   BookingLifecycle,
   CancellationReason,
   CancellationReasonSet,
+  FlagName,
   type Principal,
   Seat,
   SeatLabel,
@@ -56,17 +60,24 @@ import { RepositoryError } from '@core/errors';
 import { ZonedTimeSystem } from '@core/systems';
 import {
   FIXTURE_TERMS,
+  type LoyaltyWorld,
   appointmentFixture,
   barberFixture,
+  customerFixture,
   locationFixture,
+  loyaltyAccountFixtures,
   memoryAppointmentReadPorts,
   memoryAuthSessionPorts,
   memoryAvatarPorts,
   memoryCatalogReadPorts,
   memoryClockPorts,
+  memoryCustomerPorts,
   memoryDefaultLocationPorts,
+  memoryFlagsPorts,
   memoryInboxPorts,
   memoryLocationLoadPorts,
+  memoryLoyaltyAccountReadPorts,
+  memoryLoyaltyWorld,
   memoryMediaResolvePorts,
   memoryProgramsWorld,
   minute,
@@ -216,6 +227,11 @@ async function configure(
     readonly observeHistory?: AppointmentReadPorts['observeHistory'];
     /** Barber records off the public list, read by id. */
     readonly offList?: readonly Barber[];
+    /** The client's own loyalty behind its flag — neither bound unless a spec names it. */
+    readonly loyalty?: {
+      readonly world: LoyaltyWorld;
+      readonly flags: readonly FlagName[];
+    };
   } = {},
 ): Promise<ComponentFixture<ClientAccount>> {
   const upcoming$ = Array.isArray(upcoming)
@@ -255,6 +271,27 @@ async function configure(
             ),
         },
       },
+      ...(options.loyalty === undefined
+        ? []
+        : [
+            {
+              provide: FLAGS_PORTS,
+              useValue: memoryFlagsPorts(options.loyalty.flags),
+            },
+            {
+              provide: CUSTOMER_PORTS,
+              useValue: memoryCustomerPorts([
+                customerFixture({
+                  id: loyaltyAccountFixtures.georgi.customerId,
+                  userId: PRINCIPAL.userId,
+                }),
+              ]),
+            },
+            {
+              provide: LOYALTY_ACCOUNT_READ_PORTS,
+              useValue: memoryLoyaltyAccountReadPorts(options.loyalty.world),
+            },
+          ]),
       { provide: AccountStateService, useValue: accountState },
       {
         provide: AUTH_SESSION_PORTS,
@@ -1558,5 +1595,49 @@ describe('ClientAccount — «Запази пак», the last visit offered agai
       '[data-testid="account-upcoming-more"] lib-visit-row',
     );
     expect(more.length).toBe(3);
+  });
+});
+
+describe('the rhythm card (`loyalty.selfView`)', () => {
+  const ready = () =>
+    accountStateStub({ accountLoading: false, account: user() });
+
+  it('draws the client’s own rhythm where the flag is on', async () => {
+    const world = memoryLoyaltyWorld([loyaltyAccountFixtures.georgi]);
+    const fixture = await configure(ready(), [], {
+      loyalty: { world, flags: [FlagName.LoyaltySelfView] },
+    });
+    await settle(fixture);
+    // The card is a deferred chunk of its own.
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(
+        (fixture.nativeElement as HTMLElement).querySelector(
+          '[data-testid="account-rhythm"]',
+        ),
+      ).not.toBeNull();
+    });
+
+    expect(world.calls).toEqual([
+      {
+        port: 'loadLoyaltyAccount',
+        customerId: loyaltyAccountFixtures.georgi.customerId,
+      },
+    ]);
+  });
+
+  it('reads nothing and draws nothing where it is off', async () => {
+    const world = memoryLoyaltyWorld([loyaltyAccountFixtures.georgi]);
+    const fixture = await configure(ready(), [], {
+      loyalty: { world, flags: [] },
+    });
+    await settle(fixture);
+
+    expect(world.calls).toEqual([]);
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector(
+        '[data-testid="account-rhythm"]',
+      ),
+    ).toBeNull();
   });
 });

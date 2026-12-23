@@ -16,6 +16,7 @@ import {
   CATALOG_PORTS,
   CLOCK_PORTS,
   CUSTOMER_PORTS,
+  FLAGS_PORTS,
   LOYALTY_ACCOUNT_READ_PORTS,
   MEDIA_RESOLVE_PORTS,
   ShopZoneService,
@@ -26,6 +27,7 @@ import {
 } from '@creativo/infrastructure/port-tokens';
 import type { Appointment, Barber, LoyaltyAccount } from '@core/entities';
 import {
+  FlagName,
   LocalizedText,
   type MediaRef,
   Principal,
@@ -292,6 +294,10 @@ export class ClientAccount {
   private readonly loyaltyReads = inject(LOYALTY_ACCOUNT_READ_PORTS, {
     optional: true,
   });
+  /** Whether a client is shown their own loyalty: off, nothing is read. */
+  private readonly loyaltyShown = inject(FLAGS_PORTS).flagOn(
+    FlagName.LoyaltySelfView,
+  );
 
   protected readonly accountState = inject(AccountStateService);
 
@@ -709,14 +715,19 @@ export class ClientAccount {
 
   /**
    * The signed-in client's loyalty account (resolved via `CUSTOMER_PORTS` →
-   * `LOYALTY_ACCOUNT_READ_PORTS`) for the Home rhythm streak card.
+   * `LOYALTY_ACCOUNT_READ_PORTS`) for the Home rhythm streak card — read
+   * only where `loyalty.selfView` is on.
    */
   private readonly loyaltyAccountRead = resource<
     LoyaltyAccount | null,
     UserId | undefined
   >({
     params: () => {
-      if (this.customerReads === null || this.loyaltyReads === null) {
+      if (
+        !this.loyaltyShown ||
+        this.customerReads === null ||
+        this.loyaltyReads === null
+      ) {
         return undefined;
       }
       const principal = this.accountState.principal();

@@ -7,7 +7,7 @@
     "loyalty.achievements": true,
     "loyalty.tiers": true,
     "client.support": false,
-    "loyalty.selfView": false,
+    "loyalty.selfView": true,
     "client.merge": false,
     "support.bulk": false,
     "client.privacy": true,

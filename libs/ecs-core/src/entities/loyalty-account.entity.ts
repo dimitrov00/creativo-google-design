@@ -40,9 +40,10 @@ export type LoyaltyAccountMeta = {
  * `loyaltyAccounts/{customerId}` — one client record's loyalty, the
  * per-client projection of the journal. `customerId` is repeated in the
  * body beside the document id, as every flat archetype keeps its key. Read
- * by staff only (the client card, `worksTheBook()`), through the record
- * the card resolved; written by the dev seed until the loyalty engine
- * lands (D14).
+ * by staff (the client card, `worksTheBook()`) and by the client it
+ * describes (`ownsRecord`: the account the record names), whole — so no
+ * staff-only fact is ever a field here; written by the dev seed until the
+ * loyalty engine lands (D14).
  *
  * The archetype (Law 6): the identity slice, the tier (the `TierState`
  * slice — the computed standing and the override variant) and the points

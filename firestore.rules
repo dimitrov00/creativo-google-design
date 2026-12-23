@@ -94,6 +94,20 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == uid;
     }
 
+    /**
+     * The account a client RECORD names (`customers/{customerId}.userId`,
+     * D29) — the owner of what is kept under that record's id, where the
+     * path holds a `CustomerId` and never the auth uid. The link is read
+     * from the record itself, never derived from the id's text: a walk-in's
+     * record names no account (`null`, which no uid equals) and a record
+     * that is not there refuses (an error denies). One billed read, so a
+     * rule asks it AFTER the roles, which short-circuit it.
+     */
+    function ownsRecord(customerId) {
+      return isSignedIn()
+        && get(/databases/$(database)/documents/customers/$(customerId)).data.userId == request.auth.uid;
+    }
+
     function affectedKeys() {
       return request.resource.data.diff(resource.data).affectedKeys();
     }
@@ -535,8 +549,8 @@ service cloud.firestore {
     // ── the loyalty read model (client-card-redesign §4.5, 2026-09-28) ──
     // The catalogue — shelves, medal families, seasons and events, tiers,
     // rewards, the rhythm — is presentation, not personal data: anyone
-    // signed in reads it (clients will, once they see their own loyalty).
-    // Nobody writes it from a client: it is published by the server.
+    // signed in reads it. Nobody writes it from a client: it is published
+    // by the server.
     match /badgeCategories/{categoryId} {
       allow read: if isSignedIn();
       allow write: if false;
@@ -584,20 +598,32 @@ service cloud.firestore {
     }
 
     // A client's account and progress: the book reads them, the server
-    // writes them. The client they describe does not read them yet — that
-    // joins with their own loyalty view. Keyed by the client RECORD
-    // (`loyaltyAccounts/{customerId}`, D29, flip 3) — staff read it by the
-    // record they resolved, so the key changes nothing about who may. Rules
-    // do not cascade, so each subcollection states its own allow.
+    // writes them, and the client they describe reads their own balance,
+    // rhythm, tier (`/account/loyalty`, Home) and medals
+    // (`/account/achievements`). Keyed by the client RECORD
+    // (`loyaltyAccounts/{customerId}`, D29, flip 3), so the owner is the
+    // account that record names (`ownsRecord`), and nobody else. Rules
+    // cannot read the web's `loyalty.selfView` flag: it decides what is
+    // SHOWN, this rule only whose it is.
+    //
+    // Rules cannot hide a field either, so the whole body is the client's to
+    // read: sums, visits' own rhythm, a tier — and for a tier a person set,
+    // the adjustment's opaque id, never who or why. No note, no staff
+    // account. A field only staff may read never goes on these documents.
+    // Rules do not cascade, so each subcollection states its own allow.
     match /loyaltyAccounts/{customerId} {
-      allow read: if worksTheBook();
+      allow read: if worksTheBook() || ownsRecord(customerId);
       allow write: if false;
 
+      // A medal's count and the levels earned: when, how often, and
+      // `earnedVia` (by the rule or by hand), never by whom.
       match /badgeProgress/{seriesId} {
-        allow read: if worksTheBook();
+        allow read: if worksTheBook() || ownsRecord(customerId);
         allow write: if false;
       }
 
+      // The book's alone still: no client page reads a season's track. It
+      // joins with the page that does.
       match /seasonProgress/{seasonId} {
         allow read: if worksTheBook();
         allow write: if false;
@@ -610,6 +636,10 @@ service cloud.firestore {
     // is the front desk's business elsewhere. Rules are not filters: a query
     // that could return a staff row is refused whole, so the ledger query
     // names `journalVisibility == 'CLIENT'` (the flat root key, Law 6).
+    // Closed to the client, their own rows included: no client page reads
+    // the ledger, and a `CLIENT` row still carries who wrote it (the
+    // `Actor` slice: a staff account's id and its roles). Their history
+    // joins with the page that shows it, which first settles those keys.
     match /clientJournal/{entryId} {
       allow read: if worksTheBook() && resource.data.journalVisibility == 'CLIENT';
       allow write: if false;

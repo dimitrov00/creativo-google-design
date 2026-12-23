@@ -97,17 +97,16 @@
           </div>
         </ui-stack>
       </ui-card>
-      }
-
+      } @if (data.coupons; as coupons) {
       <ui-stack uiSpacing="compact" data-testid="client-loyalty-coupons">
         <ui-section-header>
           <h2 uiText uiFont="headline">
             {{ t('account.loyalty.couponsTitle') }}
           </h2>
         </ui-section-header>
-        @if (data.coupons.length > 0) {
+        @if (coupons.length > 0) {
         <ui-stack uiSpacing="regular">
-          @for (coupon of data.coupons; track coupon.id) {
+          @for (coupon of coupons; track coupon.id) {
           <article
             uiCouponCard
             [uiTitle]="coupon.title"
@@ -129,7 +128,26 @@
         </ui-card>
         }
       </ui-stack>
+      }
     </ui-stack>
+    } @else if (failed()) {
+    <!-- A balance that did not load is said as that, never as «no card yet». -->
+    <ui-notice
+      uiAnnounce="polite"
+      [uiLabel]="t('account.loyalty.failed')"
+      data-testid="client-loyalty-failed"
+    >
+      {{ t('account.loyalty.failed') }}
+      <button
+        uiNoticeActions
+        type="button"
+        uiButton
+        data-testid="client-loyalty-retry"
+        (click)="retry()"
+      >
+        {{ t('visits.retry') }}
+      </button>
+    </ui-notice>
     } @else {
     <ui-card uiPadding="comfortable" data-testid="client-loyalty-empty">
       <ui-empty-state>

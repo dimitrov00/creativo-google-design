@@ -12,10 +12,12 @@ import {
 import {
   AuthDeployment,
   type DocBody,
+  FlagName,
   NotificationPayload,
   Placement,
   PushSupport,
   type StaffPermissions,
+  StreakRule,
   TenantConfig,
 } from '@core/components';
 import {
@@ -612,7 +614,8 @@ export function framePorts(
     bind(CLOCK_PORTS, memoryClockPorts(SHOWCASE_CLOCK.nowUtcMs)),
     bind(ID_PORTS, browserIdPorts()),
     bind(TIMER_PORTS, browserTimerPorts()),
-    bind(FLAGS_PORTS, memoryFlagsPorts()),
+    // The client's own loyalty is on, as in development.
+    bind(FLAGS_PORTS, memoryFlagsPorts([FlagName.LoyaltySelfView])),
     bind(BOOKING_DRAFT_PORTS, memoryBookingDraftPorts()),
     bind(ANALYTICS_CACHE_PORTS, memoryAnalyticsCachePorts()),
     bind(DEFAULT_LOCATION_PORTS, {
@@ -749,7 +752,16 @@ export function framePorts(
     ),
     read(CLIENT_JOURNAL_PORTS, memoryClientJournalPorts([])),
     read(STREAK_DEFINITION_PORTS, memoryStreakDefinitionPorts(streaks)),
-    read(STREAK_PUBLISH_PORTS, memoryStreakPublishGatewayPorts(streaks)),
+    read(
+      STREAK_PUBLISH_PORTS,
+      // The server answers by the same flag the admin's page reads.
+      memoryStreakPublishGatewayPorts(streaks, {
+        policy: {
+          clientsSeeRhythm: true,
+          noticeDays: StreakRule.RULE_CHANGE_NOTICE_DAYS,
+        },
+      }),
+    ),
     read(PROGRAMS_PORTS, memoryProgramsPorts(programs)),
     read(POSITION_READ_PORTS, memoryPositionReadPorts(programs)),
     read(POSITION_BODY_READ_PORTS, memoryPositionBodyReadPorts(programs)),

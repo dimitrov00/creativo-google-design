@@ -29,7 +29,8 @@ function formatCouponValue(grant: CouponGrant, locale: string): string | null {
 export function clientLoyaltyVm(input: {
   readonly account: LoyaltyAccount;
   readonly catalog: LoyaltyCatalogParts | null;
-  readonly grants: readonly CouponGrant[];
+  /** `null` when the grants could not be read. */
+  readonly grants: readonly CouponGrant[] | null;
   readonly coupons: readonly Coupon[];
   readonly lang: Locale;
   readonly rhythmWords: ClientRhythmWords;
@@ -45,16 +46,19 @@ export function clientLoyaltyVm(input: {
       : null;
 
   const couponById = new Map(coupons.map((coupon) => [coupon.id, coupon]));
-  const couponVms: ClientCouponVm[] = grants.map((grant) => {
-    const blueprint = couponById.get(grant.couponId) ?? null;
-    return {
-      id: grant.id,
-      title: blueprint?.name ?? grant.couponId,
-      value: formatCouponValue(grant, lang),
-      code: blueprint?.code ?? null,
-      detail: null,
-    };
-  });
+  const couponVms: readonly ClientCouponVm[] | null =
+    grants === null
+      ? null
+      : grants.map((grant) => {
+          const blueprint = couponById.get(grant.couponId) ?? null;
+          return {
+            id: grant.id,
+            title: blueprint?.name ?? grant.couponId,
+            value: formatCouponValue(grant, lang),
+            code: blueprint?.code ?? null,
+            detail: null,
+          };
+        });
 
   return {
     balance: account.balance,

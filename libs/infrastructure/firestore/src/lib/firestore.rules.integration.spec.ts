@@ -3240,7 +3240,7 @@ describe('firestore.rules', () => {
     );
   });
 
-  describe('loyaltyAccounts — the book reads a client’s loyalty, only the server writes it (2026-09-28)', () => {
+  describe('loyaltyAccounts — the book and the client they describe read it, only the server writes it (2026-09-28, 2026-12-23)', () => {
     // Keyed by the client RECORD (D29, flip 3): `loyaltyAccounts/{customerId}`.
     const accountPath = `loyaltyAccounts/${recordOf('client-1')}`;
     const progressPath = `${accountPath}/badgeProgress/series-svc-fade`;
@@ -3269,16 +3269,92 @@ describe('firestore.rules', () => {
       },
     );
 
-    it('refuses the client they describe (until their own view), a content manager and an anonymous visitor', async () => {
+    /** Links client records to accounts, as the server writes them (D29). */
+    const linkRecord = (record: string, userId: string | null) =>
+      seed(`customers/${record}`, {
+        userId: userId === null ? null : UserId.of(userId),
+      } satisfies Partial<Omit<Customer, 'id'>>);
+
+    it('lets the client they describe read their own account and medals, one by one and as a list', async () => {
+      await linkRecord(recordOf('client-1'), 'client-1');
+      const db = signedIn('client-1', 'client').firestore();
+
+      const own = await assertSucceeds(getDoc(doc(db, accountPath)));
+      expect(own.data()?.['balance']).toBe(358);
+      await assertSucceeds(getDoc(doc(db, progressPath)));
+      const medals = await assertSucceeds(
+        getDocs(collection(db, accountPath, 'badgeProgress')),
+      );
+      expect(medals.size).toBe(1);
+    });
+
+    it('keeps the season track the book’s — no client page reads it', async () => {
+      await linkRecord(recordOf('client-1'), 'client-1');
+      const db = signedIn('client-1', 'client').firestore();
+
+      await assertFails(getDoc(doc(db, trackPath)));
+      await assertFails(getDocs(collection(db, accountPath, 'seasonProgress')));
+    });
+
+    it('refuses another client, a content manager and an anonymous visitor', async () => {
+      await linkRecord(recordOf('client-1'), 'client-1');
+      // The other client is a client of the shop too, with a record and an
+      // account of their own: having one opens nobody else's.
+      await linkRecord(recordOf('client-2'), 'client-2');
+      await seed(`loyaltyAccounts/${recordOf('client-2')}`, {
+        customerId: recordOf('client-2'),
+        balance: 10,
+        seq: 1,
+      } satisfies Partial<Omit<LoyaltyAccount, 'id'>>);
+
       for (const db of [
-        signedIn('client-1', 'client').firestore(),
+        signedIn('client-2', 'client').firestore(),
         signedIn('copy-1', 'content_manager').firestore(),
         testEnv.unauthenticatedContext().firestore(),
       ]) {
         await assertFails(getDoc(doc(db, accountPath)));
         await assertFails(getDoc(doc(db, progressPath)));
         await assertFails(getDoc(doc(db, trackPath)));
+        await assertFails(
+          getDocs(collection(db, accountPath, 'badgeProgress')),
+        );
       }
+    });
+
+    it('refuses a client every list of accounts — the one naming their own record included', async () => {
+      await linkRecord(recordOf('client-1'), 'client-1');
+      const db = signedIn('client-1', 'client').firestore();
+
+      await assertFails(getDocs(collection(db, 'loyaltyAccounts')));
+      await assertFails(
+        getDocs(
+          query(
+            collection(db, 'loyaltyAccounts'),
+            where('balance' satisfies keyof LoyaltyAccount, '>', 0),
+          ),
+        ),
+      );
+    });
+
+    // The link is the RECORD's `userId` and nothing else: the id's text (a
+    // digest of the uid) proves nothing, and neither does a body's own key.
+    it('refuses everyone but the book where the record names no account, another one, or is not there', async () => {
+      const db = signedIn('client-1', 'client').firestore();
+      const barber = signedIn('staff-1', 'barber').firestore();
+
+      // No `customers` document at all.
+      await assertFails(getDoc(doc(db, accountPath)));
+      await assertSucceeds(getDoc(doc(barber, accountPath)));
+
+      // A walk-in's: no account.
+      await linkRecord(recordOf('client-1'), null);
+      await assertFails(getDoc(doc(db, accountPath)));
+      await assertFails(getDoc(doc(db, progressPath)));
+
+      // Another account's.
+      await linkRecord(recordOf('client-1'), 'client-9');
+      await assertFails(getDoc(doc(db, accountPath)));
+      await assertFails(getDoc(doc(db, progressPath)));
     });
 
     it.each<[string, string]>([
@@ -3359,7 +3435,12 @@ describe('firestore.rules', () => {
       );
     });
 
-    it('refuses the client, a content manager and an anonymous visitor', async () => {
+    // Their own rows included: a row carries the staff account that wrote it
+    // (the `Actor` slice), and no client page reads the ledger.
+    it('refuses the client they are about, a content manager and an anonymous visitor', async () => {
+      await seed(`customers/${record}`, {
+        userId: UserId.of('client-1'),
+      } satisfies Partial<Omit<Customer, 'id'>>);
       for (const db of [
         signedIn('client-1', 'client').firestore(),
         signedIn('copy-1', 'content_manager').firestore(),
@@ -4010,6 +4091,23 @@ describe('firestore.rules', () => {
       const now = await emulatorNowMs();
       const db = readAs('staff-1', now - 60_000, 'barber', 'admin').firestore();
       await assertFails(getDoc(doc(db, notePath)));
+    });
+
+    it('reads a client’s own loyalty as that client while its window is open, and nobody’s past it', async () => {
+      const accountPath = `loyaltyAccounts/${recordOf('client-1')}`;
+      await seed(`customers/${recordOf('client-1')}`, {
+        userId: UserId.of('client-1'),
+      } satisfies Partial<Omit<Customer, 'id'>>);
+      await seed(accountPath, {
+        customerId: recordOf('client-1'),
+        balance: 358,
+      } satisfies Partial<Omit<LoyaltyAccount, 'id'>>);
+
+      const now = await emulatorNowMs();
+      const open = readAs('client-1', now + 10 * 60_000, 'client').firestore();
+      await assertSucceeds(getDoc(doc(open, accountPath)));
+      const past = readAs('client-1', now - 60_000, 'client').firestore();
+      await assertFails(getDoc(doc(past, accountPath)));
     });
 
     it('is nobody when its window does not read', async () => {
