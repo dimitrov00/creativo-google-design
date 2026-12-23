@@ -14,5 +14,6 @@ export interface ClientLoyaltyVm {
   readonly balance: number;
   readonly tierName: string | null;
   readonly rhythm: ClientRhythmVm | null;
-  readonly coupons: readonly ClientCouponVm[];
+  /** The active coupons — `null` when they could not be read, so the page never says «none». */
+  readonly coupons: readonly ClientCouponVm[] | null;
 }

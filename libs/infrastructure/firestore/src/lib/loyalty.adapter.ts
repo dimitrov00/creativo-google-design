@@ -38,7 +38,9 @@ import { readDoc, readQuery } from './observe';
  *
  * `getDoc` / `getDocs` go to the server and fall back to the persistent
  * cache when the network is gone, so a barber offline in the chair still
- * sees the last figures. Every read is the book's (`worksTheBook()`).
+ * sees the last figures. The book reads any record's (`worksTheBook()`); a
+ * client reads their own account and medals (`ownsRecord`), not the season
+ * track, which stays the book's.
  */
 export const loyaltyAccountReadPorts = (
   db: Firestore,

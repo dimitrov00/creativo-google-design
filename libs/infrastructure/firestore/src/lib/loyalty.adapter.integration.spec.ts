@@ -261,8 +261,26 @@ describe('loyalty adapters (emulator)', () => {
       );
     });
 
-    it('is refused for the client themselves and for a content manager (§4.5)', async () => {
+    it('answers the client their own account and medals, and not their season’s track', async () => {
+      await write(`customers/${GEORGI}`, {
+        userId: loyaltyAccountFixtures.georgi.uid,
+      });
       const own = loyaltyAccountReadPorts(theClient());
+
+      expect(unwrapOk(await own.loadLoyaltyAccount(GEORGI))).toEqual(
+        loyaltyAccountFixtures.georgi.account,
+      );
+      expect(unwrapOk(await own.listBadgeProgress(GEORGI))).toEqual(
+        loyaltyAccountFixtures.georgi.badgeProgress,
+      );
+      expect((await own.listSeasonProgress(GEORGI)).ok).toBe(false);
+    });
+
+    it('is refused for another client’s record and for a content manager (§4.5)', async () => {
+      await write(`customers/${MARTIN}`, {
+        userId: loyaltyAccountFixtures.martin.uid,
+      });
+      const other = loyaltyAccountReadPorts(theClient());
       const copy = loyaltyAccountReadPorts(
         as(
           testEnv.authenticatedContext('copy-1', {
@@ -271,10 +289,11 @@ describe('loyalty adapters (emulator)', () => {
         ),
       );
 
-      expect(await own.loadLoyaltyAccount(GEORGI)).toMatchObject({
+      expect(await other.loadLoyaltyAccount(MARTIN)).toMatchObject({
         ok: false,
         error: { errorCode: RepositoryErrorCode.ReadFailed },
       });
+      expect((await other.listBadgeProgress(MARTIN)).ok).toBe(false);
       expect((await copy.listBadgeProgress(GEORGI)).ok).toBe(false);
     });
   });

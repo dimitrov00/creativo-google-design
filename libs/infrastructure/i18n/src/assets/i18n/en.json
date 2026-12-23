@@ -730,7 +730,8 @@
       "tierLabel": "Current tier",
       "couponsTitle": "Active coupons",
       "couponsEmpty": "No active coupons right now.",
-      "empty": "Your loyalty card will appear after your first visit."
+      "empty": "Your loyalty card will appear after your first visit.",
+      "failed": "Your points did not load."
     },
     "achievements": {
       "title": "Achievements",

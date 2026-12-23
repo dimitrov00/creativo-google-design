@@ -10,10 +10,11 @@ import { RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import {
   CUSTOMER_PORTS,
+  FLAGS_PORTS,
   LOYALTY_ACCOUNT_READ_PORTS,
   LOYALTY_CATALOG_READ_PORTS,
 } from '@creativo/infrastructure/port-tokens';
-import { Principal } from '@core/components';
+import { FlagName, Principal } from '@core/components';
 import type { BadgeProgress, BadgeSeries } from '@core/entities';
 import type { UserId } from '@core/primitives';
 import { AccountStateService } from '@creativo/features/client/account-state';
@@ -47,7 +48,8 @@ interface AchievementsSnapshot {
 
 /**
  * `/account/achievements` — pushed client sub-page showing earned and
- * in-progress achievement medals.
+ * in-progress achievement medals. The client's own progress is read only
+ * where `loyalty.selfView` is on; without it the families stand unstarted.
  */
 @Component({
   selector: 'lib-client-achievements',
@@ -89,6 +91,10 @@ export class ClientAchievements {
     optional: true,
   });
 
+  private readonly loyaltyShown = inject(FLAGS_PORTS).flagOn(
+    FlagName.LoyaltySelfView,
+  );
+
   private readonly loadedLang = toSignal(loadedLanguage(this.transloco), {
     initialValue: null,
   });
@@ -106,7 +112,11 @@ export class ClientAchievements {
         (await this.catalogReads?.loadLoyaltyCatalog()) ?? null;
       const series =
         catalogRes !== null && catalogRes.ok ? catalogRes.value.series : [];
-      if (this.customerReads === null || this.loyaltyReads === null) {
+      if (
+        !this.loyaltyShown ||
+        this.customerReads === null ||
+        this.loyaltyReads === null
+      ) {
         return { series, progress: [] };
       }
       const customer = await this.customerReads.loadCustomerForUser(params);

@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { attemptKey } from './support/attempt-key';
 import {
+  seedCustomerRecord,
   seedUpcomingAppointment,
   seedUserProfile,
   seedWorkedAppointment,
@@ -12,7 +13,8 @@ import { signInAs } from './support/sign-in';
  * their link from Home, another opens it and says yes, books and comes, and
  * the first one's card follows — to the points it promised. The visit is
  * seeded as the desk leaves it; what is proven here is everything around it:
- * the two calls, the trigger, and that the inviter's own reads are allowed.
+ * the two calls, the trigger, and that each one's own reads are allowed —
+ * their points included, the inviter's with no visit behind them.
  */
 
 /** The share sheet belongs to the phone: this one keeps what it was handed. */
@@ -27,6 +29,16 @@ async function withShareSheet(page: Page): Promise<void> {
   });
 }
 
+/** This person's own points, read by themselves: a balance, and no rhythm before one is kept. */
+async function expectPoints(page: Page, points: number): Promise<void> {
+  await page.goto('/account/loyalty');
+  await expect(page.getByTestId('client-loyalty-summary')).toContainText(
+    new RegExp(`(^|\\D)${points}(\\D|$)`),
+  );
+  await expect(page.getByTestId('client-loyalty-rhythm')).toHaveCount(0);
+  await expect(page.getByTestId('client-loyalty-empty')).toHaveCount(0);
+}
+
 test('an invitation is shared, accepted, followed and paid', async ({
   browser,
 }) => {
@@ -35,6 +47,8 @@ test('an invitation is shared, accepted, followed and paid', async ({
   const inviter = `e2e-inviter-${run}`;
   const friend = `e2e-friend-${run}`;
   await seedUserProfile(inviter, { firstName: 'Иван' });
+  // Registering opens the client record; the points are read by it.
+  await seedCustomerRecord(inviter);
   await seedUserProfile(friend, { firstName: 'Мария' });
 
   const inviterContext = await browser.newContext();
@@ -91,6 +105,12 @@ test('an invitation is shared, accepted, followed and paid', async ({
   await expect(home.getByTestId('referral-sheet')).toContainText(
     /Точките са при вас|You both have your points/,
   );
+
+  await expectPoints(home, 30);
+  await expectPoints(invite, 20);
+  await home.goto('/account');
+  await expect(home.getByTestId('referral-friend')).toBeVisible();
+  await expect(home.getByTestId('account-rhythm')).toHaveCount(0);
 
   await inviterContext.close();
   await friendContext.close();
