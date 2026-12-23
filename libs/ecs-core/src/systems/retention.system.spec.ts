@@ -116,7 +116,14 @@ describe('RetentionSystem.purgeAtUtcMs — the one purgeAt instant (F1-7)', () =
     );
   });
 
-  it('keeps the eight retention figures (runbook §2.1)', () => {
+  it('INVITED_FRIENDS: the friend’s joining + 180 days', () => {
+    const joinedAtUtcMs = utcMs('2026-09-14T08:00:00.000Z');
+    expect(purgeAtUtcMs(RetentionAnchor.invitedFriends(joinedAtUtcMs))).toBe(
+      joinedAtUtcMs + 180 * DAY,
+    );
+  });
+
+  it('keeps the nine retention figures (runbook §2.1)', () => {
     expect([
       RetentionSystem.BARBER_BUSY_KEEP_DAYS,
       RetentionSystem.CAPACITY_KEEP_DAYS,
@@ -126,7 +133,8 @@ describe('RetentionSystem.purgeAtUtcMs — the one purgeAt instant (F1-7)', () =
       RetentionSystem.OTP_KEEP_HOURS,
       RetentionSystem.IMPERSONATION_KEEP_DAYS,
       RetentionSystem.ANALYTICS_DAYS_KEEP_DAYS,
-    ]).toEqual([30, 40, 7, 90, 400, 24, 30, 400]);
+      RetentionSystem.INVITED_FRIEND_KEEP_DAYS,
+    ]).toEqual([30, 40, 7, 90, 400, 24, 30, 400, 180]);
   });
 });
 

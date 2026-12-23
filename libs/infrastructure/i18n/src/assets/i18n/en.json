@@ -172,6 +172,13 @@
     "ENGAGEMENT_PROGRAM_IMAGES_FULL": "The description already has too many pictures. Save it and try again later.",
     "ENGAGEMENT_REPOSITORY_FAILURE": "Something went wrong on our end. Try again.",
     "ENGAGEMENT_SHOP_EVENT_LOCATION_UNKNOWN": "That shop no longer exists. Pick another.",
+    "ENGAGEMENT_INVITATION_SELF_REDEMPTION": "This is your own invitation. Share it with a friend.",
+    "ENGAGEMENT_INVITATION_NOT_FOUND": "This invitation does not exist or is no longer valid.",
+    "ENGAGEMENT_INVITATION_ALREADY_REDEEMED": "You have already accepted an invitation.",
+    "ENGAGEMENT_INVITATION_UNAUTHENTICATED": "Sign in and try again.",
+    "ENGAGEMENT_INVITATION_SWITCHED_OFF": "Invitations are not active right now.",
+    "ENGAGEMENT_INVITATION_REGISTRATION_REQUIRED": "Finish your registration and try again.",
+    "ENGAGEMENT_INVITATION_NOT_NEW_CLIENT": "The invitation is for a first visit, and you have already been here.",
     "LOYALTY_STREAK_PUBLISH_STALE": "Someone else changed the rule. See the new one.",
     "LOYALTY_STREAK_PUBLISH_TOO_EARLY": "The earliest possible day is {{date}}.",
     "LOYALTY_STREAK_PUBLISH_INVALID": "Fix: {{field}}.",
@@ -664,6 +671,58 @@
       "periodOpen": "Due by {{date}}",
       "openLabel": "Open"
     },
+    "referral": {
+      "title": "Invite a friend",
+      "pitch": "{{mine}} points for you and {{theirs}} for your friend, once they come for the first time.",
+      "points": {
+        "one": "{{count}} point",
+        "other": "{{count}} points"
+      },
+      "share": "Share an invite",
+      "how": "How it works",
+      "friends": "Invited friends",
+      "failed": "Your invited friends did not load.",
+      "unnamed": "Friend",
+      "seeAll": "See all",
+      "seeFewer": "Show fewer",
+      "line": {
+        "joined": "Still to book a visit",
+        "booked": "First visit still ahead",
+        "completed": "Done",
+        "unpaid": "Done, no points"
+      },
+      "message": "Book your first visit at Creativo. Once you come, you get {{points}}.",
+      "reminder": "Your first visit at Creativo is next. Pick a time.",
+      "toast": {
+        "copied": "Link copied.",
+        "ready": "Your invite is ready.",
+        "share": "Share",
+        "retry": "Try again",
+        "dismiss": "Close"
+      },
+      "steps": {
+        "join": "Accepts the invite and creates a profile",
+        "book": "Books their first visit",
+        "visit": "Comes to the visit",
+        "next": "Next",
+        "done": "Done"
+      },
+      "sheet": {
+        "close": "Close",
+        "lede": "Share your link. The rest is up to your friend.",
+        "joined": "They have a profile. Next they book a visit and come.",
+        "booked": "The visit is booked. Next, they come.",
+        "completed": "The first visit is done. You both have your points.",
+        "unpaid": "The first visit is done. Rewards are up to {{count}} in {{days}} days, so this one brings you no points.",
+        "reward": "The reward",
+        "mine": "For you",
+        "theirs": "For your friend",
+        "theirsNamed": "For {{name}}",
+        "none": "No points",
+        "limit": "Up to {{count}} rewards in {{days}} days.",
+        "remind": "Remind them"
+      }
+    },
     "loyalty": {
       "title": "Loyalty",
       "points": "{{count}} pts",
@@ -752,6 +811,32 @@
         "monthPlaceholder": "MM",
         "yearPlaceholder": "YYYY"
       }
+    }
+  },
+  "invite": {
+    "offer": {
+      "title": "A friend invites you to Creativo",
+      "lede": "Come for the first time and you get points.",
+      "accept": "Accept the invite",
+      "note": "Your friend earns points too. They will see your first name and which step comes next."
+    },
+    "steps": {
+      "join": "You create a profile",
+      "book": "You book your first visit",
+      "visit": "You come to the visit"
+    },
+    "accepted": {
+      "title": "Invite accepted",
+      "from": "{{name}} invited you.",
+      "lede": "Come for the first time and you get {{points}}.",
+      "book": "Book a visit",
+      "visits": "See your visit"
+    },
+    "refused": {
+      "title": "The invite cannot be accepted",
+      "failed": "Something went wrong. Try again.",
+      "retry": "Try again",
+      "home": "Go home"
     }
   },
   "notifications": {
@@ -1589,7 +1674,7 @@
       "filterStatusesHiddenOne": "1 status hidden",
       "filterStatusesHiddenMany": "{{count}} statuses hidden",
       "filterBlocksHidden": "Blocked time hidden",
-      "statusFilterReset": "Reset",
+      "statusFilterReset": "Clear filters",
       "statusFilterApply": "Apply",
       "statusFilterBlocks": "Blocked time",
       "statusFilterFreeTime": "Free time",
@@ -2359,6 +2444,8 @@
         "level": "Achievement: {{title}} {{level}}",
         "redemption": "Redeemed: {{reward}}",
         "goodwill": "Bonus from the shop",
+        "referral": "Referred a friend",
+        "invited": "Visit by invitation",
         "serviceIssue": "Compensation from the shop",
         "correction": "Adjusted by the shop",
         "reverses": "reverses the entry of {{date}}",

@@ -1,0 +1,262 @@
+/*
+ * REFER A FRIEND, COMPOSED: layout only. Every surface, ink and type role
+ * is a DS piece's own; these rules place the pieces and set the air between
+ * them, on the space tokens.
+ */
+
+:host {
+  display: block;
+}
+
+/* ── the page: a plate is its words over a stage of screens ──────────── */
+
+.referral__plate {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sys-space-comfortable);
+}
+
+.referral__lead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sys-space-compact);
+  max-inline-size: 42rem;
+}
+
+.referral__lead > * {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.referral__stage {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(
+      min(100%, calc(var(--sys-space-unit) * 82.5)),
+      calc(var(--sys-space-unit) * 97.5 + 2px)
+    )
+  );
+  justify-content: center;
+  align-items: start;
+  gap: var(--sys-space-loose) var(--sys-space-comfortable);
+  padding: var(--sys-space-loose) var(--sys-space-comfortable);
+  border-radius: var(--control-radius-hero);
+  corner-shape: var(--sys-corner-shape);
+  background: var(--sys-color-fill);
+}
+
+.referral__figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sys-space-regular);
+  min-inline-size: 0;
+  margin: 0;
+}
+
+.referral__caption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sys-space-compact);
+  text-align: center;
+}
+
+.referral__caption > p {
+  margin: 0;
+}
+
+/* ── a stand-in for a phone's page ───────────────────────────────────── */
+
+/* The page's ground at a 390 pt phone's width, with what the DS bar
+   measures and the scroll-linked title's scope, as a sheet's shell has. */
+.referral__screen {
+  --ui-sheet-inset: 1.1rem;
+  --modal-sheet-chrome-height: calc(
+    var(--control-size-regular) + var(--sys-space-compact) * 2 + 1px
+  );
+
+  timeline-scope: --ui-sheet-headline;
+
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  border: 1px solid var(--sys-color-separator);
+  border-radius: var(--control-radius-hero);
+  corner-shape: var(--sys-corner-shape);
+  background: var(--sys-color-background);
+  box-shadow: var(--sys-elevation-raised);
+  overflow: hidden;
+}
+
+.referral__screen--sheet {
+  background: var(--sys-color-surface);
+}
+
+/* Home's own column: its modules a comfortable step apart. */
+.referral__page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sys-space-comfortable);
+  padding: var(--sys-space-loose) var(--ui-sheet-inset);
+}
+
+.referral__row-ring {
+  --ui-progress-ring-stroke: 6;
+}
+
+/* ── the invitation ──────────────────────────────────────────────────── */
+
+.referral__pitch {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sys-space-regular);
+}
+
+.referral__words {
+  min-inline-size: 0;
+}
+
+.referral__words > * {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.referral__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sys-space-compact);
+}
+
+/* The seat still open, in the accent: a shape, never a word. */
+.referral__open-seat {
+  --ui-avatar-fit: calc(var(--sys-space-unit) * 10);
+
+  flex: none;
+}
+
+.referral__open-face {
+  --ui-avatar-fill: var(--sys-color-accent);
+  --ui-avatar-ink: var(--sys-color-on-accent);
+}
+
+/* ── a friend on the way ─────────────────────────────────────────────── */
+
+.referral__foot {
+  display: flex;
+  justify-content: center;
+}
+
+.referral__all {
+  --ui-button-ink: var(--sys-color-foreground-secondary);
+}
+
+/* The face stands inside its ring with a breath of ground between them. */
+.referral__face {
+  --ui-avatar-fit: calc(var(--sys-space-unit) * 7.5);
+}
+
+/* The figure and the way in, one quiet run. */
+.referral__value {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sys-space-tight);
+}
+
+/* ── the sheet ───────────────────────────────────────────────────────── */
+
+.referral__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sys-space-loose);
+  padding: 0 var(--ui-sheet-inset) var(--sys-space-loose);
+}
+
+.referral__hero {
+  display: flex;
+  align-items: center;
+  gap: var(--sys-space-regular);
+}
+
+.referral__hero-ring {
+  --ui-avatar-fit: calc(var(--sys-space-unit) * 13);
+
+  flex: none;
+}
+
+/* Over a docked button the last row scrolls clear of it. */
+.referral__docked {
+  padding-block-end: var(--ui-sheet-action-bar-clearance);
+}
+
+/* ── the gift ────────────────────────────────────────────────────────── */
+
+.referral__gift {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sys-space-comfortable);
+  padding: var(--sys-space-comfortable) var(--ui-sheet-inset)
+    var(--sys-space-section, var(--sys-space-loose));
+}
+
+/* The burst comes from behind the ring, never across the figure. */
+.referral__gift-seat {
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+}
+
+.referral__burst {
+  z-index: -1;
+}
+
+.referral__gift-ring {
+  --ui-avatar-fit: calc(var(--sys-space-unit) * 24);
+}
+
+.referral__gift-word {
+  margin: 0;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* A numeral takes the box a row's glyph takes, so the words line up. */
+.referral__number {
+  inline-size: calc(var(--sys-space-unit) * 5);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.referral__module {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sys-space-compact);
+}
+
+/* A stand-in for the sheet's docked bar: the same hugged trailing button. */
+.referral__dock {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 var(--ui-sheet-inset) var(--sys-space-regular);
+}
+
+/* ── on a phone the page is the phone ────────────────────────────────── */
+
+@media (max-width: 30rem) {
+  .referral__stage {
+    grid-template-columns: minmax(0, 1fr);
+    margin-inline: calc(var(--sys-space-regular) * -1);
+    padding: var(--sys-space-comfortable) 0;
+    border-radius: 0;
+  }
+
+  .referral__screen {
+    border-inline: 0;
+    border-radius: 0;
+  }
+}

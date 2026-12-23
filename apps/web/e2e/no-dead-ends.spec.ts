@@ -61,6 +61,7 @@ const ROUTES: Readonly<Record<string, { exit: Exit; visit: string | null }>> = {
   careers: { exit: Exit.Header, visit: null },
   courses: { exit: Exit.Header, visit: null },
   events: { exit: Exit.Header, visit: null },
+  'invite/:invitationId': { exit: Exit.Header, visit: '/invite/inv-e2e' },
   terms: { exit: Exit.Header, visit: '/terms' },
   privacy: { exit: Exit.Header, visit: '/privacy' },
   account: { exit: Exit.Tab, visit: '/account' },

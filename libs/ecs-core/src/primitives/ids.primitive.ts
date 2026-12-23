@@ -469,7 +469,42 @@ export const ImpersonationSessionId = idCompanion('ImpersonationSessionId');
 
 /** An invitation (`invitations/{id}`). */
 export type InvitationId = Brand<string, 'InvitationId'>;
-export const InvitationId = idCompanion('InvitationId');
+export const InvitationId = {
+  ...idCompanion('InvitationId'),
+  /**
+   * The one invitation an account has for one promise: the first 12 hex
+   * digits of `hash('invitation/v1:' + userId + ':' + rewardKey)`. The same
+   * person asking again gets the code they already shared, with no query; a
+   * new reward gets a new code, so the old one keeps its promise.
+   */
+  forInviter(
+    inviterUserId: UserId,
+    rewardKey: string,
+    hash: (input: string) => string,
+  ): InvitationId {
+    return hash(`invitation/v1:${inviterUserId}:${rewardKey}`).slice(
+      0,
+      12,
+    ) as InvitationId;
+  },
+} as const;
+
+/**
+ * An inviter's copy of one referral
+ * (`users/{inviterUserId}/invitedFriends/{id}`).
+ */
+export type InvitedFriendId = Brand<string, 'InvitedFriendId'>;
+export const InvitedFriendId = {
+  ...idCompanion('InvitedFriendId'),
+  /**
+   * The `ordinal`-th person to accept an invitation:
+   * `${invitationId}_${ordinal:06}` — it names nobody, which a key made from
+   * the friend's own id would.
+   */
+  forAcceptance(invitationId: InvitationId, ordinal: number): InvitedFriendId {
+    return `${invitationId}_${String(ordinal).padStart(6, '0')}` as InvitedFriendId;
+  },
+} as const;
 
 /** An inbox notification (`users/{uid}/notifications/{id}`). */
 export type NotificationId = Brand<string, 'NotificationId'>;

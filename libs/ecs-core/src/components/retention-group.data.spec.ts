@@ -19,6 +19,7 @@ describe('RetentionGroup', () => {
       'OTPS',
       'IMPERSONATION_SESSIONS',
       'ANALYTICS_DAYS',
+      'INVITED_FRIENDS',
     ]);
   });
 });
@@ -59,6 +60,10 @@ describe('RetentionAnchor — one plain anchor per group', () => {
     expect(RetentionAnchor.analyticsDays(day)).toEqual({
       retentionGroup: 'ANALYTICS_DAYS',
       localDate: day,
+    });
+    expect(RetentionAnchor.invitedFriends(instant)).toEqual({
+      retentionGroup: 'INVITED_FRIENDS',
+      friendJoinedAtUtcMs: instant,
     });
   });
 

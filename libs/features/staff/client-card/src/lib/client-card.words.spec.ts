@@ -561,11 +561,10 @@ describe('the words of revision 3 (client-card-revision-3 §6.1)', () => {
         'clientCard.history.yearVisits.one',
         'clientCard.history.yearVisits.other',
         // Words no page read: the medal detail draws no related row, the
-        // visits page no stats card, the ledger no referral source, and the
-        // funnel's name is `visits.filter.label` (reuse first).
+        // visits page no stats card, and the funnel's name is
+        // `visits.filter.label` (reuse first).
         'clientCard.achievement.allOfCategory',
         'clientCard.history.stats.spend',
-        'clientCard.ledger.source.referral',
         'visits.filter.name',
       ];
       expect(gone.filter((key) => sentences.has(key))).toEqual([]);

@@ -111,6 +111,10 @@ function anchorOf(path: DocPath, body: DocBody): RetentionAnchor | null {
       const sent = instantOf(StoredFields.field(body, 'sentAtUtcMs'));
       return sent === null ? null : RetentionAnchor.notifications(sent);
     }
+    case Subcollections.InvitedFriends: {
+      const joined = instantOf(StoredFields.field(body, 'friendJoinedAtUtcMs'));
+      return joined === null ? null : RetentionAnchor.invitedFriends(joined);
+    }
     case Collections.BarberLeadTimeSamples: {
       const day = localDateOf(StoredFields.field(body, 'localDate'));
       return day === null ? null : RetentionAnchor.leadTimeSamples(day);

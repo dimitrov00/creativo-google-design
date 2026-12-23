@@ -38,9 +38,6 @@ describe('EngagementErrorCode', () => {
   });
 
   it('maps the legacy dotted strings mechanically (flatten-spec §4.2)', () => {
-    expect(EngagementErrorCode.PointsInsufficient).toBe(
-      'ENGAGEMENT_POINTS_INSUFFICIENT',
-    );
     expect(EngagementErrorCode.CouponValueAmountNotPositive).toBe(
       'ENGAGEMENT_COUPON_VALUE_NEGATIVE_AMOUNT',
     );
@@ -322,15 +319,22 @@ describe('EngagementError factories', () => {
   });
 
   it('is() narrows by errorCode', () => {
-    const error: EngagementError = EngagementError.pointsInsufficient(10, 5);
+    const error: EngagementError =
+      EngagementError.invitationRedemptionCountInvalid(-1);
     expect(
-      EngagementError.is(error, EngagementErrorCode.PointsInsufficient),
+      EngagementError.is(
+        error,
+        EngagementErrorCode.InvitationRedemptionCountInvalid,
+      ),
     ).toBe(true);
-    expect(EngagementError.is(error, EngagementErrorCode.PointsInvalid)).toBe(
-      false,
-    );
-    if (EngagementError.is(error, EngagementErrorCode.PointsInsufficient)) {
-      expect(error.balance).toBe(5);
+    expect(EngagementError.is(error, EngagementErrorCode.IdEmpty)).toBe(false);
+    if (
+      EngagementError.is(
+        error,
+        EngagementErrorCode.InvitationRedemptionCountInvalid,
+      )
+    ) {
+      expect(error.attempted).toBe(-1);
     }
   });
 });

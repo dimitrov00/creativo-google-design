@@ -20,6 +20,7 @@ import {
   startPolicyRecompute,
   sweepOrphanProgramImages,
   sweepPolicyRecompute,
+  trackReferrals,
   writeAnalyticsDay,
 } from '@core/pipelines';
 import { logRefusal } from '../adapters/firestore-tx.adapter';
@@ -296,7 +297,13 @@ export function createProjectionsAndWaitlistEndpoints() {
     ),
   );
 
-  /** The client records follow the appointments: everybody a write moved, re-projected. */
+  /**
+   * The client records follow the appointments: everybody a write moved,
+   * re-projected — and their referral with them (`trackReferrals`, off the
+   * same decoded people; it reads nothing while the shop offers none). It
+   * runs whatever the projection answered, and the two settle as one attempt
+   * (`combinedReport`): both idempotent.
+   */
   const dispatchClientProjections = onDocumentWritten(
     { document: APPOINTMENT_DOC, retry: true },
     retryingTrigger(
@@ -304,10 +311,19 @@ export function createProjectionsAndWaitlistEndpoints() {
       root.edge,
       async (event: Parameters<typeof decodeDispatchProjectionsEvent>[0]) => {
         const cmd = decodeDispatchProjectionsEvent(event, logRefusedSide);
-        const answer = cmd.ok
-          ? await projectClientStats(root.ports())(cmd.value)
-          : cmd;
-        settleAttempt(DISPATCH_FN, event, projectionReport(answer), root.edge);
+        if (!cmd.ok) {
+          settleAttempt(DISPATCH_FN, event, projectionReport(cmd), root.edge);
+          return;
+        }
+        const ports = root.referral();
+        const stats = await projectClientStats(ports)(cmd.value);
+        const referrals = await trackReferrals(ports)(cmd.value);
+        settleAttempt(
+          DISPATCH_FN,
+          event,
+          combinedReport(stats, referrals),
+          root.edge,
+        );
       },
     ),
   );

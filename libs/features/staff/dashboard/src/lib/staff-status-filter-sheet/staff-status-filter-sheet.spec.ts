@@ -121,7 +121,7 @@ describe('StaffStatusFilterSheet', () => {
     expect(fixture.componentInstance.open()).toBe(false);
   });
 
-  it('greys «Нулирай» until something is filtered, and resets barbers, statuses, and switches in the draft', async () => {
+  it('greys «Изчисти филтрите» until something is filtered, and resets barbers, statuses, and switches in the draft', async () => {
     const filter = await mount();
     expect(el<HTMLButtonElement>('staff-status-reset')?.disabled).toBe(true);
     press('staff-scope-niko');

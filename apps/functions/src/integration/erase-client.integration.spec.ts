@@ -454,6 +454,13 @@ describe('eraseClient (emulator)', () => {
     for (const invitation of world.state.invitations) {
       put(Collections.Invitations, invitation);
     }
+    for (const [userId, friends] of world.state.invitedFriends) {
+      const path = `${Collections.Users}/${userId}/${Subcollections.InvitedFriends}`;
+      for (const friend of friends) put(path, friend);
+    }
+    for (const referral of world.state.referrals) {
+      put(Collections.Referrals, referral);
+    }
     for (const session of world.state.sessions) {
       put(Collections.ImpersonationSessions, session);
     }
@@ -911,6 +918,10 @@ describe('eraseClient (emulator)', () => {
       `${devices}/device-p-1`,
       `${Collections.WaitlistRequests}/wl-p`,
       `${Collections.Otps}/otp-p-phone`,
+      // The friends P invited, and P's own name under whoever invited P. The
+      // referrals themselves name nobody and stay.
+      `${Collections.Users}/${u()}/${Subcollections.InvitedFriends}/inv-p_000001`,
+      `${Collections.Users}/${world.other.userId}/${Subcollections.InvitedFriends}/inv-q_000001`,
     ]);
     for (const [path, text] of before) {
       if (deleted.has(path)) {
@@ -996,7 +1007,7 @@ describe('eraseClient (emulator)', () => {
       erasureLabelCount: 0,
       erasureNoteCount: 2,
       erasurePhotoCount: 3,
-      erasureDocumentCount: 4,
+      erasureDocumentCount: 6,
       erasurePseudonymCount: 2,
       erasureVisitCount: 2,
       erasureContactKeptCount: 1,
@@ -1280,6 +1291,7 @@ describe('eraseClient (emulator)', () => {
       listAccountPushDevices: vi.fn(real.listAccountPushDevices),
       listAccountWaitlist: vi.fn(real.listAccountWaitlist),
       listAccountInvitations: vi.fn(real.listAccountInvitations),
+      listAccountInvitedFriends: vi.fn(real.listAccountInvitedFriends),
       listAccountSessions: vi.fn(real.listAccountSessions),
       deleteAuthUser: vi.fn(real.deleteAuthUser),
       deleteStoredPrefix: vi.fn(real.deleteStoredPrefix),

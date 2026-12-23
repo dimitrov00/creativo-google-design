@@ -120,6 +120,10 @@ function pointsLineOf(entry: JournalEntry): LedgerLineAnswer {
       return LedgerSystem.levelOf(entry).badgeSeriesId !== null
         ? line(LedgerLine.Level, true)
         : line(LedgerLine.VisitEarned);
+    case LabelCode.PointsReferral:
+      return line(LedgerLine.Referral);
+    case LabelCode.PointsInvited:
+      return line(LedgerLine.Invited);
     case LabelCode.PointsRedeemed:
       return line(LedgerLine.PointsRedeemed);
     case LabelCode.PointsGoodwill:

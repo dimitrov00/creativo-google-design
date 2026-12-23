@@ -25,6 +25,7 @@ import {
   NoticeErrorCode,
   PhoneErrorCode,
   PipelineErrorCode,
+  PointsErrorCode,
   PrivacyErrorCode,
   RepositoryErrorCode,
   RunBackfillRefusalCode,
@@ -66,6 +67,7 @@ export const EDGE_DICTIONARIES = {
   NoticeErrorCode,
   PhoneErrorCode,
   PipelineErrorCode,
+  PointsErrorCode,
   PrivacyErrorCode,
   RepositoryErrorCode,
   RunBackfillRefusalCode,
@@ -101,6 +103,7 @@ export type EdgeCode =
   | NoticeErrorCode
   | PhoneErrorCode
   | PipelineErrorCode
+  | PointsErrorCode
   | PrivacyErrorCode
   | RepositoryErrorCode
   | RunBackfillRefusalCode
@@ -681,7 +684,6 @@ const ENGAGEMENT_WIRE = uniform(
     [EngagementErrorCode.GiftVoucherCurrencyMismatch]: fields(
       S.FailedPrecondition,
     ),
-    [EngagementErrorCode.PointsInsufficient]: fields(S.FailedPrecondition),
     [EngagementErrorCode.InvitationSelfRedemption]: fields(
       S.FailedPrecondition,
     ),
@@ -691,6 +693,13 @@ const ENGAGEMENT_WIRE = uniform(
     [EngagementErrorCode.InvitationNotFound]: fields(S.NotFound),
     [EngagementErrorCode.InvitationAlreadyRedeemed]: fields(S.AlreadyExists),
     [EngagementErrorCode.InvitationUnauthenticated]: fields(S.Unauthenticated),
+    // Both invitation callables: the shop does not offer them, the account is
+    // not finished, or the person has already been here.
+    [EngagementErrorCode.InvitationSwitchedOff]: fields(S.FailedPrecondition),
+    [EngagementErrorCode.InvitationRegistrationRequired]: fields(
+      S.FailedPrecondition,
+    ),
+    [EngagementErrorCode.InvitationNotNewClient]: fields(S.FailedPrecondition),
     [EngagementErrorCode.StreakScheduleVersionNotRising]: fields(
       S.FailedPrecondition,
     ),
@@ -786,6 +795,9 @@ const CATALOG_WIRE = uniform(CatalogErrorCode, fields(S.InvalidArgument), {
   [CatalogErrorCode.ServicePhotoNoClient]: fields(S.FailedPrecondition),
 });
 const MONEY_WIRE = uniform(MoneyErrorCode, fields(S.InvalidArgument), {});
+const POINTS_WIRE = uniform(PointsErrorCode, fields(S.InvalidArgument), {
+  [PointsErrorCode.Insufficient]: fields(S.FailedPrecondition),
+});
 const PHONE_WIRE = uniform(PhoneErrorCode, fields(S.InvalidArgument), {});
 /** A saved search that does not read back: a device-only refusal (`SearchQuery.parse` over localStorage), listed because the table is total. */
 const SEARCH_QUERY_WIRE = uniform(
@@ -849,6 +861,7 @@ export const EDGE_WIRE: { readonly [K in EdgeCode]: WireRule } =
     ...IDENTITY_WIRE,
     ...MEDIA_WIRE,
     ...MONEY_WIRE,
+    ...POINTS_WIRE,
     ...MOVE_WIRE,
     ...NOTICE_WIRE,
     ...PHONE_WIRE,

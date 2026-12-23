@@ -9,6 +9,7 @@ import {
   DEFAULT_LOCATION_PORTS,
   GATEWAY_PORTS,
   INBOX_PORTS,
+  INVITED_FRIENDS_PORTS,
   LOYALTY_ACCOUNT_READ_PORTS,
   LOYALTY_CATALOG_MEMO,
   LOYALTY_CATALOG_READ_PORTS,
@@ -61,6 +62,12 @@ export function provideEngagementAndStoragePorts(): (
         observeInbox: LazyMethod.Observable,
         markNotificationsRead: LazyMethod.Promise,
       },
+      onLoadError: dataUnavailable,
+    }),
+    provideLazyPort(INVITED_FRIENDS_PORTS, firebaseData, {
+      factory: (m) => (inj) =>
+        m.firestore.invitedFriendsPorts(inj.get(FIREBASE_FIRESTORE)),
+      methods: { observeInvitedFriends: LazyMethod.Observable },
       onLoadError: dataUnavailable,
     }),
     provideLazyPort(PUSH_DEVICE_PORTS, firebaseData, {

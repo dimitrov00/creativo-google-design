@@ -16,6 +16,7 @@ export * from './move.error';
 export * from './notice.error';
 export * from './phone.error';
 export * from './pipeline.error';
+export * from './points.error';
 export * from './privacy.error';
 export * from './repository.error';
 export * from './scheduling.error';

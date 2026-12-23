@@ -26,6 +26,7 @@ export * from './catalog.adapter';
 export * from './client-stats.adapter';
 export * from './coupons-vouchers.adapter';
 export * from './customers.adapter';
+export * from './invited-friends.adapter';
 export * from './loyalty.adapter';
 export * from './loyalty-catalog.adapter';
 export * from './notifications.adapter';

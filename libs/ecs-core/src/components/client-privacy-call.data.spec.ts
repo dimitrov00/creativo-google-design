@@ -19,12 +19,12 @@ const unusable = (result: { readonly ok: boolean; readonly error?: unknown }) =>
 
 /** A usable answer as the server encodes it — the JSON text kept verbatim. */
 const ANSWER = deepFreeze({
-  clientExportVersion: 2,
+  clientExportVersion: 3,
   exportedCustomerId: 'cus_0123456789abcdef0123',
   exportedAtUtcMs: 1_793_000_000_000,
   exportDocumentCount: 3,
   exportByteCount: 41,
-  exportJson: '{"clientExportVersion":2,"customers":[{"id":"cus_1"}]}',
+  exportJson: '{"clientExportVersion":3,"customers":[{"id":"cus_1"}]}',
 });
 
 describe('ClientPrivacyCall — the export call', () => {
@@ -37,7 +37,7 @@ describe('ClientPrivacyCall — the export call', () => {
   });
 
   it('the bundle’s format version is 2 — the gallery photos showing the person joined it', () => {
-    expect(ClientPrivacyCall.EXPORT_VERSION).toBe(2);
+    expect(ClientPrivacyCall.EXPORT_VERSION).toBe(3);
   });
 });
 
@@ -70,7 +70,7 @@ describe('ClientPrivacyCall.decodeExported', () => {
   });
 
   it('refuses another format version — never hands on a bundle it cannot read', () => {
-    for (const clientExportVersion of [0, 1, 3, 2.5, '2', null]) {
+    for (const clientExportVersion of [0, 2, 4, 3.5, '3', null]) {
       expect(
         unusable(
           ClientPrivacyCall.decodeExported({ ...ANSWER, clientExportVersion }),

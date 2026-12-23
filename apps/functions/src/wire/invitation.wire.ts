@@ -1,20 +1,33 @@
 import { InvitationId, Result, StoredFields } from '@core/primitives';
 import { EngagementError } from '@core/errors';
-import type { RedeemInvitationCommand } from '@core/pipelines';
+import type {
+  CreateInvitationCommand,
+  RedeemInvitationCommand,
+} from '@core/pipelines';
 import type { EdgeError } from '../edge';
 import { callerUserId } from '../lib/booking/caller-roles';
 import { payloadOf, type WireRequest } from './wire-read';
 
 /**
- * THE `redeemInvitation` CALLABLE'S WIRE (flip-3 plan F3-2, Phase 4a
- * 4A-3 (5)) — new with the rules tightening that took the client's direct
- * create/update away: the request is the call component `InvitationCall`
- * (`{ invitationId }`), the answer `InvitationCall.Redeemed`
- * (`{ invitationId, redemptionCount }`) — the pipeline's own, wired as it
- * is — and a refusal its ecs-core struct (`refusalOf`). The
- * referee is the VERIFIED caller, read FIRST (no session →
- * `ENGAGEMENT_INVITATION_UNAUTHENTICATED`). No web caller exists yet.
+ * THE TWO INVITATION CALLABLES' WIRE — `createInvitation` and
+ * `redeemInvitation` (flip-3 plan F3-2, Phase 4a 4A-3 (5);
+ * `docs/design-research/referral-rewards-design.md`). Making one asks for
+ * nothing: the inviter is the VERIFIED caller, and whatever a payload says
+ * is not read. Accepting one is the call component `InvitationCall`
+ * (`{ invitationId }`), its referee the VERIFIED caller too, read FIRST (no
+ * session → `ENGAGEMENT_INVITATION_UNAUTHENTICATED`). The answers are
+ * `InvitationCall.Created` and `.Redeemed`, the pipelines' own, wired as
+ * they are; a refusal is its ecs-core struct (`refusalOf`).
  */
+
+export function decodeCreateInvitation(
+  request: WireRequest,
+): Result<CreateInvitationCommand, EdgeError> {
+  const inviter = callerUserId(request);
+  return inviter === null
+    ? Result.err(EngagementError.invitationUnauthenticated())
+    : Result.ok({ callerUserId: inviter });
+}
 
 export function decodeRedeemInvitation(
   request: WireRequest,

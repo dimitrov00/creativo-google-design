@@ -96,6 +96,17 @@ export const appRoutes: Route[] = [
       ),
   },
   {
+    // The page an invite link opens (`referral-rewards-design.md` §5).
+    // Public and unguarded: a friend reads the offer before they have a
+    // profile, and accepting it is what asks them to make one.
+    path: 'invite/:invitationId',
+    title: 'Invitation · Creativo',
+    loadComponent: () =>
+      import('@creativo/features/client/account/invite').then(
+        (m) => m.ClientInvite,
+      ),
+  },
+  {
     // The terms and the privacy policy the sign-in screen asks a person to
     // accept (`auth.identify.legal` links both). Public, unguarded, like
     // the pages above: anyone must be able to read them before signing in.

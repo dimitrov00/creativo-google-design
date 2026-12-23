@@ -138,6 +138,7 @@ export const {
   publishStreakDefinition,
   startImpersonation,
   endImpersonation,
+  createInvitation,
   redeemInvitation,
   setRoles,
   setStaffPermissions,

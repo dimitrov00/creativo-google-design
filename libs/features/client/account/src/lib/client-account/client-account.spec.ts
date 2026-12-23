@@ -18,7 +18,9 @@ import {
   CUSTOMER_PORTS,
   DEFAULT_LOCATION_PORTS,
   FLAGS_PORTS,
+  GATEWAY_PORTS,
   INBOX_PORTS,
+  INVITED_FRIENDS_PORTS,
   LOCATION_LOAD_PORTS,
   LOYALTY_ACCOUNT_READ_PORTS,
   MEDIA_RESOLVE_PORTS,
@@ -57,8 +59,9 @@ import {
   UserId,
 } from '@core/primitives';
 import { RepositoryError } from '@core/errors';
-import { ZonedTimeSystem } from '@core/systems';
+import { PointsAwardSystem, ZonedTimeSystem } from '@core/systems';
 import {
+  FIXTURE_NOW_UTC_MS,
   FIXTURE_TERMS,
   type LoyaltyWorld,
   appointmentFixture,
@@ -66,6 +69,7 @@ import {
   customerFixture,
   locationFixture,
   loyaltyAccountFixtures,
+  loyaltyCatalogFixture,
   memoryAppointmentReadPorts,
   memoryAuthSessionPorts,
   memoryAvatarPorts,
@@ -75,6 +79,7 @@ import {
   memoryDefaultLocationPorts,
   memoryFlagsPorts,
   memoryInboxPorts,
+  memoryInvitedFriendsPorts,
   memoryLocationLoadPorts,
   memoryLoyaltyAccountReadPorts,
   memoryLoyaltyWorld,
@@ -84,6 +89,7 @@ import {
   principalFixture,
   registeredUserFixture,
   seatFixture,
+  scriptedGatewayPorts,
   serviceFixture,
   unwrapOk,
 } from '@core/testing';
@@ -227,11 +233,10 @@ async function configure(
     readonly observeHistory?: AppointmentReadPorts['observeHistory'];
     /** Barber records off the public list, read by id. */
     readonly offList?: readonly Barber[];
-    /** The client's own loyalty behind its flag — neither bound unless a spec names it. */
-    readonly loyalty?: {
-      readonly world: LoyaltyWorld;
-      readonly flags: readonly FlagName[];
-    };
+    /** The client's own loyalty, unbound unless a spec names it. */
+    readonly loyalty?: LoyaltyWorld;
+    /** The switches that are on — every other is off. */
+    readonly flags?: readonly FlagName[];
   } = {},
 ): Promise<ComponentFixture<ClientAccount>> {
   const upcoming$ = Array.isArray(upcoming)
@@ -258,6 +263,12 @@ async function configure(
       },
       // The catalogue resolves its covers and faces (none in this one).
       { provide: MEDIA_RESOLVE_PORTS, useValue: memoryMediaResolvePorts() },
+      { provide: FLAGS_PORTS, useValue: memoryFlagsPorts(options.flags ?? []) },
+      { provide: GATEWAY_PORTS, useValue: scriptedGatewayPorts() },
+      {
+        provide: INVITED_FRIENDS_PORTS,
+        useValue: memoryInvitedFriendsPorts(new Map()),
+      },
       {
         // A past visit's barber off the public list is read by id.
         provide: TEAM_BARBER_PORTS,
@@ -275,10 +286,6 @@ async function configure(
         ? []
         : [
             {
-              provide: FLAGS_PORTS,
-              useValue: memoryFlagsPorts(options.loyalty.flags),
-            },
-            {
               provide: CUSTOMER_PORTS,
               useValue: memoryCustomerPorts([
                 customerFixture({
@@ -289,7 +296,7 @@ async function configure(
             },
             {
               provide: LOYALTY_ACCOUNT_READ_PORTS,
-              useValue: memoryLoyaltyAccountReadPorts(options.loyalty.world),
+              useValue: memoryLoyaltyAccountReadPorts(options.loyalty),
             },
           ]),
       { provide: AccountStateService, useValue: accountState },
@@ -1561,6 +1568,23 @@ describe('ClientAccount — «Запази пак», the last visit offered agai
     expect(asked).toEqual([10]);
   });
 
+  it('invites a friend only where the shop offers referrals: the invitations and the points, both', async () => {
+    const drawn = async (flags: readonly FlagName[]) => {
+      const fixture = await configure(ready(), [], { flags });
+      await settle(fixture);
+      const host: HTMLElement = fixture.nativeElement;
+      const card = host.querySelector('[data-testid="client-referral"]');
+      TestBed.resetTestingModule();
+      return card !== null;
+    };
+    expect(await drawn([])).toBe(false);
+    expect(await drawn([FlagName.LoyaltyPoints])).toBe(false);
+    expect(await drawn([FlagName.ReferralsInvitations])).toBe(false);
+    expect(
+      await drawn([FlagName.ReferralsInvitations, FlagName.LoyaltyPoints]),
+    ).toBe(true);
+  });
+
   it('renders up to three follow-up upcoming visits as list rows beneath the featured lead card', async () => {
     const v1 = appointment('Europe/Sofia', {
       id: 'appt_1',
@@ -1605,7 +1629,8 @@ describe('the rhythm card (`loyalty.selfView`)', () => {
   it('draws the client’s own rhythm where the flag is on', async () => {
     const world = memoryLoyaltyWorld([loyaltyAccountFixtures.georgi]);
     const fixture = await configure(ready(), [], {
-      loyalty: { world, flags: [FlagName.LoyaltySelfView] },
+      loyalty: world,
+      flags: [FlagName.LoyaltySelfView],
     });
     await settle(fixture);
     // The card is a deferred chunk of its own.
@@ -1626,10 +1651,36 @@ describe('the rhythm card (`loyalty.selfView`)', () => {
     ]);
   });
 
+  it('draws no card for a client whose only points came from a referral', async () => {
+    const { georgi } = loyaltyAccountFixtures;
+    // As `trackReferrals` opens it: a balance, and no visit behind it.
+    const account = {
+      ...PointsAwardSystem.open(
+        georgi.customerId,
+        loyaltyCatalogFixture().tiers,
+        FIXTURE_NOW_UTC_MS,
+      ),
+      balance: 30,
+      lifetimeEarned: 30,
+    };
+    const world = memoryLoyaltyWorld([{ ...georgi, account }]);
+    const fixture = await configure(ready(), [], {
+      loyalty: world,
+      flags: [FlagName.LoyaltySelfView],
+    });
+    await settle(fixture);
+
+    const host = fixture.nativeElement as HTMLElement;
+    expect(world.calls).toHaveLength(1);
+    expect(host.getAttribute('data-state')).toBe('ready');
+    // Not even asked for: the card's own chunk is the page's one deferred block here.
+    expect(await fixture.getDeferBlocks()).toHaveLength(0);
+  });
+
   it('reads nothing and draws nothing where it is off', async () => {
     const world = memoryLoyaltyWorld([loyaltyAccountFixtures.georgi]);
     const fixture = await configure(ready(), [], {
-      loyalty: { world, flags: [] },
+      loyalty: world,
     });
     await settle(fixture);
 

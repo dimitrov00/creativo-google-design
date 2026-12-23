@@ -14,10 +14,13 @@ import type {
   LoyaltyAccountReadPorts,
 } from '@core/ports';
 import { Result, UserId } from '@core/primitives';
+import { PointsAwardSystem } from '@core/systems';
 import {
+  FIXTURE_NOW_UTC_MS,
   type LoyaltyWorld,
   customerFixture,
   loyaltyAccountFixtures,
+  loyaltyCatalogFixture,
   memoryCouponVoucherPorts,
   memoryCustomerPorts,
   memoryFlagsPorts,
@@ -155,6 +158,31 @@ describe('ClientLoyalty', () => {
 
     expect(await balanceOf(0)).toBe('0');
     expect(await balanceOf(-40)).toBe('-40');
+  });
+
+  // Points come before a visit when a friend one invited has theirs
+  // (`trackReferrals`): the account it opens counts no visit and no rhythm.
+  it('shows points a referral paid to a client who has never been: the balance and the first tier, no rhythm', async () => {
+    const account: LoyaltyAccount = {
+      ...PointsAwardSystem.open(
+        GEORGI.customerId,
+        loyaltyCatalogFixture().tiers,
+        FIXTURE_NOW_UTC_MS,
+      ),
+      balance: 30,
+      lifetimeEarned: 30,
+    };
+    const fixture = await page({
+      world: memoryLoyaltyWorld([
+        { ...GEORGI, account, badgeProgress: [], seasonProgress: [] },
+      ]),
+    });
+
+    expect(words(part(fixture, 'summary'))).toContain('30');
+    expect(words(part(fixture, 'tier'))).toBe('Бронз');
+    expect(part(fixture, 'rhythm')).toBeNull();
+    expect(part(fixture, 'empty')).toBeNull();
+    expect(part(fixture, 'failed')).toBeNull();
   });
 
   it('reads nothing and stands empty where `loyalty.selfView` is off', async () => {

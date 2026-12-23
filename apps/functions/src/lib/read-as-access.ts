@@ -47,6 +47,7 @@ export const CALLABLE_READ_AS_ACCESS: {
   [Callables.PublishStreakDefinition]: ReadAsAccess.Closed,
   [Callables.StartImpersonation]: ReadAsAccess.Closed,
   [Callables.EndImpersonation]: ReadAsAccess.Open,
+  [Callables.CreateInvitation]: ReadAsAccess.Closed,
   [Callables.RedeemInvitation]: ReadAsAccess.Closed,
   [Callables.ReportClientIssues]: ReadAsAccess.Open,
   [Callables.ExportClientData]: ReadAsAccess.Closed,

@@ -113,7 +113,10 @@ export const Collections = {
   TierDefinitions: 'tierDefinitions',
   /** `RewardCatalogItem`. */
   RewardsCatalog: 'rewardsCatalog',
+  /** `Invitation`, keyed by its shareable code; written and read by the server only. */
   Invitations: 'invitations',
+  /** `Referral`, keyed by the invited friend's `CustomerId`; server only. */
+  Referrals: 'referrals',
   Positions: 'positions',
   Courses: 'courses',
   Events: 'events',
@@ -152,8 +155,11 @@ export const Subcollections = {
   Restricted: 'restricted',
   /** `streakDefinitions/{id}/versions/{version:6}`. */
   Versions: 'versions',
-  /** `invitations/{id}/redemptions/{refereeUserId}` — the id is the idempotency guard. */
-  Redemptions: 'redemptions',
+  /**
+   * `users/{uid}/invitedFriends` — `InvitedFriend`: what an inviter may know
+   * of the people they invited; owner-read, TTL-purged.
+   */
+  InvitedFriends: 'invitedFriends',
   /** `loyaltyAccounts/{customerId}/badgeProgress/{seriesId}`. */
   BadgeProgress: 'badgeProgress',
   /** `loyaltyAccounts/{customerId}/seasonProgress/{seasonId}`. */

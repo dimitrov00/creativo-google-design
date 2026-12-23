@@ -3,7 +3,8 @@ import type { LocalDate, UtcEpochMs } from '@core/primitives';
 /**
  * The TTL groups (pass C, P-34; `firestore-layout.md`: TTL on `purgeAt` for
  * `barberBusy`, `capacity`, `waitlistRequests`, `notifications`,
- * `barberLeadTimeSamples`, `otps`, `impersonationSessions`, `analyticsDays`)
+ * `barberLeadTimeSamples`, `otps`, `impersonationSessions`, `analyticsDays`,
+ * `invitedFriends`)
  * — one per collection the TTL service purges, the ONLY source of these
  * strings, the field `retentionGroup` ({@link RetentionAnchor}'s
  * discriminator). Which collection a document path names is the TTL
@@ -27,6 +28,8 @@ export const RetentionGroup = {
   ImpersonationSessions: 'IMPERSONATION_SESSIONS',
   /** `analyticsDays/{barberId__localDate}` — kept 13 months past its day (staff analytics v2). */
   AnalyticsDays: 'ANALYTICS_DAYS',
+  /** `users/{uid}/invitedFriends/{id}` — kept past the day the friend joined. */
+  InvitedFriends: 'INVITED_FRIENDS',
 } as const;
 export type RetentionGroup =
   (typeof RetentionGroup)[keyof typeof RetentionGroup];
@@ -45,7 +48,8 @@ export type RetentionAnchor =
   | RetentionAnchor.LeadTimeSamples
   | RetentionAnchor.Otps
   | RetentionAnchor.ImpersonationSessions
-  | RetentionAnchor.AnalyticsDays;
+  | RetentionAnchor.AnalyticsDays
+  | RetentionAnchor.InvitedFriends;
 
 export const RetentionAnchor = {
   barberBusy(localDate: LocalDate): RetentionAnchor.BarberBusy {
@@ -94,6 +98,15 @@ export const RetentionAnchor = {
   analyticsDays(localDate: LocalDate): RetentionAnchor.AnalyticsDays {
     return { retentionGroup: RetentionGroup.AnalyticsDays, localDate };
   },
+
+  invitedFriends(
+    friendJoinedAtUtcMs: UtcEpochMs,
+  ): RetentionAnchor.InvitedFriends {
+    return {
+      retentionGroup: RetentionGroup.InvitedFriends,
+      friendJoinedAtUtcMs,
+    };
+  },
 } as const;
 
 export namespace RetentionAnchor {
@@ -137,5 +150,13 @@ export namespace RetentionAnchor {
   export type AnalyticsDays = {
     readonly retentionGroup: typeof RetentionGroup.AnalyticsDays;
     readonly localDate: LocalDate;
+  };
+  /**
+   * An inviter's copy of a referral: when the friend joined. Never when they
+   * came: the inviter reads the document, its `purgeAt` included.
+   */
+  export type InvitedFriends = {
+    readonly retentionGroup: typeof RetentionGroup.InvitedFriends;
+    readonly friendJoinedAtUtcMs: UtcEpochMs;
   };
 }

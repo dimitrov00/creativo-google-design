@@ -4,7 +4,6 @@ import { BackfillCall } from './backfill-call.data';
 import { CallAnswer } from './call-answer.data';
 import { GovernanceCall } from './governance-call.data';
 import { IdentityCall } from './identity-call.data';
-import { InvitationCall } from './invitation-call.data';
 import { ProfileEdits } from './profile-edits.data';
 import { WaitlistCall } from './waitlist-call.data';
 
@@ -114,7 +113,7 @@ describe('IdentityCall', () => {
   });
 });
 
-describe('GovernanceCall and InvitationCall', () => {
+describe('GovernanceCall', () => {
   it('decodes a started and an ended session', () => {
     expect(
       GovernanceCall.decodeStarted({
@@ -141,26 +140,6 @@ describe('GovernanceCall and InvitationCall', () => {
         GovernanceCall.decodeEnded({
           sessionId: 'imp-1',
           impersonationEndReason: 'admin_ended',
-        }),
-      ),
-    ).toBe(true);
-  });
-
-  it('decodes a redemption and its count', () => {
-    expect(
-      InvitationCall.decodeRedeemed({
-        invitationId: 'inv-1',
-        redemptionCount: 1,
-      }),
-    ).toEqual({
-      ok: true,
-      value: { invitationId: 'inv-1', redemptionCount: 1 },
-    });
-    expect(
-      unusable(
-        InvitationCall.decodeRedeemed({
-          invitationId: 'inv-1',
-          redemptionCount: 0,
         }),
       ),
     ).toBe(true);

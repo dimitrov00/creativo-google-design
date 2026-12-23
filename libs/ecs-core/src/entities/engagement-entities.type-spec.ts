@@ -31,6 +31,9 @@ import {
   type NotificationPayload,
   NotificationTopic,
   type PointsExpiry,
+  type ReferralProgress,
+  type ReferralReward,
+  ReferralStep,
   RewardGrant,
   type RewardGrantRule,
   StreakInterval,
@@ -83,8 +86,8 @@ import type {
   ShopEventContent,
   ShopEventMeta,
 } from './event.entity';
-import type { InvitationRedemption } from './invitation-redemption.entity';
-import type { Invitation } from './invitation.entity';
+import type { Invitation, InvitationMeta } from './invitation.entity';
+import type { InvitedFriend, InvitedFriendMeta } from './invited-friend.entity';
 import type { JournalEntry, JournalEntryMeta } from './journal-entry.entity';
 import type {
   LoyaltyAccount,
@@ -92,6 +95,7 @@ import type {
 } from './loyalty-account.entity';
 import type { InboxNotification } from './notification.entity';
 import type { Position } from './position.entity';
+import type { Referral, ReferralMeta } from './referral.entity';
 import type {
   CourseBody,
   PositionBody,
@@ -121,14 +125,12 @@ export const plainNotNever: [
   IsNever<ShopEvent>,
   IsNever<ShopEventBody>,
   IsNever<Invitation>,
-  IsNever<InvitationRedemption>,
   IsNever<Position>,
   IsNever<PositionBody>,
   IsNever<SeasonProgress>,
   IsNever<StreakDefinition>,
   IsNever<TierDefinition>,
 ] = [
-  false,
   false,
   false,
   false,
@@ -150,27 +152,12 @@ export const plainFlat: [
   EveryVariantFlat<ShopEvent>,
   EveryVariantFlat<ShopEventBody>,
   EveryVariantFlat<Invitation>,
-  EveryVariantFlat<InvitationRedemption>,
   EveryVariantFlat<Position>,
   EveryVariantFlat<PositionBody>,
   EveryVariantFlat<SeasonProgress>,
   EveryVariantFlat<StreakDefinition>,
   EveryVariantFlat<TierDefinition>,
-] = [
-  true,
-  true,
-  true,
-  true,
-  true,
-  true,
-  true,
-  true,
-  true,
-  true,
-  true,
-  true,
-  true,
-];
+] = [true, true, true, true, true, true, true, true, true, true, true, true];
 
 /* ── BadgeSeries = Meta & MetricRef & BadgeSubjectSlot ──────────────────── */
 
@@ -212,6 +199,38 @@ if (reward.rewardGrant === RewardGrant.Coupon) {
   // @ts-expect-error — a coupon grant carries no voucher value
   void reward.grantVoucherCents;
 }
+
+/* ── Referral, InvitedFriend = Meta & ReferralReward & ReferralProgress ─── */
+
+export const referralNotNever: [IsNever<Referral>, IsNever<InvitedFriend>] = [
+  false,
+  false,
+];
+export const referralFlat: [
+  EveryVariantFlat<Referral>,
+  EveryVariantFlat<InvitedFriend>,
+] = [true, true];
+export const referralDisjoint: [
+  Disjoint<InvitationMeta, ReferralReward>,
+  Disjoint<ReferralMeta, ReferralReward>,
+  Disjoint<ReferralMeta, ReferralProgress>,
+  Disjoint<InvitedFriendMeta, ReferralReward>,
+  Disjoint<InvitedFriendMeta, ReferralProgress>,
+  Disjoint<ReferralReward, ReferralProgress>,
+] = [true, true, true, true, true, true];
+
+declare const referral: Referral;
+if (referral.referralStep === ReferralStep.Completed) {
+  void referral.referralRewardOutcome;
+}
+if (referral.referralStep === ReferralStep.Booked) {
+  // @ts-expect-error — nothing is paid before the friend has come
+  void referral.referralRewardOutcome;
+}
+
+declare const invitedFriend: InvitedFriend;
+// @ts-expect-error — the inviter is never told when the friend came
+void invitedFriend.referralCompletedAtUtcMs;
 
 /* ── LoyaltyAccount = Meta & TierState (Standing & Override) & PointsExpiry ─ */
 

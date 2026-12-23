@@ -1,44 +1,61 @@
-import { type InvitationCall, WriteOp } from '@core/components';
 import {
-  type InvitationId,
-  LogEvent,
-  Result,
-  type UserId,
-} from '@core/primitives';
+  type InvitationCall,
+  ReferralProgress,
+  Registration,
+  WriteOp,
+} from '@core/components';
+import { CustomerId, LogEvent, Result, type UserId } from '@core/primitives';
 import {
   EngagementError,
-  type RedeemInvitationError,
+  type InvitationCallError,
   RepositoryErrorCode,
 } from '@core/errors';
 import {
+  type Appointment,
   Collections,
+  type Customer,
   type Invitation,
-  type InvitationRedemption,
+  Profile,
+  type Referral,
   Subcollections,
+  type User,
 } from '@core/entities';
-import type { ClockPorts, CommitPorts, TelemetryPorts } from '@core/ports';
-import { ReferralSystem } from '@core/systems';
+import type {
+  ClockPorts,
+  CommitPorts,
+  FlagsPorts,
+  HashPorts,
+  TelemetryPorts,
+} from '@core/ports';
+import { ReferralOfferSystem, ReferralSystem } from '@core/systems';
+import { clientHistory } from './project-client-stats.pipeline';
 
 /**
- * `redeemInvitation` — a signed-in user redeems an invitation (flip-3 plan
- * F3-2; Phase 4a 4A-3 (5)). Since Phase 4a the callable is the ONLY writer
- * of an invitation's count and its redemptions (the rules refuse every
- * client create and update). The referee is the VERIFIED caller, never the
- * payload: no caller → `ENGAGEMENT_INVITATION_UNAUTHENTICATED`, before any
- * read.
+ * `redeemInvitation` — a friend accepts an invitation they were sent
+ * (flip-3 plan F3-2; `referral-rewards-design.md` §5). The callable is the
+ * ONLY writer of an invitation's count and of a referral (the rules refuse
+ * every client write). The friend is the VERIFIED caller, never the payload:
+ * no caller → `ENGAGEMENT_INVITATION_UNAUTHENTICATED`, before any read, and
+ * `ENGAGEMENT_INVITATION_SWITCHED_OFF` while the shop offers no referrals.
  *
- * ONE transaction reads `invitations/{id}` and the caller's redemption
- * `invitations/{id}/redemptions/{refereeUserId}`: no invitation →
- * `ENGAGEMENT_INVITATION_NOT_FOUND`; a redemption already there →
- * `ENGAGEMENT_INVITATION_ALREADY_REDEEMED` (its existence alone prevents a
- * second — the rule the redemption id has always kept); then
- * `ReferralSystem.redeem` (the inviter themself →
- * `ENGAGEMENT_INVITATION_SELF_REDEMPTION`) and ONE plan: the redemption's
- * `Create` and the invitation's `redemptionCount` `Update`. A lost create
+ * ONE transaction reads the invitation, the caller's account, their referral
+ * (`referrals/{their client record}`) and their appointments, then the
+ * inviter's client record. No invitation, or one whose inviter was erased →
+ * `ENGAGEMENT_INVITATION_NOT_FOUND`; an unfinished registration →
+ * `…_REGISTRATION_REQUIRED`. The SAME invitation accepted again, while its
+ * friend is still on the way, answers what it did the first time and writes
+ * nothing: a lost answer is asked for again. Any other referral already there
+ * → `…_ALREADY_REDEEMED`; then `ReferralSystem.accept` (the inviter themself,
+ * or somebody who has already been to the shop, is refused) and ONE plan:
+ * the referral, the inviter's own copy of it, and the count. A lost create
  * race is the same answer as the read: already redeemed.
  */
 
-export type RedeemInvitationPorts = CommitPorts & ClockPorts & TelemetryPorts;
+export type RedeemInvitationPorts = CommitPorts &
+  ClockPorts &
+  HashPorts &
+  FlagsPorts &
+  TelemetryPorts;
 
 /** The call (`InvitationCall`) & the verified caller — never the payload's. */
 export type RedeemInvitationCommand = InvitationCall & {
@@ -49,23 +66,21 @@ export type RedeemInvitationCommand = InvitationCall & {
 /** What the transaction read. */
 type Snapshot = {
   readonly invitation: Invitation | null;
-  readonly redemption: InvitationRedemption | null;
+  readonly user: User | null;
+  readonly referral: Referral | null;
+  readonly history: readonly Appointment[];
+  readonly inviterRecord: Customer | null;
 };
 
-/** Where an invitation lives. */
-function invitationPath(invitationId: InvitationId): readonly string[] {
-  return [Collections.Invitations, invitationId];
-}
-
-/** Where one referee's redemption of it lives — its id IS the referee. */
-function redemptionPath(
-  invitationId: InvitationId,
-  refereeUserId: UserId,
+/** Where the inviter's own copy of a referral lives. */
+export function invitedFriendPath(
+  referral: Pick<Referral, 'inviterUserId' | 'invitedFriendId'>,
 ): readonly string[] {
   return [
-    ...invitationPath(invitationId),
-    Subcollections.Redemptions,
-    refereeUserId,
+    Collections.Users,
+    referral.inviterUserId,
+    Subcollections.InvitedFriends,
+    referral.invitedFriendId,
   ];
 }
 
@@ -73,22 +88,43 @@ export const redeemInvitation =
   (ports: RedeemInvitationPorts) =>
   async (
     cmd: RedeemInvitationCommand,
-  ): Promise<Result<InvitationCall.Redeemed, RedeemInvitationError>> => {
-    const referee = cmd.refereeUserId;
-    if (referee === null) {
+  ): Promise<Result<InvitationCall.Redeemed, InvitationCallError>> => {
+    const friend = cmd.refereeUserId;
+    if (friend === null) {
       return Result.err(EngagementError.invitationUnauthenticated());
+    }
+    if (!ReferralOfferSystem.isOffered(ports.flagOn)) {
+      return Result.err(EngagementError.invitationSwitchedOff());
     }
     // Read once, before the transaction: `decide` may run more than once.
     const nowUtcMs = ports.nowUtcMs();
-    const invitationAt = invitationPath(cmd.invitationId);
-    const redemptionAt = redemptionPath(cmd.invitationId, referee);
+    const customerId = CustomerId.forUser(friend, ports.hash);
+    const invitationAt = [Collections.Invitations, cmd.invitationId];
+    const referralAt = [Collections.Referrals, customerId];
     const committed = await ports.commit(
       async (tx): Promise<Snapshot> => {
-        const [invitation, redemption] = await Promise.all([
-          tx.get<Invitation>(invitationAt),
-          tx.get<InvitationRedemption>(redemptionAt),
+        const [[invitation, user, referral], history] = await Promise.all([
+          tx.getAll<Invitation | User | Referral>([
+            invitationAt,
+            [Collections.Users, friend],
+            referralAt,
+          ]),
+          tx.query<Appointment>(clientHistory(customerId)),
         ]);
-        return { invitation, redemption };
+        const held = (invitation ?? null) as Invitation | null;
+        return {
+          invitation: held,
+          user: (user ?? null) as User | null,
+          referral: (referral ?? null) as Referral | null,
+          history,
+          inviterRecord:
+            held === null
+              ? null
+              : await tx.get<Customer>([
+                  Collections.Customers,
+                  CustomerId.forUser(held.inviterUserId, ports.hash),
+                ]),
+        };
       },
       (
         snapshot,
@@ -96,30 +132,57 @@ export const redeemInvitation =
         InvitationCall.Redeemed & { readonly writes: readonly WriteOp[] },
         EngagementError
       > => {
-        if (snapshot.invitation === null) {
+        if (
+          snapshot.invitation === null ||
+          ReferralSystem.isErased(snapshot.inviterRecord)
+        ) {
           return Result.err(
             EngagementError.invitationNotFound(cmd.invitationId),
           );
         }
-        if (snapshot.redemption !== null) {
-          return Result.err(
-            EngagementError.invitationAlreadyRedeemed(cmd.invitationId),
-          );
+        if (
+          snapshot.user === null ||
+          !Registration.isRegistered(snapshot.user)
+        ) {
+          return Result.err(EngagementError.invitationRegistrationRequired());
         }
-        const redeemed = ReferralSystem.redeem(
+        const { referral: held } = snapshot;
+        if (held !== null) {
+          return held.invitationId === cmd.invitationId &&
+            !ReferralProgress.isCompleted(held)
+            ? Result.ok({
+                invitationId: held.invitationId,
+                inviterName: snapshot.invitation.inviterName,
+                friendRewardPoints: held.friendRewardPoints,
+                referralStep: held.referralStep,
+                writes: [],
+              })
+            : Result.err(
+                EngagementError.invitationAlreadyRedeemed(cmd.invitationId),
+              );
+        }
+        const accepted = ReferralSystem.accept(
           snapshot.invitation,
-          referee,
+          {
+            userId: friend,
+            customerId,
+            firstName: Profile.givenName(snapshot.user),
+            history: snapshot.history,
+          },
           nowUtcMs,
         );
-        if (!redeemed.ok) return redeemed;
-        const { invitation, redemption } = redeemed.value;
+        if (!accepted.ok) return accepted;
+        const { invitation, referral, invitedFriend } = accepted.value;
+        const { id: _referralId, ...referralBody } = referral;
+        const { id: _friendId, ...friendBody } = invitedFriend;
         return Result.ok({
           invitationId: cmd.invitationId,
-          redemptionCount: invitation.redemptionCount,
+          inviterName: invitation.inviterName,
+          friendRewardPoints: referral.friendRewardPoints,
+          referralStep: accepted.value.referralStep,
           writes: [
-            WriteOp.create(redemptionAt, {
-              redeemedAtUtcMs: redemption.redeemedAtUtcMs,
-            }),
+            WriteOp.create(referralAt, referralBody),
+            WriteOp.create(invitedFriendPath(referral), friendBody),
             WriteOp.update(invitationAt, {
               redemptionCount: invitation.redemptionCount,
             }),
@@ -138,8 +201,12 @@ export const redeemInvitation =
       });
       return Result.err(error);
     }
+    const { invitationId, inviterName, friendRewardPoints, referralStep } =
+      committed.value;
     return Result.ok({
-      invitationId: committed.value.invitationId,
-      redemptionCount: committed.value.redemptionCount,
+      invitationId,
+      inviterName,
+      friendRewardPoints,
+      referralStep,
     });
   };

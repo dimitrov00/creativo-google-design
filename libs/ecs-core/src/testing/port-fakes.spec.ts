@@ -44,6 +44,9 @@ import {
   SessionKind,
   WriteProvenance,
   CustomerPhotoConsent,
+  ReferralProgress,
+  ReferralReward,
+  ReferralStep,
 } from '@core/components';
 import {
   AppointmentId,
@@ -82,6 +85,7 @@ import {
   InvitationId,
   MediaRefId,
   Result as R,
+  InvitedFriendId,
 } from '@core/primitives';
 import {
   RepositoryError,
@@ -106,6 +110,7 @@ import type {
   ScheduleException,
   ServiceCategory,
   WaitlistRequest,
+  InvitedFriend,
 } from '@core/entities';
 import { Collections, Subcollections } from '@core/entities';
 import { appointmentFixture } from './appointment.fixtures';
@@ -151,6 +156,7 @@ import {
 } from './catalog.fakes';
 import {
   memoryClientJournalPorts,
+  memoryInvitedFriendsPorts,
   memoryCouponVoucherPorts,
   memoryLoyaltyAccountReadPorts,
   memoryLoyaltyCatalogReadPorts,
@@ -1339,6 +1345,29 @@ describe('the pinned OTP side channels', () => {
     );
     const other = TenantId.of('other-shop');
     expect(unwrapOk(await fixedTenantPorts(other).loadTenant())).toBe(other);
+  });
+});
+
+describe('memoryInvitedFriendsPorts — the friends an account invited', () => {
+  const friend = (id: string, joined: number): InvitedFriend => ({
+    id: InvitedFriendId.of(id),
+    friendFirstName: 'Мария',
+    friendJoinedAtUtcMs: unwrapOk(UtcEpochMs.of(joined)),
+    ...ReferralReward.IN_FORCE,
+    ...ReferralProgress.open(ReferralStep.Joined),
+  });
+
+  it('answers the account’s own latest twenty, newest first, and nothing for another', async () => {
+    const all = Array.from({ length: 22 }, (_, at) => friend(`f-${at}`, at));
+    const ports = memoryInvitedFriendsPorts(new Map([[ANA, all]]));
+    const read = await first(ports.observeInvitedFriends(ANA));
+    expect(read.map((one) => one.id)).toEqual(
+      all
+        .slice(2)
+        .reverse()
+        .map((one) => one.id),
+    );
+    expect(await first(ports.observeInvitedFriends(BOB))).toEqual([]);
   });
 });
 
