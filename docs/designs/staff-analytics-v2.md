@@ -591,10 +591,13 @@ goalLowCents: PriceCents; goalHighCents: PriceCents }` (the currency is `'EUR'`,
 ### Ports
 
 - `AnalyticsDayReadPorts = { loadAnalyticsDays(barberIds, fromLocalDate, toLocalDate);
-loadAnalyticsDaysByKeys(keys) }` — the range: one barber `barberId == … and localDate in
-[from, to]` over the new composite, the shop one `localDate` range over the collection,
-  `limit` 366 × barbers + 1 (past it the adapter answers `overBound`, `RepositoryError`
-  `resource-exhausted`, and the callable answers that refusal, never a truncated report);
+loadAnalyticsDaysByKeys(keys) }` — the range: `barberId in … and localDate in
+[from, to]` over the new composite, 30 barbers a query, so only the days of the barbers
+  asked for are read and bounded (corrected 2026-12-23: the shop was one `localDate` range
+  over the collection, and a year for part of the team, or after a barber's deletion, was
+  refused); `limit` 366 × the query's barbers + 1 (past it the adapter answers `overBound`,
+  `RepositoryError` `resource-exhausted`, and the callable answers that refusal, never a
+  truncated report);
   by keys: `getAll` over ≤ 100 refs.
 - `AnalyticsRecomputeJobPorts = { loadAnalyticsRecomputeJob() }` (the write goes through
   `CommitPorts`, as the policy job's does); served by `firestore-jobs.adapter.ts`, whose
@@ -1482,7 +1485,7 @@ VISITS_PER_BARBER_DAY + 1`, the follow-ups as `tx.query` in chunks of 30 via
 59. `libs/ecs-core/src/primitives/log-event.data.ts` + `.spec.ts` (Modify) —
     `AnalyticsDayWritten`, `AnalyticsDayWriteFailed`, `AnalyticsRecomputeDone`.
 60. `apps/functions/src/adapters/firestore-analytics.adapter.ts` + `.spec.ts` (Modify) —
-    `loadAnalyticsDays` (one barber: the composite; the shop: the `localDate` range, `limit`
+    `loadAnalyticsDays` (`barberId in` over the composite, 30 barbers a query, `limit`
     366 × barbers + 1, `overBound`), `loadAnalyticsDaysByKeys` (`getAll` over ≤ 100 refs);
     the module-private `VISITS_PER_BARBER_DAY` replaced by the system's;
     `apps/functions/src/adapters/firestore-jobs.adapter.ts` + `.spec.ts` (Modify) —

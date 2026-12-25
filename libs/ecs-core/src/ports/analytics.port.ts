@@ -104,12 +104,13 @@ export type ListLocations = () => Promise<
 
 /**
  * The stored past barber-days of `barberIds` over `[fromLocalDate,
- * toLocalDate]`, both included (staff analytics v2, «Ports»): for one
- * barber `analyticsDays where barberId == … and localDate >= … and localDate
- * <= …` over the `(barberId, localDate)` composite; for the shop one
- * `localDate` range over the collection. Each body admitted by
- * `DayFigures.is` first (a malformed one is dropped and logged). Bounded at
- * 366 × `barberIds.length` + 1: past it the adapter answers
+ * toLocalDate]`, both included (staff analytics v2, «Ports»):
+ * `analyticsDays where barberId in … and localDate >= … and localDate <= …`
+ * over the `(barberId, localDate)` composite, 30 barbers a query (split by
+ * the adapter). No other barber's day is read or counted: not a
+ * colleague's outside the scope, nor one a deleted record left behind. Each
+ * body admitted by `DayFigures.is` first (a malformed one is dropped and
+ * logged). Bounded at 366 a barber asked for: past it the adapter answers
  * `RepositoryError` `resource-exhausted` — a refused report, never a
  * truncated one. A day with no document is simply absent; the caller
  * computes it live.

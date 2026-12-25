@@ -6,9 +6,11 @@ import {
   AnalyticsComparison,
   AnalyticsSpan,
   Combinability,
+  DayFigures,
   DiscountMethod,
   DiscountSource,
   ExceptionEffectRule,
+  FlagName,
   MinuteRange,
   RadarBase,
   Role,
@@ -21,7 +23,7 @@ import {
   BarberId,
   BusyKey,
   Currency,
-  type LocalDate,
+  LocalDate,
   ScheduleExceptionId,
   SeatId,
   StaffCapability,
@@ -64,9 +66,10 @@ import { bodyOf } from '../adapters/store-answer';
  * visit with a discount, a no-show, a party, a follow-up and a block — and
  * one linked barber account. The barber reads their own report and is
  * refused a colleague's; the admin's shop report lists both barbers and its
- * takings are the sum of theirs; a period 13 months back is refused. The
- * emulator does not enforce composite indexes: this checks the query shapes
- * and their answers, not the `(barberId, localDate)` index.
+ * takings are the sum of theirs; a period 13 months back is refused; and
+ * with the stored days on, a year reads the days of the barbers it reports
+ * alone. The emulator does not enforce composite indexes: this checks the
+ * query shapes and their answers, not the `(barberId, localDate)` index.
  *
  * Emulator-only by construction, on a demo project of its own.
  */
@@ -229,7 +232,10 @@ describe('staffAnalytics (emulator)', () => {
     ]);
   });
 
-  function report(cmd: StaffAnalyticsCommand) {
+  function report(
+    cmd: StaffAnalyticsCommand,
+    flagsOn: readonly FlagName[] = [],
+  ) {
     const telemetry = recordingTelemetry();
     return staffAnalytics({
       ...firestorePorts(
@@ -242,7 +248,7 @@ describe('staffAnalytics (emulator)', () => {
         telemetry,
       ),
       ...telemetry,
-      ...memoryFlagsPorts(),
+      ...memoryFlagsPorts(flagsOn),
       defaultLocationId: CENTRE,
     })(cmd);
   }
@@ -303,6 +309,51 @@ describe('staffAnalytics (emulator)', () => {
     expect(ivan.reportRadars).toEqual([]);
     expect(ivan.reportRadarBase).toBe(RadarBase.TooFewBarbers);
     expect(ivan.reportComparisonBarbers).toEqual([]);
+  });
+
+  it('reads a year of stored days for the barbers in scope alone: two of three, and the shop after the third is deleted', async () => {
+    const MARIA = BarberId.of('b-maria');
+    const third = db.collection(Collections.Barbers).doc(MARIA);
+    await third.set(bodyOf(barberFixture({ id: MARIA })));
+    // Every past day of the year for all three, as a full recompute leaves
+    // them: 807 documents, over the 732 two barbers may hold.
+    const writer = db.bulkWriter();
+    for (const barberId of [IVAN, MARIA, NIKO]) {
+      for (const day of LocalDate.range(
+        localDate('2026-01-01'),
+        localDate('2026-09-26'),
+      )) {
+        void writer.set(
+          db
+            .collection(Collections.AnalyticsDays)
+            .doc(BusyKey.of(barberId, day)),
+          { ...DayFigures.empty(barberId, day, stamp) },
+        );
+      }
+    }
+    await writer.close();
+    const yearOf = async (scopeBarberIds: readonly BarberId[]) =>
+      unwrapOk(
+        await report(
+          {
+            ...ask(ADMIN.id, null, localDate('2026-01-01')),
+            scopeBarberIds,
+            analyticsSpan: AnalyticsSpan.Year,
+          },
+          [FlagName.AnalyticsStoredDays],
+        ),
+      );
+    const pair = await yearOf([IVAN, NIKO]);
+    await third.delete();
+    const shop = await yearOf([]);
+    for (const year of [pair, shop]) {
+      expect(year.reportBarbers.map((row) => row.barberId)).toEqual([
+        IVAN,
+        NIKO,
+      ]);
+      // Every past day of the two came from its document.
+      expect(year.reportMissingDays).toBe(0);
+    }
   });
 
   it('refuses a period 13 months back', async () => {

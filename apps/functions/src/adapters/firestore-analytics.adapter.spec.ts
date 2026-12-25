@@ -5,16 +5,26 @@ import {
   BarberId,
   BusyKey,
   LocalDate,
+  Result,
   ScheduleExceptionId,
   UtcEpochMs,
 } from '@core/primitives';
+import {
+  AnalyticsComparison,
+  AnalyticsSpan,
+  DayFigures,
+  FlagName,
+} from '@core/components';
 import { RepositoryError, RepositoryErrorCode } from '@core/errors';
 import { type Appointment, Collections } from '@core/entities';
+import { staffAnalytics } from '@core/pipelines';
 import type { Log } from '@core/ports';
 import { StoredDocumentSystem } from '@core/systems';
 import {
   ANALYTICS_FIXTURE_BARBERS,
+  ANALYTICS_FIXTURE_USERS,
   analyticsFixtureDayDocuments,
+  analyticsFixturePorts,
   FIXTURE_NOW_UTC_MS,
   appointmentFixture,
   barberFixture,
@@ -23,6 +33,7 @@ import {
   recordingTelemetry,
   scheduleExceptionFixture,
   unguarded,
+  unwrapOk,
 } from '@core/testing';
 import { createProjectionFirestore } from '../test-support/fake-projection-firestore';
 import {
@@ -286,7 +297,7 @@ describe('firestoreAnalyticsPorts — the shop', () => {
 
 describe('firestoreAnalyticsDayPorts — the stored days (staff analytics v2)', () => {
   const DAYS = analyticsFixtureDayDocuments();
-  const { ivan, maria } = ANALYTICS_FIXTURE_BARBERS;
+  const { ivan, maria, niko } = ANALYTICS_FIXTURE_BARBERS;
   const dayOf = (barber: BarberId, day: string) =>
     DAYS.find((d) => String(d.id) === BusyKey.of(barber, localDate(day)));
 
@@ -304,6 +315,28 @@ describe('firestoreAnalyticsDayPorts — the stored days (staff analytics v2)', 
     log: Log = NO_LOG,
   ) => firestoreAnalyticsDayPorts(fake.db as unknown as Firestore, log);
 
+  /** The past days of the fixture's year — 1 January to 26 September, 269 a barber. */
+  const PAST_OF_YEAR = LocalDate.range(
+    localDate('2026-01-01'),
+    localDate('2026-09-26'),
+  );
+
+  /** A stored day for each of `barbers` on every past day of the year, as a full recompute leaves them. */
+  function seededYear(
+    barbers: readonly BarberId[],
+    extra: Record<string, Data> = {},
+  ) {
+    const docs: Record<string, Data> = {};
+    for (const barber of barbers) {
+      for (const day of PAST_OF_YEAR) {
+        docs[`${Collections.AnalyticsDays}/${BusyKey.of(barber, day)}`] = {
+          ...DayFigures.empty(barber, day, FIXTURE_NOW_UTC_MS),
+        };
+      }
+    }
+    return createProjectionFirestore({ ...docs, ...extra });
+  }
+
   it('reads one barber’s days over an inclusive date range — the composite’s shape — bodies as stored', async () => {
     const ports = dayPorts(seededDays());
     const answer = await ports.loadAnalyticsDays(
@@ -317,7 +350,7 @@ describe('firestoreAnalyticsDayPorts — the stored days (staff analytics v2)', 
     });
   });
 
-  it('reads the shop as one date range over the collection, keeping the barbers asked for', async () => {
+  it('reads several barbers’ days over one date range — none for no barbers', async () => {
     const ports = dayPorts(seededDays());
     const answer = await ports.loadAnalyticsDays(
       [ivan, maria],
@@ -335,6 +368,91 @@ describe('firestoreAnalyticsDayPorts — the stored days (staff analytics v2)', 
         localDate('2026-09-30'),
       ),
     ).toEqual({ ok: true, value: [] });
+  });
+
+  it('never reads, bounds by or logs the days of a barber it was not asked for — a colleague’s, or a deleted record’s', async () => {
+    const telemetry = recordingTelemetry();
+    const marias = BusyKey.of(maria, localDate('2026-03-02'));
+    // 807 documents in the range, over the 732 two barbers may hold.
+    const ports = dayPorts(
+      seededYear([ivan, maria, niko], {
+        [`${Collections.AnalyticsDays}/${marias}`]: {
+          barberId: maria,
+          localDate: '2026-03-02',
+          odd: true,
+        },
+      }),
+      telemetry.log,
+    );
+    const answer = await ports.loadAnalyticsDays(
+      [ivan, niko],
+      localDate('2026-01-01'),
+      localDate('2026-12-31'),
+    );
+    expect(
+      unwrapOk(answer)
+        .map((day) => day.id)
+        .sort(),
+    ).toEqual(
+      [ivan, niko]
+        .flatMap((barber) => PAST_OF_YEAR.map((day) => BusyKey.of(barber, day)))
+        .sort(),
+    );
+    expect(telemetry.lines).toEqual([]);
+  });
+
+  it('splits the barbers into queries of 30 and answers every query’s rows in order', async () => {
+    const day = localDate('2026-09-14');
+    // The 31st sorts before the rest, so one query would answer it first.
+    const barbers = [
+      ...Array.from({ length: 30 }, (_, i) => BarberId.of(`b-${10 + i}`)),
+      BarberId.of('a-last'),
+    ];
+    const docs: Record<string, Data> = {};
+    for (const barber of barbers) {
+      docs[`${Collections.AnalyticsDays}/${BusyKey.of(barber, day)}`] = {
+        ...DayFigures.empty(barber, day, FIXTURE_NOW_UTC_MS),
+      };
+    }
+    const answer = await dayPorts(
+      createProjectionFirestore(docs),
+    ).loadAnalyticsDays(barbers, day, day);
+    expect(unwrapOk(answer).map((row) => row.barberId)).toEqual(barbers);
+  });
+
+  it.each([
+    {
+      when: 'for two of three barbers',
+      records: [ivan, maria, niko],
+      scope: [ivan, niko],
+    },
+    {
+      when: 'for the shop after a barber with stored days is deleted',
+      records: [ivan, niko],
+      scope: [],
+    },
+  ])('`staffAnalytics` loads a year over it $when', async (world) => {
+    const report = unwrapOk(
+      await staffAnalytics({
+        ...analyticsFixturePorts({ flagsOn: [FlagName.AnalyticsStoredDays] }),
+        ...dayPorts(seededYear([ivan, maria, niko])),
+        listBarberRecordIds: async () => Result.ok(world.records),
+      })({
+        callerUserId: ANALYTICS_FIXTURE_USERS.admin.id,
+        scopeBarberIds: world.scope,
+        scopeLocationIds: [],
+        analyticsSpan: AnalyticsSpan.Year,
+        fromLocalDate: localDate('2026-01-01'),
+        toLocalDate: null,
+        analyticsComparison: AnalyticsComparison.Previous,
+      }),
+    );
+    expect(report.reportBarbers.map((row) => row.barberId)).toEqual([
+      ivan,
+      niko,
+    ]);
+    // Every past day of the two came from its document.
+    expect(report.reportMissingDays).toBe(0);
   });
 
   it('refuses a range past 366 days a barber instead of truncating it, and drops a malformed body with one line', async () => {
