@@ -2432,23 +2432,126 @@ describe('firestore.rules', () => {
       await seed(walkInPath, customerBody(null));
     });
 
+    /** The three questions the web asks of the whole clientele: the list page, the search, a record by its account. */
+    const wholeClientele = (db: ReturnType<RulesTestContext['firestore']>) => [
+      query(
+        collection(db, 'customers'),
+        where('searchName', '>', ''),
+        orderBy('searchName'),
+        limit(20),
+      ),
+      query(
+        collection(db, 'customers'),
+        where('searchPrefixes', 'array-contains', 'ива'),
+        orderBy('searchName'),
+        limit(20),
+      ),
+      query(
+        collection(db, 'customers'),
+        where('userId', '==', 'client-1'),
+        limit(1),
+      ),
+    ];
+
     it.each(['barber', 'receptionist', 'admin', 'sysadmin'])(
-      'lets a %s read client records',
+      'lets a %s read client records, one and all, while the owner has set nothing',
       async (role) => {
         const db = signedIn('staff-1', role).firestore();
         await assertSucceeds(getDoc(doc(db, ownPath)));
         await assertSucceeds(getDoc(doc(db, walkInPath)));
-        await assertSucceeds(
-          getDocs(
-            query(
-              collection(db, 'customers'),
-              where('userId', '==', 'client-1'),
-              limit(1),
-            ),
-          ),
-        );
+        for (const asked of wholeClientele(db)) {
+          await assertSucceeds(getDocs(asked));
+        }
       },
     );
+
+    /*
+     * `CLIENT_SEARCH` (staff permissions P7, stage C): the owner's cell for
+     * a level decides who goes through the whole clientele; one record, by
+     * the id a visit's seat names, stays the book's.
+     */
+    it.each([
+      ['barber', 'barberClientSearchScope', 'receptionist'],
+      ['receptionist', 'receptionistClientSearchScope', 'barber'],
+    ])(
+      'closes the clientele to a %s the owner switched off — one record still opens, and the other level keeps it',
+      async (role, field, other) => {
+        await seed('settings/staffPermissions', {
+          [field]: 'NONE',
+          writeOperationId: null,
+        });
+        const db = signedIn('staff-1', role).firestore();
+        for (const asked of wholeClientele(db)) {
+          await assertFails(getDocs(asked));
+        }
+        await assertFails(getDocs(query(collection(db, 'users'), limit(5))));
+        await assertSucceeds(getDoc(doc(db, walkInPath)));
+        for (const asked of wholeClientele(
+          signedIn('staff-2', other).firestore(),
+        )) {
+          await assertSucceeds(getDocs(asked));
+        }
+        // Whoever holds both levels reaches as far as the wider one (P3).
+        const both = signedIn('staff-3', role, other).firestore();
+        for (const asked of wholeClientele(both)) {
+          await assertSucceeds(getDocs(asked));
+        }
+        // The owner asks no cell, and may be a barber beside it.
+        const owner = signedIn('owner-1', role, 'admin').firestore();
+        for (const asked of wholeClientele(owner)) {
+          await assertSucceeds(getDocs(asked));
+        }
+      },
+    );
+
+    it('follows the default for a cell that is null or not there, and opens on ALL', async () => {
+      for (const cells of [
+        { writeOperationId: null },
+        { barberClientSearchScope: null },
+        { barberClientSearchScope: 'ALL' },
+      ]) {
+        await seed('settings/staffPermissions', cells);
+        for (const asked of wholeClientele(
+          signedIn('staff-1', 'barber').firestore(),
+        )) {
+          await assertSucceeds(getDocs(asked));
+        }
+      }
+    });
+
+    it('grants nothing on a stored value that is not ALL — never the default (O11)', async () => {
+      for (const bad of ['OWN', 'all', 'EVERYONE', '', 7, true, ['ALL']]) {
+        await seed('settings/staffPermissions', {
+          barberClientSearchScope: bad,
+        });
+        const db = signedIn('staff-1', 'barber').firestore();
+        for (const asked of wholeClientele(db)) {
+          await assertFails(getDocs(asked));
+        }
+      }
+    });
+
+    it('never opens it to a content manager, whatever the document says', async () => {
+      await seed('settings/staffPermissions', {
+        contentManagerClientSearchScope: 'ALL',
+      });
+      const db = signedIn('copy-1', 'content_manager').firestore();
+      for (const asked of wholeClientele(db)) {
+        await assertFails(getDocs(asked));
+      }
+      await assertFails(getDocs(query(collection(db, 'users'), limit(5))));
+    });
+
+    it('cuts the next question at once — no new sign-in between', async () => {
+      const db = signedIn('staff-1', 'barber').firestore();
+      const [everyone] = wholeClientele(db);
+      if (everyone === undefined) throw new Error('no question');
+      await assertSucceeds(getDocs(everyone));
+      await seed('settings/staffPermissions', {
+        barberClientSearchScope: 'NONE',
+      });
+      await assertFails(getDocs(everyone));
+    });
 
     // OR-25 (DEP-F19): the desk's unchecked grant could point a record's
     // `userId` at another account and hand it the record. The booking, edit

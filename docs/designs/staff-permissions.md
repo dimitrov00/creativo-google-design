@@ -159,7 +159,7 @@ These were found on `main` and are not caused by this design.
 | G1  | A seat's price change was not money-gated on the server; only a new manual discount was. The web offers no price field, so it took a crafted call.                                        | Closed 2026-11-14 | PR #76 (`BillingSystem.repriceRefusal`, on the token's roles). Stage B moves it to the stored account. | Token-gated until B.                                              |
 | G2  | The token-only callables honour a removed role for up to an hour (fact 3).                                                                                                                | Open              | Stage B, for the booking calls, the impersonation calls and `publishStreakDefinition`.                 | Rule-guarded reads still follow the token for up to an hour (R7). |
 | G3  | Keeping a client's own words from `sysadmin` is web-only: `Roles.readsClientWords` is asked in `client-card.store.ts` and nowhere on the server or in the rules.                          | Open              | Not this design. It is a question about the vendor's access, listed here so it is not lost.            | The whole gap.                                                    |
-| G4  | The staff client search has no web gate. Its `users` half is refused for a barber by the rules and silently skipped; its `customers` half answers, so a barber can search client records. | Open              | Stage T (the web gate) and stage C (`CLIENT_SEARCH` covers both halves).                               | None after C. The barber's screen was read in the code, not run.  |
+| G4  | The staff client search has no web gate. Its `users` half is refused for a barber by the rules and silently skipped; its `customers` half answers, so a barber can search client records. | Closed 2026-12-25 | `CLIENT_SEARCH`: the rules' `searchesClients()` and the web gate (`ScheduleAccess.clientele`).         | A barber is still refused the `users` half, on purpose (O10).     |
 
 ### What comparable products do
 
@@ -310,7 +310,7 @@ not a language.
 | График  | `TIME_OFF`       | Block time, clear or move a block, change one day's breaks                                                           | own or all | —                | Callable: `setDayExceptions`                                                                                                             | A      |
 | График  | `HOURS`          | Weekly hours and standing breaks                                                                                     | own or all | —                | Callables: `setRosterWeek`, `amendRosterBreaks`                                                                                          | A      |
 | Каса    | `BOOKING_MONEY`  | Give a manual discount; change a seat's price                                                                        | switch     | `BOOKING_MANAGE` | Callable: `staffEditAppointment` (a new manual discount, a seat's new price)                                                             | B      |
-| Клиенти | `CLIENT_SEARCH`  | Search the whole clientele: client records and registered accounts                                                   | switch     | works the book   | Rules, list: `users`, `customers`                                                                                                        | C      |
+| Клиенти | `CLIENT_SEARCH`  | The whole clientele: the client list, and the search over client records and registered accounts                     | switch     | works the book   | Rules, list: `users`, `customers`                                                                                                        | C      |
 | Клиенти | `CLIENT_CONTACT` | See a client's phone and email                                                                                       | switch     | works the book   | Rules, read: a restricted sibling document the contact fields move to (stage S decides)                                                  | C      |
 | Клиенти | `CLIENT_SPEND`   | See a client's lifetime spend                                                                                        | switch     | works the book   | Rules, read: `clientStats/*/restricted/*`                                                                                                | C      |
 | Анализи | `ANALYTICS`      | Own: own numbers and own goal. All: the shop and every barber's numbers, the shop's goal                             | own or all | —                | Callables: `staffAnalytics`, `setAnalyticsGoal`                                                                                          | A      |
@@ -637,24 +637,21 @@ This part is conditional on the spike (stage S). It is written here so the
 spike has something to test.
 
 The rules would read the same document, so reads follow the owner's choices
-without a new sign-in. Illustrative only; stage S proves the forms:
+without a new sign-in. **Built for `CLIENT_SEARCH` (2026-12-25)**, in the
+forms the emulator proved (`firestore.rules`):
 
 ```text
-function permissions() {
-  return exists(/databases/$(database)/documents/settings/staffPermissions)
-    ? get(/databases/$(database)/documents/settings/staffPermissions).data
-    : {};
-}
-function cell(field, standard) {
-  let stored = permissions().get(field, null);
+function staffCell(field, standard) {
+  let path = /databases/$(database)/documents/settings/staffPermissions;
+  let stored = exists(path) ? get(path).data.get(field, null) : null;
   return stored == null ? standard : stored;
 }
-// One named helper per governed capability, one clause per level.
-function mayClientSearch() {
+// One named helper per governed capability, one clause per level that the
+// cell can open for: the content level is never offered this one.
+function searchesClients() {
   return hasAnyRole(['admin', 'sysadmin'])
-    || (hasAnyRole(['barber']) && cell('barberClientSearchScope', 'ALL') == 'ALL')
-    || (hasAnyRole(['receptionist']) && cell('receptionistClientSearchScope', 'ALL') == 'ALL')
-    || (hasAnyRole(['content_manager']) && cell('contentManagerClientSearchScope', 'NONE') == 'ALL');
+    || (hasAnyRole(['barber']) && staffCell('barberClientSearchScope', 'ALL') == 'ALL')
+    || (hasAnyRole(['receptionist']) && staffCell('receptionistClientSearchScope', 'ALL') == 'ALL');
 }
 ```
 
@@ -669,10 +666,9 @@ function mayClientSearch() {
   Whether an already open listener is cut is not documented. A role change
   still reaches the rules only when the token refreshes (R7).
 - **The second copy of the defaults.** The `standard` arguments repeat
-  `StaffPermissions.DEFAULT`. The rules-text reader of
-  `role.rules-parity.spec.ts` reads only helpers made of role checks today,
-  so stage C extends it to read each `cell('<field>', '<standard>')` pair
-  and hold it equal to the code.
+  `StaffPermissions.DEFAULT`. `role.rules-parity.spec.ts` reads each
+  role-and-cell pair (`cellGrants` in `rules-text.ts`) and holds it equal
+  to the code: the levels the cell can open for, the field and the default.
 
 ### P8. The web
 
@@ -756,7 +752,7 @@ Built in stage 0 (PR #75).
 | График  | `TIME_OFF`       | Блокира време (blocks time)                                      |
 | График  | `HOURS`          | Променя работното време (changes working hours)                  |
 | Каса    | `BOOKING_MONEY`  | Дава отстъпка и променя цена (gives a discount, changes a price) |
-| Клиенти | `CLIENT_SEARCH`  | Търси във всички клиенти (searches all clients)                  |
+| Клиенти | `CLIENT_SEARCH`  | Вижда всички клиенти (sees all clients)                          |
 | Клиенти | `CLIENT_CONTACT` | Вижда телефон и имейл (sees phone and email)                     |
 | Клиенти | `CLIENT_SPEND`   | Вижда похарченото от клиент (sees a client's spend)              |
 | Анализи | `ANALYTICS`      | Вижда анализи (sees analytics)                                   |
@@ -905,7 +901,11 @@ Each says which stage it must be settled before.
   (G4). A barber needs the search to book a returning client, so the
   default gives both halves; this is the one default that widens what a
   level can do. The alternative keeps the accounts half for the front
-  desk. _Before C._
+  desk. _Before C._ **Settled 2026-12-25:** the owner opened the clientele
+  to everyone who works the book, with the switch. The barber's half is
+  `customers`: registration writes a client record and a profile edit now
+  updates it, so the records hold every registered client, and the
+  accounts, which also hold birth dates, stay with the front desk.
 - **O11. A stored value the system cannot read grants nothing.** The
   alternative falls back to the default, which would quietly give back
   what an owner had removed. _Before A._
@@ -1397,8 +1397,12 @@ editors"); its server half is merged.
 ### Stage C. What the rules guard
 
 - **Depends on.** S and B. O5, O9 and O10 are settled as written.
-- **Builds.** `CLIENT_SEARCH` (list on both collections, with get split
-  from list on `customers`) and `CLIENT_SPEND`; `BOOKING_VIEW` and
+- **Built ahead of the rest (2026-12-25), with the client list:**
+  `CLIENT_SEARCH`, its rules helper, the parity reader's extension and the
+  web gates. It needed neither S nor B: every reader of the two lists is a
+  one-shot query, so no open listener can outlive a narrowing (R1), and the
+  client card reads one record by the id the visit's seat names.
+- **Builds.** `CLIENT_SPEND`; `BOOKING_VIEW` and
   `CLIENT_CONTACT` as S decided; the rules helpers; the parity reader's
   extension; the web gates for the search, the spend block and the
   schedule route. `MONEY` and `SPEND` are deleted, and `BOOK` if

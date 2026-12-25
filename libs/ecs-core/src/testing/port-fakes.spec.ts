@@ -139,6 +139,7 @@ import {
   utcMs,
 } from './test-support';
 import {
+  memoryCustomerListPorts,
   memoryCustomerSearchPorts,
   memoryProfilePorts,
   memoryUserSearchPorts,
@@ -576,6 +577,11 @@ describe('memoryClientStatsReadPorts — keyed by the client record (D29)', () =
       ANA_RECORD,
     );
     expect(unwrapOk(await ports.loadClientStats(BOB_RECORD))).toBeNull();
+    expect(
+      unwrapOk(await ports.listClientStats([BOB_RECORD, ANA_RECORD])).map(
+        (entry) => entry.id,
+      ),
+    ).toEqual([ANA_RECORD]);
     expect(unwrapOk(await ports.loadClientMoney(ANA_RECORD))).toBe(money);
     expect(unwrapOk(await ports.loadClientMoney(BOB_RECORD))).toBeNull();
   });
@@ -1174,6 +1180,41 @@ describe('memoryCustomerSearchPorts — the staff client search over the records
     ]);
     expect(unwrapOk(await ports.searchCustomers('pe', 1))).toEqual([anna]);
     expect(unwrapOk(await ports.searchCustomers('x', 20))).toEqual([]);
+  });
+});
+
+describe('memoryCustomerListPorts — the client list, by name', () => {
+  const record = (id: string, searchName: string): Customer => ({
+    id: CustomerId.of(id),
+    userId: null,
+    displayName: searchName,
+    phone: null,
+    email: null,
+    searchName,
+    searchPrefixes: [],
+    createdAtUtcMs: utcMs('2026-09-01T09:00:00+03:00'),
+    customerOrigin: CustomerOrigin.StaffWalkIn,
+    ...WriteProvenance.NONE,
+    erasureStatus: ErasureStatus.None,
+    ...CustomerPhotoConsent.NONE,
+  });
+
+  it('walks everybody by name then id — two of one name parted by a page’s end included — and leaves out a record with no name', async () => {
+    const ports = memoryCustomerListPorts([
+      record('cus_c', 'zara'),
+      record('cus_b', 'anna'),
+      record('cus_a', 'anna'),
+      record('cus_erased', ''),
+    ]);
+    const first = unwrapOk(await ports.pageCustomers(null, 1));
+    expect(first.customers.map((entry) => entry.id)).toEqual(['cus_a']);
+    expect(first.nextAfter).toEqual({
+      searchName: 'anna',
+      customerId: 'cus_a',
+    });
+    const rest = unwrapOk(await ports.pageCustomers(first.nextAfter, 2));
+    expect(rest.customers.map((entry) => entry.id)).toEqual(['cus_b', 'cus_c']);
+    expect(rest.nextAfter).toBeNull();
   });
 });
 

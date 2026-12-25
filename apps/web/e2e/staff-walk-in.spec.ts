@@ -14,7 +14,7 @@ import { signInAs } from './support/sign-in';
  * visit with a number and a mail, saves, and on the NEXT visit types that
  * number into the client search — the walk-in's record answers, «Без
  * профил», badged as already a client, and once on the visit their card
- * opens. Before OR-26 the number and the mail vanished on the way to the
+ * opens with that first visit on it. Before OR-26 the number and the mail vanished on the way to the
  * server and the walk-in was never found again.
  *
  * Both visits are the dev chair's (Иван at the Center) on ONE shop day this
@@ -159,5 +159,12 @@ test.describe('the staff visit sheet — a walk-in is kept (OR-26)', () => {
     await expect(card.getByTestId('client-head-title')).toHaveText(
       'Иван Тодоров',
     );
+    // The card reads what their record keys: the FIRST visit is on it.
+    await expect(card.getByTestId('client-visit-next')).toBeVisible({
+      timeout: 20_000,
+    });
+    // Nothing only an account has: no loyalty, no medals.
+    await expect(card.getByTestId('client-loyalty')).toHaveCount(0);
+    await expect(card.getByTestId('client-achievements')).toHaveCount(0);
   });
 });

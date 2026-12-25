@@ -82,6 +82,36 @@ service cloud.firestore {
       return hasAnyRole(['barber', 'receptionist', 'admin', 'sysadmin']);
     }
 
+    /**
+     * One cell of `settings/staffPermissions` (staff permissions P5, P7):
+     * the scope the owner stored for a level and a capability, or the code's
+     * default (`StaffPermissions.DEFAULT`) when the document, the field or
+     * its value is not there. One billed read a request, however many cells
+     * it asks, and only for a level the caller holds: a rule asks the role
+     * first, which short-circuits it.
+     */
+    function staffCell(field, standard) {
+      let path = /databases/$(database)/documents/settings/staffPermissions;
+      let stored = exists(path) ? get(path).data.get(field, null) : null;
+      return stored == null ? standard : stored;
+    }
+
+    /**
+     * Who may go through the WHOLE clientele — the capability
+     * `CLIENT_SEARCH`, as `StaffAccessSystem.scopeOf` answers it: the admin
+     * and the vendor's support always, a barber and the front desk unless
+     * the owner closed it. Any stored value but `ALL` grants nothing, as the
+     * code's reading guard does (O11). The content editors have no clause:
+     * a level that does not work the book is never offered the cell. The
+     * change holds from the next request, with no new sign-in.
+     * `role.rules-parity.spec.ts` holds every default equal to the code's.
+     */
+    function searchesClients() {
+      return hasAnyRole(['admin', 'sysadmin'])
+        || (hasAnyRole(['barber']) && staffCell('barberClientSearchScope', 'ALL') == 'ALL')
+        || (hasAnyRole(['receptionist']) && staffCell('receptionistClientSearchScope', 'ALL') == 'ALL');
+    }
+
     function isCatalogManager() {
       return hasAnyRole(['content_manager', 'admin', 'sysadmin']);
     }
@@ -261,10 +291,13 @@ service cloud.firestore {
       // 2026-09-25): a `content_manager` edits the catalog, not the
       // clientele, and reads no one's name, phone or birth date but its own.
       // LISTING — the search surface over everyone's phone/email/birthDate —
-      // is front-desk and admin business only.
+      // is front-desk and admin business only, and the front desk's while
+      // the owner leaves it the clientele (`CLIENT_SEARCH`). A barber's
+      // search goes through `customers`, which holds every client of the
+      // shop — kept in step with the account — and no birth date.
       allow get: if isOwner(uid) || worksTheBook();
       allow list: if isOwner(uid)
-        || hasAnyRole(['receptionist', 'admin', 'sysadmin']);
+        || (hasAnyRole(['receptionist', 'admin', 'sysadmin']) && searchesClients());
 
       // The document is the flat `User` (`@core/entities`) minus `id`: every
       // key at the root in both states — `registrationState`, the contact
@@ -507,17 +540,21 @@ service cloud.firestore {
 
     // ── the shop's client records (D29) ──────────────────────────────────
     // `customers/{customerId}` — whom the shop serves, bills and rewards,
-    // with or without an account (`Customer`). The book reads them; the
-    // account a record names (`userId`) reads its own and nothing
-    // else (`customerPorts.loadCustomerForUser`) — a client may never see
-    // the desk's copy of another person, and no anonymous visitor any.
+    // with or without an account (`Customer`). The book reads ONE record it
+    // holds the id of (a visit's seat names it); going through them all, the
+    // client list and the search, takes the owner's leave (`CLIENT_SEARCH`,
+    // `searchesClients()`). The account a record names (`userId`) reads its
+    // own and nothing else (`customerPorts.loadCustomerForUser`) — a client
+    // may never see the desk's copy of another person, and no anonymous
+    // visitor any.
     //
     // NO CLIENT WRITES A RECORD — the book included (OR-25, DEP-F19).
     // Records are written only by the booking, edit and registration
     // callables and the admin erasure, with the Admin SDK (which bypasses
     // these rules): the booking transaction (`FIRST_BOOKING`),
-    // `completeRegistration` (`REGISTRATION`), the book and edit
-    // pipelines' walk-in creates (`STAFF_WALK_IN`, OR-26), and
+    // `completeRegistration` (`REGISTRATION`; it and `updateProfile` keep an
+    // account's record in step with the account, owner ruling 2026-12-25),
+    // the book and edit pipelines' walk-in creates (`STAFF_WALK_IN`, OR-26), and
     // `eraseClient` (audit-hardening Phase 3), which pseudonymises a record
     // and stamps its `erasureStatus`. The desk's `create`/`update` grant that
     // stood here checked no field and had no web writer
@@ -526,8 +563,10 @@ service cloud.firestore {
     // to that account through the read rule above. Records are never
     // deleted from a client: a visit, a grant or a voucher may name one.
     match /customers/{customerId} {
-      allow read: if worksTheBook()
+      allow get: if worksTheBook()
         || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow list: if (isSignedIn() && resource.data.userId == request.auth.uid)
+        || searchesClients();
       allow create, update: if false;
       allow delete: if false;
     }

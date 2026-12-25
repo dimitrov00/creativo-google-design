@@ -401,6 +401,16 @@ export const SCREENS: readonly Screen[] = [
     data: READS,
   },
   {
+    slug: 'clients',
+    route: 'staff/clients',
+    url: '/staff/clients',
+    name: 'Clients',
+    area: ScreenArea.Staff,
+    summary: 'Everyone with a record in the shop, by name, and their cards.',
+    personas: [Persona.Owner, Persona.Receptionist, Persona.Barber],
+    data: READS,
+  },
+  {
     slug: 'own-profile',
     route: 'staff/profile',
     url: '/staff/profile',

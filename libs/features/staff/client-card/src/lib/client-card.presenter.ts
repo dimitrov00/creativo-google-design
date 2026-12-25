@@ -297,9 +297,9 @@ export function quickActionsVm(input: ActionsInput): readonly QuickActionVm[] {
 export interface VisitsModuleInput {
   /** The history's first page, newest first. */
   readonly appointments: readonly Appointment[];
-  /** The account the card is open on — whose own words a card quotes. */
-  readonly subjectUserId: UserId;
-  /** Its client RECORD (D29) — whose seats and outcome a card tells; `null` before the record exists. */
+  /** The account the card is open on — whose own words a card quotes; `null` for a walk-in. */
+  readonly subjectUserId: UserId | null;
+  /** Their client RECORD (D29) — whose seats and outcome a card tells; `null` before the record exists. */
   readonly subjectCustomerId: CustomerId | null;
   readonly context: ClientCardContext;
   /** The client's past cuts, newest first — the featured card's thumbs. */

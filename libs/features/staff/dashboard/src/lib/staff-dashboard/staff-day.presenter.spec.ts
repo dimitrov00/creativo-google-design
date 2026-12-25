@@ -17,6 +17,7 @@ import {
   BarberId,
   BookingStatus,
   Currency,
+  CustomerId,
   EndMinute,
   LocationId,
   MinuteOfDay,
@@ -796,6 +797,26 @@ describe('dayRowVm — one lane’s view of one appointment', () => {
     expect(dayRowVm(visit, CHAIR, context()).people[1]?.label).toBe(
       'Клиент без име',
     );
+  });
+
+  it('carries an account’s record, the booker’s and a companion’s', () => {
+    const son = seatFixture({
+      seatId: SeatId.of('seat-son'),
+      occupant: SeatOccupant.account(
+        UserId.of('u-son'),
+        CustomerId.of('cus-son'),
+        SubjectRelationship.Companion,
+      ),
+    });
+    const people = dayRowVm(
+      appointmentFixture({ seats: [seatFixture(), son] }),
+      CHAIR,
+      context(),
+    ).people;
+    expect(people.map((person) => person.customerId)).toEqual([
+      FIXTURE_IDS.customer,
+      CustomerId.of('cus-son'),
+    ]);
   });
 
   it('carries a walk-in’s record, and an anonymous guest none', () => {

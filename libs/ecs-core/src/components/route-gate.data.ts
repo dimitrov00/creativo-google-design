@@ -12,7 +12,7 @@ export const RouteGate = {
   Roles: 'ROLES',
   /**
    * A staff route beside `ACTIVE` that the owner's permissions decide
-   * (staff permissions P8): `/staff/analytics` today.
+   * (staff permissions P8): `/staff/analytics`, `/staff/clients`.
    */
   Capability: 'CAPABILITY',
 } as const;
@@ -44,6 +44,16 @@ export const RouteCapabilities = {
     {
       staffCapability: StaffCapability.Analytics,
       accessScope: AccessScope.Own,
+    },
+  ],
+  /**
+   * «Клиенти» (`/staff/clients`) and the search over the whole clientele:
+   * whoever works the book, until the owner closes it for a level.
+   */
+  Clients: [
+    {
+      staffCapability: StaffCapability.ClientSearch,
+      accessScope: AccessScope.All,
     },
   ],
   /**

@@ -18,7 +18,6 @@ import {
   BirthDate,
   ClientPrivacyCall,
   CouponOccasion,
-  CustomerOrigin,
   ErasureCensus,
   ErasureLifecycle,
   ErasureStatus,
@@ -30,7 +29,7 @@ import {
   type RolesCall,
   VisitFilter,
 } from '@core/components';
-import type { Appointment, Customer, JournalEntry, User } from '@core/entities';
+import type { Appointment, JournalEntry, User } from '@core/entities';
 import type {
   AppointmentPhotoPorts,
   AppointmentReadPorts,
@@ -98,6 +97,7 @@ import {
 import {
   type ClientCardContext,
   ClientCardPage,
+  ClientCardRegion,
   type ClientCardSubject,
 } from './client-card.contracts';
 import { dayWithYear } from './client-card.format';
@@ -150,12 +150,18 @@ import {
   statsPortsOf,
   stubOf,
   subjectOf,
+  statsOfRecord,
   voucherPortsOf,
+  WALK_IN,
+  WALK_IN_CUSTOMER_ID,
   waitlistPortsOf,
+  walkInHistory,
+  walkInPhotos,
+  walkInRecord,
   wordsOf,
 } from '../testing/client-card.fixtures';
 import { cardRuntimeProviders } from '../testing/achievements-pages.rig';
-import { LoadState, PagingState } from '@creativo/shared/view-state';
+import { LoadSlice, LoadState, PagingState } from '@creativo/shared/view-state';
 import { BirthdayMoment, WalletHolding } from './client-pages.vm';
 import { LedgerSystem } from '@core/systems';
 
@@ -406,30 +412,6 @@ const textOf = (parts: readonly { readonly text: string }[]) =>
  * `wallet`, `visits`) that read the same slices.
  */
 
-/** A walk-in the desk entered: a client RECORD with no account (S-WS-F). */
-const WALK_IN_ID = CustomerId.of('cus_7070707070707070707a');
-
-function walkInRecord(
-  lifecycle: ErasureLifecycle = ErasureLifecycle.none(),
-): Customer {
-  const [georgi] = fixtureCustomers();
-  return {
-    ...must(georgi, 'a fixture record'),
-    id: WALK_IN_ID,
-    userId: null,
-    displayName: 'Иво Иванов',
-    customerOrigin: CustomerOrigin.StaffWalkIn,
-    ...lifecycle,
-  };
-}
-
-/** The walk-in's seat as the search or a stored WALK_IN seat hands it over: its record id beside the guest key. */
-const WALK_IN: ClientCardSubject = {
-  ...GUEST,
-  id: DraftPersonKey.of(`guest-${WALK_IN_ID}`),
-  customerId: WALK_IN_ID,
-};
-
 describe('ClientCardStore — a guest', () => {
   it('a TYPED guest reads nothing, and draws the hero, the phone and the exit', async () => {
     const history = historyPortsOf(BOOK);
@@ -474,7 +456,7 @@ describe('ClientCardStore — a guest', () => {
     const { store } = rig({ customers });
     open(
       store,
-      { ...GUEST, id: DraftPersonKey.of(`guest-${WALK_IN_ID}`) },
+      { ...GUEST, id: DraftPersonKey.of(`guest-${WALK_IN_CUSTOMER_ID}`) },
       martinContext({ isOwner: false }),
     );
     await settle();
@@ -482,44 +464,123 @@ describe('ClientCardStore — a guest', () => {
     expect(store.customerId()).toBeNull();
   });
 
-  it('a walk-in RECORD is known at once and reads its record alone — no profile, loyalty, history, photos, waitlist or picture (S-WS-F)', async () => {
-    const history = historyPortsOf(BOOK);
+  /** The ports as they answer for Иво: his record, his book, his statistics and one cut. */
+  function walkInPorts() {
+    return {
+      history: historyPortsOf([...BOOK, ...walkInHistory()]),
+      stats: statsPortsOf([
+        statsOfRecord(WALK_IN_CUSTOMER_ID, walkInHistory()),
+      ]),
+      photos: photoPortsOf([...georgiPhotos(), ...walkInPhotos()]),
+      customers: customerPortsOf([...fixtureCustomers(), walkInRecord()]),
+    };
+  }
+
+  it('a walk-in RECORD is known at once and reads what the record keys — never what only an account has (S-WS-F)', async () => {
+    const ports = walkInPorts();
     const profiles = profilePortsOf([]);
     const loyalty = loyaltyPortsOf();
-    const photos = photoPortsOf(georgiPhotos());
     const waitlist = waitlistPortsOf([martinWaitlist()]);
     const avatars = portDouble(avatarPortsOf());
-    const customers = customerPortsOf([...fixtureCustomers(), walkInRecord()]);
+    const vouchers = voucherPortsOf();
     const { store } = rig({
-      history,
+      ...ports,
       profiles,
       loyalty,
-      photos,
       waitlist,
       avatars,
-      customers,
+      vouchers,
     });
     open(store, WALK_IN, martinContext({ isOwner: false }));
     // Set at once, before any read answers: the privacy block is decidable.
-    expect(store.customerId()).toBe(WALK_IN_ID);
+    expect(store.customerId()).toBe(WALK_IN_CUSTOMER_ID);
     await settle();
-    expect(customers.calls).toEqual([
-      { method: 'loadCustomer', args: [WALK_IN_ID] },
+    expect(ports.customers.calls).toEqual([
+      { method: 'loadCustomer', args: [WALK_IN_CUSTOMER_ID] },
     ]);
+    expect(ports.stats.calls).toEqual([
+      { method: 'loadClientStats', args: [WALK_IN_CUSTOMER_ID] },
+    ]);
+    expect(
+      ports.history.callsTo('pageClientHistory').map((args) => args[0]),
+    ).toEqual([WALK_IN_CUSTOMER_ID]);
+    expect(
+      ports.photos.callsTo('listClientPhotos').map((args) => args[0]),
+    ).toEqual([WALK_IN_CUSTOMER_ID]);
     expect(profiles.calls).toEqual([]);
     expect(loyalty.calls).toEqual([]);
-    expect(photos.calls).toEqual([]);
-    expect(history.calls).toEqual([]);
     expect(waitlist.calls).toEqual([]);
     expect(avatars.calls).toEqual([]);
+    expect(vouchers.calls).toEqual([]);
     // The head stays the seat's (S-L-19).
     expect(store.hero()).toMatchObject({ name: 'Иво', paused: false });
+    expect(textOf(store.hero().line ?? [])).toBe('Гост\u00a0· без профил');
     expect(store.displayName()).toBe('Иво');
     expect(store.wallet()).toBeNull();
     // Opening the same walk-in again reads the record no second time.
     open(store, WALK_IN, martinContext({ isOwner: false }));
     await settle();
-    expect(customers.callsTo('loadCustomer')).toHaveLength(1);
+    expect(ports.customers.callsTo('loadCustomer')).toHaveLength(1);
+  });
+
+  it('draws a walk-in’s visits, their count, their photos and «Повтори», and no loyalty', async () => {
+    const { store } = rig(walkInPorts());
+    open(store, WALK_IN, martinContext({ isOwner: false }));
+    await settle();
+    const overview = store.overview();
+    expect(overview.failed).toEqual([]);
+    expect(overview.actions.map((action) => action.id)).toEqual([
+      'call',
+      'sms',
+      'viber',
+      'same',
+    ]);
+    expect(LoadSlice.dataOf(overview.visits ?? null)).toMatchObject({
+      last: { id: 'appt-walk-in-2' },
+      next: { id: 'appt-walk-in-next' },
+      waitlist: null,
+    });
+    expect(
+      LoadSlice.dataOf(overview.photos ?? null)?.map((photo) => photo.photoId),
+    ).toEqual(['photo-walk-in-1']);
+    expect(overview.loyalty).toBeUndefined();
+    expect(overview.medals).toBeUndefined();
+    // The history page behind the cards, from the same record.
+    expect(store.visits().loadState).toBe(LoadState.Ready);
+    expect(store.loadedVisits().map((visit) => visit.id)).toEqual([
+      'appt-walk-in-next',
+      'appt-walk-in-2',
+      'appt-walk-in-1',
+    ]);
+  });
+
+  it('a walk-in whose statistics fail says so once, and one retry reads the card again', async () => {
+    const ports = walkInPorts();
+    ports.stats.failWith();
+    const { store } = rig(ports);
+    open(store, WALK_IN, martinContext({ isOwner: false }));
+    await settle();
+    expect(store.overview().failed).toEqual([ClientCardRegion.Profile]);
+    ports.stats.recover();
+    store.retry(ClientCardRegion.Profile);
+    await settle();
+    expect(store.overview().failed).toEqual([]);
+    expect(store.overview().visits?.loadState).toBe(LoadState.Ready);
+  });
+
+  it('a walk-in whose visits fail retries the visits alone', async () => {
+    const ports = walkInPorts();
+    const history = pagedHistory(ports.history, 30);
+    history.failOnce();
+    const { store } = rig({ ...ports, history });
+    open(store, WALK_IN, martinContext({ isOwner: false }));
+    await settle();
+    expect(store.overview().failed).toEqual([ClientCardRegion.Visits]);
+    store.retry(ClientCardRegion.Visits);
+    await settle();
+    expect(store.overview().failed).toEqual([]);
+    expect(history.calls).toEqual([null, null]);
+    expect(ports.stats.callsTo('loadClientStats')).toHaveLength(1);
   });
 });
 
@@ -1089,6 +1150,23 @@ describe('ClientCardStore — the client record (D29, flip-3 F3-1 (a))', () => {
    * loyalty (today's "no account" view); a record that could not be read
    * fails the loyalty slices, and a retry resolves the record again.
    */
+
+  it('reads an account’s record by the id its seat names — never a query over the clientele, which the owner may close', async () => {
+    const customers = customerPortsOf();
+    const { store } = rig({ customers });
+    open(
+      store,
+      subjectOf(GEORGI, { customerId: GEORGI_CUSTOMER_ID }),
+      georgiContext(),
+    );
+    // Known at once: nothing keyed by the record waits for the read.
+    expect(store.customerId()).toBe(GEORGI_CUSTOMER_ID);
+    await settle();
+    expect(customers.callsTo('loadCustomerForUser')).toEqual([]);
+    expect(customers.callsTo('loadCustomer')).toEqual([[GEORGI_CUSTOMER_ID]]);
+    expect(store.overview().failed).toEqual([]);
+    expect(store.wallet()?.loadState).toBe(LoadState.Ready);
+  });
 
   it('reads no loyalty for an account with no client record — and fails nothing', async () => {
     const customers = customerPortsOf([]);
@@ -3395,7 +3473,7 @@ describe('ClientCardStore — a walk-in’s record: the privacy block (security 
 
   const EXPORTED: ClientPrivacyCall.Exported = {
     clientExportVersion: ClientPrivacyCall.EXPORT_VERSION,
-    exportedCustomerId: WALK_IN_ID,
+    exportedCustomerId: WALK_IN_CUSTOMER_ID,
     exportedAtUtcMs: NOW_MS,
     exportDocumentCount: 1,
     exportByteCount: 21,
@@ -3478,7 +3556,7 @@ describe('ClientCardStore — a walk-in’s record: the privacy block (security 
   it('offers the shop’s admin the export and the erase row on the record, and no «Роли» block', async () => {
     const { store } = walkInRig({ roles: rolesAdminPortsOf() });
     await openedAs(store, ADMIN);
-    expect(store.customerId()).toBe(WALK_IN_ID);
+    expect(store.customerId()).toBe(WALK_IN_CUSTOMER_ID);
     expect(store.privacy()).toEqual({
       groupLabel: 'Лични данни',
       exportLabel: 'Изтегли данните',
@@ -3497,16 +3575,16 @@ describe('ClientCardStore — a walk-in’s record: the privacy block (security 
     await openedAs(store, ADMIN);
 
     expect(await store.exportData()).toEqual(EXPORTED);
-    await store.previewErasure(WALK_IN_ID);
+    await store.previewErasure(WALK_IN_CUSTOMER_ID);
     expect(store.erasure()?.alert.open).toBe(true);
     await store.confirmErasure();
 
     expect(
       privacy.calls.map(({ method, call }) => [method, call.customerId]),
     ).toEqual([
-      ['exportClientData', WALK_IN_ID],
-      ['previewClientErasure', WALK_IN_ID],
-      ['eraseClient', WALK_IN_ID],
+      ['exportClientData', WALK_IN_CUSTOMER_ID],
+      ['previewClientErasure', WALK_IN_CUSTOMER_ID],
+      ['eraseClient', WALK_IN_CUSTOMER_ID],
     ]);
     expect(store.erasure()?.erasedLine).toBe('Изтрит клиент');
   });
@@ -3520,7 +3598,7 @@ describe('ClientCardStore — a walk-in’s record: the privacy block (security 
     ]) {
       const { store } = walkInRig();
       await openedAs(store, viewer);
-      expect(store.customerId()).toBe(WALK_IN_ID);
+      expect(store.customerId()).toBe(WALK_IN_CUSTOMER_ID);
       expect(store.privacy()).toBeNull();
       expect(store.erasure()).toBeNull();
       TestBed.resetTestingModule();
@@ -3558,8 +3636,8 @@ describe('ClientCardStore — a walk-in’s record: the privacy block (security 
     const customers = customerPortsOf([]);
     const { store } = walkInRig({ customers });
     await openedAs(store, ADMIN);
-    expect(customers.callsTo('loadCustomer')).toEqual([[WALK_IN_ID]]);
-    expect(store.customerId()).toBe(WALK_IN_ID);
+    expect(customers.callsTo('loadCustomer')).toEqual([[WALK_IN_CUSTOMER_ID]]);
+    expect(store.customerId()).toBe(WALK_IN_CUSTOMER_ID);
     expect(store.privacy()).not.toBeNull();
     expect(store.erasure()).toBeNull();
   });

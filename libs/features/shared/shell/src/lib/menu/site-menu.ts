@@ -77,6 +77,7 @@ export class SiteMenuComponent {
     menuRowsVm({
       readsAnalytics: false,
       opensOwnProfile: false,
+      opensClients: false,
       opensTeam: false,
       isAdmin: false,
       managesCatalog: false,

@@ -145,13 +145,17 @@ test.describe('«Екип» and «Права» — staff permissions', () => {
     await expect(page).toHaveURL(/\/admin\/team\/permissions\/barber$/);
     await expect(
       page.locator('[data-testid^="permission-barber-"]'),
-    ).toHaveCount(6);
+    ).toHaveCount(7);
     await expect(
       page.locator('button[data-testid^="permission-value-barber-"]'),
     ).toHaveCount(5);
     await expect(
       page.getByTestId('permission-switch-barber-TEAM_MANAGE'),
     ).toHaveAttribute('aria-checked', 'false');
+    // «Вижда всички клиенти»: on until the owner closes it.
+    await expect(
+      page.getByTestId('permission-switch-barber-CLIENT_SEARCH'),
+    ).toHaveAttribute('aria-checked', 'true');
   });
 
   test('a content editor reaches the Team list for the profiles and sees no accounts; a barber is turned away', async ({

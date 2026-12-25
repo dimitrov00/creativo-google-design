@@ -6,6 +6,7 @@ export type MenuRowsInput = {
   /** The session's reach, as `SessionIdentityService` answers it. */
   readonly readsAnalytics: boolean;
   readonly opensOwnProfile: boolean;
+  readonly opensClients: boolean;
   readonly opensTeam: boolean;
   readonly isAdmin: boolean;
   readonly managesCatalog: boolean;
@@ -49,6 +50,7 @@ export function menuRowsVm(input: MenuRowsInput): MenuRowsVm {
       [true, MENU_ROWS.notifications],
     ]),
     manage: offered([
+      [input.opensClients, MENU_ROWS.clients],
       [input.opensTeam, MENU_ROWS.team],
       [input.isAdmin, MENU_ROWS.loyalty],
       [input.managesCatalog, MENU_ROWS.services],

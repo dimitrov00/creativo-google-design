@@ -8546,6 +8546,8 @@ describe('StaffDashboard', () => {
       const son = sonSheet.people?.[0];
       expect(son).toEqual({
         id: 'user-son',
+        // The seat's own record, which his card opens by.
+        customerId: customerOf(AccountId.of('user-son')),
         label: 'Иво Колев',
         phone: null,
         phoneHref: null,
@@ -8625,6 +8627,7 @@ describe('StaffDashboard', () => {
       // the booker's.
       expect(editor.vm().people?.[0]).toEqual({
         id: 'user-son',
+        customerId: customerOf(AccountId.of('user-son')),
         label: 'staff.day.unnamedClient',
         phone: null,
         phoneHref: null,
@@ -10544,6 +10547,38 @@ describe('StaffDashboard', () => {
           principal$.next(
             principalFixture.staff(STAFF, [Role.Barber, Role.Admin]),
           );
+        });
+
+        it('the sheet’s client search asks the two indexes only while the owner leaves the level the clientele', async () => {
+          await atTheBook([Role.Barber], 'ivan');
+          const component = fixture.componentInstance as unknown as {
+            searchClients: (query: string) => void;
+            visitClientSearching: () => boolean;
+            userSearch: {
+              searchUsers: (prefix: string, limit: number) => Promise<unknown>;
+            };
+          };
+          const asked: string[] = [];
+          component.userSearch.searchUsers = async (prefix) => {
+            asked.push(prefix);
+            return PortResult.ok([]);
+          };
+          const typed = async (query: string): Promise<void> => {
+            vi.useFakeTimers();
+            try {
+              component.searchClients(query);
+              await vi.advanceTimersByTimeAsync(250);
+            } finally {
+              vi.useRealTimers();
+            }
+          };
+          await typed('Мартин');
+          expect(asked).toEqual(['мартин']);
+
+          saved({ barberClientSearchScope: 'NONE' });
+          await typed('Георги');
+          expect(asked).toEqual(['мартин']);
+          expect(component.visitClientSearching()).toBe(false);
         });
 
         it('a barber changes their own chair: the block opens, lifts and moves, and the ＋ offers both acts', async () => {

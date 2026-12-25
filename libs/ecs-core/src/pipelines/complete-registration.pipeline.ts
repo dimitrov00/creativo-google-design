@@ -246,6 +246,13 @@ export const completeRegistration =
                 // The call's own optional id (RU-29) — `null` when none was sent.
                 cmd.operationId,
               ),
+              // A record a staff booking made for the contact-only stub, or
+              // an earlier completion: it takes the registered name.
+              ...CustomerRecordSystem.accountSync(
+                read.customer,
+                registered,
+                cmd.operationId,
+              ),
               // The first completion only: a re-run changes no state (P3-RU-7).
               ...(Registration.isRegistered(read.stored)
                 ? []

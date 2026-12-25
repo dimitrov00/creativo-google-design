@@ -33,7 +33,7 @@ import {
   CouponGrantId,
   CouponId,
   Currency,
-  type CustomerId,
+  CustomerId,
   DraftPersonKey,
   EndMinute,
   LocalDate,
@@ -84,6 +84,7 @@ import {
   type ShopNow,
   StreakRule,
   Seat,
+  SeatLabel,
   SeatOccupant,
   SeatOutcome,
   SeatSubject,
@@ -448,9 +449,11 @@ export interface SeatSpec {
   readonly outcome?: SeatOutcome;
   /** A companion's seat on someone else's booking; the person's own by default. */
   readonly companion?: boolean;
+  /** A walk-in's seat: their client record, `who` the label it shows. */
+  readonly walkInCustomerId?: CustomerId;
 }
 
-/** One account seat — the person's own unless a companion's — their client record beside their uid (D29). */
+/** One seat — an account's own unless a companion's, their client record beside their uid (D29), or a walk-in's. */
 export function seatOf(spec: SeatSpec): Seat {
   const userId = UserId.of(spec.who);
   return seatFixture({
@@ -461,13 +464,19 @@ export function seatOf(spec: SeatSpec): Seat {
     barberId: BarberId.of(spec.barberId),
     startMinutes: unwrapOk(MinuteOfDay.of(spec.startMinutes)),
     terms: Seat.termsOf(termsFixture(spec.priceMinor, spec.minutes), null),
-    occupant: SeatOccupant.account(
-      userId,
-      customerOf(userId),
-      spec.companion === true
-        ? SubjectRelationship.Companion
-        : SubjectRelationship.Self,
-    ),
+    occupant:
+      spec.walkInCustomerId === undefined
+        ? SeatOccupant.account(
+            userId,
+            customerOf(userId),
+            spec.companion === true
+              ? SubjectRelationship.Companion
+              : SubjectRelationship.Self,
+          )
+        : SeatOccupant.walkIn(
+            spec.walkInCustomerId,
+            unwrapOk(SeatLabel.parse(spec.who)),
+          ),
     outcome: spec.outcome ?? SeatOutcome.scheduled(),
   });
 }
@@ -512,11 +521,12 @@ export function visitOf(spec: VisitSpec): Appointment {
     start = Math.min(start, seat.startMinutes);
     end = Math.max(end, Seat.endMinutes(seat));
     if (!barbers.includes(seat.barberId)) barbers.push(seat.barberId);
-    if (seat.seatSubject !== SeatSubject.Account) continue;
-    if (!users.includes(seat.subjectUserId)) users.push(seat.subjectUserId);
+    if (seat.seatSubject === SeatSubject.Anonymous) continue;
     if (!customers.includes(seat.subjectCustomerId)) {
       customers.push(seat.subjectCustomerId);
     }
+    if (seat.seatSubject !== SeatSubject.Account) continue;
+    if (!users.includes(seat.subjectUserId)) users.push(seat.subjectUserId);
     if (
       owner === null &&
       seat.subjectRelationship === SubjectRelationship.Self
@@ -751,13 +761,77 @@ export function martinHistory(): readonly Appointment[] {
   return [...worked, cancelled, today];
 }
 
+/** Иво, a walk-in the desk entered: a client record with no account (S-WS-F). */
+export const WALK_IN_CUSTOMER_ID: CustomerId = CustomerId.of(
+  'cus_7070707070707070707a',
+);
+
+/** Иво's book: two worked classic cuts with Нико and one visit ahead, every seat his walk-in record's. */
+export function walkInHistory(): readonly Appointment[] {
+  const visit = (id: string, iso: string, worked: boolean): Appointment => {
+    const wall = wallOf(iso);
+    const at = sofia(iso);
+    return visitOf({
+      id,
+      localDate: wall.localDate,
+      seats: [
+        seatOf({
+          id: `${id}-s1`,
+          who: 'Иво',
+          walkInCustomerId: WALK_IN_CUSTOMER_ID,
+          serviceId: 'svc-classic-cut',
+          barberId: 'niko',
+          minutes: 30,
+          priceMinor: 1500,
+          startMinutes: wall.minute,
+          ...(worked ? { outcome: SeatOutcome.worked(at) } : {}),
+        }),
+      ],
+      lifecycle: worked
+        ? BookingLifecycle.complete(at)
+        : BookingLifecycle.confirm(sofia('2026-09-20T12:00:00')),
+      contact: contactOf('Иво', '+359890001111', null),
+      bookedAtUtcMs: unwrapOk(UtcEpochMs.of(at - 14 * DAY_MS)),
+    });
+  };
+  return [
+    visit('appt-walk-in-1', '2026-07-14T11:00:00', true),
+    visit('appt-walk-in-2', '2026-08-25T11:00:00', true),
+    visit('appt-walk-in-next', '2026-10-06T11:00:00', false),
+  ];
+}
+
+/** A cut of Иво's from his last worked visit. */
+export function walkInPhotos(): AppointmentPhoto[] {
+  const [first] = georgiPhotos();
+  return [
+    {
+      ...must(first, 'a fixture photo'),
+      id: AppointmentPhotoId.of('photo-walk-in-1'),
+      appointmentId: AppointmentId.of('appt-walk-in-1'),
+      barberId: BarberId.of('niko'),
+      clientCustomerId: WALK_IN_CUSTOMER_ID,
+      clientLabel: 'Иво',
+      takenAtUtcMs: sofia('2026-07-14T11:40:00'),
+    },
+  ];
+}
+
 /** The projection the server keeps (`clientStats/{customerId}`), computed from the same book at «now». */
 export function statsOf(
   uid: string,
   appointments: readonly Appointment[],
   nowMs: number = NOW_MS,
 ): ClientStatsRecord {
-  const customerId = customerOf(UserId.of(uid));
+  return statsOfRecord(customerOf(UserId.of(uid)), appointments, nowMs);
+}
+
+/** {@link statsOf} of a client record itself — a walk-in's. */
+export function statsOfRecord(
+  customerId: CustomerId,
+  appointments: readonly Appointment[],
+  nowMs: number = NOW_MS,
+): ClientStatsRecord {
   const now = unwrapOk(UtcEpochMs.of(nowMs));
   return {
     ...ClientStatsSystem.stats(
@@ -943,6 +1017,21 @@ export function fixtureCustomers(): readonly Customer[] {
 
 // ── The people ─────────────────────────────────────────────────────────
 
+/** Иво's client record: kept at the desk, no account behind it (OR-26). */
+export function walkInRecord(
+  lifecycle: ErasureLifecycle = ErasureLifecycle.none(),
+): Customer {
+  const [georgi] = fixtureCustomers();
+  return {
+    ...must(georgi, 'a fixture record'),
+    id: WALK_IN_CUSTOMER_ID,
+    userId: null,
+    displayName: 'Иво Иванов',
+    customerOrigin: CustomerOrigin.StaffWalkIn,
+    ...lifecycle,
+  };
+}
+
 /**
  * A registered client of the dev shop as `users/{uid}` stores him — the
  * flat ACCOUNT (D29), his search keys the ones registration computes, his
@@ -1050,6 +1139,13 @@ export const GUEST: ClientCardSubject = {
   phoneHref: '+359890001111',
   email: null,
   avatarSrc: null,
+};
+
+/** The same person entered with a phone: the seat carries his client RECORD, so the card reads what it keys. */
+export const WALK_IN: ClientCardSubject = {
+  ...GUEST,
+  id: DraftPersonKey.of(`guest-${WALK_IN_CUSTOMER_ID}`),
+  customerId: WALK_IN_CUSTOMER_ID,
 };
 
 /**

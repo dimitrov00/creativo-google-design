@@ -46,7 +46,7 @@ async function render(level: string, options: TeamBedOptions = {}) {
 }
 
 describe('AdminPermissionLevel — a level’s page', () => {
-  it('«Бръснар»: the six rows under three groups, values where «own» is offered and one switch', async () => {
+  it('«Бръснар»: the seven rows under four groups, values where «own» is offered and two switches', async () => {
     const { piece, text, all } = await render('barber');
 
     expect(piece('admin-permission-level')?.getAttribute('data-level')).toBe(
@@ -58,10 +58,11 @@ describe('AdminPermissionLevel — a level’s page', () => {
     );
     expect(all('h2').map((heading) => text(heading))).toEqual([
       'График',
+      'Клиенти',
       'Анализи',
       'Екип',
     ]);
-    expect(all('[data-testid^="permission-barber-"]')).toHaveLength(6);
+    expect(all('[data-testid^="permission-barber-"]')).toHaveLength(7);
     // The picker draws each value (its trigger, `uiTestId`; its words
     // `<id>-value` inside it).
     expect(all('button[data-testid^="permission-value-barber-"]')).toHaveLength(
@@ -71,7 +72,10 @@ describe('AdminPermissionLevel — a level’s page', () => {
       all('[data-testid^="permission-switch-barber-"]').map(
         (control) => control.dataset['testid'],
       ),
-    ).toEqual(['permission-switch-barber-TEAM_MANAGE']);
+    ).toEqual([
+      'permission-switch-barber-CLIENT_SEARCH',
+      'permission-switch-barber-TEAM_MANAGE',
+    ]);
     // A value's control is named by its row and its answer.
     expect(
       piece('permission-value-barber-HOURS')?.getAttribute('aria-label'),
@@ -92,10 +96,10 @@ describe('AdminPermissionLevel — a level’s page', () => {
   it('«Рецепция»: every row a switch, on where the standard grants', async () => {
     const { all } = await render('receptionist');
     const switches = all('[data-testid^="permission-switch-receptionist-"]');
-    expect(switches).toHaveLength(6);
+    expect(switches).toHaveLength(7);
     expect(
       switches.map((control) => control.getAttribute('aria-checked')),
-    ).toEqual(['true', 'true', 'false', 'false', 'false', 'false']);
+    ).toEqual(['true', 'true', 'true', 'false', 'false', 'false', 'false']);
     expect(all('[data-testid^="permission-value-"]')).toHaveLength(0);
   });
 

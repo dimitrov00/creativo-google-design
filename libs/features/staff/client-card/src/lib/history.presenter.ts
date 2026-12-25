@@ -129,10 +129,10 @@ export function historyNoteWords(
 
 export interface HistoryRowsInput {
   readonly appointments: readonly Appointment[];
-  /** The account the card is open on — whose own words a row quotes. */
-  readonly subjectUserId: UserId;
+  /** The account the card is open on — whose own words a row quotes; `null` for a walk-in. */
+  readonly subjectUserId: UserId | null;
   /**
-   * Its client RECORD (D29) — whose seats, outcome and share a row tells;
+   * Their client RECORD (D29) — whose seats, outcome and share a row tells;
    * `null` when the account has no record yet (then no visit is theirs).
    */
   readonly subjectCustomerId: CustomerId | null;

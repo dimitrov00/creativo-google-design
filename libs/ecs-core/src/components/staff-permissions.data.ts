@@ -6,6 +6,7 @@ import {
   Tag,
 } from '@core/primitives';
 import { Role } from './role.data';
+import { Roles } from './roles.data';
 
 /**
  * A staff level whose cells the owner edits (staff permissions P1): the
@@ -33,18 +34,21 @@ export type StaffLevel =
 export type StaffPermissions = {
   readonly barberTimeOffScope: AccessScope | null;
   readonly barberHoursScope: AccessScope | null;
+  readonly barberClientSearchScope: AccessScope | null;
   readonly barberAnalyticsScope: AccessScope | null;
   readonly barberTeamProfilesScope: AccessScope | null;
   readonly barberTeamOfferingsScope: AccessScope | null;
   readonly barberTeamManageScope: AccessScope | null;
   readonly receptionistTimeOffScope: AccessScope | null;
   readonly receptionistHoursScope: AccessScope | null;
+  readonly receptionistClientSearchScope: AccessScope | null;
   readonly receptionistAnalyticsScope: AccessScope | null;
   readonly receptionistTeamProfilesScope: AccessScope | null;
   readonly receptionistTeamOfferingsScope: AccessScope | null;
   readonly receptionistTeamManageScope: AccessScope | null;
   readonly contentManagerTimeOffScope: AccessScope | null;
   readonly contentManagerHoursScope: AccessScope | null;
+  readonly contentManagerClientSearchScope: AccessScope | null;
   readonly contentManagerAnalyticsScope: AccessScope | null;
   readonly contentManagerTeamProfilesScope: AccessScope | null;
   readonly contentManagerTeamOfferingsScope: AccessScope | null;
@@ -57,8 +61,15 @@ type CellTable<V> = {
 };
 
 const { Barber, Receptionist, ContentManager } = Role;
-const { TimeOff, Hours, Analytics, TeamProfiles, TeamOfferings, TeamManage } =
-  StaffCapability;
+const {
+  TimeOff,
+  Hours,
+  ClientSearch,
+  Analytics,
+  TeamProfiles,
+  TeamOfferings,
+  TeamManage,
+} = StaffCapability;
 const { None, Own, All } = AccessScope;
 
 /** The editable levels, in the editor's order. */
@@ -69,6 +80,7 @@ const FIELDS: CellTable<keyof StaffPermissions> = {
   [Barber]: {
     [TimeOff]: 'barberTimeOffScope',
     [Hours]: 'barberHoursScope',
+    [ClientSearch]: 'barberClientSearchScope',
     [Analytics]: 'barberAnalyticsScope',
     [TeamProfiles]: 'barberTeamProfilesScope',
     [TeamOfferings]: 'barberTeamOfferingsScope',
@@ -77,6 +89,7 @@ const FIELDS: CellTable<keyof StaffPermissions> = {
   [Receptionist]: {
     [TimeOff]: 'receptionistTimeOffScope',
     [Hours]: 'receptionistHoursScope',
+    [ClientSearch]: 'receptionistClientSearchScope',
     [Analytics]: 'receptionistAnalyticsScope',
     [TeamProfiles]: 'receptionistTeamProfilesScope',
     [TeamOfferings]: 'receptionistTeamOfferingsScope',
@@ -85,6 +98,7 @@ const FIELDS: CellTable<keyof StaffPermissions> = {
   [ContentManager]: {
     [TimeOff]: 'contentManagerTimeOffScope',
     [Hours]: 'contentManagerHoursScope',
+    [ClientSearch]: 'contentManagerClientSearchScope',
     [Analytics]: 'contentManagerAnalyticsScope',
     [TeamProfiles]: 'contentManagerTeamProfilesScope',
     [TeamOfferings]: 'contentManagerTeamOfferingsScope',
@@ -98,12 +112,16 @@ const FIELDS: CellTable<keyof StaffPermissions> = {
  * cells existed (O1): a barber edits their own hours, days and profile and
  * reads their own numbers; the front desk edits anyone's hours and days;
  * the content editor edits anyone's profile; nobody but the owner sets
- * prices or manages the team.
+ * prices or manages the team. Whoever works the book sees the clientele
+ * (owner ruling 2026-12-25: open to everyone, and the owner may close it).
+ * `firestore.rules` repeats the `CLIENT_SEARCH` defaults in
+ * `searchesClients()`; `role.rules-parity.spec.ts` holds the two equal.
  */
 const DEFAULT: CellTable<AccessScope> = {
   [Barber]: {
     [TimeOff]: Own,
     [Hours]: Own,
+    [ClientSearch]: All,
     [Analytics]: Own,
     [TeamProfiles]: Own,
     [TeamOfferings]: None,
@@ -112,6 +130,7 @@ const DEFAULT: CellTable<AccessScope> = {
   [Receptionist]: {
     [TimeOff]: All,
     [Hours]: All,
+    [ClientSearch]: All,
     [Analytics]: None,
     [TeamProfiles]: None,
     [TeamOfferings]: None,
@@ -120,6 +139,7 @@ const DEFAULT: CellTable<AccessScope> = {
   [ContentManager]: {
     [TimeOff]: None,
     [Hours]: None,
+    [ClientSearch]: None,
     [Analytics]: None,
     [TeamProfiles]: All,
     [TeamOfferings]: None,
@@ -129,12 +149,13 @@ const DEFAULT: CellTable<AccessScope> = {
 
 /**
  * The vendor's `sysadmin`, FIXED per capability and never editable (P1):
- * a support role works the book — hours and days — and has no business in
- * the shop's numbers, its public pages or its team.
+ * a support role works the book — hours, days and clients — and has no
+ * business in the shop's numbers, its public pages or its team.
  */
 const SYSADMIN: { readonly [C in StaffCapability]: AccessScope } = {
   [TimeOff]: All,
   [Hours]: All,
+  [ClientSearch]: All,
   [Analytics]: None,
   [TeamProfiles]: None,
   [TeamOfferings]: None,
@@ -144,14 +165,33 @@ const SYSADMIN: { readonly [C in StaffCapability]: AccessScope } = {
 /**
  * Whether a capability can be held for one's own barber record only (P2,
  * "Values"): hours, days, numbers, a profile and a price list each belong
- * to a barber; managing the team is a plain switch.
+ * to a barber; the clientele is the shop's, and managing the team is a
+ * plain switch.
  */
 const OWNABLE: { readonly [C in StaffCapability]: boolean } = {
   [TimeOff]: true,
   [Hours]: true,
+  [ClientSearch]: false,
   [Analytics]: true,
   [TeamProfiles]: true,
   [TeamOfferings]: true,
+  [TeamManage]: false,
+};
+
+/**
+ * Whether a capability needs working the book (P2, "Needs"): the clientele
+ * is names, phones and mails, and a level that never sees a visit — the
+ * content editors — has no business reading them (`Roles.BOOK`). The cell
+ * of such a level offers nobody alone, so it can neither be saved nor
+ * read wider, and the level's page has no row for it.
+ */
+const NEEDS_BOOK: { readonly [C in StaffCapability]: boolean } = {
+  [TimeOff]: false,
+  [Hours]: false,
+  [ClientSearch]: true,
+  [Analytics]: false,
+  [TeamProfiles]: false,
+  [TeamOfferings]: false,
   [TeamManage]: false,
 };
 
@@ -162,18 +202,21 @@ function cellsOf(
   return {
     barberTimeOffScope: cell(Barber, TimeOff),
     barberHoursScope: cell(Barber, Hours),
+    barberClientSearchScope: cell(Barber, ClientSearch),
     barberAnalyticsScope: cell(Barber, Analytics),
     barberTeamProfilesScope: cell(Barber, TeamProfiles),
     barberTeamOfferingsScope: cell(Barber, TeamOfferings),
     barberTeamManageScope: cell(Barber, TeamManage),
     receptionistTimeOffScope: cell(Receptionist, TimeOff),
     receptionistHoursScope: cell(Receptionist, Hours),
+    receptionistClientSearchScope: cell(Receptionist, ClientSearch),
     receptionistAnalyticsScope: cell(Receptionist, Analytics),
     receptionistTeamProfilesScope: cell(Receptionist, TeamProfiles),
     receptionistTeamOfferingsScope: cell(Receptionist, TeamOfferings),
     receptionistTeamManageScope: cell(Receptionist, TeamManage),
     contentManagerTimeOffScope: cell(ContentManager, TimeOff),
     contentManagerHoursScope: cell(ContentManager, Hours),
+    contentManagerClientSearchScope: cell(ContentManager, ClientSearch),
     contentManagerAnalyticsScope: cell(ContentManager, Analytics),
     contentManagerTeamProfilesScope: cell(ContentManager, TeamProfiles),
     contentManagerTeamOfferingsScope: cell(ContentManager, TeamOfferings),
@@ -200,6 +243,10 @@ const GROUPS: readonly CapabilityGroupRows[] = [
     staffCapabilities: [TimeOff, Hours],
   },
   {
+    capabilityGroup: CapabilityGroup.Clients,
+    staffCapabilities: [ClientSearch],
+  },
+  {
     capabilityGroup: CapabilityGroup.Analytics,
     staffCapabilities: [Analytics],
   },
@@ -209,13 +256,19 @@ const GROUPS: readonly CapabilityGroupRows[] = [
   },
 ];
 
-/** Whether a cell offers a scope: nobody and everyone always; "own" on the barber level, for a capability a barber can own. */
+/**
+ * Whether a cell offers a scope: nobody always; everyone unless the
+ * capability needs working the book and the level does not; "own" on the
+ * barber level, for a capability a barber can own.
+ */
 function offers(
   level: StaffLevel,
   capability: StaffCapability,
   accessScope: AccessScope,
 ): boolean {
-  return accessScope !== Own || (level === Barber && OWNABLE[capability]);
+  if (accessScope === None) return true;
+  if (NEEDS_BOOK[capability] && !Roles.mayBook([level])) return false;
+  return accessScope === All || (level === Barber && OWNABLE[capability]);
 }
 
 export const StaffPermissions = {
@@ -227,8 +280,25 @@ export const StaffPermissions = {
   SYSADMIN,
   /** Every cell following its default — no document, or one the owner never changed. */
   UNSET,
-  /** A level's page, group by group (P2, P10): every capability once. */
+  /** The groups (P2, P10): every capability once. */
   GROUPS,
+
+  /**
+   * A level's page, group by group: the capabilities whose cell leaves the
+   * owner a choice, and no group left without one.
+   */
+  groupsOf(level: StaffLevel): readonly CapabilityGroupRows[] {
+    const out: CapabilityGroupRows[] = [];
+    for (const { capabilityGroup, staffCapabilities } of GROUPS) {
+      const settable = staffCapabilities.filter((capability) =>
+        offers(level, capability, All),
+      );
+      if (settable.length > 0) {
+        out.push({ capabilityGroup, staffCapabilities: settable });
+      }
+    }
+    return out;
+  },
 
   /** What a cell grants when the owner has changed nothing. */
   standardOf(level: StaffLevel, capability: StaffCapability): AccessScope {
@@ -237,7 +307,8 @@ export const StaffPermissions = {
 
   /**
    * The scopes a cell offers, in the editor's order — nobody, own, everyone.
-   * Two of them make a switch; three make a choice.
+   * Two of them make a switch; three make a choice; nobody alone is a cell
+   * the level's page has no row for ({@link StaffPermissions.groupsOf}).
    */
   offered(
     level: StaffLevel,

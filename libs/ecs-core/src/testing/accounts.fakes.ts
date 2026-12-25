@@ -3,11 +3,13 @@ import { Result, type UserId } from '@core/primitives';
 import type { Customer, User } from '@core/entities';
 import type {
   CallerRolesPorts,
+  CustomerListPorts,
   CustomerSearchPorts,
   ProfileLoadPorts,
   ProfilePorts,
   UserSearchPorts,
 } from '@core/ports';
+import { PagingSystem } from '@core/systems';
 import { byString, stream } from './fake-helpers';
 
 /**
@@ -73,6 +75,43 @@ export function memoryCustomerSearchPorts(
           )
           .slice(0, limit),
       ),
+  };
+}
+
+/**
+ * The client list (`CUSTOMER_LIST_PORTS`): the records with a name to be
+ * filed under, by `searchName` then id, a page at a time — the adapter's
+ * query. An erased record's `searchName` is empty, so it is not listed.
+ */
+export function memoryCustomerListPorts(
+  customers: readonly Customer[],
+): CustomerListPorts {
+  return {
+    pageCustomers: async (after, limit) => {
+      const size = PagingSystem.pageSizeOf(limit);
+      const read = customers
+        .filter((entry) => entry.searchName > '')
+        .sort(
+          (a, b) =>
+            byString(a.searchName, b.searchName) || byString(a.id, b.id),
+        )
+        .filter(
+          (entry) =>
+            after === null ||
+            entry.searchName > after.searchName ||
+            (entry.searchName === after.searchName &&
+              entry.id > after.customerId),
+        );
+      const page = read.slice(0, size);
+      const last = page.at(-1);
+      return Result.ok({
+        customers: page,
+        nextAfter:
+          last !== undefined && read.length > size
+            ? { searchName: last.searchName, customerId: last.id }
+            : null,
+      });
+    },
   };
 }
 

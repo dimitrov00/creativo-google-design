@@ -61,6 +61,7 @@ type Reach = Partial<
     | 'worksTheBook'
     | 'readsAnalytics'
     | 'opensOwnProfile'
+    | 'opensClients'
     | 'opensTeam'
     | 'isAdmin'
     | 'managesCatalog'
@@ -77,6 +78,7 @@ function identityOf(reach: Reach, completion: Completion) {
     worksTheBook: signal(reach.worksTheBook ?? false),
     readsAnalytics: signal(reach.readsAnalytics ?? false),
     opensOwnProfile: signal(reach.opensOwnProfile ?? false),
+    opensClients: signal(reach.opensClients ?? false),
     opensTeam: signal(reach.opensTeam ?? false),
     isAdmin: signal(reach.isAdmin ?? false),
     managesCatalog: signal(reach.managesCatalog ?? false),
@@ -191,6 +193,7 @@ describe('ProfileMenu', () => {
           worksTheBook: true,
           readsAnalytics: true,
           opensOwnProfile: true,
+          opensClients: true,
           opensTeam: true,
           isAdmin: true,
           managesCatalog: true,
@@ -217,6 +220,7 @@ describe('ProfileMenu', () => {
         {
           heading: 'profile-menu-shop',
           links: [
+            '/staff/clients',
             '/admin/team',
             '/admin/loyalty/rhythm',
             '/admin/services',
@@ -331,6 +335,7 @@ describe('ProfileMenu', () => {
           worksTheBook: true,
           readsAnalytics: true,
           opensOwnProfile: true,
+          opensClients: true,
           opensTeam: true,
           isAdmin: true,
           managesCatalog: true,
@@ -365,6 +370,7 @@ describe('ProfileMenu', () => {
         '/account/loyalty',
         '/account/achievements',
         '/account/notifications',
+        '/staff/clients',
         '/admin/team',
         '/admin/loyalty/rhythm',
         '/admin/services',

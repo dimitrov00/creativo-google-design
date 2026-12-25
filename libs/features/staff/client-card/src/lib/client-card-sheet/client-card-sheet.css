@@ -1,0 +1,23 @@
+/* The page on the sheet's own inset, as the visit editor stands the same
+   pages: a large title is the bar's second row and nothing pads above it; a
+   page the bar names from rest keeps one beat under the bar. */
+:host {
+  display: contents;
+}
+
+.client-card-sheet__page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sys-space-comfortable);
+  padding-inline: var(--ui-sheet-inset, var(--sys-space-regular));
+  padding-block: 0 var(--sys-space-loose);
+}
+
+.client-card-sheet__page[data-title-in-bar] {
+  padding-block-start: var(--sys-space-regular);
+}
+
+/* Where the focus lands on a push: not a control, so it draws no ring. */
+.client-card-sheet__page:focus-visible {
+  outline: none;
+}

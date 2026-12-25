@@ -56,6 +56,13 @@ export interface DashboardClientLookupDeps {
   readonly deployment: PortValue<
     typeof AUTH_DEPLOYMENT_PORTS
   >['authDeployment'];
+  /**
+   * Whether the person may search the shop's WHOLE clientele — the owner's
+   * `CLIENT_SEARCH` cell. Without it the omnibox still finds the people of
+   * the loaded visits, and the two indexes are not asked: `firestore.rules`
+   * would refuse both.
+   */
+  readonly searchesClients: () => boolean;
 }
 
 export function createDashboardClientLookup(deps: DashboardClientLookupDeps) {
@@ -232,7 +239,7 @@ export function createDashboardClientLookup(deps: DashboardClientLookupDeps) {
       );
     }
     const seq = ++clientSearchSeq;
-    if (keys.length === 0) {
+    if (keys.length === 0 || !deps.searchesClients()) {
       visitClientOptions.set([]);
       visitClientSearching.set(false);
       return;

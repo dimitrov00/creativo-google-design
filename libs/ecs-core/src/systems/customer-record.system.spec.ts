@@ -359,6 +359,84 @@ function addSeat(
   );
 }
 
+describe('CustomerRecordSystem.accountSync — a record follows its account (owner ruling 2026-12-25)', () => {
+  const RENAMED = {
+    id: FIXTURE_IDS.client,
+    firstName: 'Мария',
+    lastName: 'Стоянова',
+    phone: E164.of('+359888123456'),
+    email: Email.of('maria@example.com'),
+  };
+
+  it('replaces the name, both channels and the search keys in ONE root-key Update, stamped with the writing call', () => {
+    const stored = customerFixture();
+    expect(
+      CustomerRecordSystem.accountSync(stored, RENAMED, BOOK_OPERATION),
+    ).toEqual([
+      WriteOp.update([Collections.Customers, stored.id], {
+        displayName: 'Мария Стоянова',
+        phone: RENAMED.phone,
+        email: RENAMED.email,
+        ...SearchFieldsSystem.searchFields(
+          'Мария',
+          'Стоянова',
+          RENAMED.phone,
+          RENAMED.email,
+        ),
+        writeOperationId: BOOK_OPERATION,
+      }),
+    ]);
+  });
+
+  it('plans nothing for a record already in step, for no record, and for a record of another account or of nobody', () => {
+    const inStep: Customer = customerFixture({
+      displayName: 'Мария Стоянова',
+      phone: RENAMED.phone,
+      email: RENAMED.email,
+      ...SearchFieldsSystem.searchFields(
+        'Мария',
+        'Стоянова',
+        RENAMED.phone,
+        RENAMED.email,
+      ),
+    });
+    for (const stored of [
+      inStep,
+      null,
+      customerFixture({ userId: SON }),
+      customerFixture({ userId: null }),
+    ]) {
+      expect(
+        CustomerRecordSystem.accountSync(stored, RENAMED, NO_OPERATION),
+      ).toEqual([]);
+    }
+  });
+
+  it('never names a record that is erased or being erased (P3-L-18)', () => {
+    const erasing = ErasureLifecycle.begin(FIXTURE_NOW_UTC_MS);
+    for (const lifecycle of [
+      erasing,
+      ErasureLifecycle.complete(erasing, FIXTURE_NOW_UTC_MS),
+    ]) {
+      expect(
+        CustomerRecordSystem.accountSync(
+          customerFixture(lifecycle),
+          RENAMED,
+          NO_OPERATION,
+        ),
+      ).toEqual([]);
+    }
+  });
+
+  it('is pure: same input → same output, inputs untouched', () => {
+    const stored = deepFreeze(customerFixture());
+    const account = deepFreeze({ ...RENAMED });
+    expect(
+      CustomerRecordSystem.accountSync(stored, account, NO_OPERATION),
+    ).toEqual(CustomerRecordSystem.accountSync(stored, account, NO_OPERATION));
+  });
+});
+
 describe('CustomerRecordSystem.walkInKey — the key a walk-in’s record is found by (OR-26)', () => {
   it('is the phone, else the e-mail, else nothing', () => {
     expect(

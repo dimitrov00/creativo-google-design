@@ -49,6 +49,7 @@ export * from './client-export.system';
 export * from './client-glance.system';
 export * from './client-issue.system';
 export * from './client-privacy.system';
+export * from './client-directory.system';
 export * from './client-query.system';
 export * from './client-stats.system';
 export * from './coupon-grant.system';

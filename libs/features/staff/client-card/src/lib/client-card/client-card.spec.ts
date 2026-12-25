@@ -59,8 +59,15 @@ import {
   profilePortsOf,
   type RolesAdminDouble,
   rolesAdminPortsOf,
+  statsOfRecord,
+  statsPortsOf,
   subjectOf,
   SHOP_CATALOG,
+  WALK_IN,
+  WALK_IN_CUSTOMER_ID,
+  walkInHistory,
+  walkInPhotos,
+  walkInRecord,
 } from '../../testing/client-card.fixtures';
 import {
   ALL_LOYALTY_FLAGS,
@@ -1126,6 +1133,32 @@ describe('lib-client-card — its states', () => {
     expect(byId('client-reward-ready')).not.toBeNull();
     expect(byId('client-loyalty')).toBeNull();
     expect(byId('client-achievements')).toBeNull();
+  });
+
+  it('production flags · a walk-in’s card has their visits and photos, the ways to reach them, and nothing of an account', async () => {
+    const { byId, headings, text } = await mount({
+      subject: WALK_IN,
+      context: martinContext({ isOwner: false }),
+      rig: {
+        flags: { 'client.profile': true },
+        customers: customerPortsOf([walkInRecord()]),
+        history: historyPortsOf(walkInHistory()),
+        stats: statsPortsOf([
+          statsOfRecord(WALK_IN_CUSTOMER_ID, walkInHistory()),
+        ]),
+        photos: photoPortsOf(walkInPhotos()),
+      },
+    });
+    expect(text(must(byId('client-head-title')))).toBe('Иво');
+    expect(headings()).toEqual(['Посещения', 'Снимки']);
+    expect(byId('client-visit-last')).not.toBeNull();
+    expect(byId('client-visit-next')).not.toBeNull();
+    expect(byId('client-photo-photo-walk-in-1')).not.toBeNull();
+    expect(byId('client-quick-call')).not.toBeNull();
+    expect(byId('client-quick-same')).not.toBeNull();
+    expect(byId('client-loyalty')).toBeNull();
+    expect(byId('client-achievements')).toBeNull();
+    expect(byId('client-reward-ready')).toBeNull();
   });
 
   it('no loyalty account · the loyalty and achievements modules are absent, never zeros; no plate', async () => {

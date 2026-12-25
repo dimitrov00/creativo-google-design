@@ -6,10 +6,8 @@ import {
   type LocalDate,
   type LocationId,
   type MinuteOfDay,
-  type ServiceId,
   type UtcEpochMs,
 } from '@core/primitives';
-import type { ServiceCategory } from '@core/entities';
 import { WallTime, type ShopNow } from '@core/components';
 import {
   type BlockSavePlan,
@@ -19,9 +17,7 @@ import {
 import type {
   CatalogContentService,
   CatalogWording,
-  TeamCatalogService,
 } from '@creativo/features/shared/catalog';
-import type { ClientCardCatalog } from '@creativo/features/staff/client-card';
 import {
   StaffDayStore,
   StaffView,
@@ -74,55 +70,6 @@ export function openWindowsOf(
     startMinute: window.startMinutes,
     endMinute: window.endMinutes,
   }));
-}
-
-export function buildClientCardCatalog(input: {
-  readonly catalog: CatalogContentService;
-  readonly team: TeamCatalogService;
-  readonly content: CatalogWording;
-  readonly categories:
-    | { readonly ok: true; readonly value: readonly ServiceCategory[] }
-    | { readonly ok: false }
-    | null;
-  readonly locationCount: number;
-}): ClientCardCatalog {
-  const { catalog, team, content, categories, locationCount } = input;
-  return {
-    serviceName: (id: ServiceId) => {
-      const service = catalog.findAnyService(id);
-      return service === undefined ? null : content.text(service.name);
-    },
-    serviceCoverSrc: (id: ServiceId) => catalog.coverUrl(id) ?? null,
-    serviceCategory: (id: ServiceId) => {
-      const service = catalog.findAnyService(id);
-      if (service === undefined || categories === null || !categories.ok) {
-        return null;
-      }
-      const category = categories.value.find(
-        (entry) => entry.id === service.categoryId,
-      );
-      return category === undefined
-        ? null
-        : { id: category.id, name: content.text(category.name) };
-    },
-    barberName: (id: BarberId) => {
-      const barber = team.findTeamBarber(id);
-      return barber === undefined ? null : content.text(barber.name);
-    },
-    barberAvatarSrc: (id: BarberId) =>
-      team.findTeamBarberVm(id)?.avatarSrc ?? null,
-    barberIds: () => team.currentBarbers().map((entry) => entry.id),
-    locationName: (id: LocationId) => {
-      const location = catalog.locations().find((entry) => entry.id === id);
-      return location === undefined
-        ? null
-        : content.text(location.shortName ?? location.name);
-    },
-    locationCoverSrc: () => null,
-    locationCount,
-    locationTimeZone: (id: LocationId) =>
-      catalog.locations().find((entry) => entry.id === id)?.timeZone ?? null,
-  };
 }
 
 export function buildVisitLibraryImages(

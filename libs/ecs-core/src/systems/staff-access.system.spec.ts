@@ -173,6 +173,7 @@ describe('StaffAccessSystem.scopeOf — how far a capability reaches for a role 
     expect(StaffPermissions.SYSADMIN).toEqual({
       TIME_OFF: All,
       HOURS: All,
+      CLIENT_SEARCH: All,
       ANALYTICS: None,
       TEAM_PROFILES: None,
       TEAM_OFFERINGS: None,

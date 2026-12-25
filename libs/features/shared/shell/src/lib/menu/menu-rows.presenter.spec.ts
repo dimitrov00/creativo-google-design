@@ -4,6 +4,7 @@ import { menuRowsVm, type MenuRowsInput } from './menu-rows.presenter';
 const NOBODY: MenuRowsInput = {
   readsAnalytics: false,
   opensOwnProfile: false,
+  opensClients: false,
   opensTeam: false,
   isAdmin: false,
   managesCatalog: false,
@@ -46,6 +47,7 @@ describe('menuRowsVm', () => {
   it('offers each shop row on its own flag', () => {
     expect(linksOf({ readsAnalytics: true }).own).toEqual(['/staff/analytics']);
     expect(linksOf({ opensOwnProfile: true }).own).toEqual(['/staff/profile']);
+    expect(linksOf({ opensClients: true }).manage).toEqual(['/staff/clients']);
     expect(linksOf({ opensTeam: true }).manage).toEqual(['/admin/team']);
     expect(linksOf({ isAdmin: true }).manage).toEqual([
       '/admin/loyalty/rhythm',
@@ -57,10 +59,11 @@ describe('menuRowsVm', () => {
     expect(linksOf({ runsReadAs: true }).manage).toEqual(['/support']);
   });
 
-  it('keeps one order: analytics before the own page, the team first of what one manages', () => {
+  it('keeps one order: analytics before the own page, the clients and the team first of what one manages', () => {
     const all = linksOf({
       readsAnalytics: true,
       opensOwnProfile: true,
+      opensClients: true,
       opensTeam: true,
       isAdmin: true,
       managesCatalog: true,
@@ -68,6 +71,7 @@ describe('menuRowsVm', () => {
     });
     expect(all.own).toEqual(['/staff/analytics', '/staff/profile']);
     expect(all.manage).toEqual([
+      '/staff/clients',
       '/admin/team',
       '/admin/loyalty/rhythm',
       '/admin/services',

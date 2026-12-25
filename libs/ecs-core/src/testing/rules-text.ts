@@ -14,6 +14,10 @@
  * is a single `return` of role checks joined by `||`, which is how every
  * role-group helper is written. Anything else (an `&&`, a `let`, a non-role
  * test) is refused by name rather than guessed at.
+ *
+ * A helper that asks the owner's permissions as well (`searchesClients()`)
+ * is no role-group helper: {@link cellGrants} reads its role-and-cell pairs,
+ * and refuses any other term the same way.
  */
 
 /** Index of the quote closing the string literal that opens at `start`. */
@@ -189,6 +193,49 @@ export function helperRoles(rules: string, name: string): ReadonlySet<string> {
   return helperRolesAlong(rules, name, []);
 }
 
+/** One term of a helper that asks the owner's cell: the roles it is for, and the cell with its standard scope. */
+export interface CellGrant {
+  readonly roles: readonly string[];
+  /** The field of `settings/staffPermissions`; `null` for a plain role check, granted whatever the cells say. */
+  readonly field: string | null;
+  /** The scope the rule reads where the document stores none; `null` beside no cell. */
+  readonly standard: string | null;
+  /** The one scope that grants; `null` beside no cell. */
+  readonly granting: string | null;
+}
+
+const CELL_TERM =
+  /^hasAnyRole\(\s*\[([^\]]*)\]\s*\)\s*&&\s*staffCell\(\s*'(\w+)'\s*,\s*'(\w+)'\s*\)\s*==\s*'(\w+)'$/;
+
+/**
+ * The terms of a helper that asks a role and the owner's cell for it
+ * (staff permissions P7): `hasAnyRole([…])`, or
+ * `(hasAnyRole([…]) && staffCell('<field>', '<standard>') == '<scope>')`.
+ */
+export function cellGrants(rules: string, name: string): readonly CellGrant[] {
+  const body = functionBody(rules, name);
+  if (body === undefined) throw new Error(`the rules define no ${name}()`);
+  const returned = /^\s*return\s+([\s\S]+?);?\s*$/.exec(body);
+  if (!returned) {
+    throw new Error(`${name}() is not a single return statement`);
+  }
+  return disjuncts(returned[1] ?? '').map((term) => {
+    const cell = CELL_TERM.exec(term);
+    if (cell) {
+      return {
+        roles: roleLiterals(cell[1] ?? ''),
+        field: cell[2] ?? '',
+        standard: cell[3] ?? '',
+        granting: cell[4] ?? '',
+      };
+    }
+    const roles = termRoles(rules, term, [name]);
+    if (!roles)
+      throw new Error(`${name}() asks neither a role nor a cell: ${term}`);
+    return { roles: [...roles], field: null, standard: null, granting: null };
+  });
+}
+
 /** A `match` block's own statements, its nested `match` blocks cut out. */
 export function ownStatements(rules: string, path: string): string {
   const heads = [...rules.matchAll(MATCH_HEAD)].filter(
@@ -210,7 +257,11 @@ export function ownStatements(rules: string, path: string): string {
   return own + block.slice(from);
 }
 
-/** Roles a block's `allow` statements grant `list` outright (`read` included). */
+/**
+ * The roles a block's `allow` statements name for `list` (`read` included):
+ * a role check granted outright, or one beside a further condition
+ * (`hasAnyRole([…]) && searchesClients()`), which only narrows it.
+ */
 export function listRoles(
   rules: string,
   statements: string,
@@ -223,7 +274,8 @@ export function listRoles(
     if (!methods.includes('list') && !methods.includes('read')) continue;
     // Terms that are not role checks (`isOwner(uid)`) grant no role.
     for (const term of disjuncts(allow[2] ?? '')) {
-      for (const role of termRoles(rules, term, []) ?? []) roles.add(role);
+      const check = term.split('&&')[0]?.trim() ?? '';
+      for (const role of termRoles(rules, check, []) ?? []) roles.add(role);
     }
   }
   return roles;

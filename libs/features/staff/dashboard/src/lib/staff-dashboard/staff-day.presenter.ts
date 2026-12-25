@@ -21,6 +21,7 @@ import {
   type BarberId,
   BookingStatus,
   Currency,
+  type CustomerId,
   DraftPersonKey,
   DurationMinutes,
   type EndMinute,
@@ -496,9 +497,10 @@ export function dayRowVm(
   // of them here (`email: null`, what the client search reads as none).
   // A walk-in (OR-26) is a guest by label here too: the seat holds only
   // its label and its record's id, and the contact is the record's. The
-  // record's id rides as its own field (S-RU-15) — what opens the
-  // walk-in's card keyed by the record (S-WS-F); an anonymous seat has
-  // none.
+  // record's id rides as its own field (S-RU-15), an account's as well as
+  // a walk-in's — what the card reads the record by (S-WS-F): ONE document
+  // the seat names, never a query over the clientele, which the owner may
+  // close to this level (`CLIENT_SEARCH`). An anonymous seat has none.
   const personOf = (seat: Seat): VisitEditorClientOption => {
     switch (seat.seatSubject) {
       case SeatSubject.Anonymous:
@@ -524,6 +526,7 @@ export function dayRowVm(
               phoneHref: contactPhone,
               meta: null,
               email: null,
+              customerId: seat.subjectCustomerId,
             }
           : {
               id: DraftPersonKey.account(seat.subjectUserId),
@@ -532,6 +535,7 @@ export function dayRowVm(
               phoneHref: null,
               meta: null,
               email: null,
+              customerId: seat.subjectCustomerId,
             };
     }
   };
@@ -1617,7 +1621,27 @@ export function recentClientOption(
         : '',
     ),
     email: visit.contactEmail,
+    customerId: recordOfAccount(userId, visit),
   };
+}
+
+/** The client record of an account of the visit, off the seat that names both; `null` when it holds no seat (it booked for others). */
+function recordOfAccount(
+  userId: UserId,
+  visit: Appointment,
+): CustomerId | null {
+  if (visit.ownerUserId === userId && visit.ownerCustomerId !== null) {
+    return visit.ownerCustomerId;
+  }
+  for (const seat of visit.seats) {
+    if (
+      seat.seatSubject === SeatSubject.Account &&
+      seat.subjectUserId === userId
+    ) {
+      return seat.subjectCustomerId;
+    }
+  }
+  return null;
 }
 
 /** An account of the book — searched by the omnibox, never listed. */
@@ -1634,5 +1658,6 @@ export function bookClientOption(
     phoneHref: phone,
     meta: null,
     email: visit.contactEmail,
+    customerId: recordOfAccount(userId, visit),
   };
 }

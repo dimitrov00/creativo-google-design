@@ -1,0 +1,78 @@
+/*
+ * «КЛИЕНТИ»: layout only. Every surface, ink and type role is a DS piece's
+ * own; these rules place the pieces on the space tokens, as the Team page's
+ * do.
+ */
+
+/* A ROUTED PAGE: one column at the content measure, floored by the dock. */
+.clients-page {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: var(--sys-container-content);
+  min-block-size: 100dvh;
+  margin-inline: auto;
+  padding-block-start: var(--sys-space-regular);
+  /* The bar and the large title it lands share the headline's timeline:
+     the page holds both (ui-sheet-header, ON A PAGE). */
+  timeline-scope: --ui-sheet-headline;
+}
+
+/* The bar runs edge to edge: its own inset is the page's gutter. */
+.clients-page__bar {
+  margin-inline: calc(-1 * var(--sys-space-regular));
+}
+
+/* The title, what did not load, the list and its foot; and one clear screen
+   under the last, so the dock never covers a row at scroll end. */
+.clients-page__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sys-space-comfortable);
+  padding-block-end: var(--sys-space-spacious);
+}
+
+/* The dock stands a compact breath over the tab bar (the app's shared
+   floor), as the Team page's and the schedule's do. */
+.clients-page__dock {
+  padding-block-end: var(--cr-bar-floor);
+}
+
+/* A name over its quiet lines: they wrap inside the row, never past it. */
+.clients-page__client {
+  min-inline-size: 0;
+}
+
+.clients-page__client > * {
+  overflow-wrap: anywhere;
+}
+
+/*
+ * A LINE OF FACTS, as the client card sets one (`fact-line.css` in
+ * `staff/client-card` says why): each fact is whole, and the «·» stands only
+ * BETWEEN two facts on one line — drawn in the gap before a fact, and
+ * clipped at the row's edge where a fact opens a line.
+ */
+.clients-page__facts {
+  --clients-page-joint: calc(var(--sys-space-unit) * 3);
+
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--clients-page-joint);
+  overflow-x: clip;
+  overflow-y: visible;
+}
+
+.clients-page__fact {
+  position: relative;
+  white-space: nowrap;
+}
+
+.clients-page__fact:not(:first-child)::before {
+  content: '·' / '';
+  position: absolute;
+  inset-inline-end: 100%;
+  inline-size: var(--clients-page-joint);
+  text-align: center;
+}

@@ -24,8 +24,9 @@ import { customerPath } from './booking-read-set.pipeline';
  *   BEFORE the transaction opens: `users/{uid}` never enters the conflict
  *   set, and a stale name in a first-booking copy is harmless.
  * - **Create only when absent in-tx** (`CustomerRecordSystem.createsFor`,
- *   the business half, `@core/systems`): a record the transaction read is
- *   never written; one it found absent is a `WriteOp.create` with the
+ *   the business half, `@core/systems`): a record a booking read is never
+ *   written (only the account's own registration and profile edit rewrite
+ *   it, `CustomerRecordSystem.accountSync`); one it found absent is a `WriteOp.create` with the
  *   caller's `customerOrigin` (`FIRST_BOOKING` here, `REGISTRATION` in
  *   `completeRegistration`), the snapshot's name and channels, and the
  *   search keys `SearchFieldsSystem` derives.

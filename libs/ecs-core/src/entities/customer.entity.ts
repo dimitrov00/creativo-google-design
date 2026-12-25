@@ -20,8 +20,8 @@ import type { CustomerId, UserId, UtcEpochMs } from '@core/primitives';
  * `CustomerId.forUser(uid, hash)`; a walk-in's
  * `CustomerId.forWalkIn(contactKey, keyedHash)` (OR-26, under the server's
  * key — the contact is personal data). Contact
- * here is the SHOP's copy (what the desk may edit); the account's sign-in
- * contact stays on `users/{uid}` (OQ-5). The document body is this type
+ * here is the SHOP's copy; the account's sign-in contact stays on
+ * `users/{uid}` (OQ-5). The document body is this type
  * minus `id`.
  *
  * Created by `CustomerRecordSystem.createsFor` in exactly two
@@ -30,8 +30,10 @@ import type { CustomerId, UserId, UtcEpochMs } from '@core/primitives';
  * (`REGISTRATION`, identity flip (2)) — and by
  * `CustomerRecordSystem.walkInCreates` (`STAFF_WALK_IN`, OR-26) in the staff
  * commit and edit, each only when its read found the record absent; the dev
- * seed writes `SEED` records. Never synchronised with later profile edits
- * (OQ-5).
+ * seed writes `SEED` records. An account's record follows the account:
+ * `completeRegistration` and `updateProfile` replace its name and contact in
+ * their own transaction (`CustomerRecordSystem.accountSync`, owner ruling
+ * 2026-12-25 — it replaces OQ-5's «never synchronised»).
  *
  * The record's identity slice — every plain 1-to-1 field of the archetype
  * {@link Customer} but its write provenance.
@@ -40,7 +42,7 @@ export type CustomerMeta = {
   readonly id: CustomerId;
   /** The account this person signs in with; `null` for a walk-in the shop entered. */
   readonly userId: UserId | null;
-  /** The name the shop calls them — the account's full name at link time, or what the desk typed. */
+  /** The name the shop calls them — the account's full name, or what the desk typed for a walk-in. */
   readonly displayName: string;
   readonly phone: E164 | null;
   readonly email: Email | null;

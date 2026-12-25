@@ -20,7 +20,7 @@ vi.mock('firebase/firestore', async () =>
   (await import('../testing/fake-firestore')).fakeFirestoreModule(),
 );
 
-const { customerPorts, customerSearchPorts } =
+const { customerListPorts, customerPorts, customerSearchPorts } =
   await import('./customers.adapter');
 const { guardedReads } = await import('./observe');
 
@@ -336,5 +336,117 @@ describe('customerSearchPorts.searchCustomers — the client records the desk ca
     expect(telemetry.lines.map((line) => line.fields)).toEqual([
       { path: 'customers/cus_broken', field: 'customerOrigin' },
     ]);
+  });
+});
+
+describe('customerListPorts.pageCustomers — the shop’s clients by name (owner ruling 2026-12-25)', () => {
+  const body = (name: string, more: Record<string, unknown> = {}) => ({
+    userId: null,
+    displayName: name,
+    phone: null,
+    email: null,
+    ...SearchFieldsSystem.searchFields(name, null, null, null),
+    createdAtUtcMs: 1_790_575_200_000,
+    customerOrigin: CustomerOrigin.StaffWalkIn,
+    ...WriteProvenance.NONE,
+    ...ErasureLifecycle.none(),
+    ...CustomerPhotoConsent.NONE,
+    ...more,
+  });
+  const ERASED = body('', { erasureStatus: 'ERASED', erasedAtUtcMs: 1 });
+
+  function portsOf(
+    docs: Readonly<Record<string, Record<string, unknown>>>,
+    telemetry = recordingTelemetry(),
+  ) {
+    const fake = new FakeFirestore(new Map(Object.entries(docs)));
+    return {
+      fake,
+      telemetry,
+      ports: customerListPorts(asDb(fake), guardedReads(telemetry)),
+    };
+  }
+
+  it('reads one row past the page, by name then id, and resumes strictly after the page’s last', async () => {
+    const { fake, ports } = portsOf({
+      'customers/cus_z': body('Яна'),
+      'customers/cus_b': body('Ана'),
+      'customers/cus_a': body('Ана'),
+      'customers/cus_erased': ERASED,
+    });
+
+    const first = await ports.pageCustomers(null, 1);
+    expect(first.ok && first.value.customers.map((row) => row.id)).toEqual([
+      'cus_a',
+    ]);
+    const next = first.ok ? first.value.nextAfter : null;
+    expect(next).toEqual({ searchName: 'ана', customerId: 'cus_a' });
+
+    const rest = await ports.pageCustomers(next, 5);
+    expect(rest.ok && rest.value).toMatchObject({
+      customers: [{ id: 'cus_b' }, { id: 'cus_z' }],
+      nextAfter: null,
+    });
+    expect(fake.reads.map((read) => read.constraints)).toEqual([
+      [
+        'searchName > ""',
+        'orderBy searchName asc',
+        'orderBy __name__ asc',
+        'limit 2',
+      ],
+      [
+        'searchName > ""',
+        'orderBy searchName asc',
+        'orderBy __name__ asc',
+        'startAfter "ана" "cus_a"',
+        'limit 6',
+      ],
+    ]);
+  });
+
+  it('drops a malformed record from its page, reports it, and still goes on past it', async () => {
+    const { ports, telemetry } = portsOf({
+      'customers/cus_1': body('Ана'),
+      'customers/cus_2': body('Борис', { customerOrigin: 'WALK_IN' }),
+      'customers/cus_3': body('Вера'),
+    });
+
+    const page = await ports.pageCustomers(null, 2);
+
+    expect(page.ok && page.value.customers.map((row) => row.id)).toEqual([
+      'cus_1',
+    ]);
+    expect(page.ok && page.value.nextAfter?.customerId).toBe('cus_2');
+    expect(telemetry.lines.map((line) => line.fields)).toEqual([
+      { path: 'customers/cus_2', field: 'customerOrigin' },
+    ]);
+  });
+
+  it('refuses a first page nothing of which could be read, never an empty shop; a later one is only empty', async () => {
+    const { ports } = portsOf({
+      'customers/cus_1': body('Ана', { customerOrigin: 'WALK_IN' }),
+    });
+
+    expect((await ports.pageCustomers(null, 5)).ok).toBe(false);
+    expect(
+      await ports.pageCustomers(
+        { searchName: 'а', customerId: CustomerId.of('cus_0') },
+        5,
+      ),
+    ).toEqual(Result.ok({ customers: [], nextAfter: null }));
+  });
+
+  it('answers a refused query — a barber without «all clients» — as the port’s RepositoryError', async () => {
+    const fake = new FakeFirestore().failWith({ code: 'permission-denied' });
+
+    expect(
+      await customerListPorts(asDb(fake), UNGUARDED).pageCustomers(null, 30),
+    ).toEqual(
+      Result.err({
+        errorCode: RepositoryErrorCode.ReadFailed,
+        path: 'customers',
+        reason: 'permission-denied',
+      }),
+    );
   });
 });

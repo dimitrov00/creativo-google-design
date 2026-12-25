@@ -22,7 +22,7 @@ import type {
 } from '@core/entities';
 import {
   AppointmentPhotoId,
-  BadgeSeriesId,
+  type BadgeSeriesId,
   type BarberId,
   type CustomerId,
   type LocalDate,
@@ -36,7 +36,6 @@ import {
   type ClientPrivacyCall,
   FlagName,
   JournalFeed,
-  LocalizedText,
   Registration,
   Role,
   Roles,
@@ -70,18 +69,14 @@ import {
   ShopZoneService,
   WAITLIST_READ_PORTS,
 } from '@creativo/infrastructure/port-tokens';
+import type { AchievementsContext } from './achievements.presenter';
+import { barTitleOf } from './bar-title.presenter';
 import {
-  type AchievementsContext,
-  achievementScopeOf,
-  scopeTitleOf,
-  seriesById,
-} from './achievements.presenter';
-import {
-  AchievementScope,
   type ClientCardContext,
   ClientCardPage,
   ClientCardRegion,
   type ClientCardSubject,
+  hasRecordKey,
 } from './client-card.contracts';
 import {
   clientPhotoVm,
@@ -131,10 +126,8 @@ import { createClientCardConsent } from './store/client-card-consent';
 import { createClientCardRoles } from './store/client-card-roles';
 import {
   loadedLanguage,
-  localeFor,
   type TranslateCode,
 } from '@creativo/infrastructure/i18n';
-import { formatDayShort } from '@creativo/ui/wall-clock';
 
 /** Every read settles within this, or counts as failed (§5.2.1). */
 export const CLIENT_CARD_READ_TIMEOUT_MS = 10_000;
@@ -451,7 +444,7 @@ export class ClientCardStore {
     const profile = loadStateOf(this._profile());
     const stats = loadStateOf(this._stats());
     return (
-      this._subject()?.userId != null &&
+      hasRecordKey(this._subject()) &&
       this.zone() !== null &&
       (profile === null || profile === LoadState.Ready) &&
       (stats === null || stats === LoadState.Ready)
@@ -749,7 +742,7 @@ export class ClientCardStore {
       return EMPTY_OVERVIEW;
     }
     if (zone === null) {
-      return subject.userId !== null && this.zoneFailed()
+      return hasRecordKey(subject) && this.zoneFailed()
         ? {
             actions: [],
             canRemove: this._online() && !context.gone && !context.pinned,
@@ -774,7 +767,7 @@ export class ClientCardStore {
       words,
     });
     const canRemove = online && !context.gone && !context.pinned;
-    if (subject.userId === null) return { actions, canRemove, failed: [] };
+    if (!hasRecordKey(subject)) return { actions, canRemove, failed: [] };
     if (this.profileFailed()) {
       return { actions, canRemove, failed: [ClientCardRegion.Profile] };
     }
@@ -889,7 +882,7 @@ export class ClientCardStore {
     const history = this.historyCtrl.state();
     const zone = this.zone();
     if (
-      subject?.userId == null ||
+      !hasRecordKey(subject) ||
       context === null ||
       words === null ||
       history === null
@@ -997,9 +990,11 @@ export class ClientCardStore {
   /**
    * Opens the card on a person. Idempotent per subject id: a re-open of the
    * same person refreshes every read without skeletons; another person
-   * starts over. A walk-in's record (`subject.customerId`, no account —
-   * S-WS-F, S-RU-15) is known at once and read for its erasure tag alone
-   * (S-L-19); a typed guest reads nothing.
+   * starts over. A record the subject names (`subject.customerId` — S-WS-F,
+   * S-RU-15) is known at once: it is read by its id for its erasure tag, and
+   * what the record keys (the stats, the visits, the photos) waits on nothing.
+   * What only an account has (the profile, the picture, the waitlist, the
+   * loyalty) stays absent for a walk-in. A typed guest reads nothing.
    */
   open(subject: ClientCardSubject, context: ClientCardContext): void {
     untracked(() => {
@@ -1013,17 +1008,19 @@ export class ClientCardStore {
         this.privacyCtrl.onReopenSame();
         this.rolesCtrl.onReopenSame(subject);
       }
-      if (subject.userId !== null) {
-        void this.loadAll(this.generation, subject.userId);
-      } else if (subject.customerId !== null) {
+      if (subject.customerId !== null) {
         // The record is the key: the privacy block becomes decidable now.
-        // Its tag is read once per person, like an account's record (a
-        // re-open after a failed read asks again); the preview and erasure
-        // answers keep it current after that.
+        // Its tag is read once per person (a re-open after a failed read
+        // asks again); the preview and erasure answers keep it current.
         this._customerId.set(subject.customerId);
         if (this.privacyCtrl.needsErasureStatus()) {
           void this.loadRecordById(this.generation, subject.customerId);
         }
+      }
+      if (subject.userId !== null) {
+        void this.loadAll(this.generation, subject.userId);
+      } else if (subject.customerId !== null) {
+        this.loadKeyedByRecord(this.generation, null);
       }
     });
   }
@@ -1126,8 +1123,10 @@ export class ClientCardStore {
   /** Reads a failed region again — its failed parts only; `profile` reads the whole card again. */
   retry(region: ClientCardRegion): void {
     untracked(() => {
-      const userId = this._subject()?.userId ?? null;
-      if (userId === null) return;
+      const subject = this._subject();
+      if (!hasRecordKey(subject)) return;
+      // `null` for a walk-in: its record is known, so no read asks for it.
+      const userId = subject.userId;
       const generation = this.generation;
       const failed = (slice: LoadSlice<unknown> | null) =>
         slice?.loadState === LoadState.Failed;
@@ -1140,12 +1139,15 @@ export class ClientCardStore {
           this.generation += 1;
           if (failed(this._profile())) this._profile.set(LOADING);
           if (failed(this._stats())) this._stats.set(LOADING);
-          void this.loadAll(this.generation, userId);
+          if (userId === null) this.loadKeyedByRecord(this.generation, null);
+          else void this.loadAll(this.generation, userId);
           return;
         case ClientCardRegion.Visits:
         case ClientCardRegion.History:
           this.historyCtrl.retry(generation, userId, region);
-          if (failed(this._waitlist())) this.watchWaitlist(generation, userId);
+          if (userId !== null && failed(this._waitlist())) {
+            this.watchWaitlist(generation, userId);
+          }
           return;
         case ClientCardRegion.Photos:
           if (failed(this._photos())) {
@@ -1156,13 +1158,19 @@ export class ClientCardStore {
           return;
         case ClientCardRegion.Loyalty:
         case ClientCardRegion.Achievements:
-          this.loyaltyCtrl.retryLoyalty(generation, userId);
+          if (userId !== null) {
+            this.loyaltyCtrl.retryLoyalty(generation, userId);
+          }
           return;
         case ClientCardRegion.Vouchers:
-          this.loyaltyCtrl.retryVouchers(generation, userId);
+          if (userId !== null) {
+            this.loyaltyCtrl.retryVouchers(generation, userId);
+          }
           return;
         case ClientCardRegion.Activity:
-          this.ledgerCtrl.retry(generation, userId);
+          if (userId !== null) {
+            this.ledgerCtrl.retry(generation, userId);
+          }
           return;
       }
     });
@@ -1203,51 +1211,18 @@ export class ClientCardStore {
    */
   barTitle(page: ClientCardPage, subjectId: string | null): string | null {
     const words = this.words();
-    if (words === null) return null;
-    switch (page) {
-      case ClientCardPage.Client:
-        return this.displayName();
-      case ClientCardPage.ClientLoyalty:
-        return words.loyalty.title;
-      case ClientCardPage.ClientAchievements:
-        return words.achievements.title;
-      case ClientCardPage.ClientHistory:
-        return words.visitsModule.title;
-      case ClientCardPage.ClientLedger:
-        return words.ledgerPage.title;
-      case ClientCardPage.ClientRecords:
-        return words.achievements.records;
-      case ClientCardPage.AchievementCategory: {
-        const scope = subjectId === null ? null : achievementScopeOf(subjectId);
-        if (scope === null) return null;
-        const data = LoadSlice.dataOf(this.achievementsData());
-        if (data !== null) return scopeTitleOf(data, scope, words);
-        if (scope.achievementScope === AchievementScope.Archive) {
-          return words.achievements.archive;
-        }
-        const today = this.today();
-        if (scope.achievementScope === AchievementScope.Day && today !== null) {
-          return words.achievements.dayTitle(
-            formatDayShort(scope.day, today, words.lang),
-          );
-        }
-        return null;
-      }
-      case ClientCardPage.AchievementDetail: {
-        const data = LoadSlice.dataOf(this.achievementsData());
-        const series =
-          subjectId === null || data === null
-            ? null
-            : seriesById(data, BadgeSeriesId.of(subjectId));
-        return series === null
-          ? null
-          : LocalizedText.pick(series.title, localeFor(words.lang));
-      }
-      case ClientCardPage.Photo:
-        return subjectId === null
-          ? null
-          : (this.photoById(subjectId)?.dateLabel ?? null);
-    }
+    return words === null
+      ? null
+      : barTitleOf(page, subjectId, {
+          words,
+          displayName: this.displayName(),
+          achievements: LoadSlice.dataOf(this.achievementsData()),
+          today: this.today(),
+          photoDate:
+            page === ClientCardPage.Photo && subjectId !== null
+              ? (this.photoById(subjectId)?.dateLabel ?? null)
+              : null,
+        });
   }
 
   // ── Loading ─────────────────────────────────────────────────────────
@@ -1262,13 +1237,16 @@ export class ClientCardStore {
    * `EMPTY` for an account with no record yet, and with no port bound;
    * `FAILED` when the read failed or timed out (the record stays unknown,
    * so a retry reads it again). An answer for an older open is dropped.
+   * A record `open` was handed is never looked up: it is known.
    */
   private recordOf(
     generation: number,
-    uid: UserId,
+    uid: UserId | null,
   ): Promise<LoadSlice.WithEmpty<CustomerId>> {
     const known = untracked(this._customerId);
     if (known !== undefined) return Promise.resolve(recordSliceOf(known));
+    // A walk-in's record is set by `open`, so it is always known above.
+    if (uid === null) return Promise.resolve(LoadSlice.empty);
     // ONE read per open: every keyed read waits on the same answer.
     const pending = this.recordRead;
     if (
@@ -1315,9 +1293,9 @@ export class ClientCardStore {
   }
 
   /**
-   * A walk-in's record by its id (`CUSTOMER_PORTS.loadCustomer`, S-WS-F) —
-   * its erasure tag only (S-L-19): the id itself is already known from the
-   * subject. No record, a failed read, an answer for an older open or no
+   * The subject's record by its id (`CUSTOMER_PORTS.loadCustomer`, S-WS-F) —
+   * its erasure tag and photo consent: the id itself is already known from
+   * the subject. No record, a failed read, an answer for an older open or no
    * port bound — the tag stays unknown (`null`): the privacy block keeps the
    * id (the export), the erasure rows wait on the tag.
    */
@@ -1343,7 +1321,7 @@ export class ClientCardStore {
    */
   private async withRecord(
     generation: number,
-    uid: UserId,
+    uid: UserId | null,
     run: (record: CustomerId) => Promise<void>,
     none?: () => void,
     failed?: () => void,
@@ -1368,13 +1346,14 @@ export class ClientCardStore {
     this._avatar.set(null);
     this._money.set(null);
     const account = subject.userId !== null;
+    const record = hasRecordKey(subject);
     const when = <T>(read: boolean): LoadSlice<T> | null =>
       read ? LOADING : null;
     this._profile.set(when(account && this.profiles !== null));
-    this._stats.set(when(account && this.statsReader !== null));
-    this.historyCtrl.reset(account && this.historyReader !== null);
+    this._stats.set(when(record && this.statsReader !== null));
+    this.historyCtrl.reset(record && this.historyReader !== null);
     this._waitlist.set(when(account && this.waitlistReader !== null));
-    this._photos.set(when(account && this.photosReader !== null));
+    this._photos.set(when(record && this.photosReader !== null));
     const loyalty = this.loyaltyCtrl.reset(account);
     const feed = loyalty && this.flags.points && this.journalPorts !== null;
     this.ledgerCtrl.reset(feed);
@@ -1396,6 +1375,21 @@ export class ClientCardStore {
       );
       if (!ok) return;
     }
+    this.loadKeyedByRecord(generation, uid);
+    if (this.avatars !== null) {
+      void this.loadAvatar(generation, uid);
+    }
+    this.watchWaitlist(generation, uid);
+    this.loyaltyCtrl.loadInitial(generation, uid);
+    this.ledgerCtrl.loadInitial(generation, uid);
+  }
+
+  /**
+   * What the client RECORD alone keys (D29), all at once: the stats, the
+   * spend for an admin, the visits and the photos. `uid` finds an account's
+   * record; `null` for a walk-in, whose record `open` was handed.
+   */
+  private loadKeyedByRecord(generation: number, uid: UserId | null): void {
     const stats = this.statsReader;
     if (stats !== null) {
       void this.withRecord(
@@ -1421,11 +1415,7 @@ export class ClientCardStore {
         );
       }
     }
-    if (this.avatars !== null) {
-      void this.loadAvatar(generation, uid);
-    }
     this.historyCtrl.loadInitial(generation, uid);
-    this.watchWaitlist(generation, uid);
     void this.withRecord(
       generation,
       uid,
@@ -1444,8 +1434,6 @@ export class ClientCardStore {
         }
       },
     );
-    this.loyaltyCtrl.loadInitial(generation, uid);
-    this.ledgerCtrl.loadInitial(generation, uid);
   }
 
   /**

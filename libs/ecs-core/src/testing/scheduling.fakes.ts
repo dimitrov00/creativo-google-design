@@ -349,9 +349,10 @@ export type ClientStatsReadState = {
 
 /**
  * `CLIENT_STATS_READ_PORTS` — `clientStats/{customerId}`, its
- * `restricted/money` (matched by the body's `customerId`), and the
- * document-id pages: one record more than asked is read and never handed
- * over, the cursor the page's last id while somebody is left.
+ * `restricted/money` (matched by the body's `customerId`), the records of
+ * one screenful by id, and the document-id pages: one record more than asked
+ * is read and never handed over, the cursor the page's last id while somebody
+ * is left.
  */
 export function memoryClientStatsReadPorts(
   state: Partial<ClientStatsReadState> = {},
@@ -360,6 +361,10 @@ export function memoryClientStatsReadPorts(
     loadClientStats: async (customerId) =>
       Result.ok(
         (state.stats ?? []).find((entry) => entry.id === customerId) ?? null,
+      ),
+    listClientStats: async (customerIds) =>
+      Result.ok(
+        (state.stats ?? []).filter((entry) => customerIds.includes(entry.id)),
       ),
     loadClientMoney: async (customerId) =>
       Result.ok(

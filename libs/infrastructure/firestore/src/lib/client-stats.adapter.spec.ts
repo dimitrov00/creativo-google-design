@@ -97,6 +97,31 @@ describe('clientStatsReadPorts.loadClientStats and loadClientMoney — one clien
     expect(fake.reads[0]?.path).toBe('clientStats/cus_2/restricted/money');
   });
 
+  it('reads one screenful by id in one query — a client with no projection is not answered, nobody is not asked for', async () => {
+    const fake = seeded();
+    const ports = clientStatsReadPorts(asDb(fake));
+
+    const found = await ports.listClientStats([
+      CustomerId.of('cus_2'),
+      CustomerId.of('cus_new'),
+      CustomerId.of('cus_5'),
+    ]);
+
+    expect(found.ok && found.value.map((record) => record.id)).toEqual([
+      'cus_2',
+      'cus_5',
+    ]);
+    expect(fake.reads).toEqual([
+      {
+        kind: 'query',
+        path: 'clientStats',
+        constraints: ['__name__ in ["cus_2","cus_new","cus_5"]'],
+      },
+    ]);
+    expect(await ports.listClientStats([])).toEqual(Result.ok([]));
+    expect(fake.reads).toHaveLength(1);
+  });
+
   it('turns a refused read into a failed Result', async () => {
     const fake = seeded().failWith({ code: 'permission-denied' });
 

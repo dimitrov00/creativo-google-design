@@ -361,15 +361,17 @@ export function levelPageVm(input: LevelPageInput): LevelPageVm {
     level,
     name: words.roles.get(level) ?? level,
     applies: input.holderCount === null ? '' : words.applies(input.holderCount),
-    groups: StaffPermissions.GROUPS.map((group): PermissionGroupVm => ({
-      id: group.capabilityGroup,
-      title:
-        words.capabilityGroups.get(group.capabilityGroup) ??
-        group.capabilityGroup,
-      rows: group.staffCapabilities.map((capability) =>
-        permissionRow(input, capability, departures),
-      ),
-    })),
+    groups: StaffPermissions.groupsOf(level).map(
+      (group): PermissionGroupVm => ({
+        id: group.capabilityGroup,
+        title:
+          words.capabilityGroups.get(group.capabilityGroup) ??
+          group.capabilityGroup,
+        rows: group.staffCapabilities.map((capability) =>
+          permissionRow(input, capability, departures),
+        ),
+      }),
+    ),
     departs: departures.length > 0,
   };
 }

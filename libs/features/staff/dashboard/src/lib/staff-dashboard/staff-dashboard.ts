@@ -30,7 +30,6 @@ import { NgTemplateOutlet } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { type ServiceCategory } from '@core/entities';
 import {
   type AppointmentId,
   type AppointmentPhotoId,
@@ -184,6 +183,7 @@ import {
   StaffBlockEditor,
 } from '../block-editor/staff-block-editor';
 import type { ClientCardCatalog } from '@creativo/features/staff/client-card';
+import { clientCardCatalogOf } from '@creativo/features/staff/client-card/catalog';
 import { ArrivalVerb, ROW_VERB_WORD, type RowVerb } from '../row-verb';
 import {
   AgendaRow,
@@ -234,7 +234,6 @@ import { createDashboardClientLookup } from './dashboard-client-lookup';
 import { createDashboardBlockSheet } from './dashboard-block-sheet';
 import {
   buildAgendaGroups,
-  buildClientCardCatalog,
   buildGridColumns,
   buildVisitLibraryImages,
   createDashboardGridOps,
@@ -457,14 +456,11 @@ export class StaffDashboard {
   );
 
   protected readonly clientCardCatalog = computed<ClientCardCatalog>(() =>
-    buildClientCardCatalog({
+    clientCardCatalogOf({
       catalog: this.catalog,
       team: this.team,
       content: this.content,
-      categories: this.serviceCategories() as
-        | { readonly ok: true; readonly value: readonly ServiceCategory[] }
-        | { readonly ok: false }
-        | null,
+      categories: this.serviceCategories,
       locationCount: this.locationCount(),
     }),
   );
@@ -496,6 +492,7 @@ export class StaffDashboard {
     avatars: inject(AVATAR_PORTS),
     profiles: inject(PROFILE_PORTS, { optional: true }),
     deployment: inject(AUTH_DEPLOYMENT_PORTS).authDeployment,
+    searchesClients: this.gates.clientele,
   });
 
   private readonly visitEditorRef = viewChild<StaffVisitEditor>('visitEditor');

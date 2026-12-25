@@ -89,6 +89,9 @@
       "path": "../../staff/analytics/tsconfig.lib.json"
     },
     {
+      "path": "../../staff/clients/tsconfig.lib.json"
+    },
+    {
       "path": "../../staff/dashboard/tsconfig.lib.json"
     },
     {

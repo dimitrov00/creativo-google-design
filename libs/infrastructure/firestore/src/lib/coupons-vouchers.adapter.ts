@@ -1,8 +1,6 @@
 import {
   type Firestore,
-  type CollectionReference,
   collection,
-  documentId,
   limit,
   query,
   where,
@@ -20,52 +18,13 @@ import {
 import type { CouponVoucherPorts } from '@core/ports';
 import { DiscountSystem } from '@core/systems';
 import { readQuery } from './observe';
-
-/** Firestore's cap on the values of one `in` filter. */
-const IN_FILTER_MAX = 30;
+import { readByIds } from './read-by-ids';
 
 /** The first entity a `limit 1` query answered, or `null`. */
 const first = <E>(
   answer: Result<readonly E[], RepositoryError>,
 ): Result<E | null, RepositoryError> =>
   answer.ok ? Result.ok(answer.value[0] ?? null) : answer;
-
-/** `ids`, each once, in chunks one `in` filter can carry. */
-function chunksOf<Id extends string>(
-  ids: readonly Id[],
-  size: number,
-): readonly (readonly Id[])[] {
-  const distinct = [...new Set(ids)];
-  const chunks: Id[][] = [];
-  for (let start = 0; start < distinct.length; start += size) {
-    chunks.push(distinct.slice(start, start + size));
-  }
-  return chunks;
-}
-
-/**
- * The documents of `ids` in one collection — `documentId() in`, thirty ids
- * a query, all asked at once — and NO other filter. An id with no document
- * is simply not answered; no ids, no read; one refused query fails the
- * whole read.
- */
-async function readByIds<E>(
-  ref: CollectionReference,
-  ids: readonly string[],
-  path: string,
-): Promise<Result<readonly E[], RepositoryError>> {
-  const batches = await Promise.all(
-    chunksOf(ids, IN_FILTER_MAX).map((batch) =>
-      readQuery<E>(query(ref, where(documentId(), 'in', batch)), path),
-    ),
-  );
-  const found: E[] = [];
-  for (const batch of batches) {
-    if (!batch.ok) return batch;
-    found.push(...batch.value);
-  }
-  return Result.ok(found);
-}
 
 /**
  * Coupons, grants and gift vouchers, read side (flip 1, plan §3.4) — the

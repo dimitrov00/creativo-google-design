@@ -82,6 +82,12 @@
       "@creativo/features/staff/client-card": [
         "./libs/features/staff/client-card/src/index.ts"
       ],
+      "@creativo/features/staff/client-card/catalog": [
+        "./libs/features/staff/client-card/src/catalog.ts"
+      ],
+      "@creativo/features/staff/clients": [
+        "./libs/features/staff/clients/src/index.ts"
+      ],
       "@creativo/infrastructure/firebase-app": [
         "./libs/infrastructure/firebase-app/src/index.ts"
       ],

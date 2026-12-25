@@ -6,12 +6,13 @@ import {
   getFirestore,
 } from 'firebase-admin/firestore';
 import { AuditAction, Email } from '@core/components';
-import { UserId } from '@core/primitives';
+import { CustomerId, UserId } from '@core/primitives';
 import { AccountsErrorCode } from '@core/errors';
 import { Collections } from '@core/entities';
 import { type UpdateProfileCommand, updateProfile } from '@core/pipelines';
 import { SearchFieldsSystem, StoredDocumentSystem } from '@core/systems';
 import {
+  customerFixture,
   FIXTURE_NOW_UTC_MS,
   pinnedNowUtcMs,
   provisionedUserFixture,
@@ -129,6 +130,34 @@ describe('updateProfile (emulator)', () => {
         auditOperationId: null,
       }),
     ]);
+  });
+
+  it('the client record takes the new name in the same transaction (owner ruling 2026-12-25) — a second call rewrites neither', async () => {
+    const maria = registeredUserFixture({ email: MAIL });
+    const record = customerFixture({
+      id: CustomerId.forUser(UID, sha256Hex),
+      email: MAIL,
+    });
+    await db.doc(`${Collections.Users}/${UID}`).set(bodyOf(maria));
+    const recordRef = db.doc(`${Collections.Customers}/${record.id}`);
+    await recordRef.set(bodyOf(record));
+    await run(rename);
+    const synced = await recordRef.get();
+    expect(synced.data()).toEqual({
+      ...bodyOf(record),
+      displayName: 'Mariya Petrova',
+      ...SearchFieldsSystem.searchFields(
+        'Mariya',
+        'Petrova',
+        maria.phone,
+        maria.email,
+      ),
+    });
+    expect(
+      synced.updateTime?.isEqual((await doc()).updateTime as Timestamp),
+    ).toBe(true);
+    await run(rename);
+    expect(sameUpdate(await recordRef.get(), synced)).toBe(true);
   });
 
   it('writes nothing for an identical second call', async () => {

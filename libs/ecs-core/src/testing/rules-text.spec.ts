@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   blockOf,
+  cellGrants,
   helperRoles,
   listRoles,
   occurrences,
@@ -32,12 +33,20 @@ const FIXTURE = rulesCode(`
   }
   function guarded() { return isSignedIn() && hasAnyRole(['admin']); }
   function letBound() { let r = ['admin']; return hasAnyRole(r); }
+  function searches() {
+    return hasAnyRole(['admin'])
+      || (hasAnyRole(['barber']) && staffCell('barberSearchScope', 'ALL') == 'ALL')
+      || (hasAnyRole(['receptionist']) && staffCell('deskSearchScope', 'NONE') == 'ALL');
+  }
   function url() { return hasAnyRole(['http://not-a-comment']); }
   match /users/{uid} {
     allow get: if isOwner(uid);
     allow list: if isOwner(uid)
       || hasAnyRole(['receptionist', 'admin']);
     match /inbox/{id} { allow list: if hasAnyRole(['barber']); }
+  }
+  match /ledger/{id} {
+    allow list: if isOwner(id) || (hasAnyRole(['admin']) && searches());
   }
   match /notes/{id} { allow create: if request.resource.data.text != '}'; }
 `);
@@ -67,7 +76,7 @@ describe('blockOf and occurrences', () => {
   });
 
   it('counts a needle', () => {
-    expect(occurrences(FIXTURE, 'hasAnyRole([')).toBe(6);
+    expect(occurrences(FIXTURE, 'hasAnyRole([')).toBe(10);
     expect(occurrences(FIXTURE, 'absent')).toBe(0);
   });
 });
@@ -103,5 +112,31 @@ describe('the role reader', () => {
   it("reads a block's own list grant, not a nested block's", () => {
     const own = ownStatements(FIXTURE, '/users/{uid}');
     expect(sorted(listRoles(FIXTURE, own))).toEqual(['admin', 'receptionist']);
+  });
+
+  it('names the roles of a list grant that asks more beside them', () => {
+    const own = ownStatements(FIXTURE, '/ledger/{id}');
+    expect(sorted(listRoles(FIXTURE, own))).toEqual(['admin']);
+  });
+
+  it('reads a role beside the owner’s cell, and a role with none', () => {
+    expect(cellGrants(FIXTURE, 'searches')).toEqual([
+      { roles: ['admin'], field: null, standard: null, granting: null },
+      {
+        roles: ['barber'],
+        field: 'barberSearchScope',
+        standard: 'ALL',
+        granting: 'ALL',
+      },
+      {
+        roles: ['receptionist'],
+        field: 'deskSearchScope',
+        standard: 'NONE',
+        granting: 'ALL',
+      },
+    ]);
+    expect(() => cellGrants(FIXTURE, 'guarded')).toThrow(/neither a role/);
+    expect(() => cellGrants(FIXTURE, 'letBound')).toThrow(/single return/);
+    expect(() => cellGrants(FIXTURE, 'absent')).toThrow(/define no absent/);
   });
 });

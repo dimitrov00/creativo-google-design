@@ -1,0 +1,10 @@
+/* The picture and its facts, one under the other. */
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sys-space-comfortable);
+}
+
+.client-photo__picture {
+  margin: 0;
+}

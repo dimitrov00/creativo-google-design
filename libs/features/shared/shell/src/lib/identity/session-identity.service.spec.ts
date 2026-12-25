@@ -490,6 +490,25 @@ describe('SessionIdentityService', () => {
       expect(service.opensTeam()).toBe(true);
     });
 
+    it('opensClients: whoever works the book on the standard; the owner’s cells move it', () => {
+      const { service, signIn, permissions } = harness(ANONYMOUS_PRINCIPAL);
+      expect(service.opensClients()).toBe(false);
+      signIn('c', ['client']);
+      expect(service.opensClients()).toBe(false);
+      signIn('e', ['content_manager']);
+      expect(service.opensClients()).toBe(false);
+      signIn('r', ['receptionist']);
+      expect(service.opensClients()).toBe(true);
+      signIn('b', ['barber']);
+      expect(service.opensClients()).toBe(true);
+
+      // The owner keeps the clientele from the barbers.
+      permissions({ barberClientSearchScope: AccessScope.None });
+      expect(service.opensClients()).toBe(false);
+      signIn('a', ['admin']);
+      expect(service.opensClients()).toBe(true);
+    });
+
     it('opensOwnProfile: a linked barber has a page of their own; the owner with no record has none', () => {
       const { service, account, signIn, permissions } =
         harness(ANONYMOUS_PRINCIPAL);

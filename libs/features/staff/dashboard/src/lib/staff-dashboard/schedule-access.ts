@@ -1,4 +1,5 @@
 import { Injectable, inject } from '@angular/core';
+import { RouteCapabilities } from '@core/components';
 import { type BarberId, StaffCapability } from '@core/primitives';
 import { StaffAccessService } from '@creativo/features/client/account-state';
 import { blockKeyOf, breakKeyOf } from './grid-drop';
@@ -9,9 +10,10 @@ type Chair = { readonly id: BarberId };
 /**
  * WHOSE TIME THE PERSON MAY CHANGE ON THE SCHEDULE (staff permissions P8):
  * an entry point for hours or blocked time is shown on a chair the owner's
- * permissions reach, and a colleague's is read-only.
+ * permissions reach, and a colleague's is read-only. Beside it, whether the
+ * sheet's client search goes past the loaded visits ({@link clientele}).
  *
- * Two capabilities, as the server asks them:
+ * Two capabilities of the chairs, as the server asks them:
  *
  * - `TIME_OFF` — blocked time on a chair, and a day's own breaks: the
  *   `setDayExceptions` callable, whichever pen;
@@ -29,6 +31,10 @@ type Chair = { readonly id: BarberId };
 @Injectable({ providedIn: 'root' })
 export class ScheduleAccess {
   private readonly access = inject(StaffAccessService);
+
+  /** The whole clientele is theirs to search (`CLIENT_SEARCH`), as `firestore.rules` answers it. */
+  readonly clientele = (): boolean =>
+    this.access.opens(RouteCapabilities.Clients);
 
   /** Blocked time on this chair: make it, move it, change it, lift it. */
   readonly blocks = (barberId: BarberId): boolean =>

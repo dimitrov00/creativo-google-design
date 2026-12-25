@@ -222,6 +222,14 @@ export type LoadClientStats = (
   customerId: CustomerId,
 ) => Promise<Result<ClientStatsRecord | null, RepositoryError>>;
 
+/**
+ * `clientStats/{customerId}` for the records of one screenful — by document
+ * id, in no order; a record with no projection yet is simply not answered.
+ */
+export type ListClientStats = (
+  customerIds: readonly CustomerId[],
+) => Promise<Result<readonly ClientStatsRecord[], RepositoryError>>;
+
 /** `clientStats/{customerId}/restricted/money` — staff-only; `null` when none is stored. */
 export type LoadClientMoney = (
   customerId: CustomerId,
@@ -560,8 +568,15 @@ export type ClientStatsPagePorts = {
   readonly pageClientStats: PageClientStats;
 };
 
+/** The statistics of the client records on screen — the client list's rows. */
+export type ClientStatsListPorts = {
+  readonly listClientStats: ListClientStats;
+};
+
 /** The client-stats readers, keyed by the client record (D29) — `CLIENT_STATS_READ_PORTS`. */
-export type ClientStatsReadPorts = ClientStatsLoadPorts & ClientStatsPagePorts;
+export type ClientStatsReadPorts = ClientStatsLoadPorts &
+  ClientStatsListPorts &
+  ClientStatsPagePorts;
 
 /** The callable RPC gateway. */
 export type GatewayPorts = {

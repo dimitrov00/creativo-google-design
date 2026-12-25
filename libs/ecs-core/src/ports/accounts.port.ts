@@ -1,5 +1,5 @@
 import type { Observable } from 'rxjs';
-import type { Result, UserId } from '@core/primitives';
+import type { CustomerId, Result, UserId } from '@core/primitives';
 import type { RepositoryError } from '@core/errors';
 import type { Role } from '@core/components';
 import type { Customer, User } from '@core/entities';
@@ -42,6 +42,32 @@ export type SearchCustomers = (
   prefix: string,
   limit: number,
 ) => Promise<Result<readonly Customer[], RepositoryError>>;
+
+/** Where a page of the client list ended: the next one reads strictly after it. */
+export type CustomerListCursor = {
+  readonly searchName: string;
+  /** Two clients may share a name: the record's id settles which came first. */
+  readonly customerId: CustomerId;
+};
+
+/** One page of the client list, by name, and where the next starts. */
+export type CustomerListPage = {
+  readonly customers: readonly Customer[];
+  /** `null` when nobody is left. A page may come out short and still have a next one. */
+  readonly nextAfter: CustomerListCursor | null;
+};
+
+/**
+ * The shop's clients in name order (the client list, owner ruling
+ * 2026-12-25) — `customers` where `searchName > ''`, `orderBy searchName`,
+ * then the document id, a page at a time. An erased record's `searchName`
+ * is empty, so the query itself leaves it out. The list is what
+ * `CLIENT_SEARCH` opens: the rules refuse it to whoever is without.
+ */
+export type PageCustomers = (
+  after: CustomerListCursor | null,
+  limit: number,
+) => Promise<Result<CustomerListPage, RepositoryError>>;
 
 /**
  * `users/{uid}`, live — `null` while the document is absent (before the
@@ -99,6 +125,11 @@ export type CustomerSearchPorts = {
   readonly searchCustomers: SearchCustomers;
 };
 
+/** The client list, a page at a time (web, `CUSTOMER_LIST_PORTS`). */
+export type CustomerListPorts = {
+  readonly pageCustomers: PageCustomers;
+};
+
 /** The stored roles behind a token claim (server). */
 export type CallerRolesPorts = {
   readonly loadCallerRoles: LoadCallerRoles;
@@ -108,4 +139,5 @@ export type CallerRolesPorts = {
 export type AccountsPorts = ProfilePorts &
   UserSearchPorts &
   CustomerSearchPorts &
+  CustomerListPorts &
   CallerRolesPorts;

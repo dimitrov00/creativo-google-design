@@ -4,6 +4,7 @@ import {
   WriteOp,
 } from '@core/components';
 import {
+  CustomerId,
   LogEvent,
   type OperationId,
   Result,
@@ -11,14 +12,20 @@ import {
   type UtcEpochMs,
 } from '@core/primitives';
 import { type AccountsError, type UpdateProfileError } from '@core/errors';
-import { Collections, type User } from '@core/entities';
+import { Collections, type Customer, type User } from '@core/entities';
 import type {
   ClockPorts,
   CommitPorts,
   HashPorts,
   TelemetryPorts,
 } from '@core/ports';
-import { AgeSystem, AuditSystem, ProfileEditSystem } from '@core/systems';
+import {
+  AgeSystem,
+  AuditSystem,
+  CustomerRecordSystem,
+  ProfileEditSystem,
+} from '@core/systems';
+import { customerPath } from './booking-read-set.pipeline';
 
 /**
  * `updateProfile` — the owner's edit of their names and birth date, as a
@@ -41,6 +48,13 @@ import { AgeSystem, AuditSystem, ProfileEditSystem } from '@core/systems';
  * nothing for the event (`AuditSystem.auditedByCallable`). The same edits
  * twice write once: the second call writes nothing and leaves no row.
  *
+ * The client RECORD follows (owner ruling 2026-12-25): the same transaction
+ * reads `customers/{CustomerId.forUser(uid, hash)}` and plans
+ * `CustomerRecordSystem.accountSync` over the account as this edit leaves it,
+ * so the desk's list and search never show a name the client has changed. A
+ * record that had drifted is put right even when the edit itself changes
+ * nothing (`changed` answers for the profile alone).
+ *
  * The age window is judged on the UTC civil date (`AgeSystem.judgedOn`),
  * derived once from the clock (F2-7); the stamp is that same instant.
  */
@@ -59,6 +73,12 @@ export type UpdateProfileCommand = {
    * wire: absent or malformed is `null`, never refused.
    */
   readonly operationId: OperationId | null;
+};
+
+/** What the transaction reads: the account, and the client record it has. */
+type ProfileRead = {
+  readonly stored: User | null;
+  readonly customer: Customer | null;
 };
 
 /** The transaction's decision: whether it writes, and its plan. */
@@ -102,24 +122,38 @@ export const updateProfile =
     const nowUtcMs = ports.nowUtcMs();
     const ageDay = AgeSystem.judgedOn(nowUtcMs);
     const path = [Collections.Users, cmd.callerUserId];
+    const customerId = CustomerId.forUser(cmd.callerUserId, ports.hash);
     const committed = await ports.commit(
-      (tx) => tx.get<User>(path),
-      (stored): Result<ProfileDecision, AccountsError> => {
+      async (tx): Promise<ProfileRead> => {
+        const [stored, customer] = await tx.getAll<User | Customer>([
+          path,
+          customerPath(customerId),
+        ]);
+        return {
+          stored: (stored ?? null) as User | null,
+          customer: (customer ?? null) as Customer | null,
+        };
+      },
+      ({ stored, customer }): Result<ProfileDecision, AccountsError> => {
         const decided = ProfileEditSystem.decide(stored, cmd.edits, ageDay);
         if (!decided.ok) return decided;
-        // `decide` answers keys only for a stored, registered account.
-        return decided.value === null || stored === null
-          ? Result.ok({ changed: false, writes: [] })
-          : Result.ok({
-              changed: true,
-              writes: editWrites(
-                stored,
-                decided.value,
-                cmd,
-                nowUtcMs,
-                ports.hash,
-              ),
-            });
+        // `decide` answers only for a stored, registered account.
+        if (stored === null) return Result.ok({ changed: false, writes: [] });
+        const keys = decided.value;
+        const account = keys === null ? stored : { ...stored, ...keys };
+        return Result.ok({
+          changed: keys !== null,
+          writes: [
+            ...(keys === null
+              ? []
+              : editWrites(stored, keys, cmd, nowUtcMs, ports.hash)),
+            ...CustomerRecordSystem.accountSync(
+              customer,
+              account,
+              cmd.operationId,
+            ),
+          ],
+        });
       },
     );
     if (!committed.ok) {
