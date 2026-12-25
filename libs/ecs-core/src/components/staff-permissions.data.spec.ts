@@ -25,17 +25,18 @@ const CELLS = LEVELS.flatMap((level) =>
 );
 
 describe('StaffPermissions — the grid', () => {
-  it('has three editable levels and stage A’s six capabilities: eighteen cells', () => {
+  it('has three editable levels and the seven shipped capabilities: twenty-one cells', () => {
     expect(LEVELS).toEqual([Barber, Receptionist, ContentManager]);
     expect(CAPABILITIES).toEqual([
       'TIME_OFF',
       'HOURS',
+      'CLIENT_SEARCH',
       'ANALYTICS',
       'TEAM_PROFILES',
       'TEAM_OFFERINGS',
       'TEAM_MANAGE',
     ]);
-    expect(CELLS).toHaveLength(18);
+    expect(CELLS).toHaveLength(21);
   });
 
   it('names each cell <level><Capability>Scope, once — the struct’s keys are exactly the table’s', () => {
@@ -106,6 +107,7 @@ describe('StaffPermissions.DEFAULT — today’s behaviour, per level (P2, O1)',
       barber: {
         TIME_OFF: Own,
         HOURS: Own,
+        CLIENT_SEARCH: All,
         ANALYTICS: Own,
         TEAM_PROFILES: Own,
         TEAM_OFFERINGS: None,
@@ -114,6 +116,7 @@ describe('StaffPermissions.DEFAULT — today’s behaviour, per level (P2, O1)',
       receptionist: {
         TIME_OFF: All,
         HOURS: All,
+        CLIENT_SEARCH: All,
         ANALYTICS: None,
         TEAM_PROFILES: None,
         TEAM_OFFERINGS: None,
@@ -122,6 +125,7 @@ describe('StaffPermissions.DEFAULT — today’s behaviour, per level (P2, O1)',
       content_manager: {
         TIME_OFF: None,
         HOURS: None,
+        CLIENT_SEARCH: None,
         ANALYTICS: None,
         TEAM_PROFILES: All,
         TEAM_OFFERINGS: None,
@@ -156,19 +160,32 @@ describe('StaffPermissions.DEFAULT — today’s behaviour, per level (P2, O1)',
 });
 
 describe('StaffPermissions.offers — which scopes a cell can hold', () => {
-  it('offers nobody and everyone on every cell', () => {
+  it('offers nobody on every cell, and everyone on each but the one its level cannot need', () => {
     for (const [level, capability] of CELLS) {
       expect(StaffPermissions.offers(level, capability, None)).toBe(true);
-      expect(StaffPermissions.offers(level, capability, All)).toBe(true);
+      // The clientele takes working the book; the content editors do not.
+      expect(
+        StaffPermissions.offers(level, capability, All),
+        `${level} ${capability}`,
+      ).toBe(
+        !(
+          level === ContentManager &&
+          capability === StaffCapability.ClientSearch
+        ),
+      );
     }
   });
 
-  it('offers "own" on the barber level only, and never on the team switch', () => {
+  it('offers "own" on the barber level only, and never on a switch', () => {
+    const switches: readonly StaffCapability[] = [
+      StaffCapability.TeamManage,
+      StaffCapability.ClientSearch,
+    ];
     for (const [level, capability] of CELLS) {
       expect(
         StaffPermissions.offers(level, capability, Own),
         `${level} ${capability}`,
-      ).toBe(level === Barber && capability !== StaffCapability.TeamManage);
+      ).toBe(level === Barber && !switches.includes(capability));
     }
   });
 });
@@ -181,7 +198,19 @@ describe('StaffPermissions — what an editor reads off the grid (P10)', () => {
     expect(grouped).toEqual(CAPABILITIES);
     expect(
       StaffPermissions.GROUPS.map((group) => group.capabilityGroup),
-    ).toEqual(['SCHEDULE', 'ANALYTICS', 'TEAM']);
+    ).toEqual(['SCHEDULE', 'CLIENTS', 'ANALYTICS', 'TEAM']);
+  });
+
+  it('groupsOf: the groups with something to choose on that level — no «Клиенти» for the content editors', () => {
+    expect(StaffPermissions.groupsOf(Barber)).toEqual(StaffPermissions.GROUPS);
+    expect(StaffPermissions.groupsOf(Receptionist)).toEqual(
+      StaffPermissions.GROUPS,
+    );
+    expect(StaffPermissions.groupsOf(ContentManager)).toEqual(
+      StaffPermissions.GROUPS.filter(
+        (group) => group.capabilityGroup !== 'CLIENTS',
+      ),
+    );
   });
 
   it('standardOf is the default table, cell by cell', () => {
@@ -192,7 +221,7 @@ describe('StaffPermissions — what an editor reads off the grid (P10)', () => {
     }
   });
 
-  it('offered: nobody and everyone on every cell, "own" between them where the cell offers it', () => {
+  it('offered: nobody, "own" and everyone, as far as the cell offers them', () => {
     expect(StaffPermissions.offered(Barber, StaffCapability.Hours)).toEqual([
       None,
       Own,
@@ -205,6 +234,13 @@ describe('StaffPermissions — what an editor reads off the grid (P10)', () => {
     expect(
       StaffPermissions.offered(Receptionist, StaffCapability.Hours),
     ).toEqual([None, All]);
+    expect(
+      StaffPermissions.offered(Barber, StaffCapability.ClientSearch),
+    ).toEqual([None, All]);
+    // Nothing to choose: the level's page has no row for it.
+    expect(
+      StaffPermissions.offered(ContentManager, StaffCapability.ClientSearch),
+    ).toEqual([None]);
     for (const [level, capability] of CELLS) {
       for (const scope of StaffPermissions.offered(level, capability)) {
         expect(StaffPermissions.offers(level, capability, scope)).toBe(true);
@@ -289,6 +325,11 @@ describe('StaffPermissions.read — the reading guard (P5, O11)', () => {
     expect(
       StaffPermissions.read({ barberTeamManageScope: Own })
         .barberTeamManageScope,
+    ).toBe(None);
+    // The clientele where the level does not work the book.
+    expect(
+      StaffPermissions.read({ contentManagerClientSearchScope: All })
+        .contentManagerClientSearchScope,
     ).toBe(None);
   });
 

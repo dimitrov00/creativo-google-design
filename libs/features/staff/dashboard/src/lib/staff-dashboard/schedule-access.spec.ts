@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import { AccessScope, BarberId, StaffCapability } from '@core/primitives';
+import type { RouteCapability } from '@core/components';
 import { type StaffAccess, StaffAccessSystem } from '@core/systems';
 import { StaffAccessService } from '@creativo/features/client/account-state';
 import { ScheduleAccess } from './schedule-access';
@@ -20,6 +21,7 @@ const { None, Own, All } = AccessScope;
 function gates(reach: {
   readonly timeOff: AccessScope;
   readonly hours: AccessScope;
+  readonly clients?: AccessScope;
 }): ScheduleAccess {
   const accessOf = (staffCapability: StaffCapability): StaffAccess => ({
     accessScope:
@@ -38,6 +40,12 @@ function gates(reach: {
         useValue: {
           mayFor: (staffCapability: StaffCapability, barberId: BarberId) =>
             StaffAccessSystem.reaches(accessOf(staffCapability), barberId),
+          opens: (needed: readonly RouteCapability[]) =>
+            needed.some(
+              ({ staffCapability, accessScope }) =>
+                staffCapability === StaffCapability.ClientSearch &&
+                accessScope === reach.clients,
+            ),
         },
       },
     ],
@@ -58,6 +66,13 @@ describe('ScheduleAccess — which capability each entry point asks', () => {
     expect(desk.blocks(IVAN)).toBe(false);
     expect(desk.hours(IVAN)).toBe(true);
     expect(desk.hours(NIKO)).toBe(true);
+  });
+
+  it('the whole clientele asks CLIENT_SEARCH, and nothing of the chairs', () => {
+    const open = gates({ timeOff: None, hours: None, clients: All });
+    expect(open.clientele()).toBe(true);
+    const shut = gates({ timeOff: All, hours: All, clients: None });
+    expect(shut.clientele()).toBe(false);
   });
 
   it('a barber on the standard changes their own chair and reads a colleague’s', () => {

@@ -1468,6 +1468,7 @@
       "capabilities": {
         "TIME_OFF": "Blocks time",
         "HOURS": "Changes working hours",
+        "CLIENT_SEARCH": "Sees all clients",
         "ANALYTICS": "Sees analytics",
         "TEAM_PROFILES": "Edits a barber's profile",
         "TEAM_OFFERINGS": "Sets services and prices",
@@ -1475,6 +1476,7 @@
       },
       "groups": {
         "SCHEDULE": "Schedule",
+        "CLIENTS": "Clients",
         "ANALYTICS": "Analytics",
         "TEAM": "Team"
       }

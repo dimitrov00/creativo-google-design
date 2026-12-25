@@ -990,12 +990,11 @@ export class ClientCardStore {
   /**
    * Opens the card on a person. Idempotent per subject id: a re-open of the
    * same person refreshes every read without skeletons; another person
-   * starts over. A walk-in's record (`subject.customerId`, no account —
-   * S-WS-F, S-RU-15) is known at once: it is read for its erasure tag, and
-   * everything keyed by the record is read as an account's is — the stats,
-   * the visits, the photos (the S-L-19 follow-up). What only an account has
-   * (the profile, the picture, the waitlist, the loyalty) stays absent. A
-   * typed guest reads nothing.
+   * starts over. A record the subject names (`subject.customerId` — S-WS-F,
+   * S-RU-15) is known at once: it is read by its id for its erasure tag, and
+   * what the record keys (the stats, the visits, the photos) waits on nothing.
+   * What only an account has (the profile, the picture, the waitlist, the
+   * loyalty) stays absent for a walk-in. A typed guest reads nothing.
    */
   open(subject: ClientCardSubject, context: ClientCardContext): void {
     untracked(() => {
@@ -1009,17 +1008,18 @@ export class ClientCardStore {
         this.privacyCtrl.onReopenSame();
         this.rolesCtrl.onReopenSame(subject);
       }
-      if (subject.userId !== null) {
-        void this.loadAll(this.generation, subject.userId);
-      } else if (subject.customerId !== null) {
+      if (subject.customerId !== null) {
         // The record is the key: the privacy block becomes decidable now.
-        // Its tag is read once per person, like an account's record (a
-        // re-open after a failed read asks again); the preview and erasure
-        // answers keep it current after that.
+        // Its tag is read once per person (a re-open after a failed read
+        // asks again); the preview and erasure answers keep it current.
         this._customerId.set(subject.customerId);
         if (this.privacyCtrl.needsErasureStatus()) {
           void this.loadRecordById(this.generation, subject.customerId);
         }
+      }
+      if (subject.userId !== null) {
+        void this.loadAll(this.generation, subject.userId);
+      } else if (subject.customerId !== null) {
         this.loadKeyedByRecord(this.generation, null);
       }
     });
@@ -1237,7 +1237,7 @@ export class ClientCardStore {
    * `EMPTY` for an account with no record yet, and with no port bound;
    * `FAILED` when the read failed or timed out (the record stays unknown,
    * so a retry reads it again). An answer for an older open is dropped.
-   * `uid` is `null` for a walk-in, whose record `open` was handed.
+   * A record `open` was handed is never looked up: it is known.
    */
   private recordOf(
     generation: number,
@@ -1293,7 +1293,7 @@ export class ClientCardStore {
   }
 
   /**
-   * A walk-in's record by its id (`CUSTOMER_PORTS.loadCustomer`, S-WS-F) —
+   * The subject's record by its id (`CUSTOMER_PORTS.loadCustomer`, S-WS-F) —
    * its erasure tag and photo consent: the id itself is already known from
    * the subject. No record, a failed read, an answer for an older open or no
    * port bound — the tag stays unknown (`null`): the privacy block keeps the

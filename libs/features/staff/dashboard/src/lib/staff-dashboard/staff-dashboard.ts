@@ -496,6 +496,7 @@ export class StaffDashboard {
     avatars: inject(AVATAR_PORTS),
     profiles: inject(PROFILE_PORTS, { optional: true }),
     deployment: inject(AUTH_DEPLOYMENT_PORTS).authDeployment,
+    searchesClients: this.gates.clientele,
   });
 
   private readonly visitEditorRef = viewChild<StaffVisitEditor>('visitEditor');

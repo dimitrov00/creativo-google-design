@@ -49,12 +49,14 @@ export interface ClientCardSubject {
   /** The account (`DraftPersonKey.accountOf`); `null` for a guest. */
   readonly userId: UserId | null;
   /**
-   * The walk-in's client RECORD (`customers/{id}`) when the seat has no
-   * account — set only from a record the search found or a WALK_IN seat's
-   * `subjectCustomerId`, never parsed from a `guest-…` key (S-RU-15). The
-   * card reads their visits, statistics and photos by it. `null` for an
-   * account (the card resolves its record by uid) and for a typed guest,
-   * whose card reads nothing.
+   * The person's client RECORD (`customers/{id}`) — set only from a record
+   * the search found or a seat's `subjectCustomerId`, never parsed from a
+   * `guest-…` key (S-RU-15). The card reads the record by it, and their
+   * visits, statistics and photos: ONE document, which whoever works the
+   * book may read whether or not the owner leaves them the whole clientele
+   * (`CLIENT_SEARCH`). `null` for an account whose record is not known here
+   * (the card looks it up by uid, a query) and for a typed guest, whose
+   * card reads nothing.
    */
   readonly customerId: CustomerId | null;
   /** The seat's name, shown until `users/{uid}` answers (and for good, for a guest). */

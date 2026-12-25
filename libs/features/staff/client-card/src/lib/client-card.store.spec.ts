@@ -1151,6 +1151,23 @@ describe('ClientCardStore — the client record (D29, flip-3 F3-1 (a))', () => {
    * fails the loyalty slices, and a retry resolves the record again.
    */
 
+  it('reads an account’s record by the id its seat names — never a query over the clientele, which the owner may close', async () => {
+    const customers = customerPortsOf();
+    const { store } = rig({ customers });
+    open(
+      store,
+      subjectOf(GEORGI, { customerId: GEORGI_CUSTOMER_ID }),
+      georgiContext(),
+    );
+    // Known at once: nothing keyed by the record waits for the read.
+    expect(store.customerId()).toBe(GEORGI_CUSTOMER_ID);
+    await settle();
+    expect(customers.callsTo('loadCustomerForUser')).toEqual([]);
+    expect(customers.callsTo('loadCustomer')).toEqual([[GEORGI_CUSTOMER_ID]]);
+    expect(store.overview().failed).toEqual([]);
+    expect(store.wallet()?.loadState).toBe(LoadState.Ready);
+  });
+
   it('reads no loyalty for an account with no client record — and fails nothing', async () => {
     const customers = customerPortsOf([]);
     const loyalty = loyaltyPortsOf();

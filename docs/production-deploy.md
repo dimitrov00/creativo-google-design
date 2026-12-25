@@ -1533,6 +1533,15 @@ Source: `apps/functions/src/main.ts` (`setStaffPermissions`);
 `libs/ecs-core/src/pipelines/set-staff-permissions.pipeline.ts`;
 `docs/designs/staff-permissions.md` (P5, P6, stage A).
 
+The client list added the first cell the RULES read (`CLIENT_SEARCH`,
+stage C): listing `customers`, and the front desk's list of `users`, take
+`searchesClients()`, which reads `settings/staffPermissions` once per
+request of a barber or a receptionist. Nothing has to be seeded: without
+the document both levels keep the clientele. Deploy the functions before
+the owner is told about the row, because only they accept it in a save.
+Source: `firestore.rules` (`staffCell`, `searchesClients`);
+`docs/designs/staff-permissions.md` (P7).
+
 **Every callable must answer the public.** A browser calls a callable
 without a Google credential, so its Cloud Run service needs `allUsers` on
 `roles/run.invoker`; who may do what is still decided in the code (Firebase

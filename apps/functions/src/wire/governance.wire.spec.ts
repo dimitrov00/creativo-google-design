@@ -1,4 +1,4 @@
-import { ImpersonationScope } from '@core/components';
+import { ImpersonationScope, PermissionsCall } from '@core/components';
 import {
   BarberId,
   OperationId,
@@ -554,7 +554,15 @@ describe('decodeSetStaffPermissions (staff permissions P6)', () => {
     ['changes', { changes: 'HOURS' }],
     ['changes', { changes: { 0: CELL } }],
     // Longer than the grid has cells.
-    ['changes', { changes: Array.from({ length: 19 }, () => CELL) }],
+    [
+      'changes',
+      {
+        changes: Array.from(
+          { length: PermissionsCall.CHANGES_MAX + 1 },
+          () => CELL,
+        ),
+      },
+    ],
     ['staffCapability', { changes: [{ ...CELL, staffCapability: 'BOOKING' }] }],
     ['staffCapability', { changes: [{ ...CELL, staffCapability: undefined }] }],
     // A capability whose stage has not shipped is no capability (P13).

@@ -60,10 +60,9 @@ export function accountOption(user: User): VisitEditorClientOption {
  * minted person can spell — marked as having no profile. Picked, the
  * walk-in rides the save as a guest with this name, number and mail, and
  * the server finds the same record again by them (`CustomerId.forWalkIn`).
- * The walk-in's record id rides beside the key as its own field
- * (`customerId`, S-RU-15) — what opens their card keyed by the record
- * (S-WS-F); an account's record answers `null` (its card resolves the
- * record by the uid).
+ * The record's id rides beside the key as its own field (`customerId`,
+ * S-RU-15), an account's and a walk-in's alike — what their card reads the
+ * record by (S-WS-F).
  */
 export function recordOption(customer: Customer): VisitEditorClientOption {
   const facts = {
@@ -72,36 +71,36 @@ export function recordOption(customer: Customer): VisitEditorClientOption {
     phoneHref: customer.phone,
     meta: customer.email,
     email: customer.email,
+    customerId: customer.id,
   };
   return customer.userId === null
     ? {
         id: DraftPersonKey.guest(customer.id),
         ...facts,
         noAccount: true,
-        customerId: customer.id,
       }
     : {
         id: DraftPersonKey.account(customer.userId),
         ...facts,
-        customerId: null,
       };
 }
 
 /**
  * Every key's answers as one list of people: the accounts of every key
  * first, then the records — each person once, the first answer that named
- * them kept. A refused answer (the index unreachable, a chunk that did not
+ * them kept, wearing the record's id once a record answered for them. A refused answer (the index unreachable, a chunk that did not
  * load) adds nobody; the other index's answer still stands.
  */
 export function clientSearchOptions(
   answers: readonly ClientSearchAnswer[],
 ): readonly VisitEditorClientOption[] {
-  const seen = new Set<DraftPersonKey>();
-  const options: VisitEditorClientOption[] = [];
+  const people = new Map<DraftPersonKey, VisitEditorClientOption>();
   const add = (option: VisitEditorClientOption): void => {
-    if (seen.has(option.id)) return;
-    seen.add(option.id);
-    options.push(option);
+    const known = people.get(option.id);
+    if (known === undefined) people.set(option.id, option);
+    else if ((known.customerId ?? null) === null && option.customerId) {
+      people.set(option.id, { ...known, customerId: option.customerId });
+    }
   };
   for (const answer of answers) {
     if (answer === null || !answer.accounts.ok) continue;
@@ -111,5 +110,5 @@ export function clientSearchOptions(
     if (answer === null || !answer.records.ok) continue;
     for (const customer of answer.records.value) add(recordOption(customer));
   }
-  return options;
+  return [...people.values()];
 }

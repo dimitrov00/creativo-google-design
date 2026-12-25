@@ -10546,6 +10546,38 @@ describe('StaffDashboard', () => {
           );
         });
 
+        it('the sheet’s client search asks the two indexes only while the owner leaves the level the clientele', async () => {
+          await atTheBook([Role.Barber], 'ivan');
+          const component = fixture.componentInstance as unknown as {
+            searchClients: (query: string) => void;
+            visitClientSearching: () => boolean;
+            userSearch: {
+              searchUsers: (prefix: string, limit: number) => Promise<unknown>;
+            };
+          };
+          const asked: string[] = [];
+          component.userSearch.searchUsers = async (prefix) => {
+            asked.push(prefix);
+            return PortResult.ok([]);
+          };
+          const typed = async (query: string): Promise<void> => {
+            vi.useFakeTimers();
+            try {
+              component.searchClients(query);
+              await vi.advanceTimersByTimeAsync(250);
+            } finally {
+              vi.useRealTimers();
+            }
+          };
+          await typed('Мартин');
+          expect(asked).toEqual(['мартин']);
+
+          saved({ barberClientSearchScope: 'NONE' });
+          await typed('Георги');
+          expect(asked).toEqual(['мартин']);
+          expect(component.visitClientSearching()).toBe(false);
+        });
+
         it('a barber changes their own chair: the block opens, lifts and moves, and the ＋ offers both acts', async () => {
           await atTheBook([Role.Barber], 'ivan');
 

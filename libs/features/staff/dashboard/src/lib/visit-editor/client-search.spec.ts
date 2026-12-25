@@ -100,7 +100,7 @@ describe('recordOption', () => {
     });
   });
 
-  it("reads an account's record as that account — unmarked, no record id (its card resolves the record by the uid)", () => {
+  it("reads an account's record as that account — unmarked, the record id beside it", () => {
     const option = recordOption(MARTIN_RECORD);
     expect(option).toEqual({
       id: 'u-martin',
@@ -109,19 +109,27 @@ describe('recordOption', () => {
       phoneHref: '+359887654321',
       meta: null,
       email: null,
-      customerId: null,
+      customerId: MARTIN_RECORD.id,
     });
     expect('noAccount' in option).toBe(false);
   });
 
-  it('carries every walk-in record’s id through the merged search', () => {
+  it('carries every record’s id through the merged search — onto the account that answered first too', () => {
     const options = clientSearchOptions([
       { accounts: nobody, records: Result.ok([IVAN_WALK_IN, MARTIN_RECORD]) },
     ]);
     expect(options.map((option) => [option.id, option.customerId])).toEqual([
       ['guest-cus_walkin_ivan', IVAN_WALK_IN.id],
-      ['u-martin', null],
+      ['u-martin', MARTIN_RECORD.id],
     ]);
+    const [martin, ...others] = clientSearchOptions([
+      { accounts: Result.ok([MARTIN]), records: Result.ok([MARTIN_RECORD]) },
+    ]);
+    expect(others).toEqual([]);
+    expect(martin).toEqual({
+      ...accountOption(MARTIN),
+      customerId: MARTIN_RECORD.id,
+    });
   });
 });
 

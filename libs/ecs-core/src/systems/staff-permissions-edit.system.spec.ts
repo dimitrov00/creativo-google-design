@@ -5,6 +5,7 @@ import {
   type PermissionChange,
   PermissionsCall,
   Role,
+  type StaffLevel,
   StaffPermissions,
 } from '@core/components';
 import { AccessScope, StaffCapability, UserId } from '@core/primitives';
@@ -230,7 +231,7 @@ describe('StaffPermissionsEditSystem.plan — what a save comes to', () => {
         ]),
       ),
     ).toEqual(INVALID_CHANGES);
-    expect(PermissionsCall.CHANGES_MAX).toBe(18);
+    expect(PermissionsCall.CHANGES_MAX).toBe(21);
     expect(
       unwrapErr(
         StaffPermissionsEditSystem.plan(
@@ -243,10 +244,28 @@ describe('StaffPermissionsEditSystem.plan — what a save comes to', () => {
     ).toEqual(INVALID_CHANGES);
   });
 
+  it('refuses the clientele for a level that does not work the book', () => {
+    expect(
+      unwrapErr(
+        StaffPermissionsEditSystem.plan(UNSET, [
+          change(Role.ContentManager, StaffCapability.ClientSearch, All),
+        ]),
+      ),
+    ).toEqual({
+      errorCode: 'GOVERNANCE_PERMISSIONS_NOT_OFFERED',
+      staffCapability: StaffCapability.ClientSearch,
+      role: Role.ContentManager,
+      accessScope: All,
+    });
+  });
+
   it('takes the whole grid in one save', () => {
+    /** The widest scope the cell offers. */
+    const widest = (level: StaffLevel, capability: StaffCapability) =>
+      StaffPermissions.offers(level, capability, All) ? All : None;
     const everything = StaffPermissions.LEVELS.flatMap((level) =>
       StaffPermissions.CAPABILITIES.map((capability) =>
-        change(level, capability, All),
+        change(level, capability, widest(level, capability)),
       ),
     );
     const edit = unwrapOk(StaffPermissionsEditSystem.plan(UNSET, everything));
@@ -254,11 +273,11 @@ describe('StaffPermissionsEditSystem.plan — what a save comes to', () => {
       for (const capability of StaffPermissions.CAPABILITIES) {
         expect(
           StaffPermissions.scopeOf(edit.permissions, level, capability),
-        ).toBe(All);
+        ).toBe(widest(level, capability));
       }
     }
-    // Only the cells that were not already everyone changed.
-    expect(edit.changes).toHaveLength(18 - 3);
+    // Only the cells that were not already at their widest changed.
+    expect(edit.changes).toHaveLength(21 - 6);
   });
 
   it('is pure: same input → same output, inputs untouched', () => {

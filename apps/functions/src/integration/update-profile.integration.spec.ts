@@ -6,7 +6,7 @@ import {
   getFirestore,
 } from 'firebase-admin/firestore';
 import { AuditAction, Email } from '@core/components';
-import { UserId } from '@core/primitives';
+import { CustomerId, UserId } from '@core/primitives';
 import { AccountsErrorCode } from '@core/errors';
 import { Collections } from '@core/entities';
 import { type UpdateProfileCommand, updateProfile } from '@core/pipelines';
@@ -134,7 +134,10 @@ describe('updateProfile (emulator)', () => {
 
   it('the client record takes the new name in the same transaction (owner ruling 2026-12-25) — a second call rewrites neither', async () => {
     const maria = registeredUserFixture({ email: MAIL });
-    const record = customerFixture({ email: MAIL });
+    const record = customerFixture({
+      id: CustomerId.forUser(UID, sha256Hex),
+      email: MAIL,
+    });
     await db.doc(`${Collections.Users}/${UID}`).set(bodyOf(maria));
     const recordRef = db.doc(`${Collections.Customers}/${record.id}`);
     await recordRef.set(bodyOf(record));

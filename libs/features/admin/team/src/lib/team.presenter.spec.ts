@@ -392,7 +392,7 @@ describe('levelPageVm — a level’s page', () => {
       words,
     });
 
-  it('groups the six capabilities as the catalogue does, each with its label', () => {
+  it('groups the capabilities as the catalogue does, each with its label', () => {
     const vm = barberPage();
     expect(vm.name).toBe('Бръснар');
     expect(vm.applies).toBe('Важи за 4 души');
@@ -403,6 +403,7 @@ describe('levelPageVm — a level’s page', () => {
       ]),
     ).toEqual([
       ['График', ['Блокира време', 'Променя работното време']],
+      ['Клиенти', ['Вижда всички клиенти']],
       ['Анализи', ['Вижда анализи']],
       [
         'Екип',
@@ -412,6 +413,20 @@ describe('levelPageVm — a level’s page', () => {
           'Управлява екипа',
         ],
       ],
+    ]);
+  });
+
+  it('«Съдържание» has no «Клиенти»: the clientele takes working the book, so there is nothing to choose', () => {
+    const vm = levelPageVm({
+      level: Role.ContentManager,
+      next: StaffPermissions.UNSET,
+      holderCount: 1,
+      words: BG,
+    });
+    expect(vm.groups.map((group) => group.title)).toEqual([
+      'График',
+      'Анализи',
+      'Екип',
     ]);
   });
 
@@ -453,6 +468,7 @@ describe('levelPageVm — a level’s page', () => {
     const deskRows = desk.groups.flatMap((group) => group.rows);
     expect(deskRows.every((row) => row.isSwitch)).toBe(true);
     expect(deskRows.map((row) => row.on)).toEqual([
+      true,
       true,
       true,
       false,
@@ -518,6 +534,7 @@ describe('levelPageVm — a level’s page', () => {
     expect(vm.applies).toBe('Applies to 4 people');
     expect(vm.groups.map((group) => group.title)).toEqual([
       'Schedule',
+      'Clients',
       'Analytics',
       'Team',
     ]);

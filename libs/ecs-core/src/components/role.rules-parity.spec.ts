@@ -1,7 +1,9 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { AccessScope, StaffCapability } from '@core/primitives';
 import {
+  cellGrants,
   functionBody,
   helperRoles,
   listRoles,
@@ -10,6 +12,7 @@ import {
   rulesCode,
 } from '@core/testing';
 import { Roles } from './roles.data';
+import { StaffPermissions } from './staff-permissions.data';
 
 /**
  * The role groupings of `roles.data.ts` (`Roles`) and the helpers in `firestore.rules` are
@@ -114,6 +117,40 @@ describe('role.data.ts and firestore.rules agree', () => {
     // the admin is kept out (owner ruling 2026-11-24, OR-24).
     expect(ownStatements(RULES, '/restricted/{docId}')).toMatch(
       /allow read: if readsSpend\(\) && notReadAs\(\);/,
+    );
+  });
+
+  it('searchesClients() is CLIENT_SEARCH: the admin pair, and each level that works the book by its cell and the code’s default (R3)', () => {
+    const grants = cellGrants(RULES, 'searchesClients');
+    // The admin and the vendor's support ask no cell (P4).
+    expect(
+      sorted(grants.filter((g) => g.field === null).flatMap((g) => g.roles)),
+    ).toEqual(sorted(Roles.ADMIN));
+    // One term per level the cell can open for, in the code's own words.
+    const levels = StaffPermissions.LEVELS.filter((level) =>
+      StaffPermissions.offers(
+        level,
+        StaffCapability.ClientSearch,
+        AccessScope.All,
+      ),
+    );
+    expect(grants.filter((g) => g.field !== null)).toEqual(
+      levels.map((level) => ({
+        roles: [level],
+        field: StaffPermissions.fieldOf(level, StaffCapability.ClientSearch),
+        standard: StaffPermissions.standardOf(
+          level,
+          StaffCapability.ClientSearch,
+        ),
+        granting: AccessScope.All,
+      })),
+    );
+    // Both collections list by it, and by nothing wider.
+    expect(ownStatements(RULES, '/customers/{customerId}')).toMatch(
+      /allow list: if \(isSignedIn\(\) && resource\.data\.userId == request\.auth\.uid\)\s*\|\| searchesClients\(\);/,
+    );
+    expect(ownStatements(RULES, '/users/{uid}')).toMatch(
+      /allow list: if isOwner\(uid\)\s*\|\| \(hasAnyRole\(\[[^\]]*\]\) && searchesClients\(\)\);/,
     );
   });
 
