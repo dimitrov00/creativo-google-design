@@ -51,9 +51,10 @@ export interface ClientCardSubject {
   /**
    * The walk-in's client RECORD (`customers/{id}`) when the seat has no
    * account — set only from a record the search found or a WALK_IN seat's
-   * `subjectCustomerId`, never parsed from a `guest-…` key (S-RU-15);
-   * `null` for an account (the card resolves its record by uid) and for a
-   * typed guest, whose card reads nothing.
+   * `subjectCustomerId`, never parsed from a `guest-…` key (S-RU-15). The
+   * card reads their visits, statistics and photos by it. `null` for an
+   * account (the card resolves its record by uid) and for a typed guest,
+   * whose card reads nothing.
    */
   readonly customerId: CustomerId | null;
   /** The seat's name, shown until `users/{uid}` answers (and for good, for a guest). */
@@ -62,6 +63,19 @@ export interface ClientCardSubject {
   readonly phoneHref: string | null;
   readonly email: Email | null;
   readonly avatarSrc: string | null;
+}
+
+/**
+ * The person has something to read: an account (its client record is found
+ * by the uid) or a walk-in's own record. A typed guest has neither, and the
+ * card reads nothing for them.
+ */
+export function hasRecordKey(
+  subject: ClientCardSubject | null,
+): subject is ClientCardSubject {
+  return (
+    subject !== null && (subject.userId !== null || subject.customerId !== null)
+  );
 }
 
 /** One held reward, already worded by the editor's own discount formatter (no second formatter). */

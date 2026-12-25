@@ -847,8 +847,8 @@ tools/ops/log-metrics.sh --project "$PROJECT_ID" --apply
       person (no sign-in account) has a card of their own since security
       hardening S-WS-F (S-DEP-8): the visit editor's client search (a record
       result) or the person's walk-in seat opens the record's card, which
-      shows the head and this block, the export and the erasure keyed by the
-      record id. A person past
+      shows the head, their visits and photos, and this block, the export and
+      the erasure keyed by the record id. A person past
       the caps is refused, never served partly: the export at 20,000
       documents or 4 MiB (`PRIVACY_EXPORT_TOO_LARGE`), the erasure at 5,000
       documents in any one list (`PRIVACY_ERASURE_TOO_LARGE`). The bulk
@@ -1033,10 +1033,11 @@ Source: `config/app-check.json`; `apps/functions/src/lib/app-check.ts`
       different zone, edit the constant before deploying functions.
       Source: `apps/functions/src/lib/cron-zone.ts:11`;
       `apps/functions/src/main.ts:877-887`, `:996-998` (the `onSchedule` jobs).
-- [ ] **Review the production feature-flag map.** All 14 flags in
-      `config/feature-flags.json` → `production` are `false` today, so loyalty,
-      the client profile, pause, support, merge, privacy, referrals and
-      discount grants ship dark. `client.privacy` gates the admin's GDPR
+- [ ] **Review the production feature-flag map.** Of the 14 flags in
+      `config/feature-flags.json` → `production` only `client.profile` is
+      `true` (staff open a client's card from a visit: their visits, photos
+      and contact actions), so loyalty, pause, support, merge, privacy,
+      referrals and discount grants ship dark. `client.privacy` gates the admin's GDPR
       export and erasure (`exportClientData`, `previewClientErasure`,
       `eraseClient` and the card's «Лични данни» block with its erase rows);
       it is on in `development` only, for the emulators and the e2e journeys. The

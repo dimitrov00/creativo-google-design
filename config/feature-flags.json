@@ -16,7 +16,7 @@
     "analytics.storedDays": true
   },
   "staging": {
-    "client.profile": false,
+    "client.profile": true,
     "client.pause": false,
     "loyalty.points": false,
     "loyalty.streaks": false,
@@ -32,7 +32,7 @@
     "analytics.storedDays": true
   },
   "production": {
-    "client.profile": false,
+    "client.profile": true,
     "client.pause": false,
     "loyalty.points": false,
     "loyalty.streaks": false,

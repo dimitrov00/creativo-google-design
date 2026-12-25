@@ -3,6 +3,7 @@ import {
   type ClientCardContext,
   ClientCardRegion,
   type ClientCardSubject,
+  hasRecordKey,
 } from '../client-card.contracts';
 import { lastWorkedVisit } from '../client-card.presenter';
 import type { ClientCardWords } from '../client-card.words';
@@ -108,7 +109,7 @@ export interface ClientCardHistoryDeps {
   ) => Promise<Result<T, unknown>>;
   readonly withRecord: (
     generation: number,
-    uid: UserId,
+    uid: UserId | null,
     run: (record: CustomerId) => Promise<void>,
     none?: () => void,
     failed?: () => void,
@@ -125,10 +126,11 @@ export interface ClientCardHistory {
   readonly loadedVisits: Signal<readonly Appointment[]>;
   readonly historyComplete: Signal<boolean>;
   readonly reset: (enabled: boolean) => void;
-  readonly loadInitial: (generation: number, uid: UserId) => void;
+  /** `uid` is `null` for a walk-in, whose record the store already holds. */
+  readonly loadInitial: (generation: number, uid: UserId | null) => void;
   readonly retry: (
     generation: number,
-    uid: UserId,
+    uid: UserId | null,
     region: ClientCardRegion,
   ) => void;
   readonly loadMore: () => void;
@@ -149,8 +151,8 @@ export function createClientCardHistory(
    * What the staff rows are worded with — the built `historyRows` (by
    * year) and revision 3's `visitsRows` (by month) take the same input,
    * and the medal detail words its counted visits with it. `null` until
-   * the card is open on an account, worded, and its history is read (in
-   * any state: a loading history is an empty page of rows).
+   * the card is open on a person with a record, worded, and their history
+   * is read (in any state: a loading history is an empty page of rows).
    */
   const visitRowsInput: Signal<HistoryRowsInput | null> = computed(() => {
     const subject = deps.subject();
@@ -158,7 +160,7 @@ export function createClientCardHistory(
     const history = _history();
     const words = deps.words();
     if (
-      subject?.userId == null ||
+      !hasRecordKey(subject) ||
       context === null ||
       history === null ||
       words === null
@@ -199,7 +201,7 @@ export function createClientCardHistory(
     if (
       context === null ||
       history?.loadState !== LoadState.Ready ||
-      subject?.userId == null ||
+      !hasRecordKey(subject) ||
       words === null ||
       deps.shopNow() === null
     ) {
@@ -281,7 +283,7 @@ export function createClientCardHistory(
     const history = _history();
     const filter = _filter();
     const rows = visitRowsInput();
-    if (words === null || deps.subject()?.userId == null) {
+    if (words === null || !hasRecordKey(deps.subject())) {
       return visitsPageBlank(LoadState.Loading, filter);
     }
     if (history === null || rows === null) {
