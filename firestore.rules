@@ -516,8 +516,9 @@ service cloud.firestore {
     // Records are written only by the booking, edit and registration
     // callables and the admin erasure, with the Admin SDK (which bypasses
     // these rules): the booking transaction (`FIRST_BOOKING`),
-    // `completeRegistration` (`REGISTRATION`), the book and edit
-    // pipelines' walk-in creates (`STAFF_WALK_IN`, OR-26), and
+    // `completeRegistration` (`REGISTRATION`; it and `updateProfile` keep an
+    // account's record in step with the account, owner ruling 2026-12-25),
+    // the book and edit pipelines' walk-in creates (`STAFF_WALK_IN`, OR-26), and
     // `eraseClient` (audit-hardening Phase 3), which pseudonymises a record
     // and stamps its `erasureStatus`. The desk's `create`/`update` grant that
     // stood here checked no field and had no web writer

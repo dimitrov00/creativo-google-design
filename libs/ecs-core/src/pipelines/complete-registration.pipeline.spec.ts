@@ -33,7 +33,7 @@ import {
   PipelineErrorCode,
   RepositoryErrorCode,
 } from '@core/errors';
-import { Collections, type Customer, type User } from '@core/entities';
+import { Collections, type Customer, Profile, type User } from '@core/entities';
 import type { AuthAdminPorts, CommitPlan, UserLookupPorts } from '@core/ports';
 import {
   AuditSystem,
@@ -151,6 +151,21 @@ function registeredAda(
     birthDate: overrides.birthDate ?? null,
     roles: [Role.Client],
   });
+}
+
+/** What an account's record says of its person: name, contact, search keys. */
+function recordContactOf(user: User) {
+  return {
+    displayName: Profile.fullName(user),
+    phone: user.phone,
+    email: user.email,
+    ...SearchFieldsSystem.searchFields(
+      user.firstName,
+      user.lastName,
+      user.phone,
+      user.email,
+    ),
+  };
 }
 
 const minted = (world: IdentityWorld) =>
@@ -551,7 +566,7 @@ describe('completeRegistration', () => {
       ).toEqual([CUSTOMER_PATH.join('/')]);
     });
 
-    it('leaves a FIRST_BOOKING record alone — no writer rewrites somebody’s record', async () => {
+    it('names a record a booking opened before the registration — the registered name replaces the shop’s copy (owner ruling 2026-12-25)', async () => {
       const world = memoryIdentityWorld({ users: [phoneStub()] });
       const firstBooking = {
         userId: UID,
@@ -567,23 +582,24 @@ describe('completeRegistration', () => {
       world.store.set(CUSTOMER_PATH.join('/'), firstBooking);
       const { tx, run } = rig({ world });
       await run(byPhone(ADA));
-      // The users `Set` and the first completion's row — no customers write.
       expect(tx.plans[0]?.map((op) => op.path[0])).toEqual([
         Collections.Users,
+        Collections.Customers,
         Collections.AuditLog,
       ]);
-      expect(stored(world, CUSTOMER_PATH)).toEqual(firstBooking);
+      // Its name, contact and search keys — when it was opened, and how, stay.
+      expect(stored(world, CUSTOMER_PATH)).toEqual({
+        ...firstBooking,
+        ...recordContactOf(registeredAda()),
+        writeOperationId: null,
+      });
     });
 
     it('re-runs ONCE when the record Create meets ALREADY_EXISTS, and settles with the user Set alone', async () => {
       const world = memoryIdentityWorld({ users: [phoneStub()] });
       const winner = {
         userId: UID,
-        displayName: 'Ada Lovelace',
-        phone: PHONE,
-        email: null,
-        searchName: null,
-        searchPrefixes: [],
+        ...recordContactOf(registeredAda()),
         createdAtUtcMs: FIXTURE_NOW_UTC_MS,
         customerOrigin: CustomerOrigin.FirstBooking,
         erasureStatus: ErasureStatus.None,

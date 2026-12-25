@@ -13,6 +13,8 @@ import { AccountsErrorCode } from '@core/errors';
 import { Collections, type User } from '@core/entities';
 import { AuditSystem, SearchFieldsSystem } from '@core/systems';
 import {
+  customerFixture,
+  customerOf,
   FIXTURE_NOW_UTC_MS,
   fixtureHash,
   type IdentityWorld,
@@ -39,6 +41,7 @@ import {
 
 const UID = UserId.of('u-client');
 const PATH = [Collections.Users, UID];
+const RECORD_PATH = [Collections.Customers, customerOf(UID)];
 
 const KEEP: ProfileEdits = { firstName: null, lastName: null, birthDate: null };
 
@@ -153,10 +156,74 @@ describe('updateProfile', () => {
     ).toBe(OPERATION);
   });
 
-  it('reads only the caller’s own account inside the transaction', async () => {
+  it('reads only the caller’s own account and client record inside the transaction', async () => {
     const { tx, run } = rig([registeredUserFixture()]);
     await run(edit({ lastName: 'Ivanova' }));
-    expect(tx.transactions[0]?.reads).toEqual([PATH]);
+    expect(tx.transactions[0]?.reads).toEqual([PATH, RECORD_PATH]);
+  });
+
+  it('the client record takes the new name in the SAME plan (owner ruling 2026-12-25) — found by it, stamped with the call', async () => {
+    const OPERATION = OperationId.of('profile-op-0123456789');
+    const maria = registeredUserFixture();
+    const { id: recordId, ...record } = customerFixture();
+    const { world, tx, run } = rig([maria]);
+    world.store.set(`${Collections.Customers}/${recordId}`, record);
+    await run({ ...edit({ lastName: 'Ivanova' }), operationId: OPERATION });
+    expect(tx.plans).toHaveLength(1);
+    const { searchName, searchPrefixes } = SearchFieldsSystem.searchFields(
+      'Maria',
+      'Ivanova',
+      maria.phone,
+      maria.email,
+    );
+    expect(tx.plans[0]?.at(-1)).toEqual(
+      WriteOp.update(RECORD_PATH, {
+        displayName: 'Maria Ivanova',
+        phone: maria.phone,
+        email: maria.email,
+        searchName,
+        searchPrefixes,
+        writeOperationId: OPERATION,
+      }),
+    );
+    // The rest of the record — its link, its origin, its consent — stays.
+    expect(world.store.get(RECORD_PATH.join('/'))).toEqual({
+      ...record,
+      displayName: 'Maria Ivanova',
+      searchName,
+      searchPrefixes,
+      writeOperationId: OPERATION,
+    });
+  });
+
+  it('puts a drifted record right even when the edit changes nothing — the profile itself answers unchanged', async () => {
+    const { id: recordId, ...record } = customerFixture({
+      displayName: 'Mimi',
+    });
+    const { world, tx, run } = rig([registeredUserFixture()]);
+    world.store.set(`${Collections.Customers}/${recordId}`, record);
+    expect(await run(edit({ firstName: 'Maria' }))).toEqual({
+      ok: true,
+      value: { changed: false },
+    });
+    expect(tx.plans[0]).toHaveLength(1);
+    expect(world.store.get(RECORD_PATH.join('/'))).toMatchObject({
+      displayName: 'Maria Petrova',
+    });
+    // In step now: the same call again plans nothing at all.
+    await run(edit({ firstName: 'Maria' }));
+    expect(tx.plans[1]).toEqual([]);
+  });
+
+  it('a refused edit leaves the record as it was', async () => {
+    const { id: recordId, ...record } = customerFixture({
+      displayName: 'Mimi',
+    });
+    const { world, tx, run } = rig([registeredUserFixture()]);
+    world.store.set(`${Collections.Customers}/${recordId}`, record);
+    await run(edit({ firstName: 'M' }));
+    expect(tx.plans).toEqual([]);
+    expect(world.store.get(RECORD_PATH.join('/'))).toEqual(record);
   });
 
   it('is value-idempotent: an identical second call writes nothing and answers unchanged', async () => {

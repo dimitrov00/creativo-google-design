@@ -36,7 +36,9 @@ import { SearchFieldsSystem } from './search-fields.system';
  * registration (`REGISTRATION`, identity flip (2), F2-7b) — plans it the
  * same way. The pipelines resolve the ids (`CustomerId.forUser(uid, hash)`),
  * read the records inside their transaction and hand this system what they
- * read; it plans, it never reads.
+ * read; it plans, it never reads. And the update that keeps that record in
+ * step with its account ({@link CustomerRecordSystem.accountSync}): the
+ * client's own words replace the shop's copy (owner ruling 2026-12-25).
  *
  * And the record a WALK-IN gets (OR-26): a guest the shop seats with a
  * phone or an e-mail is a person the desk will look for again, so the
@@ -87,6 +89,13 @@ function walkInOf(
   };
 }
 
+/** Equal word by word, in order. */
+function sameWords(a: readonly string[], b: readonly string[]): boolean {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+  return true;
+}
+
 /** No contact for an account (its `users` document is gone): a nameless record, never a guess. */
 const NO_CONTACT: AccountContact = {
   firstName: null,
@@ -121,7 +130,8 @@ export const CustomerRecordSystem = {
   /**
    * The `Create`s of the records the transaction found ABSENT — one per
    * account, at its deterministic path `customers/{customerId}`; a record
-   * it read is left alone (no writer ever rewrites somebody's record), and
+   * it read is left alone (an account's own later edit reaches it through
+   * {@link accountSync}, never through a booking), and
    * one never read (`undefined` in `stored`) is not absent: nothing is
    * planned for it. Each body is the account's contact as given — the full
    * name as `displayName`, the phone and e-mail, the search keys
@@ -166,6 +176,59 @@ export const CustomerRecordSystem = {
       writes.push(WriteOp.create([Collections.Customers, customerId], body));
     }
     return writes;
+  },
+
+  /**
+   * What keeps an account's record in step with the account (owner ruling
+   * 2026-12-25): the client's own registration and profile edit replace the
+   * name and the contact the shop has on record. `account` is the account as
+   * the SAME transaction leaves it, `stored` the record it read. One root-key
+   * `Update` — the name, the phone, the e-mail, the two search keys derived
+   * from them, and the writing call's `writeOperationId` (WS-4.3) — or
+   * nothing: when the record already says all five, when there is no record
+   * (a create is {@link createsFor}'s), when it is not this account's, and
+   * when it is erased or being erased (P3-L-18 — a pseudonymised record
+   * never takes a name back). A walk-in's record has no account, so nothing
+   * but an erasure ever rewrites one.
+   */
+  accountSync(
+    stored: Customer | null,
+    account: AccountContact & { readonly id: UserId },
+    writeOperationId: OperationId | null,
+  ): readonly WriteOp[] {
+    if (
+      stored === null ||
+      stored.userId !== account.id ||
+      ErasureLifecycle.isUnderErasure(stored)
+    ) {
+      return [];
+    }
+    const displayName = Profile.fullName(account);
+    const { searchName, searchPrefixes } = SearchFieldsSystem.searchFields(
+      account.firstName,
+      account.lastName,
+      account.phone,
+      account.email,
+    );
+    if (
+      stored.displayName === displayName &&
+      stored.phone === account.phone &&
+      stored.email === account.email &&
+      stored.searchName === searchName &&
+      sameWords(stored.searchPrefixes, searchPrefixes)
+    ) {
+      return [];
+    }
+    return [
+      WriteOp.update([Collections.Customers, stored.id], {
+        displayName,
+        phone: account.phone,
+        email: account.email,
+        searchName,
+        searchPrefixes,
+        writeOperationId,
+      }),
+    ];
   },
 
   /**
