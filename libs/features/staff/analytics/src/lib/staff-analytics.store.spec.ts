@@ -1,6 +1,20 @@
-import { type WritableSignal, computed, signal } from '@angular/core';
+import {
+  Component,
+  type Type,
+  type WritableSignal,
+  computed,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { Router, provideRouter } from '@angular/router';
+import {
+  Router,
+  RouterOutlet,
+  type Routes,
+  provideRouter,
+  withComponentInputBinding,
+} from '@angular/router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   type AnalyticsCall,
@@ -53,6 +67,7 @@ import {
   AnalyticsGoalSave,
   AnalyticsLoad,
 } from './analytics.vm';
+import { bindAnalyticsRouteInputs } from './staff-analytics-page/route-inputs';
 import { StaffAnalyticsStore } from './staff-analytics.store';
 
 const BARBER_UID = UserId.of('dev-staff-ivan');
@@ -123,15 +138,18 @@ async function settle(): Promise<void> {
   TestBed.tick();
 }
 
-function build(options: {
+type WorldOptions = {
   readonly principal: Principal;
   readonly linkedBarberId?: BarberId | null;
   readonly cache?: ReturnType<typeof memoryAnalyticsCachePorts>;
-  /** What the URL says on arrival — silent by default, as the page's binder speaks for every parameter. */
-  readonly route?: RouteText;
   /** The clock the store reads; pinned at `FIXTURE_NOW_UTC_MS` by default. */
   readonly nowUtcMs?: () => UtcEpochMs;
-}) {
+  /** The router's table — none by default: the store alone, at `/`. */
+  readonly routes?: Routes;
+};
+
+/** The store's ports and services, in memory. */
+function configure(options: WorldOptions) {
   const principal = signal<Principal>(options.principal);
   const linked: WritableSignal<BarberId | null> = signal(
     options.linkedBarberId ?? null,
@@ -140,7 +158,7 @@ function build(options: {
   const cache = options.cache ?? memoryAnalyticsCachePorts();
   TestBed.configureTestingModule({
     providers: [
-      provideRouter([]),
+      provideRouter(options.routes ?? [], withComponentInputBinding()),
       StaffAnalyticsStore,
       { provide: ANALYTICS_CALL_PORTS, useValue: calls.ports },
       { provide: ANALYTICS_CACHE_PORTS, useValue: cache },
@@ -198,6 +216,16 @@ function build(options: {
       },
     ],
   });
+  return { calls, cache, linked };
+}
+
+function build(
+  options: WorldOptions & {
+    /** What the URL says on arrival — silent by default, as the page's binder speaks for every parameter. */
+    readonly route?: RouteText;
+  },
+) {
+  const { calls, cache, linked } = configure(options);
   const store = TestBed.inject(StaffAnalyticsStore);
   TestBed.tick();
   // The page's binder, in its first activation: every parameter spoken once.
@@ -871,5 +899,118 @@ describe('StaffAnalyticsStore — the URL (staff-analytics-v2, State and URL)', 
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+/** The page reduced to its wiring: its own store, fed by the real route binder. */
+@Component({ template: '', providers: [StaffAnalyticsStore] })
+class AnalyticsPageStub {
+  readonly store = inject(StaffAnalyticsStore);
+  readonly span = input<string | undefined>();
+  readonly from = input<string | undefined>();
+  readonly to = input<string | undefined>();
+  readonly barber = input<string | undefined>();
+  readonly location = input<string | undefined>();
+
+  constructor() {
+    bindAnalyticsRouteInputs(this, this.store);
+  }
+}
+
+@Component({ template: '' })
+class ProfileStub {}
+
+@Component({ imports: [RouterOutlet], template: '<router-outlet />' })
+class AppStub {}
+
+/** A promise the spec settles by hand. */
+function held<T>() {
+  let resolve!: (value: T) => void;
+  let reject!: (reason: Error) => void;
+  const promise = new Promise<T>((yes, no) => {
+    resolve = yes;
+    reject = no;
+  });
+  return { promise, resolve, reject };
+}
+
+describe('StaffAnalyticsStore — a tap that leaves outranks the URL write', () => {
+  /** The app on `/staff/analytics`, its first write queued, and the Profile tab's chunk held until the spec answers it. */
+  async function openPage() {
+    const chunk = held<Type<unknown>>();
+    configure({
+      principal: barber(),
+      linkedBarberId: IVAN,
+      routes: [
+        { path: 'staff/analytics', component: AnalyticsPageStub },
+        { path: 'account/profile', loadComponent: () => chunk.promise },
+      ],
+    });
+    const router = TestBed.inject(Router);
+    const app = TestBed.createComponent(AppStub);
+    await router.navigateByUrl('/staff/analytics');
+    TestBed.tick();
+    const { store } = app.debugElement.query(
+      (node) => node.componentInstance instanceof AnalyticsPageStub,
+    ).componentInstance as AnalyticsPageStub;
+    // The first write-back is recorded and queued, not yet in the URL.
+    expect(store.published().span).toBe(AnalyticsSpan.Month);
+    expect(router.url).toBe('/staff/analytics');
+    /** The Profile tab, tapped: whether the person arrives. */
+    const tapProfile = () =>
+      router.navigateByUrl('/account/profile').catch(() => false);
+    return { router, chunk, store, tapProfile };
+  }
+
+  it('a tab tapped right after the page opens is reached, though its chunk is still loading when the write is due', async () => {
+    const { router, chunk, tapProfile } = await openPage();
+    const tap = tapProfile();
+    await settle();
+    chunk.resolve(ProfileStub);
+    expect(await tap).toBe(true);
+    await settle();
+    expect(router.url).toBe('/account/profile');
+  });
+
+  it('the write held back for a tap is made once the tap fails and the person stays', async () => {
+    const { router, chunk, tapProfile } = await openPage();
+    const tap = tapProfile();
+    await settle();
+    expect(router.url).toBe('/staff/analytics');
+    chunk.reject(new Error('offline'));
+    expect(await tap).toBe(false);
+    await settle();
+    expect(router.url).toBe('/staff/analytics?span=MONTH&from=2026-09-01');
+  });
+
+  it('a pick made while the tap is under way joins the held write: one navigation, the last record', async () => {
+    const { router, chunk, store, tapProfile } = await openPage();
+    const navigate = vi.spyOn(router, 'navigate');
+    const tap = tapProfile();
+    await settle();
+    store.step('previous');
+    await settle();
+    expect(navigate).not.toHaveBeenCalled();
+    chunk.reject(new Error('offline'));
+    await tap;
+    await settle();
+    expect(navigate).toHaveBeenCalledTimes(1);
+    expect(router.url).toBe('/staff/analytics?span=MONTH&from=2026-08-01');
+  });
+
+  it('a pick held back for a tap gives way to the page asked for anew: the URL states what is on screen', async () => {
+    const { router, chunk, store, tapProfile } = await openPage();
+    await settle();
+    const tap = tapProfile();
+    await settle();
+    store.step('previous');
+    await settle();
+    // The person changes their mind: «Анализи» again, before Profile arrives.
+    await router.navigateByUrl('/staff/analytics');
+    chunk.resolve(ProfileStub);
+    expect(await tap).toBe(false);
+    await settle();
+    expect(store.period()?.fromLocalDate).toBe('2026-09-01');
+    expect(router.url).toBe('/staff/analytics?span=MONTH&from=2026-09-01');
   });
 });

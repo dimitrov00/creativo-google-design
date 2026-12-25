@@ -1,5 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { Router, provideRouter } from '@angular/router';
+import {
+  Router,
+  type Routes,
+  provideRouter,
+  withComponentInputBinding,
+} from '@angular/router';
 import { of } from 'rxjs';
 import {
   APPOINTMENT_NOTE_PORTS,
@@ -117,6 +122,8 @@ export async function buildStaffDayStore(
     readonly busyDays?: readonly BarberBusyDay[];
     readonly storedView?: string;
     readonly url?: string;
+    /** The router's table — none by default: the store alone, at `/`. */
+    readonly routes?: Routes;
     readonly notes?: AppointmentNotePorts;
     /** The chairs' days as the read port answers them — every chair empty and clean by default. */
     readonly barberDay?: ObserveBarberDay;
@@ -150,7 +157,7 @@ export async function buildStaffDayStore(
   TestBed.configureTestingModule({
     providers: [
       StaffDayStore,
-      provideRouter([]),
+      provideRouter(options.routes ?? [], withComponentInputBinding()),
       {
         provide: CLOCK_PORTS,
         useValue:

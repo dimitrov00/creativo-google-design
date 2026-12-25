@@ -7,7 +7,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Router } from '@angular/router';
 import {
   type AnalyticsCall,
   AnalyticsGoal,
@@ -50,7 +50,10 @@ import {
   ShopZoneService,
 } from '@creativo/infrastructure/port-tokens';
 import { StaffAccessService } from '@creativo/features/client/account-state';
-import { SessionIdentityService } from '@creativo/features/shared/shell';
+import {
+  SessionIdentityService,
+  injectPageQueryWrite,
+} from '@creativo/features/shared/shell';
 import {
   CatalogContentService,
   TeamCatalogService,
@@ -191,7 +194,6 @@ export class StaffAnalyticsStore {
   private readonly access = inject(StaffAccessService);
   private readonly clock = inject(CLOCK_PORTS);
   private readonly router = inject(Router);
-  private readonly route = inject(ActivatedRoute);
   private readonly catalog = inject(CatalogContentService);
   private readonly team = inject(TeamCatalogService);
 
@@ -491,8 +493,19 @@ export class StaffAnalyticsStore {
   /** Bumped by every send: an answer to an older one is dropped. */
   private ticket = 0;
   private destroyed = false;
-  /** The pending address-bar write, if one is scheduled. */
-  private urlWrite: ReturnType<typeof setTimeout> | null = null;
+  /** The published record's write to the address bar. */
+  private readonly urlWrite = injectPageQueryWrite({
+    query: () => {
+      const stated = this._published();
+      return {
+        span: stated.span ?? null,
+        from: stated.from ?? null,
+        to: stated.to ?? null,
+        barber: paramOf(stated.barber),
+        location: paramOf(stated.location),
+      };
+    },
+  });
   /** The first request has been stated in the URL (the one write-back that is not a pick). */
   private stated = false;
 
@@ -504,9 +517,6 @@ export class StaffAnalyticsStore {
     }, NOW_TICK_MS);
     inject(DestroyRef).onDestroy(() => {
       clearInterval(tick);
-      // A URL write scheduled by a store that is leaving would navigate a
-      // page that is no longer showing.
-      if (this.urlWrite !== null) clearTimeout(this.urlWrite);
       this.destroyed = true;
     });
     effect(() => {
@@ -837,6 +847,7 @@ export class StaffAnalyticsStore {
   applyRouteSpan(raw: string | null): void {
     const span = Tag.has(AnalyticsSpan, raw) ? raw : null;
     this.routed.update((request) => ({ ...request, span }));
+    this.restateIfOwed();
     this.pickedPeriod.set(null);
   }
 
@@ -850,6 +861,7 @@ export class StaffAnalyticsStore {
     const parsed = raw ? LocalDate.parse(raw) : null;
     const from = parsed !== null && parsed.ok ? parsed.value : null;
     this.routed.update((request) => ({ ...request, from }));
+    this.restateIfOwed();
     this.pickedPeriod.set(null);
   }
 
@@ -862,6 +874,7 @@ export class StaffAnalyticsStore {
     const parsed = raw ? LocalDate.parse(raw) : null;
     const to = parsed !== null && parsed.ok ? parsed.value : null;
     this.routed.update((request) => ({ ...request, to }));
+    this.restateIfOwed();
     this.pickedPeriod.set(null);
   }
 
@@ -876,6 +889,7 @@ export class StaffAnalyticsStore {
     if (!untracked(this.readsShop)) return;
     this._scopeGone.set(false);
     this.pickedScope.set(idsOfParam(raw, BarberId.parse));
+    this.restateIfOwed();
   }
 
   /**
@@ -888,6 +902,15 @@ export class StaffAnalyticsStore {
     if (!untracked(this.readsShop)) return;
     this._scopeGone.set(false);
     this.pickedLocation.set(idsOfParam(raw, LocationId.parse));
+    this.restateIfOwed();
+  }
+
+  /**
+   * A route asked while a write was still owed (held back for a tap): that
+   * write must state the new reading, never the pick the route replaced.
+   */
+  private restateIfOwed(): void {
+    if (this.urlWrite.isOwed()) this.stated = false;
   }
 
   /**
@@ -940,30 +963,9 @@ export class StaffAnalyticsStore {
     ) {
       return;
     }
-    // AFTER THE CURRENT TASK, and coalesced: the page's route-input effects
-    // reach this from inside the ACTIVATION of the page's own first
-    // navigation, and a navigation started there re-enters the router
-    // before that one has settled — the schedule hung a tab that way
-    // (2026-09-23). Written on the next task, three parameters stated in
-    // one tick are one navigation with the final record.
-    if (this.urlWrite !== null) return;
-    this.urlWrite = setTimeout(() => {
-      this.urlWrite = null;
-      if (this.destroyed) return;
-      const stated = this._published();
-      void this.router.navigate([], {
-        relativeTo: this.route,
-        queryParams: {
-          span: stated.span ?? null,
-          from: stated.from ?? null,
-          to: stated.to ?? null,
-          barber: paramOf(stated.barber),
-          location: paramOf(stated.location),
-        },
-        queryParamsHandling: 'merge',
-        replaceUrl: true,
-      });
-    }, 0);
+    // After the current task, coalesced, and never in the place of a tap
+    // that leaves the page (`injectPageQueryWrite`).
+    this.urlWrite.ask();
   }
 
   /** «Опитай пак» — the same request again. */
