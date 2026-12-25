@@ -86,6 +86,7 @@ const ROUTES: Readonly<Record<string, { exit: Exit; visit: string | null }>> = {
     exit: Exit.Back,
     visit: '/staff/analytics/takings',
   },
+  'staff/clients': { exit: Exit.Back, visit: '/staff/clients' },
   'staff/profile': { exit: Exit.Back, visit: null },
   staff: { exit: Exit.Redirect, visit: null },
   admin: { exit: Exit.Redirect, visit: null },
