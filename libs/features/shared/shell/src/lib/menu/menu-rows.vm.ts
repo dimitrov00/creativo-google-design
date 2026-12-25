@@ -22,7 +22,7 @@ export type MenuRowsVm = {
   readonly book: MenuRowVm | null;
   /** The person's account: «Моите резервации», «Моите награди», «Известия». */
   readonly account: readonly MenuRowVm[];
-  /** What one manages: «Екип», «Лоялност», «Програми», «Поддръжка». */
+  /** What one manages: «Клиенти», «Екип», «Лоялност», «Програми», «Поддръжка». */
   readonly manage: readonly MenuRowVm[];
   /** The landing's drawn sections — full-page anchors; the visitor's menu only. */
   readonly anchors: readonly MenuRowVm[];
@@ -86,6 +86,12 @@ export const MENU_ROWS = {
     link: '/account/notifications',
     glyph: 'account.notifications',
     word: 'landing.menu.notifications',
+  },
+  clients: {
+    id: 'staff-clients',
+    link: '/staff/clients',
+    glyph: 'staff.clients',
+    word: 'landing.menu.clients',
   },
   team: {
     id: 'admin-team',

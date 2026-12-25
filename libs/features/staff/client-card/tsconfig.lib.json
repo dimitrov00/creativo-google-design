@@ -70,6 +70,9 @@
     },
     {
       "path": "../../../ui/environment/tsconfig.lib.json"
+    },
+    {
+      "path": "../../shared/catalog/tsconfig.lib.json"
     }
   ]
 }

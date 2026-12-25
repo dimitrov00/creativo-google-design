@@ -86,6 +86,19 @@ describe('clientStatsReadPorts (emulator)', () => {
     ]);
   });
 
+  it('reads the projections of the clients on screen, by id', async () => {
+    const found = await as(['barber']).listClientStats([
+      CustomerId.of('cus_4'),
+      CustomerId.of('cus_none'),
+      CustomerId.of('cus_1'),
+    ]);
+
+    expect(found.ok && found.value.map((record) => record.id)).toEqual([
+      'cus_1',
+      'cus_4',
+    ]);
+  });
+
   it('reads one client record’s projection, and its spend for the shop’s admin only', async () => {
     const barber = await as(['barber']).loadClientStats(CustomerId.of('cus_2'));
     const barberSpend = await as(['barber']).loadClientMoney(

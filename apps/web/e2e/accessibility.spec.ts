@@ -143,6 +143,11 @@ const ROUTES: Readonly<Record<string, Scan>> = {
     as: As.Owner,
     visit: '/staff/analytics/takings',
   },
+  'staff/clients': {
+    as: As.Owner,
+    visit: '/staff/clients',
+    ready: '[data-testid^="staff-client-"]',
+  },
   'staff/profile': {
     as: As.Owner,
     visit: '/staff/profile',

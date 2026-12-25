@@ -24,6 +24,7 @@ import type {
   CourseBodyReadPorts,
   CourseReadPorts,
   CustomerReadPorts,
+  CustomerListPorts,
   CustomerSearchPorts,
   DefaultLocationPorts,
   FlagsPorts,
@@ -230,6 +231,11 @@ export const USER_SEARCH_PORTS = new InjectionToken<UserSearchPorts>(
 /** The staff client search over the client records (`CustomerSearchPorts`, OR-26). */
 export const CUSTOMER_SEARCH_PORTS = new InjectionToken<CustomerSearchPorts>(
   'CUSTOMER_SEARCH_PORTS',
+);
+
+/** The client list, a page at a time (`CustomerListPorts`, behind `CLIENT_SEARCH`). */
+export const CUSTOMER_LIST_PORTS = new InjectionToken<CustomerListPorts>(
+  'CUSTOMER_LIST_PORTS',
 );
 
 /** A client record's loyalty account, badge and season progress (`LoyaltyAccountReadPorts`). */

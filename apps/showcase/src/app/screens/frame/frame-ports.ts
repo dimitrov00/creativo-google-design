@@ -76,6 +76,7 @@ import {
   memoryCouponVoucherPorts,
   memoryCourseBodyReadPorts,
   memoryCourseReadPorts,
+  memoryCustomerListPorts,
   memoryCustomerPorts,
   memoryCustomerSearchPorts,
   memoryFlagsPorts,
@@ -132,6 +133,7 @@ import {
   COUPON_VOUCHER_PORTS,
   COURSE_BODY_READ_PORTS,
   COURSE_READ_PORTS,
+  CUSTOMER_LIST_PORTS,
   CUSTOMER_PORTS,
   CUSTOMER_SEARCH_PORTS,
   DEFAULT_LOCATION_PORTS,
@@ -619,10 +621,12 @@ export function framePorts(
     bind(TIMER_PORTS, browserTimerPorts()),
     // Referrals are offered here, so their card and page have something to
     // draw; they ask for the points too, as in the app. The client's own
-    // loyalty is shown, as in development.
+    // loyalty is shown, as in development. The client card is on in every
+    // environment.
     bind(
       FLAGS_PORTS,
       memoryFlagsPorts([
+        FlagName.ClientProfile,
         FlagName.ReferralsInvitations,
         FlagName.LoyaltyPoints,
         FlagName.LoyaltySelfView,
@@ -702,13 +706,19 @@ export function framePorts(
     read(APPOINTMENT_READ_PORTS, appointments),
     read(BARBER_AHEAD_PORTS, barberAhead),
     read(WAITLIST_READ_PORTS, memoryWaitlistReadPorts([])),
-    read(CLIENT_STATS_READ_PORTS, memoryClientStatsReadPorts()),
+    read(
+      CLIENT_STATS_READ_PORTS,
+      memoryClientStatsReadPorts({
+        stats: lived ? shopFigures().clientStats : [],
+      }),
+    ),
     read(AUDIT_READ_PORTS, memoryAuditReadPorts([])),
     read(TEAM_BARBER_PORTS, teamBarbers),
     read(APPOINTMENT_NOTE_PORTS, notes),
     read(APPOINTMENT_PHOTO_PORTS, visitPhotos),
     read(CUSTOMER_PORTS, memoryCustomerPorts(tables.customers)),
     read(USER_SEARCH_PORTS, memoryUserSearchPorts(tables.users)),
+    read(CUSTOMER_LIST_PORTS, memoryCustomerListPorts(tables.customers)),
     read(CUSTOMER_SEARCH_PORTS, memoryCustomerSearchPorts(tables.customers)),
     read(
       INBOX_PORTS,

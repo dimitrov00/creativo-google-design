@@ -1,0 +1,30 @@
+@if (photo(); as cut) {
+<ng-container *transloco="let t">
+  <h2 uiVisuallyHidden [id]="titleId()">{{ cut.accessibleName }}</h2>
+  <figure class="client-photo__picture" data-testid="client-photo-page">
+    <ui-async-image
+      [uiSrc]="cut.url"
+      [uiAlt]="cut.accessibleName"
+      [uiRatio]="ratio()"
+    />
+  </figure>
+  @if (barber(); as chair) {
+  <ul uiListGroup [attr.aria-label]="t('staff.visit.photo')">
+    <li uiListRow uiSize="large" data-testid="client-photo-barber">
+      <ui-avatar
+        uiLeading
+        uiControlSize="small"
+        [uiSrc]="chair.avatarSrc"
+        [uiName]="chair.name"
+      />
+      <ui-stack uiSpacing="none">
+        <span>{{ chair.name }}</span>
+        <span uiText uiFont="footnote" uiForegroundStyle="secondary"
+          >{{ t('staff.visit.photoChair') }}</span
+        >
+      </ui-stack>
+    </li>
+  </ul>
+  }
+</ng-container>
+}

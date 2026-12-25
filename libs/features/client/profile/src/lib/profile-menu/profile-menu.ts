@@ -79,6 +79,7 @@ export class ProfileMenu {
     menuRowsVm({
       readsAnalytics: this.identity.readsAnalytics(),
       opensOwnProfile: this.identity.opensOwnProfile(),
+      opensClients: this.identity.opensClients(),
       opensTeam: this.identity.opensTeam(),
       isAdmin: this.identity.isAdmin(),
       managesCatalog: this.identity.managesCatalog(),

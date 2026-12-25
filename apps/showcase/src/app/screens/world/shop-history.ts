@@ -29,7 +29,11 @@ import {
   type UtcEpochMs,
   defect,
 } from '@core/primitives';
-import { RosterSystem, ZonedTimeSystem } from '@core/systems';
+import {
+  RosterSystem,
+  SearchFieldsSystem,
+  ZonedTimeSystem,
+} from '@core/systems';
 import {
   appointmentFixture,
   customerFixture,
@@ -428,17 +432,18 @@ export function shopHistory(input: HistoryInput): ShopHistory {
             zone,
           );
     if (previous === null) {
-      const searchName = regular.name.toLowerCase();
       customers.push(
         customerFixture({
           id: customerId,
           userId: regular.userId,
           displayName: regular.name,
           phone: regular.phone,
-          searchName,
-          searchPrefixes: searchName
-            .split(' ')
-            .flatMap((word) => [1, 2, 3].map((k) => word.slice(0, k))),
+          ...SearchFieldsSystem.searchFields(
+            regular.name,
+            null,
+            regular.phone,
+            null,
+          ),
           createdAtUtcMs: bookedAtUtcMs,
         }),
       );

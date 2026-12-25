@@ -1,0 +1,261 @@
+<ng-container *transloco="let t">
+  <!-- A ROUTED PAGE: one column at the content measure, floored by the dock
+       that holds the search. -->
+  <main
+    class="clients-page"
+    uiPaddingHorizontal="regular"
+    data-testid="staff-clients"
+    [attr.data-load]="store.loadState()"
+  >
+    <ui-sheet-header uiPage class="clients-page__bar">
+      <a
+        uiLeading
+        uiButton
+        routerLink="/account/profile"
+        data-testid="staff-clients-back"
+      >
+        <ui-label uiIcon="nav.back">{{ t('staff.clients.back') }}</ui-label>
+      </a>
+      <span uiTitle>{{ t('staff.clients.title') }}</span>
+    </ui-sheet-header>
+
+    <div class="clients-page__body">
+      <ui-sheet-headline>
+        <h1
+          uiSheetLargeTitle
+          uiText
+          uiFont="largeTitle"
+          data-testid="staff-clients-title"
+        >
+          {{ t('staff.clients.title') }}
+        </h1>
+        <p uiText uiFont="subheadline" uiForegroundStyle="secondary">
+          {{ t('staff.clients.lede') }}
+        </p>
+      </ui-sheet-headline>
+
+      <!-- WHAT DID NOT LOAD, beside whatever is still on screen: a fact, and
+           «Опитай пак» where trying again can help. -->
+      @if (store.loadState() === LoadState.Failed && !store.searched()) {
+      <ui-notice
+        uiTone="neutral"
+        uiAnnounce="polite"
+        [uiLabel]="t('staff.clients.failed')"
+        data-testid="staff-clients-failed"
+      >
+        {{ t('staff.clients.failed') }}
+        <button
+          uiNoticeActions
+          type="button"
+          uiButton
+          data-testid="staff-clients-retry"
+          (click)="store.load()"
+        >
+          {{ t('visits.retry') }}
+        </button>
+      </ui-notice>
+      } @if (store.searchFailed()) {
+      <ui-notice
+        uiTone="neutral"
+        uiAnnounce="polite"
+        [uiLabel]="t('staff.clients.searchFailed')"
+        data-testid="staff-clients-search-failed"
+      >
+        {{ t('staff.clients.searchFailed') }}
+        <button
+          uiNoticeActions
+          type="button"
+          uiButton
+          data-testid="staff-clients-search-retry"
+          (click)="store.search(store.query())"
+        >
+          {{ t('visits.retry') }}
+        </button>
+      </ui-notice>
+      } @if (store.figuresFailed() && store.customers().length > 0) {
+      <ui-notice
+        uiTone="neutral"
+        uiAnnounce="polite"
+        [uiLabel]="t('staff.clients.figuresFailed')"
+        data-testid="staff-clients-figures-failed"
+      >
+        {{ t('staff.clients.figuresFailed') }}
+        <button
+          uiNoticeActions
+          type="button"
+          uiButton
+          data-testid="staff-clients-figures-retry"
+          (click)="store.retryFigures()"
+        >
+          {{ t('visits.retry') }}
+        </button>
+      </ui-notice>
+      } @if (openState() === LoadState.Failed) {
+      <ui-notice
+        uiTone="neutral"
+        uiAnnounce="polite"
+        [uiLabel]="t('staff.clients.openFailed')"
+        data-testid="staff-clients-open-failed"
+      >
+        {{ t('staff.clients.openFailed') }}
+        <button
+          uiNoticeActions
+          type="button"
+          uiButton
+          data-testid="staff-clients-open-retry"
+          (click)="retryOpen()"
+        >
+          {{ t('visits.retry') }}
+        </button>
+      </ui-notice>
+      } @else if (openState() === LoadState.Empty) {
+      <ui-notice
+        uiTone="neutral"
+        uiAnnounce="polite"
+        data-testid="staff-clients-missing"
+      >
+        {{ t('staff.clients.missing') }}
+      </ui-notice>
+      }
+
+      <!-- THE LIST, or a search's matches in its place: one group, the rows
+           of one shape. -->
+      @if (rows(); as clients) { @if (clients.length > 0) {
+      <ui-list-group
+        [attr.aria-label]="t('staff.clients.title')"
+        data-testid="staff-clients-list"
+      >
+        @for (row of clients; track row.customerId) {
+        <!-- ONE CLIENT: the name over the number, over what their visits
+             come to. The card is an address of its own; with the card off
+             the row says the same and leads nowhere. -->
+        <a
+          uiListRow
+          uiSize="large"
+          [routerLink]="cardOn ? [] : null"
+          [queryParams]="{ client: row.customerId }"
+          queryParamsHandling="merge"
+          [state]="OPENED_HERE"
+          [uiInteractive]="cardOn"
+          [uiLinkIndicatorVisibility]="cardOn ? 'automatic' : 'hidden'"
+          [attr.data-testid]="row.testId"
+        >
+          <ui-avatar
+            uiLeading
+            uiControlSize="small"
+            [uiSrc]="null"
+            [uiName]="row.name"
+          />
+          <ui-stack uiSpacing="tight" class="clients-page__client">
+            <span><ui-marked-text [uiRuns]="row.nameRuns" /></span>
+            @if (row.contactRuns; as contact) {
+            <span uiText uiFont="footnote" uiForegroundStyle="secondary"
+              ><ui-marked-text [uiRuns]="contact"
+            /></span>
+            } @if (row.facts.length > 0) {
+            <span
+              uiText
+              uiFont="footnote"
+              uiForegroundStyle="secondary"
+              class="clients-page__facts"
+              [attr.data-testid]="row.testId + '-facts'"
+            >
+              @for (fact of row.facts; track $index) {
+              <span class="clients-page__fact">{{ fact }}</span>
+              }
+            </span>
+            }
+          </ui-stack>
+        </a>
+        }
+      </ui-list-group>
+      } @else if (store.searched()) {
+      <ui-empty-state
+        [uiTitle]="t('staff.clients.noneTitle')"
+        role="status"
+        data-testid="staff-clients-none"
+      >
+        <span uiText uiFont="callout" uiForegroundStyle="secondary"
+          >{{ t('staff.clients.none') }}</span
+        >
+      </ui-empty-state>
+      } @else if (store.loadState() === LoadState.Empty) {
+      <ui-empty-state
+        [uiTitle]="t('staff.clients.emptyTitle')"
+        data-testid="staff-clients-empty"
+      >
+        <span uiText uiFont="callout" uiForegroundStyle="secondary"
+          >{{ t('staff.clients.empty') }}</span
+        >
+      </ui-empty-state>
+      } } @if (store.loadState() === LoadState.Loading && !store.searched()) {
+      <div aria-busy="true" data-testid="staff-clients-skeleton">
+        <ui-skeleton uiFrame uiFrameHeight="28rem" />
+      </div>
+      }
+
+      <!-- THE FOOT: the next page, hugged and centred; or why it did not
+           come. A search answers whole, so it has none. -->
+      @if (store.loadState() === LoadState.Ready && !store.searched() &&
+      store.pagingState() !== PagingState.End) {
+      <ui-stack uiSpacing="compact" uiAlignment="center">
+        @if (store.pagingState() === PagingState.Failed) {
+        <p
+          uiText
+          uiFont="footnote"
+          uiForegroundStyle="secondary"
+          uiMultilineTextAlignment="center"
+          role="status"
+          data-testid="staff-clients-more-failed"
+        >
+          {{ t('staff.clients.moreFailed') }}
+        </p>
+        }
+        <button
+          type="button"
+          uiButton
+          uiButtonStyle="bordered"
+          uiTint="neutral"
+          [uiLoading]="store.pagingState() === PagingState.Loading"
+          data-testid="staff-clients-more"
+          (click)="store.more()"
+        >
+          {{ store.pagingState() === PagingState.Failed ? t('visits.retry') :
+          t('visits.more') }}
+        </button>
+      </ui-stack>
+      }
+      <p uiVisuallyHidden role="status" data-testid="staff-clients-found">
+        {{ foundLine() }}
+      </p>
+    </div>
+
+    <!-- THE SEARCH AT THE THUMB: the field is the dock; a row is the act, so
+         nothing sits beside it. -->
+    <ui-page-action-bar uiAvoidsKeyboard class="clients-page__dock">
+      <ui-search-field
+        uiAutocapitalize="words"
+        [uiValue]="store.query()"
+        [uiPlaceholder]="t('staff.clients.placeholder')"
+        [uiLabel]="t('staff.clients.search')"
+        [uiBusy]="store.searching()"
+        uiBusyTestId="staff-clients-searching"
+        uiTestId="staff-clients-query"
+        [uiClearLabel]="t('staff.clients.clear')"
+        (uiInput)="store.search($event)"
+      />
+    </ui-page-action-bar>
+
+    <!-- THE CLIENT'S CARD over the list: its own chunk, fetched while the
+         page is idle, mounted while a client is open. -->
+    @defer (when presented() !== null; prefetch on idle) { @if (presented(); as
+    customer) {
+    <lib-client-on-list
+      [uiCustomer]="customer"
+      [uiClosing]="closing()"
+      (dismissed)="closeClient()"
+      (closeFinished)="finishClose()"
+    />
+    } }
+  </main>
+</ng-container>

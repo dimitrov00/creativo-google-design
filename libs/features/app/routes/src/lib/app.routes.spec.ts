@@ -440,6 +440,55 @@ describe('appRoutes — /staff/analytics', () => {
   });
 });
 
+/**
+ * `/staff/clients` (owner ruling 2026-12-25): the client list, open to
+ * whoever works the book until the owner closes `CLIENT_SEARCH` for a level.
+ */
+describe('appRoutes — /staff/clients', () => {
+  afterEach(() => {
+    TestBed.resetTestingModule();
+  });
+
+  const DESK = principalFixture.staff(UserId.of('desk-1'), [Role.Receptionist]);
+
+  test('a barber, the front desk and the admin open it — a client in the address stays there', async () => {
+    for (const principal of [BARBER, DESK, ADMIN]) {
+      expect(await landingOf(principal, '/staff/clients')).toBe(
+        '/staff/clients',
+      );
+    }
+    expect(await landingOf(BARBER, '/staff/clients?client=cus_1')).toBe(
+      '/staff/clients?client=cus_1',
+    );
+  });
+
+  test('the owner’s cell closes it for a level, and for that level alone', async () => {
+    const closed: Stored = {
+      permissions: memoryStaffPermissionsStreamPorts(
+        StaffPermissions.read({ barberClientSearchScope: AccessScope.None }),
+      ),
+    };
+    expect(await landingOf(BARBER, '/staff/clients', closed)).toBe(
+      '/forbidden',
+    );
+    expect(await landingOf(DESK, '/staff/clients', closed)).toBe(
+      '/staff/clients',
+    );
+    expect(await landingOf(ADMIN, '/staff/clients', closed)).toBe(
+      '/staff/clients',
+    );
+  });
+
+  test('a client is turned away, and a visitor is sent to sign in', async () => {
+    expect(await landingOf(principalFixture.client(), '/staff/clients')).toBe(
+      '/forbidden',
+    );
+    expect(
+      await landingOf(principalFixture.anonymous(), '/staff/clients'),
+    ).toBe('/auth?redirect=%2Fstaff%2Fclients');
+  });
+});
+
 /** Words are not under test here: every key reads as itself. */
 @Injectable()
 class NoWords implements TranslocoLoader {
@@ -537,6 +586,7 @@ describe('the tab bar', () => {
       ['staff/schedule', AppTab.Schedule],
       ['staff/analytics', AppTab.Analytics],
       ['staff/analytics/:card', AppTab.Analytics],
+      ['staff/clients', AppTab.Profile],
       ['staff/profile', AppTab.Profile],
       ['admin/programs', AppTab.Profile],
       ['admin/services', AppTab.Profile],

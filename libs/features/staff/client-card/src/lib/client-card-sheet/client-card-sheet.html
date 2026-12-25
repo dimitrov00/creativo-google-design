@@ -1,0 +1,90 @@
+<ng-container *transloco="let t">
+  <ui-modal-sheet
+    sheetId="client-card-sheet"
+    [labelledBy]="titleId"
+    [closeLabel]="t('staff.day.cancelDismiss')"
+    [titleAlwaysVisible]="titleInBar()"
+    uiPresentationSizing="automatic"
+    [open]="!uiClosing()"
+    [closing]="uiClosing()"
+    data-testid="client-card-sheet"
+    (dismissed)="dismissed.emit()"
+    (closeFinished)="closeFinished.emit()"
+  >
+    <span sheet-title data-testid="client-card-sheet-name">{{ title() }}</span>
+    @if (page() !== null) {
+    <button
+      sheet-leading
+      type="button"
+      uiButton
+      data-testid="client-card-sheet-back"
+      (click)="pop()"
+    >
+      <ui-label uiIcon="nav.back">{{ t('staff.visit.back') }}</ui-label>
+    </button>
+    }
+
+    <section
+      #pageBody
+      class="client-card-sheet__page"
+      tabindex="-1"
+      uiHeaderProminence="increased"
+      [attr.aria-labelledby]="titleId"
+      [attr.data-title-in-bar]="titleInBar() ? '' : null"
+      data-testid="client-card-sheet-page"
+    >
+      @if (page(); as over) { @switch (over.clientCardPage) { @case
+      (ClientCardPage.ClientLoyalty) {
+      <lib-client-loyalty
+        [titleId]="titleId"
+        [anchor]="over.anchor"
+        (openLedger)="openLedger()"
+      />
+      } @case (ClientCardPage.ClientLedger) {
+      <lib-client-ledger [titleId]="titleId" />
+      } @case (ClientCardPage.ClientAchievements) {
+      <lib-client-achievements
+        [titleId]="titleId"
+        (openScope)="openScope($event)"
+        (openMedal)="openMedal($event)"
+        (openRecords)="openRecords()"
+      />
+      } @case (ClientCardPage.ClientRecords) {
+      <lib-client-records [titleId]="titleId" />
+      } @case (ClientCardPage.AchievementCategory) { @if (scope(); as shown) {
+      <lib-achievement-category
+        [titleId]="titleId"
+        [scope]="shown"
+        (openScope)="openScope($event)"
+        (openMedal)="openMedal($event)"
+      />
+      } } @case (ClientCardPage.AchievementDetail) { @if (over.subjectId; as
+      seriesId) {
+      <lib-achievement-detail
+        [titleId]="titleId"
+        [seriesId]="seriesId"
+        (openMedal)="replaceMedal($event)"
+        (openCategory)="openAchievements($event)"
+      />
+      } } @case (ClientCardPage.ClientHistory) {
+      <lib-client-history [titleId]="titleId" />
+      } @case (ClientCardPage.Photo) { @if (over.subjectId; as photoId) {
+      <lib-client-photo
+        [titleId]="titleId"
+        [photoId]="photoId"
+        [catalog]="uiContext().catalog"
+      />
+      } } } } @else {
+      <lib-client-card
+        [titleId]="titleId"
+        (openLoyalty)="openLoyalty($event)"
+        (openAchievements)="openAchievements()"
+        (openMedal)="openMedal($event)"
+        (openRecords)="openRecords()"
+        (openHistory)="openHistory()"
+        (openPhoto)="openPhoto($event)"
+      />
+      }
+    </section>
+  </ui-modal-sheet>
+</ng-container>

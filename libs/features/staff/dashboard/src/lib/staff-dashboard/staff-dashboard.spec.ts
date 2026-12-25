@@ -8546,6 +8546,8 @@ describe('StaffDashboard', () => {
       const son = sonSheet.people?.[0];
       expect(son).toEqual({
         id: 'user-son',
+        // The seat's own record, which his card opens by.
+        customerId: customerOf(AccountId.of('user-son')),
         label: 'Иво Колев',
         phone: null,
         phoneHref: null,
@@ -8625,6 +8627,7 @@ describe('StaffDashboard', () => {
       // the booker's.
       expect(editor.vm().people?.[0]).toEqual({
         id: 'user-son',
+        customerId: customerOf(AccountId.of('user-son')),
         label: 'staff.day.unnamedClient',
         phone: null,
         phoneHref: null,

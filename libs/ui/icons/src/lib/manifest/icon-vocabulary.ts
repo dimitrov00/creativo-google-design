@@ -175,6 +175,11 @@ export const UI_ICON_REGISTRY = {
    *  word and one glyph read as one place (2026-12-17). The staff badge is
    *  the crew as it is RUN, the pair of people the crew as it is met. */
   'admin.team': 'badge',
+  /** The menu's entry for the client list («Клиенти»: everyone with a
+   *  record in the shop). The address book: a list of people to look up,
+   *  told apart from the pair of `nav.team` and the badge of `admin.team`,
+   *  which one manager's menu lists beside it. */
+  'staff.clients': 'contacts',
   /** The menu's entry for the programs page («Програми»: open positions,
    *  courses, events) — the list they are MANAGED from. Its own glyph, not
    *  `nav.careers`' briefcase: one menu lists both, and «Програми» and

@@ -107,6 +107,16 @@ export class SessionIdentityService {
   );
 
   /**
+   * Whoever the client list opens for (`RouteCapabilities.Clients`): all who
+   * work the book on the standard, and whom the owner leaves it to since
+   * (`CLIENT_SEARCH`). The menu's «Клиенти» row; the route's gate and
+   * `firestore.rules` decide on the same capability.
+   */
+  readonly opensClients = computed(() =>
+    this.access.opens(RouteCapabilities.Clients),
+  );
+
+  /**
    * Whoever the Team page opens for (`RouteCapabilities.Team`): the owner,
    * and anyone the owner's permissions let manage the team or edit every
    * barber's profile or prices. The menu's «Екип» row; the route's gate

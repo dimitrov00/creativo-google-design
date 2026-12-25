@@ -39,7 +39,12 @@ import {
   UserId,
   defect,
 } from '@core/primitives';
-import { BusySystem, ClientStatsSystem, ZonedTimeSystem } from '@core/systems';
+import {
+  BusySystem,
+  ClientStatsSystem,
+  SearchFieldsSystem,
+  ZonedTimeSystem,
+} from '@core/systems';
 import {
   ANALYTICS_FIXTURE_BARBERS,
   ANALYTICS_FIXTURE_DEPARTURES,
@@ -287,19 +292,20 @@ const CLIENT_NAMES: readonly (readonly [string, string, string])[] = [
   ['u-boris', 'Boris Hristov', '+359888100206'],
 ];
 
-const storyCustomers: readonly Customer[] = CLIENT_NAMES.map(([raw, name]) => {
-  const userId = UserId.of(raw);
-  const searchName = name.toLowerCase();
-  return customerFixture({
-    id: customerOf(userId),
-    userId,
-    displayName: name,
-    searchName,
-    searchPrefixes: searchName
-      .split(' ')
-      .flatMap((word) => [1, 2, 3].map((n) => word.slice(0, n))),
-  });
-});
+const storyCustomers: readonly Customer[] = CLIENT_NAMES.map(
+  ([raw, name, number]) => {
+    const userId = UserId.of(raw);
+    const phone = E164.of(number);
+    return customerFixture({
+      id: customerOf(userId),
+      userId,
+      displayName: name,
+      phone,
+      // The keys the app writes, so the shop's clients are found as there.
+      ...SearchFieldsSystem.searchFields(name, null, phone, null),
+    });
+  },
+);
 
 /**
  * The fixture visits carry no contact (the figures never read one); a shop's

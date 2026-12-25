@@ -2,15 +2,25 @@ import {
   type Firestore,
   collection,
   doc,
+  documentId,
   limit,
   orderBy,
   query,
+  startAfter,
   where,
 } from 'firebase/firestore';
+import { Result } from '@core/primitives';
 import { Collections, type Customer } from '@core/entities';
-import type { CustomerReadPorts, CustomerSearchPorts } from '@core/ports';
+import type {
+  CustomerListPorts,
+  CustomerReadPorts,
+  CustomerSearchPorts,
+} from '@core/ports';
+import { PagingSystem } from '@core/systems';
 import {
   admitted,
+  keepAdmitted,
+  ListAdmission,
   type ReadGuard,
   readDoc,
   readQuery,
@@ -87,4 +97,59 @@ export const customerSearchPorts = (
       Collections.Customers,
       guard,
     ),
+});
+
+/**
+ * THE CLIENT LIST (owner ruling 2026-12-25) — `customers` where
+ * `searchName > ''`, `orderBy searchName`, then the document id: one root
+ * key and its own tie-break, so the automatic single-field index answers it.
+ * The range is what leaves an erased record out (its `searchName` is empty)
+ * and the document id is what parts two clients of one name at a page's end.
+ * `firestore.rules` lets it through for whoever `CLIENT_SEARCH` is given.
+ *
+ * `size + 1` rows are read to know whether anyone is left. They are read RAW
+ * and cut before the {@link ReadGuard} — REQUIRED (OR-33) — admits them, so
+ * a malformed record shortens its page and never ends the list early. The
+ * systemic rule judges the first page only: a later page that drops every
+ * row answers an empty one, its cursor kept.
+ */
+export const customerListPorts = (
+  db: Firestore,
+  guard: ReadGuard,
+): CustomerListPorts => ({
+  pageCustomers: async (after, max) => {
+    const size = PagingSystem.pageSizeOf(max);
+    const read = await readRawQuery(
+      query(
+        collection(db, Collections.Customers),
+        where('searchName', '>', ''),
+        orderBy('searchName'),
+        orderBy(documentId()),
+        ...(after === null
+          ? []
+          : [startAfter(after.searchName, after.customerId)]),
+        limit(size + 1),
+      ),
+      Collections.Customers,
+    );
+    if (!read.ok) return read;
+    const rows = read.value.slice(0, size);
+    const last = rows.at(-1) as Customer | undefined;
+    const page = keepAdmitted<Customer>(
+      rows,
+      Collections.Customers,
+      guard,
+      null,
+      after === null ? ListAdmission.DropMalformed : ListAdmission.DropOnly,
+    );
+    return page.ok
+      ? Result.ok({
+          customers: page.value,
+          nextAfter:
+            last !== undefined && read.value.length > size
+              ? { searchName: last.searchName, customerId: last.id }
+              : null,
+        })
+      : page;
+  },
 });

@@ -935,6 +935,7 @@
       "loyaltyAdmin": "Loyalty",
       "staffAnalytics": "Analytics",
       "ownProfile": "My profile",
+      "clients": "Clients",
       "team": "Team",
       "services": "Services",
       "programs": "Programs",
@@ -2119,6 +2120,39 @@
     },
     "client": {
       "noAccount": "No account"
+    },
+    "clients": {
+      "title": "Clients",
+      "back": "Back",
+      "lede": "People with a profile, phone or email at the shop, by name.",
+      "search": "Search clients",
+      "placeholder": "Name, phone or email",
+      "clear": "Clear",
+      "visits": {
+        "one": "{{count}} visit",
+        "other": "{{count}} visits"
+      },
+      "noShows": {
+        "one": "{{count}} no-show",
+        "other": "{{count}} no-shows"
+      },
+      "never": "No visits yet",
+      "last": "last {{date}}",
+      "next": "booked {{when}}",
+      "found": {
+        "one": "{{count}} client found",
+        "other": "{{count}} clients found"
+      },
+      "emptyTitle": "No clients yet",
+      "empty": "Everyone who creates a profile or books with a phone or email will be here.",
+      "noneTitle": "No such client",
+      "none": "Check how the name is written, or search by phone or email.",
+      "failed": "The clients didn't load.",
+      "moreFailed": "The next clients didn't load.",
+      "searchFailed": "The search didn't go through.",
+      "figuresFailed": "The visits didn't load.",
+      "openFailed": "The client's card didn't load.",
+      "missing": "This client is no longer on the list."
     }
   },
   "clientCard": {

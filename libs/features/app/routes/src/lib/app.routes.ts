@@ -240,6 +240,18 @@ export const appRoutes: Route[] = [
       ),
   },
   {
+    // «Клиенти» (owner ruling 2026-12-25): everyone with a record in the
+    // shop, their card a `?client=` over the list. Open to whoever works the
+    // book until the owner closes `CLIENT_SEARCH` for a level; the rules
+    // refuse the reads to whoever is without. Under «Профил», whose
+    // «Салонът» leads here.
+    path: 'staff/clients',
+    canActivate: [activeGuard, capabilityGuard(...RouteCapabilities.Clients)],
+    data: { tab: AppTab.Profile },
+    loadComponent: () =>
+      import('@creativo/features/staff/clients').then((m) => m.StaffClients),
+  },
+  {
     // «Моят профил» — the member page on the person's OWN barber record
     // (account first, A4–A5: the welcome and the setup card lead here).
     // Behind editing one's own profile, which a barber may by default; the

@@ -14,6 +14,7 @@ import {
   CATALOG_PORTS,
   CLIENT_STATS_READ_PORTS,
   CUSTOMER_PORTS,
+  CUSTOMER_LIST_PORTS,
   CUSTOMER_SEARCH_PORTS,
   type FactoryPicker,
   LOCATION_LOAD_PORTS,
@@ -119,6 +120,7 @@ export function provideSchedulingAndOperationsPorts(): (
         m.firestore.clientStatsReadPorts(inj.get(FIREBASE_FIRESTORE)),
       methods: {
         loadClientStats: LazyMethod.Promise,
+        listClientStats: LazyMethod.Promise,
         loadClientMoney: LazyMethod.Promise,
         pageClientStats: LazyMethod.Promise,
       },
@@ -264,6 +266,15 @@ export function provideSchedulingAndOperationsPorts(): (
           m.firestore.guardedReads(errorHandlerLogPorts(inj.get(ErrorHandler))),
         ),
       methods: { searchCustomers: LazyMethod.Promise },
+      onLoadError: dataUnavailable,
+    }),
+    provideLazyPort(CUSTOMER_LIST_PORTS, firebaseData, {
+      factory: (m) => (inj) =>
+        m.firestore.customerListPorts(
+          inj.get(FIREBASE_FIRESTORE),
+          m.firestore.guardedReads(errorHandlerLogPorts(inj.get(ErrorHandler))),
+        ),
+      methods: { pageCustomers: LazyMethod.Promise },
       onLoadError: dataUnavailable,
     }),
     provideLazyPort(LOCATION_LOAD_PORTS, firebaseData, {

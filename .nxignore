@@ -34,6 +34,7 @@ libs/features/shared/shell/src/package.json
 libs/features/shared/visits/src/package.json
 libs/features/staff/analytics/src/package.json
 libs/features/staff/client-card/src/package.json
+libs/features/staff/clients/src/package.json
 libs/features/staff/dashboard/src/package.json
 libs/shared/view-state/src/package.json
 libs/ui/button/src/package.json

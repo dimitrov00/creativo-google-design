@@ -21,6 +21,7 @@ import {
 import type { ClientStatsReadPorts } from '@core/ports';
 import { PagingSystem } from '@core/systems';
 import { readDoc, readQuery } from './observe';
+import { readByIds } from './read-by-ids';
 
 /** The id a page of stored stats is ordered and resumed by. */
 const idOf = (record: ClientStatsRecord) => record.id;
@@ -36,6 +37,13 @@ const idOf = (record: ClientStatsRecord) => record.id;
 export const clientStatsReadPorts = (db: Firestore): ClientStatsReadPorts => ({
   loadClientStats: (customerId) =>
     readDoc<ClientStatsRecord>(doc(db, Collections.ClientStats, customerId)),
+
+  listClientStats: (customerIds) =>
+    readByIds<ClientStatsRecord>(
+      collection(db, Collections.ClientStats),
+      customerIds,
+      Collections.ClientStats,
+    ),
 
   loadClientMoney: (customerId) =>
     readDoc<ClientMoneyRecord>(

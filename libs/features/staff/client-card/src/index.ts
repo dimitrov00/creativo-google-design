@@ -21,3 +21,8 @@ export { ClientCard } from './lib/client-card/client-card';
 export { ClientHistoryPage } from './lib/client-history/client-history';
 export { ClientLedgerPage } from './lib/client-ledger/client-ledger';
 export { ClientRecordsPage } from './lib/client-records/client-records';
+export { ClientCardSheet } from './lib/client-card-sheet/client-card-sheet';
+export {
+  clientCardSubjectOf,
+  clientCardWithoutVisit,
+} from './lib/client-card-without-visit';

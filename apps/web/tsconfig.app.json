@@ -41,6 +41,9 @@
       "path": "../../libs/features/staff/analytics/tsconfig.lib.json"
     },
     {
+      "path": "../../libs/features/staff/clients/tsconfig.lib.json"
+    },
+    {
       "path": "../../libs/features/staff/dashboard/tsconfig.lib.json"
     },
     {

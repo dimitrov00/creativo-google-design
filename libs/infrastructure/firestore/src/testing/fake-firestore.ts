@@ -41,7 +41,7 @@ type Constraint =
       readonly field: FieldRef;
       readonly direction: 'asc' | 'desc';
     }
-  | { readonly kind: 'startAfter'; readonly value: unknown }
+  | { readonly kind: 'startAfter'; readonly values: readonly unknown[] }
   | { readonly kind: 'limit'; readonly count: number };
 
 interface DocumentRef {
@@ -337,7 +337,10 @@ export function fakeFirestoreModule(): Record<string, unknown> {
       field: FieldRef,
       direction: 'asc' | 'desc' = 'asc',
     ): Constraint => ({ kind: 'orderBy', field, direction }),
-    startAfter: (value: unknown): Constraint => ({ kind: 'startAfter', value }),
+    startAfter: (...values: unknown[]): Constraint => ({
+      kind: 'startAfter',
+      values,
+    }),
     limit: (count: number): Constraint => {
       if (!Number.isInteger(count) || count < 1) {
         throw new Error(`Invalid limit: ${String(count)}`);
@@ -440,31 +443,46 @@ function evaluate(
   documents: readonly QueryDocument[],
   constraints: readonly Constraint[],
 ): QueryDocument[] {
-  const order: OrderBy = constraints.find(isOrderBy) ?? {
-    kind: 'orderBy',
-    field: DOCUMENT_ID,
-    direction: 'asc',
+  const stated = constraints.filter(isOrderBy);
+  const orders: readonly OrderBy[] =
+    stated.length > 0
+      ? stated
+      : [{ kind: 'orderBy', field: DOCUMENT_ID, direction: 'asc' }];
+  const first = orders[0] as OrderBy;
+
+  /** Where a row stands against `keyOf`'s value for each order, the first that differs deciding. */
+  const place = (
+    row: QueryDocument,
+    keys: number,
+    keyOf: (order: OrderBy, index: number) => unknown,
+  ): number => {
+    for (const [index, order] of orders.slice(0, keys).entries()) {
+      const sign = order.direction === 'desc' ? -1 : 1;
+      const by = sign * compare(valueOf(row, order.field), keyOf(order, index));
+      if (by !== 0) return by;
+    }
+    return 0;
   };
-  const sign = order.direction === 'desc' ? -1 : 1;
 
   let rows = documents
     .filter((document) =>
       constraints.every((c) => c.kind !== 'where' || matches(document, c)),
     )
-    // Firestore leaves out a document that lacks the field it orders by.
-    .filter((document) => valueOf(document, order.field) !== undefined)
+    // Firestore leaves out a document that lacks a field it orders by.
+    .filter((document) =>
+      orders.every((order) => valueOf(document, order.field) !== undefined),
+    )
     .sort(
       (a, b) =>
-        sign *
-        (compare(valueOf(a, order.field), valueOf(b, order.field)) ||
-          compare(a.id, b.id)),
+        place(a, orders.length, (order) => valueOf(b, order.field)) ||
+        (first.direction === 'desc' ? -1 : 1) * compare(a.id, b.id),
     );
 
   for (const constraint of constraints) {
     if (constraint.kind === 'startAfter') {
+      const { values } = constraint;
       rows = rows.filter(
-        (row) =>
-          sign * compare(valueOf(row, order.field), constraint.value) > 0,
+        (row) => place(row, values.length, (_, index) => values.at(index)) > 0,
       );
     }
   }
@@ -561,7 +579,7 @@ function describe(constraint: Constraint): string {
     case 'orderBy':
       return `orderBy ${name(constraint.field)} ${constraint.direction}`;
     case 'startAfter':
-      return `startAfter ${JSON.stringify(constraint.value)}`;
+      return `startAfter ${constraint.values.map((value) => JSON.stringify(value)).join(' ')}`;
     case 'limit':
       return `limit ${constraint.count}`;
   }
