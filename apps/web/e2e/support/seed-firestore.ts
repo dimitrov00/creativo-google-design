@@ -1114,9 +1114,9 @@ export async function readAuditActionsFor(
  *
  * The caller names the barbers, and names only the catalogue's: a pass over
  * every record there is would also write a year of days for a barber another
- * spec added for a moment, those days outlive the record, and the shop's
- * year is refused once it holds more days than its barbers account for
- * (`loadAnalyticsDays`, 366 a barber).
+ * spec added for a moment. Those days outlive the record: no report reads
+ * them (`loadAnalyticsDays` asks for the scope's barbers alone), but writing
+ * them lengthens the pass.
  */
 export async function startAnalyticsRecompute(
   nowIso: string,
