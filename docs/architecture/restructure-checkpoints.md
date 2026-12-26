@@ -134,3 +134,8 @@ The implementation follows architecture proposal v2. Each checkpoint records the
 - At `9f2c8fc5` the full unit run found three team-member tests pressing weekdays while the sheet was still opening. Their shared helper now waits for Monday in the real staged editor. All 309 team-management tests and the project typecheck passed. The save, activation and refusal assertions are unchanged.
 - The web keyboard test now asserts the initially offscreen date becomes current after Enter using Playwright's retrying attribute checks. The web typecheck and uncached lint run across all 63 projects passed.
 - The production web, Functions and Showcase builds and bundle guard passed. The initial web bundle is 729,935 bytes. Domain coverage passed across 9,657 tests.
+
+## F04 · Shared view switch in appointments
+
+- The full web run also covers the customer appointments switch. It uses the same icon-only segmented control as the staff schedule. The regular option's width grew from 42 to 44 px.
+- Reviewed the calendar and list in both themes. Every changed pixel in the four 1280 × 720 images fell within the switch and its shadow (x 591–688, y 4–50). Updated only these four web baselines from the captured images, with no change to screenshot thresholds or fixtures.
