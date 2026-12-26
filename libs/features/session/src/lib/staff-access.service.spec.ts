@@ -10,24 +10,27 @@ import {
   type Principal,
   Role,
   RouteCapabilities,
-  StaffPermissions,
-} from '@core/components';
-import type { User } from '@core/entities';
-import type { ProfilePorts, StaffPermissionsStreamPorts } from '@core/ports';
+} from '@creativo/domains/identity/components';
+import { StaffPermissions } from '@creativo/domains/team/components';
+import type { User } from '@creativo/domains/identity/entities';
+import type { ProfilePorts } from '@creativo/domains/identity/ports';
+import type { StaffPermissionsStreamPorts } from '@creativo/domains/scheduling/ports';
 import {
   AccessScope,
+  StaffCapability,
+} from '@creativo/domains/team/primitives';
+import {
   BarberId,
   Result,
-  StaffCapability,
   UserId,
-} from '@core/primitives';
-import { RepositoryError } from '@core/errors';
+} from '@creativo/domains/foundation/primitives';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
 import {
   memoryAuthSessionPorts,
   memoryProfilePorts,
   principalFixture,
   registeredUserFixture,
-} from '@core/testing';
+} from '@creativo/domains/identity/testing';
 import { StaffAccessService } from './staff-access.service';
 
 /*

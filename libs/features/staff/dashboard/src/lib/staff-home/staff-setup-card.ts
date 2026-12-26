@@ -14,8 +14,11 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
-import { type UserId, UtcEpochMs } from '@core/primitives';
-import { StaffSetupSystem } from '@core/systems';
+import {
+  type UserId,
+  UtcEpochMs,
+} from '@creativo/domains/foundation/primitives';
+import { StaffSetupSystem } from '@creativo/domains/team/systems';
 import {
   AccountStateService,
   StaffAccessService,

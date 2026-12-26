@@ -4,12 +4,12 @@ import { doc, setDoc } from 'firebase/firestore';
 import {
   CustomerOrigin,
   CustomerPhotoConsent,
-  ErasureLifecycle,
-  WriteProvenance,
-} from '@core/components';
-import type { CustomerListCursor } from '@core/ports';
-import { SearchFieldsSystem } from '@core/systems';
-import { recordingTelemetry } from '@core/testing';
+} from '@creativo/domains/customers/components';
+import { ErasureLifecycle } from '@creativo/domains/governance/components';
+import { WriteProvenance } from '@creativo/domains/contracts/components';
+import type { CustomerListCursor } from '@creativo/domains/identity/ports';
+import { SearchFieldsSystem } from '@creativo/domains/customers/records';
+import { recordingTelemetry } from '@creativo/domains/contracts/testing';
 import {
   createEmulatorTestEnv,
   modularFirestore,

@@ -1,6 +1,7 @@
-import { Daypart, type Metric } from '@core/components';
-import { StreakPublishErrorCode } from '@core/errors';
-import { localDate } from '@core/testing';
+import { Daypart } from '@creativo/domains/foundation/components';
+import type { Metric } from '@creativo/domains/analytics/components';
+import { StreakPublishErrorCode } from '@creativo/domains/loyalty/errors';
+import { localDate } from '@creativo/domains/contracts/testing';
 import { pluralForm } from '@creativo/infrastructure/i18n';
 import { describe, expect, it } from 'vitest';
 import {

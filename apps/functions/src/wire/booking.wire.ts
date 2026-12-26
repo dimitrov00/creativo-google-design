@@ -5,24 +5,25 @@ import {
   type BookingContact,
   BookingLifecycle,
   CancellationReason,
-  CouponValue,
-  DiscountMethod,
   DiscountSource,
   EditCommand,
-  Email,
   MarkArrivalAction,
   Placement,
   RequestedSubjectRole,
   ResizeEdge,
   SeatLabel,
+} from '@creativo/domains/booking/components';
+import {
+  CouponValue,
+  DiscountMethod,
   VoucherCode,
-} from '@core/components';
+} from '@creativo/domains/loyalty/components';
+import { Email } from '@creativo/domains/foundation/components';
 import {
   AppointmentId,
   WaitlistRequestId,
   UtcEpochMs,
   BarberId,
-  BookingStatus,
   ClientOperationId,
   CouponGrantId,
   DurationMinutes,
@@ -39,7 +40,8 @@ import {
   StoredFields,
   Tag,
   UserId,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
+import { BookingStatus } from '@creativo/domains/booking/primitives';
 import {
   BookingError,
   BookingErrorCode,
@@ -47,25 +49,25 @@ import {
   CancellationRefusal,
   type MarkArrivalError,
   type RecordSeatTipError,
-  SchedulingErrorCode,
   StaffEditError,
   StaffEditErrorCode,
   type TransitionAppointmentError,
-} from '@core/errors';
-import {
-  type BookAppointmentAnswer,
-  type BookAppointmentCommand,
-  type CancelAppointmentCommand,
-  type EditAppointmentAnswer,
-  type EditAppointmentCommand,
-  type MarkArrivalAnswer,
-  type MarkArrivalCommand,
-  type RecordSeatTipCommand,
-  type RescheduleAppointmentAnswer,
-  type RescheduleAppointmentCommand,
-  type TransitionAppointmentCommand,
-} from '@core/pipelines';
-import { PhoneSystem } from '@core/systems';
+} from '@creativo/domains/booking/errors';
+import { SchedulingErrorCode } from '@creativo/domains/scheduling/errors';
+import type {
+  BookAppointmentAnswer,
+  BookAppointmentCommand,
+  CancelAppointmentCommand,
+  EditAppointmentAnswer,
+  EditAppointmentCommand,
+  MarkArrivalAnswer,
+  MarkArrivalCommand,
+  RecordSeatTipCommand,
+  RescheduleAppointmentAnswer,
+  RescheduleAppointmentCommand,
+  TransitionAppointmentCommand,
+} from '@creativo/domains/booking/pipelines';
+import { PhoneSystem } from '@creativo/domains/foundation/systems';
 import type { EdgeError } from '../edge';
 import {
   callerActorAsClaimed,
@@ -92,7 +94,7 @@ import { wholeOf } from './decode';
  * `callableClient`: the request is the call component `BookingCall` (its
  * seats and subjects in their raw twins, `BookingCall.SeatInput` /
  * `SubjectInput`, for the pipeline's own parsing order), the answer its
- * answer type, a refusal its ecs-core struct.
+ * answer type, a refusal its domains struct.
  *
  * - **In:** one decoder per callable reads the `unknown` payload as the call
  *   component, every field a primitive and nothing into existence: ids
@@ -101,7 +103,7 @@ import { wholeOf } from './decode';
  *   places it on ITS zone, Law 7.3), SCREAMING discriminators, money in
  *   cents, the caller and their roles off the VERIFIED token. The refusals
  *   a decoder answers itself — unauthenticated, forbidden, a payload that is
- *   no request — are the ecs-core successors of the legacy codes.
+ *   no request — are the domains successors of the legacy codes.
  * - **Out:** a pipeline whose answer IS the call component's answer
  *   (cancel, transition, tip) is answered as it is; one that keeps
  *   server-only fields (`replayed`, `revision`) or one arrival answer worded

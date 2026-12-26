@@ -9,16 +9,17 @@ import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { combineLatest, distinctUntilChanged, map, of, switchMap } from 'rxjs';
-import { BookingPolicy, FlexibleWhen } from '@core/components';
-import type { WaitlistRequest } from '@core/entities';
-import { observeDayDocs } from '@core/pipelines';
-import { LocalDate } from '@core/primitives';
+import { BookingPolicy } from '@creativo/domains/booking/components';
+import { FlexibleWhen } from '@creativo/domains/waitlist/components';
+import type { WaitlistRequest } from '@creativo/domains/waitlist/entities';
+import { observeDayDocs } from '@creativo/domains/scheduling/pipelines';
+import { LocalDate } from '@creativo/domains/foundation/primitives';
+import { AvailabilitySystem } from '@creativo/domains/scheduling/systems';
 import {
-  AvailabilitySystem,
   BookingCartSystem,
   type DayQuery,
-  WaitlistOfferSystem,
-} from '@core/systems';
+} from '@creativo/domains/booking/systems';
+import { WaitlistOfferSystem } from '@creativo/domains/waitlist/systems';
 import {
   CatalogContentService,
   CatalogWording,

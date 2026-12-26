@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { Role } from '@core/components';
-import { BarberId } from '@core/primitives';
-import { RoleAssignmentSystem } from '@core/systems';
+import { Role } from '@creativo/domains/identity/components';
+import { BarberId } from '@creativo/domains/foundation/primitives';
+import { RoleAssignmentSystem } from '@creativo/domains/team/systems';
+import { GovernanceErrorCode } from '@creativo/domains/governance/errors';
 import {
-  GovernanceErrorCode,
   HttpsStatus,
   PipelineError,
   PipelineErrorCode,
-} from '@core/errors';
-import { deepFreeze } from '@core/testing';
+} from '@creativo/domains/contracts/errors';
+import { deepFreeze } from '@creativo/domains/contracts/testing';
 import type { TranslateCode } from '@creativo/infrastructure/i18n';
 import { catalogueOf, wordsOf } from '../testing/client-card.fixtures';
 import {

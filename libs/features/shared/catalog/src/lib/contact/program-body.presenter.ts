@@ -1,5 +1,6 @@
-import { LocalizedText, RichText } from '@core/components';
-import { RichTextSystem } from '@core/systems';
+import { LocalizedText } from '@creativo/domains/catalog/components';
+import { RichText } from '@creativo/domains/foundation/components';
+import { RichTextSystem } from '@creativo/domains/foundation/systems';
 import { localeFor } from '@creativo/infrastructure/i18n';
 import type { ContactCoverVm } from './program-contact.vm';
 

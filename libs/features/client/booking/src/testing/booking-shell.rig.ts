@@ -3,7 +3,7 @@
  * (`tsconfig.lib.json` excludes `src/testing/**`).
  *
  * The ports every rendered booking surface reads, bound to the
- * `@core/testing` doubles: the session, the profile, the catalogue's media,
+ * `@creativo/domains/<owner>/testing` doubles: the session, the profile, the catalogue's media,
  * the shop zone (a default location in the fixture zone), the pinned clock,
  * an id source the server's charset takes, a callable client that answers
  * nothing it was not scripted for, and the production `sessionStorage`
@@ -40,24 +40,35 @@ import {
   WAITLIST_READ_PORTS,
 } from '@creativo/infrastructure/port-tokens';
 import { sessionStorageBookingDraftPorts } from '@creativo/infrastructure/web-storage';
-import { Principal } from '@core/components';
-import type { Appointment, WaitlistRequest } from '@core/entities';
-import type { GatewayPorts, IdPorts, LocationLoadPorts } from '@core/ports';
-import { Result, UserId, type UtcEpochMs } from '@core/primitives';
+import { Principal } from '@creativo/domains/identity/components';
+import type { Appointment } from '@creativo/domains/booking/entities';
+import type { WaitlistRequest } from '@creativo/domains/waitlist/entities';
+import type { GatewayPorts } from '@creativo/domains/scheduling/ports';
+import type { IdPorts } from '@creativo/domains/contracts/ports';
+import type { LocationLoadPorts } from '@creativo/domains/catalog/ports';
 import {
-  locationFixture,
+  Result,
+  UserId,
+  type UtcEpochMs,
+} from '@creativo/domains/foundation/primitives';
+import { locationFixture } from '@creativo/domains/booking/testing';
+import {
   memoryAppointmentReadPorts,
+  memoryWaitlistReadPorts,
+  scriptedGatewayPorts,
+} from '@creativo/domains/scheduling/testing';
+import {
   memoryAuthSessionPorts,
+  memoryProfilePorts,
+  principalFixture,
+} from '@creativo/domains/identity/testing';
+import {
   memoryAvatarPorts,
   memoryClockPorts,
-  memoryDefaultLocationPorts,
   memoryMediaResolvePorts,
-  memoryProfilePorts,
-  memoryWaitlistReadPorts,
-  principalFixture,
-  scriptedGatewayPorts,
   utcMs,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
+import { memoryDefaultLocationPorts } from '@creativo/domains/catalog/testing';
 
 /**
  * The booking specs' "now": Monday 2026-08-03, 09:00 in the shop's zone.

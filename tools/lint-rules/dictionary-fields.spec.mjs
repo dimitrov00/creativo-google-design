@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
  * `camelCase(Dictionary)` — `bookingStatus: BookingStatus`,
  * `clientQueryShape: ClientQueryShape`. Not a selector: an AST selector
  * cannot relate a property name to the NAME of its type's dictionary across
- * files, so each group's `libs/ecs-core/src/components/<group>-dictionaries
+ * files, so each group's `libs/domains/src/booking/components/<group>-dictionaries
  * .type-spec.ts` states one pair line per discriminator and plain tag field
  *
  *   Expect<Equal<Appointment['bookingStatus'], BookingStatus>>, // …
@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
  */
 
 const COMPONENTS = fileURLToPath(
-  new URL('../../libs/ecs-core/src/components/', import.meta.url),
+  new URL('../../libs/domains/src/booking/components/', import.meta.url),
 );
 
 /** One `Expect<Equal<Owner['field'], Dictionary>>` line, possibly wrapped by prettier. */
@@ -97,7 +97,7 @@ describe('L8 — dictionary fields are camelCase(Dictionary) (N15)', () => {
     expect(pair.exempt).toBe(false);
   });
 
-  it('holds for every group dictionary type-spec in libs/ecs-core', () => {
+  it('holds for every group dictionary type-spec in libs/domains', () => {
     // Staged: the seven `<group>-dictionaries.type-spec.ts` files appear as
     // the groups split `dictionaries.type-spec.ts` (flatten-spec §8.1); an
     // absent file is not a failure, a pair that breaks N15 is.

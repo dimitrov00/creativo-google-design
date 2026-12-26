@@ -1,10 +1,10 @@
-import type { Role, StaffLevel } from '@core/components';
+import type { Role } from '@creativo/domains/identity/components';
+import type { StaffLevel } from '@creativo/domains/team/components';
 import type {
   AccessScope,
-  BarberId,
   StaffCapability,
-  UserId,
-} from '@core/primitives';
+} from '@creativo/domains/team/primitives';
+import type { BarberId, UserId } from '@creativo/domains/foundation/primitives';
 
 /** A run of the Team list — the field `teamRun`, the ONLY source of these strings. */
 export const TeamRun = {

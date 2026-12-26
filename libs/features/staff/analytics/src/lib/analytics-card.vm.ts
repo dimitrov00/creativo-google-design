@@ -1,4 +1,4 @@
-import type { LocationId } from '@core/primitives';
+import type { LocationId } from '@creativo/domains/foundation/primitives';
 import type { UiChartPart, UiChartTick } from '@creativo/ui/charts';
 import type { UiSegment } from '@creativo/ui/controls';
 import type {

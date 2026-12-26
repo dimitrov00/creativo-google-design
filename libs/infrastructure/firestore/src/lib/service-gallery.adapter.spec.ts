@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Firestore } from 'firebase/firestore';
-import { type Result, ServiceId } from '@core/primitives';
+import {
+  type Result,
+  ServiceId,
+} from '@creativo/domains/foundation/primitives';
 import { FakeFirestore } from '../testing/fake-firestore';
 
 vi.mock('firebase/firestore', async () =>

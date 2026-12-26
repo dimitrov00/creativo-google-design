@@ -1,12 +1,14 @@
-import type { CancelledSide, Daypart, VisitRowOutcome } from '@core/components';
+import type { CancelledSide } from '@creativo/domains/booking/components';
+import type { Daypart } from '@creativo/domains/foundation/components';
+import type { VisitRowOutcome } from '@creativo/domains/customers/components';
 import type {
   AppointmentId,
   AppointmentPhotoId,
-  BookingStatus,
   LocalDate,
   MinuteOfDay,
   WaitlistRequestId,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
+import type { BookingStatus } from '@creativo/domains/booking/primitives';
 import type { UiIconName } from '@creativo/ui/icons';
 import type {
   StaffEventLine,
@@ -30,7 +32,7 @@ import type {
  * builds the same in a spec, in the client's page and in the staff sheet —
  * no DI anywhere, no NullInjectorError in anyone's TestBed.
  *
- * The list's own vocabulary is the visit family of `@core/components`: who
+ * The list's own vocabulary is the visit family of `@creativo/domains/<owner>/components`: who
  * reads (`VisitPerspective`), what a section heads (`VisitGrain`), how a
  * visit went (`VisitRowOutcome`) and the funnel's choice (`VisitFilter`),
  * SCREAMING tags re-exported here for the templates and hosts. A row IS a
@@ -46,7 +48,7 @@ export {
   VisitGrain,
   VisitPerspective,
   VisitRowOutcome,
-} from '@core/components';
+} from '@creativo/domains/customers/components';
 
 /**
  * ≙ SwiftUI's `.listStyle(…)`. `insetGrouped` runs the rows as one

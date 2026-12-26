@@ -1,13 +1,13 @@
 import { type Firestore, doc } from 'firebase/firestore';
 import { map } from 'rxjs';
-import { StaffPermissions } from '@core/components';
-import { Result } from '@core/primitives';
+import { StaffPermissions } from '@creativo/domains/team/components';
+import { Result } from '@creativo/domains/foundation/primitives';
 import {
   Collections,
   STAFF_PERMISSIONS_DOC,
-  type StaffPermissionsSettings,
-} from '@core/entities';
-import type { StaffPermissionsStreamPorts } from '@core/ports';
+} from '@creativo/domains/contracts/entities';
+import type { StaffPermissionsSettings } from '@creativo/domains/team/entities';
+import type { StaffPermissionsStreamPorts } from '@creativo/domains/scheduling/ports';
 import { observeDoc } from './observe';
 
 /**

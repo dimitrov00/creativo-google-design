@@ -1,5 +1,9 @@
-import { AnalyticsComparison, AnalyticsSpan } from '@core/components';
-import { AccessError, AnalyticsError } from '@core/errors';
+import {
+  AnalyticsComparison,
+  AnalyticsSpan,
+} from '@creativo/domains/analytics/components';
+import { AccessError } from '@creativo/domains/identity/errors';
+import { AnalyticsError } from '@creativo/domains/analytics/errors';
 import {
   BarberId,
   LocalDate,
@@ -7,11 +11,11 @@ import {
   MonthKey,
   PriceCents,
   Result,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import type {
   SetAnalyticsGoalCommand,
   StaffAnalyticsCommand,
-} from '@core/pipelines';
+} from '@creativo/domains/analytics/pipelines';
 import type { EdgeError } from '../edge';
 import { callerIsStaff, callerUserId } from '../lib/booking/caller-roles';
 import { operationIdOf, payloadOf, type WireRequest } from './wire-read';

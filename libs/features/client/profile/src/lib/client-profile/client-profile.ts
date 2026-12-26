@@ -14,21 +14,21 @@ import {
   ageDayOf,
   nameRefusalsOf,
 } from '@creativo/features/session';
-import { BirthDate } from '@core/components';
-import { Profile, type User } from '@core/entities';
+import { BirthDate } from '@creativo/domains/foundation/components';
+import { Profile, type User } from '@creativo/domains/identity/entities';
 import type {
   AccountsError,
   AvatarUploadError,
   IdentityError,
   OwnProfileWriteFailure,
-} from '@core/errors';
-import type { Result } from '@core/primitives';
+} from '@creativo/domains/identity/errors';
+import type { Result } from '@creativo/domains/foundation/primitives';
 import {
   AgeSystem,
-  PhoneSystem,
   ProfileCompletionSystem,
   ProfileEditSystem,
-} from '@core/systems';
+} from '@creativo/domains/identity/systems';
+import { PhoneSystem } from '@creativo/domains/foundation/systems';
 import { LoadState, loadStateWords } from '@creativo/shared/view-state';
 import { formatWallClock } from '@creativo/ui/wall-clock';
 import { SessionIdentityService } from '@creativo/features/shared/shell';

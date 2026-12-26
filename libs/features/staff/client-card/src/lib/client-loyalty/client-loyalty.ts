@@ -10,7 +10,7 @@ import {
   output,
   viewChild,
 } from '@angular/core';
-import type { CouponGrantId } from '@core/primitives';
+import type { CouponGrantId } from '@creativo/domains/foundation/primitives';
 import { UiBadge, UiButton } from '@creativo/ui/button';
 import { UiAvatar, UiSkeleton } from '@creativo/ui/controls';
 import {

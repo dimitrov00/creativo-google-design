@@ -21,12 +21,14 @@
 
 import {
   CompositionKind,
+  type LocalizedText,
+  VariantIcon,
+} from '@creativo/domains/catalog/components';
+import {
   type DayHoursInput,
   DayHours,
-  type LocalizedText,
   OpeningState,
-  VariantIcon,
-} from '@core/components';
+} from '@creativo/domains/scheduling/components';
 import type { ServiceSourceVm } from '@creativo/features/shared/catalog';
 import type { WorkShotVm } from '../lib/content/landing-content';
 

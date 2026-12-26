@@ -1,5 +1,5 @@
-import { VariantIcon } from '@core/components';
-import { Tag } from '@core/primitives';
+import { VariantIcon } from '@creativo/domains/catalog/components';
+import { Tag } from '@creativo/domains/foundation/primitives';
 import { VARIANT_ICON_GLYPHS } from '@creativo/features/shared/catalog';
 import type { UiChoiceTile } from '@creativo/ui/controls';
 import type { VariantIconTileVm } from './variant-icon.vm';

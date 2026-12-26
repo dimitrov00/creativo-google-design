@@ -1,12 +1,14 @@
-import { ServiceSchedule } from '@core/components';
-import type { ServiceCategory } from '@core/entities';
-import { Locale, ServiceCategoryId } from '@core/primitives';
+import { ServiceSchedule } from '@creativo/domains/catalog/components';
+import type { ServiceCategory } from '@creativo/domains/catalog/entities';
 import {
-  localDate,
+  Locale,
+  ServiceCategoryId,
+} from '@creativo/domains/foundation/primitives';
+import { localDate, textFixture } from '@creativo/domains/contracts/testing';
+import {
   serviceFixture,
   termsFixture,
-  textFixture,
-} from '@core/testing';
+} from '@creativo/domains/booking/testing';
 import { scheduledChangeVm } from './service-schedule.presenter';
 import {
   BG_WORDS,

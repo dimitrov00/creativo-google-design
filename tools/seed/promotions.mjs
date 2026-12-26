@@ -28,14 +28,14 @@
  *
  * ### Gift vouchers
  * Money already paid, drawn down by visits: the facts of the shared
- * fixture `vouchers.json` under `@core/testing`, moved by whole days from
+ * fixture `vouchers.json` under `@creativo/domains/<owner>/testing`, moved by whole days from
  * the fixtures' day to the shop's today (as the seasons move): Георги
  * HOLDS `GIFT50`, 25,00 € left of 50,00 € — the pass «В портфейла» —
  * beside one he spent and one the shop voided, which a card must not
  * show; Мартин holds `GIFT2025`; `GIFT5` is paper, nobody's. `EMPTY001`,
  * the seed's own, was spent: the sheet must say so, not "no such code".
  */
-import { LocalDate } from '@core/primitives';
+import { LocalDate } from '@creativo/domains/foundation/primitives';
 import {
   COUPONS,
   couponGrantBody,
@@ -50,7 +50,7 @@ import {
 
 export { COUPONS };
 
-// ── The collections (`Collections` of `@core/entities`; the spec holds them equal) ─
+// ── The collections (`Collections` of `@creativo/domains/<owner>/entities`; the spec holds them equal) ─
 
 export const COUPONS_COLLECTION = 'coupons';
 export const COUPON_GRANTS_COLLECTION = 'couponGrants';

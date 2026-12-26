@@ -1,7 +1,11 @@
-import { Result } from '@core/primitives';
-import { type PipelineError } from '@core/errors';
-import { OtpDestinationType, ParsedIdentifier } from '@core/components';
-import type { Log, OtpDeliveryPorts } from '@core/ports';
+import { Result } from '@creativo/domains/foundation/primitives';
+import type { PipelineError } from '@creativo/domains/contracts/errors';
+import {
+  OtpDestinationType,
+  ParsedIdentifier,
+} from '@creativo/domains/identity/components';
+import type { Log } from '@creativo/domains/contracts/ports';
+import type { OtpDeliveryPorts } from '@creativo/domains/identity/ports';
 
 /**
  * The `OtpDeliveryPorts` bundle of `identity.port.ts` — the LOGIN-OTP

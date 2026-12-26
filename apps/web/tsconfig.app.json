@@ -116,7 +116,7 @@
       "path": "../../libs/shared/axe-scan/tsconfig.lib.json"
     },
     {
-      "path": "../../libs/ecs-core/tsconfig.lib.json"
+      "path": "../../libs/domains/tsconfig.lib.json"
     },
     {
       "path": "../../libs/infrastructure/port-tokens/tsconfig.lib.json"

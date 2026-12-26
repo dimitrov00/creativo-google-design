@@ -1,6 +1,6 @@
-import type { VisitGrain } from '@core/components';
-import { LocalDate } from '@core/primitives';
-import { VisitListSystem } from '@core/systems';
+import type { VisitGrain } from '@creativo/domains/customers/components';
+import { LocalDate } from '@creativo/domains/foundation/primitives';
+import { VisitListSystem } from '@creativo/domains/customers/records';
 import { visitGrainWords } from '@creativo/infrastructure/i18n';
 import { formatWallClockParts } from '@creativo/ui/wall-clock';
 import type { VisitRowVm, VisitSectionVm } from './visit-row.vm';
@@ -22,7 +22,7 @@ import type { VisitRowVm, VisitSectionVm } from './visit-row.vm';
  *
  * The sectioning, the section key (`sectionKeyOf`, the upcoming run's
  * `UPCOMING_SECTION_KEY`) and the worked figure are `VisitListSystem` in
- * `@core/systems`, which callers read directly; the headings' words, the figure's
+ * `@creativo/domains/<owner>/systems`, which callers read directly; the headings' words, the figure's
  * word and the test ids stay here. A row carries its shop day and minute
  * (`localDate` + `startMinutes`, Law 7.3), so it IS the system's
  * `SectionRow` and is sectioned as it is; the grain's test-id segment is

@@ -1,5 +1,8 @@
-import { BarberLifecycle, StaffSetupItem } from '@core/components';
-import { Tag } from '@core/primitives';
+import {
+  BarberLifecycle,
+  StaffSetupItem,
+} from '@creativo/domains/team/components';
+import { Tag } from '@creativo/domains/foundation/primitives';
 import type { Translate } from './team.words';
 
 /**

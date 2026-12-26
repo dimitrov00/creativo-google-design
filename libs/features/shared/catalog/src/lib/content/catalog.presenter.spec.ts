@@ -1,25 +1,25 @@
 import {
   CompositionKind,
-  Money,
   ServiceComposition,
   type ServiceVariant,
   VariantIcon,
-} from '@core/components';
-import type { Service } from '@core/entities';
+} from '@creativo/domains/catalog/components';
+import { Money } from '@creativo/domains/foundation/components';
+import type { Service } from '@creativo/domains/catalog/entities';
 import {
   BarberId,
   Currency,
   MediaRefId,
   ServiceId,
   ServiceVariantId,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import {
   barberFixture,
   cents,
   duration,
   serviceFixture,
   termsFixture,
-} from '@core/testing';
+} from '@creativo/domains/booking/testing';
 import {
   barberToVm,
   formatServiceMeta,

@@ -1,29 +1,35 @@
 import { onCall } from 'firebase-functions/v2/https';
 import { onDocumentWritten } from 'firebase-functions/v2/firestore';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
-import type { RepositoryError } from '@core/errors';
-import { Callables } from '@core/ports';
+import type { RepositoryError } from '@creativo/domains/contracts/errors';
+import { Callables } from '@creativo/domains/contracts/ports';
 import {
   AnalyticsDaySource,
-  cancelWaitlist as cancelWaitlistPipeline,
-  closeEndedPeriods,
   continueAnalyticsRecompute,
-  foldServiceChanges,
-  continuePolicyRecompute,
-  matchWaitlist,
-  expireWaitlistOffers,
-  projectClientStats,
-  rebuildBusy,
-  rebuildCapacity,
-  requestWaitlist as requestWaitlistPipeline,
   sampleLeadTime,
   startAnalyticsRecompute,
-  startPolicyRecompute,
-  sweepOrphanProgramImages,
-  sweepPolicyRecompute,
-  trackReferrals,
   writeAnalyticsDay,
-} from '@core/pipelines';
+} from '@creativo/domains/analytics/pipelines';
+import {
+  cancelWaitlist as cancelWaitlistPipeline,
+  matchWaitlist,
+  expireWaitlistOffers,
+  requestWaitlist as requestWaitlistPipeline,
+} from '@creativo/domains/waitlist/pipelines';
+import { closeEndedPeriods } from '@creativo/domains/team/pipelines';
+import { foldServiceChanges } from '@creativo/domains/catalog/pipelines';
+import {
+  continuePolicyRecompute,
+  startPolicyRecompute,
+  sweepPolicyRecompute,
+} from '@creativo/domains/governance/pipelines';
+import { projectClientStats } from '@creativo/domains/customers/pipelines';
+import {
+  rebuildBusy,
+  rebuildCapacity,
+} from '@creativo/domains/scheduling/pipelines';
+import { sweepOrphanProgramImages } from '@creativo/domains/marketing/pipelines';
+import { trackReferrals } from '@creativo/domains/loyalty/pipelines';
 import { logRefusal } from '../adapters/firestore-tx.adapter';
 import { retryingTrigger } from '../edge';
 import { CRON_TIME_ZONE } from '../lib/cron-zone';

@@ -27,9 +27,9 @@ import {
   ServiceComposition,
   ServicePhotoLifecycle,
   VariantIcon,
-} from '@core/components';
-import type { Service } from '@core/entities';
-import { RepositoryError } from '@core/errors';
+} from '@creativo/domains/catalog/components';
+import type { Service } from '@creativo/domains/catalog/entities';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
 import {
   BarberId,
   Currency,
@@ -38,19 +38,23 @@ import {
   ServiceId,
   ServicePhotoId,
   ServiceVariantId,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import {
   cents,
   duration,
-  memoryCatalogReadPorts,
-  FIXTURE_NOW_UTC_MS,
-  memoryMediaResolvePorts,
-  memoryServiceGalleryReadPorts,
   serviceFixture,
-  servicePhotoFixture,
   termsFixture,
   performersOf,
-} from '@core/testing';
+} from '@creativo/domains/booking/testing';
+import {
+  memoryCatalogReadPorts,
+  memoryServiceGalleryReadPorts,
+  servicePhotoFixture,
+} from '@creativo/domains/catalog/testing';
+import {
+  FIXTURE_NOW_UTC_MS,
+  memoryMediaResolvePorts,
+} from '@creativo/domains/contracts/testing';
 import type { BarberVm, ServiceVm } from '../content/catalog.vm';
 
 const bg: Translation = {

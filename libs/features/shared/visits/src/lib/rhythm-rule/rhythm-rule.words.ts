@@ -3,9 +3,15 @@ import {
   type StreakPeriodTerms,
   StreakQualifier,
   type StreakQualifierRule,
-} from '@core/components';
-import type { ServiceCategoryId, ServiceId } from '@core/primitives';
-import { StreakRuleSystem, type StreakRuleSummary } from '@core/systems';
+} from '@creativo/domains/loyalty/components';
+import type {
+  ServiceCategoryId,
+  ServiceId,
+} from '@creativo/domains/foundation/primitives';
+import {
+  StreakRuleSystem,
+  type StreakRuleSummary,
+} from '@creativo/domains/loyalty/systems';
 import { pluralForm } from '@creativo/infrastructure/i18n';
 import type { VisitTranslate } from '../visit-row.presenter';
 
@@ -19,7 +25,7 @@ import type { VisitTranslate } from '../visit-row.presenter';
  * other. The keys are `rhythmRule.*` (§6.1), their own root.
  *
  * The domain hands over STRUCTURE (`StreakRuleSystem.summary`,
- * `@core/systems`), in which
+ * `@creativo/domains/<owner>/systems`), in which
  * a part is `null` when the rule has nothing to say about it. This file
  * says one sentence for every part that holds and none for a part that
  * does not, in the rule's own order, so the card and the editor can never

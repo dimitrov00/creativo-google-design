@@ -3,16 +3,13 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@jsverse/transloco';
 import { of, Subject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
-import {
-  BookingCart,
-  DayWindows,
-  type Principal,
-  Role,
-  WaitlistLifecycle,
-} from '@core/components';
-import type { WaitlistRequest } from '@core/entities';
-import { RepositoryError } from '@core/errors';
-import type { ScheduleWaitlistPorts } from '@core/ports';
+import { BookingCart } from '@creativo/domains/booking/components';
+import { DayWindows } from '@creativo/domains/scheduling/components';
+import { type Principal, Role } from '@creativo/domains/identity/components';
+import { WaitlistLifecycle } from '@creativo/domains/waitlist/components';
+import type { WaitlistRequest } from '@creativo/domains/waitlist/entities';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
+import type { ScheduleWaitlistPorts } from '@creativo/domains/scheduling/ports';
 import {
   LocalDate,
   Result,
@@ -20,14 +17,16 @@ import {
   ServiceId,
   UserId,
   WaitlistRequestId,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import {
   customerFixture,
-  localDate,
   principalFixture,
+} from '@creativo/domains/identity/testing';
+import {
+  localDate,
   unwrapOk,
   utcMs,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
 import { CatalogWording } from '@creativo/features/shared/catalog';
 import { visitLookupOf } from '@creativo/features/shared/visits';
 import {

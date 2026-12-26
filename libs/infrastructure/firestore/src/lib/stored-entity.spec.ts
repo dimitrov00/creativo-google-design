@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { RepositoryError } from '@core/errors';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
 import { entityOf, readFailed, reasonOf, writeFailed } from './stored-entity';
 
 type Thing = {

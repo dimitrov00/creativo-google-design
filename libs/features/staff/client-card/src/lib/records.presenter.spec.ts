@@ -5,15 +5,20 @@ import {
   CancellationReasonSet,
   CancelledBy,
   SeatOutcome,
-} from '@core/components';
+} from '@creativo/domains/booking/components';
 import {
   PersonalRecord,
   PersonalRecordKind,
-  StreakState,
-} from '@core/components';
-import type { Appointment, ClientStatsRecord } from '@core/entities';
-import { BarberId, ServiceId, UtcEpochMs } from '@core/primitives';
-import { localDate } from '@core/testing';
+} from '@creativo/domains/customers/components';
+import { StreakState } from '@creativo/domains/loyalty/components';
+import type { Appointment } from '@creativo/domains/booking/entities';
+import type { ClientStatsRecord } from '@creativo/domains/customers/entities';
+import {
+  BarberId,
+  ServiceId,
+  UtcEpochMs,
+} from '@creativo/domains/foundation/primitives';
+import { localDate } from '@creativo/domains/contracts/testing';
 import { isUiIconName } from '@creativo/ui/icons';
 import { RECORD_KIND_WORDS, type RecordKindWord } from './client-card.words';
 import type { AchievementsData, RecordRowVm } from './client-pages.vm';
@@ -41,7 +46,7 @@ import {
   wallOf,
   wordsOf,
 } from '../testing/client-card.fixtures';
-import { RecordsSystem } from '@core/systems';
+import { RecordsSystem } from '@creativo/domains/customers/systems';
 
 const DATA = achievementsDataOf('georgi', GEORGI_PREVIOUS_MS);
 const SETTLED = achievementsContextOf(georgiContext(), 'Георги Петров');

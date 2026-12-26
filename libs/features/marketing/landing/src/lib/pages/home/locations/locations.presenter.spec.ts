@@ -1,5 +1,6 @@
-import { DayHours, E164 } from '@core/components';
-import { at, locationFixture, until } from '@core/testing';
+import { DayHours } from '@creativo/domains/scheduling/components';
+import { E164 } from '@creativo/domains/foundation/components';
+import { at, locationFixture, until } from '@creativo/domains/booking/testing';
 import { shopVm, shopsHeadingKey } from './locations.presenter';
 
 /*

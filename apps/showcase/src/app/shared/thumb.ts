@@ -95,8 +95,11 @@ import {
   UiSwipeAction,
   UiSwipeActions,
 } from '@creativo/ui/patterns';
-import { LocalDate, Weekday } from '@core/primitives';
-import { PhoneSystem, RichTextSystem } from '@core/systems';
+import { LocalDate, Weekday } from '@creativo/domains/foundation/primitives';
+import {
+  PhoneSystem,
+  RichTextSystem,
+} from '@creativo/domains/foundation/systems';
 import { UiTextEditor } from '@creativo/ui/controls/text-editor';
 import { TEXT_EDITOR_SAMPLES } from '@showcase/examples/controls/text-editor/text-editor.fixture';
 import { RICH_TEXT_SAMPLES } from '@showcase/examples/patterns/rich-text/rich-text.fixture';

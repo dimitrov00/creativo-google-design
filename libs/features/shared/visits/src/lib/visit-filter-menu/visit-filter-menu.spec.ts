@@ -6,8 +6,8 @@ import { TranslocoService } from '@jsverse/transloco';
 import { describe, expect, it } from 'vitest';
 import { UiButton } from '@creativo/ui/button';
 import type { UiControlSize } from '@creativo/ui/environment';
-import { VisitGrain } from '@core/components';
-import { FIXTURE_TODAY } from '@core/testing';
+import { VisitGrain } from '@creativo/domains/customers/components';
+import { FIXTURE_TODAY } from '@creativo/domains/contracts/testing';
 import {
   GEORGI_UID,
   GEORGI_VISITS,
@@ -19,7 +19,7 @@ import {
 } from '../testing/visit-fixtures';
 import { appCatalogue } from '../testing/app-catalogue';
 import { cssRule } from '../testing/css-rule';
-import { VisitListSystem } from '@core/systems';
+import { VisitListSystem } from '@creativo/domains/customers/records';
 import { VisitList } from '../visit-list/visit-list';
 import { visitRowOf, visitWordsOf } from '../visit-row.presenter';
 import { VisitFilter, VisitPerspective } from '../visit-row.vm';

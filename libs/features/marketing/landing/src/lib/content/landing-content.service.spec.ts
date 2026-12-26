@@ -5,28 +5,32 @@ import {
   CATALOG_PORTS,
   MEDIA_RESOLVE_PORTS,
 } from '@creativo/infrastructure/port-tokens';
-import type { MediaRef } from '@core/components';
+import type { MediaRef } from '@creativo/domains/contracts/components';
+import type { CatalogReadPorts } from '@creativo/domains/catalog/ports';
 import type {
-  CatalogReadPorts,
   MediaResolvePorts,
   MediaVariant,
-} from '@core/ports';
-import type { Barber, Service } from '@core/entities';
+} from '@creativo/domains/contracts/ports';
+import type { Barber } from '@creativo/domains/team/entities';
+import type { Service } from '@creativo/domains/catalog/entities';
 import {
   BarberId,
   LocationId,
   MediaRefId,
   Result,
   ServiceId,
-} from '@core/primitives';
-import { MediaError, type RepositoryError } from '@core/errors';
+} from '@creativo/domains/foundation/primitives';
+import {
+  MediaError,
+  type RepositoryError,
+} from '@creativo/domains/contracts/errors';
 import {
   barberFixture,
   locationFixture,
-  memoryCatalogReadPorts,
   serviceFixture,
   FIXTURE_TERMS,
-} from '@core/testing';
+} from '@creativo/domains/booking/testing';
+import { memoryCatalogReadPorts } from '@creativo/domains/catalog/testing';
 import {
   CatalogContentService,
   DEFAULT_MEDIA_RETRY_POLICY,

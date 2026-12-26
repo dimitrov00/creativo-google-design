@@ -1,8 +1,8 @@
 import type { SwPush } from '@angular/service-worker';
 import { BehaviorSubject } from 'rxjs';
-import { PushSupport } from '@core/components';
-import { NoticeError } from '@core/errors';
-import { Result } from '@core/primitives';
+import { PushSupport } from '@creativo/domains/notifications/components';
+import { NoticeError } from '@creativo/domains/notifications/errors';
+import { Result } from '@creativo/domains/foundation/primitives';
 import { browserPushPorts, type PushPlatform } from './browser-push.adapter';
 
 /*

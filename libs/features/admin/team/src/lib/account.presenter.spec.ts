@@ -1,14 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import {
   AccountStanding,
-  Role,
   StaffPermissions,
   type TeamMember,
   TeamMemberStatus,
-} from '@core/components';
-import { AccessScope, StaffCapability, UserId } from '@core/primitives';
-import { RoleAssignmentSystem } from '@core/systems';
-import { deepFreeze } from '@core/testing';
+} from '@creativo/domains/team/components';
+import { Role } from '@creativo/domains/identity/components';
+import {
+  AccessScope,
+  StaffCapability,
+} from '@creativo/domains/team/primitives';
+import { UserId } from '@creativo/domains/foundation/primitives';
+import { RoleAssignmentSystem } from '@creativo/domains/team/systems';
+import { deepFreeze } from '@creativo/domains/contracts/testing';
 import { type AccountPageInput, accountPageVm } from './account.presenter';
 import { accountWordsOf } from './account.words';
 import { catalogueTranslate } from './catalogue.spec-support';

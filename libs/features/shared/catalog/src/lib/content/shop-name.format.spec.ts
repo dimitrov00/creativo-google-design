@@ -1,8 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import type { ShopLocation } from '@core/entities';
-import { RepositoryError } from '@core/errors';
-import { Locale, LocationId, Result } from '@core/primitives';
-import { deepFreeze, locationFixture, textFixture } from '@core/testing';
+import type { ShopLocation } from '@creativo/domains/scheduling/entities';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
+import {
+  Locale,
+  LocationId,
+  Result,
+} from '@creativo/domains/foundation/primitives';
+import { deepFreeze, textFixture } from '@creativo/domains/contracts/testing';
+import { locationFixture } from '@creativo/domains/booking/testing';
 import { namedShopsOf, shopNameOf } from './shop-name.format';
 
 /*

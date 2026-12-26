@@ -1,7 +1,8 @@
 import type { Firestore } from 'firebase-admin/firestore';
-import { Result, type UserId } from '@core/primitives';
-import { type AccountContact, Collections } from '@core/entities';
-import type { AccountContactPorts } from '@core/ports';
+import { Result, type UserId } from '@creativo/domains/foundation/primitives';
+import type { AccountContact } from '@creativo/domains/identity/entities';
+import { Collections } from '@creativo/domains/contracts/entities';
+import type { AccountContactPorts } from '@creativo/domains/identity/ports';
 import { readFailed } from './store-answer';
 
 /**

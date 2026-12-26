@@ -1,5 +1,5 @@
-import type { NotificationTopic } from '@core/components';
-import type { NotificationId } from '@core/primitives';
+import type { NotificationTopic } from '@creativo/domains/notifications/components';
+import type { NotificationId } from '@creativo/domains/foundation/primitives';
 import type { UiIconName } from '@creativo/ui/icons';
 
 /*

@@ -1,16 +1,19 @@
-import type { LocalDate } from '@core/primitives';
-import type { StreakPreview, StreakRule } from '@core/components';
-import { StreakPreviewSystem } from '@core/systems';
-import type { RhythmPreviewFacts } from '@core/pipelines';
+import type { LocalDate } from '@creativo/domains/foundation/primitives';
+import type {
+  StreakPreview,
+  StreakRule,
+} from '@creativo/domains/loyalty/components';
+import { StreakPreviewSystem } from '@creativo/domains/loyalty/systems';
+import type { RhythmPreviewFacts } from '@creativo/domains/loyalty/pipelines';
 
 /*
  * «КАКВО ЩЕ СЕ ПРОМЕНИ» (client-card revision 3 §2.6.4, §4.4).
  *
  * The preview is an ESTIMATE made in the browser: every client's visits of
  * the last year folded through the projector twice, once per rule. The
- * fold is `StreakPreviewSystem.estimate` (`@core/systems`, pure); the walk
+ * fold is `StreakPreviewSystem.estimate` (`@creativo/domains/<owner>/systems`, pure); the walk
  * that reads the facts, ONCE per visit to the page, is
- * `rhythm-preview.pipeline.ts` (`@core/pipelines`, Law 8.4), and what
+ * `rhythm-preview.pipeline.ts` (`@creativo/domains/<owner>/pipelines`, Law 8.4), and what
  * counts as a visit fact is `StreakPreviewSystem.factsOfStats`. What stays
  * this file's: how long the preview waits after the last change, and the
  * fold over what the walk read.
@@ -36,12 +39,12 @@ export {
   readRhythmPreviewFacts,
   rhythmPreviewSource,
   streakFactsReader,
-} from '@core/pipelines';
+} from '@creativo/domains/loyalty/pipelines';
 
 /** The preview recomputes by itself this long after the last change. */
 export const RHYTHM_PREVIEW_DELAY_MS = 600;
 
-/** The fold: `StreakPreviewSystem.estimate` (`@core/systems`), over the facts the walk read. */
+/** The fold: `StreakPreviewSystem.estimate` (`@creativo/domains/<owner>/systems`), over the facts the walk read. */
 export function rhythmPreviewOf(input: {
   readonly inForce: StreakRule;
   readonly draft: StreakRule;

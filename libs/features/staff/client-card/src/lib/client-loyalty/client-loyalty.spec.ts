@@ -1,7 +1,10 @@
-import { CouponGrantId, CouponId } from '@core/primitives';
+import {
+  CouponGrantId,
+  CouponId,
+} from '@creativo/domains/foundation/primitives';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { CouponVoucherPorts } from '@core/ports';
+import type { CouponVoucherPorts } from '@creativo/domains/loyalty/ports';
 import {
   GEORGI,
   GEORGI_GRANT,

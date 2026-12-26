@@ -1,7 +1,15 @@
-import { DraftPersonKey, type Tag, TrackMinute } from '@core/primitives';
-import type { BarberId, DurationMinutes, PriceCents } from '@core/primitives';
-import type { StaffEditDraft } from '@core/components';
-import { VisitDraftSystem, VisitSidesSystem } from '@core/systems';
+import {
+  DraftPersonKey,
+  type Tag,
+  TrackMinute,
+  type BarberId,
+  type DurationMinutes,
+  type PriceCents,
+} from '@creativo/domains/foundation/primitives';
+
+import type { StaffEditDraft } from '@creativo/domains/booking/components';
+import { VisitDraftSystem } from '@creativo/domains/scheduling/systems';
+import { VisitSidesSystem } from '@creativo/domains/customers/records';
 import { type FrameInterval, withFrame } from './frame-draft';
 import type {
   DraftClient,

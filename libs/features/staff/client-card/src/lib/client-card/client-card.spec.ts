@@ -6,22 +6,28 @@ import {
   CustomerId,
   Result,
   UserId,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import {
   ClientPrivacyCall,
-  CouponOccasion,
-  CustomerPhotoConsent,
   ErasureCensus,
   ErasureLifecycle,
   ErasureStatus,
+} from '@creativo/domains/governance/components';
+import { CouponOccasion } from '@creativo/domains/loyalty/components';
+import {
+  CustomerPhotoConsent,
   PhotoConsent,
   type PhotoConsentCall,
   PhotoConsentSource,
-  Role,
   type VisitLeg,
-} from '@core/components';
-import { PipelineError, PipelineErrorCode } from '@core/errors';
-import type { ClientPrivacyGatewayPorts, PhotoConsentPorts } from '@core/ports';
+} from '@creativo/domains/customers/components';
+import { Role } from '@creativo/domains/identity/components';
+import {
+  PipelineError,
+  PipelineErrorCode,
+} from '@creativo/domains/contracts/errors';
+import type { ClientPrivacyGatewayPorts } from '@creativo/domains/governance/ports';
+import type { PhotoConsentPorts } from '@creativo/domains/catalog/ports';
 import {
   CLIENT_PRIVACY_PORTS,
   ID_PORTS,

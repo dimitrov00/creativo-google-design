@@ -1,25 +1,30 @@
 import {
   AppliedDiscount,
   BookingLifecycle,
-  ChairMoment,
-  CouponValue,
   DiscountProvenance,
-  GridEvent as GridEventTag,
-  type MinuteRange,
-  type Money,
   Seat,
   SeatOutcome,
   SeatSubject,
+} from '@creativo/domains/booking/components';
+import {
+  ChairMoment,
+  GridEvent as GridEventTag,
+} from '@creativo/domains/scheduling/components';
+import {
+  CouponValue,
+  VoucherRedemption,
+} from '@creativo/domains/loyalty/components';
+import {
+  type MinuteRange,
+  type Money,
   type ShopNow,
   TimeCoordinate,
-  VoucherRedemption,
   WallTime,
-} from '@core/components';
-import type { Appointment } from '@core/entities';
+} from '@creativo/domains/foundation/components';
+import type { Appointment } from '@creativo/domains/booking/entities';
 import {
   type AppointmentId,
   type BarberId,
-  BookingStatus,
   Currency,
   type CustomerId,
   DraftPersonKey,
@@ -34,18 +39,23 @@ import {
   type UserId,
   UtcEpochMs,
   defect,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
+import { BookingStatus } from '@creativo/domains/booking/primitives';
 import {
   AppointmentLifecycleSystem,
   BillingSystem,
+} from '@creativo/domains/booking/systems';
+import {
   BusySystem,
-  OfferingPriceSystem,
-  PhoneSystem,
   RosterSystem,
   VisitDraftSystem,
-  VisitStorySystem,
+} from '@creativo/domains/scheduling/systems';
+import { OfferingPriceSystem } from '@creativo/domains/catalog/systems';
+import {
+  PhoneSystem,
   ZonedTimeSystem,
-} from '@core/systems';
+} from '@creativo/domains/foundation/systems';
+import { VisitStorySystem } from '@creativo/domains/customers/systems';
 import type { UiIconName } from '@creativo/ui/icons';
 import {
   formatCents,

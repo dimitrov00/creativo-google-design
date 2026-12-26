@@ -3,11 +3,15 @@ import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { map, of, shareReplay, startWith, switchMap } from 'rxjs';
 import { CLOCK_PORTS, INBOX_PORTS } from '@creativo/infrastructure/port-tokens';
 import { AccountStateService } from '@creativo/features/session';
-import { Principal } from '@core/components';
-import type { InboxNotification } from '@core/entities';
-import type { NotificationId, Result, UserId } from '@core/primitives';
-import type { RepositoryError } from '@core/errors';
-import { NotificationSystem } from '@core/systems';
+import { Principal } from '@creativo/domains/identity/components';
+import type { InboxNotification } from '@creativo/domains/notifications/entities';
+import type {
+  NotificationId,
+  Result,
+  UserId,
+} from '@creativo/domains/foundation/primitives';
+import type { RepositoryError } from '@creativo/domains/contracts/errors';
+import { NotificationSystem } from '@creativo/domains/notifications/systems';
 import { LoadState } from '@creativo/shared/view-state';
 
 /** One answer of the inbox listener, with the account it was read for. */

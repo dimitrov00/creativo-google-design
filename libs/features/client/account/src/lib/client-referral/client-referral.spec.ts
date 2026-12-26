@@ -6,27 +6,27 @@ import {
   ReferralProgress,
   ReferralReward,
   ReferralStep,
-} from '@core/components';
-import type { InvitedFriend } from '@core/entities';
+} from '@creativo/domains/loyalty/components';
+import type { InvitedFriend } from '@creativo/domains/loyalty/entities';
 import {
   PipelineError,
   PipelineErrorCode,
   RepositoryError,
-} from '@core/errors';
-import { Callables } from '@core/ports';
+} from '@creativo/domains/contracts/errors';
+import { Callables } from '@creativo/domains/contracts/ports';
 import {
   InvitationId,
   InvitedFriendId,
   Result,
   UserId,
   UtcEpochMs,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
+import { FIXTURE_NOW_UTC_MS } from '@creativo/domains/contracts/testing';
 import {
-  FIXTURE_NOW_UTC_MS,
   type GatewayCall,
   type GatewayScript,
   scriptedGatewayPorts,
-} from '@core/testing';
+} from '@creativo/domains/scheduling/testing';
 import { AccountStateService } from '@creativo/features/session';
 import {
   GATEWAY_PORTS,

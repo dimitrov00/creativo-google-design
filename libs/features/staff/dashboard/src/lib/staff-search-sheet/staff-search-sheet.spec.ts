@@ -4,18 +4,27 @@ import { By } from '@angular/platform-browser';
 import { provideTransloco } from '@jsverse/transloco';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { of } from 'rxjs';
-import { BookingContact, SearchQuery } from '@core/components';
-import type { Appointment } from '@core/entities';
-import { BarberId, LocalDate, ServiceId } from '@core/primitives';
+import {
+  BookingContact,
+  SearchQuery,
+} from '@creativo/domains/booking/components';
+import type { Appointment } from '@creativo/domains/booking/entities';
+import {
+  BarberId,
+  LocalDate,
+  ServiceId,
+} from '@creativo/domains/foundation/primitives';
 import {
   FIXTURE_NOW,
   FIXTURE_NOW_UTC_MS,
   FIXTURE_TIME_ZONE,
   FIXTURE_TODAY,
-  appointmentFixture,
   minute,
+} from '@creativo/domains/contracts/testing';
+import {
+  appointmentFixture,
   seatFixture,
-} from '@core/testing';
+} from '@creativo/domains/booking/testing';
 import type { VisitLookup } from '@creativo/features/shared/visits';
 import { UiModalSheet } from '@creativo/ui/controls';
 import { type SearchLink, StaffDayStore } from '../staff-day.store';

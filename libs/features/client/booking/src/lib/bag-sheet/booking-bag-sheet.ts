@@ -10,19 +10,22 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import type { Service } from '@core/entities';
+import type { Service } from '@creativo/domains/catalog/entities';
 import type {
   BarberId,
   CartLineId,
   SeatKeyText,
   ServiceVariantId,
-} from '@core/primitives';
-import { BookingCart, type CartLine } from '@core/components';
+} from '@creativo/domains/foundation/primitives';
+import {
+  BookingCart,
+  type CartLine,
+} from '@creativo/domains/booking/components';
 import {
   CatalogPricingSystem,
   type TermsSpan,
   TermsSpanSystem,
-} from '@core/systems';
+} from '@creativo/domains/catalog/systems';
 import {
   CatalogContentService,
   CatalogWording,

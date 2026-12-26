@@ -1,7 +1,10 @@
 import { Injectable, inject, signal } from '@angular/core';
-import type { Appointment } from '@core/entities';
-import { listBookingsAhead } from '@core/pipelines';
-import type { BarberId, LocalDate } from '@core/primitives';
+import type { Appointment } from '@creativo/domains/booking/entities';
+import { listBookingsAhead } from '@creativo/domains/team/pipelines';
+import type {
+  BarberId,
+  LocalDate,
+} from '@creativo/domains/foundation/primitives';
 import { BARBER_AHEAD_PORTS } from '@creativo/infrastructure/port-tokens';
 
 /**

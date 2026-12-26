@@ -1,14 +1,22 @@
 import { signal } from '@angular/core';
 import { describe, expect, it, vi } from 'vitest';
+import { ErasureLifecycle } from '@creativo/domains/governance/components';
 import {
-  ErasureLifecycle,
   PhotoConsent,
   type PhotoConsentCall,
-  Role,
-} from '@core/components';
-import { PipelineError, PipelineErrorCode } from '@core/errors';
-import { CustomerId, Result, UtcEpochMs } from '@core/primitives';
-import { customerFixture, unwrapOk } from '@core/testing';
+} from '@creativo/domains/customers/components';
+import { Role } from '@creativo/domains/identity/components';
+import {
+  PipelineError,
+  PipelineErrorCode,
+} from '@creativo/domains/contracts/errors';
+import {
+  CustomerId,
+  Result,
+  UtcEpochMs,
+} from '@creativo/domains/foundation/primitives';
+import { customerFixture } from '@creativo/domains/identity/testing';
+import { unwrapOk } from '@creativo/domains/contracts/testing';
 import {
   BARBER_VIEWER,
   georgiContext,

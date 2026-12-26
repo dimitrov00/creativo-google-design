@@ -2,7 +2,7 @@ import {
   AppointmentId,
   AppointmentPhotoId,
   WaitlistRequestId,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import type { VisitRowPhotoSource } from '../visit-row.presenter';
 import type {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ClientOperationId } from '@core/primitives';
+import { ClientOperationId } from '@creativo/domains/foundation/primitives';
 import bg from '../assets/i18n/bg.json';
 import en from '../assets/i18n/en.json';
 import { operationReferenceWords } from './operation-reference.words';

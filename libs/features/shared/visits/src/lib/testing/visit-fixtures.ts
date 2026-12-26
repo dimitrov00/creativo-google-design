@@ -11,11 +11,9 @@ import {
   provideTransloco,
 } from '@jsverse/transloco';
 import { type Observable, of } from 'rxjs';
-import type {
-  Appointment,
-  AppointmentPhoto,
-  WaitlistRequest,
-} from '@core/entities';
+import type { Appointment } from '@creativo/domains/booking/entities';
+import type { AppointmentPhoto } from '@creativo/domains/customers/entities';
+import type { WaitlistRequest } from '@creativo/domains/waitlist/entities';
 import {
   type AppliedDiscount,
   BookingContact,
@@ -24,32 +22,36 @@ import {
   CancellationReasonSet,
   CancelledBy,
   type CartLine,
-  Combinability,
-  CouponValue,
-  DayWindows,
   DiscountProvenance,
-  MinuteRange,
-  PhotoOrigin,
   Placement,
   Seat,
   SeatLabel,
   SeatOccupant,
   SeatOutcome,
   SeatSubject,
-  type ShopNow,
   SubjectRelationship,
+} from '@creativo/domains/booking/components';
+import {
+  Combinability,
+  CouponValue,
+  VoucherCode,
+} from '@creativo/domains/loyalty/components';
+import { DayWindows } from '@creativo/domains/scheduling/components';
+import {
+  MinuteRange,
+  type ShopNow,
+} from '@creativo/domains/foundation/components';
+import { PhotoOrigin } from '@creativo/domains/catalog/components';
+import {
   VisitGrain,
   VisitPerspective,
-  VoucherCode,
-  WaitlistLifecycle,
-} from '@core/components';
+} from '@creativo/domains/customers/components';
+import { WaitlistLifecycle } from '@creativo/domains/waitlist/components';
 import {
   AppliedDiscountId,
   AppointmentId,
   AppointmentPhotoId,
-  AttendanceState,
   BarberId,
-  BusyKey,
   CartLineId,
   type CustomerId,
   EndMinute,
@@ -63,19 +65,18 @@ import {
   UserId,
   type UtcEpochMs,
   WaitlistRequestId,
-} from '@core/primitives';
-import { ZonedTimeSystem } from '@core/systems';
-import type {
-  AppointmentPhotoRecordPorts,
-  ClientHistoryReadPorts,
-} from '@core/ports';
+} from '@creativo/domains/foundation/primitives';
+import { AttendanceState } from '@creativo/domains/booking/primitives';
+import { BusyKey } from '@creativo/domains/scheduling/primitives';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
+import type { AppointmentPhotoRecordPorts } from '@creativo/domains/customers/ports';
+import type { ClientHistoryReadPorts } from '@creativo/domains/scheduling/ports';
 import {
   appointmentFixture,
-  customerOf,
   seatFixture,
   termsFixture,
-  unwrapOk,
-} from '@core/testing';
+} from '@creativo/domains/booking/testing';
+import { customerOf, unwrapOk } from '@creativo/domains/contracts/testing';
 import {
   type VisitRowOptions,
   type VisitTranslate,
@@ -94,9 +95,9 @@ import type { VisitRowVm } from '../visit-row.vm';
  * visit with his words and a photo, a discounted cut with a beard, a
  * cancellation, a no-show, a party with Иво at the other shop, the visit on
  * screen and the one after it. FLAT entities, exactly as their documents
- * store them (flip 1), built through the ecs-core fixtures and companions,
+ * store them (flip 1), built through the domains fixtures and companions,
  * so every row the specs draw is a row the presenter really builds; served
- * through the `@core/testing` port doubles (`memoryAppointmentReadPorts`,
+ * through the `@creativo/domains/<owner>/testing` port doubles (`memoryAppointmentReadPorts`,
  * `memoryAppointmentPhotoPorts`) by the specs, exactly as the Firestore
  * adapters page them.
  */
@@ -106,7 +107,7 @@ export const VISITS_ZONE = 'Europe/Sofia';
 export const VISITS_TIME_ZONE: TimeZone = unwrapOk(
   ZonedTimeSystem.checkZone(VISITS_ZONE),
 );
-/** Георги Петров — the loyalty fixtures' uid for him (`loyaltyAccountFixtures.georgi`, `@core/testing`). */
+/** Георги Петров — the loyalty fixtures' uid for him (`loyaltyAccountFixtures.georgi`, `@creativo/domains/<owner>/testing`). */
 export const GEORGI_UID: UserId = UserId.of('dev-client-1');
 /** Георги's client record (D29), derived the way the pipelines derive it. */
 export const GEORGI_CUSTOMER_ID: CustomerId = customerOf(GEORGI_UID);
@@ -161,7 +162,7 @@ export function sofiaWall(iso: string): {
 
 /**
  * "Now" on the shop's clock as a host derives it once (`ZonedTimeSystem.shopNow`):
- * the fixtures' day (`FIXTURE_TODAY`, `@core/testing`), 09:00 in Sofia —
+ * the fixtures' day (`FIXTURE_TODAY`, `@creativo/domains/<owner>/testing`), 09:00 in Sofia —
  * before the 10:00 visit.
  */
 export function visitsNow(today: string): ShopNow {

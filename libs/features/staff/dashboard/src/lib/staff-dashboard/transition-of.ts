@@ -1,5 +1,12 @@
-import type { BookingCall, CancellationReason } from '@core/components';
-import type { AppointmentId, BookingStatus, SeatId } from '@core/primitives';
+import type {
+  BookingCall,
+  CancellationReason,
+} from '@creativo/domains/booking/components';
+import type {
+  AppointmentId,
+  SeatId,
+} from '@creativo/domains/foundation/primitives';
+import type { BookingStatus } from '@creativo/domains/booking/primitives';
 
 /**
  * One lifecycle move as the call carries it — the whole party (`seatId`

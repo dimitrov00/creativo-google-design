@@ -25,7 +25,7 @@
 #                           a billed Postmark e-mail, and Postmark has no
 #                           spending cap.
 # Every message a filter names is a `LogEvent` value
-# (libs/ecs-core/src/primitives/log-event.data.ts) — pinned by
+# (libs/domains/src/contracts/primitives/log-event.data.ts) — pinned by
 # tools/verify/ops/ops-scripts.spec.mjs, so a renamed event cannot silently
 # kill its metric. Filters use the has-operator (`:`): the functions logger
 # rewrites an ERROR line's message to a stack that starts with it. A

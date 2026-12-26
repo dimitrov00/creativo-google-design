@@ -15,20 +15,18 @@ import {
   Role,
   Roles,
   type RouteCapability,
-  StaffLink,
-  StaffPermissions,
-} from '@core/components';
+} from '@creativo/domains/identity/components';
+import { StaffLink, StaffPermissions } from '@creativo/domains/team/components';
 import {
   AccessScope,
-  type BarberId,
   type StaffCapability,
-  type UserId,
-} from '@core/primitives';
+} from '@creativo/domains/team/primitives';
+import type { BarberId, UserId } from '@creativo/domains/foundation/primitives';
+import { SessionAccessSystem } from '@creativo/domains/identity/systems';
 import {
-  SessionAccessSystem,
   type StaffAccess,
   StaffAccessSystem,
-} from '@core/systems';
+} from '@creativo/domains/team/systems';
 import { AccountStateService } from './account-state.service';
 
 /** Who reads the cells: the signed-in person, and whether their token holds a staff role. */

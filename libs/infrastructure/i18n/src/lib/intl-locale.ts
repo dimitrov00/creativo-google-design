@@ -1,4 +1,4 @@
-import { Locale, Tag } from '@core/primitives';
+import { Locale, Tag } from '@creativo/domains/foundation/primitives';
 
 /**
  * The app's default language — Transloco's `defaultLang` AND `fallbackLang`

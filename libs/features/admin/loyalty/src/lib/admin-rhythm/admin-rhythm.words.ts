@@ -1,6 +1,10 @@
-import type { StreakDefinitionVersion } from '@core/entities';
-import { type LocalDate, Tag, type TimeZone } from '@core/primitives';
-import { StreakRuleField } from '@core/errors';
+import type { StreakDefinitionVersion } from '@creativo/domains/loyalty/entities';
+import {
+  type LocalDate,
+  Tag,
+  type TimeZone,
+} from '@creativo/domains/foundation/primitives';
+import { StreakRuleField } from '@creativo/domains/loyalty/errors';
 import {
   RhythmEffectiveChoice,
   type StreakExcuse,
@@ -16,15 +20,15 @@ import {
   type StreakState,
   type StreakTrackMark,
   StreakTrackMarkKind,
-} from '@core/components';
+} from '@creativo/domains/loyalty/components';
 import {
   RhythmDraftSystem,
   StreakPreviewSystem,
   StreakPublishSystem,
   StreakRuleSystem,
   StreakSystem,
-  ZonedTimeSystem,
-} from '@core/systems';
+} from '@creativo/domains/loyalty/systems';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import {
   type RhythmClosedMark,
   type RhythmRuleWords,
@@ -61,7 +65,7 @@ import { ADMIN_RHYTHM_CHOICES, menuFigures } from '../admin-rhythm.store';
  * words) and the track's descriptions (`clientCard.rhythm.*`, read by key).
  *
  * The rule is the FLAT `StreakRule` (a draft: `StreakRuleInput`), its tags
- * SCREAMING (`@core/components`); the keys and the test ids keep their
+ * SCREAMING (`@creativo/domains/<owner>/components`); the keys and the test ids keep their
  * lowercase spelling through the words tables below, each
  * `satisfies Record<Dictionary, …>`, so the text on screen is unchanged. A
  * menu's option id is the domain tag itself (`StreakQualifier`,

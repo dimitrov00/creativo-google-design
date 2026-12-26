@@ -8,9 +8,9 @@ import {
 } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { Customer } from '@core/entities';
-import { LocalDate } from '@core/primitives';
-import { unwrapOk } from '@core/testing';
+import type { Customer } from '@creativo/domains/customers/entities';
+import { LocalDate } from '@creativo/domains/foundation/primitives';
+import { unwrapOk } from '@creativo/domains/contracts/testing';
 import {
   type ClientListBedOptions,
   clientFixture,

@@ -18,9 +18,9 @@ import {
   PrincipalKind,
   Registration,
   type Role,
-} from '@core/components';
-import type { User } from '@core/entities';
-import type { UserId } from '@core/primitives';
+} from '@creativo/domains/identity/components';
+import type { User } from '@creativo/domains/identity/entities';
+import type { UserId } from '@creativo/domains/foundation/primitives';
 
 /**
  * Root-provided, single `onIdTokenChanged` listener for the whole shell
@@ -41,7 +41,7 @@ import type { UserId } from '@core/primitives';
  * `account` is the single live `users/{uid}` snapshot (`observeProfile`):
  * one listener per signed-in uid, so a write from anywhere — this tab's own
  * profile save, registration completing, a pause the shop applies — reaches
- * every screen without a re-fetch. It is the flat `User` of `@core/entities`
+ * every screen without a re-fetch. It is the flat `User` of `@creativo/domains/<owner>/entities`
  * as stored, and `null` while the document is absent OR still the
  * `PROVISIONED` stub a first sign-in writes: the port answers the stored
  * body, and "a stub is no profile yet" is this consumer's rule

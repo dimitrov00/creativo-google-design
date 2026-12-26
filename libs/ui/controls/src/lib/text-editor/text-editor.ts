@@ -15,8 +15,8 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { RichText } from '@core/components';
-import { RichTextSystem } from '@core/systems';
+import { RichText } from '@creativo/domains/foundation/components';
+import { RichTextSystem } from '@creativo/domains/foundation/systems';
 import { UiIcon, type UiIconName, UiLabel } from '@creativo/ui/icons';
 import { UiMenu, UiMenuItem } from '@creativo/ui/patterns';
 import { UiButton, UiProgressView } from '@creativo/ui/button';

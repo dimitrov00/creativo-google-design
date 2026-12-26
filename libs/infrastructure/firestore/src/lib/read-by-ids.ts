@@ -4,8 +4,8 @@ import {
   query,
   where,
 } from 'firebase/firestore';
-import { Result } from '@core/primitives';
-import type { RepositoryError } from '@core/errors';
+import { Result } from '@creativo/domains/foundation/primitives';
+import type { RepositoryError } from '@creativo/domains/contracts/errors';
 import { readQuery } from './observe';
 
 /** Firestore's cap on the values of one `in` filter. */

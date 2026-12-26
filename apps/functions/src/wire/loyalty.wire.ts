@@ -1,7 +1,6 @@
 import {
   ClientOperationId,
   LocalDate,
-  LogEvent,
   PublishRequestId,
   Result,
   ServiceCategoryId,
@@ -10,10 +9,14 @@ import {
   StreakDefinitionId,
   Tag,
   type UserId,
-} from '@core/primitives';
-import { StreakPublishError, StreakRuleField } from '@core/errors';
+} from '@creativo/domains/foundation/primitives';
+import { LogEvent } from '@creativo/domains/contracts/primitives';
 import {
-  type Actor,
+  StreakPublishError,
+  StreakRuleField,
+} from '@creativo/domains/loyalty/errors';
+import type { Actor } from '@creativo/domains/identity/components';
+import {
   StreakExcuse,
   StreakInterval,
   StreakIntervalRule,
@@ -23,16 +26,16 @@ import {
   StreakQualifierRule,
   type StreakRuleInput,
   StreakTransition,
-} from '@core/components';
-import type { LogPorts } from '@core/ports';
-import { StreakPublishSystem } from '@core/systems';
+} from '@creativo/domains/loyalty/components';
+import type { LogPorts } from '@creativo/domains/contracts/ports';
+import { StreakPublishSystem } from '@creativo/domains/loyalty/systems';
 import {
   type PublishStreakDefinitionCommand,
   type PublishStreakDefinitionPorts,
   publishStreakDefinition,
   type WithdrawStreakDefinitionCommand,
   withdrawStreakDefinition,
-} from '@core/pipelines';
+} from '@creativo/domains/loyalty/pipelines';
 import type { EdgeError } from '../edge';
 import {
   callerActor,

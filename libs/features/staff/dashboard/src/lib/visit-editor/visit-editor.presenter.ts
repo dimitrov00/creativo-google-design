@@ -1,7 +1,7 @@
-import { CancelledSide, PlacementVerdict } from '@core/components';
+import { CancelledSide } from '@creativo/domains/booking/components';
+import { PlacementVerdict } from '@creativo/domains/scheduling/components';
 import {
   type BarberId,
-  BookingStatus,
   type CustomerId,
   DraftPersonKey,
   type DurationMinutes,
@@ -10,8 +10,10 @@ import {
   type ServiceVariantId,
   type TrackMinute,
   type UserId,
-} from '@core/primitives';
-import { AppointmentLifecycleSystem, TextMatchSystem } from '@core/systems';
+} from '@creativo/domains/foundation/primitives';
+import { BookingStatus } from '@creativo/domains/booking/primitives';
+import { AppointmentLifecycleSystem } from '@creativo/domains/booking/systems';
+import { TextMatchSystem } from '@creativo/domains/foundation/systems';
 import type {
   UiChoiceOption,
   UiMapPin,
@@ -55,7 +57,7 @@ import {
 
 /*
  * THE VISIT SHEET'S WORDS (Law 10), the ladder and the bar. What is legal,
- * how long and where is ecs-core's (`AppointmentLifecycleSystem`,
+ * how long and where is domains's (`AppointmentLifecycleSystem`,
  * `VisitDraftSystem`, `GridLayoutSystem`); they arrive here as values and
  * tags, and this words them. The bill's words are
  * `visit-discount.presenter.ts`, the person rows'

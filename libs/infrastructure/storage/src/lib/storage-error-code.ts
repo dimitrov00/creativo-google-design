@@ -1,4 +1,4 @@
-import { MediaError } from '@core/errors';
+import { MediaError } from '@creativo/domains/contracts/errors';
 
 /** Storage's answer for an object that is not there. */
 export const OBJECT_NOT_FOUND = 'storage/object-not-found';

@@ -6,13 +6,14 @@ import {
   query,
   where,
 } from 'firebase/firestore';
-import { ServicePhotoStatus } from '@core/components';
-import { Collections, type ServicePhoto } from '@core/entities';
+import { ServicePhotoStatus } from '@creativo/domains/catalog/components';
+import { Collections } from '@creativo/domains/contracts/entities';
+import type { ServicePhoto } from '@creativo/domains/catalog/entities';
 import type {
   ServiceGalleryReadPorts,
   ServiceGalleryStaffReadPorts,
-} from '@core/ports';
-import { ServicePhotoSystem } from '@core/systems';
+} from '@creativo/domains/catalog/ports';
+import { ServicePhotoSystem } from '@creativo/domains/catalog/systems';
 import { observeQuery } from './observe';
 
 /**

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { Locale, LocationId } from '@core/primitives';
-import { deepFreeze, locationFixture, textFixture } from '@core/testing';
+import { Locale, LocationId } from '@creativo/domains/foundation/primitives';
+import { deepFreeze, textFixture } from '@creativo/domains/contracts/testing';
+import { locationFixture } from '@creativo/domains/booking/testing';
 import { shopRows } from './shops.presenter';
 
 /*

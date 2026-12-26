@@ -16,27 +16,31 @@ import {
   type CartLineId,
   LocalDate,
   type SeatKeyText,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import {
   BookingContact,
   BookingFlowStep,
   type CartLine,
-  type Money,
-  Principal,
-} from '@core/components';
+} from '@creativo/domains/booking/components';
+import type { Money } from '@creativo/domains/foundation/components';
+import { Principal } from '@creativo/domains/identity/components';
 import {
   BookingCartSystem,
-  WaitlistOfferSystem,
   BookingTotalSystem,
-  CalendarGridSystem,
   MoveSystem,
-  OfferingPriceSystem,
+} from '@creativo/domains/booking/systems';
+import { WaitlistOfferSystem } from '@creativo/domains/waitlist/systems';
+import {
+  CalendarGridSystem,
   PhoneSystem,
-  ServiceScheduleSystem,
-  ShopReachSystem,
   ZonedTimeSystem,
-} from '@core/systems';
-import { Profile } from '@core/entities';
+} from '@creativo/domains/foundation/systems';
+import {
+  OfferingPriceSystem,
+  ServiceScheduleSystem,
+} from '@creativo/domains/catalog/systems';
+import { ShopReachSystem } from '@creativo/domains/scheduling/systems';
+import { Profile } from '@creativo/domains/identity/entities';
 import {
   AUTH_DEPLOYMENT_PORTS,
   CLOCK_PORTS,

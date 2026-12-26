@@ -5,7 +5,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import type { LocalDate } from '@core/primitives';
+import type { LocalDate } from '@creativo/domains/foundation/primitives';
 import { UiButton } from '@creativo/ui/button';
 import { UiMonthPicker } from '@creativo/ui/controls';
 import { UiIcon } from '@creativo/ui/icons';

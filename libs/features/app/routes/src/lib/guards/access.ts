@@ -3,8 +3,8 @@ import {
   type AccessDecision,
   AccessTarget,
   AccessVerdict,
-  type Principal,
-} from '@core/components';
+} from '@creativo/domains/team/components';
+import type { Principal } from '@creativo/domains/identity/components';
 import type { HomeLandingService } from '@creativo/features/session';
 
 /** Where each refused principal is sent — the one route per `AccessTarget`. */

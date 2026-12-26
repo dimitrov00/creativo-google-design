@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { workspaceRoot } from '@nx/devkit';
 import { expect, test, type Page } from '@playwright/test';
-import { Role } from '@core/components';
+import { Role } from '@creativo/domains/identity/components';
 import { seedUserProfile } from './support/seed-firestore';
 import { signInAs } from './support/sign-in';
 import { emulateInstalledApp } from './support/standalone';

@@ -22,10 +22,10 @@ import {
   LocalizedText,
   ServiceVariant,
   type VariantDraft,
-} from '@core/components';
-import type { Service } from '@core/entities';
-import type { ServiceVariantId } from '@core/primitives';
-import { CatalogEditSystem } from '@core/systems';
+} from '@creativo/domains/catalog/components';
+import type { Service } from '@creativo/domains/catalog/entities';
+import type { ServiceVariantId } from '@creativo/domains/foundation/primitives';
+import { CatalogEditSystem } from '@creativo/domains/catalog/systems';
 import {
   DEFAULT_LOCALE,
   intlLocaleOf,

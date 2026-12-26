@@ -1,7 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Auth, User } from 'firebase/auth';
-import { PipelineError, PipelineErrorCode } from '@core/errors';
-import type { ReadAsClaims } from '@core/components';
+import {
+  PipelineError,
+  PipelineErrorCode,
+} from '@creativo/domains/contracts/errors';
+import type { ReadAsClaims } from '@creativo/domains/governance/components';
 import { readAsSessionPorts } from './read-as-session.adapter';
 
 const { onIdTokenChangedMock, signInWithCustomTokenMock } = vi.hoisted(() => ({

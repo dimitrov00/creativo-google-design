@@ -1,4 +1,4 @@
-import { BookingStatus } from '@core/primitives';
+import { BookingStatus } from '@creativo/domains/booking/primitives';
 import type {
   AppointmentId,
   BarberId,
@@ -13,8 +13,9 @@ import type {
   SeatId,
   UserId,
   UtcEpochMs,
-} from '@core/primitives';
-import type { CancellationReason, Email } from '@core/components';
+} from '@creativo/domains/foundation/primitives';
+import type { CancellationReason } from '@creativo/domains/booking/components';
+import type { Email } from '@creativo/domains/foundation/components';
 import type { UiIconName } from '@creativo/ui/icons';
 import type { StaffEventLine } from '@creativo/features/shared/visits';
 import type { SpanWords } from '@creativo/features/shared/visits';

@@ -1,4 +1,4 @@
-import { Role } from '@core/components';
+import { Role } from '@creativo/domains/identity/components';
 import type { Translate } from './team.words';
 
 /**

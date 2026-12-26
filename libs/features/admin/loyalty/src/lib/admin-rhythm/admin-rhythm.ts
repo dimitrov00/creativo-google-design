@@ -19,8 +19,8 @@ import {
   MEDIA_RESOLVE_PORTS,
 } from '@creativo/infrastructure/port-tokens';
 import { CatalogContentService } from '@creativo/features/shared/catalog';
+import { LocalizedText } from '@creativo/domains/catalog/components';
 import {
-  LocalizedText,
   RhythmEffectiveChoice,
   StreakInterval,
   StreakIntervalRule,
@@ -28,20 +28,20 @@ import {
   StreakQualifier,
   StreakQualifierRule,
   StreakRuleDirection,
-} from '@core/components';
+} from '@creativo/domains/loyalty/components';
 import {
   EngagementErrorCode,
   type PublishStreakDefinitionError,
   StreakPublishError,
   StreakPublishErrorCode,
-} from '@core/errors';
-import { type ServiceId } from '@core/primitives';
+} from '@creativo/domains/loyalty/errors';
+import type { ServiceId } from '@creativo/domains/foundation/primitives';
+import { CatalogSystem } from '@creativo/domains/catalog/systems';
 import {
-  CatalogSystem,
   RhythmDraftSystem,
   StreakPublishSystem,
   StreakRuleSystem,
-} from '@core/systems';
+} from '@creativo/domains/loyalty/systems';
 import {
   DEFAULT_LOCALE,
   loadedLanguage,

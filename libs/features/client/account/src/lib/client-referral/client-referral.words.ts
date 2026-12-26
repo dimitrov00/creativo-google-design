@@ -1,6 +1,6 @@
 import { pluralForm } from '@creativo/infrastructure/i18n';
 import { formatCount } from '@creativo/ui/wall-clock';
-import { ReferralStep } from '@core/components';
+import { ReferralStep } from '@creativo/domains/loyalty/components';
 
 /** One key of the catalogue, in one language. */
 type Translate = (

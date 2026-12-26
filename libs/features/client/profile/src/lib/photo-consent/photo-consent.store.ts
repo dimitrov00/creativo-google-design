@@ -2,14 +2,14 @@ import { Injectable, PendingTasks, inject, signal } from '@angular/core';
 import {
   CustomerPhotoConsent,
   PhotoConsent,
-  Principal,
-} from '@core/components';
+} from '@creativo/domains/customers/components';
+import { Principal } from '@creativo/domains/identity/components';
 import {
   PipelineError,
   PipelineErrorCode,
   type RepositoryError,
-} from '@core/errors';
-import { ClientOperationId } from '@core/primitives';
+} from '@creativo/domains/contracts/errors';
+import { ClientOperationId } from '@creativo/domains/foundation/primitives';
 import { AccountStateService } from '@creativo/features/session';
 import {
   CUSTOMER_PORTS,

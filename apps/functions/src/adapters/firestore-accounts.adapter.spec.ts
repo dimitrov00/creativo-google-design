@@ -1,6 +1,6 @@
 import type { Firestore } from 'firebase-admin/firestore';
-import { UserId } from '@core/primitives';
-import { RepositoryErrorCode } from '@core/errors';
+import { UserId } from '@creativo/domains/foundation/primitives';
+import { RepositoryErrorCode } from '@creativo/domains/contracts/errors';
 import { createProjectionFirestore } from '../test-support/fake-projection-firestore';
 import { firestoreAccountPorts } from './firestore-accounts.adapter';
 

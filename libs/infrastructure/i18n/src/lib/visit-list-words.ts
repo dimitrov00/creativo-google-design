@@ -1,4 +1,8 @@
-import { VisitFilter, VisitGrain, VisitPerspective } from '@core/components';
+import {
+  VisitFilter,
+  VisitGrain,
+  VisitPerspective,
+} from '@creativo/domains/customers/components';
 
 /*
  * The visit list's lowercase words (UI residue cleanup §2.2, UR-3; the

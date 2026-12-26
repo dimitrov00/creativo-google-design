@@ -4,19 +4,24 @@ import {
   LocalDate,
   ServiceId,
   ServiceVariantId,
-} from '@core/primitives';
-import { ServiceAddOn, ServiceSchedule } from '@core/components';
+} from '@creativo/domains/foundation/primitives';
+import {
+  ServiceAddOn,
+  ServiceSchedule,
+} from '@creativo/domains/catalog/components';
 import {
   cents,
-  FIXTURE_TIME_ZONE,
-  FIXTURE_TODAY,
-  localDate,
   locationFixture,
   serviceFixture,
   termsFixture,
+} from '@creativo/domains/booking/testing';
+import {
+  FIXTURE_TIME_ZONE,
+  FIXTURE_TODAY,
+  localDate,
   textFixture,
   utcMs,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
 import { catalogueTranslate } from './catalogue.spec-support';
 import {
   abbreviateWeekday,

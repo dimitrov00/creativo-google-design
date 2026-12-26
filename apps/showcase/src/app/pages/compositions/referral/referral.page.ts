@@ -7,7 +7,7 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { LocalDate } from '@core/primitives';
+import { LocalDate } from '@creativo/domains/foundation/primitives';
 import { UiButton } from '@creativo/ui/button';
 import {
   UiAvatar,

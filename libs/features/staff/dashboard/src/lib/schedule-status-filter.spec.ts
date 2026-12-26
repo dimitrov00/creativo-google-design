@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it } from 'vitest';
-import { BookingStatus, Tag } from '@core/primitives';
+import { BookingStatus } from '@creativo/domains/booking/primitives';
+import { Tag } from '@creativo/domains/foundation/primitives';
 import {
   SCHEDULE_STATUSES,
   ScheduleStatusFilter,

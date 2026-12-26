@@ -1,9 +1,9 @@
 import type {
   CouponOccasion,
   CouponValue,
-  Email,
-  Role,
-} from '@core/components';
+} from '@creativo/domains/loyalty/components';
+import type { Email } from '@creativo/domains/foundation/components';
+import type { Role } from '@creativo/domains/identity/components';
 import type {
   AppointmentId,
   BadgeCategoryId,
@@ -21,7 +21,7 @@ import type {
   ServiceId,
   ServiceVariantId,
   UserId,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import type { VisitLookup } from '@creativo/features/shared/visits';
 
 /**

@@ -13,16 +13,23 @@ import {
   ClientExportPhase,
   type ClientPrivacyVm,
 } from '../client-pages.vm';
-import { PipelineError, PipelineErrorCode } from '@core/errors';
 import {
-  type ClientPrivacyCall,
-  type ErasureStatus,
-  Roles,
-} from '@core/components';
-import { completeClientErasure } from '@core/pipelines';
-import type { ClientPrivacyGatewayPorts, IdPorts } from '@core/ports';
-import { ClientOperationId, type CustomerId } from '@core/primitives';
-import { ClientPrivacySystem } from '@core/systems';
+  PipelineError,
+  PipelineErrorCode,
+} from '@creativo/domains/contracts/errors';
+import type {
+  ClientPrivacyCall,
+  ErasureStatus,
+} from '@creativo/domains/governance/components';
+import { Roles } from '@creativo/domains/identity/components';
+import { completeClientErasure } from '@creativo/domains/governance/pipelines';
+import type { ClientPrivacyGatewayPorts } from '@creativo/domains/governance/ports';
+import type { IdPorts } from '@creativo/domains/contracts/ports';
+import {
+  ClientOperationId,
+  type CustomerId,
+} from '@creativo/domains/foundation/primitives';
+import { ClientPrivacySystem } from '@creativo/domains/governance/systems';
 import type { TranslateCode } from '@creativo/infrastructure/i18n';
 
 /** No export asked (or the last one forgotten with its person). */

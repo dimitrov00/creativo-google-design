@@ -21,6 +21,312 @@
     "forceConsistentCasingInFileNames": true,
     "ignoreDeprecations": "6.0",
     "paths": {
+      "@creativo/domains/analytics/components": [
+        "./libs/domains/src/analytics/components/index.ts"
+      ],
+      "@creativo/domains/analytics/entities": [
+        "./libs/domains/src/analytics/entities/index.ts"
+      ],
+      "@creativo/domains/analytics/errors": [
+        "./libs/domains/src/analytics/errors/analytics.error.ts"
+      ],
+      "@creativo/domains/analytics/pipelines": [
+        "./libs/domains/src/analytics/pipelines/index.ts"
+      ],
+      "@creativo/domains/analytics/ports": [
+        "./libs/domains/src/analytics/ports/analytics.port.ts"
+      ],
+      "@creativo/domains/analytics/systems": [
+        "./libs/domains/src/analytics/systems/index.ts"
+      ],
+      "@creativo/domains/analytics/testing": [
+        "./libs/domains/src/analytics/testing/index.ts"
+      ],
+      "@creativo/domains/booking/components": [
+        "./libs/domains/src/booking/components/index.ts"
+      ],
+      "@creativo/domains/booking/entities": [
+        "./libs/domains/src/booking/entities/index.ts"
+      ],
+      "@creativo/domains/booking/errors": [
+        "./libs/domains/src/booking/errors/index.ts"
+      ],
+      "@creativo/domains/booking/indexing": [
+        "./libs/domains/src/booking/systems/appointment-index.system.ts"
+      ],
+      "@creativo/domains/booking/pipelines": [
+        "./libs/domains/src/booking/pipelines/index.ts"
+      ],
+      "@creativo/domains/booking/ports": [
+        "./libs/domains/src/booking/ports/visit-edit.port.ts"
+      ],
+      "@creativo/domains/booking/primitives": [
+        "./libs/domains/src/booking/primitives/index.ts"
+      ],
+      "@creativo/domains/booking/systems": [
+        "./libs/domains/src/booking/systems/index.ts"
+      ],
+      "@creativo/domains/booking/testing": [
+        "./libs/domains/src/booking/testing/index.ts"
+      ],
+      "@creativo/domains/catalog/components": [
+        "./libs/domains/src/catalog/components/index.ts"
+      ],
+      "@creativo/domains/catalog/entities": [
+        "./libs/domains/src/catalog/entities/index.ts"
+      ],
+      "@creativo/domains/catalog/errors": [
+        "./libs/domains/src/catalog/errors/catalog.error.ts"
+      ],
+      "@creativo/domains/catalog/pipelines": [
+        "./libs/domains/src/catalog/pipelines/index.ts"
+      ],
+      "@creativo/domains/catalog/ports": [
+        "./libs/domains/src/catalog/ports/index.ts"
+      ],
+      "@creativo/domains/catalog/systems": [
+        "./libs/domains/src/catalog/systems/index.ts"
+      ],
+      "@creativo/domains/catalog/testing": [
+        "./libs/domains/src/catalog/testing/index.ts"
+      ],
+      "@creativo/domains/contracts/components": [
+        "./libs/domains/src/contracts/components/index.ts"
+      ],
+      "@creativo/domains/contracts/entities": [
+        "./libs/domains/src/contracts/entities/collections.ts"
+      ],
+      "@creativo/domains/contracts/errors": [
+        "./libs/domains/src/contracts/errors/index.ts"
+      ],
+      "@creativo/domains/contracts/ports": [
+        "./libs/domains/src/contracts/ports/index.ts"
+      ],
+      "@creativo/domains/contracts/primitives": [
+        "./libs/domains/src/contracts/primitives/index.ts"
+      ],
+      "@creativo/domains/contracts/systems": [
+        "./libs/domains/src/contracts/systems/index.ts"
+      ],
+      "@creativo/domains/contracts/testing": [
+        "./libs/domains/src/contracts/testing/index.ts"
+      ],
+      "@creativo/domains/customers/components": [
+        "./libs/domains/src/customers/components/index.ts"
+      ],
+      "@creativo/domains/customers/entities": [
+        "./libs/domains/src/customers/entities/index.ts"
+      ],
+      "@creativo/domains/customers/errors": [
+        "./libs/domains/src/customers/errors/client-issue.error.ts"
+      ],
+      "@creativo/domains/customers/pipelines": [
+        "./libs/domains/src/customers/pipelines/index.ts"
+      ],
+      "@creativo/domains/customers/ports": [
+        "./libs/domains/src/customers/ports/notes-photos.port.ts"
+      ],
+      "@creativo/domains/customers/records": [
+        "./libs/domains/src/customers/systems/records.api.ts"
+      ],
+      "@creativo/domains/customers/statistics": [
+        "./libs/domains/src/customers/systems/client-stats.system.ts"
+      ],
+      "@creativo/domains/customers/systems": [
+        "./libs/domains/src/customers/systems/index.ts"
+      ],
+      "@creativo/domains/customers/testing": [
+        "./libs/domains/src/customers/testing/notes-photos.fakes.ts"
+      ],
+      "@creativo/domains/foundation/components": [
+        "./libs/domains/src/foundation/components/index.ts"
+      ],
+      "@creativo/domains/foundation/errors": [
+        "./libs/domains/src/foundation/errors/index.ts"
+      ],
+      "@creativo/domains/foundation/primitives": [
+        "./libs/domains/src/foundation/primitives/index.ts"
+      ],
+      "@creativo/domains/foundation/systems": [
+        "./libs/domains/src/foundation/systems/index.ts"
+      ],
+      "@creativo/domains/governance/audit": [
+        "./libs/domains/src/governance/systems/audit.api.ts"
+      ],
+      "@creativo/domains/governance/components": [
+        "./libs/domains/src/governance/components/index.ts"
+      ],
+      "@creativo/domains/governance/entities": [
+        "./libs/domains/src/governance/entities/index.ts"
+      ],
+      "@creativo/domains/governance/errors": [
+        "./libs/domains/src/governance/errors/index.ts"
+      ],
+      "@creativo/domains/governance/pipelines": [
+        "./libs/domains/src/governance/pipelines/index.ts"
+      ],
+      "@creativo/domains/governance/ports": [
+        "./libs/domains/src/governance/ports/index.ts"
+      ],
+      "@creativo/domains/governance/systems": [
+        "./libs/domains/src/governance/systems/index.ts"
+      ],
+      "@creativo/domains/governance/testing": [
+        "./libs/domains/src/governance/testing/index.ts"
+      ],
+      "@creativo/domains/identity/components": [
+        "./libs/domains/src/identity/components/index.ts"
+      ],
+      "@creativo/domains/identity/entities": [
+        "./libs/domains/src/identity/entities/index.ts"
+      ],
+      "@creativo/domains/identity/errors": [
+        "./libs/domains/src/identity/errors/index.ts"
+      ],
+      "@creativo/domains/identity/pipelines": [
+        "./libs/domains/src/identity/pipelines/index.ts"
+      ],
+      "@creativo/domains/identity/ports": [
+        "./libs/domains/src/identity/ports/index.ts"
+      ],
+      "@creativo/domains/identity/primitives": [
+        "./libs/domains/src/identity/primitives/index.ts"
+      ],
+      "@creativo/domains/identity/systems": [
+        "./libs/domains/src/identity/systems/index.ts"
+      ],
+      "@creativo/domains/identity/testing": [
+        "./libs/domains/src/identity/testing/index.ts"
+      ],
+      "@creativo/domains/loyalty/components": [
+        "./libs/domains/src/loyalty/components/index.ts"
+      ],
+      "@creativo/domains/loyalty/entities": [
+        "./libs/domains/src/loyalty/entities/index.ts"
+      ],
+      "@creativo/domains/loyalty/errors": [
+        "./libs/domains/src/loyalty/errors/index.ts"
+      ],
+      "@creativo/domains/loyalty/pipelines": [
+        "./libs/domains/src/loyalty/pipelines/index.ts"
+      ],
+      "@creativo/domains/loyalty/ports": [
+        "./libs/domains/src/loyalty/ports/engagement.port.ts"
+      ],
+      "@creativo/domains/loyalty/primitives": [
+        "./libs/domains/src/loyalty/primitives/index.ts"
+      ],
+      "@creativo/domains/loyalty/redemption": [
+        "./libs/domains/src/loyalty/systems/redemption.api.ts"
+      ],
+      "@creativo/domains/loyalty/systems": [
+        "./libs/domains/src/loyalty/systems/index.ts"
+      ],
+      "@creativo/domains/loyalty/testing": [
+        "./libs/domains/src/loyalty/testing/index.ts"
+      ],
+      "@creativo/domains/marketing/components": [
+        "./libs/domains/src/marketing/components/index.ts"
+      ],
+      "@creativo/domains/marketing/entities": [
+        "./libs/domains/src/marketing/entities/index.ts"
+      ],
+      "@creativo/domains/marketing/pipelines": [
+        "./libs/domains/src/marketing/pipelines/index.ts"
+      ],
+      "@creativo/domains/marketing/ports": [
+        "./libs/domains/src/marketing/ports/programs.port.ts"
+      ],
+      "@creativo/domains/marketing/systems": [
+        "./libs/domains/src/marketing/systems/index.ts"
+      ],
+      "@creativo/domains/marketing/testing": [
+        "./libs/domains/src/marketing/testing/index.ts"
+      ],
+      "@creativo/domains/notifications/components": [
+        "./libs/domains/src/notifications/components/index.ts"
+      ],
+      "@creativo/domains/notifications/entities": [
+        "./libs/domains/src/notifications/entities/index.ts"
+      ],
+      "@creativo/domains/notifications/errors": [
+        "./libs/domains/src/notifications/errors/notice.error.ts"
+      ],
+      "@creativo/domains/notifications/pipelines": [
+        "./libs/domains/src/notifications/pipelines/index.ts"
+      ],
+      "@creativo/domains/notifications/ports": [
+        "./libs/domains/src/notifications/ports/notifications.port.ts"
+      ],
+      "@creativo/domains/notifications/systems": [
+        "./libs/domains/src/notifications/systems/index.ts"
+      ],
+      "@creativo/domains/notifications/testing": [
+        "./libs/domains/src/notifications/testing/notifications.fakes.ts"
+      ],
+      "@creativo/domains/scheduling/components": [
+        "./libs/domains/src/scheduling/components/index.ts"
+      ],
+      "@creativo/domains/scheduling/entities": [
+        "./libs/domains/src/scheduling/entities/index.ts"
+      ],
+      "@creativo/domains/scheduling/errors": [
+        "./libs/domains/src/scheduling/errors/scheduling.error.ts"
+      ],
+      "@creativo/domains/scheduling/pipelines": [
+        "./libs/domains/src/scheduling/pipelines/index.ts"
+      ],
+      "@creativo/domains/scheduling/ports": [
+        "./libs/domains/src/scheduling/ports/scheduling.port.ts"
+      ],
+      "@creativo/domains/scheduling/primitives": [
+        "./libs/domains/src/scheduling/primitives/index.ts"
+      ],
+      "@creativo/domains/scheduling/systems": [
+        "./libs/domains/src/scheduling/systems/index.ts"
+      ],
+      "@creativo/domains/scheduling/testing": [
+        "./libs/domains/src/scheduling/testing/index.ts"
+      ],
+      "@creativo/domains/scheduling/zone": [
+        "./libs/domains/src/scheduling/pipelines/zone.api.ts"
+      ],
+      "@creativo/domains/team/components": [
+        "./libs/domains/src/team/components/index.ts"
+      ],
+      "@creativo/domains/team/entities": [
+        "./libs/domains/src/team/entities/index.ts"
+      ],
+      "@creativo/domains/team/errors": [
+        "./libs/domains/src/team/errors/team.error.ts"
+      ],
+      "@creativo/domains/team/pipelines": [
+        "./libs/domains/src/team/pipelines/index.ts"
+      ],
+      "@creativo/domains/team/primitives": [
+        "./libs/domains/src/team/primitives/index.ts"
+      ],
+      "@creativo/domains/team/systems": [
+        "./libs/domains/src/team/systems/index.ts"
+      ],
+      "@creativo/domains/waitlist/components": [
+        "./libs/domains/src/waitlist/components/index.ts"
+      ],
+      "@creativo/domains/waitlist/entities": [
+        "./libs/domains/src/waitlist/entities/waitlist-request.entity.ts"
+      ],
+      "@creativo/domains/waitlist/errors": [
+        "./libs/domains/src/waitlist/errors/waitlist.error.ts"
+      ],
+      "@creativo/domains/waitlist/pipelines": [
+        "./libs/domains/src/waitlist/pipelines/index.ts"
+      ],
+      "@creativo/domains/waitlist/primitives": [
+        "./libs/domains/src/waitlist/primitives/waitlist-status.data.ts"
+      ],
+      "@creativo/domains/waitlist/systems": [
+        "./libs/domains/src/waitlist/systems/index.ts"
+      ],
       "@creativo/shared/axe-scan": ["./libs/shared/axe-scan/src/index.ts"],
       "@creativo/shared/view-state": ["./libs/shared/view-state/src/index.ts"],
       "@creativo/ui/tokens": ["./libs/ui/tokens/src/index.ts"],
@@ -204,15 +510,7 @@
       "@creativo/config/feature-flags": ["./config/feature-flags.json"],
       "@showcase/catalog/*": ["./apps/showcase/src/app/catalog/*"],
       "@showcase/examples/*": ["./apps/showcase/src/app/examples/*"],
-      "@showcase/shared/*": ["./apps/showcase/src/app/shared/*"],
-      "@core/primitives": ["./libs/ecs-core/src/primitives/index.ts"],
-      "@core/errors": ["./libs/ecs-core/src/errors/index.ts"],
-      "@core/components": ["./libs/ecs-core/src/components/index.ts"],
-      "@core/entities": ["./libs/ecs-core/src/entities/index.ts"],
-      "@core/ports": ["./libs/ecs-core/src/ports/index.ts"],
-      "@core/systems": ["./libs/ecs-core/src/systems/index.ts"],
-      "@core/pipelines": ["./libs/ecs-core/src/pipelines/index.ts"],
-      "@core/testing": ["./libs/ecs-core/src/testing/index.ts"]
+      "@showcase/shared/*": ["./apps/showcase/src/app/shared/*"]
     }
   }
 }

@@ -1,9 +1,14 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Firestore } from 'firebase/firestore';
-import { VoucherCode } from '@core/components';
-import { CouponGrantId, CouponId, CustomerId, Result } from '@core/primitives';
-import { RepositoryErrorCode } from '@core/errors';
-import { unwrapOk } from '@core/testing';
+import { VoucherCode } from '@creativo/domains/loyalty/components';
+import {
+  CouponGrantId,
+  CouponId,
+  CustomerId,
+  Result,
+} from '@creativo/domains/foundation/primitives';
+import { RepositoryErrorCode } from '@creativo/domains/contracts/errors';
+import { unwrapOk } from '@creativo/domains/contracts/testing';
 import { FakeFirestore } from '../testing/fake-firestore';
 
 vi.mock('firebase/firestore', async () =>

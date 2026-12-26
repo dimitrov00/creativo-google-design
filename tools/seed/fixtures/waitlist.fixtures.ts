@@ -10,14 +10,11 @@
  * stored (Law 7.2). The TTL `purgeAt` is the writer's
  * (`purgeAtFor`), never part of the body.
  */
-import {
-  BookingCart,
-  DayWindows,
-  MinuteRange,
-  SeatKey,
-  WaitlistLifecycle,
-} from '@core/components';
-import type { WaitlistRequest } from '@core/entities';
+import { BookingCart, SeatKey } from '@creativo/domains/booking/components';
+import { DayWindows } from '@creativo/domains/scheduling/components';
+import { MinuteRange } from '@creativo/domains/foundation/components';
+import { WaitlistLifecycle } from '@creativo/domains/waitlist/components';
+import type { WaitlistRequest } from '@creativo/domains/waitlist/entities';
 import {
   BarberId,
   LocalDate,
@@ -26,8 +23,8 @@ import {
   ServiceVariantId,
   UserId,
   UtcEpochMs,
-} from '@core/primitives';
-import { ZonedTimeSystem } from '@core/systems';
+} from '@creativo/domains/foundation/primitives';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import {
   type Body,
   day,

@@ -2,7 +2,7 @@ import {
   RecurrenceEnd,
   RecurrenceFrequency,
   RepeatPreset,
-} from '@core/components';
+} from '@creativo/domains/scheduling/components';
 
 /* ────────────────────────────────────────────────────────────────────────
  * THE REPEAT PAGE'S WORDS. The RULE is the domain's (the

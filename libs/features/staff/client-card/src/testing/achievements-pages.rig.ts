@@ -7,8 +7,8 @@
  * the way the visit editor opens it, with every port bound to its
  * in-memory reader and the app's own catalogue for words: what a spec
  * renders is what the store and the presenters make of Георги's and
- * Мартин's books — the loyalty fixtures of `@core/testing`, answered as
- * stored by the `@core/testing` doubles — never a hand-written VM.
+ * Мартин's books — the loyalty fixtures of `@creativo/domains/<owner>/testing`, answered as
+ * stored by the `@creativo/domains/<owner>/testing` doubles — never a hand-written VM.
  */
 import {
   type EnvironmentProviders,
@@ -24,23 +24,32 @@ import {
   provideTransloco,
 } from '@jsverse/transloco';
 import { type Observable, firstValueFrom, of } from 'rxjs';
+import type { AppointmentPhotoPorts } from '@creativo/domains/customers/ports';
 import type {
-  AppointmentPhotoPorts,
   AppointmentReadPorts,
-  AvatarPorts,
+  ClientStatsReadPorts,
+  WaitlistReadPorts,
+} from '@creativo/domains/scheduling/ports';
+import type { AvatarPorts } from '@creativo/domains/contracts/ports';
+import type {
   DefaultLocationPorts,
   LocationLoadPorts,
+} from '@creativo/domains/catalog/ports';
+import type {
   ClientJournalPorts,
-  ClientStatsReadPorts,
   CouponVoucherPorts,
-  CustomerReadPorts,
   LoyaltyAccountReadPorts,
   LoyaltyCatalogReadPorts,
+} from '@creativo/domains/loyalty/ports';
+import type {
+  CustomerReadPorts,
   ProfilePorts,
-  WaitlistReadPorts,
-} from '@core/ports';
-import { UtcEpochMs } from '@core/primitives';
-import { memoryClockPorts, unwrapOk } from '@core/testing';
+} from '@creativo/domains/identity/ports';
+import { UtcEpochMs } from '@creativo/domains/foundation/primitives';
+import {
+  memoryClockPorts,
+  unwrapOk,
+} from '@creativo/domains/contracts/testing';
 import {
   APPOINTMENT_PHOTO_PORTS,
   APPOINTMENT_READ_PORTS,

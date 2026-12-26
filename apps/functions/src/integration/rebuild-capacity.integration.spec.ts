@@ -3,36 +3,42 @@ import { deleteApp, getApps, initializeApp } from 'firebase-admin/app';
 import { type Firestore, getFirestore } from 'firebase-admin/firestore';
 import {
   BlockKind,
-  BookingPolicy,
+  MinuteBlock,
+} from '@creativo/domains/foundation/components';
+import { BookingPolicy } from '@creativo/domains/booking/components';
+import {
   CapacityEntry,
   CapacityTrigger,
-  MinuteBlock,
-  WriteAction,
-} from '@core/components';
+} from '@creativo/domains/scheduling/components';
+import { WriteAction } from '@creativo/domains/contracts/components';
 import {
   BarberBusyDayId,
   BarberId,
-  BusyKey,
   MonthKey,
   type LocalDate,
   LocationId,
   Result,
-} from '@core/primitives';
-import { type BarberBusyDay, Collections } from '@core/entities';
-import { StoredDocumentSystem, ZonedTimeSystem } from '@core/systems';
-import { rebuildCapacity } from '@core/pipelines';
+} from '@creativo/domains/foundation/primitives';
+import { BusyKey } from '@creativo/domains/scheduling/primitives';
+import type { BarberBusyDay } from '@creativo/domains/scheduling/entities';
+import { Collections } from '@creativo/domains/contracts/entities';
+import { StoredDocumentSystem } from '@creativo/domains/contracts/systems';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
+import { rebuildCapacity } from '@creativo/domains/scheduling/pipelines';
 import {
   barberScheduleFixture,
+  locationFixture,
+  minuteCount,
+} from '@creativo/domains/booking/testing';
+import {
   endMinute,
   FIXTURE_TIME_ZONE,
   localDate,
-  locationFixture,
   minute,
-  minuteCount,
   pinnedNowUtcMs,
   recordingTelemetry,
   utcMs,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
 import { firestoreCatalogPorts } from '../adapters/firestore-catalog.adapter';
 import { firestoreCommitPlan } from '../adapters/firestore-tx.adapter';
 import { bodyOf } from '../adapters/store-answer';

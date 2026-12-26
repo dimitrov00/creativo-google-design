@@ -1,4 +1,4 @@
-import { LocalDate } from '@core/primitives';
+import { LocalDate } from '@creativo/domains/foundation/primitives';
 import type { ShopActName } from './world/shop-acts';
 import { Persona } from './world/frame-settings';
 import { SHOWCASE_CLOCK } from './world/showcase-clock';

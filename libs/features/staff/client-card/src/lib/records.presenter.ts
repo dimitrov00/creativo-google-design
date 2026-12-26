@@ -1,17 +1,16 @@
 import { firstNameOf } from '@creativo/features/shared/visits';
-import type { Appointment, ClientStatsRecord } from '@core/entities';
-import type { LocalDate } from '@core/primitives';
+import type { Appointment } from '@creativo/domains/booking/entities';
+import type { ClientStatsRecord } from '@creativo/domains/customers/entities';
+import type { LocalDate } from '@creativo/domains/foundation/primitives';
 import {
   PersonalRecord,
   PersonalRecordKind,
-  type StreakState,
-} from '@core/components';
-import type { StreakDefinition } from '@core/entities';
-import {
-  ClientStatsSystem,
-  RecordsSystem,
-  StreakRuleSystem,
-} from '@core/systems';
+} from '@creativo/domains/customers/components';
+import type { StreakState } from '@creativo/domains/loyalty/components';
+import type { StreakDefinition } from '@creativo/domains/loyalty/entities';
+import { ClientStatsSystem } from '@creativo/domains/customers/statistics';
+import { RecordsSystem } from '@creativo/domains/customers/systems';
+import { StreakRuleSystem } from '@creativo/domains/loyalty/systems';
 import type { UiIconName } from '@creativo/ui/icons';
 import type { AchievementsContext } from './achievements.presenter';
 import { dayWithYear, monthYearLong, runningCase } from './client-card.format';

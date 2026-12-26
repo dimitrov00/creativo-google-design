@@ -1,23 +1,25 @@
-import type { JournalEntry } from '@core/entities';
+import type { JournalEntry } from '@creativo/domains/loyalty/entities';
 import {
   type AppointmentId,
   type JournalEntryId,
   type LocalDate,
   type TierId,
   defect,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import {
   JournalEffectRecord,
   type JournalFeed,
-  LedgerLine,
   PublicLabel,
-} from '@core/components';
+} from '@creativo/domains/loyalty/components';
+import { LedgerLine } from '@creativo/domains/customers/components';
 import {
   type LedgerEvent,
   LedgerSystem,
+} from '@creativo/domains/customers/systems';
+import {
   LoyaltyCatalogSystem,
   type ValidLoyaltyCatalog,
-} from '@core/systems';
+} from '@creativo/domains/loyalty/systems';
 import { visitSectionLabel } from '@creativo/features/shared/visits';
 import type { UiIconName } from '@creativo/ui/icons';
 import {

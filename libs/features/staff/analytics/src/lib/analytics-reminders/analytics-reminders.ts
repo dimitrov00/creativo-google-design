@@ -12,13 +12,15 @@ import { Router } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
 import {
   AccessScope,
+  StaffCapability,
+} from '@creativo/domains/team/primitives';
+import {
   type BarberId,
   type LocalDate,
   Locale,
-  StaffCapability,
   Tag,
-} from '@core/primitives';
-import { EmploymentReminderSystem } from '@core/systems';
+} from '@creativo/domains/foundation/primitives';
+import { EmploymentReminderSystem } from '@creativo/domains/team/systems';
 import { StaffAccessService } from '@creativo/features/session';
 import { TeamCatalogService } from '@creativo/features/shared/catalog';
 import { AppTabs } from '@creativo/features/shared/shell';

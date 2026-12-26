@@ -12,7 +12,7 @@ import {
   runInInjectionContext,
 } from '@angular/core';
 import { Observable } from 'rxjs';
-import { Result, type Tag } from '@core/primitives';
+import { Result, type Tag } from '@creativo/domains/foundation/primitives';
 import { retryDelayMs } from './retry-schedule';
 
 /**

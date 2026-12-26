@@ -8,22 +8,22 @@ import {
   ID_PORTS,
 } from '@creativo/infrastructure/port-tokens';
 import { CatalogContentService } from '@creativo/features/shared/catalog';
+import type {
+  AppointmentReadPorts,
+  GatewayPorts,
+} from '@creativo/domains/scheduling/ports';
 import {
-  type AppointmentReadPorts,
   type BookingDraftPorts,
   Callables,
-  type GatewayPorts,
   type IdPorts,
-} from '@core/ports';
-import type { Appointment, WaitlistRequest } from '@core/entities';
+} from '@creativo/domains/contracts/ports';
+import type { Appointment } from '@creativo/domains/booking/entities';
+import type { WaitlistRequest } from '@creativo/domains/waitlist/entities';
 import {
   BookingCall,
   BookingContact,
-  E164,
   BookingDraft,
   BookingFlowStep,
-  DayWindows,
-  FlexibleWhen,
   Party,
   PartyRole,
   Placement,
@@ -35,12 +35,16 @@ import {
   SeatOccupant,
   SeatSubject,
   SubjectRelationship,
+} from '@creativo/domains/booking/components';
+import { E164 } from '@creativo/domains/foundation/components';
+import { DayWindows } from '@creativo/domains/scheduling/components';
+import {
+  FlexibleWhen,
   WaitlistLifecycle,
-} from '@core/components';
+} from '@creativo/domains/waitlist/components';
 import {
   AppointmentId,
   BarberId,
-  BusyKey,
   CartLineId,
   CustomerId,
   LocationId,
@@ -50,30 +54,35 @@ import {
   ServiceId,
   UserId,
   WaitlistRequestId,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
+import { BusyKey } from '@creativo/domains/scheduling/primitives';
+import { MoveErrorCode } from '@creativo/domains/booking/errors';
 import {
-  MoveErrorCode,
   PipelineError,
   PipelineErrorCode,
   RepositoryError,
-} from '@core/errors';
-import { ZonedTimeSystem } from '@core/systems';
+} from '@creativo/domains/contracts/errors';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import {
   FIXTURE_TIME_ZONE,
-  type GatewayCall,
-  appointmentFixture,
-  at as minuteAt,
   endMinute,
   localDate,
-  memoryAppointmentReadPorts,
   minute,
+  unwrapOk,
+  utcMs,
+} from '@creativo/domains/contracts/testing';
+import {
+  type GatewayCall,
+  memoryAppointmentReadPorts,
   scriptedGatewayPorts,
+} from '@creativo/domains/scheduling/testing';
+import {
+  appointmentFixture,
+  at as minuteAt,
   seatFixture,
   termsFixture,
-  unwrapOk,
   until,
-  utcMs,
-} from '@core/testing';
+} from '@creativo/domains/booking/testing';
 import { BookingFlowStore } from './booking-flow.store';
 
 /** The shop day every walk books on — the pinned day of the visits below. */

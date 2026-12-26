@@ -1,6 +1,6 @@
 ---
 paths:
-  - 'libs/ecs-core/src/ports/**'
+  - 'libs/domains/src/*/ports/**'
   - '**/*.port.ts'
   - '**/*.pipeline.ts'
   - '**/*.adapter.ts'
@@ -81,7 +81,7 @@ export function observeDay(ports: ShopDayStreamPorts, …) { … }
 - The ports tier holds no `Pick`/`Omit` at all: a port's argument shape is a
   named type — an entity slice (`AppointmentPhotoFacts`, `AccountContact`)
   or a component — so a rename is one compiler-checked change.
-- A port function type and its bundle live in `libs/ecs-core/src/ports/`
+- A port function type and its bundle live in `libs/domains/src/*/ports/`
   only — never declared inside a pipeline or an adapter; a pipeline-local
   `XPorts` type is an intersection of tier bundles and nothing else.
 - Configuration a pipeline needs beside its functions (`defaultLocationId`)
@@ -94,5 +94,5 @@ export function observeDay(ports: ShopDayStreamPorts, …) { … }
 beside it, run by `nx run lint-rules:test`): the root `eslint.config.mjs`
 reports a `Pick`/`Omit` whose sliced type names a `*Ports` type on every
 `.ts` file, and every `Pick`/`Omit` in a `*.port.ts` (`{ anyType: true }`);
-`libs/ecs-core/eslint.config.mjs` adds `{ anyType: true }` on all of
+`libs/domains/eslint.config.mjs` adds `{ anyType: true }` on all of
 `src/ports/**` (the barrel and the ports specs).

@@ -3,7 +3,7 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideTransloco } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { afterEach, describe, expect, it } from 'vitest';
-import { BookingStatus } from '@core/primitives';
+import { BookingStatus } from '@creativo/domains/booking/primitives';
 import { ScheduleStatusFilter } from '../schedule-status-filter';
 import { SCOPE_ALL, type ScopeChoiceVm } from '../staff-dashboard/staff-day.vm';
 import { StaffStatusFilterSheet } from './staff-status-filter-sheet';

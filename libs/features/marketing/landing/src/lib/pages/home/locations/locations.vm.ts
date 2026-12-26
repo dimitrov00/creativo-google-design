@@ -1,5 +1,9 @@
-import type { DayHours, LocalizedText } from '@core/components';
-import type { LocationId, TimeZone } from '@core/primitives';
+import type { DayHours } from '@creativo/domains/scheduling/components';
+import type { LocalizedText } from '@creativo/domains/catalog/components';
+import type {
+  LocationId,
+  TimeZone,
+} from '@creativo/domains/foundation/primitives';
 
 /** One open day as the week list prints it: «09:00» – «20:00». */
 export interface ShopHoursLine {

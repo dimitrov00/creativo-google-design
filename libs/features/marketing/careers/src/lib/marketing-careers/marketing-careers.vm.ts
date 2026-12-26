@@ -1,5 +1,5 @@
-import type { WorkplaceMode } from '@core/components';
-import type { PositionId } from '@core/primitives';
+import type { WorkplaceMode } from '@creativo/domains/marketing/components';
+import type { PositionId } from '@creativo/domains/foundation/primitives';
 import type { ContactRowVm } from '@creativo/features/shared/catalog';
 
 /*

@@ -18,7 +18,7 @@ const AUTH =
   'node_modules/.pnpm/@firebase+auth@1.12.0_@firebase+app@0.15.1/node_modules/@firebase/auth/dist/esm/index.js';
 const PHONE_METADATA =
   'node_modules/.pnpm/libphonenumber-js@1.12.10/node_modules/libphonenumber-js/metadata.min.json.js';
-const PHONE_SYSTEM = 'libs/ecs-core/src/systems/phone.system.ts';
+const PHONE_SYSTEM = 'libs/domains/src/foundation/systems/phone.system.ts';
 
 /** A metafile shaped like the Angular builder's `stats.json`. */
 function metafile({
@@ -52,7 +52,9 @@ function metafile({
     'chunk-SHARED.js': {
       bytes: 200,
       imports: [{ path: 'chunk-DATA.js', kind: sharedEdge }],
-      inputs: inputs([['libs/ecs-core/src/primitives/result.data.ts', 200]]),
+      inputs: inputs([
+        ['libs/domains/src/foundation/primitives/result.data.ts', 200],
+      ]),
     },
     'chunk-DATA.js': {
       bytes: 5000,

@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import type { LocalDate } from '@core/primitives';
-import { localDate } from '@core/testing';
+import type { LocalDate } from '@creativo/domains/foundation/primitives';
+import { localDate } from '@creativo/domains/contracts/testing';
 import { UiMonthPicker } from './month-picker';
 
 @Component({

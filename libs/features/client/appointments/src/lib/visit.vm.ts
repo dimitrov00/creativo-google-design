@@ -1,5 +1,6 @@
-import type { Appointment } from '@core/entities';
-import type { AppointmentId, BookingStatus } from '@core/primitives';
+import type { Appointment } from '@creativo/domains/booking/entities';
+import type { AppointmentId } from '@creativo/domains/foundation/primitives';
+import type { BookingStatus } from '@creativo/domains/booking/primitives';
 
 /**
  * One visit, as the CALENDAR and the VISIT SHEET state it: the day cell's

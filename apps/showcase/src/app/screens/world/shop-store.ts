@@ -1,28 +1,41 @@
-import { type DocBody, StaffPermissions } from '@core/components';
+import type { DocBody } from '@creativo/domains/contracts/components';
+import { StaffPermissions } from '@creativo/domains/team/components';
+import type { Appointment } from '@creativo/domains/booking/entities';
+import type {
+  AppointmentPhoto,
+  Customer,
+} from '@creativo/domains/customers/entities';
+import type { AuditEntry } from '@creativo/domains/governance/entities';
+import type {
+  Barber,
+  StaffPermissionsSettings,
+} from '@creativo/domains/team/entities';
+import type {
+  BarberBusyDay,
+  BarberSchedule,
+  CapacityMonth,
+  ScheduleException,
+  ShopLocation,
+} from '@creativo/domains/scheduling/entities';
 import {
-  type Appointment,
-  type AppointmentPhoto,
-  type AuditEntry,
-  type Barber,
-  type BarberBusyDay,
-  type BarberSchedule,
-  type CapacityMonth,
   Collections,
   BARBER_LINK_DOC,
   Subcollections,
-  type Customer,
-  type ScheduleException,
-  type Service,
-  type ServiceCategory,
-  type ServicePhoto,
-  type ServiceDraftRecord,
-  type ShopLocation,
   STAFF_PERMISSIONS_DOC,
-  type StaffPermissionsSettings,
-  type User,
-  type WaitlistRequest,
-} from '@core/entities';
-import { type MemoryStore, bodyOf, memoryStore } from '@core/testing';
+} from '@creativo/domains/contracts/entities';
+import type {
+  Service,
+  ServiceCategory,
+  ServicePhoto,
+  ServiceDraftRecord,
+} from '@creativo/domains/catalog/entities';
+import type { User } from '@creativo/domains/identity/entities';
+import type { WaitlistRequest } from '@creativo/domains/waitlist/entities';
+import {
+  type MemoryStore,
+  bodyOf,
+  memoryStore,
+} from '@creativo/domains/contracts/testing';
 import type { Shop } from './shop';
 
 /**

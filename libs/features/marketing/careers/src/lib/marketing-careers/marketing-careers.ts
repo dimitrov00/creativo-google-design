@@ -10,7 +10,7 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { PositionStatus } from '@core/components';
+import { PositionStatus } from '@creativo/domains/marketing/components';
 import {
   CATALOG_PORTS,
   POSITION_BODY_READ_PORTS,

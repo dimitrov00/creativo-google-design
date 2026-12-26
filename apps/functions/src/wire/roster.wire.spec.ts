@@ -1,5 +1,6 @@
 import type { CallableRequest } from 'firebase-functions/v2/https';
-import { AccessErrorCode, SchedulingErrorCode } from '@core/errors';
+import { AccessErrorCode } from '@creativo/domains/identity/errors';
+import { SchedulingErrorCode } from '@creativo/domains/scheduling/errors';
 import {
   decodeAmendRosterBreaks,
   decodeSetDayExceptions,

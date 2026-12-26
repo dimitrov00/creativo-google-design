@@ -11,7 +11,8 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink, type UrlTree } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
-import { Principal, ReferralStep } from '@core/components';
+import { Principal } from '@creativo/domains/identity/components';
+import { ReferralStep } from '@creativo/domains/loyalty/components';
 import { HomeLandingService } from '@creativo/features/session';
 import {
   SiteFooterComponent,

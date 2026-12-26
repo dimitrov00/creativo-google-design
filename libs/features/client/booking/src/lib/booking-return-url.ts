@@ -1,6 +1,7 @@
 import { PRIMARY_OUTLET, type Router, type UrlTree } from '@angular/router';
-import { BookingFlowStep } from '@core/components';
-import { AppointmentId, RedirectPath } from '@core/primitives';
+import { BookingFlowStep } from '@creativo/domains/booking/components';
+import { AppointmentId } from '@creativo/domains/foundation/primitives';
+import { RedirectPath } from '@creativo/domains/identity/primitives';
 import { BOOKING_STEP_WORDS } from './booking-words';
 
 /** The one route a booking sign-in round trip may come back to. */

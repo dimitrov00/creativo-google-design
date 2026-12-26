@@ -1,8 +1,8 @@
 import { InjectionToken, type Signal } from '@angular/core';
-import type { RosterCall } from '@core/components';
-import type { StaffBlockFailure } from '@core/errors';
-import type { ObserveSchedule } from '@core/ports';
-import type { BarberId } from '@core/primitives';
+import type { RosterCall } from '@creativo/domains/scheduling/components';
+import type { StaffBlockFailure } from '@creativo/domains/scheduling/errors';
+import type { ObserveSchedule } from '@creativo/domains/scheduling/ports';
+import type { BarberId } from '@creativo/domains/foundation/primitives';
 
 /**
  * WHAT THE WEEKLY HOURS SHEET ASKS OF ITS HOST: a chair's roster to read,

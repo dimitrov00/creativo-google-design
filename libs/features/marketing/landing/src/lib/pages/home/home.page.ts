@@ -17,7 +17,7 @@ import {
 } from '@creativo/features/shared/shell';
 import { UiSkeleton } from '@creativo/ui/controls';
 import { UiFrameDirective } from '@creativo/ui/modifiers';
-import { ShopReachSystem } from '@core/systems';
+import { ShopReachSystem } from '@creativo/domains/scheduling/systems';
 import { CoursesSectionComponent } from '../../sections/courses/courses-section';
 import { LandingHeroComponent } from '../../sections/hero/landing-hero';
 import { HiringSectionComponent } from '../../sections/hiring/hiring-section';

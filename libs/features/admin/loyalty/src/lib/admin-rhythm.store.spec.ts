@@ -22,9 +22,9 @@ import {
   provideFlags,
 } from '@creativo/infrastructure/port-tokens';
 import { LoadState } from '@creativo/shared/view-state';
+import { ClientStats } from '@creativo/domains/customers/components';
+import { PolicyPassStamp } from '@creativo/domains/governance/components';
 import {
-  ClientStats,
-  PolicyPassStamp,
   StreakExcuse,
   StreakIntervalRule,
   StreakOnBreak,
@@ -40,14 +40,15 @@ import {
   StreakRuleDirection,
   StreakRuleParameter,
   StreakTransition,
-} from '@core/components';
-import type { ClientStatsRecord, StreakDefinition } from '@core/entities';
+} from '@creativo/domains/loyalty/components';
+import type { ClientStatsRecord } from '@creativo/domains/customers/entities';
+import type { StreakDefinition } from '@creativo/domains/loyalty/entities';
+import type { ClientStatsPagePorts } from '@creativo/domains/scheduling/ports';
+import type { LocationLoadPorts } from '@creativo/domains/catalog/ports';
 import type {
-  ClientStatsPagePorts,
-  LocationLoadPorts,
   StreakDefinitionPorts,
   StreakPublishGatewayPorts,
-} from '@core/ports';
+} from '@creativo/domains/loyalty/ports';
 import {
   AppointmentId,
   CustomerId,
@@ -56,37 +57,43 @@ import {
   PublishRequestId,
   Result,
   ServiceId,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import {
   RepositoryError,
   RepositoryErrorCode,
+} from '@creativo/domains/contracts/errors';
+import {
   StreakPublishError,
   StreakPublishErrorCode,
   StreakRuleField,
-} from '@core/errors';
+} from '@creativo/domains/loyalty/errors';
 import {
   type StreakNoticePolicy,
   StreakRuleSystem,
-  ZonedTimeSystem,
-} from '@core/systems';
+} from '@creativo/domains/loyalty/systems';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import {
   FIXTURE_TIME_ZONE,
-  type StreakWorld,
-  locationFixture,
-  memoryClientStatsReadPorts,
-  memoryDefaultLocationPorts,
-  memoryLocationLoadPorts,
-  memoryProgramsWorld,
-  memoryStreakDefinitionPorts,
-  memoryStreakPublishGatewayPorts,
-  memoryStreakWorld,
   minute,
-  streakDefinitionFixture,
-  streakDefinitionVersionFixture,
   unwrapOk,
   utcMs,
   FIXTURE_NOW_UTC_MS,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
+import {
+  type StreakWorld,
+  memoryStreakDefinitionPorts,
+  memoryStreakPublishGatewayPorts,
+  memoryStreakWorld,
+  streakDefinitionFixture,
+  streakDefinitionVersionFixture,
+} from '@creativo/domains/loyalty/testing';
+import { locationFixture } from '@creativo/domains/booking/testing';
+import { memoryClientStatsReadPorts } from '@creativo/domains/scheduling/testing';
+import {
+  memoryDefaultLocationPorts,
+  memoryLocationLoadPorts,
+} from '@creativo/domains/catalog/testing';
+import { memoryProgramsWorld } from '@creativo/domains/marketing/testing';
 import {
   ADMIN_RHYTHM_CHOICES,
   ADMIN_RHYTHM_HISTORY_LIMIT,

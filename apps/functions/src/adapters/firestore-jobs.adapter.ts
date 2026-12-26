@@ -1,20 +1,18 @@
 import { FieldPath, type Firestore } from 'firebase-admin/firestore';
-import { Result } from '@core/primitives';
-import { Roles } from '@core/components';
+import { Result } from '@creativo/domains/foundation/primitives';
+import { Roles } from '@creativo/domains/identity/components';
 import {
   ANALYTICS_RECOMPUTE_DOC,
-  type AnalyticsRecomputeJob,
-  type Appointment,
-  type BackfillJob,
   Collections,
-} from '@core/entities';
-import type {
-  AnalyticsRecomputeJobPorts,
-  BackfillJobPorts,
-  CallerRolesPorts,
-  Log,
-} from '@core/ports';
-import type { StoredGuardOf } from '@core/systems';
+} from '@creativo/domains/contracts/entities';
+import type { AnalyticsRecomputeJob } from '@creativo/domains/analytics/entities';
+import type { Appointment } from '@creativo/domains/booking/entities';
+import type { BackfillJob } from '@creativo/domains/governance/entities';
+import type { AnalyticsRecomputeJobPorts } from '@creativo/domains/analytics/ports';
+import type { BackfillJobPorts } from '@creativo/domains/governance/ports';
+import type { CallerRolesPorts } from '@creativo/domains/identity/ports';
+import type { Log } from '@creativo/domains/contracts/ports';
+import type { StoredGuardOf } from '@creativo/domains/contracts/systems';
 import { admitStored } from './firestore-tx.adapter';
 import { readFailed, writeFailed } from './store-answer';
 

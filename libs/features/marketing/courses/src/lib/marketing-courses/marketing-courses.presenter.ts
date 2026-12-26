@@ -1,5 +1,5 @@
-import { LocalizedText } from '@core/components';
-import type { Course } from '@core/entities';
+import { LocalizedText } from '@creativo/domains/catalog/components';
+import type { Course } from '@creativo/domains/marketing/entities';
 import {
   type ContactSheetVm,
   contactRowVm,

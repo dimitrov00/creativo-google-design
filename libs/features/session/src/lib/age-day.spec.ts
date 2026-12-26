@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { memoryClockPorts, utcMs } from '@core/testing';
+import { memoryClockPorts, utcMs } from '@creativo/domains/contracts/testing';
 import { ageDayOf } from './age-day';
 
 /*

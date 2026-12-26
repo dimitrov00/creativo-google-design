@@ -2,22 +2,36 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { RulesTestEnvironment } from '@firebase/rules-unit-testing';
 import { doc, setDoc } from 'firebase/firestore';
 import { firstValueFrom } from 'rxjs';
-import { EnrollmentStatus, PositionStatus } from '@core/components';
-import type { Course, Position, ShopEvent } from '@core/entities';
-import type { EventsQuery } from '@core/ports';
-import { LocalDate, LocationId, PositionId, Result } from '@core/primitives';
-import { RepositoryErrorCode } from '@core/errors';
+import {
+  EnrollmentStatus,
+  PositionStatus,
+} from '@creativo/domains/marketing/components';
+import type {
+  Course,
+  Position,
+  ShopEvent,
+} from '@creativo/domains/marketing/entities';
+import type { EventsQuery } from '@creativo/domains/marketing/ports';
+import {
+  LocalDate,
+  LocationId,
+  PositionId,
+  Result,
+} from '@creativo/domains/foundation/primitives';
+import { RepositoryErrorCode } from '@creativo/domains/contracts/errors';
 import {
   bodyOf,
   FIXTURE_NOW_UTC_MS,
   FIXTURE_TODAY,
+  textFixture,
+} from '@creativo/domains/contracts/testing';
+import {
   courseOf,
   memoryProgramsPorts,
   memoryProgramsWorld,
   positionOf,
   shopEventOf,
-  textFixture,
-} from '@core/testing';
+} from '@creativo/domains/marketing/testing';
 import {
   createEmulatorTestEnv,
   modularFirestore,
@@ -195,7 +209,7 @@ describe('programsPorts (emulator)', () => {
     ]);
   });
 
-  it('answers both sides exactly as the memory double of @core/testing does', async () => {
+  it('answers both sides exactly as the memory double of @creativo/domains/<owner>/testing does', async () => {
     const ports = anonymous();
     const memory = memoryProgramsPorts(memoryProgramsWorld({ events: EVENTS }));
 

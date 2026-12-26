@@ -23,7 +23,7 @@ const PREFIX = 'pending/';
 
 const LIFECYCLE = JSON.parse(read('tools/ops/storage-lifecycle.json'));
 const RULES = read('storage.rules');
-const SYSTEM = read('libs/ecs-core/src/systems/media.system.ts');
+const SYSTEM = read('libs/domains/src/contracts/systems/media.system.ts');
 
 /** The `match` block for the pending folder, from its line to its closing brace. */
 const pendingBlock = () => {

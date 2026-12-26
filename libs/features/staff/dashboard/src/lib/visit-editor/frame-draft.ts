@@ -1,10 +1,13 @@
-import { type DraftLegMinutes, VisitDraftSystem } from '@core/systems';
+import {
+  type DraftLegMinutes,
+  VisitDraftSystem,
+} from '@creativo/domains/scheduling/systems';
 import {
   type DurationMinutes,
   EndMinute,
   MinuteOfDay,
   type TrackMinute,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 
 /** A frame's interval — a drag in the sheet's frame, or one dropped on the page grid. */
 export interface FrameInterval {

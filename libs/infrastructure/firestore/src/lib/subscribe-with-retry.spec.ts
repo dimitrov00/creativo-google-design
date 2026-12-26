@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { retryDelayMs } from '@creativo/infrastructure/port-tokens';
-import { type Result } from '@core/primitives';
-import { RepositoryError } from '@core/errors';
+import type { Result } from '@creativo/domains/foundation/primitives';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
 import { subscribeWithRetry } from './subscribe-with-retry';
 
 /** A controllable fake for the raw `onSnapshot` subscribe shape. */

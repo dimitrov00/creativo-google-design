@@ -4,15 +4,15 @@ import {
   type TimeZone,
   type UtcEpochMs,
   defect,
-} from '@core/primitives';
-import { ZonedTimeSystem } from '@core/systems';
+} from '@creativo/domains/foundation/primitives';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import { browserClockPorts } from '@creativo/infrastructure/clock';
 import { shiftWorld } from './world-shift';
 
 /**
  * THE SHOWCASE'S DAY — today, the real date in the shop's zone, with the
  * shop's clock stopped at 09:00. The fixtures the world is made of are
- * written on Monday 28 September 2026, 09:00 in Sofia (`@core/testing`'s
+ * written on Monday 28 September 2026, 09:00 in Sofia (`@creativo/domains/<owner>/testing`'s
  * `FIXTURE_TODAY`, `FIXTURE_NOW_UTC_MS`); the world moves every date of
  * theirs forward to today (`onShowcaseDay`, `world-shift.ts`), so each
  * story reads the same against today as it does against the fixtures'

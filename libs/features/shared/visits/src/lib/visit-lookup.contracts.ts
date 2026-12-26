@@ -4,7 +4,7 @@ import type {
   ServiceId,
   ServiceVariantId,
   TimeZone,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 
 /*
  * THE CATALOGUE, AS A VISIT ROW READS IT — what a host hands the row and

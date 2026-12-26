@@ -1,8 +1,12 @@
-import type { RepositoryError } from '@core/errors';
-import type { E164 } from '@core/components';
-import { type Customer, Profile, type User } from '@core/entities';
-import { DraftPersonKey, type Result } from '@core/primitives';
-import { PhoneSystem } from '@core/systems';
+import type { RepositoryError } from '@creativo/domains/contracts/errors';
+import type { E164 } from '@creativo/domains/foundation/components';
+import type { Customer } from '@creativo/domains/customers/entities';
+import { Profile, type User } from '@creativo/domains/identity/entities';
+import {
+  DraftPersonKey,
+  type Result,
+} from '@creativo/domains/foundation/primitives';
+import { PhoneSystem } from '@creativo/domains/foundation/systems';
 import type { VisitEditorClientOption } from './staff-visit-editor';
 
 /**

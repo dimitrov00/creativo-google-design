@@ -15,38 +15,48 @@ import {
   BarberEdit,
   type BarberEditRequest,
   type BarberLifecycle,
-  type BarberOffering,
   BarberStatus,
   OfferingsEdit,
   RecordClaim,
-  type Role,
   type RolesCall,
-  type RosterCall,
-} from '@core/components';
-import type { Barber, BarberSchedule, ShopLocation } from '@core/entities';
-import { PipelineError, PipelineErrorCode } from '@core/errors';
-import { changeBarberPhoto } from '@core/pipelines';
-import { Callables, type ObserveSchedule } from '@core/ports';
+} from '@creativo/domains/team/components';
+import type { BarberOffering } from '@creativo/domains/catalog/components';
+import type { Role } from '@creativo/domains/identity/components';
+import type { RosterCall } from '@creativo/domains/scheduling/components';
+import type { Barber } from '@creativo/domains/team/entities';
+import type {
+  BarberSchedule,
+  ShopLocation,
+} from '@creativo/domains/scheduling/entities';
+import {
+  PipelineError,
+  PipelineErrorCode,
+} from '@creativo/domains/contracts/errors';
+import { changeBarberPhoto } from '@creativo/domains/team/pipelines';
+import { Callables } from '@creativo/domains/contracts/ports';
+import type { ObserveSchedule } from '@creativo/domains/scheduling/ports';
 import {
   AccessScope,
+  StaffCapability,
+} from '@creativo/domains/team/primitives';
+import {
   type BarberId,
   ClientOperationId,
   type LocalDate,
   type LocationId,
   Result,
-  StaffCapability,
   type UserId,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import {
   type BarberProfileInput,
-  LocationScopeSystem,
-  OfferingPriceSystem,
   type RecordViewer,
   RoleAssignmentSystem,
   StaffSetupSystem,
   TeamRosterSystem,
   TeamSystem,
-} from '@core/systems';
+} from '@creativo/domains/team/systems';
+import { LocationScopeSystem } from '@creativo/domains/foundation/systems';
+import { OfferingPriceSystem } from '@creativo/domains/catalog/systems';
 import {
   AccountStateService,
   StaffAccessService,

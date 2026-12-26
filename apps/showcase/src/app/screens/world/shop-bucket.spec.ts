@@ -1,9 +1,18 @@
-import { CatalogEdit, StaffPermissions } from '@core/components';
-import { Collections, type Service } from '@core/entities';
-import { MediaErrorCode } from '@core/errors';
-import { Callables } from '@core/ports';
-import { ClientOperationId, MediaRefId, Result } from '@core/primitives';
-import { type MemoryStore, memoryMediaResolvePorts } from '@core/testing';
+import { CatalogEdit } from '@creativo/domains/catalog/components';
+import { StaffPermissions } from '@creativo/domains/team/components';
+import { Collections } from '@creativo/domains/contracts/entities';
+import type { Service } from '@creativo/domains/catalog/entities';
+import { MediaErrorCode } from '@creativo/domains/contracts/errors';
+import { Callables } from '@creativo/domains/contracts/ports';
+import {
+  ClientOperationId,
+  MediaRefId,
+  Result,
+} from '@creativo/domains/foundation/primitives';
+import {
+  type MemoryStore,
+  memoryMediaResolvePorts,
+} from '@creativo/domains/contracts/testing';
 import { callerOf } from '../frame/frame-shop';
 import { DataState, Persona } from './frame-settings';
 import { PEOPLE, storedUsers } from './people';

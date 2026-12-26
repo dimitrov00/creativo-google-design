@@ -1,6 +1,6 @@
-import { AppointmentId, UserId } from '@core/primitives';
+import { AppointmentId, UserId } from '@creativo/domains/foundation/primitives';
 import { describe, expect, it } from 'vitest';
-import type { ClientStatsRecord } from '@core/entities';
+import type { ClientStatsRecord } from '@creativo/domains/customers/entities';
 import { historyFacts, historyRows } from './history.presenter';
 import {
   GEORGI,

@@ -10,7 +10,10 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import type { BarberId, LocalDate } from '@core/primitives';
+import type {
+  BarberId,
+  LocalDate,
+} from '@creativo/domains/foundation/primitives';
 import {
   VisitList,
   VisitListStyle,

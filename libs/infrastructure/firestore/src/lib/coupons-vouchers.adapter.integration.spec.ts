@@ -4,8 +4,12 @@ import type {
   RulesTestEnvironment,
 } from '@firebase/rules-unit-testing';
 import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
-import { VoucherCode } from '@core/components';
-import { CouponGrantId, CouponId, CustomerId } from '@core/primitives';
+import { VoucherCode } from '@creativo/domains/loyalty/components';
+import {
+  CouponGrantId,
+  CouponId,
+  CustomerId,
+} from '@creativo/domains/foundation/primitives';
 import {
   createEmulatorTestEnv,
   modularFirestore,

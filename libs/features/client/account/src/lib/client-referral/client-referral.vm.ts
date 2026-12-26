@@ -1,5 +1,5 @@
-import type { ReferralStep } from '@core/components';
-import type { InvitedFriendId } from '@core/primitives';
+import type { ReferralStep } from '@creativo/domains/loyalty/components';
+import type { InvitedFriendId } from '@creativo/domains/foundation/primitives';
 
 /** One of the three steps, as the sheet draws it. */
 export type ReferralStepVm = {

@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { localDate } from '@core/testing';
+import { localDate } from '@creativo/domains/contracts/testing';
 import { describe, expect, it } from 'vitest';
 import { cssRule } from '../../testing/css-rule';
 import { MEDALS, tileOf } from '../../testing/client-pages.vm-fixtures';

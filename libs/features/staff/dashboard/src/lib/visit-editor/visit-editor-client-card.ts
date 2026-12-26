@@ -16,14 +16,13 @@ import {
   type SeatId,
   type ServiceId,
   type UserId,
-} from '@core/primitives';
-import {
-  CouponOccasion,
-  DiscountSource,
-  PhotoOrigin,
-  type VisitLeg,
-} from '@core/components';
-import { CouponGrantSystem, VisitDraftSystem } from '@core/systems';
+} from '@creativo/domains/foundation/primitives';
+import { CouponOccasion } from '@creativo/domains/loyalty/components';
+import { DiscountSource } from '@creativo/domains/booking/components';
+import { PhotoOrigin } from '@creativo/domains/catalog/components';
+import type { VisitLeg } from '@creativo/domains/customers/components';
+import { CouponGrantSystem } from '@creativo/domains/loyalty/redemption';
+import { VisitDraftSystem } from '@creativo/domains/scheduling/systems';
 import { LoadState } from '@creativo/shared/view-state';
 import {
   type AchievementScope,

@@ -42,15 +42,15 @@ gate '4a · wall clock in rewritten features' -E -e 'new Date\(\)|Date\.now\(\)'
 gate '4a · private zone engines' -wE "shopInstantIso|shopWallClockUtc|shopMinuteOfDay|shopMinuteAfter|shopClock" -- \
   libs/features
 gate '4a · attempt ids' -E "attemptId: crypto\.randomUUID|attempt_\\$\{Date\.now" -- 'libs/features/**/*.ts'
-# 3. Every error dictionary in its home (Law 7.5): the `@core/errors` tier since the owner's
-# ruling of 2026-10-23 (`libs/ecs-core/src/errors/*.error.ts`), and `PrimitiveErrorCode` in
+# 3. Every error dictionary in its home (Law 7.5): the `@creativo/domains/<owner>/errors` tier since the owner's
+# ruling of 2026-10-23 (`libs/domains/src/*/errors/*.error.ts`), and `PrimitiveErrorCode` in
 # `primitives/primitive.error.ts` below it (4a wrote "in primitives"). `MoveRefusal`/`MoveRefusalReason`
 # (components, the shell's view state, no errorCode) are not dictionaries of this law; the
 # system-tier unions `StaffEditGuardRefusal` and `MoveError` stay by name (4A-6).
 gate '4a · dictionaries outside their home' -E "export const [A-Za-z]*(ErrorCode|RefusalCode) = \{" -- \
-  'libs/ecs-core/src' ':!libs/ecs-core/src/errors/**' ':!libs/ecs-core/src/primitives/primitive.error.ts'
+  'libs/domains/src' ':!libs/domains/src/*/errors/**' ':!libs/domains/src/foundation/primitives/primitive.error.ts'
 gate '4a · moved error structs outside the error tier' -wE "export (const|type) (CarriedSeatRefusal|CancellationRefusal|MoveCarriedSeatUnplaceable|StaffEditError|StaffEditInvalidCommand|StaffEditForbidden|StaffEditStale|StaffEditBeforeArrival|StaffEditOverlaps)" -- \
-  'libs/ecs-core/src' ':!libs/ecs-core/src/errors/**'
+  'libs/domains/src' ':!libs/domains/src/*/errors/**'
 # 4. The retired wire and legacy tokens.
 # `dayKey` is NOT here: it is a stored capacity-entry field and a DOM attribute; the waitlist
 # wire's `dayKey` is covered by the waitlist wire spec. libs/features/shared/visits stays out:
@@ -59,11 +59,11 @@ gate '4a · moved error structs outside the error tier' -wE "export (const|type)
 # (UI residue cleanup, §4.9 gate 1).
 # The visit editor's VM money fields ARE renamed in 4a (P6), so the editor is NOT excluded.
 gate '4a · legacy wire' -wE -e "$WIRE4A" "${NOT_COMMENT[@]}" -- \
-  apps/functions/src libs/infrastructure libs/features tools/verify libs/ecs-core/src \
+  apps/functions/src libs/infrastructure libs/features tools/verify libs/domains/src \
   ':!libs/features/shared/visits/**' \
   ':!apps/functions/src/wire/booking.wire.spec.ts'   # proves the flipped tip decoder ignores a legacy `amountMinorUnits` and titles the deleted `LEGACY_FIELD_OF` (§4.2's booking-core.spec.ts precedent)
 gate '4a · legacy tokens' -wE -e "$TOKENS4A" "${NOT_COMMENT[@]}" -- \
-  apps libs/features libs/infrastructure libs/ui libs/ecs-core/src tools ':!**/*.md'
+  apps libs/features libs/infrastructure libs/ui libs/domains/src tools ':!**/*.md'
 # `CLOCK` alone is a prose word ("THE WALL CLOCK"): gate only its token uses.
 gate '4a · legacy CLOCK token' -E "(inject\(|provide: |\{ |, )CLOCK([^A-Za-z0-9_]|$)" -- \
   apps libs/features libs/infrastructure libs/ui tools ':!**/*.md' ':!**/*.css'
@@ -88,7 +88,7 @@ gate '4a · zone literals' -F "'Europe/Sofia'" -- 'libs/features/**/*.ts' 'libs/
 # the seeded locations) are out of scope. The visit shim's exemption went with the shim (UI
 # residue cleanup, 2026-10-23): no file of the UI layer is excluded from either zone gate.
 gate '4a · tenant zone names' -wE -e "$ZONES4A" "${NOT_COMMENT[@]}" -- \
-  apps/functions/src apps/web/src libs/ecs-core/src libs/features libs/infrastructure \
+  apps/functions/src apps/web/src libs/domains/src libs/features libs/infrastructure \
   ':!**/*.md' \
   ':!apps/functions/src/main.spec.ts'   # asserts `tenantTimeZone` is ABSENT from the bound bundle (the same precedent)
 # The tools and e2e helpers keep their own zone CONSTANTS (they build the seeded locations), but
@@ -100,9 +100,9 @@ gate '4a · no tenant-zone port bound by the tools' -wE "TENANT_ZONE_PORTS|Tenan
 gate '4a · no sliced ports' -E "(Pick|Omit)<[A-Za-z]*Ports([^A-Za-z0-9_]|$)" -- apps libs tools \
   ':!tools/lint-rules/no-sliced-ports.mjs' ':!tools/lint-rules/no-sliced-ports.spec.mjs'
 gate '4a · one home for the moved types' -wE "export (type|const) (EditCommandInput|StaffDiscountRequest|AddedSeatSubject|BookSeatRequest|RescheduleSeatRequest|RequestedSubjectInput|RequestedSeatInput|CommitSeatRequest|CommitSubject|CommitSubjectRole|MoveCartSeatInput|MoveSubjectRole|WaitlistAskInput|WaitlistAskDayInput|ProfileEdits|BackfillPageResult|EditCommand|ResizeEdge|RequestedSubjectRole|MoveRider|ChairTime)" -- \
-  libs/ecs-core/src/pipelines libs/ecs-core/src/systems
+  libs/domains/src/*/pipelines libs/domains/src/*/systems
 # 7. The nested voucher fixture is gone.
-gate '4a · nested vouchers' -wE "balanceMinorUnits|currencyCode|issuedAt" -- libs/ecs-core/src/testing tools/seed
+gate '4a · nested vouchers' -wE "balanceMinorUnits|currencyCode|issuedAt" -- libs/domains/src/*/testing tools/seed
 # 8. The project graph: no edge from a project outside the legacy libs into one inside.
 #    Superseded by §4.8 gate 8 since Phase 4b (no legacy project is left, so this is trivially ok).
 GRAPH4A="${TMPDIR:-/tmp}/phase-4a-graph.json"

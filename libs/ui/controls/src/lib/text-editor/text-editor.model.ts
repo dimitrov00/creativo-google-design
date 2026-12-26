@@ -1,5 +1,5 @@
-import type { RichText } from '@core/components';
-import type { ProgramImageId } from '@core/primitives';
+import type { RichText } from '@creativo/domains/foundation/components';
+import type { ProgramImageId } from '@creativo/domains/foundation/primitives';
 
 /*
  * WHAT THE ELEMENT AND ITS ENGINE SAY TO EACH OTHER — plain types and one

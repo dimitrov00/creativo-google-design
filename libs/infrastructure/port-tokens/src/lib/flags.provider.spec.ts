@@ -4,9 +4,9 @@ import {
   Injector,
   createEnvironmentInjector,
 } from '@angular/core';
-import { FeatureFlags, FlagName } from '@core/components';
+import { FeatureFlags, FlagName } from '@creativo/domains/contracts/components';
 import { TestBed } from '@angular/core/testing';
-import type { FlagsPorts } from '@core/ports';
+import type { FlagsPorts } from '@creativo/domains/contracts/ports';
 import { provideFlags } from './flags.provider';
 import { FLAGS_PORTS } from './ports.tokens';
 

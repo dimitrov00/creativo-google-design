@@ -7,8 +7,8 @@ import {
   RulesTestContext,
   RulesTestEnvironment,
 } from '@firebase/rules-unit-testing';
-import { AccountStatus, Role } from '@core/components';
-import { Collections } from '@core/entities';
+import { AccountStatus, Role } from '@creativo/domains/identity/components';
+import { Collections } from '@creativo/domains/contracts/entities';
 import { createStorageRulesTestEnv } from '../testing/emulator-test-env';
 
 /*

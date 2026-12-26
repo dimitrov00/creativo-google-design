@@ -1,53 +1,58 @@
 import {
   BookingPolicy,
-  ClientStatsPolicy,
-  E164,
-  PolicyPassStamp,
   Seat,
   SeatOccupant,
+  SubjectRelationship,
+} from '@creativo/domains/booking/components';
+import { ClientStatsPolicy } from '@creativo/domains/customers/components';
+import { E164 } from '@creativo/domains/foundation/components';
+import { PolicyPassStamp } from '@creativo/domains/governance/components';
+import {
   ServiceAddOn,
   ServiceLifecycle,
-  SubjectRelationship,
-  WriteAction,
-} from '@core/components';
+} from '@creativo/domains/catalog/components';
+import { WriteAction } from '@creativo/domains/contracts/components';
+import type { Appointment } from '@creativo/domains/booking/entities';
 import type {
-  Appointment,
   AppointmentPhoto,
-  Barber,
+  ClientStatsRecord,
+  Customer,
+} from '@creativo/domains/customers/entities';
+import type { Barber } from '@creativo/domains/team/entities';
+import type {
   BarberBusyDay,
   BarberSchedule,
-  ClientStatsRecord,
-  Course,
-  Customer,
-  Position,
   ScheduleException,
+  ShopLocation,
+} from '@creativo/domains/scheduling/entities';
+import type {
+  Course,
+  Position,
+  ShopEvent,
+} from '@creativo/domains/marketing/entities';
+import type {
   Service,
   ServiceCategory,
   ServicePhoto,
-  ShopEvent,
-  ShopLocation,
-} from '@core/entities';
-import { Callables } from '@core/ports';
+} from '@creativo/domains/catalog/entities';
+import { Callables } from '@creativo/domains/contracts/ports';
 import {
   AppointmentId,
   BarberBusyDayId,
-  BusyKey,
   type CustomerId,
   LocalDate,
   ServiceCategoryId,
   ServiceId,
   UserId,
   defect,
-} from '@core/primitives';
-import {
-  BarberPhotoSystem,
-  BusySystem,
-  ClientStatsSystem,
-  SearchFieldsSystem,
-  ServiceCoverSystem,
-  TeamSystem,
-  ZonedTimeSystem,
-} from '@core/systems';
+} from '@creativo/domains/foundation/primitives';
+import { BusyKey } from '@creativo/domains/scheduling/primitives';
+import { BarberPhotoSystem, TeamSystem } from '@creativo/domains/team/systems';
+import { BusySystem } from '@creativo/domains/scheduling/systems';
+import { ClientStatsSystem } from '@creativo/domains/customers/statistics';
+import { SearchFieldsSystem } from '@creativo/domains/customers/records';
+import { ServiceCoverSystem } from '@creativo/domains/catalog/systems';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import {
   ANALYTICS_FIXTURE_BARBERS,
   ANALYTICS_FIXTURE_DEPARTURES,
@@ -55,22 +60,28 @@ import {
   ANALYTICS_FIXTURE_ROSTERS,
   ANALYTICS_FIXTURE_SHOPS,
   ANALYTICS_FIXTURE_VISITS,
+} from '@creativo/domains/analytics/testing';
+import {
   FIXTURE_EVENT_DAY,
+  courseOf,
+  positionOf,
+  shopEventOf,
+} from '@creativo/domains/marketing/testing';
+import {
   FIXTURE_IDS,
   FIXTURE_TODAY,
+  customerOf,
+  textFixture,
+} from '@creativo/domains/contracts/testing';
+import {
   appointmentFixture,
   at,
   barberFixture,
-  courseOf,
-  customerFixture,
-  customerOf,
-  positionOf,
   seatFixture,
   serviceFixture,
-  shopEventOf,
   termsFixture,
-  textFixture,
-} from '@core/testing';
+} from '@creativo/domains/booking/testing';
+import { customerFixture } from '@creativo/domains/identity/testing';
 import { formatWallClock } from '@creativo/ui/wall-clock';
 import { DataState } from './frame-settings';
 import { SHOP_ZONE, SHOWCASE_CLOCK, onShowcaseDay } from './showcase-clock';

@@ -31,9 +31,9 @@ import {
   type Transaction,
 } from '@tiptap/pm/state';
 import { Decoration, DecorationSet, type EditorView } from '@tiptap/pm/view';
-import { RichText } from '@core/components';
-import { ProgramImageId } from '@core/primitives';
-import { RichTextSystem } from '@core/systems';
+import { RichText } from '@creativo/domains/foundation/components';
+import { ProgramImageId } from '@creativo/domains/foundation/primitives';
+import { RichTextSystem } from '@creativo/domains/foundation/systems';
 import {
   UiRichMarkName,
   UiRichNodeName,

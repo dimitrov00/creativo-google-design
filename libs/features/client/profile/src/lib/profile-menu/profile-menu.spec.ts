@@ -24,9 +24,12 @@ import {
   SessionIdentityService,
 } from '@creativo/features/shared/shell';
 import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/port-tokens';
-import { Role } from '@core/components';
-import { Result, UserId } from '@core/primitives';
-import { memoryAuthSessionPorts, principalFixture } from '@core/testing';
+import { Role } from '@creativo/domains/identity/components';
+import { Result, UserId } from '@creativo/domains/foundation/primitives';
+import {
+  memoryAuthSessionPorts,
+  principalFixture,
+} from '@creativo/domains/identity/testing';
 import { ProfileMenu, ProfileMenuSection } from './profile-menu';
 
 @Injectable()

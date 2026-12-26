@@ -1,4 +1,4 @@
-import type { ServicePhotoId } from '@core/primitives';
+import type { ServicePhotoId } from '@creativo/domains/foundation/primitives';
 
 /**
  * One photo of the service sheet's gallery, as its tile prints it: the

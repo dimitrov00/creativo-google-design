@@ -1,16 +1,17 @@
-import { ImpersonationScope, PermissionsCall } from '@core/components';
+import { ImpersonationScope } from '@creativo/domains/identity/components';
+import { PermissionsCall } from '@creativo/domains/team/components';
 import {
   BarberId,
   OperationId,
   PrimitiveErrorCode,
   type Result,
   UserId,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import {
   GovernanceError,
   GovernanceErrorCode,
-  RepositoryError,
-} from '@core/errors';
+} from '@creativo/domains/governance/errors';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
 import { type EdgeError, toHttpsError } from '../edge';
 import {
   decodeEndImpersonation,

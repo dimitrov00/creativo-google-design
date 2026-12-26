@@ -2,19 +2,23 @@ import { describe, expect, it } from 'vitest';
 import {
   BarberStatus,
   RecordClaim,
-  Role,
   StaffPermissions,
   StaffSetupItem,
   type TeamMember,
-} from '@core/components';
-import type { Barber, BarberSchedule, Service } from '@core/entities';
-import { AccessScope, Locale, StaffCapability } from '@core/primitives';
+} from '@creativo/domains/team/components';
+import { Role } from '@creativo/domains/identity/components';
+import type { Barber } from '@creativo/domains/team/entities';
+import type { BarberSchedule } from '@creativo/domains/scheduling/entities';
+import type { Service } from '@creativo/domains/catalog/entities';
 import {
-  OfferingPriceSystem,
-  StaffSetupSystem,
-  TeamSystem,
-} from '@core/systems';
-import { deepFreeze, localDate, locationFixture } from '@core/testing';
+  AccessScope,
+  StaffCapability,
+} from '@creativo/domains/team/primitives';
+import { Locale } from '@creativo/domains/foundation/primitives';
+import { OfferingPriceSystem } from '@creativo/domains/catalog/systems';
+import { StaffSetupSystem, TeamSystem } from '@creativo/domains/team/systems';
+import { deepFreeze, localDate } from '@creativo/domains/contracts/testing';
+import { locationFixture } from '@creativo/domains/booking/testing';
 import { catalogueTranslate } from './catalogue.spec-support';
 import { LinkAnswer } from './link.vm';
 import { linkWordsOf } from './link.words';

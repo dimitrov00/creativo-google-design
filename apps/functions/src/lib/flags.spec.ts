@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { FeatureFlags, FlagName } from '@core/components';
+import { FeatureFlags, FlagName } from '@creativo/domains/contracts/components';
 import { FLAG_PARAMS, flagOn } from './flags';
 
 // The §12.1 table, spelled out: the env writer (tools/flags) pins the same

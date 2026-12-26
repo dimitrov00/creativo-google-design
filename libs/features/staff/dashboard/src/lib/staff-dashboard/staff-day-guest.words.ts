@@ -1,4 +1,8 @@
-import { SeatSubject, type Seat, type SeatLabel } from '@core/components';
+import {
+  SeatSubject,
+  type Seat,
+  type SeatLabel,
+} from '@creativo/domains/booking/components';
 
 /*
  * A SEAT'S GUEST LABEL — tag narrowing that reads a field (D-2.1), shared by

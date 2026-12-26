@@ -1,7 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { EditCommand, GridEvent as GridEventTag } from '@core/components';
-import { trackMinute } from '@core/testing';
+import { EditCommand } from '@creativo/domains/booking/components';
+import { GridEvent as GridEventTag } from '@creativo/domains/scheduling/components';
+import { trackMinute } from '@creativo/domains/contracts/testing';
 import type {
   GridColumn,
   GridCommit,

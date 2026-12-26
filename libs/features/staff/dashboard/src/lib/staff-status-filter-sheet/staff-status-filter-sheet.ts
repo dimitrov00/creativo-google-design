@@ -9,7 +9,7 @@ import {
   signal,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import type { BookingStatus } from '@core/primitives';
+import type { BookingStatus } from '@creativo/domains/booking/primitives';
 import { TranslocoService } from '@jsverse/transloco';
 import { UiButton } from '@creativo/ui/button';
 import { UiAvatar, UiModalSheet, UiSwitch } from '@creativo/ui/controls';

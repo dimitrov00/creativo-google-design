@@ -1,5 +1,5 @@
-import { MediaRef } from '@core/components';
-import type { ServicePhoto } from '@core/entities';
+import { MediaRef } from '@creativo/domains/contracts/components';
+import type { ServicePhoto } from '@creativo/domains/catalog/entities';
 
 /**
  * The width a picture stored without a size is asked for. A visit's

@@ -1,5 +1,9 @@
-import type { LocalDate, TimeZone, UtcEpochMs } from '@core/primitives';
-import { ZonedTimeSystem } from '@core/systems';
+import type {
+  LocalDate,
+  TimeZone,
+  UtcEpochMs,
+} from '@creativo/domains/foundation/primitives';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import { formatWallClock } from '@creativo/ui/wall-clock';
 import type { LinePart } from './client-pages.vm';
 

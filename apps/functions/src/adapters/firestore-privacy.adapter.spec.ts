@@ -1,17 +1,22 @@
 import { type Firestore, Timestamp } from 'firebase-admin/firestore';
 import { vi } from 'vitest';
-import { Identifier } from '@core/components';
-import { AppointmentId, LogEvent } from '@core/primitives';
-import { RepositoryError } from '@core/errors';
+import { Identifier } from '@creativo/domains/identity/components';
+import { AppointmentId } from '@creativo/domains/foundation/primitives';
+import { LogEvent } from '@creativo/domains/contracts/primitives';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
+import type { AppointmentPhoto } from '@creativo/domains/customers/entities';
 import {
-  type AppointmentPhoto,
   CLIENT_MONEY_DOC,
   Collections,
   Subcollections,
-} from '@core/entities';
-import type { Log } from '@core/ports';
-import { StoredDocumentSystem } from '@core/systems';
-import { PRIVACY_SENTINELS, privacyWorld, unguarded } from '@core/testing';
+} from '@creativo/domains/contracts/entities';
+import type { Log } from '@creativo/domains/contracts/ports';
+import { StoredDocumentSystem } from '@creativo/domains/contracts/systems';
+import {
+  PRIVACY_SENTINELS,
+  privacyWorld,
+} from '@creativo/domains/governance/testing';
+import { unguarded } from '@creativo/domains/contracts/testing';
 import { createProjectionFirestore } from '../test-support/fake-projection-firestore';
 import { firestorePrivacyPorts } from './firestore-privacy.adapter';
 import { bodyOf } from './store-answer';

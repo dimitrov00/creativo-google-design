@@ -5,9 +5,9 @@ import {
   ref,
   uploadBytes,
 } from 'firebase/storage';
-import { Result } from '@core/primitives';
-import type { AvatarPorts } from '@core/ports';
-import { BarberPhotoSystem } from '@core/systems';
+import { Result } from '@creativo/domains/foundation/primitives';
+import type { AvatarPorts } from '@creativo/domains/contracts/ports';
+import { BarberPhotoSystem } from '@creativo/domains/team/systems';
 import { downscaleImage } from './downscale-image';
 import {
   OBJECT_NOT_FOUND,

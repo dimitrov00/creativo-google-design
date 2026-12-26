@@ -1,20 +1,28 @@
 import { describe, expect, it } from 'vitest';
+import { ClientStats } from '@creativo/domains/customers/components';
 import {
-  ClientStats,
   E164,
   Email,
-  PolicyPassStamp,
   type ShopNow,
-} from '@core/components';
-import type { ClientStatsRecord, Customer } from '@core/entities';
-import { CustomerId, LocalDate, MinuteOfDay } from '@core/primitives';
-import { ClientQuerySystem, ZonedTimeSystem } from '@core/systems';
+} from '@creativo/domains/foundation/components';
+import { PolicyPassStamp } from '@creativo/domains/governance/components';
+import type {
+  ClientStatsRecord,
+  Customer,
+} from '@creativo/domains/customers/entities';
+import {
+  CustomerId,
+  LocalDate,
+  MinuteOfDay,
+} from '@creativo/domains/foundation/primitives';
+import { ClientQuerySystem } from '@creativo/domains/customers/records';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import {
   FIXTURE_TIME_ZONE,
-  customerFixture,
   unwrapOk,
   utcMs,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
+import { customerFixture } from '@creativo/domains/identity/testing';
 import { clientListRows } from './client-list.presenter';
 import type { ClientListWords } from './client-list.words';
 

@@ -9,14 +9,21 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { CatalogEdit, type CatalogCall } from '@core/components';
+import {
+  CatalogEdit,
+  type CatalogCall,
+} from '@creativo/domains/catalog/components';
 import type {
   Service,
   ServiceCategory,
   ServiceDraftRecord,
-} from '@core/entities';
-import type { ServiceCategoryId, ServiceId } from '@core/primitives';
-import { type CategoryGroup, ProgramsSystem } from '@core/systems';
+} from '@creativo/domains/catalog/entities';
+import type {
+  ServiceCategoryId,
+  ServiceId,
+} from '@creativo/domains/foundation/primitives';
+import type { CategoryGroup } from '@creativo/domains/catalog/systems';
+import { ProgramsSystem } from '@creativo/domains/marketing/systems';
 import {
   DEFAULT_LOCALE,
   intlLocaleOf,

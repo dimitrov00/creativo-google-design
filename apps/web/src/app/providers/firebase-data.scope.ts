@@ -3,8 +3,11 @@ import {
   type LazyAdapterScope,
   lazyAdapterScope,
 } from '@creativo/infrastructure/port-tokens';
-import { Result } from '@core/primitives';
-import { MediaError, RepositoryError } from '@core/errors';
+import { Result } from '@creativo/domains/foundation/primitives';
+import {
+  MediaError,
+  RepositoryError,
+} from '@creativo/domains/contracts/errors';
 import { loadFirestoreAdapters } from '@creativo/infrastructure/firestore';
 import { loadStorageAdapters } from '@creativo/infrastructure/storage';
 import { environment } from '../../environments/environment';

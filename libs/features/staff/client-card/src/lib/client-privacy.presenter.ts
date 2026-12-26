@@ -1,6 +1,12 @@
-import { type ClientPrivacyCall, ErasureOffer } from '@core/components';
-import { type PipelineError, PipelineErrorCode } from '@core/errors';
-import type { CustomerId } from '@core/primitives';
+import {
+  type ClientPrivacyCall,
+  ErasureOffer,
+} from '@creativo/domains/governance/components';
+import {
+  type PipelineError,
+  PipelineErrorCode,
+} from '@creativo/domains/contracts/errors';
+import type { CustomerId } from '@creativo/domains/foundation/primitives';
 import {
   type TranslateCode,
   wordPipelineError,

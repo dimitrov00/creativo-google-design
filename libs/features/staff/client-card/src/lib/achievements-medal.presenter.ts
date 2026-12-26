@@ -1,19 +1,26 @@
 import {
   BadgeSubject,
-  LocalizedText,
   MedalCaption,
   MedalMeter,
   MedalState,
   type SeriesStanding,
-} from '@core/components';
-import type { BadgeProgress, BadgeSeries } from '@core/entities';
-import { type BadgeSeriesId, type LocalDate, defect } from '@core/primitives';
+} from '@creativo/domains/loyalty/components';
+import { LocalizedText } from '@creativo/domains/catalog/components';
+import type {
+  BadgeProgress,
+  BadgeSeries,
+} from '@creativo/domains/loyalty/entities';
+import {
+  type BadgeSeriesId,
+  type LocalDate,
+  defect,
+} from '@creativo/domains/foundation/primitives';
 import {
   BadgeSystem,
   LoyaltyCatalogSystem,
   type MedalMeterReading,
-  StandingSystem,
-} from '@core/systems';
+} from '@creativo/domains/loyalty/systems';
+import { StandingSystem } from '@creativo/domains/customers/systems';
 import type { UiIconName } from '@creativo/ui/icons';
 import {
   formatCount,

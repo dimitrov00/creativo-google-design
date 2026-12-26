@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { BarberId } from '@core/primitives';
+import { BarberId } from '@creativo/domains/foundation/primitives';
 import {
   type DayHealthLane,
   type DayHealthTranslate,

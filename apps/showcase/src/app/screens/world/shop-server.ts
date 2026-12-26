@@ -1,94 +1,100 @@
+import { Actor, type Role, Roles } from '@creativo/domains/identity/components';
 import {
-  Actor,
   type BookingPolicy,
-  CapacityTrigger,
-  CustomerPhotoConsent,
-  ErasureLifecycle,
   MarkArrivalAction,
   Placement,
-  type Role,
-  Roles,
+} from '@creativo/domains/booking/components';
+import { CapacityTrigger } from '@creativo/domains/scheduling/components';
+import { CustomerPhotoConsent } from '@creativo/domains/customers/components';
+import { ErasureLifecycle } from '@creativo/domains/governance/components';
+import {
   ReferralProgress,
   ReferralReward,
   ReferralStep,
-} from '@core/components';
+} from '@creativo/domains/loyalty/components';
 import {
   BookingError,
   BookingErrorCode,
   CancellationRefusal,
+  StaffEditError,
+  StaffEditErrorCode,
+} from '@creativo/domains/booking/errors';
+import {
   HttpsStatus,
   PipelineError,
   PipelineErrorCode,
-  SchedulingError,
-  AccessError,
-  AccountsError,
-  PrivacyError,
-  StaffEditError,
-  StaffEditErrorCode,
-  EngagementError,
-  WaitlistError,
-} from '@core/errors';
+} from '@creativo/domains/contracts/errors';
+import { SchedulingError } from '@creativo/domains/scheduling/errors';
+import { AccessError, AccountsError } from '@creativo/domains/identity/errors';
+import { PrivacyError } from '@creativo/domains/governance/errors';
+import { EngagementError } from '@creativo/domains/loyalty/errors';
+import { WaitlistError } from '@creativo/domains/waitlist/errors';
+import type { AccountContact, User } from '@creativo/domains/identity/entities';
+import type { Appointment } from '@creativo/domains/booking/entities';
+import type { Service } from '@creativo/domains/catalog/entities';
+import type { Barber } from '@creativo/domains/team/entities';
 import type {
-  AccountContact,
-  Appointment,
-  Service,
-  Barber,
   BarberSchedule,
   BarberBusyDay,
   ScheduleException,
-  WaitlistRequest,
   ShopLocation,
-  User,
-} from '@core/entities';
-import { Collections } from '@core/entities';
+} from '@creativo/domains/scheduling/entities';
+import type { WaitlistRequest } from '@creativo/domains/waitlist/entities';
+import { Collections } from '@creativo/domains/contracts/entities';
 import {
   activateBarber,
   addBarber,
-  admitCatalogCaller,
-  admitGalleryCaller,
   admitPermissionsCaller,
   admitTeamCaller,
-  amendRosterBreaks,
-  bookAppointment,
-  cancelAppointment,
-  cancelWaitlist,
   deleteDraftBarber,
-  editAppointment,
   editBarber,
+  listTeam,
+  setStaffPermissions,
+} from '@creativo/domains/team/pipelines';
+import {
+  admitCatalogCaller,
+  admitGalleryCaller,
   editCatalog,
   editServiceGallery,
-  listTeam,
-  markArrival,
-  noticeAppointmentWrite,
+  setBarberOfferings,
+  syncServicePhotoConsent,
+} from '@creativo/domains/catalog/pipelines';
+import {
+  amendRosterBreaks,
   rebuildBusy,
   rebuildCapacity,
+  setDayExceptions,
+  setRosterWeek,
+} from '@creativo/domains/scheduling/pipelines';
+import {
+  bookAppointment,
+  cancelAppointment,
+  editAppointment,
+  markArrival,
   recordSeatTip,
+  rescheduleAppointment,
+  transitionAppointment,
+} from '@creativo/domains/booking/pipelines';
+import {
+  cancelWaitlist,
   requestWaitlist,
   matchWaitlist,
   expireWaitlistOffers,
   type MatchWaitlistPorts,
-  rescheduleAppointment,
-  setBarberOfferings,
-  setDayExceptions,
-  setPhotoConsent,
-  setRosterWeek,
-  setStaffPermissions,
-  syncServicePhotoConsent,
-  transitionAppointment,
-  updateProfile,
-} from '@core/pipelines';
+} from '@creativo/domains/waitlist/pipelines';
+import { noticeAppointmentWrite } from '@creativo/domains/notifications/pipelines';
+import { setPhotoConsent } from '@creativo/domains/customers/pipelines';
+import { updateProfile } from '@creativo/domains/identity/pipelines';
 import {
   Callables,
   type CallableName,
   type CallableWire,
-  type LoadCatalog,
   OPERATION_ID_FIELD,
-} from '@core/ports';
+} from '@creativo/domains/contracts/ports';
+import type { LoadCatalog } from '@creativo/domains/catalog/ports';
 import {
   AppointmentId,
   BarberId,
-  WaitlistStatus,
-  BusyKey,
   ClientOperationId,
   CustomerId,
   type LocationId,
@@ -96,19 +102,24 @@ import {
   Result,
   type UserId,
   UtcEpochMs,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
+import { WaitlistStatus } from '@creativo/domains/waitlist/primitives';
+import { BusyKey } from '@creativo/domains/scheduling/primitives';
 import {
   type MemoryStore,
   fixtureWalkInHash,
-  memoryAuditReadPorts,
-  memoryBarberLinkPorts,
-  memoryDefaultLocationPorts,
   memoryTxPorts,
   pinnedNowUtcMs,
   sequentialIds,
+} from '@creativo/domains/contracts/testing';
+import { memoryAuditReadPorts } from '@creativo/domains/governance/testing';
+import { memoryBarberLinkPorts } from '@creativo/domains/notifications/testing';
+import {
+  memoryDefaultLocationPorts,
   storeClientServicePhotoPorts,
-} from '@core/testing';
-import { WaitlistOfferSystem, type ConsentRecord } from '@core/systems';
+} from '@creativo/domains/catalog/testing';
+import { WaitlistOfferSystem } from '@creativo/domains/waitlist/systems';
+import type { ConsentRecord } from '@creativo/domains/catalog/systems';
 import { ShopBucket } from './shop-bucket';
 import { inboxOf } from './shop-inbox';
 import { rowsOf } from './shop-store';
@@ -116,7 +127,7 @@ import { SHOWCASE_CLOCK } from './showcase-clock';
 
 /**
  * THE SHOP'S SERVER — the app's callables answered by the server's own
- * pipelines (`@core/pipelines`) over the shop's in-memory store
+ * pipelines (`@creativo/domains/<owner>/pipelines`) over the shop's in-memory store
  * (`shop-store.ts`), the store their specs run on. A booking is decided by
  * `bookAppointment` as in production, refused for a taken chair as in
  * production, and written where the next screen reads it.

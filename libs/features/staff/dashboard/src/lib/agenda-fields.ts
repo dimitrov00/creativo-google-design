@@ -1,5 +1,5 @@
 import { Injectable, computed, signal } from '@angular/core';
-import { Tag } from '@core/primitives';
+import { Tag } from '@creativo/domains/foundation/primitives';
 
 /**
  * Which facts an agenda card shows.

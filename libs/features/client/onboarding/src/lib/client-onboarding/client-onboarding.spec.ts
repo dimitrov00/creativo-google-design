@@ -15,22 +15,25 @@ import {
   AuthDeployment,
   AuthStrategy,
   AuthStrategyKind,
-  CountryIso2,
-  Email,
-  E164,
-  type MediaRef,
   ParsedIdentifier,
   type Principal,
   RegistrationField,
-} from '@core/components';
-import type { Service, User } from '@core/entities';
+} from '@creativo/domains/identity/components';
+import {
+  CountryIso2,
+  Email,
+  E164,
+} from '@creativo/domains/foundation/components';
+import type { MediaRef } from '@creativo/domains/contracts/components';
+import type { Service } from '@creativo/domains/catalog/entities';
+import type { User } from '@creativo/domains/identity/entities';
 import {
   Callables,
   type ClockPorts,
-  type LoadProfile,
   type MediaResolvePorts,
   type MediaVariant,
-} from '@core/ports';
+} from '@creativo/domains/contracts/ports';
+import type { LoadProfile } from '@creativo/domains/identity/ports';
 import {
   BarberId,
   MediaRefId,
@@ -38,31 +41,36 @@ import {
   ServiceId,
   type UserId,
   type UtcEpochMs,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import {
   AccountsErrorCode,
   IdentityErrorCode,
-  MediaError,
-  PipelineError,
-} from '@core/errors';
-import { PhoneSystem } from '@core/systems';
+} from '@creativo/domains/identity/errors';
+import { MediaError, PipelineError } from '@creativo/domains/contracts/errors';
+import { PhoneSystem } from '@creativo/domains/foundation/systems';
 import {
   type GatewayCall,
+  scriptedGatewayPorts,
+} from '@creativo/domains/scheduling/testing';
+import {
   type OtpChallengeCall,
-  immediateTimerPorts,
   memoryAuthSessionPorts,
-  memoryAvatarPorts,
-  memoryCatalogReadPorts,
   memoryOtpChallengePorts,
   memoryProfilePorts,
   principalFixture,
   registeredUserFixture,
-  scriptedGatewayPorts,
+} from '@creativo/domains/identity/testing';
+import {
+  immediateTimerPorts,
+  memoryAvatarPorts,
+  utcMs,
+} from '@creativo/domains/contracts/testing';
+import { memoryCatalogReadPorts } from '@creativo/domains/catalog/testing';
+import {
   serviceFixture,
   termsFixture,
-  utcMs,
   performersOf,
-} from '@core/testing';
+} from '@creativo/domains/booking/testing';
 import {
   AUTH_DEPLOYMENT_PORTS,
   AUTH_SESSION_PORTS,

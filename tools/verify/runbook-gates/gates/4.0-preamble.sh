@@ -1,11 +1,11 @@
 cd "$(git rev-parse --show-toplevel)" || echo 'ERROR run this inside the repository'
 
 # Every file that touches a stored body. libs/application and libs/domain were
-# deleted in Phase 4b; libs/ecs-core has its own Law-6 lint, but its pipelines
+# deleted in Phase 4b; libs/domains has its own Law-6 lint, but its pipelines
 # are new code that must not learn an old name (flip 1).
 STORE=(apps/functions/src libs/infrastructure tools/seed tools/seed-dev-catalog.mjs
        apps/web/e2e apps/web/src/testing tools/verify firestore.rules
-       libs/ecs-core/src/pipelines)
+       libs/domains/src/*/pipelines)
 # Stores and components: review, not gate (see above).
 REVIEW=(libs/features apps/web/src/app)
 # Not Firestore: the sessionStorage booking draft (blueprint §4.2) and prose.
@@ -46,7 +46,7 @@ K1=(-e "['hours']" -e "hours:" -e "['timezone']" -e "timezone:" -e "['days']"
     -e "['geo']" -e "['composition']")
 L1=(-e priceMinorUnits -e catalogPriceMinorUnits -e currencyCode)
 # Flip 2 (flip-2 plan §6). Its scope adds the ports tier and the test support.
-STORE2=("${STORE[@]}" libs/ecs-core/src/ports libs/ecs-core/src/testing)
+STORE2=("${STORE[@]}" libs/domains/src/*/ports libs/domains/src/*/testing)
 # Legacy mappers, shims and classes that read or wrote the old bodies (whole words).
 W2=(-e accountStatusFromDocument -e accountStatusToDocument -e registeredToPersistence
     -e storedStatusOf -e StoredAccountStatus -e UserRecordSnapshot -e ProvisionedUser

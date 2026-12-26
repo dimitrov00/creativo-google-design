@@ -1,5 +1,5 @@
-import { VisitPerspective } from '@core/components';
-import { BadgeSeriesId } from '@core/primitives';
+import { VisitPerspective } from '@creativo/domains/customers/components';
+import { BadgeSeriesId } from '@creativo/domains/foundation/primitives';
 import {
   ChangeDetectionStrategy,
   Component,

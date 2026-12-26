@@ -1,7 +1,7 @@
 import type { Firestore } from 'firebase-admin/firestore';
-import { Result } from '@core/primitives';
-import { Collections } from '@core/entities';
-import type { LeadTimeWritePorts } from '@core/ports';
+import { Result } from '@creativo/domains/foundation/primitives';
+import { Collections } from '@creativo/domains/contracts/entities';
+import type { LeadTimeWritePorts } from '@creativo/domains/scheduling/ports';
 import { withPurgeAt } from './firestore-ttl.adapter';
 import { writeFailed } from './store-answer';
 

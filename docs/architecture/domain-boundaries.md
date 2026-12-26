@@ -1,6 +1,6 @@
 # Domain ownership
 
-Business rules run on flat data in one Nx project. Each owner keeps the applicable ECS tiers under `libs/domains/src/<owner>/`. The ownership change preserves the current transaction, identity, money and wall-clock rules. See the [phase log](restructure-checkpoints.md) for the active layout. This policy takes effect with the domain switch in P04.
+Business rules run on flat data in one Nx project. Each owner keeps the applicable ECS tiers under `libs/domains/src/<owner>/`. The ownership change preserves the current transaction, identity, money and wall-clock rules. See the [phase log](restructure-checkpoints.md) for the active layout. P04 introduced this layout.
 
 | Owner         | Responsible for                                                                      |
 | ------------- | ------------------------------------------------------------------------------------ |
@@ -35,3 +35,7 @@ Six narrow entries cover dependencies for which importing a whole tier would cre
 | `scheduling/zone`               | Read and resolve a location's time zone   |
 
 The verifier derives file ownership independently of the TypeScript path map. A single implementation can be an entry itself. Multiple files use a side-effect-free index or a focused `*.api.ts`. Keep runtime imports acyclic through re-exports. The migration identified cycles involving types in errors, components and systems. Verify erasure in the build and keep one domain project until these dependencies can support independent packages.
+
+## Browser bundles
+
+Re-export one implementation per line with `export * from './sibling'` or `export type *` for files containing only types. Keep entries side-effect free. Import named symbols at use sites and retain the lazy phone bridges. In the P04 comparison, enumerating each symbol in every re-export pulled phone metadata and unrelated systems into the initial web bundle. Run `pnpm run verify:bundle` after changing an entry.

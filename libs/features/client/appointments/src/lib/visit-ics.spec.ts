@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { UtcEpochMs } from '@core/primitives';
-import { utcMs } from '@core/testing';
+import { UtcEpochMs } from '@creativo/domains/foundation/primitives';
+import { utcMs } from '@creativo/domains/contracts/testing';
 import { buildVisitIcs } from './visit-ics';
 
 const EVENT = {

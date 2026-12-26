@@ -8,7 +8,7 @@ import {
   type TimeZone,
   type TrackMinute,
   type UtcEpochMs,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 
 /*
  * THE TEMPLATE LAYER'S CLOCK AND MONEY FACES (angular-ui.md: formatting

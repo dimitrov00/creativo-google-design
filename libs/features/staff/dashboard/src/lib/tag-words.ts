@@ -1,7 +1,8 @@
-import { ClientQueryShape, GridEvent } from '@core/components';
+import { ClientQueryShape } from '@creativo/domains/customers/components';
+import { GridEvent } from '@creativo/domains/scheduling/components';
 
 /*
- * The staff day's lowercase words for two ecs-core tag families (UI residue
+ * The staff day's lowercase words for two domains tag families (UI residue
  * cleanup §2.2, UR-3) — read only inside this lib, so they live beside
  * their readers rather than in `@creativo/infrastructure/i18n`. The tags are
  * SCREAMING; the words are what the DOM has always printed. ONE table per

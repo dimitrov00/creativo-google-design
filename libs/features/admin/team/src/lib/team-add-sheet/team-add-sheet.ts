@@ -10,9 +10,12 @@ import {
   signal,
 } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { LocalizedText } from '@core/components';
-import { BarberId, type LocalDate } from '@core/primitives';
-import { RoleAssignmentSystem } from '@core/systems';
+import { LocalizedText } from '@creativo/domains/catalog/components';
+import {
+  BarberId,
+  type LocalDate,
+} from '@creativo/domains/foundation/primitives';
+import { RoleAssignmentSystem } from '@creativo/domains/team/systems';
 import { TeamCatalogService } from '@creativo/features/shared/catalog';
 import { UiButton } from '@creativo/ui/button';
 import {

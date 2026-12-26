@@ -1,8 +1,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { ActorRole, Roles } from '@core/components';
-import { helperRoles, rulesCode } from '@core/testing';
+import { ActorRole, Roles } from '@creativo/domains/identity/components';
+import { helperRoles, rulesCode } from '@creativo/domains/contracts/testing';
 import {
   callerActor,
   callerReadAs,
@@ -41,7 +41,7 @@ function workspaceRoot(from: string): string {
 
 /**
  * The roles `isAdmin()` admits in `firestore.rules`, read off the rules'
- * text through the one rules reader (`@core/testing` `rules-text.ts`): a
+ * text through the one rules reader (`@creativo/domains/<owner>/testing` `rules-text.ts`): a
  * helper that is anything but role checks joined by `||` is refused by
  * name, never guessed at.
  */

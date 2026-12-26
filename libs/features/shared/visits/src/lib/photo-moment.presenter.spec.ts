@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { LocalDate } from '@core/primitives';
-import { ZonedTimeSystem } from '@core/systems';
-import { unwrapOk } from '@core/testing';
+import { LocalDate } from '@creativo/domains/foundation/primitives';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
+import { unwrapOk } from '@creativo/domains/contracts/testing';
 import { lastVisitDayOf, photoMomentOf } from './photo-moment.presenter';
 import { VISITS_TIME_ZONE, sofia } from './testing/visit-fixtures';
 

@@ -5,25 +5,23 @@ import {
   type LocalizedText,
   PhotoOrigin,
   ServiceGalleryEdit,
-} from '@core/components';
+} from '@creativo/domains/catalog/components';
+import type { Appointment } from '@creativo/domains/booking/entities';
 import type {
-  Appointment,
   AppointmentPhoto,
   Customer,
-  Service,
-  User,
-} from '@core/entities';
-import type { PipelineError } from '@core/errors';
-import type {
-  CustomerReadPorts,
-  IdPorts,
-  ServiceGalleryEditPorts,
-} from '@core/ports';
+} from '@creativo/domains/customers/entities';
+import type { Service } from '@creativo/domains/catalog/entities';
+import type { User } from '@creativo/domains/identity/entities';
+import type { PipelineError } from '@creativo/domains/contracts/errors';
+import type { CustomerReadPorts } from '@creativo/domains/identity/ports';
+import type { IdPorts } from '@creativo/domains/contracts/ports';
+import type { ServiceGalleryEditPorts } from '@creativo/domains/catalog/ports';
 import {
   type AppointmentId,
   ClientOperationId,
   type CustomerId,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import type {
   VisitEditorGalleryPick,
   VisitEditorPhotoGallery,

@@ -6,8 +6,8 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { LocalDate } from '@core/primitives';
-import { DayWindows } from '@core/components';
+import { LocalDate } from '@creativo/domains/foundation/primitives';
+import { DayWindows } from '@creativo/domains/scheduling/components';
 import { CatalogWording } from '@creativo/features/shared/catalog';
 import { ClockClosing, formatClock } from '@creativo/ui/wall-clock';
 import { UiButton } from '@creativo/ui/button';

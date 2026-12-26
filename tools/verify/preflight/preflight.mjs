@@ -758,7 +758,7 @@ function inTypePosition(node) {
 /**
  * The functions' source as one in-memory program: every file of `sources`
  * under a virtual `/`, relative imports resolved between them, everything
- * else (`@core/*`, the SDKs, the lib) left unresolved — the checker only has
+ * else (`@creativo/domains/<owner>/*`, the SDKs, the lib) left unresolved — the checker only has
  * to follow a name from its use back to its declaration inside the app.
  * Answers the program and `resolve(specifier, fromFile)`, the file a
  * module specifier names.

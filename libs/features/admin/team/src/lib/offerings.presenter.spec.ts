@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { Locale, ServiceId, ServiceVariantId } from '@core/primitives';
-import { OfferingEditSystem } from '@core/systems';
 import {
-  deepFreeze,
+  Locale,
+  ServiceId,
+  ServiceVariantId,
+} from '@creativo/domains/foundation/primitives';
+import { OfferingEditSystem } from '@creativo/domains/catalog/systems';
+import { deepFreeze, textFixture } from '@creativo/domains/contracts/testing';
+import {
   serviceFixture,
   termsFixture,
-  textFixture,
-} from '@core/testing';
+} from '@creativo/domains/booking/testing';
 import { catalogueTranslate } from './catalogue.spec-support';
 import { offeringsVm } from './offerings.presenter';
 import { offeringWordsOf } from './offerings.words';

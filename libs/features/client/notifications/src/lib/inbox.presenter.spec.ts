@@ -4,10 +4,10 @@ import { describe, expect, it } from 'vitest';
 import {
   NotificationPayload,
   NotificationTopic,
-  Placement,
-  RewardRefFields,
-} from '@core/components';
-import type { InboxNotification } from '@core/entities';
+} from '@creativo/domains/notifications/components';
+import { Placement } from '@creativo/domains/booking/components';
+import { RewardRefFields } from '@creativo/domains/loyalty/components';
+import type { InboxNotification } from '@creativo/domains/notifications/entities';
 import {
   AppointmentId,
   BarberId,
@@ -15,8 +15,13 @@ import {
   NotificationId,
   type UtcEpochMs,
   WaitlistRequestId,
-} from '@core/primitives';
-import { deepFreeze, localDate, minute, utcMs } from '@core/testing';
+} from '@creativo/domains/foundation/primitives';
+import {
+  deepFreeze,
+  localDate,
+  minute,
+  utcMs,
+} from '@creativo/domains/contracts/testing';
 import {
   type InboxInput,
   type InboxTranslate,

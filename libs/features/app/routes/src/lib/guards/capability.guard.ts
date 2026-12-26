@@ -1,7 +1,10 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
-import { type RouteCapability, RouteGate } from '@core/components';
-import { SessionAccessSystem } from '@core/systems';
+import {
+  type RouteCapability,
+  RouteGate,
+} from '@creativo/domains/identity/components';
+import { SessionAccessSystem } from '@creativo/domains/identity/systems';
 import {
   HomeLandingService,
   StaffAccessService,

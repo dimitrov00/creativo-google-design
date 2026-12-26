@@ -1,5 +1,5 @@
-import type { LocalizedText } from '@core/components';
-import type { Locale } from '@core/primitives';
+import type { LocalizedText } from '@creativo/domains/catalog/components';
+import type { Locale } from '@creativo/domains/foundation/primitives';
 
 /**
  * One field a catalogue sheet writes in every language (a name, a

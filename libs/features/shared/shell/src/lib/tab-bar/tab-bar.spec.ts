@@ -12,9 +12,9 @@ import {
   provideTransloco,
 } from '@jsverse/transloco';
 import { Observable, of } from 'rxjs';
-import { Role } from '@core/components';
-import { UserId } from '@core/primitives';
-import { principalFixture } from '@core/testing';
+import { Role } from '@creativo/domains/identity/components';
+import { UserId } from '@creativo/domains/foundation/primitives';
+import { principalFixture } from '@creativo/domains/identity/testing';
 import {
   AccountStateService,
   StaffAccessService,

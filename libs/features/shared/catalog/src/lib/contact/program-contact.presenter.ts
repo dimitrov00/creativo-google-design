@@ -2,8 +2,8 @@ import {
   ContactMethod,
   type ContactLink,
   type ProgramContact,
-} from '@core/components';
-import { ProgramsSystem } from '@core/systems';
+} from '@creativo/domains/marketing/components';
+import { ProgramsSystem } from '@creativo/domains/marketing/systems';
 import type { ContactRowVm } from './program-contact.vm';
 
 /*

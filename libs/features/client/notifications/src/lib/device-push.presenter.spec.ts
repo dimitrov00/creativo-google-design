@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { PushSupport } from '@core/components';
+import { PushSupport } from '@creativo/domains/notifications/components';
 import { type DevicePushInput, devicePushVm } from './device-push.presenter';
 import { devicePushFooterKeys } from './device-push.vm';
 

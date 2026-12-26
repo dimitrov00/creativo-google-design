@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { BadgeCategoryKind, BadgeEmblem, EarnedVia } from '@core/components';
+import {
+  BadgeCategoryKind,
+  BadgeEmblem,
+  EarnedVia,
+} from '@creativo/domains/loyalty/components';
 import {
   BadgeCategoryId,
   BadgeSeriesId,
@@ -7,9 +11,10 @@ import {
   LocationId,
   SeasonId,
   ServiceId,
-} from '@core/primitives';
-import { LoyaltyCatalogSystem } from '@core/systems';
-import { duration, localDate, minute, utcMs } from '@core/testing';
+} from '@creativo/domains/foundation/primitives';
+import { LoyaltyCatalogSystem } from '@creativo/domains/loyalty/systems';
+import { duration } from '@creativo/domains/booking/testing';
+import { localDate, minute, utcMs } from '@creativo/domains/contracts/testing';
 import { isUiIconName } from '@creativo/ui/icons';
 import {
   BADGE_CATEGORY_ICONS,

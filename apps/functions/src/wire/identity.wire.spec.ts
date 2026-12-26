@@ -2,19 +2,24 @@ import {
   AuthStrategyKind,
   OtpDestinationType,
   RegistrationField,
-} from '@core/components';
-import { IdentifierChannel, OperationId, OtpId } from '@core/primitives';
+} from '@creativo/domains/identity/components';
+import { IdentifierChannel } from '@creativo/domains/identity/primitives';
+import { OperationId, OtpId } from '@creativo/domains/foundation/primitives';
 import {
   AccountsError,
   CompleteRegistrationRefusalCode,
   IdentityError,
   IdentityErrorCode,
+} from '@creativo/domains/identity/errors';
+import {
   PhoneError,
   PhoneInvalidReason,
+} from '@creativo/domains/foundation/errors';
+import {
   PipelineError,
   PipelineErrorCode,
   RepositoryError,
-} from '@core/errors';
+} from '@creativo/domains/contracts/errors';
 import { type EdgeError, toHttpsError } from '../edge';
 import { refusalOf, type WireRequest } from './wire-read';
 import {
@@ -33,7 +38,7 @@ import {
  * components of `IdentityCall` (`identifierChannel` + `identifier`, never
  * the legacy `kind` + `value`), the answers theirs (`sessionKind`
  * SCREAMING, `devCode: null` outside the emulator), every refusal the
- * ecs-core struct projected by its code's allowlist — the status kept one
+ * domains struct projected by its code's allowlist — the status kept one
  * for one (the OTP client's retry, lockout and blocked paths read it), the
  * `reason` strings of `IDENTITY_INVALID_INPUT` as the legacy handlers wrote
  * them, renamed fields by their new names.

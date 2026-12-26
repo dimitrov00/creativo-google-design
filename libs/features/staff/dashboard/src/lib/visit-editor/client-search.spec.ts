@@ -1,13 +1,17 @@
 import { describe, expect, it } from 'vitest';
+import { CustomerOrigin } from '@creativo/domains/customers/components';
+import { E164, Email } from '@creativo/domains/foundation/components';
+import { ErasureLifecycle } from '@creativo/domains/governance/components';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
 import {
-  CustomerOrigin,
-  E164,
-  Email,
-  ErasureLifecycle,
-} from '@core/components';
-import { RepositoryError } from '@core/errors';
-import { CustomerId, Result, UserId } from '@core/primitives';
-import { customerFixture, registeredUserFixture } from '@core/testing';
+  CustomerId,
+  Result,
+  UserId,
+} from '@creativo/domains/foundation/primitives';
+import {
+  customerFixture,
+  registeredUserFixture,
+} from '@creativo/domains/identity/testing';
 import {
   accountOption,
   clientSearchOptions,

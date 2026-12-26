@@ -1,11 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import type { ClientStatsRecord } from '@core/entities';
-import type { ClientStatsReadPorts } from '@core/ports';
-import { BarberId, ServiceId } from '@core/primitives';
-import { PersonalRecordKind } from '@core/components';
-import { memoryAppointmentReadPorts } from '@core/testing';
+import type { ClientStatsRecord } from '@creativo/domains/customers/entities';
+import type { ClientStatsReadPorts } from '@creativo/domains/scheduling/ports';
+import { BarberId, ServiceId } from '@creativo/domains/foundation/primitives';
+import { PersonalRecordKind } from '@creativo/domains/customers/components';
+import { memoryAppointmentReadPorts } from '@creativo/domains/scheduling/testing';
 import {
   GEORGI,
   GEORGI_LOYALTY,

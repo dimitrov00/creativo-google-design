@@ -1,16 +1,23 @@
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { describe, expect, it, vi } from 'vitest';
-import { type GovernanceCall, ImpersonationScope } from '@core/components';
-import { PipelineError, PipelineErrorCode } from '@core/errors';
-import type { ReadAsCallPorts } from '@core/ports';
+import type { GovernanceCall } from '@creativo/domains/governance/components';
+import { ImpersonationScope } from '@creativo/domains/identity/components';
+import {
+  PipelineError,
+  PipelineErrorCode,
+} from '@creativo/domains/contracts/errors';
+import type { ReadAsCallPorts } from '@creativo/domains/governance/ports';
 import {
   ImpersonationSessionId,
   Result,
   UserId,
   UtcEpochMs,
-} from '@core/primitives';
-import { memoryClockPorts, unwrapOk } from '@core/testing';
+} from '@creativo/domains/foundation/primitives';
+import {
+  memoryClockPorts,
+  unwrapOk,
+} from '@creativo/domains/contracts/testing';
 import {
   CLOCK_PORTS,
   READ_AS_CALL_PORTS,

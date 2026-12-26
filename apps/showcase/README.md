@@ -45,7 +45,7 @@ sidebar are built from that list.
 
 The phone is a second app the showcase boots at `/frame`, over a shop held in
 memory (`src/app/screens/world/`, `src/app/screens/frame/`). Only
-`src/app/screens/**` may import the `@core/testing` doubles.
+`src/app/screens/**` may import the `@creativo/domains/<owner>/testing` doubles.
 
 A new page in the app needs its row in `screens.ts`:
 `src/app/screens/screens.spec.ts` fails by the page's path until it has one,

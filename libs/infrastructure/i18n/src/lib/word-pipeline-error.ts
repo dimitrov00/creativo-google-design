@@ -1,4 +1,4 @@
-import type { PipelineError } from '@core/errors';
+import type { PipelineError } from '@creativo/domains/contracts/errors';
 
 /**
  * Looks one i18n code up with its parameters — answering the code ITSELF

@@ -1,6 +1,6 @@
 import type { Firestore } from 'firebase-admin/firestore';
-import { RepositoryErrorCode } from '@core/errors';
-import { VoucherCode } from '@core/components';
+import { RepositoryErrorCode } from '@creativo/domains/contracts/errors';
+import { VoucherCode } from '@creativo/domains/loyalty/components';
 import { createProjectionFirestore } from '../test-support/fake-projection-firestore';
 import { firestoreCouponPorts } from './firestore-coupons.adapter';
 

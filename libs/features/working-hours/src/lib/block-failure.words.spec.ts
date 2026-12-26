@@ -1,6 +1,6 @@
 import { expect, it, vi } from 'vitest';
-import { SchedulingError } from '@core/errors';
-import { BarberId } from '@core/primitives';
+import { SchedulingError } from '@creativo/domains/scheduling/errors';
+import { BarberId } from '@creativo/domains/foundation/primitives';
 import { blockFailureSentence } from './block-failure.words';
 
 it('uses the host fallback without translating a local failure', () => {

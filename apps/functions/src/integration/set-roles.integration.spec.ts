@@ -10,45 +10,50 @@ import { getStorage } from 'firebase-admin/storage';
 import {
   AccountLifecycle,
   Actor,
+  Role,
+} from '@creativo/domains/identity/components';
+import {
   AuditAction,
   AuditTargetRef,
-  BarberLinkRequest,
   GovernedCollection,
-  Role,
+} from '@creativo/domains/governance/components';
+import {
+  BarberLinkRequest,
   StaffPermissions,
-} from '@core/components';
+} from '@creativo/domains/team/components';
 import {
   AuditResourceId,
   BarberId,
   OperationId,
-  StaffCapability,
   TenantId,
   UserId,
   UtcEpochMs,
-} from '@core/primitives';
-import { GovernanceErrorCode } from '@core/errors';
+} from '@creativo/domains/foundation/primitives';
+import { StaffCapability } from '@creativo/domains/team/primitives';
+import { GovernanceErrorCode } from '@creativo/domains/governance/errors';
 import {
   BARBER_LINK_DOC,
   Collections,
   Subcollections,
-  type User,
-} from '@core/entities';
+} from '@creativo/domains/contracts/entities';
+import type { User } from '@creativo/domains/identity/entities';
 import {
   BarberPhotoSystem,
-  RegistrationSystem,
   StaffAccessSystem,
-  StaffAnalyticsSystem,
-  StoredDocumentSystem,
-} from '@core/systems';
-import { auditDocumentChange, setRoles } from '@core/pipelines';
+} from '@creativo/domains/team/systems';
+import { RegistrationSystem } from '@creativo/domains/identity/systems';
+import { StaffAnalyticsSystem } from '@creativo/domains/analytics/systems';
+import { StoredDocumentSystem } from '@creativo/domains/contracts/systems';
+import { auditDocumentChange } from '@creativo/domains/governance/pipelines';
+import { setRoles } from '@creativo/domains/team/pipelines';
+import { barberFixture } from '@creativo/domains/booking/testing';
 import {
-  barberFixture,
   bodyOf,
   FIXTURE_NOW_UTC_MS,
   pinnedNowUtcMs,
   recordingTelemetry,
-  registeredUserFixture,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
+import { registeredUserFixture } from '@creativo/domains/identity/testing';
 import {
   authClaimsPorts,
   authSessionRevokePorts,

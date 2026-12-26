@@ -1,11 +1,9 @@
 import {
   AuditResourceId,
   BarberId,
-  BusyKey,
   CustomerId,
   defect,
   LocalDate,
-  LogEvent,
   NotificationId,
   type PrimitiveError,
   Result,
@@ -14,51 +12,62 @@ import {
   TriggerEventId,
   UserId,
   UtcEpochMs,
-} from '@core/primitives';
-import { type GovernanceError, type RepositoryError } from '@core/errors';
-import {
-  BookingPolicy,
-  CapacityTrigger,
-  GovernedCollection,
-  NotificationTopic,
-  PreciseInstant,
-} from '@core/components';
+} from '@creativo/domains/foundation/primitives';
+import { BusyKey } from '@creativo/domains/scheduling/primitives';
+import { LogEvent } from '@creativo/domains/contracts/primitives';
+import type { GovernanceError } from '@creativo/domains/governance/errors';
+import type { RepositoryError } from '@creativo/domains/contracts/errors';
+import { BookingPolicy } from '@creativo/domains/booking/components';
+import { CapacityTrigger } from '@creativo/domains/scheduling/components';
+import { GovernedCollection } from '@creativo/domains/governance/components';
+import { NotificationTopic } from '@creativo/domains/notifications/components';
+import { PreciseInstant } from '@creativo/domains/customers/components';
 import {
   ANALYTICS_RECOMPUTE_DOC,
-  type AnalyticsRecomputeJob,
   BOOKING_POLICY_DOC,
-  type InboxNotification,
   POLICY_RECOMPUTE_DOC,
-  type PolicyRecomputeJob,
-} from '@core/entities';
+} from '@creativo/domains/contracts/entities';
+import type { AnalyticsRecomputeJob } from '@creativo/domains/analytics/entities';
+import type { InboxNotification } from '@creativo/domains/notifications/entities';
+import type { PolicyRecomputeJob } from '@creativo/domains/governance/entities';
 import {
   type AppointmentSide,
-  type AttemptFailure,
-  AuditSystem,
-  ClientStatsSystem,
-  type DocumentChange,
   FailureCodeSystem,
-  GovernedChangeSystem,
   type StoredDocument,
   StoredDocumentSystem,
+} from '@creativo/domains/contracts/systems';
+import {
+  type AttemptFailure,
   TriggerAttemptSystem,
-  WaitlistOfferSystem,
-  ZonedTimeSystem,
-} from '@core/systems';
+} from '@creativo/domains/governance/systems';
+import {
+  AuditSystem,
+  type DocumentChange,
+  GovernedChangeSystem,
+} from '@creativo/domains/governance/audit';
+import { ClientStatsSystem } from '@creativo/domains/customers/statistics';
+import { WaitlistOfferSystem } from '@creativo/domains/waitlist/systems';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import {
   AnalyticsDaySource,
-  type AuditDocumentChangeAnswer,
   type ContinueAnalyticsRecomputeCommand,
-  type ContinuePolicyRecomputeCommand,
-  type DeliverNoticeCommand,
-  type MatchWaitlistCommand,
-  type NoticeAppointmentWriteCommand,
-  type ProjectClientStatsCommand,
-  type RebuildBusyCommand,
-  type RebuildCapacityCommand,
-  type StartPolicyRecomputeCommand,
   type WriteAnalyticsDayCommand,
-} from '@core/pipelines';
+} from '@creativo/domains/analytics/pipelines';
+import type {
+  AuditDocumentChangeAnswer,
+  ContinuePolicyRecomputeCommand,
+  StartPolicyRecomputeCommand,
+} from '@creativo/domains/governance/pipelines';
+import type {
+  DeliverNoticeCommand,
+  NoticeAppointmentWriteCommand,
+} from '@creativo/domains/notifications/pipelines';
+import type { MatchWaitlistCommand } from '@creativo/domains/waitlist/pipelines';
+import type { ProjectClientStatsCommand } from '@creativo/domains/customers/pipelines';
+import type {
+  RebuildBusyCommand,
+  RebuildCapacityCommand,
+} from '@creativo/domains/scheduling/pipelines';
 import {
   attemptEventOf,
   attemptLineFields,

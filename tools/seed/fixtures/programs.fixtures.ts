@@ -23,26 +23,27 @@ import {
   ContactMethod,
   PositionStatus,
   WorkplaceMode,
-  TenantConfig,
   type CourseInput,
   type PositionInput,
   type ShopEventInput,
-} from '@core/components';
+} from '@creativo/domains/marketing/components';
+import { TenantConfig } from '@creativo/domains/contracts/components';
 import type {
   Course,
   Position,
   PositionBody,
   ShopEvent,
-  ShopLocation,
-} from '@core/entities';
+} from '@creativo/domains/marketing/entities';
+import type { ShopLocation } from '@creativo/domains/scheduling/entities';
 import {
   CourseId,
   EventId,
   type LocalDate,
   type LocationId,
   PositionId,
-} from '@core/primitives';
-import { ProgramsSystem, ZonedTimeSystem } from '@core/systems';
+} from '@creativo/domains/foundation/primitives';
+import { ProgramsSystem } from '@creativo/domains/marketing/systems';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import {
   type Body,
   CENTER,

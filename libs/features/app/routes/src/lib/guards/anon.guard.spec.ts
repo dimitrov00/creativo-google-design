@@ -1,9 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { Router, UrlTree, provideRouter } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
-import type { Principal } from '@core/components';
-import { Result } from '@core/primitives';
-import { memoryAuthSessionPorts, principalFixture } from '@core/testing';
+import type { Principal } from '@creativo/domains/identity/components';
+import { Result } from '@creativo/domains/foundation/primitives';
+import {
+  memoryAuthSessionPorts,
+  principalFixture,
+} from '@creativo/domains/identity/testing';
 import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/port-tokens';
 import { anonGuard } from './anon.guard';
 

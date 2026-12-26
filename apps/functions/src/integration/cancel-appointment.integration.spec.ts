@@ -1,28 +1,32 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { deleteApp, getApps, initializeApp } from 'firebase-admin/app';
 import { type Firestore, getFirestore } from 'firebase-admin/firestore';
+import { Actor } from '@creativo/domains/identity/components';
+import { CancellationReason } from '@creativo/domains/booking/components';
 import {
-  Actor,
-  CancellationReason,
   VoucherCode,
   VoucherLifecycle,
   type VoucherRedemption,
-} from '@core/components';
-import { Currency, GiftVoucherId, OperationId } from '@core/primitives';
-import { CancellationRefusalCode } from '@core/errors';
-import { type GiftVoucher, Collections } from '@core/entities';
-import { StoredDocumentSystem } from '@core/systems';
-import { cancelAppointment } from '@core/pipelines';
+} from '@creativo/domains/loyalty/components';
 import {
-  appointmentFixture,
-  cents,
+  Currency,
+  GiftVoucherId,
+  OperationId,
+} from '@creativo/domains/foundation/primitives';
+import { CancellationRefusalCode } from '@creativo/domains/booking/errors';
+import type { GiftVoucher } from '@creativo/domains/loyalty/entities';
+import { Collections } from '@creativo/domains/contracts/entities';
+import { StoredDocumentSystem } from '@creativo/domains/contracts/systems';
+import { cancelAppointment } from '@creativo/domains/booking/pipelines';
+import { appointmentFixture, cents } from '@creativo/domains/booking/testing';
+import {
   FIXTURE_IDS,
   FIXTURE_NOW_UTC_MS,
   localDate,
   pinnedNowUtcMs,
   recordingTelemetry,
   utcMs,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
 import { sha256Hex } from '../adapters/crypto.adapter';
 import { firestoreSettingsPorts } from '../adapters/firestore-settings.adapter';
 import { firestoreCommitPlan } from '../adapters/firestore-tx.adapter';

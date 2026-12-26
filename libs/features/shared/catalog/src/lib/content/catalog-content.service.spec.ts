@@ -5,32 +5,42 @@ import {
   CATALOG_PORTS,
   MEDIA_RESOLVE_PORTS,
 } from '@creativo/infrastructure/port-tokens';
-import { MediaRef, type Principal, Role } from '@core/components';
+import { MediaRef } from '@creativo/domains/contracts/components';
+import { type Principal, Role } from '@creativo/domains/identity/components';
+import type { CatalogReadPorts } from '@creativo/domains/catalog/ports';
 import type {
-  CatalogReadPorts,
   MediaResolvePorts,
   MediaVariant,
-} from '@core/ports';
-import type { Barber, Service, ShopLocation } from '@core/entities';
+} from '@creativo/domains/contracts/ports';
+import type { Barber } from '@creativo/domains/team/entities';
+import type { Service } from '@creativo/domains/catalog/entities';
+import type { ShopLocation } from '@creativo/domains/scheduling/entities';
 import {
   BarberId,
   MediaRefId,
   Result,
   ServiceId,
   UserId,
-} from '@core/primitives';
-import { MediaError, RepositoryError } from '@core/errors';
+} from '@creativo/domains/foundation/primitives';
+import {
+  MediaError,
+  RepositoryError,
+} from '@creativo/domains/contracts/errors';
 import {
   barberFixture,
   locationFixture,
-  memoryAuthSessionPorts,
-  memoryCatalogReadPorts,
-  memoryMediaResolvePorts,
-  principalFixture,
   serviceFixture,
-  unwrapOk,
   FIXTURE_TERMS,
-} from '@core/testing';
+} from '@creativo/domains/booking/testing';
+import {
+  memoryAuthSessionPorts,
+  principalFixture,
+} from '@creativo/domains/identity/testing';
+import { memoryCatalogReadPorts } from '@creativo/domains/catalog/testing';
+import {
+  memoryMediaResolvePorts,
+  unwrapOk,
+} from '@creativo/domains/contracts/testing';
 import { CATALOG_ART } from './catalog-art';
 import { CatalogContentService } from './catalog-content.service';
 import { DEFAULT_MEDIA_RETRY_POLICY } from './media-url-cache';

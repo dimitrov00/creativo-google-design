@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { DraftPersonKey, SeatId, ServiceId } from '@core/primitives';
+import {
+  DraftPersonKey,
+  SeatId,
+  ServiceId,
+} from '@creativo/domains/foundation/primitives';
 import { addOnRunsOf, withAddOnAfter } from './add-on-runs';
 
 const FADE = ServiceId.of('fade');

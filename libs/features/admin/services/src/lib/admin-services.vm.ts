@@ -1,4 +1,7 @@
-import type { ServiceCategoryId, ServiceId } from '@core/primitives';
+import type {
+  ServiceCategoryId,
+  ServiceId,
+} from '@creativo/domains/foundation/primitives';
 
 /**
  * One service of the editor's list, worded: its name in the language in

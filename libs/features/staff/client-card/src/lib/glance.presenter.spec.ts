@@ -1,26 +1,27 @@
 import { describe, expect, it } from 'vitest';
 import {
   AccountLifecycle,
-  BirthDate,
   BlockReason,
-  BookingLifecycle,
+} from '@creativo/domains/identity/components';
+import { BirthDate, E164 } from '@creativo/domains/foundation/components';
+import { BookingLifecycle } from '@creativo/domains/booking/components';
+import {
   CouponOccasion,
   CouponValue,
-  E164,
   RewardGrant,
-  PersonalRecordKind,
   StreakState,
   TierOverride,
   type TierStanding,
-} from '@core/components';
+} from '@creativo/domains/loyalty/components';
+import { PersonalRecordKind } from '@creativo/domains/customers/components';
+import type { Appointment } from '@creativo/domains/booking/entities';
+import type { ClientStatsRecord } from '@creativo/domains/customers/entities';
 import type {
-  Appointment,
-  ClientStatsRecord,
   GiftVoucher,
   LoyaltyAccount,
   StreakDefinition,
-} from '@core/entities';
-import type { User } from '@core/entities';
+} from '@creativo/domains/loyalty/entities';
+import type { User } from '@creativo/domains/identity/entities';
 import {
   AdjustmentId,
   AppointmentId,
@@ -34,9 +35,10 @@ import {
   StreakDefinitionId,
   TierId,
   UserId,
-} from '@core/primitives';
-import { LoyaltyCatalogSystem } from '@core/systems';
-import { localDate, registeredUserFixture, unwrapOk } from '@core/testing';
+} from '@creativo/domains/foundation/primitives';
+import { LoyaltyCatalogSystem } from '@creativo/domains/loyalty/systems';
+import { localDate, unwrapOk } from '@creativo/domains/contracts/testing';
+import { registeredUserFixture } from '@creativo/domains/identity/testing';
 import { VisitCardSlot } from '@creativo/features/shared/visits';
 import {
   type AchievementsContext,

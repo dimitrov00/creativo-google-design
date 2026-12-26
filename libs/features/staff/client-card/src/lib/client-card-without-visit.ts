@@ -1,6 +1,6 @@
-import type { Customer } from '@core/entities';
-import { DraftPersonKey } from '@core/primitives';
-import { PhoneSystem } from '@core/systems';
+import type { Customer } from '@creativo/domains/customers/entities';
+import { DraftPersonKey } from '@creativo/domains/foundation/primitives';
+import { PhoneSystem } from '@creativo/domains/foundation/systems';
 import type {
   ClientCardCatalog,
   ClientCardContext,

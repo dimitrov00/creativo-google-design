@@ -24,27 +24,33 @@ import {
   PROFILE_PORTS,
   PROGRAM_IMAGE_RESOLVE_PORTS,
 } from '@creativo/infrastructure/port-tokens';
-import { EnrollmentStatus } from '@core/components';
-import type { Course, CourseBody } from '@core/entities';
-import { Result } from '@core/primitives';
-import type { CourseReadPorts } from '@core/ports';
+import { EnrollmentStatus } from '@creativo/domains/marketing/components';
+import type { Course, CourseBody } from '@creativo/domains/marketing/entities';
+import { Result } from '@creativo/domains/foundation/primitives';
+import type { CourseReadPorts } from '@creativo/domains/marketing/ports';
 import {
   courseOf,
-  locationFixture,
-  memoryAppointmentReadPorts,
-  memoryAuthSessionPorts,
-  memoryAvatarPorts,
-  memoryCatalogReadPorts,
-  memoryClockPorts,
   memoryCourseBodyReadPorts,
   memoryCourseReadPorts,
-  memoryDefaultLocationPorts,
-  memoryInboxPorts,
-  memoryLocationLoadPorts,
-  memoryProfilePorts,
   memoryProgramsWorld,
+} from '@creativo/domains/marketing/testing';
+import { locationFixture } from '@creativo/domains/booking/testing';
+import { memoryAppointmentReadPorts } from '@creativo/domains/scheduling/testing';
+import {
+  memoryAuthSessionPorts,
+  memoryProfilePorts,
+} from '@creativo/domains/identity/testing';
+import {
+  memoryAvatarPorts,
+  memoryClockPorts,
   textFixture,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
+import {
+  memoryCatalogReadPorts,
+  memoryDefaultLocationPorts,
+  memoryLocationLoadPorts,
+} from '@creativo/domains/catalog/testing';
+import { memoryInboxPorts } from '@creativo/domains/notifications/testing';
 import { LanguageService } from '@creativo/features/shared/shell';
 import { MarketingCourses } from './marketing-courses';
 

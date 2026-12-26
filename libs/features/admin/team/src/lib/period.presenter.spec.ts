@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { Locale } from '@core/primitives';
-import { deepFreeze, localDate } from '@core/testing';
+import { Locale } from '@creativo/domains/foundation/primitives';
+import { deepFreeze, localDate } from '@creativo/domains/contracts/testing';
 import { catalogueTranslate } from './catalogue.spec-support';
 import { LinkAnswer } from './link.vm';
 import { memberWordsOf } from './member.words';

@@ -21,7 +21,7 @@
       "path": "../firestore/tsconfig.lib.json"
     },
     {
-      "path": "../../ecs-core/tsconfig.lib.json"
+      "path": "../../domains/tsconfig.lib.json"
     }
   ]
 }

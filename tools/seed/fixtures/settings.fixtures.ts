@@ -12,8 +12,12 @@
  * must visibly move the calendar horizon; if it doesn't, the wiring broke
  * again.
  */
-import { BOOKING_POLICY_DOC, type BookingPolicySettings } from '@core/entities';
-import { type BookingPolicySettingsId, HourCount } from '@core/primitives';
+import { BOOKING_POLICY_DOC } from '@creativo/domains/contracts/entities';
+import type { BookingPolicySettings } from '@creativo/domains/booking/entities';
+import {
+  type BookingPolicySettingsId,
+  HourCount,
+} from '@creativo/domains/foundation/primitives';
 import {
   type Body,
   minuteCount,

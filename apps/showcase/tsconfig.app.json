@@ -17,7 +17,7 @@
       "path": "../../libs/ui/wall-clock/tsconfig.lib.json"
     },
     {
-      "path": "../../libs/ecs-core/tsconfig.lib.json"
+      "path": "../../libs/domains/tsconfig.lib.json"
     },
     {
       "path": "../../libs/ui/patterns/tsconfig.lib.json"

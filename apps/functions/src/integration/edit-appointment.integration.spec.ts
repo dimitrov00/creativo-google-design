@@ -1,43 +1,46 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { deleteApp, getApps, initializeApp } from 'firebase-admin/app';
 import { type Firestore, getFirestore } from 'firebase-admin/firestore';
+import { Actor, Role } from '@creativo/domains/identity/components';
+import { CustomerOrigin } from '@creativo/domains/customers/components';
 import {
-  Actor,
-  CustomerOrigin,
   Placement,
-  Role,
   SeatLabel,
   SeatOccupant,
+  EditCommand,
+  RequestedSubjectRole,
+  type BookingCall,
+} from '@creativo/domains/booking/components';
+import {
   VoucherCode,
   VoucherLifecycle,
-  EditCommand,
-  ErasureLifecycle,
-  RequestedSubjectRole,
-} from '@core/components';
+} from '@creativo/domains/loyalty/components';
+import { ErasureLifecycle } from '@creativo/domains/governance/components';
 import {
   AppointmentId,
   BarberId,
-  BusyKey,
   ClientOperationId,
   Currency,
   GiftVoucherId,
   OperationId,
   Result,
   SeatId,
-} from '@core/primitives';
-import { BookingErrorCode, StaffEditErrorCode } from '@core/errors';
+} from '@creativo/domains/foundation/primitives';
+import { BusyKey } from '@creativo/domains/scheduling/primitives';
 import {
-  type Appointment,
-  type GiftVoucher,
-  Collections,
-} from '@core/entities';
-import type { BookingCall } from '@core/components';
-import { StoredDocumentSystem } from '@core/systems';
+  BookingErrorCode,
+  StaffEditErrorCode,
+} from '@creativo/domains/booking/errors';
+import type { Appointment } from '@creativo/domains/booking/entities';
+import type { GiftVoucher } from '@creativo/domains/loyalty/entities';
+import { Collections } from '@creativo/domains/contracts/entities';
+
+import { StoredDocumentSystem } from '@creativo/domains/contracts/systems';
 import {
   type EditAppointmentCommand,
   editAppointment,
   rescheduleAppointment,
-} from '@core/pipelines';
+} from '@creativo/domains/booking/pipelines';
 import {
   appointmentFixture,
   at,
@@ -45,17 +48,19 @@ import {
   barberScheduleFixture,
   cents,
   duration,
+  locationFixture,
+  seatFixture,
+  serviceFixture,
+} from '@creativo/domains/booking/testing';
+import {
   endMinute,
   FIXTURE_IDS,
   FIXTURE_NOW_UTC_MS,
   localDate,
-  locationFixture,
   pinnedNowUtcMs,
   recordingTelemetry,
-  seatFixture,
-  serviceFixture,
   utcMs,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
 import { sha256Hex, walkInKeyPorts } from '../adapters/crypto.adapter';
 import { toHttpsError } from '../edge';
 import { staffEditedOf } from '../wire/booking.wire';

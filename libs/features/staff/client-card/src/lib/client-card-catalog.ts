@@ -1,5 +1,5 @@
-import type { ServiceCategory } from '@core/entities';
-import type { Result } from '@core/primitives';
+import type { ServiceCategory } from '@creativo/domains/catalog/entities';
+import type { Result } from '@creativo/domains/foundation/primitives';
 import type {
   CatalogContentService,
   CatalogWording,

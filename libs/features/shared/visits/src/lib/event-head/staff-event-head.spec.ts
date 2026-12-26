@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
-import { BookingStatus } from '@core/primitives';
+import { BookingStatus } from '@creativo/domains/booking/primitives';
 import { cssRule } from '../testing/css-rule';
 import { StaffEventHead, hollowStatus } from './staff-event-head';
 import type { StaffEventLine } from './staff-event-line';

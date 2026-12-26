@@ -1,7 +1,10 @@
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { RichSpanStyle, RichText } from '@core/components';
-import { ProgramImageId } from '@core/primitives';
+import {
+  RichSpanStyle,
+  RichText,
+} from '@creativo/domains/foundation/components';
+import { ProgramImageId } from '@creativo/domains/foundation/primitives';
 import { UiRichText, type UiRichImageSource } from './rich-text';
 
 const plain = (text: string) => RichText.span(text);

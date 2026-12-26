@@ -4,8 +4,12 @@ import {
   ViewEncapsulation,
   input,
 } from '@angular/core';
-import { RichBlockKind, RichSpanStyle, RichText } from '@core/components';
-import type { ProgramImageId } from '@core/primitives';
+import {
+  RichBlockKind,
+  RichSpanStyle,
+  RichText,
+} from '@creativo/domains/foundation/components';
+import type { ProgramImageId } from '@creativo/domains/foundation/primitives';
 
 /** Turns a picture's id into its address; `null` while it has none. */
 export type UiRichImageSource = (imageId: string) => string | null;

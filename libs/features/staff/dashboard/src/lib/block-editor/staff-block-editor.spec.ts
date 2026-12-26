@@ -9,8 +9,13 @@ import {
 } from '@jsverse/transloco';
 import { firstValueFrom, type Observable, of } from 'rxjs';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { BarberId } from '@core/primitives';
-import { localDate, minute, trackMinute, utcMs } from '@core/testing';
+import { BarberId } from '@creativo/domains/foundation/primitives';
+import {
+  localDate,
+  minute,
+  trackMinute,
+  utcMs,
+} from '@creativo/domains/contracts/testing';
 import { formatDayPill } from '@creativo/ui/wall-clock';
 import {
   type BlockEditorCommit,

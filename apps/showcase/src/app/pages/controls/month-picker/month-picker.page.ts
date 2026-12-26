@@ -6,7 +6,7 @@ import {
   signal,
 } from '@angular/core';
 import { SampleLanguage } from '@showcase/catalog/sample-language.service';
-import { LocalDate } from '@core/primitives';
+import { LocalDate } from '@creativo/domains/foundation/primitives';
 import type { UiMonthPickerRelative } from '@creativo/ui/controls';
 import { UiDatePill, UiDateRow, UiMonthPicker } from '@creativo/ui/controls';
 import { UiStack } from '@creativo/ui/layout';

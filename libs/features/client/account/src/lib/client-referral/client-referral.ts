@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import type { InvitedFriendId } from '@core/primitives';
+import type { InvitedFriendId } from '@creativo/domains/foundation/primitives';
 import {
   loadedLanguage,
   translateCodedError,

@@ -1,10 +1,10 @@
 import { DestroyRef, Injectable, inject, signal } from '@angular/core';
-import type { User } from '@core/entities';
+import type { User } from '@creativo/domains/identity/entities';
 import {
   ClientQuerySystem,
-  PhoneSystem,
   SearchFieldsSystem,
-} from '@core/systems';
+} from '@creativo/domains/customers/records';
+import { PhoneSystem } from '@creativo/domains/foundation/systems';
 import {
   AUTH_DEPLOYMENT_PORTS,
   USER_SEARCH_PORTS,

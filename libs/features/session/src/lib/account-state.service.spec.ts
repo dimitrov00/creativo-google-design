@@ -4,11 +4,15 @@ import {
   AUTH_SESSION_PORTS,
   PROFILE_PORTS,
 } from '@creativo/infrastructure/port-tokens';
-import { AccountStatus, type Principal, Role } from '@core/components';
-import { Profile, type User } from '@core/entities';
-import type { ProfilePorts } from '@core/ports';
-import { Result, UserId } from '@core/primitives';
-import { RepositoryError } from '@core/errors';
+import {
+  AccountStatus,
+  type Principal,
+  Role,
+} from '@creativo/domains/identity/components';
+import { Profile, type User } from '@creativo/domains/identity/entities';
+import type { ProfilePorts } from '@creativo/domains/identity/ports';
+import { Result, UserId } from '@creativo/domains/foundation/primitives';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
 import {
   blockedUserFixture,
   memoryAuthSessionPorts,
@@ -16,7 +20,7 @@ import {
   principalFixture,
   provisionedUserFixture,
   registeredUserFixture,
-} from '@core/testing';
+} from '@creativo/domains/identity/testing';
 import { AccountStateService } from './account-state.service';
 
 type ProfileResult = Result<User | null, RepositoryError>;

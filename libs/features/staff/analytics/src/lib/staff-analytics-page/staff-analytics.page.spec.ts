@@ -1,13 +1,16 @@
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { BarberId, LocalDate, LocationId } from '@core/primitives';
 import {
-  FIXTURE_TODAY,
+  BarberId,
+  LocalDate,
+  LocationId,
+} from '@creativo/domains/foundation/primitives';
+import { FIXTURE_TODAY, localDate } from '@creativo/domains/contracts/testing';
+import {
   barberFixture,
-  localDate,
   locationFixture,
-} from '@core/testing';
+} from '@creativo/domains/booking/testing';
 import { shareOrDownloadFile } from '@creativo/infrastructure/web-storage';
 import {
   byTestId,

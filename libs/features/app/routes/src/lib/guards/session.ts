@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
-import { Principal } from '@core/components';
-import { ensureSessionReady as ensureSessionReadyPipeline } from '@core/pipelines';
+import { Principal } from '@creativo/domains/identity/components';
+import { ensureSessionReady as ensureSessionReadyPipeline } from '@creativo/domains/identity/pipelines';
 import {
   AUTH_SESSION_PORTS,
   TIMER_PORTS,

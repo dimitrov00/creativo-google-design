@@ -1,19 +1,23 @@
 import { BehaviorSubject, Observable, combineLatest } from 'rxjs';
 import { map } from 'rxjs/operators';
-import type { StreakPublishCall } from '@core/components';
-import type { StreakDefinition } from '@core/entities';
+import type { StreakPublishCall } from '@creativo/domains/loyalty/components';
+import type { StreakDefinition } from '@creativo/domains/loyalty/entities';
 import type {
   StreakDefinitionPorts,
   StreakPublishGatewayPorts,
-} from '@core/ports';
-import { Result, type StreakDefinitionId } from '@core/primitives';
-import { RepositoryError, type StreakPublishError } from '@core/errors';
+} from '@creativo/domains/loyalty/ports';
+import {
+  Result,
+  type StreakDefinitionId,
+} from '@creativo/domains/foundation/primitives';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
+import type { StreakPublishError } from '@creativo/domains/loyalty/errors';
 
 /*
  * THE RHYTHM'S TWO BUNDLES, RECORDED AND HELD — test support for the admin
  * page's specs (the store, the page, its sheets), never imported by the
  * page itself. It wraps a `StreakDefinitionPorts` and a
- * `StreakPublishGatewayPorts` (the `@core/testing` doubles: the head over a
+ * `StreakPublishGatewayPorts` (the `@creativo/domains/<owner>/testing` doubles: the head over a
  * `StreakWorld`, the gateway over the real publish pipeline) and adds what
  * a page spec plays with: what was asked, holds that let either order the
  * real adapters answer in be played (the head before a write's answer, or

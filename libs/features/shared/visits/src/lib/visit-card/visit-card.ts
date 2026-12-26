@@ -25,7 +25,7 @@ import {
   UiVisuallyHiddenDirective,
   UiWeightDirective,
 } from '@creativo/ui/modifiers';
-import type { AppointmentPhotoId } from '@core/primitives';
+import type { AppointmentPhotoId } from '@creativo/domains/foundation/primitives';
 import {
   type VisitCardVm,
   type VisitLinePart,

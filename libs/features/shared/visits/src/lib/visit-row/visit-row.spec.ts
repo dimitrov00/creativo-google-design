@@ -3,12 +3,13 @@ import { resolve } from 'node:path';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { VisitGrain, VisitPerspective } from '@core/components';
 import {
-  memoryAppointmentPhotoPorts,
-  memoryAppointmentReadPorts,
-  FIXTURE_TODAY,
-} from '@core/testing';
+  VisitGrain,
+  VisitPerspective,
+} from '@creativo/domains/customers/components';
+import { memoryAppointmentPhotoPorts } from '@creativo/domains/customers/testing';
+import { memoryAppointmentReadPorts } from '@creativo/domains/scheduling/testing';
+import { FIXTURE_TODAY } from '@creativo/domains/contracts/testing';
 import {
   CURRENT_APPOINTMENT_ID,
   GEORGI_PHOTOS,

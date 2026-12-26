@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { VisitDraftSystem } from '@core/systems';
+import { VisitDraftSystem } from '@creativo/domains/scheduling/systems';
 import {
   RECURRENCE_END_WORD,
   RECURRENCE_FREQUENCY_WORD,

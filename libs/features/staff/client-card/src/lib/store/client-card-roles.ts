@@ -13,21 +13,22 @@ import type { PendingRevokesStore, RolesAct } from '../pending-revokes.store';
 import {
   BarberLinkChange,
   type BarberLinkRequest,
-  Role,
-} from '@core/components';
-import type { User } from '@core/entities';
+} from '@creativo/domains/team/components';
+import { Role } from '@creativo/domains/identity/components';
+import type { User } from '@creativo/domains/identity/entities';
+import { GovernanceErrorCode } from '@creativo/domains/governance/errors';
 import {
-  GovernanceErrorCode,
   PipelineError,
   PipelineErrorCode,
-} from '@core/errors';
-import type { IdPorts, RolesAdminPorts } from '@core/ports';
+} from '@creativo/domains/contracts/errors';
+import type { IdPorts } from '@creativo/domains/contracts/ports';
+import type { RolesAdminPorts } from '@creativo/domains/governance/ports';
 import {
   type BarberId,
   ClientOperationId,
   type UserId,
-} from '@core/primitives';
-import { RoleAssignmentSystem } from '@core/systems';
+} from '@creativo/domains/foundation/primitives';
+import { RoleAssignmentSystem } from '@creativo/domains/team/systems';
 import type { TranslateCode } from '@creativo/infrastructure/i18n';
 
 /** No roles change on its way (or the last one's line forgotten). */

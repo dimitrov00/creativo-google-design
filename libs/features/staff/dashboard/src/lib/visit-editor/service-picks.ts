@@ -1,4 +1,7 @@
-import type { ServiceId, ServiceVariantId } from '@core/primitives';
+import type {
+  ServiceId,
+  ServiceVariantId,
+} from '@creativo/domains/foundation/primitives';
 
 /**
  * What the service page ticks for one person: an option's key → how many

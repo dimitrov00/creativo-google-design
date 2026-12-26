@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { AppointmentId, BookingStatus, SeatId } from '@core/primitives';
-import type { BookingCall } from '@core/components';
-import { type CallableName, Callables } from '@core/ports';
-import type { BookAppointmentAnswer } from '@core/pipelines';
+import { AppointmentId, SeatId } from '@creativo/domains/foundation/primitives';
+import { BookingStatus } from '@creativo/domains/booking/primitives';
+import type { BookingCall } from '@creativo/domains/booking/components';
+import {
+  type CallableName,
+  Callables,
+} from '@creativo/domains/contracts/ports';
+import type { BookAppointmentAnswer } from '@creativo/domains/booking/pipelines';
 import { arrivedOf, committedOf } from './booking.wire';
 import type { AnswerIsTheWire, SameShape, WireAnswer } from './wire-answer';
 

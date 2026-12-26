@@ -1,14 +1,20 @@
 import type { CallableRequest } from 'firebase-functions/v2/https';
 import { defineSecret } from 'firebase-functions/params';
-import { Result, TenantId, UtcEpochMs, defect } from '@core/primitives';
-import { RepositoryError } from '@core/errors';
-import { AuthDeployment, TenantConfig } from '@core/components';
+import {
+  Result,
+  TenantId,
+  UtcEpochMs,
+  defect,
+} from '@creativo/domains/foundation/primitives';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
+import { AuthDeployment } from '@creativo/domains/identity/components';
+import { TenantConfig } from '@creativo/domains/contracts/components';
 import {
   ANALYTICS_RECOMPUTE_DOC,
   Collections,
   POLICY_RECOMPUTE_DOC,
   Subcollections,
-} from '@core/entities';
+} from '@creativo/domains/contracts/entities';
 import type {
   CallableName,
   ClockPorts,
@@ -18,15 +24,17 @@ import type {
   NowUtcMs,
   StoredObjectCopyPorts,
   StoredObjectPublishPorts,
-  StoredObjectDeletePorts,
   StoredObjectListPorts,
+} from '@creativo/domains/contracts/ports';
+import type {
+  StoredObjectDeletePorts,
   TriggerFailurePorts,
-} from '@core/ports';
+} from '@creativo/domains/governance/ports';
 import {
   FailureCodeSystem,
   LogDigestSystem,
   StoredDocumentSystem,
-} from '@core/systems';
+} from '@creativo/domains/contracts/systems';
 import {
   authClaimsPorts,
   authSessionRevokePorts,

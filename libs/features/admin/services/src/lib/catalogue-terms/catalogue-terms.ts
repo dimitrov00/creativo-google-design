@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import type { Currency } from '@core/primitives';
+import type { Currency } from '@creativo/domains/foundation/primitives';
 import {
   DEFAULT_LOCALE,
   intlLocaleOf,

@@ -1,9 +1,9 @@
 import {
   AccountStanding,
-  Role,
   type StaffPermissions,
   type TeamMember,
-} from '@core/components';
+} from '@creativo/domains/team/components';
+import { Role } from '@creativo/domains/identity/components';
 import type { AccountPageVm, RoleTickVm } from './account.vm';
 import type { AccountWords } from './account.words';
 import { levelLinks } from './levels.presenter';

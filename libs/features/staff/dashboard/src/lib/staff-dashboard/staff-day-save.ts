@@ -1,17 +1,18 @@
-import type { BookingCall } from '@core/components';
-import { CouponValue, MinuteRange } from '@core/components';
+import type { BookingCall } from '@creativo/domains/booking/components';
+import { CouponValue } from '@creativo/domains/loyalty/components';
+import { MinuteRange } from '@creativo/domains/foundation/components';
 import {
   PipelineError,
   PipelineErrorCode,
-  StaffEditErrorCode,
-} from '@core/errors';
+} from '@creativo/domains/contracts/errors';
+import { StaffEditErrorCode } from '@creativo/domains/booking/errors';
+import type { BookingStatus } from '@creativo/domains/booking/primitives';
 import {
-  type BookingStatus,
   EndMinute,
   MinuteOfDay,
   type TrackMinute,
-} from '@core/primitives';
-import { AppointmentEditSystem } from '@core/systems';
+} from '@creativo/domains/foundation/primitives';
+import { AppointmentEditSystem } from '@creativo/domains/booking/systems';
 import { AgendaRow, type DayRowVm, type RunEntryVm } from './staff-day.vm';
 
 /*

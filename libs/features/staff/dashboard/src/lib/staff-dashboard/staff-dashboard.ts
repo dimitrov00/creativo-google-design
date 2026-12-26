@@ -34,7 +34,6 @@ import {
   type AppointmentId,
   type AppointmentPhotoId,
   BarberId,
-  BookingStatus,
   type ClientOperationId,
   DurationMinutes,
   LocalDate,
@@ -45,24 +44,28 @@ import {
   Tag,
   TrackMinute,
   type UserId,
-} from '@core/primitives';
-import { BookingErrorCode, PipelineError } from '@core/errors';
+} from '@creativo/domains/foundation/primitives';
+import { BookingStatus } from '@creativo/domains/booking/primitives';
+import { BookingErrorCode } from '@creativo/domains/booking/errors';
+import { PipelineError } from '@creativo/domains/contracts/errors';
 import {
   BookingCall,
   CancellationReason,
+  Seat,
+  SeatOutcome,
+} from '@creativo/domains/booking/components';
+import {
   Principal,
   type Role,
   Roles,
-  Seat,
-  SeatOutcome,
-  type ShopNow,
-} from '@core/components';
+} from '@creativo/domains/identity/components';
+import type { ShopNow } from '@creativo/domains/foundation/components';
+import { AppointmentLifecycleSystem } from '@creativo/domains/booking/systems';
 import {
-  AppointmentLifecycleSystem,
   GridLayoutSystem,
-  LocationScopeSystem,
   ScheduleFilterSystem,
-} from '@core/systems';
+} from '@creativo/domains/scheduling/systems';
+import { LocationScopeSystem } from '@creativo/domains/foundation/systems';
 import {
   AUTH_DEPLOYMENT_PORTS,
   AUTH_SESSION_PORTS,

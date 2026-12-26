@@ -1,18 +1,21 @@
 import { type Firestore, collection } from 'firebase/firestore';
 import type { LoyaltyCatalogMemo } from '@creativo/infrastructure/port-tokens';
-import { type LocalDate, Result } from '@core/primitives';
-import { type RepositoryError } from '@core/errors';
 import {
-  type BadgeCategory,
-  type BadgeSeries,
-  Collections,
-  type LoyaltyCatalogParts,
-  type RewardCatalogItem,
-  type Season,
-  type StreakDefinition,
-  type TierDefinition,
-} from '@core/entities';
-import type { LoyaltyCatalogReadPorts } from '@core/ports';
+  type LocalDate,
+  Result,
+} from '@creativo/domains/foundation/primitives';
+import type { RepositoryError } from '@creativo/domains/contracts/errors';
+import type {
+  BadgeCategory,
+  BadgeSeries,
+  LoyaltyCatalogParts,
+  RewardCatalogItem,
+  Season,
+  StreakDefinition,
+  TierDefinition,
+} from '@creativo/domains/loyalty/entities';
+import { Collections } from '@creativo/domains/contracts/entities';
+import type { LoyaltyCatalogReadPorts } from '@creativo/domains/loyalty/ports';
 import { readQuery } from './observe';
 
 /**

@@ -4,48 +4,52 @@ import { type Firestore, getFirestore } from 'firebase-admin/firestore';
 import {
   ANALYTICS_DEFINITION_VERSION,
   DayFigures,
+} from '@creativo/domains/analytics/components';
+import {
   PolicyStepOutcome,
   PolicySweepOutcome,
-  Seat,
-  SeatOutcome,
-} from '@core/components';
+} from '@creativo/domains/governance/components';
+import { Seat, SeatOutcome } from '@creativo/domains/booking/components';
 import {
   AppointmentId,
   BarberId,
-  BusyKey,
   type LocalDate,
   SeatId,
   UtcEpochMs,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
+import { BusyKey } from '@creativo/domains/scheduling/primitives';
 import {
   ANALYTICS_RECOMPUTE_DOC,
-  type AnalyticsRecomputeJob,
-  type Appointment,
   Collections,
-} from '@core/entities';
-import { AnalyticsRecomputeJobSystem, ZonedTimeSystem } from '@core/systems';
+} from '@creativo/domains/contracts/entities';
+import type { AnalyticsRecomputeJob } from '@creativo/domains/analytics/entities';
+import type { Appointment } from '@creativo/domains/booking/entities';
+import { AnalyticsRecomputeJobSystem } from '@creativo/domains/analytics/systems';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import {
   continueAnalyticsRecompute,
   startAnalyticsRecompute,
-} from '@core/pipelines';
+} from '@creativo/domains/analytics/pipelines';
 import {
   FIXTURE_IDS,
   FIXTURE_TIME_ZONE,
-  appointmentFixture,
-  barberFixture,
-  barberScheduleFixture,
   fixtureHash,
   localDate,
-  locationFixture,
   minute,
   pinnedNowUtcMs,
   recordingTelemetry,
-  seatFixture,
   sequentialIds,
-  termsFixture,
   unwrapOk,
   utcMs,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
+import {
+  appointmentFixture,
+  barberFixture,
+  barberScheduleFixture,
+  locationFixture,
+  seatFixture,
+  termsFixture,
+} from '@creativo/domains/booking/testing';
 import { firestorePorts } from '../adapters/firestore-ports';
 import { bodyOf } from '../adapters/store-answer';
 import { decodeAnalyticsStepEvent } from '../wire/triggers.wire';

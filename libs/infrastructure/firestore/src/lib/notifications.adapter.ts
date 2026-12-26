@@ -9,14 +9,23 @@ import {
   setDoc,
   writeBatch,
 } from 'firebase/firestore';
-import { PushDeviceId, Result, type UserId } from '@core/primitives';
+import {
+  PushDeviceId,
+  Result,
+  type UserId,
+} from '@creativo/domains/foundation/primitives';
 import {
   Collections,
-  type InboxNotification,
-  type PushDevice,
   Subcollections,
-} from '@core/entities';
-import type { InboxPorts, PushDeviceWritePorts } from '@core/ports';
+} from '@creativo/domains/contracts/entities';
+import type {
+  InboxNotification,
+  PushDevice,
+} from '@creativo/domains/notifications/entities';
+import type {
+  InboxPorts,
+  PushDeviceWritePorts,
+} from '@creativo/domains/notifications/ports';
 import { attemptWrite, observeQuery } from './observe';
 
 /** An inbox is a surface, not an archive: the newest this many. */

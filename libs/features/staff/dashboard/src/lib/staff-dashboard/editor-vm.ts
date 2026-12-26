@@ -1,4 +1,7 @@
-import type { ShopNow, WallTime } from '@core/components';
+import type {
+  ShopNow,
+  WallTime,
+} from '@creativo/domains/foundation/components';
 import {
   EndMinute,
   type LocalDate,
@@ -6,8 +9,8 @@ import {
   MinuteOfDay,
   type TimeZone,
   type UtcEpochMs,
-} from '@core/primitives';
-import { IntervalSetSystem } from '@core/systems';
+} from '@creativo/domains/foundation/primitives';
+import { IntervalSetSystem } from '@creativo/domains/foundation/systems';
 import { formatDayPill } from '@creativo/ui/wall-clock';
 import type { BarberDayLane } from '../staff-day.store';
 import type {

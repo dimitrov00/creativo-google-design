@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it } from 'vitest';
-import { localDate } from '@core/testing';
+import { localDate } from '@creativo/domains/contracts/testing';
 import type { UiDateFieldParts } from '@creativo/ui/controls';
 import type { AnalyticsRangeVm } from '../analytics.vm';
 import { AnalyticsRangeSheet } from './analytics-range-sheet';

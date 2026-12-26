@@ -31,7 +31,7 @@ import { parseSteps, type Step } from './e2e/design-check/support/steps';
  *
  * CommonJS (`.ts`, not `.mts` like the other web configs): from an ESM
  * config, Node 22 loads `inputs.ts` through a `require` that Playwright's
- * loader does not patch, and its `@core/components` import fails with
+ * loader does not patch, and its `@creativo/domains/<owner>/components` import fails with
  * «Cannot find module».
  */
 const inputs = parseDesignCheckInputs(process.env);

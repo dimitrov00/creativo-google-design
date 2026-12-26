@@ -5,26 +5,31 @@ import {
   PhotoConsent,
   type PhotoConsentCall,
   PhotoConsentSource,
-  type Principal,
-} from '@core/components';
-import type { Customer } from '@core/entities';
-import type { CustomerReadPorts, PhotoConsentPorts } from '@core/ports';
+} from '@creativo/domains/customers/components';
+import type { Principal } from '@creativo/domains/identity/components';
+import type { Customer } from '@creativo/domains/customers/entities';
+import type { CustomerReadPorts } from '@creativo/domains/identity/ports';
+import type { PhotoConsentPorts } from '@creativo/domains/catalog/ports';
 import {
   PipelineError,
   PipelineErrorCode,
-  PrivacyErrorCode,
   RepositoryError,
-} from '@core/errors';
-import { CustomerId, Result, UserId } from '@core/primitives';
+} from '@creativo/domains/contracts/errors';
+import { PrivacyErrorCode } from '@creativo/domains/governance/errors';
 import {
-  FIXTURE_NOW_UTC_MS,
+  CustomerId,
+  Result,
+  UserId,
+} from '@creativo/domains/foundation/primitives';
+import { FIXTURE_NOW_UTC_MS } from '@creativo/domains/contracts/testing';
+import {
   customerFixture,
   memoryAuthSessionPorts,
   memoryCustomerPorts,
   memoryProfilePorts,
   principalFixture,
   registeredUserFixture,
-} from '@core/testing';
+} from '@creativo/domains/identity/testing';
 import {
   AUTH_SESSION_PORTS,
   CUSTOMER_PORTS,

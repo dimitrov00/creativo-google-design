@@ -16,49 +16,60 @@ import {
   BarberActivation,
   BarberLifecycle,
   type PermissionsCall,
-  type Role,
   type RolesCall,
-  type RouteCapability,
   StaffPermissions,
   StaffSetupItem,
   type TeamCall,
   type TeamMember,
-} from '@core/components';
+} from '@creativo/domains/team/components';
 import type {
-  Appointment,
-  Barber,
+  Role,
+  RouteCapability,
+} from '@creativo/domains/identity/components';
+import type { Appointment } from '@creativo/domains/booking/entities';
+import type { Barber } from '@creativo/domains/team/entities';
+import type {
   BarberSchedule,
-  Service,
   ShopLocation,
-  User,
-} from '@core/entities';
-import { MediaError, type PipelineError, RepositoryError } from '@core/errors';
+} from '@creativo/domains/scheduling/entities';
+import type { Service } from '@creativo/domains/catalog/entities';
+import type { User } from '@creativo/domains/identity/entities';
+import {
+  MediaError,
+  type PipelineError,
+  RepositoryError,
+} from '@creativo/domains/contracts/errors';
 import type {
   BarberAheadPorts,
   GatewayPorts,
-  RolesAdminPorts,
   SchedulingReadPorts,
-  StagedUploadPorts,
+} from '@creativo/domains/scheduling/ports';
+import type {
+  RolesAdminPorts,
   TeamAdminPorts,
   TeamRecordPorts,
-  UserSearchPorts,
-} from '@core/ports';
+} from '@creativo/domains/governance/ports';
+import type { StagedUploadPorts } from '@creativo/domains/contracts/ports';
+import type { UserSearchPorts } from '@creativo/domains/identity/ports';
 import {
   AccessScope,
+  type StaffCapability,
+} from '@creativo/domains/team/primitives';
+import {
   BarberBusyDayId,
   BarberId,
-  BusyKey,
   type LocalDate,
   Result,
-  type StaffCapability,
   UserId,
-} from '@core/primitives';
-import { SessionAccessSystem, StaffAccessSystem } from '@core/systems';
+} from '@creativo/domains/foundation/primitives';
+import { BusyKey } from '@creativo/domains/scheduling/primitives';
+import { SessionAccessSystem } from '@creativo/domains/identity/systems';
+import { StaffAccessSystem } from '@creativo/domains/team/systems';
 import {
   FIXTURE_NOW_UTC_MS,
   FIXTURE_TIME_ZONE,
-  barberBusyDayFixture,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
+import { barberBusyDayFixture } from '@creativo/domains/booking/testing';
 import {
   AccountStateService,
   StaffAccessService,

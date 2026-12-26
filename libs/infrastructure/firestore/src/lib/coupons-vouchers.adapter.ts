@@ -5,18 +5,19 @@ import {
   query,
   where,
 } from 'firebase/firestore';
-import { GrantStatus, Result } from '@core/primitives';
-import { type RepositoryError } from '@core/errors';
-import { CouponStatus } from '@core/components';
-import {
-  Collections,
-  type Coupon,
-  type CouponGrant,
-  type GiftVoucher,
-  type OfferedCoupon,
-} from '@core/entities';
-import type { CouponVoucherPorts } from '@core/ports';
-import { DiscountSystem } from '@core/systems';
+import { GrantStatus } from '@creativo/domains/loyalty/primitives';
+import { Result } from '@creativo/domains/foundation/primitives';
+import type { RepositoryError } from '@creativo/domains/contracts/errors';
+import { CouponStatus } from '@creativo/domains/loyalty/components';
+import { Collections } from '@creativo/domains/contracts/entities';
+import type {
+  Coupon,
+  CouponGrant,
+  GiftVoucher,
+  OfferedCoupon,
+} from '@creativo/domains/loyalty/entities';
+import type { CouponVoucherPorts } from '@creativo/domains/loyalty/ports';
+import { DiscountSystem } from '@creativo/domains/loyalty/redemption';
 import { readQuery } from './observe';
 import { readByIds } from './read-by-ids';
 

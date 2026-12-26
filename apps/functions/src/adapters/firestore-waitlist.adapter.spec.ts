@@ -1,16 +1,20 @@
 import type { Firestore } from 'firebase-admin/firestore';
 import { vi } from 'vitest';
-import { DayWindows, MinuteRange, WaitlistLifecycle } from '@core/components';
-import { WaitlistRequestId, WaitlistStatus } from '@core/primitives';
-import { RepositoryError } from '@core/errors';
-import { Collections, type WaitlistRequest } from '@core/entities';
+import { DayWindows } from '@creativo/domains/scheduling/components';
+import { MinuteRange } from '@creativo/domains/foundation/components';
+import { WaitlistLifecycle } from '@creativo/domains/waitlist/components';
+import { WaitlistRequestId } from '@creativo/domains/foundation/primitives';
+import { WaitlistStatus } from '@creativo/domains/waitlist/primitives';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
+import { Collections } from '@creativo/domains/contracts/entities';
+import type { WaitlistRequest } from '@creativo/domains/waitlist/entities';
 import {
   endMinute,
   FIXTURE_IDS,
   FIXTURE_NOW_UTC_MS,
   localDate,
   minute,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
 import { createProjectionFirestore } from '../test-support/fake-projection-firestore';
 import { firestoreWaitlistPorts } from './firestore-waitlist.adapter';
 import { bodyOf } from './store-answer';

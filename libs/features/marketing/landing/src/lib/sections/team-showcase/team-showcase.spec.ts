@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import type { MediaResolvePorts } from '@core/ports';
+import type { MediaResolvePorts } from '@creativo/domains/contracts/ports';
 import { MEDIA_RESOLVE_PORTS } from '@creativo/infrastructure/port-tokens';
 import { CATALOG_ART, NO_CATALOG_ART } from '@creativo/features/shared/catalog';
 import {

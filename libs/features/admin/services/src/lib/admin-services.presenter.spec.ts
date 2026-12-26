@@ -3,23 +3,25 @@ import {
   ServiceLifecycle,
   ServiceSchedule,
   ServiceStatus,
-} from '@core/components';
-import type { ServiceCategory } from '@core/entities';
+} from '@creativo/domains/catalog/components';
+import type { ServiceCategory } from '@creativo/domains/catalog/entities';
 import {
   BarberId,
   Locale,
   ServiceCategoryId,
   ServiceId,
   UserId,
-} from '@core/primitives';
-import { CatalogSystem } from '@core/systems';
+} from '@creativo/domains/foundation/primitives';
+import { CatalogSystem } from '@creativo/domains/catalog/systems';
 import {
   FIXTURE_NOW_UTC_MS,
   localDate,
+  textFixture,
+} from '@creativo/domains/contracts/testing';
+import {
   serviceFixture,
   termsFixture,
-  textFixture,
-} from '@core/testing';
+} from '@creativo/domains/booking/testing';
 import { archivedServicesVm, servicesPageVm } from './admin-services.presenter';
 import {
   BG_WORDS,

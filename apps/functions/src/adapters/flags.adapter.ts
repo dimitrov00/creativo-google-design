@@ -1,4 +1,4 @@
-import type { FlagsPorts } from '@core/ports';
+import type { FlagsPorts } from '@creativo/domains/contracts/ports';
 import { flagOn } from '../lib/flags';
 
 /**

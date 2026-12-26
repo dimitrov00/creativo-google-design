@@ -3,11 +3,12 @@ import { TranslocoService } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cssRule } from '../../testing/css-rule';
-import { PersonalRecordKind } from '@core/components';
-import type { LoyaltyAccountReadPorts } from '@core/ports';
-import { BadgeSeriesId, Result } from '@core/primitives';
-import { RepositoryError } from '@core/errors';
-import { loyaltyCatalogFixture, localDate } from '@core/testing';
+import { PersonalRecordKind } from '@creativo/domains/customers/components';
+import type { LoyaltyAccountReadPorts } from '@creativo/domains/loyalty/ports';
+import { BadgeSeriesId, Result } from '@creativo/domains/foundation/primitives';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
+import { loyaltyCatalogFixture } from '@creativo/domains/loyalty/testing';
+import { localDate } from '@creativo/domains/contracts/testing';
 import { AchievementScope } from '../client-card.contracts';
 import { ClientCardStore } from '../client-card.store';
 import {
@@ -32,7 +33,7 @@ import {
   stubResizeObserver,
 } from '../../testing/achievements-pages.rig';
 import { ClientAchievementsPage } from './client-achievements';
-import type { LoyaltyCatalogParts } from '@core/entities';
+import type { LoyaltyCatalogParts } from '@creativo/domains/loyalty/entities';
 
 /*
  * «ПОСТИЖЕНИЯ», revision 3 (§2.3; R2-G, F9, F11): the page is mounted

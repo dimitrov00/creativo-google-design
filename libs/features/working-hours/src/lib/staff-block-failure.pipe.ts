@@ -1,6 +1,6 @@
 import { Pipe, type PipeTransform, inject } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
-import type { StaffBlockFailure } from '@core/errors';
+import type { StaffBlockFailure } from '@creativo/domains/scheduling/errors';
 import { translateCodedError } from '@creativo/infrastructure/i18n';
 import { blockFailureSentence } from './block-failure.words';
 

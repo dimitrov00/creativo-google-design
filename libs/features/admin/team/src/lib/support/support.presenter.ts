@@ -1,4 +1,4 @@
-import type { User } from '@core/entities';
+import type { User } from '@creativo/domains/identity/entities';
 import { foundAccountRow } from '../account-row.presenter';
 import type { LinkVm } from '../link.vm';
 import type { TeamWords } from '../team.words';

@@ -3,38 +3,46 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   AppointmentId,
   BarberId,
-  BusyKey,
   LocalDate,
   Result,
   ScheduleExceptionId,
   UtcEpochMs,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
+import { BusyKey } from '@creativo/domains/scheduling/primitives';
 import {
   AnalyticsComparison,
   AnalyticsSpan,
   DayFigures,
-  FlagName,
-} from '@core/components';
-import { RepositoryError, RepositoryErrorCode } from '@core/errors';
-import { type Appointment, Collections } from '@core/entities';
-import { staffAnalytics } from '@core/pipelines';
-import type { Log } from '@core/ports';
-import { StoredDocumentSystem } from '@core/systems';
+} from '@creativo/domains/analytics/components';
+import { FlagName } from '@creativo/domains/contracts/components';
+import {
+  RepositoryError,
+  RepositoryErrorCode,
+} from '@creativo/domains/contracts/errors';
+import type { Appointment } from '@creativo/domains/booking/entities';
+import { Collections } from '@creativo/domains/contracts/entities';
+import { staffAnalytics } from '@creativo/domains/analytics/pipelines';
+import type { Log } from '@creativo/domains/contracts/ports';
+import { StoredDocumentSystem } from '@creativo/domains/contracts/systems';
 import {
   ANALYTICS_FIXTURE_BARBERS,
   ANALYTICS_FIXTURE_USERS,
   analyticsFixtureDayDocuments,
   analyticsFixturePorts,
+} from '@creativo/domains/analytics/testing';
+import {
   FIXTURE_NOW_UTC_MS,
-  appointmentFixture,
-  barberFixture,
   localDate,
-  locationFixture,
   recordingTelemetry,
-  scheduleExceptionFixture,
   unguarded,
   unwrapOk,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
+import {
+  appointmentFixture,
+  barberFixture,
+  locationFixture,
+  scheduleExceptionFixture,
+} from '@creativo/domains/booking/testing';
 import { createProjectionFirestore } from '../test-support/fake-projection-firestore';
 import {
   firestoreAnalyticsDayPorts,

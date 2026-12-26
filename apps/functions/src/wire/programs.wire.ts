@@ -1,13 +1,13 @@
-import type { LocalizedText } from '@core/components';
-import { EngagementError } from '@core/errors';
+import type { LocalizedText } from '@creativo/domains/catalog/components';
+import { EngagementError } from '@creativo/domains/loyalty/errors';
 import {
   type AddProgramImageCommand,
   admitProgramImageCaller,
   type ProgramImageCaller,
   type SweepProgramImagesCommand,
-} from '@core/pipelines';
-import { Result, StoredFields } from '@core/primitives';
-import { ProgramImageSystem } from '@core/systems';
+} from '@creativo/domains/marketing/pipelines';
+import { Result, StoredFields } from '@creativo/domains/foundation/primitives';
+import { ProgramImageSystem } from '@creativo/domains/marketing/systems';
 import type { EdgeError } from '../edge';
 import { callerKnownRoles, callerUserId } from '../lib/booking/caller-roles';
 import type { DocumentWriteEvent } from './triggers.wire';

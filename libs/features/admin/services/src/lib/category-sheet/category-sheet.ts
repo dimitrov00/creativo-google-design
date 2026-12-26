@@ -13,8 +13,12 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { CatalogEdit, type CatalogCall, LocalizedText } from '@core/components';
-import type { ServiceCategory } from '@core/entities';
+import {
+  CatalogEdit,
+  type CatalogCall,
+  LocalizedText,
+} from '@creativo/domains/catalog/components';
+import type { ServiceCategory } from '@creativo/domains/catalog/entities';
 import {
   loadedLanguage,
   localeFor,

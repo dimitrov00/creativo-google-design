@@ -11,10 +11,11 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import type { Service, ServicePhoto } from '@core/entities';
-import type { PipelineError } from '@core/errors';
-import type { ServicePhotoId } from '@core/primitives';
-import { ProgramsSystem, ServicePhotoSystem } from '@core/systems';
+import type { Service, ServicePhoto } from '@creativo/domains/catalog/entities';
+import type { PipelineError } from '@creativo/domains/contracts/errors';
+import type { ServicePhotoId } from '@creativo/domains/foundation/primitives';
+import { ProgramsSystem } from '@creativo/domains/marketing/systems';
+import { ServicePhotoSystem } from '@creativo/domains/catalog/systems';
 import {
   loadedLanguage,
   translateCodedError,

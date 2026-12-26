@@ -22,15 +22,17 @@ import {
   CATALOG_PORTS,
   MEDIA_RESOLVE_PORTS,
 } from '@creativo/infrastructure/port-tokens';
-import { MediaRef, Principal, PrincipalKind } from '@core/components';
-import type { ServiceId } from '@core/primitives';
-import type {
-  Barber,
-  Service,
-  ServicePhoto,
-  ShopLocation,
-} from '@core/entities';
-import { CatalogListingSystem, StoredMediaSystem } from '@core/systems';
+import { MediaRef } from '@creativo/domains/contracts/components';
+import {
+  Principal,
+  PrincipalKind,
+} from '@creativo/domains/identity/components';
+import type { ServiceId } from '@creativo/domains/foundation/primitives';
+import type { Barber } from '@creativo/domains/team/entities';
+import type { Service, ServicePhoto } from '@creativo/domains/catalog/entities';
+import type { ShopLocation } from '@creativo/domains/scheduling/entities';
+import { CatalogListingSystem } from '@creativo/domains/catalog/systems';
+import { StoredMediaSystem } from '@creativo/domains/contracts/systems';
 import { CATALOG_ART } from './catalog-art';
 import { type BarberVm, type ServiceVm } from './catalog.vm';
 import { barberToVm, serviceToVm } from './catalog.presenter';

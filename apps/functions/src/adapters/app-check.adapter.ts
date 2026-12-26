@@ -1,5 +1,8 @@
-import { AppCheckMode, LogEvent, Tag } from '@core/primitives';
-import type { AppCheckModePorts, Log } from '@core/ports';
+import { AppCheckMode } from '@creativo/domains/identity/primitives';
+import { LogEvent } from '@creativo/domains/contracts/primitives';
+import { Tag } from '@creativo/domains/foundation/primitives';
+import type { AppCheckModePorts } from '@creativo/domains/identity/ports';
+import type { Log } from '@creativo/domains/contracts/ports';
 import { APP_CHECK_MODE } from '../lib/app-check';
 
 /**

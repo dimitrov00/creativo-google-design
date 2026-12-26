@@ -4,7 +4,7 @@ import {
   computed,
   inject,
 } from '@angular/core';
-import { RichTextSystem } from '@core/systems';
+import { RichTextSystem } from '@creativo/domains/foundation/systems';
 import { UiStack } from '@creativo/ui/layout';
 import { UiTextDirective } from '@creativo/ui/modifiers';
 import { UiRichText } from '@creativo/ui/patterns';

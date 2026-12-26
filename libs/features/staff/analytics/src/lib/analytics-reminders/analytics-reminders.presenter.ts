@@ -1,6 +1,9 @@
-import { LocalizedText } from '@core/components';
-import type { Barber } from '@core/entities';
-import type { LocalDate, Locale } from '@core/primitives';
+import { LocalizedText } from '@creativo/domains/catalog/components';
+import type { Barber } from '@creativo/domains/team/entities';
+import type {
+  LocalDate,
+  Locale,
+} from '@creativo/domains/foundation/primitives';
 import { firstNameOf } from '@creativo/features/shared/visits';
 import { formatDayPill } from '@creativo/ui/wall-clock';
 import type { AnalyticsReminderVm } from './analytics-reminders.vm';

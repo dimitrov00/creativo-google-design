@@ -1,17 +1,17 @@
 import type { Firestore } from 'firebase-admin/firestore';
-import { Result } from '@core/primitives';
+import { Result } from '@creativo/domains/foundation/primitives';
 import {
   BARBER_LINK_DOC,
-  type BarberLink,
   Collections,
-  type PushDevice,
   Subcollections,
-} from '@core/entities';
+} from '@creativo/domains/contracts/entities';
+import type { BarberLink } from '@creativo/domains/team/entities';
+import type { PushDevice } from '@creativo/domains/notifications/entities';
 import type {
   BarberLinkReadPorts,
   PushDeviceListPorts,
   PushDeviceRemovePorts,
-} from '@core/ports';
+} from '@creativo/domains/notifications/ports';
 import { readFailed, writeFailed } from './store-answer';
 
 /**

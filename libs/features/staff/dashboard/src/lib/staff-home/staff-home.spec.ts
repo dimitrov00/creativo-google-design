@@ -4,19 +4,19 @@ import { Router, provideRouter } from '@angular/router';
 import { provideTransloco } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { Barber } from '@core/entities';
+import type { Barber } from '@creativo/domains/team/entities';
+import { AccessScope } from '@creativo/domains/team/primitives';
 import {
-  AccessScope,
   BarberId,
   MediaRefId,
   UserId,
   UtcEpochMs,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
+import { barberFixture } from '@creativo/domains/booking/testing';
 import {
-  barberFixture,
   FIXTURE_NOW_UTC_MS,
   memoryClockPorts,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
 import {
   AccountStateService,
   StaffAccessService,

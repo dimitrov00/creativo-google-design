@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
-import { AuthClaims, type Role } from '@core/components';
-import { TenantId } from '@core/primitives';
+import { AuthClaims, type Role } from '@creativo/domains/identity/components';
+import { TenantId } from '@creativo/domains/foundation/primitives';
 import { mintCustomToken } from './mint-custom-token';
 
 declare global {

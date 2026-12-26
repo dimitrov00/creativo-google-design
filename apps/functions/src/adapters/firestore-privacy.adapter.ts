@@ -1,39 +1,45 @@
 import type { DocumentData, Firestore, Query } from 'firebase-admin/firestore';
-import { Result } from '@core/primitives';
-import type { RepositoryError } from '@core/errors';
-import {
-  type Appointment,
-  type AppointmentNote,
-  type AppointmentPhoto,
-  type BadgeProgress,
-  CLIENT_MONEY_DOC,
-  type ClientMoneyRecord,
-  type ClientStatsRecord,
-  Collections,
-  type CouponGrant,
-  type Customer,
-  type GiftVoucher,
-  type ImpersonationSession,
-  type InboxNotification,
-  type Invitation,
-  type InvitedFriend,
-  type JournalEntry,
-  type LoyaltyAccount,
-  type Otp,
-  type PushDevice,
-  type Referral,
-  type SeasonProgress,
-  Subcollections,
-  type User,
-  type WaitlistRequest,
-} from '@core/entities';
+import { Result } from '@creativo/domains/foundation/primitives';
+import type { RepositoryError } from '@creativo/domains/contracts/errors';
+import type { Appointment } from '@creativo/domains/booking/entities';
 import type {
-  ClientFootprintPorts,
-  ClientStatsLoadPorts,
-  Log,
-  LoyaltyAccountReadPorts,
-} from '@core/ports';
-import type { StoredDocument, StoredGuardOf } from '@core/systems';
+  AppointmentNote,
+  AppointmentPhoto,
+  ClientMoneyRecord,
+  ClientStatsRecord,
+  Customer,
+} from '@creativo/domains/customers/entities';
+import type {
+  BadgeProgress,
+  CouponGrant,
+  GiftVoucher,
+  InvitedFriend,
+  JournalEntry,
+  LoyaltyAccount,
+  Referral,
+  SeasonProgress,
+} from '@creativo/domains/loyalty/entities';
+import {
+  CLIENT_MONEY_DOC,
+  Collections,
+  Subcollections,
+} from '@creativo/domains/contracts/entities';
+import type { ImpersonationSession } from '@creativo/domains/governance/entities';
+import type {
+  InboxNotification,
+  PushDevice,
+} from '@creativo/domains/notifications/entities';
+import type { Invitation } from '@creativo/domains/team/entities';
+import type { Otp, User } from '@creativo/domains/identity/entities';
+import type { WaitlistRequest } from '@creativo/domains/waitlist/entities';
+import type { ClientFootprintPorts } from '@creativo/domains/governance/ports';
+import type { ClientStatsLoadPorts } from '@creativo/domains/scheduling/ports';
+import type { Log } from '@creativo/domains/contracts/ports';
+import type { LoyaltyAccountReadPorts } from '@creativo/domains/loyalty/ports';
+import type {
+  StoredDocument,
+  StoredGuardOf,
+} from '@creativo/domains/contracts/systems';
 import { admitStored } from './firestore-tx.adapter';
 import { IN_CHUNK, readFailed } from './store-answer';
 

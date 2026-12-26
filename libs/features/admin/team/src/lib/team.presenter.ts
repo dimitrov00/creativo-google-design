@@ -1,20 +1,20 @@
 import {
   BarberStatus,
-  LocalizedText,
-  type Role,
   type StaffLevel,
   StaffPermissions,
   type TeamMember,
   TeamMemberNote,
   TeamMemberStatus,
-} from '@core/components';
-import {
-  AccessScope,
-  type BarberId,
-  type LocalDate,
-  type Locale,
-} from '@core/primitives';
-import type { TeamSections } from '@core/systems';
+} from '@creativo/domains/team/components';
+import { LocalizedText } from '@creativo/domains/catalog/components';
+import type { Role } from '@creativo/domains/identity/components';
+import { AccessScope } from '@creativo/domains/team/primitives';
+import type {
+  BarberId,
+  LocalDate,
+  Locale,
+} from '@creativo/domains/foundation/primitives';
+import type { TeamSections } from '@creativo/domains/team/systems';
 import { formatDayPill } from '@creativo/ui/wall-clock';
 import { dayWords, firstWord, lineOf, rolesLine } from './team.format';
 import {
@@ -34,7 +34,7 @@ import {
 import type { TeamWords } from './team.words';
 
 /*
- * THE TEAM SCREENS' PRESENTERS (Law 10): ecs-core values in, the words a
+ * THE TEAM SCREENS' PRESENTERS (Law 10): domains values in, the words a
  * template prints out. They decide nothing. Which run a member stands in,
  * who holds a level, on which capabilities a level departs from the
  * standard, which answers a cell offers and what the standard is are all

@@ -1,5 +1,5 @@
-import type { ServiceVariant } from '@core/components';
-import type { Locale } from '@core/primitives';
+import type { ServiceVariant } from '@creativo/domains/catalog/components';
+import type { Locale } from '@creativo/domains/foundation/primitives';
 import {
   VARIANT_ICON_GLYPHS,
   formatServiceMeta,

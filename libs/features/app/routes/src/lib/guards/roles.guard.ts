@@ -1,7 +1,7 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
-import { type Role, RouteGate } from '@core/components';
-import { SessionAccessSystem } from '@core/systems';
+import { type Role, RouteGate } from '@creativo/domains/identity/components';
+import { SessionAccessSystem } from '@creativo/domains/identity/systems';
 import { HomeLandingService } from '@creativo/features/session';
 import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/port-tokens';
 import { firstValueFrom } from 'rxjs';

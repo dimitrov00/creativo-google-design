@@ -9,10 +9,10 @@ gate 'end of 3b · wire-only spellings' -wF "${WW[@]}" -- "${STORE[@]}" "${NOT_F
   ':(exclude)apps/web/e2e/booking-core.spec.ts' \
   ':(exclude)apps/functions/src/wire/booking.wire.spec.ts' \
   ':(exclude)apps/functions/src/wire/waitlist.wire.spec.ts' \
-  ':(exclude)libs/ecs-core/src/pipelines/save-visit-edit.pipeline.spec.ts'   # dayKey: a fake port's parameter / a DOM attribute / the staff sheet's draft day (pass F, OR-4: `StaffEditDraft`, never stored), not a field; 4a: the wire specs prove the flipped decoders read no legacy field
+  ':(exclude)libs/domains/src/booking/pipelines/save-visit-edit.pipeline.spec.ts'   # dayKey: a fake port's parameter / a DOM attribute / the staff sheet's draft day (pass F, OR-4: `StaffEditDraft`, never stored), not a field; 4a: the wire specs prove the flipped decoders read no legacy field
 gate 'end of 3b · legacy mappers' -wF "${M1[@]}" "${W2[@]}" "${M3[@]}" -- "${STORE2[@]}" "${NOT_FS[@]}"
 gate 'end of 3b · removed document keys' -F "${K1[@]}" "${K3[@]}" "${S2[@]}" -- "${STORE2[@]}" "${NOT_FS[@]}" \
-  ':(exclude)libs/ecs-core/src/testing/test-support.spec.ts'   # the memory double's query engine: a synthetic `status.kind` row proves dotted-path reads, never a stored body
+  ':(exclude)libs/domains/src/contracts/testing/test-support.spec.ts'   # the memory double's query engine: a synthetic `status.kind` row proves dotted-path reads, never a stored body
 gate 'end of 3b · Law 6 money names' -wF "${L1[@]}" -- "${STORE[@]}" "${NOT_FS[@]}" "${WIRE_FILES[@]}"
 index_gate 'end of 3b · indexes' \
   "$(node -e 'const j=require(process.cwd()+"/firestore.indexes.json");console.log([...new Set([...(j.indexes||[]),...(j.fieldOverrides||[])].map((x)=>x.collectionGroup))].join(","))')" \

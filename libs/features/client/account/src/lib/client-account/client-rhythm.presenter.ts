@@ -2,8 +2,8 @@ import {
   StreakPeriodMark,
   StreakPhase,
   type StreakState,
-} from '@core/components';
-import type { LocalDate } from '@core/primitives';
+} from '@creativo/domains/loyalty/components';
+import type { LocalDate } from '@creativo/domains/foundation/primitives';
 import type { UiStreakMark, UiStreakPeriod } from '@creativo/ui/patterns';
 import { formatWallClock } from '@creativo/ui/wall-clock';
 import type { ClientRhythmVm, ClientRhythmWords } from './client-rhythm.vm';

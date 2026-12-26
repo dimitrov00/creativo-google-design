@@ -1,11 +1,14 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { BarberStatus, OfferingsEdit } from '@core/components';
-import { PipelineError, PipelineErrorCode } from '@core/errors';
+import { BarberStatus, OfferingsEdit } from '@creativo/domains/team/components';
+import {
+  PipelineError,
+  PipelineErrorCode,
+} from '@creativo/domains/contracts/errors';
 import {
   type BarberId,
   ClientOperationId,
   type LocalDate,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import {
   ID_PORTS,
   TEAM_ADMIN_PORTS,

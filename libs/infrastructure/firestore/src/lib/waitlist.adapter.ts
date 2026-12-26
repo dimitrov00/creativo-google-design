@@ -5,9 +5,13 @@ import {
   query,
   where,
 } from 'firebase/firestore';
-import { Collections, type WaitlistRequest } from '@core/entities';
-import type { ScheduleWaitlistPorts, WaitlistReadPorts } from '@core/ports';
-import { WaitlistStatus } from '@core/primitives';
+import { Collections } from '@creativo/domains/contracts/entities';
+import type { WaitlistRequest } from '@creativo/domains/waitlist/entities';
+import type {
+  ScheduleWaitlistPorts,
+  WaitlistReadPorts,
+} from '@creativo/domains/scheduling/ports';
+import { WaitlistStatus } from '@creativo/domains/waitlist/primitives';
 import { observeQuery } from './observe';
 
 /** The matcher's status and date index (#14). A multi-day request arrives once. */

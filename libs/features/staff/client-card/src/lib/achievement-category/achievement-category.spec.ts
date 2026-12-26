@@ -1,5 +1,8 @@
-import { BadgeCategoryId, SeasonId } from '@core/primitives';
-import { localDate } from '@core/testing';
+import {
+  BadgeCategoryId,
+  SeasonId,
+} from '@creativo/domains/foundation/primitives';
+import { localDate } from '@creativo/domains/contracts/testing';
 import { afterEach, describe, expect, it } from 'vitest';
 import { AchievementScope } from '../client-card.contracts';
 import {

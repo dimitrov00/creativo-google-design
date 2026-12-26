@@ -1,17 +1,19 @@
-import type { Appointment, WaitlistRequest } from '@core/entities';
+import type { Appointment } from '@creativo/domains/booking/entities';
+import type { WaitlistRequest } from '@creativo/domains/waitlist/entities';
+import { CancelledSide, type Seat } from '@creativo/domains/booking/components';
+import type { DayWindows } from '@creativo/domains/scheduling/components';
 import {
-  CancelledSide,
-  type DayWindows,
   MatchMode,
-  type Seat,
   type ShopNow,
+} from '@creativo/domains/foundation/components';
+import {
   type VisitGrain,
   VisitMark,
   VisitPerspective,
   VisitRowOutcome,
   VisitStatusMark,
   VisitTone,
-} from '@core/components';
+} from '@creativo/domains/customers/components';
 import {
   type AppointmentId,
   type AppointmentPhotoId,
@@ -22,15 +24,17 @@ import {
   type TimeZone,
   type UserId,
   type UtcEpochMs,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import {
   type SubjectStory,
-  TextMatchSystem,
-  VisitListSystem,
   VisitStorySystem,
-  WaitlistSystem,
+} from '@creativo/domains/customers/systems';
+import {
+  TextMatchSystem,
   ZonedTimeSystem,
-} from '@core/systems';
+} from '@creativo/domains/foundation/systems';
+import { VisitListSystem } from '@creativo/domains/customers/records';
+import { WaitlistSystem } from '@creativo/domains/waitlist/systems';
 import { daypartWords, pluralForm } from '@creativo/infrastructure/i18n';
 import { DayRangeFace, dayRange } from './day-range';
 import type { StaffEventLine } from './event-head/staff-event-line';
@@ -82,7 +86,7 @@ import {
  * the status a row names, the figure (the whole bill or a share), the
  * marks, whose words are quoted, the shop named, the people counted, the
  * upcoming rule, the runs of watched days — is `VisitStorySystem` in
- * `@core/systems`; the section a row files under, and what its tile names
+ * `@creativo/domains/<owner>/systems`; the section a row files under, and what its tile names
  * beside that section's heading, are `VisitListSystem`'s; the days a
  * request still watches, their parts and where its row files are
  * `WaitlistSystem`'s. The words, the clock's formatting and the money's

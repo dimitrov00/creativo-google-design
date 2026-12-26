@@ -2,12 +2,12 @@ import {
   InvitationId,
   PrimitiveErrorCode,
   type Result,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import {
   EngagementError,
   EngagementErrorCode,
-  RepositoryError,
-} from '@core/errors';
+} from '@creativo/domains/loyalty/errors';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
 import { type EdgeError, toHttpsError } from '../edge';
 import {
   decodeCreateInvitation,

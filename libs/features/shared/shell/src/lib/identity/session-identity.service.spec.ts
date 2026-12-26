@@ -11,23 +11,28 @@ import { AccountStateService } from '@creativo/features/session';
 import {
   AuthClaims,
   AuthStage,
-  BirthDate,
-  E164,
-  Email,
   ParsedIdentifier,
   Principal,
   ProfileCompletionKey,
   Role,
-  StaffPermissions,
-} from '@core/components';
-import type { User } from '@core/entities';
-import type { StoredFile } from '@core/ports';
-import { AccessScope, BarberId, Result, UserId } from '@core/primitives';
-import { MediaError } from '@core/errors';
+} from '@creativo/domains/identity/components';
 import {
-  memoryAnalyticsCachePorts,
-  registeredUserFixture,
-} from '@core/testing';
+  BirthDate,
+  E164,
+  Email,
+} from '@creativo/domains/foundation/components';
+import { StaffPermissions } from '@creativo/domains/team/components';
+import type { User } from '@creativo/domains/identity/entities';
+import type { StoredFile } from '@creativo/domains/contracts/ports';
+import { AccessScope } from '@creativo/domains/team/primitives';
+import {
+  BarberId,
+  Result,
+  UserId,
+} from '@creativo/domains/foundation/primitives';
+import { MediaError } from '@creativo/domains/contracts/errors';
+import { memoryAnalyticsCachePorts } from '@creativo/domains/analytics/testing';
+import { registeredUserFixture } from '@creativo/domains/identity/testing';
 import { SessionIdentityService } from './session-identity.service';
 
 type FindResult = Result<StoredFile | null, MediaError>;

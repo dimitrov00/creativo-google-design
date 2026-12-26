@@ -11,10 +11,18 @@ import {
   untracked,
 } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { BarberStatus, LocalizedText } from '@core/components';
-import { type Barber, Profile, type User } from '@core/entities';
-import type { LocalDate, UserId } from '@core/primitives';
-import { RoleAssignmentSystem, TeamSystem } from '@core/systems';
+import { BarberStatus } from '@creativo/domains/team/components';
+import { LocalizedText } from '@creativo/domains/catalog/components';
+import type { Barber } from '@creativo/domains/team/entities';
+import { Profile, type User } from '@creativo/domains/identity/entities';
+import type {
+  LocalDate,
+  UserId,
+} from '@creativo/domains/foundation/primitives';
+import {
+  RoleAssignmentSystem,
+  TeamSystem,
+} from '@creativo/domains/team/systems';
 import {
   AccountStateService,
   StaffAccessService,

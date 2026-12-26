@@ -13,13 +13,13 @@ import {
 import { Observable, firstValueFrom, of } from 'rxjs';
 import {
   EnrollmentStatus,
-  LocationStatus,
   PositionStatus,
-  RichText,
   type ProgramImageCall,
-} from '@core/components';
-import type { ShopLocation } from '@core/entities';
-import type { ProgramsPorts } from '@core/ports';
+} from '@creativo/domains/marketing/components';
+import { LocationStatus } from '@creativo/domains/scheduling/components';
+import { RichText } from '@creativo/domains/foundation/components';
+import type { ShopLocation } from '@creativo/domains/scheduling/entities';
+import type { ProgramsPorts } from '@creativo/domains/marketing/ports';
 import { AccountStateService } from '@creativo/features/session';
 import {
   CourseId,
@@ -29,32 +29,35 @@ import {
   ProgramImageId,
   Result,
   UserId,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
+import { EngagementErrorCode } from '@creativo/domains/loyalty/errors';
 import {
-  EngagementErrorCode,
   PipelineError,
   PipelineErrorCode,
   RepositoryError,
-} from '@core/errors';
+} from '@creativo/domains/contracts/errors';
 import {
   type ProgramsWorld,
   type ProgramsWorldSeed,
-  at,
   courseOf,
-  localDate,
-  locationFixture,
-  memoryCatalogReadPorts,
-  memoryClockPorts,
-  memoryDefaultLocationPorts,
-  memoryIdPorts,
-  memoryLocationLoadPorts,
   memoryProgramsPorts,
   memoryProgramsWorld,
   positionOf,
   shopEventOf,
+} from '@creativo/domains/marketing/testing';
+import { at, locationFixture } from '@creativo/domains/booking/testing';
+import {
+  localDate,
+  memoryClockPorts,
+  memoryIdPorts,
   textFixture,
   utcMs,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
+import {
+  memoryCatalogReadPorts,
+  memoryDefaultLocationPorts,
+  memoryLocationLoadPorts,
+} from '@creativo/domains/catalog/testing';
 import {
   AUTH_DEPLOYMENT_PORTS,
   CATALOG_PORTS,

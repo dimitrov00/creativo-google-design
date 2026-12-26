@@ -6,9 +6,12 @@ import {
   input,
   output,
 } from '@angular/core';
-import type { Role } from '@core/components';
-import type { UserId } from '@core/primitives';
-import { RoleAssignmentSystem, TeamRosterSystem } from '@core/systems';
+import type { Role } from '@creativo/domains/identity/components';
+import type { UserId } from '@creativo/domains/foundation/primitives';
+import {
+  RoleAssignmentSystem,
+  TeamRosterSystem,
+} from '@creativo/domains/team/systems';
 import {
   AccountStateService,
   StaffAccessService,

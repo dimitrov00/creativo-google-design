@@ -11,8 +11,8 @@ import {
   type StaffLevel,
   StaffPermissions,
   type TeamMember,
-} from '@core/components';
-import { TeamRosterSystem } from '@core/systems';
+} from '@creativo/domains/team/components';
+import { TeamRosterSystem } from '@creativo/domains/team/systems';
 import { UiButton } from '@creativo/ui/button';
 import { UiLabel } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';

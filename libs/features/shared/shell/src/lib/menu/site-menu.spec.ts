@@ -8,13 +8,13 @@ import {
 } from '@jsverse/transloco';
 import { Observable, of } from 'rxjs';
 import { CATALOG_PORTS } from '@creativo/infrastructure/port-tokens';
-import type { CatalogReadPorts } from '@core/ports';
+import type { CatalogReadPorts } from '@creativo/domains/catalog/ports';
 import {
   barberFixture,
   locationFixture,
-  memoryCatalogReadPorts,
   serviceFixture,
-} from '@core/testing';
+} from '@creativo/domains/booking/testing';
+import { memoryCatalogReadPorts } from '@creativo/domains/catalog/testing';
 import { SiteMenuComponent } from './site-menu';
 import { provideShellUiWords } from '../ui-words/ui-words.provider';
 

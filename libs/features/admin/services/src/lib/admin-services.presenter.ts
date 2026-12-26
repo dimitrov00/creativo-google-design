@@ -2,9 +2,12 @@ import type {
   Service,
   ServiceCategory,
   ServiceDraftRecord,
-} from '@core/entities';
-import type { Locale } from '@core/primitives';
-import { CatalogPricingSystem, type CategoryGroup } from '@core/systems';
+} from '@creativo/domains/catalog/entities';
+import type { Locale } from '@creativo/domains/foundation/primitives';
+import {
+  CatalogPricingSystem,
+  type CategoryGroup,
+} from '@creativo/domains/catalog/systems';
 import { formatServiceMeta } from '@creativo/features/shared/catalog';
 import { formatCents, formatMinutesRange } from '@creativo/ui/wall-clock';
 import type { CategorySectionVm, ServiceRowVm } from './admin-services.vm';

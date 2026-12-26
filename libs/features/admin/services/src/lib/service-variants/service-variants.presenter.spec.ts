@@ -1,6 +1,13 @@
-import { type ServiceVariant, VariantIcon } from '@core/components';
-import { Locale, ServiceVariantId } from '@core/primitives';
-import { deepFreeze, termsFixture, textFixture } from '@core/testing';
+import {
+  type ServiceVariant,
+  VariantIcon,
+} from '@creativo/domains/catalog/components';
+import {
+  Locale,
+  ServiceVariantId,
+} from '@creativo/domains/foundation/primitives';
+import { deepFreeze, textFixture } from '@creativo/domains/contracts/testing';
+import { termsFixture } from '@creativo/domains/booking/testing';
 import { variantRowsVm } from './service-variants.presenter';
 
 /** Two hair lengths, each at its own terms; the long one wears an icon. */

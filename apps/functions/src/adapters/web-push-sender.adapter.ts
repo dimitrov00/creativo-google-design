@@ -1,8 +1,12 @@
-import { LogEvent } from '@core/primitives';
-import { PushOutcome } from '@core/components';
-import type { InboxNotification, PushDevice } from '@core/entities';
-import type { Log, PushSenderPorts } from '@core/ports';
-import { NoticeDeliverySystem } from '@core/systems';
+import { LogEvent } from '@creativo/domains/contracts/primitives';
+import { PushOutcome } from '@creativo/domains/notifications/components';
+import type {
+  InboxNotification,
+  PushDevice,
+} from '@creativo/domains/notifications/entities';
+import type { Log } from '@creativo/domains/contracts/ports';
+import type { PushSenderPorts } from '@creativo/domains/notifications/ports';
+import { NoticeDeliverySystem } from '@creativo/domains/notifications/systems';
 import { noticeMessageOf } from './notice-message.words';
 import {
   base64UrlDecode,

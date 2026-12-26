@@ -4,7 +4,7 @@ import {
   inject,
   input,
 } from '@angular/core';
-import { JournalFeed } from '@core/components';
+import { JournalFeed } from '@creativo/domains/loyalty/components';
 import { UiButton } from '@creativo/ui/button';
 import { UiChip, UiSkeleton } from '@creativo/ui/controls';
 import {

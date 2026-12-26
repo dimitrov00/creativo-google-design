@@ -5,16 +5,18 @@ import type {
 } from '@firebase/rules-unit-testing';
 import { doc, setDoc } from 'firebase/firestore';
 import { loyaltyCatalogMemo } from '@creativo/infrastructure/port-tokens';
-import { Result } from '@core/primitives';
-import { EngagementErrorCode } from '@core/errors';
-import { LoyaltyCatalogSystem } from '@core/systems';
+import { Result } from '@creativo/domains/foundation/primitives';
+import { EngagementErrorCode } from '@creativo/domains/loyalty/errors';
+import { LoyaltyCatalogSystem } from '@creativo/domains/loyalty/systems';
 import {
   FIXTURE_TODAY,
-  loyaltyCatalogFixture,
-  loyaltyCatalogJson,
   unwrapErr,
   unwrapOk,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
+import {
+  loyaltyCatalogFixture,
+  loyaltyCatalogJson,
+} from '@creativo/domains/loyalty/testing';
 import {
   createEmulatorTestEnv,
   modularFirestore,

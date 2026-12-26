@@ -1,18 +1,20 @@
 import {
   type EarnedDay,
   FamilyScopeFilter,
-  LocalizedText,
+} from '@creativo/domains/customers/components';
+import { LocalizedText } from '@creativo/domains/catalog/components';
+import {
   SeasonPhase,
   SeasonTrackState,
-} from '@core/components';
-import type { BadgeSeries, Season } from '@core/entities';
+} from '@creativo/domains/loyalty/components';
+import type { BadgeSeries, Season } from '@creativo/domains/loyalty/entities';
 import {
   BadgeSystem,
   LoyaltyCatalogSystem,
   SeasonSystem,
   type SeasonTrackOutlook,
-  StandingSystem,
-} from '@core/systems';
+} from '@creativo/domains/loyalty/systems';
+import { StandingSystem } from '@creativo/domains/customers/systems';
 import type { UiMark } from '@creativo/ui/patterns';
 import {
   formatCount,

@@ -64,7 +64,7 @@ async function lint(code, restrictions, globals = null) {
     ],
   });
   const [result] = await eslint.lintText(code, {
-    filePath: 'libs/ecs-core/src/x.ts',
+    filePath: 'libs/domains/src/x.ts',
   });
   const fatal = result.messages.filter((message) => message.fatal);
   if (fatal.length > 0) throw new Error(fatal[0].message);
@@ -107,14 +107,15 @@ const CASES = {
     `import { firestoreLoad } from './firestore.adapter';`,
     `import { bookAppointment } from './book-appointment.pipeline';`,
   ],
-  [String.raw`ImportDeclaration[source.value=/(^|\/)(ports|pipelines)(\/(?!.*\.(port|adapter|pipeline)$).+)?$/]`]:
+  [String.raw`ImportDeclaration[source.value=/(^|\/)(ports|pipelines|zone)(\/(?!.*\.(port|adapter|pipeline)$).+)?$/]`]:
     [
       `import { Callables } from '../ports/callables';`,
       `import { Collections } from '../ports/collections';`,
       `import { Collections } from '../ports/collections.extra';`,
-      `import type { LoadAppointment } from '@core/ports';`,
-      `import { bookAppointment } from '@core/pipelines';`,
-      `import { x } from '@core/ports/scheduling/x';`,
+      `import type { LoadAppointment } from '@creativo/domains/booking/ports';`,
+      `import { bookAppointment } from '@creativo/domains/booking/pipelines';`,
+      `import { readShopZone } from '@creativo/domains/scheduling/zone';`,
+      `import { x } from '@creativo/domains/booking/ports/scheduling/x';`,
     ],
   'MemberExpression[object.name="Intl"]': [
     `const f = Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Sofia' });`,
@@ -446,11 +447,11 @@ describe('systems (ECS_SYSTEM_RESTRICTIONS)', () => {
     ).toEqual([]);
   });
 
-  it('reaches the collection registry through `@core/entities` — never through the ports tier (Law 8.2)', async () => {
+  it('reaches the collection registry through `@creativo/domains/booking/entities` — never through the ports tier (Law 8.2)', async () => {
     expect(
       await lint(
         `
-        import { Collections, Subcollections } from '@core/entities';
+        import { Collections, Subcollections } from '@creativo/domains/booking/entities';
         export const S = { names: () => [Collections, Subcollections] } as const;
       `,
         system,
@@ -1001,7 +1002,7 @@ describe('ecsRootEveryFileBlocks (the workspace root)', () => {
   });
 });
 
-describe('ecsProjectBlocks (libs/ecs-core, apps/functions)', () => {
+describe('ecsProjectBlocks (libs/domains, apps/functions)', () => {
   it('puts the token guard and L7 on every file, specs keep their cast allowance, then all eight suffixes', () => {
     const [ts, spec, ...suffixes] = ecsProjectBlocks();
     expect(ts.files).toEqual(['**/*.ts']);
@@ -1023,7 +1024,7 @@ describe('ecsProjectBlocks (libs/ecs-core, apps/functions)', () => {
     );
   });
 
-  it('everyFile reaches every block — libs/ecs-core puts L4 on specs and test support too', () => {
+  it('everyFile reaches every block — libs/domains puts L4 on specs and test support too', () => {
     const blocks = ecsProjectBlocks({ everyFile: ECS_DATE_RESTRICTIONS });
     for (const block of blocks) {
       expect(block.rules['no-restricted-syntax']).toEqual(

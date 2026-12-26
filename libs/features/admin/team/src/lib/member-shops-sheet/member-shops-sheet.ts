@@ -11,9 +11,13 @@ import {
   untracked,
 } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
-import type { Barber } from '@core/entities';
-import type { LocalDate, LocationId } from '@core/primitives';
-import { LocationScopeSystem, TeamSystem } from '@core/systems';
+import type { Barber } from '@creativo/domains/team/entities';
+import type {
+  LocalDate,
+  LocationId,
+} from '@creativo/domains/foundation/primitives';
+import { LocationScopeSystem } from '@creativo/domains/foundation/systems';
+import { TeamSystem } from '@creativo/domains/team/systems';
 import { CatalogContentService } from '@creativo/features/shared/catalog';
 import { UiButton } from '@creativo/ui/button';
 import { UiModalSheet, UiSwitch } from '@creativo/ui/controls';

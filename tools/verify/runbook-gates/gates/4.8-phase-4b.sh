@@ -64,8 +64,8 @@ gate '4b · retired dotted constants' -F -e "'accounts.upload_avatar" -e "'accou
   -e "'booking.transition.seat_resolved'" \
   -e 'identity.identifier.invalid' -e 'identity.birth_date.invalid' -e 'identity.otp_code.invalid' \
   -e 'booking.reschedule.carried_seat_unplaceable' -- apps libs \
-  ':!libs/ecs-core/src/errors/legacy-wire-successors.spec.ts' \
-  ':!libs/ecs-core/src/errors/pipeline.error.spec.ts'   # wire ledger labels (legacy code → successor), no i18n read
+  ':!libs/domains/src/contracts/errors/legacy-wire-successors.spec.ts' \
+  ':!libs/domains/src/contracts/errors/pipeline.error.spec.ts'   # wire ledger labels (legacy code → successor), no i18n read
 gate "4b · the generic 'unknown' constant" -E "= 'unknown';" -- libs/features libs/infrastructure
 gate "4b · 'repository_failure' as an i18n code" -F "code: 'repository_failure'" -- apps libs
 # 8. The graph: no project rooted under the legacy trees, so no functions → legacy edge.
@@ -107,7 +107,7 @@ cmp -s CLAUDE.md AGENTS.md && echo 'ok    4b · CLAUDE.md = AGENTS.md' || { echo
 review '4b · the constitution names the deleted libs only as removed' -nE 'libs/(application|domain)|Phase 4 deletes|until Phase 4' -- CLAUDE.md AGENTS.md
 # 11. firestore.rules is a test input of the projects whose specs parse it (moved from the deleted
 #     domain-accounts) — otherwise a rules-only change serves the parity specs from cache.
-for proj in ecs-core functions; do
+for proj in domains functions; do
   if pnpm nx show project "$proj" --json 2>/dev/null | node -e '
     let s = ""; process.stdin.on("data", (d) => (s += d)).on("end", () => {
       const t = JSON.parse(s).targets ?? {};

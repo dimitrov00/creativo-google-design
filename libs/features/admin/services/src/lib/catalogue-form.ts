@@ -1,4 +1,4 @@
-import type { Locale } from '@core/primitives';
+import type { Locale } from '@creativo/domains/foundation/primitives';
 
 /**
  * Each language under its OWN name — what the sheets' language switch

@@ -24,4 +24,4 @@ The workspace uses one prefix for TypeScript aliases, `@creativo/`. The next seg
 
 ## Transition
 
-This is the target of the [restructure](restructure-checkpoints.md). The active paths and checks change together in each phase. Until P04, use the existing `@core/*` tiers. Until P07, use the existing UI paths and `@showcase/*` aliases. The effective rules are in `AGENTS.md` and its mirror. Remove the former entry when its consumers move.
+This is the target of the [restructure](restructure-checkpoints.md). The active paths and checks change together in each phase. Until P07, use the existing UI paths and `@showcase/*` aliases. The effective rules are in `AGENTS.md` and its mirror. Remove the former entry when its consumers move.

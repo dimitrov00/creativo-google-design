@@ -1,5 +1,5 @@
-import type { TeamMember } from '@core/components';
-import type { User } from '@core/entities';
+import type { TeamMember } from '@creativo/domains/team/components';
+import type { User } from '@creativo/domains/identity/entities';
 import { foundAccountRow, teamAccountRow } from './account-row.presenter';
 import type { BarberAccountWords } from './barber-account.words';
 import type { LinkVm } from './link.vm';

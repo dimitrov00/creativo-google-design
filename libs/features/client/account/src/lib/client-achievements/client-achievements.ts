@@ -14,9 +14,13 @@ import {
   LOYALTY_ACCOUNT_READ_PORTS,
   LOYALTY_CATALOG_READ_PORTS,
 } from '@creativo/infrastructure/port-tokens';
-import { FlagName, Principal } from '@core/components';
-import type { BadgeProgress, BadgeSeries } from '@core/entities';
-import type { UserId } from '@core/primitives';
+import { FlagName } from '@creativo/domains/contracts/components';
+import { Principal } from '@creativo/domains/identity/components';
+import type {
+  BadgeProgress,
+  BadgeSeries,
+} from '@creativo/domains/loyalty/entities';
+import type { UserId } from '@creativo/domains/foundation/primitives';
 import { AccountStateService } from '@creativo/features/session';
 import { LanguageService } from '@creativo/features/shared/shell';
 import { loadedLanguage } from '@creativo/infrastructure/i18n';

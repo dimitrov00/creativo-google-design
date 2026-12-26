@@ -1,4 +1,8 @@
-import { type EndMinute, LocalDate, type MinuteOfDay } from '@core/primitives';
+import {
+  type EndMinute,
+  LocalDate,
+  type MinuteOfDay,
+} from '@creativo/domains/foundation/primitives';
 import { formatWallClock } from '@creativo/ui/wall-clock';
 
 /*

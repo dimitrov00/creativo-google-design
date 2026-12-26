@@ -25,8 +25,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const json = (path) => JSON.parse(readFileSync(join(ROOT, path), 'utf8'));
 
 const FOLDERS = outputFoldersOf([
-  'libs/ecs-core/tsconfig.lib.json',
-  'libs/ecs-core/tsconfig.spec.json',
+  'libs/domains/tsconfig.lib.json',
+  'libs/domains/tsconfig.spec.json',
   'libs/features/admin/team/tsconfig.lib.json',
   'apps/web/tsconfig.app.json',
 ]);
@@ -41,8 +41,8 @@ describe('the files a typecheck reads', () => {
   it('names each config’s output folder as out-dirs.mjs lays it out', () => {
     assert.deepEqual(FOLDERS, [
       'dist/out-tsc/apps/web/app',
-      'dist/out-tsc/libs/ecs-core/lib',
-      'dist/out-tsc/libs/ecs-core/spec',
+      'dist/out-tsc/libs/domains/lib',
+      'dist/out-tsc/libs/domains/spec',
       'dist/out-tsc/libs/features/admin/team/lib',
     ]);
   });
@@ -50,14 +50,14 @@ describe('the files a typecheck reads', () => {
   it('reads a declaration’s source off its path below the output folder', () => {
     assert.deepEqual(
       sourcesOf(
-        'dist/out-tsc/libs/ecs-core/lib/libs/ecs-core/src/primitives/brand.d.ts',
+        'dist/out-tsc/libs/domains/lib/libs/domains/src/foundation/primitives/brand.d.ts',
         FOLDERS,
       ),
       [
-        'libs/ecs-core/src/primitives/brand.ts',
-        'libs/ecs-core/src/primitives/brand.tsx',
-        'libs/ecs-core/src/primitives/brand.js',
-        'libs/ecs-core/src/primitives/brand.jsx',
+        'libs/domains/src/foundation/primitives/brand.ts',
+        'libs/domains/src/foundation/primitives/brand.tsx',
+        'libs/domains/src/foundation/primitives/brand.js',
+        'libs/domains/src/foundation/primitives/brand.jsx',
       ],
     );
     assert.deepEqual(
@@ -74,10 +74,10 @@ describe('the files a typecheck reads', () => {
       ['config/flags.json'],
     );
     assert.equal(sourcesOf('dist/apps/web/main.js', FOLDERS), null);
-    assert.equal(sourcesOf('libs/ecs-core/src/index.ts', FOLDERS), null);
+    assert.equal(sourcesOf('libs/domains/src/index.ts', FOLDERS), null);
     // A folder is matched whole: `lib` is not `lib-extra`.
     assert.equal(
-      sourcesOf('dist/out-tsc/libs/ecs-core/lib-extra/x.d.ts', FOLDERS),
+      sourcesOf('dist/out-tsc/libs/domains/lib-extra/x.d.ts', FOLDERS),
       null,
     );
   });
@@ -87,7 +87,7 @@ describe('the files a typecheck reads', () => {
       read: [
         'libs/features/admin/team/src/index.ts',
         'libs/features/admin/team/src/test-setup.ts',
-        'dist/out-tsc/libs/ecs-core/lib/libs/ecs-core/src/primitives/brand.d.ts',
+        'dist/out-tsc/libs/domains/lib/libs/domains/src/foundation/primitives/brand.d.ts',
         'node_modules/.pnpm/typescript@6.0.3/node_modules/typescript/lib/lib.es2022.d.ts',
         'libs/ui/controls/node_modules/some-package/index.d.ts',
         'config/feature-flags.json',
@@ -95,7 +95,7 @@ describe('the files a typecheck reads', () => {
       inputs: hashedOn(
         'libs/features/admin/team/src/index.ts',
         'libs/features/admin/team/src/test-setup.ts',
-        'libs/ecs-core/src/primitives/brand.ts',
+        'libs/domains/src/foundation/primitives/brand.ts',
         'config/feature-flags.json',
       ),
       folders: FOLDERS,
@@ -125,16 +125,16 @@ describe('the files a typecheck reads', () => {
   it('names a declaration built from a file that is no input, and a build output', () => {
     const problems = unhashedReads({
       read: [
-        'dist/out-tsc/libs/ecs-core/spec/libs/ecs-core/src/testing/fakes.d.ts',
+        'dist/out-tsc/libs/domains/spec/libs/domains/src/contracts/testing/fakes.d.ts',
         'dist/apps/functions/main.js',
         'dist/out-tsc/libs/unknown/lib/x.d.ts',
       ],
-      inputs: hashedOn('libs/ecs-core/src/primitives/brand.ts'),
+      inputs: hashedOn('libs/domains/src/foundation/primitives/brand.ts'),
       folders: FOLDERS,
     });
     assert.deepEqual(reasons(problems), [
       'dist/apps/functions/main.js is not an input of the task',
-      'dist/out-tsc/libs/ecs-core/spec/libs/ecs-core/src/testing/fakes.d.ts is built from libs/ecs-core/src/testing/fakes.ts, which is not an input of the task',
+      'dist/out-tsc/libs/domains/spec/libs/domains/src/contracts/testing/fakes.d.ts is built from libs/domains/src/contracts/testing/fakes.ts, which is not an input of the task',
       'dist/out-tsc/libs/unknown/lib/x.d.ts is not an input of the task',
     ]);
   });

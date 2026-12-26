@@ -1,11 +1,15 @@
-import { Result, StoredFields, WaitlistRequestId } from '@core/primitives';
-import { WaitlistError } from '@core/errors';
-import type { WaitlistCall } from '@core/components';
-import { WaitlistSystem } from '@core/systems';
+import {
+  Result,
+  StoredFields,
+  WaitlistRequestId,
+} from '@creativo/domains/foundation/primitives';
+import { WaitlistError } from '@creativo/domains/waitlist/errors';
+import type { WaitlistCall } from '@creativo/domains/waitlist/components';
+import { WaitlistSystem } from '@creativo/domains/waitlist/systems';
 import type {
   CancelWaitlistCommand,
   RequestWaitlistCommand,
-} from '@core/pipelines';
+} from '@creativo/domains/waitlist/pipelines';
 import type { EdgeError } from '../edge';
 import { callerUserId } from '../lib/booking/caller-roles';
 import {
@@ -22,7 +26,7 @@ import { fieldId } from './decode';
  * `callableClient`: the request is the call component `WaitlistCall` read
  * into its raw twin (`WaitlistCall.Input`); each pipeline answers the call
  * component's answer itself (`WaitlistCall.Requested`, the request and its
- * cancellation alike, wired as it is), and a refusal leaves as its ecs-core struct (`refusalOf`: a
+ * cancellation alike, wired as it is), and a refusal leaves as its domains struct (`refusalOf`: a
  * store failure thrown).
  *
  * - `requestWaitlist` `{ priorWithdrawals, locationId, days: [{ localDate, windows:

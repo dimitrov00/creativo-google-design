@@ -1,7 +1,8 @@
-import { LocalDate } from '@core/primitives';
-import { DayWindows } from '@core/components';
-import type { WaitlistRequest } from '@core/entities';
-import { BookingCartSystem, WaitlistSystem } from '@core/systems';
+import { LocalDate } from '@creativo/domains/foundation/primitives';
+import { DayWindows } from '@creativo/domains/scheduling/components';
+import type { WaitlistRequest } from '@creativo/domains/waitlist/entities';
+import { BookingCartSystem } from '@creativo/domains/booking/systems';
+import { WaitlistSystem } from '@creativo/domains/waitlist/systems';
 import {
   type VisitLookup,
   type WaitlistRowOptions,

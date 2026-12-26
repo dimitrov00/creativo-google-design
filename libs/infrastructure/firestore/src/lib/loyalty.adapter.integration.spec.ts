@@ -17,16 +17,16 @@ import {
   RewardRef,
   StreakOp,
   TierOp,
-} from '@core/components';
-import type { JournalPage } from '@core/ports';
-import { CustomerId } from '@core/primitives';
-import { RepositoryErrorCode } from '@core/errors';
+} from '@creativo/domains/loyalty/components';
+import type { JournalPage } from '@creativo/domains/loyalty/ports';
+import { CustomerId } from '@creativo/domains/foundation/primitives';
+import { RepositoryErrorCode } from '@creativo/domains/contracts/errors';
 import {
   type LoyaltyClientJson,
   loyaltyAccountFixtures,
   loyaltyAccountJson,
-  unwrapOk,
-} from '@core/testing';
+} from '@creativo/domains/loyalty/testing';
+import { unwrapOk } from '@creativo/domains/contracts/testing';
 import {
   createEmulatorTestEnv,
   modularFirestore,

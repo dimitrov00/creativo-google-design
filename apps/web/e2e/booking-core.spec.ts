@@ -1,13 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
-import { Role } from '@core/components';
+import { Role } from '@creativo/domains/identity/components';
 import { expectNoAxeViolations } from '@creativo/shared/axe-scan';
 import {
   BarberId,
   LocalDate,
   UtcEpochMs,
-  WaitlistStatus,
   Weekday,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
+import { WaitlistStatus } from '@creativo/domains/waitlist/primitives';
 import { DEV_CHAIR } from './support/appointment-seed-document';
 import { attemptKey } from './support/attempt-key';
 import { bookableDays, bookingLane } from './support/booking-days';

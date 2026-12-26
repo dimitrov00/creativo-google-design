@@ -16,10 +16,15 @@ import {
   translateCodedError,
   loadedLanguage,
 } from '@creativo/infrastructure/i18n';
-import { BookingContact, type CountryIso2, type E164 } from '@core/components';
-import { Profile } from '@core/entities';
-import type { OwnProfileWriteFailure, SchedulingError } from '@core/errors';
-import { ProfileEditSystem } from '@core/systems';
+import { BookingContact } from '@creativo/domains/booking/components';
+import type {
+  CountryIso2,
+  E164,
+} from '@creativo/domains/foundation/components';
+import { Profile } from '@creativo/domains/identity/entities';
+import type { OwnProfileWriteFailure } from '@creativo/domains/identity/errors';
+import type { SchedulingError } from '@creativo/domains/scheduling/errors';
+import { ProfileEditSystem } from '@creativo/domains/identity/systems';
 import { UiButton } from '@creativo/ui/button';
 import {
   UiModalSheet,

@@ -8,10 +8,10 @@ import {
   signal,
 } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
-import type { Role } from '@core/components';
-import type { Barber } from '@core/entities';
-import type { UserId } from '@core/primitives';
-import { RoleAssignmentSystem } from '@core/systems';
+import type { Role } from '@creativo/domains/identity/components';
+import type { Barber } from '@creativo/domains/team/entities';
+import type { UserId } from '@creativo/domains/foundation/primitives';
+import { RoleAssignmentSystem } from '@creativo/domains/team/systems';
 import {
   AccountStateService,
   StaffAccessService,

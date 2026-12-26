@@ -1,17 +1,17 @@
 import { onCall } from 'firebase-functions/v2/https';
 import { onDocumentWrittenWithAuthContext } from 'firebase-functions/v2/firestore';
-import { Result } from '@core/primitives';
-import { IdentityErrorCode } from '@core/errors';
-import { GovernedCollection } from '@core/components';
-import { Callables } from '@core/ports';
-import { GovernedChangeSystem } from '@core/systems';
+import { Result } from '@creativo/domains/foundation/primitives';
+import { IdentityErrorCode } from '@creativo/domains/identity/errors';
+import { GovernedCollection } from '@creativo/domains/governance/components';
+import { Callables } from '@creativo/domains/contracts/ports';
+import { GovernedChangeSystem } from '@creativo/domains/governance/audit';
+import { auditDocumentChange } from '@creativo/domains/governance/pipelines';
 import {
-  auditDocumentChange,
   completeRegistration as completeRegistrationPipeline,
   requestOtp,
   updateProfile as updateProfilePipeline,
   verifyOtp,
-} from '@core/pipelines';
+} from '@creativo/domains/identity/pipelines';
 import { retryingTrigger, throttledCallable } from '../edge';
 import {
   LOG_DIGEST_SECRETS,

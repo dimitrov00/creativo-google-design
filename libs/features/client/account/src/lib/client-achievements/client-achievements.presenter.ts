@@ -1,13 +1,16 @@
 import {
   BadgeEmblem,
-  LocalizedText,
   MedalMeter,
   MedalRingState,
   MedalState,
-} from '@core/components';
-import type { BadgeProgress, BadgeSeries } from '@core/entities';
-import type { Locale } from '@core/primitives';
-import { BadgeSystem } from '@core/systems';
+} from '@creativo/domains/loyalty/components';
+import { LocalizedText } from '@creativo/domains/catalog/components';
+import type {
+  BadgeProgress,
+  BadgeSeries,
+} from '@creativo/domains/loyalty/entities';
+import type { Locale } from '@creativo/domains/foundation/primitives';
+import { BadgeSystem } from '@creativo/domains/loyalty/systems';
 import type { UiIconName } from '@creativo/ui/icons';
 import type { UiMedalState } from '@creativo/ui/patterns';
 import type {

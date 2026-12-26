@@ -1,4 +1,4 @@
-import type { ServiceVariantId } from '@core/primitives';
+import type { ServiceVariantId } from '@creativo/domains/foundation/primitives';
 import type { UiIconName } from '@creativo/ui/icons';
 
 /**

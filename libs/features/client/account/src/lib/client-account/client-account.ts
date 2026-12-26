@@ -25,16 +25,20 @@ import {
   ShopZoneService,
   TEAM_BARBER_PORTS,
 } from '@creativo/infrastructure/port-tokens';
-import type { Appointment, Barber, LoyaltyAccount } from '@core/entities';
+import type { Appointment } from '@creativo/domains/booking/entities';
+import type { Barber } from '@creativo/domains/team/entities';
+import type { LoyaltyAccount } from '@creativo/domains/loyalty/entities';
 import {
   FlagName,
-  LocalizedText,
   type MediaRef,
-  Principal,
-  type ShopNow,
+} from '@creativo/domains/contracts/components';
+import { LocalizedText } from '@creativo/domains/catalog/components';
+import { Principal } from '@creativo/domains/identity/components';
+import type { ShopNow } from '@creativo/domains/foundation/components';
+import {
   VisitGrain,
   VisitPerspective,
-} from '@core/components';
+} from '@creativo/domains/customers/components';
 import {
   type AppointmentId,
   type BarberId,
@@ -43,14 +47,12 @@ import {
   type ServiceId,
   type UserId,
   type UtcEpochMs,
-} from '@core/primitives';
-import {
-  CatalogListingSystem,
-  ReferralOfferSystem,
-  SameAgainSystem,
-  StoredMediaSystem,
-  VisitListSystem,
-} from '@core/systems';
+} from '@creativo/domains/foundation/primitives';
+import { CatalogListingSystem } from '@creativo/domains/catalog/systems';
+import { ReferralOfferSystem } from '@creativo/domains/loyalty/systems';
+import { SameAgainSystem } from '@creativo/domains/booking/systems';
+import { StoredMediaSystem } from '@creativo/domains/contracts/systems';
+import { VisitListSystem } from '@creativo/domains/customers/records';
 import {
   LoadSlice,
   LoadState,

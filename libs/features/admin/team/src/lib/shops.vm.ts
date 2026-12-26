@@ -1,4 +1,4 @@
-import type { LocationId } from '@core/primitives';
+import type { LocationId } from '@creativo/domains/foundation/primitives';
 
 /** One shop of «Салони»: its name, whether the record works there, whether the tick is held. */
 export type ShopRowVm = {

@@ -1,9 +1,9 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
-import { SessionAccessSystem } from '@core/systems';
+import { SessionAccessSystem } from '@creativo/domains/identity/systems';
 import { routeFor } from './access';
 import { ensureSessionReady } from './session';
-import { RouteGate } from '@core/components';
+import { RouteGate } from '@creativo/domains/identity/components';
 
 /**
  * Requires an active principal — blueprint §1.4's `/account`, `/staff`,

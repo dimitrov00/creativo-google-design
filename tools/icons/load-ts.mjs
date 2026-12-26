@@ -6,7 +6,7 @@
  * modules it is handed — `icon-vocabulary.ts` (with the `icon-manifest.ts`
  * it imports, which imports nothing) and the generated glyph table; not a
  * general loader (the manifest folder's `icon-manifest-parser.ts` imports
- * `@core/primitives` and is never loaded here).
+ * `@creativo/domains/<owner>/primitives` and is never loaded here).
  */
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

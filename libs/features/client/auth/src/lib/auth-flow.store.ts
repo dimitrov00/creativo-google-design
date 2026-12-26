@@ -12,10 +12,18 @@ import {
   OtpCode,
   ParsedIdentifier,
   type SessionKind,
-} from '@core/components';
-import { type OtpId } from '@core/primitives';
-import { IdentityError, IdentityErrorCode, PipelineError } from '@core/errors';
-import { AuthFlowSystem, OtpLimits, OtpSystem } from '@core/systems';
+} from '@creativo/domains/identity/components';
+import type { OtpId } from '@creativo/domains/foundation/primitives';
+import {
+  IdentityError,
+  IdentityErrorCode,
+} from '@creativo/domains/identity/errors';
+import { PipelineError } from '@creativo/domains/contracts/errors';
+import {
+  AuthFlowSystem,
+  OtpLimits,
+  OtpSystem,
+} from '@creativo/domains/identity/systems';
 import { OTP_CHALLENGE_PORTS } from '@creativo/infrastructure/port-tokens';
 
 /**

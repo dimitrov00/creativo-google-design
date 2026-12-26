@@ -1,16 +1,19 @@
-import type { LoyaltyAccount, StreakDefinition } from '@core/entities';
+import type {
+  LoyaltyAccount,
+  StreakDefinition,
+} from '@creativo/domains/loyalty/entities';
 import {
   type LocalDate,
   type TimeZone,
   type UtcEpochMs,
   defect,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import {
   FreezeReason,
   type StreakHeadRule,
   StreakOutlook,
   StreakState,
-} from '@core/components';
+} from '@creativo/domains/loyalty/components';
 import {
   type GrantTicketRef,
   RewardSystem,
@@ -18,7 +21,7 @@ import {
   StreakRuleSystem,
   StreakSystem,
   type ValidLoyaltyCatalog,
-} from '@core/systems';
+} from '@creativo/domains/loyalty/systems';
 import { streakPeriodReasonWords } from '@creativo/infrastructure/i18n';
 import type { ClientCardGrant } from './client-card.contracts';
 import { shopDayOf } from './client-card.format';
@@ -323,7 +326,7 @@ export function sliceMap<T, U>(
   return data === null ? undefined : LoadSlice.ready(data);
 }
 
-// ── The card's own values → ecs-core structs ──────────────────────────────
+// ── The card's own values → domains structs ──────────────────────────────
 
 /**
  * A held grant as `RewardSystem.groupGrants` reads it: the coupon it was

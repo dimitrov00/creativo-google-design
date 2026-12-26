@@ -1,13 +1,17 @@
 import type { Firestore } from 'firebase-admin/firestore';
-import { Result } from '@core/primitives';
-import { BookingPolicy, StaffPermissions } from '@core/components';
+import { Result } from '@creativo/domains/foundation/primitives';
+import { BookingPolicy } from '@creativo/domains/booking/components';
+import { StaffPermissions } from '@creativo/domains/team/components';
 import {
   BOOKING_POLICY_DOC,
-  type BookingPolicySettings,
   Collections,
   STAFF_PERMISSIONS_DOC,
-} from '@core/entities';
-import type { PolicyReadPorts, StaffPermissionsReadPorts } from '@core/ports';
+} from '@creativo/domains/contracts/entities';
+import type { BookingPolicySettings } from '@creativo/domains/booking/entities';
+import type {
+  PolicyReadPorts,
+  StaffPermissionsReadPorts,
+} from '@creativo/domains/scheduling/ports';
 import { readFailed } from './store-answer';
 
 /**

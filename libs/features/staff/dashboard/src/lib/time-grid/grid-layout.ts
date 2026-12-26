@@ -7,13 +7,14 @@ import {
   trackStart,
   closedMinuteRuns,
 } from './minute-run';
-import { EditCommand, GridEvent as GridEventTag } from '@core/components';
+import { EditCommand } from '@creativo/domains/booking/components';
+import { GridEvent as GridEventTag } from '@creativo/domains/scheduling/components';
+import { BookingStatus } from '@creativo/domains/booking/primitives';
 import {
-  BookingStatus,
   MinuteCount,
   type Tag,
   TrackMinute,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import { bookingStatusWords } from '@creativo/infrastructure/i18n';
 import {
   type EventRuns,
@@ -21,7 +22,7 @@ import {
   type LaneSlot,
   type MinuteRun,
   type RunEvent,
-} from '@core/systems';
+} from '@creativo/domains/scheduling/systems';
 
 /** One block drawn in a column — a visit, an absence, or a sellable hole. */
 export interface GridEvent {

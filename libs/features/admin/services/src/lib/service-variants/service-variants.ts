@@ -9,10 +9,14 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { CatalogEdit, type ServiceVariant } from '@core/components';
-import type { Service } from '@core/entities';
-import type { ServiceVariantId } from '@core/primitives';
-import { CatalogEditSystem, ProgramsSystem } from '@core/systems';
+import {
+  CatalogEdit,
+  type ServiceVariant,
+} from '@creativo/domains/catalog/components';
+import type { Service } from '@creativo/domains/catalog/entities';
+import type { ServiceVariantId } from '@creativo/domains/foundation/primitives';
+import { CatalogEditSystem } from '@creativo/domains/catalog/systems';
+import { ProgramsSystem } from '@creativo/domains/marketing/systems';
 import {
   DEFAULT_LOCALE,
   intlLocaleOf,

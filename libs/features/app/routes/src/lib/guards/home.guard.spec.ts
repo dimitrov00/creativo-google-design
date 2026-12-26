@@ -1,9 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
-import { Role, type Principal } from '@core/components';
-import { BarberId, UserId } from '@core/primitives';
-import { memoryAuthSessionPorts, principalFixture } from '@core/testing';
+import { Role, type Principal } from '@creativo/domains/identity/components';
+import { BarberId, UserId } from '@creativo/domains/foundation/primitives';
+import {
+  memoryAuthSessionPorts,
+  principalFixture,
+} from '@creativo/domains/identity/testing';
 import { StaffAccessService } from '@creativo/features/session';
 import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/port-tokens';
 import { homeGuard } from './home.guard';

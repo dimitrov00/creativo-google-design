@@ -17,17 +17,17 @@ const IMPORT_RESTRICTIONS = {
     {
       name: 'dinero.js',
       message:
-        'dinero.js is retired (D4): money is integer `…Cents: PriceCents` beside a `currency: Currency`, and arithmetic the plain Money { amountCents: PriceCents; currency: Currency } struct of libs/ecs-core/src/components/money.data.ts.',
+        'dinero.js is retired (D4): money is integer `…Cents: PriceCents` beside a `currency: Currency`, and arithmetic the plain Money { amountCents: PriceCents; currency: Currency } struct of libs/domains/src/foundation/components/money.data.ts.',
     },
     {
       name: 'luxon',
       message:
-        'luxon is retired (D5, Law 7.1): zone math is native Intl inside libs/ecs-core/src/systems/zoned-time.system.ts — instants are UtcEpochMs, converted once at ingestion with ZonedTimeSystem.toUtc/toLocal and the location timeZone.',
+        'luxon is retired (D5, Law 7.1): zone math is native Intl inside libs/domains/src/foundation/systems/zoned-time.system.ts — instants are UtcEpochMs, converted once at ingestion with ZonedTimeSystem.toUtc/toLocal and the location timeZone.',
     },
     {
       name: 'libphonenumber-js',
       message:
-        'libphonenumber-js may only be imported from libs/ecs-core/src/systems/phone.system.ts — use PhoneSystem and the PhoneNumber component instead.',
+        'libphonenumber-js may only be imported from libs/domains/src/foundation/systems/phone.system.ts — use PhoneSystem and the PhoneNumber component instead.',
     },
   ],
 };
@@ -54,7 +54,7 @@ export default [
     // "Import cages" of docs/architecture/module-boundaries.md) — override
     // the workspace-wide no-restricted-imports rule to drop the firebase
     // half, keeping the dinero/luxon/libphonenumber half (Cloud Functions go
-    // through the ecs-core Money struct, ZonedTimeSystem and PhoneSystem,
+    // through the domains Money struct, ZonedTimeSystem and PhoneSystem,
     // never the raw libs; dinero.js and luxon are retired, their bans kept
     // as guards). See the comment in the root eslint.config.mjs for why this
     // lives here instead of an `ignores` pattern on the shared rule.

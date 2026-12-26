@@ -1,5 +1,5 @@
 import type { CallableRequest } from 'firebase-functions/v2/https';
-import { EngagementErrorCode } from '@core/errors';
+import { EngagementErrorCode } from '@creativo/domains/loyalty/errors';
 import {
   decodeAddProgramImage,
   decodeSweepProgramImagesEvent,

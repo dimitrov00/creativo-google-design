@@ -1,13 +1,16 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { ServicePhotoLifecycle } from '@core/components';
-import type { ServicePhoto } from '@core/entities';
-import { ServicePhotoId, UtcEpochMs } from '@core/primitives';
+import { ServicePhotoLifecycle } from '@creativo/domains/catalog/components';
+import type { ServicePhoto } from '@creativo/domains/catalog/entities';
+import {
+  ServicePhotoId,
+  UtcEpochMs,
+} from '@creativo/domains/foundation/primitives';
 import {
   deepFreeze,
   FIXTURE_NOW_UTC_MS,
-  servicePhotoFixture,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
+import { servicePhotoFixture } from '@creativo/domains/catalog/testing';
 import { type GalleryWords, galleryTilesVm } from './service-gallery.presenter';
 
 /*

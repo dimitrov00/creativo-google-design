@@ -11,10 +11,14 @@ import {
   untracked,
 } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
-import type { BarberOffering } from '@core/components';
-import type { Barber, Service } from '@core/entities';
-import type { ServiceId, ServiceVariantId } from '@core/primitives';
-import { OfferingEditSystem } from '@core/systems';
+import type { BarberOffering } from '@creativo/domains/catalog/components';
+import type { Barber } from '@creativo/domains/team/entities';
+import type { Service } from '@creativo/domains/catalog/entities';
+import type {
+  ServiceId,
+  ServiceVariantId,
+} from '@creativo/domains/foundation/primitives';
+import { OfferingEditSystem } from '@creativo/domains/catalog/systems';
 import { CatalogContentService } from '@creativo/features/shared/catalog';
 import { UiButton } from '@creativo/ui/button';
 import {

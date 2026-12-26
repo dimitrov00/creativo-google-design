@@ -12,19 +12,25 @@ import {
   provideTransloco,
 } from '@jsverse/transloco';
 import { BehaviorSubject, type Observable } from 'rxjs';
-import { type Principal, Role, StaffPermissions } from '@core/components';
-import type { User } from '@core/entities';
-import { RepositoryError } from '@core/errors';
-import type { StaffPermissionsStreamPorts } from '@core/ports';
-import { AccessScope, BarberId, Result, UserId } from '@core/primitives';
+import { type Principal, Role } from '@creativo/domains/identity/components';
+import { StaffPermissions } from '@creativo/domains/team/components';
+import type { User } from '@creativo/domains/identity/entities';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
+import type { StaffPermissionsStreamPorts } from '@creativo/domains/scheduling/ports';
+import { AccessScope } from '@creativo/domains/team/primitives';
 import {
-  immediateTimerPorts,
+  BarberId,
+  Result,
+  UserId,
+} from '@creativo/domains/foundation/primitives';
+import { immediateTimerPorts } from '@creativo/domains/contracts/testing';
+import {
   memoryAuthSessionPorts,
   memoryProfilePorts,
-  memoryStaffPermissionsStreamPorts,
   principalFixture,
   registeredUserFixture,
-} from '@core/testing';
+} from '@creativo/domains/identity/testing';
+import { memoryStaffPermissionsStreamPorts } from '@creativo/domains/scheduling/testing';
 import { LANDING_NAVIGATION } from '@creativo/features/session';
 import {
   AUTH_SESSION_PORTS,

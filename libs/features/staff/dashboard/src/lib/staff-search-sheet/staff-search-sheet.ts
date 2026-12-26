@@ -15,13 +15,15 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoService } from '@jsverse/transloco';
 import {
   LocalizedText,
+  ServiceVariantPick,
+} from '@creativo/domains/catalog/components';
+import {
   SearchFilter,
   SearchFilterField,
   SearchQuery,
-  ServiceVariantPick,
-  type ShopNow,
-} from '@core/components';
-import type { Appointment } from '@core/entities';
+} from '@creativo/domains/booking/components';
+import type { ShopNow } from '@creativo/domains/foundation/components';
+import type { Appointment } from '@creativo/domains/booking/entities';
 import {
   type AppointmentId,
   type LocalDate,
@@ -30,13 +32,13 @@ import {
   type ServiceVariantId,
   Tag,
   type TimeZone,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import {
   SearchFilterSystem,
   SearchIndexSystem,
   type SearchLabels,
-  ZonedTimeSystem,
-} from '@core/systems';
+} from '@creativo/domains/booking/systems';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import {
   VisitList,
   VisitListStyle,

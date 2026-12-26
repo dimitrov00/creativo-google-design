@@ -19,12 +19,15 @@ import {
 import { AccountStateService } from '@creativo/features/session';
 import {
   NotificationPayload,
-  type Principal,
   PushSupport,
-  RewardRefFields,
-} from '@core/components';
-import type { InboxNotification, PushDevice } from '@core/entities';
-import type { MarkNotificationsRead } from '@core/ports';
+} from '@creativo/domains/notifications/components';
+import type { Principal } from '@creativo/domains/identity/components';
+import { RewardRefFields } from '@creativo/domains/loyalty/components';
+import type {
+  InboxNotification,
+  PushDevice,
+} from '@creativo/domains/notifications/entities';
+import type { MarkNotificationsRead } from '@creativo/domains/notifications/ports';
 import {
   AppointmentId,
   CouponGrantId,
@@ -33,19 +36,22 @@ import {
   UserId,
   type UtcEpochMs,
   WaitlistRequestId,
-} from '@core/primitives';
-import { NoticeError, RepositoryError } from '@core/errors';
+} from '@creativo/domains/foundation/primitives';
+import { NoticeError } from '@creativo/domains/notifications/errors';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
 import {
   type ScriptedPushBrowser,
-  localDate,
-  memoryClockPorts,
   memoryPushDeviceWritePorts,
-  minute,
-  principalFixture,
   pushChannelInputFixture,
   scriptedPushBrowserPorts,
+} from '@creativo/domains/notifications/testing';
+import {
+  localDate,
+  memoryClockPorts,
+  minute,
   utcMs,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
+import { principalFixture } from '@creativo/domains/identity/testing';
 import { AccountNotifications } from './account-notifications';
 
 /*

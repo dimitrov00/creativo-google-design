@@ -1,8 +1,8 @@
 rules_version = '2';
 
-// Every document below is the flat archetype of its `@core/entities` entity
+// Every document below is the flat archetype of its `@creativo/domains/<owner>/entities` entity
 // minus `id` (Law 5), its collection spelled once in `Collections`
-// (`libs/ecs-core/src/entities/collections.ts`), and every rule tests root
+// (`libs/domains/src/contracts/entities/collections.ts`), and every rule tests root
 // keys only.
 //
 // Default-deny root: every collection opts in explicitly, so a path no match
@@ -15,7 +15,7 @@ rules_version = '2';
 // `libs/infrastructure/storage`, bound in `apps/web/src/app/app.config.ts`.
 //
 // Roles come from a `roles: string[]` custom claim on the ID token
-// (`AuthClaims.active`, `@core/components`) — minted by Cloud Functions
+// (`AuthClaims.active`, `@creativo/domains/identity/components`) — minted by Cloud Functions
 // (`verifyOtpChallenge`, `completeRegistration`), never self-assigned by a
 // client write.
 //
@@ -67,7 +67,7 @@ service cloud.firestore {
     }
 
     // Everyone who isn't a plain `client` — mirrors `STAFF_ROLES` / `isStaff`
-    // in libs/ecs-core/src/components/role.data.ts (barber | receptionist |
+    // in libs/domains/src/identity/components/role.data.ts (barber | receptionist |
     // content_manager | admin | sysadmin), pinned by role.rules-parity.spec.ts.
     function isStaff() {
       return hasAnyRole(['barber', 'receptionist', 'content_manager', 'admin', 'sysadmin']);
@@ -156,14 +156,14 @@ service cloud.firestore {
 
     // ── the programs bodies (pass E, E-15 / DEP-7) ──────────────────────
     // A programs write must BE its document: the flat `Position`, `Course`
-    // or `ShopEvent` (`@core/entities`) minus `id`, every key present
+    // or `ShopEvent` (`@creativo/domains/marketing/entities`) minus `id`, every key present
     // (`null` for none, never absent), each value of its type. These mirror
     // what `ProgramsSystem` admits on the way in and are never stricter
     // than it: where the rules cannot repeat a check (a URL the parser
     // accepts, a real calendar day, an integer sort order, trimmed text)
     // they test the looser shape around it.
 
-    /** `LocalizedText` (`@core/components`): exactly `{ bg, en }`, both non-empty strings. */
+    /** `LocalizedText` (`@creativo/domains/catalog/components`): exactly `{ bg, en }`, both non-empty strings. */
     function isLocalizedText(v) {
       return v is map
         && v.keys().hasOnly(['bg', 'en'])
@@ -299,7 +299,7 @@ service cloud.firestore {
       allow list: if isOwner(uid)
         || (hasAnyRole(['receptionist', 'admin', 'sysadmin']) && searchesClients());
 
-      // The document is the flat `User` (`@core/entities`) minus `id`: every
+      // The document is the flat `User` (`@creativo/domains/identity/entities`) minus `id`: every
       // key at the root in both states — `registrationState`, the contact
       // and names, `roles`, `accountStatus` (+ `blockReason`,
       // `blockedUntilUtcMs` while BLOCKED), the search keys and
@@ -466,7 +466,7 @@ service cloud.firestore {
       //
       // Note the READ rule above is `worksTheBook()`, deliberately narrower
       // than `isStaff()`. Every appointment callable now gates on the SAME
-      // grouping (`BOOK_ROLES` in libs/ecs-core/src/components/role.data.ts,
+      // grouping (`BOOK_ROLES` in libs/domains/src/identity/components/role.data.ts,
       // pinned to `worksTheBook()` by role.rules-parity.spec.ts); before that,
       // `content_manager` could not read an appointment but could transition
       // one — the wrong way round.

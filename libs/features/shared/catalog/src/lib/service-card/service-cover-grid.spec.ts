@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ServiceId } from '@core/primitives';
+import { ServiceId } from '@creativo/domains/foundation/primitives';
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   coverRowsOf,

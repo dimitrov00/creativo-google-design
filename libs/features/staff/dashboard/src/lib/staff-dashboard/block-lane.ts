@@ -1,6 +1,10 @@
-import type { MinuteRange } from '@core/components';
-import { type BarberId, type LocalDate, MinuteOfDay } from '@core/primitives';
-import { IntervalSetSystem } from '@core/systems';
+import type { MinuteRange } from '@creativo/domains/foundation/components';
+import {
+  type BarberId,
+  type LocalDate,
+  MinuteOfDay,
+} from '@creativo/domains/foundation/primitives';
+import { IntervalSetSystem } from '@creativo/domains/foundation/systems';
 import type { BlockEditorLane } from '../block-editor/staff-block-editor';
 import type { BarberDayLane, StaffDayCell } from '../staff-day.store';
 import { occupantNeighbours, occupyingRows } from './staff-day.presenter';

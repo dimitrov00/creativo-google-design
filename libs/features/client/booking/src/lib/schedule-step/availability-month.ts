@@ -1,5 +1,9 @@
-import { type MonthKey, LocalDate, MinuteCount } from '@core/primitives';
-import { CalendarGridSystem } from '@core/systems';
+import {
+  type MonthKey,
+  LocalDate,
+  MinuteCount,
+} from '@creativo/domains/foundation/primitives';
+import { CalendarGridSystem } from '@creativo/domains/foundation/systems';
 import type { UiDateBadgeState } from '@creativo/ui/patterns';
 
 export interface AvailabilityDayCell {

@@ -6,7 +6,10 @@ import {
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { type BarberId, LocalDate } from '@core/primitives';
+import {
+  type BarberId,
+  LocalDate,
+} from '@creativo/domains/foundation/primitives';
 import { UiButton } from '@creativo/ui/button';
 
 /**

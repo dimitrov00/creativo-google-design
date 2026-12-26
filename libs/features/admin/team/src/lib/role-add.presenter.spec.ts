@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { E164, Email, Role } from '@core/components';
-import { UserId } from '@core/primitives';
-import { deepFreeze, userFixture } from '@core/testing';
+import { E164, Email } from '@creativo/domains/foundation/components';
+import { Role } from '@creativo/domains/identity/components';
+import { UserId } from '@creativo/domains/foundation/primitives';
+import { deepFreeze } from '@creativo/domains/contracts/testing';
+import { userFixture } from '@creativo/domains/identity/testing';
 import { catalogueTranslate } from './catalogue.spec-support';
 import { LinkAnswer } from './link.vm';
 import {

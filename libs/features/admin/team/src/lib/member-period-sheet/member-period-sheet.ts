@@ -12,9 +12,9 @@ import {
   untracked,
 } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
-import type { Barber } from '@core/entities';
-import { LocalDate } from '@core/primitives';
-import { EmploymentSystem, TeamSystem } from '@core/systems';
+import type { Barber } from '@creativo/domains/team/entities';
+import { LocalDate } from '@creativo/domains/foundation/primitives';
+import { EmploymentSystem, TeamSystem } from '@creativo/domains/team/systems';
 import { UiButton } from '@creativo/ui/button';
 import { UiDateRow, UiModalSheet } from '@creativo/ui/controls';
 import {

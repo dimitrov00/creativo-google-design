@@ -1,6 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ClientStatsRecord, Customer } from '@core/entities';
+import type {
+  ClientStatsRecord,
+  Customer,
+} from '@creativo/domains/customers/entities';
 import { LoadSlice, LoadState, PagingState } from '@creativo/shared/view-state';
 import {
   clientFixture,

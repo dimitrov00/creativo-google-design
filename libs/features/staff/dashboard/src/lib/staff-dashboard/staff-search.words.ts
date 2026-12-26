@@ -1,4 +1,4 @@
-import { BookingStatus } from '@core/primitives';
+import { BookingStatus } from '@creativo/domains/booking/primitives';
 import type { StaffTranslate } from './staff-day.vm';
 
 /*

@@ -5,18 +5,21 @@ import {
   type Firestore,
   getFirestore,
 } from 'firebase-admin/firestore';
+import { Actor, SystemSource } from '@creativo/domains/identity/components';
 import {
-  Actor,
   AuditAction,
   AuditTargetRef,
   GovernedCollection,
-  SystemSource,
-} from '@core/components';
-import { CustomerId, UserId } from '@core/primitives';
-import { Collections } from '@core/entities';
-import { auditDocumentChange } from '@core/pipelines';
-import { GovernedChangeSystem } from '@core/systems';
-import { pinnedNowUtcMs, recordingTelemetry, utcMs } from '@core/testing';
+} from '@creativo/domains/governance/components';
+import { CustomerId, UserId } from '@creativo/domains/foundation/primitives';
+import { Collections } from '@creativo/domains/contracts/entities';
+import { auditDocumentChange } from '@creativo/domains/governance/pipelines';
+import { GovernedChangeSystem } from '@creativo/domains/governance/audit';
+import {
+  pinnedNowUtcMs,
+  recordingTelemetry,
+  utcMs,
+} from '@creativo/domains/contracts/testing';
 import { sha256Hex } from '../adapters/crypto.adapter';
 import { firestoreAuditPorts } from '../adapters/firestore-audit.adapter';
 import {

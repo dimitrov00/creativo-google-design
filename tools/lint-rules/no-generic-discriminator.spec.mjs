@@ -75,7 +75,7 @@ tester.run('creativo/no-generic-discriminator', noGenericDiscriminator, {
       filename: `${repo}/libs/ui/legacy/src/lib/entry.ts`,
       options: [{ include, allowIn: ['/libs/ui/legacy/'] }],
     },
-    // Outside `include`: ecs-core has its own guards, tooling is out.
+    // Outside `include`: domains has its own guards, tooling is out.
     {
       code: 'type T = { kind: string };',
       filename: `${repo}/tools/verify/x.ts`,

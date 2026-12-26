@@ -43,9 +43,12 @@ import {
 } from '../time-grid/grid-gesture';
 import { closedMinuteRuns, toMinuteRun } from '../time-grid/minute-run';
 import { gridEventWords } from '../tag-words';
-import { EditCommand, ResizeEdge } from '@core/components';
-import { type MinuteOfDay, TrackMinute } from '@core/primitives';
-import { GridLayoutSystem } from '@core/systems';
+import { EditCommand, ResizeEdge } from '@creativo/domains/booking/components';
+import {
+  type MinuteOfDay,
+  TrackMinute,
+} from '@creativo/domains/foundation/primitives';
+import { GridLayoutSystem } from '@creativo/domains/scheduling/systems';
 import type {
   GridColumn,
   GridCommit,

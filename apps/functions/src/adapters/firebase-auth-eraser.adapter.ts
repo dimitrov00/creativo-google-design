@@ -1,7 +1,10 @@
 import type { Auth } from 'firebase-admin/auth';
-import { Result, StoredFields } from '@core/primitives';
-import { Roles } from '@core/components';
-import type { AuthEraserPorts, AuthRolesPorts } from '@core/ports';
+import { Result, StoredFields } from '@creativo/domains/foundation/primitives';
+import { Roles } from '@creativo/domains/identity/components';
+import type {
+  AuthEraserPorts,
+  AuthRolesPorts,
+} from '@creativo/domains/governance/ports';
 import { authCodeOf, authFailure } from './auth-claims.adapter';
 
 /**

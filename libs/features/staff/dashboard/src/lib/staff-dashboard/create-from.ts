@@ -1,4 +1,4 @@
-import { GridEvent as GridEventTag } from '@core/components';
+import { GridEvent as GridEventTag } from '@creativo/domains/scheduling/components';
 import {
   BarberId,
   Currency,
@@ -7,7 +7,7 @@ import {
   LocalDate,
   MinuteOfDay,
   type TrackMinute,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import { ClockClosing, formatClock } from '@creativo/ui/wall-clock';
 import type { GridColumn, GridPendingSlot } from '../time-grid/staff-time-grid';
 import type { VisitEditorVm } from '../visit-editor/staff-visit-editor';

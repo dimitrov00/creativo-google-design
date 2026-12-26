@@ -92,35 +92,40 @@ import {
   UiTextDirective,
   UiWeightDirective,
 } from '@creativo/ui/modifiers';
-import type { Appointment } from '@core/entities';
+import type { Appointment } from '@creativo/domains/booking/entities';
 import {
   AppointmentId,
   type BarberId,
-  BookingStatus,
   LocalDate,
   type WaitlistRequestId,
-} from '@core/primitives';
-import { BookingErrorCode, CancellationRefusalCode } from '@core/errors';
+} from '@creativo/domains/foundation/primitives';
+import { BookingStatus } from '@creativo/domains/booking/primitives';
+import {
+  BookingErrorCode,
+  CancellationRefusalCode,
+} from '@creativo/domains/booking/errors';
 import {
   BookingPolicy,
   ClientMove,
-  Principal,
-  ShopReach,
-  TimeCoordinate,
+} from '@creativo/domains/booking/components';
+import { Principal } from '@creativo/domains/identity/components';
+import { ShopReach } from '@creativo/domains/scheduling/components';
+import { TimeCoordinate } from '@creativo/domains/foundation/components';
+import {
   VisitFilter,
   VisitGrain,
   VisitPerspective,
-} from '@core/components';
+} from '@creativo/domains/customers/components';
 import {
   BillingSystem,
-  WaitlistOfferSystem,
-  CalendarGridSystem,
   CancellationPolicySystem,
   type ClientMoveAnswer,
   MoveSystem,
-  ShopReachSystem,
-  VisitListSystem,
-} from '@core/systems';
+} from '@creativo/domains/booking/systems';
+import { WaitlistOfferSystem } from '@creativo/domains/waitlist/systems';
+import { CalendarGridSystem } from '@creativo/domains/foundation/systems';
+import { ShopReachSystem } from '@creativo/domains/scheduling/systems';
+import { VisitListSystem } from '@creativo/domains/customers/records';
 import { LoadState } from '@creativo/shared/view-state';
 import {
   bookingStatusWords,

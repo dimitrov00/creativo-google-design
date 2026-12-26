@@ -22,8 +22,12 @@ import {
   GrantLifecycle,
   VoucherCode,
   VoucherLifecycle,
-} from '@core/components';
-import type { Coupon, CouponGrant, GiftVoucher } from '@core/entities';
+} from '@creativo/domains/loyalty/components';
+import type {
+  Coupon,
+  CouponGrant,
+  GiftVoucher,
+} from '@creativo/domains/loyalty/entities';
 import {
   CouponId,
   Currency,
@@ -31,8 +35,8 @@ import {
   LocalDate,
   UserId,
   UtcEpochMs,
-} from '@core/primitives';
-import { ZonedTimeSystem } from '@core/systems';
+} from '@creativo/domains/foundation/primitives';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import {
   at,
   type Body,
@@ -249,7 +253,7 @@ const NEVER_EXPIRES = { expiresAtUtcMs: null, expiresLocalDate: null } as const;
 
 /**
  * The client card's vouchers — the facts of the shared fixture
- * (`libs/ecs-core/src/testing/fixtures/loyalty/vouchers.json`, dated for
+ * (`libs/domains/src/loyalty/testing/fixtures/loyalty/vouchers.json`, dated for
  * the fixtures' day 2026-09-28) authored as flat bodies, every instant moved
  * by `shiftDays` to the shop's today keeping its reading of the shop's
  * clock: Георги HOLDS `GIFT50`, 25,00 € left of 50,00 €, beside one he spent

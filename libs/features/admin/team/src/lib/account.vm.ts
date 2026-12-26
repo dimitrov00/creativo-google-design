@@ -1,5 +1,5 @@
-import type { Role } from '@core/components';
-import type { UserId } from '@core/primitives';
+import type { Role } from '@creativo/domains/identity/components';
+import type { UserId } from '@creativo/domains/foundation/primitives';
 import type { LinkQuestionVm } from './link.vm';
 import type { LevelLinkVm } from './member.vm';
 

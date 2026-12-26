@@ -1,4 +1,4 @@
-import type { BarberId } from '@core/primitives';
+import type { BarberId } from '@creativo/domains/foundation/primitives';
 
 /** One last day to decide on, as «Анализи» says it: one line and «Удължи». */
 export type AnalyticsReminderVm = {

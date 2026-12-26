@@ -2,30 +2,35 @@ import { type Signal, signal } from '@angular/core';
 import {
   DayExceptionsEdit,
   type DayExceptionsRequest,
-  type MinuteRange,
   type RosterCall,
-} from '@core/components';
+} from '@creativo/domains/scheduling/components';
+import type { MinuteRange } from '@creativo/domains/foundation/components';
 import {
   PipelineError,
   PipelineErrorCode,
+} from '@creativo/domains/contracts/errors';
+import {
   SchedulingError,
   type StaffBlockFailure,
-} from '@core/errors';
-import {
-  Callables,
-  type GatewayPorts,
-  type IdPorts,
-  type ObserveSchedule,
-  type SchedulingReadPorts,
-} from '@core/ports';
+} from '@creativo/domains/scheduling/errors';
+import { Callables, type IdPorts } from '@creativo/domains/contracts/ports';
+import type {
+  GatewayPorts,
+  ObserveSchedule,
+  SchedulingReadPorts,
+} from '@creativo/domains/scheduling/ports';
 import {
   type BarberId,
   ClientOperationId,
   type LocalDate,
   type LocationId,
   type Result,
-} from '@core/primitives';
-import type { BlockLift, BlockSavePlan, BlockWrite } from '@core/systems';
+} from '@creativo/domains/foundation/primitives';
+import type {
+  BlockLift,
+  BlockSavePlan,
+  BlockWrite,
+} from '@creativo/domains/scheduling/systems';
 
 export interface StaffDayRosterDeps {
   readonly scheduling: SchedulingReadPorts;

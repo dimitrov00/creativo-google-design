@@ -1,14 +1,18 @@
-import type { DurationMinutes } from '@core/primitives';
+import type { DurationMinutes } from '@creativo/domains/foundation/primitives';
 import {
   type BarberOffering,
   CompositionKind,
   type LocalizedText,
-  Money,
   ServiceComposition,
   type ServiceTerms,
-} from '@core/components';
-import { CatalogPricingSystem, type OfferingRange } from '@core/systems';
-import type { Barber, Service } from '@core/entities';
+} from '@creativo/domains/catalog/components';
+import { Money } from '@creativo/domains/foundation/components';
+import {
+  CatalogPricingSystem,
+  type OfferingRange,
+} from '@creativo/domains/catalog/systems';
+import type { Barber } from '@creativo/domains/team/entities';
+import type { Service } from '@creativo/domains/catalog/entities';
 import {
   type BarberVm,
   type ServiceOfferingVm,

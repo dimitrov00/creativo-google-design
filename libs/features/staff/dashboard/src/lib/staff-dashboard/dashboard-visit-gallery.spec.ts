@@ -5,29 +5,42 @@ import {
   CustomerPhotoConsent,
   PhotoConsent,
   PhotoConsentSource,
-  Role,
+} from '@creativo/domains/customers/components';
+import { Role } from '@creativo/domains/identity/components';
+import {
   ServiceGalleryEdit,
   type ServiceGalleryCall,
   ServicePhotoStatus,
-} from '@core/components';
-import type { AppointmentPhoto, Service, User } from '@core/entities';
+} from '@creativo/domains/catalog/components';
+import type { AppointmentPhoto } from '@creativo/domains/customers/entities';
+import type { Service } from '@creativo/domains/catalog/entities';
+import type { User } from '@creativo/domains/identity/entities';
 import {
   PipelineError,
   PipelineErrorCode,
   RepositoryError,
-} from '@core/errors';
-import type { CustomerReadPorts, ServiceGalleryEditPorts } from '@core/ports';
-import { CustomerId, Result, UserId } from '@core/primitives';
+} from '@creativo/domains/contracts/errors';
+import type { CustomerReadPorts } from '@creativo/domains/identity/ports';
+import type { ServiceGalleryEditPorts } from '@creativo/domains/catalog/ports';
+import {
+  CustomerId,
+  Result,
+  UserId,
+} from '@creativo/domains/foundation/primitives';
 import {
   appointmentFixture,
+  serviceFixture,
+} from '@creativo/domains/booking/testing';
+import {
   customerFixture,
-  FIXTURE_IDS,
-  FIXTURE_NOW_UTC_MS,
   memoryCustomerPorts,
   registeredUserFixture,
-  serviceFixture,
-  visitPhotoFixture,
-} from '@core/testing';
+} from '@creativo/domains/identity/testing';
+import {
+  FIXTURE_IDS,
+  FIXTURE_NOW_UTC_MS,
+} from '@creativo/domains/contracts/testing';
+import { visitPhotoFixture } from '@creativo/domains/catalog/testing';
 import {
   createDashboardVisitGallery,
   type DashboardVisitGalleryDeps,

@@ -24,7 +24,7 @@ import {
   UiRadiusDirective,
   UiTextDirective,
 } from '@creativo/ui/modifiers';
-import type { AppointmentId } from '@core/primitives';
+import type { AppointmentId } from '@creativo/domains/foundation/primitives';
 import { VisitRow } from '../visit-row/visit-row';
 import {
   VisitListStyle,

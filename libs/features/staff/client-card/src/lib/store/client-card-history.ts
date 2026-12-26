@@ -19,28 +19,29 @@ import {
   visitsPageVm,
   visitsPaging,
 } from '../visits-page.presenter';
+import { Roles } from '@creativo/domains/identity/components';
+import type { ShopNow } from '@creativo/domains/foundation/components';
 import {
-  Roles,
-  type ShopNow,
   VisitFilter,
   VisitRowOutcome,
-} from '@core/components';
+} from '@creativo/domains/customers/components';
+import type { Appointment } from '@creativo/domains/booking/entities';
 import type {
-  Appointment,
   ClientMoneyRecord,
   ClientStatsRecord,
-} from '@core/entities';
-import type { AppointmentPhotoPorts, AppointmentReadPorts } from '@core/ports';
-import {
-  type AppointmentId,
-  type CustomerId,
-  type LocalDate,
-  type Result,
-  type TimeZone,
-  type UserId,
-  type UtcEpochMs,
-} from '@core/primitives';
-import { VisitListSystem } from '@core/systems';
+} from '@creativo/domains/customers/entities';
+import type { AppointmentPhotoPorts } from '@creativo/domains/customers/ports';
+import type { AppointmentReadPorts } from '@creativo/domains/scheduling/ports';
+import type {
+  AppointmentId,
+  CustomerId,
+  LocalDate,
+  Result,
+  TimeZone,
+  UserId,
+  UtcEpochMs,
+} from '@creativo/domains/foundation/primitives';
+import { VisitListSystem } from '@creativo/domains/customers/records';
 import {
   VisitRowEntry,
   type VisitRowVm,

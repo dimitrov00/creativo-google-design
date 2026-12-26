@@ -5,11 +5,19 @@ import type {
 } from '@firebase/rules-unit-testing';
 import { filter, firstValueFrom, shareReplay } from 'rxjs';
 import { doc, setDoc, updateDoc } from 'firebase/firestore';
-import { AccountLifecycle, BlockReason, E164, Role } from '@core/components';
-import { Result, UserId } from '@core/primitives';
-import type { User } from '@core/entities';
-import { SearchFieldsSystem } from '@core/systems';
-import { provisionedUserFixture, registeredUserFixture } from '@core/testing';
+import {
+  AccountLifecycle,
+  BlockReason,
+  Role,
+} from '@creativo/domains/identity/components';
+import { E164 } from '@creativo/domains/foundation/components';
+import { Result, UserId } from '@creativo/domains/foundation/primitives';
+import type { User } from '@creativo/domains/identity/entities';
+import { SearchFieldsSystem } from '@creativo/domains/customers/records';
+import {
+  provisionedUserFixture,
+  registeredUserFixture,
+} from '@creativo/domains/identity/testing';
 import {
   createEmulatorTestEnv,
   modularFirestore,

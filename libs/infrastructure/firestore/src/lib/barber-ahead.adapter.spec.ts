@@ -1,23 +1,26 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Firestore } from 'firebase/firestore';
-import { BookingLifecycle } from '@core/components';
+import { BookingLifecycle } from '@creativo/domains/booking/components';
 import {
   AppointmentId,
   BarberBusyDayId,
   BarberId,
-  BusyKey,
   Result,
-} from '@core/primitives';
-import { RepositoryErrorCode } from '@core/errors';
-import type { Appointment, BarberBusyDay } from '@core/entities';
+} from '@creativo/domains/foundation/primitives';
+import { BusyKey } from '@creativo/domains/scheduling/primitives';
+import { RepositoryErrorCode } from '@creativo/domains/contracts/errors';
+import type { Appointment } from '@creativo/domains/booking/entities';
+import type { BarberBusyDay } from '@creativo/domains/scheduling/entities';
 import {
   FIXTURE_NOW_UTC_MS,
-  appointmentFixture,
-  barberBusyDayFixture,
   bodyOf,
   localDate,
   recordingTelemetry,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
+import {
+  appointmentFixture,
+  barberBusyDayFixture,
+} from '@creativo/domains/booking/testing';
 import { FakeFirestore } from '../testing/fake-firestore';
 
 vi.mock('firebase/firestore', async () =>

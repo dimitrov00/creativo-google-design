@@ -13,9 +13,9 @@
  * builders plain values; the builders return the documents. Nothing here
  * folds anything, and nothing touches Firebase.
  *
- * - The catalogue is `catalog.json` of `@core/testing` (shared with the
+ * - The catalogue is `catalog.json` of `@creativo/domains/<owner>/testing` (shared with the
  *   specs and the e2e, read by path by `loyalty.mjs`): the seed writes each
- *   catalogue document as stored; `ExcessKeys` (`@core/testing`) proves at
+ *   catalogue document as stored; `ExcessKeys` (`@creativo/domains/<owner>/testing`) proves at
  *   compile time that no body carries a field its entity lacks, and the
  *   fixtures spec that none carries another variant's. The one builder,
  *   the season's, moves a window and its announcement by whole days.
@@ -30,7 +30,6 @@
  */
 import {
   AchievementOp,
-  Actor,
   EarnedVia,
   GrantRefFields,
   JournalEffect,
@@ -40,22 +39,27 @@ import {
   JournalVisibility,
   type LabelCode,
   type LabelParam,
-  type LocalizedText,
-  PersonalRecordKind,
-  type PersonalRecord,
   PointsExpiry,
   RedemptionOp,
   RewardOp,
   RewardRefFields,
-  Role,
   StreakRule,
   StreakRuleDirection,
   type StreakState,
   StreakTransition,
-  SystemSource,
   TierOp,
   TierOverride,
-} from '@core/components';
+} from '@creativo/domains/loyalty/components';
+import {
+  Actor,
+  Role,
+  SystemSource,
+} from '@creativo/domains/identity/components';
+import type { LocalizedText } from '@creativo/domains/catalog/components';
+import {
+  PersonalRecordKind,
+  type PersonalRecord,
+} from '@creativo/domains/customers/components';
 import type {
   BadgeProgress,
   JournalEntry,
@@ -63,7 +67,7 @@ import type {
   Season,
   SeasonProgress,
   StreakDefinitionVersion,
-} from '@core/entities';
+} from '@creativo/domains/loyalty/entities';
 import {
   AchievementRuleId,
   AppointmentId,
@@ -79,8 +83,9 @@ import {
   TierId,
   UserId,
   UtcEpochMs,
-} from '@core/primitives';
-import { StreakPublishSystem, ZonedTimeSystem } from '@core/systems';
+} from '@creativo/domains/foundation/primitives';
+import { StreakPublishSystem } from '@creativo/domains/loyalty/systems';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import { type Body, SHOP_TIME_ZONE, day, sure } from './catalog.fixtures';
 import { customerIdOf } from './customers.fixtures';
 
@@ -123,7 +128,7 @@ export function seasonBody(
  * Who published the seed's first version of a rule: no person did — the
  * rule the shop opened with (`StreakPublishSystem.SYSTEM_PUBLISHER`, the
  * reserved uid's one home; `FIXTURE_STREAK_FIRST_PUBLISHER` of
- * `@core/testing` names it too, so a spec and the emulator list one
+ * `@creativo/domains/<owner>/testing` names it too, so a spec and the emulator list one
  * history). The one `publishedByUserId` that names no account.
  */
 export const SEED_RULE_PUBLISHER: UserId = StreakPublishSystem.SYSTEM_PUBLISHER;

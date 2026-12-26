@@ -6,8 +6,11 @@ import {
   type LocationId,
   MinuteOfDay,
   TrackMinute,
-} from '@core/primitives';
-import { RosterSystem, ScheduleExceptionSystem } from '@core/systems';
+} from '@creativo/domains/foundation/primitives';
+import {
+  RosterSystem,
+  ScheduleExceptionSystem,
+} from '@creativo/domains/scheduling/systems';
 import { StaffDayStore, StaffView } from '../staff-day.store';
 import type {
   BlockEditorCommit,

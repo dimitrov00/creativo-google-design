@@ -1,10 +1,13 @@
 import {
   CustomerPhotoConsent,
-  type ErasureLifecycle,
   type PhotoConsent,
-} from '@core/components';
-import { type PipelineError, PipelineErrorCode } from '@core/errors';
-import { PhotoConsentSystem } from '@core/systems';
+} from '@creativo/domains/customers/components';
+import type { ErasureLifecycle } from '@creativo/domains/governance/components';
+import {
+  type PipelineError,
+  PipelineErrorCode,
+} from '@creativo/domains/contracts/errors';
+import { PhotoConsentSystem } from '@creativo/domains/customers/systems';
 import {
   type TranslateCode,
   wordPipelineError,

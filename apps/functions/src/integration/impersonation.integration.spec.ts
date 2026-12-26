@@ -8,31 +8,39 @@ import {
 import {
   AccountLifecycle,
   Actor,
+  ImpersonationScope,
+  Role,
+} from '@creativo/domains/identity/components';
+import {
   AuditAction,
   AuditTargetRef,
   ImpersonationEndReason,
-  ImpersonationScope,
-  Role,
-} from '@core/components';
+} from '@creativo/domains/governance/components';
 import {
   AuditResourceId,
   ImpersonationSessionId,
   UserId,
   UtcEpochMs,
-} from '@core/primitives';
-import { GovernanceErrorCode } from '@core/errors';
-import { Collections, type User } from '@core/entities';
-import { StoredDocumentSystem } from '@core/systems';
-import { endImpersonation, startImpersonation } from '@core/pipelines';
+} from '@creativo/domains/foundation/primitives';
+import { GovernanceErrorCode } from '@creativo/domains/governance/errors';
+import { Collections } from '@creativo/domains/contracts/entities';
+import type { User } from '@creativo/domains/identity/entities';
+import { StoredDocumentSystem } from '@creativo/domains/contracts/systems';
+import {
+  endImpersonation,
+  startImpersonation,
+} from '@creativo/domains/governance/pipelines';
 import {
   bodyOf,
   FIXTURE_NOW_UTC_MS,
-  fixedTenantPorts,
   pinnedNowUtcMs,
-  recordingReadAsTokenPorts,
   recordingTelemetry,
+} from '@creativo/domains/contracts/testing';
+import {
+  fixedTenantPorts,
+  recordingReadAsTokenPorts,
   registeredUserFixture,
-} from '@core/testing';
+} from '@creativo/domains/identity/testing';
 import { sha256Hex } from '../adapters/crypto.adapter';
 import { firestoreCommitPlan } from '../adapters/firestore-tx.adapter';
 

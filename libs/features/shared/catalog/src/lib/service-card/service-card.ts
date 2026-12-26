@@ -6,7 +6,7 @@ import {
   input,
   output,
 } from '@angular/core';
-import type { ServiceId } from '@core/primitives';
+import type { ServiceId } from '@creativo/domains/foundation/primitives';
 import { UiButton } from '@creativo/ui/button';
 import { UiMediaCard, UiSelectionMark } from '@creativo/ui/controls';
 import { UiBackdropDirective } from '@creativo/ui/environment';

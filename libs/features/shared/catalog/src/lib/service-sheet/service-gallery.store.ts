@@ -8,10 +8,10 @@ import {
 } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { type Observable, catchError, map, of, switchMap } from 'rxjs';
-import type { MediaRef } from '@core/components';
-import type { ServicePhoto } from '@core/entities';
-import type { ServiceId } from '@core/primitives';
-import { ServiceGallerySystem } from '@core/systems';
+import type { MediaRef } from '@creativo/domains/contracts/components';
+import type { ServicePhoto } from '@creativo/domains/catalog/entities';
+import type { ServiceId } from '@creativo/domains/foundation/primitives';
+import { ServiceGallerySystem } from '@creativo/domains/catalog/systems';
 import { SERVICE_GALLERY_READ_PORTS } from '@creativo/infrastructure/port-tokens';
 import {
   CatalogContentService,

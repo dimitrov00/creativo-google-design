@@ -1,10 +1,13 @@
+import type { LocalizedText } from '@creativo/domains/catalog/components';
 import {
-  type LocalizedText,
   type PartyMember,
   SeatKey,
-} from '@core/components';
-import type { Barber } from '@core/entities';
-import type { BarberId, SeatKeyText } from '@core/primitives';
+} from '@creativo/domains/booking/components';
+import type { Barber } from '@creativo/domains/team/entities';
+import type {
+  BarberId,
+  SeatKeyText,
+} from '@creativo/domains/foundation/primitives';
 
 /*
  * THE PEOPLE OF A BOOKING, AS ITS STEPS NAME THEM (pass D, I-34) — the one

@@ -4,7 +4,6 @@ import {
   type AppointmentId,
   type AppointmentPhotoId,
   BarberId,
-  BookingStatus,
   type ClientOperationId,
   DraftPersonKey,
   DurationMinutes,
@@ -18,29 +17,34 @@ import {
   TrackMinute,
   type UserId,
   type UtcEpochMs,
-} from '@core/primitives';
-import type { AppointmentPhoto } from '@core/entities';
-import type { PipelineError } from '@core/errors';
+} from '@creativo/domains/foundation/primitives';
+import { BookingStatus } from '@creativo/domains/booking/primitives';
+import type { AppointmentPhoto } from '@creativo/domains/customers/entities';
+import type { PipelineError } from '@creativo/domains/contracts/errors';
 import {
   BookingCall,
   CancellationReason,
-  Combinability,
-  CouponValue,
   StaffVerb,
   VisitEditWrite,
   VisitEditWriteOutcome,
-  type VisitSides,
-} from '@core/components';
+} from '@creativo/domains/booking/components';
+import {
+  Combinability,
+  CouponValue,
+} from '@creativo/domains/loyalty/components';
+import type { VisitSides } from '@creativo/domains/customers/components';
 import {
   AppointmentLifecycleSystem,
-  IntervalSetSystem,
-  type SideWrites,
   StaffEditPlanSystem,
   type StaffEditWords,
-  VisitDraftSystem,
+} from '@creativo/domains/booking/systems';
+import {
+  IntervalSetSystem,
   ZonedTimeSystem,
-} from '@core/systems';
-import type { SaveVisitEditCommand } from '@core/pipelines';
+} from '@creativo/domains/foundation/systems';
+import type { SideWrites } from '@creativo/domains/customers/records';
+import { VisitDraftSystem } from '@creativo/domains/scheduling/systems';
+import type { SaveVisitEditCommand } from '@creativo/domains/booking/pipelines';
 import type { CLOCK_PORTS } from '@creativo/infrastructure/port-tokens';
 import type {
   CatalogContentService,

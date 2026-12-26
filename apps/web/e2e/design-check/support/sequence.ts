@@ -1,7 +1,7 @@
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Browser, BrowserContext, Page } from '@playwright/test';
-import type { Role } from '@core/components';
+import type { Role } from '@creativo/domains/identity/components';
 import {
   axeViolations,
   describeViolation,

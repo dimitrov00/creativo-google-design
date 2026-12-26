@@ -12,26 +12,32 @@ import { type Observable, of } from 'rxjs';
 import {
   ClientStats,
   CustomerPhotoConsent,
-  E164,
+} from '@creativo/domains/customers/components';
+import { E164 } from '@creativo/domains/foundation/components';
+import {
   ErasureLifecycle,
   PolicyPassStamp,
-} from '@core/components';
-import type { ClientStatsRecord, Customer } from '@core/entities';
-import { RepositoryError } from '@core/errors';
-import { CustomerId, Result } from '@core/primitives';
-import { SearchFieldsSystem } from '@core/systems';
+} from '@creativo/domains/governance/components';
+import type {
+  ClientStatsRecord,
+  Customer,
+} from '@creativo/domains/customers/entities';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
+import { CustomerId, Result } from '@creativo/domains/foundation/primitives';
+import { SearchFieldsSystem } from '@creativo/domains/customers/records';
 import {
   customerFixture,
-  locationFixture,
-  memoryClientStatsReadPorts,
-  memoryClockPorts,
   memoryCustomerListPorts,
   memoryCustomerPorts,
   memoryCustomerSearchPorts,
+} from '@creativo/domains/identity/testing';
+import { locationFixture } from '@creativo/domains/booking/testing';
+import { memoryClientStatsReadPorts } from '@creativo/domains/scheduling/testing';
+import { memoryClockPorts, utcMs } from '@creativo/domains/contracts/testing';
+import {
   memoryDefaultLocationPorts,
   memoryLocationLoadPorts,
-  utcMs,
-} from '@core/testing';
+} from '@creativo/domains/catalog/testing';
 import {
   AUTH_DEPLOYMENT_PORTS,
   CLIENT_STATS_READ_PORTS,

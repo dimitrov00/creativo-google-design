@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { Currency } from '@core/primitives';
+import { Currency } from '@creativo/domains/foundation/primitives';
 import { visitEditorWordsOf } from '../visit-editor/visit-editor.presenter';
 import type {
   VisitEditorWords,

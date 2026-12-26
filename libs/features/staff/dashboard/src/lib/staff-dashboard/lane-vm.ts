@@ -1,6 +1,10 @@
-import { Seat, WallTime } from '@core/components';
-import type { LocalDate, SeatId } from '@core/primitives';
-import { VisitListSystem } from '@core/systems';
+import { Seat } from '@creativo/domains/booking/components';
+import { WallTime } from '@creativo/domains/foundation/components';
+import type {
+  LocalDate,
+  SeatId,
+} from '@creativo/domains/foundation/primitives';
+import { VisitListSystem } from '@creativo/domains/customers/records';
 import type { BarberDayLane, StaffDayCell } from '../staff-day.store';
 import { startMinuteOf } from './staff-day-save';
 import {

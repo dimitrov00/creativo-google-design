@@ -1,14 +1,20 @@
 import {
   BadgeCategoryKind,
   BadgeEmblem,
-  FamilyScopeFilter,
   MedalState,
-  PersonalRecord,
-  PersonalRecordKind,
   type SeasonPhase,
   type SeriesStanding,
-} from '@core/components';
-import type { BadgeProgress, BadgeSeries, Season } from '@core/entities';
+} from '@creativo/domains/loyalty/components';
+import {
+  FamilyScopeFilter,
+  PersonalRecord,
+  PersonalRecordKind,
+} from '@creativo/domains/customers/components';
+import type {
+  BadgeProgress,
+  BadgeSeries,
+  Season,
+} from '@creativo/domains/loyalty/entities';
 import {
   BadgeCategoryId,
   type BadgeSeriesId,
@@ -18,16 +24,16 @@ import {
   SeasonId,
   type TimeZone,
   type UtcEpochMs,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import {
   AchievementsSystem,
   BadgeSystem,
   type DraftVisit,
   LoyaltyCatalogSystem,
   SeasonSystem,
-  StandingSystem,
-  ZonedTimeSystem,
-} from '@core/systems';
+} from '@creativo/domains/loyalty/systems';
+import { StandingSystem } from '@creativo/domains/customers/systems';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import { localeFor } from '@creativo/infrastructure/i18n';
 import type { UiIconName } from '@creativo/ui/icons';
 import type { UiMedalState } from '@creativo/ui/patterns';

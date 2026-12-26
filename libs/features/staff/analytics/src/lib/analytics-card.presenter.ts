@@ -4,9 +4,12 @@ import {
   AnalyticsRangePreset,
   type AnalyticsReport,
   AnalyticsSpan,
-} from '@core/components';
-import type { LocationId } from '@core/primitives';
-import { AnalyticsCarouselSystem, StaffAnalyticsSystem } from '@core/systems';
+} from '@creativo/domains/analytics/components';
+import type { LocationId } from '@creativo/domains/foundation/primitives';
+import {
+  AnalyticsCarouselSystem,
+  StaffAnalyticsSystem,
+} from '@creativo/domains/analytics/systems';
 import {
   formatCentsWhole,
   formatCount,

@@ -74,7 +74,7 @@
     },
     {
       "id": "negative-5",
-      "prompt": "Resolve an @core/primitives import error.",
+      "prompt": "Resolve an @creativo/domains/<owner>/primitives import error.",
       "designSkillExpected": false
     },
     {

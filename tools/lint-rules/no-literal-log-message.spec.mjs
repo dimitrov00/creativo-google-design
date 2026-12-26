@@ -92,8 +92,10 @@ const OTP_SENDER = at(
   'apps/functions/src/adapters/console-otp-sender.adapter.ts',
 );
 const FUNCTIONS_CONFIG = at('apps/functions/eslint.config.mjs');
-const SINK = at('libs/ecs-core/src/pipelines/report-client-issues.pipeline.ts');
-const ECS_CORE_CONFIG = at('libs/ecs-core/eslint.config.mjs');
+const SINK = at(
+  'libs/domains/src/customers/pipelines/report-client-issues.pipeline.ts',
+);
+const ECS_CORE_CONFIG = at('libs/domains/eslint.config.mjs');
 
 const RULE_ID = 'creativo/no-literal-log-message';
 const DIRECTIVE =

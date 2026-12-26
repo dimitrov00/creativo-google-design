@@ -4,7 +4,7 @@ import baseConfig from '#eslint-config';
 /**
  * The specs' own import rule, read from the root config rather than
  * restated: the layer restrictions without the half that keeps the
- * `@creativo/<lib>/testing` and `@core/testing` entry points to specs (the
+ * `@creativo/<lib>/testing` and `@creativo/domains/<owner>/testing` entry points to specs (the
  * root keeps the two apart for exactly this, see its
  * `TESTING_ENTRY_POINT_RESTRICTION`).
  */
@@ -25,7 +25,7 @@ export default [
   ...baseConfig,
   {
     // `src/lib/testing/**` is the specs' shared support — fixtures built
-    // from `@core/testing` — outside the lib's build (tsconfig.lib.json
+    // from `@creativo/domains/<owner>/testing` — outside the lib's build (tsconfig.lib.json
     // excludes it, src/index.ts never exports it), imported by specs only.
     files: ['**/src/lib/testing/**/*.ts'],
     rules: {

@@ -7,7 +7,7 @@ import {
   effect,
   untracked,
 } from '@angular/core';
-import type { AppointmentId } from '@core/primitives';
+import type { AppointmentId } from '@creativo/domains/foundation/primitives';
 import type { StaffDayCell, StaffDayStore } from '../staff-day.store';
 import type { AgendaAnchor } from './agenda-anchor';
 import { rowKey } from './staff-day.presenter';

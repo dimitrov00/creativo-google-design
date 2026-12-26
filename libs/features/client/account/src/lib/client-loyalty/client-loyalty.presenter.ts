@@ -1,11 +1,12 @@
-import { DiscountMethod, LocalizedText } from '@core/components';
+import { DiscountMethod } from '@creativo/domains/loyalty/components';
+import { LocalizedText } from '@creativo/domains/catalog/components';
 import type {
   Coupon,
   CouponGrant,
   LoyaltyAccount,
   LoyaltyCatalogParts,
-} from '@core/entities';
-import type { Locale } from '@core/primitives';
+} from '@creativo/domains/loyalty/entities';
+import type { Locale } from '@creativo/domains/foundation/primitives';
 import { formatCents } from '@creativo/ui/wall-clock';
 import { clientRhythmVm } from '../client-account/client-rhythm.presenter';
 import type { ClientRhythmWords } from '../client-account/client-rhythm.vm';

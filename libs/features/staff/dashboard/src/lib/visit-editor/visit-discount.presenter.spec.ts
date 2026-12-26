@@ -2,19 +2,21 @@ import { describe, expect, it } from 'vitest';
 import {
   CouponValue,
   DiscountMethod,
+  VoucherCode,
+} from '@creativo/domains/loyalty/components';
+import {
   DiscountProvenance,
   type StaffEditDraft,
-  VoucherCode,
-} from '@core/components';
+} from '@creativo/domains/booking/components';
 import {
   CouponGrantId,
   CouponId,
   Currency,
   GiftVoucherId,
   PriceCents,
-  VoucherRefusal,
-} from '@core/primitives';
-import { unwrapOk } from '@core/testing';
+} from '@creativo/domains/foundation/primitives';
+import { VoucherRefusal } from '@creativo/domains/loyalty/primitives';
+import { unwrapOk } from '@creativo/domains/contracts/testing';
 import { catalogueWording } from '../testing/visit-editor-words';
 import {
   PERCENT_MARKS,

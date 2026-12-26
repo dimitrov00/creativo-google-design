@@ -1,18 +1,20 @@
 import {
   AddOnSystem,
-  BarberToneSystem,
   OfferingPriceSystem,
   ServiceScheduleSystem,
-} from '@core/systems';
-import type { LocalizedText, Money } from '@core/components';
-import type { Service, ShopLocation } from '@core/entities';
+} from '@creativo/domains/catalog/systems';
+import { BarberToneSystem } from '@creativo/domains/team/systems';
+import type { LocalizedText } from '@creativo/domains/catalog/components';
+import type { Money } from '@creativo/domains/foundation/components';
+import type { Service } from '@creativo/domains/catalog/entities';
+import type { ShopLocation } from '@creativo/domains/scheduling/entities';
 import {
   type BarberId,
   LocalDate,
   type ServiceId,
   type TimeZone,
   type UtcEpochMs,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import type { UiChoiceOption, UiSegment } from '@creativo/ui/controls';
 import type { UiIconName } from '@creativo/ui/icons';
 import type { UiAlertAction } from '@creativo/ui/patterns';

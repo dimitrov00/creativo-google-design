@@ -3,21 +3,24 @@ import type { Firestore } from 'firebase/firestore';
 import {
   AppointmentId,
   BarberId,
-  BookingStatus,
-  BusyKey,
   CustomerId,
   Result,
   UserId,
   type UtcEpochMs,
-} from '@core/primitives';
-import { RepositoryErrorCode } from '@core/errors';
-import { BookingLifecycle, CancellationReasonSet } from '@core/components';
+} from '@creativo/domains/foundation/primitives';
+import { BookingStatus } from '@creativo/domains/booking/primitives';
+import { BusyKey } from '@creativo/domains/scheduling/primitives';
+import { RepositoryErrorCode } from '@creativo/domains/contracts/errors';
 import {
-  appointmentFixture,
+  BookingLifecycle,
+  CancellationReasonSet,
+} from '@creativo/domains/booking/components';
+import { appointmentFixture } from '@creativo/domains/booking/testing';
+import {
   localDate,
   recordingTelemetry,
   utcMs,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
 import { FakeFirestore } from '../testing/fake-firestore';
 import { UNGUARDED } from '../testing/unguarded';
 

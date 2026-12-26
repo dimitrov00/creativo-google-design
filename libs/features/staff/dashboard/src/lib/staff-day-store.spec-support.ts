@@ -24,51 +24,63 @@ import {
   SCHEDULING_READ_PORTS,
   TEAM_BARBER_PORTS,
 } from '@creativo/infrastructure/port-tokens';
-import { BarberId, LocationId, Result } from '@core/primitives';
-import { DayHours } from '@core/components';
+import {
+  BarberId,
+  LocationId,
+  Result,
+} from '@creativo/domains/foundation/primitives';
+import { DayHours } from '@creativo/domains/scheduling/components';
+import type { Barber } from '@creativo/domains/team/entities';
 import type {
-  Barber,
   BarberBusyDay,
   BarberSchedule,
   ScheduleException,
   ShopLocation,
-} from '@core/entities';
-import { RepositoryError } from '@core/errors';
-import { Callables } from '@core/ports';
+} from '@creativo/domains/scheduling/entities';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
+import {
+  Callables,
+  type ClientIssuePorts,
+  type ClockPorts,
+  type IdPorts,
+  type MediaResolvePorts,
+} from '@creativo/domains/contracts/ports';
+import type { AppointmentNotePorts } from '@creativo/domains/customers/ports';
 import type {
-  AppointmentNotePorts,
   AppointmentReadPorts,
   BarberAheadPorts,
-  ClientIssuePorts,
-  ClockPorts,
-  CouponVoucherPorts,
-  IdPorts,
-  MediaResolvePorts,
   ObserveBarberDay,
-  TeamBarberPorts,
-} from '@core/ports';
+} from '@creativo/domains/scheduling/ports';
+import type { CouponVoucherPorts } from '@creativo/domains/loyalty/ports';
+import type { TeamBarberPorts } from '@creativo/domains/catalog/ports';
 import {
   type GatewayCall,
   type GatewayScript,
+  memoryDayExceptionsCallable,
+  memoryScheduleExceptionPorts,
+  memorySchedulingReadPorts,
+  scriptedGatewayPorts,
+} from '@creativo/domains/scheduling/testing';
+import {
   at,
   barberFixture,
   locationFixture,
-  memoryAppointmentPhotoPorts,
-  memoryAuthSessionPorts,
+  until,
+} from '@creativo/domains/booking/testing';
+import { memoryAppointmentPhotoPorts } from '@creativo/domains/customers/testing';
+import { memoryAuthSessionPorts } from '@creativo/domains/identity/testing';
+import {
   memoryCatalogReadPorts,
-  memoryClockPorts,
-  memoryCouponVoucherPorts,
-  memoryDayExceptionsCallable,
   memoryDefaultLocationPorts,
   memoryLocationLoadPorts,
-  memoryProgramsWorld,
-  memoryScheduleExceptionPorts,
-  memorySchedulingReadPorts,
+} from '@creativo/domains/catalog/testing';
+import {
+  memoryClockPorts,
   recordingClientIssuePorts,
-  scriptedGatewayPorts,
-  until,
   utcMs,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
+import { memoryCouponVoucherPorts } from '@creativo/domains/loyalty/testing';
+import { memoryProgramsWorld } from '@creativo/domains/marketing/testing';
 import { StaffDayStore } from './staff-day.store';
 
 /*

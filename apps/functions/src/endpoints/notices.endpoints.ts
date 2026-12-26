@@ -3,12 +3,12 @@ import {
   onDocumentWritten,
 } from 'firebase-functions/v2/firestore';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
-import type { RepositoryError } from '@core/errors';
+import type { RepositoryError } from '@creativo/domains/contracts/errors';
 import {
   deliverNotice,
   noticeAppointmentWrite,
   sweepReminders,
-} from '@core/pipelines';
+} from '@creativo/domains/notifications/pipelines';
 import { logRefusal } from '../adapters/firestore-tx.adapter';
 import { retryingTrigger } from '../edge';
 import { CRON_TIME_ZONE } from '../lib/cron-zone';

@@ -1,10 +1,11 @@
-import { ClientQueryShape, type TextSegment } from '@core/components';
-import type { DraftPersonKey } from '@core/primitives';
+import { ClientQueryShape } from '@creativo/domains/customers/components';
+import type { TextSegment } from '@creativo/domains/foundation/components';
+import type { DraftPersonKey } from '@creativo/domains/foundation/primitives';
 import {
   ClientQuerySystem,
   type ParsedClientQuery,
-  PhoneSystem,
-} from '@core/systems';
+} from '@creativo/domains/customers/records';
+import { PhoneSystem } from '@creativo/domains/foundation/systems';
 import type {
   StaffEventLine,
   StaffEventRun,

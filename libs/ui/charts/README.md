@@ -10,7 +10,7 @@ Every input is a plain display struct a presenter built. The kit **decides
 nothing and formats no number**: which parts a bar has, their values, their
 order, which bar is highlighted, the average, and every printed figure arrive
 decided and worded (`uiValueText`, `uiAverageText`). `type:ui` cannot import
-ecs-core, so the kit has its own part vocabulary, `UiChartPart`, which the
+domains, so the kit has its own part vocabulary, `UiChartPart`, which the
 feature's presenter maps its tags to.
 
 ## Elements

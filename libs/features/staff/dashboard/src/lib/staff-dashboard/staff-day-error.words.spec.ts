@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
+import { BookingErrorCode } from '@creativo/domains/booking/errors';
 import {
-  BookingErrorCode,
   PipelineError,
   PipelineErrorCode,
+} from '@creativo/domains/contracts/errors';
+import {
   SchedulingError,
   SchedulingErrorCode,
-} from '@core/errors';
-import { BarberId, BookingStatus } from '@core/primitives';
+} from '@creativo/domains/scheduling/errors';
+import { BarberId } from '@creativo/domains/foundation/primitives';
+import { BookingStatus } from '@creativo/domains/booking/primitives';
 import { catalogueTranslate } from './catalogue.spec-support';
 import { blockFailureSentence } from '@creativo/features/working-hours/words';
 import { refusalSentence } from './staff-day-error.words';

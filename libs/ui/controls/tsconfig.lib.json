@@ -32,7 +32,7 @@
       "path": "../wall-clock/tsconfig.lib.json"
     },
     {
-      "path": "../../ecs-core/tsconfig.lib.json"
+      "path": "../../domains/tsconfig.lib.json"
     },
     {
       "path": "../modifiers/tsconfig.lib.json"

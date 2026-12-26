@@ -22,11 +22,17 @@ import {
   PublicLabel,
   StreakRule,
   VoucherStatus,
-} from '@core/components';
-import { Collections } from '@core/entities';
-import { GrantStatus, LocalDate } from '@core/primitives';
-import { StreakRuleSystem, StreakSystem, ZonedTimeSystem } from '@core/systems';
-import { FIXTURE_TODAY, giftVouchersJson } from '@core/testing';
+} from '@creativo/domains/loyalty/components';
+import { Collections } from '@creativo/domains/contracts/entities';
+import { GrantStatus } from '@creativo/domains/loyalty/primitives';
+import { LocalDate } from '@creativo/domains/foundation/primitives';
+import {
+  StreakRuleSystem,
+  StreakSystem,
+} from '@creativo/domains/loyalty/systems';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
+import { FIXTURE_TODAY } from '@creativo/domains/contracts/testing';
+import { giftVouchersJson } from '@creativo/domains/loyalty/testing';
 import { describe, expect, it } from 'vitest';
 import { buildClientBook } from './fixtures.mjs';
 import { customerIdOf } from './fixtures/customers.fixtures.ts';

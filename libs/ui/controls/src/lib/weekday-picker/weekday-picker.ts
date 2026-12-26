@@ -6,13 +6,13 @@ import {
   input,
   output,
 } from '@angular/core';
-import { LocalDate, Weekday } from '@core/primitives';
+import { LocalDate, Weekday } from '@creativo/domains/foundation/primitives';
 import { UiInteractiveDirective } from '@creativo/ui/modifiers';
 import { formatWallClock, formatWeekdayLabels } from '@creativo/ui/wall-clock';
 
 /**
  * The week in ISO order, Monday first — the `Weekday` dictionary's members
- * (`1` = Monday … `7` = Sunday), the one weekday tag of `@core/primitives`.
+ * (`1` = Monday … `7` = Sunday), the one weekday tag of `@creativo/domains/<owner>/primitives`.
  */
 const ISO_WEEK: readonly Weekday[] = [
   Weekday.Mon,

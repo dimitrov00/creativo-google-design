@@ -1,5 +1,5 @@
 import type { DocumentData } from 'firebase/firestore';
-import { RepositoryError } from '@core/errors';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
 
 /*
  * What a web adapter answers its port with — over Firestore AND Storage,

@@ -1,28 +1,33 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Firestore } from 'firebase/firestore';
-import { BookingPolicy, MinuteRange } from '@core/components';
+import { BookingPolicy } from '@creativo/domains/booking/components';
+import { MinuteRange } from '@creativo/domains/foundation/components';
 import {
   BarberId,
-  BusyKey,
   MonthKey,
-  ExceptionEffect,
   LocationId,
   Result,
   ScheduleExceptionId,
-} from '@core/primitives';
-import { RepositoryErrorCode } from '@core/errors';
-import type { ScheduleException } from '@core/entities';
+} from '@creativo/domains/foundation/primitives';
+import {
+  BusyKey,
+  ExceptionEffect,
+} from '@creativo/domains/scheduling/primitives';
+import { RepositoryErrorCode } from '@creativo/domains/contracts/errors';
+import type { ScheduleException } from '@creativo/domains/scheduling/entities';
 import {
   FIXTURE_TIME_ZONE,
   FIXTURE_TODAY,
-  at,
-  barberBusyDayFixture,
   localDate,
   recordingTelemetry,
-  schedulingPortsContract,
-  until,
   utcMs,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
+import {
+  at,
+  barberBusyDayFixture,
+  until,
+} from '@creativo/domains/booking/testing';
+import { schedulingPortsContract } from '@creativo/domains/scheduling/testing';
 import { FakeFirestore } from '../testing/fake-firestore';
 import { UNGUARDED } from '../testing/unguarded';
 
@@ -169,7 +174,7 @@ describe('schedulingReadPorts — one document each, live, the body the entity',
 });
 
 /*
- * The scheduling ports' busy contract (`@core/testing`), run over the
+ * The scheduling ports' busy contract (`@creativo/domains/<owner>/testing`), run over the
  * browser bundle's raw stream: a barber's `busy` is the stored blocks, the
  * handed-back chairs released first, then padded — derived by the caller
  * (`AvailabilitySystem.paddedBusy`), never by this adapter. The successor

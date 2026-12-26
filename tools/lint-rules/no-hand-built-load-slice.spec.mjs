@@ -90,7 +90,7 @@ tester.run('creativo/no-hand-built-load-slice', noHandBuiltLoadSlice, {
       filename: `${repo}${viewState}lib/load-slice.data.ts`,
       options,
     },
-    // Outside `include`: ecs-core and tooling are out.
+    // Outside `include`: domains and tooling are out.
     {
       code: 'const y = { loadState: LoadState.Failed };',
       filename: `${repo}/tools/verify/x.ts`,

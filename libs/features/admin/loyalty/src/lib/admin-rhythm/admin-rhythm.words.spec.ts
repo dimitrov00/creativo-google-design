@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import type { StreakDefinitionVersion } from '@core/entities';
+import type { StreakDefinitionVersion } from '@creativo/domains/loyalty/entities';
 import {
   FreezeReason,
   RhythmEffectiveChoice,
@@ -21,7 +21,7 @@ import {
   StreakRuleParameter,
   type StreakState,
   StreakTransition,
-} from '@core/components';
+} from '@creativo/domains/loyalty/components';
 import {
   LocalDate,
   PublishRequestId,
@@ -29,14 +29,22 @@ import {
   StreakDefinitionVersionId,
   type UtcEpochMs,
   UserId,
-} from '@core/primitives';
-import { StreakPublishErrorCode, StreakRuleField } from '@core/errors';
+} from '@creativo/domains/foundation/primitives';
+import {
+  StreakPublishErrorCode,
+  StreakRuleField,
+} from '@creativo/domains/loyalty/errors';
 import {
   StreakPreviewSystem,
   StreakRuleSystem,
-  ZonedTimeSystem,
-} from '@core/systems';
-import { FIXTURE_TIME_ZONE, localDate, unwrapOk, utcMs } from '@core/testing';
+} from '@creativo/domains/loyalty/systems';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
+import {
+  FIXTURE_TIME_ZONE,
+  localDate,
+  unwrapOk,
+  utcMs,
+} from '@creativo/domains/contracts/testing';
 import { formatDayShort } from '@creativo/ui/wall-clock';
 import {
   type VisitTranslate,

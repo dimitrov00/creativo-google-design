@@ -1,11 +1,11 @@
 import { onCall } from 'firebase-functions/v2/https';
 import { onDocumentWritten } from 'firebase-functions/v2/firestore';
-import { Callables } from '@core/ports';
+import { Callables } from '@creativo/domains/contracts/ports';
 import {
   editServiceGallery as editServiceGalleryPipeline,
-  setPhotoConsent as setPhotoConsentPipeline,
   syncServicePhotoConsent,
-} from '@core/pipelines';
+} from '@creativo/domains/catalog/pipelines';
+import { setPhotoConsent as setPhotoConsentPipeline } from '@creativo/domains/customers/pipelines';
 import { retryingTrigger } from '../edge';
 import {
   CUSTOMER_DOC,

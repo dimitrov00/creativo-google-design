@@ -22,30 +22,46 @@ import {
   SHOP_EVENT_BODY_READ_PORTS,
   SHOP_EVENT_READ_PORTS,
 } from '@creativo/infrastructure/port-tokens';
-import type { ShopEvent, ShopEventBody, ShopLocation } from '@core/entities';
-import type { EventsQuery, ShopEventReadPorts } from '@core/ports';
-import { LocalDate, LocationId, Result } from '@core/primitives';
+import type {
+  ShopEvent,
+  ShopEventBody,
+} from '@creativo/domains/marketing/entities';
+import type { ShopLocation } from '@creativo/domains/scheduling/entities';
+import type {
+  EventsQuery,
+  ShopEventReadPorts,
+} from '@creativo/domains/marketing/ports';
 import {
-  at,
+  LocalDate,
+  LocationId,
+  Result,
+} from '@creativo/domains/foundation/primitives';
+import { at, locationFixture } from '@creativo/domains/booking/testing';
+import {
   FIXTURE_EVENT_DAY,
-  FIXTURE_NOW_UTC_MS,
-  FIXTURE_TODAY,
-  locationFixture,
-  memoryAppointmentReadPorts,
-  memoryCatalogReadPorts,
-  memoryAuthSessionPorts,
-  memoryAvatarPorts,
-  memoryClockPorts,
-  memoryDefaultLocationPorts,
-  memoryInboxPorts,
-  memoryLocationLoadPorts,
-  memoryProfilePorts,
   memoryProgramsWorld,
   memoryShopEventBodyReadPorts,
   memoryShopEventReadPorts,
   shopEventOf,
+} from '@creativo/domains/marketing/testing';
+import {
+  FIXTURE_NOW_UTC_MS,
+  FIXTURE_TODAY,
+  memoryAvatarPorts,
+  memoryClockPorts,
   textFixture,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
+import { memoryAppointmentReadPorts } from '@creativo/domains/scheduling/testing';
+import {
+  memoryCatalogReadPorts,
+  memoryDefaultLocationPorts,
+  memoryLocationLoadPorts,
+} from '@creativo/domains/catalog/testing';
+import {
+  memoryAuthSessionPorts,
+  memoryProfilePorts,
+} from '@creativo/domains/identity/testing';
+import { memoryInboxPorts } from '@creativo/domains/notifications/testing';
 import { LanguageService } from '@creativo/features/shared/shell';
 import { MarketingEvents } from './marketing-events';
 

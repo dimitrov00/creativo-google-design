@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
-import { BarberId } from '@core/primitives';
+import { BarberId } from '@creativo/domains/foundation/primitives';
 import { type AnalyticsDrillVm, DrillRows } from '../analytics.vm';
 import { AnalyticsRows } from './analytics-rows';
 

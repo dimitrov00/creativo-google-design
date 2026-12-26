@@ -1,7 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { Role } from '@core/components';
-import { PipelineError } from '@core/errors';
-import { AccessScope, StaffCapability } from '@core/primitives';
+import { Role } from '@creativo/domains/identity/components';
+import { PipelineError } from '@creativo/domains/contracts/errors';
+import {
+  AccessScope,
+  StaffCapability,
+} from '@creativo/domains/team/primitives';
 import { PermissionsStore } from '../permissions.store';
 import { type TeamBedOptions, teamBed } from '../team-bed.spec-support';
 import { TEAM } from '../team.fixtures.spec-support';

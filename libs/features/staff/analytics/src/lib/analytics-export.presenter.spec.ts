@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { AnalyticsSpan } from '@core/components';
-import type { PriceCents } from '@core/primitives';
+import { AnalyticsSpan } from '@creativo/domains/analytics/components';
+import type { PriceCents } from '@creativo/domains/foundation/primitives';
 import {
   analyticsReportFixture,
-  deepFreeze,
-  localDate,
   shopReportFixture,
-} from '@core/testing';
+} from '@creativo/domains/analytics/testing';
+import { deepFreeze, localDate } from '@creativo/domains/contracts/testing';
 import { NAMES, wordsOf } from '../testing/analytics.fixtures';
 import { analyticsExportFile } from './analytics-export.presenter';
 

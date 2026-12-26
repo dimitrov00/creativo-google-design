@@ -15,7 +15,7 @@
  *    each with the `InjectionToken` guard as its `extra`, so every port,
  *    adapter, system, component, entity, primitive and pipeline file of the
  *    workspace carries its kind's guards wherever it lives;
- *  - libs/ecs-core and apps/functions eslint.config.mjs — the same eight,
+ *  - libs/domains and apps/functions eslint.config.mjs — the same eight,
  *    restated through `ecsProjectBlocks` beside the `InjectionToken` guard on
  *    every file (no Angular lives in either project);
  *  - root eslint.config.mjs — `uiRawPrimitiveBlock`: L3 widened to the
@@ -31,7 +31,7 @@
  * them; systems and ports every one but the nested-type guard (a system's
  * I/O struct may nest); pipelines and adapters L7. L7 also reaches every
  * other file of the workspace through `ecsRootEveryFileBlocks`, and
- * libs/ecs-core adds L4 (no `Date`) to every one of its files, specs and
+ * libs/domains adds L4 (no `Date`) to every one of its files, specs and
  * test support included (`ecsProjectBlocks({ everyFile })`).
  *
  * Package cages (`luxon`, `dinero.js`, `libphonenumber-js`) are NOT
@@ -367,7 +367,7 @@ export const ECS_ID_CAST_RESTRICTIONS = [
  * L7, widened (Law 7.4): the rest of the branded primitives — coordinates,
  * money, instants, durations, keys and every `*Id` — are minted only by their
  * companion's smart constructor (`.of` / `.parse`), never with `as`. Every
- * brand of `libs/ecs-core/src/primitives/*.primitive.ts` is named here, plus
+ * brand of `libs/domains/src/foundation/primitives/*.primitive.ts` is named here, plus
  * any `*Id`; `UserId` / `CustomerId` stay with `ECS_ID_CAST_RESTRICTIONS` (they
  * hold even for an indexed read). A cast of an INDEXED read (`ids[i] as BarberId`)
  * only narrows what `noUncheckedIndexedAccess` widened and is allowed, as is a
@@ -423,7 +423,7 @@ export const ECS_BRAND_CAST_RESTRICTIONS = [
 export const ECS_INTL_RESTRICTION = {
   selector: 'MemberExpression[object.name="Intl"]',
   message:
-    'Intl is the zone-math engine of ZonedTimeSystem only (libs/ecs-core/src/systems/zoned-time.system.ts) — take `LocalDate` + `MinuteOfDay` (or a `ShopNow`) instead; formatting belongs to the UI.',
+    'Intl is the zone-math engine of ZonedTimeSystem only (libs/domains/src/foundation/systems/zoned-time.system.ts) — take `LocalDate` + `MinuteOfDay` (or a `ShopNow`) instead; formatting belongs to the UI.',
 };
 
 /** Law 3: deterministic, I/O-free, mutation-free. */
@@ -478,13 +478,13 @@ export const ECS_SYSTEM_RESTRICTIONS = [
   },
   {
     // Law 8.2: a system never imports the ports or pipelines tiers — not
-    // their barrels (`@core/ports`, `@core/pipelines`), not any module inside
+    // their barrels (`@creativo/domains/<owner>/ports`, `@creativo/domains/<owner>/pipelines`), not any module inside
     // them. There is no exception: the collection registry a `WriteOp` path
-    // is built from is `entities/collections.ts` (`@core/entities`). A
+    // is built from is `entities/collections.ts` (`@creativo/domains/<owner>/entities`). A
     // `*.port`/`*.adapter`/`*.pipeline` path is left to the selector above.
-    selector: String.raw`ImportDeclaration[source.value=/(^|\/)(ports|pipelines)(\/(?!.*\.(port|adapter|pipeline)$).+)?$/]`,
+    selector: String.raw`ImportDeclaration[source.value=/(^|\/)(ports|pipelines|zone)(\/(?!.*\.(port|adapter|pipeline)$).+)?$/]`,
     message:
-      'A system imports nothing from the ports or pipelines tiers (Law 3, Law 8.2) — not `@core/ports`, not `@core/pipelines`, not a module inside them: the pipeline owns the I/O boundary. The collection registry is `@core/entities`.',
+      'A system imports nothing from the ports or pipelines tiers (Law 3, Law 8.2) — not `@creativo/domains/<owner>/ports`, not `@creativo/domains/<owner>/pipelines`, not a module inside them: the pipeline owns the I/O boundary. The collection registry is `@creativo/domains/<owner>/entities`.',
   },
   ECS_INTL_RESTRICTION,
   FREEZE_GUARD,
@@ -530,7 +530,7 @@ export const ECS_DATA_RESTRICTIONS = [
 ];
 
 /**
- * Laws 1 and 7.5: `*.error.ts` (the `@core/errors` tier, and
+ * Laws 1 and 7.5: `*.error.ts` (the `@creativo/domains/<owner>/errors` tier, and
  * `primitives/primitive.error.ts`) — error dictionaries and their flat
  * structs are data: the same guards as `*.data.ts` (no class, no `new`, no
  * freeze, no optional property, no `throw`, every flatten guard). That an
@@ -605,7 +605,7 @@ export const ECS_PRIMITIVE_RESTRICTIONS = [
 
 /**
  * Law 4: no IoC container outside Angular UI wiring. Installed at the root
- * on the eight suffix blocks, and on every file of libs/ecs-core and
+ * on the eight suffix blocks, and on every file of libs/domains and
  * apps/functions through `ecsProjectBlocks`. Never on every root `*.ts`: the
  * web's Angular wiring (`ports.tokens.ts`, the SDK providers, the
  * `libs/ui/*` tokens, `app.config.ts`) declares its tokens lawfully.
@@ -631,7 +631,7 @@ const ECS_SUFFIX_RESTRICTIONS = {
 
 /**
  * All eight ECS file kinds — installed by the root config and restated by
- * the project-scoped configs of libs/ecs-core and apps/functions.
+ * the project-scoped configs of libs/domains and apps/functions.
  */
 export const ECS_ALL_SUFFIXES = [
   'system',
@@ -845,11 +845,11 @@ export function ecsBrandCastBlock({ basePath, ignores }) {
 }
 
 /**
- * The project-scoped half for libs/ecs-core and apps/functions, appended
+ * The project-scoped half for libs/domains and apps/functions, appended
  * after `...baseConfig`: the `InjectionToken` guard and L7 on every file
  * (specs keep their UiIconName-cast allowance), then the root's eight suffix
  * blocks restated with the same extras. `everyFile` adds a project's own
- * guards to all of them (libs/ecs-core: L4, no `Date` — specs and test
+ * guards to all of them (libs/domains: L4, no `Date` — specs and test
  * support included). Order matters: a later block replaces the rule's
  * options, so the project's `**\/*.ts` block would replace the root suffix
  * blocks' options on its suffix files — the restated ones come after it.

@@ -1,24 +1,27 @@
-import type { Appointment, BadgeProgress, BadgeSeries } from '@core/entities';
+import type { Appointment } from '@creativo/domains/booking/entities';
+import type {
+  BadgeProgress,
+  BadgeSeries,
+} from '@creativo/domains/loyalty/entities';
+import { AwardKind } from '@creativo/domains/loyalty/primitives';
 import {
-  AwardKind,
   type BadgeSeriesId,
   type BarberId,
   type CustomerId,
   type LocalDate,
   defect,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import {
   type BadgeLevel,
   BadgeSubject,
   type EarnedLevel,
   LadderRung,
-  LocalizedText,
   MedalDetailState,
   MedalProgressCard,
-  Metric,
-  MetricRef,
   type SeriesStanding,
-} from '@core/components';
+} from '@creativo/domains/loyalty/components';
+import { LocalizedText } from '@creativo/domains/catalog/components';
+import { Metric, MetricRef } from '@creativo/domains/analytics/components';
 import {
   AchievementsSystem,
   BadgeSystem,
@@ -26,7 +29,7 @@ import {
   type CountedVisit,
   LoyaltyCatalogSystem,
   type MedalDetailReading,
-} from '@core/systems';
+} from '@creativo/domains/loyalty/systems';
 import {
   type RhythmRuleWords,
   type VisitRowVm,

@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { BarberStatus, OfferingsEdit } from '@core/components';
-import { PipelineError } from '@core/errors';
-import { localDate } from '@core/testing';
+import { BarberStatus, OfferingsEdit } from '@creativo/domains/team/components';
+import { PipelineError } from '@creativo/domains/contracts/errors';
+import { localDate } from '@creativo/domains/contracts/testing';
 import { teamBed } from './team-bed.spec-support';
 import { IVAN } from './team.fixtures.spec-support';
 import { TeamAddStore } from './team-add.store';

@@ -1,20 +1,31 @@
-import { type BadgeSeriesId, defect } from '@core/primitives';
+import {
+  type BadgeSeriesId,
+  defect,
+} from '@creativo/domains/foundation/primitives';
 import {
   BadgeCategoryKind,
-  FamilyScopeFilter,
-  LocalizedText,
   MedalRingState,
   MedalState,
+} from '@creativo/domains/loyalty/components';
+import {
+  FamilyScopeFilter,
   type PersonalRecord,
   PersonalRecordKind,
-} from '@core/components';
-import type { BadgeCategory, BadgeSeries, Season } from '@core/entities';
+} from '@creativo/domains/customers/components';
+import { LocalizedText } from '@creativo/domains/catalog/components';
+import type {
+  BadgeCategory,
+  BadgeSeries,
+  Season,
+} from '@creativo/domains/loyalty/entities';
 import {
   BadgeSystem,
   LoyaltyCatalogSystem,
+} from '@creativo/domains/loyalty/systems';
+import {
   RecordsSystem,
   StandingSystem,
-} from '@core/systems';
+} from '@creativo/domains/customers/systems';
 import type { UiIconName } from '@creativo/ui/icons';
 import type { UiMedalControlSize, UiMedalState } from '@creativo/ui/patterns';
 import {

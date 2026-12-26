@@ -24,7 +24,10 @@ import { ClientCardRegion } from '../client-card.contracts';
 import { ClientCardStore } from '../client-card.store';
 import type { LinePart } from '../client-pages.vm';
 import { partedAtJoints } from '../client-card.format';
-import { VisitFilter, VisitPerspective } from '@core/components';
+import {
+  VisitFilter,
+  VisitPerspective,
+} from '@creativo/domains/customers/components';
 
 /**
  * One run of a quiet line as the template draws it: its words, its ink,

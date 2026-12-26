@@ -1,21 +1,22 @@
 import {
   HistoryNote,
-  type ShopNow,
   VisitGrain,
   VisitPerspective,
-} from '@core/components';
+} from '@creativo/domains/customers/components';
+import type { ShopNow } from '@creativo/domains/foundation/components';
+import type { Appointment } from '@creativo/domains/booking/entities';
 import type {
-  Appointment,
   ClientMoneyRecord,
   ClientStatsRecord,
-} from '@core/entities';
+} from '@creativo/domains/customers/entities';
 import type {
   AppointmentId,
   CustomerId,
   TimeZone,
   UserId,
-} from '@core/primitives';
-import { ClientStatsSystem, VisitListSystem } from '@core/systems';
+} from '@creativo/domains/foundation/primitives';
+import { ClientStatsSystem } from '@creativo/domains/customers/statistics';
+import { VisitListSystem } from '@creativo/domains/customers/records';
 import { type VisitRowVm, visitRowOf } from '@creativo/features/shared/visits';
 import { formatCents, formatCount } from '@creativo/ui/wall-clock';
 import type { ClientCardCatalog } from './client-card.contracts';

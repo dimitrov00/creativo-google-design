@@ -1,7 +1,10 @@
 import { logger } from 'firebase-functions';
-import { BookingErrorCode } from '@core/errors';
-import type { LogContextPorts, TelemetryPorts } from '@core/ports';
-import { ClientIssueSystem } from '@core/systems';
+import { BookingErrorCode } from '@creativo/domains/booking/errors';
+import type {
+  LogContextPorts,
+  TelemetryPorts,
+} from '@creativo/domains/contracts/ports';
+import { ClientIssueSystem } from '@creativo/domains/customers/systems';
 import {
   type LogSink,
   consoleLogContext,

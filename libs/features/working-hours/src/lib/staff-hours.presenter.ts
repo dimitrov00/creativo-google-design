@@ -1,6 +1,12 @@
-import type { MinuteRange } from '@core/components';
-import { type TrackMinute, Weekday } from '@core/primitives';
-import { type RosterWeek, RosterWeekSystem } from '@core/systems';
+import type { MinuteRange } from '@creativo/domains/foundation/components';
+import {
+  type TrackMinute,
+  Weekday,
+} from '@creativo/domains/foundation/primitives';
+import {
+  type RosterWeek,
+  RosterWeekSystem,
+} from '@creativo/domains/scheduling/systems';
 import { ClockClosing, formatClock } from '@creativo/ui/wall-clock';
 import type { HoursDayVm, HoursWords } from './staff-hours.vm';
 

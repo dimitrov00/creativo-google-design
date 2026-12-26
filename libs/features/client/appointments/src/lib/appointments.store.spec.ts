@@ -9,56 +9,61 @@ import {
   ID_PORTS,
   LOCATION_LOAD_PORTS,
 } from '@creativo/infrastructure/port-tokens';
-import {
-  type AccountAppointmentReadPorts,
-  type AppointmentReadPorts,
-  Callables,
-  type IdPorts,
-  type LocationLoadPorts,
-} from '@core/ports';
-import type { Appointment } from '@core/entities';
+import type {
+  AccountAppointmentReadPorts,
+  AppointmentReadPorts,
+} from '@creativo/domains/scheduling/ports';
+import { Callables, type IdPorts } from '@creativo/domains/contracts/ports';
+import type { LocationLoadPorts } from '@creativo/domains/catalog/ports';
+import type { Appointment } from '@creativo/domains/booking/entities';
 import {
   BookingLifecycle,
   BookingCall,
   CancellationReason,
   CancellationReasonSet,
   Seat,
-} from '@core/components';
+} from '@creativo/domains/booking/components';
 import {
   AppointmentId,
-  BusyKey,
   LocalDate,
   LocationId,
   Result,
   type TimeZone,
   UserId,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
+import { BusyKey } from '@creativo/domains/scheduling/primitives';
+import { CancellationRefusalCode } from '@creativo/domains/booking/errors';
 import {
-  CancellationRefusalCode,
   PipelineError,
   PipelineErrorCode,
   RepositoryError,
-} from '@core/errors';
-import { ZonedTimeSystem } from '@core/systems';
+} from '@creativo/domains/contracts/errors';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import {
   FIXTURE_NOW_UTC_MS,
   FIXTURE_TIME_ZONE,
-  type GatewayCall,
-  type GatewayScript,
-  appointmentFixture,
-  locationFixture,
-  memoryAppointmentReadPorts,
-  memoryWaitlistReadPorts,
-  memoryDefaultLocationPorts,
   memoryIdPorts,
-  memoryLocationLoadPorts,
-  memoryProgramsWorld,
   minute,
   pinnedNowUtcMs,
-  scriptedGatewayPorts,
-  seatFixture,
   unwrapOk,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
+import {
+  type GatewayCall,
+  type GatewayScript,
+  memoryAppointmentReadPorts,
+  memoryWaitlistReadPorts,
+  scriptedGatewayPorts,
+} from '@creativo/domains/scheduling/testing';
+import {
+  appointmentFixture,
+  locationFixture,
+  seatFixture,
+} from '@creativo/domains/booking/testing';
+import {
+  memoryDefaultLocationPorts,
+  memoryLocationLoadPorts,
+} from '@creativo/domains/catalog/testing';
+import { memoryProgramsWorld } from '@creativo/domains/marketing/testing';
 import { LoadState } from '@creativo/shared/view-state';
 import { AppointmentsStore } from './appointments.store';
 

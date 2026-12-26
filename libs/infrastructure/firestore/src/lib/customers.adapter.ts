@@ -9,14 +9,15 @@ import {
   startAfter,
   where,
 } from 'firebase/firestore';
-import { Result } from '@core/primitives';
-import { Collections, type Customer } from '@core/entities';
+import { Result } from '@creativo/domains/foundation/primitives';
+import { Collections } from '@creativo/domains/contracts/entities';
+import type { Customer } from '@creativo/domains/customers/entities';
 import type {
   CustomerListPorts,
   CustomerReadPorts,
   CustomerSearchPorts,
-} from '@core/ports';
-import { PagingSystem } from '@core/systems';
+} from '@creativo/domains/identity/ports';
+import { PagingSystem } from '@creativo/domains/foundation/systems';
 import {
   admitted,
   keepAdmitted,

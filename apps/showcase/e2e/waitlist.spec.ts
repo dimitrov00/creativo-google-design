@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { LocalDate } from '@core/primitives';
+import { LocalDate } from '@creativo/domains/foundation/primitives';
 
 async function phone(page: Page, step: number) {
   const panel = page.locator(`[data-step="${step}"] sc-phone-frame`);

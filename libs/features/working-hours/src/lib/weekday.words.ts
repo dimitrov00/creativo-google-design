@@ -1,4 +1,4 @@
-import type { Weekday } from '@core/primitives';
+import type { Weekday } from '@creativo/domains/foundation/primitives';
 
 /**
  * Each ISO weekday's word — the `staff.block.repeatOnWeekday.<word>` and

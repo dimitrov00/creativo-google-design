@@ -1,26 +1,39 @@
 import { describe, expect, it } from 'vitest';
 import {
   CustomerPhotoConsent,
-  ErasureLifecycle,
-  type LocalizedText,
   PhotoConsent,
   PhotoConsentSource,
+} from '@creativo/domains/customers/components';
+import { ErasureLifecycle } from '@creativo/domains/governance/components';
+import {
+  type LocalizedText,
   PhotoOrigin,
-  Role,
   ServicePhotoStatus,
-} from '@core/components';
-import type { Appointment, Service, User } from '@core/entities';
-import { BarberId, SeatId, ServiceId, UserId } from '@core/primitives';
+} from '@creativo/domains/catalog/components';
+import { Role } from '@creativo/domains/identity/components';
+import type { Appointment } from '@creativo/domains/booking/entities';
+import type { Service } from '@creativo/domains/catalog/entities';
+import type { User } from '@creativo/domains/identity/entities';
+import {
+  BarberId,
+  SeatId,
+  ServiceId,
+  UserId,
+} from '@creativo/domains/foundation/primitives';
 import {
   appointmentFixture,
-  customerFixture,
-  FIXTURE_IDS,
-  FIXTURE_NOW_UTC_MS,
-  registeredUserFixture,
   seatFixture,
   serviceFixture,
-  visitPhotoFixture,
-} from '@core/testing';
+} from '@creativo/domains/booking/testing';
+import {
+  customerFixture,
+  registeredUserFixture,
+} from '@creativo/domains/identity/testing';
+import {
+  FIXTURE_IDS,
+  FIXTURE_NOW_UTC_MS,
+} from '@creativo/domains/contracts/testing';
+import { visitPhotoFixture } from '@creativo/domains/catalog/testing';
 import {
   galleryAddedKey,
   type VisitGalleryInput,

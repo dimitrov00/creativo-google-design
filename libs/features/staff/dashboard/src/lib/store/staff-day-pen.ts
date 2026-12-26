@@ -3,20 +3,27 @@ import {
   type BookingCall,
   type VisitEditWrite,
   VisitEditWriteOutcome,
-} from '@core/components';
-import { PipelineError, PipelineErrorCode } from '@core/errors';
-import { type SaveVisitEditCommand, saveVisitEdit } from '@core/pipelines';
-import { Callables, type GatewayPorts, type IdPorts } from '@core/ports';
+} from '@creativo/domains/booking/components';
+import {
+  PipelineError,
+  PipelineErrorCode,
+} from '@creativo/domains/contracts/errors';
+import {
+  type SaveVisitEditCommand,
+  saveVisitEdit,
+} from '@creativo/domains/booking/pipelines';
+import { Callables, type IdPorts } from '@creativo/domains/contracts/ports';
+import type { GatewayPorts } from '@creativo/domains/scheduling/ports';
 import {
   type AppointmentId,
   ClientOperationId,
   OperationId,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import {
   type LandedRevision,
   StaffIntentSystem,
   type UnsettledName,
-} from '@core/systems';
+} from '@creativo/domains/booking/systems';
 import { invalidCommand } from './staff-day-geometry';
 
 export interface StaffDayPenDeps {
@@ -444,7 +451,7 @@ export function createStaffDayPen(deps: StaffDayPenDeps): StaffDayPen {
 
   /**
    * ONE WRITE OF THE VISIT SHEET — «Запази», and the receipt's «Отмени»
-   * (OR-4): `saveVisitEdit` (`@core/pipelines`) over this store's own
+   * (OR-4): `saveVisitEdit` (`@creativo/domains/<owner>/pipelines`) over this store's own
    * writers — the batch through `staffEdit`, so the queue, the revision
    * claim and the intent's name stay here, then the team note
    * (`saveTeamNote`) and the tip (`recordTip`), each only once the batch

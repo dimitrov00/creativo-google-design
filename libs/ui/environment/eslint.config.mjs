@@ -12,7 +12,7 @@ import baseConfig, {
  * never merge, so the root config's layer and testing halves are restated.
  */
 const LEAF_RESTRICTION = {
-  group: ['@creativo/*', '@creativo/**', '@core/*', '@core/**'],
+  group: ['@creativo/*', '@creativo/**'],
   message:
     '@creativo/ui/environment is a leaf: it imports no library of this workspace — every libs/ui element imports it, so anything it needs from them would be a cycle. Keep the vocabulary here, or move the code to the element.',
 };

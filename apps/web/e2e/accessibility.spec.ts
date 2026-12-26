@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { workspaceRoot } from '@nx/devkit';
 import { expect, test, type Page } from '@playwright/test';
-import { AuthClaims, Role } from '@core/components';
-import { LocalDate, TenantId } from '@core/primitives';
+import { AuthClaims, Role } from '@creativo/domains/identity/components';
+import { LocalDate, TenantId } from '@creativo/domains/foundation/primitives';
 import {
   expectNoAxeViolations,
   WEB_OVERLAY_WAIVERS,

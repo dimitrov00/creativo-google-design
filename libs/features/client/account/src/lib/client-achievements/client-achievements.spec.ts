@@ -3,18 +3,20 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { type TranslocoLoader, provideTransloco } from '@jsverse/transloco';
 import { of } from 'rxjs';
-import { FlagName } from '@core/components';
-import { UserId } from '@core/primitives';
+import { FlagName } from '@creativo/domains/contracts/components';
+import { UserId } from '@creativo/domains/foundation/primitives';
 import {
   customerFixture,
-  loyaltyAccountFixtures,
   memoryCustomerPorts,
-  memoryFlagsPorts,
+  principalFixture,
+} from '@creativo/domains/identity/testing';
+import {
+  loyaltyAccountFixtures,
   memoryLoyaltyAccountReadPorts,
   memoryLoyaltyCatalogReadPorts,
   memoryLoyaltyWorld,
-  principalFixture,
-} from '@core/testing';
+} from '@creativo/domains/loyalty/testing';
+import { memoryFlagsPorts } from '@creativo/domains/contracts/testing';
 import { AccountStateService } from '@creativo/features/session';
 import {
   CUSTOMER_PORTS,

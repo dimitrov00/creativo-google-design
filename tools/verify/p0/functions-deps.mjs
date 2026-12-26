@@ -14,7 +14,7 @@
  *    fails the check before any baseline comparison, and it can never be
  *    recorded. `rxjs` stays (phase-4a-repoint.md 4A-15, §10.1): Nx's
  *    `createPackageJson` scans the transitive projects whole, and
- *    ecs-core's ports name `Observable`.
+ *    domains's ports name `Observable`.
  * 2. The keys equal the baseline recorded beside this file.
  *
  * Pure apart from reading the two files (and `--record` writing one), and

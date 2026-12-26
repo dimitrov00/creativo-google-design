@@ -108,7 +108,7 @@ done
 # 6. No bare legacy visit word compared in the visits lib or its readers (known-bad: 34 lines).
 gate 'ui · no legacy visit literals' -E "(outcome|grain|perspective|filter)\(?\)?[[:space:]]*[!=]==[[:space:]]*'(open|worked|no_show|cancelled|month|year|client|staff|all|upcoming|completed)'" -- \
   libs/features "${PROD49[@]}"
-# 6b. No ecs-core discount source or photo origin worded back to a lower-case word and compared or
+# 6b. No domains discount source or photo origin worded back to a lower-case word and compared or
 #     built as one (the review's two translation layers beside the shim: VisitEditorDiscount.source,
 #     VisitEditorPhoto.origin — §1.5). Known-bad on 474e771: 19 lines in staff-visit-editor.ts/.html.
 gate 'ui · no worded discount source or photo origin' -E "(source|origin)\(?\)?[[:space:]]*[!=]==[[:space:]]*'(grant|code|manual|shot|library)'|(source|origin):[[:space:]]*'(grant|code|manual|shot|library)'" -- \

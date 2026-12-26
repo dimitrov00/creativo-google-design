@@ -9,9 +9,16 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { type StaffLevel, StaffPermissions } from '@core/components';
-import { AccessScope, type StaffCapability, Tag } from '@core/primitives';
-import { TeamRosterSystem } from '@core/systems';
+import {
+  type StaffLevel,
+  StaffPermissions,
+} from '@creativo/domains/team/components';
+import {
+  AccessScope,
+  type StaffCapability,
+} from '@creativo/domains/team/primitives';
+import { Tag } from '@creativo/domains/foundation/primitives';
+import { TeamRosterSystem } from '@creativo/domains/team/systems';
 import { UiButton } from '@creativo/ui/button';
 import { UiChoiceMenu, UiSwitch } from '@creativo/ui/controls';
 import { UiLabel } from '@creativo/ui/icons';

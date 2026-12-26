@@ -1,5 +1,5 @@
-import type { WebmailInbox } from '@core/systems';
-import { IdentifierChannel } from '@core/primitives';
+import type { WebmailInbox } from '@creativo/domains/identity/systems';
+import { IdentifierChannel } from '@creativo/domains/identity/primitives';
 import {
   CODE_STEP_DISC_PHASE,
   CodeStepPhase,

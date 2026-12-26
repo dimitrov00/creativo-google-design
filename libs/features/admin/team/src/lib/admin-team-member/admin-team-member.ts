@@ -12,9 +12,14 @@ import {
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { BarberLifecycle, RouteCapabilities } from '@core/components';
-import { BarberId, type LocationId } from '@core/primitives';
-import { EmploymentSystem, ZonedTimeSystem } from '@core/systems';
+import { BarberLifecycle } from '@creativo/domains/team/components';
+import { RouteCapabilities } from '@creativo/domains/identity/components';
+import {
+  BarberId,
+  type LocationId,
+} from '@creativo/domains/foundation/primitives';
+import { EmploymentSystem } from '@creativo/domains/team/systems';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import { StaffAccessService } from '@creativo/features/session';
 import { TeamCatalogService } from '@creativo/features/shared/catalog';
 import {

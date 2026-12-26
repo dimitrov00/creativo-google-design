@@ -3,10 +3,9 @@ import {
   type LocalDate,
   type TierId,
   defect,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import {
   FreezeReason,
-  LocalizedText,
   PassFigure,
   PassState,
   PunchCard,
@@ -16,14 +15,15 @@ import {
   type StreakTrackMark,
   StreakTrackMarkKind,
   WalletAction,
-} from '@core/components';
+} from '@creativo/domains/loyalty/components';
+import { LocalizedText } from '@creativo/domains/catalog/components';
 import type {
   GiftVoucher,
   JournalEntry,
   StreakDefinition,
-} from '@core/entities';
+} from '@creativo/domains/loyalty/entities';
+import { LedgerSystem } from '@creativo/domains/customers/systems';
 import {
-  LedgerSystem,
   LoyaltyCatalogSystem,
   type LoyaltyPass,
   LoyaltyPassSystem,
@@ -34,9 +34,9 @@ import {
   StreakSystem,
   TierSystem,
   type ValidLoyaltyCatalog,
-  VoucherSystem,
   WalletSystem,
-} from '@core/systems';
+} from '@creativo/domains/loyalty/systems';
+import { VoucherSystem } from '@creativo/domains/loyalty/redemption';
 import {
   type RhythmClosedMark,
   type RhythmRuleContext,

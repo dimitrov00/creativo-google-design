@@ -1,5 +1,11 @@
-import { BookingFlowStep, SeatArrangement } from '@core/components';
-import { MoveErrorCode, type MoveRefusal } from '@core/errors';
+import {
+  BookingFlowStep,
+  SeatArrangement,
+} from '@creativo/domains/booking/components';
+import {
+  MoveErrorCode,
+  type MoveRefusal,
+} from '@creativo/domains/booking/errors';
 
 /*
  * THE LOWERCASE WORDS THE BOOKING FLOW SHOWS THE OUTSIDE (Phase 4a 4A-10).

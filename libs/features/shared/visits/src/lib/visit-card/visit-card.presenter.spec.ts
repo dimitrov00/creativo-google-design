@@ -1,13 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import type { Appointment } from '@core/entities';
+import type { Appointment } from '@creativo/domains/booking/entities';
+import { type Seat, SeatOutcome } from '@creativo/domains/booking/components';
 import {
-  type Seat,
-  SeatOutcome,
   VisitGrain,
   VisitPerspective,
-} from '@core/components';
-import { AppointmentPhotoId } from '@core/primitives';
-import { FIXTURE_TODAY } from '@core/testing';
+} from '@creativo/domains/customers/components';
+import { AppointmentPhotoId } from '@creativo/domains/foundation/primitives';
+import { FIXTURE_TODAY } from '@creativo/domains/contracts/testing';
 import { appCatalogue } from '../testing/app-catalogue';
 import {
   GEORGI_PHOTOS,

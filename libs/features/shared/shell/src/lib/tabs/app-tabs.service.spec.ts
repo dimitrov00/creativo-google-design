@@ -1,8 +1,12 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { type Principal, Role, RouteCapabilities } from '@core/components';
-import { UserId } from '@core/primitives';
-import { principalFixture } from '@core/testing';
+import {
+  type Principal,
+  Role,
+  RouteCapabilities,
+} from '@creativo/domains/identity/components';
+import { UserId } from '@creativo/domains/foundation/primitives';
+import { principalFixture } from '@creativo/domains/identity/testing';
 import {
   AccountStateService,
   StaffAccessService,

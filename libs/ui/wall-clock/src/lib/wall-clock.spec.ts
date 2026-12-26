@@ -1,14 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { Currency, LocalDate, MinuteOfDay } from '@core/primitives';
-import { ZonedTimeSystem } from '@core/systems';
 import {
-  cents,
-  duration,
+  Currency,
+  LocalDate,
+  MinuteOfDay,
+} from '@creativo/domains/foundation/primitives';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
+import { cents, duration } from '@creativo/domains/booking/testing';
+import {
   minute,
   trackMinute,
   unwrapOk,
   utcMs,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
 import {
   ClockClosing,
   formatClock,

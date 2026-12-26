@@ -1,6 +1,10 @@
-import type { ShopNow } from '@core/components';
-import type { LocalDate, TimeZone, UtcEpochMs } from '@core/primitives';
-import { ZonedTimeSystem } from '@core/systems';
+import type { ShopNow } from '@creativo/domains/foundation/components';
+import type {
+  LocalDate,
+  TimeZone,
+  UtcEpochMs,
+} from '@creativo/domains/foundation/primitives';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import { formatWallClock } from '@creativo/ui/wall-clock';
 import type { PhotoMomentVm } from './photo-moment.vm';
 import { visitClockOf, yearOutsideNow } from './visit-row.presenter';

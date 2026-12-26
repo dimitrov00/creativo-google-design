@@ -16,15 +16,15 @@ import {
   type Principal,
   RegistrationField,
   SessionKind,
-} from '@core/components';
-import { OtpId, Result } from '@core/primitives';
-import { PipelineError } from '@core/errors';
-import { OtpLimits } from '@core/systems';
+} from '@creativo/domains/identity/components';
+import { OtpId, Result } from '@creativo/domains/foundation/primitives';
+import { PipelineError } from '@creativo/domains/contracts/errors';
+import { OtpLimits } from '@creativo/domains/identity/systems';
 import {
   memoryAuthSessionPorts,
   memoryOtpChallengePorts,
   principalFixture,
-} from '@core/testing';
+} from '@creativo/domains/identity/testing';
 import { HomeLandingService } from '@creativo/features/session';
 import {
   AUTH_DEPLOYMENT_PORTS,

@@ -4,7 +4,7 @@ import {
   computed,
   inject,
 } from '@angular/core';
-import { ProgramImageId } from '@core/primitives';
+import { ProgramImageId } from '@creativo/domains/foundation/primitives';
 import {
   UiTextEditor,
   type UiRichImageUpload,

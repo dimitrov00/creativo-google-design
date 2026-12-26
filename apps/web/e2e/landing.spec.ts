@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { Role } from '@core/components';
+import { Role } from '@creativo/domains/identity/components';
 import { mintActiveToken } from './support/sign-in';
 import { emulateInstalledApp } from './support/standalone';
 

@@ -5,24 +5,26 @@ import {
   MEDIA_RESOLVE_PORTS,
   SERVICE_GALLERY_READ_PORTS,
 } from '@creativo/infrastructure/port-tokens';
-import { ServicePhotoLifecycle } from '@core/components';
-import type { ServicePhoto } from '@core/entities';
-import type { ServiceGalleryReadPorts } from '@core/ports';
-import { RepositoryError } from '@core/errors';
+import { ServicePhotoLifecycle } from '@creativo/domains/catalog/components';
+import type { ServicePhoto } from '@creativo/domains/catalog/entities';
+import type { ServiceGalleryReadPorts } from '@creativo/domains/catalog/ports';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
 import {
   CustomerId,
   Result,
   ServiceId,
   ServicePhotoId,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import {
   FIXTURE_IDS,
   FIXTURE_NOW_UTC_MS,
-  memoryCatalogReadPorts,
   memoryMediaResolvePorts,
+} from '@creativo/domains/contracts/testing';
+import {
+  memoryCatalogReadPorts,
   memoryServiceGalleryReadPorts,
   servicePhotoFixture,
-} from '@core/testing';
+} from '@creativo/domains/catalog/testing';
 import { ServiceGalleryStore } from './service-gallery.store';
 
 const CUT = FIXTURE_IDS.service;

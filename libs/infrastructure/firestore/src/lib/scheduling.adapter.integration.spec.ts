@@ -13,18 +13,29 @@ import type {
 } from '@firebase/rules-unit-testing';
 import { deleteDoc, doc, setDoc } from 'firebase/firestore';
 import { firstValueFrom, skip } from 'rxjs';
-import { BlockKind, BookingPolicy, MinuteRange } from '@core/components';
+import {
+  BlockKind,
+  MinuteRange,
+} from '@creativo/domains/foundation/components';
+import { BookingPolicy } from '@creativo/domains/booking/components';
 import {
   BarberId,
-  BusyKey,
   MonthKey,
-  ExceptionEffect,
   LocationId,
   Result,
   ScheduleExceptionId,
-} from '@core/primitives';
-import type { ScheduleException } from '@core/entities';
-import { at, localDate, recordingTelemetry, until, utcMs } from '@core/testing';
+} from '@creativo/domains/foundation/primitives';
+import {
+  BusyKey,
+  ExceptionEffect,
+} from '@creativo/domains/scheduling/primitives';
+import type { ScheduleException } from '@creativo/domains/scheduling/entities';
+import { at, until } from '@creativo/domains/booking/testing';
+import {
+  localDate,
+  recordingTelemetry,
+  utcMs,
+} from '@creativo/domains/contracts/testing';
 import {
   createEmulatorTestEnv,
   modularFirestore,

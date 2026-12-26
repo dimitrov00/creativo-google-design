@@ -27,28 +27,27 @@ import {
   ShopZoneService,
   TEAM_BARBER_PORTS,
 } from '@creativo/infrastructure/port-tokens';
-import type {
-  AppointmentReadPorts,
-  FindAvatar,
-  LoadLocation,
-} from '@core/ports';
-import type { Appointment, Barber, User } from '@core/entities';
+import type { AppointmentReadPorts } from '@creativo/domains/scheduling/ports';
+import type { FindAvatar } from '@creativo/domains/contracts/ports';
+import type { LoadLocation } from '@creativo/domains/catalog/ports';
+import type { Appointment } from '@creativo/domains/booking/entities';
+import type { Barber } from '@creativo/domains/team/entities';
+import type { User } from '@creativo/domains/identity/entities';
+import { BirthDate } from '@creativo/domains/foundation/components';
 import {
-  BirthDate,
   BookingLifecycle,
   CancellationReason,
   CancellationReasonSet,
-  FlagName,
-  type Principal,
   Seat,
   SeatLabel,
   SeatOccupant,
   SubjectRelationship,
-} from '@core/components';
+} from '@creativo/domains/booking/components';
+import { FlagName } from '@creativo/domains/contracts/components';
+import type { Principal } from '@creativo/domains/identity/components';
 import {
   AppointmentId,
   BarberId,
-  BusyKey,
   CustomerId,
   LocalDate,
   LocationId,
@@ -57,42 +56,54 @@ import {
   ServiceVariantId,
   Result as EcsResult,
   UserId,
-} from '@core/primitives';
-import { RepositoryError } from '@core/errors';
-import { PointsAwardSystem, ZonedTimeSystem } from '@core/systems';
+} from '@creativo/domains/foundation/primitives';
+import { BusyKey } from '@creativo/domains/scheduling/primitives';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
+import { PointsAwardSystem } from '@creativo/domains/loyalty/systems';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import {
   FIXTURE_NOW_UTC_MS,
+  memoryAvatarPorts,
+  memoryClockPorts,
+  memoryFlagsPorts,
+  memoryMediaResolvePorts,
+  minute,
+  unwrapOk,
+} from '@creativo/domains/contracts/testing';
+import {
   FIXTURE_TERMS,
-  type LoyaltyWorld,
   appointmentFixture,
   barberFixture,
-  customerFixture,
   locationFixture,
+  seatFixture,
+  serviceFixture,
+} from '@creativo/domains/booking/testing';
+import {
+  type LoyaltyWorld,
   loyaltyAccountFixtures,
   loyaltyCatalogFixture,
-  memoryAppointmentReadPorts,
-  memoryAuthSessionPorts,
-  memoryAvatarPorts,
-  memoryCatalogReadPorts,
-  memoryClockPorts,
-  memoryCustomerPorts,
-  memoryDefaultLocationPorts,
-  memoryFlagsPorts,
-  memoryInboxPorts,
   memoryInvitedFriendsPorts,
-  memoryLocationLoadPorts,
   memoryLoyaltyAccountReadPorts,
   memoryLoyaltyWorld,
-  memoryMediaResolvePorts,
-  memoryProgramsWorld,
-  minute,
+} from '@creativo/domains/loyalty/testing';
+import {
+  customerFixture,
+  memoryAuthSessionPorts,
+  memoryCustomerPorts,
   principalFixture,
   registeredUserFixture,
-  seatFixture,
+} from '@creativo/domains/identity/testing';
+import {
+  memoryAppointmentReadPorts,
   scriptedGatewayPorts,
-  serviceFixture,
-  unwrapOk,
-} from '@core/testing';
+} from '@creativo/domains/scheduling/testing';
+import {
+  memoryCatalogReadPorts,
+  memoryDefaultLocationPorts,
+  memoryLocationLoadPorts,
+} from '@creativo/domains/catalog/testing';
+import { memoryInboxPorts } from '@creativo/domains/notifications/testing';
+import { memoryProgramsWorld } from '@creativo/domains/marketing/testing';
 import { AccountStateService } from '@creativo/features/session';
 import { SessionIdentityService } from '@creativo/features/shared/shell';
 import { ClientAccount } from './client-account';

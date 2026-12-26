@@ -1,6 +1,9 @@
 import { type Page, expect, test } from '@playwright/test';
-import { Role } from '@core/components';
-import { Collections, STAFF_PERMISSIONS_DOC } from '@core/entities';
+import { Role } from '@creativo/domains/identity/components';
+import {
+  Collections,
+  STAFF_PERMISSIONS_DOC,
+} from '@creativo/domains/contracts/entities';
 import { attemptKey } from './support/attempt-key';
 import {
   readStoredBody,

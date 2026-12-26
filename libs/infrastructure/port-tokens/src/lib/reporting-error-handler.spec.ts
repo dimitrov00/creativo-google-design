@@ -2,8 +2,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Component, ErrorHandler } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
-import { type ClientIssue, ClientIssueKind } from '@core/components';
-import { ClientIssueSystem } from '@core/systems';
+import {
+  type ClientIssue,
+  ClientIssueKind,
+} from '@creativo/domains/customers/components';
+import { ClientIssueSystem } from '@creativo/domains/customers/systems';
 import type { ClientIssueReporter } from './client-issue-reporter.adapter';
 import { errorHandlerLogPorts } from './error-handler-log.adapter';
 import { lazyPortLoadError } from './lazy-port';

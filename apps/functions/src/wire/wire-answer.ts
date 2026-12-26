@@ -1,4 +1,7 @@
-import type { CallableName, CallableWire } from '@core/ports';
+import type {
+  CallableName,
+  CallableWire,
+} from '@creativo/domains/contracts/ports';
 
 /**
  * THE WIRE ANSWER, BY CALLABLE — types only. A pipeline answers its call

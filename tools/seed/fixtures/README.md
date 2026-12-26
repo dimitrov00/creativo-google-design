@@ -65,7 +65,7 @@ grammar).
 - Every exported body is checked against its entity:
 
   ```ts
-  import type { Service } from '@core/entities';
+  import type { Service } from '@creativo/domains/<owner>/entities';
 
   export const classicCut = {
     // …every field of the entity but `id`
@@ -78,7 +78,7 @@ grammar).
   only the keys every variant shares. `satisfies` does not exist in the
   `.mjs` the seed is written in, which is why the bodies live here:
   `pnpm nx typecheck seed-tools` (inferred from `tools/seed/tsconfig.json`,
-  over `tsconfig.fixtures.json`, which references `libs/ecs-core`) fails on
+  over `tsconfig.fixtures.json`, which references `libs/domains`) fails on
   a stale shape instead of a query returning a partial set against the
   emulator.
 
@@ -88,7 +88,7 @@ grammar).
   `timeZone` once, at the builder, through `ZonedTimeSystem`; days are
   literal `YYYY-MM-DD` strings — no `Date.now()`, no `new Date()`, no date
   library in a body (the fixtures' day is `FIXTURE_TODAY`, 2026-09-28, in
-  `@core/testing`). No temporal body carries a zone (Law 7.2).
+  `@creativo/domains/<owner>/testing`). No temporal body carries a zone (Law 7.2).
 - Every value is a branded primitive built by its companion (Law 7.4); a
   fixture literal the companion refuses is a defect (`sure`, `present`).
 - Ids that a key is built from (`BusyKey.of`, `CustomerId.forUser`,
@@ -100,12 +100,12 @@ grammar).
   calls.
 - The `.mjs` writers (`tools/seed/*.mjs`, `tools/seed-dev-catalog.mjs`)
   reach these bodies through the esbuild bundle of `load-domain.mjs`
-  (`SEED_PLAN_MODULES`), which resolves the `@core/*` and `@creativo/*`
+  (`SEED_PLAN_MODULES`), which resolves the `@creativo/domains/<owner>/*` and `@creativo/*`
   aliases; the specs import them directly (vitest resolves both).
 
 `seed-tools` is tagged `type:tooling`, whose row in the root
 `eslint.config.mjs` lets it depend on `type:tooling`, `type:util` and
-`type:domain` — so `import type { X } from '@core/entities'` (the archetype
+`type:domain` — so `import type { X } from '@creativo/domains/<owner>/entities'` (the archetype
 noun, no `Entity` suffix — flatten-spec N1) is legal here, and nothing of
 `type:infrastructure` is (a fixture is a document body, not an adapter's
 input).
@@ -114,12 +114,12 @@ input).
 
 The loyalty catalogue the seed reads BY PATH (`catalog.json`) and the gift
 vouchers its own bodies are held to (`vouchers.json`) are test fixtures
-shared with the specs: they live in `libs/ecs-core/src/testing/fixtures/loyalty/`
-and are exported from `@core/testing` (with the two account holders'
+shared with the specs: they live in `libs/domains/src/loyalty/testing/fixtures/loyalty/`
+and are exported from `@creativo/domains/<owner>/testing` (with the two account holders'
 documents, `account-georgi.json` / `account-martin.json`, which the e2e
 seeds and `loyalty.spec.mjs` holds the projection's shape to). Every one is
 the flat stored body (Law 5). The seed writes each catalogue document as
-stored; `ExcessKeys` (`@core/testing`) proves at compile time that no body
+stored; `ExcessKeys` (`@creativo/domains/<owner>/testing`) proves at compile time that no body
 carries a field its entity lacks, and the fixtures spec that none carries
 another variant's. The seed reads its documents back through the two
 run-time checks it keeps (`readLoyaltyWrites`:

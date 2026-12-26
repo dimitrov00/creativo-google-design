@@ -4,7 +4,7 @@
  *
  * The dev shop's two loyalty holders, Георги Петров (`dev-client-1`) and
  * Мартин Илиев (`dev-client-2`), rebuilt from the loyalty fixtures of
- * `@core/testing` (`loyaltyAccountFixtures`, the flat stored bodies): every
+ * `@creativo/domains/<owner>/testing` (`loyaltyAccountFixtures`, the flat stored bodies): every
  * worked visit their point journal records becomes the appointment that
  * earned it — the same day, seats, prices and barbers — so the history,
  * the stats, the loyalty and the achievements a spec renders all tell one
@@ -24,10 +24,8 @@ import { isObservable, of } from 'rxjs';
 import {
   AppointmentId,
   AppointmentPhotoId,
-  AttendanceState,
   type BadgeSeriesId,
   BarberId,
-  BusyKey,
   CartLineId,
   ClientMoneyStatsId,
   CouponGrantId,
@@ -50,123 +48,153 @@ import {
   UserId,
   UtcEpochMs,
   WaitlistRequestId,
-  WaitlistStatus,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
+import { AttendanceState } from '@creativo/domains/booking/primitives';
+import { BusyKey } from '@creativo/domains/scheduling/primitives';
+import { WaitlistStatus } from '@creativo/domains/waitlist/primitives';
 import {
   type PipelineError,
   RepositoryError as CoreRepositoryError,
-} from '@core/errors';
+} from '@creativo/domains/contracts/errors';
 import {
   AccountLifecycle,
-  BirthDate,
   BlockReason,
+  Role,
+} from '@creativo/domains/identity/components';
+import {
+  BirthDate,
+  E164,
+  Email,
+  MinuteRange,
+  type ShopNow,
+} from '@creativo/domains/foundation/components';
+import {
   BookingContact,
   BookingLifecycle,
   CancellationReason,
   CancellationReasonSet,
   CancelledBy,
   type CartLine,
-  ClientStatsPolicy,
-  CouponValue,
-  CustomerOrigin,
-  DayWindows,
-  E164,
-  Email,
-  ErasureLifecycle,
-  MinuteRange,
-  PhotoOrigin,
   Placement,
-  PolicyPassStamp,
-  PublicLabel,
-  Role,
-  type RolesCall,
-  type ScheduledStreakRule,
-  type ShopNow,
-  StreakRule,
   Seat,
   SeatLabel,
   SeatOccupant,
   SeatOutcome,
   SeatSubject,
   SubjectRelationship,
+} from '@creativo/domains/booking/components';
+import {
+  ClientStatsPolicy,
+  CustomerOrigin,
   type VisitFact,
-  WaitlistLifecycle,
-  WriteProvenance,
   CustomerPhotoConsent,
-} from '@core/components';
+} from '@creativo/domains/customers/components';
+import {
+  CouponValue,
+  PublicLabel,
+  type ScheduledStreakRule,
+  StreakRule,
+} from '@creativo/domains/loyalty/components';
+import { DayWindows } from '@creativo/domains/scheduling/components';
+import {
+  ErasureLifecycle,
+  PolicyPassStamp,
+} from '@creativo/domains/governance/components';
+import { PhotoOrigin } from '@creativo/domains/catalog/components';
+import type { RolesCall } from '@creativo/domains/team/components';
+import { WaitlistLifecycle } from '@creativo/domains/waitlist/components';
+import { WriteProvenance } from '@creativo/domains/contracts/components';
+import type { Appointment } from '@creativo/domains/booking/entities';
 import type {
-  Appointment,
   AppointmentPhoto,
-  BadgeProgress,
   ClientMoneyRecord,
   ClientStatsRecord,
   Customer,
+} from '@creativo/domains/customers/entities';
+import type {
+  BadgeProgress,
   GiftVoucher,
   GiftVoucherMeta,
   JournalEntry,
   LoyaltyCatalogParts,
   SeasonProgress,
   StreakDefinition,
-  User,
-  WaitlistRequest,
-} from '@core/entities';
+} from '@creativo/domains/loyalty/entities';
+import type { User } from '@creativo/domains/identity/entities';
+import type { WaitlistRequest } from '@creativo/domains/waitlist/entities';
+import type { AppointmentPhotoPorts } from '@creativo/domains/customers/ports';
 import type {
-  AppointmentPhotoPorts,
   AppointmentReadPorts,
-  AvatarPorts,
-  ClientJournalPorts,
   ClientStatsReadPorts,
+  WaitlistReadPorts,
+} from '@creativo/domains/scheduling/ports';
+import type { AvatarPorts } from '@creativo/domains/contracts/ports';
+import type {
+  ClientJournalPorts,
   CouponVoucherPorts,
-  CustomerReadPorts,
-  DefaultLocationPorts,
-  LocationLoadPorts,
   LoyaltyAccountReadPorts,
   LoyaltyCatalogReadPorts,
+} from '@creativo/domains/loyalty/ports';
+import type {
+  CustomerReadPorts,
   ProfilePorts,
-  RolesAdminPorts,
-  WaitlistReadPorts,
-} from '@core/ports';
+} from '@creativo/domains/identity/ports';
+import type {
+  DefaultLocationPorts,
+  LocationLoadPorts,
+} from '@creativo/domains/catalog/ports';
+import type { RolesAdminPorts } from '@creativo/domains/governance/ports';
+import { ClientStatsSystem } from '@creativo/domains/customers/statistics';
 import {
-  ClientStatsSystem,
   LoyaltyCatalogSystem,
-  SearchFieldsSystem,
   StreakRuleSystem,
   type ValidLoyaltyCatalog,
-  ZonedTimeSystem,
-} from '@core/systems';
+} from '@creativo/domains/loyalty/systems';
+import { SearchFieldsSystem } from '@creativo/domains/customers/records';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import {
   FIXTURE_TIME_ZONE,
   FIXTURE_TODAY,
-  type LoyaltyClientFixture,
-  appointmentFixture,
-  cents,
   customerOf,
-  duration,
+  memoryAvatarPorts,
+  unwrapOk,
+} from '@creativo/domains/contracts/testing';
+import {
+  type LoyaltyClientFixture,
   giftVoucherFixtures,
   loyaltyAccountFixtures,
-  locationFixture,
   loyaltyCatalogFixture,
-  memoryAppointmentPhotoPorts,
-  memoryAppointmentReadPorts,
-  memoryAvatarPorts,
   memoryClientJournalPorts,
-  memoryClientStatsReadPorts,
   memoryCouponVoucherPorts,
-  memoryCustomerPorts,
-  memoryDefaultLocationPorts,
-  memoryLocationLoadPorts,
   memoryLoyaltyAccountReadPorts,
   memoryLoyaltyCatalogReadPorts,
   memoryLoyaltyWorld,
-  memoryProfilePorts,
-  memoryProgramsWorld,
-  memoryWaitlistReadPorts,
-  provisionedUserFixture,
-  registeredUserFixture,
+} from '@creativo/domains/loyalty/testing';
+import {
+  appointmentFixture,
+  cents,
+  duration,
+  locationFixture,
   seatFixture,
   termsFixture,
-  unwrapOk,
-} from '@core/testing';
+} from '@creativo/domains/booking/testing';
+import { memoryAppointmentPhotoPorts } from '@creativo/domains/customers/testing';
+import {
+  memoryAppointmentReadPorts,
+  memoryClientStatsReadPorts,
+  memoryWaitlistReadPorts,
+} from '@creativo/domains/scheduling/testing';
+import {
+  memoryCustomerPorts,
+  memoryProfilePorts,
+  provisionedUserFixture,
+  registeredUserFixture,
+} from '@creativo/domains/identity/testing';
+import {
+  memoryDefaultLocationPorts,
+  memoryLocationLoadPorts,
+} from '@creativo/domains/catalog/testing';
+import { memoryProgramsWorld } from '@creativo/domains/marketing/testing';
 import type {
   ClientCardCatalog,
   ClientCardContext,
@@ -942,7 +970,7 @@ export function martinWaitlist(
 }
 
 /**
- * The fixture's five gift vouchers — `@core/testing`'s
+ * The fixture's five gift vouchers — `@creativo/domains/<owner>/testing`'s
  * `giftVoucherFixtures()`, the flat `giftVouchers/{id}` bodies, in
  * Firestore's id order — keyed by the client record the CARD resolves for
  * each holder: `customerOf(uid)`, the fixture hash (the file's own key is
@@ -1394,7 +1422,7 @@ export function shopZonePortsOf(): LocationLoadPorts & DefaultLocationPorts {
 }
 
 /**
- * `AVATAR_PORTS` that knows one picture per person — `@core/testing`'s
+ * `AVATAR_PORTS` that knows one picture per person — `@creativo/domains/<owner>/testing`'s
  * `memoryAvatarPorts` over the given urls, by uid (`avatars/{uid}`).
  */
 export function avatarPortsOf(
@@ -1410,7 +1438,7 @@ export function avatarPortsOf(
   );
 }
 
-// ── The booking ports: the `@core/testing` doubles, failing on demand ───
+// ── The booking ports: the `@creativo/domains/<owner>/testing` doubles, failing on demand ───
 
 /** One read a double answered: the port method and its arguments. */
 export interface PortCall {
@@ -1419,7 +1447,7 @@ export interface PortCall {
 }
 
 /**
- * A `@core/testing` port double that records every read and fails on
+ * A `@creativo/domains/<owner>/testing` port double that records every read and fails on
  * demand: from `failWith()` until `recover()` each method answers the
  * error — a stream port in one emission, as its adapter would.
  */
@@ -1555,7 +1583,7 @@ export function customerPortsOf(
 /**
  * `LOYALTY_ACCOUNT_READ_PORTS` over the two holders' loyalty, keyed by the
  * card's records (`GEORGI_LOYALTY`, `MARTIN_LOYALTY`) unless said — the
- * `@core/testing` double, recording every read and failing on demand.
+ * `@creativo/domains/<owner>/testing` double, recording every read and failing on demand.
  */
 export function loyaltyPortsOf(
   holders: readonly LoyaltyClientFixture[] = [GEORGI_LOYALTY, MARTIN_LOYALTY],

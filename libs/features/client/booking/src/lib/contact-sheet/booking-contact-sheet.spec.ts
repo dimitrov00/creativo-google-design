@@ -19,16 +19,17 @@ import { AccountStateService } from '@creativo/features/session';
 import { GATEWAY_PORTS } from '@creativo/infrastructure/port-tokens';
 import {
   BirthDate,
-  BookingContact,
   E164,
   Email,
-  type ProfileEdits,
-} from '@core/components';
-import type { User } from '@core/entities';
-import { Callables } from '@core/ports';
-import { Result, UserId } from '@core/primitives';
-import { PipelineError } from '@core/errors';
-import { registeredUserFixture, scriptedGatewayPorts } from '@core/testing';
+} from '@creativo/domains/foundation/components';
+import { BookingContact } from '@creativo/domains/booking/components';
+import type { ProfileEdits } from '@creativo/domains/identity/components';
+import type { User } from '@creativo/domains/identity/entities';
+import { Callables } from '@creativo/domains/contracts/ports';
+import { Result, UserId } from '@creativo/domains/foundation/primitives';
+import { PipelineError } from '@creativo/domains/contracts/errors';
+import { registeredUserFixture } from '@creativo/domains/identity/testing';
+import { scriptedGatewayPorts } from '@creativo/domains/scheduling/testing';
 import { BookingContactSheet } from './booking-contact-sheet';
 
 /** Ада Тестова, registered — her `users/{uid}` body as stored. */

@@ -40,7 +40,7 @@ folder. Create only the pieces it needs:
 - Focused specs for meaningful behavior and boundaries, not files that merely
   mirror each implementation detail.
 
-For new data access, use focused `@core/ports` bundles and existing Angular
+For new data access, use focused `@creativo/domains/<owner>/ports` bundles and existing Angular
 `InjectionToken` wiring. Browser lazy providers live in
 `apps/web/src/app/providers/`; keep Firestore/Storage out of initial bundles.
 Delegate a new domain workflow to

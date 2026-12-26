@@ -1,7 +1,7 @@
 import { type Signal, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoService } from '@jsverse/transloco';
-import { PipelineErrorCode } from '@core/errors';
+import { PipelineErrorCode } from '@creativo/domains/contracts/errors';
 import {
   DEFAULT_LOCALE,
   loadedLanguage,

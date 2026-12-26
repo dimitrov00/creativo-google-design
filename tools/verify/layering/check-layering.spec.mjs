@@ -10,7 +10,6 @@ import {
   CHECKS,
   CORE_SRC,
   LEGACY_ALIAS,
-  TIER_ALIASES,
   checkBarrels,
   checkCycles,
   checkDeepRelative,
@@ -25,7 +24,7 @@ import {
   extractImports,
   formatViolation,
   hasParentSegment,
-  hierarchyBreach,
+  hierarchyBreach as breach,
   importGraph,
   isTestFile,
   leafBreach,
@@ -40,46 +39,59 @@ const SCRIPT = join(
   'check-layering.mjs',
 );
 
-const core = (path) => `${CORE_SRC}/${path}`;
+const core = (path) => `${CORE_SRC}/booking/${path}`;
 
 /** tsconfig.base.json text with the given `paths`. */
 function tsconfigText(paths) {
   return `${JSON.stringify({ compilerOptions: { paths } }, null, 2)}\n`;
 }
 
+import { domainEntries } from './domain-imports.mjs';
+const entries = domainEntries(cleanFiles());
 const LAW_PATHS = Object.fromEntries(
-  [...TIER_ALIASES].map(([alias, barrel]) => [alias, [barrel]]),
+  [...entries].map(([alias, { path }]) => [alias, ['./' + path]]),
 );
+const hierarchyBreach = (path, alias) => breach(path, alias, entries);
 
 /** A small library that obeys Law 8 everywhere. */
 function cleanFiles() {
   return new Map([
+    ...[
+      'primitives',
+      'errors',
+      'components',
+      'entities',
+      'ports',
+      'testing',
+      'pipelines',
+    ].map((tier) => [core(tier + '/extra.ts'), 'export {};']),
+    [core('pipelines/example.pipeline.ts'), 'export {};'],
     [core('package.json'), '{ "sideEffects": false }\n'],
     [core('primitives/index.ts'), "export * from './minute.primitive';\n"],
     [core('primitives/minute.primitive.ts'), 'export type Minute = number;\n'],
     [core('errors/index.ts'), "export * from './slot.error';\n"],
     [
       core('errors/slot.error.ts'),
-      "import type { Minute } from '@core/primitives';\nexport type SlotError = { readonly errorCode: 'SLOT_TAKEN'; readonly start: Minute };\n",
+      "import type { Minute } from '@creativo/domains/booking/primitives';\nexport type SlotError = { readonly errorCode: 'SLOT_TAKEN'; readonly start: Minute };\n",
     ],
     [core('components/index.ts'), "export * from './slot.data';\n"],
     [
       core('components/slot.data.ts'),
-      "import type { Minute } from '@core/primitives';\nexport type Slot = { readonly start: Minute };\n",
+      "import type { Minute } from '@creativo/domains/booking/primitives';\nexport type Slot = { readonly start: Minute };\n",
     ],
     [
       core('components/slot.data.spec.ts'),
-      "import { fixture } from '@core/testing';\nimport { SlotSystem } from '@core/systems';\nexport const probe = [fixture, SlotSystem];\n",
+      "import { fixture } from '@creativo/domains/booking/testing';\nimport { SlotSystem } from '@creativo/domains/booking/systems';\nexport const probe = [fixture, SlotSystem];\n",
     ],
     [core('entities/index.ts'), "export * from './visit.entity';\n"],
     [
       core('entities/visit.entity.ts'),
-      "import type { Slot } from '@core/components';\nimport type { Minute } from '@core/primitives';\nexport type Visit = Slot & { readonly length: Minute };\n",
+      "import type { Slot } from '@creativo/domains/booking/components';\nimport type { Minute } from '@creativo/domains/booking/primitives';\nexport type Visit = Slot & { readonly length: Minute };\n",
     ],
     [core('ports/index.ts'), "export type * from './visits.port';\n"],
     [
       core('ports/visits.port.ts'),
-      "import type { Visit } from '@core/entities';\nexport type ReadVisits = () => Promise<readonly Visit[]>;\n",
+      "import type { Visit } from '@creativo/domains/booking/entities';\nexport type ReadVisits = () => Promise<readonly Visit[]>;\n",
     ],
     [
       core('systems/index.ts'),
@@ -87,7 +99,7 @@ function cleanFiles() {
     ],
     [
       core('systems/slot.system.ts'),
-      "import type { Visit } from '@core/entities';\nimport type { Slot } from '@core/components';\nimport { other } from './other.system';\nexport const SlotSystem = { end: (visit: Visit, slot: Slot) => other(visit.length + slot.start) };\n",
+      "import type { Visit } from '@creativo/domains/booking/entities';\nimport type { Slot } from '@creativo/domains/booking/components';\nimport { other } from './other.system';\nexport const SlotSystem = { end: (visit: Visit, slot: Slot) => other(visit.length + slot.start) };\n",
     ],
     [
       core('systems/other.system.ts'),
@@ -97,11 +109,11 @@ function cleanFiles() {
     [core('testing/index.ts'), "export * from './fixtures';\n"],
     [
       core('testing/fixtures.ts'),
-      "import { SlotSystem } from '@core/systems';\nimport type { ReadVisits } from '@core/ports';\nimport * as pipelines from '@core/pipelines';\nexport const fixture = { SlotSystem, pipelines } satisfies Record<string, unknown>;\nexport type Reader = ReadVisits;\n",
+      "import { SlotSystem } from '@creativo/domains/booking/systems';\nimport type { ReadVisits } from '@creativo/domains/booking/ports';\nimport * as pipelines from '@creativo/domains/booking/pipelines';\nexport const fixture = { SlotSystem, pipelines } satisfies Record<string, unknown>;\nexport type Reader = ReadVisits;\n",
     ],
     [
       'apps/web/src/app/app.config.ts',
-      "import { SlotSystem } from '@core/systems';\nimport { environment } from '../environments/environment';\nexport const config = { SlotSystem, environment };\n",
+      "import { SlotSystem } from '@creativo/domains/booking/systems';\nimport { environment } from '../environments/environment';\nexport const config = { SlotSystem, environment };\n",
     ],
   ]);
 }
@@ -200,7 +212,7 @@ describe('the library layout', () => {
     assert.equal(climbsOf('./../../a'), 2);
     assert.equal(climbsOf('../../..'), 3);
     assert.equal(climbsOf('../a/../../b/../../c'), 3);
-    assert.equal(climbsOf('@core/systems'), 0);
+    assert.equal(climbsOf('@creativo/domains/booking/systems'), 0);
     assert.equal(climbsOf('rxjs/operators'), 0);
   });
 
@@ -212,7 +224,7 @@ describe('the library layout', () => {
       './a',
       './..a',
       './a..',
-      '@core/systems',
+      '@creativo/domains/booking/systems',
       'rxjs',
     ]) {
       assert.equal(hasParentSegment(specifier), false, specifier);
@@ -231,11 +243,17 @@ describe('the library layout', () => {
       core('components/slot.data.ts'),
     );
     assert.equal(
-      resolveSpecifier(files, from, '@core/entities'),
+      resolveSpecifier(files, from, '@creativo/domains/booking/entities'),
       core('entities/index.ts'),
     );
-    assert.equal(resolveSpecifier(files, from, '@core/entities/x'), null);
-    assert.equal(resolveSpecifier(files, from, '@core/kernel'), null);
+    assert.equal(
+      resolveSpecifier(files, from, '@creativo/domains/booking/entities/x'),
+      null,
+    );
+    assert.equal(
+      resolveSpecifier(files, from, '@creativo/domains/booking/kernel'),
+      null,
+    );
     assert.equal(resolveSpecifier(files, from, 'rxjs'), null);
     assert.equal(resolveSpecifier(files, from, './missing'), null);
   });
@@ -266,7 +284,7 @@ describe('(a) entry points', () => {
     const found = checkEntryPoints(
       snapshotOf(
         withFiles({
-          'apps/web/src/main.ts': `import { a } from '@core/systems';\nimport { b } from '${LEGACY_ALIAS}';\n`,
+          'apps/web/src/main.ts': `import { a } from '@creativo/domains/booking/systems';\nimport { b } from '${LEGACY_ALIAS}';\n`,
           'tools/notes/README.md': `Old: ${LEGACY_ALIAS}/testing\n`,
         }),
       ),
@@ -277,35 +295,45 @@ describe('(a) entry points', () => {
     ]);
   });
 
-  it('requires exactly the eight tier aliases in tsconfig.base.json', () => {
+  it('requires exactly the derived domain aliases in tsconfig.base.json', () => {
     const paths = {
       '@creativo/ui/icons': ['./libs/ui/icons/src/index.ts'],
-      [LEGACY_ALIAS]: ['./libs/ecs-core/src/index.ts'],
+      [LEGACY_ALIAS]: ['./libs/domains/src/booking/index.ts'],
       ...LAW_PATHS,
-      '@core/systems': ['libs/ecs-core/src/systems/index.ts'],
-      '@core/kernel': ['./libs/ecs-core/src/kernel/index.ts'],
+      '@creativo/domains/booking/systems': [
+        'libs/domains/src/booking/systems/index.ts',
+      ],
+      '@creativo/domains/booking/kernel': [
+        './libs/domains/src/booking/kernel/index.ts',
+      ],
     };
-    delete paths['@core/pipelines'];
+    delete paths['@creativo/domains/booking/pipelines'];
     const text = tsconfigText(paths);
-    const found = checkTsconfigPaths({ path: 'tsconfig.base.json', text });
+    const found = checkTsconfigPaths(
+      { path: 'tsconfig.base.json', text },
+      entries,
+    );
     const lineOf = (needle) =>
       text.split('\n').findIndex((line) => line.includes(needle)) + 1;
     assert.deepEqual(
       found.map(({ line }) => line),
       [
         lineOf(`"${LEGACY_ALIAS}"`),
-        lineOf('"@core/systems"'),
-        lineOf('"@core/kernel"'),
+        lineOf('"@creativo/domains/booking/systems"'),
+        lineOf('"@creativo/domains/booking/kernel"'),
         lineOf('"paths"'),
       ],
     );
     assert.match(found[0].message, /is the retired root alias/);
     assert.match(
       found[1].message,
-      /"@core\/systems" must map to \["\.\/libs\/ecs-core\/src\/systems\/index\.ts"\]/,
+      /"@creativo\/domains\/booking\/systems" must map to \["\.\/libs\/domains\/src\/booking\/systems\/index\.ts"\]/,
     );
-    assert.match(found[2].message, /is not one of the eight tier aliases/);
-    assert.match(found[3].message, /"@core\/pipelines" is missing/);
+    assert.match(found[2].message, /is not a declared domain entry/);
+    assert.match(
+      found[3].message,
+      /"@creativo\/domains\/booking\/pipelines" is missing/,
+    );
   });
 
   it('reports an unparsable tsconfig instead of passing it', () => {
@@ -358,12 +386,15 @@ describe('(b) hierarchy — the tier each folder may import', () => {
   it('allows exactly the tiers on the left of each production folder', () => {
     for (const [tier, path] of Object.entries(production)) {
       for (const target of Object.keys(allowed)) {
-        const breach = hierarchyBreach(path, `@core/${target}`);
+        const breach = hierarchyBreach(
+          path,
+          `@creativo/domains/booking/${target}`,
+        );
         const expected = allowed[tier].includes(target);
         assert.equal(
           breach === null,
           expected,
-          `${tier} → @core/${target}: ${breach}`,
+          `${tier} → @creativo/domains/booking/${target}: ${breach}`,
         );
       }
     }
@@ -371,20 +402,26 @@ describe('(b) hierarchy — the tier each folder may import', () => {
 
   it('says why: own barrel, bottom tier, upward edge, test support', () => {
     assert.match(
-      hierarchyBreach(production.systems, '@core/systems'),
-      /own tier barrel/,
+      hierarchyBreach(production.systems, '@creativo/domains/booking/systems'),
+      /sibling directly/,
     );
     assert.match(
-      hierarchyBreach(production.primitives, '@core/components'),
-      /imports nothing from the library/,
+      hierarchyBreach(
+        production.primitives,
+        '@creativo/domains/booking/components',
+      ),
+      /primitives cannot import components/,
     );
     assert.match(
-      hierarchyBreach(production.systems, '@core/ports'),
-      /may import only @core\/entities, @core\/components, @core\/errors, @core\/primitives/,
+      hierarchyBreach(production.systems, '@creativo/domains/booking/ports'),
+      /systems cannot import ports/,
     );
     assert.match(
-      hierarchyBreach(production.components, '@core/testing'),
-      /test support/,
+      hierarchyBreach(
+        production.components,
+        '@creativo/domains/booking/testing',
+      ),
+      /Test support/,
     );
   });
 
@@ -392,20 +429,32 @@ describe('(b) hierarchy — the tier each folder may import', () => {
     const spec = core('components/a.data.spec.ts');
     const typeSpec = core('primitives/ids.type-spec.ts');
     for (const target of ['systems', 'pipelines', 'ports', 'testing']) {
-      assert.equal(hierarchyBreach(spec, `@core/${target}`), null);
-      assert.equal(hierarchyBreach(typeSpec, `@core/${target}`), null);
+      assert.equal(
+        hierarchyBreach(spec, `@creativo/domains/booking/${target}`),
+        null,
+      );
+      assert.equal(
+        hierarchyBreach(typeSpec, `@creativo/domains/booking/${target}`),
+        null,
+      );
     }
-    assert.match(hierarchyBreach(spec, '@core/components'), /own tier/);
     assert.match(
-      hierarchyBreach(core('testing/a.spec.ts'), '@core/testing'),
-      /own tier/,
+      hierarchyBreach(spec, '@creativo/domains/booking/components'),
+      /sibling directly/,
+    );
+    assert.match(
+      hierarchyBreach(
+        core('testing/a.spec.ts'),
+        '@creativo/domains/booking/testing',
+      ),
+      /sibling directly/,
     );
   });
 
   it('keeps specs and type-specs leaves: nothing imports one', () => {
     const files = withFiles({
       [core('components/slot.data.ts')]:
-        "import type { Minute } from '@core/primitives';\nimport { probe } from './slot.data.spec';\nexport type Slot = { readonly start: Minute };\nexport const leak = probe;\n",
+        "import type { Minute } from '@creativo/domains/booking/primitives';\nimport { probe } from './slot.data.spec';\nexport type Slot = { readonly start: Minute };\nexport const leak = probe;\n",
       [core('components/other.data.spec.ts')]:
         "import { probe } from './slot.data.spec';\nexport const again = probe;\n",
       [core('components/types.type-spec.ts')]: 'export type T = 1;\n',
@@ -417,7 +466,11 @@ describe('(b) hierarchy — the tier each folder may import', () => {
       /leaf of the graph/,
     );
     assert.equal(
-      leafBreach(files, core('components/slot.data.ts'), '@core/primitives'),
+      leafBreach(
+        files,
+        core('components/slot.data.ts'),
+        '@creativo/domains/booking/primitives',
+      ),
       null,
     );
     assert.equal(leafBreach(files, core('components/a.data.ts'), 'rxjs'), null);
@@ -434,20 +487,26 @@ describe('(b) hierarchy — the tier each folder may import', () => {
     for (const path of [production.systems, core('systems/a.system.spec.ts')]) {
       assert.match(
         hierarchyBreach(path, '../components/a.data'),
-        /No `\.\.\/`/,
+        /Parent traversal/,
       );
-      assert.match(hierarchyBreach(path, '..'), /No `\.\.\/`/);
+      assert.match(hierarchyBreach(path, '..'), /Parent traversal/);
       // A parent segment anywhere, not only at the start.
       assert.match(
         hierarchyBreach(path, './../components/a.data'),
-        /No `\.\.\/`/,
+        /Parent traversal/,
       );
-      assert.match(hierarchyBreach(path, './a/../b.system'), /No `\.\.\/`/);
       assert.match(
-        hierarchyBreach(path, '@core/components/a.data'),
-        /never a path inside it/,
+        hierarchyBreach(path, './a/../b.system'),
+        /Parent traversal/,
       );
-      assert.match(hierarchyBreach(path, '@core/kernel'), /names no tier/);
+      assert.match(
+        hierarchyBreach(path, '@creativo/domains/booking/components/a.data'),
+        /Unknown domain entry .*components\/a\.data/,
+      );
+      assert.match(
+        hierarchyBreach(path, '@creativo/domains/booking/kernel'),
+        /Unknown domain entry/,
+      );
     }
   });
 
@@ -455,7 +514,10 @@ describe('(b) hierarchy — the tier each folder may import', () => {
     assert.equal(hierarchyBreach(production.systems, 'rxjs'), null);
     assert.equal(hierarchyBreach(production.systems, './b.system'), null);
     assert.equal(
-      hierarchyBreach('apps/web/src/main.ts', '@core/pipelines'),
+      hierarchyBreach(
+        'apps/web/src/main.ts',
+        '@creativo/domains/booking/pipelines',
+      ),
       null,
     );
     assert.equal(hierarchyBreach(core('index.ts'), '../x'), null);
@@ -466,7 +528,7 @@ describe('(b) hierarchy — the tier each folder may import', () => {
       snapshotOf(
         withFiles({
           [core('utils/clamp.ts')]:
-            "import { SlotSystem } from '@core/systems';\nexport const clamp = SlotSystem;\n",
+            "import { SlotSystem } from '@creativo/domains/booking/systems';\nexport const clamp = SlotSystem;\n",
         }),
       ),
     );
@@ -479,7 +541,7 @@ describe('(b) hierarchy — the tier each folder may import', () => {
       snapshotOf(
         withFiles({
           [core('components/bad.data.ts')]:
-            "import type { Minute } from '@core/primitives';\nimport type { Visit } from '@core/entities';\nimport { x } from '../systems/other.system';\nexport type Bad = [Minute, Visit, typeof x];\n",
+            "import type { Minute } from '@creativo/domains/booking/primitives';\nimport type { Visit } from '@creativo/domains/booking/entities';\nimport { x } from '../systems/other.system';\nexport type Bad = [Minute, Visit, typeof x];\n",
         }),
       ),
     );
@@ -542,7 +604,7 @@ describe('(c) cycles — Tarjan over the runtime file graph', () => {
     assert.equal(found[0].line, 1);
     assert.match(
       found[0].message,
-      /systems\/other\.system\.ts:1 → systems\/slot\.system\.ts:3 → systems\/other\.system\.ts/,
+      /booking\/systems\/other\.system\.ts:1 → booking\/systems\/slot\.system\.ts:3 → booking\/systems\/other\.system\.ts/,
     );
   });
 
@@ -567,9 +629,9 @@ describe('(c) cycles — Tarjan over the runtime file graph', () => {
       snapshotOf(
         withFiles({
           [core('primitives/minute.primitive.ts')]:
-            "import { probe } from '@core/components';\nexport const Minute = { probe };\n",
+            "import { probe } from '@creativo/domains/booking/components';\nexport const Minute = { probe };\n",
           [core('components/slot.data.ts')]:
-            "import { Minute } from '@core/primitives';\nexport const probe = 1;\nexport const Slot = { Minute };\n",
+            "import { Minute } from '@creativo/domains/booking/primitives';\nexport const probe = 1;\nexport const Slot = { Minute };\n",
         }),
       ),
     );
@@ -624,7 +686,7 @@ describe('(d) deep relative imports, repo-wide', () => {
             "import base from '../../../../eslint.config.mjs';\nimport rules from '../../../../tools/lint-rules/index.mjs';\nexport default [...base, ...rules];\n",
           'libs/ui/patterns/eslint.config.mjs':
             "import base from '#eslint-config';\nexport default [...base];\n",
-          'libs/ecs-core/eslint.config.mjs':
+          'libs/domains/eslint.config.mjs':
             "import base from '../../eslint.config.mjs';\nexport default [...base];\n",
         }),
       ),
@@ -649,7 +711,7 @@ describe('(e) barrels re-export their own folder only', () => {
           [core('pipelines/index.ts')]: null,
           [core('systems/index.ts')]: [
             "export * from './slot.system';",
-            "export * from '@core/components';",
+            "export * from '@creativo/domains/booking/components';",
             "export * from '../components/slot.data';",
             "import { other } from './other.system';",
             'export const local = other;',
@@ -660,21 +722,21 @@ describe('(e) barrels re-export their own folder only', () => {
       ),
     );
     assert.deepEqual(where(found), [
+      `${core('pipelines/index.ts')}:1`,
       `${core('systems/index.ts')}:2`,
       `${core('systems/index.ts')}:3`,
       `${core('systems/index.ts')}:4`,
       `${core('systems/index.ts')}:5`,
       `${core('systems/index.ts')}:6`,
       `${core('systems/index.ts')}:7`,
-      `${core('pipelines/index.ts')}:1`,
     ]);
-    assert.match(found[0].message, /outside src\/systems/);
+    assert.match(found[0].message, /barrel is missing/);
     assert.match(found[1].message, /outside src\/systems/);
-    assert.match(found[2].message, /re-exports only/);
+    assert.match(found[2].message, /outside src\/systems/);
     assert.match(found[3].message, /re-exports only/);
-    assert.match(found[4].message, /resolves to no file/);
-    assert.match(found[5].message, /never exports local names/);
-    assert.match(found[6].message, /barrel is missing/);
+    assert.match(found[4].message, /re-exports only/);
+    assert.match(found[5].message, /resolves to no file/);
+    assert.match(found[6].message, /never exports local names/);
   });
 });
 
@@ -714,11 +776,11 @@ describe('(e) barrels — every exported name has one home tier', () => {
       snapshotOf(
         withFiles({
           [core('entities/visit.entity.ts')]:
-            "import type { Slot } from '@core/components';\nimport type { Minute } from '@core/primitives';\nexport type Visit = Slot & { readonly length: Minute };\n\nexport type Slot = Visit;\n",
+            "import type { Slot } from '@creativo/domains/booking/components';\nimport type { Minute } from '@creativo/domains/booking/primitives';\nexport type Visit = Slot & { readonly length: Minute };\n\nexport type Slot = Visit;\n",
           [core('systems/index.ts')]:
             "export * from './slot.system';\nexport { other } from './other.system';\nexport * from './minute.system';\n",
           [core('systems/minute.system.ts')]:
-            "export type { Minute } from '@core/primitives';\n",
+            "export type { Minute } from '@creativo/domains/booking/primitives';\n",
         }),
       ),
     );
@@ -730,14 +792,14 @@ describe('(e) barrels — every exported name has one home tier', () => {
     ]);
     assert.match(
       found[0].message,
-      /`Slot` is exported by both @core\/components/,
+      /`Slot` is exported by both @creativo\/domains\/booking\/components/,
     );
-    assert.match(found[0].message, /and @core\/entities/);
+    assert.match(found[0].message, /and @creativo\/domains\/booking\/entities/);
     assert.match(
       found[1].message,
-      /`Minute` is exported by both @core\/primitives/,
+      /`Minute` is exported by both @creativo\/domains\/booking\/primitives/,
     );
-    assert.match(found[1].message, /and @core\/systems/);
+    assert.match(found[1].message, /and @creativo\/domains\/booking\/systems/);
     assert.ok(found.every(({ check }) => check === CHECKS.barrels));
   });
 });
@@ -746,7 +808,7 @@ describe('checkLayering — all five, sorted', () => {
   it('passes the clean fixture and counts what it read', () => {
     const report = checkLayering(snapshotOf());
     assert.deepEqual(report.violations, []);
-    assert.equal(report.coreFiles, 17); // the clean fixture's library files, the errors tier included
+    assert.equal(report.coreFiles, 25); // the clean fixture's library files, the errors tier included
     assert.equal(report.scannedFiles, cleanFiles().size);
   });
 
@@ -756,7 +818,7 @@ describe('checkLayering — all five, sorted', () => {
         withFiles({
           [core('index.ts')]: "export * from './systems';\n",
           [core('systems/other.system.ts')]:
-            "import { Slot } from '@core/ports';\nexport const other = (value: number) => value;\nexport const probe = Slot;\n",
+            "import { Slot } from '@creativo/domains/booking/ports';\nexport const other = (value: number) => value;\nexport const probe = Slot;\n",
           'apps/web/src/a/b/c.ts':
             "import x from '../../../../x';\nexport default x;\n",
         }),
@@ -815,7 +877,7 @@ describe('the workspace on disk', () => {
     const broken = writeTree(
       withFiles({
         [core('primitives/minute.primitive.ts')]:
-          "import type { Slot } from '@core/components';\nexport type Minute = Slot;\n",
+          "import type { Slot } from '@creativo/domains/booking/components';\nexport type Minute = Slot;\n",
       }),
       null,
     );
@@ -833,7 +895,7 @@ describe('the workspace on disk', () => {
 });
 
 describe('(f) system files', () => {
-  const SYSTEMS = 'libs/ecs-core/src/systems';
+  const SYSTEMS = 'libs/domains/src/booking/systems';
 
   it('accepts systems, their specs and the barrel', () => {
     assert.deepEqual(

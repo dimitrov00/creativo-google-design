@@ -8,15 +8,18 @@ import {
   switchMap,
 } from 'rxjs';
 import { SCHEDULING_READ_PORTS } from '@creativo/infrastructure/port-tokens';
-import type { MonthKey, Result } from '@core/primitives';
-import type { RepositoryError } from '@core/errors';
-import type { CapacityEntry } from '@core/components';
+import type { MonthKey, Result } from '@creativo/domains/foundation/primitives';
+import type { RepositoryError } from '@creativo/domains/contracts/errors';
+import type { CapacityEntry } from '@creativo/domains/scheduling/components';
 import {
   BookingCartSystem,
   type DayDocs,
   type DayDocsKey,
-} from '@core/systems';
-import { observeCapacityEntries, observeDayDocs } from '@core/pipelines';
+} from '@creativo/domains/booking/systems';
+import {
+  observeCapacityEntries,
+  observeDayDocs,
+} from '@creativo/domains/scheduling/pipelines';
 
 /** One exact day's documents, or why they could not be read. */
 export type DayDocsResult = Result<DayDocs, RepositoryError>;
@@ -29,7 +32,7 @@ export type CapacityEntriesResult = Result<
 
 /**
  * The booking flow's live shop-day reads — the ONE booking file that wires
- * the `@core/pipelines` streams (`observeDayDocs`, `observeCapacityEntries`)
+ * the `@creativo/domains/<owner>/pipelines` streams (`observeDayDocs`, `observeCapacityEntries`)
  * over `SCHEDULING_READ_PORTS` (Law 8.2: a store, not a component, consumes
  * a pipeline). The schedule step and its time sheet hand it the signal of
  * WHICH documents they need and read back the documents as a signal; the

@@ -1,11 +1,14 @@
-import { DraftPersonKey } from '@core/primitives';
-import type { CountryIso2, Email } from '@core/components';
+import { DraftPersonKey } from '@creativo/domains/foundation/primitives';
+import type {
+  CountryIso2,
+  Email,
+} from '@creativo/domains/foundation/components';
 import {
   ClientQuerySystem,
-  PhoneSystem,
-  VisitDraftSystem,
   type ParsedClientQuery,
-} from '@core/systems';
+} from '@creativo/domains/customers/records';
+import { PhoneSystem } from '@creativo/domains/foundation/systems';
+import { VisitDraftSystem } from '@creativo/domains/scheduling/systems';
 
 /** «Нов клиент» as typed: every field may stay empty. */
 export type NewClientForm = {

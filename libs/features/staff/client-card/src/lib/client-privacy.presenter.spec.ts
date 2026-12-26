@@ -4,17 +4,17 @@ import {
   ErasureCensus,
   ErasureOffer,
   ErasureStatus,
-} from '@core/components';
+} from '@creativo/domains/governance/components';
 import {
   HttpsStatus,
   PipelineError,
   PipelineErrorCode,
-  PrivacyErrorCode,
-} from '@core/errors';
-import { deepFreeze } from '@core/testing';
+} from '@creativo/domains/contracts/errors';
+import { PrivacyErrorCode } from '@creativo/domains/governance/errors';
+import { deepFreeze } from '@creativo/domains/contracts/testing';
 import type { TranslateCode } from '@creativo/infrastructure/i18n';
 import { catalogueOf, wordsOf } from '../testing/client-card.fixtures';
-import { CustomerId } from '@core/primitives';
+import { CustomerId } from '@creativo/domains/foundation/primitives';
 import {
   type ClientErasureInput,
   type ClientErasureState,

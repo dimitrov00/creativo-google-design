@@ -6,8 +6,8 @@ import {
   inject,
 } from '@angular/core';
 import { SampleLanguage } from '@showcase/catalog/sample-language.service';
-import type { CountryIso2 } from '@core/components';
-import { PhoneSystem } from '@core/systems';
+import type { CountryIso2 } from '@creativo/domains/foundation/components';
+import { PhoneSystem } from '@creativo/domains/foundation/systems';
 import {
   UiControlSizeDirective,
   type UiControlSize,

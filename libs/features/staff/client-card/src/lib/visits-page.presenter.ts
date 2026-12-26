@@ -3,9 +3,10 @@ import {
   VisitFilter,
   VisitGrain,
   VisitPerspective,
-} from '@core/components';
-import type { ClientStatsRecord } from '@core/entities';
-import { ClientStatsSystem, VisitListSystem } from '@core/systems';
+} from '@creativo/domains/customers/components';
+import type { ClientStatsRecord } from '@creativo/domains/customers/entities';
+import { ClientStatsSystem } from '@creativo/domains/customers/statistics';
+import { VisitListSystem } from '@creativo/domains/customers/records';
 import { LoadState, PagingState } from '@creativo/shared/view-state';
 import {
   type VisitRowVm,

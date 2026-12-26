@@ -12,15 +12,18 @@ import {
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoService } from '@jsverse/transloco';
 import { switchMap } from 'rxjs';
-import { MinuteRange } from '@core/components';
+import { MinuteRange } from '@creativo/domains/foundation/components';
 import {
   type BarberId,
   type LocalDate,
   type LocationId,
   MinuteOfDay,
   type Weekday,
-} from '@core/primitives';
-import { type RosterWeek, RosterWeekSystem } from '@core/systems';
+} from '@creativo/domains/foundation/primitives';
+import {
+  type RosterWeek,
+  RosterWeekSystem,
+} from '@creativo/domains/scheduling/systems';
 import { translateCodedError } from '@creativo/infrastructure/i18n';
 import { UiButton } from '@creativo/ui/button';
 import {

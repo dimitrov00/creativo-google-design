@@ -4,26 +4,33 @@ import {
   AnalyticsComparison,
   AnalyticsSpan,
   type SetAnalyticsGoalCall,
-} from '@core/components';
-import { PipelineError, PipelineErrorCode } from '@core/errors';
-import { Callables } from '@core/ports';
+} from '@creativo/domains/analytics/components';
+import {
+  PipelineError,
+  PipelineErrorCode,
+} from '@creativo/domains/contracts/errors';
+import { Callables } from '@creativo/domains/contracts/ports';
 import {
   BarberId,
   LocalDate,
   MonthKey,
   type PriceCents,
   Result,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import {
   FIXTURE_NOW_UTC_MS,
-  type GatewayCall,
-  analyticsReportFixture,
-  goalSetAnswerOf,
   deepFreeze,
-  scriptedGatewayPorts,
   unwrapErr,
   unwrapOk,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
+import {
+  type GatewayCall,
+  scriptedGatewayPorts,
+} from '@creativo/domains/scheduling/testing';
+import {
+  analyticsReportFixture,
+  goalSetAnswerOf,
+} from '@creativo/domains/analytics/testing';
 import { analyticsCallPorts } from './analytics-call.adapter';
 
 /** The store's request: Ivan's own September (a barber sends no scope). */

@@ -16,14 +16,24 @@ import { join } from 'node:path';
 import {
   EnrollmentStatus,
   PositionStatus,
+} from '@creativo/domains/marketing/components';
+import {
   RichBlockKind,
   RichText,
-  TenantConfig,
   WallTime,
-} from '@core/components';
-import { Collections } from '@core/entities';
-import { CourseId, EventId, PositionId } from '@core/primitives';
-import { ProgramsSystem, RichTextSystem, ZonedTimeSystem } from '@core/systems';
+} from '@creativo/domains/foundation/components';
+import { TenantConfig } from '@creativo/domains/contracts/components';
+import { Collections } from '@creativo/domains/contracts/entities';
+import {
+  CourseId,
+  EventId,
+  PositionId,
+} from '@creativo/domains/foundation/primitives';
+import { ProgramsSystem } from '@creativo/domains/marketing/systems';
+import {
+  RichTextSystem,
+  ZonedTimeSystem,
+} from '@creativo/domains/foundation/systems';
 import { describe, expect, it } from 'vitest';
 import { createShopCalendar } from './calendar.mjs';
 import { LOCATIONS } from './fixtures/catalog.fixtures.ts';

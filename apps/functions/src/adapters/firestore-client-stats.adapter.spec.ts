@@ -1,17 +1,26 @@
 import type { Firestore } from 'firebase-admin/firestore';
 import { vi } from 'vitest';
-import { BookingPolicy, PreciseInstant } from '@core/components';
-import { CustomerId, PolicyRecomputeJobId } from '@core/primitives';
-import { RepositoryError } from '@core/errors';
+import { BookingPolicy } from '@creativo/domains/booking/components';
+import { PreciseInstant } from '@creativo/domains/customers/components';
+import {
+  CustomerId,
+  PolicyRecomputeJobId,
+} from '@creativo/domains/foundation/primitives';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
 import {
   BOOKING_POLICY_DOC,
   Collections,
   POLICY_RECOMPUTE_DOC,
+} from '@creativo/domains/contracts/entities';
+import {
   type PolicyRecomputeJob,
   RecomputeJobName,
-} from '@core/entities';
-import { PolicyRecomputeJobSystem } from '@core/systems';
-import { FIXTURE_NOW_UTC_MS, hourCount } from '@core/testing';
+} from '@creativo/domains/governance/entities';
+import { PolicyRecomputeJobSystem } from '@creativo/domains/governance/systems';
+import {
+  FIXTURE_NOW_UTC_MS,
+  hourCount,
+} from '@creativo/domains/contracts/testing';
 import { createProjectionFirestore } from '../test-support/fake-projection-firestore';
 import { firestoreClientStatsPorts } from './firestore-client-stats.adapter';
 

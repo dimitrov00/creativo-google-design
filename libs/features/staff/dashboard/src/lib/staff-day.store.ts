@@ -17,7 +17,6 @@ import { settledViewTransition } from './shared/view-transition';
 import {
   type AppointmentId,
   BarberId,
-  BusyKey,
   type CouponGrantId,
   type CustomerId,
   LocalDate,
@@ -26,33 +25,40 @@ import {
   type TimeZone,
   type UserId,
   type UtcEpochMs,
-  type VoucherRefusal,
-} from '@core/primitives';
-import { PipelineError, type RepositoryError } from '@core/errors';
+} from '@creativo/domains/foundation/primitives';
+import { BusyKey } from '@creativo/domains/scheduling/primitives';
+import type { VoucherRefusal } from '@creativo/domains/loyalty/primitives';
 import {
-  type BookingCall,
-  type MinuteRange,
-  Principal,
-  type RosterCall,
-  type ShopNow,
-  type VisitEditWrite,
-} from '@core/components';
-import { type BarberDayRead, type ObserveSchedule } from '@core/ports';
+  PipelineError,
+  type RepositoryError,
+} from '@creativo/domains/contracts/errors';
 import type {
-  AppointmentPhoto,
-  Barber,
-  Coupon,
-  GiftVoucher,
-} from '@core/entities';
+  BookingCall,
+  VisitEditWrite,
+} from '@creativo/domains/booking/components';
+import type {
+  MinuteRange,
+  ShopNow,
+} from '@creativo/domains/foundation/components';
+import { Principal } from '@creativo/domains/identity/components';
+import type { RosterCall } from '@creativo/domains/scheduling/components';
+import type {
+  BarberDayRead,
+  ObserveSchedule,
+} from '@creativo/domains/scheduling/ports';
+import type { AppointmentPhoto } from '@creativo/domains/customers/entities';
+import type { Barber } from '@creativo/domains/team/entities';
+import type { Coupon, GiftVoucher } from '@creativo/domains/loyalty/entities';
 import {
   type BlockSavePlan,
-  EmploymentSystem,
   GridLayoutSystem,
   RosterSystem,
   ShopZoneSystem,
-  ZonedTimeSystem,
-} from '@core/systems';
-import { loadLingeringKeys, type SaveVisitEditCommand } from '@core/pipelines';
+} from '@creativo/domains/scheduling/systems';
+import { EmploymentSystem } from '@creativo/domains/team/systems';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
+import { loadLingeringKeys } from '@creativo/domains/governance/pipelines';
+import type { SaveVisitEditCommand } from '@creativo/domains/booking/pipelines';
 import {
   APPOINTMENT_NOTE_PORTS,
   APPOINTMENT_PHOTO_PORTS,

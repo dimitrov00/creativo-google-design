@@ -1,6 +1,9 @@
-import type { ShopNow } from '@core/components';
-import type { LocationId, UtcEpochMs } from '@core/primitives';
-import { ZonedTimeSystem } from '@core/systems';
+import type { ShopNow } from '@creativo/domains/foundation/components';
+import type {
+  LocationId,
+  UtcEpochMs,
+} from '@creativo/domains/foundation/primitives';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import type { ShopZoneAnswer } from './shop-zone.service';
 
 /*

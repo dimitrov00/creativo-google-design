@@ -1,20 +1,22 @@
 import { type CallableRequest, HttpsError } from 'firebase-functions/v2/https';
+import type { AppCheckOutcome } from '@creativo/domains/identity/primitives';
 import {
-  type AppCheckOutcome,
   ClientOperationId,
-  LogEvent,
   OperationId,
   Result,
-  StaffCapability,
   StoredFields,
   Tag,
   TriggerEventId,
   UtcEpochMs,
-} from '@core/primitives';
-import { GovernanceError, HttpsStatus as S } from '@core/errors';
-import { AttemptOutcome, ReadAsClaims } from '@core/components';
+} from '@creativo/domains/foundation/primitives';
+import { LogEvent } from '@creativo/domains/contracts/primitives';
+import { StaffCapability } from '@creativo/domains/team/primitives';
+import { GovernanceError } from '@creativo/domains/governance/errors';
+import { HttpsStatus as S } from '@creativo/domains/contracts/errors';
+import { AttemptOutcome } from '@creativo/domains/contracts/components';
+import { ReadAsClaims } from '@creativo/domains/governance/components';
+import type { AppCheckModePorts } from '@creativo/domains/identity/ports';
 import {
-  type AppCheckModePorts,
   CALLABLE_APP_CHECK_TOKEN,
   type CallableName,
   type ClockPorts,
@@ -25,15 +27,15 @@ import {
   OPERATION_ID_FIELD,
   type OperationIdField,
   type TelemetryPorts,
-  type TriggerFailurePorts,
-} from '@core/ports';
+} from '@creativo/domains/contracts/ports';
+import type { TriggerFailurePorts } from '@creativo/domains/governance/ports';
+import { AppCheckSystem } from '@creativo/domains/identity/systems';
 import {
-  AppCheckSystem,
   type AttemptEvent,
   type AttemptLine,
   TriggerAttemptSystem,
-  WorkBudgetSystem,
-} from '@core/systems';
+} from '@creativo/domains/governance/systems';
+import { WorkBudgetSystem } from '@creativo/domains/contracts/systems';
 import { appCheckFactsOf } from './lib/app-check';
 import { CALLABLE_READ_AS_ACCESS, ReadAsAccess } from './lib/read-as-access';
 import {
@@ -71,11 +73,11 @@ export type {
  * A callable any device may dial without a session — the client issue sink
  * (OR-34) — first passes a per-instance token bucket (`throttledCallable`).
  *
- * **The wire, flipped (Phase 4a 4A-4).** A refusal leaves as its ecs-core
+ * **The wire, flipped (Phase 4a 4A-4).** A refusal leaves as its domains
  * struct: `HttpsError(status, errorCode, details)`, `details` the struct
  * PROJECTED to its code's allowlist — `errorCode`, then `refusal`/`field`
  * where its row names them, then the scalar context
- * `WIRE_PARAM_ALLOWLIST` (`@core/errors` — the ONE table the web reads
+ * `WIRE_PARAM_ALLOWLIST` (`@creativo/domains/<owner>/errors` — the ONE table the web reads
  * through too) lists for the code, under the struct's own field names, as
  * the struct holds them (a wall clock as `localDate` + minutes, a list as a
  * list). A struct field that is not listed NEVER leaves: a person key
@@ -83,7 +85,7 @@ export type {
  * repository's `path` and cause, a deadline no row names. An aggregate
  * carries its nested refusals as `errors`, each projected by its own row.
  *
- * The table {@link EDGE_WIRE} is TOTAL over every code of every ecs-core
+ * The table {@link EDGE_WIRE} is TOTAL over every code of every domains
  * error dictionary ({@link EDGE_DICTIONARIES}); its statuses are the ones
  * the legacy wire answered, kept one for one — the web's retry,
  * unauthenticated and blocked paths read them.

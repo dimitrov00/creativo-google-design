@@ -1,40 +1,43 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
+import { Role } from '@creativo/domains/identity/components';
 import {
-  Role,
   ServiceGalleryEdit,
   type ServiceGalleryCall,
   ServicePhotoLifecycle,
   ServicePhotoStatus,
-} from '@core/components';
-import type { ServicePhoto, User } from '@core/entities';
+} from '@creativo/domains/catalog/components';
+import type { ServicePhoto } from '@creativo/domains/catalog/entities';
+import type { User } from '@creativo/domains/identity/entities';
+import { CatalogErrorCode } from '@creativo/domains/catalog/errors';
 import {
-  CatalogErrorCode,
   PipelineError,
   PipelineErrorCode,
   RepositoryError,
-} from '@core/errors';
-import type { ServiceGalleryStaffReadPorts } from '@core/ports';
+} from '@creativo/domains/contracts/errors';
+import type { ServiceGalleryStaffReadPorts } from '@creativo/domains/catalog/ports';
 import {
   BarberId,
   Result,
   ServiceId,
   ServicePhotoId,
   UserId,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import {
   FIXTURE_NOW_UTC_MS,
   FIXTURE_TIME_ZONE,
-  memoryCatalogEditorReadPorts,
-  memoryCatalogReadPorts,
   memoryIdPorts,
   memoryMediaResolvePorts,
+} from '@creativo/domains/contracts/testing';
+import {
+  memoryCatalogEditorReadPorts,
+  memoryCatalogReadPorts,
   memoryServiceGalleryStaffReadPorts,
-  registeredUserFixture,
-  serviceFixture,
   servicePhotoFixture,
-} from '@core/testing';
+} from '@creativo/domains/catalog/testing';
+import { registeredUserFixture } from '@creativo/domains/identity/testing';
+import { serviceFixture } from '@creativo/domains/booking/testing';
 import { AccountStateService } from '@creativo/features/session';
 import {
   CATALOG_EDIT_PORTS,

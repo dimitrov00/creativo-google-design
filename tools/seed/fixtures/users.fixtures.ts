@@ -1,6 +1,6 @@
 /**
  * THE DEV SEED'S ACCOUNTS (flip 2 — identity and accounts): `users/{uid}`
- * as `completeRegistration` leaves it — the flat `User` (`@core/entities`)
+ * as `completeRegistration` leaves it — the flat `User` (`@creativo/domains/<owner>/entities`)
  * minus its `id` (Laws 5 and 6), every key at the root: `REGISTERED`, the
  * contact as E.164 / lower-cased e-mail, the names, the roles, `ACTIVE`, and
  * the clientele search keys `SearchFieldsSystem` derives (the ONE prefix
@@ -17,14 +17,15 @@
  */
 import {
   AccountLifecycle,
-  BirthDate,
-  Email,
   RegistrationState,
   Role,
-} from '@core/components';
-import type { BarberLink, User } from '@core/entities';
-import { UserId } from '@core/primitives';
-import { PhoneSystem, SearchFieldsSystem } from '@core/systems';
+} from '@creativo/domains/identity/components';
+import { BirthDate, Email } from '@creativo/domains/foundation/components';
+import type { BarberLink } from '@creativo/domains/team/entities';
+import type { User } from '@creativo/domains/identity/entities';
+import { UserId } from '@creativo/domains/foundation/primitives';
+import { PhoneSystem } from '@creativo/domains/foundation/systems';
+import { SearchFieldsSystem } from '@creativo/domains/customers/records';
 import { type Body, IVAN, present, sure } from './catalog.fixtures';
 import type { SeedClientContact } from './customers.fixtures';
 

@@ -1,7 +1,7 @@
 import { type FirebaseStorage, ref, uploadBytes } from 'firebase/storage';
-import { Result } from '@core/primitives';
-import type { StagedUploadPorts } from '@core/ports';
-import { MediaSystem } from '@core/systems';
+import { Result } from '@creativo/domains/foundation/primitives';
+import type { StagedUploadPorts } from '@creativo/domains/contracts/ports';
+import { MediaSystem } from '@creativo/domains/contracts/systems';
 import { mediaErrorOf } from './storage-error-code';
 
 /**

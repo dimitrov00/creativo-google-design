@@ -1,4 +1,4 @@
-import { WebmailProvider } from '@core/components';
+import { WebmailProvider } from '@creativo/domains/foundation/components';
 import type { UiProgressDiscPhase } from '@creativo/ui/patterns';
 
 /**

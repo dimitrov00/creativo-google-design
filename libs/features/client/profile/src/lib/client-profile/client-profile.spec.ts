@@ -29,38 +29,52 @@ import {
   TEAM_ADMIN_PORTS,
 } from '@creativo/infrastructure/port-tokens';
 import { teamAdminPorts } from '@creativo/infrastructure/functions-client';
+import { BirthDate, Email } from '@creativo/domains/foundation/components';
 import {
-  BirthDate,
   CustomerPhotoConsent,
-  Email,
-  type IdentityCall,
   type PhotoConsentCall,
+} from '@creativo/domains/customers/components';
+import {
+  type IdentityCall,
   type Principal,
   Role,
-} from '@core/components';
-import type { Customer, User } from '@core/entities';
-import { Callables, type StoredFile } from '@core/ports';
-import { BarberId, CustomerId, Result, UserId } from '@core/primitives';
-import { AccountsErrorCode, MediaError, PipelineError } from '@core/errors';
+} from '@creativo/domains/identity/components';
+import type { Customer } from '@creativo/domains/customers/entities';
+import type { User } from '@creativo/domains/identity/entities';
+import { Callables, type StoredFile } from '@creativo/domains/contracts/ports';
+import {
+  BarberId,
+  CustomerId,
+  Result,
+  UserId,
+} from '@creativo/domains/foundation/primitives';
+import { AccountsErrorCode } from '@creativo/domains/identity/errors';
+import { MediaError, PipelineError } from '@creativo/domains/contracts/errors';
 import {
   customerFixture,
-  locationFixture,
-  memoryAppointmentReadPorts,
   memoryAuthSessionPorts,
-  memoryAvatarPorts,
-  memoryCatalogReadPorts,
-  memoryClockPorts,
   memoryCustomerPorts,
-  memoryDefaultLocationPorts,
-  memoryInboxPorts,
-  memoryLocationLoadPorts,
   memoryProfilePorts,
-  memoryProgramsWorld,
   principalFixture,
   registeredUserFixture,
+} from '@creativo/domains/identity/testing';
+import { locationFixture } from '@creativo/domains/booking/testing';
+import {
+  memoryAppointmentReadPorts,
   scriptedGatewayPorts,
+} from '@creativo/domains/scheduling/testing';
+import {
+  memoryAvatarPorts,
+  memoryClockPorts,
   utcMs,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
+import {
+  memoryCatalogReadPorts,
+  memoryDefaultLocationPorts,
+  memoryLocationLoadPorts,
+} from '@creativo/domains/catalog/testing';
+import { memoryInboxPorts } from '@creativo/domains/notifications/testing';
+import { memoryProgramsWorld } from '@creativo/domains/marketing/testing';
 import { UiDateField, UiDateFieldFill } from '@creativo/ui/controls';
 import { ClientProfile } from './client-profile';
 

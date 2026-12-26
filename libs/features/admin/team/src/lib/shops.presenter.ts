@@ -1,5 +1,8 @@
-import type { ShopLocation } from '@core/entities';
-import type { Locale, LocationId } from '@core/primitives';
+import type { ShopLocation } from '@creativo/domains/scheduling/entities';
+import type {
+  Locale,
+  LocationId,
+} from '@creativo/domains/foundation/primitives';
 import { shopNameOf } from '@creativo/features/shared/catalog';
 import type { ShopRowVm } from './shops.vm';
 

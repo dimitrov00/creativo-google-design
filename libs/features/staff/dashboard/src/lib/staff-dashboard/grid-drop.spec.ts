@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MinuteRange } from '@core/components';
+import { MinuteRange } from '@creativo/domains/foundation/components';
 import {
   AppointmentId,
   BarberId,
@@ -10,8 +10,8 @@ import {
   MinuteOfDay,
   PriceCents,
   TrackMinute,
-} from '@core/primitives';
-import { unwrapOk } from '@core/testing';
+} from '@creativo/domains/foundation/primitives';
+import { unwrapOk } from '@creativo/domains/contracts/testing';
 import type { VisitEditorVm } from '../visit-editor/staff-visit-editor';
 import { blockDropOf, blockKeyOf, DropRoute, dropRouteOf } from './grid-drop';
 

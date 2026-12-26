@@ -1,5 +1,5 @@
-import type { Barber } from '@core/entities';
-import { BarberId } from '@core/primitives';
+import type { Barber } from '@creativo/domains/team/entities';
+import { BarberId } from '@creativo/domains/foundation/primitives';
 
 /** Deduplicate and normalize selected barber ids (`[]` = everyone). */
 export function normalizeBarberScope(

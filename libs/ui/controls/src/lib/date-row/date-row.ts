@@ -7,7 +7,7 @@ import {
   output,
   viewChild,
 } from '@angular/core';
-import type { LocalDate } from '@core/primitives';
+import type { LocalDate } from '@creativo/domains/foundation/primitives';
 import { injectUiEnvironment } from '@creativo/ui/environment';
 import { UiListRow } from '@creativo/ui/patterns';
 import { UiDatePill } from '../date-pill/date-pill';

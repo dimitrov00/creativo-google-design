@@ -1,7 +1,10 @@
-import { BookingDraft } from '@core/components';
-import { Result } from '@core/primitives';
-import { RepositoryError } from '@core/errors';
-import type { BookingDraftPorts, BookingDraftStorageKey } from '@core/ports';
+import { BookingDraft } from '@creativo/domains/booking/components';
+import { Result } from '@creativo/domains/foundation/primitives';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
+import type {
+  BookingDraftPorts,
+  BookingDraftStorageKey,
+} from '@creativo/domains/contracts/ports';
 import { storageReason } from './storage-reason';
 
 /** The one slot — only one booking wizard is in progress per tab session. */

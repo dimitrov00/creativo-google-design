@@ -11,23 +11,28 @@ import {
   StreakRuleDirection,
   StreakRuleParameter,
   StreakTransition,
-} from '@core/components';
-import type { StreakDefinition, StreakDefinitionVersion } from '@core/entities';
+} from '@creativo/domains/loyalty/components';
+import type {
+  StreakDefinition,
+  StreakDefinitionVersion,
+} from '@creativo/domains/loyalty/entities';
 import {
   PublishRequestId,
   StreakDefinitionVersionId,
   UserId,
-} from '@core/primitives';
-import { StreakRuleSystem } from '@core/systems';
+} from '@creativo/domains/foundation/primitives';
+import { StreakRuleSystem } from '@creativo/domains/loyalty/systems';
 import {
   bodyOf,
   FIXTURE_TODAY,
   localDate,
-  streakDefinitionFixture,
-  streakDefinitionVersionFixture,
   unwrapOk,
   utcMs,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
+import {
+  streakDefinitionFixture,
+  streakDefinitionVersionFixture,
+} from '@creativo/domains/loyalty/testing';
 import {
   createEmulatorTestEnv,
   modularFirestore,

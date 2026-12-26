@@ -5,8 +5,8 @@ import {
   computed,
   signal,
 } from '@angular/core';
-import { EditCommand, ResizeEdge } from '@core/components';
-import { TrackMinute } from '@core/primitives';
+import { EditCommand, ResizeEdge } from '@creativo/domains/booking/components';
+import { TrackMinute } from '@creativo/domains/foundation/primitives';
 import {
   DRAG_THRESHOLD_PX,
   type DragGesture,

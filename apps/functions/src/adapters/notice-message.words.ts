@@ -1,6 +1,14 @@
-import { LocalDate, Locale, type MinuteOfDay } from '@core/primitives';
-import { NoticeLink, NotificationTopic, Placement } from '@core/components';
-import type { InboxNotification } from '@core/entities';
+import {
+  LocalDate,
+  Locale,
+  type MinuteOfDay,
+} from '@creativo/domains/foundation/primitives';
+import {
+  NoticeLink,
+  NotificationTopic,
+} from '@creativo/domains/notifications/components';
+import { Placement } from '@creativo/domains/booking/components';
+import type { InboxNotification } from '@creativo/domains/notifications/entities';
 
 /**
  * The words of a notice outside the app — a push notification and a

@@ -1,8 +1,9 @@
 import { type Signal, computed, inject, signal } from '@angular/core';
-import type { LocalizedText, ProgramId } from '@core/components';
-import type { RepositoryError } from '@core/errors';
-import type { Result } from '@core/primitives';
-import { ProgramImageSystem } from '@core/systems';
+import type { LocalizedText } from '@creativo/domains/catalog/components';
+import type { ProgramId } from '@creativo/domains/marketing/components';
+import type { RepositoryError } from '@creativo/domains/contracts/errors';
+import type { Result } from '@creativo/domains/foundation/primitives';
+import { ProgramImageSystem } from '@creativo/domains/marketing/systems';
 import { PROGRAM_IMAGE_RESOLVE_PORTS } from '@creativo/infrastructure/port-tokens';
 import type { UiRichImageSource } from '@creativo/ui/patterns';
 

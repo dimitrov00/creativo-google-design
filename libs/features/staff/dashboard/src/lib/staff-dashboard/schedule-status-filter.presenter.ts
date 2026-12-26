@@ -1,4 +1,5 @@
-import type { BarberId, BookingStatus } from '@core/primitives';
+import type { BarberId } from '@creativo/domains/foundation/primitives';
+import type { BookingStatus } from '@creativo/domains/booking/primitives';
 import { BOOKING_STATUS_ICONS, type StatusFilterRowVm } from './staff-day.vm';
 
 export interface ActiveFilterChipVm {

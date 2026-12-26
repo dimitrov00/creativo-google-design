@@ -5,19 +5,33 @@ import {
   Timestamp,
   getFirestore,
 } from 'firebase-admin/firestore';
+import { AuditAction } from '@creativo/domains/governance/components';
 import {
-  AuditAction,
   AuthDeployment,
   OtpDestinationType,
   ParsedIdentifier,
-} from '@core/components';
-import { OperationId, OtpId, Result, TenantId } from '@core/primitives';
-import { IdentityErrorCode, RepositoryErrorCode } from '@core/errors';
-import { Collections, type Otp } from '@core/entities';
-import type { OtpDeliveryPorts } from '@core/ports';
-import { type RequestOtpCommand, requestOtp } from '@core/pipelines';
-import { IdentityAuditSystem, StoredDocumentSystem } from '@core/systems';
-import { pinnedNowUtcMs, recordingTelemetry } from '@core/testing';
+} from '@creativo/domains/identity/components';
+import {
+  OperationId,
+  OtpId,
+  Result,
+  TenantId,
+} from '@creativo/domains/foundation/primitives';
+import { IdentityErrorCode } from '@creativo/domains/identity/errors';
+import { RepositoryErrorCode } from '@creativo/domains/contracts/errors';
+import { Collections } from '@creativo/domains/contracts/entities';
+import type { Otp } from '@creativo/domains/identity/entities';
+import type { OtpDeliveryPorts } from '@creativo/domains/identity/ports';
+import {
+  type RequestOtpCommand,
+  requestOtp,
+} from '@creativo/domains/identity/pipelines';
+import { IdentityAuditSystem } from '@creativo/domains/governance/systems';
+import { StoredDocumentSystem } from '@creativo/domains/contracts/systems';
+import {
+  pinnedNowUtcMs,
+  recordingTelemetry,
+} from '@creativo/domains/contracts/testing';
 import { sha256Hex } from '../adapters/crypto.adapter';
 import { firestoreOtpPorts } from '../adapters/firestore-otps.adapter';
 import { purgeAtFor } from '../adapters/firestore-ttl.adapter';

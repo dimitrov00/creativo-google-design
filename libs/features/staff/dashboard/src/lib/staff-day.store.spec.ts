@@ -13,12 +13,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 import {
   AppointmentId,
   BarberId,
-  BookingStatus,
-  BusyKey,
   CouponGrantId,
   CouponId,
   CustomerId,
-  GrantStatus,
   LocalDate,
   LocationId,
   PriceCents,
@@ -26,18 +23,23 @@ import {
   SeatId,
   type UtcEpochMs,
   Weekday,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
+import { BookingStatus } from '@creativo/domains/booking/primitives';
+import { BusyKey } from '@creativo/domains/scheduling/primitives';
+import { GrantStatus } from '@creativo/domains/loyalty/primitives';
+import { AccessErrorCode } from '@creativo/domains/identity/errors';
 import {
-  AccessErrorCode,
   PipelineError,
   PipelineErrorCode,
   RepositoryError,
-} from '@core/errors';
+} from '@creativo/domains/contracts/errors';
 import {
   BarberLifecycle,
   BarberStatus,
-  type BookingCall,
-  ClientIssueKind,
+} from '@creativo/domains/team/components';
+import type { BookingCall } from '@creativo/domains/booking/components';
+import { ClientIssueKind } from '@creativo/domains/customers/components';
+import {
   Combinability,
   CouponExpiryRule,
   CouponStatus,
@@ -45,35 +47,43 @@ import {
   GrantCapacityTerms,
   GrantExpiryTerms,
   GrantLifecycle,
-  ShiftSegment,
-} from '@core/components';
-import type { AppointmentNote, Coupon, CouponGrant } from '@core/entities';
+} from '@creativo/domains/loyalty/components';
+import { ShiftSegment } from '@creativo/domains/scheduling/components';
+import type { AppointmentNote } from '@creativo/domains/customers/entities';
+import type { Coupon, CouponGrant } from '@creativo/domains/loyalty/entities';
+import type { AppointmentNotePorts } from '@creativo/domains/customers/ports';
+import type {
+  AppointmentReadPorts,
+  ObserveBarberDay,
+} from '@creativo/domains/scheduling/ports';
 import {
-  type AppointmentNotePorts,
-  type AppointmentReadPorts,
   Callables,
   type ClientIssuePorts,
   type IdPorts,
-  type ObserveBarberDay,
-} from '@core/ports';
-import { CouponGrantSystem, ZonedTimeSystem } from '@core/systems';
+} from '@creativo/domains/contracts/ports';
+import { CouponGrantSystem } from '@creativo/domains/loyalty/redemption';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import {
   FIXTURE_TIME_ZONE,
-  type GatewayCall,
-  type GatewayScript,
+  localDate,
+  recordingClientIssuePorts,
+  unwrapOk,
+  utcMs,
+} from '@creativo/domains/contracts/testing';
+import type {
+  GatewayCall,
+  GatewayScript,
+} from '@creativo/domains/scheduling/testing';
+import {
   appointmentFixture,
   at,
   barberBusyDayFixture,
   barberFixture,
   barberScheduleFixture,
-  localDate,
   locationFixture,
-  memoryCouponVoucherPorts,
-  recordingClientIssuePorts,
-  unwrapOk,
   until,
-  utcMs,
-} from '@core/testing';
+} from '@creativo/domains/booking/testing';
+import { memoryCouponVoucherPorts } from '@creativo/domains/loyalty/testing';
 import { ScheduleStatusFilter } from './schedule-status-filter';
 import { bindRouteInputs } from './staff-dashboard/route-inputs';
 import { StaffDayStore, StaffView, parseView } from './staff-day.store';

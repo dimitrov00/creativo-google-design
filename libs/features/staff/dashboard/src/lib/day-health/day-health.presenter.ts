@@ -1,4 +1,4 @@
-import type { BarberId } from '@core/primitives';
+import type { BarberId } from '@creativo/domains/foundation/primitives';
 import { pluralForm } from '@creativo/infrastructure/i18n';
 import {
   type DayHealthChair,

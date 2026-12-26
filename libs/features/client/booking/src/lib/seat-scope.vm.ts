@@ -1,5 +1,5 @@
-import type { SeatKey } from '@core/components';
-import type { SeatKeyText } from '@core/primitives';
+import type { SeatKey } from '@creativo/domains/booking/components';
+import type { SeatKeyText } from '@creativo/domains/foundation/primitives';
 
 /**
  * One member of the party, as every surface that scopes BY PERSON reads them.

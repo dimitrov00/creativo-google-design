@@ -3,11 +3,13 @@ import {
   Result,
   type AuditEntryId,
   AuditResourceId,
-  LogEvent,
-} from '@core/primitives';
-import { type AuditEntry, Collections, QueryOp } from '@core/entities';
-import type { AuditPorts, TelemetryPorts } from '@core/ports';
-import { FailureCodeSystem } from '@core/systems';
+} from '@creativo/domains/foundation/primitives';
+import { LogEvent } from '@creativo/domains/contracts/primitives';
+import type { AuditEntry } from '@creativo/domains/governance/entities';
+import { Collections, QueryOp } from '@creativo/domains/contracts/entities';
+import type { AuditPorts } from '@creativo/domains/governance/ports';
+import type { TelemetryPorts } from '@creativo/domains/contracts/ports';
+import { FailureCodeSystem } from '@creativo/domains/contracts/systems';
 import {
   ALREADY_EXISTS,
   IN_CHUNK,

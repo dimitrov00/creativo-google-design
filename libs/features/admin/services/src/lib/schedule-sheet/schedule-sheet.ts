@@ -17,10 +17,13 @@ import {
   ServiceLifecycle,
   ServiceSchedule,
   type ServiceDraft,
-} from '@core/components';
-import type { Service } from '@core/entities';
-import { LocalDate } from '@core/primitives';
-import { CatalogPricingSystem, ServiceScheduleSystem } from '@core/systems';
+} from '@creativo/domains/catalog/components';
+import type { Service } from '@creativo/domains/catalog/entities';
+import { LocalDate } from '@creativo/domains/foundation/primitives';
+import {
+  CatalogPricingSystem,
+  ServiceScheduleSystem,
+} from '@creativo/domains/catalog/systems';
 import {
   DEFAULT_LOCALE,
   intlLocaleOf,

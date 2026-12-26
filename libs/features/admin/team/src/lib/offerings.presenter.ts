@@ -2,16 +2,16 @@ import {
   type BarberOffering,
   LocalizedText,
   type ServiceTermsInput,
-} from '@core/components';
-import type { Service } from '@core/entities';
+} from '@creativo/domains/catalog/components';
+import type { Service } from '@creativo/domains/catalog/entities';
 import {
   Currency,
   type Locale,
   PriceCents,
   type ServiceId,
   type ServiceVariantId,
-} from '@core/primitives';
-import { OfferingEditSystem } from '@core/systems';
+} from '@creativo/domains/foundation/primitives';
+import { OfferingEditSystem } from '@creativo/domains/catalog/systems';
 import {
   formatCents,
   formatCentsFigure,

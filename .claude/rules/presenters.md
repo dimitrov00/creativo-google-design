@@ -9,7 +9,7 @@ paths:
 
 # Presenters — pure wording, no decisions (Law 10 of `CLAUDE.md`)
 
-A presenter turns ecs-core values into the finished words a screen prints.
+A presenter turns domains values into the finished words a screen prints.
 It is pure, and it decides nothing: the decision is a system's, the wording
 is the presenter's.
 
@@ -25,9 +25,9 @@ export type PassVm = {
   readonly accessibleName: string;
 };
 
-// wallet.presenter.ts — ecs-core values + words in, the display struct out.
-import { PassFigure, PassState } from '@core/components';
-import { LoyaltyPassSystem } from '@core/systems'; // the DECISION
+// wallet.presenter.ts — domains values + words in, the display struct out.
+import { PassFigure, PassState } from '@creativo/domains/<owner>/components';
+import { LoyaltyPassSystem } from '@creativo/domains/<owner>/systems'; // the DECISION
 import { formatCount } from '@creativo/ui/wall-clock';
 import type { PassVm } from './client-pages.vm';
 
@@ -59,13 +59,13 @@ The store calls it inside a `computed()`; the template prints `pass().figure`.
 
 - **Decides nothing (Law 10.2).** A state, what is owed or earned, what
   qualifies, which items exist or are hidden, an ordering or grouping rule, a
-  threshold — each is an ecs-core system's answer (Law 3) and arrives as an
+  threshold — each is an domains system's answer (Law 3) and arrives as an
   input value or tag. A presenter may call a system; it never re-derives one,
   and it calls the system itself — never re-exports or renames one.
   If you find yourself comparing numbers, filtering a list by a domain rule,
   or choosing between states, move that into a system first.
 - **Pure (Law 10.4).** No class, no Angular (`inject`, signals,
-  `@angular/*`), no I/O or streams (`@core/ports`, `@core/pipelines`,
+  `@angular/*`), no I/O or streams (`@creativo/domains/<owner>/ports`, `@creativo/domains/<owner>/pipelines`,
   `@creativo/infrastructure/*` but `i18n`, Firebase, `rxjs`), no `async`, no
   clock, no randomness — `now` arrives as an input (`ShopNow` / `UtcEpochMs`).
 - **Formatting through the shared helpers** — `formatCents` (money), the cached `Intl`

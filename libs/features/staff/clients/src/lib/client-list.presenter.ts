@@ -1,11 +1,14 @@
-import type { ShopNow } from '@core/components';
-import type { ClientStatsRecord, Customer } from '@core/entities';
+import type { ShopNow } from '@creativo/domains/foundation/components';
+import type {
+  ClientStatsRecord,
+  Customer,
+} from '@creativo/domains/customers/entities';
+import { ClientDirectorySystem } from '@creativo/domains/customers/systems';
 import {
-  ClientDirectorySystem,
   ClientQuerySystem,
   type ParsedClientQuery,
-  PhoneSystem,
-} from '@core/systems';
+} from '@creativo/domains/customers/records';
+import { PhoneSystem } from '@creativo/domains/foundation/systems';
 import { formatDayShort, formatMinute } from '@creativo/ui/wall-clock';
 import type { ClientListWords } from './client-list.words';
 import type { ClientListRowVm } from './client-list.vm';

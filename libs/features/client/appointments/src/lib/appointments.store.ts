@@ -12,8 +12,8 @@ import {
   nowOfZones,
   sameLocationIds,
 } from '@creativo/infrastructure/port-tokens';
-import type { Appointment } from '@core/entities';
-import { Callables } from '@core/ports';
+import type { Appointment } from '@creativo/domains/booking/entities';
+import { Callables } from '@creativo/domains/contracts/ports';
 import {
   type AppointmentId,
   ClientOperationId,
@@ -22,14 +22,19 @@ import {
   type UserId,
   type UtcEpochMs,
   type WaitlistRequestId,
-} from '@core/primitives';
-import { PipelineError, PipelineErrorCode } from '@core/errors';
-import { BookingCall, BookingLifecycle, ShopNow } from '@core/components';
+} from '@creativo/domains/foundation/primitives';
 import {
-  VisitListSystem,
-  WaitlistSystem,
-  ZonedTimeSystem,
-} from '@core/systems';
+  PipelineError,
+  PipelineErrorCode,
+} from '@creativo/domains/contracts/errors';
+import {
+  BookingCall,
+  BookingLifecycle,
+} from '@creativo/domains/booking/components';
+import { ShopNow } from '@creativo/domains/foundation/components';
+import { VisitListSystem } from '@creativo/domains/customers/records';
+import { WaitlistSystem } from '@creativo/domains/waitlist/systems';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import { LoadSlice, LoadState } from '@creativo/shared/view-state';
 
 /**

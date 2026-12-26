@@ -10,10 +10,11 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { EnrollmentStatus, LocalizedText } from '@core/components';
-import type { Course } from '@core/entities';
-import { Tag } from '@core/primitives';
-import { ProgramsSystem } from '@core/systems';
+import { EnrollmentStatus } from '@creativo/domains/marketing/components';
+import { LocalizedText } from '@creativo/domains/catalog/components';
+import type { Course } from '@creativo/domains/marketing/entities';
+import { Tag } from '@creativo/domains/foundation/primitives';
+import { ProgramsSystem } from '@creativo/domains/marketing/systems';
 import {
   COURSE_BODY_READ_PORTS,
   COURSE_READ_PORTS,

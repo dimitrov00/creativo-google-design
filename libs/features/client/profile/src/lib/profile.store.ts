@@ -1,18 +1,26 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { type BirthDate, Principal, type ProfileEdits } from '@core/components';
+import type { BirthDate } from '@creativo/domains/foundation/components';
 import {
-  changeBarberPhoto,
+  Principal,
+  type ProfileEdits,
+} from '@creativo/domains/identity/components';
+import { changeBarberPhoto } from '@creativo/domains/team/pipelines';
+import {
   saveOwnProfile,
   uploadAvatar,
-} from '@core/pipelines';
-import { type BarberId, Result, type UserId } from '@core/primitives';
+} from '@creativo/domains/identity/pipelines';
+import {
+  type BarberId,
+  Result,
+  type UserId,
+} from '@creativo/domains/foundation/primitives';
 import {
   AccountsError,
   type AvatarUploadError,
   IdentityError,
   type OwnProfileWriteFailure,
-} from '@core/errors';
-import { AvatarSystem } from '@core/systems';
+} from '@creativo/domains/identity/errors';
+import { AvatarSystem } from '@creativo/domains/identity/systems';
 import { AccountStateService } from '@creativo/features/session';
 import {
   SessionIdentityService,
@@ -37,7 +45,7 @@ import { downscaleImage } from '@creativo/infrastructure/storage';
  * screen's single job on failure is to render `translateCodedError(error)`
  * and leave the sheet open with the draft intact (same contract as
  * onboarding's steps — a user's typing must never silently vanish). A
- * refused edit answers its ecs-core struct (`ACCOUNTS_UPDATE_PROFILE_*`);
+ * refused edit answers its domains struct (`ACCOUNTS_UPDATE_PROFILE_*`);
  * every other failure answers
  * `AccountsError.updateProfileRepositoryFailure()`
  * (`ACCOUNTS_UPDATE_PROFILE_REPOSITORY_FAILURE`), and

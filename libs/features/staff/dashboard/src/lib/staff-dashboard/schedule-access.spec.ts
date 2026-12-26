@@ -1,8 +1,15 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
-import { AccessScope, BarberId, StaffCapability } from '@core/primitives';
-import type { RouteCapability } from '@core/components';
-import { type StaffAccess, StaffAccessSystem } from '@core/systems';
+import {
+  AccessScope,
+  StaffCapability,
+} from '@creativo/domains/team/primitives';
+import { BarberId } from '@creativo/domains/foundation/primitives';
+import type { RouteCapability } from '@creativo/domains/identity/components';
+import {
+  type StaffAccess,
+  StaffAccessSystem,
+} from '@creativo/domains/team/systems';
 import { StaffAccessService } from '@creativo/features/session';
 import { ScheduleAccess } from './schedule-access';
 

@@ -7,15 +7,17 @@ import {
 } from '@jsverse/transloco';
 import {
   AccountsErrorCode,
-  BookingErrorCode,
   CompleteRegistrationRefusalCode,
-  EngagementErrorCode,
   IdentityErrorCode,
+} from '@creativo/domains/identity/errors';
+import { BookingErrorCode } from '@creativo/domains/booking/errors';
+import { EngagementErrorCode } from '@creativo/domains/loyalty/errors';
+import {
   PhoneErrorCode,
   PhoneInvalidReason,
-  RepositoryErrorCode,
-  SchedulingErrorCode,
-} from '@core/errors';
+} from '@creativo/domains/foundation/errors';
+import { RepositoryErrorCode } from '@creativo/domains/contracts/errors';
+import { SchedulingErrorCode } from '@creativo/domains/scheduling/errors';
 import { Observable, of } from 'rxjs';
 import { beforeEach, describe, expect, it } from 'vitest';
 import en from '../assets/i18n/en.json';
@@ -203,7 +205,7 @@ describe('translateCodedError', () => {
     ).toBe('„nope“ не е валиден имейл адрес.');
   });
 
-  it('reads an ecs-core struct: errors.<errorCode>, the struct as its params (en)', async () => {
+  it('reads an domains struct: errors.<errorCode>, the struct as its params (en)', async () => {
     await transloco.load('en').toPromise();
     transloco.setActiveLang('en');
 
@@ -232,7 +234,7 @@ describe('translateCodedError', () => {
     ).toBe('Invalid value.');
   });
 
-  it('reads an ecs-core struct in bg: errors.<errorCode>, the struct as its params', async () => {
+  it('reads an domains struct in bg: errors.<errorCode>, the struct as its params', async () => {
     await transloco.load('bg').toPromise();
     transloco.setActiveLang('bg');
 

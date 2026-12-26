@@ -1,8 +1,11 @@
 import * as fc from 'fast-check';
-import { MediaRef } from '@core/components';
-import type { MediaResolvePorts, MediaVariant } from '@core/ports';
-import { Result } from '@core/primitives';
-import { MediaError } from '@core/errors';
+import { MediaRef } from '@creativo/domains/contracts/components';
+import type {
+  MediaResolvePorts,
+  MediaVariant,
+} from '@creativo/domains/contracts/ports';
+import { Result } from '@creativo/domains/foundation/primitives';
+import { MediaError } from '@creativo/domains/contracts/errors';
 import {
   DEFAULT_MEDIA_RETRY_POLICY,
   type MediaRetryPolicy,

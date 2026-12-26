@@ -1,15 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { AnalyticsBarPart, AnalyticsPeriod } from '@core/components';
+import {
+  AnalyticsBarPart,
+  AnalyticsPeriod,
+} from '@creativo/domains/analytics/components';
 import {
   FIXTURE_NOW_UTC_MS,
   FIXTURE_TIME_ZONE,
   FIXTURE_TODAY,
-  analyticsReportFixture,
   deepFreeze,
   localDate,
+} from '@creativo/domains/contracts/testing';
+import {
+  analyticsReportFixture,
   locationsReportFixture,
   shopReportFixture,
-} from '@core/testing';
+} from '@creativo/domains/analytics/testing';
 import { NAMES, nbsp, wordsOf } from '../testing/analytics.fixtures';
 import {
   type AnalyticsCardInput,

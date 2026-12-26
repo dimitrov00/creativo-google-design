@@ -1,20 +1,19 @@
-import type { ContactMethod } from '@core/components';
+import {
+  type ContactMethod,
+  PositionStatus,
+  WorkplaceMode,
+} from '@creativo/domains/marketing/components';
 import type { ContactRowVm } from '@creativo/features/shared/catalog';
 import {
-  PositionStatus,
   RichSpanStyle,
   RichText,
-  WorkplaceMode,
-} from '@core/components';
-import type { ShopLocation } from '@core/entities';
-import { RepositoryError } from '@core/errors';
-import { LocationId, Result } from '@core/primitives';
-import {
-  deepFreeze,
-  locationFixture,
-  positionOf,
-  textFixture,
-} from '@core/testing';
+} from '@creativo/domains/foundation/components';
+import type { ShopLocation } from '@creativo/domains/scheduling/entities';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
+import { LocationId, Result } from '@creativo/domains/foundation/primitives';
+import { deepFreeze, textFixture } from '@creativo/domains/contracts/testing';
+import { locationFixture } from '@creativo/domains/booking/testing';
+import { positionOf } from '@creativo/domains/marketing/testing';
 import {
   positionRowsVm,
   positionSheetVm,

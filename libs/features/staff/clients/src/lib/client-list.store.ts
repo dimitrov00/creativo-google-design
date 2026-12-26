@@ -5,17 +5,25 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import type { ShopNow } from '@core/components';
-import type { ClientStatsRecord, Customer } from '@core/entities';
-import type { CustomerListCursor } from '@core/ports';
-import { CustomerId, type UtcEpochMs } from '@core/primitives';
+import type { ShopNow } from '@creativo/domains/foundation/components';
+import type {
+  ClientStatsRecord,
+  Customer,
+} from '@creativo/domains/customers/entities';
+import type { CustomerListCursor } from '@creativo/domains/identity/ports';
 import {
-  ClientDirectorySystem,
+  CustomerId,
+  type UtcEpochMs,
+} from '@creativo/domains/foundation/primitives';
+import { ClientDirectorySystem } from '@creativo/domains/customers/systems';
+import {
   ClientQuerySystem,
-  PhoneSystem,
   SearchFieldsSystem,
+} from '@creativo/domains/customers/records';
+import {
+  PhoneSystem,
   ZonedTimeSystem,
-} from '@core/systems';
+} from '@creativo/domains/foundation/systems';
 import {
   AUTH_DEPLOYMENT_PORTS,
   CLIENT_STATS_READ_PORTS,

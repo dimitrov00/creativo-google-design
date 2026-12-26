@@ -1,5 +1,9 @@
-import { RichBlockKind, RichSpanStyle, RichText } from '@core/components';
-import { ProgramImageId } from '@core/primitives';
+import {
+  RichBlockKind,
+  RichSpanStyle,
+  RichText,
+} from '@creativo/domains/foundation/components';
+import { ProgramImageId } from '@creativo/domains/foundation/primitives';
 
 /*
  * THE EDITOR'S DOCUMENT, AS PLAIN DATA — the JSON a ProseMirror document

@@ -10,7 +10,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import type { UserId } from '@core/primitives';
+import type { UserId } from '@creativo/domains/foundation/primitives';
 import { UiButton } from '@creativo/ui/button';
 import { UiLabel } from '@creativo/ui/icons';
 import { UiSheetHeader, UiSheetHeadline } from '@creativo/ui/patterns';

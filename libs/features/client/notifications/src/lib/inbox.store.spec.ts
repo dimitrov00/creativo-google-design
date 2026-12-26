@@ -4,29 +4,30 @@ import { NEVER, type Observable, Subject, defer, of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { CLOCK_PORTS, INBOX_PORTS } from '@creativo/infrastructure/port-tokens';
 import { AccountStateService } from '@creativo/features/session';
-import { NotificationPayload, type Principal } from '@core/components';
-import type { InboxNotification } from '@core/entities';
+import { NotificationPayload } from '@creativo/domains/notifications/components';
+import type { Principal } from '@creativo/domains/identity/components';
+import type { InboxNotification } from '@creativo/domains/notifications/entities';
 import type {
   InboxPorts,
   MarkNotificationsRead,
   ObserveInbox,
-} from '@core/ports';
+} from '@creativo/domains/notifications/ports';
 import {
   NotificationId,
   Result,
   UserId,
   type UtcEpochMs,
   WaitlistRequestId,
-} from '@core/primitives';
-import { RepositoryError } from '@core/errors';
+} from '@creativo/domains/foundation/primitives';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
 import {
   localDate,
   memoryClockPorts,
-  memoryInboxPorts,
   minute,
-  principalFixture,
   utcMs,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
+import { memoryInboxPorts } from '@creativo/domains/notifications/testing';
+import { principalFixture } from '@creativo/domains/identity/testing';
 import { LoadState } from '@creativo/shared/view-state';
 import { InboxStore } from './inbox.store';
 

@@ -1,8 +1,8 @@
 import type { Injector } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { Principal } from '@core/components';
-import { turnDevicePushOff } from '@core/pipelines';
-import type { AuthSessionPorts } from '@core/ports';
+import { Principal } from '@creativo/domains/identity/components';
+import { turnDevicePushOff } from '@creativo/domains/notifications/pipelines';
+import type { AuthSessionPorts } from '@creativo/domains/identity/ports';
 import {
   CLOCK_PORTS,
   PUSH_BROWSER_PORTS,

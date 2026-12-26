@@ -18,40 +18,44 @@ import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { RouterLink } from '@angular/router';
 import { CLOCK_PORTS } from '@creativo/infrastructure/port-tokens';
 import { type DaypartWord, daypartWords } from '@creativo/infrastructure/i18n';
-import { LocalDate } from '@core/primitives';
-import type {
-  BarberId,
-  CartLineId,
-  LocationId,
-  MinuteOfDay,
-  SeatKeyText,
-  TimeZone,
-  UtcEpochMs,
-} from '@core/primitives';
+import {
+  LocalDate,
+  type BarberId,
+  type CartLineId,
+  type LocationId,
+  type MinuteOfDay,
+  type SeatKeyText,
+  type TimeZone,
+  type UtcEpochMs,
+} from '@creativo/domains/foundation/primitives';
+
 import {
   type BookingPolicy,
-  type DayWindows,
-  Daypart,
   type MoveRider,
   ScheduleSelection,
   type SeatAssignment,
-  type ShopNow,
-} from '@core/components';
+} from '@creativo/domains/booking/components';
+import type { DayWindows } from '@creativo/domains/scheduling/components';
+import { Daypart, type ShopNow } from '@creativo/domains/foundation/components';
 import {
   type AvailabilityAssignment,
   AvailabilitySystem,
+} from '@creativo/domains/scheduling/systems';
+import {
   BookingCartSystem,
   CartAddOnSystem,
   type CartLocatedOption,
   type DayQuery,
   MoveSystem,
+} from '@creativo/domains/booking/systems';
+import {
   type WaitlistPreference,
   type WaitlistClockFields,
   WaitlistClockIssue,
   WaitlistPreferencesSystem,
   WaitlistPreset,
-  ZonedTimeSystem,
-} from '@core/systems';
+} from '@creativo/domains/waitlist/systems';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import {
   CatalogContentService,
   CatalogWording,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { WebmailProvider } from '@core/components';
-import { IdentifierChannel } from '@core/primitives';
+import { WebmailProvider } from '@creativo/domains/foundation/components';
+import { IdentifierChannel } from '@creativo/domains/identity/primitives';
 import { codeStepVm, type CodeStepInput } from './code-step.presenter';
 import { CodeStepPhase } from './code-step.vm';
 import { codeStepWordsOf } from './code-step.words';

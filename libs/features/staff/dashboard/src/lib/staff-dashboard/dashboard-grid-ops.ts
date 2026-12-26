@@ -7,13 +7,16 @@ import {
   type LocationId,
   type MinuteOfDay,
   type UtcEpochMs,
-} from '@core/primitives';
-import { WallTime, type ShopNow } from '@core/components';
+} from '@creativo/domains/foundation/primitives';
+import {
+  WallTime,
+  type ShopNow,
+} from '@creativo/domains/foundation/components';
 import {
   type BlockSavePlan,
   RosterSystem,
-  VisitListSystem,
-} from '@core/systems';
+} from '@creativo/domains/scheduling/systems';
+import { VisitListSystem } from '@creativo/domains/customers/records';
 import type {
   CatalogContentService,
   CatalogWording,

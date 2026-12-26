@@ -3,8 +3,14 @@ import type {
   VisitWaitlistWords,
   VisitWords,
 } from '@creativo/features/shared/visits';
-import type { CouponOccasion, CouponValue } from '@core/components';
-import type { CouponId, LocalDate } from '@core/primitives';
+import type {
+  CouponOccasion,
+  CouponValue,
+} from '@creativo/domains/loyalty/components';
+import type {
+  CouponId,
+  LocalDate,
+} from '@creativo/domains/foundation/primitives';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import * as achievements from './achievements.presenter';
 import * as card from './client-card.presenter';

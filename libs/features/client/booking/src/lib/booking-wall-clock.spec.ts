@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { endMinute, localDate, minute } from '@core/testing';
+import {
+  endMinute,
+  localDate,
+  minute,
+} from '@creativo/domains/contracts/testing';
 import {
   bookingWatchWeek,
   formatBookingDay,

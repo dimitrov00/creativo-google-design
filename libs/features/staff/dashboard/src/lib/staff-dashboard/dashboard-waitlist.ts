@@ -9,13 +9,16 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoService } from '@jsverse/transloco';
-import type { UserId } from '@core/primitives';
-import { Principal, Roles } from '@core/components';
+import type { UserId } from '@creativo/domains/foundation/primitives';
+import { Principal, Roles } from '@creativo/domains/identity/components';
 import { CatalogWording } from '@creativo/features/shared/catalog';
 import type { VisitLookup } from '@creativo/features/shared/visits';
 import { StaffDayStore } from '../staff-day.store';
 import { scheduleWaitlistRows } from './dashboard-waitlist.presenter';
-import { WaitlistSystem, type ScheduleWaitlist } from '@core/systems';
+import {
+  WaitlistSystem,
+  type ScheduleWaitlist,
+} from '@creativo/domains/waitlist/systems';
 import {
   CUSTOMER_PORTS,
   SCHEDULE_WAITLIST_PORTS,

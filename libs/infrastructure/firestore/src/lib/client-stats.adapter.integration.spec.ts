@@ -4,8 +4,8 @@ import type {
   RulesTestEnvironment,
 } from '@firebase/rules-unit-testing';
 import { doc, setDoc } from 'firebase/firestore';
-import { CustomerId } from '@core/primitives';
-import type { ClientStatsReadPorts } from '@core/ports';
+import { CustomerId } from '@creativo/domains/foundation/primitives';
+import type { ClientStatsReadPorts } from '@creativo/domains/scheduling/ports';
 import {
   createEmulatorTestEnv,
   modularFirestore,

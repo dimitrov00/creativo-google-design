@@ -1,11 +1,11 @@
-import type { LocalizedText } from '@core/components';
+import type { LocalizedText } from '@creativo/domains/catalog/components';
 import type {
   BarberId,
   LocationId,
   ServiceId,
   ServiceVariantId,
   TimeZone,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import type { VisitLookup } from './visit-lookup.contracts';
 
 /**

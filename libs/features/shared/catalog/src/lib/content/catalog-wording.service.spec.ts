@@ -1,8 +1,8 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { Money } from '@core/components';
-import { Currency } from '@core/primitives';
-import { cents } from '@core/testing';
+import { Money } from '@creativo/domains/foundation/components';
+import { Currency } from '@creativo/domains/foundation/primitives';
+import { cents } from '@creativo/domains/booking/testing';
 import { LanguageService } from '@creativo/features/shared/shell';
 import { CatalogWording } from './catalog-wording.service';
 

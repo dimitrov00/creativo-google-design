@@ -1,4 +1,4 @@
-import { AccountStanding } from '@core/components';
+import { AccountStanding } from '@creativo/domains/team/components';
 import type { Translate } from './team.words';
 
 /**

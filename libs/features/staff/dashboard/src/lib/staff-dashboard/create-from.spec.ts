@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { GridEvent as GridEventTag } from '@core/components';
-import { BarberId, DurationMinutes, LocalDate } from '@core/primitives';
-import { trackMinute, unwrapOk } from '@core/testing';
+import { GridEvent as GridEventTag } from '@creativo/domains/scheduling/components';
+import {
+  BarberId,
+  DurationMinutes,
+  LocalDate,
+} from '@creativo/domains/foundation/primitives';
+import { trackMinute, unwrapOk } from '@creativo/domains/contracts/testing';
 import {
   NEW_VISIT_BLANKS,
   createFromSlot,

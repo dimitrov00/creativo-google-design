@@ -39,21 +39,23 @@ import {
   type BarberPreference,
   type CancellationReason,
   type CancelledBy,
-  PhotoOrigin,
   type Placement,
   Seat,
   SeatLabel,
   SeatOccupant,
   SeatOutcome,
-  ServiceTerms,
   StoodSeatPairs,
   SubjectRelationship,
-  WriteProvenance,
-} from '@core/components';
-import type { Appointment, AppointmentPhoto } from '@core/entities';
+} from '@creativo/domains/booking/components';
+import {
+  PhotoOrigin,
+  ServiceTerms,
+} from '@creativo/domains/catalog/components';
+import { WriteProvenance } from '@creativo/domains/contracts/components';
+import type { Appointment } from '@creativo/domains/booking/entities';
+import type { AppointmentPhoto } from '@creativo/domains/customers/entities';
 import {
   AppointmentId,
-  AttendanceState,
   BarberId,
   Currency,
   defect,
@@ -63,12 +65,13 @@ import {
   ServiceVariantId,
   UserId,
   UtcEpochMs,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
+import { AttendanceState } from '@creativo/domains/booking/primitives';
+import { AppointmentIndexSystem } from '@creativo/domains/booking/indexing';
 import {
-  AppointmentIndexSystem,
   PhoneSystem,
   ZonedTimeSystem,
-} from '@core/systems';
+} from '@creativo/domains/foundation/systems';
 import {
   type Body,
   cents,

@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { BookingFlowStep, SeatArrangement } from '@core/components';
-import { MoveErrorCode } from '@core/errors';
+import {
+  BookingFlowStep,
+  SeatArrangement,
+} from '@creativo/domains/booking/components';
+import { MoveErrorCode } from '@creativo/domains/booking/errors';
 import {
   BOOKING_STEP_WORDS,
   MOVE_REFUSAL_WORDS,

@@ -19,7 +19,7 @@
  * line. `'short'` gives "след 40 мин" from the same locale data rather than
  * from an abbreviation table we would have to keep per language.
  */
-import { UtcEpochMs } from '@core/primitives';
+import { UtcEpochMs } from '@creativo/domains/foundation/primitives';
 
 const FORMATTERS = new Map<string, Intl.RelativeTimeFormat>();
 

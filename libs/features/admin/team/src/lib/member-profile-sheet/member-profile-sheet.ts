@@ -11,9 +11,13 @@ import {
   untracked,
 } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
-import type { AuthoredText, LocalizedText } from '@core/components';
-import type { Barber } from '@core/entities';
-import { type BarberProfileInput, TeamSystem } from '@core/systems';
+import type { AuthoredText } from '@creativo/domains/foundation/components';
+import type { LocalizedText } from '@creativo/domains/catalog/components';
+import type { Barber } from '@creativo/domains/team/entities';
+import {
+  type BarberProfileInput,
+  TeamSystem,
+} from '@creativo/domains/team/systems';
 import { UiButton } from '@creativo/ui/button';
 import { UiModalSheet, UiTextField } from '@creativo/ui/controls';
 import {

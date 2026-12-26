@@ -166,13 +166,13 @@ tester.run('creativo/no-identity-mapper', noIdentityMapper, {
     },
     // 12–13. Seed forwarders.
     {
-      code: "import { StreakDefinitionVersionId } from '@core/primitives'; export const ruleVersionIdOf = (version: number) => StreakDefinitionVersionId.forVersion(version);",
+      code: "import { StreakDefinitionVersionId } from '@creativo/domains/booking/primitives'; export const ruleVersionIdOf = (version: number) => StreakDefinitionVersionId.forVersion(version);",
       errors: [
         forward('ruleVersionIdOf', 'StreakDefinitionVersionId.forVersion'),
       ],
     },
     {
-      code: "import { JournalEntryId } from '@core/primitives'; export const journalRowIdOf = (c: CustomerId, seq: number) => JournalEntryId.forEntry(c, seq);",
+      code: "import { JournalEntryId } from '@creativo/domains/booking/primitives'; export const journalRowIdOf = (c: CustomerId, seq: number) => JournalEntryId.forEntry(c, seq);",
       errors: [forward('journalRowIdOf', 'JournalEntryId.forEntry')],
     },
     // 14. A per-callable refusal mapper.
@@ -187,7 +187,7 @@ tester.run('creativo/no-identity-mapper', noIdentityMapper, {
     },
     // 16. A companion member renaming another tier's function.
     {
-      code: "import { MetricRef } from '@core/components'; export const BadgeSystem = { isCalendarDriven(s: S) { return MetricRef.isCalendarDriven(s); } } as const;",
+      code: "import { MetricRef } from '@creativo/domains/booking/components'; export const BadgeSystem = { isCalendarDriven(s: S) { return MetricRef.isCalendarDriven(s); } } as const;",
       errors: [
         forward('BadgeSystem.isCalendarDriven', 'MetricRef.isCalendarDriven'),
       ],
@@ -219,12 +219,12 @@ tester.run('creativo/no-identity-mapper', noIdentityMapper, {
     },
     // 22. Zero arguments.
     {
-      code: "import { AuthFlowState } from '@core/components'; export const AuthFlowSystem = { initial() { return AuthFlowState.initial(); } } as const;",
+      code: "import { AuthFlowState } from '@creativo/domains/booking/components'; export const AuthFlowSystem = { initial() { return AuthFlowState.initial(); } } as const;",
       errors: [forward('AuthFlowSystem.initial', 'AuthFlowState.initial')],
     },
     // 23. Private class members, both spellings.
     {
-      code: "import { IntervalSetSystem } from '@core/systems'; class C { private hull(s: S) { return IntervalSetSystem.hull(s); } #h(s: S) { return IntervalSetSystem.hull(s); } }",
+      code: "import { IntervalSetSystem } from '@creativo/domains/booking/systems'; class C { private hull(s: S) { return IntervalSetSystem.hull(s); } #h(s: S) { return IntervalSetSystem.hull(s); } }",
       errors: [
         forward('hull', 'IntervalSetSystem.hull'),
         forward('#h', 'IntervalSetSystem.hull'),
@@ -232,7 +232,7 @@ tester.run('creativo/no-identity-mapper', noIdentityMapper, {
     },
     // 24. Module-level, not exported.
     {
-      code: "import { LocalDate } from '@core/primitives'; const dayOf = (n: number) => LocalDate.fromEpochDay(n);",
+      code: "import { LocalDate } from '@creativo/domains/booking/primitives'; const dayOf = (n: number) => LocalDate.fromEpochDay(n);",
       errors: [forward('dayOf', 'LocalDate.fromEpochDay')],
     },
     // A companion behind `satisfies`, a function-valued property, a function-valued module const.

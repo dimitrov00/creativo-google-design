@@ -12,32 +12,38 @@ import { combineLatest, map, of, startWith, switchMap } from 'rxjs';
 import {
   CatalogEdit,
   type CatalogCall,
-  type MediaRef,
   ServiceGalleryEdit,
   type ServiceGalleryCall,
-} from '@core/components';
+} from '@creativo/domains/catalog/components';
+import type { MediaRef } from '@creativo/domains/contracts/components';
 import type {
   Service,
   ServiceCategory,
   ServiceDraftRecord,
   ServicePhoto,
-} from '@core/entities';
-import { PipelineError, PipelineErrorCode } from '@core/errors';
-import { addServicePhoto, changeServiceCover } from '@core/pipelines';
+} from '@creativo/domains/catalog/entities';
+import {
+  PipelineError,
+  PipelineErrorCode,
+} from '@creativo/domains/contracts/errors';
+import {
+  addServicePhoto,
+  changeServiceCover,
+} from '@creativo/domains/catalog/pipelines';
 import {
   ClientOperationId,
   type LocalDate,
   Result,
   type ServiceId,
   type ServicePhotoId,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import {
   CatalogSystem,
   ServiceGallerySystem,
   ServicePhotoSystem,
-  StoredMediaSystem,
-  ZonedTimeSystem,
-} from '@core/systems';
+} from '@creativo/domains/catalog/systems';
+import { StoredMediaSystem } from '@creativo/domains/contracts/systems';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import { AccountStateService } from '@creativo/features/session';
 import { mediaUrlCache } from '@creativo/features/shared/catalog';
 import {

@@ -1,7 +1,9 @@
 import type { Firestore } from 'firebase-admin/firestore';
-import { Result, WaitlistStatus } from '@core/primitives';
-import { Collections, type WaitlistRequest } from '@core/entities';
-import type { OpenWaitlistReadPorts } from '@core/ports';
+import { Result } from '@creativo/domains/foundation/primitives';
+import { WaitlistStatus } from '@creativo/domains/waitlist/primitives';
+import { Collections } from '@creativo/domains/contracts/entities';
+import type { WaitlistRequest } from '@creativo/domains/waitlist/entities';
+import type { OpenWaitlistReadPorts } from '@creativo/domains/scheduling/ports';
 import { readFailed } from './store-answer';
 
 /**

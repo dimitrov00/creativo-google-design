@@ -1,6 +1,6 @@
 import { Injectable, computed, inject } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
-import { Locale } from '@core/primitives';
+import { Locale } from '@creativo/domains/foundation/primitives';
 import { localeFor } from '@creativo/infrastructure/i18n';
 
 export interface LanguageOption {

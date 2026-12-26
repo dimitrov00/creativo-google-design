@@ -1,8 +1,12 @@
 import { TestBed } from '@angular/core/testing';
-import { BarberEdit, type TeamCall, type TeamMember } from '@core/components';
-import { PipelineError } from '@core/errors';
-import type { TeamAdminPorts } from '@core/ports';
-import { BarberId, Result } from '@core/primitives';
+import {
+  BarberEdit,
+  type TeamCall,
+  type TeamMember,
+} from '@creativo/domains/team/components';
+import { PipelineError } from '@creativo/domains/contracts/errors';
+import type { TeamAdminPorts } from '@creativo/domains/governance/ports';
+import { BarberId, Result } from '@creativo/domains/foundation/primitives';
 import {
   ID_PORTS,
   TEAM_ADMIN_PORTS,

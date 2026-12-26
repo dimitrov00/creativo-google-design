@@ -3,19 +3,28 @@ import {
   AnalyticsPeriod,
   type AnalyticsReport,
   AnalyticsSpan,
-} from '@core/components';
-import { LocalDate, LocationId, MinuteCount } from '@core/primitives';
-import { AnalyticsCarouselSystem, StaffAnalyticsSystem } from '@core/systems';
+} from '@creativo/domains/analytics/components';
+import {
+  LocalDate,
+  LocationId,
+  MinuteCount,
+} from '@creativo/domains/foundation/primitives';
+import {
+  AnalyticsCarouselSystem,
+  StaffAnalyticsSystem,
+} from '@creativo/domains/analytics/systems';
 import {
   FIXTURE_NOW_UTC_MS,
   FIXTURE_TIME_ZONE,
   FIXTURE_TODAY,
-  analyticsReportFixture,
   deepFreeze,
   localDate,
+} from '@creativo/domains/contracts/testing';
+import {
+  analyticsReportFixture,
   locationsReportFixture,
   shopReportFixture,
-} from '@core/testing';
+} from '@creativo/domains/analytics/testing';
 import {
   IVAN,
   NAMES,

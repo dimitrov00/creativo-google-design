@@ -4,8 +4,8 @@ import {
   input,
   output,
 } from '@angular/core';
-import { VisitPerspective } from '@core/components';
-import type { AppointmentId } from '@core/primitives';
+import { VisitPerspective } from '@creativo/domains/customers/components';
+import type { AppointmentId } from '@creativo/domains/foundation/primitives';
 import {
   type AppointmentRowVm,
   VisitRow,

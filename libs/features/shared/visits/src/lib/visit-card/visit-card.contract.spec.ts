@@ -1,4 +1,4 @@
-import type { AppointmentPhotoId } from '@core/primitives';
+import type { AppointmentPhotoId } from '@creativo/domains/foundation/primitives';
 import {
   type InputSignal,
   type InputSignalWithTransform,

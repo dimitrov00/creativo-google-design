@@ -15,16 +15,19 @@ import {
   type CustomerId,
   Result,
   UtcEpochMs,
-} from '@core/primitives';
-import { type RepositoryError } from '@core/errors';
-import { BookingLifecycle, PageStep } from '@core/components';
-import { type Appointment, Collections } from '@core/entities';
+} from '@creativo/domains/foundation/primitives';
+import type { RepositoryError } from '@creativo/domains/contracts/errors';
+import { BookingLifecycle } from '@creativo/domains/booking/components';
+import { PageStep } from '@creativo/domains/foundation/components';
+import type { Appointment } from '@creativo/domains/booking/entities';
+import { Collections } from '@creativo/domains/contracts/entities';
 import type {
   AppointmentReadPorts,
   AppointmentWindowRead,
   ClientHistoryPage,
-} from '@core/ports';
-import { PagingSystem, type StoredDocument } from '@core/systems';
+} from '@creativo/domains/scheduling/ports';
+import { PagingSystem } from '@creativo/domains/foundation/systems';
+import type { StoredDocument } from '@creativo/domains/contracts/systems';
 import {
   keepAdmitted,
   ListAdmission,

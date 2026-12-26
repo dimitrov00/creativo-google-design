@@ -1,11 +1,12 @@
-import type { Appointment, WaitlistRequest } from '@core/entities';
+import type { Appointment } from '@creativo/domains/booking/entities';
+import type { WaitlistRequest } from '@creativo/domains/waitlist/entities';
 import {
   VisitGrain,
   VisitPerspective,
   VisitStatusMark,
-} from '@core/components';
-import type { BarberId } from '@core/primitives';
-import { VisitStorySystem } from '@core/systems';
+} from '@creativo/domains/customers/components';
+import type { BarberId } from '@creativo/domains/foundation/primitives';
+import { VisitStorySystem } from '@creativo/domains/customers/systems';
 import { firstNameOf } from '../first-name';
 import {
   subjectStoryOf,

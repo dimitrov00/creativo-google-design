@@ -2,19 +2,21 @@ import { Injector, type Signal, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { type Router } from '@angular/router';
 import { filter, map } from 'rxjs';
-import { BookingPolicy, ClientIssueKind } from '@core/components';
-import type { Appointment } from '@core/entities';
+import { BookingPolicy } from '@creativo/domains/booking/components';
+import { ClientIssueKind } from '@creativo/domains/customers/components';
+import type { Appointment } from '@creativo/domains/booking/entities';
 import type {
   AppointmentReadPorts,
-  ClientIssuePorts,
   SchedulingReadPorts,
-} from '@core/ports';
-import type { TimeZone, UtcEpochMs } from '@core/primitives';
-import {
-  ClientIssueSystem,
-  SearchWindowSystem,
-  ZonedTimeSystem,
-} from '@core/systems';
+} from '@creativo/domains/scheduling/ports';
+import type { ClientIssuePorts } from '@creativo/domains/contracts/ports';
+import type {
+  TimeZone,
+  UtcEpochMs,
+} from '@creativo/domains/foundation/primitives';
+import { ClientIssueSystem } from '@creativo/domains/customers/systems';
+import { SearchWindowSystem } from '@creativo/domains/booking/systems';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import { routePatternOf } from '@creativo/infrastructure/port-tokens';
 import { runViewTransition } from '../shared/view-transition';
 import { UTC_ZONE } from './staff-day-geometry';

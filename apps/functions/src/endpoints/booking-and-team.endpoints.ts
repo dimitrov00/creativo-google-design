@@ -1,32 +1,42 @@
 import { onCall } from 'firebase-functions/v2/https';
 import { onDocumentWritten } from 'firebase-functions/v2/firestore';
-import { Result } from '@core/primitives';
-import { BookingErrorCode } from '@core/errors';
-import { Callables } from '@core/ports';
+import { Result } from '@creativo/domains/foundation/primitives';
+import { BookingErrorCode } from '@creativo/domains/booking/errors';
+import { Callables } from '@creativo/domains/contracts/ports';
 import {
   activateBarber as activateBarberPipeline,
   addBarber as addBarberPipeline,
+  deleteDraftBarber as deleteDraftBarberPipeline,
+  editBarber as editBarberPipeline,
+  listTeam as listTeamPipeline,
+  setBarberPhoto as setBarberPhotoPipeline,
+} from '@creativo/domains/team/pipelines';
+import {
   addProgramImage as addProgramImagePipeline,
+  sweepProgramImages,
+} from '@creativo/domains/marketing/pipelines';
+import {
   amendRosterBreaks as amendRosterBreaksPipeline,
+  setDayExceptions as setDayExceptionsPipeline,
+  setRosterWeek as setRosterWeekPipeline,
+} from '@creativo/domains/scheduling/pipelines';
+import {
   bookAppointment,
   cancelAppointment as cancelAppointmentPipeline,
-  deleteDraftBarber as deleteDraftBarberPipeline,
   editAppointment,
-  editBarber as editBarberPipeline,
-  editCatalog as editCatalogPipeline,
-  listTeam as listTeamPipeline,
   markArrival,
   recordSeatTip as recordSeatTipPipeline,
   rescheduleAppointment as rescheduleAppointmentPipeline,
-  setAnalyticsGoal as setAnalyticsGoalPipeline,
-  setBarberOfferings as setBarberOfferingsPipeline,
-  setBarberPhoto as setBarberPhotoPipeline,
-  setDayExceptions as setDayExceptionsPipeline,
-  setRosterWeek as setRosterWeekPipeline,
-  staffAnalytics as staffAnalyticsPipeline,
-  sweepProgramImages,
   transitionAppointment as transitionAppointmentPipeline,
-} from '@core/pipelines';
+} from '@creativo/domains/booking/pipelines';
+import {
+  editCatalog as editCatalogPipeline,
+  setBarberOfferings as setBarberOfferingsPipeline,
+} from '@creativo/domains/catalog/pipelines';
+import {
+  setAnalyticsGoal as setAnalyticsGoalPipeline,
+  staffAnalytics as staffAnalyticsPipeline,
+} from '@creativo/domains/analytics/pipelines';
 import { retryingTrigger } from '../edge';
 import {
   COURSE_BODY_DOC,

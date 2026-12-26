@@ -17,19 +17,23 @@ import {
   DEFAULT_LOCATION_PORTS,
   LOCATION_LOAD_PORTS,
 } from '@creativo/infrastructure/port-tokens';
-import type { CatalogReadPorts, LoadLocation } from '@core/ports';
-import type { UtcEpochMs } from '@core/primitives';
+import type {
+  CatalogReadPorts,
+  LoadLocation,
+} from '@creativo/domains/catalog/ports';
+import type { UtcEpochMs } from '@creativo/domains/foundation/primitives';
 import {
   barberFixture,
   locationFixture,
-  memoryAuthSessionPorts,
+} from '@creativo/domains/booking/testing';
+import { memoryAuthSessionPorts } from '@creativo/domains/identity/testing';
+import {
   memoryCatalogReadPorts,
-  memoryClockPorts,
   memoryDefaultLocationPorts,
   memoryLocationLoadPorts,
-  memoryProgramsWorld,
-  utcMs,
-} from '@core/testing';
+} from '@creativo/domains/catalog/testing';
+import { memoryClockPorts, utcMs } from '@creativo/domains/contracts/testing';
+import { memoryProgramsWorld } from '@creativo/domains/marketing/testing';
 import { SiteFooterComponent } from './site-footer';
 
 const bg: Translation = {

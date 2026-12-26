@@ -6,7 +6,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import type { MinuteOfDay } from '@core/primitives';
+import type { MinuteOfDay } from '@creativo/domains/foundation/primitives';
 import { type DragGesture, OffscreenEdge, clamp } from './grid-gesture';
 import { type GridExtent, WIDE_FRAME_PX, blockElement } from './grid-layout';
 

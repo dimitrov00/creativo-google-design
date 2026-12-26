@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { ArrivalVerb, CancelledSide, PlacementVerdict } from '@core/components';
+import {
+  ArrivalVerb,
+  CancelledSide,
+} from '@creativo/domains/booking/components';
+import { PlacementVerdict } from '@creativo/domains/scheduling/components';
 import {
   BarberId,
-  BookingStatus,
   CustomerId,
   DraftPersonKey,
   DurationMinutes,
@@ -12,8 +15,9 @@ import {
   ServiceVariantId,
   TrackMinute,
   UserId,
-} from '@core/primitives';
-import { unwrapOk } from '@core/testing';
+} from '@creativo/domains/foundation/primitives';
+import { BookingStatus } from '@creativo/domains/booking/primitives';
+import { unwrapOk } from '@creativo/domains/contracts/testing';
 import { catalogueWords } from '../testing/visit-editor-words';
 import type { VisitEditorServiceOption } from './staff-visit-editor';
 import {

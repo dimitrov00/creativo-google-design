@@ -1,8 +1,11 @@
 import { Injectable, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoService } from '@jsverse/transloco';
-import { type PipelineError, PipelineErrorCode } from '@core/errors';
-import { Locale, Tag } from '@core/primitives';
+import {
+  type PipelineError,
+  PipelineErrorCode,
+} from '@creativo/domains/contracts/errors';
+import { Locale, Tag } from '@creativo/domains/foundation/primitives';
 import {
   DEFAULT_LOCALE,
   loadedLanguage,

@@ -1,9 +1,9 @@
 import type { Firestore } from 'firebase-admin/firestore';
-import { Result } from '@core/primitives';
-import { RepositoryError } from '@core/errors';
-import { Collections } from '@core/entities';
-import type { TriggerFailurePorts } from '@core/ports';
-import { FailureCodeSystem } from '@core/systems';
+import { Result } from '@creativo/domains/foundation/primitives';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
+import { Collections } from '@creativo/domains/contracts/entities';
+import type { TriggerFailurePorts } from '@creativo/domains/governance/ports';
+import { FailureCodeSystem } from '@creativo/domains/contracts/systems';
 import { ALREADY_EXISTS, bodyOf, writeFailed } from './store-answer';
 
 /**

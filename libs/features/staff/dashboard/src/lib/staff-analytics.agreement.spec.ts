@@ -6,10 +6,11 @@ import {
   AnalyticsPeriod,
   AnalyticsSpan,
   type AnalyticsReport,
-} from '@core/components';
-import { type BarberId, BusyKey, Result } from '@core/primitives';
-import { staffAnalytics } from '@core/pipelines';
-import { GridLayoutSystem } from '@core/systems';
+} from '@creativo/domains/analytics/components';
+import { type BarberId, Result } from '@creativo/domains/foundation/primitives';
+import { BusyKey } from '@creativo/domains/scheduling/primitives';
+import { staffAnalytics } from '@creativo/domains/analytics/pipelines';
+import { GridLayoutSystem } from '@creativo/domains/scheduling/systems';
 import {
   ANALYTICS_FIXTURE_BARBERS,
   ANALYTICS_FIXTURE_DEPARTURES,
@@ -21,9 +22,9 @@ import {
   ANALYTICS_FIXTURE_VISITS,
   analyticsFixtureBusyDays,
   analyticsFixturePorts,
-  barberFixture,
-  unwrapOk,
-} from '@core/testing';
+} from '@creativo/domains/analytics/testing';
+import { barberFixture } from '@creativo/domains/booking/testing';
+import { unwrapOk } from '@creativo/domains/contracts/testing';
 import {
   buildStaffDayStore,
   settleStaffDayStore,

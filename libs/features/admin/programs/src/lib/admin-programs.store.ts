@@ -7,8 +7,13 @@ import {
 } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { combineLatest, map, startWith, switchMap } from 'rxjs';
-import type { Course, Position, ShopEvent, ShopLocation } from '@core/entities';
-import type { PipelineError } from '@core/errors';
+import type {
+  Course,
+  Position,
+  ShopEvent,
+} from '@creativo/domains/marketing/entities';
+import type { ShopLocation } from '@creativo/domains/scheduling/entities';
+import type { PipelineError } from '@creativo/domains/contracts/errors';
 import {
   attachProgramImage,
   reorderCourses,
@@ -21,8 +26,8 @@ import {
   writePositionBody,
   writeShopEvent,
   writeShopEventBody,
-} from '@core/pipelines';
-import type { ProgramId } from '@core/components';
+} from '@creativo/domains/marketing/pipelines';
+import type { ProgramId } from '@creativo/domains/marketing/components';
 import {
   CourseId,
   EventId,
@@ -30,8 +35,8 @@ import {
   Result,
   type LocationId,
   type ProgramImageId,
-} from '@core/primitives';
-import { ProgramImageSystem } from '@core/systems';
+} from '@creativo/domains/foundation/primitives';
+import { ProgramImageSystem } from '@creativo/domains/marketing/systems';
 import { AccountStateService } from '@creativo/features/session';
 import {
   CATALOG_PORTS,
@@ -73,7 +78,7 @@ export type ProgramsTab = (typeof ProgramsTab)[keyof typeof ProgramsTab];
  * state.
  *
  * Programs content stays a rules-guarded admin write (D9(b)), so each save
- * is a browser pipeline of `@core/pipelines` over the programs suite: it
+ * is a browser pipeline of `@creativo/domains/<owner>/pipelines` over the programs suite: it
  * reads the stored document on an update (and, for an event, the shop
  * whose zone places it), lets `ProgramsSystem` judge the form, and writes
  * the flat entity whole. The page reads the save's answer: the entity, or

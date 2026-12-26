@@ -1,12 +1,17 @@
 import { describe, expect, it } from 'vitest';
+import type { LocalizedText } from '@creativo/domains/catalog/components';
 import {
-  type LocalizedText,
   PartyMember,
   SeatKey,
   SeatLabel,
-} from '@core/components';
-import { BarberId, GuestId, SeatKeyText, UserId } from '@core/primitives';
-import { barberFixture } from '@core/testing';
+} from '@creativo/domains/booking/components';
+import {
+  BarberId,
+  GuestId,
+  SeatKeyText,
+  UserId,
+} from '@creativo/domains/foundation/primitives';
+import { barberFixture } from '@creativo/domains/booking/testing';
 import {
   BOOKER_SEAT,
   barberNameOf,

@@ -3,12 +3,20 @@ import type { TranslocoService } from '@jsverse/transloco';
 import {
   ContactMethod,
   EnrollmentStatus,
-  type LocalizedText,
   PositionStatus,
-} from '@core/components';
-import type { Course, Position, ShopEvent } from '@core/entities';
-import type { ProgramSaveError } from '@core/errors';
-import type { Locale, LocationId, Result } from '@core/primitives';
+} from '@creativo/domains/marketing/components';
+import type { LocalizedText } from '@creativo/domains/catalog/components';
+import type {
+  Course,
+  Position,
+  ShopEvent,
+} from '@creativo/domains/marketing/entities';
+import type { ProgramSaveError } from '@creativo/domains/loyalty/errors';
+import type {
+  Locale,
+  LocationId,
+  Result,
+} from '@creativo/domains/foundation/primitives';
 import type { UiTextEditorWords } from '@creativo/ui/controls/text-editor';
 import type { UiIconName } from '@creativo/ui/icons';
 import { ProgramsTab } from '../admin-programs.store';

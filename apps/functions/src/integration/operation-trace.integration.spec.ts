@@ -12,25 +12,29 @@ import { deleteApp, getApps, initializeApp } from 'firebase-admin/app';
 import { type Firestore, getFirestore } from 'firebase-admin/firestore';
 import { logger } from 'firebase-functions';
 import type { CallableRequest } from 'firebase-functions/v2/https';
+import { AttemptOutcome } from '@creativo/domains/contracts/components';
 import {
-  AttemptOutcome,
   BarberPreference,
   Placement,
   RequestedSubjectRole,
-} from '@core/components';
-import { LogEvent, OperationId, Result } from '@core/primitives';
-import { Callables } from '@core/ports';
-import { Collections, type TriggerFailure } from '@core/entities';
-import { LogDigestSystem } from '@core/systems';
+} from '@creativo/domains/booking/components';
+import { LogEvent } from '@creativo/domains/contracts/primitives';
+import { OperationId, Result } from '@creativo/domains/foundation/primitives';
+import { Callables } from '@creativo/domains/contracts/ports';
+import { Collections } from '@creativo/domains/contracts/entities';
+import type { TriggerFailure } from '@creativo/domains/governance/entities';
+import { LogDigestSystem } from '@creativo/domains/contracts/systems';
 import {
   barberFixture,
   barberScheduleFixture,
+  locationFixture,
+  serviceFixture,
+} from '@creativo/domains/booking/testing';
+import {
   FIXTURE_IDS,
   FIXTURE_NOW_UTC_MS,
-  locationFixture,
   pinnedNowUtcMs,
-  serviceFixture,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
 import { consoleTelemetry } from '../adapters/console-telemetry.adapter';
 import { hmacSha256Hex } from '../adapters/crypto.adapter';
 import {

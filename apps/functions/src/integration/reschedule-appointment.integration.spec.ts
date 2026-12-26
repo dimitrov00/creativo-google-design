@@ -1,51 +1,60 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { deleteApp, getApps, initializeApp } from 'firebase-admin/app';
 import { type Firestore, getFirestore } from 'firebase-admin/firestore';
+import { Actor } from '@creativo/domains/identity/components';
 import {
-  Actor,
   BlockKind,
   MinuteBlock,
+} from '@creativo/domains/foundation/components';
+import {
   Seat,
   SeatOccupant,
   SubjectRelationship,
   RequestedSubjectRole,
-} from '@core/components';
+} from '@creativo/domains/booking/components';
 import {
   BarberId,
-  BusyKey,
   ClientOperationId,
   CustomerId,
   OperationId,
   SeatId,
   ServiceId,
   UserId,
-} from '@core/primitives';
-import { CarriedSeatRefusal, MoveErrorCode } from '@core/errors';
-import { type Appointment, Collections } from '@core/entities';
-import { StoredDocumentSystem, ZonedTimeSystem } from '@core/systems';
+} from '@creativo/domains/foundation/primitives';
+import { BusyKey } from '@creativo/domains/scheduling/primitives';
+import {
+  CarriedSeatRefusal,
+  MoveErrorCode,
+} from '@creativo/domains/booking/errors';
+import type { Appointment } from '@creativo/domains/booking/entities';
+import { Collections } from '@creativo/domains/contracts/entities';
+import { StoredDocumentSystem } from '@creativo/domains/contracts/systems';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import {
   type RescheduleAppointmentCommand,
   rescheduleAppointment,
-} from '@core/pipelines';
+} from '@creativo/domains/booking/pipelines';
 import {
   appointmentFixture,
   at,
   barberBusyDayFixture,
   barberFixture,
   barberScheduleFixture,
-  FIXTURE_IDS,
-  FIXTURE_TIME_ZONE,
-  localDate,
   locationFixture,
-  pinnedNowUtcMs,
-  recordingTelemetry,
   seatFixture,
   serviceFixture,
   termsFixture,
   until,
+} from '@creativo/domains/booking/testing';
+import {
+  FIXTURE_IDS,
+  FIXTURE_TIME_ZONE,
+  localDate,
+  pinnedNowUtcMs,
+  recordingTelemetry,
   unwrapOk,
   utcMs,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
 import { sha256Hex } from '../adapters/crypto.adapter';
 import { firestoreSettingsPorts } from '../adapters/firestore-settings.adapter';
 import { firestoreCommitPlan } from '../adapters/firestore-tx.adapter';

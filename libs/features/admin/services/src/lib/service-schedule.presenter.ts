@@ -2,10 +2,19 @@ import {
   ServiceLifecycle,
   ServiceSchedule,
   ServiceStatus,
-} from '@core/components';
-import type { Service, ServiceCategory } from '@core/entities';
-import type { LocalDate, Locale } from '@core/primitives';
-import { ServiceFieldsSystem, type ServiceFieldName } from '@core/systems';
+} from '@creativo/domains/catalog/components';
+import type {
+  Service,
+  ServiceCategory,
+} from '@creativo/domains/catalog/entities';
+import type {
+  LocalDate,
+  Locale,
+} from '@creativo/domains/foundation/primitives';
+import {
+  ServiceFieldsSystem,
+  type ServiceFieldName,
+} from '@creativo/domains/catalog/systems';
 import {
   formatCents,
   formatDayLong,

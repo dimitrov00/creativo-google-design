@@ -11,18 +11,22 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   type GovernanceCall,
   ImpersonationEndReason,
-  ImpersonationScope,
   type ReadAsClaims,
-} from '@core/components';
+} from '@creativo/domains/governance/components';
+import { ImpersonationScope } from '@creativo/domains/identity/components';
 import {
   ImpersonationSessionId,
   Result,
   UserId,
   UtcEpochMs,
-} from '@core/primitives';
-import type { AuthSessionPorts, ReadAsCallPorts } from '@core/ports';
-import { ZonedTimeSystem } from '@core/systems';
-import { memoryClockPorts, unwrapOk } from '@core/testing';
+} from '@creativo/domains/foundation/primitives';
+import type { AuthSessionPorts } from '@creativo/domains/identity/ports';
+import type { ReadAsCallPorts } from '@creativo/domains/governance/ports';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
+import {
+  memoryClockPorts,
+  unwrapOk,
+} from '@creativo/domains/contracts/testing';
 import {
   AUTH_SESSION_PORTS,
   CLOCK_PORTS,

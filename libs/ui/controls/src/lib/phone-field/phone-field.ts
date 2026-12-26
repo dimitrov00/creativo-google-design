@@ -17,13 +17,13 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import type { CountryIso2 } from '@core/components';
+import type { CountryIso2 } from '@creativo/domains/foundation/components';
 import type {
   CountryNaming,
   PhoneCountry,
   PhoneDraft,
   PhoneSystem,
-} from '@core/systems';
+} from '@creativo/domains/foundation/systems';
 import { UiListGroup, UiListRow } from '@creativo/ui/patterns';
 import { UiModalSheet } from '../modal-sheet/modal-sheet';
 import { UiVisuallyHiddenDirective } from '@creativo/ui/modifiers';

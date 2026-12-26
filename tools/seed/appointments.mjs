@@ -17,7 +17,8 @@
  * `pnpm nx typecheck seed-tools`, and `seed-data.spec.mjs` holds every
  * document to the mirrors `AppointmentIndexSystem` derives.
  */
-import { AttendanceState, UtcEpochMs } from '@core/primitives';
+import { AttendanceState } from '@creativo/domains/booking/primitives';
+import { UtcEpochMs } from '@creativo/domains/foundation/primitives';
 import { chairTerms } from './catalog.mjs';
 import {
   appointmentBody,

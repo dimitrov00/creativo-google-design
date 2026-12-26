@@ -1,5 +1,6 @@
 import type { CallableRequest } from 'firebase-functions/v2/https';
-import { CatalogErrorCode, PrivacyErrorCode } from '@core/errors';
+import { CatalogErrorCode } from '@creativo/domains/catalog/errors';
+import { PrivacyErrorCode } from '@creativo/domains/governance/errors';
 import {
   decodeEditServiceGallery,
   decodeServicePhotoConsentEvent,

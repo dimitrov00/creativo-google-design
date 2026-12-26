@@ -8,8 +8,8 @@ import {
   output,
   viewChild,
 } from '@angular/core';
-import { LocalDate } from '@core/primitives';
-import { CalendarGridSystem } from '@core/systems';
+import { LocalDate } from '@creativo/domains/foundation/primitives';
+import { CalendarGridSystem } from '@creativo/domains/foundation/systems';
 import { UiStack } from '@creativo/ui/layout';
 import { formatWallClock, formatWeekdayLabels } from '@creativo/ui/wall-clock';
 import {

@@ -10,7 +10,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { LocalDate } from '@core/primitives';
+import { LocalDate } from '@creativo/domains/foundation/primitives';
 import { CatalogWording } from '@creativo/features/shared/catalog';
 import { StaffDayStore } from '../staff-day.store';
 import { weekCalendarOf } from './staff-day-chrome.presenter';

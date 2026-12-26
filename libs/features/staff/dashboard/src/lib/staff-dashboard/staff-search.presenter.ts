@@ -1,37 +1,43 @@
+import { ClientQueryShape } from '@creativo/domains/customers/components';
 import {
-  ClientQueryShape,
   DayBucket,
   MatchMode,
+  type ShopNow,
+  type TextSegment,
+} from '@creativo/domains/foundation/components';
+import {
   SearchFilter,
   SearchFilterField,
   SearchQuery,
   SearchWhenPreset,
-  ServiceVariantPick,
-  type ShopNow,
-  type TextSegment,
-} from '@core/components';
+} from '@creativo/domains/booking/components';
+import { ServiceVariantPick } from '@creativo/domains/catalog/components';
 import { coverRowsOf } from '@creativo/features/shared/catalog';
-import type { Appointment } from '@core/entities';
-import {
-  type BarberId,
-  type BookingStatus,
-  type LocalDate,
-  type ServiceId,
-  type ServiceVariantId,
-  type TimeZone,
-} from '@core/primitives';
+import type { Appointment } from '@creativo/domains/booking/entities';
+import type {
+  BarberId,
+  LocalDate,
+  ServiceId,
+  ServiceVariantId,
+  TimeZone,
+} from '@creativo/domains/foundation/primitives';
+import type { BookingStatus } from '@creativo/domains/booking/primitives';
 import {
   ClientQuerySystem,
+  VisitListSystem,
+} from '@creativo/domains/customers/records';
+import {
   PhoneSystem,
+  TextMatchSystem,
+} from '@creativo/domains/foundation/systems';
+import {
   type ReadQuery,
   SearchFilterSystem,
   type SearchIndex,
   SearchQuerySystem,
   type SearchSuggestions,
-  TextMatchSystem,
-  VisitListSystem,
-  VisitStorySystem,
-} from '@core/systems';
+} from '@creativo/domains/booking/systems';
+import { VisitStorySystem } from '@creativo/domains/customers/systems';
 import {
   type AppointmentRowVm,
   type StaffEventLine,

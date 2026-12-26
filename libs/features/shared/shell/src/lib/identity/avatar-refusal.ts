@@ -2,11 +2,13 @@ import {
   AccessErrorCode,
   AccountsError,
   AccountsErrorCode,
-  type MediaError,
-  type PipelineError,
-  TeamErrorCode,
-} from '@core/errors';
-import { Tag } from '@core/primitives';
+} from '@creativo/domains/identity/errors';
+import type {
+  MediaError,
+  PipelineError,
+} from '@creativo/domains/contracts/errors';
+import { TeamErrorCode } from '@creativo/domains/team/errors';
+import { Tag } from '@creativo/domains/foundation/primitives';
 
 /**
  * The refusal a person reads for a refused avatar upload

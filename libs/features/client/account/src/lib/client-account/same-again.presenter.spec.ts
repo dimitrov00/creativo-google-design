@@ -1,13 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import type { Appointment } from '@core/entities';
+import type { Appointment } from '@creativo/domains/booking/entities';
 import {
   SeatLabel,
   SeatOccupant,
-  type ShopNow,
   SubjectRelationship,
-} from '@core/components';
+} from '@creativo/domains/booking/components';
+import type { ShopNow } from '@creativo/domains/foundation/components';
 import {
   AppointmentId,
   BarberId,
@@ -16,18 +16,20 @@ import {
   ServiceId,
   ServiceVariantId,
   UserId,
-} from '@core/primitives';
-import { SameAgainSystem } from '@core/systems';
+} from '@creativo/domains/foundation/primitives';
+import { SameAgainSystem } from '@creativo/domains/booking/systems';
 import {
   FIXTURE_NOW,
+  deepFreeze,
+  localDate,
+} from '@creativo/domains/contracts/testing';
+import {
   FIXTURE_TERMS,
   appointmentFixture,
   barberFixture,
-  deepFreeze,
-  localDate,
   seatFixture,
   serviceFixture,
-} from '@core/testing';
+} from '@creativo/domains/booking/testing';
 import { pluralForm } from '@creativo/infrastructure/i18n';
 import type { VisitLookup } from '@creativo/features/shared/visits';
 import { sameAgainVm } from './same-again.presenter';

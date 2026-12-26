@@ -1,35 +1,43 @@
 import { inject } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { BehaviorSubject } from 'rxjs';
+import { BirthDate } from '@creativo/domains/foundation/components';
 import {
-  BirthDate,
   type IdentityCall,
   type Principal,
   Role,
-  type TeamCall,
-} from '@core/components';
-import type { User } from '@core/entities';
-import { Callables } from '@core/ports';
-import { BarberId, Result, UserId } from '@core/primitives';
+} from '@creativo/domains/identity/components';
+import type { TeamCall } from '@creativo/domains/team/components';
+import type { User } from '@creativo/domains/identity/entities';
+import { Callables } from '@creativo/domains/contracts/ports';
+import {
+  BarberId,
+  Result,
+  UserId,
+} from '@creativo/domains/foundation/primitives';
 import {
   AccessErrorCode,
   AccountsError,
   AccountsErrorCode,
   IdentityError,
+} from '@creativo/domains/identity/errors';
+import {
   MediaError,
   PipelineError,
   PipelineErrorCode,
-} from '@core/errors';
-import { AvatarSystem } from '@core/systems';
+} from '@creativo/domains/contracts/errors';
+import { AvatarSystem } from '@creativo/domains/identity/systems';
 import {
   type GatewayCall,
+  scriptedGatewayPorts,
+} from '@creativo/domains/scheduling/testing';
+import {
   memoryAuthSessionPorts,
-  memoryAvatarPorts,
   memoryProfilePorts,
   principalFixture,
   registeredUserFixture,
-  scriptedGatewayPorts,
-} from '@core/testing';
+} from '@creativo/domains/identity/testing';
+import { memoryAvatarPorts } from '@creativo/domains/contracts/testing';
 import {
   AUTH_SESSION_PORTS,
   AVATAR_PORTS,

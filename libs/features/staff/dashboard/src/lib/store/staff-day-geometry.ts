@@ -6,31 +6,31 @@ import {
   Tag,
   type TimeZone,
   type UtcEpochMs,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import {
   PipelineError,
   PipelineErrorCode,
-  StaffEditErrorCode,
-} from '@core/errors';
-import {
-  type BookingPolicy,
-  type DateRange,
-  type MinuteRange,
-} from '@core/components';
+} from '@creativo/domains/contracts/errors';
+import { StaffEditErrorCode } from '@creativo/domains/booking/errors';
+import type { BookingPolicy } from '@creativo/domains/booking/components';
 import type {
-  Appointment,
+  DateRange,
+  MinuteRange,
+} from '@creativo/domains/foundation/components';
+import type { Appointment } from '@creativo/domains/booking/entities';
+import type {
   BarberBusyDay,
   BarberSchedule,
   ScheduleException,
   ShopLocation,
-} from '@core/entities';
+} from '@creativo/domains/scheduling/entities';
 import {
   GridLayoutSystem,
   type LaneGap,
   RosterSystem,
-  SearchWindowSystem,
-  ZonedTimeSystem,
-} from '@core/systems';
+} from '@creativo/domains/scheduling/systems';
+import { SearchWindowSystem } from '@creativo/domains/booking/systems';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 
 /**
  * The refusal a staff intent earns BEFORE it is sent — a field the wire

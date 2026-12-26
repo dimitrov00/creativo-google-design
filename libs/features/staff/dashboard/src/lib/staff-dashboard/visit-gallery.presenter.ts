@@ -1,11 +1,15 @@
-import { type LocalizedText, ServicePhotoStatus } from '@core/components';
-import type {
-  Appointment,
-  AppointmentPhoto,
-  Service,
-  User,
-} from '@core/entities';
-import { type ConsentRecord, ServicePhotoSystem } from '@core/systems';
+import {
+  type LocalizedText,
+  ServicePhotoStatus,
+} from '@creativo/domains/catalog/components';
+import type { Appointment } from '@creativo/domains/booking/entities';
+import type { AppointmentPhoto } from '@creativo/domains/customers/entities';
+import type { Service } from '@creativo/domains/catalog/entities';
+import type { User } from '@creativo/domains/identity/entities';
+import {
+  type ConsentRecord,
+  ServicePhotoSystem,
+} from '@creativo/domains/catalog/systems';
 import type { VisitEditorPhotoGallery } from '../visit-editor/visit-editor.types';
 
 /** What one visit photo's way into a gallery is worded from — the page's reads, handed in. */

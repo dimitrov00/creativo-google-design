@@ -16,19 +16,23 @@ import { firstValueFrom, of } from 'rxjs';
 import {
   BookingLifecycle,
   CancellationReason,
+} from '@creativo/domains/booking/components';
+import {
   NotificationPayload,
   NotificationTopic,
-} from '@core/components';
-import { Callables } from '@core/ports';
+} from '@creativo/domains/notifications/components';
+import { Callables } from '@creativo/domains/contracts/ports';
 import {
   AuditResourceId,
-  BookingStatus,
   ClientOperationId,
   NotificationId,
   type UserId,
-  WaitlistStatus,
-} from '@core/primitives';
-import { ANALYTICS_FIXTURE_BARBERS, at, sequentialIds } from '@core/testing';
+} from '@creativo/domains/foundation/primitives';
+import { BookingStatus } from '@creativo/domains/booking/primitives';
+import { WaitlistStatus } from '@creativo/domains/waitlist/primitives';
+import { ANALYTICS_FIXTURE_BARBERS } from '@creativo/domains/analytics/testing';
+import { at } from '@creativo/domains/booking/testing';
+import { sequentialIds } from '@creativo/domains/contracts/testing';
 import { appRoutes } from '@creativo/features/app/routes';
 import { CATALOG } from '@showcase/catalog/catalog';
 import { appRoutes as showcaseRoutes } from '../app.routes';

@@ -61,63 +61,65 @@ import {
   BookingLifecycle,
   CancellationReason,
   CancelledBy,
-  Combinability,
-  CompositionKind,
-  CouponExpiryRule,
-  CouponOccasion,
-  CouponStatus,
-  CouponValue,
-  DayHours,
-  DiscountMethod,
   DiscountSource,
-  E164,
   EditCommand,
-  Email,
-  ExceptionEffectRule,
-  GrantCapacityTerms,
-  GrantExpiryTerms,
-  GrantLifecycle,
-  MinuteRange,
   Placement,
-  type Principal,
   RequestedSubjectRole,
   ResizeEdge,
-  Role,
   Seat,
   SeatLabel,
   SeatOccupant,
   SeatOutcome,
+  SubjectRelationship,
+} from '@creativo/domains/booking/components';
+import {
+  Combinability,
+  CouponExpiryRule,
+  CouponOccasion,
+  CouponStatus,
+  CouponValue,
+  DiscountMethod,
+  GrantCapacityTerms,
+  GrantExpiryTerms,
+  GrantLifecycle,
+} from '@creativo/domains/loyalty/components';
+import { CompositionKind } from '@creativo/domains/catalog/components';
+import {
+  DayHours,
+  ExceptionEffectRule,
   RosterBreak,
   ShiftSegment,
-  StaffPermissions,
-  SubjectRelationship,
-} from '@core/components';
+} from '@creativo/domains/scheduling/components';
+import {
+  E164,
+  Email,
+  MinuteRange,
+} from '@creativo/domains/foundation/components';
+import { type Principal, Role } from '@creativo/domains/identity/components';
+import { StaffPermissions } from '@creativo/domains/team/components';
+import type { Appointment } from '@creativo/domains/booking/entities';
+import type { AppointmentNote } from '@creativo/domains/customers/entities';
 import type {
-  Appointment,
-  AppointmentNote,
   BarberBusyDay,
   BarberSchedule,
-  Barber,
-  Coupon,
   ScheduleException,
-  Service,
   ShopLocation,
-  User,
-} from '@core/entities';
+} from '@creativo/domains/scheduling/entities';
+import type { Barber } from '@creativo/domains/team/entities';
+import type { Coupon } from '@creativo/domains/loyalty/entities';
+import type { Service } from '@creativo/domains/catalog/entities';
+import type { User } from '@creativo/domains/identity/entities';
+import { AccessScope } from '@creativo/domains/team/primitives';
 import {
-  AccessScope,
   AppointmentId,
   BarberBusyDayId,
   BarberId,
-  BookingStatus,
-  BusyKey,
   ClientOperationId,
   CouponGrantId,
   CouponId,
   Currency,
   CustomerId,
   type EndMinute,
-  ExceptionEffect,
   LocalDate,
   LocationId,
   MinuteCount,
@@ -132,80 +134,97 @@ import {
   UserId as AccountId,
   UtcEpochMs,
   Weekday,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
+import { BookingStatus } from '@creativo/domains/booking/primitives';
+import {
+  BusyKey,
+  ExceptionEffect,
+} from '@creativo/domains/scheduling/primitives';
 import {
   BookingErrorCode,
+  StaffEditErrorCode,
+} from '@creativo/domains/booking/errors';
+import {
   PipelineError,
   PipelineErrorCode,
   RepositoryError,
-  SchedulingErrorCode,
-  StaffEditErrorCode,
-} from '@core/errors';
+} from '@creativo/domains/contracts/errors';
+import { SchedulingErrorCode } from '@creativo/domains/scheduling/errors';
+import type {
+  AppointmentNotePorts,
+  ObserveAppointmentNote,
+  SaveAppointmentNote,
+  UpdateAppointmentNote,
+} from '@creativo/domains/customers/ports';
+import type {
+  AppointmentReadPorts,
+  BarberAheadPorts,
+  ScheduleExceptionMerge,
+  SchedulingReadPorts,
+} from '@creativo/domains/scheduling/ports';
 import {
-  type AppointmentNotePorts,
-  type AppointmentReadPorts,
-  type BarberAheadPorts,
   type CallableName,
   type CallableWire,
   Callables,
-  type CouponVoucherPorts,
-  type LocationLoadPorts,
   type MediaResolvePorts,
-  type ObserveAppointmentNote,
-  type SaveAppointmentNote,
-  type ScheduleExceptionMerge,
-  type SchedulingReadPorts,
-  type UpdateAppointmentNote,
-} from '@core/ports';
-import {
-  AppointmentIndexSystem,
-  type HeldGrant,
-  type StaffEditRowFacts,
-  ZonedTimeSystem,
-} from '@core/systems';
+} from '@creativo/domains/contracts/ports';
+import type { CouponVoucherPorts } from '@creativo/domains/loyalty/ports';
+import type { LocationLoadPorts } from '@creativo/domains/catalog/ports';
+import { AppointmentIndexSystem } from '@creativo/domains/booking/indexing';
+import type { HeldGrant } from '@creativo/domains/loyalty/redemption';
+import type { StaffEditRowFacts } from '@creativo/domains/booking/systems';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import { CatalogWording } from '@creativo/features/shared/catalog';
 import { relativeTime } from '@creativo/infrastructure/i18n';
 import {
   FIXTURE_TIME_ZONE,
+  customerOf,
+  memoryAvatarPorts,
+  memoryClockPorts,
+  textFixture,
+  unwrapOk,
+  utcMs,
+  draftPersonKey,
+  trackMinute,
+} from '@creativo/domains/contracts/testing';
+import {
   appointmentFixture,
   at as wallAt,
   barberBusyDayFixture,
   barberFixture,
   barberScheduleFixture,
-  customerOf,
   locationFixture,
+  seatFixture,
+  serviceFixture,
+  termsFixture,
+  until,
+  cents,
+  duration,
+} from '@creativo/domains/booking/testing';
+import {
   type GatewayCall,
-  memoryAppointmentPhotoPorts,
-  memoryAuthSessionPorts,
-  memoryAvatarPorts,
-  memoryCatalogReadPorts,
-  memoryClockPorts,
-  memoryCouponVoucherPorts,
-  memoryDefaultLocationPorts,
-  memoryLocationLoadPorts,
-  memoryProfilePorts,
-  memoryProgramsWorld,
   memoryDayExceptionsCallable,
   memoryScheduleExceptionPorts,
   memorySchedulingReadPorts,
+  scriptedGatewayPorts,
+} from '@creativo/domains/scheduling/testing';
+import { memoryAppointmentPhotoPorts } from '@creativo/domains/customers/testing';
+import {
+  memoryAuthSessionPorts,
+  memoryProfilePorts,
   memoryCustomerSearchPorts,
   memoryUserSearchPorts,
   principalFixture,
   provisionedUserFixture,
-  scriptedGatewayPorts,
   registeredUserFixture,
-  seatFixture,
-  serviceFixture,
-  termsFixture,
-  textFixture,
-  unwrapOk,
-  until,
-  utcMs,
-  cents,
-  draftPersonKey,
-  duration,
-  trackMinute,
-} from '@core/testing';
+} from '@creativo/domains/identity/testing';
+import {
+  memoryCatalogReadPorts,
+  memoryDefaultLocationPorts,
+  memoryLocationLoadPorts,
+} from '@creativo/domains/catalog/testing';
+import { memoryCouponVoucherPorts } from '@creativo/domains/loyalty/testing';
+import { memoryProgramsWorld } from '@creativo/domains/marketing/testing';
 import {
   AgendaRow,
   CreateIntent,

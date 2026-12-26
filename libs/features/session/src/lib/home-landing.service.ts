@@ -5,9 +5,9 @@ import {
   HomeDestination,
   type HomeLanding,
   type Principal,
-} from '@core/components';
-import { RedirectPath } from '@core/primitives';
-import { SessionAccessSystem } from '@core/systems';
+} from '@creativo/domains/identity/components';
+import { RedirectPath } from '@creativo/domains/identity/primitives';
+import { SessionAccessSystem } from '@creativo/domains/identity/systems';
 import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/port-tokens';
 import { StaffAccessService } from './staff-access.service';
 

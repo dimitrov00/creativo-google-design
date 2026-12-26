@@ -1,5 +1,5 @@
-import { TenantId } from '@core/primitives';
-import type { TenantPorts } from '@core/ports';
+import { TenantId } from '@creativo/domains/foundation/primitives';
+import type { TenantPorts } from '@creativo/domains/identity/ports';
 import { singleTenantPorts } from './tenant.adapter';
 
 describe('singleTenantPorts — the single deployment’s tenant', () => {

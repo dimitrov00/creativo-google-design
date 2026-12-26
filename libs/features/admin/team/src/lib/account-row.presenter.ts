@@ -1,6 +1,7 @@
-import type { Role, TeamMember } from '@core/components';
-import { Profile, type User } from '@core/entities';
-import { PhoneSystem } from '@core/systems';
+import type { Role } from '@creativo/domains/identity/components';
+import type { TeamMember } from '@creativo/domains/team/components';
+import { Profile, type User } from '@creativo/domains/identity/entities';
+import { PhoneSystem } from '@creativo/domains/foundation/systems';
 import type { LinkRowVm } from './link.vm';
 import { factsLine, rolesLine } from './team.format';
 

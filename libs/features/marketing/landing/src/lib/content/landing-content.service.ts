@@ -6,10 +6,13 @@ import {
   termsToVm,
 } from '@creativo/features/shared/catalog';
 import { Injectable, type Signal, computed, inject } from '@angular/core';
-import type { BarberId } from '@core/primitives';
-import { CompositionKind } from '@core/components';
-import type { ShopLocation } from '@core/entities';
-import { CatalogPricingSystem, CatalogSystem } from '@core/systems';
+import type { BarberId } from '@creativo/domains/foundation/primitives';
+import { CompositionKind } from '@creativo/domains/catalog/components';
+import type { ShopLocation } from '@creativo/domains/scheduling/entities';
+import {
+  CatalogPricingSystem,
+  CatalogSystem,
+} from '@creativo/domains/catalog/systems';
 import { LANDING_WORK_SHOTS, type WorkShotVm } from './landing-content';
 
 /**

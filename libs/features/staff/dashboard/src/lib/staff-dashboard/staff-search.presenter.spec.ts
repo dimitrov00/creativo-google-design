@@ -4,35 +4,37 @@ import { describe, expect, it } from 'vitest';
 import {
   BookingContact,
   Seat,
-  E164,
-  Email,
   SearchFilter,
   SearchFilterField,
   SearchQuery,
-  ServiceVariantPick,
-} from '@core/components';
-import type { Appointment } from '@core/entities';
+} from '@creativo/domains/booking/components';
+import { E164, Email } from '@creativo/domains/foundation/components';
+import { ServiceVariantPick } from '@creativo/domains/catalog/components';
+import type { Appointment } from '@creativo/domains/booking/entities';
 import {
   BarberId,
-  BookingStatus,
   LocalDate,
   ServiceId,
   ServiceVariantId,
-} from '@core/primitives';
-import { SearchIndexSystem, ZonedTimeSystem } from '@core/systems';
+} from '@creativo/domains/foundation/primitives';
+import { BookingStatus } from '@creativo/domains/booking/primitives';
+import { SearchIndexSystem } from '@creativo/domains/booking/systems';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import {
   FIXTURE_NOW,
   FIXTURE_TIME_ZONE,
   FIXTURE_TODAY,
-  SEARCH_LABELS,
-  appointmentFixture,
   deepFreeze,
   minute,
-  searchWindowFixture,
-  seatFixture,
   unwrapOk,
   utcMs,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
+import {
+  SEARCH_LABELS,
+  appointmentFixture,
+  searchWindowFixture,
+  seatFixture,
+} from '@creativo/domains/booking/testing';
 import {
   visitWordsOf,
   type VisitLookup,

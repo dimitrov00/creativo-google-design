@@ -1,53 +1,63 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { deleteApp, getApps, initializeApp } from 'firebase-admin/app';
 import { type Firestore, getFirestore } from 'firebase-admin/firestore';
+import { Actor, Role } from '@creativo/domains/identity/components';
 import {
-  Actor,
   AuditAction,
+  GovernedCollection,
+} from '@creativo/domains/governance/components';
+import {
   BarberActivation,
   BarberEdit,
   BarberStatus,
-  GovernedCollection,
   OfferingsEdit,
-  Role,
   StaffSetupItem,
   TeamCall,
   TeamMemberNote,
   TeamMemberStatus,
-} from '@core/components';
+} from '@creativo/domains/team/components';
 import {
   BarberId,
   OperationId,
   ServiceId,
-  StaffCapability,
   UserId,
-} from '@core/primitives';
-import { AccessErrorCode, TeamErrorCode } from '@core/errors';
-import { BARBER_LINK_DOC, Collections, Subcollections } from '@core/entities';
-import { StoredDocumentSystem } from '@core/systems';
+} from '@creativo/domains/foundation/primitives';
+import { StaffCapability } from '@creativo/domains/team/primitives';
+import { AccessErrorCode } from '@creativo/domains/identity/errors';
+import { TeamErrorCode } from '@creativo/domains/team/errors';
+import {
+  BARBER_LINK_DOC,
+  Collections,
+  Subcollections,
+} from '@creativo/domains/contracts/entities';
+import { StoredDocumentSystem } from '@creativo/domains/contracts/systems';
 import {
   activateBarber,
   addBarber,
-  auditDocumentChange,
   deleteDraftBarber,
   editBarber,
   listTeam,
-  setBarberOfferings,
-} from '@core/pipelines';
+} from '@creativo/domains/team/pipelines';
+import { auditDocumentChange } from '@creativo/domains/governance/pipelines';
+import { setBarberOfferings } from '@creativo/domains/catalog/pipelines';
 import {
   barberFixture,
   barberScheduleFixture,
+  locationFixture,
+  serviceFixture,
+} from '@creativo/domains/booking/testing';
+import {
   bodyOf,
   FIXTURE_IDS,
   FIXTURE_NOW_UTC_MS,
   localDate,
-  locationFixture,
   pinnedNowUtcMs,
-  recordingSessionRevokePorts,
   recordingTelemetry,
+} from '@creativo/domains/contracts/testing';
+import {
+  recordingSessionRevokePorts,
   registeredUserFixture,
-  serviceFixture,
-} from '@core/testing';
+} from '@creativo/domains/identity/testing';
 import { randomUuid, sha256Hex } from '../adapters/crypto.adapter';
 import { firestoreCatalogPorts } from '../adapters/firestore-catalog.adapter';
 import { firestoreAuditPorts } from '../adapters/firestore-audit.adapter';

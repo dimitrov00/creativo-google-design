@@ -1,22 +1,25 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Auth } from 'firebase/auth';
+import { E164 } from '@creativo/domains/foundation/components';
 import {
-  E164,
   OtpCode,
   ParsedIdentifier,
   Registration,
   type RegistrationFields,
   SessionKind,
-} from '@core/components';
-import { IdentifierChannel, OtpId, Result } from '@core/primitives';
-import { PipelineError, PipelineErrorCode } from '@core/errors';
-import { Callables } from '@core/ports';
+} from '@creativo/domains/identity/components';
+import { IdentifierChannel } from '@creativo/domains/identity/primitives';
+import { OtpId, Result } from '@creativo/domains/foundation/primitives';
+import {
+  PipelineError,
+  PipelineErrorCode,
+} from '@creativo/domains/contracts/errors';
+import { Callables } from '@creativo/domains/contracts/ports';
 import {
   type GatewayCall,
   scriptedGatewayPorts,
-  unwrapErr,
-  unwrapOk,
-} from '@core/testing';
+} from '@creativo/domains/scheduling/testing';
+import { unwrapErr, unwrapOk } from '@creativo/domains/contracts/testing';
 import { otpChallengePorts } from './otp-challenge.adapter';
 
 const { signInWithCustomTokenMock } = vi.hoisted(() => ({

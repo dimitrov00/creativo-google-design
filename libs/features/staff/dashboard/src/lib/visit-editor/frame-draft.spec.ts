@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { DurationMinutes } from '@core/primitives';
-import { trackMinute, unwrapOk } from '@core/testing';
+import { DurationMinutes } from '@creativo/domains/foundation/primitives';
+import { trackMinute, unwrapOk } from '@creativo/domains/contracts/testing';
 import { withFrame } from './frame-draft';
 
 const minutes = (n: number) => unwrapOk(DurationMinutes.of(n));

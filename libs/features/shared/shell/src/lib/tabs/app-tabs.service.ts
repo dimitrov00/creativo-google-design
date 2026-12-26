@@ -1,5 +1,9 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { Principal, RouteCapabilities, Roles } from '@core/components';
+import {
+  Principal,
+  RouteCapabilities,
+  Roles,
+} from '@creativo/domains/identity/components';
 import {
   AccountStateService,
   StaffAccessService,

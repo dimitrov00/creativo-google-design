@@ -12,7 +12,10 @@ import {
   UiForegroundStyleDirective,
   UiTextDirective,
 } from '@creativo/ui/modifiers';
-import type { BarberId, LocalDate } from '@core/primitives';
+import type {
+  BarberId,
+  LocalDate,
+} from '@creativo/domains/foundation/primitives';
 import type { AnalyticsDrillVm } from '../analytics.vm';
 import { AnalyticsRows } from './analytics-rows';
 

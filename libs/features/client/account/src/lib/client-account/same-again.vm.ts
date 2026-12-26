@@ -1,4 +1,4 @@
-import type { AppointmentId } from '@core/primitives';
+import type { AppointmentId } from '@creativo/domains/foundation/primitives';
 
 /*
  * «ЗАПАЗИ ПАК» — the client home's quick repeat (owner ruling Q6 of the

@@ -19,16 +19,23 @@ import {
   PrincipalKind,
   SessionKind,
   SettledVerdict,
-} from '@core/components';
-import { IdentifierChannel, RedirectPath, type Result } from '@core/primitives';
-import { type AuthFailure, IdentityError } from '@core/errors';
+} from '@creativo/domains/identity/components';
+import {
+  IdentifierChannel,
+  RedirectPath,
+} from '@creativo/domains/identity/primitives';
+import type { Result } from '@creativo/domains/foundation/primitives';
+import {
+  type AuthFailure,
+  IdentityError,
+} from '@creativo/domains/identity/errors';
 import {
   GuestGuardSystem,
   type LatchedVerdict,
   OtpLimits,
-  PhoneSystem,
   WebmailSystem,
-} from '@core/systems';
+} from '@creativo/domains/identity/systems';
+import { PhoneSystem } from '@creativo/domains/foundation/systems';
 import { UiButton } from '@creativo/ui/button';
 import {
   UiOtpField,

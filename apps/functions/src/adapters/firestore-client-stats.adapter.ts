@@ -1,14 +1,18 @@
 import { FieldPath, type Firestore } from 'firebase-admin/firestore';
-import { CustomerId, Result } from '@core/primitives';
-import { BookingPolicy, PreciseInstant } from '@core/components';
+import { CustomerId, Result } from '@creativo/domains/foundation/primitives';
+import { BookingPolicy } from '@creativo/domains/booking/components';
+import { PreciseInstant } from '@creativo/domains/customers/components';
 import {
   BOOKING_POLICY_DOC,
-  type BookingPolicySettings,
   Collections,
   POLICY_RECOMPUTE_DOC,
-  type PolicyRecomputeJob,
-} from '@core/entities';
-import type { AdminBatchPorts, PolicyLinePorts } from '@core/ports';
+} from '@creativo/domains/contracts/entities';
+import type { BookingPolicySettings } from '@creativo/domains/booking/entities';
+import type { PolicyRecomputeJob } from '@creativo/domains/governance/entities';
+import type {
+  AdminBatchPorts,
+  PolicyLinePorts,
+} from '@creativo/domains/scheduling/ports';
 import { readFailed } from './store-answer';
 
 /**

@@ -1,9 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { EditCommand, GridEvent as GridEventTag } from '@core/components';
-import { BookingStatus } from '@core/primitives';
-import { minuteCount, trackMinute } from '@core/testing';
+import { EditCommand } from '@creativo/domains/booking/components';
+import { GridEvent as GridEventTag } from '@creativo/domains/scheduling/components';
+import { BookingStatus } from '@creativo/domains/booking/primitives';
+import { minuteCount } from '@creativo/domains/booking/testing';
+import { trackMinute } from '@creativo/domains/contracts/testing';
 import {
   type GridColumn,
   type GridCommit,
@@ -2161,7 +2163,7 @@ describe('StaffTimeGrid', () => {
   });
 
   /*
-   * The blocks carry ecs-core tags (`gridEvent`, `bookingStatus`); the DOM
+   * The blocks carry domains tags (`gridEvent`, `bookingStatus`); the DOM
    * keeps the lower-case words its stylesheets select on
    * (`[data-kind='block']`, `.staff-grid__event[data-editable][data-status]`)
    * — one words table per family, and `new` for the visit the editor is

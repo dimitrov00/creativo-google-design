@@ -33,7 +33,10 @@ import {
 import { LoadSlice, LoadState } from '@creativo/shared/view-state';
 import { AchievementCategoryPage } from '../achievement-category/achievement-category';
 import { AchievementChips } from '../achievement-chips/achievement-chips';
-import { BadgeCategoryId, type SeasonId } from '@core/primitives';
+import {
+  BadgeCategoryId,
+  type SeasonId,
+} from '@creativo/domains/foundation/primitives';
 import { AchievementScope, ClientCardRegion } from '../client-card.contracts';
 import { ClientCardStore } from '../client-card.store';
 import type {

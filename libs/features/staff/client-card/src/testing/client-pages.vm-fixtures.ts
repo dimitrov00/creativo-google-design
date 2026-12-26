@@ -33,7 +33,6 @@ import {
   BadgeCategoryId,
   BadgeSeriesId,
   BarberId,
-  BookingStatus,
   CouponGrantId,
   GiftVoucherId,
   JournalEntryId,
@@ -41,14 +40,15 @@ import {
   SeasonId,
   ServiceId,
   WaitlistRequestId,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
+import { BookingStatus } from '@creativo/domains/booking/primitives';
+import { JournalFeed } from '@creativo/domains/loyalty/components';
 import {
-  JournalFeed,
   PersonalRecordKind,
   VisitFilter,
   VisitRowOutcome,
-} from '@core/components';
-import { localDate, minute, utcMs } from '@core/testing';
+} from '@creativo/domains/customers/components';
+import { localDate, minute, utcMs } from '@creativo/domains/contracts/testing';
 import {
   type AppointmentRowVm,
   TrailingFactFace,

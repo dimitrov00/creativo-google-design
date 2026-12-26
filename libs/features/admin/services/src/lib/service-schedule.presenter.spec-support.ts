@@ -1,4 +1,4 @@
-import { localDate } from '@core/testing';
+import { localDate } from '@creativo/domains/contracts/testing';
 import type { ScheduleWords } from './service-schedule.presenter';
 
 /*

@@ -5,9 +5,14 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import type { LocationId, Result, TimeZone } from '@core/primitives';
-import type { CatalogError, RepositoryError } from '@core/errors';
-import { resolveShopZone } from '@core/pipelines';
+import type {
+  LocationId,
+  Result,
+  TimeZone,
+} from '@creativo/domains/foundation/primitives';
+import type { CatalogError } from '@creativo/domains/catalog/errors';
+import type { RepositoryError } from '@creativo/domains/contracts/errors';
+import { resolveShopZone } from '@creativo/domains/scheduling/zone';
 import { DEFAULT_LOCATION_PORTS, LOCATION_LOAD_PORTS } from './ports.tokens';
 
 /** What a zone read answers: the zone, or why there is none to read. */

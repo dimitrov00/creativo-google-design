@@ -2,7 +2,7 @@
  * Compile-time-only checks of the shared read-state vocabulary (UI residue
  * cleanup §2.1, P0 (2)) — no runtime `expect()`/`it()`; `nx typecheck` runs
  * it through `tsconfig.spec.json`. The helpers are local: this `type:util`
- * lib depends on nothing, so it cannot borrow `@core/testing`'s.
+ * lib depends on nothing, so it cannot borrow `@creativo/domains/<owner>/testing`'s.
  *
  * 1. `LoadState` and `PagingState` are EXACTLY their dictionaries' values.
  * 2. `LoadSlice.WithEmpty<T>` narrows on `loadState`: READY exposes `data`,

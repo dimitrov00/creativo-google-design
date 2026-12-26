@@ -1,4 +1,4 @@
-import type { Weekday } from '@core/primitives';
+import type { Weekday } from '@creativo/domains/foundation/primitives';
 
 /** One weekday row of the hours sheet — «Понеделник · 09:00–18:00 · Почивка 13:00–14:00». */
 export type HoursDayVm = {

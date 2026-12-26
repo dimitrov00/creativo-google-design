@@ -1,10 +1,10 @@
 import {
   ContactMethod,
   type ContactLink,
-  type RichText,
   type WorkplaceMode,
-} from '@core/components';
-import type { ProgramImageId } from '@core/primitives';
+} from '@creativo/domains/marketing/components';
+import type { RichText } from '@creativo/domains/foundation/components';
+import type { ProgramImageId } from '@creativo/domains/foundation/primitives';
 import type { UiIconName } from '@creativo/ui/icons';
 
 /*

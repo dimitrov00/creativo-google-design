@@ -5,7 +5,11 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { AppointmentId, type BarberId, type LocalDate } from '@core/primitives';
+import {
+  AppointmentId,
+  type BarberId,
+  type LocalDate,
+} from '@creativo/domains/foundation/primitives';
 import type { StaffView } from './staff-day-geometry';
 
 /**

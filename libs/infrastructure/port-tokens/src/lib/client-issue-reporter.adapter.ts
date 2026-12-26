@@ -1,10 +1,10 @@
-import type { ClientIssue } from '@core/components';
+import type { ClientIssue } from '@creativo/domains/customers/components';
 import {
   Callables,
   type ClientIssuePorts,
-  type GatewayPorts,
-} from '@core/ports';
-import { ClientIssueSystem } from '@core/systems';
+} from '@creativo/domains/contracts/ports';
+import type { GatewayPorts } from '@creativo/domains/scheduling/ports';
+import { ClientIssueSystem } from '@creativo/domains/customers/systems';
 
 /**
  * The page's issue reporter: the `ClientIssuePorts` it implements, and the

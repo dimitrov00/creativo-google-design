@@ -1,4 +1,4 @@
-import { SearchQuery } from '@core/components';
+import { SearchQuery } from '@creativo/domains/booking/components';
 
 /**
  * THE SCHEDULE SEARCH'S RECENTS — the last few searches (text and chips), per

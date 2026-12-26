@@ -11,12 +11,10 @@ import {
   it,
   vi,
 } from 'vitest';
-import { VisitGrain } from '@core/components';
-import {
-  memoryAppointmentPhotoPorts,
-  memoryAppointmentReadPorts,
-  FIXTURE_TODAY,
-} from '@core/testing';
+import { VisitGrain } from '@creativo/domains/customers/components';
+import { memoryAppointmentPhotoPorts } from '@creativo/domains/customers/testing';
+import { memoryAppointmentReadPorts } from '@creativo/domains/scheduling/testing';
+import { FIXTURE_TODAY } from '@creativo/domains/contracts/testing';
 import { pluralForm } from '@creativo/infrastructure/i18n';
 import { UiButton } from '@creativo/ui/button';
 import { appCatalogue } from '../testing/app-catalogue';

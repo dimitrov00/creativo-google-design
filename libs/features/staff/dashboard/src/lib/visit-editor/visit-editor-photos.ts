@@ -1,5 +1,8 @@
 import { computed, signal, type ElementRef, type Signal } from '@angular/core';
-import type { AppointmentPhotoId, ServiceId } from '@core/primitives';
+import type {
+  AppointmentPhotoId,
+  ServiceId,
+} from '@creativo/domains/foundation/primitives';
 import type { CLOCK_PORTS } from '@creativo/infrastructure/port-tokens';
 import {
   type PhotoMomentVm,

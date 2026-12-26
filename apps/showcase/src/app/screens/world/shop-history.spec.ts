@@ -1,17 +1,20 @@
-import type { Appointment } from '@core/entities';
-import { Callables } from '@core/ports';
-import { AttendanceState, type BarberId, LocalDate } from '@core/primitives';
-import { RosterSystem } from '@core/systems';
+import type { Appointment } from '@creativo/domains/booking/entities';
+import { Callables } from '@creativo/domains/contracts/ports';
+import { AttendanceState } from '@creativo/domains/booking/primitives';
+import {
+  type BarberId,
+  LocalDate,
+} from '@creativo/domains/foundation/primitives';
+import { RosterSystem } from '@creativo/domains/scheduling/systems';
 import {
   ANALYTICS_FIXTURE_DEPARTURES,
   ANALYTICS_FIXTURE_LOCATIONS,
   ANALYTICS_FIXTURE_ROSTERS,
   ANALYTICS_FIXTURE_SHOPS,
   ANALYTICS_FIXTURE_VISITS,
-  FIXTURE_TODAY,
-  deepFreeze,
-  serviceFixture,
-} from '@core/testing';
+} from '@creativo/domains/analytics/testing';
+import { FIXTURE_TODAY, deepFreeze } from '@creativo/domains/contracts/testing';
+import { serviceFixture } from '@creativo/domains/booking/testing';
 import { DataState } from './frame-settings';
 import { SHOP_ZONE, SHOWCASE_CLOCK } from './showcase-clock';
 import { type Shop, shopOf } from './shop';

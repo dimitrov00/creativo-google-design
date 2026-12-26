@@ -3,9 +3,9 @@
  * (CLAUDE.md §2): an error dictionary — a module-level PascalCase
  * `*ErrorCode` or `*RefusalCode` (a constant, an enum or an export alias),
  * the ONLY source of its SCREAMING codes — lives in its HOME and nowhere
- * else. The home is a path, not a suffix: the `@core/errors` tier
- * (`libs/ecs-core/src/errors/<domain>.error.ts`) and the one file below it,
- * `libs/ecs-core/src/primitives/primitive.error.ts` (`PrimitiveErrorCode` —
+ * else. The home is a path, not a suffix: the `@creativo/domains/<owner>/errors` tier
+ * (`libs/domains/src/<owner>/errors/<domain>.error.ts`) and the one file below it,
+ * `libs/domains/src/foundation/primitives/primitive.error.ts` (`PrimitiveErrorCode` —
  * the brands' smart constructors answer it). A `*.error.ts` anywhere else is
  * itself reported: a dictionary must not leave the tier by taking the
  * suffix, nor escape the edge's totality scan, which reads only those two
@@ -19,21 +19,21 @@
 const DICTIONARY_NAME = /^[A-Z][A-Za-z0-9]*(ErrorCode|RefusalCode)$/;
 const ERROR_FILE = /\.error\.ts$/;
 const ERROR_HOME =
-  /(^|\/)libs\/ecs-core\/src\/errors\/[^/]+\.error\.ts$|(^|\/)libs\/ecs-core\/src\/primitives\/primitive\.error\.ts$/;
+  /(^|\/)libs\/domains\/src\/[^/]+\/errors\/[^/]+\.error\.ts$|(^|\/)libs\/domains\/src\/foundation\/primitives\/primitive\.error\.ts$/;
 
 export const errorDictionaryHome = {
   meta: {
     type: 'problem',
     docs: {
       description:
-        'Law 7.5: an *ErrorCode / *RefusalCode dictionary lives only in libs/ecs-core/src/errors/*.error.ts (or primitives/primitive.error.ts).',
+        'Law 7.5: an *ErrorCode / *RefusalCode dictionary lives only in libs/domains/src/<owner>/errors/*.error.ts (or primitives/primitive.error.ts).',
     },
     schema: [],
     messages: {
       outsideErrorFile:
-        'Law 7.5: `{{name}}` is an error dictionary — declare it in the `@core/errors` tier (libs/ecs-core/src/errors/<domain>.error.ts), never here.',
+        'Law 7.5: `{{name}}` is an error dictionary — declare it in the `@creativo/domains/<owner>/errors` tier (libs/domains/src/<owner>/errors/<domain>.error.ts), never here.',
       misplacedErrorFile:
-        'Law 7.5: a `*.error.ts` file lives only in libs/ecs-core/src/errors/ (the `@core/errors` tier) — `primitives/primitive.error.ts` is the one exception. Move this file there, or rename it.',
+        'Law 7.5: a `*.error.ts` file lives only in libs/domains/src/<owner>/errors/ (the `@creativo/domains/<owner>/errors` tier) — `primitives/primitive.error.ts` is the one exception. Move this file there, or rename it.',
     },
   },
   create(context) {

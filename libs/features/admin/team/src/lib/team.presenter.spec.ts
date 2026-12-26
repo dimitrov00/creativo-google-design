@@ -1,19 +1,21 @@
 import { describe, expect, it } from 'vitest';
+import { Role } from '@creativo/domains/identity/components';
 import {
-  Role,
   type StaffLevel,
   StaffPermissions,
   TeamMemberNote,
-} from '@core/components';
+} from '@creativo/domains/team/components';
 import {
   AccessScope,
+  StaffCapability,
+} from '@creativo/domains/team/primitives';
+import {
   BarberId,
   Locale,
-  StaffCapability,
   UserId,
-} from '@core/primitives';
-import { TeamRosterSystem } from '@core/systems';
-import { deepFreeze, localDate } from '@core/testing';
+} from '@creativo/domains/foundation/primitives';
+import { TeamRosterSystem } from '@creativo/domains/team/systems';
+import { deepFreeze, localDate } from '@creativo/domains/contracts/testing';
 import { catalogueTranslate } from './catalogue.spec-support';
 import {
   ELENA,

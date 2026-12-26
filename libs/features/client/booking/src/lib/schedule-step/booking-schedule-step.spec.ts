@@ -7,18 +7,20 @@ import {
   CATALOG_PORTS,
   SCHEDULING_READ_PORTS,
 } from '@creativo/infrastructure/port-tokens';
-import {
-  Callables,
-  type CatalogReadPorts,
-  type GatewayPorts,
-} from '@core/ports';
+import { Callables } from '@creativo/domains/contracts/ports';
+import type { CatalogReadPorts } from '@creativo/domains/catalog/ports';
+import type { GatewayPorts } from '@creativo/domains/scheduling/ports';
+import type { Barber } from '@creativo/domains/team/entities';
 import type {
-  Barber,
   CapacityMonth,
-  Service,
   ShopLocation,
-} from '@core/entities';
-import { BookingPolicy, CapacityEntry, DayHours } from '@core/components';
+} from '@creativo/domains/scheduling/entities';
+import type { Service } from '@creativo/domains/catalog/entities';
+import { BookingPolicy } from '@creativo/domains/booking/components';
+import {
+  CapacityEntry,
+  DayHours,
+} from '@creativo/domains/scheduling/components';
 import {
   BarberId,
   MonthKey,
@@ -28,27 +30,28 @@ import {
   Result,
   ServiceId,
   WaitlistRequestId,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import {
   HttpsStatus,
   PipelineError,
   RepositoryError,
-  WaitlistError,
-} from '@core/errors';
+} from '@creativo/domains/contracts/errors';
+import { WaitlistError } from '@creativo/domains/waitlist/errors';
 import {
   at,
   barberFixture,
-  localDate,
   locationFixture,
-  memoryCatalogReadPorts,
-  memorySchedulingReadPorts,
-  scriptedGatewayPorts,
   serviceFixture,
   termsFixture,
-  unwrapOk,
   until,
   performersOf,
-} from '@core/testing';
+} from '@creativo/domains/booking/testing';
+import { localDate, unwrapOk } from '@creativo/domains/contracts/testing';
+import { memoryCatalogReadPorts } from '@creativo/domains/catalog/testing';
+import {
+  memorySchedulingReadPorts,
+  scriptedGatewayPorts,
+} from '@creativo/domains/scheduling/testing';
 import {
   bookingPortProviders,
   provideBookingTestI18n,

@@ -1,29 +1,38 @@
 import type { Firestore, Query } from 'firebase-admin/firestore';
-import { BarberId, type BusyKey, LocalDate, Result } from '@core/primitives';
-import { RepositoryError } from '@core/errors';
-import { AnalyticsGoal, DayFigures } from '@core/components';
 import {
-  type Appointment,
-  type ClientStatsRecord,
-  type BarberAnalyticsDay,
-  Collections,
-  QueryOp,
-  type ScheduleException,
-  type ShopLocation,
-  type StoredAnalyticsGoal,
-} from '@core/entities';
+  BarberId,
+  LocalDate,
+  Result,
+} from '@creativo/domains/foundation/primitives';
+import type { BusyKey } from '@creativo/domains/scheduling/primitives';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
+import {
+  AnalyticsGoal,
+  DayFigures,
+} from '@creativo/domains/analytics/components';
+import type { Appointment } from '@creativo/domains/booking/entities';
+import type { ClientStatsRecord } from '@creativo/domains/customers/entities';
+import type {
+  BarberAnalyticsDay,
+  StoredAnalyticsGoal,
+} from '@creativo/domains/analytics/entities';
+import { Collections, QueryOp } from '@creativo/domains/contracts/entities';
+import type {
+  ScheduleException,
+  ShopLocation,
+} from '@creativo/domains/scheduling/entities';
 import type {
   AnalyticsDayReadPorts,
   AnalyticsGoalPorts,
   AnalyticsReadPorts,
-  Log,
-} from '@core/ports';
+} from '@creativo/domains/analytics/ports';
+import type { Log } from '@creativo/domains/contracts/ports';
 import {
   AnalyticsRecomputeJobSystem,
-  BackfillPlanSystem,
   StaffAnalyticsSystem,
-  type StoredGuardOf,
-} from '@core/systems';
+} from '@creativo/domains/analytics/systems';
+import { BackfillPlanSystem } from '@creativo/domains/governance/systems';
+import type { StoredGuardOf } from '@creativo/domains/contracts/systems';
 import { admitStored, logRefusal } from './firestore-tx.adapter';
 import { IN_CHUNK, overBound, readFailed } from './store-answer';
 

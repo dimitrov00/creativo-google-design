@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
-import { LocalDate, Weekday } from '@core/primitives';
+import { LocalDate, Weekday } from '@creativo/domains/foundation/primitives';
 import { attemptKey } from './support/attempt-key';
 import {
   seedUpcomingAppointment,

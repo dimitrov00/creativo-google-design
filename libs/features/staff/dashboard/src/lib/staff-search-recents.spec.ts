@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { SearchFilter, SearchQuery } from '@core/components';
-import { BarberId } from '@core/primitives';
+import {
+  SearchFilter,
+  SearchQuery,
+} from '@creativo/domains/booking/components';
+import { BarberId } from '@creativo/domains/foundation/primitives';
 import {
   SEARCH_RECENTS_KEY,
   SEARCH_RECENTS_MAX,

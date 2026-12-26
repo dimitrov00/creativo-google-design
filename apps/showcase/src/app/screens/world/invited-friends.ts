@@ -3,9 +3,12 @@ import {
   ReferralReward,
   ReferralRewardOutcome,
   ReferralStep,
-} from '@core/components';
-import type { InvitedFriend } from '@core/entities';
-import { InvitedFriendId, UtcEpochMs } from '@core/primitives';
+} from '@creativo/domains/loyalty/components';
+import type { InvitedFriend } from '@creativo/domains/loyalty/entities';
+import {
+  InvitedFriendId,
+  UtcEpochMs,
+} from '@creativo/domains/foundation/primitives';
 
 /** The friends a lived-in client has invited, one at each step of the way. */
 export function livedInvitedFriends(now: UtcEpochMs): readonly InvitedFriend[] {

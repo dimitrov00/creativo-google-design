@@ -10,12 +10,15 @@ import {
 import { TranslocoDirective } from '@jsverse/transloco';
 import {
   BarberLinkRequest,
-  type Role,
   StaffLink,
   TeamMemberStatus,
-} from '@core/components';
-import type { BarberId, UserId } from '@core/primitives';
-import { RoleAssignmentSystem, TeamRosterSystem } from '@core/systems';
+} from '@creativo/domains/team/components';
+import type { Role } from '@creativo/domains/identity/components';
+import type { BarberId, UserId } from '@creativo/domains/foundation/primitives';
+import {
+  RoleAssignmentSystem,
+  TeamRosterSystem,
+} from '@creativo/domains/team/systems';
 import {
   AccountStateService,
   StaffAccessService,

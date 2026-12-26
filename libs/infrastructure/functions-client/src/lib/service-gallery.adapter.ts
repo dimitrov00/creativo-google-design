@@ -1,9 +1,9 @@
-import {
-  Callables,
-  type GatewayPorts,
-  type PhotoConsentPorts,
-  type ServiceGalleryEditPorts,
-} from '@core/ports';
+import { Callables } from '@creativo/domains/contracts/ports';
+import type { GatewayPorts } from '@creativo/domains/scheduling/ports';
+import type {
+  PhotoConsentPorts,
+  ServiceGalleryEditPorts,
+} from '@creativo/domains/catalog/ports';
 
 /**
  * THE SERVICE GALLERY'S CALLS as the web's ports

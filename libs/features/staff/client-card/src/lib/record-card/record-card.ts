@@ -11,7 +11,7 @@ import { UiAvatar } from '@creativo/ui/controls';
 import { UiCard } from '@creativo/ui/patterns';
 import { type UiFontStyle, UiTextDirective } from '@creativo/ui/modifiers';
 import { boundSuffix } from '../client-card.format';
-import { PersonalRecordKind } from '@core/components';
+import { PersonalRecordKind } from '@creativo/domains/customers/components';
 import type { RecordCardVm } from '../client-pages.vm';
 import { RECORD_KIND_WORDS } from '../client-card.words';
 import { measuredWidthOf, recordFigureFontFor } from '../sheet-width';

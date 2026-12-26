@@ -15,8 +15,8 @@ import {
   loadedLanguage,
   translateCodedError,
 } from '@creativo/infrastructure/i18n';
-import type { NotificationId } from '@core/primitives';
-import { NotificationSystem } from '@core/systems';
+import type { NotificationId } from '@creativo/domains/foundation/primitives';
+import { NotificationSystem } from '@creativo/domains/notifications/systems';
 import { UiButton } from '@creativo/ui/button';
 import { UiSkeleton, UiSwitch } from '@creativo/ui/controls';
 import { UiIcon, UiLabel } from '@creativo/ui/icons';

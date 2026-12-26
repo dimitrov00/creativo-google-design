@@ -1,23 +1,22 @@
 import {
   BookingLifecycle,
-  E164,
   Seat,
   SeatOccupant,
   SeatOutcome,
   SubjectRelationship,
-} from '@core/components';
+} from '@creativo/domains/booking/components';
+import { E164 } from '@creativo/domains/foundation/components';
+import type { Appointment } from '@creativo/domains/booking/entities';
 import type {
-  Appointment,
   BarberSchedule,
-  Customer,
   ScheduleException,
-  Service,
   ShopLocation,
-} from '@core/entities';
+} from '@creativo/domains/scheduling/entities';
+import type { Customer } from '@creativo/domains/customers/entities';
+import type { Service } from '@creativo/domains/catalog/entities';
 import {
   AppointmentId,
   type BarberId,
-  BusyKey,
   type DurationMinutes,
   LocalDate,
   type LocationId,
@@ -28,18 +27,17 @@ import {
   UserId,
   type UtcEpochMs,
   defect,
-} from '@core/primitives';
-import {
-  RosterSystem,
-  SearchFieldsSystem,
-  ZonedTimeSystem,
-} from '@core/systems';
+} from '@creativo/domains/foundation/primitives';
+import { BusyKey } from '@creativo/domains/scheduling/primitives';
+import { RosterSystem } from '@creativo/domains/scheduling/systems';
+import { SearchFieldsSystem } from '@creativo/domains/customers/records';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import {
   appointmentFixture,
-  customerFixture,
-  customerOf,
   seatFixture,
-} from '@core/testing';
+} from '@creativo/domains/booking/testing';
+import { customerFixture } from '@creativo/domains/identity/testing';
+import { customerOf } from '@creativo/domains/contracts/testing';
 
 /**
  * THE SHOP'S PAST — the months before the fixture month's story, today's

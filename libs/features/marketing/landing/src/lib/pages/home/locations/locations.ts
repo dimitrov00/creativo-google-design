@@ -35,9 +35,10 @@ import {
   TimeZone,
   type LocationId,
   type UtcEpochMs,
-} from '@core/primitives';
-import { ShopOpening } from '@core/components';
-import { RosterSystem, ZonedTimeSystem } from '@core/systems';
+} from '@creativo/domains/foundation/primitives';
+import { ShopOpening } from '@creativo/domains/scheduling/components';
+import { RosterSystem } from '@creativo/domains/scheduling/systems';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import { CLOCK_PORTS } from '@creativo/infrastructure/port-tokens';
 import { loadedLanguage } from '@creativo/infrastructure/i18n';
 import { ClockClosing, formatClock } from '@creativo/ui/wall-clock';

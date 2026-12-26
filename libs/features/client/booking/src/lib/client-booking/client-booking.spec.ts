@@ -7,40 +7,46 @@ import {
   CATALOG_PORTS,
   SCHEDULING_READ_PORTS,
 } from '@creativo/infrastructure/port-tokens';
-import { Callables, type CatalogReadPorts } from '@core/ports';
+import { Callables } from '@creativo/domains/contracts/ports';
+import type { CatalogReadPorts } from '@creativo/domains/catalog/ports';
+import type { Appointment } from '@creativo/domains/booking/entities';
+import type { Barber } from '@creativo/domains/team/entities';
 import type {
-  Appointment,
-  Barber,
   BarberBusyDay,
-  Service,
   ShopLocation,
-  WaitlistRequest,
-} from '@core/entities';
+} from '@creativo/domains/scheduling/entities';
+import type { Service } from '@creativo/domains/catalog/entities';
+import type { WaitlistRequest } from '@creativo/domains/waitlist/entities';
 import {
   BlockKind,
+  E164,
+  MinuteBlock,
+} from '@creativo/domains/foundation/components';
+import {
   BookingContact,
   BookingDraft,
   BookingFlowStep,
   BookingPolicy,
-  FlexibleWhen,
   Party,
-  WaitlistLifecycle,
-  DayHours,
-  E164,
-  MinuteBlock,
-  type Principal,
   ScheduleSelection,
   Seat,
   SeatOccupant,
   SeatSubject,
-  ShiftSegment,
   SubjectRelationship,
-} from '@core/components';
+} from '@creativo/domains/booking/components';
+import {
+  FlexibleWhen,
+  WaitlistLifecycle,
+} from '@creativo/domains/waitlist/components';
+import {
+  DayHours,
+  ShiftSegment,
+} from '@creativo/domains/scheduling/components';
+import type { Principal } from '@creativo/domains/identity/components';
 import {
   AppointmentId,
   BarberBusyDayId,
   BarberId,
-  BusyKey,
   CartLineId,
   CustomerId,
   LocalDate,
@@ -54,30 +60,35 @@ import {
   UserId,
   WaitlistRequestId,
   Weekday,
-} from '@core/primitives';
-import { RepositoryError } from '@core/errors';
-import { ZonedTimeSystem } from '@core/systems';
+} from '@creativo/domains/foundation/primitives';
+import { BusyKey } from '@creativo/domains/scheduling/primitives';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import {
   FIXTURE_TIME_ZONE,
+  endMinute,
+  localDate,
+  minute,
+  unwrapOk,
+  utcMs,
+} from '@creativo/domains/contracts/testing';
+import {
   type SchedulingReadState,
+  memorySchedulingReadPorts,
+  scriptedGatewayPorts,
+} from '@creativo/domains/scheduling/testing';
+import {
   appointmentFixture,
   at,
   barberFixture,
   barberScheduleFixture,
-  endMinute,
-  localDate,
   locationFixture,
-  memoryCatalogReadPorts,
-  memorySchedulingReadPorts,
-  minute,
-  scriptedGatewayPorts,
   seatFixture,
   serviceFixture,
   termsFixture,
-  unwrapOk,
   until,
-  utcMs,
-} from '@core/testing';
+} from '@creativo/domains/booking/testing';
+import { memoryCatalogReadPorts } from '@creativo/domains/catalog/testing';
 import {
   bookingPortProviders,
   provideBookingTestI18n,

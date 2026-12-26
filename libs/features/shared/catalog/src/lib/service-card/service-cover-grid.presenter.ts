@@ -1,4 +1,4 @@
-import type { ServiceId } from '@core/primitives';
+import type { ServiceId } from '@creativo/domains/foundation/primitives';
 
 /**
  * ONE COVER CARD OF A SERVICE PICKER (owner, 2026-11-06: "services should

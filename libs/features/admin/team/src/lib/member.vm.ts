@@ -1,5 +1,8 @@
-import type { StaffLevel, StaffSetupItem } from '@core/components';
-import type { BarberId, UserId } from '@core/primitives';
+import type {
+  StaffLevel,
+  StaffSetupItem,
+} from '@creativo/domains/team/components';
+import type { BarberId, UserId } from '@creativo/domains/foundation/primitives';
 import type { LinkQuestionVm } from './link.vm';
 
 /**

@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { DurationMinutes, MinuteDelta } from '@core/primitives';
-import { VisitDraftSystem } from '@core/systems';
-import { unwrapOk } from '@core/testing';
+import {
+  DurationMinutes,
+  MinuteDelta,
+} from '@creativo/domains/foundation/primitives';
+import { VisitDraftSystem } from '@creativo/domains/scheduling/systems';
+import { unwrapOk } from '@creativo/domains/contracts/testing';
 import {
   catalogNoteWords,
   catalogTagWords,

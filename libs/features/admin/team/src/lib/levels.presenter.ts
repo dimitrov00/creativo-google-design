@@ -1,4 +1,5 @@
-import { type Role, StaffPermissions } from '@core/components';
+import type { Role } from '@creativo/domains/identity/components';
+import { StaffPermissions } from '@creativo/domains/team/components';
 import type { LevelLinkVm } from './member.vm';
 import type { TeamWords } from './team.words';
 

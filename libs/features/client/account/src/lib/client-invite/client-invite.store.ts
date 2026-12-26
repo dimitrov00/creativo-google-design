@@ -1,15 +1,16 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
+import type { InvitationCall } from '@creativo/domains/team/components';
 import {
-  type InvitationCall,
   Principal,
   PrincipalKind,
-} from '@core/components';
-import { EngagementErrorCode } from '@core/errors';
-import { Callables } from '@core/ports';
-import { InvitationId, RedirectPath } from '@core/primitives';
-import { ReferralOfferSystem } from '@core/systems';
+} from '@creativo/domains/identity/components';
+import { EngagementErrorCode } from '@creativo/domains/loyalty/errors';
+import { Callables } from '@creativo/domains/contracts/ports';
+import { InvitationId } from '@creativo/domains/foundation/primitives';
+import { RedirectPath } from '@creativo/domains/identity/primitives';
+import { ReferralOfferSystem } from '@creativo/domains/loyalty/systems';
 import { HomeLandingService } from '@creativo/features/session';
 import {
   AUTH_SESSION_PORTS,

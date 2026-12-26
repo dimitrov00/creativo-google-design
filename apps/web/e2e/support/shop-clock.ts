@@ -16,7 +16,7 @@
  * book or edit days from tomorrow on against the live browser and the
  * live server (P3-L-1).
  */
-import type { TimeError } from '@core/errors';
+import type { TimeError } from '@creativo/domains/foundation/errors';
 import {
   LocalDate,
   MinuteOfDay,
@@ -24,8 +24,8 @@ import {
   type Result,
   type TimeZone,
   UtcEpochMs,
-} from '@core/primitives';
-import { ZonedTimeSystem } from '@core/systems';
+} from '@creativo/domains/foundation/primitives';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 
 /** A smart constructor's answer for a value that is one by construction — a refusal fails the run loudly. */
 export function sure<T, E>(result: Result<T, E>, what: string): T {

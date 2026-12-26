@@ -1,8 +1,9 @@
-import { LocalizedText } from '@core/components';
-import type { ShopEvent, ShopLocation } from '@core/entities';
-import type { RepositoryError } from '@core/errors';
-import { type Result } from '@core/primitives';
-import { ProgramsSystem } from '@core/systems';
+import { LocalizedText } from '@creativo/domains/catalog/components';
+import type { ShopEvent } from '@creativo/domains/marketing/entities';
+import type { ShopLocation } from '@creativo/domains/scheduling/entities';
+import type { RepositoryError } from '@creativo/domains/contracts/errors';
+import type { Result } from '@creativo/domains/foundation/primitives';
+import { ProgramsSystem } from '@creativo/domains/marketing/systems';
 import {
   type ContactSheetVm,
   contactRowVm,

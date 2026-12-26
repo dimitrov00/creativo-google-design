@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { FreezeReason, StreakPeriodMark, StreakRule } from '@core/components';
+import {
+  FreezeReason,
+  StreakPeriodMark,
+  StreakRule,
+} from '@creativo/domains/loyalty/components';
 import bg from '../assets/i18n/bg.json';
 import en from '../assets/i18n/en.json';
 import {

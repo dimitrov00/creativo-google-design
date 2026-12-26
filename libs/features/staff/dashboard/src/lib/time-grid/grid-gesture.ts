@@ -10,22 +10,22 @@
  * shares. Stated once, so a ruling on one surface is a ruling on both.
  */
 
-import {
-  type EditCommand,
-  PlacementVerdict,
-  type ResizeEdge,
-} from '@core/components';
+import type {
+  EditCommand,
+  ResizeEdge,
+} from '@creativo/domains/booking/components';
+import { PlacementVerdict } from '@creativo/domains/scheduling/components';
 import {
   DurationMinutes,
   type TrackMinute,
   type Tag,
   defect,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import {
   GridLayoutSystem,
   type TrackEvent,
   type TrackSpan,
-} from '@core/systems';
+} from '@creativo/domains/scheduling/systems';
 import { ClockClosing, formatClock } from '@creativo/ui/wall-clock';
 
 /** How close to an edge the finger has to be before the frame scrolls itself. */
@@ -252,7 +252,7 @@ export function edgeScrollerOf(
 
 /**
  * WHAT A DRAG DOES — a move, or a resize at one edge — built from the
- * ecs-core vocabulary, no new dictionary: a resize gesture IS its edge, so
+ * domains vocabulary, no new dictionary: a resize gesture IS its edge, so
  * the edge a handle names is the gesture it starts, and a finished gesture
  * reports `EditCommand.Move` or `EditCommand.Resize` without a mapping
  * table. Never printed (no attribute reads it), so no words table.
@@ -263,7 +263,7 @@ export type DragGesture = typeof EditCommand.Move | ResizeEdge;
  * Why the drafted interval cannot stand as drawn — the field
  * `placementVerdict`. `SHORT`: under the floor. `OVERLAP`: another booking
  * holds the chair. `OUTSIDE`: past the shift. Shared by the grid and the
- * chair timeline. The dictionary is ecs-core's (`grid-placement.data.ts`,
+ * chair timeline. The dictionary is domains's (`grid-placement.data.ts`,
  * `GridLayoutSystem.placementVerdict`'s answer — pass C, Y-14, values
  * unchanged); the grid binds it and re-exports it under the name its
  * readers always imported from here (D-9).

@@ -1,4 +1,4 @@
-import { Result } from '@core/primitives';
+import { Result } from '@creativo/domains/foundation/primitives';
 import {
   UiIconAsset,
   type UiIconArtwork,

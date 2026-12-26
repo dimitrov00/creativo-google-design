@@ -1,8 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { ImpersonationScope, type ReadAsClaims } from '@core/components';
-import { ImpersonationSessionId, UserId, UtcEpochMs } from '@core/primitives';
-import { ZonedTimeSystem } from '@core/systems';
-import { unwrapOk } from '@core/testing';
+import { ImpersonationScope } from '@creativo/domains/identity/components';
+import type { ReadAsClaims } from '@creativo/domains/governance/components';
+import {
+  ImpersonationSessionId,
+  UserId,
+  UtcEpochMs,
+} from '@creativo/domains/foundation/primitives';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
+import { unwrapOk } from '@creativo/domains/contracts/testing';
 import { readAsBannerVm } from './read-as-banner.presenter';
 import type { ReadAsBannerWords } from './read-as.words';
 

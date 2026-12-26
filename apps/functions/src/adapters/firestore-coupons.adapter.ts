@@ -1,8 +1,9 @@
 import type { Firestore } from 'firebase-admin/firestore';
-import { Result } from '@core/primitives';
-import { CouponStatus } from '@core/components';
-import { type Coupon, Collections, QueryOp } from '@core/entities';
-import type { CouponLookupPorts } from '@core/ports';
+import { Result } from '@creativo/domains/foundation/primitives';
+import { CouponStatus } from '@creativo/domains/loyalty/components';
+import type { Coupon } from '@creativo/domains/loyalty/entities';
+import { Collections, QueryOp } from '@creativo/domains/contracts/entities';
+import type { CouponLookupPorts } from '@creativo/domains/loyalty/ports';
 import { readFailed } from './store-answer';
 
 /**

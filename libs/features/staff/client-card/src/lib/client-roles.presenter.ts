@@ -1,7 +1,10 @@
-import { type CardLinkChange } from '@core/systems';
-import { type Role, Roles } from '@core/components';
-import type { BarberId } from '@core/primitives';
-import { type PipelineError, PipelineErrorCode } from '@core/errors';
+import type { CardLinkChange } from '@creativo/domains/team/systems';
+import { type Role, Roles } from '@creativo/domains/identity/components';
+import type { BarberId } from '@creativo/domains/foundation/primitives';
+import {
+  type PipelineError,
+  PipelineErrorCode,
+} from '@creativo/domains/contracts/errors';
 import {
   type TranslateCode,
   wordPipelineError,

@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   DayHours,
   ExceptionEffectRule,
-  MinuteRange,
   ShiftSegment,
-} from '@core/components';
+} from '@creativo/domains/scheduling/components';
+import { MinuteRange } from '@creativo/domains/foundation/components';
 import {
   BarberId,
   LocalDate,
@@ -12,16 +12,16 @@ import {
   MinuteCount,
   ScheduleExceptionId,
   Weekday,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import {
   at,
   barberBusyDayFixture,
   barberScheduleFixture,
   locationFixture,
   scheduleExceptionFixture,
-  unwrapOk,
   until,
-} from '@core/testing';
+} from '@creativo/domains/booking/testing';
+import { unwrapOk } from '@creativo/domains/contracts/testing';
 import { laneGeometryOf } from './staff-day.store';
 
 const IVAN = BarberId.of('ivan');

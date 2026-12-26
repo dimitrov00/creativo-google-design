@@ -21,20 +21,18 @@ import {
   LocalDate,
   type UserId,
   WaitlistRequestId,
-} from '@core/primitives';
-import {
-  BookingFlowStep,
-  Principal,
-  WaitlistLifecycle,
-} from '@core/components';
-import { MoveRefusal } from '@core/errors';
-import type { Appointment } from '@core/entities';
+} from '@creativo/domains/foundation/primitives';
+import { BookingFlowStep } from '@creativo/domains/booking/components';
+import { Principal } from '@creativo/domains/identity/components';
+import { WaitlistLifecycle } from '@creativo/domains/waitlist/components';
+import { MoveRefusal } from '@creativo/domains/booking/errors';
+import type { Appointment } from '@creativo/domains/booking/entities';
 import {
   MoveSystem,
   type PrefillSeat,
   SameAgainSystem,
-  ShopReachSystem,
-} from '@core/systems';
+} from '@creativo/domains/booking/systems';
+import { ShopReachSystem } from '@creativo/domains/scheduling/systems';
 import { NgTemplateOutlet } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';

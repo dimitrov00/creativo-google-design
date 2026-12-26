@@ -12,14 +12,14 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoService } from '@jsverse/transloco';
 import { of, type Subscription } from 'rxjs';
+import type { Appointment } from '@creativo/domains/booking/entities';
 import type {
-  Appointment,
   AppointmentPhoto,
   ClientMoneyRecord,
   ClientStatsRecord,
-  User,
-  WaitlistRequest,
-} from '@core/entities';
+} from '@creativo/domains/customers/entities';
+import type { User } from '@creativo/domains/identity/entities';
+import type { WaitlistRequest } from '@creativo/domains/waitlist/entities';
 import {
   AppointmentPhotoId,
   type BadgeSeriesId,
@@ -30,24 +30,24 @@ import {
   type TimeZone,
   UtcEpochMs,
   type UserId,
-} from '@core/primitives';
-import { RepositoryError } from '@core/errors';
+} from '@creativo/domains/foundation/primitives';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
+import type { ClientPrivacyCall } from '@creativo/domains/governance/components';
+import { FlagName } from '@creativo/domains/contracts/components';
+import { JournalFeed } from '@creativo/domains/loyalty/components';
 import {
-  type ClientPrivacyCall,
-  FlagName,
-  JournalFeed,
   Registration,
   Role,
   Roles,
-  type ShopNow,
-  VisitFilter,
-} from '@core/components';
+} from '@creativo/domains/identity/components';
+import type { ShopNow } from '@creativo/domains/foundation/components';
+import { VisitFilter } from '@creativo/domains/customers/components';
+import { ClientStatsSystem } from '@creativo/domains/customers/statistics';
 import {
-  ClientStatsSystem,
   type StreakRuleSummary,
   WalletSystem,
-  ZonedTimeSystem,
-} from '@core/systems';
+} from '@creativo/domains/loyalty/systems';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import {
   APPOINTMENT_PHOTO_PORTS,
   APPOINTMENT_READ_PORTS,

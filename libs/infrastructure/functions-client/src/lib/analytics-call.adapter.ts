@@ -1,8 +1,6 @@
-import {
-  type AnalyticsCallPorts,
-  Callables,
-  type GatewayPorts,
-} from '@core/ports';
+import type { AnalyticsCallPorts } from '@creativo/domains/analytics/ports';
+import { Callables } from '@creativo/domains/contracts/ports';
+import type { GatewayPorts } from '@creativo/domains/scheduling/ports';
 
 /**
  * THE STAFF «АНАЛИЗИ» CALLABLES as the web's `AnalyticsCallPorts`

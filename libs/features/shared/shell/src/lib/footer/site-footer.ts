@@ -8,9 +8,9 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { Principal } from '@core/components';
-import { LocalDate, TimeZone } from '@core/primitives';
-import { ZonedTimeSystem } from '@core/systems';
+import { Principal } from '@creativo/domains/identity/components';
+import { LocalDate, TimeZone } from '@creativo/domains/foundation/primitives';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import {
   AUTH_SESSION_PORTS,
   CLOCK_PORTS,

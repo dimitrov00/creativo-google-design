@@ -1,6 +1,6 @@
-import { LocalizedText } from '@core/components';
-import type { Barber } from '@core/entities';
-import type { Locale } from '@core/primitives';
+import { LocalizedText } from '@creativo/domains/catalog/components';
+import type { Barber } from '@creativo/domains/team/entities';
+import type { Locale } from '@creativo/domains/foundation/primitives';
 import { LinkAnswer, type LinkQuestionVm } from './link.vm';
 import type { LinkWords } from './link.words';
 import { firstWord } from './team.format';

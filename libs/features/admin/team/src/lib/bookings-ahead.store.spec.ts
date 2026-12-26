@@ -1,12 +1,13 @@
 import { TestBed } from '@angular/core/testing';
-import type { BarberAheadPorts } from '@core/ports';
+import type { BarberAheadPorts } from '@creativo/domains/scheduling/ports';
 import {
   AppointmentId,
   BarberId,
-  BusyKey,
   type LocalDate,
-} from '@core/primitives';
-import { appointmentFixture, localDate } from '@core/testing';
+} from '@creativo/domains/foundation/primitives';
+import { BusyKey } from '@creativo/domains/scheduling/primitives';
+import { appointmentFixture } from '@creativo/domains/booking/testing';
+import { localDate } from '@creativo/domains/contracts/testing';
 import { BARBER_AHEAD_PORTS } from '@creativo/infrastructure/port-tokens';
 import { BookingsAheadStore } from './bookings-ahead.store';
 import { teamBed } from './team-bed.spec-support';

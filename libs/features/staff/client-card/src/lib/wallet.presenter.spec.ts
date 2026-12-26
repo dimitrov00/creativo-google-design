@@ -5,7 +5,7 @@ import type {
   JournalEntry,
   LoyaltyAccount,
   StreakDefinition,
-} from '@core/entities';
+} from '@creativo/domains/loyalty/entities';
 import {
   CouponValue,
   FreezeReason,
@@ -19,7 +19,7 @@ import {
   StreakState,
   StreakTransition,
   TierOverride,
-} from '@core/components';
+} from '@creativo/domains/loyalty/components';
 import {
   AdjustmentId,
   AppointmentId,
@@ -30,9 +30,10 @@ import {
   RewardId,
   ServiceId,
   TierId,
-} from '@core/primitives';
-import { StreakRuleSystem } from '@core/systems';
-import { cents, localDate } from '@core/testing';
+} from '@creativo/domains/foundation/primitives';
+import { StreakRuleSystem } from '@creativo/domains/loyalty/systems';
+import { cents } from '@creativo/domains/booking/testing';
+import { localDate } from '@creativo/domains/contracts/testing';
 import type { ClientCardGrant } from './client-card.contracts';
 import { NO_VISIT_NAMES } from './ledger.presenter';
 import type { LoyaltyFlags } from './loyalty.presenter';

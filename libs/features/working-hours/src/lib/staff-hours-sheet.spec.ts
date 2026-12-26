@@ -3,21 +3,25 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideTransloco } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
+import { MinuteRange } from '@creativo/domains/foundation/components';
 import {
-  MinuteRange,
   RosterBreak,
   ScheduleVersion,
   ShiftSegment,
-} from '@core/components';
-import type { BarberSchedule } from '@core/entities';
+} from '@creativo/domains/scheduling/components';
+import type { BarberSchedule } from '@creativo/domains/scheduling/entities';
 import {
   BarberId,
   LocationId,
   MinuteCount,
   Result,
   Weekday,
-} from '@core/primitives';
-import { endMinute, localDate, minute } from '@core/testing';
+} from '@creativo/domains/foundation/primitives';
+import {
+  endMinute,
+  localDate,
+  minute,
+} from '@creativo/domains/contracts/testing';
 import { HOURS_DESK, type HoursDesk } from './hours-desk';
 import { StaffHoursSheet } from './staff-hours-sheet';
 import { hoursWeekVm } from './staff-hours.presenter';

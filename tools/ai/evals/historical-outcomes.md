@@ -47,7 +47,7 @@ prompt. PR 5 commits the cases, so the outcomes hold no design ids.
 4. `/admin/team` gains a `ui-search-field`, the element `docs/ui-elements.md`
    names for a search, that narrows the team list by name as the admin types.
    Names match through `TextMatchSystem.matches`
-   (`libs/ecs-core/src/systems/text-match.system.ts`), called from the store or
+   (`libs/domains/src/foundation/systems/text-match.system.ts`), called from the store or
    a presenter as the staff search does (`staff-search.presenter.ts`), never
    in the template. Typing «Стефан» leaves Стефан Петров's row; a search with
    no match says so in one line; an empty field shows every row.

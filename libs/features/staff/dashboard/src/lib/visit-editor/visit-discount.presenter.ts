@@ -1,12 +1,15 @@
 import {
   CouponValue,
   DiscountMethod,
+} from '@creativo/domains/loyalty/components';
+import {
   DiscountSource,
   type StaffEditDraft,
   TipPreset,
-} from '@core/components';
-import { PriceCents, VoucherRefusal } from '@core/primitives';
-import { BillingSystem } from '@core/systems';
+} from '@creativo/domains/booking/components';
+import { PriceCents } from '@creativo/domains/foundation/primitives';
+import { VoucherRefusal } from '@creativo/domains/loyalty/primitives';
+import { BillingSystem } from '@creativo/domains/booking/systems';
 import type {
   UiChoiceOption,
   UiChoiceTile,

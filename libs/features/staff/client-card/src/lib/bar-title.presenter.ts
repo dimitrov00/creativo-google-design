@@ -1,5 +1,8 @@
-import { BadgeSeriesId, type LocalDate } from '@core/primitives';
-import { LocalizedText } from '@core/components';
+import {
+  BadgeSeriesId,
+  type LocalDate,
+} from '@creativo/domains/foundation/primitives';
+import { LocalizedText } from '@creativo/domains/catalog/components';
 import { localeFor } from '@creativo/infrastructure/i18n';
 import { formatDayShort } from '@creativo/ui/wall-clock';
 import {

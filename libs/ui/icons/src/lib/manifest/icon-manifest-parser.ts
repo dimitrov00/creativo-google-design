@@ -1,4 +1,4 @@
-import { Result } from '@core/primitives';
+import { Result } from '@creativo/domains/foundation/primitives';
 import {
   UI_ICON_MANIFEST_SCHEMA_VERSION,
   UiIconAsset,

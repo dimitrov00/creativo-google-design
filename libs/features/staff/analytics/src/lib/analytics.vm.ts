@@ -3,13 +3,13 @@ import {
   AnalyticsFigure,
   type AnalyticsReport,
   BookingOrigin,
-} from '@core/components';
+} from '@creativo/domains/analytics/components';
 import type {
   BarberId,
   LocalDate,
   PriceCents,
   ServiceId,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import type { UiChartPart } from '@creativo/ui/charts';
 import type { UiSegment } from '@creativo/ui/controls';
 import type { UiIconName } from '@creativo/ui/icons';

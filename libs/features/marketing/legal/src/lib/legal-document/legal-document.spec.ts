@@ -15,8 +15,8 @@ import {
   provideTransloco,
 } from '@jsverse/transloco';
 import { type Observable, of } from 'rxjs';
-import { RichBlockKind } from '@core/components';
-import { RichTextSystem } from '@core/systems';
+import { RichBlockKind } from '@creativo/domains/foundation/components';
+import { RichTextSystem } from '@creativo/domains/foundation/systems';
 import {
   SiteFooterComponent,
   SiteHeaderComponent,

@@ -1,5 +1,5 @@
 import { BooleanParam, defineBoolean } from 'firebase-functions/params';
-import { FlagName } from '@core/components';
+import { FlagName } from '@creativo/domains/contracts/components';
 
 /**
  * The functions half of the build-time flags (R41, §12.1). Each value comes
@@ -60,7 +60,7 @@ export const ANALYTICS_STORED_DAYS = flag(
 );
 
 /**
- * Exhaustive over the ONE flag vocabulary (`FlagName`, `@core/components`):
+ * Exhaustive over the ONE flag vocabulary (`FlagName`, `@creativo/domains/<owner>/components`):
  * a new flag fails compilation until it has a param.
  */
 export const FLAG_PARAMS: Readonly<Record<FlagName, BooleanParam>> = {

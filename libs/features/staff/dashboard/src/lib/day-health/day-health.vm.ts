@@ -1,4 +1,4 @@
-import type { BarberId } from '@core/primitives';
+import type { BarberId } from '@creativo/domains/foundation/primitives';
 
 /*
  * THE DAY'S HEALTH ROWS (OR-2) — the display model: what one all-day row

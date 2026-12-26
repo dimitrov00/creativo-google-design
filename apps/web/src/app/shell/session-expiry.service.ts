@@ -1,7 +1,7 @@
 import { Injectable, effect, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { PrincipalKind } from '@core/components';
-import { PipelineErrorCode } from '@core/errors';
+import { PrincipalKind } from '@creativo/domains/identity/components';
+import { PipelineErrorCode } from '@creativo/domains/contracts/errors';
 import { AccountStateService } from '@creativo/features/session';
 import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/port-tokens';
 

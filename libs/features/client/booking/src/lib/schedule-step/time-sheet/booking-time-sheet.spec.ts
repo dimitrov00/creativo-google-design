@@ -1,20 +1,28 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { MoveRider } from '@core/components';
-import { BarberId, CartLineId, LocationId, ServiceId } from '@core/primitives';
-import { type CartLocatedOption, ZonedTimeSystem } from '@core/systems';
+import type { MoveRider } from '@creativo/domains/booking/components';
+import {
+  BarberId,
+  CartLineId,
+  LocationId,
+  ServiceId,
+} from '@creativo/domains/foundation/primitives';
+import type { CartLocatedOption } from '@creativo/domains/booking/systems';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import {
   at,
-  deepFreeze,
   duration,
+  minuteCount,
+  minuteDelta,
+  until,
+} from '@creativo/domains/booking/testing';
+import {
+  deepFreeze,
   endMinute,
   localDate,
   minute,
-  minuteCount,
-  minuteDelta,
   unwrapOk,
-  until,
   utcMs,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
 import {
   type TimedOption,
   timedOptionsOf,

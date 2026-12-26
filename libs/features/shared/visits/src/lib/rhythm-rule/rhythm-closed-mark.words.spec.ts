@@ -5,9 +5,9 @@ import {
   StreakPeriodMark,
   type StreakTrackMark,
   StreakTrackMarkKind,
-} from '@core/components';
-import { LocalDate } from '@core/primitives';
-import { deepFreeze, unwrapOk } from '@core/testing';
+} from '@creativo/domains/loyalty/components';
+import { LocalDate } from '@creativo/domains/foundation/primitives';
+import { deepFreeze, unwrapOk } from '@creativo/domains/contracts/testing';
 import {
   type RhythmClosedMark,
   type RhythmClosedMarkForms,

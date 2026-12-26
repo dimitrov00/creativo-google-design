@@ -1,9 +1,7 @@
-import {
-  type ClientQueryShape,
-  PlacementVerdict,
-  type StaffEditDraft,
-  type VoucherCode,
-} from '@core/components';
+import type { ClientQueryShape } from '@creativo/domains/customers/components';
+import { PlacementVerdict } from '@creativo/domains/scheduling/components';
+import type { StaffEditDraft } from '@creativo/domains/booking/components';
+import type { VoucherCode } from '@creativo/domains/loyalty/components';
 import type {
   BarberId,
   CouponGrantId,
@@ -12,9 +10,9 @@ import type {
   PriceCents,
   SeatId,
   Tag,
-  VoucherRefusal,
-} from '@core/primitives';
-import type { DraftBill } from '@core/systems';
+} from '@creativo/domains/foundation/primitives';
+import type { VoucherRefusal } from '@creativo/domains/loyalty/primitives';
+import type { DraftBill } from '@creativo/domains/booking/systems';
 import type {
   StaffEventLine,
   StaffEventRun,

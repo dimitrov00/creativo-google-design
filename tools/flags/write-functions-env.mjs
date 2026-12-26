@@ -75,7 +75,7 @@ export const RELEASE_PARAM = 'CREATIVO_RELEASE';
 /** A stamp's shape: the functions' and the web's one rule — word characters, `.`, `+`, `-`, at most 64. */
 export const RELEASE_SHAPE = /^[\w.+-]{1,64}$/;
 /**
- * The modes, as `AppCheckMode` (`@core/primitives`) spells them — a Node
+ * The modes, as `AppCheckMode` (`@creativo/domains/<owner>/primitives`) spells them — a Node
  * script cannot import the TypeScript dictionary; the parity spec holds the
  * two equal.
  */

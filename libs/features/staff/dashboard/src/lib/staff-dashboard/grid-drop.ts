@@ -1,11 +1,14 @@
-import type { MinuteRange } from '@core/components';
+import type { MinuteRange } from '@creativo/domains/foundation/components';
 import {
   BarberId,
   LocalDate,
   type LocationId,
   type TrackMinute,
-} from '@core/primitives';
-import { type BlockSavePlan, GridLayoutSystem } from '@core/systems';
+} from '@creativo/domains/foundation/primitives';
+import {
+  type BlockSavePlan,
+  GridLayoutSystem,
+} from '@creativo/domains/scheduling/systems';
 import { minuteRangeOf } from './staff-day-save';
 import {
   type FrameInterval,

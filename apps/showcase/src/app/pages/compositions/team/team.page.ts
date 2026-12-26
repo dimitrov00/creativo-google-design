@@ -7,8 +7,16 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Role, type StaffLevel, StaffPermissions } from '@core/components';
-import { AccessScope, LocalDate, StaffCapability } from '@core/primitives';
+import { Role } from '@creativo/domains/identity/components';
+import {
+  type StaffLevel,
+  StaffPermissions,
+} from '@creativo/domains/team/components';
+import {
+  AccessScope,
+  StaffCapability,
+} from '@creativo/domains/team/primitives';
+import { LocalDate } from '@creativo/domains/foundation/primitives';
 import { UiButton } from '@creativo/ui/button';
 import {
   UiAvatar,
@@ -50,7 +58,7 @@ import { ScPage } from '@showcase/shared/page';
  * and two of its level pages.
  *
  * The people are samples. The permissions are not: the level pages read and
- * write the real cells (`StaffPermissions` of `@core/components`), so the
+ * write the real cells (`StaffPermissions` of `@creativo/domains/<owner>/components`), so the
  * grid, the defaults, which rows offer «Само своите» and how many changes a
  * level counts are the engine's own answers, not a drawing of them.
  */

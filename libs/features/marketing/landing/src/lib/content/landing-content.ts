@@ -8,7 +8,7 @@
  */
 
 import { InjectionToken } from '@angular/core';
-import type { LocalizedText } from '@core/components';
+import type { LocalizedText } from '@creativo/domains/catalog/components';
 
 // ─── Work gallery ───────────────────────────────────────────────────────
 

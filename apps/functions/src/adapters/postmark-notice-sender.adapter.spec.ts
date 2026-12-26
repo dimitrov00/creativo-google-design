@@ -1,17 +1,18 @@
+import { Email } from '@creativo/domains/foundation/components';
 import {
-  Email,
   NoticeEmailOutcome,
   NotificationPayload,
-} from '@core/components';
-import type { InboxNotification } from '@core/entities';
-import { LogEvent, NotificationId } from '@core/primitives';
-import type { Log } from '@core/ports';
+} from '@creativo/domains/notifications/components';
+import type { InboxNotification } from '@creativo/domains/notifications/entities';
+import { LogEvent } from '@creativo/domains/contracts/primitives';
+import { NotificationId } from '@creativo/domains/foundation/primitives';
+import type { Log } from '@creativo/domains/contracts/ports';
 import {
   FIXTURE_IDS,
   FIXTURE_NOW_UTC_MS,
   FIXTURE_TODAY,
   minute,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
 import { postmarkNoticeSender } from './postmark-notice-sender.adapter';
 
 /*

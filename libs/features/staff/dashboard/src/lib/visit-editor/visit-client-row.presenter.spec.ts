@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { ClientQueryShape, Email } from '@core/components';
-import { DraftPersonKey } from '@core/primitives';
-import { ClientQuerySystem } from '@core/systems';
+import { ClientQueryShape } from '@creativo/domains/customers/components';
+import { Email } from '@creativo/domains/foundation/components';
+import { DraftPersonKey } from '@creativo/domains/foundation/primitives';
+import { ClientQuerySystem } from '@creativo/domains/customers/records';
 import { catalogueWords } from '../testing/visit-editor-words';
 import {
   clientRowVm,

@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import fc from 'fast-check';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { RedirectPath } from '@core/primitives';
+import { RedirectPath } from '@creativo/domains/identity/primitives';
 import {
   BOOKING_SOURCE_PARAMS,
   bookingSignInReturnUrl,

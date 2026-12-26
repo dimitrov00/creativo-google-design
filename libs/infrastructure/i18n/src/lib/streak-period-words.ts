@@ -3,7 +3,7 @@ import {
   StreakExcuse,
   StreakPeriodMark,
   type StreakPeriodReason,
-} from '@core/components';
+} from '@creativo/domains/loyalty/components';
 
 /*
  * The rhythm's closed-period words (UI residue cleanup, UR-3; the

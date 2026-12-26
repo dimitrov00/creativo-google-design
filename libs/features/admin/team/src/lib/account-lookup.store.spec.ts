@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import type { User } from '@core/entities';
-import { RepositoryError } from '@core/errors';
-import type { UserSearchPorts } from '@core/ports';
-import { Result, UserId } from '@core/primitives';
-import { userFixture } from '@core/testing';
+import type { User } from '@creativo/domains/identity/entities';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
+import type { UserSearchPorts } from '@creativo/domains/identity/ports';
+import { Result, UserId } from '@creativo/domains/foundation/primitives';
+import { userFixture } from '@creativo/domains/identity/testing';
 import {
   AUTH_DEPLOYMENT_PORTS,
   USER_SEARCH_PORTS,

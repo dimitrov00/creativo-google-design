@@ -1,12 +1,12 @@
 import type { TranslocoService } from '@jsverse/transloco';
-import type { ClientOperationId } from '@core/primitives';
-import { ShopReach } from '@core/components';
+import type { ClientOperationId } from '@creativo/domains/foundation/primitives';
+import { ShopReach } from '@creativo/domains/scheduling/components';
 import {
   BookingErrorCode,
   type BookingFlowError,
   MoveErrorCode,
-  PipelineError,
-} from '@core/errors';
+} from '@creativo/domains/booking/errors';
+import { PipelineError } from '@creativo/domains/contracts/errors';
 import {
   type OperationReferenceWords,
   operationReferenceWords,

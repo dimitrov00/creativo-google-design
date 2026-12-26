@@ -8,22 +8,23 @@ import {
   APPOINTMENT_READ_PORTS,
   CATALOG_PORTS,
 } from '@creativo/infrastructure/port-tokens';
-import { type AppointmentReadPorts, Callables } from '@core/ports';
-import type { Appointment, ShopLocation } from '@core/entities';
+import type { AppointmentReadPorts } from '@creativo/domains/scheduling/ports';
+import { Callables } from '@creativo/domains/contracts/ports';
+import type { Appointment } from '@creativo/domains/booking/entities';
+import type { ShopLocation } from '@creativo/domains/scheduling/entities';
 import {
   type BookingCall,
   BookingFlowStep,
-  DayHours,
-  E164,
   ScheduleSelection,
   Seat,
   SeatOccupant,
   SubjectRelationship,
-} from '@core/components';
+} from '@creativo/domains/booking/components';
+import { DayHours } from '@creativo/domains/scheduling/components';
+import { E164 } from '@creativo/domains/foundation/components';
 import {
   AppointmentId,
   BarberId,
-  BusyKey,
   ClientOperationId,
   CustomerId,
   LocalDate,
@@ -32,30 +33,37 @@ import {
   SeatId,
   ServiceId,
   UserId,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
+import { BusyKey } from '@creativo/domains/scheduling/primitives';
 import {
   BookingErrorCode,
   MoveErrorCode,
+} from '@creativo/domains/booking/errors';
+import {
   PipelineError,
   PipelineErrorCode,
-} from '@core/errors';
-import { ZonedTimeSystem } from '@core/systems';
+} from '@creativo/domains/contracts/errors';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import {
   FIXTURE_TIME_ZONE,
-  appointmentFixture,
-  at as minuteAt,
   endMinute,
   localDate,
-  locationFixture,
-  memoryAppointmentReadPorts,
-  memoryCatalogReadPorts,
   minute,
-  scriptedGatewayPorts,
+  unwrapOk,
+} from '@creativo/domains/contracts/testing';
+import {
+  appointmentFixture,
+  at as minuteAt,
+  locationFixture,
   seatFixture,
   termsFixture,
-  unwrapOk,
   until,
-} from '@core/testing';
+} from '@creativo/domains/booking/testing';
+import {
+  memoryAppointmentReadPorts,
+  scriptedGatewayPorts,
+} from '@creativo/domains/scheduling/testing';
+import { memoryCatalogReadPorts } from '@creativo/domains/catalog/testing';
 import { UiMap, type UiMapPin } from '@creativo/ui/controls';
 import {
   bookingPortProviders,

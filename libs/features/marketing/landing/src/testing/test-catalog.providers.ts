@@ -4,26 +4,31 @@ import {
   CATALOG_PORTS,
   MEDIA_RESOLVE_PORTS,
 } from '@creativo/infrastructure/port-tokens';
-import type { CatalogReadPorts, MediaResolvePorts } from '@core/ports';
-import type { Barber, Service, ShopLocation } from '@core/entities';
+import type { CatalogReadPorts } from '@creativo/domains/catalog/ports';
+import type { MediaResolvePorts } from '@creativo/domains/contracts/ports';
+import type { Barber } from '@creativo/domains/team/entities';
+import type { Service } from '@creativo/domains/catalog/entities';
+import type { ShopLocation } from '@creativo/domains/scheduling/entities';
 import {
   BarberOffering,
-  BarberStatus,
   CompositionKind,
-  DayHours,
-  E164,
   GeoPoint,
   LocalizedText,
-  LocationStatus,
-  MediaRef,
   ServiceComposition,
   ServiceSchedule,
   ServiceStatus,
   ServiceTerms,
   ServiceVariant,
   type ServiceTermsInput,
+} from '@creativo/domains/catalog/components';
+import { BarberStatus } from '@creativo/domains/team/components';
+import {
+  DayHours,
+  LocationStatus,
   VenuePhone,
-} from '@core/components';
+} from '@creativo/domains/scheduling/components';
+import { E164 } from '@creativo/domains/foundation/components';
+import { MediaRef } from '@creativo/domains/contracts/components';
 import {
   BarberId,
   Currency,
@@ -34,8 +39,8 @@ import {
   ServiceCategoryId,
   ServiceId,
   UtcEpochMs,
-} from '@core/primitives';
-import { ZonedTimeSystem } from '@core/systems';
+} from '@creativo/domains/foundation/primitives';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import {
   CATALOG_ART,
   type CatalogArt,

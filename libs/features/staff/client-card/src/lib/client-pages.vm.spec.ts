@@ -1,9 +1,9 @@
+import type { JournalFeed } from '@creativo/domains/loyalty/components';
 import {
-  type JournalFeed,
   PersonalRecordKind,
   VisitFilter,
   VisitRowOutcome,
-} from '@core/components';
+} from '@creativo/domains/customers/components';
 import {
   TrailingFactFace,
   VisitCardSlot,

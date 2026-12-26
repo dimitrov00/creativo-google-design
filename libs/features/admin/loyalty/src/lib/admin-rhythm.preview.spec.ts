@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { ClientStatsPagePorts } from '@core/ports';
+import type { ClientStatsPagePorts } from '@creativo/domains/scheduling/ports';
+import { ClientStats } from '@creativo/domains/customers/components';
+import { PolicyPassStamp } from '@creativo/domains/governance/components';
 import {
-  ClientStats,
-  PolicyPassStamp,
   StreakIntervalRule,
   StreakOnBreak,
   StreakPeriodMark,
@@ -12,8 +12,8 @@ import {
   StreakPreviewUnavailable,
   StreakQualifierRule,
   StreakRule,
-} from '@core/components';
-import type { ClientStatsRecord } from '@core/entities';
+} from '@creativo/domains/loyalty/components';
+import type { ClientStatsRecord } from '@creativo/domains/customers/entities';
 import {
   AppointmentId,
   CustomerId,
@@ -22,18 +22,22 @@ import {
   Result,
   ServiceId,
   type UtcEpochMs,
-} from '@core/primitives';
-import { RepositoryError, RepositoryErrorCode } from '@core/errors';
-import { StreakPreviewSystem, ZonedTimeSystem } from '@core/systems';
+} from '@creativo/domains/foundation/primitives';
+import {
+  RepositoryError,
+  RepositoryErrorCode,
+} from '@creativo/domains/contracts/errors';
+import { StreakPreviewSystem } from '@creativo/domains/loyalty/systems';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import {
   FIXTURE_TIME_ZONE,
   localDate,
-  memoryClientStatsReadPorts,
   minute,
   unwrapOk,
   utcMs,
   FIXTURE_NOW_UTC_MS,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
+import { memoryClientStatsReadPorts } from '@creativo/domains/scheduling/testing';
 import {
   RHYTHM_PREVIEW_CAP,
   RHYTHM_PREVIEW_DELAY_MS,

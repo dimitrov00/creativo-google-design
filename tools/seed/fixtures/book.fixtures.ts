@@ -5,7 +5,7 @@
  * days, and yesterday's walk-in. Every visit is a {@link VisitIntent} in the
  * entity's own vocabulary (`appointments.fixtures.ts`): the seats' stored
  * fields, each occupant its `SeatOccupant` slice, each outcome its
- * `attendanceState`, the tags from the ecs-core dictionaries. One fixture
+ * `attendanceState`, the tags from the domains dictionaries. One fixture
  * per client-details state (design §12.4 P0 «Seed», spine §12):
  *
  * | Client | State |
@@ -39,8 +39,8 @@ import {
   Placement,
   type SeatOccupant,
   SubjectRelationship,
-} from '@core/components';
-import { defect } from '@core/primitives';
+} from '@creativo/domains/booking/components';
+import { defect } from '@creativo/domains/foundation/primitives';
 import {
   accountSeat,
   calledOffAt,

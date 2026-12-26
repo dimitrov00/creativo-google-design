@@ -2,14 +2,16 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import type { TranslocoService } from '@jsverse/transloco';
 import { describe, expect, it } from 'vitest';
-import { ShopReach } from '@core/components';
+import { ShopReach } from '@creativo/domains/scheduling/components';
 import {
   BookingErrorCode,
   BookingFlowError,
   MoveErrorCode,
+} from '@creativo/domains/booking/errors';
+import {
   PipelineError,
   PipelineErrorCode,
-} from '@core/errors';
+} from '@creativo/domains/contracts/errors';
 import {
   bookingErrorMessage,
   callHrefForRefusal,

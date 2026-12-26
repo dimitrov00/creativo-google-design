@@ -2,23 +2,25 @@ import { describe, expect, it } from 'vitest';
 import {
   type GovernanceCall,
   ImpersonationEndReason,
-  ImpersonationScope,
-} from '@core/components';
-import { PipelineError } from '@core/errors';
-import { Callables } from '@core/ports';
+} from '@creativo/domains/governance/components';
+import { ImpersonationScope } from '@creativo/domains/identity/components';
+import { PipelineError } from '@creativo/domains/contracts/errors';
+import { Callables } from '@creativo/domains/contracts/ports';
 import {
   ImpersonationSessionId,
   Result,
   UserId,
   UtcEpochMs,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import {
   FIXTURE_NOW_UTC_MS,
-  type GatewayCall,
-  scriptedGatewayPorts,
   unwrapErr,
   unwrapOk,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
+import {
+  type GatewayCall,
+  scriptedGatewayPorts,
+} from '@creativo/domains/scheduling/testing';
 import { readAsCallPorts } from './read-as-call.adapter';
 
 /** Support's start: whom, why, until when (OR-24). */

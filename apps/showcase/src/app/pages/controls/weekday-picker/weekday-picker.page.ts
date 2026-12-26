@@ -4,7 +4,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { Weekday } from '@core/primitives';
+import { Weekday } from '@creativo/domains/foundation/primitives';
 import { UiWeekdayPicker } from '@creativo/ui/controls';
 import { UiStack } from '@creativo/ui/layout';
 import { UiListGroup, UiListRow, UiSectionHeader } from '@creativo/ui/patterns';

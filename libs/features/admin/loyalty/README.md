@@ -23,9 +23,9 @@ the lib.
 ## What it may import
 
 `@creativo/ui/*` (controls, patterns, layout, modifiers, icons),
-`@creativo/features/shared/visits` (the rule's words), the ecs-core tiers
-(`@core/primitives`, `@core/components`, `@core/entities`, `@core/ports`,
-`@core/systems`; `@core/testing` from specs only),
+`@creativo/features/shared/visits` (the rule's words), the domains tiers
+(`@creativo/domains/<owner>/primitives`, `@creativo/domains/<owner>/components`, `@creativo/domains/<owner>/entities`, `@creativo/domains/<owner>/ports`,
+`@creativo/domains/<owner>/systems`; `@creativo/domains/<owner>/testing` from specs only),
 `@creativo/infrastructure/firebase-app` (the port tokens — the clock
 `CLOCK_PORTS`, the ids `ID_PORTS`, the flags `FLAGS_PORTS` — and
 `ShopZoneService`, where the shop's zone is read: the rule belongs to no
@@ -34,10 +34,10 @@ location, so it is the default location's, Law 7.2) and
 `tsconfig.lib.json` and `tsconfig.spec.json`; a new edge needs its reference
 there.
 
-A feature never imports a domain lib: the rule is the flat ecs-core
+A feature never imports a domain lib: the rule is the flat domains
 `StreakRule` (the draft a `StreakRuleInput`), read through
 `STREAK_DEFINITION_PORTS` and published as a `StreakPublishCall` through
-`STREAK_PUBLISH_PORTS` (flip 3); the math is the ecs-core systems'
+`STREAK_PUBLISH_PORTS` (flip 3); the math is the domains systems'
 (`RhythmDraftSystem`, `StreakPublishSystem`, `StreakRuleSystem`,
 `StreakPreviewSystem`, `StreakSystem`).
 

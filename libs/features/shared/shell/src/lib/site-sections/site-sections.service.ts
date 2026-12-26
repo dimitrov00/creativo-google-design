@@ -9,9 +9,14 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import type { Observable } from 'rxjs';
-import type { Result } from '@core/primitives';
-import type { Barber, Service, ShopLocation } from '@core/entities';
-import { CatalogListingSystem, CatalogSystem } from '@core/systems';
+import type { Result } from '@creativo/domains/foundation/primitives';
+import type { Barber } from '@creativo/domains/team/entities';
+import type { Service } from '@creativo/domains/catalog/entities';
+import type { ShopLocation } from '@creativo/domains/scheduling/entities';
+import {
+  CatalogListingSystem,
+  CatalogSystem,
+} from '@creativo/domains/catalog/systems';
 import { CATALOG_PORTS } from '@creativo/infrastructure/port-tokens';
 
 /**

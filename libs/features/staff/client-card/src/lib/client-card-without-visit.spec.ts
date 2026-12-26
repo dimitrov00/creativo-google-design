@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { E164, Email } from '@core/components';
-import { CustomerId, DraftPersonKey, UserId } from '@core/primitives';
-import { customerFixture } from '@core/testing';
+import { E164, Email } from '@creativo/domains/foundation/components';
+import {
+  CustomerId,
+  DraftPersonKey,
+  UserId,
+} from '@creativo/domains/foundation/primitives';
+import { customerFixture } from '@creativo/domains/identity/testing';
 import { SHOP_CATALOG } from '../testing/client-card.fixtures';
 import {
   clientCardSubjectOf,

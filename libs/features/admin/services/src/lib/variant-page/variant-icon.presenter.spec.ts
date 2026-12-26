@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { VariantIcon } from '@core/components';
+import { VariantIcon } from '@creativo/domains/catalog/components';
 import {
   NO_VARIANT_ICON,
   pickedVariantIcon,

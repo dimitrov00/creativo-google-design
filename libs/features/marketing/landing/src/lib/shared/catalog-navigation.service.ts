@@ -1,5 +1,5 @@
 import { Injectable, signal } from '@angular/core';
-import type { BarberId } from '@core/primitives';
+import type { BarberId } from '@creativo/domains/foundation/primitives';
 import type { ServiceVm } from '@creativo/features/shared/catalog';
 
 /**

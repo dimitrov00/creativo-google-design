@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest';
 import {
   AccountsError,
   AccountsErrorCode,
+} from '@creativo/domains/identity/errors';
+import {
   MediaError,
   PipelineError,
   PipelineErrorCode,
-} from '@core/errors';
-import { AvatarSystem } from '@core/systems';
+} from '@creativo/domains/contracts/errors';
+import { AvatarSystem } from '@creativo/domains/identity/systems';
 import { avatarUploadRefusal, barberPhotoRefusal } from './avatar-refusal';
 
 /*

@@ -10,8 +10,12 @@ import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { AppTabs } from '@creativo/features/shared/shell';
 import { AppTab } from '@creativo/features/shared/shell/tabs';
-import { AnalyticsSpan } from '@core/components';
-import { BarberId, LocationId, Tag } from '@core/primitives';
+import { AnalyticsSpan } from '@creativo/domains/analytics/components';
+import {
+  BarberId,
+  LocationId,
+  Tag,
+} from '@creativo/domains/foundation/primitives';
 import { shareOrDownloadFile } from '@creativo/infrastructure/web-storage';
 import { UiSparkBars } from '@creativo/ui/charts';
 import { UiButton } from '@creativo/ui/button';

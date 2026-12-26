@@ -1,20 +1,22 @@
 import {
   BarberLifecycle,
   BarberStatus,
-  Role,
   type TeamMember,
   TeamMemberNote,
   TeamMemberStatus,
-} from '@core/components';
-import { BarberId, UserId } from '@core/primitives';
+} from '@creativo/domains/team/components';
+import { Role } from '@creativo/domains/identity/components';
+import { BarberId, UserId } from '@creativo/domains/foundation/primitives';
 import {
   FIXTURE_NOW_UTC_MS,
+  localDate,
+} from '@creativo/domains/contracts/testing';
+import {
   barberFixture,
   barberScheduleFixture,
-  localDate,
   serviceFixture,
   termsFixture,
-} from '@core/testing';
+} from '@creativo/domains/booking/testing';
 
 /*
  * The Team screens' sample shop, as `listTeam` answers it: four barber

@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
-import { RouteCapabilities } from '@core/components';
-import { type BarberId, StaffCapability } from '@core/primitives';
+import { RouteCapabilities } from '@creativo/domains/identity/components';
+import type { BarberId } from '@creativo/domains/foundation/primitives';
+import { StaffCapability } from '@creativo/domains/team/primitives';
 import { StaffAccessService } from '@creativo/features/session';
 import { blockKeyOf, breakKeyOf } from './grid-drop';
 

@@ -1,4 +1,7 @@
-import { LocalDate, type UtcEpochMs } from '@core/primitives';
+import {
+  LocalDate,
+  type UtcEpochMs,
+} from '@creativo/domains/foundation/primitives';
 
 /**
  * A visit as an `.ics` event — the one format every calendar on earth reads.

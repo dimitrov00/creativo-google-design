@@ -5,21 +5,21 @@ import {
   Timestamp,
 } from 'firebase-admin/firestore';
 import { vi } from 'vitest';
-import { Result } from '@core/primitives';
+import { Result } from '@creativo/domains/foundation/primitives';
+import { CancellationRefusalCode } from '@creativo/domains/booking/errors';
 import {
-  CancellationRefusalCode,
   RepositoryError,
   RepositoryErrorCode,
-} from '@core/errors';
-import { type DocPath, WriteOp } from '@core/components';
-import { Collections, QueryOp } from '@core/entities';
-import { type Log, type ReadTx } from '@core/ports';
-import { StoredDocumentSystem } from '@core/systems';
+} from '@creativo/domains/contracts/errors';
+import { type DocPath, WriteOp } from '@creativo/domains/contracts/components';
+import { Collections, QueryOp } from '@creativo/domains/contracts/entities';
+import type { Log, ReadTx } from '@creativo/domains/contracts/ports';
+import { StoredDocumentSystem } from '@creativo/domains/contracts/systems';
+import { appointmentFixture } from '@creativo/domains/booking/testing';
 import {
-  appointmentFixture,
   recordingTelemetry,
   unguarded,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
 import { createProjectionFirestore } from '../test-support/fake-projection-firestore';
 import {
   admitStored,

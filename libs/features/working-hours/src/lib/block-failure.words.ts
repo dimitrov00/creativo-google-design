@@ -1,4 +1,4 @@
-import type { StaffBlockFailure } from '@core/errors';
+import type { StaffBlockFailure } from '@creativo/domains/scheduling/errors';
 import {
   type TranslateCode,
   wordServerRefusal,

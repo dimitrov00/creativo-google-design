@@ -1,5 +1,7 @@
-import { ContactMethod, RichText } from '@core/components';
-import { courseOf, textFixture } from '@core/testing';
+import { ContactMethod } from '@creativo/domains/marketing/components';
+import { RichText } from '@creativo/domains/foundation/components';
+import { courseOf } from '@creativo/domains/marketing/testing';
+import { textFixture } from '@creativo/domains/contracts/testing';
 import { courseSheetVm } from './marketing-courses.presenter';
 
 const INSTAGRAM = 'https://instagram.com/shop';

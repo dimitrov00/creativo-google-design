@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Subject } from 'rxjs';
-import { Result } from '@core/primitives';
+import { Result } from '@creativo/domains/foundation/primitives';
 import { UiLogo, UiLogoScheme } from './logo';
 import { UiIconAsset } from '../manifest/icon-manifest';
 import { UI_LOGO } from '../manifest/icon-vocabulary';

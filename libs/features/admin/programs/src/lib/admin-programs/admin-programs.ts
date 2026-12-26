@@ -19,10 +19,14 @@ import {
   PositionStatus,
   type ProgramContact,
   WorkplaceMode,
-} from '@core/components';
-import type { Course, Position, ShopEvent } from '@core/entities';
-import { Locale, Tag } from '@core/primitives';
-import { ProgramsSystem } from '@core/systems';
+} from '@creativo/domains/marketing/components';
+import type {
+  Course,
+  Position,
+  ShopEvent,
+} from '@creativo/domains/marketing/entities';
+import { Locale, Tag } from '@creativo/domains/foundation/primitives';
+import { ProgramsSystem } from '@creativo/domains/marketing/systems';
 import { CONTACT_ICON } from '@creativo/features/shared/catalog';
 import { AUTH_DEPLOYMENT_PORTS } from '@creativo/infrastructure/port-tokens';
 import {
@@ -85,14 +89,9 @@ import {
 } from './admin-programs.helpers';
 
 /**
- * `/admin/programs` — the one place staff manage Positions/Courses/Events.
- * One page, one tab switcher (not three routes) since the three entities
- * share so much shape; list body is `ui-list-group`, status pickers are
- * segmented controls, and the create/edit surface is the house form sheet
- * (`ui-modal-sheet`, owner 2026-11-27): a large title, the shop's own
- * language first with the translation as a section, and the one answer —
- * «Запази» — in the dock. ✕ leaves without saving. Every word is the
- * catalogue's (`admin.programs.*`, OR-37).
+ * Staff edit positions, courses and events in three tabs on `/admin/programs`.
+ * Each form shows the shop language first and translations in a separate
+ * section. «Запази» saves the form. Closing discards it (OR-37).
  *
  * ORDER is not a field of the form: it is arranged in the list, as the
  * public pages show it (≙ `List` in edit mode with `.onMove`). «Подреди»

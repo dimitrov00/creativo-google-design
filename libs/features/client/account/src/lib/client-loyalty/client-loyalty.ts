@@ -15,14 +15,15 @@ import {
   LOYALTY_ACCOUNT_READ_PORTS,
   LOYALTY_CATALOG_READ_PORTS,
 } from '@creativo/infrastructure/port-tokens';
-import { FlagName, Principal } from '@core/components';
+import { FlagName } from '@creativo/domains/contracts/components';
+import { Principal } from '@creativo/domains/identity/components';
 import type {
   Coupon,
   CouponGrant,
   LoyaltyAccount,
   LoyaltyCatalogParts,
-} from '@core/entities';
-import type { CouponId, UserId } from '@core/primitives';
+} from '@creativo/domains/loyalty/entities';
+import type { CouponId, UserId } from '@creativo/domains/foundation/primitives';
 import { LoadSlice, LoadState } from '@creativo/shared/view-state';
 import { AccountStateService } from '@creativo/features/session';
 import { LanguageService } from '@creativo/features/shared/shell';

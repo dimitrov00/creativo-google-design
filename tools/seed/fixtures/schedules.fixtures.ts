@@ -17,20 +17,27 @@
  */
 import {
   BlockKind,
-  ExceptionEffectRule,
   MinuteBlock,
   MinuteRange,
+} from '@creativo/domains/foundation/components';
+import {
+  ExceptionEffectRule,
   RosterBreak,
   type ScheduleVersion,
   ShiftSegment,
-} from '@core/components';
+} from '@creativo/domains/scheduling/components';
 import type {
   BarberBusyDay,
   BarberSchedule,
   ScheduleException,
-} from '@core/entities';
-import { BarberId, BusyKey, LocationId, Weekday } from '@core/primitives';
-import { ZonedTimeSystem } from '@core/systems';
+} from '@creativo/domains/scheduling/entities';
+import {
+  BarberId,
+  LocationId,
+  Weekday,
+} from '@creativo/domains/foundation/primitives';
+import { BusyKey } from '@creativo/domains/scheduling/primitives';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import {
   at,
   type Body,

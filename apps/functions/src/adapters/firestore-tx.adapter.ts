@@ -7,27 +7,28 @@ import {
   type Query,
   type Transaction,
 } from 'firebase-admin/firestore';
-import { LogEvent, Result } from '@core/primitives';
-import { RepositoryError } from '@core/errors';
+import { LogEvent } from '@creativo/domains/contracts/primitives';
+import { Result } from '@creativo/domains/foundation/primitives';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
 import {
   type DocBody,
   type DocPath,
   WriteAction,
   type WriteOp,
-} from '@core/components';
-import {
-  type CollectionPath,
-  type CommitPlan,
-  type Log,
-  type QuerySpec,
-  type ReadTx,
-} from '@core/ports';
+} from '@creativo/domains/contracts/components';
+import type {
+  CollectionPath,
+  CommitPlan,
+  Log,
+  QuerySpec,
+  ReadTx,
+} from '@creativo/domains/contracts/ports';
 import {
   FailureCodeSystem,
   type StoredDocument,
   StoredDocumentSystem,
   type StoredGuardOf,
-} from '@core/systems';
+} from '@creativo/domains/contracts/systems';
 import { withPurgeAt } from './firestore-ttl.adapter';
 import { ALREADY_EXISTS } from './store-answer';
 
@@ -82,7 +83,7 @@ import { ALREADY_EXISTS } from './store-answer';
  *   `firestoreCommitPlan(db)` does not type-check; the seed and the
  *   integration specs read through the real registry, and only a mechanics
  *   spec over partial bodies passes the test support's `unguarded`
- *   (`@core/testing`).
+ *   (`@creativo/domains/<owner>/testing`).
  *
  * An `Update` key is ONE root field (Laws 5 and 6: writes target root
  * fields, never dot paths). Each `fields` key goes to the SDK as a

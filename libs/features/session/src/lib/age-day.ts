@@ -1,6 +1,6 @@
-import type { ClockPorts } from '@core/ports';
-import type { LocalDate } from '@core/primitives';
-import { AgeSystem } from '@core/systems';
+import type { ClockPorts } from '@creativo/domains/contracts/ports';
+import type { LocalDate } from '@creativo/domains/foundation/primitives';
+import { AgeSystem } from '@creativo/domains/identity/systems';
 
 /**
  * The day an owner's birth date is judged on — the 16–120 age window of

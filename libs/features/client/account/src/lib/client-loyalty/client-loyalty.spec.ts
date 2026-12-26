@@ -5,30 +5,34 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { TRANSLOCO_LOADER, type Translation } from '@jsverse/transloco';
 import { of } from 'rxjs';
-import { FlagName } from '@core/components';
-import type { LoyaltyAccount } from '@core/entities';
-import { RepositoryError } from '@core/errors';
+import { FlagName } from '@creativo/domains/contracts/components';
+import type { LoyaltyAccount } from '@creativo/domains/loyalty/entities';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
 import type {
   CouponVoucherPorts,
-  CustomerReadPorts,
   LoyaltyAccountReadPorts,
-} from '@core/ports';
-import { Result, UserId } from '@core/primitives';
-import { PointsAwardSystem } from '@core/systems';
+} from '@creativo/domains/loyalty/ports';
+import type { CustomerReadPorts } from '@creativo/domains/identity/ports';
+import { Result, UserId } from '@creativo/domains/foundation/primitives';
+import { PointsAwardSystem } from '@creativo/domains/loyalty/systems';
 import {
   FIXTURE_NOW_UTC_MS,
+  memoryFlagsPorts,
+} from '@creativo/domains/contracts/testing';
+import {
   type LoyaltyWorld,
-  customerFixture,
   loyaltyAccountFixtures,
   loyaltyCatalogFixture,
   memoryCouponVoucherPorts,
-  memoryCustomerPorts,
-  memoryFlagsPorts,
   memoryLoyaltyAccountReadPorts,
   memoryLoyaltyCatalogReadPorts,
   memoryLoyaltyWorld,
+} from '@creativo/domains/loyalty/testing';
+import {
+  customerFixture,
+  memoryCustomerPorts,
   principalFixture,
-} from '@core/testing';
+} from '@creativo/domains/identity/testing';
 import { AccountStateService } from '@creativo/features/session';
 import { provideI18n } from '@creativo/infrastructure/i18n';
 import {

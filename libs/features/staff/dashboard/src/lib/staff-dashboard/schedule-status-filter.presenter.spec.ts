@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BookingStatus } from '@core/primitives';
+import { BookingStatus } from '@creativo/domains/booking/primitives';
 import { statusFilterRowsVm } from './schedule-status-filter.presenter';
 
 const WORDS: Readonly<Record<BookingStatus, string>> = {

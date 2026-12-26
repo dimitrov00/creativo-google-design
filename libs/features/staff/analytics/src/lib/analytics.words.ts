@@ -5,8 +5,8 @@ import {
   BookingOrigin,
   GoalPaceTag,
   RadarBase,
-} from '@core/components';
-import type { AnalyticsCarouselSpan } from '@core/systems';
+} from '@creativo/domains/analytics/components';
+import type { AnalyticsCarouselSpan } from '@creativo/domains/analytics/systems';
 import { pluralForm } from '@creativo/infrastructure/i18n';
 import {
   type SpanWords,

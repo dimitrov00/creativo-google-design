@@ -9,33 +9,45 @@ import {
 } from '@jsverse/transloco';
 import { type Observable, of } from 'rxjs';
 import { afterEach, describe, expect, it } from 'vitest';
+import { CompositionKind } from '@creativo/domains/catalog/components';
 import {
-  CompositionKind,
   StreakExcuse,
   StreakOnBreak,
   StreakQualifierRule,
   StreakRule,
-} from '@core/components';
-import type { Service, ServiceCategory } from '@core/entities';
-import { ServiceCategoryId, ServiceId } from '@core/primitives';
-import { ZonedTimeSystem } from '@core/systems';
+} from '@creativo/domains/loyalty/components';
+import type {
+  Service,
+  ServiceCategory,
+} from '@creativo/domains/catalog/entities';
+import {
+  ServiceCategoryId,
+  ServiceId,
+} from '@creativo/domains/foundation/primitives';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import {
   FIXTURE_TIME_ZONE,
-  locationFixture,
-  memoryDefaultLocationPorts,
   memoryIdPorts,
+  textFixture,
+  unwrapOk,
+} from '@creativo/domains/contracts/testing';
+import {
+  locationFixture,
+  serviceFixture,
+  termsFixture,
+} from '@creativo/domains/booking/testing';
+import {
+  memoryDefaultLocationPorts,
   memoryLocationLoadPorts,
-  memoryProgramsWorld,
+} from '@creativo/domains/catalog/testing';
+import { memoryProgramsWorld } from '@creativo/domains/marketing/testing';
+import {
   memoryStreakDefinitionPorts,
   memoryStreakPublishGatewayPorts,
   memoryStreakWorld,
-  serviceFixture,
   streakDefinitionFixture,
   streakDefinitionVersionFixture,
-  termsFixture,
-  textFixture,
-  unwrapOk,
-} from '@core/testing';
+} from '@creativo/domains/loyalty/testing';
 import {
   CLOCK_PORTS,
   DEFAULT_LOCATION_PORTS,

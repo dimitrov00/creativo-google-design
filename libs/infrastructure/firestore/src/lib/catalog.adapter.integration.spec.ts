@@ -2,7 +2,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { RulesTestEnvironment } from '@firebase/rules-unit-testing';
 import { doc, setDoc } from 'firebase/firestore';
 import { firstValueFrom } from 'rxjs';
-import { LocationId, Result } from '@core/primitives';
+import { LocationId, Result } from '@creativo/domains/foundation/primitives';
 import {
   createEmulatorTestEnv,
   modularFirestore,

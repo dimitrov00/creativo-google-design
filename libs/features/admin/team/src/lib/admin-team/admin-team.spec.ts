@@ -3,22 +3,23 @@ import { Router } from '@angular/router';
 import {
   BarberEdit,
   BarberLinkChange,
-  E164,
-  Role,
   TeamMemberNote,
-} from '@core/components';
+} from '@creativo/domains/team/components';
+import { E164 } from '@creativo/domains/foundation/components';
+import { Role } from '@creativo/domains/identity/components';
+import { GovernanceErrorCode } from '@creativo/domains/governance/errors';
 import {
-  GovernanceErrorCode,
   PipelineError,
   PipelineErrorCode,
-} from '@core/errors';
-import { AccessScope, LocalDate, UserId } from '@core/primitives';
-import { ZonedTimeSystem } from '@core/systems';
+} from '@creativo/domains/contracts/errors';
+import { AccessScope } from '@creativo/domains/team/primitives';
+import { LocalDate, UserId } from '@creativo/domains/foundation/primitives';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import {
   FIXTURE_NOW_UTC_MS,
   FIXTURE_TIME_ZONE,
-  userFixture,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
+import { userFixture } from '@creativo/domains/identity/testing';
 import { type TeamBedOptions, teamBed } from '../team-bed.spec-support';
 import {
   GEORGI,

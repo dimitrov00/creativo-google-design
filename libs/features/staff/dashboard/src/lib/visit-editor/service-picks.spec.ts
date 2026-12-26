@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { ServiceId, ServiceVariantId } from '@core/primitives';
+import {
+  ServiceId,
+  ServiceVariantId,
+} from '@creativo/domains/foundation/primitives';
 import {
   optionKeyOf,
   pickDiffOf,

@@ -13,7 +13,7 @@ import type { UiButtonStyle, UiControlSize } from '@creativo/ui/environment';
 import { UiLabel } from '@creativo/ui/icons';
 import { UiMenuTrigger } from '@creativo/ui/patterns';
 import { visitFilterWords } from '@creativo/infrastructure/i18n';
-import { VisitListSystem } from '@core/systems';
+import { VisitListSystem } from '@creativo/domains/customers/records';
 import { visitFilterWordKey } from '../visit-filter';
 import { VisitFilter, type VisitPerspective } from '../visit-row.vm';
 

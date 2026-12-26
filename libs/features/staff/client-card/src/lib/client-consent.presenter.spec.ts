@@ -1,18 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import {
   CustomerPhotoConsent,
-  ErasureLifecycle,
   PhotoConsent,
   PhotoConsentSource,
-  Role,
-} from '@core/components';
+} from '@creativo/domains/customers/components';
+import { ErasureLifecycle } from '@creativo/domains/governance/components';
+import { Role } from '@creativo/domains/identity/components';
 import {
   HttpsStatus,
   PipelineError,
   PipelineErrorCode,
-  PrivacyErrorCode,
-} from '@core/errors';
-import { customerFixture, deepFreeze, FIXTURE_NOW_UTC_MS } from '@core/testing';
+} from '@creativo/domains/contracts/errors';
+import { PrivacyErrorCode } from '@creativo/domains/governance/errors';
+import { customerFixture } from '@creativo/domains/identity/testing';
+import {
+  deepFreeze,
+  FIXTURE_NOW_UTC_MS,
+} from '@creativo/domains/contracts/testing';
 import type { TranslateCode } from '@creativo/infrastructure/i18n';
 import { catalogueOf, wordsOf } from '../testing/client-card.fixtures';
 import {

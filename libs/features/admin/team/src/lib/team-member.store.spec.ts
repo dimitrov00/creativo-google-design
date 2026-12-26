@@ -7,12 +7,13 @@ import {
   BarberStatus,
   OfferingsEdit,
   RecordClaim,
-  Role,
-} from '@core/components';
-import { PipelineError } from '@core/errors';
-import { Callables } from '@core/ports';
-import { LocationId, ServiceId } from '@core/primitives';
-import { localDate, locationFixture } from '@core/testing';
+} from '@creativo/domains/team/components';
+import { Role } from '@creativo/domains/identity/components';
+import { PipelineError } from '@creativo/domains/contracts/errors';
+import { Callables } from '@creativo/domains/contracts/ports';
+import { LocationId, ServiceId } from '@creativo/domains/foundation/primitives';
+import { localDate } from '@creativo/domains/contracts/testing';
+import { locationFixture } from '@creativo/domains/booking/testing';
 import { type TeamBedOptions, teamBed } from './team-bed.spec-support';
 import {
   IVAN,

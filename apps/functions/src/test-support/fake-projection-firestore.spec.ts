@@ -1,8 +1,9 @@
 import { FieldPath, FieldValue } from 'firebase-admin/firestore';
-import { Result } from '@core/primitives';
-import { BookingErrorCode, RepositoryError } from '@core/errors';
-import { WriteOp } from '@core/components';
-import { QueryOp } from '@core/entities';
+import { Result } from '@creativo/domains/foundation/primitives';
+import { BookingErrorCode } from '@creativo/domains/booking/errors';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
+import { WriteOp } from '@creativo/domains/contracts/components';
+import { QueryOp } from '@creativo/domains/contracts/entities';
 import { createProjectionFirestore } from './fake-projection-firestore';
 
 describe('FakeProjectionFirestore', () => {

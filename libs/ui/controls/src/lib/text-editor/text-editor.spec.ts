@@ -2,7 +2,7 @@ import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { UiTextEditor, type UiTextEditorWords } from './text-editor';
 import type { Editor } from '@tiptap/core';
-import { ProgramImageId } from '@core/primitives';
+import { ProgramImageId } from '@creativo/domains/foundation/primitives';
 import type { UiRichImageUpload } from './text-editor.model';
 
 const WORDS: UiTextEditorWords = {

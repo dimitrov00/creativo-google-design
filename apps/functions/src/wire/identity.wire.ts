@@ -4,34 +4,36 @@ import {
   OtpDestinationType,
   RegistrationField,
   type RegistrationFields,
-} from '@core/components';
+} from '@creativo/domains/identity/components';
+import { IdentifierChannel } from '@creativo/domains/identity/primitives';
 import {
-  IdentifierChannel,
   OtpId,
   Result,
   StoredFields,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import {
   AccountsError,
   type CompleteRegistrationError,
   CompleteRegistrationRefusalCode,
   IdentityError,
   IdentityErrorCode,
-  PhoneError,
-  PhoneErrorCode,
-  PhoneInvalidReason,
-  PipelineError,
   type RegistrationProfileError,
   type RequestOtpError,
   type VerifyOtpError,
-} from '@core/errors';
+} from '@creativo/domains/identity/errors';
+import {
+  PhoneError,
+  PhoneErrorCode,
+  PhoneInvalidReason,
+} from '@creativo/domains/foundation/errors';
+import { PipelineError } from '@creativo/domains/contracts/errors';
 import type {
   CompleteRegistrationCommand,
   RequestOtpAnswer,
   RequestOtpCommand,
   UpdateProfileCommand,
   VerifyOtpCommand,
-} from '@core/pipelines';
+} from '@creativo/domains/identity/pipelines';
 import type { EdgeError, ThrottleRate } from '../edge';
 import { callerUserId } from '../lib/booking/caller-roles';
 import {
@@ -44,7 +46,7 @@ import {
 /**
  * THE IDENTITY CALLABLES' WIRE (Phase 4a 4A-4) — flipped with the web's
  * `callableClient`: the requests are the call components of `IdentityCall`,
- * the answers theirs, a refusal its ecs-core struct.
+ * the answers theirs, a refusal its domains struct.
  *
  * - **In:** `requestOtpChallenge` `{ identifierChannel, identifier }`
  *   (`identifierChannel` is NEVER refused — `PHONE` is an SMS, anything

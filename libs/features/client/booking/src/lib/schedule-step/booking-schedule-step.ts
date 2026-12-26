@@ -28,26 +28,28 @@ import {
   type LocationId,
   type MinuteCount,
   type TimeZone,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import {
   BookingCart,
   BookingPolicy,
-  type DayWindows,
-  type LocalizedText,
-  Principal,
   type ScheduleSelection,
-  ShopCoverage,
-  type ShopNow,
-} from '@core/components';
+} from '@creativo/domains/booking/components';
+import type { DayWindows } from '@creativo/domains/scheduling/components';
+import type { LocalizedText } from '@creativo/domains/catalog/components';
+import { Principal } from '@creativo/domains/identity/components';
+import { ShopCoverage } from '@creativo/domains/team/components';
+import type { ShopNow } from '@creativo/domains/foundation/components';
 import {
   AvailabilitySystem,
-  BookingCartSystem,
   CapacitySystem,
-  type DayQuery,
   ShopZoneSystem,
-  WaitlistSystem,
-  ZonedTimeSystem,
-} from '@core/systems';
+} from '@creativo/domains/scheduling/systems';
+import {
+  BookingCartSystem,
+  type DayQuery,
+} from '@creativo/domains/booking/systems';
+import { WaitlistSystem } from '@creativo/domains/waitlist/systems';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import { AccountStateService } from '@creativo/features/session';
 import { formatWeekdayLabels } from '@creativo/ui/wall-clock';
 import {
@@ -1032,7 +1034,7 @@ interface CapacityQuery {
 }
 
 /** The answer to `shopCoverage` (the `ShopCoverage` dictionary of
- *  `@core/components`, decided by `BookingCartSystem.shopCoverage`), with
+ *  `@creativo/domains/<owner>/components`, decided by `BookingCartSystem.shopCoverage`), with
  *  what the notice names. */
 type ShopCoverageVerdict =
   | { readonly shopCoverage: typeof ShopCoverage.Served }

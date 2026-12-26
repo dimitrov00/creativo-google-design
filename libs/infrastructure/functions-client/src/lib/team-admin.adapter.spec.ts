@@ -5,29 +5,36 @@ import {
   BarberStatus,
   OfferingsEdit,
   type PermissionsCall,
-  Role,
   StaffSetupItem,
   type TeamCall,
   TeamMemberStatus,
-} from '@core/components';
-import { PipelineError, PipelineErrorCode } from '@core/errors';
-import { Callables } from '@core/ports';
+} from '@creativo/domains/team/components';
+import { Role } from '@creativo/domains/identity/components';
+import {
+  PipelineError,
+  PipelineErrorCode,
+} from '@creativo/domains/contracts/errors';
+import { Callables } from '@creativo/domains/contracts/ports';
 import {
   AccessScope,
+  StaffCapability,
+} from '@creativo/domains/team/primitives';
+import {
   BarberId,
   ClientOperationId,
   Result,
-  StaffCapability,
   UserId,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import {
   type GatewayCall,
+  scriptedGatewayPorts,
+} from '@creativo/domains/scheduling/testing';
+import {
   deepFreeze,
   localDate,
-  scriptedGatewayPorts,
   unwrapErr,
   unwrapOk,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
 import { teamAdminPorts } from './team-admin.adapter';
 
 const LISTED: TeamCall.Listed = {

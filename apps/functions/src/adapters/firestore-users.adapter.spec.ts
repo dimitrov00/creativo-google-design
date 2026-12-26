@@ -1,8 +1,16 @@
 import type { Firestore } from 'firebase-admin/firestore';
-import { BirthDate, E164, Email, ParsedIdentifier } from '@core/components';
-import { UserId } from '@core/primitives';
-import { RepositoryErrorCode } from '@core/errors';
-import { provisionedUserFixture, registeredUserFixture } from '@core/testing';
+import {
+  BirthDate,
+  E164,
+  Email,
+} from '@creativo/domains/foundation/components';
+import { ParsedIdentifier } from '@creativo/domains/identity/components';
+import { UserId } from '@creativo/domains/foundation/primitives';
+import { RepositoryErrorCode } from '@creativo/domains/contracts/errors';
+import {
+  provisionedUserFixture,
+  registeredUserFixture,
+} from '@creativo/domains/identity/testing';
 import { createProjectionFirestore } from '../test-support/fake-projection-firestore';
 import { firestoreUserPorts } from './firestore-users.adapter';
 import { bodyOf } from './store-answer';

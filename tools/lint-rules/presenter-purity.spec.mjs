@@ -16,11 +16,11 @@ const FORMAT =
 
 tester.run('creativo/presenter-purity', presenterPurity, {
   valid: [
-    // The template: ecs-core values and words in, a display struct out.
+    // The template: domains values and words in, a display struct out.
     {
       code: [
-        "import type { LoyaltyAccount } from '@core/entities';",
-        "import { LoyaltyStandingSystem } from '@core/systems';",
+        "import type { LoyaltyAccount } from '@creativo/domains/booking/entities';",
+        "import { LoyaltyStandingSystem } from '@creativo/domains/booking/systems';",
         "import { relativeTime } from '@creativo/infrastructure/i18n';",
         "import type { UiBadgeTone } from '@creativo/ui/controls';",
         "import type { PassVm } from './client-pages.vm';",
@@ -94,12 +94,12 @@ tester.run('creativo/presenter-purity', presenterPurity, {
       errors: [{ messageId: 'noAngular' }],
     },
     {
-      code: "import type { LoadPolicy } from '@core/ports';",
+      code: "import type { LoadPolicy } from '@creativo/domains/booking/ports';",
       filename: PRESENTER,
       errors: [{ messageId: 'noIo' }],
     },
     {
-      code: "import { bookAppointment } from '@core/pipelines';",
+      code: "import { bookAppointment } from '@creativo/domains/booking/pipelines';",
       filename: PRESENTER,
       errors: [{ messageId: 'noIo' }],
     },

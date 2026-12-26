@@ -1,5 +1,5 @@
-import { ServicePhotoStatus } from '@core/components';
-import type { ServicePhoto } from '@core/entities';
+import { ServicePhotoStatus } from '@creativo/domains/catalog/components';
+import type { ServicePhoto } from '@creativo/domains/catalog/entities';
 import type { GalleryTileVm } from './service-gallery.vm';
 
 /** The gallery's words, in the page's language. */

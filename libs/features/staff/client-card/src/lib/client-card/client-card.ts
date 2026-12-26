@@ -7,8 +7,14 @@ import {
   input,
   output,
 } from '@angular/core';
-import type { ClientPrivacyCall, Role, VisitLeg } from '@core/components';
-import type { BarberId, CouponGrantId, CustomerId } from '@core/primitives';
+import type { ClientPrivacyCall } from '@creativo/domains/governance/components';
+import type { Role } from '@creativo/domains/identity/components';
+import type { VisitLeg } from '@creativo/domains/customers/components';
+import type {
+  BarberId,
+  CouponGrantId,
+  CustomerId,
+} from '@creativo/domains/foundation/primitives';
 import { VisitCard } from '@creativo/features/shared/visits';
 import { UiBadge, UiButton, UiProgressView } from '@creativo/ui/button';
 import {

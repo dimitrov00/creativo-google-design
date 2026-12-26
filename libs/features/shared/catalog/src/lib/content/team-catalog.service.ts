@@ -7,10 +7,13 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TEAM_BARBER_PORTS } from '@creativo/infrastructure/port-tokens';
-import { BarberLifecycle, BarberStatus } from '@core/components';
-import type { BarberId, Result } from '@core/primitives';
-import type { RepositoryError } from '@core/errors';
-import type { Barber } from '@core/entities';
+import {
+  BarberLifecycle,
+  BarberStatus,
+} from '@creativo/domains/team/components';
+import type { BarberId, Result } from '@creativo/domains/foundation/primitives';
+import type { RepositoryError } from '@creativo/domains/contracts/errors';
+import type { Barber } from '@creativo/domains/team/entities';
 import { CatalogContentService } from './catalog-content.service';
 import type { BarberVm } from './catalog.vm';
 

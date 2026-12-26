@@ -16,12 +16,12 @@ import creativo, {
  * The layer half of `no-restricted-imports` (docs/architecture/module-boundaries.md,
  * "Import cages"): Firebase only in infrastructure and the functions;
  * libphonenumber only inside `PhoneSystem`
- * (libs/ecs-core/src/systems/phone.system.ts); luxon and dinero.js nowhere —
+ * (libs/domains/src/foundation/systems/phone.system.ts); luxon and dinero.js nowhere —
  * owner decisions D5/D4 (2026-10-10) replaced them with native `Intl` in
  * `ZonedTimeSystem` and the plain `Money` struct, and Phase 4b removed both
  * packages; their bans stay as retired-package guards.
  * Named and exported so the spec override below, and the projects that
- * exempt one package for one file (libs/ecs-core), restate it exactly.
+ * exempt one package for one file (libs/domains), restate it exactly.
  */
 export const LAYER_IMPORT_RESTRICTIONS = {
   patterns: [
@@ -33,25 +33,25 @@ export const LAYER_IMPORT_RESTRICTIONS = {
     {
       group: ['libphonenumber-js', 'libphonenumber-js/*'],
       message:
-        'libphonenumber-js may only be imported from libs/ecs-core/src/systems/phone.system.ts — use PhoneSystem and the PhoneNumber component instead.',
+        'libphonenumber-js may only be imported from libs/domains/src/foundation/systems/phone.system.ts — use PhoneSystem and the PhoneNumber component instead.',
     },
   ],
   paths: [
     {
       name: 'dinero.js',
       message:
-        'dinero.js is retired (D4): money is integer `…Cents: PriceCents` beside a `currency: Currency`, and arithmetic the plain Money { amountCents, currency } struct of libs/ecs-core/src/components/money.data.ts.',
+        'dinero.js is retired (D4): money is integer `…Cents: PriceCents` beside a `currency: Currency`, and arithmetic the plain Money { amountCents, currency } struct of libs/domains/src/foundation/components/money.data.ts.',
     },
     {
       name: 'luxon',
       message:
-        'luxon is retired (D5, Law 7.1): zone math is native Intl inside libs/ecs-core/src/systems/zoned-time.system.ts — instants are UtcEpochMs, converted once at ingestion with ZonedTimeSystem.toUtc/toLocal and the location timeZone.',
+        'luxon is retired (D5, Law 7.1): zone math is native Intl inside libs/domains/src/foundation/systems/zoned-time.system.ts — instants are UtcEpochMs, converted once at ingestion with ZonedTimeSystem.toUtc/toLocal and the location timeZone.',
     },
   ],
 };
 
 /**
- * `@creativo/<lib>/testing` entry points and `@core/testing` (libs/ecs-core's
+ * `@creativo/<lib>/testing` entry points and `@creativo/domains/<owner>/testing` (libs/domains's
  * test-support tier, Law 8) hold TEST SUPPORT — a port's
  * executable contract, its in-memory reference adapter, fixtures — kept off
  * the production barrels so a provider can never be handed one
@@ -59,17 +59,17 @@ export const LAYER_IMPORT_RESTRICTIONS = {
  * `@creativo/features/marketing/landing/testing`). Specs import them;
  * nothing else may. Exported for the projects that restate
  * `no-restricted-imports` for their own exempt zone (apps/functions,
- * libs/infrastructure/*, libs/ecs-core): a restated rule drops this half
+ * libs/infrastructure/*, libs/domains): a restated rule drops this half
  * unless it lists it.
  */
 export const TESTING_ENTRY_POINT_RESTRICTION = {
-  group: ['@creativo/**/testing', '@core/testing'],
+  group: ['@creativo/**/testing'],
   message:
-    '@creativo/**/testing and @core/testing entry points are test support (contracts, in-memory adapters, fixtures) — import them from specs (*.spec.ts) only, never from production code.',
+    '@creativo/**/testing entry points are test support (contracts, in-memory adapters, fixtures) — import them from specs (*.spec.ts) only, never from production code.',
 };
 
 /**
- * The ECS lint pieces the project-scoped configs (libs/ecs-core,
+ * The ECS lint pieces the project-scoped configs (libs/domains,
  * apps/functions, libs/ui/icons) restate, re-exported from HERE on purpose: this file
  * belongs to no Nx project, but a project config importing
  * tools/lint-rules directly gives that project a graph edge to
@@ -93,7 +93,7 @@ export {
 
 /**
  * The local plugin itself, for the project configs that install one of its
- * TypeScript rules (libs/ecs-core: `creativo/no-restricted-import-expressions`,
+ * TypeScript rules (libs/domains: `creativo/no-restricted-import-expressions`,
  * Law 8's lazy-import half) — same reason as above: through this file, never
  * by importing tools/lint-rules.
  */
@@ -121,7 +121,7 @@ export const PRODUCTION_TS_IGNORES = [
  * physical path (`include` of the clock and discriminator guards):
  * features, design system, shared and infrastructure libs, the web app and
  * the showcase. `apps/functions` (its composition root is the sanctioned
- * backend clock) and `libs/ecs-core` (its own suffix and project bans) are
+ * backend clock) and `libs/domains` (its own suffix and project bans) are
  * outside it.
  */
 const UI_LAYER_FRAGMENTS = [
@@ -149,14 +149,14 @@ export default [
         'error',
         {
           enforceBuildableLibDependency: true,
-          // Law 8: libs/ecs-core imports its own tier aliases
-          // (`@core/primitives` … `@core/pipelines`) across tiers; only
+          // Law 8: libs/domains imports its own tier aliases
+          // (`@creativo/domains/<owner>/primitives` … `@creativo/domains/<owner>/pipelines`) across tiers; only
           // same-tier siblings use `./x`.
           allowCircularSelfDependency: true,
           allow: ['^.*/eslint(\\.base)?\\.config\\.[cm]?[jt]s$'],
           depConstraints: [
             // Scope isolation: a project can only depend on its own scope
-            // plus scope:shared. The ECS core (libs/ecs-core, `type:domain`)
+            // plus scope:shared. The ECS core (libs/domains, `type:domain`)
             // and the `infrastructure`/`ui` libs are all scope:shared; every
             // `type:feature` lib is `scope:app`.
             //
@@ -212,7 +212,7 @@ export default [
             // arrows one-way — ui never sees infrastructure or a feature,
             // infrastructure never sees ui or a feature and is the only
             // library layer where firebase/* resolves (enforced below via
-            // no-restricted-imports), domain (libs/ecs-core) only ever
+            // no-restricted-imports), domain (libs/domains) only ever
             // depends on domain.
             {
               sourceTag: 'type:app',
@@ -227,7 +227,7 @@ export default [
             },
             {
               // A feature reads plain ECS data and calls pure systems of
-              // libs/ecs-core (`@core/*`, tagged `type:domain`) from its stores
+              // libs/domains (`@creativo/domains/<owner>/*`, tagged `type:domain`) from its stores
               // and `computed()`s, handing decisions to pure presenters
               // (`*.presenter.ts`, Law 10) to build `*.vm.ts` display structs
               // (.claude/rules/angular-ui.md, .claude/rules/presenters.md).
@@ -243,9 +243,9 @@ export default [
             {
               // `type:domain` added 2026-07-25 (auth-flow design, slice
               // "UiPhoneField"): DS composites may consume the PURE ECS core
-              // (libs/ecs-core: branded primitives, plain data and pure
+              // (libs/domains: branded primitives, plain data and pure
               // systems — zero Angular, zero IO — e.g. the `PhoneSystem`
-              // UiPhoneField imports lazily from `@core/systems` for
+              // UiPhoneField imports lazily from `@creativo/domains/<owner>/systems` for
               // as-you-type formatting, owner ruling F6). The critical arrow
               // is unchanged: ui never sees `infrastructure` or a feature —
               // see docs/architecture/module-boundaries.md.
@@ -263,7 +263,7 @@ export default [
               // `firebase-auth`, `storage`) takes the `FIREBASE_*` SDK
               // singleton tokens (and `provideLazyPort`) from
               // `infrastructure/firebase-app`, whose providers resolve the
-              // SDK once and bind the `@core/ports` bundles to their
+              // SDK once and bind the `@creativo/domains/<owner>/ports` bundles to their
               // adapters. That shared wiring is what the edge is for,
               // not a general license for one adapter concern to reach into
               // an unrelated one.
@@ -286,7 +286,7 @@ export default [
               // `seed-tools` (tools/seed), retagged from `type:util` in ECS
               // migration Phase 3a: its fixture bodies
               // (`tools/seed/fixtures/*.ts`) import their entity types from
-              // `@core/entities` (`type:domain`) to `satisfies Body<X>`
+              // `@creativo/domains/<owner>/entities` (`type:domain`) to `satisfies Body<X>`
               // them, which the `type:util` row above
               // forbids. Never infrastructure: a fixture is a document body,
               // not an adapter's input.
@@ -319,16 +319,16 @@ export default [
   // (`libs/infrastructure/firestore/**`) therefore matches under the
   // executor and never under lookup (the prefix is already the base), and a
   // project-relative one (`src/systems/**`) the reverse — silently, either
-  // way (libs/ecs-core writes each of its `src/…` globs for both bases —
+  // way (libs/domains writes each of its `src/…` globs for both bases —
   // `fromEitherBase`, ui-residue-cleanup.md §10 OQ-12). That is why
   // the UI-residue guards below decide their scope from the file's physical
   // path, not from a glob. So these rules are unconditional here, and the
   // exempt zones (`libs/infrastructure/*` and `apps/functions` for firebase;
-  // libs/ecs-core's `src/systems/phone.system.ts` for libphonenumber) turn
+  // libs/domains's `src/systems/phone.system.ts` for libphonenumber) turn
   // the relevant half off in their OWN eslint.config.mjs instead — see the
   // `no-restricted-imports` overrides in apps/functions/eslint.config.mjs,
   // the libs/infrastructure/*/eslint.config.mjs of the projects that import
-  // firebase, and libs/ecs-core/eslint.config.mjs. The one exempt zone that is NOT
+  // firebase, and libs/domains/eslint.config.mjs. The one exempt zone that is NOT
   // a project — Playwright's Node-side tooling under `apps/*/e2e/` — has no
   // config of its own and is linted under both basePaths (the executor's
   // workspace root and a direct `eslint apps/web/e2e` from the root; the
@@ -355,7 +355,7 @@ export default [
     // replaced, never merged, by a later block, so this restates the layer
     // half without the testing one. `*.type-spec.ts` (compile-time
     // assertions, type-checked by their lib's tsconfig.spec.json) are specs
-    // too: libs/ecs-core's take their fixtures from `@core/testing`. A
+    // too: libs/domains's take their fixtures from `@creativo/domains/<owner>/testing`. A
     // `*.spec-support.ts` (a harness several specs of one library share,
     // excluded from its tsconfig.lib.json) is compiled only with them.
     files: ['**/*.spec.ts', '**/*.type-spec.ts', '**/*.spec-support.ts'],
@@ -366,7 +366,7 @@ export default [
   {
     // Playwright e2e tooling (apps/web/e2e/support) mints Firebase Admin
     // custom tokens and seeds the emulators directly, and its fixtures come
-    // from the `@creativo/**/testing` and `@core/testing` entry points — it is test support that
+    // from the `@creativo/**/testing` and `@creativo/domains/<owner>/testing` entry points — it is test support that
     // never ships in an app bundle, so neither half of the boundary applies
     // (blueprint §1.2). `**/e2e/**` on purpose, not `apps/web/e2e/**`: a
     // `files` pattern is resolved against ESLint's basePath, and this folder
@@ -426,7 +426,7 @@ export default [
   // non-suffix files (the registry boundary) and restates this guard and L7
   // there (pass E, E-5).
   // Selectors and specs: tools/lint-rules/ecs-syntax.mjs; both base paths:
-  // tools/lint-rules/ecs-core-base-paths.spec.mjs.
+  // tools/lint-rules/domains-base-paths.spec.mjs.
   uiRawPrimitiveBlock({
     basePath: import.meta.dirname,
     ignores: PRODUCTION_TS_IGNORES,
@@ -452,13 +452,13 @@ export default [
   // nested 1-to-1 type (data, entities, primitives), no raw
   // coordinate/money/id, no `Date`, no `throw`, no `UserId`/`CustomerId`
   // cast. All eight suffixes live here — `*.port.ts` and `*.adapter.ts`
-  // included, wherever they sit (libs/ecs-core/src/ports,
+  // included, wherever they sit (libs/domains/src/<owner>/ports,
   // apps/functions/src/adapters, libs/infrastructure/*) — each with the
   // `InjectionToken` guard (Law 4). The guard rides on the suffix blocks
   // only, never on every `*.ts`: the web's Angular wiring
   // (`ports.tokens.ts`, the SDK providers, the `libs/ui/*` tokens,
   // `app.config.ts`) declares its tokens lawfully, so the every-file half
-  // stays in libs/ecs-core's and apps/functions' own configs
+  // stays in libs/domains's and apps/functions' own configs
   // (`ecsProjectBlocks`), where no Angular lives. Selectors live in
   // tools/lint-rules/ecs-syntax.mjs and are tested there.
   ...ecsSyntaxBlocks(ECS_ALL_SUFFIXES, { extra: ECS_TOKEN_RESTRICTIONS }),
@@ -471,7 +471,7 @@ export default [
     rules: { 'creativo/no-sliced-ports': 'error' },
   },
   // Law 7.5 — an `*ErrorCode` / `*RefusalCode` dictionary lives only in a
-  // `*.error.ts` (the `@core/errors` tier; `primitives/primitive.error.ts`
+  // `*.error.ts` (the `@creativo/domains/<owner>/errors` tier; `primitives/primitive.error.ts`
   // below it). The rule reads the physical filename, so it holds from either
   // base path. Tested in tools/lint-rules/error-dictionary-home.spec.mjs.
   {
@@ -511,7 +511,7 @@ export default [
     rules: { 'creativo/no-identity-mapper': 'error' },
   },
   // WS-4.6 (audit-hardening RU-8, RU-9, RU-37) — a structured log line's
-  // message is a `LogEvent` value (`@core/primitives`), never a string
+  // message is a `LogEvent` value (`@creativo/domains/<owner>/primitives`), never a string
   // literal: `ports.log('warn', LogEvent.BookingRejected, { errorCode })`.
   // Every production `.ts` file; specs and test support stay free to spell
   // a line. The two recorded exemptions: the emulator-only console OTP line
@@ -533,7 +533,7 @@ export default [
   },
   // OR-33 (owner rulings 2026-10-26, DEP-F24) — the read guard is a required
   // parameter, and the registries that guard NOTHING are test support:
-  // `unguarded` (@core/testing, libs/ecs-core/src/testing/unguarded.ts) and
+  // `unguarded` (@creativo/domains/<owner>/testing, libs/domains/src/contracts/testing/unguarded.ts) and
   // the web's `UNGUARDED` (libs/infrastructure/firestore/src/testing/
   // unguarded.ts). Neither name is declared, imported or referenced outside
   // specs, `testing/` and `test-support/`. A core rule no other config sets,
@@ -548,7 +548,7 @@ export default [
   },
   // …and strict mode on every port file: no `Pick`/`Omit` at all — a port's
   // argument shape is a named type (.claude/rules/ecs-ports.md).
-  // libs/ecs-core keeps its own `src/ports/**` strict block, which also
+  // libs/domains keeps its own `src/ports/**` strict block, which also
   // covers the ports barrel and the ports specs (neither is a `*.port.ts`).
   {
     files: ['**/*.port.ts'],
@@ -574,7 +574,7 @@ export default [
     // `@Directive`, `@Pipe`, `@Injectable` or `@NgModule`. Everything else is
     // a plain object from a factory (`visitClockOf`, `edgeScrollerOf`,
     // `injectFrameFullscreen`, `consoleUiIconReporter`). Every app and lib
-    // (libs/ecs-core and apps/functions overlap their own class bans:
+    // (libs/domains and apps/functions overlap their own class bans:
     // defence in depth); tools/** stays out (Node script classes, OQ-6).
     files: ['**/*.ts'],
     ignores: PRODUCTION_TS_IGNORES,
@@ -850,7 +850,7 @@ export default [
     rules: { 'max-lines': ['error', { max: 1300 }] },
   },
   {
-    files: ['libs/ecs-core/src/systems/staff-analytics.system.ts'],
+    files: ['libs/domains/src/analytics/systems/staff-analytics.system.ts'],
     rules: { 'max-lines': ['error', { max: 1310 }] },
   },
   {

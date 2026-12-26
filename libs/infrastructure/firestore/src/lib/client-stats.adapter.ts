@@ -9,17 +9,19 @@ import {
   query,
   startAfter,
 } from 'firebase/firestore';
-import { Result } from '@core/primitives';
-import { PageStep } from '@core/components';
+import { Result } from '@creativo/domains/foundation/primitives';
+import { PageStep } from '@creativo/domains/foundation/components';
 import {
   CLIENT_MONEY_DOC,
-  type ClientMoneyRecord,
-  type ClientStatsRecord,
   Collections,
   Subcollections,
-} from '@core/entities';
-import type { ClientStatsReadPorts } from '@core/ports';
-import { PagingSystem } from '@core/systems';
+} from '@creativo/domains/contracts/entities';
+import type {
+  ClientMoneyRecord,
+  ClientStatsRecord,
+} from '@creativo/domains/customers/entities';
+import type { ClientStatsReadPorts } from '@creativo/domains/scheduling/ports';
+import { PagingSystem } from '@creativo/domains/foundation/systems';
 import { readDoc, readQuery } from './observe';
 import { readByIds } from './read-by-ids';
 

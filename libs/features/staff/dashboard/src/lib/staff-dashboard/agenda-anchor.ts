@@ -8,7 +8,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import type { LocalDate } from '@core/primitives';
+import type { LocalDate } from '@creativo/domains/foundation/primitives';
 import { pinnedChromeHeight } from './pinned-chrome';
 
 /** A beat of air between the pinned chrome (bar, band) and the marker. */

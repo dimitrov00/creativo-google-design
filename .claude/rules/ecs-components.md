@@ -132,7 +132,7 @@ import type {
   TimeCoordinate,
   BookingLifecycle,
   PaymentRecord,
-} from '@core/components'; // PaymentRecord illustrative, see below
+} from '@creativo/domains/<owner>/components'; // PaymentRecord illustrative, see below
 
 /** Branded ids; their smart constructors live in primitives/ids.primitive.ts. */
 import type {
@@ -143,7 +143,7 @@ import type {
   UserId,
   Currency,
   PriceCents,
-} from '@core/primitives'; // Law 8: cross-tier imports name the tier alias
+} from '@creativo/domains/foundation/primitives'; // Law 8: cross-tier imports name the tier alias
 
 /** The identity slice: the id and the plain 1-to-1 attributes. */
 export type AppointmentMeta = {
@@ -167,7 +167,7 @@ export type Appointment = AppointmentMeta &
 **`PaymentRecord` is the owner's illustrative payment slice** (`paymentMethod:
 'UNPAID' | 'CASH' | 'CARD'`, variant fields such as `paidCents` and
 `stripePaymentIntentId`). No payment data is stored yet, so today's stored
-`Appointment` in `libs/ecs-core` intersects eight slices and no payment slice:
+`Appointment` in `libs/domains` intersects eight slices and no payment slice:
 `AppointmentMeta & AppointmentClientRefs & TimeCoordinate & BookingLifecycle &
 BookingContact & AppointmentStamps & StoodSeatPairs & WriteProvenance` (the
 last writing call's `writeOperationId`, audit-hardening WS-4.3). Its `AppointmentMeta`
@@ -185,7 +185,7 @@ archetype's noun (`Appointment`), with no `Entity` suffix.
 Every entity ships a compile-only type-spec proving the intersection is not
 `never`, that each discriminator narrows, that every variant is flat and that
 its slices share no field name — with the helpers of
-`@core/testing` (`NoNested`, `AllTrue`, `KeysOfUnion`,
+`@creativo/domains/<owner>/testing` (`NoNested`, `AllTrue`, `KeysOfUnion`,
 `Disjoint`), never re-typed:
 
 ```ts
@@ -240,16 +240,16 @@ Never a class, never a stack trace, never thrown for an expected outcome;
 
 **Where errors live (the Error file kind, owner ruling 2026-10-23).** The
 dictionary, its struct union and the factory companion of one domain sit in
-ONE `*.error.ts` file of the `@core/errors` tier —
-`libs/ecs-core/src/errors/booking.error.ts`, exported through
-`@core/errors` — never in a `*.data.ts`, a system or a pipeline
+ONE `*.error.ts` file of the `@creativo/domains/<owner>/errors` tier —
+`libs/domains/src/booking/errors/booking.error.ts`, exported through
+`@creativo/domains/<owner>/errors` — never in a `*.data.ts`, a system or a pipeline
 (`creativo/error-dictionary-home`). The tier imports only primitives, so an
 error's context fields are scalars, branded primitives and the base tag
 dictionaries of primitives (`readonly bookingStatus: BookingStatus`), never
 a component type. `Result` stays in `primitives/result.data.ts`;
 `PrimitiveError`, the brands' own refusals, stays in
 `primitives/primitive.error.ts`. A component companion that refuses
-answers an error from `@core/errors` (components sit above it).
+answers an error from `@creativo/domains/<owner>/errors` (components sit above it).
 
 ## Checklist before you save a `*.data.ts` / `*.entity.ts` / `*.error.ts`
 
@@ -268,11 +268,11 @@ answers an error from `@core/errors` (components sit above it).
 - [ ] No optional property (`?:`) and no `| undefined` — absent is `null`,
       so every value of a type shares one hidden class.
 - [ ] Imports: a `*.data.ts` / `*.entity.ts` imports other components'
-      types and companions, `@core/errors` and `@core/primitives` (brands,
+      types and companions, `@creativo/domains/<owner>/errors` and `@creativo/domains/foundation/primitives` (brands,
       `Result`, base tag dictionaries); a `*.error.ts` imports only
-      `@core/primitives`, never a component type. None imports a system,
+      `@creativo/domains/foundation/primitives`, never a component type. None imports a system,
       port, adapter, Firebase or Angular.
-- [ ] A `*.error.ts` sits in `libs/ecs-core/src/errors/` (the one exception:
+- [ ] A `*.error.ts` sits in `libs/domains/src/*/errors/` (the one exception:
       `primitives/primitive.error.ts`) and holds one domain's
       `*ErrorCode`/`*RefusalCode` dictionary, its flat struct union and a
       factory companion — no `throw`.

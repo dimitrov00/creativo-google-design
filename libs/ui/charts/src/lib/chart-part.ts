@@ -2,7 +2,7 @@
  * THE KIT'S PART VOCABULARY — the `data-part` hook every mark carries, and
  * the only thing that decides a mark's colour (charts.css maps each value to
  * a token; `fill`/`stroke`, never `color`). Plain strings, because `type:ui`
- * cannot import ecs-core: a feature's presenter maps its own tags to these
+ * cannot import domains: a feature's presenter maps its own tags to these
  * (the analytics feature's `BAR_PART_HOOKS` table already prints them).
  *
  * | part         | paints                                              |

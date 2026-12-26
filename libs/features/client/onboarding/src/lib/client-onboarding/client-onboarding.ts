@@ -15,38 +15,42 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import {
   AuthStrategy,
-  type CountryIso2,
-  LocalizedText,
   OnboardingFlowStep,
   type PersonalizeStep,
   Principal,
   RegistrationField,
   type RegistrationFields,
   SettledVerdict,
-} from '@core/components';
-import type { Service } from '@core/entities';
+} from '@creativo/domains/identity/components';
+import type { CountryIso2 } from '@creativo/domains/foundation/components';
+import { LocalizedText } from '@creativo/domains/catalog/components';
+import type { Service } from '@creativo/domains/catalog/entities';
 import {
   IdentifierChannel,
-  Locale,
   RedirectPath,
+} from '@creativo/domains/identity/primitives';
+import {
+  Locale,
   type ServiceId,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import {
   type AccountsError,
   type AvatarUploadError,
   IdentityError,
   type OnboardingFailure,
+} from '@creativo/domains/identity/errors';
+import {
   PhoneError,
   PhoneErrorCode,
   PhoneInvalidReason,
-} from '@core/errors';
+} from '@creativo/domains/foundation/errors';
 import {
   AgeSystem,
   AvatarSystem,
-  CatalogPricingSystem,
   OnboardingFlowSystem,
-  PhoneSystem,
-} from '@core/systems';
+} from '@creativo/domains/identity/systems';
+import { CatalogPricingSystem } from '@creativo/domains/catalog/systems';
+import { PhoneSystem } from '@creativo/domains/foundation/systems';
 import { formatCents } from '@creativo/ui/wall-clock';
 import {
   CatalogContentService,

@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import type { LocalDate } from '@core/primitives';
-import { localDate } from '@core/testing';
+import type { LocalDate } from '@creativo/domains/foundation/primitives';
+import { localDate } from '@creativo/domains/contracts/testing';
 import { UiDateRow } from './date-row';
 
 @Component({

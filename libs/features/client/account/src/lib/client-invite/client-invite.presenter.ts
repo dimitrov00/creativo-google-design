@@ -1,5 +1,6 @@
-import { type InvitationCall, ReferralStep } from '@core/components';
-import { ReferralSystem } from '@core/systems';
+import type { InvitationCall } from '@creativo/domains/team/components';
+import { ReferralStep } from '@creativo/domains/loyalty/components';
+import { ReferralSystem } from '@creativo/domains/loyalty/systems';
 import type { InviteVm } from './client-invite.vm';
 import type { InviteWords } from './client-invite.words';
 

@@ -10,50 +10,53 @@ import { FieldValue, getFirestore } from 'firebase-admin/firestore';
 import { getStorage } from 'firebase-admin/storage';
 import {
   AccountLifecycle,
-  BarberStatus,
-  BirthDate,
-  BookingContact,
+  RegistrationState,
+  Role,
+} from '@creativo/domains/identity/components';
+import { BarberStatus, StaffLink } from '@creativo/domains/team/components';
+import { BirthDate, Email } from '@creativo/domains/foundation/components';
+import { BookingContact } from '@creativo/domains/booking/components';
+import {
   type ClientStats,
+  CustomerOrigin,
+  CustomerPhotoConsent,
+} from '@creativo/domains/customers/components';
+import {
   Combinability,
   CouponExpiryRule,
   CouponOccasion,
   CouponStatus,
   CouponValue,
-  CustomerOrigin,
-  Email,
-  ErasureLifecycle,
   GrantCapacityTerms,
   GrantExpiryTerms,
   GrantLifecycle,
-  NotificationPayload,
-  PhotoOrigin,
+} from '@creativo/domains/loyalty/components';
+import {
+  ErasureLifecycle,
   PolicyPassStamp,
-  RegistrationState,
-  Role,
-  StaffLink,
-  WriteProvenance,
-  CustomerPhotoConsent,
-} from '@core/components';
+} from '@creativo/domains/governance/components';
+import { NotificationPayload } from '@creativo/domains/notifications/components';
+import { PhotoOrigin } from '@creativo/domains/catalog/components';
+import { WriteProvenance } from '@creativo/domains/contracts/components';
 import {
   ANALYTICS_RECOMPUTE_DOC,
-  type AppointmentNote,
-  type AppointmentPhoto,
-  type ClientStatsRecord,
   Collections,
-  type Coupon,
-  type CouponGrant,
-  type Customer,
-  type InboxNotification,
-  Profile,
   Subcollections,
   BARBER_LINK_DOC,
-  type User,
   STAFF_PERMISSIONS_DOC,
-} from '@core/entities';
+} from '@creativo/domains/contracts/entities';
+import type {
+  AppointmentNote,
+  AppointmentPhoto,
+  ClientStatsRecord,
+  Customer,
+} from '@creativo/domains/customers/entities';
+import type { Coupon, CouponGrant } from '@creativo/domains/loyalty/entities';
+import type { InboxNotification } from '@creativo/domains/notifications/entities';
+import { Profile, type User } from '@creativo/domains/identity/entities';
 import {
   AppointmentId,
   BarberId,
-  BusyKey,
   CouponId,
   CustomerId,
   JournalEntryId,
@@ -61,16 +64,17 @@ import {
   MinuteOfDay,
   UserId,
   WaitlistRequestId,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
+import { BusyKey } from '@creativo/domains/scheduling/primitives';
+import { AnalyticsRecomputeJobSystem } from '@creativo/domains/analytics/systems';
 import {
-  AnalyticsRecomputeJobSystem,
   PhoneSystem,
-  SearchFieldsSystem,
   ZonedTimeSystem,
-} from '@core/systems';
+} from '@creativo/domains/foundation/systems';
+import { SearchFieldsSystem } from '@creativo/domains/customers/records';
 // Types only (erased): the testing entry's runtime half — its doubles, its
 // spec contracts — is not Playwright's to load.
-import type { LoyaltyClientJson } from '@core/testing';
+import type { LoyaltyClientJson } from '@creativo/domains/loyalty/testing';
 import {
   type ChairService,
   DEV_CHAIR,
@@ -103,7 +107,7 @@ function adminApp() {
 
 /**
  * Seeds a `users/{uid}` doc directly via the Admin SDK (bypasses Firestore
- * Security Rules): the flat REGISTERED `User` of `@core/entities` minus its
+ * Security Rules): the flat REGISTERED `User` of `@creativo/domains/<owner>/entities` minus its
  * `id`, as `completeRegistration` leaves it — `client`, `ACTIVE`, the phone
  * as E.164, and the search keys `SearchFieldsSystem` derives — so the web's
  * profile reads (`ProfilePorts`) and the staff search see exactly what
@@ -518,8 +522,8 @@ export async function seedBirthdayGift(uid: string): Promise<string> {
  * Seeds a client's loyalty as the engine holds it — the flat
  * `loyaltyAccounts/{customerId}` body with its `badgeProgress` and
  * `seasonProgress`, and the point rows in `clientJournal` — from one of the
- * shared fixtures (`libs/ecs-core/src/testing/fixtures/loyalty/account-*.json`
- * of `@core/testing`, read by the spec as JSON: Playwright cannot load the
+ * shared fixtures (`libs/domains/src/loyalty/testing/fixtures/loyalty/account-*.json`
+ * of `@creativo/domains/<owner>/testing`, read by the spec as JSON: Playwright cannot load the
  * testing entry's runtime half). Keyed by `uid`'s client RECORD
  * (`customerIdFor(uid)`, D29, flip 3), as the client card resolves it: the
  * account's and every row's `customerId`, and every row's id

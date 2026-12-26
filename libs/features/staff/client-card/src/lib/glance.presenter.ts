@@ -1,10 +1,10 @@
+import type { Appointment } from '@creativo/domains/booking/entities';
 import type {
-  Appointment,
   GiftVoucher,
   LoyaltyAccount,
   StreakDefinition,
-  User,
-} from '@core/entities';
+} from '@creativo/domains/loyalty/entities';
+import type { User } from '@creativo/domains/identity/entities';
 import {
   VisitCardSlot,
   visitCardOf,
@@ -22,36 +22,40 @@ import {
   type LocalDate,
   type ServiceId,
   defect,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
+import { BirthdayMoment } from '@creativo/domains/identity/components';
 import {
-  BirthdayMoment,
   CouponOccasion,
-  LocalizedText,
+  PointsReach,
+  TierPlateState,
+} from '@creativo/domains/loyalty/components';
+import { LocalizedText } from '@creativo/domains/catalog/components';
+import {
   type PersonalRecord,
   PersonalRecordKind,
-  PointsReach,
-  TenureState,
-  TierPlateState,
   VisitGrain,
   VisitPerspective,
-} from '@core/components';
+} from '@creativo/domains/customers/components';
+import { TenureState } from '@creativo/domains/team/components';
+import { AgeSystem } from '@creativo/domains/identity/systems';
 import {
-  AgeSystem,
   ClientGlanceSystem,
-  ClientStatsSystem,
-  CouponGrantSystem,
   type GlanceHoldings,
-  LoyaltyCatalogSystem,
   RecordsSystem,
-  RewardSystem,
   StandingSystem,
+} from '@creativo/domains/customers/systems';
+import { ClientStatsSystem } from '@creativo/domains/customers/statistics';
+import { CouponGrantSystem } from '@creativo/domains/loyalty/redemption';
+import {
+  LoyaltyCatalogSystem,
+  RewardSystem,
   StreakRuleSystem,
   TierSystem,
   type ValidLoyaltyCatalog,
-  VisitListSystem,
-  WaitlistSystem,
-  ZonedTimeSystem,
-} from '@core/systems';
+} from '@creativo/domains/loyalty/systems';
+import { VisitListSystem } from '@creativo/domains/customers/records';
+import { WaitlistSystem } from '@creativo/domains/waitlist/systems';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import {
   type AchievementsContext,
   familyOfMedal,

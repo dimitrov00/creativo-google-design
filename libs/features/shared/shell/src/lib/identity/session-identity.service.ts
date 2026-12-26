@@ -17,21 +17,21 @@ import {
   AccountStateService,
   StaffAccessService,
 } from '@creativo/features/session';
+import { E164 } from '@creativo/domains/foundation/components';
 import {
-  E164,
   OnboardingFlowStep,
   Principal,
   Roles,
   RouteCapabilities,
-  StaffLink,
-} from '@core/components';
-import { Profile } from '@core/entities';
+} from '@creativo/domains/identity/components';
+import { StaffLink } from '@creativo/domains/team/components';
+import { Profile } from '@creativo/domains/identity/entities';
+import type { BarberId, UserId } from '@creativo/domains/foundation/primitives';
+import { IdentifierChannel } from '@creativo/domains/identity/primitives';
 import {
-  type BarberId,
-  IdentifierChannel,
-  type UserId,
-} from '@core/primitives';
-import { OnboardingFlowSystem, ProfileCompletionSystem } from '@core/systems';
+  OnboardingFlowSystem,
+  ProfileCompletionSystem,
+} from '@creativo/domains/identity/systems';
 import { OnboardingStepHint } from './onboarding-link';
 
 /**

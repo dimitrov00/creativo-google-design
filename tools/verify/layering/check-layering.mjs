@@ -1,45 +1,15 @@
-#!/usr/bin/env node
-// Guard: Law 8 of CLAUDE.md — layered subpath exports and strict dependency
-// tiering for libs/ecs-core, plus the repo-wide ban on deep relative imports.
-//
-//   pnpm nx run verify-tools:layering
-//   node tools/verify/layering/check-layering.mjs [--root=<workspace>]
-//
-// Six checks, each failure printed as `file:line  (check) message`:
-//
-//   (a) entry points — libs/ecs-core/src has no root barrel (no module sits
-//       directly in src/), the retired root alias appears nowhere in
-//       libs/apps/tools, and tsconfig.base.json maps exactly the eight
-//       `@core/*` aliases to their tier barrels and nothing to the old alias;
-//   (b) hierarchy — every import edge inside libs/ecs-core points to a tier
-//       its folder may import, never to its own barrel, never through a
-//       `..` segment (`../x`, `./../x`, `./a/../b`);
-//       specs and type-specs may import any tier but their own (a spec is a
-//       graph leaf: it is never imported, so it cannot cycle or ship, and
-//       `@core/testing`, which it may import, already reaches every tier) —
-//       and so nothing may import a spec or type-spec;
-//   (c) cycles — no import cycle in the library's runtime file graph,
-//       barrels included (Tarjan's strongly connected components). An
-//       `import type` edge is erased at build and is no edge here: two
-//       sibling types may name each other (`DurationMinutes` and
-//       `MinuteOfDay`), which (b) already confines to one tier;
-//   (d) deep relative — no module specifier climbing three or more levels
-//       (`../../../`) in libs/apps/tools, with no exception: a file Node
-//       loads before any tsconfig alias applies (a nested project's
-//       eslint.config.mjs extending the root config) names its target
-//       through the root package.json `imports` (`#eslint-config`). File
-//       paths handed to `resolve()`/`readFileSync` are not imports, and only
-//       code files are read: a CSS `@import` in an app's global stylesheet
-//       is outside Law 8.3 (its order fixes the cascade layers);
-//   (e) barrels — each tier barrel only re-exports files of its own folder,
-//       and every exported name — value or type — has exactly one home
-//       tier (`export *` across two barrels never collides at compile time
-//       now that no root barrel joins them, so the clash is caught here).
-//
-// Pure functions over a workspace snapshot (`{ files, tsconfigBase }`), so
-// the guard and check-layering.spec.mjs share one reading. Exits 1 on any
-// violation. The tier table is mirrored by the per-tier `no-restricted-imports`
-// blocks of libs/ecs-core/eslint.config.mjs — keep the two in step.
+// Law 8. Verify public entries independently of the compiler configuration.
+// Check imports through re-exports, including type queries and lazy references.
+// The runtime graph omits erased edges. Systems and test support retain their
+// file and tier constraints, and no workspace code climbs three directories.
+// Keep the tier policies in sync with libs/domains/eslint.config.mjs.
+import {
+  DOMAIN_PREFIX,
+  DOMAIN_SRC,
+  domainFile,
+  domainEntries,
+  domainBreach,
+} from './domain-imports.mjs';
 
 import { readFileSync, readdirSync } from 'node:fs';
 import {
@@ -55,11 +25,11 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import ts from 'typescript';
 
 /** The library's source root, repo-relative (posix). */
-export const CORE_SRC = 'libs/ecs-core/src';
+export const CORE_SRC = DOMAIN_SRC;
 
 /**
  * Law 8.2 — what a PRODUCTION file of each tier folder may import. `testing`
- * (`@core/testing`) is the test-support tier above every production tier;
+ * (testing entries) is the test-support tier above every production tier;
  * specs and type-specs sit above it and may import any tier but their own.
  */
 export const TIER_IMPORTS = new Map([
@@ -87,13 +57,13 @@ export const TIER_IMPORTS = new Map([
   ],
 ]);
 
-/** Law 8.1 — each `@core/<tier>` alias and the barrel it must map to. */
-export const TIER_ALIASES = new Map(
-  [...TIER_IMPORTS.keys()].map((tier) => [
-    `@core/${tier}`,
-    `./${CORE_SRC}/${tier}/index.ts`,
-  ]),
-);
+// A snapshot is immutable during a verification pass. Avoid scanning every
+// domain file again for each import resolution in the graph and barrel checks.
+const snapshots = new WeakMap();
+function entriesFor(files) {
+  if (!snapshots.has(files)) snapshots.set(files, domainEntries(files));
+  return snapshots.get(files);
+}
 
 /**
  * The retired single-barrel alias, assembled so that this guard and its
@@ -321,31 +291,19 @@ export function hasParentSegment(specifier) {
 
 /** The tier folder a library file sits in, or null outside one. */
 export function tierOf(path) {
-  if (!path.startsWith(`${CORE_SRC}/`)) return null;
-  const segments = path.slice(CORE_SRC.length + 1).split('/');
-  return segments.length > 1 ? segments[0] : null;
-}
-
-/** The tier an `@core/...` specifier names, and whether it has a subpath. */
-function coreAliasOf(specifier) {
-  if (!specifier.startsWith('@core/')) return null;
-  const [tier, ...rest] = specifier.slice('@core/'.length).split('/');
-  return { tier, subpath: rest.length > 0 };
+  return domainFile(path)?.tier ?? null;
 }
 
 const RESOLVE_SUFFIXES = ['', '.ts', '.tsx', '.mts', '.cts', '/index.ts'];
 
 /**
- * A relative or `@core/<tier>` specifier resolved to a snapshot file
+ * A relative or `@creativo/domains/<owner>/<tier>` specifier resolved to a snapshot file
  * (repo-relative), or null — packages, unknown aliases, missing files.
  */
 export function resolveSpecifier(files, from, specifier) {
-  const alias = coreAliasOf(specifier);
-  if (alias) {
-    const barrel = `${CORE_SRC}/${alias.tier}/index.ts`;
-    return !alias.subpath && TIER_IMPORTS.has(alias.tier) && files.has(barrel)
-      ? barrel
-      : null;
+  if (specifier.startsWith(DOMAIN_PREFIX)) {
+    const entry = entriesFor(files).get(specifier);
+    return entry && files.has(entry.path) ? entry.path : null;
   }
   if (!specifier.startsWith('./') && climbsOf(specifier) === 0) {
     return null;
@@ -387,7 +345,7 @@ export function checkEntryPoints(snapshot) {
   for (const [path, text] of snapshot.files) {
     if (
       path.startsWith(`${CORE_SRC}/`) &&
-      !path.slice(CORE_SRC.length + 1).includes('/') &&
+      !domainFile(path) &&
       isCodeFile(path)
     ) {
       found.push(
@@ -406,18 +364,23 @@ export function checkEntryPoints(snapshot) {
             CHECKS.entryPoints,
             path,
             index + 1,
-            `The single root barrel is retired (Law 8.1) — import the tier alias (@core/primitives … @core/pipelines, @core/testing in specs) instead of ${LEGACY_ALIAS}.`,
+            `The single root barrel is retired (Law 8.1) — import the tier alias of the owning domain instead of ${LEGACY_ALIAS}.`,
           ),
         );
       }
     });
   }
-  found.push(...checkTsconfigPaths(snapshot.tsconfigBase));
+  found.push(
+    ...checkTsconfigPaths(snapshot.tsconfigBase, entriesFor(snapshot.files)),
+  );
   return found;
 }
 
-/** tsconfig.base.json: exactly the eight tier aliases, nothing legacy. */
-export function checkTsconfigPaths(tsconfigBase) {
+/** tsconfig.base.json: exactly the derived domain entries, nothing legacy. */
+export function checkTsconfigPaths(tsconfigBase, entries = new Map()) {
+  const aliases = new Map(
+    [...entries].map(([key, { path }]) => [key, './' + path]),
+  );
   if (!tsconfigBase) return [];
   const { path, text } = tsconfigBase;
   const { config, error } = ts.parseConfigFileTextToJson(path, text);
@@ -441,18 +404,24 @@ export function checkTsconfigPaths(tsconfigBase) {
           CHECKS.entryPoints,
           path,
           line,
-          `"${key}" is the retired root alias (Law 8.1) — delete it; the library exports only through @core/<tier>.`,
+          `"${key}" is the retired root alias (Law 8.1) — delete it; the library exports only through @creativo/domains/<owner>/<tier>.`,
         ),
       );
-    } else if (key.startsWith('@core/')) {
-      const expected = TIER_ALIASES.get(key);
+    } else if (
+      key.startsWith(DOMAIN_PREFIX) ||
+      key === '@creativo/domains' ||
+      key.startsWith('@core/') ||
+      (Array.isArray(targets) &&
+        targets.some((value) => String(value).includes('libs/domains/')))
+    ) {
+      const expected = aliases.get(key);
       if (!expected) {
         found.push(
           violation(
             CHECKS.entryPoints,
             path,
             line,
-            `"${key}" is not one of the eight tier aliases (Law 8.1: ${[...TIER_ALIASES.keys()].join(', ')}).`,
+            `"${key}" is not a declared domain entry (Law 8.1).`,
           ),
         );
       } else if (
@@ -471,7 +440,7 @@ export function checkTsconfigPaths(tsconfigBase) {
       }
     }
   }
-  for (const [alias, expected] of TIER_ALIASES) {
+  for (const [alias, expected] of aliases) {
     if (!Object.hasOwn(paths, alias)) {
       found.push(
         violation(
@@ -489,34 +458,9 @@ export function checkTsconfigPaths(tsconfigBase) {
 // ── (b) hierarchy ────────────────────────────────────────────────────────
 
 /** Why one import edge of one library file breaks Law 8, or null. */
-export function hierarchyBreach(path, specifier) {
-  const tier = tierOf(path);
-  if (tier === null || !TIER_IMPORTS.has(tier)) return null;
-  if (hasParentSegment(specifier)) {
-    return 'No `../` inside libs/ecs-core (Law 8.3): another tier is its `@core/<tier>` alias, a sibling in the same tier is `./x`.';
-  }
-  const alias = coreAliasOf(specifier);
-  if (!alias) return null;
-  if (!TIER_IMPORTS.has(alias.tier)) {
-    return `\`${specifier}\` names no tier (Law 8.1: ${[...TIER_ALIASES.keys()].join(', ')}).`;
-  }
-  if (alias.subpath) {
-    return `Import the tier barrel \`@core/${alias.tier}\` itself, never a path inside it (Law 8.1).`;
-  }
-  if (alias.tier === tier) {
-    return `\`${specifier}\` is this file's own tier barrel — import the sibling with \`./x\` (Law 8.3: a tier importing itself through its barrel cycles).`;
-  }
-  if (isTestFile(path)) return null;
-  if (alias.tier === 'testing') {
-    return '`@core/testing` is test support — import it from specs, type-specs and src/testing only (Law 8.1).';
-  }
-  const allowed = TIER_IMPORTS.get(tier);
-  if (!allowed.includes(alias.tier)) {
-    return allowed.length === 0
-      ? `src/${tier} imports nothing from the library (Law 8.2) — it is the bottom of the hierarchy.`
-      : `src/${tier} may import only ${allowed.map((name) => `@core/${name}`).join(', ')} (Law 8.2) — \`${specifier}\` is not below it in primitives → errors → components → entities → systems → pipelines (ports beside).`;
-  }
-  return null;
+export function hierarchyBreach(path, specifier, entries) {
+  if (!domainFile(path)) return null;
+  return domainBreach(path, specifier, entries, TIER_IMPORTS, isTestFile(path));
 }
 
 export function checkHierarchy(snapshot, modules = coreModules(snapshot)) {
@@ -536,7 +480,7 @@ export function checkHierarchy(snapshot, modules = coreModules(snapshot)) {
     }
     for (const { specifier, line } of imports) {
       const breach =
-        hierarchyBreach(path, specifier) ??
+        hierarchyBreach(path, specifier, entriesFor(snapshot.files)) ??
         leafBreach(snapshot.files, path, specifier);
       if (breach) found.push(violation(CHECKS.hierarchy, path, line, breach));
     }
@@ -547,12 +491,12 @@ export function checkHierarchy(snapshot, modules = coreModules(snapshot)) {
 /**
  * Specs and type-specs are graph leaves — the premise of their licence to
  * import any tier. An edge INTO one breaks it: shared test code belongs in
- * src/testing (`@core/testing`).
+ * the owning domain’s testing entry.
  */
 export function leafBreach(files, path, specifier) {
   const target = resolveSpecifier(files, path, specifier);
   return target !== null && isTestFile(target)
-    ? `\`${specifier}\` is a spec or type-spec — a test file is a leaf of the graph and nothing imports it (Law 8): move what it shares into src/testing (\`@core/testing\`).`
+    ? `\`${specifier}\` is a spec or type-spec — a test file is a leaf of the graph and nothing imports it (Law 8): move what it shares into src/testing (\`@creativo/domains/<owner>/testing\`).`
     : null;
 }
 
@@ -560,7 +504,7 @@ export function leafBreach(files, path, specifier) {
 
 /**
  * The library's runtime file graph: path → [{ to, line }], barrels resolved
- * (`@core/<tier>` is an edge to `src/<tier>/index.ts`, whose re-exports are
+ * (`@creativo/domains/<owner>/<tier>` is an edge to `src/<owner>/<tier>/index.ts`, whose re-exports are
  * edges on). Type-only imports and re-exports are left out — erased at
  * build, they cannot order module evaluation.
  */
@@ -717,13 +661,13 @@ export function checkDeepRelative(snapshot) {
  */
 export function checkSystemFiles(snapshot) {
   const found = [];
-  const folder = `${CORE_SRC}/systems/`;
+
   for (const path of snapshot.files.keys()) {
     if (
-      path.startsWith(folder) &&
+      tierOf(path) === 'systems' &&
       isCodeFile(path) &&
       !isTestFile(path) &&
-      path !== `${folder}index.ts` &&
+      !domainFile(path).barrel &&
       !path.endsWith('.system.ts')
     ) {
       found.push(
@@ -731,7 +675,7 @@ export function checkSystemFiles(snapshot) {
           CHECKS.systemFiles,
           path,
           1,
-          'A file in src/systems must be a `*.system.ts`, or the purity guards never see it (Law 3).',
+          'A file in a systems tier must be a `*.system.ts`, or the purity guards never see it (Law 3).',
         ),
       );
     }
@@ -741,9 +685,22 @@ export function checkSystemFiles(snapshot) {
 
 export function checkBarrels(snapshot) {
   const found = [];
-  for (const tier of TIER_IMPORTS.keys()) {
-    const folder = `${CORE_SRC}/${tier}`;
-    const path = `${folder}/index.ts`;
+  const entries = entriesFor(snapshot.files);
+  for (const path of snapshot.files.keys()) {
+    const item = domainFile(path);
+    if (item?.barrel && entries.get(item.alias)?.path !== path)
+      found.push(
+        violation(
+          CHECKS.barrels,
+          path,
+          1,
+          'Unused or misplaced domain barrel.',
+        ),
+      );
+  }
+  for (const [alias, { path, tier, members }] of entries) {
+    if (members.length === 1) continue;
+    const folder = posix.dirname(path);
     const text = snapshot.files.get(path);
     if (text === undefined) {
       found.push(
@@ -751,7 +708,7 @@ export function checkBarrels(snapshot) {
           CHECKS.barrels,
           path,
           1,
-          `The @core/${tier} barrel is missing (Law 8.1) — an empty tier still holds \`export {};\`.`,
+          `The ${alias} barrel is missing (Law 8.1).`,
         ),
       );
       continue;
@@ -793,9 +750,13 @@ export function checkBarrels(snapshot) {
       const target = resolveSpecifier(snapshot.files, path, specifier);
       if (!specifier.startsWith('./') || climbsOf(specifier) > 0) {
         reject(
-          `The @core/${tier} barrel re-exports only its own folder (Law 8) — \`${specifier}\` is outside src/${tier}.`,
+          `The ${alias} barrel re-exports only its own folder (Law 8) — \`${specifier}\` is outside src/${tier}.`,
         );
-      } else if (!target || !target.startsWith(`${folder}/`)) {
+      } else if (
+        !target ||
+        !target.startsWith(`${folder}/`) ||
+        !members.includes(target)
+      ) {
         reject(`\`${specifier}\` resolves to no file in src/${tier}.`);
       }
     }
@@ -814,7 +775,7 @@ function bindingNames(name) {
 /**
  * The names one module exports — declarations, named and namespace
  * re-exports, and `export *` / `export type *` followed through relative
- * files and `@core/<tier>` barrels — each with the file that declares or
+ * files and `@creativo/domains/<owner>/<tier>` barrels — each with the file that declares or
  * re-exports it. A default export is left out: `export *` never carries it.
  */
 export function exportedNames(files, path, seen = new Set()) {
@@ -894,8 +855,7 @@ function exportLineOf(text, name) {
 /** (e), second half: a name exported by two tier barrels. */
 export function checkNameHomes(snapshot) {
   const homes = new Map();
-  for (const tier of TIER_IMPORTS.keys()) {
-    const barrel = `${CORE_SRC}/${tier}/index.ts`;
+  for (const [tier, { path: barrel }] of entriesFor(snapshot.files)) {
     if (!snapshot.files.has(barrel)) continue;
     for (const [name, file] of exportedNames(snapshot.files, barrel)) {
       homes.set(name, [...(homes.get(name) ?? []), { tier, file }]);
@@ -911,7 +871,7 @@ export function checkNameHomes(snapshot) {
           CHECKS.barrels,
           file,
           exportLineOf(snapshot.files.get(file) ?? '', name),
-          `\`${name}\` is exported by both @core/${first.tier} (${first.file}) and @core/${tier} — every name has ONE home tier (Law 8): rename one, or import the other tier's instead of re-exporting it.`,
+          `\`${name}\` is exported by both ${first.tier} (${first.file}) and ${tier} — every name has ONE home entry (Law 8): rename one, or import the other tier's instead of re-exporting it.`,
         ),
       );
     }

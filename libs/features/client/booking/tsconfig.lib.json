@@ -66,7 +66,7 @@
       "path": "../../shared/catalog/tsconfig.lib.json"
     },
     {
-      "path": "../../../ecs-core/tsconfig.lib.json"
+      "path": "../../../domains/tsconfig.lib.json"
     },
     {
       "path": "../../../ui/button/tsconfig.lib.json"

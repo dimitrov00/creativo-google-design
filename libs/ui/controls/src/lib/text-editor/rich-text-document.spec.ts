@@ -1,6 +1,9 @@
-import { RichSpanStyle, RichText } from '@core/components';
-import { ProgramImageId } from '@core/primitives';
-import { RichTextSystem } from '@core/systems';
+import {
+  RichSpanStyle,
+  RichText,
+} from '@creativo/domains/foundation/components';
+import { ProgramImageId } from '@creativo/domains/foundation/primitives';
+import { RichTextSystem } from '@creativo/domains/foundation/systems';
 import { blocksOf, documentOf, type UiRichNode } from './rich-text-document';
 
 const plain = (text: string) => RichText.span(text);

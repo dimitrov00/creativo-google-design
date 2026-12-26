@@ -1,47 +1,47 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { FirebaseError } from 'firebase/app';
 import { type Functions, FunctionsError } from 'firebase/functions';
+import { BookingCall, Placement } from '@creativo/domains/booking/components';
+import type { ClientIssue } from '@creativo/domains/customers/components';
+import { Identifier, OtpCode } from '@creativo/domains/identity/components';
 import {
-  BookingCall,
-  type ClientIssue,
-  Identifier,
-  OtpCode,
-  Placement,
   StreakPublishCall,
   StreakRule,
-} from '@core/components';
+} from '@creativo/domains/loyalty/components';
 import {
   AppCheckTokenUse,
+  IdentifierChannel,
+} from '@creativo/domains/identity/primitives';
+import {
   AppointmentId,
   BarberId,
   CartLineId,
   ClientOperationId,
-  IdentifierChannel,
   LocationId,
   MinuteOfDay,
   OtpId,
   PublishRequestId,
   Result,
   ServiceId,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
+import { BookingErrorCode } from '@creativo/domains/booking/errors';
 import {
-  BookingErrorCode,
   PipelineError,
   PipelineErrorCode,
-} from '@core/errors';
+} from '@creativo/domains/contracts/errors';
 import {
   CALLABLE_APP_CHECK_TOKEN,
   type CallableName,
   Callables,
   type ClientIssuePorts,
-} from '@core/ports';
-import { ClientIssueSystem } from '@core/systems';
+} from '@creativo/domains/contracts/ports';
+import { ClientIssueSystem } from '@creativo/domains/customers/systems';
 import {
   localDate,
   recordingClientIssuePorts,
   unwrapErr,
   unwrapOk,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
 
 const { callableMock, httpsCallableMock } = vi.hoisted(() => {
   const callable = vi.fn();

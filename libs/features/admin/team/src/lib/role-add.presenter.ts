@@ -1,5 +1,6 @@
-import type { Role, TeamMember } from '@core/components';
-import type { User } from '@core/entities';
+import type { Role } from '@creativo/domains/identity/components';
+import type { TeamMember } from '@creativo/domains/team/components';
+import type { User } from '@creativo/domains/identity/entities';
 import { foundAccountRow, teamAccountRow } from './account-row.presenter';
 import { LinkAnswer, type LinkQuestionVm, type LinkVm } from './link.vm';
 import type { RoleAddWords } from './role-add.words';

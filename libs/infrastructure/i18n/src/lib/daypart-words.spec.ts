@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Daypart } from '@core/components';
+import { Daypart } from '@creativo/domains/foundation/components';
 import bg from '../assets/i18n/bg.json';
 import en from '../assets/i18n/en.json';
 import { daypartWords } from './daypart-words';

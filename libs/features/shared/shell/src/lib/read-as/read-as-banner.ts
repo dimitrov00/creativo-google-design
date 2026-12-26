@@ -10,7 +10,7 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
-import { UtcEpochMs } from '@core/primitives';
+import { UtcEpochMs } from '@creativo/domains/foundation/primitives';
 import {
   AUTH_SESSION_PORTS,
   CLOCK_PORTS,

@@ -2,48 +2,63 @@ import {
   type FunctionsErrorCode,
   HttpsError,
 } from 'firebase-functions/v2/https';
-import { PrimitiveErrorCode, StoredFields } from '@core/primitives';
+import {
+  PrimitiveErrorCode,
+  StoredFields,
+} from '@creativo/domains/foundation/primitives';
 import {
   AccessErrorCode,
   AccountsErrorCode,
-  AnalyticsErrorCode,
   AppCheckErrorCode,
+  CompleteRegistrationRefusalCode,
+  IdentityErrorCode,
+} from '@creativo/domains/identity/errors';
+import { AnalyticsErrorCode } from '@creativo/domains/analytics/errors';
+import {
   BookingErrorCode,
   BookingFlowErrorCode,
   CancellationRefusalCode,
-  CancelWaitlistRefusalCode,
-  CatalogErrorCode,
-  ClientIssueErrorCode,
-  CompleteRegistrationRefusalCode,
-  EngagementErrorCode,
-  GovernanceErrorCode,
-  HttpsStatus,
-  IdentityErrorCode,
-  MediaErrorCode,
-  MoneyErrorCode,
   MoveErrorCode,
-  NoticeErrorCode,
-  PhoneErrorCode,
-  PipelineErrorCode,
-  PointsErrorCode,
-  PrivacyErrorCode,
-  RepositoryErrorCode,
-  RunBackfillRefusalCode,
-  SchedulingErrorCode,
   SearchQueryErrorCode,
   StaffEditErrorCode,
-  StreakPublishErrorCode,
-  TeamErrorCode,
-  TimeErrorCode,
+} from '@creativo/domains/booking/errors';
+import {
+  CancelWaitlistRefusalCode,
   WaitlistErrorCode,
+} from '@creativo/domains/waitlist/errors';
+import { CatalogErrorCode } from '@creativo/domains/catalog/errors';
+import { ClientIssueErrorCode } from '@creativo/domains/customers/errors';
+import {
+  EngagementErrorCode,
+  PointsErrorCode,
+  StreakPublishErrorCode,
+} from '@creativo/domains/loyalty/errors';
+import {
+  GovernanceErrorCode,
+  PrivacyErrorCode,
+  RunBackfillRefusalCode,
+} from '@creativo/domains/governance/errors';
+import {
+  HttpsStatus,
+  MediaErrorCode,
+  PipelineErrorCode,
+  RepositoryErrorCode,
   WIRE_PARAM_ALLOWLIST,
-} from '@core/errors';
+} from '@creativo/domains/contracts/errors';
+import {
+  MoneyErrorCode,
+  PhoneErrorCode,
+  TimeErrorCode,
+} from '@creativo/domains/foundation/errors';
+import { NoticeErrorCode } from '@creativo/domains/notifications/errors';
+import { SchedulingErrorCode } from '@creativo/domains/scheduling/errors';
+import { TeamErrorCode } from '@creativo/domains/team/errors';
 
 // ── The vocabulary ─────────────────────────────────────────────────────────
 
 /**
  * Every dictionary the table covers, by name — the spec proves each of
- * their codes maps, and that no ecs-core error dictionary is missing here.
+ * their codes maps, and that no domains error dictionary is missing here.
  */
 export const EDGE_DICTIONARIES = {
   AccessErrorCode,
@@ -116,7 +131,7 @@ export type EdgeCode =
   | WaitlistErrorCode;
 
 /**
- * A refusal as a pipeline returns it: an ecs-core error struct — its code
+ * A refusal as a pipeline returns it: an domains error struct — its code
  * named `errorCode` (Law 7.5) and its own flat fields; an aggregate carries
  * its nested refusals as `errors`.
  */
@@ -177,7 +192,7 @@ type RuleBody =
 type WireTable<C extends string> = { readonly [K in C]: RuleBody };
 
 /**
- * The statuses the edge answers with — `@core/errors`' {@link HttpsStatus},
+ * The statuses the edge answers with — `@creativo/domains/<owner>/errors`' {@link HttpsStatus},
  * the one dictionary of the callable protocol's status strings; the
  * `satisfies` keeps the compile-time link to the server SDK's own
  * `FunctionsErrorCode` (every status is one `HttpsError` takes).

@@ -144,7 +144,7 @@ jobs:
   typecheck:
     runs-on: ubuntu-24.04
     # With no store to restore — the first run, or a week without one — and
-    # after a change under libs/ecs-core, every project is typechecked cold.
+    # after a change under libs/domains, every project is typechecked cold.
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
@@ -213,7 +213,7 @@ jobs:
       - run: pnpm exec nx sync:check
       # Every project, not the affected ones: the graph has no edge from a lint
       # rule or an ESLint config to the code it judges, so a tightened rule
-      # would merge green without ever running on libs/ecs-core.
+      # would merge green without ever running on libs/domains.
       - run: pnpm exec nx run-many -t lint
       - run: pnpm exec nx run verify-tools:layering --skip-nx-cache
       # Every config owns its typecheck output folder: a shared one let
@@ -239,7 +239,7 @@ jobs:
       - uses: ./.github/actions/setup-workspace
       - run: pnpm exec nx run verify-tools:runbook-gates
 
-  # ecs-core's coverage thresholds fail the job. The timeout flag is the
+  # domains's coverage thresholds fail the job. The timeout flag is the
   # baseline's: a property case runs ~5 s under v8 coverage.
   coverage:
     runs-on: ubuntu-24.04
@@ -247,7 +247,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: ./.github/actions/setup-workspace
-      - run: pnpm exec nx test ecs-core --coverage --skip-nx-cache --testTimeout=30000
+      - run: pnpm exec nx test domains --coverage --skip-nx-cache --testTimeout=30000
 
   # The emulator journeys, one after the other: they share the emulator ports.
   emulators:

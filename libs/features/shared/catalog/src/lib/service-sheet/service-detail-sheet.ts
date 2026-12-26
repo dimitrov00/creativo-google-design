@@ -13,10 +13,14 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { CompositionKind, Money } from '@core/components';
-import type { Service } from '@core/entities';
-import type { DurationMinutes, MinuteCount } from '@core/primitives';
-import { CatalogPricingSystem } from '@core/systems';
+import { CompositionKind } from '@creativo/domains/catalog/components';
+import { Money } from '@creativo/domains/foundation/components';
+import type { Service } from '@creativo/domains/catalog/entities';
+import type {
+  DurationMinutes,
+  MinuteCount,
+} from '@creativo/domains/foundation/primitives';
+import { CatalogPricingSystem } from '@creativo/domains/catalog/systems';
 import { UiBadge, UiButton } from '@creativo/ui/button';
 import {
   UiAvatar,

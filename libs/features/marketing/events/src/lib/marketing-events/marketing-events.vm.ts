@@ -1,4 +1,4 @@
-import type { EventId } from '@core/primitives';
+import type { EventId } from '@creativo/domains/foundation/primitives';
 import type { ContactRowVm } from '@creativo/features/shared/catalog';
 
 /*

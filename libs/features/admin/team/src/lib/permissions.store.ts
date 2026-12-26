@@ -3,10 +3,13 @@ import {
   type PermissionChange,
   type StaffLevel,
   StaffPermissions,
-} from '@core/components';
-import type { PipelineError } from '@core/errors';
-import type { AccessScope, StaffCapability } from '@core/primitives';
-import { StaffPermissionsEditSystem } from '@core/systems';
+} from '@creativo/domains/team/components';
+import type { PipelineError } from '@creativo/domains/contracts/errors';
+import type {
+  AccessScope,
+  StaffCapability,
+} from '@creativo/domains/team/primitives';
+import { StaffPermissionsEditSystem } from '@creativo/domains/team/systems';
 import { StaffAccessService } from '@creativo/features/session';
 import { TEAM_ADMIN_PORTS } from '@creativo/infrastructure/port-tokens';
 

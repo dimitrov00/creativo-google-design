@@ -6,15 +6,22 @@ import {
   type Signal,
   type WritableSignal,
 } from '@angular/core';
-import { type BarberId, DraftPersonKey, SeatId } from '@core/primitives';
-import { ClientQueryShape, CountryIso2, Email } from '@core/components';
+import {
+  type BarberId,
+  DraftPersonKey,
+  SeatId,
+} from '@creativo/domains/foundation/primitives';
+import { ClientQueryShape } from '@creativo/domains/customers/components';
+import { CountryIso2, Email } from '@creativo/domains/foundation/components';
 import {
   ClientQuerySystem,
   type ParsedClientQuery,
+} from '@creativo/domains/customers/records';
+import {
   PhoneSystem,
   TextMatchSystem,
-  VisitDraftSystem,
-} from '@core/systems';
+} from '@creativo/domains/foundation/systems';
+import { VisitDraftSystem } from '@creativo/domains/scheduling/systems';
 import type {
   AUTH_DEPLOYMENT_PORTS,
   CLOCK_PORTS,

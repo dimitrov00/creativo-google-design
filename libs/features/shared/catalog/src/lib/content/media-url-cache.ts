@@ -1,11 +1,11 @@
 import { signal } from '@angular/core';
-import type { MediaRef } from '@core/components';
+import type { MediaRef } from '@creativo/domains/contracts/components';
 import type {
   MediaResolvePorts,
   MediaVariant,
   ResolveMedia,
-} from '@core/ports';
-import { MediaError, MediaErrorCode } from '@core/errors';
+} from '@creativo/domains/contracts/ports';
+import { MediaError, MediaErrorCode } from '@creativo/domains/contracts/errors';
 
 /**
  * How a TRANSIENT failed resolve is tried again: a bounded number of

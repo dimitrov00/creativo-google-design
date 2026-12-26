@@ -1,6 +1,9 @@
 import { CanDeactivateFn, Route } from '@angular/router';
 import { firstValueFrom, isObservable } from 'rxjs';
-import { RouteCapabilities, Roles } from '@core/components';
+import {
+  RouteCapabilities,
+  Roles,
+} from '@creativo/domains/identity/components';
 import type { AdminRhythmLeaving } from '@creativo/features/admin/loyalty';
 import { AppTab } from '@creativo/features/shared/shell/tabs';
 import { activeGuard } from './guards/active.guard';
@@ -194,7 +197,7 @@ export const appRoutes: Route[] = [
     // role named 'staff' exists and nothing ever minted one, so this guard
     // used to bounce every principal to /forbidden; the identity brand's
     // unvalidated Role string is what let it compile. The list is
-    // `Roles.BOOK` from `@core/components`, the same grouping
+    // `Roles.BOOK` from `@creativo/domains/<owner>/components`, the same grouping
     // firestore.rules' `worksTheBook()` enforces — the guard and the rules
     // must never disagree about who counts. Not `Roles.STAFF`: the rules
     // refuse `content_manager` every appointment read, so the wider group

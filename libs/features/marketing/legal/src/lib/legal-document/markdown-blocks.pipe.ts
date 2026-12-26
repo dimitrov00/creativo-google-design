@@ -1,6 +1,6 @@
 import { Pipe, type PipeTransform } from '@angular/core';
-import type { RichText } from '@core/components';
-import { RichTextSystem } from '@core/systems';
+import type { RichText } from '@creativo/domains/foundation/components';
+import { RichTextSystem } from '@creativo/domains/foundation/systems';
 
 /**
  * A section's Markdown, parsed into the blocks `ui-rich-text` draws

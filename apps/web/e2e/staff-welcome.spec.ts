@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { Role } from '@core/components';
-import { LocalDate } from '@core/primitives';
+import { Role } from '@creativo/domains/identity/components';
+import { LocalDate } from '@creativo/domains/foundation/primitives';
 import { attemptKey } from './support/attempt-key';
 import {
   lockBarberLink,

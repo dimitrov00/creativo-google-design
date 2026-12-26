@@ -1,6 +1,6 @@
 ---
 paths:
-  - 'libs/ecs-core/src/pipelines/**'
+  - 'libs/domains/src/*/pipelines/**'
   - '**/*.pipeline.ts'
   - '**/*.pipeline.spec.ts'
   - '**/*.port.ts'
@@ -17,10 +17,13 @@ impure write. Nothing else lives in it.
 ## Ports are function types (`scheduling.port.ts`, `tx.port.ts`, `telemetry.port.ts`)
 
 ```ts
-import type { BarberBusyDay } from '@core/entities';
-import type { BookingPolicy, WriteOp } from '@core/components';
-import type { RepositoryError } from '@core/errors';
-import type { BusyKey, Result } from '@core/primitives';
+import type { BarberBusyDay } from '@creativo/domains/<owner>/entities';
+import type {
+  BookingPolicy,
+  WriteOp,
+} from '@creativo/domains/<owner>/components';
+import type { RepositoryError } from '@creativo/domains/<owner>/errors';
+import type { BusyKey, Result } from '@creativo/domains/foundation/primitives';
 
 export type LoadPolicy = () => Promise<Result<BookingPolicy, RepositoryError>>;
 export type LoadBusyDay = (
@@ -174,6 +177,6 @@ change.
 
 Pipelines are tested with in-memory port implementations (plain functions
 over arrays/maps) and a pinned `nowUtcMs`/`nextId` (`pinnedNowUtcMs`,
-`FIXTURE_NOW` from `@core/testing`). Assert the write plan that
+`FIXTURE_NOW` from `@creativo/domains/<owner>/testing`). Assert the write plan that
 reached `commit` (and, once a task port exists, the tasks that reached it);
 never assert on Firestore mocks' internals.

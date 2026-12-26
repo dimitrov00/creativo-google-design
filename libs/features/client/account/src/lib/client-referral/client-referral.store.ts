@@ -2,12 +2,13 @@ import { DOCUMENT } from '@angular/common';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { of, startWith, switchMap } from 'rxjs';
-import { type InvitationCall, ReferralReward } from '@core/components';
-import type { InvitedFriend } from '@core/entities';
-import type { PipelineError } from '@core/errors';
-import { Callables } from '@core/ports';
-import type { InvitedFriendId } from '@core/primitives';
-import { ReferralSystem } from '@core/systems';
+import type { InvitationCall } from '@creativo/domains/team/components';
+import { ReferralReward } from '@creativo/domains/loyalty/components';
+import type { InvitedFriend } from '@creativo/domains/loyalty/entities';
+import type { PipelineError } from '@creativo/domains/contracts/errors';
+import { Callables } from '@creativo/domains/contracts/ports';
+import type { InvitedFriendId } from '@creativo/domains/foundation/primitives';
+import { ReferralSystem } from '@creativo/domains/loyalty/systems';
 import { AccountStateService } from '@creativo/features/session';
 import {
   GATEWAY_PORTS,

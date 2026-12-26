@@ -2,10 +2,10 @@ import {
   ReferralProgress,
   ReferralReward,
   ReferralStep,
-} from '@core/components';
-import type { InvitedFriend } from '@core/entities';
-import { InvitedFriendId } from '@core/primitives';
-import { FIXTURE_NOW_UTC_MS } from '@core/testing';
+} from '@creativo/domains/loyalty/components';
+import type { InvitedFriend } from '@creativo/domains/loyalty/entities';
+import { InvitedFriendId } from '@creativo/domains/foundation/primitives';
+import { FIXTURE_NOW_UTC_MS } from '@creativo/domains/contracts/testing';
 import { bgWords } from '../bg-catalogue.spec-support';
 import {
   howItWorksVm,

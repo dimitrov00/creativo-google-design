@@ -2,9 +2,12 @@ import type {
   SearchFilter,
   SearchFilterField,
   SearchQuery,
-  TextSegment,
-} from '@core/components';
-import type { LocalDate, ServiceId } from '@core/primitives';
+} from '@creativo/domains/booking/components';
+import type { TextSegment } from '@creativo/domains/foundation/components';
+import type {
+  LocalDate,
+  ServiceId,
+} from '@creativo/domains/foundation/primitives';
 import type { UiIconName } from '@creativo/ui/icons';
 import type { VisitSectionVm } from '@creativo/features/shared/visits';
 

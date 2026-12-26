@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   AppointmentId,
-  AwardKind,
   BadgeSeriesId,
   BarberId,
   CustomerId,
@@ -9,24 +8,34 @@ import {
   ServiceId,
   UserId,
   UtcEpochMs,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
+import { AwardKind } from '@creativo/domains/loyalty/primitives';
 import {
   BookingLifecycle,
+  SeatOutcome,
+} from '@creativo/domains/booking/components';
+import {
   type EarnedLevel,
   EarnedVia,
-  type MetricRef,
   PerkId,
-  SeatOutcome,
-  VisitRowOutcome,
-} from '@core/components';
+} from '@creativo/domains/loyalty/components';
+import type { MetricRef } from '@creativo/domains/analytics/components';
+import { VisitRowOutcome } from '@creativo/domains/customers/components';
+import type { Appointment } from '@creativo/domains/booking/entities';
 import type {
-  Appointment,
   BadgeProgress,
   BadgeSeries,
   BadgeSeriesMeta,
-} from '@core/entities';
-import { LoyaltyCatalogSystem, ZonedTimeSystem } from '@core/systems';
-import { customerOf, duration, localDate, minute, utcMs } from '@core/testing';
+} from '@creativo/domains/loyalty/entities';
+import { LoyaltyCatalogSystem } from '@creativo/domains/loyalty/systems';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
+import {
+  customerOf,
+  localDate,
+  minute,
+  utcMs,
+} from '@creativo/domains/contracts/testing';
+import { duration } from '@creativo/domains/booking/testing';
 import {
   type RhythmRuleWords,
   TrailingFactFace,

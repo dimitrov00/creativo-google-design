@@ -6,12 +6,10 @@ import {
   query,
   where,
 } from 'firebase/firestore';
-import {
-  type Appointment,
-  type BarberBusyDay,
-  Collections,
-} from '@core/entities';
-import type { BarberAheadPorts } from '@core/ports';
+import type { Appointment } from '@creativo/domains/booking/entities';
+import type { BarberBusyDay } from '@creativo/domains/scheduling/entities';
+import { Collections } from '@creativo/domains/contracts/entities';
+import type { BarberAheadPorts } from '@creativo/domains/scheduling/ports';
 import { type ReadGuard, readQuery } from './observe';
 
 /**

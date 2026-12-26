@@ -1,9 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Firestore } from 'firebase/firestore';
-import { AppointmentId, Result, UserId } from '@core/primitives';
-import { RepositoryError } from '@core/errors';
-import type { AppointmentNote } from '@core/entities';
-import { recordingTelemetry, utcMs } from '@core/testing';
+import {
+  AppointmentId,
+  Result,
+  UserId,
+} from '@creativo/domains/foundation/primitives';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
+import type { AppointmentNote } from '@creativo/domains/customers/entities';
+import { recordingTelemetry, utcMs } from '@creativo/domains/contracts/testing';
 import { FakeFirestore } from '../testing/fake-firestore';
 import { UNGUARDED } from '../testing/unguarded';
 

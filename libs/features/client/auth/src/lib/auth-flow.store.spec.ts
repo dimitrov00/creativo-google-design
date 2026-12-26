@@ -2,19 +2,21 @@ import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   AuthFlowStep,
-  Email,
   ParsedIdentifier,
   SessionKind,
-} from '@core/components';
-import { OtpId, Result } from '@core/primitives';
+} from '@creativo/domains/identity/components';
+import { Email } from '@creativo/domains/foundation/components';
+import { OtpId, Result } from '@creativo/domains/foundation/primitives';
 import {
   IdentityError,
   IdentityErrorCode,
+} from '@creativo/domains/identity/errors';
+import {
   PipelineError,
   PipelineErrorCode,
-} from '@core/errors';
-import { OtpLimits } from '@core/systems';
-import { memoryOtpChallengePorts } from '@core/testing';
+} from '@creativo/domains/contracts/errors';
+import { OtpLimits } from '@creativo/domains/identity/systems';
+import { memoryOtpChallengePorts } from '@creativo/domains/identity/testing';
 import { OTP_CHALLENGE_PORTS } from '@creativo/infrastructure/port-tokens';
 import { AuthFlowStore } from './auth-flow.store';
 

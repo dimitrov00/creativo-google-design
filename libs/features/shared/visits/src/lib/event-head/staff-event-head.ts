@@ -5,8 +5,8 @@ import {
   computed,
   input,
 } from '@angular/core';
-import { BookingLifecycle } from '@core/components';
-import type { BookingStatus } from '@core/primitives';
+import { BookingLifecycle } from '@creativo/domains/booking/components';
+import type { BookingStatus } from '@creativo/domains/booking/primitives';
 import { UiIcon } from '@creativo/ui/icons';
 import { UiForegroundStyleDirective } from '@creativo/ui/modifiers';
 import { UiMarkedText } from '@creativo/ui/patterns';

@@ -6,9 +6,13 @@ import {
   provideTransloco,
 } from '@jsverse/transloco';
 import { Observable, of } from 'rxjs';
-import { CompositionKind } from '@core/components';
-import { BarberId, Currency, ServiceId } from '@core/primitives';
-import { cents, duration } from '@core/testing';
+import { CompositionKind } from '@creativo/domains/catalog/components';
+import {
+  BarberId,
+  Currency,
+  ServiceId,
+} from '@creativo/domains/foundation/primitives';
+import { cents, duration } from '@creativo/domains/booking/testing';
 import type { ServiceVm } from '../content/catalog.vm';
 import { ServiceRowComponent } from './service-row';
 

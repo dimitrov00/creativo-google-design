@@ -1,10 +1,11 @@
-import { BarberStatus, Role } from '@core/components';
+import { BarberStatus } from '@creativo/domains/team/components';
+import { Role } from '@creativo/domains/identity/components';
 import {
   AccessScope,
   CapabilityGroup,
   StaffCapability,
-  Tag,
-} from '@core/primitives';
+} from '@creativo/domains/team/primitives';
+import { Tag } from '@creativo/domains/foundation/primitives';
 
 /** `translate(key, params)` in the language the catalogue has loaded. */
 export type Translate = (

@@ -1,34 +1,41 @@
 import { TestBed } from '@angular/core/testing';
 import { BehaviorSubject } from 'rxjs';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { Email } from '@creativo/domains/foundation/components';
 import {
-  Email,
   OnboardingFlowStep,
   ParsedIdentifier,
   type Principal,
   RegistrationField,
   type RegistrationFields,
-} from '@core/components';
-import { Callables, type OtpChallengePorts } from '@core/ports';
-import { Result, UserId } from '@core/primitives';
+} from '@creativo/domains/identity/components';
+import { Callables } from '@creativo/domains/contracts/ports';
+import type { OtpChallengePorts } from '@creativo/domains/identity/ports';
+import { Result, UserId } from '@creativo/domains/foundation/primitives';
 import {
   AccountsError,
   IdentityError,
+} from '@creativo/domains/identity/errors';
+import {
   PipelineError,
   PipelineErrorCode,
-} from '@core/errors';
+} from '@creativo/domains/contracts/errors';
 import {
   type GatewayCall,
+  scriptedGatewayPorts,
+} from '@creativo/domains/scheduling/testing';
+import {
   type OtpChallengeCall,
-  immediateTimerPorts,
   memoryAuthSessionPorts,
-  memoryAvatarPorts,
-  memoryClockPorts,
   memoryOtpChallengePorts,
   principalFixture,
-  scriptedGatewayPorts,
+} from '@creativo/domains/identity/testing';
+import {
+  immediateTimerPorts,
+  memoryAvatarPorts,
+  memoryClockPorts,
   utcMs,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
 import {
   AUTH_SESSION_PORTS,
   AVATAR_PORTS,

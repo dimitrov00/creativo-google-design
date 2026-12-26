@@ -16,8 +16,8 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoService } from '@jsverse/transloco';
-import { LocalizedText } from '@core/components';
-import { Locale, Tag } from '@core/primitives';
+import { LocalizedText } from '@creativo/domains/catalog/components';
+import { Locale, Tag } from '@creativo/domains/foundation/primitives';
 import { loadedLanguage, localeFor } from '@creativo/infrastructure/i18n';
 import { UiTextField } from '@creativo/ui/controls';
 import { UiIcon } from '@creativo/ui/icons';

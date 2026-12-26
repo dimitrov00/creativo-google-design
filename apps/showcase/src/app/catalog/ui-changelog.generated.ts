@@ -3754,7 +3754,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-10-22',
       subject:
-        'feat(phase-4a): every consumer on ecs-core, the wire flipped, the rules tightened',
+        'feat(phase-4a): every consumer on domains, the wire flipped, the rules tightened',
     },
     {
       date: '2026-09-24',

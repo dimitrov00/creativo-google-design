@@ -1,5 +1,8 @@
-import type { Role } from '@core/components';
-import type { LocalDate, Locale } from '@core/primitives';
+import type { Role } from '@creativo/domains/identity/components';
+import type {
+  LocalDate,
+  Locale,
+} from '@creativo/domains/foundation/primitives';
 import { formatWallClock } from '@creativo/ui/wall-clock';
 
 /*

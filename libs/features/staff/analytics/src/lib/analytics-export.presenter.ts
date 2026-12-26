@@ -2,8 +2,8 @@ import {
   type AnalyticsReport,
   DayFigures,
   type DayRow,
-} from '@core/components';
-import { StaffAnalyticsSystem } from '@core/systems';
+} from '@creativo/domains/analytics/components';
+import { StaffAnalyticsSystem } from '@creativo/domains/analytics/systems';
 import { formatCentsFigure } from '@creativo/ui/wall-clock';
 import { type AnalyticsNames, REPORT_CURRENCY } from './analytics.presenter';
 import type { AnalyticsExportFile } from './analytics.vm';

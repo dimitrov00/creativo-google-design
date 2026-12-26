@@ -2,13 +2,16 @@ import {
   AnalyticsPeriod,
   type AnalyticsReport,
   AnalyticsSpan,
-} from '@core/components';
-import { type LocationId, MinuteCount } from '@core/primitives';
+} from '@creativo/domains/analytics/components';
+import {
+  type LocationId,
+  MinuteCount,
+} from '@creativo/domains/foundation/primitives';
 import {
   AnalyticsCarouselSystem,
   type AnalyticsScopeBarber,
   StaffAnalyticsSystem,
-} from '@core/systems';
+} from '@creativo/domains/analytics/systems';
 import {
   formatCount,
   formatPercent,

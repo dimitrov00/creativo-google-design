@@ -14,18 +14,27 @@ import {
   RewardRef,
   StreakOp,
   TierOp,
-} from '@core/components';
-import type { JournalEntry } from '@core/entities';
-import type { ClientJournalPorts, JournalPage } from '@core/ports';
-import { CustomerId, type Result } from '@core/primitives';
-import { type RepositoryError, RepositoryErrorCode } from '@core/errors';
+} from '@creativo/domains/loyalty/components';
+import type { JournalEntry } from '@creativo/domains/loyalty/entities';
+import type {
+  ClientJournalPorts,
+  JournalPage,
+} from '@creativo/domains/loyalty/ports';
+import {
+  CustomerId,
+  type Result,
+} from '@creativo/domains/foundation/primitives';
+import {
+  type RepositoryError,
+  RepositoryErrorCode,
+} from '@creativo/domains/contracts/errors';
 import {
   type LoyaltyClientJson,
   loyaltyAccountFixtures,
   loyaltyAccountJson,
   memoryClientJournalPorts,
-  unwrapOk,
-} from '@core/testing';
+} from '@creativo/domains/loyalty/testing';
+import { unwrapOk } from '@creativo/domains/contracts/testing';
 import { FakeFirestore } from '../testing/fake-firestore';
 
 vi.mock('firebase/firestore', async () =>

@@ -1,5 +1,7 @@
-import { BookingStatus, Tag } from '@core/primitives';
-import { BookingErrorCode, type PipelineError } from '@core/errors';
+import { BookingStatus } from '@creativo/domains/booking/primitives';
+import { Tag } from '@creativo/domains/foundation/primitives';
+import { BookingErrorCode } from '@creativo/domains/booking/errors';
+import type { PipelineError } from '@creativo/domains/contracts/errors';
 import {
   bookingStatusWords,
   wordPipelineError,

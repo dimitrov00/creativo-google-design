@@ -1,16 +1,16 @@
+import { LocalizedText } from '@creativo/domains/catalog/components';
 import {
-  LocalizedText,
   NoticeLink,
   NotificationTopic,
-  Placement,
-} from '@core/components';
-import type { InboxNotification } from '@core/entities';
-import {
-  type LocalDate,
-  type MinuteOfDay,
-  type NotificationId,
-  type UtcEpochMs,
-} from '@core/primitives';
+} from '@creativo/domains/notifications/components';
+import { Placement } from '@creativo/domains/booking/components';
+import type { InboxNotification } from '@creativo/domains/notifications/entities';
+import type {
+  LocalDate,
+  MinuteOfDay,
+  NotificationId,
+  UtcEpochMs,
+} from '@creativo/domains/foundation/primitives';
 import {
   intlLocaleOf,
   localeFor,

@@ -9,7 +9,7 @@ import {
   signal,
 } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
-import type { UserId } from '@core/primitives';
+import type { UserId } from '@creativo/domains/foundation/primitives';
 import { UiButton } from '@creativo/ui/button';
 import { UiModalSheet, UiTextField } from '@creativo/ui/controls';
 import {

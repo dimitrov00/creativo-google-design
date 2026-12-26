@@ -1,6 +1,6 @@
 /**
  * The seed's loyalty documents, held to the flat archetypes the client card
- * reads them as (flip 3: `@core/entities`, the fixtures of `@core/testing`)
+ * reads them as (flip 3: `@creativo/domains/<owner>/entities`, the fixtures of `@creativo/domains/<owner>/testing`)
  * and to the production code that reads the same book: the projection has
  * the fixtures' SHAPE (not their numbers), «Посещения» is what
  * `computeClientStats` counts, the balance is the sum of the rows, every
@@ -27,36 +27,44 @@ import {
   BarberPreference,
   CancellationReason,
   CancelledBy,
-  ClientStatsPolicy,
+  Placement,
+} from '@creativo/domains/booking/components';
+import { ClientStatsPolicy } from '@creativo/domains/customers/components';
+import {
   HeadRole,
   JournalFeed,
   LabelCode,
-  Placement,
   PublicLabel,
   SeasonPhase,
   StreakRule,
   StreakState,
-  WaitlistLifecycle,
-} from '@core/components';
-import { Collections, Subcollections } from '@core/entities';
-import { clientStatsOf } from '@core/pipelines';
-import { JournalEntryId, StreakDefinitionVersionId } from '@core/primitives';
+} from '@creativo/domains/loyalty/components';
+import { WaitlistLifecycle } from '@creativo/domains/waitlist/components';
+import {
+  Collections,
+  Subcollections,
+} from '@creativo/domains/contracts/entities';
+import { clientStatsOf } from '@creativo/domains/customers/pipelines';
+import {
+  JournalEntryId,
+  StreakDefinitionVersionId,
+} from '@creativo/domains/foundation/primitives';
 import {
   LoyaltyCatalogSystem,
   StreakRuleSystem,
   StreakSystem,
-  WaitlistSystem,
-  ZonedTimeSystem,
-} from '@core/systems';
+} from '@creativo/domains/loyalty/systems';
+import { WaitlistSystem } from '@creativo/domains/waitlist/systems';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
+import { FIXTURE_TODAY } from '@creativo/domains/contracts/testing';
 import {
-  FIXTURE_TODAY,
   loyaltyAccountJson,
   loyaltyCatalogJson,
   memoryStreakDefinitionPorts,
   memoryStreakWorld,
   streakDefinitionFixture,
   streakDefinitionVersionFixture,
-} from '@core/testing';
+} from '@creativo/domains/loyalty/testing';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { appointmentDocumentOf } from './appointments.mjs';
 import { createShopCalendar } from './calendar.mjs';
@@ -220,7 +228,7 @@ const rowsOf = (journal, effect) =>
 
 /**
  * `uid`'s client stats as the trigger projects them — `clientStatsOf` of
- * `@core/pipelines` over the flat bodies, as entities (`{ id, ...doc }`,
+ * `@creativo/domains/<owner>/pipelines` over the flat bodies, as entities (`{ id, ...doc }`,
  * Law 5: no mapper), for the client record the seed derives for `uid`.
  */
 function statsOf(book, uid, nowMs) {

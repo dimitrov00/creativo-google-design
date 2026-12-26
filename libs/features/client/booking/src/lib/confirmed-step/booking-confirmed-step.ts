@@ -6,8 +6,12 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { Party } from '@core/components';
-import type { BarberId, CartLineId, SeatKeyText } from '@core/primitives';
+import { Party } from '@creativo/domains/booking/components';
+import type {
+  BarberId,
+  CartLineId,
+  SeatKeyText,
+} from '@creativo/domains/foundation/primitives';
 import {
   CatalogContentService,
   CatalogWording,

@@ -7,32 +7,37 @@ import {
   BarberActivation,
   BarberEdit,
   BarberLinkChange,
-  E164,
   OfferingsEdit,
-  Role,
   StaffPermissions,
   TeamMemberNote,
-} from '@core/components';
-import { GovernanceErrorCode, PipelineError } from '@core/errors';
-import { Callables } from '@core/ports';
+} from '@creativo/domains/team/components';
+import { E164 } from '@creativo/domains/foundation/components';
+import { Role } from '@creativo/domains/identity/components';
+import { GovernanceErrorCode } from '@creativo/domains/governance/errors';
+import { PipelineError } from '@creativo/domains/contracts/errors';
+import { Callables } from '@creativo/domains/contracts/ports';
 import {
   AccessScope,
+  StaffCapability,
+} from '@creativo/domains/team/primitives';
+import {
   AppointmentId,
   type BarberId,
-  BusyKey,
   type LocalDate,
   LocationId,
-  StaffCapability,
   UserId,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
+import { BusyKey } from '@creativo/domains/scheduling/primitives';
 import {
   appointmentFixture,
+  locationFixture,
+} from '@creativo/domains/booking/testing';
+import {
   FIXTURE_TODAY,
   localDate,
-  locationFixture,
   textFixture,
-  userFixture,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
+import { userFixture } from '@creativo/domains/identity/testing';
 import { UiDateRow } from '@creativo/ui/controls';
 import { type TeamBedOptions, teamBed } from '../team-bed.spec-support';
 import {

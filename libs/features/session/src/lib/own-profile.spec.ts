@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { AccountsError } from '@core/errors';
+import { AccountsError } from '@creativo/domains/identity/errors';
 import { nameRefusalsOf } from './own-profile';
 
 /*
  * The owner's profile write itself (`saveOwnProfile`) moved to
- * `@core/pipelines` with its cases (pass C, C-31:
+ * `@creativo/domains/<owner>/pipelines` with its cases (pass C, C-31:
  * `save-own-profile.pipeline.spec.ts`); its callers are stores, which
  * import it from there. This spec keeps the name rule's words — since pass D
  * (E-8) each refusal is its struct, so its `minLength` rides to the words.

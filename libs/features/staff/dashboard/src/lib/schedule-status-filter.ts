@@ -1,5 +1,6 @@
 import { Injectable, computed, signal } from '@angular/core';
-import { BookingStatus, Tag } from '@core/primitives';
+import { BookingStatus } from '@creativo/domains/booking/primitives';
+import { Tag } from '@creativo/domains/foundation/primitives';
 
 /**
  * Which booking states the schedule DRAWS (owner, 2026-11-05: "this button

@@ -7,8 +7,8 @@ import {
   output,
 } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { CompositionKind } from '@core/components';
-import type { DurationMinutes } from '@core/primitives';
+import { CompositionKind } from '@creativo/domains/catalog/components';
+import type { DurationMinutes } from '@creativo/domains/foundation/primitives';
 import { UiAsyncImage } from '@creativo/ui/controls';
 import { UiIcon } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';

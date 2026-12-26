@@ -2,12 +2,13 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import {
   BarberLinkChange,
-  Role,
   type TeamMember,
   TeamMemberStatus,
-} from '@core/components';
-import { GovernanceErrorCode, PipelineError } from '@core/errors';
-import { UserId } from '@core/primitives';
+} from '@creativo/domains/team/components';
+import { Role } from '@creativo/domains/identity/components';
+import { GovernanceErrorCode } from '@creativo/domains/governance/errors';
+import { PipelineError } from '@creativo/domains/contracts/errors';
+import { UserId } from '@creativo/domains/foundation/primitives';
 import { type TeamBedOptions, teamBed } from '../team-bed.spec-support';
 import { ELENA, RECORDS, TEAM } from '../team.fixtures.spec-support';
 import { AdminTeamAccount } from './admin-team-account';

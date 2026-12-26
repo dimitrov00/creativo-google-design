@@ -1,4 +1,4 @@
-import { Locale } from '@core/primitives';
+import { Locale } from '@creativo/domains/foundation/primitives';
 import { languageNames } from './catalogue-text.presenter';
 
 describe('languageNames', () => {

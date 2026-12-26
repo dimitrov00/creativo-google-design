@@ -2,9 +2,9 @@ import {
   ReferralReward,
   ReferralRewardOutcome,
   ReferralStep,
-} from '@core/components';
-import type { InvitedFriend } from '@core/entities';
-import { ReferralSystem } from '@core/systems';
+} from '@creativo/domains/loyalty/components';
+import type { InvitedFriend } from '@creativo/domains/loyalty/entities';
+import { ReferralSystem } from '@creativo/domains/loyalty/systems';
 import {
   type InvitationCardVm,
   type InvitedFriendRowVm,

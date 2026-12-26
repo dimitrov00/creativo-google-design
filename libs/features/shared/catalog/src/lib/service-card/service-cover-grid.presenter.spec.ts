@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ServiceId } from '@core/primitives';
+import { ServiceId } from '@creativo/domains/foundation/primitives';
 import { coverRowsOf } from './service-cover-grid.presenter';
 
 const tile = (service: string, variant: boolean) => ({

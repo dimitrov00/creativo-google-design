@@ -1,9 +1,12 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { ImpersonationScope } from '@core/components';
-import type { PipelineError } from '@core/errors';
-import { type UserId, UtcEpochMs } from '@core/primitives';
-import { ImpersonationSystem } from '@core/systems';
+import { ImpersonationScope } from '@creativo/domains/identity/components';
+import type { PipelineError } from '@creativo/domains/contracts/errors';
+import {
+  type UserId,
+  UtcEpochMs,
+} from '@creativo/domains/foundation/primitives';
+import { ImpersonationSystem } from '@creativo/domains/governance/systems';
 import {
   CLOCK_PORTS,
   READ_AS_CALL_PORTS,

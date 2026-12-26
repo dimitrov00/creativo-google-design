@@ -8,7 +8,7 @@ import { Title } from '@angular/platform-browser';
 import { RouterLink, type UrlTree } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
-import { Principal } from '@core/components';
+import { Principal } from '@creativo/domains/identity/components';
 import { HomeLandingService } from '@creativo/features/session';
 import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/port-tokens';
 import { UiButton } from '@creativo/ui/button';

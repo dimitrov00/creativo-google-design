@@ -13,23 +13,25 @@ import {
   PriceCents,
   Tag,
   UtcEpochMs,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import {
   Combinability,
   CouponValue,
   DiscountMethod,
+  VoucherCode,
+} from '@creativo/domains/loyalty/components';
+import {
   DiscountProvenance,
   DiscountSource,
-  type Money,
-  VoucherCode,
-} from '@core/components';
+} from '@creativo/domains/booking/components';
+import type { Money } from '@creativo/domains/foundation/components';
+import { BillingSystem } from '@creativo/domains/booking/systems';
 import {
-  BillingSystem,
   type DiscountInput,
   DiscountSystem,
-  LocationScopeSystem,
   VoucherSystem,
-} from '@core/systems';
+} from '@creativo/domains/loyalty/redemption';
+import { LocationScopeSystem } from '@creativo/domains/foundation/systems';
 import { formatCentsFigure } from '@creativo/ui/wall-clock';
 import type { UiMapPin } from '@creativo/ui/controls';
 import { isCodeScannerSupported } from '@creativo/ui/patterns';

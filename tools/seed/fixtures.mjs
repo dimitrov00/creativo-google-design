@@ -14,7 +14,7 @@
  * and becomes its flat `Appointment` body (`appointmentDocumentOf`); every
  * account on a seat gets its `users` profile and its client record.
  */
-import { AttendanceState } from '@core/primitives';
+import { AttendanceState } from '@creativo/domains/booking/primitives';
 import {
   appointmentDocumentOf,
   settledOnlyIfPast,

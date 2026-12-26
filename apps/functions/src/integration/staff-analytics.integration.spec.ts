@@ -3,59 +3,70 @@ import { deleteApp, getApps, initializeApp } from 'firebase-admin/app';
 import { type Firestore, getFirestore } from 'firebase-admin/firestore';
 import {
   type AppliedDiscount,
-  AnalyticsComparison,
-  AnalyticsSpan,
-  Combinability,
-  DayFigures,
-  DiscountMethod,
   DiscountSource,
-  ExceptionEffectRule,
-  FlagName,
-  MinuteRange,
-  RadarBase,
-  Role,
   Seat,
   SeatOutcome,
-} from '@core/components';
+} from '@creativo/domains/booking/components';
+import {
+  AnalyticsComparison,
+  AnalyticsSpan,
+  DayFigures,
+  RadarBase,
+} from '@creativo/domains/analytics/components';
+import {
+  Combinability,
+  DiscountMethod,
+} from '@creativo/domains/loyalty/components';
+import { ExceptionEffectRule } from '@creativo/domains/scheduling/components';
+import { FlagName } from '@creativo/domains/contracts/components';
+import { MinuteRange } from '@creativo/domains/foundation/components';
+import { Role } from '@creativo/domains/identity/components';
 import {
   AppliedDiscountId,
   AppointmentId,
   BarberId,
-  BusyKey,
   Currency,
   LocalDate,
   ScheduleExceptionId,
   SeatId,
-  StaffCapability,
   UserId,
-} from '@core/primitives';
-import { AccessErrorCode, AnalyticsErrorCode } from '@core/errors';
-import { type Appointment, Collections } from '@core/entities';
-import { ZonedTimeSystem } from '@core/systems';
-import { type StaffAnalyticsCommand, staffAnalytics } from '@core/pipelines';
+} from '@creativo/domains/foundation/primitives';
+import { BusyKey } from '@creativo/domains/scheduling/primitives';
+import { StaffCapability } from '@creativo/domains/team/primitives';
+import { AccessErrorCode } from '@creativo/domains/identity/errors';
+import { AnalyticsErrorCode } from '@creativo/domains/analytics/errors';
+import type { Appointment } from '@creativo/domains/booking/entities';
+import { Collections } from '@creativo/domains/contracts/entities';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
+import {
+  type StaffAnalyticsCommand,
+  staffAnalytics,
+} from '@creativo/domains/analytics/pipelines';
 import {
   FIXTURE_IDS,
   FIXTURE_NOW_UTC_MS,
   FIXTURE_TIME_ZONE,
-  appointmentFixture,
-  barberFixture,
-  barberScheduleFixture,
   endMinute,
   fixtureHash,
   localDate,
-  locationFixture,
   memoryFlagsPorts,
   minute,
   pinnedNowUtcMs,
   recordingTelemetry,
-  registeredUserFixture,
-  scheduleExceptionFixture,
-  seatFixture,
   sequentialIds,
-  termsFixture,
   unwrapErr,
   unwrapOk,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
+import {
+  appointmentFixture,
+  barberFixture,
+  barberScheduleFixture,
+  locationFixture,
+  scheduleExceptionFixture,
+  seatFixture,
+  termsFixture,
+} from '@creativo/domains/booking/testing';
+import { registeredUserFixture } from '@creativo/domains/identity/testing';
 import { firestorePorts } from '../adapters/firestore-ports';
 import { bodyOf } from '../adapters/store-answer';
 

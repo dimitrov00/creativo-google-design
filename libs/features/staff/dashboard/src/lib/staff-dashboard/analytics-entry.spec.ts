@@ -2,9 +2,16 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { describe, expect, it } from 'vitest';
-import { AccessScope, BarberId, LocalDate, UserId } from '@core/primitives';
-import { barberFixture, localDate, principalFixture } from '@core/testing';
-import type { Barber } from '@core/entities';
+import { AccessScope } from '@creativo/domains/team/primitives';
+import {
+  BarberId,
+  LocalDate,
+  UserId,
+} from '@creativo/domains/foundation/primitives';
+import { barberFixture } from '@creativo/domains/booking/testing';
+import { localDate } from '@creativo/domains/contracts/testing';
+import { principalFixture } from '@creativo/domains/identity/testing';
+import type { Barber } from '@creativo/domains/team/entities';
 import {
   AccountStateService,
   StaffAccessService,

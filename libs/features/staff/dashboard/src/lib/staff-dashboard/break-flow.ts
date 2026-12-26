@@ -1,6 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
-import type { MinuteRange } from '@core/components';
+import type { MinuteRange } from '@creativo/domains/foundation/components';
 import type { BlockEditorCommit } from '../block-editor/staff-block-editor';
 import { breakKeyOf } from './grid-drop';
 import { minuteRangeOf } from './staff-day-save';
@@ -9,8 +9,8 @@ import {
   LocalDate,
   type LocationId,
   type TrackMinute,
-} from '@core/primitives';
-import { RosterBreakSystem } from '@core/systems';
+} from '@creativo/domains/foundation/primitives';
+import { RosterBreakSystem } from '@creativo/domains/scheduling/systems';
 import type { UiAlertAction } from '@creativo/ui/patterns';
 import { StaffDayStore } from '../staff-day.store';
 import { ScheduleAccess } from './schedule-access';

@@ -24,27 +24,40 @@ import {
   POSITION_READ_PORTS,
   PROFILE_PORTS,
 } from '@creativo/infrastructure/port-tokens';
-import { PositionStatus, WorkplaceMode } from '@core/components';
-import type { Position, PositionBody, ShopLocation } from '@core/entities';
-import type { PositionReadPorts } from '@core/ports';
-import { LocationId, Result } from '@core/primitives';
 import {
-  locationFixture,
-  memoryAppointmentReadPorts,
+  PositionStatus,
+  WorkplaceMode,
+} from '@creativo/domains/marketing/components';
+import type {
+  Position,
+  PositionBody,
+} from '@creativo/domains/marketing/entities';
+import type { ShopLocation } from '@creativo/domains/scheduling/entities';
+import type { PositionReadPorts } from '@creativo/domains/marketing/ports';
+import { LocationId, Result } from '@creativo/domains/foundation/primitives';
+import { locationFixture } from '@creativo/domains/booking/testing';
+import { memoryAppointmentReadPorts } from '@creativo/domains/scheduling/testing';
+import {
   memoryCatalogReadPorts,
+  memoryDefaultLocationPorts,
+  memoryLocationLoadPorts,
+} from '@creativo/domains/catalog/testing';
+import {
   memoryAuthSessionPorts,
+  memoryProfilePorts,
+} from '@creativo/domains/identity/testing';
+import {
   memoryAvatarPorts,
   memoryClockPorts,
-  memoryDefaultLocationPorts,
-  memoryInboxPorts,
-  memoryLocationLoadPorts,
+  textFixture,
+} from '@creativo/domains/contracts/testing';
+import { memoryInboxPorts } from '@creativo/domains/notifications/testing';
+import {
   memoryPositionBodyReadPorts,
   memoryPositionReadPorts,
-  memoryProfilePorts,
   memoryProgramsWorld,
   positionOf,
-  textFixture,
-} from '@core/testing';
+} from '@creativo/domains/marketing/testing';
 import { LanguageService } from '@creativo/features/shared/shell';
 import { MarketingCareers } from './marketing-careers';
 

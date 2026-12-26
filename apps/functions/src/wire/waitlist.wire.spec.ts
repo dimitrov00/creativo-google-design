@@ -9,15 +9,15 @@ import {
   ServiceVariantId,
   UserId,
   WaitlistRequestId,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
+import { BookingErrorCode } from '@creativo/domains/booking/errors';
 import {
-  BookingErrorCode,
   CancelWaitlistRefusalCode,
-  RepositoryError,
   WaitlistError,
-} from '@core/errors';
-import type { RequestWaitlistCommand } from '@core/pipelines';
-import { WaitlistSystem } from '@core/systems';
+} from '@creativo/domains/waitlist/errors';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
+import type { RequestWaitlistCommand } from '@creativo/domains/waitlist/pipelines';
+import { WaitlistSystem } from '@creativo/domains/waitlist/systems';
 import { type EdgeError, toHttpsError } from '../edge';
 import { decodeCancelWaitlist, decodeRequestWaitlist } from './waitlist.wire';
 import { refusalOf } from './wire-read';
@@ -25,7 +25,7 @@ import { refusalOf } from './wire-read';
 /*
  * The waitlist callables' flipped wire (Phase 4a 4A-4): the call component
  * `WaitlistCall` decoded into the pipeline commands, its answers the
- * pipelines' own (wired as they are), a refusal the ecs-core struct
+ * pipelines' own (wired as they are), a refusal the domains struct
  * projected by the shared table (`refusalOf`).
  */
 

@@ -1,9 +1,11 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
-import type {
-  CancelledSide,
-  VisitRowOutcome as EcsVisitRowOutcome,
-} from '@core/components';
-import { LocalDate, MinuteOfDay, WaitlistRequestId } from '@core/primitives';
+import type { CancelledSide } from '@creativo/domains/booking/components';
+import type { VisitRowOutcome as EcsVisitRowOutcome } from '@creativo/domains/customers/components';
+import {
+  LocalDate,
+  MinuteOfDay,
+  WaitlistRequestId,
+} from '@creativo/domains/foundation/primitives';
 import { visitFilterWords } from '@creativo/infrastructure/i18n';
 import type { VisitLookup } from './visit-lookup.contracts';
 import {

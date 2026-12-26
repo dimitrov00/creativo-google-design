@@ -7,7 +7,7 @@
 export * from './firestore-db.provider';
 // The read-time guard the composition root binds for the appointment,
 // customer and scheduling bundles (edge hardening D-7) — reached only
-// through this lazy module, so `@core/systems` stays off the eager chunk.
+// through this lazy module, so `@creativo/domains/<owner>/systems` stays off the eager chunk.
 export { guardedReads, type ReadGuard } from './observe';
 // The flip-1 (booking core), flip-2 (identity and accounts), flip-3
 // (loyalty) and flip-4 (programs) bundles: `(db) => bundle` factories, each
@@ -15,7 +15,7 @@ export { guardedReads, type ReadGuard } from './observe';
 // publish ports are composed over the callable client
 // (`(gateway, memo)`), and the loyalty catalogue's shop day over the clock
 // and the default location — both built in this lazy scope, so the
-// `@core/pipelines` and `@core/systems` they reach stay out of the initial
+// `@creativo/domains/<owner>/pipelines` and `@creativo/domains/<owner>/systems` they reach stay out of the initial
 // chunk.
 export * from './accounts.adapter';
 export * from './appointment-notes.adapter';
@@ -38,8 +38,8 @@ export * from './streak-definitions.adapter';
 export * from './streak-publish.adapter';
 export * from './waitlist.adapter';
 // The loyalty catalogue's shop day is a pipeline (`shopToday`,
-// `@core/pipelines`); this lazy module carries it as a NAMED re-export —
+// `@creativo/domains/<owner>/pipelines`); this lazy module carries it as a NAMED re-export —
 // never the namespace — so app.config.ts binds it inside the firebase-data
 // scope and it, `readShopZone` and `ZonedTimeSystem` stay off the eager
 // graph (phase-4a §9 R10, the phone field's `*.lazy.ts` precedent).
-export { shopToday } from '@core/pipelines';
+export { shopToday } from '@creativo/domains/scheduling/pipelines';

@@ -23,7 +23,7 @@ import {
   shopEventDocument,
 } from './fixtures/programs.fixtures.ts';
 
-// ── The collections (`Collections` of `@core/entities`; the spec holds them equal) ─
+// ── The collections (`Collections` of `@creativo/domains/<owner>/entities`; the spec holds them equal) ─
 
 export const POSITIONS_COLLECTION = 'positions';
 export const COURSES_COLLECTION = 'courses';

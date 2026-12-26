@@ -11,33 +11,39 @@ import {
   setDoc,
   type Timestamp,
 } from 'firebase/firestore';
-import { PhotoOrigin } from '@core/components';
+import { PhotoOrigin } from '@creativo/domains/catalog/components';
 import {
   AppointmentId,
   BarberId,
   Result,
   UserId,
   UtcEpochMs,
-} from '@core/primitives';
-import { RepositoryError, RepositoryErrorCode } from '@core/errors';
-import type { AppointmentNote, AppointmentPhoto } from '@core/entities';
-import type { ClockPorts, IdPorts } from '@core/ports';
+} from '@creativo/domains/foundation/primitives';
+import {
+  RepositoryError,
+  RepositoryErrorCode,
+} from '@creativo/domains/contracts/errors';
+import type {
+  AppointmentNote,
+  AppointmentPhoto,
+} from '@creativo/domains/customers/entities';
+import type { ClockPorts, IdPorts } from '@creativo/domains/contracts/ports';
 import {
   type VisitPhotoSubject,
   adoptVisitPhoto,
   appendTeamNote,
   attachVisitPhoto,
   saveTeamNote,
-} from '@core/pipelines';
+} from '@creativo/domains/customers/pipelines';
+import { appointmentFixture } from '@creativo/domains/booking/testing';
 import {
-  appointmentFixture,
   bodyOf,
   customerOf,
-  memoryAppointmentPhotoPorts,
   recordingTelemetry,
   unwrapErr,
   unwrapOk,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
+import { memoryAppointmentPhotoPorts } from '@creativo/domains/customers/testing';
 import {
   createEmulatorTestEnv,
   modularFirestore,

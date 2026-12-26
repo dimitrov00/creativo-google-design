@@ -1,4 +1,5 @@
-import type { ShopNow, VisitPerspective } from '@core/components';
+import type { ShopNow } from '@creativo/domains/foundation/components';
+import type { VisitPerspective } from '@creativo/domains/customers/components';
 import type {
   AppointmentId,
   CustomerId,
@@ -6,7 +7,7 @@ import type {
   TimeZone,
   UserId,
   WaitlistRequestId,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import type { UiBadgeTone } from '@creativo/ui/button';
 import type { VisitRowPhotoSource } from '../visit-row.presenter';
 import type {

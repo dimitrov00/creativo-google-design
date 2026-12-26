@@ -23,33 +23,37 @@ import {
   type AnalyticsReport,
   AnalyticsComparison,
   AnalyticsSpan,
-  Principal,
-  Role,
   SetAnalyticsGoalCall,
-  StaffPermissions,
-} from '@core/components';
-import { PipelineError, PipelineErrorCode } from '@core/errors';
-import type { AnalyticsCallPorts } from '@core/ports';
+} from '@creativo/domains/analytics/components';
+import { Principal, Role } from '@creativo/domains/identity/components';
+import { StaffPermissions } from '@creativo/domains/team/components';
+import {
+  PipelineError,
+  PipelineErrorCode,
+} from '@creativo/domains/contracts/errors';
+import type { AnalyticsCallPorts } from '@creativo/domains/analytics/ports';
 import {
   AnalyticsGoalKey,
   type BarberId,
   LocalDate,
   type PriceCents,
   Result,
-  type StaffCapability,
   UserId,
   UtcEpochMs,
-} from '@core/primitives';
-import { StaffAccessSystem } from '@core/systems';
+} from '@creativo/domains/foundation/primitives';
+import type { StaffCapability } from '@creativo/domains/team/primitives';
+import { StaffAccessSystem } from '@creativo/domains/team/systems';
 import {
   FIXTURE_NOW_UTC_MS,
   FIXTURE_TIME_ZONE,
   FIXTURE_TODAY,
+} from '@creativo/domains/contracts/testing';
+import {
   analyticsReportFixture,
   memoryAnalyticsCachePorts,
-  principalFixture,
   shopReportFixture,
-} from '@core/testing';
+} from '@creativo/domains/analytics/testing';
+import { principalFixture } from '@creativo/domains/identity/testing';
 import {
   ANALYTICS_CACHE_PORTS,
   ANALYTICS_CALL_PORTS,

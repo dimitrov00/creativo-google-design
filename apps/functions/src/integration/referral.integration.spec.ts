@@ -1,27 +1,36 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { deleteApp, getApps, initializeApp } from 'firebase-admin/app';
 import { type Firestore, getFirestore } from 'firebase-admin/firestore';
-import { FlagName, ReferralReward, SeatOutcome } from '@core/components';
-import { Collections, type User } from '@core/entities';
-import { AppointmentId, CustomerId, UserId } from '@core/primitives';
-import { StoredDocumentSystem } from '@core/systems';
+import { FlagName } from '@creativo/domains/contracts/components';
+import { ReferralReward } from '@creativo/domains/loyalty/components';
+import { SeatOutcome } from '@creativo/domains/booking/components';
+import { Collections } from '@creativo/domains/contracts/entities';
+import type { User } from '@creativo/domains/identity/entities';
+import {
+  AppointmentId,
+  CustomerId,
+  UserId,
+} from '@creativo/domains/foundation/primitives';
+import { StoredDocumentSystem } from '@creativo/domains/contracts/systems';
 import {
   createInvitation,
   redeemInvitation,
-  trackReferrals,
-} from '@core/pipelines';
+} from '@creativo/domains/team/pipelines';
+import { trackReferrals } from '@creativo/domains/loyalty/pipelines';
 import {
   appointmentFixture,
+  locationFixture,
+  seatFixture,
+} from '@creativo/domains/booking/testing';
+import {
   FIXTURE_IDS,
   FIXTURE_NOW_UTC_MS,
-  locationFixture,
-  loyaltyCatalogFixture,
   memoryFlagsPorts,
   recordingTelemetry,
-  registeredUserFixture,
-  seatFixture,
   unwrapOk,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
+import { loyaltyCatalogFixture } from '@creativo/domains/loyalty/testing';
+import { registeredUserFixture } from '@creativo/domains/identity/testing';
 import { sha256Hex } from '../adapters/crypto.adapter';
 import { firestoreCatalogPorts } from '../adapters/firestore-catalog.adapter';
 import { firestoreCommitPlan } from '../adapters/firestore-tx.adapter';

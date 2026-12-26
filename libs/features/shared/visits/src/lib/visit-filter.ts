@@ -1,4 +1,7 @@
-import { VisitFilter, VisitPerspective } from '@core/components';
+import {
+  VisitFilter,
+  VisitPerspective,
+} from '@creativo/domains/customers/components';
 import { visitFilterWords } from '@creativo/infrastructure/i18n';
 
 /*
@@ -11,7 +14,7 @@ import { visitFilterWords } from '@creativo/infrastructure/i18n';
  * genuinely carries, so no option can ever be a lie.
  *
  * The options, their order, which are worth offering and the narrowing
- * rule are `VisitListSystem` in `@core/systems` (`filtersFor`, `offered`,
+ * rule are `VisitListSystem` in `@creativo/domains/<owner>/systems` (`filtersFor`, `offered`,
  * `matches`), over its own tags and the rows as they are (a row IS a
  * `FilterRow`); hosts call it directly. What stays here is the option's
  * key, built from its one lower-case word (`visitFilterWords`).

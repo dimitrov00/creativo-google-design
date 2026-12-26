@@ -1,29 +1,26 @@
 // node --test tools/verify/ci/port-fakes-parity.spec.mjs
 //
 // Enforces the strict 1:1 mapping between port contracts in
-// `libs/ecs-core/src/ports/<name>.port.ts` and their test fakes in
-// `libs/ecs-core/src/testing/<name>.fakes.ts`:
+// `libs/domains/src/*/ports/<name>.port.ts` and their test fakes in
+// `libs/domains/src/*/testing/<name>.fakes.ts`:
 //
 //   1. No legacy `*-doubles.ts`, `*.double.ts`, `*.doubles.ts` or
-//      `*-double.ts` files exist in `libs/ecs-core/src/testing/`.
+//      `*-double.ts` files exist in `libs/domains/src/*/testing/`.
 //   2. Every `<name>.fakes.ts` corresponds to an existing
-//      `libs/ecs-core/src/ports/<name>.port.ts` (no combined or orphan fake
+//      `libs/domains/src/*/ports/<name>.port.ts` (no combined or orphan fake
 //      files).
 //   3. Every `<name>.fakes.ts` is re-exported by
-//      `libs/ecs-core/src/testing/index.ts`.
+//      `libs/domains/src/*/testing/index.ts`.
 //   4. Every `*Ports` type returned by an exported function in
-//      `<name>.fakes.ts` is declared in `libs/ecs-core/src/ports/<name>.port.ts`
+//      `<name>.fakes.ts` is declared in `libs/domains/src/*/ports/<name>.port.ts`
 //      — never in another `*.port.ts` file (prevents cross-port drift).
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { dirname, join, basename } from 'node:path';
 import { describe, it } from 'node:test';
-import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
-
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
-const PORTS_DIR = join(ROOT, 'libs/ecs-core/src/ports');
-const TESTING_DIR = join(ROOT, 'libs/ecs-core/src/testing');
+import { domains, tierFiles } from './domain-files.mjs';
+import { domainEntries, DOMAIN_SRC } from '../layering/domain-imports.mjs';
 
 function exportedTypeNames(filePath) {
   const source = ts.createSourceFile(
@@ -88,17 +85,17 @@ function returnedPortsTypes(filePath) {
   return found;
 }
 
-describe('1:1 port-to-fakes parity in libs/ecs-core/src/testing', () => {
-  const portFiles = readdirSync(PORTS_DIR)
+describe('1:1 port-to-fakes parity in libs/domains/src/*/testing', () => {
+  const portFiles = tierFiles('ports')
     .filter((file) => file.endsWith('.port.ts'))
     .sort();
   const portNames = new Set(
     portFiles.map((file) => file.slice(0, -'.port.ts'.length)),
   );
-  const testingFiles = readdirSync(TESTING_DIR).sort();
+  const testingFiles = tierFiles('testing').sort();
   const fakeFiles = testingFiles.filter((file) => file.endsWith('.fakes.ts'));
 
-  it('forbids legacy double naming in libs/ecs-core/src/testing', () => {
+  it('forbids legacy double naming in libs/domains/src/*/testing', () => {
     const legacy = testingFiles.filter((file) =>
       /(-doubles?|\.doubles?)(\.spec)?\.ts$/.test(file),
     );
@@ -112,10 +109,13 @@ describe('1:1 port-to-fakes parity in libs/ecs-core/src/testing', () => {
   it('maps every <name>.fakes.ts 1:1 to an existing src/ports/<name>.port.ts', () => {
     assert.ok(
       fakeFiles.length > 0,
-      'expected at least one *.fakes.ts in libs/ecs-core/src/testing',
+      'expected at least one *.fakes.ts in libs/domains/src/*/testing',
     );
     const orphans = fakeFiles.filter(
-      (file) => !portNames.has(file.slice(0, -'.fakes.ts'.length)),
+      (file) =>
+        !portNames.has(
+          file.replace('/testing/', '/ports/').slice(0, -'.fakes.ts'.length),
+        ),
     );
     assert.deepEqual(
       orphans,
@@ -124,10 +124,21 @@ describe('1:1 port-to-fakes parity in libs/ecs-core/src/testing', () => {
     );
   });
 
-  it('re-exports every <name>.fakes.ts from libs/ecs-core/src/testing/index.ts', () => {
-    const barrel = readFileSync(join(TESTING_DIR, 'index.ts'), 'utf8');
+  it('re-exports every <name>.fakes.ts from libs/domains/src/*/testing/index.ts', () => {
+    const entries = domainEntries(
+      new Set(testingFiles.map((file) => DOMAIN_SRC + '/' + file)),
+    );
     const missing = fakeFiles.filter((file) => {
-      const specifier = `./${file.slice(0, -'.ts'.length)}`;
+      const entry = entries.get(
+        '@creativo/domains/' + file.split('/')[0] + '/testing',
+      );
+      if (!entry) return true;
+      if (entry.path === DOMAIN_SRC + '/' + file) return false;
+      const barrel = readFileSync(
+        join(domains, dirname(file), 'index.ts'),
+        'utf8',
+      );
+      const specifier = './' + basename(file, '.ts');
       return (
         !barrel.includes(`'${specifier}'`) && !barrel.includes(`"${specifier}"`)
       );
@@ -135,7 +146,7 @@ describe('1:1 port-to-fakes parity in libs/ecs-core/src/testing', () => {
     assert.deepEqual(
       missing,
       [],
-      `Fake files missing from libs/ecs-core/src/testing/index.ts: ${missing.join(', ')}`,
+      `Fake files missing from libs/domains/src/*/testing/index.ts: ${missing.join(', ')}`,
     );
   });
 
@@ -143,7 +154,7 @@ describe('1:1 port-to-fakes parity in libs/ecs-core/src/testing', () => {
     const portOwner = new Map();
     for (const file of portFiles) {
       const stem = file.slice(0, -'.port.ts'.length);
-      for (const name of exportedTypeNames(join(PORTS_DIR, file))) {
+      for (const name of exportedTypeNames(join(domains, file))) {
         if (name.endsWith('Ports')) {
           portOwner.set(name, stem);
         }
@@ -152,8 +163,10 @@ describe('1:1 port-to-fakes parity in libs/ecs-core/src/testing', () => {
 
     const drifted = [];
     for (const file of fakeFiles) {
-      const stem = file.slice(0, -'.fakes.ts'.length);
-      const refs = returnedPortsTypes(join(TESTING_DIR, file));
+      const stem = file
+        .replace('/testing/', '/ports/')
+        .slice(0, -'.fakes.ts'.length);
+      const refs = returnedPortsTypes(join(domains, file));
       for (const { fn, typeName } of refs) {
         const owner = portOwner.get(typeName);
         if (owner !== stem) {

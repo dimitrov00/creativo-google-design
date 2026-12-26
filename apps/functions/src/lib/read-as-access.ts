@@ -1,4 +1,7 @@
-import { type CallableName, Callables } from '@core/ports';
+import {
+  type CallableName,
+  Callables,
+} from '@creativo/domains/contracts/ports';
 
 /**
  * Whether a callable answers a SUPPORT READ-AS (OR-24,

@@ -26,25 +26,26 @@ import {
 import {
   AccountLifecycle,
   AccountStatus,
-  AuditAction,
   Actor,
+  BlockReason,
+  ParsedIdentifier,
+  RegistrationState,
+  Role,
+  SystemSource,
+} from '@creativo/domains/identity/components';
+import {
+  AuditAction,
   AuditContext,
   AuditTargetRef,
+  ErasureLifecycle,
+} from '@creativo/domains/governance/components';
+import {
   BadgeCategoryKind,
-  BarberStatus,
-  BlockReason,
   Combinability,
   CouponExpiryRule,
   CouponOccasion,
   CouponStatus,
   CouponValue,
-  CustomerOrigin,
-  DayWindows,
-  E164,
-  Email,
-  EnrollmentStatus,
-  ErasureLifecycle,
-  ExceptionEffectRule,
   GrantCapacityTerms,
   GrantExpiryTerms,
   GrantLifecycle,
@@ -52,54 +53,75 @@ import {
   JournalEffect,
   JournalFeed,
   JournalVisibility,
-  LocationStatus,
-  MinuteRange,
-  NotificationPayload,
-  NotificationTopic,
-  ParsedIdentifier,
-  PhotoOrigin,
-  PositionStatus,
-  RegistrationState,
-  RichText,
-  Role,
   SeasonKind,
-  ServiceStatus,
   StreakRule,
   StreakRuleDirection,
   StreakRuleParameter,
   StreakTransition,
-  SystemSource,
   VoucherCode,
   VoucherLifecycle,
-  WaitlistLifecycle,
-  WriteProvenance,
+} from '@creativo/domains/loyalty/components';
+import { BarberStatus } from '@creativo/domains/team/components';
+import {
+  CustomerOrigin,
   CustomerPhotoConsent,
-} from '@core/components';
+} from '@creativo/domains/customers/components';
+import {
+  DayWindows,
+  ExceptionEffectRule,
+  LocationStatus,
+} from '@creativo/domains/scheduling/components';
+import {
+  E164,
+  Email,
+  MinuteRange,
+  RichText,
+} from '@creativo/domains/foundation/components';
+import {
+  EnrollmentStatus,
+  PositionStatus,
+} from '@creativo/domains/marketing/components';
+import {
+  NotificationPayload,
+  NotificationTopic,
+} from '@creativo/domains/notifications/components';
+import {
+  PhotoOrigin,
+  ServiceStatus,
+} from '@creativo/domains/catalog/components';
+import { WaitlistLifecycle } from '@creativo/domains/waitlist/components';
+import { WriteProvenance } from '@creativo/domains/contracts/components';
 import type {
   AppointmentNote,
   AppointmentPhoto,
-  AuditEntry,
-  Barber,
-  BarberLeadTimeSample,
-  BarberSchedule,
   ClientMoneyRecord,
   ClientStatsRecord,
+  Customer,
+} from '@creativo/domains/customers/entities';
+import type { AuditEntry } from '@creativo/domains/governance/entities';
+import type { Barber } from '@creativo/domains/team/entities';
+import type { BarberLeadTimeSample } from '@creativo/domains/analytics/entities';
+import type {
+  BarberSchedule,
+  ScheduleException,
+  ShopLocation,
+} from '@creativo/domains/scheduling/entities';
+import type {
   Coupon,
   CouponGrant,
-  Customer,
   GiftVoucher,
-  InboxNotification,
   JournalEntry,
   LoyaltyAccount,
-  ScheduleException,
-  Service,
-  ServiceCategory,
-  ShopLocation,
   StreakDefinition,
   StreakDefinitionVersion,
-  User,
-  WaitlistRequest,
-} from '@core/entities';
+} from '@creativo/domains/loyalty/entities';
+import type { InboxNotification } from '@creativo/domains/notifications/entities';
+import type {
+  Service,
+  ServiceCategory,
+} from '@creativo/domains/catalog/entities';
+import type { User } from '@creativo/domains/identity/entities';
+import type { WaitlistRequest } from '@creativo/domains/waitlist/entities';
 import {
   AppointmentId,
   AuditResourceId,
@@ -114,27 +136,34 @@ import {
   UserId,
   UtcEpochMs,
   WaitlistRequestId,
-} from '@core/primitives';
-import { RegistrationSystem, SearchFieldsSystem } from '@core/systems';
+} from '@creativo/domains/foundation/primitives';
+import { RegistrationSystem } from '@creativo/domains/identity/systems';
+import { SearchFieldsSystem } from '@creativo/domains/customers/records';
 import {
   appointmentFixture,
+  cents,
+  minuteCount,
+} from '@creativo/domains/booking/testing';
+import {
   bodyOf,
   FIXTURE_TIME_ZONE,
-  cents,
-  courseOf,
   customerOf,
   endMinute,
   localDate,
   minute,
-  minuteCount,
-  positionOf,
-  shopEventOf,
-  streakDefinitionFixture,
-  streakDefinitionVersionFixture,
   textFixture,
   unwrapOk,
   utcMs,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
+import {
+  courseOf,
+  positionOf,
+  shopEventOf,
+} from '@creativo/domains/marketing/testing';
+import {
+  streakDefinitionFixture,
+  streakDefinitionVersionFixture,
+} from '@creativo/domains/loyalty/testing';
 import { createEmulatorTestEnv } from '../testing/emulator-test-env';
 
 /** The login phone and the e-mail of the accounts below. */
@@ -142,7 +171,7 @@ const IVAN_PHONE = E164.of('+359888123456');
 const IVAN_EMAIL = Email.of('ivan@example.com');
 
 /**
- * A registered `users/{uid}` document — the flat `User` (`@core/entities`)
+ * A registered `users/{uid}` document — the flat `User` (`@creativo/domains/<owner>/entities`)
  * minus its `id`, field for field what `completeRegistration` sets
  * (`REGISTERED`, `ACTIVE`, the search keys `SearchFieldsSystem` derives) —
  * so a rule that admits an edit of this shape admits the real save, and a
@@ -289,7 +318,7 @@ function withoutKey(
 
 /**
  * The whole body a catalogue manager's save writes for each programs
- * collection (`programsPorts` → `saveBody`): the `@core/testing` fixtures
+ * collection (`programsPorts` → `saveBody`): the `@creativo/domains/<owner>/testing` fixtures
  * `programs.adapter.integration.spec.ts` saves, every optional `null`
  * (pass E, E-15 — the shape the rules admit).
  */
@@ -3582,7 +3611,7 @@ describe('firestore.rules', () => {
      * and its first version, then one publish that waits (grace from 7
      * days to 10, from 5.10) — the flat bodies (`StreakDefinition`,
      * `StreakDefinitionVersion` minus `id`, flip 3), built from the shared
-     * rhythm fixtures of `@core/testing`, so the rules are held to the
+     * rhythm fixtures of `@creativo/domains/<owner>/testing`, so the rules are held to the
      * documents the server writes.
      */
     async function published(): Promise<{

@@ -12,7 +12,7 @@ component slices into new component slices or decisions.
 ## Shape (`interval-collision.system.ts`)
 
 ```ts
-import type { MinuteOfDay } from '@core/primitives'; // Law 8 tier alias
+import type { MinuteOfDay } from '@creativo/domains/foundation/primitives'; // Law 8 tier alias
 
 /** The slice this system reads — any entity carrying it is accepted as is (Law 3). */
 export type MinuteSpan = {

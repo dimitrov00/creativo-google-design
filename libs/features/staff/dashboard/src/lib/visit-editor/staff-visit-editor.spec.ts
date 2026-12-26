@@ -16,41 +16,47 @@ import { Observable, firstValueFrom, of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   BirthDate,
+  E164,
+  ShopNow,
+} from '@creativo/domains/foundation/components';
+import {
   BookingLifecycle,
   CancelledSide,
-  CouponOccasion,
-  CustomerOrigin,
-  DiscountMethod,
   DiscountSource,
-  E164,
   EditCommand,
-  ErasureLifecycle,
-  FlagName,
-  PhotoOrigin,
-  Role,
   Seat,
   SeatOccupant,
   SeatOutcome,
-  ShopNow,
   SubjectRelationship,
-  type VisitLeg,
+} from '@creativo/domains/booking/components';
+import {
+  CouponOccasion,
+  DiscountMethod,
   VoucherCode,
-  WriteProvenance,
+} from '@creativo/domains/loyalty/components';
+import {
+  CustomerOrigin,
+  type VisitLeg,
   CustomerPhotoConsent,
-} from '@core/components';
+} from '@creativo/domains/customers/components';
+import { ErasureLifecycle } from '@creativo/domains/governance/components';
+import {
+  FlagName,
+  WriteProvenance,
+} from '@creativo/domains/contracts/components';
+import { PhotoOrigin } from '@creativo/domains/catalog/components';
+import { Role } from '@creativo/domains/identity/components';
+import type { Appointment } from '@creativo/domains/booking/entities';
 import type {
-  Appointment,
   AppointmentPhoto,
   Customer,
-  JournalEntry,
-  User,
-} from '@core/entities';
+} from '@creativo/domains/customers/entities';
+import type { JournalEntry } from '@creativo/domains/loyalty/entities';
+import type { User } from '@creativo/domains/identity/entities';
 import {
   AppointmentId,
   AppointmentPhotoId,
   BarberId,
-  BookingStatus,
-  BusyKey,
   CouponGrantId,
   Currency,
   CustomerId,
@@ -67,42 +73,52 @@ import {
   ServiceVariantId,
   UserId as CoreUserId,
   UtcEpochMs,
-  VoucherRefusal,
-} from '@core/primitives';
-import { VisitDraftSystem } from '@core/systems';
-import { ZonedTimeSystem } from '@core/systems';
+} from '@creativo/domains/foundation/primitives';
+import { BookingStatus } from '@creativo/domains/booking/primitives';
+import { BusyKey } from '@creativo/domains/scheduling/primitives';
+import { VoucherRefusal } from '@creativo/domains/loyalty/primitives';
+import { VisitDraftSystem } from '@creativo/domains/scheduling/systems';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import {
   FIXTURE_TIME_ZONE,
-  type LoyaltyClientFixture,
-  appointmentFixture,
   customerOf,
   draftPersonKey,
   localDate,
-  locationFixture,
-  loyaltyAccountFixtures,
-  memoryAppointmentPhotoPorts,
-  memoryAppointmentReadPorts,
   memoryAvatarPorts,
-  memoryClientJournalPorts,
   memoryClockPorts,
-  memoryCouponVoucherPorts,
-  memoryCustomerPorts,
-  memoryDefaultLocationPorts,
   memoryFlagsPorts,
-  memoryLocationLoadPorts,
-  memoryLoyaltyAccountReadPorts,
-  memoryLoyaltyCatalogReadPorts,
-  memoryLoyaltyWorld,
-  memoryProfilePorts,
-  memoryProgramsWorld,
   minute,
-  registeredUserFixture,
-  seatFixture,
-  termsFixture,
   trackMinute,
   unwrapOk,
   utcMs,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
+import {
+  type LoyaltyClientFixture,
+  loyaltyAccountFixtures,
+  memoryClientJournalPorts,
+  memoryCouponVoucherPorts,
+  memoryLoyaltyAccountReadPorts,
+  memoryLoyaltyCatalogReadPorts,
+  memoryLoyaltyWorld,
+} from '@creativo/domains/loyalty/testing';
+import {
+  appointmentFixture,
+  locationFixture,
+  seatFixture,
+  termsFixture,
+} from '@creativo/domains/booking/testing';
+import { memoryAppointmentPhotoPorts } from '@creativo/domains/customers/testing';
+import { memoryAppointmentReadPorts } from '@creativo/domains/scheduling/testing';
+import {
+  memoryCustomerPorts,
+  memoryProfilePorts,
+  registeredUserFixture,
+} from '@creativo/domains/identity/testing';
+import {
+  memoryDefaultLocationPorts,
+  memoryLocationLoadPorts,
+} from '@creativo/domains/catalog/testing';
+import { memoryProgramsWorld } from '@creativo/domains/marketing/testing';
 import {
   APPOINTMENT_PHOTO_PORTS,
   APPOINTMENT_READ_PORTS,

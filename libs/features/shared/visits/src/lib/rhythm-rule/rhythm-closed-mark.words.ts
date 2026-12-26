@@ -3,8 +3,8 @@ import {
   StreakPeriodMark,
   type StreakTrackMark,
   StreakTrackMarkKind,
-} from '@core/components';
-import type { LocalDate } from '@core/primitives';
+} from '@creativo/domains/loyalty/components';
+import type { LocalDate } from '@creativo/domains/foundation/primitives';
 import {
   type StreakPeriodReasonWord,
   streakPeriodMarkWords,

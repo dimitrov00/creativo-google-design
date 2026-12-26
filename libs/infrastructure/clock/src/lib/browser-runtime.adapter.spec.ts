@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ClientOperationId } from '@core/primitives';
-import { ZonedTimeSystem } from '@core/systems';
+import { ClientOperationId } from '@creativo/domains/foundation/primitives';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import {
   browserClockPorts,
   browserIdPorts,

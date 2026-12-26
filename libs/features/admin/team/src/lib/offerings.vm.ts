@@ -1,4 +1,7 @@
-import type { ServiceId, ServiceVariantId } from '@core/primitives';
+import type {
+  ServiceId,
+  ServiceVariantId,
+} from '@creativo/domains/foundation/primitives';
 
 /** One service on the list: what the barber charges for it, or that they do not perform it. */
 export type OfferingRowVm = {

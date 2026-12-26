@@ -26,28 +26,34 @@ import {
   Tag,
   TrackMinute,
   type UserId,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
+import { BookingLifecycle } from '@creativo/domains/booking/components';
+import { FlagName } from '@creativo/domains/contracts/components';
 import {
-  BookingLifecycle,
-  FlagName,
   GridEvent as GridEventTag,
-  PhotoOrigin,
   PlacementVerdict,
-  type VisitLeg,
-  type VisitSides,
-  WallTime,
-} from '@core/components';
+} from '@creativo/domains/scheduling/components';
+import { PhotoOrigin } from '@creativo/domains/catalog/components';
+import type {
+  VisitLeg,
+  VisitSides,
+} from '@creativo/domains/customers/components';
+import { WallTime } from '@creativo/domains/foundation/components';
 import {
   AppointmentEditSystem,
   AppointmentLifecycleSystem,
   BillingSystem,
-  GridLayoutSystem,
   StaffEditPlanSystem,
+} from '@creativo/domains/booking/systems';
+import {
+  GridLayoutSystem,
   VisitDraftSystem,
+} from '@creativo/domains/scheduling/systems';
+import {
   VisitListSystem,
   VisitSidesSystem,
-  VisitStorySystem,
-} from '@core/systems';
+} from '@creativo/domains/customers/records';
+import { VisitStorySystem } from '@creativo/domains/customers/systems';
 import {
   clientLineOf,
   clockLabel,
@@ -342,8 +348,6 @@ export class StaffVisitEditor {
   protected readonly theme = inject(ThemeService);
   protected readonly stage = signal(this.staged ? 0 : 3);
 
-  // ── Inputs & Outputs ─────────────────────────────────────────────────
-
   readonly vm = input.required<VisitEditorVm>();
   readonly uiMayDiscount = input(false);
   readonly uiGrants = input<readonly VisitEditorGrantOption[]>([]);
@@ -386,8 +390,6 @@ export class StaffVisitEditor {
   readonly clientQuery = output<string>();
   readonly rebooked = output<void>();
   readonly blockedInstead = output<void>();
-
-  // ── View Children ────────────────────────────────────────────────────
 
   private readonly frameGrid = viewChild(StaffTimeGrid);
   private readonly frameSection =
@@ -1021,8 +1023,6 @@ export class StaffVisitEditor {
     emitLibraryPicked: (image) => this.libraryPicked.emit(image),
   });
 
-  // ── Effects ──────────────────────────────────────────────────────────
-
   protected readonly reseedOnMark = effect(() => {
     const mark = this.uiReseedMark();
     // The dashboard outlives this sheet. Its initial value belongs to a
@@ -1614,8 +1614,6 @@ export class StaffVisitEditor {
     this.billing.resetTipAndShop();
   }
 
-  // ── Controller Delegations: Pickers ──────────────────────────────────
-
   protected readonly serviceOptions = this.pickers.serviceOptions;
   protected readonly serviceRows = this.pickers.serviceRows;
   protected readonly serviceGrids = this.pickers.serviceGrids;
@@ -1693,8 +1691,6 @@ export class StaffVisitEditor {
   protected saveNewClient(): void {
     this.pickers.saveNewClient();
   }
-
-  // ── Controller Delegations: Billing (Tip, Shop, Discounts) ───────────
 
   protected readonly tipRowShown = this.billing.tipRowShown;
   protected readonly moneyShown = this.billing.moneyShown;
@@ -1829,8 +1825,6 @@ export class StaffVisitEditor {
     this.billing.commitCode(raw);
   }
 
-  // ── Controller Delegations: Photos ───────────────────────────────────
-
   protected readonly currentPhoto = this.photos.currentPhoto;
   protected readonly photoReadOnly = this.photos.photoReadOnly;
   protected photoTitle(photo: VisitEditorPhoto): string {
@@ -1875,8 +1869,6 @@ export class StaffVisitEditor {
   protected readonly photoDay = this.photos.photoDay;
   protected readonly photoTime = this.photos.photoTime;
   protected readonly photoRatio = this.photos.photoRatio;
-
-  // ── Controller Delegations: Client Card ──────────────────────────────
 
   protected readonly loyaltyAnchor = this.clientCard.loyaltyAnchor;
   protected readonly currentScope = this.clientCard.currentScope;

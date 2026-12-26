@@ -1,21 +1,23 @@
 import { onCall } from 'firebase-functions/v2/https';
-import { Result } from '@core/primitives';
-import { StreakPublishErrorCode } from '@core/errors';
-import type { StreakPublishCall } from '@core/components';
-import { Callables } from '@core/ports';
+import { Result } from '@creativo/domains/foundation/primitives';
+import { StreakPublishErrorCode } from '@creativo/domains/loyalty/errors';
+import type { StreakPublishCall } from '@creativo/domains/loyalty/components';
+import { Callables } from '@creativo/domains/contracts/ports';
 import {
   endImpersonation as endImpersonationPipeline,
   eraseClient as eraseClientPipeline,
   exportClientData as exportClientDataPipeline,
   previewClientErasure as previewClientErasurePipeline,
+  runBackfill as runBackfillPipeline,
+  startImpersonation as startImpersonationPipeline,
+} from '@creativo/domains/governance/pipelines';
+import {
   createInvitation as createInvitationPipeline,
   redeemInvitation as redeemInvitationPipeline,
-  reportClientIssues as reportClientIssuesPipeline,
-  runBackfill as runBackfillPipeline,
   setRoles as setRolesPipeline,
   setStaffPermissions as setStaffPermissionsPipeline,
-  startImpersonation as startImpersonationPipeline,
-} from '@core/pipelines';
+} from '@creativo/domains/team/pipelines';
+import { reportClientIssues as reportClientIssuesPipeline } from '@creativo/domains/customers/pipelines';
 import { callableEdge, throttledCallable } from '../edge';
 import { replayProtectedOptions } from '../lib/app-check';
 import {

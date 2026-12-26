@@ -11,9 +11,11 @@ import {
   AccountsError,
   IdentityError,
   IdentityErrorCode,
+} from '@creativo/domains/identity/errors';
+import {
   PipelineError,
   PipelineErrorCode,
-} from '@core/errors';
+} from '@creativo/domains/contracts/errors';
 import en from '../assets/i18n/en.json';
 import bg from '../assets/i18n/bg.json';
 import { wordFlowFailure } from './word-flow-failure';

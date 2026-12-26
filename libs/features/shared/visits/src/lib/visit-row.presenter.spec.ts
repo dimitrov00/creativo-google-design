@@ -1,31 +1,37 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import type { Appointment, WaitlistRequest } from '@core/entities';
+import type { Appointment } from '@creativo/domains/booking/entities';
+import type { WaitlistRequest } from '@creativo/domains/waitlist/entities';
 import {
   CancellationReason,
   CancelledBy,
   CancelledSide,
-  Daypart,
   type Seat,
   SeatOutcome,
+} from '@creativo/domains/booking/components';
+import { Daypart } from '@creativo/domains/foundation/components';
+import {
   VisitGrain,
   VisitPerspective,
   VisitRowOutcome,
+} from '@creativo/domains/customers/components';
+import {
   VoucherCode,
   type VoucherRedemption,
-} from '@core/components';
+} from '@creativo/domains/loyalty/components';
 import {
   AppointmentId,
-  BookingStatus,
   GiftVoucherId,
   type LocalDate,
   type MinuteOfDay,
   UserId,
   type UtcEpochMs,
-} from '@core/primitives';
-import { ZonedTimeSystem } from '@core/systems';
-import { EUR, cents, localDate } from '@core/testing';
+} from '@creativo/domains/foundation/primitives';
+import { BookingStatus } from '@creativo/domains/booking/primitives';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
+import { EUR, cents } from '@creativo/domains/booking/testing';
+import { localDate } from '@creativo/domains/contracts/testing';
 import { dayRange } from './day-range';
 import {
   type SeatSpec,

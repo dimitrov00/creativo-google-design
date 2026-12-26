@@ -1,4 +1,4 @@
-import type { MinuteDelta } from '@core/primitives';
+import type { MinuteDelta } from '@creativo/domains/foundation/primitives';
 
 /*
  * THE TAG's words — how far a visit runs from the catalogue's length,
@@ -7,7 +7,7 @@ import type { MinuteDelta } from '@core/primitives';
  * the frame … the ±x min if extended or subtracted").
  *
  * The arithmetic is `VisitDraftSystem.catalogMinutesOf` and
- * `VisitDraftSystem.minutesDelta` in `@core/systems`; these functions only
+ * `VisitDraftSystem.minutesDelta` in `@creativo/domains/<owner>/systems`; these functions only
  * word the signed figure the system hands back (Law 10), in the
  * catalogue's own minutes pattern the caller supplies.
  */

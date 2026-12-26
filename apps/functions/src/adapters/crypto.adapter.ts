@@ -14,7 +14,7 @@ import type {
   LogDigestPorts,
   NextId,
   WalkInKeyPorts,
-} from '@core/ports';
+} from '@creativo/domains/contracts/ports';
 
 /**
  * The server's randomness and digests — the ONE `node:crypto` import of the

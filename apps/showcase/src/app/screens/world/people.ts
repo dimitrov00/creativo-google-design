@@ -1,11 +1,13 @@
-import { Principal, Role, StaffPermissions } from '@core/components';
-import type { User } from '@core/entities';
-import { AccessScope, UserId } from '@core/primitives';
+import { Principal, Role } from '@creativo/domains/identity/components';
+import { StaffPermissions } from '@creativo/domains/team/components';
+import type { User } from '@creativo/domains/identity/entities';
+import { AccessScope } from '@creativo/domains/team/primitives';
+import { UserId } from '@creativo/domains/foundation/primitives';
+import { ANALYTICS_FIXTURE_USERS } from '@creativo/domains/analytics/testing';
 import {
-  ANALYTICS_FIXTURE_USERS,
   principalFixture,
   registeredUserFixture,
-} from '@core/testing';
+} from '@creativo/domains/identity/testing';
 import { PermissionPreset, Persona } from './frame-settings';
 import { onShowcaseDay } from './showcase-clock';
 

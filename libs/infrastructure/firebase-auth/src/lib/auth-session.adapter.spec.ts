@@ -1,9 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Auth, User } from 'firebase/auth';
-import { IdentifierChannel } from '@core/primitives';
-import { PipelineError, PipelineErrorCode } from '@core/errors';
-import { Principal, PrincipalKind, Role } from '@core/components';
-import { FIXTURE_TENANT_ID, unwrapErr } from '@core/testing';
+import { IdentifierChannel } from '@creativo/domains/identity/primitives';
+import {
+  PipelineError,
+  PipelineErrorCode,
+} from '@creativo/domains/contracts/errors';
+import {
+  Principal,
+  PrincipalKind,
+  Role,
+} from '@creativo/domains/identity/components';
+import { FIXTURE_TENANT_ID } from '@creativo/domains/identity/testing';
+import { unwrapErr } from '@creativo/domains/contracts/testing';
 import { authSessionPorts } from './auth-session.adapter';
 
 const {

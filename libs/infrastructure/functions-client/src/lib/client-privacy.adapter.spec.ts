@@ -3,22 +3,27 @@ import {
   ClientPrivacyCall,
   ErasureCensus,
   ErasureStatus,
-} from '@core/components';
-import { PipelineError, PipelineErrorCode } from '@core/errors';
-import { Callables } from '@core/ports';
+} from '@creativo/domains/governance/components';
+import {
+  PipelineError,
+  PipelineErrorCode,
+} from '@creativo/domains/contracts/errors';
+import { Callables } from '@creativo/domains/contracts/ports';
 import {
   ClientOperationId,
   CustomerId,
   Result,
   UtcEpochMs,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import {
   type GatewayCall,
-  deepFreeze,
   scriptedGatewayPorts,
+} from '@creativo/domains/scheduling/testing';
+import {
+  deepFreeze,
   unwrapErr,
   unwrapOk,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
 import { clientPrivacyPorts } from './client-privacy.adapter';
 
 const CALL: ClientPrivacyCall = {

@@ -1,5 +1,8 @@
-import { type AccountsError, AccountsErrorCode } from '@core/errors';
-import { ProfileEditSystem } from '@core/systems';
+import {
+  type AccountsError,
+  AccountsErrorCode,
+} from '@creativo/domains/identity/errors';
+import { ProfileEditSystem } from '@creativo/domains/identity/systems';
 
 /** A name draft's refusals, per field, as their structs — `null` where that name passes. */
 export type NameRefusals = {

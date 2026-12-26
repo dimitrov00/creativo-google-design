@@ -86,7 +86,7 @@ tester.run('creativo/no-ambient-clock', noAmbientClock, {
       filename: `${repo}${authSession}`,
       options,
     },
-    // Outside `include`: tooling, the functions composition root, ecs-core.
+    // Outside `include`: tooling, the functions composition root, domains.
     {
       code: 'const now = Date.now();',
       filename: `${repo}/tools/x.ts`,
@@ -99,7 +99,7 @@ tester.run('creativo/no-ambient-clock', noAmbientClock, {
     },
     {
       code: 'const d = new Date();',
-      filename: `${repo}/libs/ecs-core/src/systems/x.system.ts`,
+      filename: `${repo}/libs/domains/src/booking/systems/x.system.ts`,
       options,
     },
   ],

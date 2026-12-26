@@ -8,7 +8,7 @@ The implementation follows architecture proposal v2. Each checkpoint records the
 | P01   | Define ownership rules and rehearse the import rewrite | Passed                                        |
 | P02   | Share session and working hours                        | Passed                                        |
 | P03   | Remove cross-domain coupling                           | Passed                                        |
-| P04   | Switch domain entries and their consumers              | Planned                                       |
+| P04   | Switch domain entries and their consumers              | Passed                                        |
 | P05   | Organize feature projects by user task                 | Planned                                       |
 | P06   | Prepare category tooling and cross-category tests      | Planned                                       |
 | P07   | Switch the UI library, Showcase and consumers          | Planned                                       |
@@ -45,3 +45,9 @@ The implementation follows architecture proposal v2. Each checkpoint records the
 - Transferred the inclusive month range to `LocalDate`, the customer document key to the customer record pipeline, contact parsing to `PhoneSystem` and the staged upload path to `MediaSystem`. The callers include the storage adapter and Showcase. Added tests for boundaries, refusal, key identity and upload paths. Documented [booking replay, refusal and success](flows/booking.md).
 - Passed the layering check and 60 Nx tasks for the core, booking, storage, verification tools, Showcase and their dependencies. Both Angular template checks, the web bundle guard (729,917 initial bytes) and Functions build passed. Coverage passed with 9,653 core tests and 97.9% statement coverage.
 - Checked the proposed production entries after helper extraction in isolation. All static edges resolved, including re-exports. The 2,345 runtime edges are acyclic. Adding erased edges yields three groups at entry level. Errors connect booking, contracts, identity, scheduling and waitlist. Components connect booking, catalog, customers, governance, identity, loyalty, team and waitlist. Systems connect booking, catalog, customer records, governance audit, scheduling and team. Keep type-only annotations and rerun the live verifier at P04.
+
+## P04 · Domain entries and consumers
+
+- Switched the whole workspace to `libs/domains`. Its 12 business owners, foundation and contracts share one Nx project. The 102 explicit domain entries now have 81 export files and 21 direct targets. The loyalty catalog fixture stays with its loyalty specs. Updated coverage, seed loading, CI, port checks, layering, the constitution and generated instructions together.
+- The first build exposed a 1,373,760-byte initial bundle. Re-exporting the source files within their assigned entries restored lazy phone metadata. The final initial size is 729,877 bytes, 83 below P00. No budgets or test thresholds changed.
+- Passed 55 typechecks, both template checks, the 59-project test run, 565 verification tests, lint, layering, UI, icons, styles, harness checks, the runbook, production builds, the bundle guard, P0 and 97.89% domain statement coverage. The first web run timed out waiting for an open front-desk menu to reflect revoked hours permission. The emulator confirmed the stored change. The full rerun passed with the same assertions and timeout.

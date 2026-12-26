@@ -19,22 +19,32 @@ import {
   PROFILE_PORTS,
   STAFF_PERMISSIONS_PORTS,
 } from '@creativo/infrastructure/port-tokens';
-import { AuthClaims, AuthStage, Principal } from '@core/components';
-import { UserId } from '@core/primitives';
 import {
-  locationFixture,
+  AuthClaims,
+  AuthStage,
+  Principal,
+} from '@creativo/domains/identity/components';
+import { UserId } from '@creativo/domains/foundation/primitives';
+import { locationFixture } from '@creativo/domains/booking/testing';
+import {
   memoryAppointmentReadPorts,
-  memoryAuthSessionPorts,
-  memoryAvatarPorts,
-  memoryCatalogReadPorts,
-  memoryClockPorts,
-  memoryDefaultLocationPorts,
-  memoryInboxPorts,
-  memoryLocationLoadPorts,
-  memoryProfilePorts,
   memoryStaffPermissionsStreamPorts,
-  memoryProgramsWorld,
-} from '@core/testing';
+} from '@creativo/domains/scheduling/testing';
+import {
+  memoryAuthSessionPorts,
+  memoryProfilePorts,
+} from '@creativo/domains/identity/testing';
+import {
+  memoryAvatarPorts,
+  memoryClockPorts,
+} from '@creativo/domains/contracts/testing';
+import {
+  memoryCatalogReadPorts,
+  memoryDefaultLocationPorts,
+  memoryLocationLoadPorts,
+} from '@creativo/domains/catalog/testing';
+import { memoryInboxPorts } from '@creativo/domains/notifications/testing';
+import { memoryProgramsWorld } from '@creativo/domains/marketing/testing';
 import { SiteHeaderComponent } from './site-header';
 
 const ANONYMOUS_PRINCIPAL = Principal.anonymous();

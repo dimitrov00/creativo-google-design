@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
   AppointmentId,
-  BookingStatus,
   LocalDate,
   type UtcEpochMs,
-} from '@core/primitives';
-import type { WallTime } from '@core/components';
-import { VisitListSystem, ZonedTimeSystem } from '@core/systems';
-import { unwrapOk } from '@core/testing';
+} from '@creativo/domains/foundation/primitives';
+import { BookingStatus } from '@creativo/domains/booking/primitives';
+import type { WallTime } from '@creativo/domains/foundation/components';
+import { VisitListSystem } from '@creativo/domains/customers/records';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
+import { unwrapOk } from '@creativo/domains/contracts/testing';
 import {
   VisitGrain,
   VisitRowEntry,

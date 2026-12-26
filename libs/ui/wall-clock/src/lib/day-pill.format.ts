@@ -1,4 +1,4 @@
-import { LocalDate } from '@core/primitives';
+import { LocalDate } from '@creativo/domains/foundation/primitives';
 import {
   formatWallClock,
   formatWallClockRange,

@@ -1,5 +1,6 @@
 import type { CallableRequest } from 'firebase-functions/v2/https';
-import { AccessErrorCode, TeamErrorCode } from '@core/errors';
+import { AccessErrorCode } from '@creativo/domains/identity/errors';
+import { TeamErrorCode } from '@creativo/domains/team/errors';
 import {
   decodeActivateBarber,
   decodeAddBarber,

@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { UserId } from '@core/primitives';
+import { UserId } from '@creativo/domains/foundation/primitives';
 import { StaffAccessService } from '@creativo/features/session';
 import { UiButton } from '@creativo/ui/button';
 import { UiAvatar, UiSkeleton } from '@creativo/ui/controls';

@@ -17,8 +17,15 @@
  * `SHORT` and `OUTSIDE` past midnight (pass C, R-6).
  */
 
-import { EndMinute, MinuteOfDay, TrackMinute } from '@core/primitives';
-import { GridLayoutSystem, type MinuteRun } from '@core/systems';
+import {
+  EndMinute,
+  MinuteOfDay,
+  TrackMinute,
+} from '@creativo/domains/foundation/primitives';
+import {
+  GridLayoutSystem,
+  type MinuteRun,
+} from '@creativo/domains/scheduling/systems';
 
 /** A minute of the track as a start, clamped onto the day — proven, so no `Result` per drag tick. */
 export function trackStart(minute: TrackMinute): MinuteOfDay {

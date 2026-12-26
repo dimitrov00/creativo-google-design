@@ -1,6 +1,9 @@
-import type { ClientStatsRecord } from '@core/entities';
-import { VisitFilter, VisitRowOutcome } from '@core/components';
-import { AppointmentId, UserId } from '@core/primitives';
+import type { ClientStatsRecord } from '@creativo/domains/customers/entities';
+import {
+  VisitFilter,
+  VisitRowOutcome,
+} from '@creativo/domains/customers/components';
+import { AppointmentId, UserId } from '@creativo/domains/foundation/primitives';
 import {
   TrailingFactFace,
   type VisitRowVm,

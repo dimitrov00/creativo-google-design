@@ -1,5 +1,10 @@
-import { type OperationId, Result, StoredFields, Tag } from '@core/primitives';
-import type { OperationIdField } from '@core/ports';
+import {
+  type OperationId,
+  Result,
+  StoredFields,
+  Tag,
+} from '@creativo/domains/foundation/primitives';
+import type { OperationIdField } from '@creativo/domains/contracts/ports';
 import { idOf, idsOf, operationIdOf } from './wire-read';
 
 /**

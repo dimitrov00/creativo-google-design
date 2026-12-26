@@ -11,8 +11,8 @@ import {
   type DetachedRouteHandle,
 } from '@angular/router';
 import { distinctUntilChanged, map, skip } from 'rxjs';
-import type { Principal } from '@core/components';
-import type { UserId } from '@core/primitives';
+import type { Principal } from '@creativo/domains/identity/components';
+import type { UserId } from '@creativo/domains/foundation/primitives';
 import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/port-tokens';
 
 /**

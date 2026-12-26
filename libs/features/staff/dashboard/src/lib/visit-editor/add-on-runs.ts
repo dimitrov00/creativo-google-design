@@ -1,4 +1,8 @@
-import type { DraftPersonKey, SeatId, ServiceId } from '@core/primitives';
+import type {
+  DraftPersonKey,
+  SeatId,
+  ServiceId,
+} from '@creativo/domains/foundation/primitives';
 
 /** What a run reads off a seat: which it is, whose, and what it sells. */
 type SeatFacts = {

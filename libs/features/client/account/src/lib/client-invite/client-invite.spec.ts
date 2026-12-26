@@ -8,23 +8,26 @@ import {
 import { RouterTestingHarness } from '@angular/router/testing';
 import { provideTransloco } from '@jsverse/transloco';
 import { BehaviorSubject, of } from 'rxjs';
+import { FlagName } from '@creativo/domains/contracts/components';
+import { Principal } from '@creativo/domains/identity/components';
 import {
-  FlagName,
-  Principal,
   ReferralReward,
   ReferralStep,
-} from '@core/components';
-import { EngagementErrorCode, PipelineError } from '@core/errors';
-import { Callables } from '@core/ports';
-import { InvitationId, Result } from '@core/primitives';
+} from '@creativo/domains/loyalty/components';
+import { EngagementErrorCode } from '@creativo/domains/loyalty/errors';
+import { PipelineError } from '@creativo/domains/contracts/errors';
+import { Callables } from '@creativo/domains/contracts/ports';
+import { InvitationId, Result } from '@creativo/domains/foundation/primitives';
 import {
   type GatewayCall,
   type GatewayScript,
-  memoryAuthSessionPorts,
-  memoryFlagsPorts,
-  principalFixture,
   scriptedGatewayPorts,
-} from '@core/testing';
+} from '@creativo/domains/scheduling/testing';
+import {
+  memoryAuthSessionPorts,
+  principalFixture,
+} from '@creativo/domains/identity/testing';
+import { memoryFlagsPorts } from '@creativo/domains/contracts/testing';
 import {
   AccountStateService,
   LANDING_NAVIGATION,

@@ -5,17 +5,16 @@ import {
   CancellationReason,
   DiscountProvenance,
   DiscountSource,
-  GridEvent as GridEventTag,
-  MinuteRange,
   Seat,
   SeatOccupant,
   SeatOutcome,
   SubjectRelationship,
-} from '@core/components';
+} from '@creativo/domains/booking/components';
+import { GridEvent as GridEventTag } from '@creativo/domains/scheduling/components';
+import { MinuteRange } from '@creativo/domains/foundation/components';
 import {
   AppointmentId,
   BarberId,
-  BookingStatus,
   Currency,
   CustomerId,
   EndMinute,
@@ -24,20 +23,23 @@ import {
   SeatId,
   UserId,
   UtcEpochMs,
-} from '@core/primitives';
-import { ZonedTimeSystem } from '@core/systems';
+} from '@creativo/domains/foundation/primitives';
+import { BookingStatus } from '@creativo/domains/booking/primitives';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import {
   FIXTURE_TIME_ZONE,
   FIXTURE_IDS,
   FIXTURE_TODAY,
+  deepFreeze,
+  utcMs,
+} from '@creativo/domains/contracts/testing';
+import {
   appointmentFixture,
   cents,
-  deepFreeze,
   seatFixture,
   serviceFixture,
   termsFixture,
-  utcMs,
-} from '@core/testing';
+} from '@creativo/domains/booking/testing';
 import { catalogueTranslate } from './catalogue.spec-support';
 import {
   type AgendaFlags,

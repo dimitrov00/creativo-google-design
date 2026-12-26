@@ -1,6 +1,9 @@
-import { CouponValue } from '@core/components';
-import { CouponGrantId, CouponId } from '@core/primitives';
-import { unwrapOk } from '@core/testing';
+import { CouponValue } from '@creativo/domains/loyalty/components';
+import {
+  CouponGrantId,
+  CouponId,
+} from '@creativo/domains/foundation/primitives';
+import { unwrapOk } from '@creativo/domains/contracts/testing';
 import { describe, expect, it } from 'vitest';
 import type { ClientCardGrant } from './client-card.contracts';
 import { glanceReward, groupedGrants } from './loyalty.presenter';

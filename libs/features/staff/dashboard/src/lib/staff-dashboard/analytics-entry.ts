@@ -1,7 +1,10 @@
 import { Injectable, computed, effect, inject } from '@angular/core';
-import { RouteCapabilities } from '@core/components';
-import { AccessScope, StaffCapability } from '@core/primitives';
-import { EmploymentReminderSystem } from '@core/systems';
+import { RouteCapabilities } from '@creativo/domains/identity/components';
+import {
+  AccessScope,
+  StaffCapability,
+} from '@creativo/domains/team/primitives';
+import { EmploymentReminderSystem } from '@creativo/domains/team/systems';
 import { StaffAccessService } from '@creativo/features/session';
 import { AppTabs } from '@creativo/features/shared/shell';
 import { TeamCatalogService } from '@creativo/features/shared/catalog';

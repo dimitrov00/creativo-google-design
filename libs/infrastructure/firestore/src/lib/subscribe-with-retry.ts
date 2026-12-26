@@ -1,8 +1,8 @@
 import { Observable } from 'rxjs';
 import type { Unsubscribe } from 'firebase/firestore';
 import { retryDelayMs } from '@creativo/infrastructure/port-tokens';
-import { Result } from '@core/primitives';
-import { type RepositoryError } from '@core/errors';
+import { Result } from '@creativo/domains/foundation/primitives';
+import type { RepositoryError } from '@creativo/domains/contracts/errors';
 
 /**
  * The only error codes a re-listen can actually heal.

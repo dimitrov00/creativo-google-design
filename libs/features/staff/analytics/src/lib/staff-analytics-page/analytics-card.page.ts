@@ -17,13 +17,13 @@ import {
   type AnalyticsBarPart,
   AnalyticsFigure,
   AnalyticsRangePreset,
-} from '@core/components';
+} from '@creativo/domains/analytics/components';
 import {
   type BarberId,
   type LocalDate,
   type LocationId,
   Tag,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import {
   UiBarChart,
   UiHeatmap,

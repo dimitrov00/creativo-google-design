@@ -4,7 +4,7 @@ import {
   computed,
   inject,
 } from '@angular/core';
-import { RichTextSystem } from '@core/systems';
+import { RichTextSystem } from '@creativo/domains/foundation/systems';
 import { UiRichText } from '@creativo/ui/patterns';
 import { SampleLanguage } from '@showcase/catalog/sample-language.service';
 import { ScFigure, ScFigures } from '@showcase/shared/figure';

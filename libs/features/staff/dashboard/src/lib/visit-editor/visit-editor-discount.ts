@@ -1,12 +1,14 @@
-import { type Currency, defect } from '@core/primitives';
+import { type Currency, defect } from '@creativo/domains/foundation/primitives';
 import {
   Combinability,
   CouponValue,
   DiscountMethod,
+} from '@creativo/domains/loyalty/components';
+import {
   DiscountProvenance,
   DiscountSource,
-} from '@core/components';
-import type { DiscountPromise } from '@core/systems';
+} from '@creativo/domains/booking/components';
+import type { DiscountPromise } from '@creativo/domains/loyalty/redemption';
 import type { VisitEditorDiscount } from './staff-visit-editor';
 
 /*

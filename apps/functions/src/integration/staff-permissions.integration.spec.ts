@@ -1,35 +1,45 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { deleteApp, getApps, initializeApp } from 'firebase-admin/app';
 import { type Firestore, getFirestore } from 'firebase-admin/firestore';
+import { Actor, Role } from '@creativo/domains/identity/components';
 import {
-  Actor,
   AuditAction,
   GovernedCollection,
-  Role,
-  StaffPermissions,
-} from '@core/components';
-import { BarberId, type Result, UserId } from '@core/primitives';
-import { Collections, STAFF_PERMISSIONS_DOC } from '@core/entities';
+} from '@creativo/domains/governance/components';
+import { StaffPermissions } from '@creativo/domains/team/components';
 import {
-  auditDocumentChange,
+  BarberId,
+  type Result,
+  UserId,
+} from '@creativo/domains/foundation/primitives';
+import {
+  Collections,
+  STAFF_PERMISSIONS_DOC,
+} from '@creativo/domains/contracts/entities';
+import { auditDocumentChange } from '@creativo/domains/governance/pipelines';
+import {
   listTeam,
-  setAnalyticsGoal,
-  setRosterWeek,
   setStaffPermissions,
+} from '@creativo/domains/team/pipelines';
+import {
+  setAnalyticsGoal,
   staffAnalytics,
-} from '@core/pipelines';
+} from '@creativo/domains/analytics/pipelines';
+import { setRosterWeek } from '@creativo/domains/scheduling/pipelines';
 import {
   FIXTURE_IDS,
   FIXTURE_NOW_UTC_MS,
-  barberFixture,
-  barberScheduleFixture,
-  locationFixture,
   memoryFlagsPorts,
   pinnedNowUtcMs,
   recordingTelemetry,
-  registeredUserFixture,
   sequentialIds,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
+import {
+  barberFixture,
+  barberScheduleFixture,
+  locationFixture,
+} from '@creativo/domains/booking/testing';
+import { registeredUserFixture } from '@creativo/domains/identity/testing';
 import { sha256Hex } from '../adapters/crypto.adapter';
 import { firestoreAuditPorts } from '../adapters/firestore-audit.adapter';
 import { firestorePorts } from '../adapters/firestore-ports';

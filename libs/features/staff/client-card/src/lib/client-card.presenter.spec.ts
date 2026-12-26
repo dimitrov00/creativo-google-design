@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { BirthDate, E164 } from '@core/components';
-import { AppointmentId, AppointmentPhotoId, UserId } from '@core/primitives';
-import { localDate, minute, registeredUserFixture } from '@core/testing';
+import { BirthDate, E164 } from '@creativo/domains/foundation/components';
+import {
+  AppointmentId,
+  AppointmentPhotoId,
+  UserId,
+} from '@creativo/domains/foundation/primitives';
+import { localDate, minute } from '@creativo/domains/contracts/testing';
+import { registeredUserFixture } from '@creativo/domains/identity/testing';
 import {
   capsulesRun,
   clientPhotoVm,

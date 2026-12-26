@@ -1,8 +1,12 @@
-import { LocalizedText } from '@core/components';
-import type { ShopLocation } from '@core/entities';
-import type { RepositoryError } from '@core/errors';
-import type { Locale, LocationId, Result } from '@core/primitives';
-import { LocationScopeSystem } from '@core/systems';
+import { LocalizedText } from '@creativo/domains/catalog/components';
+import type { ShopLocation } from '@creativo/domains/scheduling/entities';
+import type { RepositoryError } from '@creativo/domains/contracts/errors';
+import type {
+  Locale,
+  LocationId,
+  Result,
+} from '@creativo/domains/foundation/primitives';
+import { LocationScopeSystem } from '@creativo/domains/foundation/systems';
 
 /*
  * A SHOP BY THE NAME A LINE THAT ALREADY KNOWS THE BUSINESS CALLS IT

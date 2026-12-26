@@ -5,15 +5,17 @@ import {
   inject,
 } from '@angular/core';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import type { SeatKeyText } from '@core/primitives';
-import { BookingCart } from '@core/components';
-import type { Service } from '@core/entities';
+import type { SeatKeyText } from '@creativo/domains/foundation/primitives';
+import { BookingCart } from '@creativo/domains/booking/components';
+import type { Service } from '@creativo/domains/catalog/entities';
 import {
   type AddOnOffer,
   CartAddOnSystem,
+} from '@creativo/domains/booking/systems';
+import {
   type TermsSpan,
   TermsSpanSystem,
-} from '@core/systems';
+} from '@creativo/domains/catalog/systems';
 import {
   CatalogContentService,
   CatalogWording,

@@ -15,8 +15,11 @@ import {
   PriceCents,
   TrackMinute,
   UtcEpochMs,
-} from '@core/primitives';
-import { memoryClockPorts, unwrapOk } from '@core/testing';
+} from '@creativo/domains/foundation/primitives';
+import {
+  memoryClockPorts,
+  unwrapOk,
+} from '@creativo/domains/contracts/testing';
 import { CLOCK_PORTS } from '@creativo/infrastructure/port-tokens';
 import { StaffVisitEditor, type VisitEditorVm } from './staff-visit-editor';
 import type { VisitEditorWords } from './visit-editor.vm';

@@ -5,7 +5,7 @@ import {
   input,
 } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { Locale } from '@core/primitives';
+import { Locale } from '@creativo/domains/foundation/primitives';
 import { UiButton } from '@creativo/ui/button';
 import {
   UiBackdropDirective,

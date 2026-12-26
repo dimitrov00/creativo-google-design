@@ -1,6 +1,8 @@
-import { LocalizedText, type TeamMember } from '@core/components';
-import type { Barber, User } from '@core/entities';
-import type { Locale } from '@core/primitives';
+import { LocalizedText } from '@creativo/domains/catalog/components';
+import type { TeamMember } from '@creativo/domains/team/components';
+import type { Barber } from '@creativo/domains/team/entities';
+import type { User } from '@creativo/domains/identity/entities';
+import type { Locale } from '@creativo/domains/foundation/primitives';
 import { foundAccountRow, teamAccountRow } from './account-row.presenter';
 import type { LinkVm } from './link.vm';
 import type { LinkWords } from './link.words';

@@ -14,43 +14,58 @@ import { type Observable, of } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   AccountLifecycle,
+  ImpersonationScope,
+  Role,
+} from '@creativo/domains/identity/components';
+import {
   BarberLinkChange,
-  BirthDate,
+  type RolesCall,
+} from '@creativo/domains/team/components';
+import { BirthDate } from '@creativo/domains/foundation/components';
+import {
   ClientPrivacyCall,
-  CouponOccasion,
   ErasureCensus,
   ErasureLifecycle,
   ErasureStatus,
-  ImpersonationScope,
+  type ReadAsClaims,
+} from '@creativo/domains/governance/components';
+import {
+  CouponOccasion,
   JournalEffect,
   JournalFeed,
-  type ReadAsClaims,
-  Role,
-  type RolesCall,
-  VisitFilter,
-} from '@core/components';
-import type { Appointment, JournalEntry, User } from '@core/entities';
+} from '@creativo/domains/loyalty/components';
+import { VisitFilter } from '@creativo/domains/customers/components';
+import type { Appointment } from '@creativo/domains/booking/entities';
+import type { JournalEntry } from '@creativo/domains/loyalty/entities';
+import type { User } from '@creativo/domains/identity/entities';
+import type { AppointmentPhotoPorts } from '@creativo/domains/customers/ports';
 import type {
-  AppointmentPhotoPorts,
   AppointmentReadPorts,
-  AvatarPorts,
-  ClientJournalPorts,
-  ClientPrivacyGatewayPorts,
-  DefaultLocationPorts,
-  LocationLoadPorts,
   ClientStatsReadPorts,
+  WaitlistReadPorts,
+} from '@creativo/domains/scheduling/ports';
+import type { AvatarPorts, IdPorts } from '@creativo/domains/contracts/ports';
+import type {
+  ClientJournalPorts,
   CouponVoucherPorts,
-  CustomerReadPorts,
-  EraseClient,
-  IdPorts,
   JournalPage,
   LoyaltyAccountReadPorts,
   LoyaltyCatalogReadPorts,
+} from '@creativo/domains/loyalty/ports';
+import type {
+  ClientPrivacyGatewayPorts,
+  EraseClient,
   PreviewClientErasure,
-  ProfilePorts,
   RolesAdminPorts,
-  WaitlistReadPorts,
-} from '@core/ports';
+} from '@creativo/domains/governance/ports';
+import type {
+  DefaultLocationPorts,
+  LocationLoadPorts,
+} from '@creativo/domains/catalog/ports';
+import type {
+  CustomerReadPorts,
+  ProfilePorts,
+} from '@creativo/domains/identity/ports';
 import {
   AppointmentId,
   BadgeSeriesId,
@@ -62,20 +77,20 @@ import {
   Result as CoreResult,
   UserId,
   UtcEpochMs,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
+import { GovernanceErrorCode } from '@creativo/domains/governance/errors';
 import {
-  GovernanceErrorCode,
   PipelineError,
   PipelineErrorCode,
   RepositoryError as CoreRepositoryError,
-} from '@core/errors';
-import { MAX_ERASURE_CALLS } from '@core/pipelines';
+} from '@creativo/domains/contracts/errors';
+import { MAX_ERASURE_CALLS } from '@creativo/domains/governance/pipelines';
 import {
   FIXTURE_NOW_UTC_MS,
-  loyaltyCatalogFixture,
-  memoryAppointmentReadPorts,
   unwrapOk,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
+import { loyaltyCatalogFixture } from '@creativo/domains/loyalty/testing';
+import { memoryAppointmentReadPorts } from '@creativo/domains/scheduling/testing';
 import {
   APPOINTMENT_PHOTO_PORTS,
   APPOINTMENT_READ_PORTS,
@@ -163,7 +178,7 @@ import {
 import { cardRuntimeProviders } from '../testing/achievements-pages.rig';
 import { LoadSlice, LoadState, PagingState } from '@creativo/shared/view-state';
 import { BirthdayMoment, WalletHolding } from './client-pages.vm';
-import { LedgerSystem } from '@core/systems';
+import { LedgerSystem } from '@creativo/domains/customers/systems';
 
 @Injectable()
 class CatalogueLoader implements TranslocoLoader {

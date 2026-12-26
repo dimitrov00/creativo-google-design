@@ -8,21 +8,21 @@ import {
   StreakRule,
   StreakRuleDirection,
   StreakTransition,
-} from '@core/components';
-import { PublishRequestId } from '@core/primitives';
+} from '@creativo/domains/loyalty/components';
+import { PublishRequestId } from '@creativo/domains/foundation/primitives';
+import { RepositoryErrorCode } from '@creativo/domains/contracts/errors';
 import {
-  RepositoryErrorCode,
   StreakPublishError,
   StreakPublishErrorCode,
   StreakRuleField,
-} from '@core/errors';
+} from '@creativo/domains/loyalty/errors';
 import {
   localDate,
   memoryIdPorts,
   recordingClientIssuePorts,
   unwrapErr,
   unwrapOk,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
 
 const { callableMock, httpsCallableMock } = vi.hoisted(() => {
   const callable = vi.fn();

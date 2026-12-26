@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { ServiceCategoryId, ServiceId } from '@core/primitives';
+import {
+  ServiceCategoryId,
+  ServiceId,
+} from '@creativo/domains/foundation/primitives';
 import {
   StreakExcuse,
   StreakIntervalRule,
@@ -8,8 +11,11 @@ import {
   type StreakPeriodTerms,
   StreakQualifierRule,
   StreakRule,
-} from '@core/components';
-import { StreakRuleSystem, type StreakRuleSummary } from '@core/systems';
+} from '@creativo/domains/loyalty/components';
+import {
+  StreakRuleSystem,
+  type StreakRuleSummary,
+} from '@creativo/domains/loyalty/systems';
 import { appCatalogue } from '../testing/app-catalogue';
 import { catalogueTranslator } from '../testing/visit-fixtures';
 import type { VisitTranslate } from '../visit-row.presenter';

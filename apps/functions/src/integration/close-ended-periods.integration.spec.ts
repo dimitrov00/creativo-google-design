@@ -4,28 +4,42 @@ import { type Auth, getAuth } from 'firebase-admin/auth';
 import { type Firestore, getFirestore } from 'firebase-admin/firestore';
 import {
   Actor,
-  AuditAction,
-  BarberStatus,
   Role,
   SystemSource,
-} from '@core/components';
-import { BarberId, LocalDate, Result, UserId } from '@core/primitives';
-import { PipelineError, PipelineErrorCode } from '@core/errors';
-import { BARBER_LINK_DOC, Collections, Subcollections } from '@core/entities';
-import { StoredDocumentSystem } from '@core/systems';
-import { closeEndedPeriods } from '@core/pipelines';
+} from '@creativo/domains/identity/components';
+import { AuditAction } from '@creativo/domains/governance/components';
+import { BarberStatus } from '@creativo/domains/team/components';
+import {
+  BarberId,
+  LocalDate,
+  Result,
+  UserId,
+} from '@creativo/domains/foundation/primitives';
+import {
+  PipelineError,
+  PipelineErrorCode,
+} from '@creativo/domains/contracts/errors';
+import {
+  BARBER_LINK_DOC,
+  Collections,
+  Subcollections,
+} from '@creativo/domains/contracts/entities';
+import { StoredDocumentSystem } from '@creativo/domains/contracts/systems';
+import { closeEndedPeriods } from '@creativo/domains/team/pipelines';
 import {
   barberFixture,
   barberScheduleFixture,
+  locationFixture,
+} from '@creativo/domains/booking/testing';
+import {
   bodyOf,
   FIXTURE_IDS,
   FIXTURE_NOW_UTC_MS,
   FIXTURE_TODAY,
-  locationFixture,
   pinnedNowUtcMs,
   recordingTelemetry,
-  registeredUserFixture,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
+import { registeredUserFixture } from '@creativo/domains/identity/testing';
 import { authSessionRevokePorts } from '../adapters/auth-claims.adapter';
 import { randomUuid, sha256Hex } from '../adapters/crypto.adapter';
 import { firestoreCatalogPorts } from '../adapters/firestore-catalog.adapter';

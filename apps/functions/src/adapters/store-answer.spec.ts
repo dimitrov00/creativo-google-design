@@ -1,4 +1,4 @@
-import { RepositoryErrorCode } from '@core/errors';
+import { RepositoryErrorCode } from '@creativo/domains/contracts/errors';
 import {
   ALREADY_EXISTS,
   bodyOf,

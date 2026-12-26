@@ -35,23 +35,25 @@ import type {
   SeasonId,
   ServiceId,
   UtcEpochMs,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import type { ClientCardRegion } from './client-card.contracts';
 import type { LoyaltyHoldingWord } from './client-card.words';
 import {
   BirthdayMoment,
-  type JournalFeed,
-  type PersonalRecordKind,
-  type PhotoConsent,
   type Role,
-  type VisitLeg,
-} from '@core/components';
+} from '@creativo/domains/identity/components';
+import type { JournalFeed } from '@creativo/domains/loyalty/components';
+import type {
+  PersonalRecordKind,
+  PhotoConsent,
+  VisitLeg,
+} from '@creativo/domains/customers/components';
 import type {
   BadgeProgress,
   LoyaltyAccount,
   SeasonProgress,
-} from '@core/entities';
-import type { ValidLoyaltyCatalog } from '@core/systems';
+} from '@creativo/domains/loyalty/entities';
+import type { ValidLoyaltyCatalog } from '@creativo/domains/loyalty/systems';
 import type { AchievementScope } from './client-card.contracts';
 // ── The built pages’ view models that survive (moved here in W4 from
 // `client-card.vm.ts`, which is gone): what the new presenters and bodies
@@ -553,7 +555,7 @@ export interface ClientHeroVm {
 /**
  * BD — which birthday the card says, the field `birthdayMoment` (Law 6):
  * `TODAY` the solid band, `UPCOMING` the quiet notice of a birthday within
- * the week. The dictionary is ecs-core's (`AgeSystem.birthdayMoment`
+ * the week. The dictionary is domains's (`AgeSystem.birthdayMoment`
  * decides it, Law 10.2); the card binds it and re-exports it under the
  * name its readers always imported from here.
  */

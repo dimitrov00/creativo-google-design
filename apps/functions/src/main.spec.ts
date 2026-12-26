@@ -3,28 +3,29 @@ import { type CallableRequest, HttpsError } from 'firebase-functions/v2/https';
 import { Expression } from 'firebase-functions/params';
 import {
   Actor,
-  ClientIssueKind,
-  Email,
-  GovernedCollection,
   ParsedIdentifier,
   SystemSource,
-} from '@core/components';
+} from '@creativo/domains/identity/components';
+import { ClientIssueKind } from '@creativo/domains/customers/components';
+import { Email } from '@creativo/domains/foundation/components';
+import { GovernedCollection } from '@creativo/domains/governance/components';
+import { BookingError } from '@creativo/domains/booking/errors';
 import {
-  BookingError,
   IdentityError,
   IdentityErrorCode,
-  RepositoryError,
-} from '@core/errors';
-import { BusyKey, CustomerId } from '@core/primitives';
-import { Callables, type Log, type OtpDeliveryPorts } from '@core/ports';
-import { Collections } from '@core/entities';
-import {
-  ClientIssueSystem,
-  GovernedChangeSystem,
-  LogDigestSystem,
-  TriggerAttemptSystem,
-} from '@core/systems';
-import { appointmentFixture, FIXTURE_IDS, localDate } from '@core/testing';
+} from '@creativo/domains/identity/errors';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
+import { BusyKey } from '@creativo/domains/scheduling/primitives';
+import { CustomerId } from '@creativo/domains/foundation/primitives';
+import { Callables, type Log } from '@creativo/domains/contracts/ports';
+import type { OtpDeliveryPorts } from '@creativo/domains/identity/ports';
+import { Collections } from '@creativo/domains/contracts/entities';
+import { ClientIssueSystem } from '@creativo/domains/customers/systems';
+import { GovernedChangeSystem } from '@creativo/domains/governance/audit';
+import { LogDigestSystem } from '@creativo/domains/contracts/systems';
+import { TriggerAttemptSystem } from '@creativo/domains/governance/systems';
+import { appointmentFixture } from '@creativo/domains/booking/testing';
+import { FIXTURE_IDS, localDate } from '@creativo/domains/contracts/testing';
 import { hmacSha256Hex } from './adapters/crypto.adapter';
 import { FUNCTIONS_REGION } from './lib/region';
 
@@ -193,7 +194,54 @@ vi.mock('firebase-functions/v2/https', async (importOriginal) => {
   };
   return { ...actual, onCall };
 });
-vi.mock('@core/pipelines', async (importOriginal) => ({
+vi.mock('@creativo/domains/analytics/pipelines', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  ...seam.pipelines,
+}));
+vi.mock('@creativo/domains/booking/pipelines', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  ...seam.pipelines,
+}));
+vi.mock('@creativo/domains/catalog/pipelines', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  ...seam.pipelines,
+}));
+vi.mock('@creativo/domains/customers/pipelines', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  ...seam.pipelines,
+}));
+vi.mock('@creativo/domains/governance/pipelines', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  ...seam.pipelines,
+}));
+vi.mock('@creativo/domains/identity/pipelines', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  ...seam.pipelines,
+}));
+vi.mock('@creativo/domains/loyalty/pipelines', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  ...seam.pipelines,
+}));
+vi.mock('@creativo/domains/marketing/pipelines', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  ...seam.pipelines,
+}));
+vi.mock(
+  '@creativo/domains/notifications/pipelines',
+  async (importOriginal) => ({
+    ...(await importOriginal<object>()),
+    ...seam.pipelines,
+  }),
+);
+vi.mock('@creativo/domains/scheduling/pipelines', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  ...seam.pipelines,
+}));
+vi.mock('@creativo/domains/team/pipelines', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  ...seam.pipelines,
+}));
+vi.mock('@creativo/domains/waitlist/pipelines', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   ...seam.pipelines,
 }));

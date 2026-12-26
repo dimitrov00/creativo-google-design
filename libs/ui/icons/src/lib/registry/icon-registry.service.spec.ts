@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Subject } from 'rxjs';
 import { afterEach, vi } from 'vitest';
-import { Result } from '@core/primitives';
+import { Result } from '@creativo/domains/foundation/primitives';
 import { UiIconAsset } from '../manifest/icon-manifest';
 import { UI_LOGO } from '../manifest/icon-vocabulary';
 import { MATERIAL_GLYPHS } from '../material/material-glyphs.generated';

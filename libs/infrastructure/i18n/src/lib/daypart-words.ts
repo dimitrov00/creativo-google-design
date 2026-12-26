@@ -1,4 +1,4 @@
-import { Daypart } from '@core/components';
+import { Daypart } from '@creativo/domains/foundation/components';
 
 /*
  * The parts of the shop's day as their catalogue key segment (UI residue

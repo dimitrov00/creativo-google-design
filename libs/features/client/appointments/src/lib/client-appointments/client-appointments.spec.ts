@@ -23,37 +23,35 @@ import {
   SCHEDULING_READ_PORTS,
   WAITLIST_READ_PORTS,
 } from '@creativo/infrastructure/port-tokens';
-import {
-  type AppointmentReadPorts,
-  Callables,
-  type WaitlistReadPorts,
-} from '@core/ports';
 import type {
-  Appointment,
-  Barber,
-  Service,
-  ShopLocation,
-  WaitlistRequest,
-} from '@core/entities';
+  AppointmentReadPorts,
+  WaitlistReadPorts,
+} from '@creativo/domains/scheduling/ports';
+import { Callables } from '@creativo/domains/contracts/ports';
+import type { Appointment } from '@creativo/domains/booking/entities';
+import type { Barber } from '@creativo/domains/team/entities';
+import type { Service } from '@creativo/domains/catalog/entities';
+import type { ShopLocation } from '@creativo/domains/scheduling/entities';
+import type { WaitlistRequest } from '@creativo/domains/waitlist/entities';
 import {
   type BookingCall,
   BookingLifecycle,
-  type Principal,
-  Role,
   CancellationReason,
   CancellationReasonSet,
-  E164,
   Seat,
   SeatOccupant,
   SeatSubject,
   SubjectRelationship,
+} from '@creativo/domains/booking/components';
+import { type Principal, Role } from '@creativo/domains/identity/components';
+import { E164 } from '@creativo/domains/foundation/components';
+import {
   type WaitlistCall,
   WaitlistLifecycle,
-} from '@core/components';
+} from '@creativo/domains/waitlist/components';
 import {
   AppointmentId,
   BarberId,
-  BusyKey,
   CartLineId,
   ClientOperationId,
   CustomerId,
@@ -64,42 +62,49 @@ import {
   ServiceId,
   UserId,
   WaitlistRequestId,
-  WaitlistStatus,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
+import { BusyKey } from '@creativo/domains/scheduling/primitives';
+import { WaitlistStatus } from '@creativo/domains/waitlist/primitives';
+import { CancellationRefusalCode } from '@creativo/domains/booking/errors';
 import {
-  CancellationRefusalCode,
   PipelineError,
   RepositoryError,
-} from '@core/errors';
-import { ZonedTimeSystem } from '@core/systems';
+} from '@creativo/domains/contracts/errors';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import { LoadState } from '@creativo/shared/view-state';
 import {
   FIXTURE_TIME_ZONE,
   minute,
   endMinute,
+  localDate,
+  memoryIdPorts,
+  memoryMediaResolvePorts,
+  pinnedNowUtcMs,
+  unwrapOk,
+  utcMs,
+} from '@creativo/domains/contracts/testing';
+import {
   appointmentFixture,
   barberFixture,
   locationFixture,
-  localDate,
-  memoryAppointmentReadPorts,
-  memoryWaitlistReadPorts,
-  memoryCatalogReadPorts,
-  memoryDefaultLocationPorts,
-  memoryIdPorts,
-  memoryInboxPorts,
-  memoryLocationLoadPorts,
-  memoryMediaResolvePorts,
-  memoryProgramsWorld,
-  memorySchedulingReadPorts,
-  pinnedNowUtcMs,
-  principalFixture,
-  scriptedGatewayPorts,
   seatFixture,
   serviceFixture,
   termsFixture,
-  unwrapOk,
-  utcMs,
-} from '@core/testing';
+} from '@creativo/domains/booking/testing';
+import {
+  memoryAppointmentReadPorts,
+  memoryWaitlistReadPorts,
+  memorySchedulingReadPorts,
+  scriptedGatewayPorts,
+} from '@creativo/domains/scheduling/testing';
+import {
+  memoryCatalogReadPorts,
+  memoryDefaultLocationPorts,
+  memoryLocationLoadPorts,
+} from '@creativo/domains/catalog/testing';
+import { memoryInboxPorts } from '@creativo/domains/notifications/testing';
+import { memoryProgramsWorld } from '@creativo/domains/marketing/testing';
+import { principalFixture } from '@creativo/domains/identity/testing';
 import { AccountStateService } from '@creativo/features/session';
 import { visitSectionLabel } from '@creativo/features/shared/visits';
 import { ClientAppointments } from './client-appointments';

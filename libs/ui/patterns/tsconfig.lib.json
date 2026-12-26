@@ -38,7 +38,7 @@
       "path": "../layout/tsconfig.lib.json"
     },
     {
-      "path": "../../ecs-core/tsconfig.lib.json"
+      "path": "../../domains/tsconfig.lib.json"
     },
     {
       "path": "../docs/tsconfig.lib.json"

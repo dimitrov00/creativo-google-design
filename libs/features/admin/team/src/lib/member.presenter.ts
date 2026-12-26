@@ -1,17 +1,24 @@
 import {
   type BarberLifecycle,
   BarberStatus,
-  type LeftoverBookings,
-  LocalizedText,
   RecordClaim,
   type StaffPermissions,
   StaffSetupItem,
   type TeamMember,
   TeamMemberNote,
-} from '@core/components';
-import type { Barber, ShopLocation } from '@core/entities';
-import type { LocalDate, Locale } from '@core/primitives';
-import type { StaffSetupChecklist, StaffSetupEntry } from '@core/systems';
+} from '@creativo/domains/team/components';
+import type { LeftoverBookings } from '@creativo/domains/booking/components';
+import { LocalizedText } from '@creativo/domains/catalog/components';
+import type { Barber } from '@creativo/domains/team/entities';
+import type { ShopLocation } from '@creativo/domains/scheduling/entities';
+import type {
+  LocalDate,
+  Locale,
+} from '@creativo/domains/foundation/primitives';
+import type {
+  StaffSetupChecklist,
+  StaffSetupEntry,
+} from '@creativo/domains/team/systems';
 import { shopNameOf } from '@creativo/features/shared/catalog';
 import { levelLinks } from './levels.presenter';
 import { releaseQuestionVm } from './link-question.presenter';

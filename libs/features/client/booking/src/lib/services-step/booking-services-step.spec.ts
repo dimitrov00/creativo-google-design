@@ -9,8 +9,9 @@ import {
   CATALOG_PORTS,
   MEDIA_RESOLVE_PORTS,
 } from '@creativo/infrastructure/port-tokens';
-import type { MediaResolvePorts } from '@core/ports';
-import type { Barber, Service } from '@core/entities';
+import type { MediaResolvePorts } from '@creativo/domains/contracts/ports';
+import type { Barber } from '@creativo/domains/team/entities';
+import type { Service } from '@creativo/domains/catalog/entities';
 import {
   BookingCart,
   BookingFlowStep,
@@ -18,10 +19,12 @@ import {
   SeatKey,
   SeatLabel,
   SeatOccupant,
-  ServiceComposition,
   SubjectRelationship,
+} from '@creativo/domains/booking/components';
+import {
+  ServiceComposition,
   VariantIcon,
-} from '@core/components';
+} from '@creativo/domains/catalog/components';
 import {
   BarberId,
   CustomerId,
@@ -32,15 +35,15 @@ import {
   ServiceId,
   ServiceVariantId,
   UserId,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import {
   appointmentFixture,
-  memoryCatalogReadPorts,
   seatFixture,
   serviceFixture,
   termsFixture,
   performersOf,
-} from '@core/testing';
+} from '@creativo/domains/booking/testing';
+import { memoryCatalogReadPorts } from '@creativo/domains/catalog/testing';
 import { CatalogContentService } from '@creativo/features/shared/catalog';
 import {
   bookingPortProviders,

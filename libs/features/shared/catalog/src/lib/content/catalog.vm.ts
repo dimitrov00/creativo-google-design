@@ -2,7 +2,7 @@ import type {
   CompositionKind,
   LocalizedText,
   VariantIcon,
-} from '@core/components';
+} from '@creativo/domains/catalog/components';
 import type {
   BarberId,
   Currency,
@@ -10,8 +10,11 @@ import type {
   PriceCents,
   ServiceId,
   ServiceVariantId,
-} from '@core/primitives';
-import type { CardPrice, OfferingRange } from '@core/systems';
+} from '@creativo/domains/foundation/primitives';
+import type {
+  CardPrice,
+  OfferingRange,
+} from '@creativo/domains/catalog/systems';
 import type { UiIconName } from '@creativo/ui/icons';
 
 /**

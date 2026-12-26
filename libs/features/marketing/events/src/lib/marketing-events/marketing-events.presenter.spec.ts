@@ -1,15 +1,15 @@
-import { type ContactMethod, RichText } from '@core/components';
+import type { ContactMethod } from '@creativo/domains/marketing/components';
+import { RichText } from '@creativo/domains/foundation/components';
 import type { ContactRowVm } from '@creativo/features/shared/catalog';
-import type { ShopLocation } from '@core/entities';
-import { RepositoryError } from '@core/errors';
-import { LocationId, Result } from '@core/primitives';
+import type { ShopLocation } from '@creativo/domains/scheduling/entities';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
+import { LocationId, Result } from '@creativo/domains/foundation/primitives';
+import { deepFreeze, textFixture } from '@creativo/domains/contracts/testing';
 import {
-  deepFreeze,
   FIXTURE_EVENT_DAY,
-  locationFixture,
   shopEventOf,
-  textFixture,
-} from '@core/testing';
+} from '@creativo/domains/marketing/testing';
+import { locationFixture } from '@creativo/domains/booking/testing';
 import {
   eventRowsVm,
   eventSheetVm,

@@ -7,8 +7,10 @@ import {
   ID_PORTS,
 } from '@creativo/infrastructure/port-tokens';
 import { CatalogContentService } from '@creativo/features/shared/catalog';
-import { Callables } from '@core/ports';
-import type { Appointment, Service, WaitlistRequest } from '@core/entities';
+import { Callables } from '@creativo/domains/contracts/ports';
+import type { Appointment } from '@creativo/domains/booking/entities';
+import type { Service } from '@creativo/domains/catalog/entities';
+import type { WaitlistRequest } from '@creativo/domains/waitlist/entities';
 import {
   type BookingCall,
   type BookingConfirmation,
@@ -21,17 +23,21 @@ import {
   BookingFlowState,
   BookingFlowStep,
   BookingPolicy,
-  type ChairTime,
-  DayWindows,
-  FlexibleWhen,
   type MoveRider,
   Party,
   type PartyMember,
   Placement,
   PrefillCompanions,
   ScheduleSelection,
+} from '@creativo/domains/booking/components';
+import {
+  type ChairTime,
+  DayWindows,
+} from '@creativo/domains/scheduling/components';
+import {
+  FlexibleWhen,
   type WaitlistedSummary,
-} from '@core/components';
+} from '@creativo/domains/waitlist/components';
 import {
   type AppointmentId,
   type UtcEpochMs,
@@ -47,26 +53,28 @@ import {
   type ServiceVariantId,
   type UserId,
   defect,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import {
   type BookingFlowError,
   MoveRefusal,
+} from '@creativo/domains/booking/errors';
+import {
   PipelineError,
   PipelineErrorCode,
-} from '@core/errors';
+} from '@creativo/domains/contracts/errors';
 import {
   type AddOnOffer,
   BookingCartSystem,
-  WaitlistOfferSystem,
   type BookingFlowLimits,
   BookingFlowSystem,
   CartAddOnSystem,
-  CatalogListingSystem,
   type CartRider,
   GuestLabelSystem,
   MoveSystem,
   type PrefillSeat,
-} from '@core/systems';
+} from '@creativo/domains/booking/systems';
+import { WaitlistOfferSystem } from '@creativo/domains/waitlist/systems';
+import { CatalogListingSystem } from '@creativo/domains/catalog/systems';
 
 /** The wizard's two policy numbers — the booking policy's own defaults. */
 const FLOW_LIMITS: BookingFlowLimits = BookingPolicy.DEFAULT;

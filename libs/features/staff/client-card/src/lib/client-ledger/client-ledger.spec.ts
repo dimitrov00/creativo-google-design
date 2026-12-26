@@ -7,8 +7,8 @@ import {
 } from '@jsverse/transloco';
 import { type Observable, of } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { JournalFeed } from '@core/components';
-import type { ClientJournalPorts } from '@core/ports';
+import { JournalFeed } from '@creativo/domains/loyalty/components';
+import type { ClientJournalPorts } from '@creativo/domains/loyalty/ports';
 import {
   CLIENT_JOURNAL_PORTS,
   CLIENT_STATS_READ_PORTS,

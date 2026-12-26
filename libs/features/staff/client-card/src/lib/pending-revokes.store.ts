@@ -1,7 +1,10 @@
 import { Injectable, signal, untracked } from '@angular/core';
-import type { RolesCall } from '@core/components';
-import type { PipelineError } from '@core/errors';
-import type { ClientOperationId, UserId } from '@core/primitives';
+import type { RolesCall } from '@creativo/domains/team/components';
+import type { PipelineError } from '@creativo/domains/contracts/errors';
+import type {
+  ClientOperationId,
+  UserId,
+} from '@creativo/domains/foundation/primitives';
 
 /**
  * The «Роли» block's act (security hardening S-WS-E): the account, the

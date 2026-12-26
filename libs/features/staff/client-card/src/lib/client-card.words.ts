@@ -5,17 +5,16 @@ import {
   visitWaitlistWordsOf,
   visitWordsOf,
 } from '@creativo/features/shared/visits';
+import { JournalFeed } from '@creativo/domains/loyalty/components';
+import { Metric } from '@creativo/domains/analytics/components';
 import {
-  JournalFeed,
-  Metric,
   PersonalRecordKind,
   PhotoConsent,
   PhotoConsentSource,
   PhotoConsentStance,
-  Role,
-  type Roles,
   VisitPerspective,
-} from '@core/components';
+} from '@creativo/domains/customers/components';
+import { Role, type Roles } from '@creativo/domains/identity/components';
 import {
   pluralForm,
   type StreakPeriodReasonWord,
@@ -58,7 +57,7 @@ import { formatCount } from '@creativo/ui/wall-clock';
  *   card's own word dictionary (`LoyaltyHoldingWord`, `RecordKindWord`, …
  *   — `as const`, its VALUES the i18n key segment and the test id, an
  *   external contract, so they keep their spelling): a dictionary value of
- *   ecs-core (`PersonalRecordKind.FirstVisit`, `JournalFeed.All`, …)
+ *   domains (`PersonalRecordKind.FirstVisit`, `JournalFeed.All`, …)
  *   reaches it through ONE table keyed by that dictionary
  *   (`RECORD_KIND_WORDS`, `LEDGER_FILTER_WORDS` here;
  *   `streakPeriodReasonWords` in `@creativo/infrastructure/i18n`, read by
@@ -209,7 +208,7 @@ export type AchievementWhoWord =
   (typeof AchievementWhoWord)[keyof typeof AchievementWhoWord];
 
 /**
- * A family's metric by its id in the loyalty catalogue — ecs-core's
+ * A family's metric by its id in the loyalty catalogue — domains's
  * `Metric` itself, never a copy of its values (pass C, K-7).
  */
 export type AchievementMetricWord = Metric;

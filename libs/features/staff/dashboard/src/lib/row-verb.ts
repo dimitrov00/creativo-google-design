@@ -1,11 +1,14 @@
-import { ArrivalVerb, type StaffVerb } from '@core/components';
+import {
+  ArrivalVerb,
+  type StaffVerb,
+} from '@creativo/domains/booking/components';
 import { bookingStatusWords } from '@creativo/infrastructure/i18n';
 
 /**
  * The two row acts that are NOT lifecycle moves — the arrival stamp, set and
  * taken back. Arriving is a stamp beside the status, never an edge in the
  * lifecycle graph (see `Appointment.arrivedAtUtcMs`). The dictionary is
- * ecs-core's (`staff-verb.data.ts`, pass C, Y-23 — values unchanged); the
+ * domains's (`staff-verb.data.ts`, pass C, Y-23 — values unchanged); the
  * sheet binds it and re-exports it under the name its readers always
  * imported from here.
  */
@@ -13,7 +16,7 @@ export { ArrivalVerb };
 
 /**
  * What a row can DO: a lifecycle move — the `BookingStatus` the callable is
- * asked for — or one of the arrival stamps. ecs-core's `StaffVerb`, under
+ * asked for — or one of the arrival stamps. domains's `StaffVerb`, under
  * the sheet's own name (D-9).
  */
 export type RowVerb = StaffVerb;

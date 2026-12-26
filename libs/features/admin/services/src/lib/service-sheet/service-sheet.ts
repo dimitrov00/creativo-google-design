@@ -25,24 +25,25 @@ import {
   type ServiceDraft,
   ServiceLifecycle,
   ServiceStatus,
-} from '@core/components';
+} from '@creativo/domains/catalog/components';
 import type {
   Service,
   ServiceCategory,
   ServiceDraftRecord,
-} from '@core/entities';
-import { CatalogErrorCode, type PipelineError } from '@core/errors';
+} from '@creativo/domains/catalog/entities';
+import { CatalogErrorCode } from '@creativo/domains/catalog/errors';
+import type { PipelineError } from '@creativo/domains/contracts/errors';
 import {
   Currency,
   type Result,
   type ServiceCategoryId,
   type ServiceId,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import {
   AddOnSystem,
   CatalogPricingSystem,
   CatalogSystem,
-} from '@core/systems';
+} from '@creativo/domains/catalog/systems';
 import {
   DEFAULT_LOCALE,
   intlLocaleOf,

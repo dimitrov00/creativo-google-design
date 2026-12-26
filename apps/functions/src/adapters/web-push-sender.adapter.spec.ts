@@ -1,20 +1,27 @@
 import { createECDH } from 'node:crypto';
+import { LogEvent } from '@creativo/domains/contracts/primitives';
 import {
-  LogEvent,
   Locale,
   NotificationId,
   PushDeviceId,
   WaitlistRequestId,
-} from '@core/primitives';
-import { NotificationPayload, Placement, PushOutcome } from '@core/components';
-import type { InboxNotification, PushDevice } from '@core/entities';
-import type { Log } from '@core/ports';
+} from '@creativo/domains/foundation/primitives';
+import {
+  NotificationPayload,
+  PushOutcome,
+} from '@creativo/domains/notifications/components';
+import { Placement } from '@creativo/domains/booking/components';
+import type {
+  InboxNotification,
+  PushDevice,
+} from '@creativo/domains/notifications/entities';
+import type { Log } from '@creativo/domains/contracts/ports';
 import {
   FIXTURE_IDS,
   FIXTURE_NOW_UTC_MS,
   FIXTURE_TODAY,
   minute,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
 import {
   consolePushSender,
   pushPayloadOf,

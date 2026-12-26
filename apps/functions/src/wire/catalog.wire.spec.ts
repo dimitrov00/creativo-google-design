@@ -1,5 +1,5 @@
 import type { CallableRequest } from 'firebase-functions/v2/https';
-import { CatalogErrorCode } from '@core/errors';
+import { CatalogErrorCode } from '@creativo/domains/catalog/errors';
 import { decodeEditCatalog } from './catalog.wire';
 
 /*

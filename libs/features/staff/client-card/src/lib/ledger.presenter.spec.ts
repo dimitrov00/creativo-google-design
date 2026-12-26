@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   AchievementOp,
-  Actor,
   GrantRefFields,
   JournalEffect,
   JournalEffectRecord,
@@ -13,10 +12,10 @@ import {
   RedemptionOp,
   RewardOp,
   RewardRefFields,
-  SystemSource,
   TierOp,
-} from '@core/components';
-import type { JournalEntry } from '@core/entities';
+} from '@creativo/domains/loyalty/components';
+import { Actor, SystemSource } from '@creativo/domains/identity/components';
+import type { JournalEntry } from '@creativo/domains/loyalty/entities';
 import {
   AchievementRuleId,
   AppointmentId,
@@ -26,9 +25,10 @@ import {
   RedemptionId,
   RewardId,
   TierId,
-} from '@core/primitives';
-import { LedgerSystem, ZonedTimeSystem } from '@core/systems';
-import { localDate, utcMs } from '@core/testing';
+} from '@creativo/domains/foundation/primitives';
+import { LedgerSystem } from '@creativo/domains/customers/systems';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
+import { localDate, utcMs } from '@creativo/domains/contracts/testing';
 import { type ActivityRowVm, type LinePart } from './client-pages.vm';
 import { LoadState, PagingState } from '@creativo/shared/view-state';
 import {

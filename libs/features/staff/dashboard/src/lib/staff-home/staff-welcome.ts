@@ -10,10 +10,10 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { LocalizedText } from '@core/components';
-import { Profile } from '@core/entities';
-import { Locale, type UserId } from '@core/primitives';
-import { StaffSetupSystem } from '@core/systems';
+import { LocalizedText } from '@creativo/domains/catalog/components';
+import { Profile } from '@creativo/domains/identity/entities';
+import { Locale, type UserId } from '@creativo/domains/foundation/primitives';
+import { StaffSetupSystem } from '@creativo/domains/team/systems';
 import {
   AccountStateService,
   StaffAccessService,

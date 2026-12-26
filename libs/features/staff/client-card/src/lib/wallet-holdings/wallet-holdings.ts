@@ -7,7 +7,7 @@ import {
 import { UiBadge, UiButton } from '@creativo/ui/button';
 import { UiCard, UiCouponCard, UiGauge } from '@creativo/ui/patterns';
 import { UiIcon } from '@creativo/ui/icons';
-import type { CouponGrantId } from '@core/primitives';
+import type { CouponGrantId } from '@creativo/domains/foundation/primitives';
 import { UiTextDirective } from '@creativo/ui/modifiers';
 import { WalletHolding, type WalletHoldingVm } from '../client-pages.vm';
 

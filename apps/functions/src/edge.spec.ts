@@ -4,10 +4,12 @@ import ts from 'typescript';
 import { type CallableRequest, HttpsError } from 'firebase-functions/v2/https';
 import {
   AccessScope,
-  AppCheckMode,
+  StaffCapability,
+} from '@creativo/domains/team/primitives';
+import { AppCheckMode } from '@creativo/domains/identity/primitives';
+import {
   AppointmentId,
   BarberId,
-  BookingStatus,
   CourseId,
   EndMinute,
   EventId,
@@ -21,67 +23,84 @@ import {
   PrimitiveErrorCode,
   Result,
   SeatId,
-  StaffCapability,
   UserId,
   UtcEpochMs,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
+import { BookingStatus } from '@creativo/domains/booking/primitives';
 import {
   AccessError,
   AccountsError,
-  AnalyticsErrorCode,
+  CompleteRegistrationRefusalCode,
+  IdentityError,
+  IdentityErrorCode,
+} from '@creativo/domains/identity/errors';
+import { AnalyticsErrorCode } from '@creativo/domains/analytics/errors';
+import {
   BookingError,
   BookingErrorCode,
   CancellationRefusal,
   CarriedSeatRefusal,
-  CatalogError,
-  ClientIssueBatchRefusedReason,
-  ClientIssueError,
-  CatalogErrorCode,
-  ClientIssueErrorCode,
-  CompleteRegistrationRefusalCode,
-  EngagementError,
-  EngagementErrorCode,
-  GovernanceError,
-  GovernanceErrorCode,
-  HttpsStatus,
-  IdentityError,
-  IdentityErrorCode,
   type MoveCarriedSeatUnplaceable,
   MoveErrorCode,
-  PhoneError,
-  PhoneInvalidReason,
-  PrivacyError,
-  PrivacyErrorCode,
-  RepositoryError,
-  SchedulingErrorCode,
   ShopUnavailableReason,
   StaffEditError,
   StaffEditErrorCode,
+} from '@creativo/domains/booking/errors';
+import {
+  CatalogError,
+  CatalogErrorCode,
+} from '@creativo/domains/catalog/errors';
+import {
+  ClientIssueBatchRefusedReason,
+  ClientIssueError,
+  ClientIssueErrorCode,
+} from '@creativo/domains/customers/errors';
+import {
+  EngagementError,
+  EngagementErrorCode,
   StreakPublishError,
   StreakPublishErrorCode,
-  TeamErrorCode,
+} from '@creativo/domains/loyalty/errors';
+import {
+  GovernanceError,
+  GovernanceErrorCode,
+  PrivacyError,
+  PrivacyErrorCode,
+} from '@creativo/domains/governance/errors';
+import {
+  HttpsStatus,
+  RepositoryError,
+  WIRE_PARAM_ALLOWLIST,
+} from '@creativo/domains/contracts/errors';
+import {
+  PhoneError,
+  PhoneInvalidReason,
   TimeError,
   TimeErrorCode,
-  WaitlistError,
-  WIRE_PARAM_ALLOWLIST,
-} from '@core/errors';
-import { AttemptOutcome, ResizeEdge } from '@core/components';
+} from '@creativo/domains/foundation/errors';
+import { SchedulingErrorCode } from '@creativo/domains/scheduling/errors';
+import { TeamErrorCode } from '@creativo/domains/team/errors';
+import { WaitlistError } from '@creativo/domains/waitlist/errors';
+import { AttemptOutcome } from '@creativo/domains/contracts/components';
+import { ResizeEdge } from '@creativo/domains/booking/components';
 import type { Firestore } from 'firebase-admin/firestore';
-import type { TriggerFailure } from '@core/entities';
+import type { TriggerFailure } from '@creativo/domains/governance/entities';
 import {
   type CallableName,
   Callables,
   type LogContext,
   type TelemetryPorts,
-  type TriggerFailurePorts,
-  type WriteTriggerFailure,
-} from '@core/ports';
+} from '@creativo/domains/contracts/ports';
+import type {
+  TriggerFailurePorts,
+  WriteTriggerFailure,
+} from '@creativo/domains/governance/ports';
 import {
   type AttemptLine,
   TriggerAttemptSystem,
-  WorkBudgetSystem,
-  ZonedTimeSystem,
-} from '@core/systems';
+} from '@creativo/domains/governance/systems';
+import { WorkBudgetSystem } from '@creativo/domains/contracts/systems';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import {
   attemptLineFields,
   attemptProvenanceOf,
@@ -131,7 +150,7 @@ const IVAN = BarberId.of('b_ivan');
 const FIXTURE_APPOINTMENT = AppointmentId.of('apt-1');
 
 const SRC = resolve(__dirname);
-const ECS_CORE = resolve(__dirname, '../../../libs/ecs-core/src');
+const ECS_CORE = resolve(__dirname, '../../../libs/domains/src');
 
 /** The shared allowlist, read by code — no dynamic index. */
 const ALLOWLIST = new Map<string, readonly string[]>(
@@ -307,18 +326,15 @@ function todaysErrorClassCodes(): readonly {
 }
 
 /**
- * The error dictionaries ecs-core declares (`…ErrorCode` / `…RefusalCode`),
- * read from their two homes: the `@core/errors` tier (`src/errors`) and the
- * one dictionary below it, `src/primitives/primitive.error.ts`.
+ * The domain error dictionaries (`…ErrorCode` / `…RefusalCode`) live in
+ * each owner's errors directory and in foundation/primitives/primitive.error.ts.
  * `creativo/error-dictionary-home` keeps a dictionary out of every other file.
  */
 function ecsErrorDictionaryNames(): readonly string[] {
   const names = new Set<string>();
-  for (const file of [
-    ...tsFiles(join(ECS_CORE, 'errors')),
-    ...tsFiles(join(ECS_CORE, 'primitives')),
-  ]) {
-    // eslint-disable-next-line security/detect-non-literal-fs-filename -- ecs-core's own sources, found by listing them.
+  for (const file of tsFiles(ECS_CORE)) {
+    if (!file.endsWith('.error.ts')) continue;
+    // eslint-disable-next-line security/detect-non-literal-fs-filename -- domain sources, found by listing them.
     for (const match of readFileSync(file, 'utf8').matchAll(
       /export const (\w+(?:ErrorCode|RefusalCode)) = \{/g,
     )) {
@@ -331,7 +347,7 @@ function ecsErrorDictionaryNames(): readonly string[] {
 /**
  * Codes the callables RETURN — never thrown: the streak publish's rule
  * refusals and its caller who is no admin, read from their ONE spelling
- * (`StreakPublishError.ANSWERED_CODES`, `@core/errors`). A caller without a
+ * (`StreakPublishError.ANSWERED_CODES`, `@creativo/domains/<owner>/errors`). A caller without a
  * session is THROWN `unauthenticated` (`CallerUnauthenticated` is not there).
  */
 const ANSWERED: ReadonlySet<string> = new Set(
@@ -387,7 +403,7 @@ describe('edge — the wire table', () => {
       expect(Object.keys(EDGE_WIRE).sort()).toEqual([...ALL_CODES].sort());
     });
 
-    it('covers every error dictionary ecs-core declares — and no legacy one', () => {
+    it('covers every domain error dictionary and excludes legacy codes', () => {
       const declared = ecsErrorDictionaryNames();
       expect(declared.length).toBeGreaterThanOrEqual(19);
       expect(Object.keys(EDGE_DICTIONARIES).sort()).toEqual([...declared]);
@@ -480,7 +496,7 @@ describe('edge — the wire table', () => {
       expect(todaysThrowSites()).toEqual([]);
     });
 
-    it('finds no use-case error class — every refusal is an ecs-core struct', () => {
+    it('finds no use-case error class — every refusal is an domains struct', () => {
       expect(todaysErrorClassCodes()).toEqual([]);
     });
   });

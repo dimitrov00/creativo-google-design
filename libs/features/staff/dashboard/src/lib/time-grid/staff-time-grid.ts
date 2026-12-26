@@ -78,23 +78,20 @@ import { createGridDrag } from './grid-drag';
 import { createGridViewport } from './grid-viewport';
 import { toMinuteRun, trackStart } from './minute-run';
 import { gridEventWords } from '../tag-words';
+import { EditCommand, ResizeEdge } from '@creativo/domains/booking/components';
+import { GridEvent as GridEventTag } from '@creativo/domains/scheduling/components';
+import { BookingStatus } from '@creativo/domains/booking/primitives';
 import {
-  EditCommand,
-  GridEvent as GridEventTag,
-  ResizeEdge,
-} from '@core/components';
-import {
-  BookingStatus,
   LocalDate,
   MinuteCount,
   type MinuteOfDay,
   TrackMinute,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import {
   type EventRuns,
   GridLayoutSystem,
   type MinuteRun,
-} from '@core/systems';
+} from '@creativo/domains/scheduling/systems';
 
 export {
   gridStatusWord,

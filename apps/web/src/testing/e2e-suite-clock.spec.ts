@@ -1,5 +1,9 @@
-import { LocalDate, MinuteOfDay, type UtcEpochMs } from '@core/primitives';
-import { ZonedTimeSystem } from '@core/systems';
+import {
+  LocalDate,
+  MinuteOfDay,
+  type UtcEpochMs,
+} from '@creativo/domains/foundation/primitives';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import {
   BROWSER_PIN_MINUTE,
   EVENING_VISIT_START,

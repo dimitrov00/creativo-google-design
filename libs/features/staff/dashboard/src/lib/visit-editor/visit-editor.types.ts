@@ -1,9 +1,8 @@
-import type { AppointmentPhoto } from '@core/entities';
+import type { AppointmentPhoto } from '@creativo/domains/customers/entities';
 import {
   type AppointmentId,
   type AppointmentPhotoId,
   type BarberId,
-  BookingStatus,
   type CouponGrantId,
   type CouponId,
   type Currency,
@@ -21,18 +20,20 @@ import {
   type TimeZone,
   type TrackMinute,
   type UserId,
-  type VoucherRefusal,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
+import { BookingStatus } from '@creativo/domains/booking/primitives';
+import type { VoucherRefusal } from '@creativo/domains/loyalty/primitives';
 import {
   CancelledSide,
+  type StaffEditDraft,
+} from '@creativo/domains/booking/components';
+import {
   CouponOccasion,
   CouponValue,
-  Email,
-  type ShopNow,
-  type StaffEditDraft,
-  type VisitSides,
   VoucherCode,
-} from '@core/components';
+} from '@creativo/domains/loyalty/components';
+import { Email, type ShopNow } from '@creativo/domains/foundation/components';
+import type { VisitSides } from '@creativo/domains/customers/components';
 import type { RowVerb } from '../row-verb';
 import type { EditorPage } from './visit-editor.vm';
 

@@ -1,29 +1,32 @@
 import { type Signal, computed, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { type Observable, from, map, of, switchMap } from 'rxjs';
-import { Combinability, CouponValue, VoucherCode } from '@core/components';
+import {
+  Combinability,
+  CouponValue,
+  VoucherCode,
+} from '@creativo/domains/loyalty/components';
+import type { AppointmentPhoto } from '@creativo/domains/customers/entities';
 import type {
-  AppointmentPhoto,
   Coupon,
   CouponGrant,
   GiftVoucher,
-} from '@core/entities';
-import type { RepositoryError } from '@core/errors';
+} from '@creativo/domains/loyalty/entities';
+import type { RepositoryError } from '@creativo/domains/contracts/errors';
 import {
   adoptVisitPhoto,
   appendTeamNote as appendTeamNotePipeline,
   attachVisitPhoto,
-  loadHeldGrants,
   saveTeamNote as saveTeamNotePipeline,
   type VisitPhotoSubject,
-} from '@core/pipelines';
+} from '@creativo/domains/customers/pipelines';
+import { loadHeldGrants } from '@creativo/domains/loyalty/pipelines';
 import type {
   AppointmentNotePorts,
   AppointmentPhotoPorts,
-  ClockPorts,
-  CouponVoucherPorts,
-  IdPorts,
-} from '@core/ports';
+} from '@creativo/domains/customers/ports';
+import type { ClockPorts, IdPorts } from '@creativo/domains/contracts/ports';
+import type { CouponVoucherPorts } from '@creativo/domains/loyalty/ports';
 import {
   type AppointmentId,
   type BarberId,
@@ -34,15 +37,15 @@ import {
   type TimeZone,
   type UserId,
   type UtcEpochMs,
-  type VoucherRefusal,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
+import type { VoucherRefusal } from '@creativo/domains/loyalty/primitives';
 import {
   CouponGrantSystem,
   type HeldGrant,
-  VisitSidesSystem,
   VoucherSystem,
-  ZonedTimeSystem,
-} from '@core/systems';
+} from '@creativo/domains/loyalty/redemption';
+import { VisitSidesSystem } from '@creativo/domains/customers/records';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import { downscaleImage } from '@creativo/infrastructure/storage';
 import type {
   VisitEditorGrantOption,
@@ -490,7 +493,7 @@ export function createStaffDayVisitSides(
 
   /**
    * Writes straight through; an empty text deletes — `saveTeamNote`
-   * (`@core/pipelines`, D-10.2: the one record builder it shares with
+   * (`@creativo/domains/<owner>/pipelines`, D-10.2: the one record builder it shares with
    * `appendTeamNote`), its author from the store's session and its instant
    * from the store's clock. `true` once the note is written.
    */
@@ -508,7 +511,7 @@ export function createStaffDayVisitSides(
   /**
    * A line added BELOW the visit's note, never over it — what a cancel's
    * «Друго…» files (D23: the words staff type are the visit's note, not
-   * the seat's reason): `appendTeamNote` (`@core/pipelines`) reads the note
+   * the seat's reason): `appendTeamNote` (`@creativo/domains/<owner>/pipelines`) reads the note
    * on the server, joins the line below it and writes the joined text —
    * stamped from the session and the store's clock — in ONE transaction, so
    * a concurrent edit is re-read and kept above the line, never lost.

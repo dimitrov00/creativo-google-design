@@ -1,4 +1,4 @@
-import type { CustomerId } from '@core/primitives';
+import type { CustomerId } from '@creativo/domains/foundation/primitives';
 import type { UiMarkedRun } from '@creativo/ui/patterns';
 
 /** One client on the list, worded. */

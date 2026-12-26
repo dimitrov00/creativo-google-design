@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { SessionAccessSystem } from '@core/systems';
+import { SessionAccessSystem } from '@creativo/domains/identity/systems';
 import { HOME_PATH } from '@creativo/features/session';
 import { UiButton } from '@creativo/ui/button';
 import { UiAvatar } from '@creativo/ui/controls';

@@ -8,12 +8,14 @@ import {
 } from 'firebase/firestore';
 import {
   Collections,
-  type StreakDefinition,
-  type StreakDefinitionVersion,
   Subcollections,
-} from '@core/entities';
-import type { StreakDefinitionPorts } from '@core/ports';
-import { PagingSystem } from '@core/systems';
+} from '@creativo/domains/contracts/entities';
+import type {
+  StreakDefinition,
+  StreakDefinitionVersion,
+} from '@creativo/domains/loyalty/entities';
+import type { StreakDefinitionPorts } from '@creativo/domains/loyalty/ports';
+import { PagingSystem } from '@creativo/domains/foundation/systems';
 import { observeDoc, readQuery } from './observe';
 
 /**

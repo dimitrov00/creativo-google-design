@@ -7,8 +7,8 @@ import {
   type DayRow,
   GoalPaceTag,
   HeroChange,
-  VisitGrain,
-} from '@core/components';
+} from '@creativo/domains/analytics/components';
+import { VisitGrain } from '@creativo/domains/customers/components';
 import {
   AppointmentId,
   type BarberId,
@@ -21,13 +21,13 @@ import {
   type TimeZone,
   UtcEpochMs,
   type Weekday,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import {
   AnalyticsCarouselSystem,
   type AnalyticsScopeMenu,
   type AnalyticsScreen,
   StaffAnalyticsSystem,
-} from '@core/systems';
+} from '@creativo/domains/analytics/systems';
 import { relativeTime } from '@creativo/infrastructure/i18n';
 import {
   formatCents,

@@ -1,9 +1,12 @@
 import type { Auth } from 'firebase-admin/auth';
-import { UserId } from '@core/primitives';
-import { PipelineErrorCode } from '@core/errors';
-import { Role } from '@core/components';
-import type { AuthEraserPorts, AuthRolesPorts } from '@core/ports';
-import { PRIVACY_SENTINELS } from '@core/testing';
+import { UserId } from '@creativo/domains/foundation/primitives';
+import { PipelineErrorCode } from '@creativo/domains/contracts/errors';
+import { Role } from '@creativo/domains/identity/components';
+import type {
+  AuthEraserPorts,
+  AuthRolesPorts,
+} from '@creativo/domains/governance/ports';
+import { PRIVACY_SENTINELS } from '@creativo/domains/governance/testing';
 import { authEraserPorts } from './firebase-auth-eraser.adapter';
 
 /*

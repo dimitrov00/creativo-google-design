@@ -15,31 +15,33 @@ import {
   type AnalyticsCall,
   AnalyticsSpan,
   GoalPaceTag,
-  Principal,
-  Role,
   type SetAnalyticsGoalCall,
-  StaffPermissions,
-} from '@core/components';
-import { PipelineError } from '@core/errors';
-import type { Barber, ShopLocation } from '@core/entities';
-import type { AnalyticsCallPorts } from '@core/ports';
+} from '@creativo/domains/analytics/components';
+import { Principal, Role } from '@creativo/domains/identity/components';
+import { StaffPermissions } from '@creativo/domains/team/components';
+import { PipelineError } from '@creativo/domains/contracts/errors';
+import type { Barber } from '@creativo/domains/team/entities';
+import type { ShopLocation } from '@creativo/domains/scheduling/entities';
+import type { AnalyticsCallPorts } from '@creativo/domains/analytics/ports';
 import {
   AnalyticsGoalKey,
   type BarberId,
   Result,
-  type StaffCapability,
   UserId,
-} from '@core/primitives';
-import { StaffAccessSystem } from '@core/systems';
+} from '@creativo/domains/foundation/primitives';
+import type { StaffCapability } from '@creativo/domains/team/primitives';
+import { StaffAccessSystem } from '@creativo/domains/team/systems';
 import {
   FIXTURE_NOW_UTC_MS,
   FIXTURE_TIME_ZONE,
+} from '@creativo/domains/contracts/testing';
+import {
   analyticsReportFixture,
   memoryAnalyticsCachePorts,
   locationsReportFixture,
   shopReportFixture,
-  principalFixture,
-} from '@core/testing';
+} from '@creativo/domains/analytics/testing';
+import { principalFixture } from '@creativo/domains/identity/testing';
 import {
   ANALYTICS_CACHE_PORTS,
   ANALYTICS_CALL_PORTS,

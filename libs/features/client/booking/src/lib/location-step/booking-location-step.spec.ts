@@ -4,9 +4,10 @@ import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import type { Translation } from '@jsverse/transloco';
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { ShopLocation } from '@core/entities';
-import { LocationId } from '@core/primitives';
-import { locationFixture, memoryCatalogReadPorts } from '@core/testing';
+import type { ShopLocation } from '@creativo/domains/scheduling/entities';
+import { LocationId } from '@creativo/domains/foundation/primitives';
+import { locationFixture } from '@creativo/domains/booking/testing';
+import { memoryCatalogReadPorts } from '@creativo/domains/catalog/testing';
 import { CATALOG_PORTS } from '@creativo/infrastructure/port-tokens';
 import { UiMap, type UiMapPin } from '@creativo/ui/controls';
 import {

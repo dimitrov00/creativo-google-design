@@ -1,8 +1,8 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Observable, map } from 'rxjs';
+import type { BirthDate } from '@creativo/domains/foundation/components';
 import {
-  type BirthDate,
   OnboardingFlowEvent,
   OnboardingFlowState,
   type ParsedIdentifier,
@@ -11,20 +11,27 @@ import {
   PrincipalKind,
   type RegistrationFields,
   type SettledVerdict,
-} from '@core/components';
+} from '@creativo/domains/identity/components';
 import {
   ensureSessionReady,
   registerUser,
   saveOwnProfile,
   uploadAvatar,
-} from '@core/pipelines';
-import { Result, type ServiceId, type UserId } from '@core/primitives';
-import { type AvatarUploadError, IdentityError } from '@core/errors';
+} from '@creativo/domains/identity/pipelines';
+import {
+  Result,
+  type ServiceId,
+  type UserId,
+} from '@creativo/domains/foundation/primitives';
+import {
+  type AvatarUploadError,
+  IdentityError,
+} from '@creativo/domains/identity/errors';
 import {
   AgeSystem,
   GuestGuardSystem,
   OnboardingFlowSystem,
-} from '@core/systems';
+} from '@creativo/domains/identity/systems';
 import { ageDayOf } from '@creativo/features/session';
 import { avatarUploadRefusal } from '@creativo/features/shared/shell';
 import {

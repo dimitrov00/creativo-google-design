@@ -17,32 +17,34 @@ import {
   AnalyticsComparison,
   AnalyticsSpan,
   type SetAnalyticsGoalCall,
-} from '@core/components';
+} from '@creativo/domains/analytics/components';
+import { AccessErrorCode } from '@creativo/domains/identity/errors';
+import { AnalyticsErrorCode } from '@creativo/domains/analytics/errors';
 import {
-  AccessErrorCode,
-  AnalyticsErrorCode,
   type PipelineError,
   PipelineErrorCode,
-} from '@core/errors';
-import type { AnalyticsCacheKey } from '@core/ports';
+} from '@creativo/domains/contracts/errors';
+import type { AnalyticsCacheKey } from '@creativo/domains/analytics/ports';
 import {
   AccessScope,
+  StaffCapability,
+} from '@creativo/domains/team/primitives';
+import {
   BarberId,
   LocalDate,
   LocationId,
   type Result,
-  StaffCapability,
   type UserId,
   Tag,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import type { UiDateFieldParts } from '@creativo/ui/controls';
 import {
   type AnalyticsCarouselSpan,
   AnalyticsCarouselSystem,
   type AnalyticsScopeMenu,
   StaffAnalyticsSystem,
-  ZonedTimeSystem,
-} from '@core/systems';
+} from '@creativo/domains/analytics/systems';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import {
   ANALYTICS_CACHE_PORTS,
   ANALYTICS_CALL_PORTS,

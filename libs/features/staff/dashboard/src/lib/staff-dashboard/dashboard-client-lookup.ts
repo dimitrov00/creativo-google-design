@@ -1,18 +1,18 @@
 import { computed, signal, type Signal } from '@angular/core';
-import { Profile } from '@core/entities';
-import { DraftPersonKey, type UserId } from '@core/primitives';
+import { Profile } from '@creativo/domains/identity/entities';
 import {
-  ClientQueryShape,
-  Registration,
-  Seat,
-  SeatSubject,
-} from '@core/components';
+  DraftPersonKey,
+  type UserId,
+} from '@creativo/domains/foundation/primitives';
+import { ClientQueryShape } from '@creativo/domains/customers/components';
+import { Registration } from '@creativo/domains/identity/components';
+import { Seat, SeatSubject } from '@creativo/domains/booking/components';
 import {
   ClientQuerySystem,
-  PhoneSystem,
   SearchFieldsSystem,
   VisitListSystem,
-} from '@core/systems';
+} from '@creativo/domains/customers/records';
+import { PhoneSystem } from '@creativo/domains/foundation/systems';
 import type {
   AVATAR_PORTS,
   AUTH_DEPLOYMENT_PORTS,

@@ -1,15 +1,15 @@
 import { Injectable, inject } from '@angular/core';
 import { AccountStateService } from '@creativo/features/session';
 import { GATEWAY_PORTS } from '@creativo/infrastructure/port-tokens';
-import type { BookingContact } from '@core/components';
-import { saveOwnProfile } from '@core/pipelines';
-import { Result } from '@core/primitives';
+import type { BookingContact } from '@creativo/domains/booking/components';
+import { saveOwnProfile } from '@creativo/domains/identity/pipelines';
+import { Result } from '@creativo/domains/foundation/primitives';
 import {
   AccountsError,
   IdentityError,
   type OwnProfileWriteFailure,
-} from '@core/errors';
-import { ProfileEditSystem } from '@core/systems';
+} from '@creativo/domains/identity/errors';
+import { ProfileEditSystem } from '@creativo/domains/identity/systems';
 
 /**
  * The contact sheet's one write — «save to profile» — so the sheet itself

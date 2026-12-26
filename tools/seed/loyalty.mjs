@@ -7,7 +7,7 @@
  * by construction rather than by a comment.
  *
  * ### The documents are the flat archetypes (flip 3)
- * Every body is the `@core/entities` archetype minus its `id`, built by
+ * Every body is the `@creativo/domains/<owner>/entities` archetype minus its `id`, built by
  * `fixtures/loyalty.fixtures.ts` (each builder `satisfies` its entity,
  * `pnpm nx typecheck seed-tools`): this module decides WHAT the engine
  * would hold and WHEN; the builders spell the document. D29: an account,
@@ -15,7 +15,7 @@
  * (`customerIdOf(uid)`); who acted on a row stays the account's `UserId`.
  *
  * ### The catalogue IS the fixture file
- * `catalog.json` under `@core/testing` is §4.6's catalogue: the specs read
+ * `catalog.json` under `@creativo/domains/<owner>/testing` is §4.6's catalogue: the specs read
  * it, the e2e seeds it, and this module writes it — one file, so the
  * documents cannot drift between the three. Only the season windows move,
  * by whole days from the fixtures' day to the shop's today (as the day
@@ -56,7 +56,7 @@
  * nothing here imports a system: the fold and the read-back are HANDED the
  * domain (`loadSeedDomain()`'s bundle in the seed, the ordinary imports in
  * a spec) — `StreakSystem`, `StreakRuleSystem`, `StreakRule`,
- * `LoyaltyCatalogSystem`. The tags it reads and writes are the ecs-core
+ * `LoyaltyCatalogSystem`. The tags it reads and writes are the domains
  * dictionaries', and every day and instant is the shop calendar's
  * (`calendar.mjs`: `ZonedTimeSystem` on the default shop's zone, `LocalDate`
  * for whole days).
@@ -66,27 +66,29 @@ import { join } from 'node:path';
 import {
   CancellationReason,
   CancelledBy,
-  CompositionKind,
+  Placement,
+  SeatSubject,
+} from '@creativo/domains/booking/components';
+import { CompositionKind } from '@creativo/domains/catalog/components';
+import {
   HeadRole,
   JournalSource,
   LabelCode,
-  Metric,
-  Placement,
   RewardGrant,
-  SeatSubject,
   StreakExcuse,
-  TimeCoordinate,
-} from '@core/components';
+} from '@creativo/domains/loyalty/components';
+import { Metric } from '@creativo/domains/analytics/components';
+import { TimeCoordinate } from '@creativo/domains/foundation/components';
+import { AttendanceState } from '@creativo/domains/booking/primitives';
+import { AwardKind } from '@creativo/domains/loyalty/primitives';
 import {
-  AttendanceState,
-  AwardKind,
   Currency,
   JournalEntryId,
   LocalDate,
   StreakDefinitionVersionId,
   UtcEpochMs,
   Weekday,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import { shopMidnightOf, shopWallAt } from './calendar.mjs';
 import { CATEGORY, HAIRCUTS, SERVICES } from './catalog.mjs';
 import { customerIdOf } from './fixtures/customers.fixtures.ts';
@@ -119,7 +121,7 @@ import { WORKSPACE_ROOT } from './load-domain.mjs';
 
 export { SEED_RULE_PUBLISHER };
 
-// ── The collections (`Collections`/`Subcollections` of `@core/entities`; the spec holds them equal) ──
+// ── The collections (`Collections`/`Subcollections` of `@creativo/domains/<owner>/entities`; the spec holds them equal) ──
 
 /**
  * The six catalogue collections, in the order the seed writes them, each
@@ -252,7 +254,7 @@ const jobInstantOn = (day) => shopMidnightOf(day);
 
 const CATALOG_FILE = join(
   WORKSPACE_ROOT,
-  'libs/ecs-core/src/testing/fixtures/loyalty/catalog.json',
+  'libs/domains/src/loyalty/testing/fixtures/loyalty/catalog.json',
 );
 
 /** The Europe/Sofia day `catalog.json`'s season windows are dated for — the fixtures' `FIXTURE_TODAY`. */
@@ -974,7 +976,7 @@ const FACT_RANK = Object.freeze({
 /**
  * `uid`'s loyalty documents as the engine would hold them on the shop's
  * `today`, from every appointment in the book — the layout of the fixtures'
- * `account-*.json` (`LoyaltyClientJson` of `@core/testing`): `{ uid,
+ * `account-*.json` (`LoyaltyClientJson` of `@creativo/domains/<owner>/testing`): `{ uid,
  * customerId, account, badgeProgress, seasonProgress, clientJournal }`,
  * each a flat body, progress keyed by family and season, the journal by
  * `JournalEntryId.forEntry(customerId, seq)` and holding every row the

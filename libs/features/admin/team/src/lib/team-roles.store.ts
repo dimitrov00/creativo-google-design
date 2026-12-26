@@ -1,11 +1,11 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import type { RolesCall } from '@core/components';
+import type { RolesCall } from '@creativo/domains/team/components';
+import { GovernanceErrorCode } from '@creativo/domains/governance/errors';
 import {
-  GovernanceErrorCode,
   PipelineError,
   PipelineErrorCode,
-} from '@core/errors';
-import { ClientOperationId } from '@core/primitives';
+} from '@creativo/domains/contracts/errors';
+import { ClientOperationId } from '@creativo/domains/foundation/primitives';
 import {
   ID_PORTS,
   ROLES_ADMIN_PORTS,

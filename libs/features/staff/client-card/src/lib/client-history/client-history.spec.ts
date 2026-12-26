@@ -1,8 +1,8 @@
-import { VisitRowOutcome } from '@core/components';
-import type { AppointmentReadPorts } from '@core/ports';
-import { Result, UserId } from '@core/primitives';
-import { RepositoryError } from '@core/errors';
-import { memoryAppointmentReadPorts } from '@core/testing';
+import { VisitRowOutcome } from '@creativo/domains/customers/components';
+import type { AppointmentReadPorts } from '@creativo/domains/scheduling/ports';
+import { Result, UserId } from '@creativo/domains/foundation/primitives';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
+import { memoryAppointmentReadPorts } from '@creativo/domains/scheduling/testing';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   GEORGI,
@@ -38,7 +38,7 @@ import { ClientHistoryPage } from './client-history';
 
 /**
  * The dev books, read in pages of ten (`APPOINTMENT_READ_PORTS` over the
- * `@core/testing` double); the reads named in `failing` (1-based) answer
+ * `@creativo/domains/<owner>/testing` double); the reads named in `failing` (1-based) answer
  * an error.
  */
 function tenAtATime(): AppointmentReadPorts & {

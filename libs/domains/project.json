@@ -1,0 +1,16 @@
+{
+  "name": "domains",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/src",
+  "projectType": "library",
+  "tags": ["scope:shared", "type:domain"],
+  "// targets": "to see all targets run: nx show project domains --web",
+  "targets": {
+    "test": {
+      "inputs": ["...", "{workspaceRoot}/firestore.rules"]
+    },
+    "test-ci--src/identity/components/role.rules-parity.spec.ts": {
+      "inputs": ["...", "{workspaceRoot}/firestore.rules"]
+    }
+  }
+}

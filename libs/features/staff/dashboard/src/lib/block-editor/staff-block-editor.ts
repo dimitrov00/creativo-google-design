@@ -23,8 +23,8 @@ import {
   type Result,
   TrackMinute,
   Weekday,
-} from '@core/primitives';
-import { type SchedulingError } from '@core/errors';
+} from '@creativo/domains/foundation/primitives';
+import type { SchedulingError } from '@creativo/domains/scheduling/errors';
 import {
   GridEvent as GridEventTag,
   MonthlyAnchor,
@@ -33,15 +33,15 @@ import {
   RecurrencePattern,
   RecurrenceRule,
   RepeatPreset,
-  type ShopNow,
   WeekOfMonth,
-} from '@core/components';
+} from '@creativo/domains/scheduling/components';
+import type { ShopNow } from '@creativo/domains/foundation/components';
 import {
   GridLayoutSystem,
   RecurrenceSystem,
   RosterBreakSystem,
   VisitDraftSystem,
-} from '@core/systems';
+} from '@creativo/domains/scheduling/systems';
 import { pluralForm, translateCodedError } from '@creativo/infrastructure/i18n';
 import {
   ClockClosing,

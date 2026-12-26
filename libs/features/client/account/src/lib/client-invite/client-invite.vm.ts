@@ -1,4 +1,4 @@
-import type { ReferralStep } from '@core/components';
+import type { ReferralStep } from '@creativo/domains/loyalty/components';
 
 /** One of the friend's three steps. */
 export type InviteStepVm = {

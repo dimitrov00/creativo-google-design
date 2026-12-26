@@ -1,18 +1,22 @@
 import { type Signal, computed, signal, untracked } from '@angular/core';
 import {
   CustomerPhotoConsent,
-  type ErasureLifecycle,
   type PhotoConsent,
   type PhotoConsentCall,
   PhotoConsentSource,
-} from '@core/components';
-import { PipelineError, PipelineErrorCode } from '@core/errors';
-import type { IdPorts, PhotoConsentPorts } from '@core/ports';
+} from '@creativo/domains/customers/components';
+import type { ErasureLifecycle } from '@creativo/domains/governance/components';
+import {
+  PipelineError,
+  PipelineErrorCode,
+} from '@creativo/domains/contracts/errors';
+import type { IdPorts } from '@creativo/domains/contracts/ports';
+import type { PhotoConsentPorts } from '@creativo/domains/catalog/ports';
 import {
   ClientOperationId,
   type CustomerId,
   type UtcEpochMs,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import type { TranslateCode } from '@creativo/infrastructure/i18n';
 import {
   type ClientConsentState,

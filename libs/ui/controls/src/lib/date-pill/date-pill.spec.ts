@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { localDate } from '@core/testing';
+import { localDate } from '@creativo/domains/contracts/testing';
 import { formatDayPill, formatDayPillRange } from '@creativo/ui/wall-clock';
 import { UiDatePill } from './date-pill';
 

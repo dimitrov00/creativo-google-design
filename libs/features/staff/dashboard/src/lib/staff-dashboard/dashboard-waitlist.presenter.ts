@@ -1,10 +1,13 @@
-import { DayWindows } from '@core/components';
-import type { UserId, UtcEpochMs } from '@core/primitives';
+import { DayWindows } from '@creativo/domains/scheduling/components';
+import type {
+  UserId,
+  UtcEpochMs,
+} from '@creativo/domains/foundation/primitives';
 import {
   WaitlistOfferSystem,
-  BookingCartSystem,
   type ScheduleWaitlist,
-} from '@core/systems';
+} from '@creativo/domains/waitlist/systems';
+import { BookingCartSystem } from '@creativo/domains/booking/systems';
 import type { VisitLookup } from '@creativo/features/shared/visits';
 import {
   ClockClosing,

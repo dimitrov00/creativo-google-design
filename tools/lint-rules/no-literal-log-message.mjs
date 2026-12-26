@@ -1,7 +1,7 @@
 /**
  * `creativo/no-literal-log-message` — audit-hardening WS-4.6 (RU-8, RU-9,
  * RU-37): a structured log line's message is a value of the `LogEvent`
- * dictionary (`libs/ecs-core/src/primitives/log-event.data.ts`), declared
+ * dictionary (`libs/domains/src/contracts/primitives/log-event.data.ts`), declared
  * once, so a log-based metric, a runbook recipe or the web's
  * `endsWith('dropped')` classifier filters on a text that has ONE home. The
  * `Log` port's signature stays the law's verbatim (`msg: string`), so the
@@ -123,12 +123,12 @@ export const noLiteralLogMessage = {
     type: 'problem',
     docs: {
       description:
-        "WS-4.6: a structured log line's message is a `LogEvent` value (`@core/primitives`), never a string literal.",
+        "WS-4.6: a structured log line's message is a `LogEvent` value (`@creativo/domains/<owner>/primitives`), never a string literal.",
     },
     schema: [],
     messages: {
       literalMessage:
-        "No string literal as the log message (WS-4.6, RU-9): pass a value of the `LogEvent` dictionary (`ports.log('warn', LogEvent.BookingRejected, { errorCode })`, `@core/primitives`). A new message is a new `LogEvent` entry — dotted and domain-prefixed (`callable.completed`) — and the dynamic parts go into the fields, never into the text.",
+        "No string literal as the log message (WS-4.6, RU-9): pass a value of the `LogEvent` dictionary (`ports.log('warn', LogEvent.BookingRejected, { errorCode })`, `@creativo/domains/<owner>/primitives`). A new message is a new `LogEvent` entry — dotted and domain-prefixed (`callable.completed`) — and the dynamic parts go into the fields, never into the text.",
     },
   },
   create(context) {

@@ -3,10 +3,12 @@ import {
   type EarnedLevel,
   EarnedVia,
   HeadRole,
+} from '@creativo/domains/loyalty/components';
+import {
   type PersonalRecord,
   PersonalRecordKind,
-} from '@core/components';
-import type { BadgeProgress } from '@core/entities';
+} from '@creativo/domains/customers/components';
+import type { BadgeProgress } from '@creativo/domains/loyalty/entities';
 import {
   AchievementRuleId,
   BadgeCategoryId,
@@ -14,13 +16,13 @@ import {
   SeasonId,
   ServiceId,
   UtcEpochMs,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import {
   BadgeSystem,
   LoyaltyCatalogSystem,
-  RecordsSystem,
-} from '@core/systems';
-import { localDate } from '@core/testing';
+} from '@creativo/domains/loyalty/systems';
+import { RecordsSystem } from '@creativo/domains/customers/systems';
+import { localDate } from '@creativo/domains/contracts/testing';
 import { isUiIconName } from '@creativo/ui/icons';
 import { RECORD_KIND_WORDS, type RecordKindWord } from './client-card.words';
 import { PENDING_RING, medalVm } from './achievements.presenter';

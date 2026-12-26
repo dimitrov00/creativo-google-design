@@ -13,7 +13,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable } from 'rxjs';
-import type { Result } from '@core/primitives';
+import type { Result } from '@creativo/domains/foundation/primitives';
 import {
   UiIconAsset,
   UiIconIssueCode,

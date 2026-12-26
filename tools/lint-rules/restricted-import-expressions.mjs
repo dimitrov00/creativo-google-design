@@ -4,11 +4,11 @@
  * reads: `import('…')` expressions, `import('…').Name` type queries and
  * `import x = require('…')`. ESLint's core rule checks only static
  * `import … from` / `export … from`, so without this a Law 8 breach written
- * as a lazy import (`() => import('@core/components')` in a primitives file)
+ * as a lazy import (`() => import('@creativo/domains/<owner>/components')` in a primitives file)
  * lints clean and only the uncached `verify-tools:layering` sees it.
  *
  * Options: `{ patterns: [{ regex, caseSensitive?, message? }] }` — the same
- * objects libs/ecs-core's `no-restricted-imports` blocks list, so one table
+ * objects libs/domains's `no-restricted-imports` blocks list, so one table
  * drives both halves. A specifier is reported once, for the first pattern it
  * matches; a computed specifier (`import(name)`, a template with `${…}`) is
  * not a literal and is left to the verifier. Options replace, never merge,
@@ -19,7 +19,7 @@
  * A parent segment ANYWHERE in a specifier — `..`, `../x`, `./../x`,
  * `./a/../../x` — not only at its start (`./../x` climbs as surely as
  * `../x`). Never matches `./x`, a package, an alias or a file named `..x`.
- * libs/ecs-core bans it in both halves (Law 8.3: no `../` inside the
+ * libs/domains bans it in both halves (Law 8.3: no `../` inside the
  * library).
  */
 export const PARENT_SEGMENT_REGEX = String.raw`(^|/)\.\.(/|$)`;

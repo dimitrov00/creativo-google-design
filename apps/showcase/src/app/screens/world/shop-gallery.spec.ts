@@ -2,21 +2,21 @@ import { firstValueFrom } from 'rxjs';
 import {
   CustomerPhotoConsent,
   PhotoConsent,
-  StaffPermissions,
-} from '@core/components';
-import type { ServicePhoto } from '@core/entities';
-import { Callables } from '@core/ports';
+} from '@creativo/domains/customers/components';
+import { StaffPermissions } from '@creativo/domains/team/components';
+import type { ServicePhoto } from '@creativo/domains/catalog/entities';
+import { Callables } from '@creativo/domains/contracts/ports';
 import {
   ClientOperationId,
   type CustomerId,
   ServiceId,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import {
   FIXTURE_IDS,
   type MemoryStore,
-  memoryCustomerPorts,
-  memoryServiceGalleryReadPorts,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
+import { memoryCustomerPorts } from '@creativo/domains/identity/testing';
+import { memoryServiceGalleryReadPorts } from '@creativo/domains/catalog/testing';
 import { callerOf } from '../frame/frame-shop';
 import { DataState, Persona } from './frame-settings';
 import { PEOPLE, storedUsers } from './people';

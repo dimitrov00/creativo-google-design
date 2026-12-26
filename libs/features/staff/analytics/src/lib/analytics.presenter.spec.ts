@@ -6,23 +6,25 @@ import {
   AnalyticsSpan,
   GoalPaceTag,
   RadarBase,
-} from '@core/components';
+} from '@creativo/domains/analytics/components';
 import {
   LocalDate,
   MinuteCount,
   type PriceCents,
   UtcEpochMs,
-} from '@core/primitives';
-import { StaffAnalyticsSystem } from '@core/systems';
+} from '@creativo/domains/foundation/primitives';
+import { StaffAnalyticsSystem } from '@creativo/domains/analytics/systems';
 import {
   FIXTURE_NOW_UTC_MS,
   FIXTURE_TIME_ZONE,
   FIXTURE_TODAY,
-  analyticsReportFixture,
   deepFreeze,
   localDate,
+} from '@creativo/domains/contracts/testing';
+import {
+  analyticsReportFixture,
   shopReportFixture,
-} from '@core/testing';
+} from '@creativo/domains/analytics/testing';
 import {
   HAIRCUT,
   IVAN,

@@ -11,15 +11,16 @@ import {
   PUSH_DEVICE_PORTS,
 } from '@creativo/infrastructure/port-tokens';
 import { AccountStateService } from '@creativo/features/session';
-import { Principal, PushSupport } from '@core/components';
+import { Principal } from '@creativo/domains/identity/components';
+import { PushSupport } from '@creativo/domains/notifications/components';
 import {
   type DevicePushError,
   type DevicePushPorts,
   refreshDevicePush,
   turnDevicePushOff,
   turnDevicePushOn,
-} from '@core/pipelines';
-import type { UserId } from '@core/primitives';
+} from '@creativo/domains/notifications/pipelines';
+import type { UserId } from '@creativo/domains/foundation/primitives';
 
 /**
  * THIS DEVICE'S SWITCH (`docs/designs/notifications.md` §5) — whether the

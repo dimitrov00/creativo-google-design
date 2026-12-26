@@ -1,4 +1,4 @@
-import type { UserId } from '@core/primitives';
+import type { UserId } from '@creativo/domains/foundation/primitives';
 
 /** One account «Свържи профил» offers: a face, a name and one quiet line. */
 export type LinkRowVm = {

@@ -10,15 +10,15 @@ import {
   where,
 } from 'firebase/firestore';
 import { of } from 'rxjs';
-import {
-  Collections,
-  type Course,
-  type CourseBody,
-  type Position,
-  type PositionBody,
-  type ShopEvent,
-  type ShopEventBody,
-} from '@core/entities';
+import { Collections } from '@creativo/domains/contracts/entities';
+import type {
+  Course,
+  CourseBody,
+  Position,
+  PositionBody,
+  ShopEvent,
+  ShopEventBody,
+} from '@creativo/domains/marketing/entities';
 import type {
   CourseBodyReadPorts,
   CourseBodyWritePorts,
@@ -33,9 +33,9 @@ import type {
   ShopEventBodyWritePorts,
   ShopEventReadPorts,
   ShopEventWritePorts,
-} from '@core/ports';
-import { Result } from '@core/primitives';
-import { type RepositoryError } from '@core/errors';
+} from '@creativo/domains/marketing/ports';
+import { Result } from '@creativo/domains/foundation/primitives';
+import type { RepositoryError } from '@creativo/domains/contracts/errors';
 import { attemptWrite, observeQuery, readDoc } from './observe';
 
 /**
@@ -58,7 +58,7 @@ import { attemptWrite, observeQuery, readDoc } from './observe';
  * `utcEpochMs` (a range on a stamp, never placement math — Law 7.3), served
  * by its automatic single-field index in either direction. On equal
  * `orderBy` values Firestore breaks the tie by document id in the direction
- * of the order, which the memory doubles of `@core/testing` copy.
+ * of the order, which the memory doubles of `@creativo/domains/<owner>/testing` copy.
  */
 
 /**

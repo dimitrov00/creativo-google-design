@@ -9,12 +9,15 @@ import {
 import {
   AccountStanding,
   BarberLinkRequest,
-  type Role,
   type RolesCall,
   type TeamMember,
-} from '@core/components';
-import type { UserId } from '@core/primitives';
-import { RoleAssignmentSystem, TeamRosterSystem } from '@core/systems';
+} from '@creativo/domains/team/components';
+import type { Role } from '@creativo/domains/identity/components';
+import type { UserId } from '@creativo/domains/foundation/primitives';
+import {
+  RoleAssignmentSystem,
+  TeamRosterSystem,
+} from '@creativo/domains/team/systems';
 import {
   AccountStateService,
   StaffAccessService,

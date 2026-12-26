@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { BarberId, ServiceId } from '@core/primitives';
+import { BarberId, ServiceId } from '@creativo/domains/foundation/primitives';
 import type { VisitTranslate } from '@creativo/features/shared/visits';
 import type { AnalyticsNames } from '../lib/analytics.presenter';
 import { type AnalyticsWords, analyticsWordsOf } from '../lib/analytics.words';

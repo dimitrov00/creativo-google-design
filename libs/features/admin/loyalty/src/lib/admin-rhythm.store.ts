@@ -21,8 +21,11 @@ import {
   STREAK_PUBLISH_PORTS,
   ShopZoneService,
 } from '@creativo/infrastructure/port-tokens';
-import type { StreakDefinition, StreakDefinitionVersion } from '@core/entities';
-import type { StreakDefinitionPorts } from '@core/ports';
+import type {
+  StreakDefinition,
+  StreakDefinitionVersion,
+} from '@creativo/domains/loyalty/entities';
+import type { StreakDefinitionPorts } from '@creativo/domains/loyalty/ports';
 import {
   type LocalDate,
   PublishRequestId,
@@ -32,17 +35,17 @@ import {
   type TimeZone,
   type UtcEpochMs,
   defect,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import {
   type EngagementError,
-  RepositoryError,
   type PublishStreakDefinitionError,
   StreakPublishError,
   StreakPublishErrorCode,
-} from '@core/errors';
+} from '@creativo/domains/loyalty/errors';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
+import { DraftAssessment } from '@creativo/domains/booking/components';
+import { FlagName } from '@creativo/domains/contracts/components';
 import {
-  DraftAssessment,
-  FlagName,
   HeadRole,
   StreakInterval,
   type StreakHeadRule,
@@ -51,7 +54,7 @@ import {
   type StreakRuleInput,
   type StreakState,
   StreakTransition,
-} from '@core/components';
+} from '@creativo/domains/loyalty/components';
 import {
   type RememberedIntervals,
   RhythmDraftSystem,
@@ -67,8 +70,8 @@ import {
   type StreakRuleChange,
   StreakRuleSystem,
   type StreakSchedule,
-  ZonedTimeSystem,
-} from '@core/systems';
+} from '@creativo/domains/loyalty/systems';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import {
   type RhythmDraftReceipt,
   type RhythmPublishOutcome,
@@ -76,7 +79,7 @@ import {
   publishRhythmDraft,
   rhythmPreviewSource,
   withdrawRhythm,
-} from '@core/pipelines';
+} from '@creativo/domains/loyalty/pipelines';
 import {
   type RhythmRuleWords,
   rhythmRuleWords,
@@ -209,7 +212,7 @@ export type AdminRhythmHead = {
 /**
  * A «Запази» that landed: the server's receipt, and whether its day is
  * still to come (it can then be called off) — `publishRhythmDraft`'s
- * answer (`@core/pipelines`).
+ * answer (`@creativo/domains/<owner>/pipelines`).
  */
 export type AdminRhythmReceipt = RhythmDraftReceipt;
 
@@ -375,7 +378,7 @@ const sameDraft = (a: StreakRuleInput, b: StreakRuleInput): boolean =>
  * reach a rule the domain refuses; the domain's own answer (`validation`,
  * `StreakPublishSystem.assess`) is the second line. A publish is sent as
  * a `StreakPublishCall` through `STREAK_PUBLISH_PORTS` by the browser use
- * cases `publishRhythmDraft` / `withdrawRhythm` (`@core/pipelines`); the
+ * cases `publishRhythmDraft` / `withdrawRhythm` (`@creativo/domains/<owner>/pipelines`); the
  * store keeps the intent ids, the generation, the floor, rebase / adopt
  * and settling the head the stream says.
  *
@@ -406,7 +409,7 @@ export class AdminRhythmStore {
 
   private readonly facts =
     this.statsReader === null ? null : rhythmPreviewSource(this.statsReader);
-  /** «Запази» and «Отмени», the browser use cases over the gateway (`@core/pipelines`). */
+  /** «Запази» and «Отмени», the browser use cases over the gateway (`@creativo/domains/<owner>/pipelines`). */
   private readonly publishRule =
     this.publishing === null ? null : publishRhythmDraft(this.publishing);
   private readonly withdrawRule =

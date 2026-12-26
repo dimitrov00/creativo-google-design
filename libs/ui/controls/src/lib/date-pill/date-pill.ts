@@ -14,7 +14,7 @@ import {
   output,
   viewChild,
 } from '@angular/core';
-import type { LocalDate } from '@core/primitives';
+import type { LocalDate } from '@creativo/domains/foundation/primitives';
 import { UiIcon } from '@creativo/ui/icons';
 import { UiMenu, UiMenuTrigger } from '@creativo/ui/patterns';
 import {

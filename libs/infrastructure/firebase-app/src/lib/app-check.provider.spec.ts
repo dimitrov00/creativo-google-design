@@ -2,9 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DOCUMENT } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { FirebaseApp } from 'firebase/app';
-import { ClientIssueKind } from '@core/components';
-import { ClientIssueSystem } from '@core/systems';
-import { recordingClientIssuePorts } from '@core/testing';
+import { ClientIssueKind } from '@creativo/domains/customers/components';
+import { ClientIssueSystem } from '@creativo/domains/customers/systems';
+import { recordingClientIssuePorts } from '@creativo/domains/contracts/testing';
 import { FIREBASE_APP } from './firebase-app.provider';
 import { CLIENT_ISSUE_REPORTER } from '@creativo/infrastructure/port-tokens';
 

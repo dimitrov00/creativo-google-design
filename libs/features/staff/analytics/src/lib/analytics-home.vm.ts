@@ -1,4 +1,8 @@
-import type { BarberId, LocalDate, LocationId } from '@core/primitives';
+import type {
+  BarberId,
+  LocalDate,
+  LocationId,
+} from '@creativo/domains/foundation/primitives';
 import type { UiChoiceOption } from '@creativo/ui/controls';
 import type { UiIconName } from '@creativo/ui/icons';
 import type {

@@ -13,20 +13,24 @@ import {
 import { UiLabelStyleDirective } from '@creativo/ui/environment';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { LocalizedText } from '@creativo/domains/catalog/components';
 import {
-  LocalizedText,
   StreakExcuse,
   StreakQualifier,
   StreakQualifierRule,
   StreakRule,
-} from '@core/components';
-import type { Service, ServiceCategory } from '@core/entities';
+} from '@creativo/domains/loyalty/components';
+import type {
+  Service,
+  ServiceCategory,
+} from '@creativo/domains/catalog/entities';
 import {
   LocalDate,
   type ServiceCategoryId,
   type ServiceId,
-} from '@core/primitives';
-import { TextMatchSystem, type CategoryGroup } from '@core/systems';
+} from '@creativo/domains/foundation/primitives';
+import { TextMatchSystem } from '@creativo/domains/foundation/systems';
+import type { CategoryGroup } from '@creativo/domains/catalog/systems';
 import { rhythmRuleUnits } from '@creativo/features/shared/visits';
 import { UiButton } from '@creativo/ui/button';
 import {

@@ -8,13 +8,18 @@ import {
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { Role, StaffPermissions } from '@core/components';
-import { AccessScope, type BarberId, StaffCapability } from '@core/primitives';
+import { Role } from '@creativo/domains/identity/components';
+import { StaffPermissions } from '@creativo/domains/team/components';
+import {
+  AccessScope,
+  StaffCapability,
+} from '@creativo/domains/team/primitives';
+import type { BarberId } from '@creativo/domains/foundation/primitives';
 import {
   RoleAssignmentSystem,
   TeamRosterSystem,
-  ZonedTimeSystem,
-} from '@core/systems';
+} from '@creativo/domains/team/systems';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import { StaffAccessService } from '@creativo/features/session';
 import { TeamCatalogService } from '@creativo/features/shared/catalog';
 import {

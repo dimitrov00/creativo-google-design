@@ -8,12 +8,12 @@ import { firstValueFrom } from 'rxjs';
 import {
   AppointmentId,
   BarberId,
-  BookingStatus,
-  BusyKey,
   CustomerId,
   UserId,
-} from '@core/primitives';
-import { localDate, utcMs } from '@core/testing';
+} from '@creativo/domains/foundation/primitives';
+import { BookingStatus } from '@creativo/domains/booking/primitives';
+import { BusyKey } from '@creativo/domains/scheduling/primitives';
+import { localDate, utcMs } from '@creativo/domains/contracts/testing';
 import {
   createEmulatorTestEnv,
   modularFirestore,

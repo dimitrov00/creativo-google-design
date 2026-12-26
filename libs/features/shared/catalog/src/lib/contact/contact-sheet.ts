@@ -7,7 +7,7 @@ import {
   signal,
 } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
-import type { ContactLink } from '@core/components';
+import type { ContactLink } from '@creativo/domains/marketing/components';
 import { UiModalSheet } from '@creativo/ui/controls';
 import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import {

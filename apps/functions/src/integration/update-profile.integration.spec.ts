@@ -5,20 +5,27 @@ import {
   type Timestamp,
   getFirestore,
 } from 'firebase-admin/firestore';
-import { AuditAction, Email } from '@core/components';
-import { CustomerId, UserId } from '@core/primitives';
-import { AccountsErrorCode } from '@core/errors';
-import { Collections } from '@core/entities';
-import { type UpdateProfileCommand, updateProfile } from '@core/pipelines';
-import { SearchFieldsSystem, StoredDocumentSystem } from '@core/systems';
+import { AuditAction } from '@creativo/domains/governance/components';
+import { Email } from '@creativo/domains/foundation/components';
+import { CustomerId, UserId } from '@creativo/domains/foundation/primitives';
+import { AccountsErrorCode } from '@creativo/domains/identity/errors';
+import { Collections } from '@creativo/domains/contracts/entities';
+import {
+  type UpdateProfileCommand,
+  updateProfile,
+} from '@creativo/domains/identity/pipelines';
+import { SearchFieldsSystem } from '@creativo/domains/customers/records';
+import { StoredDocumentSystem } from '@creativo/domains/contracts/systems';
 import {
   customerFixture,
+  provisionedUserFixture,
+  registeredUserFixture,
+} from '@creativo/domains/identity/testing';
+import {
   FIXTURE_NOW_UTC_MS,
   pinnedNowUtcMs,
-  provisionedUserFixture,
   recordingTelemetry,
-  registeredUserFixture,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
 import { sha256Hex } from '../adapters/crypto.adapter';
 import { firestoreCommitPlan } from '../adapters/firestore-tx.adapter';
 import { bodyOf } from '../adapters/store-answer';

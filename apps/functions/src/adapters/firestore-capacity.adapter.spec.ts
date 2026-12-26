@@ -1,10 +1,15 @@
 import type { Firestore } from 'firebase-admin/firestore';
 import { vi } from 'vitest';
-import { CapacityEntry } from '@core/components';
-import { MonthKey } from '@core/primitives';
-import { RepositoryError } from '@core/errors';
-import { type CapacityMonth, Collections } from '@core/entities';
-import { FIXTURE_IDS, FIXTURE_TODAY, minuteCount } from '@core/testing';
+import { CapacityEntry } from '@creativo/domains/scheduling/components';
+import { MonthKey } from '@creativo/domains/foundation/primitives';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
+import type { CapacityMonth } from '@creativo/domains/scheduling/entities';
+import { Collections } from '@creativo/domains/contracts/entities';
+import {
+  FIXTURE_IDS,
+  FIXTURE_TODAY,
+} from '@creativo/domains/contracts/testing';
+import { minuteCount } from '@creativo/domains/booking/testing';
 import { createProjectionFirestore } from '../test-support/fake-projection-firestore';
 import { firestoreCapacityPorts } from './firestore-capacity.adapter';
 

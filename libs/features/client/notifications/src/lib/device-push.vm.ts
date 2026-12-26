@@ -1,4 +1,4 @@
-import type { PushSupport } from '@core/components';
+import type { PushSupport } from '@creativo/domains/notifications/components';
 
 /*
  * THIS DEVICE'S SECTION (`docs/designs/notifications.md` §5, Law 10.3) —

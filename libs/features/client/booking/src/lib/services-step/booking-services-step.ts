@@ -18,26 +18,26 @@ import type {
   SeatKeyText,
   ServiceId,
   ServiceVariantId,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import {
   BookingCart,
   type CartLine,
-  Money,
   Party,
   SeatKey,
   SeatKeyRole,
-  Selectability,
-} from '@core/components';
-import type { Service } from '@core/entities';
-import type { BookingFlowError } from '@core/errors';
+} from '@creativo/domains/booking/components';
+import { Money } from '@creativo/domains/foundation/components';
+import { Selectability } from '@creativo/domains/catalog/components';
+import type { Service } from '@creativo/domains/catalog/entities';
+import type { BookingFlowError } from '@creativo/domains/booking/errors';
+import { BookingCartSystem } from '@creativo/domains/booking/systems';
 import {
-  BookingCartSystem,
   CatalogPricingSystem,
   CatalogSystem,
   OfferingPriceSystem,
   ServiceConflictSystem,
   TermsSpanSystem,
-} from '@core/systems';
+} from '@creativo/domains/catalog/systems';
 import {
   CatalogContentService,
   CatalogWording,

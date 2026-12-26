@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ClientQuerySystem } from '@core/systems';
+import { ClientQuerySystem } from '@creativo/domains/customers/records';
 import { rankClients } from './client-query';
 
 // The reading, the lookup keys and the marked segments are

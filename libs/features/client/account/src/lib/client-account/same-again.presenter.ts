@@ -1,4 +1,4 @@
-import type { Appointment } from '@core/entities';
+import type { Appointment } from '@creativo/domains/booking/entities';
 import {
   RebookFor,
   type SameAgain,
@@ -7,10 +7,13 @@ import {
   type SameAgainPerson,
   SameAgainReach,
   SameAgainWhen,
-  type ShopNow,
-} from '@core/components';
-import type { BarberId, ServiceId } from '@core/primitives';
-import { SameAgainSystem } from '@core/systems';
+} from '@creativo/domains/booking/components';
+import type { ShopNow } from '@creativo/domains/foundation/components';
+import type {
+  BarberId,
+  ServiceId,
+} from '@creativo/domains/foundation/primitives';
+import { SameAgainSystem } from '@creativo/domains/booking/systems';
 import {
   type VisitLookup,
   joinedNames,

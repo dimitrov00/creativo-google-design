@@ -1,4 +1,4 @@
-import { PushSupport } from '@core/components';
+import { PushSupport } from '@creativo/domains/notifications/components';
 import { type DevicePushVm, devicePushFooterKeys } from './device-push.vm';
 
 /*

@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { LocationId } from '@core/primitives';
+import { LocationId } from '@creativo/domains/foundation/primitives';
 import { loadedLanguage } from '@creativo/infrastructure/i18n';
 import {
   CatalogContentService,

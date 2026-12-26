@@ -28,22 +28,22 @@ import { detailActionOf } from '../medal-detail.presenter';
 import { CHIP_ALL } from '../medals.presenter';
 import { recordsPageVm } from '../records.presenter';
 import { walletVm } from '../wallet.presenter';
+import type { Appointment } from '@creativo/domains/booking/entities';
 import type {
-  Appointment,
   BadgeProgress,
-  ClientStatsRecord,
   GiftVoucher,
   JournalEntry,
   LoyaltyAccount,
   SeasonProgress,
   StreakDefinition,
-  User,
-} from '@core/entities';
+} from '@creativo/domains/loyalty/entities';
+import type { ClientStatsRecord } from '@creativo/domains/customers/entities';
+import type { User } from '@creativo/domains/identity/entities';
 import type {
   CouponVoucherPorts,
   LoyaltyAccountReadPorts,
   LoyaltyCatalogReadPorts,
-} from '@core/ports';
+} from '@creativo/domains/loyalty/ports';
 import {
   type BadgeSeriesId,
   type CouponId,
@@ -54,14 +54,14 @@ import {
   type TimeZone,
   type UserId,
   type UtcEpochMs,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import {
   LoyaltyCatalogSystem,
   StreakRuleSystem,
   type StreakRuleSummary,
   StreakSystem,
   type ValidLoyaltyCatalog,
-} from '@core/systems';
+} from '@creativo/domains/loyalty/systems';
 import { LoadSlice, LoadState } from '@creativo/shared/view-state';
 
 const LOADING = LoadSlice.loading;

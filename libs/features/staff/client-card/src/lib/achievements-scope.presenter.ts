@@ -1,24 +1,24 @@
 import {
   type BadgeCategoryKind,
   BadgeSubject,
-  FamilyScopeFilter,
-  LocalizedText,
-  ScopeSection,
   SeasonKind,
   SeasonPhase,
-} from '@core/components';
-import type { BadgeSeries, Season } from '@core/entities';
+} from '@creativo/domains/loyalty/components';
+import { FamilyScopeFilter } from '@creativo/domains/customers/components';
+import { LocalizedText } from '@creativo/domains/catalog/components';
+import { ScopeSection } from '@creativo/domains/team/components';
+import type { BadgeSeries, Season } from '@creativo/domains/loyalty/entities';
 import {
   type BadgeCategoryId,
   type ServiceCategoryId,
   type ServiceId,
   defect,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import {
   LoyaltyCatalogSystem,
   SeasonSystem,
-  StandingSystem,
-} from '@core/systems';
+} from '@creativo/domains/loyalty/systems';
+import { StandingSystem } from '@creativo/domains/customers/systems';
 import { localeFor } from '@creativo/infrastructure/i18n';
 import type { UiIconName } from '@creativo/ui/icons';
 import { formatDayShort } from '@creativo/ui/wall-clock';

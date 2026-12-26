@@ -5,18 +5,24 @@ import {
   MEDIA_RESOLVE_PORTS,
   TEAM_BARBER_PORTS,
 } from '@creativo/infrastructure/port-tokens';
-import { BarberStatus } from '@core/components';
-import type { Barber } from '@core/entities';
-import { BarberId, Result, ServiceId } from '@core/primitives';
-import type { RepositoryError } from '@core/errors';
+import { BarberStatus } from '@creativo/domains/team/components';
+import type { Barber } from '@creativo/domains/team/entities';
+import {
+  BarberId,
+  Result,
+  ServiceId,
+} from '@creativo/domains/foundation/primitives';
+import type { RepositoryError } from '@creativo/domains/contracts/errors';
 import {
   barberFixture,
-  FIXTURE_NOW_UTC_MS,
   FIXTURE_TERMS,
-  memoryCatalogReadPorts,
-  memoryMediaResolvePorts,
   serviceFixture,
-} from '@core/testing';
+} from '@creativo/domains/booking/testing';
+import {
+  FIXTURE_NOW_UTC_MS,
+  memoryMediaResolvePorts,
+} from '@creativo/domains/contracts/testing';
+import { memoryCatalogReadPorts } from '@creativo/domains/catalog/testing';
 import { CatalogContentService } from './catalog-content.service';
 import { TeamCatalogService } from './team-catalog.service';
 

@@ -1,82 +1,101 @@
 import { InjectionToken, inject } from '@angular/core';
-import { AuthDeployment, FeatureFlags } from '@core/components';
+import { AuthDeployment } from '@creativo/domains/identity/components';
+import { FeatureFlags } from '@creativo/domains/contracts/components';
 import type {
   AnalyticsCachePorts,
   AnalyticsCallPorts,
+} from '@creativo/domains/analytics/ports';
+import type {
   AppointmentNotePorts,
   AppointmentPhotoPorts,
+} from '@creativo/domains/customers/ports';
+import type {
   AppointmentReadPorts,
+  BarberAheadPorts,
+  ClientStatsReadPorts,
+  GatewayPorts,
+  SchedulingReadPorts,
+  StaffPermissionsStreamPorts,
+  WaitlistReadPorts,
+  ScheduleWaitlistPorts,
+} from '@creativo/domains/scheduling/ports';
+import type {
   AuditReadPorts,
+  ClientPrivacyGatewayPorts,
+  ReadAsCallPorts,
+  RolesAdminPorts,
+  TeamAdminPorts,
+} from '@creativo/domains/governance/ports';
+import type {
   AuthDeploymentPorts,
   AuthSessionPorts,
-  AvatarPorts,
-  BarberAheadPorts,
-  BookingDraftPorts,
-  CatalogEditorReadPorts,
-  CatalogEditPorts,
-  CatalogReadPorts,
-  ClientIssuePorts,
-  ClientJournalPorts,
-  ClientPrivacyGatewayPorts,
-  ClientStatsReadPorts,
-  ClockPorts,
-  CouponVoucherPorts,
-  CourseBodyReadPorts,
-  CourseReadPorts,
   CustomerReadPorts,
   CustomerListPorts,
   CustomerSearchPorts,
-  DefaultLocationPorts,
-  FlagsPorts,
-  GatewayPorts,
-  IdPorts,
-  InboxPorts,
-  InvitedFriendsReadPorts,
-  LocationLoadPorts,
-  LoyaltyAccountReadPorts,
-  LoyaltyCatalogReadPorts,
-  MediaResolvePorts,
   OtpChallengePorts,
-  PhotoConsentPorts,
-  PositionBodyReadPorts,
-  PositionReadPorts,
   ProfilePorts,
-  ProgramImageCallPorts,
-  ProgramImageResolvePorts,
-  ProgramsPorts,
-  PushBrowserPorts,
-  PushDeviceWritePorts,
-  ReadAsCallPorts,
   ReadAsSessionPorts,
-  RolesAdminPorts,
-  SchedulingReadPorts,
+  UserSearchPorts,
+} from '@creativo/domains/identity/ports';
+import type {
+  AvatarPorts,
+  BookingDraftPorts,
+  ClientIssuePorts,
+  ClockPorts,
+  FlagsPorts,
+  IdPorts,
+  MediaResolvePorts,
+  ProgramImageResolvePorts,
+  StagedUploadPorts,
+  TimerPorts,
+} from '@creativo/domains/contracts/ports';
+import type {
+  CatalogEditorReadPorts,
+  CatalogEditPorts,
+  CatalogReadPorts,
+  DefaultLocationPorts,
+  LocationLoadPorts,
+  PhotoConsentPorts,
   ServiceGalleryEditPorts,
   ServiceGalleryReadPorts,
   ServiceGalleryStaffReadPorts,
-  ShopEventBodyReadPorts,
-  ShopEventReadPorts,
-  StaffPermissionsStreamPorts,
-  StagedUploadPorts,
+  TeamBarberPorts,
+} from '@creativo/domains/catalog/ports';
+import type {
+  ClientJournalPorts,
+  CouponVoucherPorts,
+  InvitedFriendsReadPorts,
+  LoyaltyAccountReadPorts,
+  LoyaltyCatalogReadPorts,
   StreakDefinitionPorts,
   StreakPublishGatewayPorts,
-  TeamAdminPorts,
-  TeamBarberPorts,
-  TimerPorts,
-  UserSearchPorts,
-  WaitlistReadPorts,
-  ScheduleWaitlistPorts,
-} from '@core/ports';
+} from '@creativo/domains/loyalty/ports';
+import type {
+  CourseBodyReadPorts,
+  CourseReadPorts,
+  PositionBodyReadPorts,
+  PositionReadPorts,
+  ProgramImageCallPorts,
+  ProgramsPorts,
+  ShopEventBodyReadPorts,
+  ShopEventReadPorts,
+} from '@creativo/domains/marketing/ports';
+import type {
+  InboxPorts,
+  PushBrowserPorts,
+  PushDeviceWritePorts,
+} from '@creativo/domains/notifications/ports';
 import { CLIENT_ISSUE_REPORTER } from './reporting-error-handler';
 
 /**
  * The web's port tokens (blueprint §5.2) — the ONE file where Angular's
- * `InjectionToken` meets ecs-core: one token per named bundle of
- * `@core/ports`, each bundle a plain object of port functions (Law 4: no
- * token inside ecs-core). `app.config.ts` binds each to the
+ * `InjectionToken` meets domains: one token per named bundle of
+ * `@creativo/domains/<owner>/ports`, each bundle a plain object of port functions (Law 4: no
+ * token inside domains). `app.config.ts` binds each to the
  * `(db) => bundle` export of its `libs/infrastructure/**` adapter, eager or
  * through `provideLazyPort`; features and stores `inject()` the bundle and
- * call its members, computing derived views with `@core/systems` (Law 3).
- * Specs bind the in-memory fakes of `@core/testing` (`*.fakes.ts`).
+ * call its members, computing derived views with `@creativo/domains/<owner>/systems` (Law 3).
+ * Specs bind the in-memory fakes of `@creativo/domains/<owner>/testing` (`*.fakes.ts`).
  */
 
 /** The booking store's raw entity streams (`SchedulingReadPorts`). */

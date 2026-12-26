@@ -23,25 +23,25 @@ import {
   provideFlags,
 } from '@creativo/infrastructure/port-tokens';
 import { LoadState } from '@creativo/shared/view-state';
+import { ClientStats } from '@creativo/domains/customers/components';
+import { CompositionKind } from '@creativo/domains/catalog/components';
+import { PolicyPassStamp } from '@creativo/domains/governance/components';
 import {
-  ClientStats,
-  CompositionKind,
-  PolicyPassStamp,
   StreakInterval,
   StreakIntervalRule,
   StreakQualifierRule,
   StreakRule,
   StreakTransition,
-} from '@core/components';
+} from '@creativo/domains/loyalty/components';
 import type {
   StreakDefinitionPorts,
   StreakPublishGatewayPorts,
-} from '@core/ports';
+} from '@creativo/domains/loyalty/ports';
+import type { ClientStatsRecord } from '@creativo/domains/customers/entities';
 import type {
-  ClientStatsRecord,
   Service,
   ServiceCategory,
-} from '@core/entities';
+} from '@creativo/domains/catalog/entities';
 import {
   AppointmentId,
   CustomerId,
@@ -51,31 +51,38 @@ import {
   Result,
   ServiceCategoryId,
   ServiceId,
-} from '@core/primitives';
-import { RepositoryError, StreakPublishError } from '@core/errors';
-import { ZonedTimeSystem } from '@core/systems';
+} from '@creativo/domains/foundation/primitives';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
+import { StreakPublishError } from '@creativo/domains/loyalty/errors';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import {
   FIXTURE_TIME_ZONE,
-  type StreakWorld,
-  locationFixture,
-  memoryCatalogReadPorts,
-  memoryClientStatsReadPorts,
-  memoryDefaultLocationPorts,
-  memoryLocationLoadPorts,
-  memoryProgramsWorld,
-  memoryStreakDefinitionPorts,
-  memoryStreakPublishGatewayPorts,
-  memoryStreakWorld,
   minute,
-  serviceFixture,
-  streakDefinitionFixture,
-  streakDefinitionVersionFixture,
-  termsFixture,
   textFixture,
   unwrapOk,
   utcMs,
   FIXTURE_NOW_UTC_MS,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
+import {
+  type StreakWorld,
+  memoryStreakDefinitionPorts,
+  memoryStreakPublishGatewayPorts,
+  memoryStreakWorld,
+  streakDefinitionFixture,
+  streakDefinitionVersionFixture,
+} from '@creativo/domains/loyalty/testing';
+import {
+  locationFixture,
+  serviceFixture,
+  termsFixture,
+} from '@creativo/domains/booking/testing';
+import {
+  memoryCatalogReadPorts,
+  memoryDefaultLocationPorts,
+  memoryLocationLoadPorts,
+} from '@creativo/domains/catalog/testing';
+import { memoryClientStatsReadPorts } from '@creativo/domains/scheduling/testing';
+import { memoryProgramsWorld } from '@creativo/domains/marketing/testing';
 import { AdminRhythmStore } from '../admin-rhythm.store';
 import {
   type RhythmRecorder,

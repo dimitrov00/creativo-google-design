@@ -6,7 +6,7 @@ import {
   output,
 } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { CompositionKind } from '@core/components';
+import { CompositionKind } from '@creativo/domains/catalog/components';
 import { UiMediaCard } from '@creativo/ui/controls';
 import { UiIcon } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';

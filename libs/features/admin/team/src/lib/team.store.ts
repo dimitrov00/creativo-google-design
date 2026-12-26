@@ -1,8 +1,14 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { BarberEdit, type TeamMember } from '@core/components';
-import { PipelineError, PipelineErrorCode } from '@core/errors';
-import { type BarberId, ClientOperationId } from '@core/primitives';
-import { TeamRosterSystem } from '@core/systems';
+import { BarberEdit, type TeamMember } from '@creativo/domains/team/components';
+import {
+  PipelineError,
+  PipelineErrorCode,
+} from '@creativo/domains/contracts/errors';
+import {
+  type BarberId,
+  ClientOperationId,
+} from '@creativo/domains/foundation/primitives';
+import { TeamRosterSystem } from '@creativo/domains/team/systems';
 import {
   ID_PORTS,
   TEAM_ADMIN_PORTS,

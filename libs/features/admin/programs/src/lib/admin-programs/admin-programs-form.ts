@@ -12,24 +12,35 @@ import {
   ContactMethod,
   type CourseInput,
   EnrollmentStatus,
-  LocalizedText,
   type PositionInput,
   PositionStatus,
   type ProgramContact,
   type ProgramId,
   ProgramInput,
   type ShopEventInput,
-  WallTime,
   WorkplaceMode,
-} from '@core/components';
-import type { Course, Position, ShopEvent, ShopLocation } from '@core/entities';
-import type { ProgramSaveError, RepositoryError } from '@core/errors';
-import { Locale, type LocationId, type Result, Tag } from '@core/primitives';
+} from '@creativo/domains/marketing/components';
+import { LocalizedText } from '@creativo/domains/catalog/components';
+import { WallTime } from '@creativo/domains/foundation/components';
+import type {
+  Course,
+  Position,
+  ShopEvent,
+} from '@creativo/domains/marketing/entities';
+import type { ShopLocation } from '@creativo/domains/scheduling/entities';
+import type { ProgramSaveError } from '@creativo/domains/loyalty/errors';
+import type { RepositoryError } from '@creativo/domains/contracts/errors';
 import {
-  LocationScopeSystem,
+  Locale,
+  type LocationId,
+  type Result,
+  Tag,
+} from '@creativo/domains/foundation/primitives';
+import { LocationScopeSystem } from '@creativo/domains/foundation/systems';
+import {
   ProgramImageSystem,
   ProgramsSystem,
-} from '@core/systems';
+} from '@creativo/domains/marketing/systems';
 import { shopNameOf } from '@creativo/features/shared/catalog';
 import { sameLocationIds } from '@creativo/infrastructure/port-tokens';
 import {

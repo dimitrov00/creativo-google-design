@@ -19,7 +19,7 @@ cost-efficient, and whether any gap stands between it and feature work.
 | ------- | ------------------------------------------------------------------------ | ------------------------ |
 | F-01    | Parties of four or more service lines lost most of the day's start times | Fixed on `main`          |
 | F-02    | Nothing blocked a bad merge                                              | Fixed: ruleset on `main` |
-| F-03    | A lint rule change did not re-lint `ecs-core` or `functions`             | PR #8                    |
+| F-03    | A lint rule change did not re-lint `domains` or `functions`              | PR #8                    |
 | F-04    | Performance and cost had almost no checks                                | PRs #10, #11, #12        |
 
 F-09, a Law 7.3 breach that gave one daylight-saving-gap time three answers, is
@@ -154,7 +154,7 @@ needs an owner ruling (section 7, alternative A1).
 
 **F-03 🔴 A lint rule change does not re-lint the core.** _Measured._ CI runs `nx
 affected -t lint` (`ci.yml:57`). `nx show projects --affected
---files=tools/lint-rules/ecs-syntax.mjs` lists 38 projects, and `ecs-core` and
+--files=tools/lint-rules/ecs-syntax.mjs` lists 38 projects, and `domains` and
 `functions` are not among them. A tightened rule can merge green without running
 on the code it was written for. The pre-commit hook runs no ESLint.
 
@@ -444,19 +444,19 @@ A check must be deterministic, cheap and able to fail a build, so these count by
 lines, nodes and call sites, never wall-clock time. They run in CI, and the ruleset on
 `main` makes that binding.
 
-| Check                                           | Where                                       | Limit                        | State   |
-| ----------------------------------------------- | ------------------------------------------- | ---------------------------- | ------- |
-| Availability recall and search effort           | `availability.system.spec.ts`               | Pinned starts, node ceilings | On main |
-| Every project linted                            | `static` job, pinned by `ci-workflow.spec`  | Not affected-only            | PR #8   |
-| Initial bundle                                  | `apps/web/project.json`                     | Warn 650 kB, fail 750 kB     | PR #10  |
-| Raw bytes to open a route, with a default       | `tools/verify/bundle/budgets.json`          | 1.55 MB; named routes above  | PR #10  |
-| Largest public asset                            | same                                        | 4.5 MB                       | PR #10  |
-| Size of the two largest staff files             | `max-lines` in the root ESLint config       | Their current length         | PR #10  |
-| A query with no limit                           | `creativo/query-needs-limit`                | A limit, or a stated reason  | PR #11  |
-| System purity, including lazy imports           | `ecs-syntax`, `libs/ecs-core` ESLint config | Fails lint                   | PR #12  |
-| Files in `src/systems` are `*.system.ts`        | `verify-tools:layering` (f)                 | Fails the verifier           | PR #12  |
-| Hyphenated wording helpers are pure             | `creativo/presenter-purity`                 | Fails lint                   | PR #12  |
-| Every function has a region and an instance cap | `main.spec.ts`                              | Non-null                     | Gate B  |
+| Check                                           | Where                                      | Limit                        | State   |
+| ----------------------------------------------- | ------------------------------------------ | ---------------------------- | ------- |
+| Availability recall and search effort           | `availability.system.spec.ts`              | Pinned starts, node ceilings | On main |
+| Every project linted                            | `static` job, pinned by `ci-workflow.spec` | Not affected-only            | PR #8   |
+| Initial bundle                                  | `apps/web/project.json`                    | Warn 650 kB, fail 750 kB     | PR #10  |
+| Raw bytes to open a route, with a default       | `tools/verify/bundle/budgets.json`         | 1.55 MB; named routes above  | PR #10  |
+| Largest public asset                            | same                                       | 4.5 MB                       | PR #10  |
+| Size of the two largest staff files             | `max-lines` in the root ESLint config      | Their current length         | PR #10  |
+| A query with no limit                           | `creativo/query-needs-limit`               | A limit, or a stated reason  | PR #11  |
+| System purity, including lazy imports           | `ecs-syntax`, `libs/domains` ESLint config | Fails lint                   | PR #12  |
+| Files in `src/systems` are `*.system.ts`        | `verify-tools:layering` (f)                | Fails the verifier           | PR #12  |
+| Hyphenated wording helpers are pure             | `creativo/presenter-purity`                | Fails lint                   | PR #12  |
+| Every function has a region and an instance cap | `main.spec.ts`                             | Non-null                     | Gate B  |
 
 **Stay review rules on purpose,** because no reliable check exists or they have no
 use today: Law 4 and Law 10.2 "decides nothing", placement math on UTC, allocation in
@@ -607,9 +607,9 @@ Production `.ts`, specs excluded. Regex-based unless stated.
 
 | Pattern                                       | Result                                                                  |
 | --------------------------------------------- | ----------------------------------------------------------------------- |
-| `class` in ecs-core and functions             | 0                                                                       |
-| `Object.freeze`, getters                      | 0 in ecs-core, infrastructure and functions                             |
-| `new Date`, `Date.now`, `Math.random`         | ecs-core 0; 4 elsewhere (clock adapters, emulator token, retry jitter)  |
+| `class` in domains and functions              | 0                                                                       |
+| `Object.freeze`, getters                      | 0 in domains, infrastructure and functions                              |
+| `new Date`, `Date.now`, `Math.random`         | domains 0; 4 elsewhere (clock adapters, emulator token, retry jitter)   |
 | Date classes                                  | 0 live                                                                  |
 | `as XId`, `as LocalDate` outside primitives   | 61; about 30 sampled, indexed-access narrowing                          |
 | Brand casts in features, infra, functions     | 0                                                                       |
@@ -623,6 +623,6 @@ Production `.ts`, specs excluded. Regex-based unless stated.
 | Array fields lacking `fieldOverrides`         | 3, all query keys                                                       |
 | Time zone on temporal entities                | Only `shop-location`                                                    |
 | UTC in placement math                         | None found                                                              |
-| Expected-path `throw` in ecs-core             | 2 backfill rethrows, documented                                         |
+| Expected-path `throw` in domains              | 2 backfill rethrows, documented                                         |
 | `CustomerId`/`UserId` crossing                | 0                                                                       |
 | Law-rule `eslint-disable` lines               | 3 of 124                                                                |

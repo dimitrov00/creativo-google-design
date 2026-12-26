@@ -1,11 +1,12 @@
-import {
-  EmploymentOutlook,
-  type LeftoverBookings,
-  LocalizedText,
-} from '@core/components';
-import type { Barber } from '@core/entities';
-import type { LocalDate, Locale } from '@core/primitives';
-import { EmploymentSystem } from '@core/systems';
+import { EmploymentOutlook } from '@creativo/domains/team/components';
+import type { LeftoverBookings } from '@creativo/domains/booking/components';
+import { LocalizedText } from '@creativo/domains/catalog/components';
+import type { Barber } from '@creativo/domains/team/entities';
+import type {
+  LocalDate,
+  Locale,
+} from '@creativo/domains/foundation/primitives';
+import { EmploymentSystem } from '@creativo/domains/team/systems';
 import { LinkAnswer, type LinkQuestionVm } from './link.vm';
 import type { MemberWords } from './member.words';
 import { dayWords, firstWord } from './team.format';

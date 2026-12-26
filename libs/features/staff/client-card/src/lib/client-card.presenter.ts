@@ -8,34 +8,37 @@ import {
   type UserId,
   type UtcEpochMs,
   defect,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import {
   DialSource,
-  LocalizedText,
-  MedalCue,
   type ShopNow,
   WallTime,
-} from '@core/components';
+} from '@creativo/domains/foundation/components';
+import { LocalizedText } from '@creativo/domains/catalog/components';
+import { MedalCue } from '@creativo/domains/loyalty/components';
+import { AgeSystem } from '@creativo/domains/identity/systems';
 import {
-  AgeSystem,
   BadgeSystem,
-  ClientGlanceSystem,
   LoyaltyCatalogSystem,
-  PhoneSystem,
-  StandingSystem,
   type ValidLoyaltyCatalog,
-  VisitStorySystem,
-} from '@core/systems';
+} from '@creativo/domains/loyalty/systems';
 import {
-  type Appointment,
-  type AppointmentPhoto,
-  type BadgeSeries,
-  type ClientStatsRecord,
-  type LoyaltyAccount,
-  Profile,
-  type User,
-  type WaitlistRequest,
-} from '@core/entities';
+  ClientGlanceSystem,
+  StandingSystem,
+  VisitStorySystem,
+} from '@creativo/domains/customers/systems';
+import { PhoneSystem } from '@creativo/domains/foundation/systems';
+import type { Appointment } from '@creativo/domains/booking/entities';
+import type {
+  AppointmentPhoto,
+  ClientStatsRecord,
+} from '@creativo/domains/customers/entities';
+import type {
+  BadgeSeries,
+  LoyaltyAccount,
+} from '@creativo/domains/loyalty/entities';
+import { Profile, type User } from '@creativo/domains/identity/entities';
+import type { WaitlistRequest } from '@creativo/domains/waitlist/entities';
 import { type VisitRowVm } from '@creativo/features/shared/visits';
 import {
   type AchievementsContext,

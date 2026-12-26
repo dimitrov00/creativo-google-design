@@ -2,7 +2,7 @@ import {
   ClientQuerySystem,
   type ParsedClientQuery,
   type RankableClient,
-} from '@core/systems';
+} from '@creativo/domains/customers/records';
 
 /**
  * THE ADD-CLIENT OMNIBOX (2026-09-18; owner: "it should auto detect phone
@@ -16,7 +16,7 @@ import {
  * the others rank what comes back and prefill the new-client form.
  *
  * The reading, the lookup keys, the ranking and the marked segments are
- * `ClientQuerySystem` in `@core/systems`, which its callers call directly;
+ * `ClientQuerySystem` in `@creativo/domains/<owner>/systems`, which its callers call directly;
  * the reading IS the system's `ParsedClientQuery` — its leading part the
  * field `clientQueryShape` (`ClientQueryShape`), compared against the
  * dictionary's member. This file keeps only `rankClients`: the system's

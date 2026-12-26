@@ -15,16 +15,19 @@ import {
   wholeMonthsOf,
 } from '../ledger.presenter';
 import { WALLET_ACTIVITY_READ } from '../wallet.presenter';
-import { JournalFeed } from '@core/components';
-import type { JournalEntry, LoyaltyAccount } from '@core/entities';
-import type { ClientJournalPorts } from '@core/ports';
+import { JournalFeed } from '@creativo/domains/loyalty/components';
+import type {
+  JournalEntry,
+  LoyaltyAccount,
+} from '@creativo/domains/loyalty/entities';
+import type { ClientJournalPorts } from '@creativo/domains/loyalty/ports';
 import {
   type CustomerId,
   type LocalDate,
   Result,
   type UserId,
-} from '@core/primitives';
-import type { ValidLoyaltyCatalog } from '@core/systems';
+} from '@creativo/domains/foundation/primitives';
+import type { ValidLoyaltyCatalog } from '@creativo/domains/loyalty/systems';
 import { LoadSlice, LoadState, PagingState } from '@creativo/shared/view-state';
 
 const LOADING = LoadSlice.loading;

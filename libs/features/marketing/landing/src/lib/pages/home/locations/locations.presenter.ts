@@ -1,7 +1,10 @@
-import { Weekday } from '@core/primitives';
-import { DayHours, OpeningState } from '@core/components';
-import type { ShopLocation } from '@core/entities';
-import { ShopReachSystem } from '@core/systems';
+import { Weekday } from '@creativo/domains/foundation/primitives';
+import {
+  DayHours,
+  OpeningState,
+} from '@creativo/domains/scheduling/components';
+import type { ShopLocation } from '@creativo/domains/scheduling/entities';
+import { ShopReachSystem } from '@creativo/domains/scheduling/systems';
 import { ClockClosing, formatClock } from '@creativo/ui/wall-clock';
 import type { ShopHoursLine, ShopVm, ShopWeekLines } from './locations.vm';
 

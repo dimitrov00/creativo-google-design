@@ -1,4 +1,4 @@
-import { localDate } from '@core/testing';
+import { localDate } from '@creativo/domains/contracts/testing';
 import { describe, expect, it } from 'vitest';
 import { DayRangeFace, dayRange } from './day-range';
 
