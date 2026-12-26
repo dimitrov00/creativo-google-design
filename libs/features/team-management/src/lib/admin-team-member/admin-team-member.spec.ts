@@ -111,7 +111,15 @@ async function render(
     piece(id)?.click();
     await settle();
   };
-  return { fixture, root, piece, text, type, press, settle, ...bed };
+  const openHours = async (): Promise<void> => {
+    await press('member-setup-HOURS');
+    // The sheet opens before the week is ready for input.
+    await vi.waitFor(async () => {
+      await settle();
+      expect(piece('staff-hours-day-1')).not.toBeNull();
+    });
+  };
+  return { fixture, root, piece, text, type, press, settle, openHours, ...bed };
 }
 
 describe('AdminTeamMember — a record in preparation', () => {
@@ -167,13 +175,15 @@ describe('AdminTeamMember — a record in preparation', () => {
 
   it('the hours row raises the schedule’s own sheet on this record; a week set there is ONE roster write, and the page says it was saved', async () => {
     const center = locationFixture();
-    const { piece, press, text, settle, calls } = await render('nikolay', {
-      locations: [center],
-    });
+    const { piece, press, text, settle, openHours, calls } = await render(
+      'nikolay',
+      {
+        locations: [center],
+      },
+    );
     expect(piece('staff-hours-sheet')).toBeNull();
 
-    await press('member-setup-HOURS');
-    await settle();
+    await openHours();
 
     expect(piece('staff-hours-sheet')).not.toBeNull();
     // One chair: the sheet offers no chair to pick.
@@ -209,16 +219,13 @@ describe('AdminTeamMember — a record in preparation', () => {
   });
 
   it('hours that complete the record: it goes live, and the page says that instead of «запазено»', async () => {
-    const { piece, press, settle, activates, liveSchedules } = await render(
-      'nikolay',
-      {
+    const { piece, press, settle, openHours, activates, liveSchedules } =
+      await render('nikolay', {
         locations: [locationFixture()],
         services: [serviceOf(NIKOLAY.barberId)],
-      },
-    );
+      });
     activates(BarberActivation.Activated);
-    await press('member-setup-HOURS');
-    await settle();
+    await openHours();
     await press('staff-hours-day-1');
     await press('staff-hours-working');
     await press('staff-hours-done');
@@ -246,12 +253,14 @@ describe('AdminTeamMember — a record in preparation', () => {
   });
 
   it('a refused week is said in the hours sheet, which stays, and never on the page', async () => {
-    const { piece, press, settle, dialRefuses } = await render('nikolay', {
-      locations: [locationFixture()],
-    });
+    const { piece, press, settle, openHours, dialRefuses } = await render(
+      'nikolay',
+      {
+        locations: [locationFixture()],
+      },
+    );
     dialRefuses(Callables.SetRosterWeek, REFUSED);
-    await press('member-setup-HOURS');
-    await settle();
+    await openHours();
     await press('staff-hours-day-1');
     await press('staff-hours-working');
     await press('staff-hours-done');

@@ -92,13 +92,9 @@ test('wide schedules have separate view targets and keyboard access to offscreen
   const strip = page.getByTestId('staff-week-strip');
   const farDay = strip.locator('button[data-day]').last();
   await expect(farDay).toHaveAccessibleName(/\p{L}{3,}/u);
-  const date = await farDay.getAttribute('data-day');
-  expect(date).toBeTruthy();
+  await expect(farDay).not.toHaveAttribute('aria-current', 'date');
   await farDay.focus();
   await expect(farDay).toBeInViewport();
   await farDay.press('Enter');
-  await expect(strip.locator('[aria-current="date"]')).toHaveAttribute(
-    'data-day',
-    date ?? '',
-  );
+  await expect(farDay).toHaveAttribute('aria-current', 'date');
 });
