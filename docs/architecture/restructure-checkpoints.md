@@ -139,3 +139,9 @@ The implementation follows architecture proposal v2. Each checkpoint records the
 
 - The full web run also covers the customer appointments switch. It uses the same icon-only segmented control as the staff schedule. The regular option's width grew from 42 to 44 px.
 - Reviewed the calendar and list in both themes. Every changed pixel in the four 1280 × 720 images fell within the switch and its shadow (x 591–688, y 4–50). Updated only these four web baselines from the captured images, with no change to screenshot thresholds or fixtures.
+
+## F05 · Local verification after the fixes
+
+- Rechecked the branch at `4c0b539c`. The uncached workspace test run passed all 25,440 tests across 60 projects. Web passed 267 browser tests, including all 131 accessibility cases, the two staff reflow tests, all 11 team-member tests and the four appointments captures. Showcase passed 264. Both suites finished with zero failures, flaky cases or skips.
+- Across F01–F04, Nx sync, formatting, output directories, 56 typechecks and their inputs, both template checks, lint, styles, layering, UI, icons, harness, domain coverage, the Firestore runbook, all three production builds and the bundle guard passed. P0, emulator integration, all 12 CSP smoke tests and App Check passed with the updated dependency tree. Full and production audits were clear without exclusions.
+- **Verification limit.** The most recent formal staff audit still records eight date-label findings and a 51 ms frame from before the final fixes in F02. The subsequent accessibility tests and six targeted browser cycles passed. The three-run limit in the Creativo design skill precluded a further formal audit. Browser checks used Chromium. No hosted CI, push, release or deployment was performed.
