@@ -36,10 +36,8 @@ import {
   isRhythmClosedMark,
   rhythmClosedMarkPeriod,
 } from '@creativo/features/visit-browser';
-import {
-  pluralForm,
-  streakPeriodReasonWords,
-} from '@creativo/infrastructure/i18n';
+import { pluralForm } from '@creativo/infrastructure/i18n';
+import { streakPeriodReasonWords } from '@creativo/features/wording';
 import {
   formatCount,
   formatDayLong,

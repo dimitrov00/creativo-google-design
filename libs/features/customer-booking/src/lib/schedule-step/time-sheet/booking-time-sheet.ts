@@ -17,7 +17,7 @@ import {
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { RouterLink } from '@angular/router';
 import { CLOCK_PORTS } from '@creativo/infrastructure/ports';
-import { type DaypartWord, daypartWords } from '@creativo/infrastructure/i18n';
+import { type DaypartWord, daypartWords } from '@creativo/features/wording';
 import {
   LocalDate,
   type BarberId,

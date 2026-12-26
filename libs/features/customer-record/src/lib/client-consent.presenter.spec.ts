@@ -17,7 +17,7 @@ import {
   deepFreeze,
   FIXTURE_NOW_UTC_MS,
 } from '@creativo/domains/contracts/testing';
-import type { TranslateCode } from '@creativo/infrastructure/i18n';
+import type { TranslateCode } from '@creativo/features/wording';
 import { catalogueOf, wordsOf } from '../testing/client-card.fixtures';
 import {
   type ClientConsentInput,

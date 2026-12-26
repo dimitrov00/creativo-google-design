@@ -65,8 +65,8 @@ import {
 import {
   bookingStatusWords,
   cancellationReasonWords,
-  relativeTime,
-} from '@creativo/infrastructure/i18n';
+} from '@creativo/features/wording';
+import { relativeTime } from '@creativo/infrastructure/i18n';
 import {
   firstNameOf,
   hollowStatus,

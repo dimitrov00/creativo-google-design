@@ -2,7 +2,7 @@ import type { StaffBlockFailure } from '@creativo/domains/scheduling/errors';
 import {
   type TranslateCode,
   wordServerRefusal,
-} from '@creativo/infrastructure/i18n';
+} from '@creativo/features/wording';
 
 /**
  * Why a block, a day's breaks or the hours did not save, as one line: the

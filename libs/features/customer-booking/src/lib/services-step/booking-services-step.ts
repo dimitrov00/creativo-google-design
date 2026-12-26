@@ -81,8 +81,8 @@ import { SessionIdentityService } from '@creativo/features/shell';
 import {
   translateCodedError,
   loadedLanguage,
-  pluralForm,
-} from '@creativo/infrastructure/i18n';
+} from '@creativo/infrastructure/i18n/angular';
+import { pluralForm } from '@creativo/infrastructure/i18n';
 import { BookingBagSheet } from '../bag-sheet/booking-bag-sheet';
 import { BookingFlowStore } from '../booking-flow.store';
 import { BOOKER_SEAT, bookerLabelOf } from '../booking-people.words';

@@ -1,3 +1,4 @@
+import { bg, en } from '@creativo/infrastructure/i18n/testing';
 /*
  * THE COPY RULES for every new refusal (owner rulings 2026-10-26, OR-55,
  * `docs/architecture/decisions/2026-10-26-owner-rulings.md`), checked in
@@ -48,10 +49,8 @@ import {
 } from '@creativo/domains/contracts/errors';
 import { StreakPublishErrorCode } from '@creativo/domains/loyalty/errors';
 import { TimeErrorCode } from '@creativo/domains/foundation/errors';
-import bg from '../assets/i18n/bg.json';
-import en from '../assets/i18n/en.json';
-import { bookingStatusWords } from './booking-status-words';
-import { translateCodedError } from './translate-coded-error';
+import { bookingStatusWords } from '../booking/booking-status.words';
+import { translateCodedError } from '@creativo/infrastructure/i18n/angular';
 import { wordPipelineError, wordServerRefusal } from './word-pipeline-error';
 
 /*

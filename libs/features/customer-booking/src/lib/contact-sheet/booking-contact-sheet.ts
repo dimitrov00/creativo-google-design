@@ -15,7 +15,7 @@ import { AccountStateService } from '@creativo/features/session';
 import {
   translateCodedError,
   loadedLanguage,
-} from '@creativo/infrastructure/i18n';
+} from '@creativo/infrastructure/i18n/angular';
 import { BookingContact } from '@creativo/domains/booking/components';
 import type {
   CountryIso2,

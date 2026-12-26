@@ -11,7 +11,7 @@ import {
   withHashLocation,
 } from '@angular/router';
 import { appRoutes } from '@creativo/features/routes';
-import { provideI18n } from '@creativo/infrastructure/i18n';
+import { provideI18n } from '@creativo/infrastructure/i18n/angular';
 import { provideUiScrollbarWidth } from '@creativo/ui/presentation';
 import { provideShellUiWords } from '@creativo/features/shell/ui-words';
 import type { FrameSettings } from '../world/frame-settings';

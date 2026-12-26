@@ -99,8 +99,8 @@ import {
   bookingStatusWords,
   cancellationReasonWords,
   operationReferenceWords,
-  translateCodedError,
-} from '@creativo/infrastructure/i18n';
+} from '@creativo/features/wording';
+import { translateCodedError } from '@creativo/infrastructure/i18n/angular';
 import {
   UiButton,
   UiToolbar,

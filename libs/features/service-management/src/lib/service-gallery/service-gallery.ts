@@ -19,8 +19,8 @@ import { ServicePhotoSystem } from '@creativo/domains/catalog/systems';
 import {
   loadedLanguage,
   translateCodedError,
-  wordServerRefusal,
-} from '@creativo/infrastructure/i18n';
+} from '@creativo/infrastructure/i18n/angular';
+import { wordServerRefusal } from '@creativo/features/wording';
 import { UiBadge, UiProgressView } from '@creativo/ui/status';
 import {
   UiButton,

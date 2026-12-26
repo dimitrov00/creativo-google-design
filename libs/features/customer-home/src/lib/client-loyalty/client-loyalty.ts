@@ -27,7 +27,7 @@ import type { CouponId, UserId } from '@creativo/domains/foundation/primitives';
 import { LoadSlice, LoadState } from '@creativo/shared/view-state';
 import { AccountStateService } from '@creativo/features/session';
 import { LanguageService } from '@creativo/features/shell';
-import { loadedLanguage } from '@creativo/infrastructure/i18n';
+import { loadedLanguage } from '@creativo/infrastructure/i18n/angular';
 import { UiBadge, UiSkeleton } from '@creativo/ui/status';
 import { UiButton } from '@creativo/ui/menus-and-actions';
 

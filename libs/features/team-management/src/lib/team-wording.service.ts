@@ -6,12 +6,12 @@ import {
   PipelineErrorCode,
 } from '@creativo/domains/contracts/errors';
 import { Locale, Tag } from '@creativo/domains/foundation/primitives';
+import { DEFAULT_LOCALE } from '@creativo/infrastructure/i18n';
+import { loadedLanguage } from '@creativo/infrastructure/i18n/angular';
 import {
-  DEFAULT_LOCALE,
-  loadedLanguage,
   wordPipelineError,
   wordServerRefusal,
-} from '@creativo/infrastructure/i18n';
+} from '@creativo/features/wording';
 import { type AccountWords, accountWordsOf } from './account.words';
 import {
   type BarberAccountWords,

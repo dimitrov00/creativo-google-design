@@ -76,7 +76,7 @@ import {
   serviceGalleryEditPorts,
   teamAdminPorts,
 } from '@creativo/infrastructure/callables';
-import { provideI18n } from '@creativo/infrastructure/i18n';
+import { provideI18n } from '@creativo/infrastructure/i18n/angular';
 import { provideShellUiWords } from '@creativo/features/shell/ui-words';
 import { appRoutes } from '@creativo/features/routes';
 import { AuthDeployment } from '@creativo/domains/identity/components';

@@ -9,7 +9,7 @@ import {
   type StreakPeriodReasonWord,
   streakPeriodMarkWords,
   streakPeriodReasonWords,
-} from '@creativo/infrastructure/i18n';
+} from '@creativo/features/wording';
 import type { UiStreakMark, UiStreakPeriod } from '@creativo/ui/loyalty';
 
 /*

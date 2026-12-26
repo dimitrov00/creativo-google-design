@@ -29,7 +29,7 @@ import {
   type RosterWeek,
   RosterWeekSystem,
 } from '@creativo/domains/scheduling/systems';
-import { translateCodedError } from '@creativo/infrastructure/i18n';
+import { translateCodedError } from '@creativo/infrastructure/i18n/angular';
 import { UiButton } from '@creativo/ui/menus-and-actions';
 import {
   UiChoiceMenu,

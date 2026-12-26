@@ -74,11 +74,8 @@ import {
   repairPerYearOptions,
   repairWindowOptions,
 } from '../admin-rhythm/admin-rhythm.words';
-import {
-  DEFAULT_LOCALE,
-  loadedLanguage,
-  localeFor,
-} from '@creativo/infrastructure/i18n';
+import { DEFAULT_LOCALE, localeFor } from '@creativo/infrastructure/i18n';
+import { loadedLanguage } from '@creativo/infrastructure/i18n/angular';
 
 /**
  * The five secondary editors (§2.6.1a) — the sheet's input `sheet`, the

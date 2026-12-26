@@ -515,7 +515,14 @@
       ],
       "@creativo/infrastructure/callables/loyalty": [
         "./libs/infrastructure/callables/src/loyalty/index.ts"
-      ]
+      ],
+      "@creativo/infrastructure/i18n/angular": [
+        "./libs/infrastructure/i18n/src/angular/index.ts"
+      ],
+      "@creativo/infrastructure/i18n/testing": [
+        "./libs/infrastructure/i18n/src/testing/index.ts"
+      ],
+      "@creativo/features/wording": ["./libs/features/wording/src/index.ts"]
     }
   }
 }

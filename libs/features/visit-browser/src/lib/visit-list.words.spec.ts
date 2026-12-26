@@ -1,11 +1,10 @@
+import { bg, en } from '@creativo/infrastructure/i18n/testing';
 import { describe, expect, it } from 'vitest';
-import bg from '../assets/i18n/bg.json';
-import en from '../assets/i18n/en.json';
 import {
   visitFilterWords,
   visitGrainWords,
   visitPerspectiveWords,
-} from './visit-list-words';
+} from './visit-list.words';
 import {
   VisitFilter,
   VisitGrain,

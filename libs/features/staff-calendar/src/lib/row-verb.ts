@@ -2,7 +2,7 @@ import {
   ArrivalVerb,
   type StaffVerb,
 } from '@creativo/domains/booking/components';
-import { bookingStatusWords } from '@creativo/infrastructure/i18n';
+import { bookingStatusWords } from '@creativo/features/wording';
 
 /**
  * The two row acts that are NOT lifecycle moves — the arrival stamp, set and

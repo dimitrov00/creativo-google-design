@@ -46,7 +46,7 @@ import {
   CLOCK_PORTS,
 } from '@creativo/infrastructure/ports';
 import { ShopZoneService } from '@creativo/features/shop-time';
-import { loadedLanguage } from '@creativo/infrastructure/i18n';
+import { loadedLanguage } from '@creativo/infrastructure/i18n/angular';
 import {
   formatMinute,
   formatWeekdayLabels,

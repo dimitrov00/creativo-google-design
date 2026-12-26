@@ -2,7 +2,7 @@ import {
   VisitFilter,
   VisitPerspective,
 } from '@creativo/domains/customers/components';
-import { visitFilterWords } from '@creativo/infrastructure/i18n';
+import { visitFilterWords } from './visit-list.words';
 
 /*
  * THE FUNNEL'S WORDS (client-card redesign §5.3.1). The client's list and

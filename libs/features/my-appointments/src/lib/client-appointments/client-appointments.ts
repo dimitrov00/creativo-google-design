@@ -133,10 +133,12 @@ import { LoadState } from '@creativo/shared/view-state';
 import {
   bookingStatusWords,
   operationReferenceWords,
-  translateCodedError,
   wordPipelineError,
+} from '@creativo/features/wording';
+import {
+  translateCodedError,
   loadedLanguage,
-} from '@creativo/infrastructure/i18n';
+} from '@creativo/infrastructure/i18n/angular';
 import {
   AppointmentsStore,
   appointmentsStateWords,

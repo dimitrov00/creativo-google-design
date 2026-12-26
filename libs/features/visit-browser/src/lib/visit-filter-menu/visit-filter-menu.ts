@@ -15,7 +15,7 @@ import {
 import type { UiButtonStyle, UiControlSize } from '@creativo/ui/foundations';
 import { UiLabel } from '@creativo/ui/layout-and-organization';
 
-import { visitFilterWords } from '@creativo/infrastructure/i18n';
+import { visitFilterWords } from '../visit-list.words';
 import { VisitListSystem } from '@creativo/domains/customers/records';
 import { visitFilterWordKey } from '../visit-filter';
 import { VisitFilter, type VisitPerspective } from '../visit-row.vm';

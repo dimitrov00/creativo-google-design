@@ -8,7 +8,7 @@ import {
 import {
   type TranslateCode,
   wordPipelineError,
-} from '@creativo/infrastructure/i18n';
+} from '@creativo/features/wording';
 import type { ClientRolesWords } from './client-card.words';
 import {
   type ClientBarberPickerVm,

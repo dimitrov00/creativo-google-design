@@ -42,12 +42,11 @@ import {
   StreakPublishSystem,
   StreakRuleSystem,
 } from '@creativo/domains/loyalty/systems';
+import { DEFAULT_LOCALE, localeFor } from '@creativo/infrastructure/i18n';
 import {
-  DEFAULT_LOCALE,
   loadedLanguage,
-  localeFor,
   translateCodedError,
-} from '@creativo/infrastructure/i18n';
+} from '@creativo/infrastructure/i18n/angular';
 import {
   type RhythmRuleUnits,
   rhythmRuleUnits,

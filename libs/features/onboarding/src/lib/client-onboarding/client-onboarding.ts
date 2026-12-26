@@ -104,12 +104,11 @@ import {
   nameRefusalsOf,
 } from '@creativo/features/session';
 import { CLOCK_PORTS } from '@creativo/infrastructure/ports';
+import { intlLocaleOf, localeFor } from '@creativo/infrastructure/i18n';
 import {
-  intlLocaleOf,
-  localeFor,
   translateCodedError,
   wordFlowFailure,
-} from '@creativo/infrastructure/i18n';
+} from '@creativo/infrastructure/i18n/angular';
 import { OnboardingFlowStore } from '../onboarding-flow.store';
 import { ONBOARDING_SERVICES_CAP } from '../services-cap';
 

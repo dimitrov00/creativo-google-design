@@ -15,10 +15,8 @@ import {
   VisitPerspective,
 } from '@creativo/domains/customers/components';
 import { Role, type Roles } from '@creativo/domains/identity/components';
-import {
-  pluralForm,
-  type StreakPeriodReasonWord,
-} from '@creativo/infrastructure/i18n';
+import { pluralForm } from '@creativo/infrastructure/i18n';
+import type { StreakPeriodReasonWord } from '@creativo/features/wording';
 import { inSentence } from './client-card.format';
 import type { RecordTheme } from './client-pages.vm';
 import { formatCount } from '@creativo/ui/foundations/formatting';

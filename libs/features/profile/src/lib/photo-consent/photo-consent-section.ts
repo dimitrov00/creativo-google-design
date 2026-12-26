@@ -9,8 +9,8 @@ import { TranslocoService } from '@jsverse/transloco';
 import {
   loadedLanguage,
   translateCodedError,
-  wordPipelineError,
-} from '@creativo/infrastructure/i18n';
+} from '@creativo/infrastructure/i18n/angular';
+import { wordPipelineError } from '@creativo/features/wording';
 import { UiSwitch } from '@creativo/ui/selection-and-input';
 import {
   UiStack,

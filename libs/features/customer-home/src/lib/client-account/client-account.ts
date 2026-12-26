@@ -97,7 +97,8 @@ import {
 import { UiEmptyState } from '@creativo/ui/patterns';
 import { UiNotice, UiSheetHeadline } from '@creativo/ui/presentation';
 
-import { loadedLanguage, pluralForm } from '@creativo/infrastructure/i18n';
+import { loadedLanguage } from '@creativo/infrastructure/i18n/angular';
+import { pluralForm } from '@creativo/infrastructure/i18n';
 import { ClientReferral } from '../client-referral/client-referral';
 import { AccountRhythmCard } from './account-rhythm-card';
 import { AccountSameAgain } from './account-same-again';

@@ -12,7 +12,7 @@ import {
 } from '@creativo/domains/contracts/errors';
 import { PrivacyErrorCode } from '@creativo/domains/governance/errors';
 import { deepFreeze } from '@creativo/domains/contracts/testing';
-import type { TranslateCode } from '@creativo/infrastructure/i18n';
+import type { TranslateCode } from '@creativo/features/wording';
 import { catalogueOf, wordsOf } from '../testing/client-card.fixtures';
 import { CustomerId } from '@creativo/domains/foundation/primitives';
 import {

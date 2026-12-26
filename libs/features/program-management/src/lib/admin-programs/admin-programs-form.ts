@@ -43,10 +43,8 @@ import {
 } from '@creativo/domains/marketing/systems';
 import { shopNameOf } from '@creativo/features/catalog-browser';
 import { sameLocationIds } from '@creativo/features/shop-time';
-import {
-  DEFAULT_LOCALE,
-  translateCodedError,
-} from '@creativo/infrastructure/i18n';
+import { DEFAULT_LOCALE } from '@creativo/infrastructure/i18n';
+import { translateCodedError } from '@creativo/infrastructure/i18n/angular';
 import type {
   UiChoiceOption,
   UiSegment,

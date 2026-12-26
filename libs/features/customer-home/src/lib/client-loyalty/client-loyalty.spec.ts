@@ -34,7 +34,7 @@ import {
   principalFixture,
 } from '@creativo/domains/identity/testing';
 import { AccountStateService } from '@creativo/features/session';
-import { provideI18n } from '@creativo/infrastructure/i18n';
+import { provideI18n } from '@creativo/infrastructure/i18n/angular';
 import {
   COUPON_VOUCHER_PORTS,
   CUSTOMER_PORTS,

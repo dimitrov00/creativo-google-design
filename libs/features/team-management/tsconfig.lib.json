@@ -84,6 +84,9 @@
       "path": "../shop-time/tsconfig.lib.json"
     },
     {
+      "path": "../wording/tsconfig.lib.json"
+    },
+    {
       "path": "../../infrastructure/browser/tsconfig.lib.json"
     },
     {

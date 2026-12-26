@@ -124,10 +124,8 @@ import { createClientCardLoyalty } from './store/client-card-loyalty';
 import { createClientCardPrivacy } from './store/client-card-privacy';
 import { createClientCardConsent } from './store/client-card-consent';
 import { createClientCardRoles } from './store/client-card-roles';
-import {
-  loadedLanguage,
-  type TranslateCode,
-} from '@creativo/infrastructure/i18n';
+import { loadedLanguage } from '@creativo/infrastructure/i18n/angular';
+import type { TranslateCode } from '@creativo/features/wording';
 
 /** Every read settles within this, or counts as failed (§5.2.1). */
 export const CLIENT_CARD_READ_TIMEOUT_MS = 10_000;

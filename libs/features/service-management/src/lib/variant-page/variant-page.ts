@@ -29,12 +29,14 @@ import { CatalogEditSystem } from '@creativo/domains/catalog/systems';
 import {
   DEFAULT_LOCALE,
   intlLocaleOf,
-  loadedLanguage,
   localeFor,
   pluralForm,
-  translateCodedError,
-  wordServerRefusal,
 } from '@creativo/infrastructure/i18n';
+import {
+  loadedLanguage,
+  translateCodedError,
+} from '@creativo/infrastructure/i18n/angular';
+import { wordServerRefusal } from '@creativo/features/wording';
 import {
   UiButton,
   UiMenu,

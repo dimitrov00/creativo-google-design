@@ -1,15 +1,14 @@
+import { bg, en } from '@creativo/infrastructure/i18n/testing';
 import { describe, expect, it } from 'vitest';
 import {
   FreezeReason,
   StreakPeriodMark,
   StreakRule,
 } from '@creativo/domains/loyalty/components';
-import bg from '../assets/i18n/bg.json';
-import en from '../assets/i18n/en.json';
 import {
   streakPeriodMarkWords,
   streakPeriodReasonWords,
-} from './streak-period-words';
+} from './streak-period.words';
 
 /*
  * ONE table per rhythm dictionary (UI residue cleanup, UR-3): total over

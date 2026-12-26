@@ -15,7 +15,7 @@ import {
   type Tag,
   TrackMinute,
 } from '@creativo/domains/foundation/primitives';
-import { bookingStatusWords } from '@creativo/infrastructure/i18n';
+import { bookingStatusWords } from '@creativo/features/wording';
 import {
   type EventRuns,
   GridLayoutSystem,

@@ -27,9 +27,9 @@ import { ProgramsSystem } from '@creativo/domains/marketing/systems';
 import {
   DEFAULT_LOCALE,
   intlLocaleOf,
-  loadedLanguage,
   localeFor,
 } from '@creativo/infrastructure/i18n';
+import { loadedLanguage } from '@creativo/infrastructure/i18n/angular';
 import {
   UiButton,
   UiMenu,

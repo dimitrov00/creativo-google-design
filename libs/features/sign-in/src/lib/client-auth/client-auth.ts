@@ -72,7 +72,7 @@ import {
   loadedLanguage,
   translateCodedError,
   wordFlowFailure,
-} from '@creativo/infrastructure/i18n';
+} from '@creativo/infrastructure/i18n/angular';
 import { HomeLandingService } from '@creativo/features/session';
 import { AuthFlowStore } from '../auth-flow.store';
 import { codeStepVm } from '../code-step.presenter';

@@ -18,7 +18,8 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoService } from '@jsverse/transloco';
 import { LocalizedText } from '@creativo/domains/catalog/components';
 import { Locale, Tag } from '@creativo/domains/foundation/primitives';
-import { loadedLanguage, localeFor } from '@creativo/infrastructure/i18n';
+import { loadedLanguage } from '@creativo/infrastructure/i18n/angular';
+import { localeFor } from '@creativo/infrastructure/i18n';
 import { UiTextField } from '@creativo/ui/selection-and-input';
 import {
   UiIcon,

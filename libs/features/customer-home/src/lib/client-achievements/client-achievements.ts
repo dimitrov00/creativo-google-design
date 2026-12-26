@@ -23,7 +23,7 @@ import type {
 import type { UserId } from '@creativo/domains/foundation/primitives';
 import { AccountStateService } from '@creativo/features/session';
 import { LanguageService } from '@creativo/features/shell';
-import { loadedLanguage } from '@creativo/infrastructure/i18n';
+import { loadedLanguage } from '@creativo/infrastructure/i18n/angular';
 import { UiButton } from '@creativo/ui/menus-and-actions';
 import { UiSkeleton } from '@creativo/ui/status';
 import {

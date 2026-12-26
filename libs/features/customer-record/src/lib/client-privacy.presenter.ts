@@ -10,7 +10,7 @@ import type { CustomerId } from '@creativo/domains/foundation/primitives';
 import {
   type TranslateCode,
   wordPipelineError,
-} from '@creativo/infrastructure/i18n';
+} from '@creativo/features/wording';
 import type {
   ClientErasureWords,
   ClientPrivacyWords,

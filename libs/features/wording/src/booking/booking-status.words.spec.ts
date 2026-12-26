@@ -1,12 +1,11 @@
+import { bg, en } from '@creativo/infrastructure/i18n/testing';
 import { describe, expect, it } from 'vitest';
 import { CancellationReason } from '@creativo/domains/booking/components';
 import { BookingStatus } from '@creativo/domains/booking/primitives';
-import bg from '../assets/i18n/bg.json';
-import en from '../assets/i18n/en.json';
 import {
   bookingStatusWords,
   cancellationReasonWords,
-} from './booking-status-words';
+} from './booking-status.words';
 
 /*
  * ONE table per dictionary (Phase 4a 4A-10) — the successors of the

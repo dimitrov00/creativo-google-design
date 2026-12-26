@@ -14,7 +14,7 @@ import { CLOCK_PORTS } from '@creativo/infrastructure/ports';
 import {
   loadedLanguage,
   translateCodedError,
-} from '@creativo/infrastructure/i18n';
+} from '@creativo/infrastructure/i18n/angular';
 import type { NotificationId } from '@creativo/domains/foundation/primitives';
 import { NotificationSystem } from '@creativo/domains/notifications/systems';
 import { UiButton } from '@creativo/ui/menus-and-actions';
