@@ -1,0 +1,77 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "../../../dist/out-tsc/libs/features/service-management/lib",
+    "tsBuildInfoFile": "../../../dist/out-tsc/libs/features/service-management/lib/tsconfig.lib.tsbuildinfo",
+    "declaration": true,
+    "declarationMap": true,
+    "inlineSources": true,
+    "types": [],
+    "composite": true,
+    "rootDir": "../../..",
+    "sourceMap": true
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": [
+    "src/**/*.spec.ts",
+    "src/**/*.test.ts",
+    "vite.config.ts",
+    "vite.config.mts",
+    "vitest.config.ts",
+    "vitest.config.mts",
+    "src/**/*.test.tsx",
+    "src/**/*.spec.tsx",
+    "src/**/*.test.js",
+    "src/**/*.spec.js",
+    "src/**/*.test.jsx",
+    "src/**/*.spec.jsx",
+    "src/test-setup.ts"
+  ],
+  "references": [
+    {
+      "path": "../../ui/modifiers/tsconfig.lib.json"
+    },
+    {
+      "path": "../../ui/patterns/tsconfig.lib.json"
+    },
+    {
+      "path": "../../ui/layout/tsconfig.lib.json"
+    },
+    {
+      "path": "../../ui/icons/tsconfig.lib.json"
+    },
+    {
+      "path": "../../infrastructure/i18n/tsconfig.lib.json"
+    },
+    {
+      "path": "../shell/tsconfig.lib.json"
+    },
+    {
+      "path": "../../ui/controls/tsconfig.lib.json"
+    },
+    {
+      "path": "../../infrastructure/port-tokens/tsconfig.lib.json"
+    },
+    {
+      "path": "../../domains/tsconfig.lib.json"
+    },
+    {
+      "path": "../../ui/button/tsconfig.lib.json"
+    },
+    {
+      "path": "../../ui/environment/tsconfig.lib.json"
+    },
+    {
+      "path": "../../ui/wall-clock/tsconfig.lib.json"
+    },
+    {
+      "path": "../catalog-browser/tsconfig.lib.json"
+    },
+    {
+      "path": "../session/tsconfig.lib.json"
+    },
+    {
+      "path": "../../infrastructure/storage/tsconfig.lib.json"
+    }
+  ]
+}

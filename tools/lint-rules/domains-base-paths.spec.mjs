@@ -104,7 +104,7 @@ describe('features and UI lint: the raw-brand guard from either base path', () =
 
   it.each(
     [
-      'libs/features/staff/dashboard',
+      'libs/features/staff-calendar',
       'libs/ui/controls',
       'libs/ui/icons',
     ].flatMap((project) => bases.map(([label, cwd]) => [project, label, cwd])),
@@ -120,8 +120,8 @@ describe('features and UI lint: the raw-brand guard from either base path', () =
 
   it.each(
     [
-      ['libs/features/staff/dashboard', 'src/lib/__canary__.spec.ts'],
-      ['libs/features/staff/dashboard', 'src/testing/__canary__.ts'],
+      ['libs/features/staff-calendar', 'src/lib/__canary__.spec.ts'],
+      ['libs/features/staff-calendar', 'src/testing/__canary__.ts'],
       ['libs/ui/icons', 'src/lib/__canary__.spec.ts'],
       ['libs/shared/view-state', 'src/lib/__canary__.ts'],
     ].flatMap(([project, file]) =>

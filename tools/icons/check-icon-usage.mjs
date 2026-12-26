@@ -253,11 +253,10 @@ export function scan(root, knownKeys, dirs = SCAN_DIRS) {
 export function proposeKey(glyph, file) {
   const parts = file.split('/');
   const slice = parts.includes('features')
-    ? (parts[parts.indexOf('features') + 2] ??
-      parts[parts.indexOf('features') + 1])
+    ? (parts[parts.indexOf('features') + 1] ?? 'app')
     : (parts[1] ?? 'app');
   const camel = glyph.replace(/_([a-z0-9])/g, (_, c) => c.toUpperCase());
-  return `${slice.replace(/[^a-z0-9]/gi, '')}.${camel}`;
+  return `${slice.replace(/-([a-z])/g, (_, c) => c.toUpperCase()).replace(/[^a-z0-9]/gi, '')}.${camel}`;
 }
 
 export function rawGlyphs(source) {

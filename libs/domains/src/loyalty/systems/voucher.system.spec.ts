@@ -388,7 +388,7 @@ describe('VoucherSystem — spendable today, the soonest first', () => {
 /*
  * The decisions of `voucherVms` (what is held, in which order) and of the
  * holdings total of `walletVm` in
- * libs/features/staff/client-card/src/lib/wallet.presenter.spec.ts, over
+ * libs/features/customer-record/src/lib/wallet.presenter.spec.ts, over
  * the loyalty fixtures' vouchers: Георги holds three (GIFT50, 25,00 € of
  * 50,00 € to 31.12.2026; one spent; one the shop voided), Мартин one,
  * whole. The words — the balance, the chip, the day — stay with the

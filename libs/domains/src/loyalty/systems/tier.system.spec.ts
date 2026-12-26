@@ -20,7 +20,7 @@ import { TierSystem } from './tier.system';
  *   in Phase 4b; ledger `docs/architecture/flips/phase-4b-delete.md` §11.1)
  *   (→ `TierSystem.steps`);
  * - the ring and gauge math of the `walletVm` «Статус» (WE) cases of
- *   libs/features/staff/client-card/src/lib/wallet.presenter.spec.ts
+ *   libs/features/customer-record/src/lib/wallet.presenter.spec.ts
  *   (→ `TierSystem.progress`): the numbers each case asserts, the words
  *   staying with the presenter's spec. The flag/catalogue absence case is
  *   the presenter's own (no math) and stays there.

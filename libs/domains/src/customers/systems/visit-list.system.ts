@@ -162,7 +162,7 @@ function newestKeyFirst(a: string, b: string): number {
 
 /**
  * VisitListSystem — THE LIST'S SECTIONS AND ITS FUNNEL
- * (`libs/features/shared/visits/src/lib/visit-sections.ts`,
+ * (`libs/features/visit-browser/src/lib/visit-sections.ts`,
  * `visit-filter.ts`), so «Моите часове» and the staff card's history file
  * and narrow a visit the same way. Keys, rows and counts — the headings and
  * the option words are the template's.

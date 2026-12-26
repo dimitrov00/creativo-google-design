@@ -6,7 +6,7 @@
  * cannot reach it.
  *
  * Imported once, globally, from each app's styles.css. Promoted here from
- * `features/marketing/landing` when `/book`'s location step became the second
+ * `features/public-home` when `/book`'s location step became the second
  * consumer — one map recipe, not two.
  */
 @layer sys-components {

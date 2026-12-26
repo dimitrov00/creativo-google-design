@@ -4,7 +4,7 @@ command -v gate >/dev/null 2>&1 || { echo 'ERROR the §4.0 preamble is not loade
 # and prose name the retired words on purpose.
 PROD49=(':!**/*.spec.ts' ':!**/testing/**' ':!**/*.md')
 # 1. The visit shim is gone (known-bad: the file exists).
-[ ! -e libs/features/shared/visits/src/lib/visit-ecs.shim.ts ] \
+[ ! -e libs/features/visit-browser/src/lib/visit-ecs.shim.ts ] \
   && echo 'ok    ui · the visit shim is gone' || { echo 'FAIL  ui · the visit shim is gone'; FAILED=1; }
 # 2. No legacy translation table or shim file in the UI layer (known-bad: the shim's five tables,
 #    client-query.ts's two, GRID_EVENT_OF, COUPON_OCCASION_OF — 20 lines).
@@ -14,7 +14,7 @@ gate 'ui · no shim files' -E "." -- 'libs/features/**/*.shim.ts' 'libs/ui/**/*.
 # 3. No zone literal in feature production code but the static landing content (§4.7's shim
 #    exemption went with the shim).
 gate 'ui · zone literal' -F "'Europe/Sofia'" -- 'libs/features/**/*.ts' ':!**/*.spec.ts' ':!**/testing/**' \
-  ':!libs/features/marketing/landing/src/lib/content/landing-content.ts'
+  ':!libs/features/public-home/src/lib/content/landing-content.ts'
 # 4. No kind/status key in a production object literal of features/ui (the rule covers type
 #    signatures; this covers untyped literals and a bare-literal PARAMETER such as the retired
 #    `openCreate(kind: 'booking' | 'block')`). client-loyalty.ts: PLACEHOLDER_HEIGHTS.status is a
@@ -23,7 +23,7 @@ gate 'ui · zone literal' -F "'Europe/Sofia'" -- 'libs/features/**/*.ts' ':!**/*
 #    PROD49).
 gate 'ui · kind/status literal keys' -E "(^|[^A-Za-z_.])(kind|status)[[:space:]]*:[[:space:]]*'" -- \
   libs/features libs/ui apps/web/src "${PROD49[@]}" \
-  ':!libs/features/staff/client-card/src/lib/client-loyalty/client-loyalty.ts'
+  ':!libs/features/customer-record/src/lib/client-loyalty/client-loyalty.ts'
 # 5. The four rules, on under BOTH basePaths. The `@nx/eslint:lint` executor chdirs to the
 #    workspace root and hands ESLint the project's config as `overrideConfigFile` (base = the
 #    workspace root); directory lookup (an IDE, eslint run inside a project) loads the same file
@@ -36,7 +36,7 @@ RULES49='creativo/no-undecorated-class creativo/no-ambient-clock creativo/no-gen
 #     MANIFEST probe shows no-generic-discriminator at 2 with NO `allowIn` naming the manifest
 #     (pass D, DEP-16: schema 2's `iconAsset` — the manifest is checked like every UI file).
 #     A probe is `<project dir>|<file relative to it>`; the file need not exist.
-for probe in 'libs/features/shared/visits|src/lib/probe.ts' 'libs/ui/controls|src/lib/probe.ts' \
+for probe in 'libs/features/visit-browser|src/lib/probe.ts' 'libs/ui/controls|src/lib/probe.ts' \
   'apps/showcase|src/app/probe.ts' 'apps/web|src/app/probe.ts' 'libs/ui/icons|src/lib/manifest/icon-manifest.ts'; do
   dir="${probe%%|*}"; file="${probe#*|}"
   for base in executor lookup; do
@@ -86,7 +86,7 @@ CANARY49='export class Canary {}
 export const canaryNow = Date.now();
 export type CanaryState = { kind: "CANARY" };
 export const canarySlice = { loadState: LoadState.Loading };'
-for probe in 'shared-visits|libs/features/shared/visits|src/lib' 'controls|libs/ui/controls|src/lib' \
+for probe in 'visit-browser|libs/features/visit-browser|src/lib' 'controls|libs/ui/controls|src/lib' \
   'showcase|apps/showcase|src/app' 'web|apps/web|src/app'; do
   project="${probe%%|*}"; rest="${probe#*|}"; dir="${rest%%|*}"; sub="${rest#*|}"
   canary="$dir/$sub/__canary__.ts"

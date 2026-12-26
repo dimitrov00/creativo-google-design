@@ -86,7 +86,7 @@ const TERTIARY_ALLOWED: readonly TertiaryAllowed[] = [
     reason: 'A mark: the «#» after a section title, shown on hover.',
   },
   {
-    file: 'libs/features/client/booking/src/lib/bag-sheet/booking-bag-sheet.css',
+    file: 'libs/features/customer-booking/src/lib/bag-sheet/booking-bag-sheet.css',
     selector: '.bag-line__art',
     reason:
       'A mark: the placeholder glyph of a bag line whose service has no photo.',
@@ -130,7 +130,7 @@ const TERTIARY_ALLOWED: readonly TertiaryAllowed[] = [
       'An inactive control’s words: a day with nothing free, set only on a disabled button (booking-schedule-step).',
   },
   {
-    file: 'libs/features/staff/dashboard/src/lib/time-grid/staff-time-grid.block.css',
+    file: 'libs/features/staff-calendar/src/lib/time-grid/staff-time-grid.block.css',
     selector:
       '.staff-grid__event[inert]:not([data-editable]) .staff-event-head__times, .staff-grid__event[inert]:not([data-editable]) .staff-event-head__line, .staff-grid__event[inert]:not([data-editable]) .staff-event-head__inline',
     reason:

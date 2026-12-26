@@ -537,7 +537,7 @@ const ACCENT_INK_ALLOWED: readonly Allowed[] = [
       'an icon-only toggle over media: the glyph is the button’s only content, `aria-pressed` and the wash carry the state',
   },
   {
-    file: 'libs/features/marketing/landing/src/lib/sections/services/service-tile.css',
+    file: 'libs/features/public-home/src/lib/sections/services/service-tile.css',
     selector: '.cr-services__bundle-chip',
     reason:
       'the bundle tell on a service tile: an icon-only disc, the glyph on a solid surface',
@@ -836,7 +836,7 @@ const ON_ACCENT_ALLOWED: readonly Allowed[] = [
   {
     // The feature sets the filled button's two knobs on its own class
     // (≙ `.tint` on that one toolbar item).
-    file: 'libs/features/client/appointments/src/lib/client-appointments/client-appointments.css',
+    file: 'libs/features/my-appointments/src/lib/client-appointments/client-appointments.css',
     selector: '.appointments__add',
     reason: 'the round add button: a plus on the solid disc, a mark',
   },
@@ -923,9 +923,7 @@ describe('7 · white on the accent', () => {
     // the solid accent any more (accent-label.spec.ts holds their forms).
     expect(
       painted
-        .filter((rule) =>
-          rule.file.startsWith('libs/features/staff/dashboard/'),
-        )
+        .filter((rule) => rule.file.startsWith('libs/features/staff-calendar/'))
         .map(where),
     ).toEqual([]);
   });

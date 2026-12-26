@@ -1,8 +1,0 @@
-{
-  "name": "shared-catalog",
-  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
-  "sourceRoot": "libs/features/shared/catalog/src",
-  "prefix": "cr",
-  "projectType": "library",
-  "tags": ["scope:app", "type:feature"]
-}

@@ -52,6 +52,13 @@ test.describe('«Екип» and «Права» — staff permissions', () => {
 
     // The front desk's own browser, on the schedule, with the ＋ open.
     await signInAs(desk, deskUid, ['receptionist']);
+    // The test sign-in hook resolves before the app has read the stored
+    // account. Let this session reach its staff home link before reloading
+    // the direct URL. The live permission change below must need no reload.
+    await expect(desk.getByTestId('site-home-face')).toHaveAttribute(
+      'href',
+      '/staff/schedule',
+    );
     await desk.goto('/staff/schedule', { waitUntil: 'commit' });
     await desk.getByTestId('staff-add-trigger').click();
     await expect(hoursRow(desk)).toBeVisible({ timeout: 30_000 });

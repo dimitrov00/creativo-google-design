@@ -67,13 +67,13 @@ const at = (path: string): string => resolve(REPO_ROOT, path);
 
 const DATE_BADGE = 'libs/ui/patterns/src/lib/date-badge/date-badge.css';
 const WEEK_STRIP =
-  'libs/features/staff/dashboard/src/lib/staff-dashboard/staff-dashboard.chrome.css';
+  'libs/features/staff-calendar/src/lib/staff-dashboard/staff-dashboard.chrome.css';
 const TIME_GRID =
-  'libs/features/staff/dashboard/src/lib/time-grid/staff-time-grid.css';
+  'libs/features/staff-calendar/src/lib/time-grid/staff-time-grid.css';
 const TIME_GRID_STATE =
-  'libs/features/staff/dashboard/src/lib/time-grid/staff-time-grid.state.css';
+  'libs/features/staff-calendar/src/lib/time-grid/staff-time-grid.state.css';
 const TIMELINE =
-  'libs/features/staff/dashboard/src/lib/timeline/staff-timeline.css';
+  'libs/features/staff-calendar/src/lib/timeline/staff-timeline.css';
 const dateBadgeCss = at(DATE_BADGE);
 const weekStripCss = at(WEEK_STRIP);
 const dateTileCss = at('libs/ui/patterns/src/lib/date-tile/date-tile.css');

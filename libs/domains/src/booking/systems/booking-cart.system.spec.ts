@@ -1443,7 +1443,7 @@ describe('BookingCartSystem.optionsForDay — a shop that cannot serve somebody 
 
 /* ═══════════════════════════════════════════════════════════════════════
  * Copied (not moved) from
- * libs/features/client/booking/src/lib/booking-flow.store.spec.ts — the
+ * libs/features/customer-booking/src/lib/booking-flow.store.spec.ts — the
  * store-helper cases (19): the commit request, the prefilled bag, the
  * restored draft, the waitlist landing's placeholders and `firstUnusedLabel`,
  * re-targeted from the Angular store to the system functions it calls.
@@ -2172,7 +2172,7 @@ describe('BookingCartSystem — edges', () => {
  * Pass C (W0-D): the booking feature's decisions, homed here — the review's
  * booker-first order, the services step's next empty seat, the schedule
  * step's shop coverage, the time sheet's arrangement and the booking grid's
- * day (moved from `features/client/booking` `day-availability.ts`; its
+ * day (moved from `features/customer-booking` `day-availability.ts`; its
  * spec's cases restated on the system).
  * ═════════════════════════════════════════════════════════════════════ */
 

@@ -682,7 +682,7 @@ describe('(d) deep relative imports, repo-wide', () => {
     const found = checkDeepRelative(
       snapshotOf(
         withFiles({
-          'libs/features/admin/loyalty/eslint.config.mjs':
+          'libs/features/loyalty-management/eslint.config.mjs':
             "import base from '../../../../eslint.config.mjs';\nimport rules from '../../../../tools/lint-rules/index.mjs';\nexport default [...base, ...rules];\n",
           'libs/ui/patterns/eslint.config.mjs':
             "import base from '#eslint-config';\nexport default [...base];\n",
@@ -692,8 +692,8 @@ describe('(d) deep relative imports, repo-wide', () => {
       ),
     );
     assert.deepEqual(where(found), [
-      'libs/features/admin/loyalty/eslint.config.mjs:1',
-      'libs/features/admin/loyalty/eslint.config.mjs:2',
+      'libs/features/loyalty-management/eslint.config.mjs:1',
+      'libs/features/loyalty-management/eslint.config.mjs:2',
     ]);
     assert.match(found[0].message, /#eslint-config/);
   });

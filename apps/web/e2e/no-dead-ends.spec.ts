@@ -114,7 +114,7 @@ const ROUTES: Readonly<Record<string, { exit: Exit; visit: string | null }>> = {
 function declaredPaths(): readonly string[] {
   // eslint-disable-next-line security/detect-non-literal-fs-filename -- a fixed path to the app's own route table.
   const source = readFileSync(
-    join(workspaceRoot, 'libs/features/app/routes/src/lib/app.routes.ts'),
+    join(workspaceRoot, 'libs/features/routes/src/lib/app.routes.ts'),
     'utf8',
   );
   return [...source.matchAll(/^\s*(?:\{ )?path: '([^']*)',/gm)].map(

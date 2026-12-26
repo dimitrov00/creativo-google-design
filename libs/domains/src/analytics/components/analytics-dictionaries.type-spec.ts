@@ -11,7 +11,7 @@
  *    .spec.mjs`) — each tag field is named `camelCase(Dictionary)`, and its
  *    type is exactly the dictionary. `AnalyticsFigure` names a drill-down's
  *    figure in the screen's state (`AnalyticsDrill.analyticsFigure`, in
- *    `libs/features/staff/analytics`), outside domains, so it has no pair
+ *    `libs/features/reports`), outside domains, so it has no pair
  *    here; the report's own span is prefixed like every report field.
  */
 import type {

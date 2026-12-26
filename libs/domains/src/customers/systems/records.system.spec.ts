@@ -29,7 +29,7 @@ import {
 import { RecordsSystem, type RecordVisit } from './records.system';
 
 /*
- * COPIED, never moved, from libs/features/staff/client-card/src/lib/records.presenter.spec.ts
+ * COPIED, never moved, from libs/features/customer-record/src/lib/records.presenter.spec.ts
  * — the featured record's choice (RC) and «По години» (RF) — re-targeted to
  * the numbers they assert: the record chosen, its day, «нов», and each
  * year's count and emblem. The words, the figures, the covers and the

@@ -2,7 +2,7 @@ import { DataState, Persona } from './world/frame-settings';
 
 /**
  * THE APP'S SCREENS — one row per page the app's route table
- * (`@creativo/features/app/routes`) opens. The showcase draws each one live
+ * (`@creativo/features/routes`) opens. The showcase draws each one live
  * in a phone (`/screens/<slug>`), and all of them side by side
  * (`/screens`), over the in-memory shop in `world/`.
  *

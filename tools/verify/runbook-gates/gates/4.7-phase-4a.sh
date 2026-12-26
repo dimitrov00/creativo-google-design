@@ -34,10 +34,10 @@ gate '4a · wall clock in stores' -E "Date\.now\(\)|Math\.random\(\)|crypto\.ran
 gate '4a · wall clock in rewritten features' -E -e 'new Date\(\)|Date\.now\(\)' \
   --and --not -e '^[[:space:]]*(\*|//)' \
   --and --not -e 'nonce: Date\.now\(\)|Date\.now\(\)\.toString\(36\)|photo-\$\{Date\.now\(\)\}' -- \
-  'libs/features/staff/dashboard/src/**/*.ts' 'libs/features/staff/client-card/src/**/*.ts' \
-  'libs/features/admin/loyalty/src/**/*.ts' 'libs/features/client/booking/src/**/*.ts' \
-  'libs/features/client/appointments/src/**/*.ts' ':!**/*.spec.ts' ':!**/testing/**' \
-  ':!libs/features/staff/dashboard/src/lib/time-grid/grid-gesture.ts'
+  'libs/features/staff-calendar/src/**/*.ts' 'libs/features/customer-record/src/**/*.ts' \
+  'libs/features/loyalty-management/src/**/*.ts' 'libs/features/customer-booking/src/**/*.ts' \
+  'libs/features/my-appointments/src/**/*.ts' ':!**/*.spec.ts' ':!**/testing/**' \
+  ':!libs/features/staff-calendar/src/lib/time-grid/grid-gesture.ts'
 # The staff day's private zone engines are deleted, not re-sourced (P6, Law 7).
 gate '4a · private zone engines' -wE "shopInstantIso|shopWallClockUtc|shopMinuteOfDay|shopMinuteAfter|shopClock" -- \
   libs/features
@@ -53,14 +53,14 @@ gate '4a · moved error structs outside the error tier' -wE "export (const|type)
   'libs/domains/src' ':!libs/domains/src/*/errors/**'
 # 4. The retired wire and legacy tokens.
 # `dayKey` is NOT here: it is a stored capacity-entry field and a DOM attribute; the waitlist
-# wire's `dayKey` is covered by the waitlist wire spec. libs/features/shared/visits stays out:
+# wire's `dayKey` is covered by the waitlist wire spec. libs/features/visit-browser stays out:
 # its fixtures and specs name a seat by a `startIso` TEST INPUT (an ISO wall time they read in
 # the fixture zone, never a wire field) — the visit shim that spoke the legacy words is deleted
 # (UI residue cleanup, §4.9 gate 1).
 # The visit editor's VM money fields ARE renamed in 4a (P6), so the editor is NOT excluded.
 gate '4a · legacy wire' -wE -e "$WIRE4A" "${NOT_COMMENT[@]}" -- \
   apps/functions/src libs/infrastructure libs/features tools/verify libs/domains/src \
-  ':!libs/features/shared/visits/**' \
+  ':!libs/features/visit-browser/**' \
   ':!apps/functions/src/wire/booking.wire.spec.ts'   # proves the flipped tip decoder ignores a legacy `amountMinorUnits` and titles the deleted `LEGACY_FIELD_OF` (§4.2's booking-core.spec.ts precedent)
 gate '4a · legacy tokens' -wE -e "$TOKENS4A" "${NOT_COMMENT[@]}" -- \
   apps libs/features libs/infrastructure libs/ui libs/domains/src tools ':!**/*.md'
@@ -82,7 +82,7 @@ gate '4a · non-Angular classes' -E "class (LoadedScope|LazyAdapterScope|LazyPor
 gate '4a · zone literals' -F "'Europe/Sofia'" -- 'libs/features/**/*.ts' 'libs/infrastructure/**/*.ts' \
   'apps/web/src/**/*.ts' 'apps/functions/src/**/*.ts' \
   ':!**/*.spec.ts' ':!**/testing/**' \
-  ':!libs/features/marketing/landing/src/lib/content/landing-content.ts' \
+  ':!libs/features/public-home/src/lib/content/landing-content.ts' \
   ':!apps/functions/src/lib/cron-zone.ts'    # the deploy-time cron option, OQ-2
 # Product code and its specs; the seed tools' and e2e helpers' own local constants (they build
 # the seeded locations) are out of scope. The visit shim's exemption went with the shim (UI

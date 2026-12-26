@@ -10,7 +10,7 @@ import {
 
 /*
  * The cases of `firstUnusedLabel — the one placeholder rule`
- * (libs/features/client/booking/src/lib/booking-flow.store.spec.ts, 5) and of
+ * (libs/features/customer-booking/src/lib/booking-flow.store.spec.ts, 5) and of
  * `labelSharedByTwoGuests — the one implementation` (the legacy scheduling
  * `booking-party.spec.ts`, deleted in Phase 4b; the three over
  * plain guests), COPIED; plus the person keys the commit counts people by

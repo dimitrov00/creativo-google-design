@@ -26,7 +26,7 @@ import {
 } from './client-query.system';
 
 /*
- * Every case of libs/features/staff/dashboard/src/lib/visit-editor/
+ * Every case of libs/features/staff-calendar/src/lib/visit-editor/
  * client-query.spec.ts (17), COPIED and re-targeted: the legacy free
  * functions are thin local adapters over `ClientQuerySystem` (the calling
  * code passed explicitly, the ranked indexes mapped back onto the pool), so

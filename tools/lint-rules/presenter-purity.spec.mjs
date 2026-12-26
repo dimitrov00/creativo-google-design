@@ -7,12 +7,12 @@ const tester = new RuleTester({
 });
 
 const PRESENTER =
-  '/repo/libs/features/staff/client-card/src/lib/wallet.presenter.ts';
-const VM = '/repo/libs/features/staff/client-card/src/lib/client-pages.vm.ts';
+  '/repo/libs/features/customer-record/src/lib/wallet.presenter.ts';
+const VM = '/repo/libs/features/customer-record/src/lib/client-pages.vm.ts';
 const WORDS =
-  '/repo/libs/features/staff/client-card/src/lib/client-card.words.ts';
+  '/repo/libs/features/customer-record/src/lib/client-card.words.ts';
 const FORMAT =
-  '/repo/libs/features/staff/client-card/src/lib/client-card.format.ts';
+  '/repo/libs/features/customer-record/src/lib/client-card.format.ts';
 
 tester.run('creativo/presenter-purity', presenterPurity, {
   valid: [
@@ -52,20 +52,20 @@ tester.run('creativo/presenter-purity', presenterPurity, {
     {
       code: "import { inject } from '@angular/core';\nexport class Store { readonly x = inject(Object); async load() { await Promise.resolve(Date.now()); } }",
       filename:
-        '/repo/libs/features/staff/client-card/src/lib/client-card.store.ts',
+        '/repo/libs/features/customer-record/src/lib/client-card.store.ts',
     },
     // A spec of a presenter is not the presenter.
     {
       code: 'const now = Date.now();',
       filename:
-        '/repo/libs/features/staff/client-card/src/lib/wallet.presenter.spec.ts',
+        '/repo/libs/features/customer-record/src/lib/wallet.presenter.spec.ts',
     },
   ],
   invalid: [
     // A wording helper named with a hyphen is one too.
     {
       code: "import { inject } from '@angular/core';\nexport const x = 1;",
-      filename: '/repo/libs/features/client/booking/src/lib/booking-words.ts',
+      filename: '/repo/libs/features/customer-booking/src/lib/booking-words.ts',
       errors: [{ messageId: 'noAngular' }],
     },
     {

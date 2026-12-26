@@ -26,7 +26,7 @@ import {
 } from './append-team-note.pipeline';
 
 /*
- * The `appendTeamNote` cases of libs/features/staff/dashboard/src/lib/
+ * The `appendTeamNote` cases of libs/features/staff-calendar/src/lib/
  * staff-dashboard/staff-dashboard.spec.ts (the «Друго…» block — the words
  * filed as the visit's note with the session's author, appended below a
  * note already there, blank words file nothing, a note that did not save is

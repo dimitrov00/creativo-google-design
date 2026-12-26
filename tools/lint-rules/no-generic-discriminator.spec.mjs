@@ -20,7 +20,7 @@ const include = [
 const options = [{ include }];
 
 const repo = '/repo';
-const feature = `${repo}/libs/features/marketing/careers/src/lib/marketing-careers.ts`;
+const feature = `${repo}/libs/features/careers/src/lib/marketing-careers.ts`;
 const uiLib = `${repo}/libs/ui/controls/src/lib/date-field/date-field.ts`;
 const web = `${repo}/apps/web/src/app/x.ts`;
 const showcase = `${repo}/apps/showcase/src/app/x.ts`;

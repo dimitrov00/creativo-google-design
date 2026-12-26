@@ -49,11 +49,11 @@ import {
 
 /*
  * COPIED and re-targeted:
- * - every case of libs/features/staff/dashboard/src/lib/lane-gaps.spec.ts
+ * - every case of libs/features/staff-calendar/src/lib/lane-gaps.spec.ts
  *   (6) — `laneGaps` of `staff-day.store.ts`; the legacy `Interval.of` of two
  *   instants → a `MinuteRange` on the lane's shop day, the clock → the
  *   shop's `ShopNow`;
- * - the geometry cases of libs/features/staff/dashboard/src/lib/time-grid/
+ * - the geometry cases of libs/features/staff-calendar/src/lib/time-grid/
  *   staff-time-grid.spec.ts (13): «the closed shading» (5) and the two
  *   window-origin shadings of «the window» through `closedRuns` (a CSS
  *   `grid-row` of 15-minute slots read back as the minute run it spans —

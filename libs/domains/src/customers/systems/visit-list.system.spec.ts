@@ -33,7 +33,7 @@ import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 
 /*
  * COPIED and re-targeted:
- * - libs/features/shared/visits/src/lib/visit-sections.spec.ts — the seven
+ * - libs/features/visit-browser/src/lib/visit-sections.spec.ts — the seven
  *   `sectionVisits` cases, the three `workedVisitsDetail` cases and the one
  *   `visitSectionKey` case (11 of 13). The system answers keys and rows, so
  *   a case's label assertion reads the section key the template words, its
@@ -41,7 +41,7 @@ import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
  *   `detail` reads the worked figure the word is built on. The two
  *   `visitSectionLabel` cases are `Intl` wording (the template layer's) and
  *   are not copied.
- * - libs/features/shared/visits/src/lib/visit-filter.spec.ts — the ten
+ * - libs/features/visit-browser/src/lib/visit-filter.spec.ts — the ten
  *   `matchesVisitFilter` / `visitFiltersFor` / `offeredVisitFilters` cases
  *   (10 of 12); the two `visitFilterWordKey` cases are catalogue keys.
  * Plus purity.

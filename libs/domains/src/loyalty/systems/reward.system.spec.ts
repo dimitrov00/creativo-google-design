@@ -32,7 +32,7 @@ import {
  *   `docs/architecture/flips/phase-4b-delete.md` §11.1) (→
  *   `RewardSystem.problem`/`bestAffordable`/`nextAffordable`);
  * - the reach math of `walletVm`'s «what the points buy» (WF) in
- *   libs/features/staff/client-card/src/lib/wallet.presenter.spec.ts
+ *   libs/features/customer-record/src/lib/wallet.presenter.spec.ts
  *   (→ `RewardSystem.affordable`: the verdict, what is missing, the meter;
  *   the words, the covers and the halves' order stay with the presenter);
  * - the ticket grouping of `glanceReward` (loyalty.presenter.spec.ts) and

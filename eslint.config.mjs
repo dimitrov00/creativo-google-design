@@ -55,8 +55,8 @@ export const LAYER_IMPORT_RESTRICTIONS = {
  * test-support tier, Law 8) hold TEST SUPPORT — a port's
  * executable contract, its in-memory reference adapter, fixtures — kept off
  * the production barrels so a provider can never be handed one
- * (`libs/features/marketing/landing/src/testing.ts`, behind
- * `@creativo/features/marketing/landing/testing`). Specs import them;
+ * (`libs/features/public-home/src/testing.ts`, behind
+ * `@creativo/features/public-home/testing`). Specs import them;
  * nothing else may. Exported for the projects that restate
  * `no-restricted-imports` for their own exempt zone (apps/functions,
  * libs/infrastructure/*, libs/domains): a restated rule drops this half
@@ -617,7 +617,7 @@ export default [
             // Equal-jitter retry backoff: the policy is injectable through
             // the cache's `policy` parameter and its spec pins `Math.random`
             // — a `RandomPorts` bundle for retry jitter would be ceremony.
-            '/libs/features/shared/catalog/src/lib/content/media-url-cache.ts',
+            '/libs/features/catalog-browser/src/lib/content/media-url-cache.ts',
             // A purely visual particle effect; nothing observable depends on
             // where a confetto lands.
             '/libs/ui/patterns/src/lib/confetti/confetti.ts',
@@ -825,28 +825,28 @@ export default [
   // Lower the figure when a file gets shorter; never raise it.
   {
     files: [
-      'libs/features/staff/dashboard/src/lib/staff-dashboard/staff-dashboard.ts',
+      'libs/features/staff-calendar/src/lib/staff-dashboard/staff-dashboard.ts',
     ],
     rules: { 'max-lines': ['error', { max: 1477 }] },
   },
   {
     files: [
-      'libs/features/staff/dashboard/src/lib/visit-editor/staff-visit-editor.ts',
+      'libs/features/staff-calendar/src/lib/visit-editor/staff-visit-editor.ts',
     ],
     rules: { 'max-lines': ['error', { max: 1943 }] },
   },
   {
-    files: ['libs/features/staff/client-card/src/lib/client-card.store.ts'],
+    files: ['libs/features/customer-record/src/lib/client-card.store.ts'],
     rules: { 'max-lines': ['error', { max: 1558 }] },
   },
   {
     files: [
-      'libs/features/staff/dashboard/src/lib/time-grid/staff-time-grid.ts',
+      'libs/features/staff-calendar/src/lib/time-grid/staff-time-grid.ts',
     ],
     rules: { 'max-lines': ['error', { max: 980 }] },
   },
   {
-    files: ['libs/features/staff/dashboard/src/lib/staff-day.store.ts'],
+    files: ['libs/features/staff-calendar/src/lib/staff-day.store.ts'],
     rules: { 'max-lines': ['error', { max: 1300 }] },
   },
   {
@@ -854,9 +854,7 @@ export default [
     rules: { 'max-lines': ['error', { max: 1310 }] },
   },
   {
-    files: [
-      'libs/features/staff/client-card/src/lib/achievements.presenter.ts',
-    ],
+    files: ['libs/features/customer-record/src/lib/achievements.presenter.ts'],
     rules: { 'max-lines': ['error', { max: 90 }] },
   },
   {
@@ -865,7 +863,7 @@ export default [
   },
   {
     files: [
-      'libs/features/admin/programs/src/lib/admin-programs/admin-programs.ts',
+      'libs/features/program-management/src/lib/admin-programs/admin-programs.ts',
     ],
     rules: { 'max-lines': ['error', { max: 530 }] },
   },

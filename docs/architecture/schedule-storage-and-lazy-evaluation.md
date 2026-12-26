@@ -706,7 +706,7 @@ one barber's one shop day: as many visits as fit in a day".
 | `libs/domains/src/scheduling/systems/recurrence.system.ts` (327–328)   | "so no call materialises more than a year of days" | Replace with "so no call materialises more than {@link RecurrenceRule.MAX_OCCURRENCES} days, however far apart they fall." |
 | `libs/domains/src/scheduling/systems/recurrence.system.spec.ts` (301)  | the case title "…and more than a year of days"     | Change it to "…and more than 366 days"                                                                                     |
 
-#### Step 9. Modify `libs/features/staff/dashboard/src/lib/staff-day.store.ts`
+#### Step 9. Modify `libs/features/staff-calendar/src/lib/staff-day.store.ts`
 
 Comments only.
 

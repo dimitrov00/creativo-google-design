@@ -33,7 +33,7 @@ const ROOTS = [
   'apps/web',
   'apps/showcase',
   'libs/ui/controls',
-  'libs/features/client/booking',
+  'libs/features/customer-booking',
   'tools',
   'tools/ui-index',
   'tools/verify',
@@ -70,8 +70,8 @@ describe('the CI plan: whether a change can reach the showcase scan', () => {
 
   it('skips the showcase scan when the showcase is not affected, and only then', () => {
     const feature = plan({
-      affected: ['client-booking', 'web'],
-      files: ['libs/features/client/booking/src/index.ts'],
+      affected: ['customer-booking', 'web'],
+      files: ['libs/features/customer-booking/src/index.ts'],
     });
     assert.equal(feature.e2eShowcase, SKIP);
 

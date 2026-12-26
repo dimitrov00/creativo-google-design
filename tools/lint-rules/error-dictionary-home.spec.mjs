@@ -35,12 +35,12 @@ tester.run('creativo/error-dictionary-home', errorDictionaryHome, {
     // Readers name a dictionary, they never declare one.
     {
       code: "import { BookingErrorCode } from '@creativo/domains/booking/errors';\nexport const isSlot = (code: string) => code === BookingErrorCode.SlotUnavailable;",
-      filename: '/repo/libs/features/client/booking/src/lib/x.ts',
+      filename: '/repo/libs/features/customer-booking/src/lib/x.ts',
     },
     // A barrel re-export keeps the name's home where it is.
     {
       code: "export { BookingErrorCode } from './booking.error';\nexport { BookingErrorCode as Codes } from './booking.error';",
-      filename: '/repo/libs/features/client/booking/src/index.ts',
+      filename: '/repo/libs/features/customer-booking/src/index.ts',
     },
     // The type alias beside a dictionary is not a second dictionary.
     {
@@ -55,7 +55,7 @@ tester.run('creativo/error-dictionary-home', errorDictionaryHome, {
     // A camelCase module value is not a dictionary either.
     {
       code: "export const lastErrorCode = 'BOOKING_SLOT_UNAVAILABLE';",
-      filename: '/repo/libs/features/client/booking/src/lib/x.ts',
+      filename: '/repo/libs/features/customer-booking/src/lib/x.ts',
     },
     // Names that merely contain the words.
     {
@@ -86,7 +86,7 @@ tester.run('creativo/error-dictionary-home', errorDictionaryHome, {
     {
       // A feature inventing its own codes.
       code: "export const ProfileErrorCode = { Failed: 'PROFILE_FAILED' } as const;",
-      filename: '/repo/libs/features/client/profile/src/lib/profile.store.ts',
+      filename: '/repo/libs/features/profile/src/lib/profile.store.ts',
       errors: [{ messageId: 'outsideErrorFile' }],
     },
     {
@@ -107,7 +107,7 @@ tester.run('creativo/error-dictionary-home', errorDictionaryHome, {
     },
     {
       code: "export type FooError = { readonly errorCode: 'FOO' };",
-      filename: '/repo/libs/features/client/booking/src/lib/foo.error.ts',
+      filename: '/repo/libs/features/customer-booking/src/lib/foo.error.ts',
       errors: [{ messageId: 'misplacedErrorFile' }],
     },
     {

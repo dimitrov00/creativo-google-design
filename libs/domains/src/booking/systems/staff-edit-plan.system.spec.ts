@@ -62,7 +62,7 @@ import {
 import type { LiveSides } from '@creativo/domains/customers/records';
 
 /*
- * PORTED from libs/features/staff/dashboard/src/lib/staff-dashboard/
+ * PORTED from libs/features/staff-calendar/src/lib/staff-dashboard/
  * staff-dashboard.spec.ts (pass D, D-10.1: `commandsFor`, the tip seat and
  * `createFromEditor`'s request moved here line for line) — every case of the
  * save, its undo, REPRICE, serial placement, the subject choice and the

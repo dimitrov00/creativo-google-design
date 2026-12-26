@@ -25,7 +25,7 @@ import { StaffAccessSystem } from '@creativo/domains/team/systems';
 /**
  * SessionAccessSystem — who may enter which route, where a person lands,
  * and when a session is ready to be asked (blueprint §2.8). The pure halves
- * of `libs/features/app/routes/src/lib/guards/*` (`activeGuard`, `anonGuard`, `homeGuard`,
+ * of `libs/features/routes/src/lib/guards/*` (`activeGuard`, `anonGuard`, `homeGuard`,
  * `rolesGuard`), of the web's landing (`HomeLandingService`) and of
  * `EnsureSessionReadyUseCase`'s refresh backoff (the
  * legacy identity application lib's `ensure-session-ready.use-case.ts`,

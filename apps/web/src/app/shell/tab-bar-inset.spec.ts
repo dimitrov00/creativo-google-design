@@ -55,9 +55,7 @@ describe('the app’s tab bar inset', () => {
     const hairline = /^(\d+px) solid /.exec(declared(capsule, 'border'))?.[1];
     expect(hairline).toBeDefined();
 
-    const host = sheet(
-      'libs/features/shared/shell/src/lib/tab-bar/tab-bar.css',
-    );
+    const host = sheet('libs/features/shell/src/lib/tab-bar/tab-bar.css');
     const floor = declared(rule(host, ':host'), 'inset-block-end');
 
     const app = sheet('apps/web/src/styles.css');

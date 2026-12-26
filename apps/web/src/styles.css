@@ -66,7 +66,7 @@
    and cross-section classes shared by hero/work-gallery/team-showcase/
    services/locations. Global for the same reason libs/ui/modifiers.css is:
    Angular's emulated encapsulation never scopes a global stylesheet. */
-@import '../../../libs/features/marketing/landing/src/lib/landing-shared.css';
+@import '../../../libs/features/public-home/src/lib/landing-shared.css';
 /* `ui-map` — the DS map recipe for every map in the app (pins, off-screen
    indicators, MapLibre containment, attribution theming). Global because its pin and indicator DOM is MapLibre-created (map.ts
    builds it imperatively) and never receives Angular's `_ngcontent-*` scope

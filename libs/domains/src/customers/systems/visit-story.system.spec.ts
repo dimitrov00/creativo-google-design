@@ -67,7 +67,7 @@ import { VisitListSystem } from './visit-list.system';
 import { type SubjectStory, VisitStorySystem } from './visit-story.system';
 
 /*
- * COPIED and re-targeted from libs/features/shared/visits/src/lib/
+ * COPIED and re-targeted from libs/features/visit-browser/src/lib/
  * visit-row.presenter.spec.ts — the STORY a row is told from, not its words
  * (the lines, captions, faces and sentences stay the presenter's):
  * - «visitRowOf · the staff card» (8 of 19): a cancellation and who called

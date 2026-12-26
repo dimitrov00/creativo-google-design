@@ -38,7 +38,7 @@ import { VisitDraftSystem } from './visit-draft.system';
 
 /*
  * COPIED and re-targeted:
- * - every case of libs/features/staff/dashboard/src/lib/block-editor/
+ * - every case of libs/features/staff-calendar/src/lib/block-editor/
  *   block-repeat.spec.ts (8) — `CalendarDay` → `LocalDate`, the legacy rule
  *   class → the `RecurrenceRule` struct (`with` → `RecurrenceRule.create`,
  *   weekday names → ISO numbers, `{ frequency }` → `{ kind }`), the series

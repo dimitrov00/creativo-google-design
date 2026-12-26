@@ -12,7 +12,7 @@ const browserRuntime =
 const authSession =
   '/libs/infrastructure/firebase-auth/src/lib/auth-session.adapter.ts';
 const mediaCache =
-  '/libs/features/shared/catalog/src/lib/content/media-url-cache.ts';
+  '/libs/features/catalog-browser/src/lib/content/media-url-cache.ts';
 const confetti = '/libs/ui/patterns/src/lib/confetti/confetti.ts';
 const options = [
   {
@@ -30,7 +30,7 @@ const options = [
 ];
 
 const repo = '/repo';
-const feature = `${repo}/libs/features/staff/dashboard/src/lib/staff-dashboard.ts`;
+const feature = `${repo}/libs/features/staff-calendar/src/lib/staff-dashboard.ts`;
 const uiLib = `${repo}/libs/ui/controls/src/lib/month-picker/month-picker.ts`;
 const shared = `${repo}/libs/shared/view-state/src/lib/load-state.data.ts`;
 const web = `${repo}/apps/web/src/app/app.config.ts`;

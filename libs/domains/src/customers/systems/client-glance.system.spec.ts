@@ -48,10 +48,10 @@ import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 /*
  * COPIED, never moved, and re-targeted to the numbers and verdicts the
  * presenters' cases assert (the words stay with their specs):
- * - libs/features/staff/client-card/src/lib/client-card.presenter.spec.ts —
+ * - libs/features/customer-record/src/lib/client-card.presenter.spec.ts —
  *   «pauseOf, isInChairToday», the head's «treats a pause that has run out
  *   as none», and «Повтори»'s «the draft already holds it» (`sameLegs`);
- * - libs/features/staff/client-card/src/lib/glance.presenter.spec.ts — the
+ * - libs/features/customer-record/src/lib/glance.presenter.spec.ts — the
  *   holdings: the vouchers that still pay as one sum per currency (OR-17),
  *   the facts the flags and the data allow, no rhythm for a lost run or a
  *   paused client.

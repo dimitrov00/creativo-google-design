@@ -6,8 +6,8 @@ REVIEW=(libs/features apps/web/src/app)
 NOT_FS=(':(exclude)libs/infrastructure/web-storage/**' ':(exclude)*.md')
 # The flip's own files: the programs adapter, the four features, the system, the pipeline, and the
 # input component (its three form structs live in their own files since pass D's L-1 split).
-FLIPPED4=(libs/features/admin/programs libs/features/marketing/careers
-          libs/features/marketing/courses libs/features/marketing/events
+FLIPPED4=(libs/features/program-management libs/features/careers
+          libs/features/courses libs/features/events
           ':(glob)libs/infrastructure/**/*program*' ':(glob)libs/infrastructure/**/*position*'
           ':(glob)libs/infrastructure/**/*course*' ':(glob)libs/infrastructure/**/*event*'
           libs/domains/src/marketing/systems/programs.system.ts libs/domains/src/marketing/pipelines/program-content.pipeline.ts
@@ -107,6 +107,6 @@ review 'flip 4 · Law 9 *Ports aliases outside ports/pipelines (expect only inte
   -E -e 'type [A-Za-z0-9_]*Ports(<[^>]*>)? =' -- "${CODE[@]}" \
   ':(exclude)libs/domains/src/*/ports/**' ':(exclude)libs/domains/src/*/pipelines/**'
 review 'flip 4 · lowercase status literals in the flipped features (expect only the words tables and test ids)' \
-  -E -e "'(open|closed|upcoming)'" -- libs/features/admin/programs libs/features/marketing/careers \
-  libs/features/marketing/courses libs/features/marketing/events
+  -E -e "'(open|closed|upcoming)'" -- libs/features/program-management libs/features/careers \
+  libs/features/courses libs/features/events
 [ "$FAILED" = 0 ] && echo 'flip 4 gate: PASS' || echo 'flip 4 gate: FAIL'

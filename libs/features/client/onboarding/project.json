@@ -1,8 +1,0 @@
-{
-  "name": "client-onboarding",
-  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
-  "sourceRoot": "libs/features/client/onboarding/src",
-  "prefix": "lib",
-  "projectType": "library",
-  "tags": ["scope:app", "type:feature"]
-}

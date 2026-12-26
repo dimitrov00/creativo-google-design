@@ -26,11 +26,11 @@ describe('typecheck output folders', () => {
         '../../dist/out-tsc/libs/domains/lib/tsconfig.lib.tsbuildinfo',
     });
     assert.deepEqual(
-      expectedOutput('libs/features/admin/loyalty/tsconfig.spec.json'),
+      expectedOutput('libs/features/loyalty-management/tsconfig.spec.json'),
       {
-        outDir: '../../../../dist/out-tsc/libs/features/admin/loyalty/spec',
+        outDir: '../../../dist/out-tsc/libs/features/loyalty-management/spec',
         tsBuildInfoFile:
-          '../../../../dist/out-tsc/libs/features/admin/loyalty/spec/tsconfig.spec.tsbuildinfo',
+          '../../../dist/out-tsc/libs/features/loyalty-management/spec/tsconfig.spec.tsbuildinfo',
       },
     );
     assert.equal(

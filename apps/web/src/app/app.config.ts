@@ -69,8 +69,8 @@ import {
   teamAdminPorts,
 } from '@creativo/infrastructure/functions-client';
 import { provideI18n } from '@creativo/infrastructure/i18n';
-import { provideShellUiWords } from '@creativo/features/shared/shell/ui-words';
-import { appRoutes } from '@creativo/features/app/routes';
+import { provideShellUiWords } from '@creativo/features/shell/ui-words';
+import { appRoutes } from '@creativo/features/routes';
 import { AuthDeployment } from '@creativo/domains/identity/components';
 import { TenantConfig } from '@creativo/domains/contracts/components';
 import type { AuthDeploymentPorts } from '@creativo/domains/identity/ports';

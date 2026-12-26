@@ -22,7 +22,7 @@ import {
 } from './rhythm-draft.system';
 
 /*
- * The pure cases of libs/features/admin/loyalty/src/lib/admin-rhythm.store.spec.ts,
+ * The pure cases of libs/features/loyalty-management/src/lib/admin-rhythm.store.spec.ts,
  * COPIED (the store's spec keeps running against its shim): every case of
  * `patchedRhythmDraft` (→ `RhythmDraftSystem.clamp`) and `rhythmBoundsOf`
  * (→ `bounds`). Re-targeted: the draft is the FLAT `StreakRule` (a

@@ -139,7 +139,7 @@ async function barberReports(): Promise<
 /**
  * THE SCHEDULE'S DAY-SUMMARY FREE MINUTES for one barber-day — the exact
  * call chain of the staff dashboard, which domains cannot import (it lives
- * in `libs/features/staff/dashboard`):
+ * in `libs/features/staff-calendar`):
  *
  * - `laneGeometryOf` (`staff-day.store.ts`): the day's offered windows,
  *   `RosterSystem.offeredWindows`, over the shops the catalogue lists

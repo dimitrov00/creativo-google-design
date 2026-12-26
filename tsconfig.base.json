@@ -346,57 +346,6 @@
       "@creativo/ui/patterns": ["./libs/ui/patterns/src/index.ts"],
       "@creativo/ui/wall-clock": ["./libs/ui/wall-clock/src/index.ts"],
       "@creativo/ui/theme": ["./libs/ui/theme/src/index.ts"],
-      "@creativo/features/marketing/landing": [
-        "./libs/features/marketing/landing/src/index.ts"
-      ],
-      "@creativo/features/marketing/landing/testing": [
-        "./libs/features/marketing/landing/src/testing.ts"
-      ],
-      "@creativo/features/client/auth": [
-        "./libs/features/client/auth/src/index.ts"
-      ],
-      "@creativo/features/client/onboarding": [
-        "./libs/features/client/onboarding/src/index.ts"
-      ],
-      "@creativo/features/client/booking": [
-        "./libs/features/client/booking/src/index.ts"
-      ],
-      "@creativo/features/client/account": [
-        "./libs/features/client/account/src/index.ts"
-      ],
-      "@creativo/features/client/account/invite": [
-        "./libs/features/client/account/src/invite.route.ts"
-      ],
-      "@creativo/features/client/account/loyalty": [
-        "./libs/features/client/account/src/loyalty.route.ts"
-      ],
-      "@creativo/features/client/account/achievements": [
-        "./libs/features/client/account/src/achievements.route.ts"
-      ],
-      "@creativo/features/staff/dashboard": [
-        "./libs/features/staff/dashboard/src/index.ts"
-      ],
-      "@creativo/features/working-hours/sheet": [
-        "./libs/features/working-hours/src/sheet.ts"
-      ],
-      "@creativo/features/working-hours/words": [
-        "./libs/features/working-hours/src/words.ts"
-      ],
-      "@creativo/features/working-hours/desk": [
-        "./libs/features/working-hours/src/desk.ts"
-      ],
-      "@creativo/features/staff/analytics": [
-        "./libs/features/staff/analytics/src/index.ts"
-      ],
-      "@creativo/features/staff/client-card": [
-        "./libs/features/staff/client-card/src/index.ts"
-      ],
-      "@creativo/features/staff/client-card/catalog": [
-        "./libs/features/staff/client-card/src/catalog.ts"
-      ],
-      "@creativo/features/staff/clients": [
-        "./libs/features/staff/clients/src/index.ts"
-      ],
       "@creativo/infrastructure/firebase-app": [
         "./libs/infrastructure/firebase-app/src/index.ts"
       ],
@@ -430,87 +379,114 @@
       "@creativo/infrastructure/clock": [
         "./libs/infrastructure/clock/src/index.ts"
       ],
-      "@creativo/features/session": ["./libs/features/session/src/index.ts"],
-      "@creativo/features/client/appointments": [
-        "./libs/features/client/appointments/src/index.ts"
-      ],
-      "@creativo/features/client/profile": [
-        "./libs/features/client/profile/src/index.ts"
-      ],
-      "@creativo/features/client/notifications": [
-        "./libs/features/client/notifications/src/index.ts"
-      ],
-      "@creativo/features/client/notifications/inbox": [
-        "./libs/features/client/notifications/src/inbox.ts"
-      ],
-      "@creativo/features/marketing/careers": [
-        "./libs/features/marketing/careers/src/index.ts"
-      ],
-      "@creativo/features/marketing/courses": [
-        "./libs/features/marketing/courses/src/index.ts"
-      ],
-      "@creativo/features/marketing/events": [
-        "./libs/features/marketing/events/src/index.ts"
-      ],
-      "@creativo/features/marketing/legal": [
-        "./libs/features/marketing/legal/src/index.ts"
-      ],
-      "@creativo/features/app/routes": [
-        "./libs/features/app/routes/src/index.ts"
-      ],
-      "@creativo/features/admin/programs": [
-        "./libs/features/admin/programs/src/index.ts"
-      ],
-      "@creativo/features/admin/services": [
-        "./libs/features/admin/services/src/index.ts"
-      ],
-      "@creativo/features/admin/loyalty": [
-        "./libs/features/admin/loyalty/src/index.ts"
-      ],
-      "@creativo/features/admin/team": [
-        "./libs/features/admin/team/src/index.ts"
-      ],
-      "@creativo/features/admin/team/permissions": [
-        "./libs/features/admin/team/src/permissions.route.ts"
-      ],
-      "@creativo/features/admin/team/member": [
-        "./libs/features/admin/team/src/member.route.ts"
-      ],
-      "@creativo/features/admin/team/support": [
-        "./libs/features/admin/team/src/support.route.ts"
-      ],
-      "@creativo/features/admin/team/account": [
-        "./libs/features/admin/team/src/account.route.ts"
-      ],
-      "@creativo/features/shared/catalog": [
-        "./libs/features/shared/catalog/src/index.ts"
-      ],
-      "@creativo/features/shared/catalog/description": [
-        "./libs/features/shared/catalog/src/description.ts"
-      ],
-      "@creativo/features/shared/shell": [
-        "./libs/features/shared/shell/src/index.ts"
-      ],
-      "@creativo/features/shared/shell/read-as": [
-        "./libs/features/shared/shell/src/read-as.ts"
-      ],
-      "@creativo/features/shared/shell/tab-bar": [
-        "./libs/features/shared/shell/src/tab-bar.ts"
-      ],
-      "@creativo/features/shared/shell/tabs": [
-        "./libs/features/shared/shell/src/tabs.ts"
-      ],
-      "@creativo/features/shared/shell/ui-words": [
-        "./libs/features/shared/shell/src/ui-words.ts"
-      ],
-      "@creativo/features/shared/visits": [
-        "./libs/features/shared/visits/src/index.ts"
-      ],
       "@creativo/ui/icons": ["./libs/ui/icons/src/index.ts"],
       "@creativo/config/feature-flags": ["./config/feature-flags.json"],
       "@showcase/catalog/*": ["./apps/showcase/src/app/catalog/*"],
       "@showcase/examples/*": ["./apps/showcase/src/app/examples/*"],
-      "@showcase/shared/*": ["./apps/showcase/src/app/shared/*"]
+      "@showcase/shared/*": ["./apps/showcase/src/app/shared/*"],
+      "@creativo/features/careers": ["./libs/features/careers/src/index.ts"],
+      "@creativo/features/catalog-browser": [
+        "./libs/features/catalog-browser/src/index.ts"
+      ],
+      "@creativo/features/catalog-browser/description": [
+        "./libs/features/catalog-browser/src/description.ts"
+      ],
+      "@creativo/features/courses": ["./libs/features/courses/src/index.ts"],
+      "@creativo/features/customer-booking": [
+        "./libs/features/customer-booking/src/index.ts"
+      ],
+      "@creativo/features/customer-directory": [
+        "./libs/features/customer-directory/src/index.ts"
+      ],
+      "@creativo/features/customer-home": [
+        "./libs/features/customer-home/src/index.ts"
+      ],
+      "@creativo/features/customer-home/achievements": [
+        "./libs/features/customer-home/src/achievements.route.ts"
+      ],
+      "@creativo/features/customer-home/invite": [
+        "./libs/features/customer-home/src/invite.route.ts"
+      ],
+      "@creativo/features/customer-home/loyalty": [
+        "./libs/features/customer-home/src/loyalty.route.ts"
+      ],
+      "@creativo/features/customer-record": [
+        "./libs/features/customer-record/src/index.ts"
+      ],
+      "@creativo/features/customer-record/catalog": [
+        "./libs/features/customer-record/src/catalog.ts"
+      ],
+      "@creativo/features/events": ["./libs/features/events/src/index.ts"],
+      "@creativo/features/inbox": ["./libs/features/inbox/src/index.ts"],
+      "@creativo/features/inbox/store": ["./libs/features/inbox/src/store.ts"],
+      "@creativo/features/legal": ["./libs/features/legal/src/index.ts"],
+      "@creativo/features/loyalty-management": [
+        "./libs/features/loyalty-management/src/index.ts"
+      ],
+      "@creativo/features/my-appointments": [
+        "./libs/features/my-appointments/src/index.ts"
+      ],
+      "@creativo/features/onboarding": [
+        "./libs/features/onboarding/src/index.ts"
+      ],
+      "@creativo/features/profile": ["./libs/features/profile/src/index.ts"],
+      "@creativo/features/program-management": [
+        "./libs/features/program-management/src/index.ts"
+      ],
+      "@creativo/features/public-home": [
+        "./libs/features/public-home/src/index.ts"
+      ],
+      "@creativo/features/public-home/testing": [
+        "./libs/features/public-home/src/testing.ts"
+      ],
+      "@creativo/features/reports": ["./libs/features/reports/src/index.ts"],
+      "@creativo/features/routes": ["./libs/features/routes/src/index.ts"],
+      "@creativo/features/service-management": [
+        "./libs/features/service-management/src/index.ts"
+      ],
+      "@creativo/features/session": ["./libs/features/session/src/index.ts"],
+      "@creativo/features/shell": ["./libs/features/shell/src/index.ts"],
+      "@creativo/features/shell/read-as": [
+        "./libs/features/shell/src/read-as.ts"
+      ],
+      "@creativo/features/shell/tab-bar": [
+        "./libs/features/shell/src/tab-bar.ts"
+      ],
+      "@creativo/features/shell/tabs": ["./libs/features/shell/src/tabs.ts"],
+      "@creativo/features/shell/ui-words": [
+        "./libs/features/shell/src/ui-words.ts"
+      ],
+      "@creativo/features/sign-in": ["./libs/features/sign-in/src/index.ts"],
+      "@creativo/features/staff-calendar": [
+        "./libs/features/staff-calendar/src/index.ts"
+      ],
+      "@creativo/features/team-management": [
+        "./libs/features/team-management/src/index.ts"
+      ],
+      "@creativo/features/team-management/account": [
+        "./libs/features/team-management/src/account.route.ts"
+      ],
+      "@creativo/features/team-management/member": [
+        "./libs/features/team-management/src/member.route.ts"
+      ],
+      "@creativo/features/team-management/permissions": [
+        "./libs/features/team-management/src/permissions.route.ts"
+      ],
+      "@creativo/features/team-management/support": [
+        "./libs/features/team-management/src/support.route.ts"
+      ],
+      "@creativo/features/visit-browser": [
+        "./libs/features/visit-browser/src/index.ts"
+      ],
+      "@creativo/features/working-hours/desk": [
+        "./libs/features/working-hours/src/desk.ts"
+      ],
+      "@creativo/features/working-hours/sheet": [
+        "./libs/features/working-hours/src/sheet.ts"
+      ],
+      "@creativo/features/working-hours/words": [
+        "./libs/features/working-hours/src/words.ts"
+      ]
     }
   }
 }

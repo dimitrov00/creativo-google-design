@@ -559,7 +559,7 @@ export const UI_ICON_REGISTRY = {
    * A SERVICE VARIANT'S OWN ICON, chosen in the catalogue editor or none at
    * all, the way Microsoft Calendar lets an event wear an icon (owner,
    * 2026-12-18): one intent per `VariantIcon` tag, mapped in
-   * `VARIANT_ICON_GLYPHS` (`features/shared/catalog`). Drawn where a variant
+   * `VARIANT_ICON_GLYPHS` (`features/catalog-browser`). Drawn where a variant
    * is listed or chosen — the editor's variant rows and picker, the booking
    * page's variant menu, the service's option capsules. The length is a
    * ruler, one for short and long alike (owner, 2026-12-18: «a ruler for the

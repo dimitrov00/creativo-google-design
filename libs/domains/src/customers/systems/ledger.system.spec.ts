@@ -44,7 +44,7 @@ import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 
 /*
  * The `foldByEvent`, `wholeMonthsOf` and «the months» cases of
- * libs/features/staff/client-card/src/lib/ledger.presenter.spec.ts, COPIED
+ * libs/features/customer-record/src/lib/ledger.presenter.spec.ts, COPIED
  * and re-targeted to the numbers they assert: the events, what each moved
  * and the balance it left, the months held whole, each month's events and
  * net. The rows' words stay with the presenter's spec. An entry is a

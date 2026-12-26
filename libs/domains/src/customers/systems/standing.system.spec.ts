@@ -64,7 +64,7 @@ import { StandingSystem } from './standing.system';
  * AND its Sofia day (T5, derived once by the boundary here), so a scope or a
  * day's grouping reads no zone. Not here: `levelNumeral` (a template pipe now,
  * §2.8 — its legacy cases live in
- * `libs/features/staff/client-card/src/lib/client-card.format.spec.ts`, R5),
+ * `libs/features/customer-record/src/lib/client-card.format.spec.ts`, R5),
  * `redeemProblem`/`bestAffordable`/`nextAffordable` (reward.system.spec.ts) and
  * `tierSteps` (tier.system.spec.ts).
  */

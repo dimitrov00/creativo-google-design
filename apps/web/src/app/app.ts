@@ -10,12 +10,12 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { SwUpdate } from '@angular/service-worker';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
-import { appTabOf } from '@creativo/features/shared/shell/tabs';
-import { ReadAsBannerComponent } from '@creativo/features/shared/shell/read-as';
+import { appTabOf } from '@creativo/features/shell/tabs';
+import { ReadAsBannerComponent } from '@creativo/features/shell/read-as';
 import { E2eSignInHookService } from '@creativo/infrastructure/firebase-auth';
 import { environment } from '../environments/environment';
 import { AppChromeService } from './shell/app-chrome.service';
-import { TabBar } from '@creativo/features/shared/shell/tab-bar';
+import { TabBar } from '@creativo/features/shell/tab-bar';
 import { SessionExpiryService } from './shell/session-expiry.service';
 
 /** The touch listener's body: it only has to exist. */

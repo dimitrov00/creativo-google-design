@@ -38,7 +38,7 @@ async function reports(path, code) {
 }
 
 const LIST_ROW = 'libs/ui/patterns/src/lib/list-row/list-row.css';
-const FEATURE = 'libs/features/client/booking/src/lib/bag-sheet/__spec__.css';
+const FEATURE = 'libs/features/customer-booking/src/lib/bag-sheet/__spec__.css';
 
 describe('creativo/ds-sheet-scope', () => {
   it('lets a sheet style its own element, its parts and what it stamps', async () => {

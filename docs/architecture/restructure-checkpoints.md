@@ -9,7 +9,7 @@ The implementation follows architecture proposal v2. Each checkpoint records the
 | P02   | Share session and working hours                        | Passed                                        |
 | P03   | Remove cross-domain coupling                           | Passed                                        |
 | P04   | Switch domain entries and their consumers              | Passed                                        |
-| P05   | Organize feature projects by user task                 | Planned                                       |
+| P05   | Organize feature projects by user task                 | Passed                                        |
 | P06   | Prepare category tooling and cross-category tests      | Planned                                       |
 | P07   | Switch the UI library, Showcase and consumers          | Planned                                       |
 | P08   | Regroup backend endpoint registrations                 | Planned                                       |
@@ -51,3 +51,10 @@ The implementation follows architecture proposal v2. Each checkpoint records the
 - Switched the whole workspace to `libs/domains`. Its 12 business owners, foundation and contracts share one Nx project. The 102 explicit domain entries now have 81 export files and 21 direct targets. The loyalty catalog fixture stays with its loyalty specs. Updated coverage, seed loading, CI, port checks, layering, the constitution and generated instructions together.
 - The first build exposed a 1,373,760-byte initial bundle. Re-exporting the source files within their assigned entries restored lazy phone metadata. The final initial size is 729,877 bytes, 83 below P00. No budgets or test thresholds changed.
 - Passed 55 typechecks, both template checks, the 59-project test run, 565 verification tests, lint, layering, UI, icons, styles, harness checks, the runbook, production builds, the bundle guard, P0 and 97.89% domain statement coverage. The first web run timed out waiting for an open front-desk menu to reflect revoked hours permission. The emulator confirmed the stored change. The full rerun passed with the same assertions and timeout.
+
+## P05 · Features by task
+
+- Moved the remaining 24 libraries under `libs/features/<task>`. All 43 public paths resolve to their task and all 74 cross-feature edges, including tests and type imports, admit a topological ordering. The profile menu reads `inbox/store` without loading the inbox page. The customer directory opens the customer record. Calendar and team management compose the shared editor.
+- Checked the working routes against `3591ae1e`. All 121 relevant route properties, 36 paths and 34 dynamic imports match after applying the alias map. Updated the workspace lint glob, TS references, documentation, icon keys for lint suggestions and path-based fixtures. Corrected locale paths in the moved test helpers and the verification fixtures for the shallower folders.
+- The P04 timeout recurred when the front desk reloaded immediately after the sign-in hook. Added a positive check for its signed-in schedule link before the direct navigation. No changes to application permissions, writes, browser retries or the timeout. The final web run passed all 265 tests. Keep monitoring the open-menu assertion in subsequent checks.
+- Passed Nx sync, layering, all typechecks, both template checks, the workspace test and lint runs, UI and icon checks, styles, harness sync, runbook, web and Showcase builds and bundle guard. Initial web bytes remain 729,877.

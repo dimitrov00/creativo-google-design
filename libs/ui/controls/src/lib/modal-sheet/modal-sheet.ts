@@ -55,7 +55,7 @@ export type ModalSheetScrollEvent = UiSheetScrollEvent;
  * only climbs, and the sheet is the fixed-height kind, not fitted.
  *
  * The helpers are `SHEET_STAGED` and `climbStages`, in
- * `libs/features/staff/dashboard/src/lib/staged-render.ts`. No entry point
+ * `libs/features/staff-calendar/src/lib/staged-render.ts`. No entry point
  * of that library exports them, and a design-system element cannot import a
  * feature, so today only the staff dashboard stages a sheet. They move to
  * `libs/ui/layout` when a second feature needs staging

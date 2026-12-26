@@ -49,8 +49,8 @@ SwiftUI-parity rulings). Exceptions belong in
   in `tokens.css`. Feature components are `lib-*`, except three folders that
   keep the apps' own `cr-` prefix: the older marketing pages
   (`libs/features/marketing/*`), the site shell
-  (`libs/features/shared/shell`: `cr-site-header`, `cr-tab-bar`, …) and
-  the shared catalogue (`libs/features/shared/catalog`: `cr-service-card`,
+  (`libs/features/shell`: `cr-site-header`, `cr-tab-bar`, …) and
+  the shared catalogue (`libs/features/catalog-browser`: `cr-service-card`,
   …). `cr-root` and the showcase pages keep it too; the showcase scaffold is
   `sc-`. Feature and app section classes are unprefixed BEM blocks (`hero`,
   `location-card`): emulated encapsulation scopes them. A shared feature
@@ -343,7 +343,7 @@ comment.
     finishes) follows it.
 - **Parts in the features and apps (`libs/features`, `apps/web`,
   `apps/showcase`), each owing its row:**
-  - **The site shell (`libs/features/shared/shell`):**
+  - **The site shell (`libs/features/shell`):**
     - The header's float-to-solid change (`site-header.css`, on
       `-deliberate`). Its `padding` (`.cr-header` and `.cr-header__inner`)
       is a layout property and owes a rewrite onto `transform`; its
@@ -358,7 +358,7 @@ comment.
       of, which draws none of its chrome and keeps its press scale («Left out
       entirely» below holds it): it writes
       `uiSharedBackgroundVisibility="hidden"` (`site-header.html`).
-  - **The staff dashboard (`libs/features/staff/dashboard`):**
+  - **The staff dashboard (`libs/features/staff-calendar`):**
     - The week strip's disc carriage (`staff-dashboard.chrome.css`,
       `transform` on `-instant`): snappy.
     - The time grid's scales with no transition at all, each snapping: an
@@ -384,7 +384,7 @@ comment.
   - **The shop sheet's content rising in** (`sheet-content-in`, a
     `transform` rise on `-slowest`, its keyframes in `landing-shared.css`,
     played by the landing's `locations.css`): snappy.
-  - **The landing's hover motion (`libs/features/marketing/landing`):** the
+  - **The landing's hover motion (`libs/features/public-home`):** the
     media morph's turn (`landing-shared.css`, a `transform` rotation on
     `-slow`; its corner morph, `border-radius` and `corner-shape` on
     `-slow`, owes row 3's timing): snappy. The work gallery's and the
@@ -406,14 +406,14 @@ comment.
   starts, from the element it animates, under the bullet's read-once rule;
   Web Animations accept a `linear()` easing as a string:
   - the catalogue gallery's morph
-    (`libs/features/shared/catalog/src/lib/gallery/showcase-gallery.ts`,
+    (`libs/features/catalog-browser/src/lib/gallery/showcase-gallery.ts`,
     `MORPH_DURATION = 900`, `MORPH_EASE` and a 55 ms stagger per figure, a
     `figure.animate` of `translate` and `scale`, used by the service sheet,
     the landing and the staff visit editor): a large surface moving, so the
     smooth spring (`--sys-motion-spring-smooth-duration` and
     `--sys-motion-spring-smooth-easing`);
   - the work gallery's card reveal
-    (`libs/features/marketing/landing/src/lib/sections/work-gallery/work-gallery.ts`,
+    (`libs/features/public-home/src/lib/sections/work-gallery/work-gallery.ts`,
     a `card.animate` of `opacity` and `translateY` with `duration: 650` and
     the `EASE` literal): a marketing-scale reveal, row 6, so it keeps its
     values but reads them as `--sys-motion-duration-slowest` and
@@ -868,7 +868,7 @@ a[uiButton]'`, `input[uiTextField]`, `a[uiCard]` — never wrapper elements
   running view transition: the router starts one on every navigation, and
   the platform runs one at a time, so a navigation cuts the cross-fade short.
   The helpers are `runViewTransition()` and `settledViewTransition()` in
-  `libs/features/staff/dashboard/src/lib/shared/view-transition.ts`. No entry
+  `libs/features/staff-calendar/src/lib/shared/view-transition.ts`. No entry
   point exports them, so only the staff dashboard uses them today, and
   `settledViewTransition()` waits only for a transition started through
   `runViewTransition()`: not for the theme's cross-fade (`ThemeService`,

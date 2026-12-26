@@ -33,7 +33,7 @@ import { WaitlistStatus } from '@creativo/domains/waitlist/primitives';
 import { ANALYTICS_FIXTURE_BARBERS } from '@creativo/domains/analytics/testing';
 import { at } from '@creativo/domains/booking/testing';
 import { sequentialIds } from '@creativo/domains/contracts/testing';
-import { appRoutes } from '@creativo/features/app/routes';
+import { appRoutes } from '@creativo/features/routes';
 import { CATALOG } from '@showcase/catalog/catalog';
 import { appRoutes as showcaseRoutes } from '../app.routes';
 import { frameWorld } from './frame/frame.config';

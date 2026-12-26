@@ -27,7 +27,7 @@ const json = (path) => JSON.parse(readFileSync(join(ROOT, path), 'utf8'));
 const FOLDERS = outputFoldersOf([
   'libs/domains/tsconfig.lib.json',
   'libs/domains/tsconfig.spec.json',
-  'libs/features/admin/team/tsconfig.lib.json',
+  'libs/features/team-management/tsconfig.lib.json',
   'apps/web/tsconfig.app.json',
 ]);
 
@@ -43,7 +43,7 @@ describe('the files a typecheck reads', () => {
       'dist/out-tsc/apps/web/app',
       'dist/out-tsc/libs/domains/lib',
       'dist/out-tsc/libs/domains/spec',
-      'dist/out-tsc/libs/features/admin/team/lib',
+      'dist/out-tsc/libs/features/team-management/lib',
     ]);
   });
 
@@ -85,16 +85,16 @@ describe('the files a typecheck reads', () => {
   it('passes a read that is an input, a declaration built from one, or a package', () => {
     const problems = unhashedReads({
       read: [
-        'libs/features/admin/team/src/index.ts',
-        'libs/features/admin/team/src/test-setup.ts',
+        'libs/features/team-management/src/index.ts',
+        'libs/features/team-management/src/test-setup.ts',
         'dist/out-tsc/libs/domains/lib/libs/domains/src/foundation/primitives/brand.d.ts',
         'node_modules/.pnpm/typescript@6.0.3/node_modules/typescript/lib/lib.es2022.d.ts',
         'libs/ui/controls/node_modules/some-package/index.d.ts',
         'config/feature-flags.json',
       ],
       inputs: hashedOn(
-        'libs/features/admin/team/src/index.ts',
-        'libs/features/admin/team/src/test-setup.ts',
+        'libs/features/team-management/src/index.ts',
+        'libs/features/team-management/src/test-setup.ts',
         'libs/domains/src/foundation/primitives/brand.ts',
         'config/feature-flags.json',
       ),
@@ -106,19 +106,19 @@ describe('the files a typecheck reads', () => {
   it('names a read the task is not hashed on: the project’s own file, a root file, another project’s', () => {
     const problems = unhashedReads({
       read: [
-        'libs/features/admin/team/src/index.ts',
+        'libs/features/team-management/src/index.ts',
         // What the inferred inputs left out (2026-12-10).
-        'libs/features/admin/team/src/test-setup.ts',
+        'libs/features/team-management/src/test-setup.ts',
         'config/feature-flags.json',
-        'libs/features/staff/dashboard/src/index.ts',
+        'libs/features/staff-calendar/src/index.ts',
       ],
-      inputs: hashedOn('libs/features/admin/team/src/index.ts'),
+      inputs: hashedOn('libs/features/team-management/src/index.ts'),
       folders: FOLDERS,
     });
     assert.deepEqual(reasons(problems), [
       'config/feature-flags.json is not an input of the task',
-      'libs/features/admin/team/src/test-setup.ts is not an input of the task',
-      'libs/features/staff/dashboard/src/index.ts is not an input of the task',
+      'libs/features/staff-calendar/src/index.ts is not an input of the task',
+      'libs/features/team-management/src/test-setup.ts is not an input of the task',
     ]);
   });
 

@@ -9,11 +9,11 @@ WIRE3=(':(exclude)apps/functions/src/wire/loyalty.wire.ts' ':(exclude)apps/funct
        ':(exclude)libs/infrastructure/firestore/src/lib/streak-publish-gateway.adapter.ts'
        ':(exclude)libs/infrastructure/firestore/src/lib/streak-publish-gateway.adapter.spec.ts')
 # The flip's directories: no legacy engagement import may survive (F3-14).
-FLIPPED=(apps/functions libs/features/staff/client-card libs/features/admin/loyalty
-         libs/features/shared/visits apps/web/e2e
+FLIPPED=(apps/functions libs/features/customer-record libs/features/loyalty-management
+         libs/features/visit-browser apps/web/e2e
          ':(glob)libs/infrastructure/firestore/src/lib/*loyalty*'
          ':(glob)libs/infrastructure/firestore/src/lib/*streak*'
-         libs/features/staff/dashboard/src/lib/visit-editor/staff-visit-editor.spec.ts)
+         libs/features/staff-calendar/src/lib/visit-editor/staff-visit-editor.spec.ts)
 
 # Removed document fields (whole words; runbook W3).
 W3=(-e lastQualifiedAt -e publishedAt -e withdrawnAt -e announcedAt -e earnedAt
@@ -138,5 +138,5 @@ review 'flip 3 · Law 9 *Ports aliases outside ports/pipelines (expect only inte
   ':(exclude)libs/domains/src/*/ports/**' ':(exclude)libs/domains/src/*/pipelines/**'
 review 'flip 3 · lowercase loyalty literals in the flipped features (expect only words tables, i18n keys, test ids)' \
   -E -e "'(active|atRisk|inGrace|frozen|broken|kept|protected|repaired|missed|longestRhythm|firstVisit|grandfather|recompute|looser|stricter)'" \
-  -- libs/features/staff/client-card libs/features/admin/loyalty libs/features/shared/visits/src/lib/rhythm-rule
+  -- libs/features/customer-record libs/features/loyalty-management libs/features/visit-browser/src/lib/rhythm-rule
 [ "$FAILED" = 0 ] && echo 'flip 3 gate: PASS' || echo 'flip 3 gate: FAIL'

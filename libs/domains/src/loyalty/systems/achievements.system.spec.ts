@@ -56,7 +56,7 @@ import { SeasonSystem } from './season.system';
 
 /*
  * The `countsToward` cases of
- * libs/features/staff/client-card/src/lib/medal-detail.presenter.spec.ts,
+ * libs/features/customer-record/src/lib/medal-detail.presenter.spec.ts,
  * COPIED (the presenter's spec keeps running against its shim) and
  * re-targeted to the struct the system reads: the person's own worked
  * seats (services, barbers), the shop, and the first worked seat's start

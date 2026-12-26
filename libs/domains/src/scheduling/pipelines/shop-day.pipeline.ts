@@ -16,7 +16,7 @@ import type {
 
 /*
  * ONE SHOP DAY'S RAW STREAMS — the impure half of the booking grid (moved
- * from `features/client/booking` `day-availability.ts`, Law 8.4).
+ * from `features/customer-booking` `day-availability.ts`, Law 8.4).
  *
  * Availability is never computed behind a port: the day's documents arrive
  * raw from `SCHEDULING_READ_PORTS` — each barber's roster, busy day and

@@ -14,7 +14,7 @@ import { ROOT } from './stylesheet-paths.mjs';
 
 const FEATURE = join(
   ROOT,
-  'libs/features/client/booking/src/lib/bag-sheet/bag-sheet.ts',
+  'libs/features/customer-booking/src/lib/bag-sheet/bag-sheet.ts',
 );
 const WEB = join(ROOT, 'apps/web/src/app/app.ts');
 const component = (metadata) =>
@@ -166,7 +166,7 @@ new RuleTester({ languageOptions: { parser: tsParser } }).run(
 
 const TEMPLATE = join(
   ROOT,
-  'libs/features/client/booking/src/lib/bag-sheet/bag-sheet.html',
+  'libs/features/customer-booking/src/lib/bag-sheet/bag-sheet.html',
 );
 
 new RuleTester({ languageOptions: { parser: templateParser } }).run(

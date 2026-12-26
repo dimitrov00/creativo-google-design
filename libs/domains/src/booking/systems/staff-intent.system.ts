@@ -28,7 +28,7 @@ const LANDED_PER_VISIT = 16;
 
 /**
  * StaffIntentSystem — THE CLAIM CHAIN of a staff edit
- * (`libs/features/staff/dashboard/src/lib/staff-day.store.ts:83-115,
+ * (`libs/features/staff-calendar/src/lib/staff-day.store.ts:83-115,
  * 1774-1898`), as pure folds over two short, ordered lists the store keeps
  * per visit (oldest first):
  *

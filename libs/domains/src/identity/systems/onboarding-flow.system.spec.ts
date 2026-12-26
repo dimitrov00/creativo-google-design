@@ -36,7 +36,7 @@ import {
  * `OnboardingFlowEvent` companion, `isSuccess(r)` → `r.ok`, the transition
  * error class → the `IDENTITY_ONBOARDING_FLOW_INVALID_TRANSITION` struct. Then
  * the resume plan the OnboardingFlowStore walked by hand
- * (libs/features/client/onboarding/ src/lib/onboarding-flow.store.spec.ts:
+ * (libs/features/onboarding/ src/lib/onboarding-flow.store.spec.ts:
  * steps outside the plan are stepped over forward and backward, the 1-based
  * plan position).
  */

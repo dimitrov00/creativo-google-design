@@ -15,7 +15,7 @@ import {
 
 /*
  * The decisions of `passVm` in
- * libs/features/staff/client-card/src/lib/wallet.presenter.spec.ts, re-stated
+ * libs/features/customer-record/src/lib/wallet.presenter.spec.ts, re-stated
  * as the values and tags the pass is worded from: the state line's
  * precedence (paused › points off › owing › the notice window), what the
  * figure counts, and the numbers behind each line. The words — the unit,

@@ -9,8 +9,8 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
 import { filter, map } from 'rxjs';
-import { TabBar } from '@creativo/features/shared/shell/tab-bar';
-import { appTabOf } from '@creativo/features/shared/shell/tabs';
+import { TabBar } from '@creativo/features/shell/tab-bar';
+import { appTabOf } from '@creativo/features/shell/tabs';
 import { ThemeService } from '@creativo/ui/theme';
 import { FRAME_SETTINGS } from './frame-settings.token';
 

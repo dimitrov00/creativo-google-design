@@ -81,7 +81,7 @@ function bookableTerms(service: CatalogPriced): readonly ServiceTerms[] {
 
 /**
  * CatalogPricingSystem — the catalogue views' numbers
- * (`features/shared/catalog` `catalog.presenter.ts` `serviceToVm` — the view
+ * (`features/catalog-browser` `catalog.presenter.ts` `serviceToVm` — the view
  * model's `priceFrom`/`cardPrice`/`minutesRange` — and the landing's
  * `LandingContentService.barberPrices`): cents and minutes, never strings —
  * `formatCents` and the duration formatter are the presenter's.

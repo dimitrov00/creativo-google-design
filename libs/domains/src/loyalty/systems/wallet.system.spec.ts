@@ -11,7 +11,7 @@ import {
 /*
  * The decisions of `walletHoldings` (which tickets are drawn) and
  * `walletActions` (which discs stand, in their order, and what «Използвай»
- * applies) in libs/features/staff/client-card/src/lib/wallet.presenter.spec.ts,
+ * applies) in libs/features/customer-record/src/lib/wallet.presenter.spec.ts,
  * re-stated as booleans, tags and ids — and the store's `rewardsUsable`,
  * which is the same write gate. The discs' ids, glyphs, labels and
  * prominence stay with the presenter's spec.

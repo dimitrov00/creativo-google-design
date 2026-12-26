@@ -89,7 +89,7 @@ import { type MovePlan, MoveSystem } from './move.system';
 /*
  * The cases of the legacy scheduling `move-shift.spec.ts` (deleted in Phase 4b;
  * ledger `docs/architecture/flips/phase-4b-delete.md` §11.1),
- * libs/features/client/booking/.../rider-placement.spec.ts and
+ * libs/features/customer-booking/.../rider-placement.spec.ts and
  * .../carried-reach.spec.ts, the booker's-seats and chair-time cases of the
  * legacy `appointment.spec.ts`, and the plan's math of
  * apps/functions/src/use-cases/reschedule-booking.use-case.spec.ts — copied

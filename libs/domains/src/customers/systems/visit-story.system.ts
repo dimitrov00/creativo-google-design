@@ -118,7 +118,7 @@ function ownSeats(
 
 /**
  * VisitStorySystem — the facts a visit row is told from
- * (`libs/features/shared/visits/src/lib/visit-row.presenter.ts`): whose
+ * (`libs/features/visit-browser/src/lib/visit-row.presenter.ts`): whose
  * seats, what became of them, who called it off, how many others came, the
  * runs of days a waiting request watches. Numbers, ids, indexes and tags —
  * `formatCents`, `Intl.ListFormat` and every word stay in the presenter.

@@ -21,7 +21,7 @@ import {
 
 /*
  * COPIED and re-targeted: the claim-chain cases of «every staff intent goes
- * out named (2026-09-25)» in libs/features/staff/dashboard/src/lib/
+ * out named (2026-09-25)» in libs/features/staff-calendar/src/lib/
  * staff-dashboard/staff-dashboard.spec.ts (11 of its 13): the store's
  * `staffEdit` funnel is replayed by `device()` below — the claim, the
  * intent key, the name and the two lists, every decision taken by

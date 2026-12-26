@@ -5,7 +5,7 @@ import { deepFreeze, localDate } from '@creativo/domains/contracts/testing';
 import { type CalendarCell, CalendarGridSystem } from './calendar-grid.system';
 
 /*
- * COPIED and re-targeted: both cases of libs/features/client/appointments/
+ * COPIED and re-targeted: both cases of libs/features/my-appointments/
  * src/lib/calendar-month.spec.ts (`buildCalendarMonth`) — the anchor and
  * today as day keys, the appointments as the day keys they fall on, the
  * cell's `date.day` as `dayOfMonth`, `inCurrentMonth` as `inMonth`, and
