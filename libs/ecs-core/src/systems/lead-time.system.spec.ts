@@ -128,21 +128,6 @@ describe('LeadTimeSystem — the sampled lead time', () => {
 });
 
 describe('LeadTimeSystem — the horizon walk', () => {
-  it('names every month document the span touches', () => {
-    expect(LeadTimeSystem.monthKeysBetween(TODAY, HORIZON)).toEqual([
-      '2026-08',
-      '2026-09',
-      '2026-10',
-    ]);
-    expect(
-      LeadTimeSystem.monthKeysBetween(
-        localDate('2026-12-31'),
-        localDate('2027-01-01'),
-      ),
-    ).toEqual(['2026-12', '2027-01']);
-    expect(LeadTimeSystem.monthKeysBetween(HORIZON, TODAY)).toEqual([]);
-  });
-
   it('agrees with a day-by-day brute force (property)', () => {
     const offsets = fc.array(
       fc.tuple(

@@ -76,7 +76,7 @@
         "{workspaceRoot}/config/**/*",
         "{workspaceRoot}/libs/infrastructure/firebase-app/src/lib/firebase-app.provider.ts",
         "{workspaceRoot}/storage.rules",
-        "{workspaceRoot}/libs/ecs-core/src/systems/barber-photo.system.ts",
+        "{workspaceRoot}/libs/ecs-core/src/systems/media.system.ts",
         "{workspaceRoot}/AGENTS.md",
         "{workspaceRoot}/CLAUDE.md",
         "{workspaceRoot}/tools/ai/**/*",

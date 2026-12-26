@@ -1,4 +1,4 @@
-import { type BarberId, LogEvent, Result } from '@core/primitives';
+import { type BarberId, LocalDate, LogEvent, Result } from '@core/primitives';
 import { type RepositoryError } from '@core/errors';
 import { BookingPolicy, type CapacityEntry } from '@core/components';
 import type {
@@ -63,7 +63,7 @@ export const sampleLeadTime =
 
     // The month documents the horizon spans — read once, for every barber.
     const months = await ports.loadCapacityMonths(
-      LeadTimeSystem.monthKeysBetween(from, to),
+      LocalDate.monthKeysBetween(from, to),
     );
     if (!months.ok) return months;
     const entries: CapacityEntry[] = [];

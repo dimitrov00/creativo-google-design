@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { MediaRefusal } from '@core/primitives';
-import { deepFreeze } from '@core/testing';
+import { MediaRefusal, UserId } from '@core/primitives';
+import { deepFreeze, unwrapOk } from '@core/testing';
 import { MediaSystem } from './media.system';
 
 /*
@@ -82,4 +82,11 @@ describe('MediaSystem.check — what may go up', () => {
     expect(MediaSystem.check(file, MAX)).toBe(once);
     expect(file).toEqual({ type: 'image/jpeg', size: MAX });
   });
+});
+
+it('preserves the staging path shared by all upload kinds', () => {
+  const uploader = unwrapOk(UserId.parse('staff-1'));
+  expect(MediaSystem.stagedPathOf(uploader, 'photo-1.webp')).toBe(
+    'pending/staff-1/photo-1.webp',
+  );
 });

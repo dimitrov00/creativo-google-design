@@ -32,13 +32,13 @@ import type {
   UserLookupPorts,
 } from '@core/ports';
 import {
+  PhoneSystem,
   AuditSystem,
   IdentityAuditSystem,
   type OtpAttempt,
   OtpSystem,
   RegistrationSystem,
 } from '@core/systems';
-import { parseContactPhone } from './booking-read-set.pipeline';
 import { runWithCreateRetry } from './customer-records.pipeline';
 
 /**
@@ -219,7 +219,7 @@ export const verifyOtp =
     const parsed = ParsedIdentifier.parse(
       ParsedIdentifier.channelOfDestination(otp.otpDestinationType),
       otp.destination,
-      parseContactPhone,
+      PhoneSystem.parseContactPhone,
     );
     if (!parsed.ok) {
       return Result.err(IdentityError.otpDestinationCorrupted());

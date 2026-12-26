@@ -7,7 +7,7 @@ import {
 } from '@core/primitives';
 import { CatalogError } from '@core/errors';
 import type { Service, ServiceCover } from '@core/entities';
-import { BarberPhotoSystem } from './barber-photo.system';
+import { MediaSystem } from './media.system';
 
 /** The largest picture taken: the staging rule's own cap (`storage.rules`). */
 const MAX_BYTES = 5 * 1024 * 1024;
@@ -153,7 +153,7 @@ export const ServiceCoverSystem = {
     );
     if (!media.ok) return media;
     return Result.ok({
-      stagedPath: BarberPhotoSystem.stagedPathOf(
+      stagedPath: MediaSystem.stagedPathOf(
         input.callerUserId,
         input.stagedName,
       ),

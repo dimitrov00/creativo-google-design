@@ -55,6 +55,7 @@ import type {
   WalkInKeyPorts,
 } from '@core/ports';
 import {
+  PhoneSystem,
   type AuditFact,
   AuditSystem,
   BookingDecisionSystem,
@@ -77,7 +78,6 @@ import {
   NO_PLACEMENT,
   type PlacementSet,
   placementKeysOf,
-  parseContactPhone,
   readAppointment,
   readBookingAttempt,
   type ShopDayFrame,
@@ -638,7 +638,7 @@ function decideBooking(
       termsOverrides: [],
       standing: [],
       stood: [],
-      parsePhone: parseContactPhone,
+      parsePhone: PhoneSystem.parseContactPhone,
       walkIns,
     },
   );

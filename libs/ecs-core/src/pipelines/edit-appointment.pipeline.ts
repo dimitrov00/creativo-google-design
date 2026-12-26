@@ -71,6 +71,7 @@ import type {
   WalkInKeyPorts,
 } from '@core/ports';
 import {
+  PhoneSystem,
   AppointmentEditSystem,
   AppointmentIndexSystem,
   AuditDeltaSystem,
@@ -105,7 +106,6 @@ import {
   type PlacementSet,
   placementFields,
   placementKeysOf,
-  parseContactPhone,
   readAppointment,
   readBookingSet,
   readPlacementSet,
@@ -970,7 +970,7 @@ function decideEdit(
       ),
       standing,
       stood: StoodSeatPairs.liveAt(stored, stored.revision),
-      parsePhone: parseContactPhone,
+      parsePhone: PhoneSystem.parseContactPhone,
       // Every walk-in of the folded visit: the stored ones keep their
       // records, an added one takes the record resolved for it (OR-26).
       walkIns: [

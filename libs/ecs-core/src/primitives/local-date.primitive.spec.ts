@@ -446,3 +446,17 @@ describe('LocalDate.is and isAt — the read-time doors (edge hardening D-1)', (
     );
   });
 });
+
+describe('LocalDate.monthKeysBetween', () => {
+  it.each([
+    ['2026-08-05', '2026-10-01', ['2026-08', '2026-09', '2026-10']],
+    ['2026-12-31', '2027-01-01', ['2026-12', '2027-01']],
+    ['2024-02-29', '2024-02-29', ['2024-02']],
+    ['2026-10-01', '2026-08-05', []],
+  ] as const)(
+    'enumerates the inclusive interval %s to %s',
+    (from, to, months) => {
+      expect(LocalDate.monthKeysBetween(d(from), d(to))).toEqual(months);
+    },
+  );
+});

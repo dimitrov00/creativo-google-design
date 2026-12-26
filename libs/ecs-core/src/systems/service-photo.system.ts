@@ -37,7 +37,7 @@ import {
   type User,
 } from '@core/entities';
 import { type AuditRowPlan, AuditSystem } from './audit.system';
-import { BarberPhotoSystem } from './barber-photo.system';
+import { MediaSystem } from './media.system';
 import { CatalogEditSystem } from './catalog-edit.system';
 import { ServiceCoverSystem } from './service-cover.system';
 
@@ -363,7 +363,7 @@ export const ServicePhotoSystem = {
       return Result.err(CatalogError.editInvalidInput('mediaHeight'));
     }
     return Result.ok({
-      stagedPath: BarberPhotoSystem.stagedPathOf(
+      stagedPath: MediaSystem.stagedPathOf(
         input.callerUserId,
         input.stagedName,
       ),

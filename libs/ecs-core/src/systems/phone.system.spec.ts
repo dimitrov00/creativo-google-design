@@ -557,3 +557,13 @@ describe('PhoneSystem purity', () => {
     expect(twice).not.toBe(once);
   });
 });
+
+describe('PhoneSystem.parseContactPhone', () => {
+  it('accepts international numbers and never guesses a local dialing region', () => {
+    expect(PhoneSystem.parseContactPhone('+359885550100')).toBe(
+      '+359885550100',
+    );
+    expect(PhoneSystem.parseContactPhone('0885550100')).toBeNull();
+    expect(PhoneSystem.parseContactPhone('')).toBeNull();
+  });
+});

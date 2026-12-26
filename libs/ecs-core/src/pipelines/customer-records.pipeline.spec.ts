@@ -9,6 +9,7 @@ import {
 } from '@core/testing';
 import {
   customerIdsFor,
+  customerPath,
   customerIdsOf,
   isCreateConflict,
   readCustomers,
@@ -156,4 +157,9 @@ describe('the client records of a transaction (D29, F1-5, F2-7b)', () => {
     expect(calls).toBe(1);
     expect(other.ok).toBe(false);
   });
+});
+
+it('keeps customer read keys independent of the authentication account', () => {
+  expect(customerPath(SON_RECORD)).toEqual([Collections.Customers, SON_RECORD]);
+  expect(customerPath(SON_RECORD)[1]).not.toBe(SON);
 });

@@ -13,13 +13,13 @@ import {
   BarberId,
   BusyKey,
   MonthKey,
-  type LocalDate,
+  LocalDate,
   LocationId,
   Result,
 } from '@core/primitives';
 import { RepositoryError } from '@core/errors';
 import { Collections, QueryOp } from '@core/entities';
-import { CapacitySystem, LeadTimeSystem } from '@core/systems';
+import { CapacitySystem } from '@core/systems';
 import {
   bodyOf,
   barberBusyDayFixture,
@@ -307,7 +307,7 @@ describe('rebuildCapacity — one (barber, day)', () => {
 
 describe('rebuildCapacity — a horizon', () => {
   const horizonMonths = (policy: BookingPolicy) =>
-    LeadTimeSystem.monthKeysBetween(
+    LocalDate.monthKeysBetween(
       FIXTURE_TODAY,
       CapacitySystem.horizonSpanEnd(
         BookingPolicy.horizonEndFrom(policy, FIXTURE_TODAY),

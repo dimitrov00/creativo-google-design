@@ -1,3 +1,4 @@
+import { MediaSystem } from './media.system';
 import { MediaRef, type StoredObjectFacts } from '@core/components';
 import {
   type BarberId,
@@ -66,11 +67,6 @@ export const BarberPhotoSystem = {
   MAX_BYTES,
   CONTENT_TYPES,
 
-  /** The caller's staged upload `stagedName` — the path the staging rule guards. */
-  stagedPathOf(userId: UserId, stagedName: string): string {
-    return `pending/${userId}/${stagedName}`;
-  },
-
   /** The one object a person's account avatar is (`storage.rules`' single-object convention). */
   accountAvatarPathOf(userId: UserId): string {
     return `avatars/${userId}/original`;
@@ -110,7 +106,7 @@ export const BarberPhotoSystem = {
     if (media === null)
       return Result.err(TeamError.invalidInput('operationId'));
     return Result.ok({
-      stagedPath: BarberPhotoSystem.stagedPathOf(
+      stagedPath: MediaSystem.stagedPathOf(
         input.callerUserId,
         input.stagedName,
       ),

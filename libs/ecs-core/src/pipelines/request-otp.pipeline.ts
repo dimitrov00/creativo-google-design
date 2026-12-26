@@ -25,8 +25,12 @@ import type {
   TelemetryPorts,
   TenantPorts,
 } from '@core/ports';
-import { AuditSystem, IdentityAuditSystem, OtpSystem } from '@core/systems';
-import { parseContactPhone } from './booking-read-set.pipeline';
+import {
+  PhoneSystem,
+  AuditSystem,
+  IdentityAuditSystem,
+  OtpSystem,
+} from '@core/systems';
 
 /**
  * `requestOtp` — a new login challenge for a phone or an e-mail (blueprint
@@ -148,7 +152,7 @@ export const requestOtp =
     const parsed = ParsedIdentifier.parse(
       identifierChannel,
       cmd.rawDestination,
-      parseContactPhone,
+      PhoneSystem.parseContactPhone,
     );
     if (!parsed.ok) return parsed;
 

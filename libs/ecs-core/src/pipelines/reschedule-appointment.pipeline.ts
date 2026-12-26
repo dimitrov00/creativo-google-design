@@ -51,6 +51,7 @@ import type {
   TxPorts,
 } from '@core/ports';
 import {
+  PhoneSystem,
   AppointmentEditSystem,
   AppointmentIndexSystem,
   AuditDeltaSystem,
@@ -79,7 +80,6 @@ import {
   type PlacementSet,
   placementFields,
   placementKeysOf,
-  parseContactPhone,
   readAppointment,
   readBookingSet,
   readPlacementSet,
@@ -658,7 +658,7 @@ function decideLines(
       termsOverrides: overrides,
       standing: standingOf(loaded.stored, owner),
       stood: [],
-      parsePhone: parseContactPhone,
+      parsePhone: PhoneSystem.parseContactPhone,
       walkIns: CustomerRecordSystem.walkInsByLabel(loaded.stored.seats, lines),
     },
   );
@@ -690,7 +690,10 @@ function decideMove(
   const { stored } = snapshot;
   let contact = BookingContact.sliceOf(stored);
   if (cmd.contact !== null) {
-    const parsed = BookingContact.create(cmd.contact, parseContactPhone);
+    const parsed = BookingContact.create(
+      cmd.contact,
+      PhoneSystem.parseContactPhone,
+    );
     if (!parsed.ok) return Result.err(BookingError.invalidInput('contact'));
     contact = parsed.value;
   }

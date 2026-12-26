@@ -1,7 +1,7 @@
 import {
   type BarberId,
   type MonthKey,
-  type LocalDate,
+  LocalDate,
   LogEvent,
   Result,
   type TimeZone,
@@ -36,7 +36,6 @@ import type {
 } from '@core/ports';
 import {
   CapacitySystem,
-  LeadTimeSystem,
   PartyAdmissionSystem,
   ZonedTimeSystem,
 } from '@core/systems';
@@ -232,7 +231,7 @@ export const rebuildCapacity = (ports: RebuildCapacityPorts) => {
     const first = span.keys[0];
     const last = span.keys[span.keys.length - 1];
     if (first === undefined || last === undefined) return Result.ok(undefined);
-    const months = LeadTimeSystem.monthKeysBetween(first, last);
+    const months = LocalDate.monthKeysBetween(first, last);
     const committed = await ports.commit(
       (tx) => readCapacitySnapshot(tx, barberId, first, last, months),
       (snapshot): Result<{ readonly writes: readonly WriteOp[] }, never> =>

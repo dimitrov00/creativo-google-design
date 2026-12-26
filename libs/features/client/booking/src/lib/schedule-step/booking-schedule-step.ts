@@ -44,7 +44,6 @@ import {
   BookingCartSystem,
   CapacitySystem,
   type DayQuery,
-  LeadTimeSystem,
   ShopZoneSystem,
   WaitlistSystem,
   ZonedTimeSystem,
@@ -620,7 +619,7 @@ export class BookingScheduleStep {
     const query = this.capacityQuery();
     return query === null
       ? null
-      : LeadTimeSystem.monthKeysBetween(query.from, query.to);
+      : LocalDate.monthKeysBetween(query.from, query.to);
   });
 
   /** The months' entries, live — re-subscribed only when the MONTHS change (`BookingDayStore`). */

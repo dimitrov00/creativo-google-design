@@ -35,6 +35,7 @@ import type {
   UserLookupPorts,
 } from '@core/ports';
 import {
+  PhoneSystem,
   AgeSystem,
   AuditSystem,
   CustomerRecordSystem,
@@ -42,8 +43,10 @@ import {
   ProfileEditSystem,
   RegistrationSystem,
 } from '@core/systems';
-import { customerPath, parseContactPhone } from './booking-read-set.pipeline';
-import { runWithCustomerRetry } from './customer-records.pipeline';
+import {
+  customerPath,
+  runWithCustomerRetry,
+} from './customer-records.pipeline';
 
 /**
  * `completeRegistration` — a provisioned account becomes a registered one
@@ -180,7 +183,7 @@ export const completeRegistration =
     const parsed = ParsedIdentifier.parse(
       cmd.identifierChannel,
       cmd.rawIdentifier,
-      parseContactPhone,
+      PhoneSystem.parseContactPhone,
     );
     if (!parsed.ok) return parsed;
 

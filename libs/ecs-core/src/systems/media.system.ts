@@ -1,4 +1,4 @@
-import { MediaRefusal } from '@core/primitives';
+import { MediaRefusal, type UserId } from '@core/primitives';
 
 /**
  * What the guard reads of a file — its MIME type and its size in bytes: a
@@ -25,6 +25,10 @@ const PHOTO_MAX_BYTES = 8 * 1024 * 1024;
  * rule the avatar and the staff day store each held.
  */
 export const MediaSystem = {
+  /** The caller's staged upload `stagedName` — the path the staging rule guards. */
+  stagedPathOf(userId: UserId, stagedName: string): string {
+    return `pending/${userId}/${stagedName}`;
+  },
   PHOTO_MAX_BYTES,
 
   /**

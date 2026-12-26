@@ -8,7 +8,7 @@ import type {
   StoredObjectPublishPorts,
 } from '@core/ports';
 import { Result } from '@core/primitives';
-import { BarberPhotoSystem } from '@core/systems';
+import { MediaSystem } from '@core/systems';
 import { SHOP_PHOTO_ART } from './shop-gallery';
 import { SHOP_OBJECT_PREFIX } from './shop-journal';
 
@@ -50,7 +50,7 @@ export const ShopBucket = {
   stagedUploadPorts(storage: Storage): StagedUploadPorts {
     return {
       stageUpload: async (userId, stagedName, image) => {
-        const path = BarberPhotoSystem.stagedPathOf(userId, stagedName);
+        const path = MediaSystem.stagedPathOf(userId, stagedName);
         const body = await dataUrlOf(image);
         return body !== null && keep(storage, path, body)
           ? Result.ok(undefined)

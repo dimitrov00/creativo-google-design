@@ -1,7 +1,6 @@
 import {
   BlockKind,
   DiscountProvenance,
-  type E164,
   MinuteBlock,
   type MinuteRange,
   VoucherRedemption,
@@ -46,10 +45,10 @@ import {
   BusySystem,
   CouponGrantSystem,
   PartyAdmissionSystem,
-  PhoneSystem,
   VoucherSystem,
   ZonedTimeSystem,
 } from '@core/systems';
+import { customerPath } from './customer-records.pipeline';
 
 /**
  * THE BOOKING READ SET (flip 1 §3.2) — the transactional reads every
@@ -151,11 +150,6 @@ function distinctReadable<T extends string>(
 /** `appointments/{id}`. */
 export function appointmentPath(id: AppointmentId): DocPath {
   return [Collections.Appointments, id];
-}
-
-/** `customers/{id}`. */
-export function customerPath(id: CustomerId): DocPath {
-  return [Collections.Customers, id];
 }
 
 /** One appointment inside the transaction — the entity, or `null`. */
@@ -491,12 +485,6 @@ export type ShopDayFrame = {
   readonly startMinutes: readonly (MinuteOfDay | null)[];
   readonly startUtcMs: UtcEpochMs | null;
 };
-
-/** A contact phone as the decision validates it — E.164 or local text, no default country (the kernel's rule). */
-export function parseContactPhone(raw: string): E164 | null {
-  const parsed = PhoneSystem.parse(raw, null);
-  return parsed.ok ? parsed.value.e164 : null;
-}
 
 /** The location's zone, or `null` when its stored zone is not one the runtime knows. */
 export function zoneOf(location: ShopLocation): TimeZone | null {

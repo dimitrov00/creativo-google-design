@@ -25,7 +25,7 @@ import {
   CustomerRecordSystem,
   ProfileEditSystem,
 } from '@core/systems';
-import { customerPath } from './booking-read-set.pipeline';
+import { customerPath } from './customer-records.pipeline';
 
 /**
  * `updateProfile` — the owner's edit of their names and birth date, as a

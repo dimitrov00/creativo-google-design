@@ -7,7 +7,12 @@ import {
 import { RepositoryErrorCode } from '@core/errors';
 import { Collections, type Customer } from '@core/entities';
 import type { Hash, ReadTx } from '@core/ports';
-import { customerPath } from './booking-read-set.pipeline';
+import type { DocPath } from '@core/components';
+
+/** `customers/{id}`. */
+export function customerPath(id: CustomerId): DocPath {
+  return [Collections.Customers, id];
+}
 
 /**
  * THE CLIENT RECORDS OF A TRANSACTION (D29, flip 1 F1-5, flip 2 F2-7b) — the

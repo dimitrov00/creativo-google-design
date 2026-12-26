@@ -21,7 +21,7 @@ import {
   EngagementErrorCode,
   type ProgramFieldError,
 } from '@core/errors';
-import { BarberPhotoSystem } from './barber-photo.system';
+import { MediaSystem } from './media.system';
 import { RichTextSystem } from './rich-text.system';
 
 /** The largest picture taken: the staging rule's own cap (`storage.rules`). */
@@ -196,7 +196,7 @@ export const ProgramImageSystem = {
       input.mediaHeight,
     );
     return Result.ok({
-      stagedPath: BarberPhotoSystem.stagedPathOf(
+      stagedPath: MediaSystem.stagedPathOf(
         input.callerUserId,
         input.stagedName,
       ),

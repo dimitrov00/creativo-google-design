@@ -127,6 +127,12 @@ export type DialableNumber =
  * reachability validator.
  */
 export const PhoneSystem = {
+  /** Booking and identity accept a contact number without assuming a country. */
+  parseContactPhone(raw: string): E164 | null {
+    const parsed = PhoneSystem.parse(raw, null);
+    return parsed.ok ? parsed.value.e164 : null;
+  },
+
   /**
    * The edge parse: an E.164 string, or a local-format string read against
    * `defaultCountry` — the canonical number, or `PHONE_INVALID` with the most

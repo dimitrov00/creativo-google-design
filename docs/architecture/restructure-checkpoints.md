@@ -7,7 +7,7 @@ The implementation follows architecture proposal v2. Each checkpoint records the
 | P00   | Establish the baseline on current main                 | Recorded with 26 existing screenshot failures |
 | P01   | Define ownership rules and rehearse the import rewrite | Passed                                        |
 | P02   | Share session and working hours                        | Passed                                        |
-| P03   | Remove cross-domain coupling                           | Planned                                       |
+| P03   | Remove cross-domain coupling                           | Passed                                        |
 | P04   | Switch domain entries and their consumers              | Planned                                       |
 | P05   | Organize feature projects by user task                 | Planned                                       |
 | P06   | Prepare category tooling and cross-category tests      | Planned                                       |
@@ -39,3 +39,9 @@ The implementation follows architecture proposal v2. Each checkpoint records the
 - Passed Nx sync, layering, focused typechecks, tests and lint, both template checks, styles, harness checks, Firestore runbook, bundle guard and the full web end-to-end suite. An index-based verification test initially looked up a deleted path. Reran all 565 verification tests uncached with the moves staged and they passed.
 - The initial bundle changed from 729,960 to 729,796 bytes (−164). Build metadata confirms `working-hours/src/sheet.ts` has a separate lazy chunk.
 - The pilot required manual changes for CSS and test paths. The dry run handled the named TypeScript imports. Continue with the single domain switch after the helper changes. Recheck timing after the first complete domain build and coverage run.
+
+## P03 · Shared operations and dependency graph
+
+- Transferred the inclusive month range to `LocalDate`, the customer document key to the customer record pipeline, contact parsing to `PhoneSystem` and the staged upload path to `MediaSystem`. The callers include the storage adapter and Showcase. Added tests for boundaries, refusal, key identity and upload paths. Documented [booking replay, refusal and success](flows/booking.md).
+- Passed the layering check and 60 Nx tasks for the core, booking, storage, verification tools, Showcase and their dependencies. Both Angular template checks, the web bundle guard (729,917 initial bytes) and Functions build passed. Coverage passed with 9,653 core tests and 97.9% statement coverage.
+- Checked the proposed production entries after helper extraction in isolation. All static edges resolved, including re-exports. The 2,345 runtime edges are acyclic. Adding erased edges yields three groups at entry level. Errors connect booking, contracts, identity, scheduling and waitlist. Components connect booking, catalog, customers, governance, identity, loyalty, team and waitlist. Systems connect booking, catalog, customer records, governance audit, scheduling and team. Keep type-only annotations and rerun the live verifier at P04.

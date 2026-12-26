@@ -46,6 +46,23 @@ const DAY_LENGTH = 10;
 const HYPHEN = 45;
 
 export const LocalDate = {
+  /** Every `YYYY-MM` the inclusive span touches, in order — the month documents to read. */
+  monthKeysBetween(
+    fromLocalDate: LocalDate,
+    toLocalDate: LocalDate,
+  ): readonly MonthKey[] {
+    const keys: MonthKey[] = [];
+    if (toLocalDate < fromLocalDate) return keys;
+    const last = LocalDate.monthKey(toLocalDate);
+    let cursor = LocalDate.startOfMonth(fromLocalDate);
+    for (;;) {
+      const month = LocalDate.monthKey(cursor);
+      keys.push(month);
+      if (month >= last) return keys;
+      cursor = LocalDate.addMonths(cursor, 1);
+    }
+  },
+
   /**
    * The smart constructor — the ONLY way foreign input becomes a LocalDate:
    * the `YYYY-MM-DD` shape AND a real calendar day, checked by round trip
