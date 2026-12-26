@@ -61,7 +61,7 @@ import {
   translateCodedError,
   wordFlowFailure,
 } from '@creativo/infrastructure/i18n';
-import { HomeLandingService } from '@creativo/features/client/account-state';
+import { HomeLandingService } from '@creativo/features/session';
 import { AuthFlowStore } from '../auth-flow.store';
 import { codeStepVm } from '../code-step.presenter';
 import { CodeStepPhase, type CodeStepVm } from '../code-step.vm';

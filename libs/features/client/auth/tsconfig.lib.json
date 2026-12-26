@@ -47,7 +47,7 @@
       "path": "../../../ui/controls/tsconfig.lib.json"
     },
     {
-      "path": "../account-state/tsconfig.lib.json"
+      "path": "../../session/tsconfig.lib.json"
     },
     {
       "path": "../../../infrastructure/port-tokens/tsconfig.lib.json"

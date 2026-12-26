@@ -90,7 +90,7 @@ import {
   HomeLandingService,
   ageDayOf,
   nameRefusalsOf,
-} from '@creativo/features/client/account-state';
+} from '@creativo/features/session';
 import { CLOCK_PORTS } from '@creativo/infrastructure/port-tokens';
 import {
   intlLocaleOf,

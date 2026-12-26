@@ -76,7 +76,7 @@ import {
   SERVICE_GALLERY_EDIT_PORTS,
   USER_SEARCH_PORTS,
 } from '@creativo/infrastructure/port-tokens';
-import { AccountStateService } from '@creativo/features/client/account-state';
+import { AccountStateService } from '@creativo/features/session';
 import { AGENDA_FIELDS, AgendaField, AgendaFields } from '../agenda-fields';
 import {
   StaffVisitEditor,
@@ -173,7 +173,7 @@ import {
 } from './create-from';
 import { ScheduleAccess } from './schedule-access';
 import { BreakFlow } from './break-flow';
-import { StaffHoursSheet } from '../staff-hours-sheet/staff-hours-sheet';
+import { StaffHoursSheet } from '@creativo/features/working-hours/sheet';
 import { laneVmOf } from './lane-vm';
 import { GridTimeScale } from '../grid-time-scale';
 import { StaffTimeScaleSheet } from '../staff-time-scale-sheet/staff-time-scale-sheet';
@@ -193,7 +193,7 @@ import {
   type StaffTranslate,
 } from './staff-day.vm';
 import { refusalSentence } from './staff-day-error.words';
-import { StaffBlockFailurePipe } from './staff-block-failure.pipe';
+import { StaffBlockFailurePipe } from '@creativo/features/working-hours/words';
 import {
   barberToneMapOf,
   periodLabelsOf,

@@ -10,7 +10,7 @@ import {
   type RepositoryError,
 } from '@core/errors';
 import { ClientOperationId } from '@core/primitives';
-import { AccountStateService } from '@creativo/features/client/account-state';
+import { AccountStateService } from '@creativo/features/session';
 import {
   CUSTOMER_PORTS,
   ID_PORTS,

@@ -24,7 +24,7 @@ import type {
 } from '@core/entities';
 import type { CouponId, UserId } from '@core/primitives';
 import { LoadSlice, LoadState } from '@creativo/shared/view-state';
-import { AccountStateService } from '@creativo/features/client/account-state';
+import { AccountStateService } from '@creativo/features/session';
 import { LanguageService } from '@creativo/features/shared/shell';
 import { loadedLanguage } from '@creativo/infrastructure/i18n';
 import { UiBadge, UiButton } from '@creativo/ui/button';

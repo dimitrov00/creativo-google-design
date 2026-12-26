@@ -25,7 +25,7 @@ import {
   principalFixture,
   registeredUserFixture,
 } from '@core/testing';
-import { LANDING_NAVIGATION } from '@creativo/features/client/account-state';
+import { LANDING_NAVIGATION } from '@creativo/features/session';
 import {
   AUTH_SESSION_PORTS,
   PROFILE_PORTS,

@@ -17,7 +17,7 @@ import {
 import { FlagName, Principal } from '@core/components';
 import type { BadgeProgress, BadgeSeries } from '@core/entities';
 import type { UserId } from '@core/primitives';
-import { AccountStateService } from '@creativo/features/client/account-state';
+import { AccountStateService } from '@creativo/features/session';
 import { LanguageService } from '@creativo/features/shared/shell';
 import { loadedLanguage } from '@creativo/infrastructure/i18n';
 import { UiButton } from '@creativo/ui/button';

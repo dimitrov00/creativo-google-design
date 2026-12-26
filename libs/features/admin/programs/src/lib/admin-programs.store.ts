@@ -32,7 +32,7 @@ import {
   type ProgramImageId,
 } from '@core/primitives';
 import { ProgramImageSystem } from '@core/systems';
-import { AccountStateService } from '@creativo/features/client/account-state';
+import { AccountStateService } from '@creativo/features/session';
 import {
   CATALOG_PORTS,
   CLOCK_PORTS,

@@ -2,7 +2,7 @@ import { Pipe, type PipeTransform, inject } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import type { StaffBlockFailure } from '@core/errors';
 import { translateCodedError } from '@creativo/infrastructure/i18n';
-import { blockFailureSentence } from './staff-day-error.words';
+import { blockFailureSentence } from './block-failure.words';
 
 /**
  * `failure | staffBlockFailure: 'staff.day.blockFailed'` — why a block, a

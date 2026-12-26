@@ -92,7 +92,7 @@ const TERTIARY_ALLOWED: readonly TertiaryAllowed[] = [
       'A mark: the placeholder glyph of a bag line whose service has no photo.',
   },
   {
-    file: 'libs/features/staff/dashboard/src/lib/visit-editor/staff-visit-editor.rows.css',
+    file: 'libs/features/working-hours/src/lib/editor-styles/staff-visit-editor.rows.css',
     selector: '.staff-visit__search-empty',
     reason:
       'A mark: the glyph of an empty search; its words take the secondary stamp on their own figcaptions.',

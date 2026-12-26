@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { RouteCapabilities } from '@core/components';
 import { type BarberId, StaffCapability } from '@core/primitives';
-import { StaffAccessService } from '@creativo/features/client/account-state';
+import { StaffAccessService } from '@creativo/features/session';
 import { blockKeyOf, breakKeyOf } from './grid-drop';
 
 /** A chair on offer: anything that names its barber. */

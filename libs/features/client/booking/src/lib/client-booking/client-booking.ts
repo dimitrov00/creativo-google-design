@@ -47,7 +47,7 @@ import {
   UiStepper,
   preloadConfetti,
 } from '@creativo/ui/patterns';
-import { AccountStateService } from '@creativo/features/client/account-state';
+import { AccountStateService } from '@creativo/features/session';
 import { CatalogContentService } from '@creativo/features/shared/catalog';
 import { BookingFlowStore } from '../booking-flow.store';
 import { BookingDayStore } from '../schedule-step/booking-day.store';

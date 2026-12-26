@@ -29,7 +29,7 @@ import {
   memoryLoyaltyWorld,
   principalFixture,
 } from '@core/testing';
-import { AccountStateService } from '@creativo/features/client/account-state';
+import { AccountStateService } from '@creativo/features/session';
 import { provideI18n } from '@creativo/infrastructure/i18n';
 import {
   COUPON_VOUCHER_PORTS,

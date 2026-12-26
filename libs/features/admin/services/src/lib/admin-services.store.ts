@@ -38,7 +38,7 @@ import {
   StoredMediaSystem,
   ZonedTimeSystem,
 } from '@core/systems';
-import { AccountStateService } from '@creativo/features/client/account-state';
+import { AccountStateService } from '@creativo/features/session';
 import { mediaUrlCache } from '@creativo/features/shared/catalog';
 import {
   CATALOG_EDIT_PORTS,

@@ -19,7 +19,7 @@ import { RoleAssignmentSystem, TeamRosterSystem } from '@core/systems';
 import {
   AccountStateService,
   StaffAccessService,
-} from '@creativo/features/client/account-state';
+} from '@creativo/features/session';
 import { CLOCK_PORTS } from '@creativo/infrastructure/port-tokens';
 import { AccountLookupStore } from '../account-lookup.store';
 import { AccountPickSheet } from '../account-pick-sheet/account-pick-sheet';

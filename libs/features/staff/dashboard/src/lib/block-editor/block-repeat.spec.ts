@@ -4,7 +4,6 @@ import {
   RECURRENCE_END_WORD,
   RECURRENCE_FREQUENCY_WORD,
   REPEAT_PRESET_WORD,
-  WEEKDAY_WORD,
 } from './block-repeat';
 
 // The sheet's moves on a rule (shortcuts, frequency, end kind, a new start,
@@ -24,14 +23,5 @@ describe('the repeat page', () => {
       'yearly',
     ]);
     expect(Object.values(RECURRENCE_END_WORD)).toEqual(['until', 'count']);
-    expect(Object.values(WEEKDAY_WORD)).toEqual([
-      'monday',
-      'tuesday',
-      'wednesday',
-      'thursday',
-      'friday',
-      'saturday',
-      'sunday',
-    ]);
   });
 });

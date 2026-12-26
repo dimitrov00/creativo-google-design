@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 /**
  * THE SPLIT STYLESHEETS' CASCADE, HELD BY CI.
  *
- * Every stylesheet split in this feature (the component-style budget's, most
+ * Every stylesheet split in the schedule and weekly editor (the component-style budget's, most
  * on 2026-09-26) is "in the file, not in the cascade": one sheet cut at
  * chapter boundaries into several, each listed directly after the one it
  * continues, so every rule lands in the document in exactly the order the
@@ -25,16 +25,22 @@ import { describe, expect, it } from 'vitest';
  */
 
 const LIB = __dirname;
+const HOURS_LIB = '../../../../working-hours/src/lib';
 
-/** A file of this feature, by its path under `src/lib` — the spec reads nothing else. */
+/** A file of the schedule and weekly editor, by its path under `src/lib` — the spec reads nothing else. */
 function read(path: string): string {
-  // eslint-disable-next-line security/detect-non-literal-fs-filename -- paths come from listing this lib's own directory.
+  // eslint-disable-next-line security/detect-non-literal-fs-filename -- paths come from listing the editor libs's own directory.
   return readFileSync(resolve(LIB, path), 'utf8');
 }
 
-/** Every file of this feature, as paths under `src/lib`. */
+/** Every file of the schedule and weekly editor, as paths under `src/lib`. */
 function files(): string[] {
-  return readdirSync(LIB, { recursive: true }).map(String);
+  return [
+    ...readdirSync(LIB, { recursive: true }).map(String),
+    ...readdirSync(resolve(LIB, HOURS_LIB), { recursive: true }).map(
+      (file) => HOURS_LIB + '/' + String(file),
+    ),
+  ];
 }
 
 /** Every component in the feature that declares stylesheets → its `styleUrls`. */
@@ -74,11 +80,11 @@ function styleUrls(componentPath: string): string[] {
 const VISIT_EDITOR = 'visit-editor/staff-visit-editor.ts';
 const BLOCK_EDITOR = 'block-editor/staff-block-editor.ts';
 /** The weekly hours sheet — the block sheet's rows, then its own. */
-const HOURS_SHEET = 'staff-hours-sheet/staff-hours-sheet.ts';
+const HOURS_SHEET = HOURS_LIB + '/staff-hours-sheet.ts';
 
-const MAIN = 'visit-editor/staff-visit-editor.css';
-const SECTIONS = 'visit-editor/staff-visit-editor.sections.css';
-const ROWS = 'visit-editor/staff-visit-editor.rows.css';
+const MAIN = HOURS_LIB + '/editor-styles/staff-visit-editor.css';
+const SECTIONS = HOURS_LIB + '/editor-styles/staff-visit-editor.sections.css';
+const ROWS = HOURS_LIB + '/editor-styles/staff-visit-editor.rows.css';
 const VISIT_ONLY = 'visit-editor/staff-visit-editor.visit.css';
 
 describe('the visit editor split (shared with the block sheet)', () => {
@@ -208,7 +214,7 @@ describe('rule order a sheet states about itself', () => {
   const STATE = 'time-grid/staff-time-grid.state.css';
   const TIME_GRID = 'time-grid/staff-time-grid.ts';
 
-  /** Every "DECLARED AFTER `x`" a sheet of this feature states. */
+  /** Every "DECLARED AFTER `x`" a sheet of the schedule and weekly editor states. */
   function declaredAfter(): string[] {
     return files()
       .filter((path) => path.endsWith('.css'))

@@ -8,7 +8,8 @@ import {
 } from '@core/errors';
 import { BarberId, BookingStatus } from '@core/primitives';
 import { catalogueTranslate } from './catalogue.spec-support';
-import { blockFailureSentence, refusalSentence } from './staff-day-error.words';
+import { blockFailureSentence } from '@creativo/features/working-hours/words';
+import { refusalSentence } from './staff-day-error.words';
 
 const translate = catalogueTranslate('bg');
 const english = catalogueTranslate('en');

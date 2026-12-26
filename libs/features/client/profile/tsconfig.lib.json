@@ -56,7 +56,7 @@
       "path": "../../../shared/view-state/tsconfig.lib.json"
     },
     {
-      "path": "../account-state/tsconfig.lib.json"
+      "path": "../../session/tsconfig.lib.json"
     },
     {
       "path": "../notifications/tsconfig.lib.json"

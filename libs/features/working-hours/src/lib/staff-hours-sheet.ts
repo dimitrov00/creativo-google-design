@@ -46,8 +46,8 @@ import {
   UiSheetActionBar,
   UiSheetHeadline,
 } from '@creativo/ui/patterns';
-import { StaffBlockFailurePipe } from '../staff-dashboard/staff-block-failure.pipe';
-import { WEEKDAY_WORD } from '../block-editor/block-repeat';
+import { StaffBlockFailurePipe } from './staff-block-failure.pipe';
+import { WEEKDAY_WORD } from './weekday.words';
 import { HOURS_DESK } from './hours-desk';
 import { hoursClock, hoursWeekVm } from './staff-hours.presenter';
 import type { HoursWords } from './staff-hours.vm';
@@ -97,9 +97,9 @@ type DayList = 'shifts' | 'breaks';
   templateUrl: './staff-hours-sheet.html',
   // The visit sheet's rows, pills and pages — the block sheet's own list.
   styleUrls: [
-    '../visit-editor/staff-visit-editor.css',
-    '../visit-editor/staff-visit-editor.sections.css',
-    '../visit-editor/staff-visit-editor.rows.css',
+    './editor-styles/staff-visit-editor.css',
+    './editor-styles/staff-visit-editor.sections.css',
+    './editor-styles/staff-visit-editor.rows.css',
     './staff-hours-sheet.css',
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,

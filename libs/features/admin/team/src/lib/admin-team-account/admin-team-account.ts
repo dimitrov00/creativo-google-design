@@ -12,7 +12,7 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { UserId } from '@core/primitives';
-import { StaffAccessService } from '@creativo/features/client/account-state';
+import { StaffAccessService } from '@creativo/features/session';
 import { UiButton } from '@creativo/ui/button';
 import { UiAvatar, UiSkeleton } from '@creativo/ui/controls';
 import { UiIcon, UiLabel } from '@creativo/ui/icons';

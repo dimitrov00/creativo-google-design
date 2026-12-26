@@ -5,7 +5,7 @@ import { SessionAccessSystem } from '@core/systems';
 import {
   HomeLandingService,
   StaffAccessService,
-} from '@creativo/features/client/account-state';
+} from '@creativo/features/session';
 import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/port-tokens';
 import { firstValueFrom } from 'rxjs';
 import { gateAnswer } from './access';

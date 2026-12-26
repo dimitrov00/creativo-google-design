@@ -8,7 +8,7 @@ import type { PipelineError } from '@core/errors';
 import { Callables } from '@core/ports';
 import type { InvitedFriendId } from '@core/primitives';
 import { ReferralSystem } from '@core/systems';
-import { AccountStateService } from '@creativo/features/client/account-state';
+import { AccountStateService } from '@creativo/features/session';
 import {
   GATEWAY_PORTS,
   INVITED_FRIENDS_PORTS,

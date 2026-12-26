@@ -70,11 +70,14 @@
       "@creativo/features/staff/dashboard": [
         "./libs/features/staff/dashboard/src/index.ts"
       ],
-      "@creativo/features/staff/dashboard/hours": [
-        "./libs/features/staff/dashboard/src/hours.ts"
+      "@creativo/features/working-hours/sheet": [
+        "./libs/features/working-hours/src/sheet.ts"
       ],
-      "@creativo/features/staff/dashboard/hours-desk": [
-        "./libs/features/staff/dashboard/src/hours-desk.ts"
+      "@creativo/features/working-hours/words": [
+        "./libs/features/working-hours/src/words.ts"
+      ],
+      "@creativo/features/working-hours/desk": [
+        "./libs/features/working-hours/src/desk.ts"
       ],
       "@creativo/features/staff/analytics": [
         "./libs/features/staff/analytics/src/index.ts"
@@ -121,9 +124,7 @@
       "@creativo/infrastructure/clock": [
         "./libs/infrastructure/clock/src/index.ts"
       ],
-      "@creativo/features/client/account-state": [
-        "./libs/features/client/account-state/src/index.ts"
-      ],
+      "@creativo/features/session": ["./libs/features/session/src/index.ts"],
       "@creativo/features/client/appointments": [
         "./libs/features/client/appointments/src/index.ts"
       ],

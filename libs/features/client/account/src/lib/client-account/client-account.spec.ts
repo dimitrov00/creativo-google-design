@@ -93,7 +93,7 @@ import {
   serviceFixture,
   unwrapOk,
 } from '@core/testing';
-import { AccountStateService } from '@creativo/features/client/account-state';
+import { AccountStateService } from '@creativo/features/session';
 import { SessionIdentityService } from '@creativo/features/shared/shell';
 import { ClientAccount } from './client-account';
 

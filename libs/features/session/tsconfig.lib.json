@@ -1,14 +1,14 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "outDir": "../../../../dist/out-tsc/libs/features/client/account-state/lib",
-    "tsBuildInfoFile": "../../../../dist/out-tsc/libs/features/client/account-state/lib/tsconfig.lib.tsbuildinfo",
+    "outDir": "../../../dist/out-tsc/libs/features/session/lib",
+    "tsBuildInfoFile": "../../../dist/out-tsc/libs/features/session/lib/tsconfig.lib.tsbuildinfo",
     "declaration": true,
     "declarationMap": true,
     "inlineSources": true,
     "types": [],
     "composite": true,
-    "rootDir": "../../../..",
+    "rootDir": "../../..",
     "sourceMap": true
   },
   "include": ["src/**/*.ts"],
@@ -29,10 +29,10 @@
   ],
   "references": [
     {
-      "path": "../../../ecs-core/tsconfig.lib.json"
+      "path": "../../ecs-core/tsconfig.lib.json"
     },
     {
-      "path": "../../../infrastructure/port-tokens/tsconfig.lib.json"
+      "path": "../../infrastructure/port-tokens/tsconfig.lib.json"
     }
   ]
 }

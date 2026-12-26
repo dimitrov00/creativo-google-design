@@ -100,7 +100,7 @@ import {
   unwrapOk,
   utcMs,
 } from '@core/testing';
-import { AccountStateService } from '@creativo/features/client/account-state';
+import { AccountStateService } from '@creativo/features/session';
 import { visitSectionLabel } from '@creativo/features/shared/visits';
 import { ClientAppointments } from './client-appointments';
 

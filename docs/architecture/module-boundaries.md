@@ -232,7 +232,8 @@ verifier).
 | `admin-programs`       | `libs/features/admin/programs`       | `scope:app`, `type:feature`           |
 | `admin-team`           | `libs/features/admin/team`           | `scope:app`, `type:feature`           |
 | `client-account`       | `libs/features/client/account`       | `scope:app`, `type:feature`           |
-| `client-account-state` | `libs/features/client/account-state` | `scope:app`, `type:feature`           |
+| `session`              | `libs/features/session`              | `scope:app`, `type:feature`           |
+| `working-hours`        | `libs/features/working-hours`        | `scope:app`, `type:feature`           |
 | `client-appointments`  | `libs/features/client/appointments`  | `scope:app`, `type:feature`           |
 | `client-auth`          | `libs/features/client/auth`          | `scope:app`, `type:feature`           |
 | `client-booking`       | `libs/features/client/booking`       | `scope:app`, `type:feature`           |
@@ -314,7 +315,7 @@ lib it needs directly (`libs/infrastructure/firebase-app` and
 `libs/infrastructure/i18n` for its composition root, `@core/*` for the
 pipelines its providers bind) — all legal because `apps/web` is tagged
 `scope:web`. `libs/features/shared/shell` importing
-`libs/features/client/account-state` is likewise legal (`scope:app` →
+`libs/features/session` is likewise legal (`scope:app` →
 `scope:app`): the app-wide header and menu read the same session model the
 account screens do.
 

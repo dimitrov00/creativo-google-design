@@ -28,7 +28,7 @@ import {
 import {
   AccountStateService,
   LANDING_NAVIGATION,
-} from '@creativo/features/client/account-state';
+} from '@creativo/features/session';
 import {
   AUTH_SESSION_PORTS,
   FLAGS_PORTS,

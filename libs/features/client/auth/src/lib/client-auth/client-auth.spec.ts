@@ -25,7 +25,7 @@ import {
   memoryOtpChallengePorts,
   principalFixture,
 } from '@core/testing';
-import { HomeLandingService } from '@creativo/features/client/account-state';
+import { HomeLandingService } from '@creativo/features/session';
 import {
   AUTH_DEPLOYMENT_PORTS,
   AUTH_SESSION_PORTS,

@@ -6,7 +6,7 @@ import { principalFixture } from '@core/testing';
 import {
   AccountStateService,
   StaffAccessService,
-} from '@creativo/features/client/account-state';
+} from '@creativo/features/session';
 import { AppTab } from './app-tab';
 import { AppTabs } from './app-tabs.service';
 

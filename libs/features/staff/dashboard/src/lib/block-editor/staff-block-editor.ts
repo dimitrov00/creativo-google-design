@@ -90,8 +90,8 @@ import {
   RECURRENCE_END_WORD,
   RECURRENCE_FREQUENCY_WORD,
   REPEAT_PRESET_WORD,
-  WEEKDAY_WORD,
 } from './block-repeat';
+import { WEEKDAY_WORD } from '@creativo/features/working-hours/words';
 import {
   type GridColumn,
   type GridCommit,
@@ -365,9 +365,9 @@ function weekdayName(
   // minus its last (visit-only) sheet, in the same order: a prefix is what
   // keeps the shared sheets landing in one order whichever sheet opens first.
   styleUrls: [
-    '../visit-editor/staff-visit-editor.css',
-    '../visit-editor/staff-visit-editor.sections.css',
-    '../visit-editor/staff-visit-editor.rows.css',
+    '../../../../../working-hours/src/lib/editor-styles/staff-visit-editor.css',
+    '../../../../../working-hours/src/lib/editor-styles/staff-visit-editor.sections.css',
+    '../../../../../working-hours/src/lib/editor-styles/staff-visit-editor.rows.css',
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,

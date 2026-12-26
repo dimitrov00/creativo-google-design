@@ -19,7 +19,7 @@ import { StaffSetupSystem } from '@core/systems';
 import {
   AccountStateService,
   StaffAccessService,
-} from '@creativo/features/client/account-state';
+} from '@creativo/features/session';
 import { TeamCatalogService } from '@creativo/features/shared/catalog';
 import { CLOCK_PORTS } from '@creativo/infrastructure/port-tokens';
 import { UiButton } from '@creativo/ui/button';

@@ -18,7 +18,7 @@ import { RoleAssignmentSystem, TeamRosterSystem } from '@core/systems';
 import {
   AccountStateService,
   StaffAccessService,
-} from '@creativo/features/client/account-state';
+} from '@creativo/features/session';
 import { TeamRolesStore } from './team-roles.store';
 import { TeamStore } from './team.store';
 

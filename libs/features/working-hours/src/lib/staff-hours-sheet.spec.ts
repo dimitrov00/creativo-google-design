@@ -156,6 +156,31 @@ describe('StaffHoursSheet', () => {
     expect(fixture.componentInstance.open()).toBe(false);
   });
 
+  it('keeps the edited week open on refusal and cancels without another write', async () => {
+    await mount();
+    press('staff-hours-day-3');
+    press('staff-hours-breaks-0-remove');
+    press('staff-hours-done');
+    setRosterWeek.mockResolvedValueOnce(false);
+    press('staff-hours-save');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(setRosterWeek).toHaveBeenCalledTimes(1);
+    expect(fixture.componentInstance.open()).toBe(true);
+    expect(find('staff-hours-day-3')?.getAttribute('aria-label')).toBe(
+      'staff.hours.weekday.wednesday, 09:00–18:00',
+    );
+
+    const close = host().querySelector<HTMLButtonElement>(
+      'button[uiRole="close"]',
+    );
+    expect(close?.textContent).toContain('staff.day.cancelDismiss');
+    close?.click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.open()).toBe(false);
+    expect(setRosterWeek).toHaveBeenCalledTimes(1);
+  });
+
   it('turns a day off, and keeps a break inside the day', async () => {
     await mount();
     press('staff-hours-day-6');

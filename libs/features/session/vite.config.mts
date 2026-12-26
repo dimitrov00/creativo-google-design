@@ -7,14 +7,14 @@ export default defineConfig(() => ({
     tsconfigPaths: true,
   },
   root: import.meta.dirname,
-  cacheDir: '../../../../node_modules/.vite/libs/features/client/account-state',
+  cacheDir: '../../../node_modules/.vite/libs/features/session',
   plugins: [angular({ tsconfig: 'tsconfig.spec.json' })],
   // Uncomment this if you are using workers.
   // worker: {
   //  plugins: [],
   // },
   test: {
-    name: 'client-account-state',
+    name: 'session',
     watch: false,
     globals: true,
     environment: 'jsdom',
@@ -22,8 +22,7 @@ export default defineConfig(() => ({
     setupFiles: ['src/test-setup.ts'],
     reporters: ['default'],
     coverage: {
-      reportsDirectory:
-        '../../../../coverage/libs/features/client/account-state',
+      reportsDirectory: '../../../coverage/libs/features/session',
       provider: 'v8' as const,
     },
   },

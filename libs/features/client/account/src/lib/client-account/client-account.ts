@@ -56,7 +56,7 @@ import {
   LoadState,
   loadStateWords,
 } from '@creativo/shared/view-state';
-import { AccountStateService } from '@creativo/features/client/account-state';
+import { AccountStateService } from '@creativo/features/session';
 import {
   FinishProfileRow,
   LanguageService,

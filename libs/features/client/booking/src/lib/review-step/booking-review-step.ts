@@ -44,7 +44,7 @@ import {
 } from '@creativo/infrastructure/port-tokens';
 import { loadedLanguage } from '@creativo/infrastructure/i18n';
 import { formatMinute, formatWeekdayLabels } from '@creativo/ui/wall-clock';
-import { AccountStateService } from '@creativo/features/client/account-state';
+import { AccountStateService } from '@creativo/features/session';
 import {
   CatalogContentService,
   CatalogWording,

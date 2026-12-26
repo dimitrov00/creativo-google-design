@@ -25,7 +25,7 @@ import {
   GuestGuardSystem,
   OnboardingFlowSystem,
 } from '@core/systems';
-import { ageDayOf } from '@creativo/features/client/account-state';
+import { ageDayOf } from '@creativo/features/session';
 import { avatarUploadRefusal } from '@creativo/features/shared/shell';
 import {
   AUTH_DEPLOYMENT_PORTS,

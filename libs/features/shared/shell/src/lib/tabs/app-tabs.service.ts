@@ -3,7 +3,7 @@ import { Principal, RouteCapabilities, Roles } from '@core/components';
 import {
   AccountStateService,
   StaffAccessService,
-} from '@creativo/features/client/account-state';
+} from '@creativo/features/session';
 import { AppTab, tabsOf } from './app-tab';
 
 /**

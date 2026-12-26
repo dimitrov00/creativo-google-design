@@ -5,7 +5,7 @@ import {
   AccessVerdict,
   type Principal,
 } from '@core/components';
-import type { HomeLandingService } from '@creativo/features/client/account-state';
+import type { HomeLandingService } from '@creativo/features/session';
 
 /** Where each refused principal is sent — the one route per `AccessTarget`. */
 const TARGET_PATH = {

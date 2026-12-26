@@ -35,7 +35,7 @@ import {
   serviceFixture,
   servicePhotoFixture,
 } from '@core/testing';
-import { AccountStateService } from '@creativo/features/client/account-state';
+import { AccountStateService } from '@creativo/features/session';
 import {
   CATALOG_EDIT_PORTS,
   CATALOG_EDITOR_READ_PORTS,

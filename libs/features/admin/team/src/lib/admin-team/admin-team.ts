@@ -15,7 +15,7 @@ import {
   TeamRosterSystem,
   ZonedTimeSystem,
 } from '@core/systems';
-import { StaffAccessService } from '@creativo/features/client/account-state';
+import { StaffAccessService } from '@creativo/features/session';
 import { TeamCatalogService } from '@creativo/features/shared/catalog';
 import {
   CLOCK_PORTS,

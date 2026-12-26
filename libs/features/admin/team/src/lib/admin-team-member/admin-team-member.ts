@@ -15,16 +15,16 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { BarberLifecycle, RouteCapabilities } from '@core/components';
 import { BarberId, type LocationId } from '@core/primitives';
 import { EmploymentSystem, ZonedTimeSystem } from '@core/systems';
-import { StaffAccessService } from '@creativo/features/client/account-state';
+import { StaffAccessService } from '@creativo/features/session';
 import { TeamCatalogService } from '@creativo/features/shared/catalog';
 import {
   type HoursChair,
   StaffHoursSheet,
-} from '@creativo/features/staff/dashboard/hours';
+} from '@creativo/features/working-hours/sheet';
 import {
   HOURS_DESK,
   type HoursDesk,
-} from '@creativo/features/staff/dashboard/hours-desk';
+} from '@creativo/features/working-hours/desk';
 import {
   CLOCK_PORTS,
   ShopZoneService,

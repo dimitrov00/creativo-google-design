@@ -16,7 +16,7 @@ import { Observable, of } from 'rxjs';
 import {
   AccountStateService,
   StaffAccessService,
-} from '@creativo/features/client/account-state';
+} from '@creativo/features/session';
 import { InboxStore } from '@creativo/features/client/notifications/inbox';
 import {
   LocaleThemeToggleComponent,

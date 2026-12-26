@@ -55,7 +55,7 @@
       "path": "../../shared/catalog/tsconfig.lib.json"
     },
     {
-      "path": "../../client/account-state/tsconfig.lib.json"
+      "path": "../../session/tsconfig.lib.json"
     },
     {
       "path": "../../../ui/patterns/tsconfig.lib.json"
@@ -86,6 +86,9 @@
     },
     {
       "path": "../../../ui/environment/tsconfig.lib.json"
+    },
+    {
+      "path": "../../working-hours/tsconfig.lib.json"
     }
   ]
 }

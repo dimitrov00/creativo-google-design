@@ -2,7 +2,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { map, of, shareReplay, startWith, switchMap } from 'rxjs';
 import { CLOCK_PORTS, INBOX_PORTS } from '@creativo/infrastructure/port-tokens';
-import { AccountStateService } from '@creativo/features/client/account-state';
+import { AccountStateService } from '@creativo/features/session';
 import { Principal } from '@core/components';
 import type { InboxNotification } from '@core/entities';
 import type { NotificationId, Result, UserId } from '@core/primitives';

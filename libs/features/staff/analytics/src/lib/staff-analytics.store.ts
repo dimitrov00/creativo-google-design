@@ -49,7 +49,7 @@ import {
   CLOCK_PORTS,
   ShopZoneService,
 } from '@creativo/infrastructure/port-tokens';
-import { StaffAccessService } from '@creativo/features/client/account-state';
+import { StaffAccessService } from '@creativo/features/session';
 import {
   SessionIdentityService,
   injectPageQueryWrite,

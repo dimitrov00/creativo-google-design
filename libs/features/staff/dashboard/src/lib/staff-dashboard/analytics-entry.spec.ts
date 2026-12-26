@@ -8,7 +8,7 @@ import type { Barber } from '@core/entities';
 import {
   AccountStateService,
   StaffAccessService,
-} from '@creativo/features/client/account-state';
+} from '@creativo/features/session';
 import { TeamCatalogService } from '@creativo/features/shared/catalog';
 import { AppTabs } from '@creativo/features/shared/shell';
 import { StaffDayStore } from '../staff-day.store';

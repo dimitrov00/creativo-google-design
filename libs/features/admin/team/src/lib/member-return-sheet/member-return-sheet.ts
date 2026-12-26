@@ -18,7 +18,7 @@ import { RoleAssignmentSystem, TeamSystem } from '@core/systems';
 import {
   AccountStateService,
   StaffAccessService,
-} from '@creativo/features/client/account-state';
+} from '@creativo/features/session';
 import {
   CLOCK_PORTS,
   PROFILE_PORTS,

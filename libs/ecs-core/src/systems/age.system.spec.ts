@@ -529,7 +529,7 @@ describe('AgeSystem.birthdayMoment — which birthday the client card says (glan
 
 /*
  * The age day (pass C, C-32 / P-30) — ported from
- * `libs/features/client/account-state/src/lib/age-day.spec.ts` (the UTC civil
+ * `libs/features/session/src/lib/age-day.spec.ts` (the UTC civil
  * date of the one clock reading, F2-7) and the two server pipelines that
  * derived it on the UTC zone (`TimeZone.UTC`). Pinned instants only.
  */

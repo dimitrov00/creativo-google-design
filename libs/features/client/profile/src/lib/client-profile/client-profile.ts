@@ -13,7 +13,7 @@ import {
   AccountStateService,
   ageDayOf,
   nameRefusalsOf,
-} from '@creativo/features/client/account-state';
+} from '@creativo/features/session';
 import { BirthDate } from '@core/components';
 import { Profile, type User } from '@core/entities';
 import type {

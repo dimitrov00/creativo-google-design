@@ -86,7 +86,7 @@
       "path": "../../libs/features/admin/loyalty/tsconfig.lib.json"
     },
     {
-      "path": "../../libs/features/client/account-state/tsconfig.lib.json"
+      "path": "../../libs/features/session/tsconfig.lib.json"
     },
     {
       "path": "../../libs/infrastructure/clock/tsconfig.lib.json"

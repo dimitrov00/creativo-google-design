@@ -5194,7 +5194,10 @@ describe('StaffVisitEditor', () => {
         find(host, 'staff-visit-page')?.hasAttribute('data-title-in-bar'),
       ).toBe(true);
       const sheet = readFileSync(
-        resolve(__dirname, 'staff-visit-editor.css'),
+        resolve(
+          __dirname,
+          '../../../../../working-hours/src/lib/editor-styles/staff-visit-editor.css',
+        ),
         'utf8',
       );
       expect(sheet).toMatch(
@@ -9786,7 +9789,10 @@ describe('StaffVisitEditor — the client card (client.profile on)', () => {
     expect(done?.hasAttribute('data-icon-only')).toBe(true);
     expect(
       readFileSync(
-        resolve(__dirname, 'staff-visit-editor.sections.css'),
+        resolve(
+          __dirname,
+          '../../../../../working-hours/src/lib/editor-styles/staff-visit-editor.sections.css',
+        ),
         'utf8',
       ),
     ).not.toContain('page-done');

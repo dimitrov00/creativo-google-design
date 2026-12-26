@@ -17,7 +17,7 @@ import { StaffSetupSystem } from '@core/systems';
 import {
   AccountStateService,
   StaffAccessService,
-} from '@creativo/features/client/account-state';
+} from '@creativo/features/session';
 import {
   type BarberVm,
   TeamCatalogService,

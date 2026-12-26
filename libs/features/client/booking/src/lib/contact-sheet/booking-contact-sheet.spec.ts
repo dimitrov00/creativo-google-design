@@ -15,7 +15,7 @@ import {
 } from '@jsverse/transloco';
 import { Observable, of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
-import { AccountStateService } from '@creativo/features/client/account-state';
+import { AccountStateService } from '@creativo/features/session';
 import { GATEWAY_PORTS } from '@creativo/infrastructure/port-tokens';
 import {
   BirthDate,

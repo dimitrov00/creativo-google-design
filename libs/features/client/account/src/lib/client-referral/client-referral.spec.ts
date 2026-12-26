@@ -27,7 +27,7 @@ import {
   type GatewayScript,
   scriptedGatewayPorts,
 } from '@core/testing';
-import { AccountStateService } from '@creativo/features/client/account-state';
+import { AccountStateService } from '@creativo/features/session';
 import {
   GATEWAY_PORTS,
   INVITED_FRIENDS_PORTS,

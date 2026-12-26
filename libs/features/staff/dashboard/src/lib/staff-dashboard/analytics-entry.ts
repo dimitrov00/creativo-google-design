@@ -2,7 +2,7 @@ import { Injectable, computed, effect, inject } from '@angular/core';
 import { RouteCapabilities } from '@core/components';
 import { AccessScope, StaffCapability } from '@core/primitives';
 import { EmploymentReminderSystem } from '@core/systems';
-import { StaffAccessService } from '@creativo/features/client/account-state';
+import { StaffAccessService } from '@creativo/features/session';
 import { AppTabs } from '@creativo/features/shared/shell';
 import { TeamCatalogService } from '@creativo/features/shared/catalog';
 import { StaffDayStore } from '../staff-day.store';

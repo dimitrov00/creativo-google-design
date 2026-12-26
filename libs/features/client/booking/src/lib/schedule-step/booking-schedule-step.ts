@@ -49,7 +49,7 @@ import {
   WaitlistSystem,
   ZonedTimeSystem,
 } from '@core/systems';
-import { AccountStateService } from '@creativo/features/client/account-state';
+import { AccountStateService } from '@creativo/features/session';
 import { formatWeekdayLabels } from '@creativo/ui/wall-clock';
 import {
   CatalogContentService,

@@ -10,7 +10,7 @@ import { EngagementErrorCode } from '@core/errors';
 import { Callables } from '@core/ports';
 import { InvitationId, RedirectPath } from '@core/primitives';
 import { ReferralOfferSystem } from '@core/systems';
-import { HomeLandingService } from '@creativo/features/client/account-state';
+import { HomeLandingService } from '@creativo/features/session';
 import {
   AUTH_SESSION_PORTS,
   FLAGS_PORTS,

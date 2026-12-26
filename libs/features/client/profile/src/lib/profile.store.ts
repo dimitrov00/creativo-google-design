@@ -13,7 +13,7 @@ import {
   type OwnProfileWriteFailure,
 } from '@core/errors';
 import { AvatarSystem } from '@core/systems';
-import { AccountStateService } from '@creativo/features/client/account-state';
+import { AccountStateService } from '@creativo/features/session';
 import {
   SessionIdentityService,
   avatarUploadRefusal,

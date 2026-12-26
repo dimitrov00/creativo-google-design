@@ -15,7 +15,7 @@ import {
   memoryLoyaltyWorld,
   principalFixture,
 } from '@core/testing';
-import { AccountStateService } from '@creativo/features/client/account-state';
+import { AccountStateService } from '@creativo/features/session';
 import {
   CUSTOMER_PORTS,
   FLAGS_PORTS,

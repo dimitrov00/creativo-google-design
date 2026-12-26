@@ -22,7 +22,7 @@ import {
 import {
   AccountStateService,
   StaffAccessService,
-} from '@creativo/features/client/account-state';
+} from '@creativo/features/session';
 import { TeamCatalogService } from '@creativo/features/shared/catalog';
 import { AppTabs } from '@creativo/features/shared/shell';
 import { AnalyticsReminders } from './analytics-reminders';

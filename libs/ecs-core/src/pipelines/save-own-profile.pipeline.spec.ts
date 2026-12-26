@@ -13,7 +13,7 @@ import { saveOwnProfile } from './save-own-profile.pipeline';
 
 /*
  * MOVED with the use case (pass C, C-31) from
- * `libs/features/client/account-state/src/lib/own-profile.spec.ts`, cases
+ * `libs/features/session/src/lib/own-profile.spec.ts`, cases
  * byte-identical: the owner's profile write through `updateProfile`
  * (Phase 4a 4A-3 (2)): `Result.ok` on success; the edit's own refusals
  * worded by their codes; EVERY other failure today's one copy,

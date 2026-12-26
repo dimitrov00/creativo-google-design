@@ -77,7 +77,7 @@ import {
 } from '@creativo/features/shared/catalog';
 import { injectPageQueryWrite } from '@creativo/features/shared/shell';
 import { ScheduleStatusFilter } from './schedule-status-filter';
-import { HOURS_DESK } from './staff-hours-sheet/hours-desk';
+import { HOURS_DESK } from '@creativo/features/working-hours/desk';
 import {
   type BarberDayLane,
   DAY_SPAN,

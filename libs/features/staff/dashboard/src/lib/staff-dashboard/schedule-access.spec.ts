@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { AccessScope, BarberId, StaffCapability } from '@core/primitives';
 import type { RouteCapability } from '@core/components';
 import { type StaffAccess, StaffAccessSystem } from '@core/systems';
-import { StaffAccessService } from '@creativo/features/client/account-state';
+import { StaffAccessService } from '@creativo/features/session';
 import { ScheduleAccess } from './schedule-access';
 
 /*

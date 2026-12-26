@@ -19,7 +19,7 @@ import {
   Tag,
 } from '@core/primitives';
 import { EmploymentReminderSystem } from '@core/systems';
-import { StaffAccessService } from '@creativo/features/client/account-state';
+import { StaffAccessService } from '@creativo/features/session';
 import { TeamCatalogService } from '@creativo/features/shared/catalog';
 import { AppTabs } from '@creativo/features/shared/shell';
 import { UiButton } from '@creativo/ui/button';

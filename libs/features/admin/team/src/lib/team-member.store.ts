@@ -50,7 +50,7 @@ import {
 import {
   AccountStateService,
   StaffAccessService,
-} from '@creativo/features/client/account-state';
+} from '@creativo/features/session';
 import {
   CatalogContentService,
   TeamCatalogService,

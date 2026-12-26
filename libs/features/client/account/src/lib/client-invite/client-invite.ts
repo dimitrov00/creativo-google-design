@@ -12,7 +12,7 @@ import { RouterLink, type UrlTree } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
 import { Principal, ReferralStep } from '@core/components';
-import { HomeLandingService } from '@creativo/features/client/account-state';
+import { HomeLandingService } from '@creativo/features/session';
 import {
   SiteFooterComponent,
   SiteHeaderComponent,

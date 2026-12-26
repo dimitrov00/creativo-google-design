@@ -311,9 +311,9 @@ const TRACK_DAY_END: TrackMinute = TrackMinute.ofProven(DAY_MINUTES);
   providers: [ClientCardStore],
   templateUrl: './staff-visit-editor.html',
   styleUrls: [
-    './staff-visit-editor.css',
-    './staff-visit-editor.sections.css',
-    './staff-visit-editor.rows.css',
+    '../../../../../working-hours/src/lib/editor-styles/staff-visit-editor.css',
+    '../../../../../working-hours/src/lib/editor-styles/staff-visit-editor.sections.css',
+    '../../../../../working-hours/src/lib/editor-styles/staff-visit-editor.rows.css',
     './staff-visit-editor.visit.css',
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,

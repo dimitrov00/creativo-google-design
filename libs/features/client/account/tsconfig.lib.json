@@ -63,7 +63,7 @@
       "path": "../../shared/shell/tsconfig.lib.json"
     },
     {
-      "path": "../account-state/tsconfig.lib.json"
+      "path": "../../session/tsconfig.lib.json"
     },
     {
       "path": "../../../ecs-core/tsconfig.lib.json"

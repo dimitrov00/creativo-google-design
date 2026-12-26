@@ -6,7 +6,7 @@ The implementation follows architecture proposal v2. Each checkpoint records the
 | ----- | ------------------------------------------------------ | --------------------------------------------- |
 | P00   | Establish the baseline on current main                 | Recorded with 26 existing screenshot failures |
 | P01   | Define ownership rules and rehearse the import rewrite | Passed                                        |
-| P02   | Share session and working hours                        | Planned                                       |
+| P02   | Share session and working hours                        | Passed                                        |
 | P03   | Remove cross-domain coupling                           | Planned                                       |
 | P04   | Switch domain entries and their consumers              | Planned                                       |
 | P05   | Organize feature projects by user task                 | Planned                                       |
@@ -31,3 +31,11 @@ The implementation follows architecture proposal v2. Each checkpoint records the
 - Rehearsed the TypeScript rewrite against an isolated copy of `3591ae1e`. Of 3,443 source and support files scanned, 2,545 changed, zero on a second pass. No unresolved named imports or colliding destination files were reported. This covers the schedule step, both hours hosts, category sheet, UI elements, lazy routes and seed code. Keep the temporary transform and generated target map outside the live compiler configuration.
 - Review 38 strings separately. P04 owns the Functions mock, barrel smoke test, ESLint paths and seed alias loader. P07 owns UI context metadata and generated Showcase catalog entries. Each switch must cover Nx inputs, TypeScript outputs and references, CI, lint and runbook gates, generators and path-based tests.
 - Passed 565 verification tests including positive and negative domain fixtures, lint for verification tools, the existing layering check, lint-rule tests and harness checks. Runtime graph and name ownership checks remain active on the current tree. Wire them to the new entries with P04.
+
+## P02 · Session and the weekly editor
+
+- Moved the existing session listener and extracted `working-hours` with `desk`, `sheet` and `words` entry points. Both hosts keep their own roster access and save operation. Team has no dashboard import. The three shared editor styles live alongside the weekly editor. The generator preview included unrelated root edits and an empty component, so the new project follows the existing Angular feature configuration.
+- Verified token refresh, account change and sign-out listener behavior, permissions, both hosts, successful saves, rejection and cancellation through unit and integration specs. Added a shared editor test that asserts refusal keeps the changes and cancellation does not write again.
+- Passed Nx sync, layering, focused typechecks, tests and lint, both template checks, styles, harness checks, Firestore runbook, bundle guard and the full web end-to-end suite. An index-based verification test initially looked up a deleted path. Reran all 565 verification tests uncached with the moves staged and they passed.
+- The initial bundle changed from 729,960 to 729,796 bytes (−164). Build metadata confirms `working-hours/src/sheet.ts` has a separate lazy chunk.
+- The pilot required manual changes for CSS and test paths. The dry run handled the named TypeScript imports. Continue with the single domain switch after the helper changes. Recheck timing after the first complete domain build and coverage run.

@@ -20,7 +20,7 @@ import {
 } from '@core/components';
 import type { ShopLocation } from '@core/entities';
 import type { ProgramsPorts } from '@core/ports';
-import { AccountStateService } from '@creativo/features/client/account-state';
+import { AccountStateService } from '@creativo/features/session';
 import {
   CourseId,
   EventId,

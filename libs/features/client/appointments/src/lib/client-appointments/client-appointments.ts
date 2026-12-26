@@ -21,7 +21,7 @@ import {
   CLOCK_PORTS,
   SCHEDULING_READ_PORTS,
 } from '@creativo/infrastructure/port-tokens';
-import { AccountStateService } from '@creativo/features/client/account-state';
+import { AccountStateService } from '@creativo/features/session';
 import { AppTabs } from '@creativo/features/shared/shell';
 import { AppTab } from '@creativo/features/shared/shell/tabs';
 import {

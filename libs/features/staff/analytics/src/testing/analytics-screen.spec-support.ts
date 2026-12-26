@@ -49,7 +49,7 @@ import {
 import {
   AccountStateService,
   StaffAccessService,
-} from '@creativo/features/client/account-state';
+} from '@creativo/features/session';
 import { SessionIdentityService } from '@creativo/features/shared/shell';
 import {
   CatalogContentService,

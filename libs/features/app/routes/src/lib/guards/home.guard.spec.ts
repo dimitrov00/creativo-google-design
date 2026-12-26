@@ -4,7 +4,7 @@ import { BehaviorSubject } from 'rxjs';
 import { Role, type Principal } from '@core/components';
 import { BarberId, UserId } from '@core/primitives';
 import { memoryAuthSessionPorts, principalFixture } from '@core/testing';
-import { StaffAccessService } from '@creativo/features/client/account-state';
+import { StaffAccessService } from '@creativo/features/session';
 import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/port-tokens';
 import { homeGuard } from './home.guard';
 
