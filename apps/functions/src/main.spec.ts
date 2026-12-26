@@ -1993,7 +1993,7 @@ describe('main.ts — the composition root', () => {
     }
   });
 
-  it('exports exactly the 82 functions — the notices’ appointment trigger, reminder sweep and delivery, rich text’s picture upload, its three sweeps of a description’s folder and the nightly one of them all, today’s 30, Phase 4a’s three callables, pass F’s issue sink, WS-3’s thirteen governed-collection audit triggers, Phase 3’s client export and erasure pair, Phase 4’s roles change, the break pass’s two roster doors, staff analytics’ report, v2’s three day-writer triggers and its goal, team onboarding’s four barber-record callables, its offerings save, its day-exceptions save and the Team page’s read, staff permissions’ save, the barber’s photo, the daily close of ended working periods, and the daily fold of services’ scheduled changes', () => {
+  it('exports exactly the 83 functions including the waitlist expiry sweep', () => {
     expect([...exported.keys()].sort()).toEqual([...EXPORTS]);
   });
 
@@ -2039,7 +2039,7 @@ describe('main.ts — the composition root', () => {
 
   it('covers every export with a pipeline case — no export runs a Phase 3a handler', () => {
     expect(FLIPPED_EXPORTS).toEqual([...EXPORTS]);
-    expect(FLIPPED_EXPORTS).toHaveLength(82);
+    expect(FLIPPED_EXPORTS).toHaveLength(83);
   });
 
   describe('flips 1–3, Phase 4a and pass F — every export runs exactly its own pipeline', () => {

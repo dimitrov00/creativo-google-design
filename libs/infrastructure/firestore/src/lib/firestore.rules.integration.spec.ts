@@ -2258,6 +2258,10 @@ describe('firestore.rules', () => {
       const opened = utcMs('2026-08-31T21:10:00.000+03:00');
       await testEnv.withSecurityRulesDisabled(async (ctx) => {
         await setDoc(doc(ctx.firestore(), 'waitlistRequests', 'wl-1'), {
+          offerLocationId: null,
+          offerLocalDate: null,
+          offerExpiresAtUtcMs: null,
+          offerSeats: [],
           ownerUserId: UserId.of('user-1'),
           locationId: LocationId.of('loc-center'),
           localDates: [localDate('2026-09-01')],

@@ -90,6 +90,8 @@ const COLD: BookingCall = {
   attemptId: brand(ClientOperationId.parse('attempt-0123456789abcdef')),
   contact: null,
   bookedFromAppointmentId: null,
+  waitlistRequestId: null,
+  offerExpiresAtUtcMs: null,
   placement: Placement.Self,
   onBehalfOfUserId: null,
 };
