@@ -1,0 +1,43 @@
+import {
+  InjectionToken,
+  inject,
+  makeEnvironmentProviders,
+} from '@angular/core';
+import {
+  FirebaseStorage,
+  connectStorageEmulator,
+  getStorage,
+} from 'firebase/storage';
+import {
+  FIREBASE_APP,
+  FirebaseEmulatorConfig,
+} from '@creativo/infrastructure/firebase/app';
+
+/** The Storage SDK and its token are reached only through `loadStorageAdapters()`:
+ * the web app hands `provideFirebaseStorage()` to its lazy data scope, whose
+ * injector creates the instance once, on the first data-port call.
+ */
+export const FIREBASE_STORAGE = new InjectionToken<FirebaseStorage>(
+  'FIREBASE_STORAGE',
+);
+
+export function provideFirebaseStorage(
+  emulator: FirebaseEmulatorConfig | null,
+) {
+  return makeEnvironmentProviders([
+    {
+      provide: FIREBASE_STORAGE,
+      useFactory: () => {
+        const storage = getStorage(inject(FIREBASE_APP));
+        if (emulator !== null) {
+          connectStorageEmulator(
+            storage,
+            emulator.storageHost,
+            emulator.storagePort,
+          );
+        }
+        return storage;
+      },
+    },
+  ]);
+}

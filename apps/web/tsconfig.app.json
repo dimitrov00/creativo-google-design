@@ -95,28 +95,31 @@
       "path": "../../libs/infrastructure/browser/tsconfig.lib.json"
     },
     {
+      "path": "../../libs/infrastructure/callables/tsconfig.lib.json"
+    },
+    {
       "path": "../../libs/infrastructure/diagnostics/tsconfig.lib.json"
     },
     {
-      "path": "../../libs/infrastructure/firebase-app/tsconfig.lib.json"
+      "path": "../../libs/infrastructure/firebase/app/tsconfig.lib.json"
     },
     {
-      "path": "../../libs/infrastructure/firebase-auth/tsconfig.lib.json"
+      "path": "../../libs/infrastructure/firebase/auth/tsconfig.lib.json"
     },
     {
-      "path": "../../libs/infrastructure/firestore/tsconfig.lib.json"
+      "path": "../../libs/infrastructure/firebase/firestore/tsconfig.lib.json"
     },
     {
-      "path": "../../libs/infrastructure/functions-client/tsconfig.lib.json"
+      "path": "../../libs/infrastructure/firebase/functions/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/infrastructure/firebase/storage/tsconfig.lib.json"
     },
     {
       "path": "../../libs/infrastructure/i18n/tsconfig.lib.json"
     },
     {
       "path": "../../libs/infrastructure/ports/tsconfig.lib.json"
-    },
-    {
-      "path": "../../libs/infrastructure/storage/tsconfig.lib.json"
     }
   ]
 }

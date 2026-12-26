@@ -13,9 +13,11 @@ import { TranslocoService } from '@jsverse/transloco';
 import { filter, firstValueFrom, take } from 'rxjs';
 import {
   APPOINTMENT_READ_PORTS,
+  BOOKING_DRAFT_PORTS,
   WAITLIST_READ_PORTS,
   CLOCK_PORTS,
 } from '@creativo/infrastructure/ports';
+import { sessionStorageBookingDraftPorts } from '@creativo/infrastructure/browser';
 import {
   AppointmentId,
   LocalDate,
@@ -127,7 +129,16 @@ import { BookingStepLayout } from '../step-layout/booking-step-layout';
   ],
   templateUrl: './client-booking.html',
   styleUrl: './client-booking.css',
-  providers: [BookingFlowStore, BookingDayStore, BookingChromeService],
+  providers: [
+    // Only the booking wizard restores a draft. Load its decoder with this route.
+    {
+      provide: BOOKING_DRAFT_PORTS,
+      useFactory: sessionStorageBookingDraftPorts,
+    },
+    BookingFlowStore,
+    BookingDayStore,
+    BookingChromeService,
+  ],
   host: {
     // The v2 E2E selector contract, preserved verbatim (blueprint §5.3) —
     // this overrides the house `*-page` testid convention on purpose. The

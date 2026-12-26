@@ -1,4 +1,4 @@
-import type { FirebaseEmulatorConfig } from '@creativo/infrastructure/firebase-app';
+import type { FirebaseEmulatorConfig } from '@creativo/infrastructure/firebase/app';
 
 /**
  * The one shape of the web's three environment files — `environment.ts`

@@ -6,13 +6,13 @@ REVIEW=(libs/features apps/web/src/app)
 NOT_FS=(':(exclude)libs/infrastructure/browser/src/storage/**' ':(exclude)*.md')
 # The frozen publish wire (F3-3): it still spells the nested draft and today's words.
 WIRE3=(':(exclude)apps/functions/src/wire/loyalty.wire.ts' ':(exclude)apps/functions/src/wire/loyalty.wire.spec.ts'
-       ':(exclude)libs/infrastructure/firestore/src/lib/streak-publish-gateway.adapter.ts'
-       ':(exclude)libs/infrastructure/firestore/src/lib/streak-publish-gateway.adapter.spec.ts')
+       ':(exclude)libs/infrastructure/firebase/firestore/src/streak-publish-gateway.adapter.ts'
+       ':(exclude)libs/infrastructure/firebase/firestore/src/streak-publish-gateway.adapter.spec.ts')
 # The flip's directories: no legacy engagement import may survive (F3-14).
 FLIPPED=(apps/functions libs/features/customer-record libs/features/loyalty-management
          libs/features/visit-browser apps/web/e2e
-         ':(glob)libs/infrastructure/firestore/src/lib/*loyalty*'
-         ':(glob)libs/infrastructure/firestore/src/lib/*streak*'
+         ':(glob)libs/infrastructure/firebase/firestore/src/loyalty/*loyalty*'
+         ':(glob)libs/infrastructure/firebase/firestore/src/loyalty/*streak*'
          libs/features/staff-calendar/src/lib/visit-editor/staff-visit-editor.spec.ts)
 
 # Removed document fields (whole words; runbook W3).

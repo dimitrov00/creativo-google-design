@@ -34,7 +34,7 @@ import {
   provideLazyPort,
 } from '@creativo/infrastructure/ports/providers';
 import { errorHandlerLogPorts } from '@creativo/infrastructure/diagnostics';
-import { FIREBASE_FIRESTORE } from '@creativo/infrastructure/firebase-app';
+import { FIREBASE_FIRESTORE } from '@creativo/infrastructure/firebase/firestore';
 import type {
   AppointmentPhotoPorts,
   AppointmentPhotoRecordPorts,

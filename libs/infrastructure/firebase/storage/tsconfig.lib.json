@@ -1,0 +1,30 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "../../../../dist/out-tsc/libs/infrastructure/firebase/storage/lib",
+    "tsBuildInfoFile": "../../../../dist/out-tsc/libs/infrastructure/firebase/storage/lib/tsconfig.lib.tsbuildinfo",
+    "declaration": true,
+    "declarationMap": true,
+    "inlineSources": true,
+    "types": [],
+    "composite": true,
+    "rootDir": "../../../..",
+    "sourceMap": true
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": ["src/**/*.spec.ts", "src/**/*.test.ts", "src/testing/**"],
+  "references": [
+    {
+      "path": "../../../domains/tsconfig.lib.json"
+    },
+    {
+      "path": "../../browser/tsconfig.lib.json"
+    },
+    {
+      "path": "../app/tsconfig.lib.json"
+    },
+    {
+      "path": "../firestore/tsconfig.lib.json"
+    }
+  ]
+}

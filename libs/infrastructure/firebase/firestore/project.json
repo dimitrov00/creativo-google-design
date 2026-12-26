@@ -1,0 +1,24 @@
+{
+  "name": "firestore",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/infrastructure/firebase/firestore/src",
+  "prefix": "cr",
+  "projectType": "library",
+  "tags": ["scope:shared", "type:infrastructure"],
+  "targets": {
+    "test-integration": {
+      "executor": "nx:run-commands",
+      "inputs": ["default", "^default", "{workspaceRoot}/firestore.rules"],
+      "options": {
+        "command": "vitest run --root libs/infrastructure/firebase/firestore --config ./vitest.integration.config.mts",
+        "cwd": "."
+      }
+    },
+    "test": {
+      "inputs": ["...", "{workspaceRoot}/firestore.rules"]
+    },
+    "test-ci--src/testing/stamp-window.rules-text.spec.ts": {
+      "inputs": ["...", "{workspaceRoot}/firestore.rules"]
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "name": "storage",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/infrastructure/firebase/storage/src",
+  "prefix": "cr",
+  "projectType": "library",
+  "tags": ["scope:shared", "type:infrastructure"],
+  "targets": {
+    "test-integration": {
+      "executor": "nx:run-commands",
+      "inputs": [
+        "default",
+        "^default",
+        "{workspaceRoot}/firestore.rules",
+        "{workspaceRoot}/storage.rules"
+      ],
+      "options": {
+        "command": "vitest run --root libs/infrastructure/firebase/storage --config ./vitest.integration.config.mts",
+        "cwd": "."
+      }
+    },
+    "test": {
+      "inputs": [
+        "...",
+        "{workspaceRoot}/firestore.rules",
+        "{workspaceRoot}/storage.rules"
+      ]
+    }
+  }
+}

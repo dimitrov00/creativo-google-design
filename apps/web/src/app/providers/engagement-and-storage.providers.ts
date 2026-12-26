@@ -29,7 +29,7 @@ import {
   LazyMethod,
   provideLazyPort,
 } from '@creativo/infrastructure/ports/providers';
-import { FIREBASE_FIRESTORE } from '@creativo/infrastructure/firebase-app';
+import { FIREBASE_FIRESTORE } from '@creativo/infrastructure/firebase/firestore';
 import {
   avatarsUnavailable,
   dataUnavailable,
@@ -97,7 +97,7 @@ export function provideEngagementAndStoragePorts(): (
         return m.firestore.loyaltyCatalogReadPorts(
           db,
           inj.get(LOYALTY_CATALOG_MEMO),
-          m.firestore.shopToday({
+          m.loyalty.shopToday({
             ...inj.get(CLOCK_PORTS),
             ...m.firestore.locationLoadPorts(db),
             ...inj.get(DEFAULT_LOCATION_PORTS),
@@ -124,7 +124,7 @@ export function provideEngagementAndStoragePorts(): (
     }),
     provideLazyPort(STREAK_PUBLISH_PORTS, firebaseData, {
       factory: (m) => (inj) =>
-        m.firestore.streakPublishPorts(
+        m.loyalty.streakPublishPorts(
           inj.get(GATEWAY_PORTS),
           inj.get(LOYALTY_CATALOG_MEMO),
         ),

@@ -1,0 +1,8 @@
+{
+  "name": "firebase-functions",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/infrastructure/firebase/functions/src",
+  "prefix": "cr",
+  "projectType": "library",
+  "tags": ["scope:shared", "type:infrastructure"]
+}

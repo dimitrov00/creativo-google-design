@@ -329,23 +329,8 @@
       ],
       "@creativo/shared/axe-scan": ["./libs/shared/axe-scan/src/index.ts"],
       "@creativo/shared/view-state": ["./libs/shared/view-state/src/index.ts"],
-      "@creativo/infrastructure/firebase-app": [
-        "./libs/infrastructure/firebase-app/src/index.ts"
-      ],
-      "@creativo/infrastructure/functions-client": [
-        "./libs/infrastructure/functions-client/src/index.ts"
-      ],
       "@creativo/infrastructure/i18n": [
         "./libs/infrastructure/i18n/src/index.ts"
-      ],
-      "@creativo/infrastructure/firestore": [
-        "./libs/infrastructure/firestore/src/index.ts"
-      ],
-      "@creativo/infrastructure/firebase-auth": [
-        "./libs/infrastructure/firebase-auth/src/index.ts"
-      ],
-      "@creativo/infrastructure/storage": [
-        "./libs/infrastructure/storage/src/index.ts"
       ],
       "@creativo/config/feature-flags": ["./config/feature-flags.json"],
       "@creativo/features/careers": ["./libs/features/careers/src/index.ts"],
@@ -504,7 +489,33 @@
       "@creativo/infrastructure/data-access": [
         "./libs/infrastructure/data-access/src/index.ts"
       ],
-      "@creativo/features/shop-time": ["./libs/features/shop-time/src/index.ts"]
+      "@creativo/features/shop-time": [
+        "./libs/features/shop-time/src/index.ts"
+      ],
+      "@creativo/infrastructure/firebase/app": [
+        "./libs/infrastructure/firebase/app/src/index.ts"
+      ],
+      "@creativo/infrastructure/firebase/auth": [
+        "./libs/infrastructure/firebase/auth/src/index.ts"
+      ],
+      "@creativo/infrastructure/firebase/functions": [
+        "./libs/infrastructure/firebase/functions/src/index.ts"
+      ],
+      "@creativo/infrastructure/firebase/firestore": [
+        "./libs/infrastructure/firebase/firestore/src/index.ts"
+      ],
+      "@creativo/infrastructure/firebase/storage": [
+        "./libs/infrastructure/firebase/storage/src/index.ts"
+      ],
+      "@creativo/infrastructure/firebase/auth/emulator": [
+        "./libs/infrastructure/firebase/auth/src/emulator/index.ts"
+      ],
+      "@creativo/infrastructure/callables": [
+        "./libs/infrastructure/callables/src/index.ts"
+      ],
+      "@creativo/infrastructure/callables/loyalty": [
+        "./libs/infrastructure/callables/src/loyalty/index.ts"
+      ]
     }
   }
 }

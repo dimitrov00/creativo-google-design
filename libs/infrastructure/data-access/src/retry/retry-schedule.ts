@@ -1,7 +1,7 @@
 /**
  * The data layer's ONE reconnect schedule: how long to wait before trying
  * again to reach data that failed to arrive — a live query the SDK gave up
- * on (`subscribeWithRetry` in `@creativo/infrastructure/firestore`) or a lazy
+ * on (`subscribeWithRetry` in `@creativo/infrastructure/firebase/firestore`) or a lazy
  * data chunk that failed to load (`provideLazyPort` in the port providers).
  *
  * Bounded exponential backoff: the waits roughly double up to a 10 s

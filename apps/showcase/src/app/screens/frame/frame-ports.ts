@@ -196,7 +196,7 @@ import {
   rolesAdminPorts,
   serviceGalleryEditPorts,
   teamAdminPorts,
-} from '@creativo/infrastructure/functions-client';
+} from '@creativo/infrastructure/callables';
 import { DataState, type FrameSettings } from '../world/frame-settings';
 import { livedInvitedFriends } from '../world/invited-friends';
 import { PEOPLE, permissionsOf, storedUsers } from '../world/people';

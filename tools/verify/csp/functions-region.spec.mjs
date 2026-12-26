@@ -22,7 +22,7 @@ const read = (path) => readFileSync(join(ROOT, path), 'utf8');
 /** The TypeScript copies of the region, each `const FUNCTIONS_REGION = '…'`. */
 const COPIES = [
   'apps/functions/src/lib/region.ts',
-  'libs/infrastructure/firebase-app/src/lib/firebase-app.provider.ts',
+  'libs/infrastructure/firebase/functions/src/firebase-functions.provider.ts',
   'apps/web/e2e/support/warm-callables.ts',
 ];
 
@@ -97,7 +97,9 @@ describe('the functions’ region (ADR 2026-11-18, europe-west8)', () => {
 
   it('has the web dial it', () => {
     assert.match(
-      read('libs/infrastructure/firebase-app/src/lib/firebase-app.provider.ts'),
+      read(
+        'libs/infrastructure/firebase/functions/src/firebase-functions.provider.ts',
+      ),
       /getFunctions\(\s*inject\(FIREBASE_APP\),\s*FUNCTIONS_REGION,?\s*\)/,
     );
   });

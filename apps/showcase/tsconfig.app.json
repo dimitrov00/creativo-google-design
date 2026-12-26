@@ -62,10 +62,10 @@
       "path": "../../libs/infrastructure/browser/tsconfig.lib.json"
     },
     {
-      "path": "../../libs/infrastructure/diagnostics/tsconfig.lib.json"
+      "path": "../../libs/infrastructure/callables/tsconfig.lib.json"
     },
     {
-      "path": "../../libs/infrastructure/functions-client/tsconfig.lib.json"
+      "path": "../../libs/infrastructure/diagnostics/tsconfig.lib.json"
     },
     {
       "path": "../../libs/infrastructure/i18n/tsconfig.lib.json"

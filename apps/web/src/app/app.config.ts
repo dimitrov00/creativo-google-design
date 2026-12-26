@@ -25,7 +25,6 @@ import {
   ANALYTICS_CALL_PORTS,
   AUTH_DEPLOYMENT_PORTS,
   AUTH_SESSION_PORTS,
-  BOOKING_DRAFT_PORTS,
   CLIENT_PRIVACY_PORTS,
   CATALOG_EDIT_PORTS,
   CLOCK_PORTS,
@@ -50,17 +49,24 @@ import {
 import { provideFlags } from '@creativo/infrastructure/ports/providers';
 import {
   FIREBASE_APP_CHECK,
-  FIREBASE_AUTH,
-  FIREBASE_FUNCTIONS,
   appCheckConfigOf,
   provideFirebaseApp,
   provideFirebaseAppCheck,
+} from '@creativo/infrastructure/firebase/app';
+import {
+  FIREBASE_AUTH,
   provideFirebaseAuth,
+  authSessionPorts,
+  otpChallengePorts,
+  readAsSessionPorts,
+} from '@creativo/infrastructure/firebase/auth';
+import {
+  FIREBASE_FUNCTIONS,
   provideFirebaseFunctions,
-} from '@creativo/infrastructure/firebase-app';
+  callableClientPorts,
+} from '@creativo/infrastructure/firebase/functions';
 import {
   analyticsCallPorts,
-  callableClientPorts,
   catalogEditPorts,
   clientPrivacyPorts,
   photoConsentPorts,
@@ -69,7 +75,7 @@ import {
   rolesAdminPorts,
   serviceGalleryEditPorts,
   teamAdminPorts,
-} from '@creativo/infrastructure/functions-client';
+} from '@creativo/infrastructure/callables';
 import { provideI18n } from '@creativo/infrastructure/i18n';
 import { provideShellUiWords } from '@creativo/features/shell/ui-words';
 import { appRoutes } from '@creativo/features/routes';
@@ -77,14 +83,9 @@ import { AuthDeployment } from '@creativo/domains/identity/components';
 import { TenantConfig } from '@creativo/domains/contracts/components';
 import type { AuthDeploymentPorts } from '@creativo/domains/identity/ports';
 import type { DefaultLocationPorts } from '@creativo/domains/catalog/ports';
-import {
-  authSessionPorts,
-  otpChallengePorts,
-  readAsSessionPorts,
-} from '@creativo/infrastructure/firebase-auth';
+
 import {
   localStorageAnalyticsCachePorts,
-  sessionStorageBookingDraftPorts,
   browserClockPorts,
   browserIdPorts,
   browserPushPorts,
@@ -256,10 +257,6 @@ export const appConfig: ApplicationConfig = {
     {
       provide: ANALYTICS_CALL_PORTS,
       useFactory: () => analyticsCallPorts(inject(GATEWAY_PORTS)),
-    },
-    {
-      provide: BOOKING_DRAFT_PORTS,
-      useFactory: sessionStorageBookingDraftPorts,
     },
     {
       provide: ANALYTICS_CACHE_PORTS,

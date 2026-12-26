@@ -28,7 +28,7 @@ import {
   STAGED_UPLOAD_PORTS,
   TEAM_ADMIN_PORTS,
 } from '@creativo/infrastructure/ports';
-import { teamAdminPorts } from '@creativo/infrastructure/functions-client';
+import { teamAdminPorts } from '@creativo/infrastructure/callables';
 import { BirthDate, Email } from '@creativo/domains/foundation/components';
 import {
   CustomerPhotoConsent,

@@ -12,7 +12,7 @@
  *   base64url: the emulator reads it `VALID` (`app_id` = `sub`), the same
  *   shape the web's `CustomProvider` presents under the emulators
  *   (`emulatorAppCheckToken` of
- *   `libs/infrastructure/firebase-app/src/lib/app-check.provider.ts`).
+ *   `libs/infrastructure/firebase/app/src/app-check/app-check.provider.ts`).
  *   Every real verifier refuses it.
  * - {@link invalidAppCheckToken} — JWT-shaped, but its payload segment is
  *   base64url `null`: the decoder reads `.sub` of `null`, throws, and the

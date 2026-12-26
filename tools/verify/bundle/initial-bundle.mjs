@@ -34,14 +34,15 @@ export const FORBIDDEN_IN_INITIAL = [
   { label: 're2js (Firestore dependency)', pattern: /node_modules\/re2js\// },
   {
     label:
-      'Firestore adapters (libs/infrastructure/firestore/src/lib/firestore.adapters.ts)',
+      'Firestore adapters (libs/infrastructure/firebase/firestore/src/firestore.adapters.ts)',
     pattern:
-      /libs\/infrastructure\/firestore\/src\/lib\/firestore\.adapters\.ts$/,
+      /libs\/infrastructure\/firebase\/firestore\/src\/firestore\.adapters\.ts$/,
   },
   {
     label:
-      'Storage adapters (libs/infrastructure/storage/src/lib/storage.adapters.ts)',
-    pattern: /libs\/infrastructure\/storage\/src\/lib\/storage\.adapters\.ts$/,
+      'Storage adapters (libs/infrastructure/firebase/storage/src/storage.adapters.ts)',
+    pattern:
+      /libs\/infrastructure\/firebase\/storage\/src\/storage\.adapters\.ts$/,
   },
   {
     label: 'libphonenumber-js (phone metadata, lazy — F6)',
@@ -118,7 +119,7 @@ export function routesOverBudget(routes, budgets) {
 /**
  * The package or workspace project an input path belongs to:
  * `node_modules/.pnpm/x@1/node_modules/@scope/name/...` -> `@scope/name`,
- * `libs/infrastructure/firestore/src/...` -> `libs/infrastructure/firestore`.
+ * `libs/infrastructure/firebase/firestore/src/...` -> `libs/infrastructure/firebase/firestore`.
  */
 export function ownerOf(input) {
   const modules = input.lastIndexOf('node_modules/');

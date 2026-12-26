@@ -2,12 +2,12 @@ import { TestBed } from '@angular/core/testing';
 import {
   FIREBASE_APP,
   FIREBASE_APP_CHECK,
-  FIREBASE_AUTH,
-  FIREBASE_FIRESTORE,
-  FIREBASE_FUNCTIONS,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/firebase/app';
+import { FIREBASE_AUTH } from '@creativo/infrastructure/firebase/auth';
+import { FIREBASE_FIRESTORE } from '@creativo/infrastructure/firebase/firestore';
+import { FIREBASE_FUNCTIONS } from '@creativo/infrastructure/firebase/functions';
 import { isLazyPort } from '@creativo/infrastructure/ports/providers';
-import { loadStorageAdapters } from '@creativo/infrastructure/storage';
+import { loadStorageAdapters } from '@creativo/infrastructure/firebase/storage';
 import { appConfig, firebaseData } from './app.config';
 
 /**
