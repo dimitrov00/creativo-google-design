@@ -26,7 +26,6 @@ import {
   AUTH_DEPLOYMENT_PORTS,
   AUTH_SESSION_PORTS,
   BOOKING_DRAFT_PORTS,
-  CLIENT_ISSUE_REPORTER,
   CLIENT_PRIVACY_PORTS,
   CATALOG_EDIT_PORTS,
   CLOCK_PORTS,
@@ -40,12 +39,15 @@ import {
   READ_AS_CALL_PORTS,
   READ_AS_SESSION_PORTS,
   ROLES_ADMIN_PORTS,
-  ReportingErrorHandler,
   SERVICE_GALLERY_EDIT_PORTS,
   TEAM_ADMIN_PORTS,
   TIMER_PORTS,
-  provideFlags,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
+import {
+  CLIENT_ISSUE_REPORTER,
+  ReportingErrorHandler,
+} from '@creativo/infrastructure/diagnostics';
+import { provideFlags } from '@creativo/infrastructure/ports/providers';
 import {
   FIREBASE_APP_CHECK,
   FIREBASE_AUTH,

@@ -16,15 +16,17 @@ import {
   CATALOG_PORTS,
   CLOCK_PORTS,
   CUSTOMER_PORTS,
-  distinctLocationIds,
   FLAGS_PORTS,
   LOYALTY_ACCOUNT_READ_PORTS,
   MEDIA_RESOLVE_PORTS,
+  TEAM_BARBER_PORTS,
+} from '@creativo/infrastructure/ports';
+import {
+  distinctLocationIds,
   nowOfZones,
   sameLocationIds,
   ShopZoneService,
-  TEAM_BARBER_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/features/shop-time';
 import type { Appointment } from '@creativo/domains/booking/entities';
 import type { Barber } from '@creativo/domains/team/entities';
 import type { LoyaltyAccount } from '@creativo/domains/loyalty/entities';

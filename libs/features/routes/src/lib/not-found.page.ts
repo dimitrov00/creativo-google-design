@@ -10,7 +10,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
 import { Principal } from '@creativo/domains/identity/components';
 import { HomeLandingService } from '@creativo/features/session';
-import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/port-tokens';
+import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/ports';
 import { UiButton } from '@creativo/ui/menus-and-actions';
 import { UiSpacer, UiStack } from '@creativo/ui/layout-and-organization';
 import {

@@ -6,7 +6,7 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { TEAM_BARBER_PORTS } from '@creativo/infrastructure/port-tokens';
+import { TEAM_BARBER_PORTS } from '@creativo/infrastructure/ports';
 import {
   BarberLifecycle,
   BarberStatus,

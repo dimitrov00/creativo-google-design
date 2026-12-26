@@ -4,7 +4,7 @@ import { BehaviorSubject } from 'rxjs';
 import {
   CATALOG_PORTS,
   MEDIA_RESOLVE_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 import type { MediaRef } from '@creativo/domains/contracts/components';
 import type { CatalogReadPorts } from '@creativo/domains/catalog/ports';
 import type {

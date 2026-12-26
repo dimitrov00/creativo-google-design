@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import {
   CATALOG_PORTS,
   SCHEDULING_READ_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 import { Callables } from '@creativo/domains/contracts/ports';
 import type { CatalogReadPorts } from '@creativo/domains/catalog/ports';
 import type { GatewayPorts } from '@creativo/domains/scheduling/ports';

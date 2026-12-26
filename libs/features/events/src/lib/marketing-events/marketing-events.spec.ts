@@ -21,7 +21,7 @@ import {
   PROGRAM_IMAGE_RESOLVE_PORTS,
   SHOP_EVENT_BODY_READ_PORTS,
   SHOP_EVENT_READ_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 import type {
   ShopEvent,
   ShopEventBody,

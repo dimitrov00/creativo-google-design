@@ -4,7 +4,7 @@ import { ensureSessionReady as ensureSessionReadyPipeline } from '@creativo/doma
 import {
   AUTH_SESSION_PORTS,
   TIMER_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 
 /**
  * One `ensureSessionReady` run per guard invocation, wired to the same

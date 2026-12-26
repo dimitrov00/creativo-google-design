@@ -42,7 +42,7 @@ import {
   ProgramsSystem,
 } from '@creativo/domains/marketing/systems';
 import { shopNameOf } from '@creativo/features/catalog-browser';
-import { sameLocationIds } from '@creativo/infrastructure/port-tokens';
+import { sameLocationIds } from '@creativo/features/shop-time';
 import {
   DEFAULT_LOCALE,
   translateCodedError,

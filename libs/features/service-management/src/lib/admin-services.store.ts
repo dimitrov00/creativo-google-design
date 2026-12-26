@@ -56,8 +56,8 @@ import {
   SERVICE_GALLERY_EDIT_PORTS,
   SERVICE_GALLERY_STAFF_READ_PORTS,
   STAGED_UPLOAD_PORTS,
-  ShopZoneService,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
+import { ShopZoneService } from '@creativo/features/shop-time';
 import { downscaleImage } from '@creativo/infrastructure/browser';
 import { servicePhotoRefOf } from './service-gallery/service-photo-ref';
 

@@ -66,9 +66,9 @@ import {
   PROFILE_PORTS,
   READ_AS_SESSION_PORTS,
   ROLES_ADMIN_PORTS,
-  ShopZoneService,
   WAITLIST_READ_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
+import { ShopZoneService } from '@creativo/features/shop-time';
 import type { AchievementsContext } from './achievements.presenter';
 import { barTitleOf } from './bar-title.presenter';
 import {

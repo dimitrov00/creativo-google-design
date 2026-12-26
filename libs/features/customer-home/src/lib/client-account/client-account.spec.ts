@@ -24,9 +24,9 @@ import {
   LOCATION_LOAD_PORTS,
   LOYALTY_ACCOUNT_READ_PORTS,
   MEDIA_RESOLVE_PORTS,
-  ShopZoneService,
   TEAM_BARBER_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
+import { ShopZoneService } from '@creativo/features/shop-time';
 import type { AppointmentReadPorts } from '@creativo/domains/scheduling/ports';
 import type { FindAvatar } from '@creativo/domains/contracts/ports';
 import type { LoadLocation } from '@creativo/domains/catalog/ports';

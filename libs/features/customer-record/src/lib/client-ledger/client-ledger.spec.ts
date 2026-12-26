@@ -17,8 +17,8 @@ import {
   LOYALTY_ACCOUNT_READ_PORTS,
   LOYALTY_CATALOG_READ_PORTS,
   PROFILE_PORTS,
-  provideFlags,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
+import { provideFlags } from '@creativo/infrastructure/ports/providers';
 import {
   GEORGI,
   MARTIN,

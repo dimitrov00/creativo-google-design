@@ -22,10 +22,8 @@ import {
 import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import { StaffAccessService } from '@creativo/features/session';
 import { TeamCatalogService } from '@creativo/features/catalog-browser';
-import {
-  CLOCK_PORTS,
-  ShopZoneService,
-} from '@creativo/infrastructure/port-tokens';
+import { CLOCK_PORTS } from '@creativo/infrastructure/ports';
+import { ShopZoneService } from '@creativo/features/shop-time';
 import { LoadState } from '@creativo/shared/view-state';
 import {
   UiButton,

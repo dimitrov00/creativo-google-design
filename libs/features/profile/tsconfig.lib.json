@@ -77,7 +77,7 @@
       "path": "../../infrastructure/i18n/tsconfig.lib.json"
     },
     {
-      "path": "../../infrastructure/port-tokens/tsconfig.lib.json"
+      "path": "../../infrastructure/ports/tsconfig.lib.json"
     }
   ]
 }

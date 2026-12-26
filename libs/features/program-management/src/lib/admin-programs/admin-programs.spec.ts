@@ -69,7 +69,7 @@ import {
   PROGRAM_IMAGE_RESOLVE_PORTS,
   PROGRAMS_PORTS,
   STAGED_UPLOAD_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 import { By } from '@angular/platform-browser';
 import { UiModalSheet } from '@creativo/ui/presentation';
 import { AdminPrograms } from './admin-programs';

@@ -8,7 +8,7 @@ import {
   PUSH_BROWSER_PORTS,
   PUSH_DEVICE_PORTS,
   READ_AS_SESSION_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 
 /**
  * Forgets THIS device's push for the account signing out: its record and

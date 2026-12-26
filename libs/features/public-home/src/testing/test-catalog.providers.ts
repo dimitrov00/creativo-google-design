@@ -3,7 +3,7 @@ import { of } from 'rxjs';
 import {
   CATALOG_PORTS,
   MEDIA_RESOLVE_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 import type { CatalogReadPorts } from '@creativo/domains/catalog/ports';
 import type { MediaResolvePorts } from '@creativo/domains/contracts/ports';
 import type { Barber } from '@creativo/domains/team/entities';

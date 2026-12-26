@@ -5,7 +5,7 @@ import type {
   BarberId,
   LocalDate,
 } from '@creativo/domains/foundation/primitives';
-import { BARBER_AHEAD_PORTS } from '@creativo/infrastructure/port-tokens';
+import { BARBER_AHEAD_PORTS } from '@creativo/infrastructure/ports';
 
 /**
  * THE VISITS A BARBER HAS AHEAD (team onboarding D10): read once through

@@ -6,7 +6,7 @@ import {
   UiMap,
   type MapLibreSources,
 } from '@creativo/ui/content';
-import { CLOCK_PORTS } from '@creativo/infrastructure/port-tokens';
+import { CLOCK_PORTS } from '@creativo/infrastructure/ports';
 import type { ShopLocation } from '@creativo/domains/scheduling/entities';
 import type { UtcEpochMs } from '@creativo/domains/foundation/primitives';
 import { memoryClockPorts, utcMs } from '@creativo/domains/contracts/testing';

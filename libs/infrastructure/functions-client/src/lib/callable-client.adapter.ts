@@ -27,7 +27,7 @@ import {
 } from '@creativo/domains/contracts/ports';
 import type { GatewayPorts } from '@creativo/domains/scheduling/ports';
 import { ClientIssueSystem } from '@creativo/domains/customers/systems';
-import { WEB_RELEASE } from '@creativo/infrastructure/port-tokens';
+import { WEB_RELEASE } from '@creativo/infrastructure/diagnostics';
 
 /**
  * THE WEB'S ONE CALLABLE CLIENT (Phase 4a 4A-4, 4A-5; blueprint §4.2) — the

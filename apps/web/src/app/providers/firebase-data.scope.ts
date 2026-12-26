@@ -2,7 +2,7 @@ import { FIREBASE_FIRESTORE } from '@creativo/infrastructure/firebase-app';
 import {
   type LazyAdapterScope,
   lazyAdapterScope,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports/providers';
 import { Result } from '@creativo/domains/foundation/primitives';
 import {
   MediaError,

@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { AccountStateService } from '@creativo/features/session';
-import { GATEWAY_PORTS } from '@creativo/infrastructure/port-tokens';
+import { GATEWAY_PORTS } from '@creativo/infrastructure/ports';
 import type { BookingContact } from '@creativo/domains/booking/components';
 import { saveOwnProfile } from '@creativo/domains/identity/pipelines';
 import { Result } from '@creativo/domains/foundation/primitives';

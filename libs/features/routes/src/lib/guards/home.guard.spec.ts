@@ -8,7 +8,7 @@ import {
   principalFixture,
 } from '@creativo/domains/identity/testing';
 import { StaffAccessService } from '@creativo/features/session';
-import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/port-tokens';
+import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/ports';
 import { homeGuard } from './home.guard';
 
 const ACTIVE_PRINCIPAL: Principal = principalFixture.client();

@@ -23,7 +23,7 @@ import {
   OnboardingStepHint,
   SessionIdentityService,
 } from '@creativo/features/shell';
-import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/port-tokens';
+import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/ports';
 import { Role } from '@creativo/domains/identity/components';
 import { Result, UserId } from '@creativo/domains/foundation/primitives';
 import {

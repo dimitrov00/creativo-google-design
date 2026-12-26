@@ -21,7 +21,7 @@ import {
   AUTH_SESSION_PORTS,
   CATALOG_PORTS,
   MEDIA_RESOLVE_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 import { MediaRef } from '@creativo/domains/contracts/components';
 import {
   Principal,

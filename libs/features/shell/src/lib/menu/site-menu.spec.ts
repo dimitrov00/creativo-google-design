@@ -7,7 +7,7 @@ import {
   provideTransloco,
 } from '@jsverse/transloco';
 import { Observable, of } from 'rxjs';
-import { CATALOG_PORTS } from '@creativo/infrastructure/port-tokens';
+import { CATALOG_PORTS } from '@creativo/infrastructure/ports';
 import type { CatalogReadPorts } from '@creativo/domains/catalog/ports';
 import {
   barberFixture,

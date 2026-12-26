@@ -13,7 +13,7 @@ import {
   FLAGS_PORTS,
   LOYALTY_ACCOUNT_READ_PORTS,
   LOYALTY_CATALOG_READ_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 import { FlagName } from '@creativo/domains/contracts/components';
 import { Principal } from '@creativo/domains/identity/components';
 import type {

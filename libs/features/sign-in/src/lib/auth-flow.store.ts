@@ -24,7 +24,7 @@ import {
   OtpLimits,
   OtpSystem,
 } from '@creativo/domains/identity/systems';
-import { OTP_CHALLENGE_PORTS } from '@creativo/infrastructure/port-tokens';
+import { OTP_CHALLENGE_PORTS } from '@creativo/infrastructure/ports';
 
 /**
  * The seconds a throttled send says are left on the destination's resend

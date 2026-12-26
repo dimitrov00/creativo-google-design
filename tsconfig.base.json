@@ -332,15 +332,6 @@
       "@creativo/infrastructure/firebase-app": [
         "./libs/infrastructure/firebase-app/src/index.ts"
       ],
-      "@creativo/infrastructure/firebase-app/csp-baseline": [
-        "./libs/infrastructure/firebase-app/src/csp-baseline.ts"
-      ],
-      "@creativo/infrastructure/port-tokens": [
-        "./libs/infrastructure/port-tokens/src/index.ts"
-      ],
-      "@creativo/infrastructure/port-tokens/csp-baseline": [
-        "./libs/infrastructure/port-tokens/src/csp-baseline.ts"
-      ],
       "@creativo/infrastructure/functions-client": [
         "./libs/infrastructure/functions-client/src/index.ts"
       ],
@@ -497,7 +488,23 @@
       "@creativo/showcase/shared/*": ["./apps/showcase/src/app/shared/*"],
       "@creativo/infrastructure/browser": [
         "./libs/infrastructure/browser/src/index.ts"
-      ]
+      ],
+      "@creativo/infrastructure/ports": [
+        "./libs/infrastructure/ports/src/index.ts"
+      ],
+      "@creativo/infrastructure/ports/providers": [
+        "./libs/infrastructure/ports/src/providers/index.ts"
+      ],
+      "@creativo/infrastructure/diagnostics": [
+        "./libs/infrastructure/diagnostics/src/index.ts"
+      ],
+      "@creativo/infrastructure/diagnostics/csp-baseline": [
+        "./libs/infrastructure/diagnostics/src/csp-baseline.ts"
+      ],
+      "@creativo/infrastructure/data-access": [
+        "./libs/infrastructure/data-access/src/index.ts"
+      ],
+      "@creativo/features/shop-time": ["./libs/features/shop-time/src/index.ts"]
     }
   }
 }

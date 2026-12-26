@@ -78,7 +78,7 @@ import {
   PROFILE_PORTS,
   SERVICE_GALLERY_EDIT_PORTS,
   USER_SEARCH_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 import { AccountStateService } from '@creativo/features/session';
 import { AGENDA_FIELDS, AgendaField, AgendaFields } from '../agenda-fields';
 import {

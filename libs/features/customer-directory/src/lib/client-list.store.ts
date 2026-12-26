@@ -31,8 +31,8 @@ import {
   CUSTOMER_LIST_PORTS,
   CUSTOMER_PORTS,
   CUSTOMER_SEARCH_PORTS,
-  ShopZoneService,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
+import { ShopZoneService } from '@creativo/features/shop-time';
 import { LoadSlice, LoadState, PagingState } from '@creativo/shared/view-state';
 
 /** One screenful and the next one's first rows. */

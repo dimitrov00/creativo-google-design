@@ -13,7 +13,7 @@ import { AccountStateService } from '@creativo/features/session';
 import {
   GATEWAY_PORTS,
   INVITED_FRIENDS_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 import {
   LinkHandoff,
   type SharedLink,

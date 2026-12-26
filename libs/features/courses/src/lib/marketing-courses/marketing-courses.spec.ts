@@ -23,7 +23,7 @@ import {
   LOCATION_LOAD_PORTS,
   PROFILE_PORTS,
   PROGRAM_IMAGE_RESOLVE_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 import { EnrollmentStatus } from '@creativo/domains/marketing/components';
 import type { Course, CourseBody } from '@creativo/domains/marketing/entities';
 import { Result } from '@creativo/domains/foundation/primitives';

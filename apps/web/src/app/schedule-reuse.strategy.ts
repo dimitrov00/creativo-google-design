@@ -13,7 +13,7 @@ import {
 import { distinctUntilChanged, map, skip } from 'rxjs';
 import type { Principal } from '@creativo/domains/identity/components';
 import type { UserId } from '@creativo/domains/foundation/primitives';
-import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/port-tokens';
+import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/ports';
 
 /**
  * The one route the strategy keeps: the schedule's (`app.routes.ts`), by its

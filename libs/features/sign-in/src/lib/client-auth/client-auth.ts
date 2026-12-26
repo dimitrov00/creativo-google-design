@@ -67,7 +67,7 @@ import { UiLinkDirective } from '@creativo/ui/inputs';
 import {
   AUTH_DEPLOYMENT_PORTS,
   AUTH_SESSION_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 import {
   loadedLanguage,
   translateCodedError,

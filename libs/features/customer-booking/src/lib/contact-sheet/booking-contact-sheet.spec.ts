@@ -16,7 +16,7 @@ import {
 import { Observable, of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { AccountStateService } from '@creativo/features/session';
-import { GATEWAY_PORTS } from '@creativo/infrastructure/port-tokens';
+import { GATEWAY_PORTS } from '@creativo/infrastructure/ports';
 import {
   BirthDate,
   E164,

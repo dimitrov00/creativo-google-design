@@ -17,7 +17,7 @@ import {
   CatalogListingSystem,
   CatalogSystem,
 } from '@creativo/domains/catalog/systems';
-import { CATALOG_PORTS } from '@creativo/infrastructure/port-tokens';
+import { CATALOG_PORTS } from '@creativo/infrastructure/ports';
 
 /**
  * Which of the landing's stored sections are drawn — the in-page anchors

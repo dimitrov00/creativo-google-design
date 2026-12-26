@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { retryDelayMs } from '@creativo/infrastructure/port-tokens';
+import { retryDelayMs } from '@creativo/infrastructure/data-access';
 import type { Result } from '@creativo/domains/foundation/primitives';
 import { RepositoryError } from '@creativo/domains/contracts/errors';
 import { subscribeWithRetry } from './subscribe-with-retry';

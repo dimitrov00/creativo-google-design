@@ -8,7 +8,7 @@ import {
 import { BusyKey } from '@creativo/domains/scheduling/primitives';
 import { appointmentFixture } from '@creativo/domains/booking/testing';
 import { localDate } from '@creativo/domains/contracts/testing';
-import { BARBER_AHEAD_PORTS } from '@creativo/infrastructure/port-tokens';
+import { BARBER_AHEAD_PORTS } from '@creativo/infrastructure/ports';
 import { BookingsAheadStore } from './bookings-ahead.store';
 import { teamBed } from './team-bed.spec-support';
 

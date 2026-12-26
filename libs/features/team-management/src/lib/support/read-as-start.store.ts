@@ -11,7 +11,7 @@ import {
   CLOCK_PORTS,
   READ_AS_CALL_PORTS,
   READ_AS_SESSION_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 
 /**
  * The window asked for: a minute under the server's cap, so a device clock

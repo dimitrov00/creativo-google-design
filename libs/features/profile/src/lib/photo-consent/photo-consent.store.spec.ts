@@ -36,7 +36,7 @@ import {
   ID_PORTS,
   PHOTO_CONSENT_PORTS,
   PROFILE_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 import { LoadState } from '@creativo/shared/view-state';
 import { PhotoConsentStore } from './photo-consent.store';
 

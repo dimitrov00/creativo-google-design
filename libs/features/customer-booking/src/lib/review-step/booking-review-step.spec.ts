@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   APPOINTMENT_READ_PORTS,
   CATALOG_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 import type { AppointmentReadPorts } from '@creativo/domains/scheduling/ports';
 import { Callables } from '@creativo/domains/contracts/ports';
 import type { Appointment } from '@creativo/domains/booking/entities';

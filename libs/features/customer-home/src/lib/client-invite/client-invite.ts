@@ -22,7 +22,7 @@ import {
   loadedLanguage,
   translateCodedError,
 } from '@creativo/infrastructure/i18n';
-import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/port-tokens';
+import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/ports';
 import { UiButton } from '@creativo/ui/menus-and-actions';
 import { UiAvatar } from '@creativo/ui/content';
 import { UiProgressRing } from '@creativo/ui/status';

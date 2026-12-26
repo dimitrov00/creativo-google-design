@@ -65,8 +65,8 @@ import {
   LOYALTY_CATALOG_READ_PORTS,
   PROFILE_PORTS,
   WAITLIST_READ_PORTS,
-  provideFlags,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
+import { provideFlags } from '@creativo/infrastructure/ports/providers';
 import {
   UiHeaderProminenceDirective,
   type UiHeaderProminence,

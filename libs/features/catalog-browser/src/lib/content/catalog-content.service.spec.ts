@@ -4,7 +4,7 @@ import {
   AUTH_SESSION_PORTS,
   CATALOG_PORTS,
   MEDIA_RESOLVE_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 import { MediaRef } from '@creativo/domains/contracts/components';
 import { type Principal, Role } from '@creativo/domains/identity/components';
 import type { CatalogReadPorts } from '@creativo/domains/catalog/ports';

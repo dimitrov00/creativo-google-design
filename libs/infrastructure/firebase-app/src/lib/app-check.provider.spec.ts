@@ -6,7 +6,7 @@ import { ClientIssueKind } from '@creativo/domains/customers/components';
 import { ClientIssueSystem } from '@creativo/domains/customers/systems';
 import { recordingClientIssuePorts } from '@creativo/domains/contracts/testing';
 import { FIREBASE_APP } from './firebase-app.provider';
-import { CLIENT_ISSUE_REPORTER } from '@creativo/infrastructure/port-tokens';
+import { CLIENT_ISSUE_REPORTER } from '@creativo/infrastructure/diagnostics';
 
 const { initializeAppCheckMock, APP_CHECK } = vi.hoisted(() => {
   const instance = { app: 'app-check-instance' };

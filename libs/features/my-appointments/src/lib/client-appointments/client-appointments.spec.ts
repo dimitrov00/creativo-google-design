@@ -22,7 +22,7 @@ import {
   MEDIA_RESOLVE_PORTS,
   SCHEDULING_READ_PORTS,
   WAITLIST_READ_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 import type {
   AppointmentReadPorts,
   WaitlistReadPorts,

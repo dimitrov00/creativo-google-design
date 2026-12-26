@@ -20,7 +20,7 @@ import {
   CATALOG_PORTS,
   MEDIA_RESOLVE_PORTS,
   SERVICE_GALLERY_READ_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 import { ServiceDetailSheetComponent } from './service-detail-sheet';
 import {
   CompositionKind,

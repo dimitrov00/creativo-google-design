@@ -7,7 +7,7 @@ import { userFixture } from '@creativo/domains/identity/testing';
 import {
   AUTH_DEPLOYMENT_PORTS,
   USER_SEARCH_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 import { AccountLookupStore } from './account-lookup.store';
 
 /*

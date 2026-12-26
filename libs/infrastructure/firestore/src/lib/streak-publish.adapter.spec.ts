@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { type Functions, FunctionsError } from 'firebase/functions';
 import { callableClientPorts } from '@creativo/infrastructure/functions-client';
-import { loyaltyCatalogMemo } from '@creativo/infrastructure/port-tokens';
+import { loyaltyCatalogMemo } from '@creativo/infrastructure/data-access';
 import {
   StreakPublishCall,
   StreakPublishOutcome,

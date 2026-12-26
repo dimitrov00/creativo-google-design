@@ -9,10 +9,7 @@ import {
   ClientOperationId,
 } from '@creativo/domains/foundation/primitives';
 import { TeamRosterSystem } from '@creativo/domains/team/systems';
-import {
-  ID_PORTS,
-  TEAM_ADMIN_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+import { ID_PORTS, TEAM_ADMIN_PORTS } from '@creativo/infrastructure/ports';
 import { LoadState } from '@creativo/shared/view-state';
 
 /**

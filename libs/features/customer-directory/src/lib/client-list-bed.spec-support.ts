@@ -47,8 +47,8 @@ import {
   CUSTOMER_SEARCH_PORTS,
   DEFAULT_LOCATION_PORTS,
   LOCATION_LOAD_PORTS,
-  provideFlags,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
+import { provideFlags } from '@creativo/infrastructure/ports/providers';
 import { catalogueOf } from './catalogue.spec-support';
 
 /*

@@ -16,9 +16,7 @@ import {
   CUSTOMER_PORTS,
   CUSTOMER_LIST_PORTS,
   CUSTOMER_SEARCH_PORTS,
-  type FactoryPicker,
   LOCATION_LOAD_PORTS,
-  LazyMethod,
   PROFILE_PORTS,
   SCHEDULING_READ_PORTS,
   STAFF_PERMISSIONS_PORTS,
@@ -29,9 +27,13 @@ import {
   USER_SEARCH_PORTS,
   WAITLIST_READ_PORTS,
   SCHEDULE_WAITLIST_PORTS,
-  errorHandlerLogPorts,
+} from '@creativo/infrastructure/ports';
+import {
+  type FactoryPicker,
+  LazyMethod,
   provideLazyPort,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports/providers';
+import { errorHandlerLogPorts } from '@creativo/infrastructure/diagnostics';
 import { FIREBASE_FIRESTORE } from '@creativo/infrastructure/firebase-app';
 import type {
   AppointmentPhotoPorts,

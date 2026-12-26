@@ -20,7 +20,7 @@ import { map, startWith, takeWhile, timer, of, switchMap } from 'rxjs';
 import {
   CLOCK_PORTS,
   SCHEDULING_READ_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 import { AccountStateService } from '@creativo/features/session';
 import { AppTabs } from '@creativo/features/shell';
 import { AppTab } from '@creativo/features/shell/tabs';

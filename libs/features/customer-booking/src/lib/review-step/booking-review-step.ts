@@ -44,8 +44,8 @@ import { Profile } from '@creativo/domains/identity/entities';
 import {
   AUTH_DEPLOYMENT_PORTS,
   CLOCK_PORTS,
-  ShopZoneService,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
+import { ShopZoneService } from '@creativo/features/shop-time';
 import { loadedLanguage } from '@creativo/infrastructure/i18n';
 import {
   formatMinute,

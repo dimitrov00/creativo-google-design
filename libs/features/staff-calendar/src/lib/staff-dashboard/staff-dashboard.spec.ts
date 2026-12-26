@@ -53,7 +53,7 @@ import {
   STAFF_PERMISSIONS_PORTS,
   USER_SEARCH_PORTS,
   CUSTOMER_SEARCH_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 import {
   AppliedOperation,
   BookingCall,

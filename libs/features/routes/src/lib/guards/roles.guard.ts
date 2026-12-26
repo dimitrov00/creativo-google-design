@@ -3,7 +3,7 @@ import { CanActivateFn, Router } from '@angular/router';
 import { type Role, RouteGate } from '@creativo/domains/identity/components';
 import { SessionAccessSystem } from '@creativo/domains/identity/systems';
 import { HomeLandingService } from '@creativo/features/session';
-import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/port-tokens';
+import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/ports';
 import { firstValueFrom } from 'rxjs';
 import { gateAnswer } from './access';
 

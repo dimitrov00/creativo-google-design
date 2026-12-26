@@ -5,7 +5,7 @@ import {
   clientIssueReporter,
   cspViolationIssue,
   routePatternOf,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/diagnostics';
 import { appConfig } from './app/app.config';
 import { App } from './app/app';
 

@@ -17,7 +17,7 @@ import {
 } from '@creativo/domains/contracts/errors';
 import { OtpLimits } from '@creativo/domains/identity/systems';
 import { memoryOtpChallengePorts } from '@creativo/domains/identity/testing';
-import { OTP_CHALLENGE_PORTS } from '@creativo/infrastructure/port-tokens';
+import { OTP_CHALLENGE_PORTS } from '@creativo/infrastructure/ports';
 import { AuthFlowStore } from './auth-flow.store';
 
 /** The server's resend window, the ONE source the countdown reads (OR-9). */

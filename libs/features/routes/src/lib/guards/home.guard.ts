@@ -2,7 +2,7 @@ import { inject } from '@angular/core';
 import { CanActivateFn } from '@angular/router';
 import { SessionAccessSystem } from '@creativo/domains/identity/systems';
 import { HomeLandingService } from '@creativo/features/session';
-import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/port-tokens';
+import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/ports';
 import { firstValueFrom } from 'rxjs';
 import { isStandalone } from './is-standalone';
 

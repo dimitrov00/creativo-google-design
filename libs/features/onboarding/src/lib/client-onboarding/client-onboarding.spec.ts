@@ -82,7 +82,7 @@ import {
   OTP_CHALLENGE_PORTS,
   PROFILE_PORTS,
   TIMER_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 import { SessionIdentityService } from '@creativo/features/shell';
 import { CatalogContentService } from '@creativo/features/catalog-browser';
 import { translateCodedError } from '@creativo/infrastructure/i18n';

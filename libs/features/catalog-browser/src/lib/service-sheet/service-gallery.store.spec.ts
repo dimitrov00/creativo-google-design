@@ -4,7 +4,7 @@ import {
   CATALOG_PORTS,
   MEDIA_RESOLVE_PORTS,
   SERVICE_GALLERY_READ_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 import { ServicePhotoLifecycle } from '@creativo/domains/catalog/components';
 import type { ServicePhoto } from '@creativo/domains/catalog/entities';
 import type { ServiceGalleryReadPorts } from '@creativo/domains/catalog/ports';

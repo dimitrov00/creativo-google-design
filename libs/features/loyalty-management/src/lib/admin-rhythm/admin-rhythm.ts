@@ -17,7 +17,7 @@ import { map } from 'rxjs/operators';
 import {
   CATALOG_PORTS,
   MEDIA_RESOLVE_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 import { CatalogContentService } from '@creativo/features/catalog-browser';
 import { LocalizedText } from '@creativo/domains/catalog/components';
 import {

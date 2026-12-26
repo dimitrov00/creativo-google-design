@@ -18,7 +18,7 @@
       "path": "../../domains/tsconfig.lib.json"
     },
     {
-      "path": "../port-tokens/tsconfig.lib.json"
+      "path": "../diagnostics/tsconfig.lib.json"
     }
   ]
 }

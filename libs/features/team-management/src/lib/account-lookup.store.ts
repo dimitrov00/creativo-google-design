@@ -8,7 +8,7 @@ import { PhoneSystem } from '@creativo/domains/foundation/systems';
 import {
   AUTH_DEPLOYMENT_PORTS,
   USER_SEARCH_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 
 /** How long the typing must rest before the index is asked. */
 const LOOKUP_DEBOUNCE_MS = 250;

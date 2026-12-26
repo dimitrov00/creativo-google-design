@@ -1,7 +1,7 @@
 import type { Injector } from '@angular/core';
 import { PushSupport } from '@creativo/domains/notifications/components';
 import type { AuthSessionPorts } from '@creativo/domains/identity/ports';
-import { PUSH_BROWSER_PORTS } from '@creativo/infrastructure/port-tokens';
+import { PUSH_BROWSER_PORTS } from '@creativo/infrastructure/ports';
 
 /**
  * The session's sign-out, forgetting THIS device's push first

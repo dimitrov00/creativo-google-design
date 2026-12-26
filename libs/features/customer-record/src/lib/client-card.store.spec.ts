@@ -107,8 +107,8 @@ import {
   READ_AS_SESSION_PORTS,
   ROLES_ADMIN_PORTS,
   WAITLIST_READ_PORTS,
-  provideFlags,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
+import { provideFlags } from '@creativo/infrastructure/ports/providers';
 import {
   type ClientCardContext,
   ClientCardPage,

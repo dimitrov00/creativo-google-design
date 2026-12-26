@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "../../../dist/out-tsc/libs/infrastructure/diagnostics/spec",
+    "tsBuildInfoFile": "../../../dist/out-tsc/libs/infrastructure/diagnostics/spec/tsconfig.spec.tsbuildinfo",
+    "types": ["vitest/globals"],
+    "declaration": true,
+    "rootDir": "../../.."
+  },
+  "include": ["src/**/*.ts", "src/**/*.d.ts"]
+}

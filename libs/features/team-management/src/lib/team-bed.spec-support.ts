@@ -87,11 +87,11 @@ import {
   PROFILE_PORTS,
   ROLES_ADMIN_PORTS,
   SCHEDULING_READ_PORTS,
-  ShopZoneService,
   STAGED_UPLOAD_PORTS,
   TEAM_ADMIN_PORTS,
   USER_SEARCH_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
+import { ShopZoneService } from '@creativo/features/shop-time';
 import { catalogueOf } from './catalogue.spec-support';
 
 /*

@@ -23,7 +23,7 @@ import {
 import {
   CLIENT_ISSUE_REPORTER,
   WEB_RELEASE,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/diagnostics';
 
 /**
  * Where the page's App Check tokens come from (security hardening S-WS-A,

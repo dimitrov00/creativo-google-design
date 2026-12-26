@@ -7,11 +7,13 @@ import {
   GATEWAY_PORTS,
   ID_PORTS,
   WAITLIST_READ_PORTS,
+} from '@creativo/infrastructure/ports';
+import {
   ShopZoneService,
   distinctLocationIds,
   nowOfZones,
   sameLocationIds,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/features/shop-time';
 import type { Appointment } from '@creativo/domains/booking/entities';
 import { Callables } from '@creativo/domains/contracts/ports';
 import {

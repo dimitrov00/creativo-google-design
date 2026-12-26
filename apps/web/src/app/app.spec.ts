@@ -10,7 +10,7 @@ import { Observable, of } from 'rxjs';
 import {
   AUTH_SESSION_PORTS,
   PROFILE_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 import { FIREBASE_AUTH } from '@creativo/infrastructure/firebase-app';
 import {
   memoryAuthSessionPorts,

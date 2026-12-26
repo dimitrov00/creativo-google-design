@@ -29,13 +29,7 @@
   ],
   "references": [
     {
-      "path": "../../infrastructure/i18n/tsconfig.lib.json"
-    },
-    {
       "path": "../session/tsconfig.lib.json"
-    },
-    {
-      "path": "../../infrastructure/port-tokens/tsconfig.lib.json"
     },
     {
       "path": "../../domains/tsconfig.lib.json"
@@ -60,6 +54,12 @@
     },
     {
       "path": "../../ui/inputs/tsconfig.lib.json"
+    },
+    {
+      "path": "../../infrastructure/i18n/tsconfig.lib.json"
+    },
+    {
+      "path": "../../infrastructure/ports/tsconfig.lib.json"
     }
   ]
 }

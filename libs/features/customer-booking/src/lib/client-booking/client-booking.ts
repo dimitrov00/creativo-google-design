@@ -15,7 +15,7 @@ import {
   APPOINTMENT_READ_PORTS,
   WAITLIST_READ_PORTS,
   CLOCK_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 import {
   AppointmentId,
   LocalDate,

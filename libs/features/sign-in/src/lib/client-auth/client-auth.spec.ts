@@ -30,7 +30,7 @@ import {
   AUTH_DEPLOYMENT_PORTS,
   AUTH_SESSION_PORTS,
   OTP_CHALLENGE_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 import { UiOtpField } from '@creativo/ui/selection-and-input';
 import { ClientAuth } from './client-auth';
 

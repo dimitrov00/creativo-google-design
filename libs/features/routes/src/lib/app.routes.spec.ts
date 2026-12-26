@@ -37,7 +37,7 @@ import {
   PROFILE_PORTS,
   STAFF_PERMISSIONS_PORTS,
   TIMER_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 import { of } from 'rxjs';
 import { AppTab } from '@creativo/features/shell/tabs';
 import { appRoutes } from './app.routes';

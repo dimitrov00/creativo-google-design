@@ -1,4 +1,4 @@
-import type { LoyaltyCatalogMemo } from '@creativo/infrastructure/port-tokens';
+import type { LoyaltyCatalogMemo } from '@creativo/infrastructure/data-access';
 import {
   StreakPublishCall,
   StreakPublishOutcome,

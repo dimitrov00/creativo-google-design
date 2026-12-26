@@ -9,7 +9,7 @@ import {
   CLOCK_PORTS,
   PUSH_BROWSER_PORTS,
   PUSH_DEVICE_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 import { AccountStateService } from '@creativo/features/session';
 import { Principal } from '@creativo/domains/identity/components';
 import { PushSupport } from '@creativo/domains/notifications/components';

@@ -8,7 +8,7 @@ import type { Principal } from '@creativo/domains/identity/components';
 import { UserId } from '@creativo/domains/foundation/primitives';
 import { principalFixture } from '@creativo/domains/identity/testing';
 import { unwrapOk } from '@creativo/domains/contracts/testing';
-import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/port-tokens';
+import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/ports';
 import {
   SCHEDULE_ROUTE_PATH,
   ScheduleReuseStrategy,

@@ -12,7 +12,7 @@ import type { Subscription } from 'rxjs';
 import {
   AUTH_SESSION_PORTS,
   PROFILE_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 import {
   Principal,
   PrincipalKind,
