@@ -5,7 +5,6 @@ import {
   withFrame,
 } from './frame-draft';
 import { commitOf, draftCommitLegsOf, seedDraft, spanOf } from './visit-seed';
-import { SHEET_STAGED, climbStages } from '../staged-render';
 import { NgTemplateOutlet } from '@angular/common';
 import type { RowVerb } from '../row-verb';
 import { clientQueryShapeWords } from '../tag-words';
@@ -185,6 +184,8 @@ import {
   UiListRow,
   UiSectionFooter,
   UiSectionHeader,
+  SHEET_STAGED,
+  climbStages,
 } from '@creativo/ui/layout-and-organization';
 import { catalogNoteWords, catalogTagWords } from '../shared/catalog-tag.words';
 import { StaffEventHead } from '@creativo/features/visit-browser';
@@ -350,13 +351,12 @@ export class StaffVisitEditor {
   private readonly transloco = inject(TranslocoService);
   private readonly copyTable = toSignal(this.transloco.selectTranslation());
   private readonly clock = inject(CLOCK_PORTS);
-  private readonly staged = inject(SHEET_STAGED);
   private readonly deployment = inject(AUTH_DEPLOYMENT_PORTS).authDeployment;
   protected readonly profileOn = inject(FLAGS_PORTS).flagOn(
     FlagName.ClientProfile,
   );
   protected readonly theme = inject(ThemeService);
-  protected readonly stage = signal(this.staged ? 0 : 3);
+  protected readonly stage = signal(inject(SHEET_STAGED) ? 0 : 3);
 
   readonly vm = input.required<VisitEditorVm>();
   readonly uiMayDiscount = input(false);
@@ -1066,7 +1066,7 @@ export class StaffVisitEditor {
   );
 
   constructor() {
-    if (this.staged) climbStages(this.stage, 3, this.injector);
+    if (this.stage() === 0) climbStages(this.stage, 3, this.injector);
     effect(() => {
       const open = this.page()?.editorPage === EditorPage.Service;
       untracked(() => {

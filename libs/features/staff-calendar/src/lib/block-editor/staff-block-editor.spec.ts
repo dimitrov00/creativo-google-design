@@ -1,5 +1,4 @@
 import { Injectable, type EnvironmentProviders } from '@angular/core';
-import { SHEET_STAGED } from '../staged-render';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import {
   type Translation,
@@ -17,6 +16,7 @@ import {
   utcMs,
 } from '@creativo/domains/contracts/testing';
 import { formatDayPill } from '@creativo/ui/foundations/formatting';
+import { SHEET_STAGED } from '@creativo/ui/layout-and-organization';
 import {
   type BlockEditorCommit,
   type BlockEditorVm,

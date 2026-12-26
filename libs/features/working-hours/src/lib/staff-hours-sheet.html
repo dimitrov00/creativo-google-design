@@ -26,116 +26,124 @@
   >
 
   <div class="staff-visit__body staff-hours__body">
-    @if (openDay() === null) {
-    <!-- ─────────────────────────── THE WEEK ─────────────────────────── -->
     <ui-sheet-headline>
       <h2 uiSheetLargeTitle uiText uiFont="largeTitle">
-        {{ t('staff.hours.title') }}
+        {{ dayTitle() ?? t('staff.hours.title') }}
       </h2>
+      @if (stage() >= 1 && openDay() === null) {
       <p uiText uiFont="subheadline" uiForegroundStyle="secondary">
         {{ t('staff.hours.lede') }}
       </p>
+      }
     </ui-sheet-headline>
 
-    <ul uiListGroup class="staff-visit__group">
-      @if (uiChairs().length > 1) {
-      <li uiListRow uiSize="regular" uiTrailingDrops>
-        {{ t('staff.hours.chair') }}
-        <ui-choice-menu
-          uiTrailing
-          [uiOptions]="chairOptions()"
-          [uiSelectedId]="chairId()"
-          [uiLabel]="t('staff.hours.chair')"
-          uiTestId="staff-hours-chair"
-          [(uiPresented)]="chairMenu"
-          (uiPicked)="pickChair($event)"
-        />
-      </li>
-      }
-      <li uiListRow uiSize="regular">
-        {{ t('staff.hours.from') }}
-        <span uiTrailing>
-          <ui-date-pill
-            [uiSelected]="fromDay()"
-            [uiToday]="uiToday()"
-            [uiLocale]="uiLocale()"
-            [uiMin]="uiToday()"
-            [uiPreviousLabel]="t('staff.visit.monthPrevious')"
-            [uiNextLabel]="t('staff.visit.monthNext')"
-            uiTestId="staff-hours-from"
-            uiCalendarTestId="staff-hours-from-calendar"
-            [(uiPresented)]="fromOpen"
-            (uiPicked)="pickFrom($event)"
+    <!-- Preserve the list and the exact day button to restore focus to.
+         The hidden page is outside layout, Tab order and the accessibility tree. -->
+    @if (stage() >= 1) {
+    <div class="staff-hours__overview" [hidden]="openDay() !== null">
+      <ul uiListGroup class="staff-visit__group">
+        @if (uiChairs().length > 1) {
+        <li uiListRow uiSize="regular" uiTrailingDrops>
+          {{ t('staff.hours.chair') }}
+          <ui-choice-menu
+            uiTrailing
+            [uiOptions]="chairOptions()"
+            [uiSelectedId]="chairId()"
+            [uiLabel]="t('staff.hours.chair')"
+            uiTestId="staff-hours-chair"
+            [(uiPresented)]="chairMenu"
+            (uiPicked)="pickChair($event)"
           />
-        </span>
-      </li>
-    </ul>
-
-    <!-- ONE ROW PER WEEKDAY (Swarm, Calendly): the shifts or «Почивен» as
-         the value, the breaks under the name; a row pushes its day. -->
-    <ul
-      uiListGroup
-      class="staff-visit__group"
-      [attr.aria-label]="t('staff.hours.title')"
-      data-testid="staff-hours-week"
-    >
-      @for (day of days(); track day.weekday) {
-      <li>
-        <button
-          #weekdayButton
-          uiListRow
-          uiSize="large"
-          uiTrailingWraps
-          type="button"
-          [uiInteractive]="true"
-          [uiAlignment]="day.breaks ? 'leading' : 'center'"
-          [attr.aria-label]="day.accessibleName"
-          [attr.data-testid]="'staff-hours-day-' + day.weekday"
-          (click)="openWeekday(day.weekday)"
-        >
-          <ui-stack uiSpacing="none">
-            <span>{{ day.name }}</span>
-            @if (day.breaks; as breaks) {
-            <span
-              uiText
-              uiFont="footnote"
-              uiForegroundStyle="secondary"
-              class="staff-visit__figures staff-visit__row-line"
-              >{{ breaks }}</span
-            >
-            }
-          </ui-stack>
-          <span uiTrailing class="staff-visit__row-value">
-            <span
-              class="staff-visit__figures"
-              [uiForegroundStyle]="day.off ? 'secondary' : 'primary'"
-              >{{ day.hours }}</span
-            >
-            <ui-icon uiName="nav.disclosure" aria-hidden="true" />
+        </li>
+        }
+        <li uiListRow uiSize="regular">
+          {{ t('staff.hours.from') }}
+          <span uiTrailing>
+            <ui-date-pill
+              [uiSelected]="fromDay()"
+              [uiToday]="uiToday()"
+              [uiLocale]="uiLocale()"
+              [uiMin]="uiToday()"
+              [uiPreviousLabel]="t('staff.visit.monthPrevious')"
+              [uiNextLabel]="t('staff.visit.monthNext')"
+              uiTestId="staff-hours-from"
+              uiCalendarTestId="staff-hours-from-calendar"
+              [(uiPresented)]="fromOpen"
+              (uiPicked)="pickFrom($event)"
+            />
           </span>
-        </button>
-      </li>
+        </li>
+      </ul>
+
+      @if (stage() >= 3) {
+      <!-- ONE ROW PER WEEKDAY (Swarm, Calendly): the shifts or «Почивен» as
+         the value, the breaks under the name; a row pushes its day. -->
+      <ul
+        uiListGroup
+        class="staff-visit__group"
+        [attr.aria-label]="t('staff.hours.title')"
+        data-testid="staff-hours-week"
+      >
+        @for (day of days(); track day.weekday) {
+        <li>
+          <button
+            #weekdayButton
+            uiListRow
+            uiSize="large"
+            uiTrailingWraps
+            type="button"
+            [uiInteractive]="true"
+            [uiAlignment]="day.breaks ? 'leading' : 'center'"
+            [attr.aria-label]="day.accessibleName"
+            [attr.data-testid]="'staff-hours-day-' + day.weekday"
+            (click)="openWeekday(day.weekday)"
+          >
+            <ui-stack uiSpacing="none">
+              <span>{{ day.name }}</span>
+              @if (day.breaks; as breaks) {
+              <span
+                uiText
+                uiFont="footnote"
+                uiForegroundStyle="secondary"
+                class="staff-visit__figures staff-visit__row-line"
+                >{{ breaks }}</span
+              >
+              }
+            </ui-stack>
+            <span uiTrailing class="staff-visit__row-value">
+              <span
+                class="staff-visit__figures"
+                [uiForegroundStyle]="day.off ? 'secondary' : 'primary'"
+                >{{ day.hours }}</span
+              >
+              <ui-icon uiName="nav.disclosure" aria-hidden="true" />
+            </span>
+          </button>
+        </li>
+        }
+      </ul>
+      } @if (weekError() ?? (desk.absenceError() | staffBlockFailure:
+      'staff.hours.failed'); as error) {
+      <p
+        uiText
+        uiFont="footnote"
+        uiForegroundStyle="destructive"
+        role="alert"
+        data-testid="staff-hours-error"
+      >
+        {{ error }}
+      </p>
       }
-    </ul>
-    @if (weekError() ?? (desk.absenceError() | staffBlockFailure:
-    'staff.hours.failed'); as error) {
-    <p
-      uiText
-      uiFont="footnote"
-      uiForegroundStyle="destructive"
-      role="alert"
-      data-testid="staff-hours-error"
-    >
-      {{ error }}
-    </p>
-    } } @else {
+    </div>
+    } @if (stage() >= 2) {
     <!-- ────────────────────────── A WEEKDAY ──────────────────────────
          Turo's «Edit Sunday hours»: whether the chair works, its shifts,
          the breaks inside them, and the days the same hours apply to. -->
-    <section class="staff-visit__page" data-testid="staff-hours-page">
-      <ui-sheet-headline>
-        <h2 uiSheetLargeTitle uiText uiFont="largeTitle">{{ dayTitle() }}</h2>
-      </ui-sheet-headline>
+    <section
+      class="staff-visit__page"
+      [hidden]="openDay() === null"
+      data-testid="staff-hours-page"
+    >
       <ul uiListGroup class="staff-visit__group">
         <li uiListRow uiSize="large">
           {{ t('staff.hours.working') }}
@@ -151,70 +159,72 @@
         </li>
       </ul>
 
-      @if (shifts().length > 0) { @for (list of lists; track list) {
-      <!-- A heading over each list, never a label in its rows: a row holds
+      <div class="staff-hours__ranges" [hidden]="shifts().length === 0">
+        @for (list of lists; track list) {
+        <!-- A heading over each list, never a label in its rows: a row holds
            the two times and its −, and nothing else fits a phone. -->
-      <ui-section-header>
-        <h3 uiTitle>{{ t('staff.hours.' + list) }}</h3>
-      </ui-section-header>
-      <ul
-        uiListGroup
-        class="staff-visit__group"
-        [attr.aria-label]="t('staff.hours.' + list)"
-        [attr.data-testid]="'staff-hours-' + list"
-      >
-        @for (range of list === 'shifts' ? shifts() : breaks(); track $index) {
-        @let at = list + '-' + $index;
-        <!-- The label holds the two pills and no words, so it lets their
+        <ui-section-header>
+          <h3 uiTitle>{{ t('staff.hours.' + list) }}</h3>
+        </ui-section-header>
+        <ul
+          uiListGroup
+          class="staff-visit__group"
+          [attr.aria-label]="t('staff.hours.' + list)"
+          [attr.data-testid]="'staff-hours-' + list"
+        >
+          @for (range of list === 'shifts' ? shiftFields() : breaks(); track
+          $index) { @let at = list + '-' + $index;
+          <!-- The label holds the two pills and no words, so it lets their
              focus rings out (≙ `.lineLimit(nil)`: nothing here is cut
              short); the − is the row's accessory, at its trailing edge. -->
-        <li uiListRow uiSize="regular" uiLabelWraps>
-          <span class="staff-hours__range">
-            <ui-time-field
-              [uiValue]="clock(range.startMinutes)"
-              [uiLabel]="t('staff.hours.start')"
-              [uiTestId]="'staff-hours-' + at + '-start'"
-              (uiValueChange)="setStart(list, $index, $event)"
-            />
-            <span aria-hidden="true">–</span>
-            <ui-time-field
-              [uiValue]="clock(range.endMinutes)"
-              [uiLabel]="t('staff.hours.end')"
-              [uiTestId]="'staff-hours-' + at + '-end'"
-              (uiValueChange)="setEnd(list, $index, $event)"
-            />
-          </span>
-          <button
-            type="button"
-            uiButton
-            uiTrailing
-            [attr.data-testid]="'staff-hours-' + at + '-remove'"
-            (click)="remove(list, $index)"
-          >
-            <ui-label uiIcon="action.remove" uiLabelStyle="iconOnly"
-              >{{ t('staff.hours.remove') }}</ui-label
-            >
-          </button>
-        </li>
-        }
-        <li>
-          <button
-            uiListRow
-            uiSize="large"
-            type="button"
-            [uiInteractive]="true"
-            [attr.data-testid]="'staff-hours-add-' + list"
-            (click)="add(list)"
-          >
-            <span uiLeading>
-              <ui-icon uiName="action.add" aria-hidden="true" />
+          <li uiListRow uiSize="regular" uiLabelWraps>
+            <span class="staff-hours__range">
+              <ui-time-field
+                [uiValue]="clock(range.startMinutes)"
+                [uiLabel]="t('staff.hours.start')"
+                [uiTestId]="'staff-hours-' + at + '-start'"
+                (uiValueChange)="setStart(list, $index, $event)"
+              />
+              <span aria-hidden="true">–</span>
+              <ui-time-field
+                [uiValue]="clock(range.endMinutes)"
+                [uiLabel]="t('staff.hours.end')"
+                [uiTestId]="'staff-hours-' + at + '-end'"
+                (uiValueChange)="setEnd(list, $index, $event)"
+              />
             </span>
-            {{ t(list === 'shifts' ? 'staff.hours.addShift' :
-            'staff.hours.addBreak') }}
-          </button>
-        </li>
-      </ul>
-      } }
+            <button
+              type="button"
+              uiButton
+              uiTrailing
+              [attr.data-testid]="'staff-hours-' + at + '-remove'"
+              (click)="remove(list, $index)"
+            >
+              <ui-label uiIcon="action.remove" uiLabelStyle="iconOnly"
+                >{{ t('staff.hours.remove') }}</ui-label
+              >
+            </button>
+          </li>
+          }
+          <li>
+            <button
+              uiListRow
+              uiSize="large"
+              type="button"
+              [uiInteractive]="true"
+              [attr.data-testid]="'staff-hours-add-' + list"
+              (click)="add(list)"
+            >
+              <span uiLeading>
+                <ui-icon uiName="action.add" aria-hidden="true" />
+              </span>
+              {{ t(list === 'shifts' ? 'staff.hours.addShift' :
+              'staff.hours.addBreak') }}
+            </button>
+          </li>
+        </ul>
+        }
+      </div>
 
       <!-- «Приложи и за» (Turo): the same day on other weekdays, at «Готово». -->
       <ui-section-header>
@@ -250,6 +260,7 @@
     }
   </div>
 
+  @if (stage() >= 1) {
   <ui-sheet-action-bar sheet-overlay [uiVisible]="true">
     @if (openDay() === null) {
     <button
@@ -276,4 +287,5 @@
     </button>
     }
   </ui-sheet-action-bar>
+  }
 </ui-modal-sheet>

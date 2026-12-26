@@ -247,6 +247,8 @@
   }
 
   .agenda-card__head {
+    /* A stacked card has room for a full email and note, even at 200%. */
+    --staff-event-detail-wrap: normal;
     align-self: stretch;
   }
 }

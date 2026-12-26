@@ -362,17 +362,15 @@ describe('StaffEventHead', () => {
   });
 
   /*
-   * A fact that is ONE whole run — an address, a single word — has no
-   * honest place to part, so it keeps to one line with an ellipsis in
-   * every density; a fact with spaces still wraps at them (revision 3 final
-   * polish: an agenda's long e-mail parted into three lines, the last two
-   * «v-» and the domain). And the glyph that leads a fact rides its FIRST
+   * A single word or address stays on one line by default. A stacked
+   * agenda card can wrap both it and the quote at enlarged text sizes.
+   * The glyph that leads a fact rides its FIRST
    * line: the items align to the start, and the glyph is seated on the
    * line by half of what the leading leaves over its em box — what
    * `center` gave it while the line was one line. jsdom lays nothing out,
    * so the stylesheet is the contract for both.
    */
-  it('keeps a whole run to one line, and seats the glyph on a wrapping line’s first line', async () => {
+  it('defaults to one line and aligns the glyph with the first line when a card wraps', async () => {
     const { fixture, q, host } = await render();
     const texts = () =>
       [...host.querySelectorAll<HTMLElement>('.staff-event-head__text')].map(
@@ -405,9 +403,15 @@ describe('StaffEventHead', () => {
       'utf8',
     );
     const whole = cssRule(css, '.staff-event-head__text[data-whole]');
-    expect(whole.get('white-space')).toBe('nowrap');
-    expect(whole.get('overflow')).toBe('hidden');
-    expect(whole.get('text-overflow')).toBe('ellipsis');
+    const quote = cssRule(css, '.staff-event-head__quote-text');
+    for (const detail of [whole, quote]) {
+      expect(detail.get('white-space')).toBe(
+        'var(--staff-event-detail-wrap, nowrap)',
+      );
+      expect(detail.get('overflow-wrap')).toBe('anywhere');
+      expect(detail.get('overflow')).toBe('hidden');
+      expect(detail.get('text-overflow')).toBe('ellipsis');
+    }
     // The wrapping rule still names the text, for a fact with spaces.
     expect(css).toMatch(/overflow-wrap:\s*anywhere/);
 

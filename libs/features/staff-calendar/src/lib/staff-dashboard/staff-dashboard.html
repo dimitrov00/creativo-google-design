@@ -1189,7 +1189,7 @@
           uiListRow
           [uiInteractive]="true"
           [attr.data-testid]="testId + '-hours'"
-          (click)="createMenu.set(false); hoursOpen.set(true)"
+          (click)="openHours()"
         >
           <ui-icon uiLeading uiName="service.duration" />
           {{ t('staff.day.fab.hours') }}

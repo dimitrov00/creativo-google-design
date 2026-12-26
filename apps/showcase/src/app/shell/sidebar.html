@@ -9,6 +9,10 @@
   />
 </div>
 
+<!-- Keep the pinned preferences before the independently scrolling tree
+     in both the visual layout and the Tab order. -->
+<ng-content />
+
 <nav #nav class="sc-side__nav" aria-label="Design system">
   @if (nodes().length > 0) {
   <ul class="sc-side__list">

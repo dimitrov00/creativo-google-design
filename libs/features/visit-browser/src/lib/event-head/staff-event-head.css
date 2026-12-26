@@ -158,7 +158,8 @@
   font-weight: 400;
   line-height: inherit;
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+  white-space: var(--staff-event-detail-wrap, nowrap);
+  overflow-wrap: anywhere;
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -171,11 +172,11 @@
    has no honest place to part, and parted anywhere it reads as noise
    («konstantin.pophristodulo / v- / karageorgiev@test.local», three lines
    of an agenda card, review r4). So it keeps to ONE line and ends in an
-   ellipsis whatever the density, as a picker's line does: what shows
-   identifies, and the visit itself holds the whole of it. A fact with
-   spaces still wraps at them (the regular rule at the end). */
+   ellipsis by default, as a picker's line does. Stacked cards opt into
+   wrapping both this run and the quote via `--staff-event-detail-wrap`. */
 .staff-event-head__text[data-whole] {
-  white-space: nowrap;
+  white-space: var(--staff-event-detail-wrap, nowrap);
+  overflow-wrap: anywhere;
   overflow: hidden;
   text-overflow: ellipsis;
 }

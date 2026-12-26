@@ -12,3 +12,4 @@ export * from './sections/section-header.context';
 export * from './sections/section-header';
 export * from './spacers/spacer';
 export * from './stacks/stack';
+export * from './staged-render';

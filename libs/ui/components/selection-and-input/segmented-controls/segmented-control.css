@@ -100,10 +100,11 @@
     opacity: 0;
   }
 
-  /* An icon-only pill hugs its glyphs: a square-ish segment per glyph. */
+  /* The vertical hit slop cannot extend sideways into another option.
+     Reserve the full target width for every icon, even on a small track. */
   .ui-segmented-control__segment[data-icon-only] {
     padding-inline: var(--sys-space-compact);
-    min-inline-size: calc(var(--control-size-small) - 4px);
+    min-inline-size: var(--control-size-regular);
   }
 
   /* A SEGMENT: the subheadline's 13px medium, the chosen one semibold; the
@@ -196,12 +197,9 @@
     font-size: 1.125rem;
   }
 
-  /* At the regular rung an icon pill matches its 44 px neighbours: each
-     glyph gets a segment a touch wider than the bar is tall, and a larger
-     glyph. */
+  /* At the regular rung the glyph grows within the same 44 px target. */
   .ui-segmented-control[data-control-size='regular']
     .ui-segmented-control__segment[data-icon-only] {
-    min-inline-size: calc(var(--control-size-regular) - 2px);
     font-size: 1.25rem;
   }
 

@@ -2,7 +2,8 @@ import { Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideTransloco } from '@jsverse/transloco';
 import { of } from 'rxjs';
-import { describe, expect, it, vi } from 'vitest';
+import { SHEET_STAGED } from '@creativo/ui/layout-and-organization';
+import { assert, describe, expect, it, vi } from 'vitest';
 import { MinuteRange } from '@creativo/domains/foundation/components';
 import {
   RosterBreak,
@@ -78,14 +79,15 @@ class Host {
 
 describe('StaffHoursSheet', () => {
   let fixture: ComponentFixture<Host>;
-  const setRosterWeek = vi.fn(async () => true);
+  const setRosterWeek = vi.fn<HoursDesk['setRosterWeek']>(async () => true);
 
-  async function mount(): Promise<void> {
+  async function mount(staged = false): Promise<void> {
     setRosterWeek.mockClear();
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       imports: [Host],
       providers: [
+        { provide: SHEET_STAGED, useValue: staged },
         provideTransloco({
           config: {
             availableLangs: ['bg'],
@@ -123,6 +125,24 @@ describe('StaffHoursSheet', () => {
     fixture.detectChanges();
   };
 
+  it('mounts the week after the sheet and retains its rows while editing a day', async () => {
+    await mount(true);
+    expect(find('staff-hours-sheet')).not.toBeNull();
+    expect(find('staff-hours-week')).toBeNull();
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(find('staff-hours-day-3')).not.toBeNull();
+    });
+    const opener = find('staff-hours-day-3');
+    press('staff-hours-day-3');
+    expect(opener?.closest('[hidden]')).not.toBeNull();
+    expect(find('staff-hours-page')?.hidden).toBe(false);
+    press('staff-hours-back');
+    expect(find('staff-hours-page')?.hidden).toBe(true);
+    expect(find('staff-hours-day-3')).toBe(opener);
+    expect(document.activeElement).toBe(opener);
+  });
+
   it('lists the week the roster holds, its breaks under each day', async () => {
     await mount();
     expect(find('staff-hours-day-1')?.getAttribute('aria-label')).toBe(
@@ -150,14 +170,35 @@ describe('StaffHoursSheet', () => {
     press('staff-hours-save');
     await fixture.whenStable();
     expect(setRosterWeek).toHaveBeenCalledTimes(1);
-    const [week] = setRosterWeek.mock.calls[0] as unknown as [
-      { fromLocalDate: string; breaks: readonly RosterBreak[] },
-    ];
+    const week = setRosterWeek.mock.calls[0]?.[0];
+    assert.isDefined(week);
     expect(week.fromLocalDate).toBe('2026-11-06');
     expect(week.breaks.map((entry) => entry.weekday)).not.toContain(
       Weekday.Wed,
     );
     expect(fixture.componentInstance.open()).toBe(false);
+  });
+
+  it('hides the shift fields on a day off and saves no shifts or breaks for it', async () => {
+    await mount();
+    press('staff-hours-day-3');
+    const fields = find('staff-hours-shifts');
+    expect(fields).not.toBeNull();
+    press('staff-hours-working');
+    expect(find('staff-hours-shifts')).toBe(fields);
+    expect(fields?.closest('[hidden]')).not.toBeNull();
+    press('staff-hours-done');
+    press('staff-hours-save');
+    await fixture.whenStable();
+    expect(setRosterWeek).toHaveBeenCalledTimes(1);
+    const week = setRosterWeek.mock.calls[0]?.[0];
+    assert.isDefined(week);
+    expect(
+      week.segments.some((segment) => segment.weekday === Weekday.Wed),
+    ).toBe(false);
+    expect(week.breaks.some((entry) => entry.weekday === Weekday.Wed)).toBe(
+      false,
+    );
   });
 
   it.each(['back', 'done'])(

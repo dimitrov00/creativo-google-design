@@ -1,5 +1,4 @@
 import { readFileSync } from 'node:fs';
-import { SHEET_STAGED } from '../staged-render';
 import { resolve } from 'node:path';
 import { EnvironmentProviders, Injectable } from '@angular/core';
 import {
@@ -8,6 +7,7 @@ import {
   DeferBlockState,
   TestBed,
 } from '@angular/core/testing';
+import { SHEET_STAGED } from '@creativo/ui/layout-and-organization';
 import { By } from '@angular/platform-browser';
 import {
   Translation,
@@ -5808,11 +5808,13 @@ describe('StaffDashboard', () => {
       ) as HTMLButtonElement
     ).click();
     fixture.detectChanges();
-    await fixture.whenStable();
-    fixture.detectChanges();
-    expect(
-      host().querySelector('[data-testid="staff-hours-sheet"]'),
-    ).not.toBeNull();
+    const sheet = () =>
+      host().querySelector('[data-testid="staff-hours-sheet"]');
+    expect(sheet()).toBeNull();
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(sheet()).not.toBeNull();
+    });
     // Ivan's roster: 09:00–18:00 every day.
     expect(
       host()

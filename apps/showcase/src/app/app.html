@@ -111,21 +111,22 @@
   ></button>
   }
   <aside class="sc-shell__side" [attr.data-open]="drawerOpen() ? '' : null">
-    <sc-sidebar (scNavigate)="closeDrawer(false)" />
-    <div class="sc-shell__side-foot">
-      <ui-segmented-control
-        uiLabel="Language of the samples"
-        [uiSegments]="languages"
-        [uiSelectedId]="samples.language()"
-        (uiPicked)="pickLanguage($event)"
-      />
-      <ui-segmented-control
-        uiLabel="Density"
-        [uiSegments]="densities"
-        [uiSelectedId]="preferences.density()"
-        (uiPicked)="pickDensity($event)"
-      />
-    </div>
+    <sc-sidebar (scNavigate)="closeDrawer(false)">
+      <div class="sc-shell__preferences">
+        <ui-segmented-control
+          uiLabel="Language of the samples"
+          [uiSegments]="languages"
+          [uiSelectedId]="samples.language()"
+          (uiPicked)="pickLanguage($event)"
+        />
+        <ui-segmented-control
+          uiLabel="Density"
+          [uiSegments]="densities"
+          [uiSelectedId]="preferences.density()"
+          (uiPicked)="pickDensity($event)"
+        />
+      </div>
+    </sc-sidebar>
   </aside>
   <main
     #page

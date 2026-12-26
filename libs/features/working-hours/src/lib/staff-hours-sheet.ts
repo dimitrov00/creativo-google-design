@@ -56,6 +56,8 @@ import {
   UiListGroup,
   UiListRow,
   UiSectionHeader,
+  SHEET_STAGED,
+  climbStages,
 } from '@creativo/ui/layout-and-organization';
 
 import { StaffBlockFailurePipe } from './staff-block-failure.pipe';
@@ -194,6 +196,14 @@ export class StaffHoursSheet {
   protected readonly lists: readonly DayList[] = ['shifts', 'breaks'];
   protected readonly openDay = signal<Weekday | null>(null);
   private readonly injector = inject(Injector);
+  /** Show the date and dock first. Prepare the hidden editor before making
+   * the seven day buttons available so a quick tap never builds both views. */
+  protected readonly stage = signal(inject(SHEET_STAGED) ? 0 : 3);
+
+  constructor() {
+    if (this.stage() === 0) climbStages(this.stage, 3, this.injector);
+  }
+
   private readonly workingSwitch = viewChild('workingSwitch', {
     read: ElementRef<HTMLButtonElement>,
   });
@@ -203,6 +213,15 @@ export class StaffHoursSheet {
   protected readonly shifts = signal<readonly MinuteRange[]>([]);
   protected readonly breaks = signal<readonly MinuteRange[]>([]);
   protected readonly copyTo = signal<readonly Weekday[]>([]);
+
+  // Keep the first pair of native time fields mounted when switching a
+  // day off. It shows the default shift on re-enabling, while the actual
+  // draft (and therefore the save) still has no shifts on a day off.
+  private readonly firstShift = RosterWeekSystem.nextShift([]);
+  private readonly startingShifts = this.firstShift ? [this.firstShift] : [];
+  protected readonly shiftFields = computed(() =>
+    this.shifts().length ? this.shifts() : this.startingShifts,
+  );
 
   protected readonly dayTitle = computed(() => {
     const day = this.openDay();
@@ -240,7 +259,7 @@ export class StaffHoursSheet {
     this.breaks.set(day.breaks);
     this.copyTo.set([weekday]);
     this.openDay.set(weekday);
-    // Both pages replace the opener. Keep key events inside the dialog.
+    // The source page becomes hidden. Keep key events inside the dialog.
     afterNextRender(() => this.workingSwitch()?.nativeElement.focus(), {
       injector: this.injector,
     });
@@ -263,8 +282,7 @@ export class StaffHoursSheet {
   }
 
   protected setWorking(on: boolean): void {
-    const first = RosterWeekSystem.nextShift([]);
-    this.shifts.set(on && first !== null ? [first] : []);
+    this.shifts.set(on ? this.startingShifts : []);
     if (!on) this.breaks.set([]);
   }
 

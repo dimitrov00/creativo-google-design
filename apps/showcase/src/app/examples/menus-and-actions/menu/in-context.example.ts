@@ -60,7 +60,7 @@ import { ScFigure, ScFigures } from '@creativo/showcase/shared/figure';
         scCode="ui-list-row [uiTrailing]"
       >
         <ui-list-group>
-          <ui-list-row>
+          <ui-list-row uiTrailingDrops>
             Sort by
             <ui-menu
               uiTrailing

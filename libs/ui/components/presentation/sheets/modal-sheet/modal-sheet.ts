@@ -57,13 +57,9 @@ export type ModalSheetScrollEvent = UiSheetScrollEvent;
  * that, so the slide starts at once and stays on the compositor. The stage
  * only climbs, and the sheet is the fixed-height kind, not fitted.
  *
- * The helpers are `SHEET_STAGED` and `climbStages`, in
- * `libs/features/staff-calendar/src/lib/staged-render.ts`. No entry point
- * of that library exports them, and a design-system element cannot import a
- * feature, so today only the staff dashboard stages a sheet. They move to
- * `libs/ui/components/layout-and-organization` when a second feature needs staging
- * (`docs/designs/staff-analytics.md`, its «Performance» bullet: the
- * analytics screen, if its open misses the frame budget).
+ * Use `SHEET_STAGED` and `climbStages` from
+ * `@creativo/ui/layout-and-organization`. The visit, block and weekly hours
+ * editors share this timing and cancel scheduled work on destruction.
  *
  * WHERE ITS CONTENT STANDS (docs/designs/contextual-styling.md § 3.5, § 4):
  * the sheet's body is `content` again, on the sheet's surface, whatever the

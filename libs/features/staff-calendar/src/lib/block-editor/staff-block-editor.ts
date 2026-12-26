@@ -14,7 +14,6 @@ import {
   viewChild,
   ElementRef,
 } from '@angular/core';
-import { SHEET_STAGED, climbStages } from '../staged-render';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import {
   BarberId,
@@ -79,6 +78,8 @@ import {
   UiStack,
   UiListGroup,
   UiListRow,
+  SHEET_STAGED,
+  climbStages,
 } from '@creativo/ui/layout-and-organization';
 
 import { UiInteractiveDirective } from '@creativo/ui/inputs';

@@ -6,7 +6,7 @@ import { climbStages } from './staged-render';
 const LAST = 3;
 
 @Component({
-  selector: 'lib-staged-host',
+  selector: 'ui-staged-host',
   template: `<p data-testid="stage">{{ stage() }}</p>`,
 })
 class StagedHost {

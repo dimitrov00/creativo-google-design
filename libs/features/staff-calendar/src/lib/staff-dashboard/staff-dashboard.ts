@@ -171,15 +171,9 @@ import {
   type AllDayEntry,
   type GridCommit,
   type GridEvent,
-  type GridSlotPick,
   StaffTimeGrid,
 } from '../time-grid/staff-time-grid';
-import {
-  type CreateFrom,
-  movableIdsOf,
-  readOnlyIdsOf,
-  slotTimeLabel,
-} from './create-from';
+import { movableIdsOf, readOnlyIdsOf, slotTimeLabel } from './create-from';
 import { ScheduleAccess } from './schedule-access';
 import { BreakFlow } from './break-flow';
 import { StaffHoursSheet } from '@creativo/features/working-hours/sheet';
@@ -1289,23 +1283,27 @@ export class StaffDashboard {
   protected readonly createVisit = this.visits.createVisit;
   protected readonly createMenu = this.visits.createMenu;
   protected readonly createVm = this.visits.createVm;
-  protected openCreate(createIntent: CreateIntent, from?: CreateFrom): void {
-    this.visits.openCreate(createIntent, from);
-  }
+  protected readonly openCreate = this.visits.openCreate;
   protected readonly gapMenu = this.visits.gapMenu;
   protected readonly pendingSlot = this.visits.pendingSlot;
   protected readonly slotTime = slotTimeLabel;
-  protected pickSlot(pick: GridSlotPick): void {
-    this.visits.pickSlot(pick);
-  }
-  protected closeCreateSheet(): void {
-    this.visits.closeCreateSheet();
-  }
-  protected rebookFromEditor(vm: VisitEditorVm): void {
-    this.visits.rebookFromEditor(vm);
-  }
-  protected createFromEditor(commit: VisitEditorCommit): Promise<void> {
-    return this.visits.createFromEditor(commit);
+  protected readonly pickSlot = this.visits.pickSlot;
+  protected readonly closeCreateSheet = this.visits.closeCreateSheet;
+  protected readonly rebookFromEditor = this.visits.rebookFromEditor;
+  protected readonly createFromEditor = this.visits.createFromEditor;
+
+  protected openHours(): void {
+    this.createMenu.set(false);
+    // Let the menu return focus and paint before mounting the modal.
+    afterNextRender(
+      () => {
+        requestAnimationFrame(() => {
+          if (this.destroyRef.destroyed || this.createMenu()) return;
+          this.hoursOpen.set(true);
+        });
+      },
+      { injector: this.injector },
+    );
   }
 
   protected readonly visitClientOptions = this.clientLookup.visitClientOptions;

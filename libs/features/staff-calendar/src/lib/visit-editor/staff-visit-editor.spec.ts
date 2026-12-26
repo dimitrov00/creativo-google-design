@@ -1,11 +1,11 @@
 import { readFileSync } from 'node:fs';
-import { SHEET_STAGED } from '../staged-render';
 import { resolve } from 'node:path';
 import { EnvironmentProviders, Injectable, type Type } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { UiMap } from '@creativo/ui/content';
 import { UiCodeScanner } from '@creativo/ui/inputs';
+import { SHEET_STAGED } from '@creativo/ui/layout-and-organization';
 import {
   Translation,
   TranslocoLoader,
