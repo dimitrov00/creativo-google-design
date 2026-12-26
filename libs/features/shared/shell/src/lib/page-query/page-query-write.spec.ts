@@ -134,11 +134,9 @@ describe('injectPageQueryWrite', () => {
     page.pick('a');
     page.pick('b');
     expect(navigate).not.toHaveBeenCalled();
-    expect(page.write.isOwed()).toBe(true);
     await settle();
     expect(navigate).toHaveBeenCalledTimes(1);
     expect(router.url).toBe('/page?keep=1&reading=b');
-    expect(page.write.isOwed()).toBe(false);
   });
 
   it('replaces the entry: Back leaves the page, not the last pick', async () => {

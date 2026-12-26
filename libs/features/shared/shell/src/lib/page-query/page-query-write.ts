@@ -17,8 +17,6 @@ import {
 export interface PageQueryWrite {
   /** Asks for the query to be written. */
   readonly ask: () => void;
-  /** A write was asked for and has not gone out. */
-  readonly isOwed: () => boolean;
 }
 
 /**
@@ -111,7 +109,6 @@ export function injectPageQueryWrite(options: {
       owed = true;
       queue();
     },
-    isOwed: () => owed,
   };
 }
 

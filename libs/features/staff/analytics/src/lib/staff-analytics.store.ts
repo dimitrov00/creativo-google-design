@@ -95,19 +95,38 @@ const SELF_URL = '/staff/analytics';
 const NOW_TICK_MS = 60_000;
 
 /**
- * What the URL asked for — `?span=` and `?from=`, each parsed ONCE at the
- * store's edge: a span this PR accepts, and the day whose week or month the
- * period is. `null` is silence (absent, empty, or a value that names
- * nothing); UNDEFINED is "not read yet" — the page's binder speaks for
- * both in its first activation, and no request stands before it does, so
- * the first call asks for the period the link names, not for this month
- * and then the link's.
+ * The screen's address: its five parameters as the URL spells them, the
+ * lists comma-joined, an absent one `null`.
+ */
+export type AnalyticsAddress = {
+  readonly span: string | null;
+  readonly from: string | null;
+  readonly to: string | null;
+  readonly barber: string | null;
+  readonly location: string | null;
+};
+
+/** Two addresses that read the same, parameter by parameter. */
+function sameAddress(a: AnalyticsAddress, b: AnalyticsAddress): boolean {
+  return (
+    a.span === b.span &&
+    a.from === b.from &&
+    a.to === b.to &&
+    a.barber === b.barber &&
+    a.location === b.location
+  );
+}
+
+/**
+ * The period the URL asked for, each parameter parsed ONCE at the store's
+ * edge: a span this PR accepts, and the day whose week or month the period
+ * is. `null` is silence (absent, empty, or a value that names nothing).
  */
 type RouteRequest = {
-  readonly span: AnalyticsSpan | null | undefined;
-  readonly from: LocalDate | null | undefined;
+  readonly span: AnalyticsSpan | null;
+  readonly from: LocalDate | null;
   /** `?to=` — read on `CUSTOM` only; absent on every other span. */
-  readonly to: LocalDate | null | undefined;
+  readonly to: LocalDate | null;
 };
 
 /**
@@ -177,11 +196,13 @@ function orderedRange(
  *   report on screen with «Опитай пак».
  *
  * - **The URL** (`docs/designs/staff-analytics-v2.md`, State and URL) is
- *   an input and this store's output: `?span&from&to&barber` are read once
- *   at the edge (`applyRoute*`, the page's `route-inputs.ts`), and each
- *   pick replaces the URL (`replaceUrl`) so Back returns to the schedule,
- *   not through the picks. `published()` is what was last written, so the
- *   echo of a write is not read as a request (the schedule store's guard).
+ *   an input and this store's output: `?span&from&to&barber&location` are
+ *   read once, together, at the edge (`applyRoute`, the page's
+ *   `route-inputs.ts`), and each pick replaces the URL (`replaceUrl`) so
+ *   Back returns to the schedule, not through the picks. `published()` is
+ *   the address the screen last read or wrote, so the echo of a write is
+ *   not read as a request (the schedule store's guard) and an address the
+ *   person comes back to is.
  *
  * Every decision the screen shows is a system's (`StaffAnalyticsSystem`);
  * this holds state and calls ports.
@@ -249,53 +270,37 @@ export class StaffAnalyticsStore {
 
   private readonly pickedPeriod = signal<AnalyticsPeriod | null>(null);
 
-  /** The URL's say on the period — until a pick, which outranks it. */
-  private readonly routed = signal<RouteRequest>({
-    span: undefined,
-    from: undefined,
-    to: undefined,
-  });
+  /**
+   * The URL's say on the period — until a pick, which outranks it. `null`
+   * is "not read yet": no request stands before the page's binder speaks,
+   * so the first call asks for the period the link names, not for this
+   * month and then the link's.
+   */
+  private readonly routed = signal<RouteRequest | null>(null);
 
   /**
    * The period on screen — the URL's, or this month, until the switcher
    * moves it; `null` until the shop's zone and the URL have spoken
-   * (`applyRouteSpan` + `applyRouteFrom`, the page's `route-inputs.ts`).
+   * (`applyRoute`, the page's `route-inputs.ts`).
    */
   readonly period = computed<AnalyticsPeriod | null>(() => {
     const picked = this.pickedPeriod();
     if (picked !== null) return picked;
     const today = this.today();
-    const { span, from, to } = this.routed();
-    if (
-      today === null ||
-      span === undefined ||
-      from === undefined ||
-      to === undefined
-    ) {
-      return null;
-    }
-    return routedPeriodOf(span, from, to, today);
+    const routed = this.routed();
+    if (today === null || routed === null) return null;
+    return routedPeriodOf(routed.span, routed.from, routed.to, today);
   });
 
   /**
-   * What this store last wrote to the URL — the echo guard. UNDEFINED is
-   * "never written": the page's first look at a silent URL still reaches
-   * the store (`route-inputs.ts`). Nothing is written until the first
-   * request stands (`stateRequest`), and then only what a pick changes.
+   * THE ADDRESS THE SCREEN STANDS ON — the last one read (`applyRoute`) or
+   * written (`stateReading`), whichever came later: the echo guard. A
+   * record of the writes alone went stale when the «Анализи» tab, whose
+   * link says nothing, was tapped again: Back to the last pick compared
+   * equal and was taken for an echo. `null` is "none yet": the page's
+   * first look at a silent URL still reaches the store.
    */
-  private readonly _published = signal<{
-    readonly span: AnalyticsSpan | null | undefined;
-    readonly from: LocalDate | null | undefined;
-    readonly to: LocalDate | null | undefined;
-    readonly barber: readonly BarberId[] | undefined;
-    readonly location: readonly LocationId[] | undefined;
-  }>({
-    span: undefined,
-    from: undefined,
-    to: undefined,
-    barber: undefined,
-    location: undefined,
-  });
+  private readonly _published = signal<AnalyticsAddress | null>(null);
   readonly published = this._published.asReadonly();
 
   /**
@@ -495,16 +500,7 @@ export class StaffAnalyticsStore {
   private destroyed = false;
   /** The published record's write to the address bar. */
   private readonly urlWrite = injectPageQueryWrite({
-    query: () => {
-      const stated = this._published();
-      return {
-        span: stated.span ?? null,
-        from: stated.from ?? null,
-        to: stated.to ?? null,
-        barber: paramOf(stated.barber),
-        location: paramOf(stated.location),
-      };
-    },
+    query: () => ({ ...this._published() }),
   });
   /** The first request has been stated in the URL (the one write-back that is not a pick). */
   private stated = false;
@@ -523,7 +519,9 @@ export class StaffAnalyticsStore {
       const request = this.request();
       untracked(() => {
         this.open(request);
-        if (request !== null && !this.stated) this.stateRequest();
+        if (request === null || this.stated) return;
+        this.stated = true;
+        this.stateReading();
       });
     });
   }
@@ -550,11 +548,7 @@ export class StaffAnalyticsStore {
 
   private pickPeriod(period: AnalyticsPeriod): void {
     this.pickedPeriod.set(period);
-    this.publishQuery({
-      span: period.analyticsSpan,
-      from: period.fromLocalDate,
-      to: toParamOf(period),
-    });
+    this.stateReading();
   }
 
   // ── The custom range («…», the sheet) ──────────────────────────────────
@@ -826,143 +820,84 @@ export class StaffAnalyticsStore {
     if (!untracked(this.readsShop)) return;
     this._scopeGone.set(false);
     this.pickedScope.set(barberIds);
-    this.publishQuery({ barber: barberIds });
+    this.stateReading();
   }
 
   private pickLocations(locationIds: readonly LocationId[]): void {
     if (!untracked(this.readsShop)) return;
     this._scopeGone.set(false);
     this.pickedLocation.set(locationIds);
-    this.publishQuery({ location: locationIds });
+    this.stateReading();
   }
 
   // ── The URL ───────────────────────────────────────────────────────────
 
   /**
-   * `?span=` read ONCE at its edge (`Tag.has`): `DAY`, `WEEK` or `MONTH`
-   * applies; anything else — absent, empty, a span a later PR brings
-   * (`YEAR`, `CUSTOM`), a typo — reads as the current month (v2, State and
-   * URL). A route change outranks an earlier pick: the URL is the newer ask.
+   * THE URL'S ASK, read ONCE at its edge and AS ONE: an address names a
+   * whole reading, so a parameter it leaves out is an answer too. Read one
+   * by one, Back from a week to another week found the span unchanged,
+   * applied the day alone, and opened its month. The echo of the store's own
+   * write is no ask, and leaves the pick standing; any other address
+   * outranks an earlier pick: the URL is the newer ask. It is recorded and
+   * not written back — the store never rewrites a URL it did not pick.
+   *
+   * - `?span=` (`Tag.has`): an `AnalyticsSpan` applies; anything else —
+   *   absent, empty, a typo — reads as a month.
+   * - `?from=` (`LocalDate.parse`, Law 7.4): any calendar day applies — the
+   *   period is the week or month that holds it (the schedule sends the day
+   *   it was on). Absence, or anything that names no day, is today's.
+   * - `?to=`: the custom range's last day; on any other span it is ignored
+   *   by `routedPeriodOf`.
+   * - `?barber=` and `?location=` (each id of a comma list parsed): the
+   *   admin's scope — the whole team, every location, when absent or naming
+   *   no id. A barber's own are IGNORED: only the shop's reader picks a
+   *   scope. One the shop no longer has is answered by the callable
+   *   (`SCOPE_UNKNOWN`, `LOCATION_UNKNOWN`).
    */
-  applyRouteSpan(raw: string | null): void {
-    const span = Tag.has(AnalyticsSpan, raw) ? raw : null;
-    this.routed.update((request) => ({ ...request, span }));
-    this.restateIfOwed();
+  applyRoute(address: AnalyticsAddress): void {
+    const published = untracked(this._published);
+    if (published !== null && sameAddress(published, address)) return;
+    this._published.set(address);
+    this.routed.set({
+      span: Tag.has(AnalyticsSpan, address.span) ? address.span : null,
+      from: dayOfParam(address.from),
+      to: dayOfParam(address.to),
+    });
     this.pickedPeriod.set(null);
-  }
-
-  /**
-   * `?from=` read ONCE at its edge (`LocalDate.parse`, Law 7.4): any
-   * calendar day applies — the period is the week or month that holds it
-   * (the schedule sends the day it was on). Absence, or anything that
-   * names no day, is today's.
-   */
-  applyRouteFrom(raw: string | null): void {
-    const parsed = raw ? LocalDate.parse(raw) : null;
-    const from = parsed !== null && parsed.ok ? parsed.value : null;
-    this.routed.update((request) => ({ ...request, from }));
-    this.restateIfOwed();
-    this.pickedPeriod.set(null);
-  }
-
-  /**
-   * `?to=` read ONCE at its edge (`LocalDate.parse`): the custom range's
-   * last day; on any other span it is ignored by `routedPeriodOf`.
-   * Absence, or anything that names no day, is `null`.
-   */
-  applyRouteTo(raw: string | null): void {
-    const parsed = raw ? LocalDate.parse(raw) : null;
-    const to = parsed !== null && parsed.ok ? parsed.value : null;
-    this.routed.update((request) => ({ ...request, to }));
-    this.restateIfOwed();
-    this.pickedPeriod.set(null);
-  }
-
-  /**
-   * `?barber=` read ONCE at its edge (`BarberId.parse`, each of a comma
-   * list): the admin's barber records — none, the whole team, when absent
-   * or naming no id. A barber's own `?barber=` is IGNORED: only the shop's
-   * reader picks a scope. A record the shop no longer has is answered by
-   * the callable (`SCOPE_UNKNOWN`).
-   */
-  applyRouteBarber(raw: string | null): void {
     if (!untracked(this.readsShop)) return;
     this._scopeGone.set(false);
-    this.pickedScope.set(idsOfParam(raw, BarberId.parse));
-    this.restateIfOwed();
+    this.pickedScope.set(idsOfParam(address.barber, BarberId.parse));
+    this.pickedLocation.set(idsOfParam(address.location, LocationId.parse));
   }
 
   /**
-   * `?location=` read ONCE at its edge (`LocationId.parse`, each of a
-   * comma list), as `?barber=`: the admin's locations, ignored for a
-   * barber; a location the shop no longer has is answered by the callable
-   * (`LOCATION_UNKNOWN`).
+   * THE READING ON SCREEN, IN THE URL — the span, the period's first day
+   * and the admin's scope, so it can be pasted and reopened: after each
+   * pick, and once after the first request, the one write that is not a
+   * pick (the schedule sends `from=<its day>`; the address bar then says
+   * the period's first day). Always the WHOLE reading: a pick may follow an
+   * address that left the rest unsaid. `replaceUrl`: Back leaves the screen
+   * for the schedule, it does not walk back through the morning's picks.
+   * `to` is written on `CUSTOM` and cleared on every other span.
+   *
+   * Everything is read UNTRACKED: a caller inside an effect must not come
+   * to depend on the record this writes, or it re-runs on its own write.
    */
-  applyRouteLocation(raw: string | null): void {
-    if (!untracked(this.readsShop)) return;
-    this._scopeGone.set(false);
-    this.pickedLocation.set(idsOfParam(raw, LocationId.parse));
-    this.restateIfOwed();
-  }
-
-  /**
-   * A route asked while a write was still owed (held back for a tap): that
-   * write must state the new reading, never the pick the route replaced.
-   */
-  private restateIfOwed(): void {
-    if (this.urlWrite.isOwed()) this.stated = false;
-  }
-
-  /**
-   * THE FIRST WRITE-BACK: the one write that is not a pick. The schedule
-   * sends `from=<its day>`; the address bar then says the period's first
-   * day and the span and scope the store stands on, so a reload or a
-   * pasted link opens the same reading. Deferred like every write.
-   */
-  private stateRequest(): void {
-    const period = this.period();
+  private stateReading(): void {
+    const period = untracked(this.period);
     if (period === null) return;
-    this.stated = true;
-    this.publishQuery({
+    const readsShop = untracked(this.readsShop);
+    const reading: AnalyticsAddress = {
       span: period.analyticsSpan,
       from: period.fromLocalDate,
       to: toParamOf(period),
-      barber: this.readsShop() ? this.pickedScope() : [],
-      location: this.readsShop() ? this.pickedLocation() : [],
-    });
-  }
-
-  /**
-   * The span, the period's first day and the admin's scope live in the URL
-   * so a reading can be pasted and reopened. `replaceUrl`: Back leaves the
-   * screen for the schedule, it does not walk back through the morning's
-   * picks. `to` is written on `CUSTOM` and cleared on every other span.
-   */
-  private publishQuery(
-    patch: Partial<{
-      readonly span: AnalyticsSpan | null;
-      readonly from: LocalDate | null;
-      readonly to: LocalDate | null;
-      readonly barber: readonly BarberId[];
-      readonly location: readonly LocationId[];
-    }>,
-  ): void {
-    // Read UNTRACKED: a caller inside an effect must not come to depend on
-    // the record this writes, or it re-runs on its own write.
-    const current = untracked(this._published);
-    const next = { ...current, ...patch };
-    this._published.set(next);
-    // NOTHING TO SAY, NO NAVIGATION: a write that leaves every parameter as
-    // it was is recorded and not sent.
-    if (
-      next.span === current.span &&
-      next.from === current.from &&
-      next.to === current.to &&
-      paramOf(next.barber) === paramOf(current.barber) &&
-      paramOf(next.location) === paramOf(current.location)
-    ) {
-      return;
-    }
+      barber: readsShop ? paramOf(untracked(this.pickedScope)) : null,
+      location: readsShop ? paramOf(untracked(this.pickedLocation)) : null,
+    };
+    // NOTHING TO SAY, NO NAVIGATION: the address already reads so.
+    const published = untracked(this._published);
+    if (published !== null && sameAddress(published, reading)) return;
+    this._published.set(reading);
     // After the current task, coalesced, and never in the place of a tap
     // that leaves the page (`injectPageQueryWrite`).
     this.urlWrite.ask();
@@ -1096,8 +1031,7 @@ export class StaffAnalyticsStore {
         const routed = untracked(this.routed);
         if (
           untracked(this.pickedPeriod) === null &&
-          (routed.span ?? null) === null &&
-          (routed.from ?? null) === null
+          (routed === null || (routed.span === null && routed.from === null))
         ) {
           break;
         }
@@ -1115,6 +1049,12 @@ export class StaffAnalyticsStore {
   }
 }
 
+/** A calendar day from the URL (`LocalDate.parse`); `null` when it names none. */
+function dayOfParam(raw: string | null): LocalDate | null {
+  const parsed = raw ? LocalDate.parse(raw) : null;
+  return parsed !== null && parsed.ok ? parsed.value : null;
+}
+
 /** A comma list of ids from the URL, each through its parse — the unreadable ones dropped, sorted, each once. */
 function idsOfParam<T extends string>(
   raw: string | null,
@@ -1130,6 +1070,6 @@ function idsOfParam<T extends string>(
 }
 
 /** A list of ids as its URL parameter: comma-joined, absent when none. */
-function paramOf(ids: readonly string[] | undefined): string | null {
-  return ids === undefined || ids.length === 0 ? null : ids.join(',');
+function paramOf(ids: readonly string[]): string | null {
+  return ids.length === 0 ? null : ids.join(',');
 }
