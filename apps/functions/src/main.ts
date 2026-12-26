@@ -1,12 +1,19 @@
 import { setGlobalOptions } from 'firebase-functions/v2';
 import { FUNCTIONS_REGION } from './lib/region';
 import { FUNCTIONS_SERVICE_ACCOUNT } from './lib/runtime-account';
-import { createIdentityAndAuditEndpoints } from './endpoints/identity-and-audit.endpoints';
-import { createBookingAndTeamEndpoints } from './endpoints/booking-and-team.endpoints';
-import { createProjectionsAndWaitlistEndpoints } from './endpoints/projections-and-waitlist.endpoints';
-import { createOperationsAndPrivacyEndpoints } from './endpoints/operations-and-privacy.endpoints';
-import { createNoticeEndpoints } from './endpoints/notices.endpoints';
-import { createServiceGalleryEndpoints } from './endpoints/service-gallery.endpoints';
+import { createIdentityEndpoints } from './endpoints/identity.endpoints';
+import { createGovernanceEndpoints } from './endpoints/governance.endpoints';
+import { createBookingEndpoints } from './endpoints/booking.endpoints';
+import { createSchedulingEndpoints } from './endpoints/scheduling.endpoints';
+import { createAnalyticsEndpoints } from './endpoints/analytics.endpoints';
+import { createTeamEndpoints } from './endpoints/team.endpoints';
+import { createCatalogEndpoints } from './endpoints/catalog.endpoints';
+import { createMarketingEndpoints } from './endpoints/marketing.endpoints';
+import { createProjectionsEndpoints } from './endpoints/projections.endpoints';
+import { createWaitlistEndpoints } from './endpoints/waitlist.endpoints';
+import { createNotificationsEndpoints } from './endpoints/notifications.endpoints';
+import { createCustomersEndpoints } from './endpoints/customers.endpoints';
+import { createLoyaltyEndpoints } from './endpoints/loyalty.endpoints';
 
 /**
  * THE COMPOSITION ROOT (blueprint §4.3, D1(a)) — constructs global Firebase
@@ -36,13 +43,14 @@ setGlobalOptions({
   maxInstances: DEFAULT_MAX_INSTANCES,
 });
 
-// ── Identity & governed audit triggers ───────────────────────────────────
-
 export const {
   requestOtpChallenge,
   verifyOtpChallenge,
   completeRegistration,
   updateProfile,
+} = createIdentityEndpoints();
+
+export const {
   auditProfileChanges,
   auditSettingsChanges,
   auditServicesChanges,
@@ -57,9 +65,16 @@ export const {
   auditCustomersChanges,
   auditAppointmentNotesChanges,
   auditAppointmentPhotosChanges,
-} = createIdentityAndAuditEndpoints();
-
-// ── Booking, roster, analytics, team, and program media ──────────────────
+  recomputeClientStatsOnPolicyChange,
+  continueClientStatsPolicyRecompute,
+  sweepClientStatsPolicyDaily,
+  runBackfill,
+  startImpersonation,
+  endImpersonation,
+  exportClientData,
+  previewClientErasure,
+  eraseClient,
+} = createGovernanceEndpoints();
 
 export const {
   commitBooking,
@@ -67,84 +82,79 @@ export const {
   rescheduleAppointment,
   transitionAppointment,
   markArrived,
-  amendRosterBreaks,
-  setRosterWeek,
-  setDayExceptions,
-  staffAnalytics,
-  setAnalyticsGoal,
-  listTeam,
-  addBarber,
-  editBarber,
-  setBarberOfferings,
-  activateBarber,
-  deleteDraftBarber,
-  setBarberPhoto,
-  addProgramImage,
-  editCatalog,
-  sweepPositionImagesOnBodyChange,
-  sweepCourseImagesOnBodyChange,
-  sweepEventImagesOnBodyChange,
   clearArrival,
   recordSeatTip,
   staffEditAppointment,
-} = createBookingAndTeamEndpoints();
-
-// ── Projections, sweeps, and waitlist ────────────────────────────────────
+} = createBookingEndpoints();
 
 export const {
-  rebuildBusyOnAppointmentChange,
+  amendRosterBreaks,
+  setRosterWeek,
+  setDayExceptions,
   rebuildCapacityOnBusyChange,
   rebuildCapacityOnExceptionChange,
   rebuildCapacityOnRosterChange,
   rebuildCapacityOnLocationChange,
   rebuildCapacityOnSettingsChange,
   sweepCapacityDaily,
-  closeEndedPeriodsDaily,
-  foldServiceChangesDaily,
-  sweepProgramImagesDaily,
+} = createSchedulingEndpoints();
+
+export const {
+  staffAnalytics,
+  setAnalyticsGoal,
   sampleBarberLeadTimeDaily,
+  writeAnalyticsDayOnExceptionChange,
+  continueAnalyticsRecomputeOnJobWrite,
+  sweepAnalyticsDaysDaily,
+} = createAnalyticsEndpoints();
+
+export const {
+  listTeam,
+  addBarber,
+  editBarber,
+  activateBarber,
+  deleteDraftBarber,
+  setBarberPhoto,
+  closeEndedPeriodsDaily,
+  createInvitation,
+  redeemInvitation,
+  setRoles,
+  setStaffPermissions,
+} = createTeamEndpoints();
+
+export const {
+  setBarberOfferings,
+  editCatalog,
+  foldServiceChangesDaily,
+  editServiceGallery,
+  syncServicePhotoConsentOnCustomerWrite,
+} = createCatalogEndpoints();
+
+export const {
+  addProgramImage,
+  sweepPositionImagesOnBodyChange,
+  sweepCourseImagesOnBodyChange,
+  sweepEventImagesOnBodyChange,
+  sweepProgramImagesDaily,
+} = createMarketingEndpoints();
+
+export const { rebuildBusyOnAppointmentChange, dispatchClientProjections } =
+  createProjectionsEndpoints();
+
+export const {
   requestWaitlist,
   cancelWaitlist,
   matchWaitlistOnBusyChange,
   sweepWaitlistOffers,
-  dispatchClientProjections,
-  recomputeClientStatsOnPolicyChange,
-  continueClientStatsPolicyRecompute,
-  sweepClientStatsPolicyDaily,
-  writeAnalyticsDayOnExceptionChange,
-  continueAnalyticsRecomputeOnJobWrite,
-  sweepAnalyticsDaysDaily,
-} = createProjectionsAndWaitlistEndpoints();
-
-// ── Notices: appointment news, reminders, delivery ───────────────────────
+} = createWaitlistEndpoints();
 
 export const {
   noticeAppointmentWrite,
   sweepRemindersEvery15Min,
   deliverNotice,
-} = createNoticeEndpoints();
+} = createNotificationsEndpoints();
 
-// ── Service gallery: photos, consent, and the consent pass ───────────────
+export const { setPhotoConsent, reportClientIssues } =
+  createCustomersEndpoints();
 
-export const {
-  editServiceGallery,
-  setPhotoConsent,
-  syncServicePhotoConsentOnCustomerWrite,
-} = createServiceGalleryEndpoints();
-
-// ── Operations, loyalty, governance, privacy, and telemetry sink ─────────
-
-export const {
-  runBackfill,
-  publishStreakDefinition,
-  startImpersonation,
-  endImpersonation,
-  createInvitation,
-  redeemInvitation,
-  setRoles,
-  setStaffPermissions,
-  exportClientData,
-  previewClientErasure,
-  eraseClient,
-  reportClientIssues,
-} = createOperationsAndPrivacyEndpoints();
+export const { publishStreakDefinition } = createLoyaltyEndpoints();

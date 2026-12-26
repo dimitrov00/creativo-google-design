@@ -12,7 +12,7 @@ The implementation follows architecture proposal v2. Each checkpoint records the
 | P05   | Organize feature projects by user task                 | Passed                                         |
 | P06   | Prepare category tooling and cross-category tests      | Passed                                         |
 | P07   | Switch the UI library, Showcase and consumers          | Functional checks passed, design findings open |
-| P08   | Regroup backend endpoint registrations                 | Planned                                        |
+| P08   | Regroup backend endpoint registrations                 | Passed                                         |
 | P09   | Verify the integrated tree                             | Planned                                        |
 
 ## P00 · Baseline
@@ -77,3 +77,9 @@ The implementation follows architecture proposal v2. Each checkpoint records the
 - Passed all 263 Showcase browser tests, the workspace unit and lint runs, 57 typechecks, both template checks, targeted follow-up tests, styling, generated files, harness sync, runbook, layering and production builds.
 - The third and final design run cleared all 202 keyboard findings and the covered-control finding. The phone video and the final captures show cancellation. It still reported 556 px of content at 390 px and 200% text before and after the steps. Eight frames measured 61–85 ms on a 4× slowed CPU. There were 24 warnings including truncated text, target size, contrast and frame timing. No waiver or timing limit changed.
 - A focused mobile test with the full fixture set isolated the width to agenda cards. The name, phone and time competed for the same row. The same browser measured 556 px with the original layout and 390 px with narrow cards stacked. Retained a regression test with a seeded visit. The three design runs are exhausted. The frame findings remain open.
+
+## P08 · Functions composition
+
+- Regrouped six mixed factories into 12 business owners plus projections. Kept `apps/functions/src/main.ts` as the composition root. The newest waitlist sweep is included. Updated the Firestore runbook and catalog references.
+- Compared all 83 registrations before and after the move using the TypeScript compiler. Handler expressions, helper bodies and the imports each handler resolves all matched after formatting. The region test now discovers and checks all 13 factory calls against the factory files and verifies that the global options come first.
+- Passed 2,147 Functions tests and 567 verification tests, including the registration metadata and replay checks. Typecheck, lint, layering, build, the five-dependency server manifest, P0 and emulator integration passed. No change to collection layouts, trigger targets, callable names, indexes, permissions or runtime dependencies.

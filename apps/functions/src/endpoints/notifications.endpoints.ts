@@ -21,25 +21,20 @@ import {
 import {
   decodeDeliverNoticeEvent,
   decodeNoticeAppointmentWriteEvent,
+  failOnRefusal,
   type DocumentCreateEvent,
   type DocumentWriteEvent,
-  failOnRefusal,
 } from '../wire/triggers.wire';
 
 const NOTICE_APPOINTMENT_FN = 'noticeAppointmentWrite';
-const DELIVER_NOTICE_FN = 'deliverNotice';
 
 /** A trigger side the read-time guard refused, logged where it was refused. */
 const logRefusedSide = (error: RepositoryError): void =>
   logRefusal(root.edge.log, error);
 
-/**
- * The notices (`docs/designs/notifications.md`): who hears about an
- * appointment write, the clients' reminders, and the delivery of every
- * inbox notice to its reader's devices and e-mail (instantiated after
- * global options).
- */
-export function createNoticeEndpoints() {
+const DELIVER_NOTICE_FN = 'deliverNotice';
+
+export function createNotificationsEndpoints() {
   /**
    * Every appointment write is weighed for news — a booking, a move, a
    * restaff, a cancellation — and each person it concerns, other than the

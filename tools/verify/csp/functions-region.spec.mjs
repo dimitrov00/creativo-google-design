@@ -55,19 +55,30 @@ describe('the functions’ region (ADR 2026-11-18, europe-west8)', () => {
     const calls = [...main.matchAll(/setGlobalOptions\(\{[^}]*\}\);/g)];
     assert.equal(calls.length, 1);
     assert.match(calls[0][0], /\bregion: FUNCTIONS_REGION\b/);
+    const factories = [...main.matchAll(/\b(create[A-Z]\w+Endpoints)\(\)/g)];
+    const files = readdirSync(
+      join(ROOT, 'apps/functions/src/endpoints'),
+    ).filter((file) => file.endsWith('.endpoints.ts'));
+    const expected = files.map((name) => {
+      const body = read(`apps/functions/src/endpoints/${name}`);
+      const factory = /export function (create[A-Z]\w+Endpoints)\(\)/.exec(
+        body,
+      );
+      assert.ok(factory, name);
+      return factory[1];
+    });
+    assert.equal(expected.length, 13);
+    assert.deepEqual(
+      factories.map((match) => match[1]).sort(),
+      expected.sort(),
+    );
     const first = Math.min(
+      ...factories.map((match) => match.index),
       ...[
-        ' = onCall(',
-        ' = onSchedule(',
-        ' = onDocumentWritten',
-        ' = documentAuditTrigger(',
-        'createIdentityAndAuditEndpoints(',
-        'createBookingAndTeamEndpoints(',
-        'createProjectionsAndWaitlistEndpoints(',
-        'createOperationsAndPrivacyEndpoints(',
-      ]
-        .map((needle) => main.indexOf(needle))
-        .filter((at) => at >= 0),
+        ...main.matchAll(
+          /=\s*(?:onCall|onSchedule|onDocumentWritten\w*|documentAuditTrigger)\(/g,
+        ),
+      ].map((match) => match.index),
     );
     assert.ok(
       Number.isFinite(first) && calls[0].index < first,
