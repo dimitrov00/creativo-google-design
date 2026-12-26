@@ -7,6 +7,6 @@
 export * from './storage.provider';
 export * from './media/avatar.adapter';
 export * from './media/media-resolve.adapter';
-export * from './photos/appointment-photos.adapter';
+export * from './photos/appointment-photo-bytes.adapter';
 export * from './media/staged-upload.adapter';
 export * from './media/program-image.adapter';

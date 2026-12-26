@@ -11,6 +11,7 @@ export * from './provider/firestore-db.provider';
 export { guardedReads, type ReadGuard } from './internal/observe';
 export * from './identity/accounts.adapter';
 export * from './customers/appointment-notes.adapter';
+export * from './customers/appointment-photo-records.adapter';
 export * from './scheduling/appointments.adapter';
 export * from './governance/audit.adapter';
 export * from './scheduling/barber-ahead.adapter';

@@ -1,14 +1,6 @@
 import type { DocumentData } from 'firebase/firestore';
 import { RepositoryError } from '@creativo/domains/contracts/errors';
 
-/*
- * What a web adapter answers its port with — over Firestore AND Storage,
- * written once: a stored document as its entity, and a failure as the
- * store's own reason. SDK-free (a type import only), so it rides the EAGER
- * barrel and `@creativo/infrastructure/firebase/storage` reads it through the same
- * edge it already takes for `subscribeWithRetry`.
- */
-
 /**
  * A document as its entity: the body spread beside its id. The one cast of
  * the web data layer — Firestore types a body `DocumentData`, and the

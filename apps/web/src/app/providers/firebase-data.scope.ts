@@ -19,18 +19,19 @@ import { environment } from '../../environments/environment';
  * THE DATA LAYER LOADS ON ITS FIRST CALL, NOT AT BOOT.
  *
  * The Firestore and Storage SDKs, their two instances and every adapter over
- * them are fetched in parallel with the loyalty bindings on the first call of any port bound
+ * them load alongside the loyalty and photo bindings on the first call of any port bound
  * to this scope; both instances live in ONE environment injector under the
  * root. Auth and Functions stay eager because the session needs them at boot.
  */
 export const firebaseData = lazyAdapterScope('firebase-data', async () => {
-  const [firestore, storage, loyalty] = await Promise.all([
+  const [firestore, storage, loyalty, photos] = await Promise.all([
     loadFirestoreAdapters(),
     loadStorageAdapters(),
     import('./loyalty.lazy'),
+    import('./appointment-photos.binding'),
   ]);
   return {
-    module: { firestore, storage, loyalty },
+    module: { firestore, storage, loyalty, photos },
     providers: [
       firestore.provideFirestoreDb(environment.emulators),
       storage.provideFirebaseStorage(environment.emulators),

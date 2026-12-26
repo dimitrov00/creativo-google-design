@@ -22,9 +22,6 @@
     },
     {
       "path": "../app/tsconfig.lib.json"
-    },
-    {
-      "path": "../firestore/tsconfig.lib.json"
     }
   ]
 }

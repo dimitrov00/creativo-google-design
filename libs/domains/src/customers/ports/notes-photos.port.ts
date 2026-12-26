@@ -125,14 +125,40 @@ export type AppointmentNotePorts = {
   readonly updateAppointmentNote: UpdateAppointmentNote;
 };
 
-/** A visit's photo documents and a client record's strip — Firestore's half. */
-export type AppointmentPhotoRecordPorts = {
+/** Read and save the photo documents. Deletion also requires a decision about object ownership. */
+export type AppointmentPhotoReadSavePorts = {
   readonly observeAppointmentPhotos: ObserveAppointmentPhotos;
   readonly saveAppointmentPhoto: SaveAppointmentPhoto;
-  readonly deleteAppointmentPhoto: DeleteAppointmentPhoto;
   readonly listClientPhotos: ListClientPhotos;
   readonly countPhotosByAppointment: CountPhotosByAppointment;
 };
+
+export type DeletePhotoRecord = (
+  photo: AppointmentPhoto,
+) => Promise<Result<void, RepositoryError>>;
+export type DeletePhotoBytes = (
+  photo: AppointmentPhoto,
+) => Promise<Result<void, RepositoryError>>;
+
+export type DeletePhotoRecordPorts = {
+  readonly deletePhotoRecord: DeletePhotoRecord;
+};
+export type DeletePhotoBytesPorts = {
+  readonly deletePhotoBytes: DeletePhotoBytes;
+};
+export type DeleteAppointmentPhotoPorts = {
+  readonly deleteAppointmentPhoto: DeleteAppointmentPhoto;
+};
+
+/** The SDK adapters provide the two halves independently. */
+export type AppointmentPhotoDocumentPorts = AppointmentPhotoReadSavePorts &
+  DeletePhotoRecordPorts;
+export type AppointmentPhotoObjectPorts = PhotoUploadPorts &
+  DeletePhotoBytesPorts;
+
+/** The record-facing bundle includes the coordinated delete, never a raw storage operation. */
+export type AppointmentPhotoRecordPorts = AppointmentPhotoReadSavePorts &
+  DeleteAppointmentPhotoPorts;
 
 /**
  * A visit's photos — the bundle the web's `APPOINTMENT_PHOTO_PORTS` token

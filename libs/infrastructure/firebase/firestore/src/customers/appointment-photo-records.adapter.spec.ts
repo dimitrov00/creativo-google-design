@@ -1,27 +1,17 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Firestore } from 'firebase/firestore';
-import type { FirebaseStorage } from 'firebase/storage';
 import { PhotoOrigin } from '@creativo/domains/catalog/components';
 import {
   AppointmentId,
   AppointmentPhotoId,
-  BarberId,
   CustomerId,
   Result,
-  UserId,
 } from '@creativo/domains/foundation/primitives';
-import {
-  MediaErrorCode,
-  RepositoryErrorCode,
-} from '@creativo/domains/contracts/errors';
+import { RepositoryErrorCode } from '@creativo/domains/contracts/errors';
 import type { AppointmentPhoto } from '@creativo/domains/customers/entities';
 import { utcMs } from '@creativo/domains/contracts/testing';
 
 const {
-  refMock,
-  uploadBytesMock,
-  getDownloadURLMock,
-  deleteObjectMock,
   docMock,
   setDocMock,
   deleteDocMock,
@@ -31,10 +21,6 @@ const {
   orderByMock,
   limitMock,
 } = vi.hoisted(() => ({
-  refMock: vi.fn((_storage: unknown, path: string) => ({ path })),
-  uploadBytesMock: vi.fn(),
-  getDownloadURLMock: vi.fn(),
-  deleteObjectMock: vi.fn(),
   docMock: vi.fn((_db: unknown, col: string, id: string) => `${col}/${id}`),
   setDocMock: vi.fn(),
   deleteDocMock: vi.fn(),
@@ -43,13 +29,6 @@ const {
   whereMock: vi.fn((...parts: unknown[]) => ({ where: parts })),
   orderByMock: vi.fn((...parts: unknown[]) => ({ orderBy: parts })),
   limitMock: vi.fn((max: number) => ({ limit: max })),
-}));
-
-vi.mock('firebase/storage', () => ({
-  ref: refMock,
-  uploadBytes: uploadBytesMock,
-  getDownloadURL: getDownloadURLMock,
-  deleteObject: deleteObjectMock,
 }));
 
 vi.mock('firebase/firestore', () => ({
@@ -65,38 +44,16 @@ vi.mock('firebase/firestore', () => ({
   onSnapshot: onSnapshotMock,
 }));
 
-import { appointmentPhotoPorts } from './appointment-photos.adapter';
-
-const ports = () =>
-  appointmentPhotoPorts({} as Firestore, {} as FirebaseStorage);
-
-/** A visit photo as the staff flow hands it over: the facts, stamped by the caller. */
-function photo(overrides: Partial<AppointmentPhoto> = {}): AppointmentPhoto {
-  return {
+import { visitPhotoFixture } from '@creativo/domains/catalog/testing';
+import { appointmentPhotoDocumentPorts } from './appointment-photo-records.adapter';
+const photo = (overrides: Partial<AppointmentPhoto> = {}) =>
+  visitPhotoFixture({
     id: AppointmentPhotoId.of('p1'),
     appointmentId: AppointmentId.of('appt-1'),
-    barberId: BarberId.of('ivan'),
     clientCustomerId: CustomerId.of('cus_georgi'),
-    clientLabel: 'Георги Петров',
-    takenByUserId: UserId.of('staff-ivan'),
-    takenAtUtcMs: utcMs('2026-09-17T16:00:00+03:00'),
-    path: 'appointmentPhotos/appt-1/p1',
-    url: 'https://cdn/p1.jpg',
-    width: 1600,
-    height: 1200,
-    photoOrigin: PhotoOrigin.Shot,
-    label: null,
     ...overrides,
-  };
-}
-
-/** What `uploadPhotoBytes` is handed: the photo before its bytes have a home. */
-function facts(overrides: Partial<AppointmentPhoto> = {}) {
-  const { path, url, ...rest } = photo(overrides);
-  expect([path, url]).toHaveLength(2);
-  return rest;
-}
-
+  });
+const ports = () => appointmentPhotoDocumentPorts({} as Firestore);
 /** A stored photo document, as `saveAppointmentPhoto` writes it. */
 function stored(overrides: Partial<AppointmentPhoto>) {
   const { id, ...body } = photo(overrides);
@@ -146,106 +103,9 @@ function answerFrom(documents: readonly StoredPhoto[]): void {
   });
 }
 
-const image = (type: string, size = 120_000) => ({ type, size }) as Blob;
-
-describe('appointmentPhotoPorts', () => {
+describe('appointmentPhotoDocumentPorts', () => {
   afterEach(() => {
     vi.clearAllMocks();
-  });
-
-  describe('uploadPhotoBytes', () => {
-    it('puts the bytes under the visit, the facts as the object’s own metadata, and answers the path and URL', async () => {
-      uploadBytesMock.mockResolvedValue(undefined);
-      getDownloadURLMock.mockResolvedValue('https://cdn/photo.jpg');
-
-      const answer = await ports().uploadPhotoBytes(
-        facts(),
-        image('image/jpeg'),
-      );
-
-      expect(answer).toEqual(
-        Result.ok({
-          path: 'appointmentPhotos/appt-1/p1',
-          url: 'https://cdn/photo.jpg',
-        }),
-      );
-      expect(refMock).toHaveBeenCalledWith({}, 'appointmentPhotos/appt-1/p1');
-      const [, , metadata] = uploadBytesMock.mock.calls[0] as [
-        unknown,
-        Blob,
-        { contentType: string; customMetadata: Record<string, string> },
-      ];
-      expect(metadata.contentType).toBe('image/jpeg');
-      expect(metadata.customMetadata).toEqual({
-        appointmentId: 'appt-1',
-        barberId: 'ivan',
-        clientCustomerId: 'cus_georgi',
-        clientLabel: 'Георги Петров',
-        takenByUserId: 'staff-ivan',
-        takenAtUtcMs: String(utcMs('2026-09-17T16:00:00+03:00')),
-      });
-      // The bytes only: the document is the caller's next step.
-      expect(setDocMock).not.toHaveBeenCalled();
-    });
-
-    it('writes an empty string for a guest with no record and a shot nobody signed', async () => {
-      uploadBytesMock.mockResolvedValue(undefined);
-      getDownloadURLMock.mockResolvedValue('https://cdn/photo.jpg');
-
-      await ports().uploadPhotoBytes(
-        facts({ clientCustomerId: null, takenByUserId: null }),
-        image('image/png'),
-      );
-
-      const [, , metadata] = uploadBytesMock.mock.calls[0] as [
-        unknown,
-        Blob,
-        { customMetadata: Record<string, string> },
-      ];
-      expect(metadata.customMetadata['clientCustomerId']).toBe('');
-      expect(metadata.customMetadata['takenByUserId']).toBe('');
-    });
-
-    it('leaves the limits to the caller’s guard: what slips past it goes to Storage, whose refusal is MEDIA_FORBIDDEN', async () => {
-      // Not an image, and over 8 MiB: `attachVisitPhoto`'s `MediaSystem.check`
-      // stops both before this call (`media.port.ts`); the adapter judges nothing.
-      uploadBytesMock.mockRejectedValue({ code: 'storage/unauthorized' });
-      const blob = image('application/pdf', 8 * 1024 * 1024 + 1);
-
-      const answer = await ports().uploadPhotoBytes(facts(), blob);
-
-      expect(answer).toEqual(
-        Result.err({
-          errorCode: MediaErrorCode.Forbidden,
-          path: 'appointmentPhotos/appt-1/p1',
-        }),
-      );
-      const [object, bytes, metadata] = uploadBytesMock.mock.calls[0] as [
-        { path: string },
-        Blob,
-        { contentType: string },
-      ];
-      expect(object.path).toBe('appointmentPhotos/appt-1/p1');
-      expect(bytes).toBe(blob);
-      expect(metadata.contentType).toBe('application/pdf');
-      expect(getDownloadURLMock).not.toHaveBeenCalled();
-    });
-
-    it.each([
-      ['storage/unauthorized', MediaErrorCode.Forbidden],
-      ['storage/retry-limit-exceeded', MediaErrorCode.Transient],
-    ])('answers Storage’s %s as %s', async (code, errorCode) => {
-      uploadBytesMock.mockRejectedValue({ code });
-
-      const answer = await ports().uploadPhotoBytes(
-        facts(),
-        image('image/jpeg'),
-      );
-
-      expect(answer).toEqual(
-        Result.err({ errorCode, path: 'appointmentPhotos/appt-1/p1' }),
-      );
-    });
   });
 
   describe('saveAppointmentPhoto', () => {
@@ -273,7 +133,6 @@ describe('appointmentPhotoPorts', () => {
       const answer = await ports().saveAppointmentPhoto(library);
 
       expect(answer).toEqual(Result.ok(undefined));
-      expect(uploadBytesMock).not.toHaveBeenCalled();
       expect(setDocMock).toHaveBeenCalledTimes(1);
     });
 
@@ -351,61 +210,23 @@ describe('appointmentPhotoPorts', () => {
     });
   });
 
-  describe('deleteAppointmentPhoto', () => {
-    it('drops the document and the bytes of a shot', async () => {
-      deleteDocMock.mockResolvedValue(undefined);
-      deleteObjectMock.mockResolvedValue(undefined);
-
-      const answer = await ports().deleteAppointmentPhoto(photo());
-
-      expect(answer).toEqual(Result.ok(undefined));
-      expect(deleteDocMock).toHaveBeenCalledWith('appointmentPhotos/p1');
-      expect(deleteObjectMock).toHaveBeenCalledWith({
-        path: 'appointmentPhotos/appt-1/p1',
-      });
-    });
-
-    it("leaves the shop's own picture where it is when a library photo goes", async () => {
-      deleteDocMock.mockResolvedValue(undefined);
-
-      const answer = await ports().deleteAppointmentPhoto(
-        photo({
-          photoOrigin: PhotoOrigin.Library,
-          label: 'Модерна визия',
-          path: '/work/modern-cut.jpg',
-        }),
-      );
-
-      expect(answer).toEqual(Result.ok(undefined));
-      expect(deleteDocMock).toHaveBeenCalledWith('appointmentPhotos/p1');
-      expect(deleteObjectMock).not.toHaveBeenCalled();
-    });
-
-    it('treats bytes already gone as gone', async () => {
-      deleteDocMock.mockResolvedValue(undefined);
-      deleteObjectMock.mockRejectedValue({ code: 'storage/object-not-found' });
-
-      const answer = await ports().deleteAppointmentPhoto(photo());
-
-      expect(answer).toEqual(Result.ok(undefined));
-    });
-
-    it('surfaces a real storage failure', async () => {
-      deleteDocMock.mockResolvedValue(undefined);
-      deleteObjectMock.mockRejectedValue({ code: 'storage/unauthorized' });
-
-      const answer = await ports().deleteAppointmentPhoto(photo());
-
-      expect(answer).toEqual(
-        Result.err({
-          errorCode: RepositoryErrorCode.WriteFailed,
-          path: 'appointmentPhotos/appt-1/p1',
-          reason: 'storage/unauthorized',
-        }),
-      );
-    });
+  it('deletes the document by its ID', async () => {
+    deleteDocMock.mockResolvedValue(undefined);
+    expect(await ports().deletePhotoRecord(photo())).toEqual(
+      Result.ok(undefined),
+    );
+    expect(deleteDocMock).toHaveBeenCalledWith('appointmentPhotos/p1');
   });
-
+  it('propagates a refused document deletion', async () => {
+    deleteDocMock.mockRejectedValueOnce({ code: 'permission-denied' });
+    expect(await ports().deletePhotoRecord(photo())).toEqual(
+      Result.err({
+        errorCode: RepositoryErrorCode.WriteFailed,
+        path: 'appointmentPhotos/p1',
+        reason: 'permission-denied',
+      }),
+    );
+  });
   describe('listClientPhotos', () => {
     it('asks for the client record’s newest shots, both filters in the query, ordered so the limit keeps the newest', async () => {
       getDocsMock.mockResolvedValue({
