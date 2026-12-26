@@ -14,6 +14,20 @@
     gap: var(--sys-space-tight);
   }
 
+  .ui-month-picker__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sys-space-compact);
+  }
+
+  /* The large calendar fills its sheet. Measure the seven columns against
+     that width when the user's text setting grows. */
+  .ui-month-picker[data-size='large'] {
+    min-inline-size: 0;
+    container: month-picker / inline-size;
+  }
+
   /* ── APPLE'S INLINE PICKER (owner, 2026-09-24) ─────────────────────
      The anatomy of `UIDatePicker`'s inline style, in this system's
      tokens: the month as the head's title, the week's key in small
@@ -32,12 +46,38 @@
     letter-spacing: 0.02em;
   }
 
-  /* The title does not wrap: a long month and year («Септември 2026 г.»)
-     gives way to the steps with an ellipsis rather than a second line. */
+  .ui-month-picker__step,
+  .ui-month-picker__day {
+    scroll-margin-block: var(--modal-sheet-clear-top, 0px)
+      var(--ui-sheet-action-bar-clearance, 0px);
+  }
+
+  /* The compact picker fits its title alongside the arrows. */
   .ui-month-picker__title {
     min-inline-size: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  @container month-picker (inline-size < 17rem) {
+    .ui-month-picker__header {
+      flex-wrap: wrap;
+    }
+
+    .ui-month-picker__title {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    /* A two-digit date needs breathing room inside its selection disc.
+       Keep the 20px minimum for the contrast of the selected number. */
+    .ui-month-picker .ui-month-picker__number {
+      font-size: clamp(20px, 8cqi, 1.25rem);
+    }
+
+    .ui-month-picker__weekday {
+      font-size: min(0.8125rem, 5cqi);
+    }
   }
 }

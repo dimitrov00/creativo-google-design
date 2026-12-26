@@ -64,6 +64,7 @@ import type {
   TimerPorts,
   UserSearchPorts,
   WaitlistReadPorts,
+  ScheduleWaitlistPorts,
 } from '@core/ports';
 import { CLIENT_ISSUE_REPORTER } from './reporting-error-handler';
 
@@ -108,6 +109,9 @@ export const BARBER_AHEAD_PORTS = new InjectionToken<BarberAheadPorts>(
 export const WAITLIST_READ_PORTS = new InjectionToken<WaitlistReadPorts>(
   'WAITLIST_READ_PORTS',
 );
+
+export const SCHEDULE_WAITLIST_PORTS =
+  new InjectionToken<ScheduleWaitlistPorts>('SCHEDULE_WAITLIST_PORTS');
 
 /** The client-stats readers, keyed by the client record (`ClientStatsReadPorts`). */
 export const CLIENT_STATS_READ_PORTS = new InjectionToken<ClientStatsReadPorts>(

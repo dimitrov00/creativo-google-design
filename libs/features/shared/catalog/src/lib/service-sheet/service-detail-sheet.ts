@@ -1,6 +1,8 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
+  afterNextRender,
   computed,
   effect,
   inject,
@@ -155,7 +157,21 @@ export class ServiceDetailSheetComponent {
     this.sheet().close();
   }
 
+  protected readonly galleryReady = signal(false);
+
   constructor() {
+    // Booking has its own interactive configuration bar. Mount its gallery
+    // after that first paint, independent of photo resolution.
+    const destroy = inject(DestroyRef);
+    afterNextRender(() => {
+      if (
+        this.uiDetail() !== 'story' ||
+        typeof requestAnimationFrame === 'undefined'
+      )
+        return;
+      const frame = requestAnimationFrame(() => this.galleryReady.set(true));
+      destroy.onDestroy(() => cancelAnimationFrame(frame));
+    });
     // Following a reference REOPENS this sheet on the new subject, and the
     // surface never unmounts — so nothing resets its scroll. Without this
     // you land partway down a service you have not seen, wherever you

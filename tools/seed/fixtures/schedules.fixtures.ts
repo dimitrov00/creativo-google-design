@@ -221,6 +221,7 @@ export function busyDayBody(
     barberId: BarberId.of(barberId),
     localDate: day(localDate),
     utcEpochMs: firstInstantOf(localDate),
+    holds: [],
     blocks: merged.map((range) =>
       MinuteBlock.of(range.startMinutes, range.endMinutes, BlockKind.Busy),
     ),

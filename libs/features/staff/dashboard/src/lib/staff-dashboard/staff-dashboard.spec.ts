@@ -10218,7 +10218,108 @@ describe('StaffDashboard', () => {
         });
       });
 
-      it("keys a block by its chair, day and minute, and opens only the shown day's (DEP-11)", async () => {
+      it.each([StaffView.ThreeDay, StaffView.Week])(
+        'edits a visible visit on its own day in %s, including its neighbours and conflicts',
+        async (view) => {
+          const tomorrow = '2026-08-06';
+          const visit = ivanVisit('visible-visit', tomorrow + 'T11:00:00');
+          const neighbour = ivanVisit(
+            'visible-neighbour',
+            tomorrow + 'T15:00:00',
+          );
+          blockOn(tomorrow, wallAt(13), until(14));
+          blockOn('2026-08-05', wallAt(12), until(13));
+          observeBarberDay.mockImplementation((chair, day) =>
+            of(
+              PortResult.ok(
+                chair === 'ivan' && day === tomorrow ? [visit, neighbour] : [],
+              ),
+            ),
+          );
+          TestBed.resetTestingModule();
+          await build('2026-08-05T09:00:00.000+03:00');
+          const grid = fixture.componentInstance as unknown as {
+            store: {
+              dayKey: () => string;
+              staffEdit: (request: unknown) => Promise<boolean>;
+            };
+            visitEditorVm: () => {
+              dayKey: string;
+              chairId: string;
+              neighbours: readonly unknown[];
+            } | null;
+            closeVisitSheet: () => void;
+            dropOnGrid: (commit: unknown) => void;
+            droppedTime: () => unknown;
+            undo: () => { message: string } | null;
+          };
+          page().store.setView(view);
+          fixture.detectChanges();
+          const id = 'visible-visit#ivan';
+          const event = host().querySelector<HTMLElement>(
+            '[data-event-id="visible-visit#ivan"]',
+          );
+          expect(event).toBeTruthy();
+          event?.click();
+          fixture.detectChanges();
+          expect(grid.visitEditorVm()).toMatchObject({
+            dayKey: tomorrow,
+            chairId: 'ivan',
+          });
+          expect(grid.visitEditorVm()?.neighbours).toHaveLength(1);
+          expect(grid.store.dayKey()).toBe('2026-08-05');
+          grid.closeVisitSheet();
+          const edits: SentEdit[] = [];
+          grid.store.staffEdit = async (request) => {
+            edits.push(request as SentEdit);
+            return true;
+          };
+          const move = {
+            id,
+            startMinute: 780,
+            endMinute: 810,
+            editCommand: EditCommand.Move,
+          };
+          grid.dropOnGrid(move);
+          expect(grid.droppedTime()).toEqual(move);
+          expect(grid.visitEditorVm()?.dayKey).toBe(tomorrow);
+          expect(edits).toHaveLength(0);
+          grid.closeVisitSheet();
+          grid.dropOnGrid({ ...move, startMinute: 720, endMinute: 750 });
+          await new Promise((resolve) => setTimeout(resolve, 0));
+          expect(
+            commandOf(edits[0]?.commands ?? [], EditCommand.Move),
+          ).toMatchObject({
+            localDate: tomorrow,
+            startMinutes: 720,
+          });
+          expect(grid.undo()?.message).toBe('staff.day.undo.saved');
+          expect(grid.store.dayKey()).toBe('2026-08-05');
+        },
+      );
+
+      it('shows a closed day and its remaining bookings together in List', async () => {
+        blockOn('2026-08-05', wallAt(9), until(18));
+        const visit = ivanVisit('kept-visit', '2026-08-05T11:00:00');
+        await buildWith(
+          new Map([['ivan', [visit]]]),
+          '2026-08-05T09:00:00.000+03:00',
+        );
+        expect(row('kept-visit')).not.toBeNull();
+        const off = [
+          ...host().querySelectorAll<HTMLElement>(
+            '[data-testid="staff-off-today"]',
+          ),
+        ].find((el) => el.textContent?.includes('Иван'));
+        expect(off).toBeDefined();
+        off?.click();
+        expect(page().blockEdit()).toMatchObject({
+          allDay: true,
+          dayKey: '2026-08-05',
+        });
+      });
+
+      it('keys a block by its chair, day and minute and opens any visible day (DEP-11)', async () => {
         blockOn('2026-08-05', wallAt(12), until(13));
         blockOn('2026-08-06', wallAt(12), until(13));
         await buildWith(new Map(), '2026-08-05T09:00:00.000+03:00');
@@ -10229,14 +10330,19 @@ describe('StaffDashboard', () => {
           .flatMap((column) => column.events.map((event) => event.id));
         expect(ids).toContain('block:ivan:2026-08-05:720');
         expect(ids).toContain('block:ivan:2026-08-06:720');
-        // A block of ANOTHER day of the week, at the same chair and minute
-        // as one on the shown day, opens nothing — as before.
         page().openBlock('block:ivan:2026-08-06:720');
-        expect(page().blockEdit()).toBeNull();
+        expect(page().blockEdit()).toMatchObject({
+          dayKey: '2026-08-06',
+          startMinute: 720,
+        });
         // The shown day's opens, found by its minutes.
         page().openBlock('block:ivan:2026-08-05:720');
         expect(page().blockEdit()).toEqual(
-          expect.objectContaining({ startMinute: 720, endMinute: 780 }),
+          expect.objectContaining({
+            dayKey: '2026-08-05',
+            startMinute: 720,
+            endMinute: 780,
+          }),
         );
       });
 

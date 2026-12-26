@@ -41,6 +41,7 @@ import type {
 import {
   type AuditFact,
   AppointmentLifecycleSystem,
+  WaitlistOfferSystem,
   AuditSystem,
   BillingSystem,
   BusySystem,
@@ -335,7 +336,14 @@ export const transitionAppointment =
           after,
         );
         const taken = endsLive
-          ? AppointmentLifecycleSystem.seatTakenSince(after, snapshot.others)
+          ? (AppointmentLifecycleSystem.seatTakenSince(
+              after,
+              snapshot.others,
+            ) ??
+            WaitlistOfferSystem.reopenConflict(
+              after,
+              snapshot.placement?.busy ?? [],
+            ))
           : null;
         if (taken !== null) {
           const seat = after.seats[taken] as Seat;

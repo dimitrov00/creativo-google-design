@@ -43,6 +43,7 @@
   display: flex;
   align-items: center;
   gap: var(--sys-space-comfortable);
+  overflow-wrap: anywhere;
   padding: var(--sys-space-regular);
 }
 
@@ -57,6 +58,7 @@
  */
 .booking-review__when-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--sys-space-compact);
 }
@@ -117,6 +119,7 @@
 .booking-review-line__identity,
 .booking-review-line__identity > span {
   white-space: normal;
+  overflow-wrap: anywhere;
   min-inline-size: 0;
 }
 
@@ -129,8 +132,21 @@
  */
 .booking-review__actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--sys-space-comfortable);
+}
+
+/* A translated confirmation can take a line of its own at large type. */
+.booking-review__actions > button {
+  max-inline-size: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.booking-review-line__barber > span {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
 }
 
 /* The note sheet's body, on the sheet system's own gutters. */

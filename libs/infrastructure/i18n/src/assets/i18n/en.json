@@ -74,7 +74,7 @@
     "BOOKING_WAITLIST_UNAUTHENTICATED": "Sign in so we know who to tell.",
     "BOOKING_WAITLIST_INVALID_REQUEST": "That request can't be watched — try picking the days again.",
     "BOOKING_WAITLIST_TOO_MANY_DAYS": "That's the most days we can watch at once.",
-    "BOOKING_WAITLIST_ALREADY_WATCHING": "We're already watching those days for you.",
+    "BOOKING_WAITLIST_ALREADY_WATCHING": "You’re already on the waitlist for this visit.",
     "BOOKING_FLOW_INVALID_TRANSITION": "That action isn't available right now.",
     "BOOKING_FLOW_INVALID_GUEST": "Enter a name for this person.",
     "BOOKING_FLOW_GUEST_NOT_FOUND": "That person is no longer in the booking.",
@@ -488,13 +488,15 @@
     "schedule": {
       "title": "When suits you?",
       "lede": {
-        "single": "Pick a day, then a time — we only show what is genuinely free."
+        "single": "Pick a day, then a time. Tap a date with a bell to join the waitlist.",
+        "move": "Pick another day or time. Your current appointment stays booked until you confirm the change.",
+        "readFailed": "We couldn’t load the calendar. Check your connection and reopen this step."
       },
       "locationLabel": "Shop",
       "today": "Back to today",
       "chooseTime": "Choose time",
-      "dayFree": "{{date}} — times available",
-      "dayFull": "{{date}} — fully booked",
+      "dayFree": "{{date}} — check times",
+      "dayFull": "{{date}} — no times listed, check waitlist",
       "dayUnavailable": "{{date}} — not open for booking",
       "loading": "Finding times…",
       "daypart": {
@@ -506,11 +508,15 @@
         "title": "Pick a time",
         "close": "Close times",
         "confirm": "Confirm",
-        "watchAria": "Tell me when a time opens up"
+        "watchAria": "Tell me when a time opens up",
+        "join": "Join waitlist",
+        "waitlist": "Waitlist",
+        "readFailed": "We couldn’t check the times. Close this sheet and try the date again."
       },
       "noTimes": {
-        "title": "This day is full.",
-        "body": "Try another day — or pick several at once and we will search them together."
+        "watching": "You’re already on the waitlist for this day. We’ll let you know if a time opens up.",
+        "title": "No time fits your visit on this day.",
+        "body": "Try another day or join the waitlist. We’ll let you know if a time opens up. You’ll still need to book it."
       },
       "arrangement": {
         "parallel": "You go in together:",
@@ -522,15 +528,15 @@
       },
       "shopScope": {
         "elsewhere": {
-          "title": "{{shop}} doesn't offer everything on this visit.",
-          "body": "{{target}} offers everything on this visit.",
-          "bodyAny": "Other shops do — search them all.",
+          "title": "Your services and barber choices don’t match {{shop}}.",
+          "body": "You can keep your choices at {{target}}.",
+          "bodyAny": "Search other shops to keep your choices.",
           "switch": "Go to {{target}}",
           "switchAny": "Any shop"
         },
         "nowhere": {
-          "title": "No shop offers everything on this visit together.",
-          "body": "Change the services to search a shop that offers them.",
+          "title": "No single shop can take this visit.",
+          "body": "Try a different barber or change your services.",
           "change": "Change services"
         }
       }
@@ -602,11 +608,11 @@
     },
     "confirmed": {
       "title": "You're booked!",
-      "body": "Your chair is saved. We'll remind you before it's time.",
+      "body": "Your appointment is saved. You can find it in Visits.",
       "viewAppointments": "See your appointments",
       "done": "Back to home",
       "movedTitle": "Moved!",
-      "movedBody": "Your visit is at its new time. We'll remind you before it."
+      "movedBody": "Your new time is saved. You can find it in Visits."
     },
     "location": {
       "title": "Which shop?",
@@ -622,11 +628,44 @@
       }
     },
     "waitlisted": {
-      "title": "We're watching those days",
-      "lede": "The moment something opens up in the hours you gave us, you'll get a notification.",
-      "notHeld": "Nothing is reserved — when we tell you, be quick.",
-      "days": "Days we're watching",
-      "done": "Done"
+      "expired": "The hold ended. Go back to choose another time. You’re still on the waitlist.",
+      "title": "You’re on the waitlist",
+      "lede": "We’ll notify you if a time opens up for your visit.",
+      "notHeld": "When we find a time, you’ll have 5 minutes to book it. Miss it and you’ll stay on the list.",
+      "manage": "Manage waitlist",
+      "days": "Your request",
+      "done": "Done",
+      "pick": "Join the waitlist",
+      "hint": "Choose when you’re free. We’ll let you know if a time opens up and hold it for 5 minutes.",
+      "prompt": "Can’t find a time that works?",
+      "preference": "Preferred time",
+      "addDay": "Add another day",
+      "editDays": "Choose dates",
+      "previous": "Previous month",
+      "next": "Next month",
+      "backToRequest": "Back to waitlist",
+      "time": "Time for {{day}}",
+      "any": "Any time",
+      "custom": "Custom hours",
+      "remove": "Remove {{day}}",
+      "addRange": "Add another interval",
+      "removeRange": "Remove interval {{n}} for {{day}}",
+      "from": "Start of interval {{n}} for {{day}}",
+      "until": "End of interval {{n}} for {{day}}",
+      "issues": {
+        "INCOMPLETE": "Enter a start and end time. The service must fit in the interval.",
+        "REVERSED": "The end time must be after the start time.",
+        "OVERLAP": "These intervals overlap. Change a time or remove an interval."
+      },
+      "week": "Select week · {{range}}",
+      "back": "Back to times",
+      "confirm": "Join waitlist ({{count}})",
+      "undo": "Undo request",
+      "clear": "Clear week · {{range}}",
+      "atLimit": "You’ve reached the limit of {{max}}. Remove a day to add another.",
+      "overLimit": "The limit changed to {{max}}. Remove dates to continue.",
+      "available": "See times from {{time}}",
+      "selection": "{{count}} of {{max}} days selected"
     },
     "contact": {
       "title": "Contact details",
@@ -892,6 +931,11 @@
         "title": "A visit went to another barber",
         "detail": "{{day}} · {{time}}",
         "label": "A visit went to another barber: {{day}}, {{time}}. Show it on the schedule"
+      },
+      "WAITLIST_JOINED": {
+        "title": "New waitlist request",
+        "detail": "{{day}} · View the schedule",
+        "label": "New waitlist request for {{day}}. View the schedule"
       },
       "WAITLIST_MATCH": {
         "title": "A time opened up",
@@ -1393,6 +1437,31 @@
     }
   },
   "appointments": {
+    "waitlist": {
+      "title": "Waitlist",
+      "failed": "Your waitlist couldn’t load.",
+      "watching": "Watching for an opening",
+      "matched": "An opening is on hold for you.",
+      "check": "Check times for {{day}}",
+      "leave": "Leave waitlist",
+      "confirm": "Stop alerts for this request? Your booked appointments won’t change.",
+      "keep": "Keep waiting",
+      "leaveFailed": "We couldn’t remove this request. Try again.",
+      "left": "You left the waitlist for this request.",
+      "remaining": "Held for you · {{time}} left",
+      "review": "Review and book",
+      "full": "No openings yet",
+      "from": "Available from {{time}}",
+      "nearby": "Flexible by a day?",
+      "separate": "These times are available now, outside your alert.",
+      "mapLoading": "Loading map…",
+      "mapError": "Map unavailable. The studio address is above.",
+      "watched": "Your dates",
+      "held": "A time opened up",
+      "expires": "When the timer ends, the time goes to the next person. You’ll stay on the list.",
+      "released": "Your hold ended. You’re still on the waitlist.",
+      "stopHold": "Leave the waitlist and release this time? Your booked appointments won’t change."
+    },
     "header": {
       "back": "Back",
       "title": "Appointments"
@@ -1450,6 +1519,23 @@
     "countOne": "1 visit"
   },
   "staff": {
+    "waitlist": {
+      "held": "Held at {{time}}",
+      "title": "Waitlist",
+      "label": "Waitlist, {{count}} waiting across all shops",
+      "scope": "All shops and barbers. Each client counts once and appears on every date they chose. Matched times are held for 5 minutes.",
+      "failed": "Couldn’t load the waitlist.",
+      "loading": "Checking the waitlist…",
+      "empty": "No one is waiting for these dates.",
+      "client": "Client",
+      "unknownService": "Service unavailable",
+      "anyTime": "Any time",
+      "anyShop": "Any shop",
+      "unknownShop": "Shop unavailable",
+      "anyBarber": "Any barber",
+      "unknownBarber": "Barber unavailable",
+      "openDay": "View day"
+    },
     "pickerName": "{{label}}: {{value}}",
     "reading": "{{label}} {{value}}",
     "listMore": "{{list}}, {{item}}",

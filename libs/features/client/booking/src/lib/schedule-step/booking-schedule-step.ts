@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
   Injector,
   afterNextRender,
@@ -11,12 +12,14 @@ import {
   untracked,
 } from '@angular/core';
 import { Router } from '@angular/router';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { map } from 'rxjs';
+import { bookingVisibleCount } from '../booking-paint';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { map, of, switchMap } from 'rxjs';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import {
   CLOCK_PORTS,
   SCHEDULING_READ_PORTS,
+  WAITLIST_READ_PORTS,
   ShopZoneService,
 } from '@creativo/infrastructure/port-tokens';
 import {
@@ -29,6 +32,7 @@ import {
 import {
   BookingCart,
   BookingPolicy,
+  type DayWindows,
   type LocalizedText,
   Principal,
   type ScheduleSelection,
@@ -42,6 +46,7 @@ import {
   type DayQuery,
   LeadTimeSystem,
   ShopZoneSystem,
+  WaitlistSystem,
   ZonedTimeSystem,
 } from '@core/systems';
 import { AccountStateService } from '@creativo/features/client/account-state';
@@ -110,12 +115,8 @@ import {
  * ### ONE way to answer "when"
  * A day and a time. Tap a day, "Choose time", pick from the sheet.
  *
- * There was briefly a second way — a toggle that turned the calendar
- * multi-select so several days could be searched at once, each narrowed to
- * its own hours. It is gone (owner ruling 2026-08-01): it earned a mode, a
- * second sheet layout and a per-day window editor for a question most people
- * never ask, and every control it touched had to branch on it. The waitlist
- * survives it as the bell in the sheet's bar, watching the one chosen day.
+ * The calendar always selects a single day. The waitlist starts there
+ * and lets the client add dates, whole weeks and hours in the sheet.
  *
  * ### The days the projection cannot answer
  * The calendar's grey/live split comes from a coarse per-day capacity
@@ -209,6 +210,65 @@ export class BookingScheduleStep {
   /** The day the client picked — the calendar's selected cell, the sheet's day. */
   protected readonly selectedDay = this.store.selectedLocalDate;
 
+  // An owner can return here from Visits, a notification or a new cart.
+  // Only watch the signed-in owner's requests while choosing a new booking.
+  private readonly waitlistReads = inject(WAITLIST_READ_PORTS);
+  private readonly watchOwner = computed(() => {
+    const principal = this.accountState.principal();
+    return Principal.isActive(principal) && !this.store.isRescheduling()
+      ? principal.userId
+      : null;
+  });
+  private readonly requests = toSignal(
+    toObservable(this.watchOwner).pipe(
+      switchMap((owner) =>
+        owner === null
+          ? of(null)
+          : this.waitlistReads
+              .observeMyWaitlistRequests(owner)
+              .pipe(map((result) => ({ owner, result }))),
+      ),
+    ),
+  );
+  protected readonly dayWatch = computed(() =>
+    this.watchFor(this.selectedDay()),
+  );
+  protected readonly watchWeeks = computed(() => {
+    const day = this.selectedDay(),
+      today = this.today(),
+      end = this.horizonEnd();
+    if (!day || !today || !end) return [];
+    return WaitlistSystem.weeks(today, today, end)
+      .map((week) =>
+        week.filter(
+          (date) =>
+            BookingCartSystem.servingShopOpenOn(
+              this.locations(),
+              this.servingShops() ?? [],
+              this.store.locationId(),
+              date,
+            ) && !this.watchFor(date)?.watching,
+        ),
+      )
+      .filter((week) => week.length);
+  });
+  private watchFor(day: LocalDate | null, dates?: readonly DayWindows[]) {
+    const owner = this.watchOwner();
+    const cart = this.store.cart();
+    const read = this.requests();
+    if (owner === null || day === null || cart === null) return null;
+    if (read?.owner !== owner) return undefined;
+    if (!read.result.ok) return null;
+    return WaitlistSystem.dayWatch(
+      read.result.value,
+      owner,
+      cart,
+      this.store.locationId(),
+      day,
+      dates,
+    );
+  }
+
   // ── Where ───────────────────────────────────────────────────────────
 
   protected readonly locations = computed(() => this.catalog.locations());
@@ -295,11 +355,12 @@ export class BookingScheduleStep {
     const shops = this.locations();
     if (shops.length === 0) return null;
     // `BookingCartSystem.shopsServingParty` — the shops, in the order given,
-    // that offer every service on the visit.
+    // that offer every service and have the requested barbers.
     return BookingCartSystem.shopsServingParty(
       BookingCartSystem.partyServicesOf(cart, this.store.availabilityRiders()),
       this.catalog.services(),
       shops.map((shop) => shop.id),
+      this.catalog.barbers(),
     );
   });
 
@@ -424,13 +485,26 @@ export class BookingScheduleStep {
    * template answers with a string compare, and this whole computed does not
    * re-run at all.
    */
-  protected readonly months = computed<readonly ScheduleMonthVm[]>(() =>
-    this.rawMonths().map((month) => ({
-      ...month,
-      weeks: month.weeks.map((week) =>
-        week.map((cell) => (cell === null ? null : this.describe(cell))),
-      ),
-    })),
+  private readonly visibleMonths = bookingVisibleCount(
+    computed(() => this.rawMonths().length),
+    1,
+  );
+  // Keep the labels of each painted month when the next month appears.
+  // A capacity or locale change still invalidates the relevant facts.
+  private readonly monthPages = computed(() =>
+    this.rawMonths().map((month) =>
+      computed<ScheduleMonthVm>(() => ({
+        ...month,
+        weeks: month.weeks.map((week) =>
+          week.map((cell) => (cell === null ? null : this.describe(cell))),
+        ),
+      })),
+    ),
+  );
+  protected readonly months = computed(() =>
+    this.monthPages()
+      .slice(0, this.visibleMonths())
+      .map((page) => page()),
   );
 
   /** One cell's resting facts — everything except whether it is selected. */
@@ -439,39 +513,38 @@ export class BookingScheduleStep {
     // chairs say: the grid runs nothing there (`shopCoverage`).
     const served = this.shopServed();
     const bookable = served && this.isBookable(cell);
+    // A watch snapshots a new cart. It cannot retain a move's appointment
+    // identity or its carried seats when an alert brings the person back.
+    const waitlist =
+      !bookable &&
+      !this.store.isRescheduling() &&
+      served &&
+      !cell.outOfRange &&
+      this.capacityQuery() !== null &&
+      this.capacityEntries()?.ok === true &&
+      BookingCartSystem.servingShopOpenOn(
+        this.locations(),
+        this.servingShops() ?? [],
+        this.store.locationId(),
+        cell.localDate,
+      );
     const date = formatBookingDay(cell.localDate, this.content.locale());
     return {
       localDate: cell.localDate,
       dayOfMonth: cell.dayOfMonth,
       isToday: cell.isToday,
       bookable,
-      // ONE language for "you cannot book this day". Splitting the ink by
-      // WHY — 'outside' (secondary) for past/beyond-horizon, 'unavailable'
-      // (tertiary) for full — made today-when-full dimmer than the past days
-      // beside it, which read as three different rules where a person sees
-      // one fact. The reason lives in the aria label; the ink says only
-      // yes-or-no.
-      state: bookable ? 'plain' : 'unavailable',
-      aria: this.transloco.translate(this.dayWord(bookable, served, cell), {
+      waitlist,
+      state: bookable ? 'plain' : waitlist ? 'outside' : 'unavailable',
+      aria: this.transloco.translate(this.dayWord(bookable, waitlist), {
         date,
       }),
     };
   }
 
-  /**
-   * Why a day can or cannot be booked, as a screen reader hears it. "Fully
-   * booked" is a fact about the chairs, so it is said only of a day the
-   * shop serves and the calendar offers; a past day, one beyond the
-   * horizon (`outOfRange`) or a shop that cannot serve the visit is "not
-   * open for booking" — a past day was never full.
-   */
-  private dayWord(
-    bookable: boolean,
-    served: boolean,
-    cell: AvailabilityDayCell,
-  ): string {
+  private dayWord(bookable: boolean, waitlist: boolean): string {
     if (bookable) return 'booking.schedule.dayFree';
-    return served && !cell.outOfRange
+    return waitlist
       ? 'booking.schedule.dayFull'
       : 'booking.schedule.dayUnavailable';
   }
@@ -553,6 +626,9 @@ export class BookingScheduleStep {
   /** The months' entries, live — re-subscribed only when the MONTHS change (`BookingDayStore`). */
   private readonly capacityEntries = this.days.capacityEntries(
     this.capacityMonths,
+  );
+  protected readonly capacityFailed = computed(
+    () => this.capacityEntries()?.ok === false,
   );
 
   /**
@@ -704,30 +780,24 @@ export class BookingScheduleStep {
   // ── Commands ────────────────────────────────────────────────────────
 
   protected selectDay(cell: ScheduleDayVm): void {
-    if (!cell.bookable) return;
+    if (!cell.bookable && !cell.waitlist) return;
     this.store.selectDay(cell.localDate);
+    if (cell.waitlist) this.timeOpen.set(true);
   }
 
-  /**
-   * Watch the chosen day — the bell in the sheet's bar.
-   *
-   * One day, because there is only ever one: the multi-date search was removed
-   * as over-complication (owner ruling 2026-08-01). `submitWaitlist` sends
-   * `state.when`, and a single-day pick lives in `selectedLocalDate`, so the day
-   * has to be declared first — `watchOnly` does exactly that, replacing rather
-   * than adding so a restored draft's days cannot ride along.
-   *
-   * Signed-out, this routes to auth FIRST rather than letting the server
-   * refuse: a waitlist request is a promise to notify someone, and there is
-   * nobody to notify yet. The draft carries the declaration across the round
-   * trip, so it costs nothing the user assembled.
-   */
-  protected async watchSelectedDay(): Promise<void> {
-    if (this.store.pending()) return;
-
-    const day = this.selectedDay();
-    if (!day) return;
-    this.store.watchOnly(day);
+  protected async watchSelectedDay(
+    dates: readonly DayWindows[],
+  ): Promise<void> {
+    if (
+      this.store.pending() ||
+      this.store.isRescheduling() ||
+      !dates.length ||
+      dates.length > this.policy().maxFlexibleDays
+    )
+      return;
+    const watch = this.watchFor(dates[0]?.localDate ?? null, dates);
+    if (watch === undefined || watch?.watching) return;
+    this.store.watchDays(dates);
 
     if (!Principal.isActive(this.accountState.principal())) {
       // The same return the review step builds, sources and all — see
@@ -739,7 +809,7 @@ export class BookingScheduleStep {
       });
       return;
     }
-    await this.store.submitWaitlist();
+    await this.store.submitWaitlist(watch?.priorWithdrawals);
   }
 
   /**
@@ -765,7 +835,32 @@ export class BookingScheduleStep {
         );
         // jsdom has no layout and no `scrollIntoView` — this is polish, and
         // polish never throws in an environment that cannot do it.
-        cell?.scrollIntoView?.({ block, behavior });
+        if (!cell) return;
+        if (
+          block === 'nearest' &&
+          typeof IntersectionObserver !== 'undefined'
+        ) {
+          // On entry the cell usually already fits. Check after layout, and
+          // leave a day the person selected in the meantime alone.
+          const observer = new IntersectionObserver(
+            ([entry]) => {
+              observer.disconnect();
+              if (
+                entry &&
+                entry.intersectionRatio < 1 &&
+                cell.isConnected &&
+                !this.selectedDay()
+              ) {
+                cell.scrollIntoView?.({ block, behavior });
+              }
+            },
+            { threshold: 1 },
+          );
+          observer.observe(cell);
+          this.destroyRef.onDestroy(() => observer.disconnect());
+        } else {
+          cell.scrollIntoView?.({ block, behavior });
+        }
       },
       { injector: this.injector },
     );
@@ -786,6 +881,8 @@ export class BookingScheduleStep {
    * the machine keeps the location across a step back. The jump is
    * unanimated: there is nothing on screen yet for an animation to explain.
    */
+  private readonly destroyRef = inject(DestroyRef);
+
   constructor() {
     if (this.selectedDay() === null) this.scrollToToday('auto', 'nearest');
 
@@ -807,8 +904,14 @@ export class BookingScheduleStep {
       if (today === null) return;
       untracked(() => {
         const before = this.selectedDay();
-        this.store.settleLapsedDays(today);
-        if (before !== null && this.selectedDay() === null) {
+        const saved = this.store.settleLapsedDays(today);
+        const first = saved[0];
+        if (first && !this.store.isRescheduling()) {
+          if (!saved.some((entry) => entry.localDate === this.selectedDay()))
+            this.store.selectDay(first.localDate);
+          this.restoredDays.set(saved);
+          this.timeOpen.set(true);
+        } else if (before !== null && this.selectedDay() === null) {
           this.scrollToToday('auto', 'nearest');
         }
       });
@@ -818,6 +921,12 @@ export class BookingScheduleStep {
   // ── The sheet ───────────────────────────────────────────────────────
 
   protected readonly timeOpen = signal(false);
+  protected readonly restoredDays = signal<readonly DayWindows[]>([]);
+
+  protected closeTimeSheet(): void {
+    this.timeOpen.set(false);
+    this.restoredDays.set([]);
+  }
 
   /** What the time sheet is about: the chosen day, in the shop's zone. */
   protected readonly sheet = computed<{
@@ -911,7 +1020,7 @@ export class BookingScheduleStep {
   /** The sheet's Confirm: keep the offer, arm the CTA, put the sheet away. */
   protected onTimeConfirmed(selection: ScheduleSelection): void {
     this.pendingSelection.set(selection);
-    this.timeOpen.set(false);
+    this.closeTimeSheet();
   }
 }
 

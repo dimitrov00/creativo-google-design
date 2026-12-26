@@ -159,9 +159,14 @@ export class BookingContactSheet {
       this.name.set(
         carried.contactName ?? (user === null ? '' : Profile.fullName(user)),
       );
-      this.email.set(carried.contactEmail ?? user?.email ?? '');
-      this.phone.set(carried.contactPhone ?? user?.phone ?? null);
-      void this.seedCountry(user?.phone ?? null);
+      this.email.set(
+        BookingContact.isPresent(carried)
+          ? (carried.contactEmail ?? '')
+          : (user?.email ?? ''),
+      );
+      const phone = carried.contactPhone ?? user?.phone ?? null;
+      this.phone.set(phone);
+      void this.seedCountry(phone);
     });
   }
 

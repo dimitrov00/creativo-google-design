@@ -406,6 +406,14 @@ describe('the grid’s blocks', () => {
   });
 
   it('attributes a block only in a merged column', () => {
+    expect(
+      gridVisitEvent(row({ partySize: 2, partyLabel: '1/2' }), true, EN)
+        .accessibleName,
+    ).toContain('1/2, Георги, Фейд, Иван Колев, 10:00–10:30, Confirmed');
+    expect(
+      gridVisitEvent(row({ bookingStatus: BookingStatus.NoShow }), true, BG)
+        .accessibleName,
+    ).toContain('Георги, Не дойде, Иван Колев');
     expect(gridVisitEvent(row(), true, BG).attribution).toBe('Иван Колев');
     expect(gridVisitEvent(row(), false, BG).attribution).toBeNull();
   });
@@ -450,6 +458,10 @@ describe('the grid’s blocks', () => {
     expect(gridBlockEvent(interval, facts, EN).accessibleName).toBe(
       'Blocked, 13:00–14:00',
     );
+    expect(
+      gridBlockEvent(interval, { ...facts, attribute: true }, EN)
+        .accessibleName,
+    ).toBe('Blocked, Иван Колев, 13:00–14:00');
     expect(
       gridBlockEvent(interval, { ...facts, attribute: true }, BG).attribution,
     ).toBe('Иван Колев');

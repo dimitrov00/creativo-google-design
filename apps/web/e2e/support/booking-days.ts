@@ -1,7 +1,7 @@
 import type { Locator, Page, TestInfo } from '@playwright/test';
 
 /**
- * The days after today the booking calendar lets you tap, in calendar order.
+ * The days after today with projected times, excluding waitlist-only dates.
  *
  * Today is skipped: its cell turns on before its live query answers, and by
  * evening it can have no time left worth booking. "Today" is the PAGE's own
@@ -12,7 +12,7 @@ import type { Locator, Page, TestInfo } from '@playwright/test';
  */
 export function bookableDays(page: Page): Locator {
   return page.locator(
-    '[data-testid="booking-day"]:not([disabled]):not(:has([data-today]))',
+    '[data-testid="booking-day"]:not([disabled]):not([data-waitlist]):not(:has([data-today]))',
   );
 }
 

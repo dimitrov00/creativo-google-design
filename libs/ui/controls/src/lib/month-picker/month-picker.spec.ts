@@ -11,6 +11,10 @@ import { UiMonthPicker } from './month-picker';
   template: `
     <ui-month-picker
       [uiSelected]="selected()"
+      [uiSelectedDays]="many()"
+      [uiEnabledDays]="allowed()"
+      [uiSelectionLimit]="2"
+      (uiMonthChanged)="browsed.push($event)"
       [uiToday]="today()"
       uiLocale="bg"
       [uiRelatives]="relatives"
@@ -23,6 +27,9 @@ import { UiMonthPicker } from './month-picker';
   `,
 })
 class Host {
+  readonly many = signal<readonly LocalDate[] | null>(null);
+  readonly allowed = signal<readonly LocalDate[] | null>(null);
+  browsed: LocalDate[] = [];
   readonly selected = signal<LocalDate | null>(localDate('2026-08-26'));
   readonly today = signal<LocalDate | null>(localDate('2026-08-24'));
   readonly marked = signal<readonly LocalDate[]>([]);
@@ -47,6 +54,39 @@ const day = (host: HTMLElement, key: string) =>
   host.querySelector<HTMLElement>(`[data-testid="ui-month-day-${key}"]`);
 
 describe('UiMonthPicker', () => {
+  it('keeps multiple dates on different months, skips closed months and allows removal at the limit', async () => {
+    const { fixture, host } = await render();
+    const [august, october, extra] = [
+      localDate('2026-08-26'),
+      localDate('2026-10-07'),
+      localDate('2026-10-08'),
+    ] as const;
+    const state = fixture.componentInstance;
+    state.allowed.set([august, october, extra]);
+    state.many.set([august, october]);
+    fixture.detectChanges();
+    expect(day(host, august)?.getAttribute('aria-pressed')).toBe('true');
+    expect(day(host, '2026-08-27')?.hasAttribute('disabled')).toBe(true);
+    const step = (direction: string) =>
+      host.querySelector<HTMLButtonElement>(
+        '[data-testid="ui-month-' + direction + '"]',
+      );
+    expect(step('prev')?.disabled).toBe(true);
+    step('next')?.click();
+    fixture.detectChanges();
+    expect(state.browsed).toEqual(['2026-10-01']);
+    expect(step('next')?.disabled).toBe(true);
+    expect(day(host, october)?.getAttribute('aria-pressed')).toBe('true');
+    expect(day(host, extra)?.hasAttribute('disabled')).toBe(true);
+    day(host, october)?.click();
+    expect(state.picked).toEqual([october]);
+    state.many.set([august]);
+    fixture.detectChanges();
+    expect(day(host, extra)?.hasAttribute('disabled')).toBe(false);
+    step('prev')?.click();
+    fixture.detectChanges();
+    expect(day(host, august)?.getAttribute('aria-pressed')).toBe('true');
+  });
   /*
    * The bug this component exists to stop being fixed twice: BOTH
    * hand-rolled pickers rendered bare numerals, so neither highlighted the

@@ -237,6 +237,7 @@ export const BusySystem = {
     key: BusyKey,
     live: readonly Appointment[],
     dayStartUtcMs: DayStartUtcMs,
+    holds?: BarberBusyDay['holds'],
   ): WriteOp | null {
     const parsed = BusyKey.parse(key);
     if (parsed === null) return null;
@@ -262,12 +263,13 @@ export const BusySystem = {
         }
       }
     }
-    if (!occupied) return WriteOp.remove(path);
+    if (!occupied && !holds?.length) return WriteOp.remove(path);
     const body: BarberBusyDayBody = {
       barberId,
       localDate,
       utcEpochMs: dayStartUtcMs(localDate),
       blocks: blocksFrom(spans),
+      holds: holds ?? [],
     };
     return WriteOp.set(path, body);
   },

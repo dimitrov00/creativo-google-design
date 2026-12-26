@@ -6,8 +6,28 @@ import {
   where,
 } from 'firebase/firestore';
 import { Collections, type WaitlistRequest } from '@core/entities';
-import type { WaitlistReadPorts } from '@core/ports';
+import type { ScheduleWaitlistPorts, WaitlistReadPorts } from '@core/ports';
+import { WaitlistStatus } from '@core/primitives';
 import { observeQuery } from './observe';
+
+/** The matcher's status and date index (#14). A multi-day request arrives once. */
+export const scheduleWaitlistPorts = (
+  db: Firestore,
+): ScheduleWaitlistPorts => ({
+  observeScheduleWaitlist: (days) =>
+    observeQuery<WaitlistRequest>(
+      // unbounded-ok: only active requests for at most seven visible shop days
+      query(
+        collection(db, Collections.WaitlistRequests),
+        where('waitlistStatus', 'in', [
+          WaitlistStatus.Open,
+          WaitlistStatus.Matched,
+        ]),
+        where('localDates', 'array-contains-any', days),
+      ),
+      Collections.WaitlistRequests,
+    ),
+});
 
 /**
  * `waitlistRequests/*`, read side (flip 1, plan §3.4) — the successor of

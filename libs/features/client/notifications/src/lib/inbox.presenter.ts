@@ -159,6 +159,21 @@ function topicWordsOf(
         label: t(`${key}.label`, when),
       };
     }
+    case NotificationTopic.WaitlistJoined: {
+      const when = {
+        day: formatWallClock(
+          notification.localDate,
+          null,
+          intlLocaleOf(input.lang),
+          DAY_FORMAT,
+        ),
+      };
+      return {
+        title: t(`${key}.title`),
+        detail: t(`${key}.detail`, when),
+        label: t(`${key}.label`, when),
+      };
+    }
     case NotificationTopic.ChairBooked: {
       const when = whenOf(
         notification.localDate,

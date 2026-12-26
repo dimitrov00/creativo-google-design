@@ -2560,6 +2560,28 @@ describe('StaffVisitEditor', () => {
       ]);
     });
 
+    it('keeps a new drop on a visit whose previous move was undone before this editor opened', () => {
+      const vm = visit();
+      fixture.componentRef.setInput('uiReseedMark', {
+        appointmentId: vm.appointmentId,
+        n: 1,
+      });
+      fixture.componentRef.setInput('uiDropped', {
+        startMinute: trackMinute(660),
+        endMinute: trackMinute(705),
+      });
+      const host = render(vm);
+      expect(fixture.componentInstance.dirty()).toBe(true);
+      expect(find(host, 'staff-visit-save')).not.toBeNull();
+      // A newer Undo while this editor is open still replaces the draft.
+      fixture.componentRef.setInput('uiReseedMark', {
+        appointmentId: vm.appointmentId,
+        n: 2,
+      });
+      fixture.detectChanges();
+      expect(fixture.componentInstance.dirty()).toBe(false);
+    });
+
     // The shell's «Отмени» on a save receipt (2026-09-23): once the server
     // agrees with the snapshot, the whole draft is taken from the row again.
     it('re-seeds the whole draft when the shell bumps the reseed mark', () => {
@@ -2802,7 +2824,7 @@ describe('StaffVisitEditor', () => {
      * appointment, 2026-09-08), so typing one is a change worth the button —
      * and it travels in the commit, trimmed, `null` when cleared.
      */
-    it('raises the button for a typed note, and carries it in the commit', () => {
+    it('shows Save while typing and trims the note only on commit', () => {
       const host = render();
       const commits: { note?: string | null }[] = [];
       fixture.componentInstance.committed.subscribe((c) =>
@@ -2812,13 +2834,33 @@ describe('StaffVisitEditor', () => {
       find(host, 'staff-visit-add-note')?.click();
       fixture.detectChanges();
       const note = find(host, 'staff-visit-note-field') as HTMLTextAreaElement;
-      note.value = '  къса отстрани ';
-      note.dispatchEvent(new Event('change'));
+      note.value = '  къса ';
+      note.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+      expect(note.value).toBe('  къса ');
+      expect(find(host, 'staff-visit-save')).not.toBeNull();
+      note.value += 'отстрани ';
+      note.dispatchEvent(new Event('input'));
       fixture.detectChanges();
 
       expect(find(host, 'staff-visit-save')).not.toBeNull();
       find(host, 'staff-visit-save')?.click();
       expect(commits[0]?.note).toBe('къса отстрани');
+    });
+
+    it('keeps the existing note field open when clearing it and saves a deletion', () => {
+      const host = render(visit({ teamNote: 'Scissors only' }));
+      const note = find(host, 'staff-visit-note-field') as HTMLTextAreaElement;
+      const commits: (string | null)[] = [];
+      fixture.componentInstance.committed.subscribe((commit) =>
+        commits.push(commit.note),
+      );
+      note.value = '';
+      note.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+      expect(find(host, 'staff-visit-note-field')).toBe(note);
+      find(host, 'staff-visit-save')?.click();
+      expect(commits).toEqual([null]);
     });
 
     it('seeds the note from the team note the sheet was handed', () => {
@@ -9971,7 +10013,7 @@ describe('nameSaysRule — whether a coupon’s name already says its rule', () 
   });
 });
 
-describe('StaffVisitEditor · built in two stages', () => {
+describe('StaffVisitEditor · built in three stages', () => {
   beforeEach(async () => {
     // SHEET_STAGED at its default, as in the app.
     await TestBed.configureTestingModule({
@@ -9986,7 +10028,7 @@ describe('StaffVisitEditor · built in two stages', () => {
   const nextFrame = () =>
     new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
 
-  it('builds the chrome in the tap’s frame, the first screen two frames on, the rows under the dock two after, and keeps them', async () => {
+  it('keeps the dock stable while the services, interactive grid and remaining rows mount in order', async () => {
     const fixture = TestBed.createComponent(StaffVisitEditor);
     fixture.componentRef.setInput('vm', visit());
     fixture.componentRef.setInput('uiServices', CATALOGUE);
@@ -10004,8 +10046,12 @@ describe('StaffVisitEditor · built in two stages', () => {
     expect(has('staff-visit-root')).toBe(true);
     expect(has('staff-visit-total')).toBe(true);
     expect(has('staff-visit-add-client')).toBe(false);
-    // Two frames on, the first screen: the ladder and its people.
+    // The service choices arrive before the interactive calendar.
     await twoFrames();
+    expect(has('staff-visit-add-service')).toBe(true);
+    expect(has('staff-visit-frame')).toBe(false);
+    await twoFrames();
+    expect(has('staff-visit-frame')).toBe(true);
     expect(has('staff-visit-add-client')).toBe(true);
     expect(has('staff-visit-money')).toBe(false);
     expect(has('staff-visit-photos')).toBe(false);

@@ -53,10 +53,10 @@ describe('NoticeDeliverySystem — the channels beyond the inbox (notifications 
     );
   });
 
-  it('keeps an offer two hours, news of a visit a day, a reward or an announcement a week', () => {
+  it('keeps an offer five minutes, news of a visit a day, a reward or an announcement a week', () => {
     expect(
       NoticeDeliverySystem.ttlSeconds(NotificationTopic.WaitlistMatch),
-    ).toBe(2 * HOUR);
+    ).toBe(5 * 60);
     for (const topic of [...CLIENT_VISIT, ...CHAIR]) {
       expect(NoticeDeliverySystem.ttlSeconds(topic)).toBe(24 * HOUR);
     }

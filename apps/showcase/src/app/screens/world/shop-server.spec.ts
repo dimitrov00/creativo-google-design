@@ -1,7 +1,9 @@
 import {
+  BookingCart,
   CapacityEntry,
   type CatalogCall,
   CatalogEdit,
+  DayWindows,
   StaffPermissions,
 } from '@core/components';
 import type { CapacityMonth } from '@core/entities';
@@ -10,8 +12,10 @@ import {
   ClientOperationId,
   LocalDate,
   MinuteCount,
+  SeatKeyText,
   ServiceId,
   ServiceVariantId,
+  WaitlistStatus,
 } from '@core/primitives';
 import { OfferingPriceSystem, ServiceScheduleSystem } from '@core/systems';
 import {
@@ -57,6 +61,75 @@ describe('Book’s calendar months in the showcase', () => {
 
   it('opens with none, so every day but today would be grey', () => {
     expect(months(store)).toEqual([]);
+  });
+
+  it('keeps a watch once, denies a different account and lets the client withdraw it', async () => {
+    const client = callerOf(Persona.Client);
+    const cart = BookingCart.addLine(
+      BookingCart.empty(),
+      SeatKeyText.of('self'),
+      {
+        serviceId: ServiceId.of('svc-fade'),
+        variantId: null,
+        barberId: ivan,
+        locationId: null,
+      },
+    );
+    if (!cart.ok) throw new Error(cart.error.errorCode);
+    const ask = {
+      callable: Callables.RequestWaitlist,
+      operationId: 'op-watch-tomorrow-00001',
+      input: {
+        priorWithdrawals: 0,
+        locationId: centre,
+        days: [DayWindows.wholeDay(TOMORROW)],
+        cart: cart.value,
+      },
+    } as const;
+    const added = await perform(store, policy, ask, client);
+    if (!added.ok) throw new Error(JSON.stringify(added.error));
+    const duplicate = await perform(
+      store,
+      policy,
+      { ...ask, operationId: 'op-watch-tomorrow-00002' },
+      client,
+    );
+    expect(duplicate.ok).toBe(false);
+    const withdraw = {
+      callable: Callables.CancelWaitlist,
+      operationId: 'op-stop-watching-00001',
+      input: added.value,
+    } as const;
+    expect(
+      (await perform(store, policy, withdraw, callerOf(Persona.Owner))).ok,
+    ).toBe(false);
+    expect(tablesOf(store).waitlist).toMatchObject([
+      {
+        id: added.value.requestId,
+        ownerUserId: client.userId,
+        localDates: [TOMORROW],
+        waitlistStatus: WaitlistStatus.Open,
+      },
+    ]);
+    expect((await perform(store, policy, withdraw, client)).ok).toBe(true);
+    expect(tablesOf(store).waitlist[0]?.waitlistStatus).toBe(
+      WaitlistStatus.Cancelled,
+    );
+    const rejoin = {
+      ...ask,
+      operationId: 'op-rejoin-00001',
+      input: { ...ask.input, priorWithdrawals: 1 },
+    };
+    const resumed = await perform(store, policy, rejoin, client);
+    if (!resumed.ok) throw new Error(JSON.stringify(resumed.error));
+    expect(resumed.value.requestId).not.toBe(added.value.requestId);
+    expect((await perform(store, policy, rejoin, client)).ok).toBe(false);
+    await perform(store, policy, withdraw, client);
+    expect(
+      tablesOf(store).waitlist.find(
+        (entry) => entry.id === resumed.value.requestId,
+      )?.waitlistStatus,
+    ).toBe(WaitlistStatus.Open);
   });
 
   it('are swept as production’s 03:00 sweep leaves them, from today on', async () => {

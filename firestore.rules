@@ -873,8 +873,8 @@ service cloud.firestore {
       allow read: if isSignedIn()
         && (isOwner(resource.data.ownerUserId) || isStaff());
 
-      // Written ONLY by `requestWaitlist` and the matcher (Admin SDK, which
-      // bypasses rules). A client that could write its own document could
+      // Only server transactions join, hold, claim or clear a request.
+      // A client that could write its own document could
       // name a different owner and sign a stranger up for notifications, or
       // set `localDates` wider than the days it actually declared and make
       // the matcher do unbounded work on every cancellation.

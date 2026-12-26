@@ -1,19 +1,27 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
+  Injector,
   ViewEncapsulation,
+  afterNextRender,
   computed,
   inject,
   input,
+  linkedSignal,
   output,
+  signal,
+  viewChild,
+  viewChildren,
 } from '@angular/core';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { RouterLink } from '@angular/router';
 import { CLOCK_PORTS } from '@creativo/infrastructure/port-tokens';
 import { type DaypartWord, daypartWords } from '@creativo/infrastructure/i18n';
+import { LocalDate } from '@core/primitives';
 import type {
   BarberId,
   CartLineId,
-  LocalDate,
   LocationId,
   MinuteOfDay,
   SeatKeyText,
@@ -22,6 +30,7 @@ import type {
 } from '@core/primitives';
 import {
   type BookingPolicy,
+  type DayWindows,
   Daypart,
   type MoveRider,
   ScheduleSelection,
@@ -30,11 +39,17 @@ import {
 } from '@core/components';
 import {
   type AvailabilityAssignment,
+  AvailabilitySystem,
   BookingCartSystem,
   CartAddOnSystem,
   type CartLocatedOption,
   type DayQuery,
   MoveSystem,
+  type WaitlistPreference,
+  type WaitlistClockFields,
+  WaitlistClockIssue,
+  WaitlistPreferencesSystem,
+  WaitlistPreset,
   ZonedTimeSystem,
 } from '@core/systems';
 import {
@@ -42,15 +57,28 @@ import {
   CatalogWording,
 } from '@creativo/features/shared/catalog';
 import { UiButton } from '@creativo/ui/button';
-import { UiModalSheet } from '@creativo/ui/controls';
+import { ClockClosing, formatClock } from '@creativo/ui/wall-clock';
+import {
+  UiAsyncImage,
+  UiMonthPicker,
+  UiModalSheet,
+  UiChoiceMenu,
+  type UiChoiceOption,
+  UiTimeField,
+  UiSheetLeading,
+} from '@creativo/ui/controls';
 import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {
   UiForegroundStyleDirective,
+  UiFrameDirective,
   UiInteractiveDirective,
+  UiLinkDirective,
   UiTextDirective,
 } from '@creativo/ui/modifiers';
 import {
+  UiHeadlineMedia,
+  UiDateTile,
   UiListGroup,
   UiListRow,
   UiSectionHeader,
@@ -59,13 +87,18 @@ import {
 } from '@creativo/ui/patterns';
 import { SessionIdentityService } from '@creativo/features/shared/shell';
 import { BookingFlowStore } from '../../booking-flow.store';
+import { bookingErrorMessage } from '../../review-step/booking-error-message';
 import { BookingDayStore } from '../booking-day.store';
 import {
   barberNameOf,
   bookerLabelOf,
   personLabelOf,
 } from '../../booking-people.words';
-import { formatBookingDay, formatBookingTime } from '../../booking-wall-clock';
+import {
+  bookingWatchWeek,
+  formatBookingDay,
+  formatBookingTime,
+} from '../../booking-wall-clock';
 import { SEAT_ARRANGEMENT_WORDS } from '../../booking-words';
 
 /** A run of start times sharing a part of the day (`Daypart.of`). */
@@ -118,12 +151,9 @@ interface ArrangementLineVm {
  * over the day you tapped, which is also the shape the services step already
  * uses for its own detail decision.
  *
- * ### ONE day, one sheet
- * There were briefly two sheets and a multi-date search behind a toggle on the
- * page bar. It is gone (owner ruling 2026-08-01): it earned a mode, a second
- * sheet layout and a per-day window editor for a question most people never
- * ask, and every control it touched had to branch on it. What survives is the
- * bell in the bar, watching this one day.
+ * The bell opens a review in this sheet. It starts with the selected
+ * date. Each extra date can carry its own time windows. Going back
+ * keeps the time choices and does not create a request.
  *
  * ### Times are grouped by daypart, never listed flat
  * Twenty-eight starts in one run is a wall. Morning / afternoon / evening is
@@ -141,12 +171,22 @@ interface ArrangementLineVm {
 @Component({
   selector: 'lib-booking-time-sheet',
   imports: [
+    RouterLink,
     TranslocoDirective,
+    UiAsyncImage,
+    UiHeadlineMedia,
+    UiFrameDirective,
     UiButton,
+    UiMonthPicker,
+    UiSheetLeading,
+    UiTimeField,
+    UiChoiceMenu,
     UiForegroundStyleDirective,
     UiIcon,
     UiLabel,
     UiInteractiveDirective,
+    UiLinkDirective,
+    UiDateTile,
     UiListGroup,
     UiListRow,
     UiModalSheet,
@@ -181,6 +221,8 @@ export class BookingTimeSheet {
 
   /** The shop day this sheet is about. */
   readonly day = input.required<LocalDate>();
+  readonly watching = input(false);
+  readonly checkingWatch = input(false);
   /** The shop's zone — "now" for the lead time, and the `data-start` instants. */
   readonly zone = input.required<TimeZone>();
   readonly policy = input.required<BookingPolicy>();
@@ -194,8 +236,315 @@ export class BookingTimeSheet {
    */
   readonly confirmed = output<ScheduleSelection>();
 
-  /** The bell: watch the one day this sheet is about. */
-  readonly watch = output<void>();
+  readonly watchWeeks = input<readonly (readonly LocalDate[])[]>([]);
+  readonly restoredDays = input<readonly DayWindows[]>([]);
+  readonly watch = output<readonly DayWindows[]>();
+  protected readonly reviewing = linkedSignal<boolean, boolean>({
+    source: () =>
+      (this.hasNoTimes() || this.restoredDays().length > 0) &&
+      !this.store.isRescheduling() &&
+      !this.watching() &&
+      !this.checkingWatch(),
+    computation: (empty, previous) => empty || previous?.value === true,
+  });
+  // An entry can become ineligible while the sheet is open in another tab.
+  private readonly entries = linkedSignal<
+    readonly (readonly LocalDate[])[],
+    readonly WaitlistPreference[]
+  >({
+    source: this.watchWeeks,
+    computation: (weeks, previous) => {
+      const current = previous?.value ?? this.initialEntries();
+      return current.filter((entry) =>
+        weeks.some((week) => week.includes(entry.localDate)),
+      );
+    },
+  });
+  private initialEntries(): readonly WaitlistPreference[] {
+    const saved = this.restoredDays();
+    if (!saved.length)
+      return WaitlistPreferencesSystem.select([this.day()], []);
+    return saved.map((day) => {
+      const waitlistPreset = WaitlistPreferencesSystem.presetFor(day);
+      return {
+        localDate: day.localDate,
+        waitlistPreset,
+        fields:
+          waitlistPreset === WaitlistPreset.Custom
+            ? day.windows.map((range) => ({
+                from: formatClock(range.startMinutes, ClockClosing.EndOfDay),
+                until: formatClock(range.endMinutes, ClockClosing.EndOfDay),
+              }))
+            : [],
+      };
+    });
+  }
+  protected readonly validated = computed(() =>
+    WaitlistPreferencesSystem.validate(this.entries()),
+  );
+  protected readonly preset = WaitlistPreset;
+  protected readonly incomplete = WaitlistClockIssue.Incomplete;
+  protected readonly rows = computed(() =>
+    this.entries().map((entry) => ({
+      ...entry,
+      label: formatBookingDay(entry.localDate, this.content.locale()),
+      tile: LocalDate.parts(entry.localDate),
+      issue: this.validated().issues.get(entry.localDate),
+    })),
+  );
+  protected readonly presets = computed<readonly UiChoiceOption[]>(() => {
+    this.content.locale();
+    const t = (key: string) => this.transloco.translate(key);
+    return [
+      {
+        id: WaitlistPreset.Any,
+        testId: 'booking-watch-any',
+        label: t('booking.waitlisted.any'),
+      },
+      ...Daypart.ALL.map((part) => {
+        // eslint-disable-next-line security/detect-object-injection -- closed Daypart union.
+        const word = daypartWords[part];
+        return {
+          id: part,
+          testId: 'booking-watch-' + word,
+          label: t('booking.schedule.daypart.' + word),
+        };
+      }),
+      {
+        id: WaitlistPreset.Custom,
+        testId: 'booking-watch-custom',
+        label: t('booking.waitlisted.custom'),
+      },
+    ];
+  });
+  protected readonly editingDates = signal(false);
+  protected readonly selectedDates = linkedSignal<
+    readonly (readonly LocalDate[])[],
+    readonly LocalDate[]
+  >({
+    source: this.watchWeeks,
+    computation: (weeks, previous) =>
+      (previous?.value ?? []).filter((date) =>
+        weeks.some((week) => week.includes(date)),
+      ),
+  });
+  protected readonly enabledDays = computed(() => this.watchWeeks().flat());
+  protected readonly opensOn = signal<LocalDate | null>(null);
+  private readonly weekAnchor = signal<LocalDate | null>(null);
+  protected readonly shopToday = computed(() => this.now().localDate);
+  protected readonly services = computed(() => {
+    const catalogue = this.catalog.serviceVms();
+    const ids = new Set(
+      this.store
+        .cart()
+        ?.cartSeats.flatMap((seat) => seat.lines.map((line) => line.serviceId)),
+    );
+    const chosen = catalogue.filter((item) => ids.has(item.id));
+    return {
+      cover: chosen[0]?.coverSrc,
+      label: chosen.map((item) => this.content.text(item.name)).join(' · '),
+    };
+  });
+  private readonly injector = inject(Injector);
+  private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
+  private readonly watchButton = viewChild('watchButton', {
+    read: ElementRef<HTMLElement>,
+  });
+  private readonly prompt = viewChild('prompt', {
+    read: ElementRef<HTMLElement>,
+  });
+  private readonly addDayButton = viewChild('addDayButton', {
+    read: ElementRef<HTMLElement>,
+  });
+  private readonly host: ElementRef<HTMLElement> = inject(ElementRef);
+  private fromPrompt = false;
+  private readonly timeButtons = viewChildren('timeButton', {
+    read: ElementRef<HTMLElement>,
+  });
+  protected showTimes(focusTime?: StartVm): void {
+    this.reviewing.set(false);
+    this.watchAttempted.set(false);
+    this.focusPane(false, focusTime);
+  }
+
+  // The pane replaces the active button. Wait for its layout before moving
+  // focus, and ignore an obsolete handoff after a fast Back or dismissal.
+  private focusPane(reviewing: boolean, focusTime?: StartVm): void {
+    afterNextRender(
+      () =>
+        requestAnimationFrame(() => {
+          const heading = this.heading()?.nativeElement;
+          if (!heading?.isConnected || this.reviewing() !== reviewing) return;
+          const target = reviewing
+            ? heading
+            : ((focusTime
+                ? this.timeButtons().find(
+                    (button) =>
+                      button.nativeElement.dataset['start'] ===
+                        String(focusTime.startUtcMs) &&
+                      button.nativeElement.dataset['shop'] ===
+                        focusTime.locationId,
+                  )
+                : this.fromPrompt
+                  ? this.prompt()
+                  : this.watchButton()
+              )?.nativeElement ?? heading);
+          // A time can be below the fold at enlarged text sizes. Let the
+          // browser bring that row into view, using its scroll margins.
+          if (focusTime || (this.fromPrompt && !reviewing)) {
+            target.focus({ preventScroll: true });
+            target.scrollIntoView?.({ block: 'center' });
+          } else {
+            heading.scrollIntoView?.({ block: 'start' });
+            target.focus({ preventScroll: true });
+          }
+        }),
+      { injector: this.injector },
+    );
+  }
+  protected readonly weekChoice = computed(() => {
+    const anchor = this.weekAnchor();
+    const week =
+      anchor && this.watchWeeks().find((dates) => dates.includes(anchor));
+    if (!week || week.length < 2 || week.length > this.policy().maxFlexibleDays)
+      return null;
+    return {
+      range: bookingWatchWeek(week, this.content.locale()),
+      selection: WaitlistPreferencesSystem.weekSelection(
+        this.selectedDates(),
+        week,
+      ),
+    };
+  });
+
+  protected openDates(): void {
+    const selected = this.entries().map((row) => row.localDate);
+    const anchor = selected.includes(this.day())
+      ? this.day()
+      : (selected[0] ?? this.enabledDays()[0] ?? this.day());
+    this.selectedDates.set(selected);
+    this.opensOn.set(anchor);
+    this.weekAnchor.set(anchor);
+    this.editingDates.set(true);
+    this.focusPane(true);
+  }
+  protected closeDates(save: boolean): void {
+    if (save)
+      this.entries.set(
+        WaitlistPreferencesSystem.select(this.selectedDates(), this.entries()),
+      );
+    this.editingDates.set(false);
+    if (save) this.focusPane(true);
+    else this.returnToDaysButton();
+  }
+  private returnToDaysButton(): void {
+    afterNextRender(
+      () => {
+        if (this.reviewing() && !this.editingDates())
+          this.addDayButton()?.nativeElement.focus();
+      },
+      { injector: this.injector },
+    );
+  }
+  protected toggleDate(date: LocalDate): void {
+    this.weekAnchor.set(date);
+    this.selectedDates.update((dates) =>
+      dates.includes(date)
+        ? dates.filter((item) => item !== date)
+        : [...dates, date].sort(),
+    );
+  }
+  protected onMonth(month: LocalDate): void {
+    const first = this.enabledDays().find((date) => date >= month);
+    this.weekAnchor.set(first ?? null);
+  }
+  protected removeDay(date: LocalDate): void {
+    this.entries.update((entries) =>
+      entries.filter((entry) => entry.localDate !== date),
+    );
+    this.returnToDaysButton();
+  }
+  protected choose(date: LocalDate, id: string): void {
+    this.entries.update((entries) =>
+      entries.map((entry) =>
+        entry.localDate === date
+          ? WaitlistPreferencesSystem.choose(entry, id)
+          : entry,
+      ),
+    );
+  }
+  protected editField(
+    date: LocalDate,
+    index: number,
+    key: keyof WaitlistClockFields,
+    value: string,
+  ): void {
+    this.entries.update((entries) =>
+      entries.map((entry) =>
+        entry.localDate === date
+          ? {
+              ...entry,
+              fields: entry.fields.map((field, i) =>
+                i === index ? { ...field, [key]: value } : field,
+              ),
+            }
+          : entry,
+      ),
+    );
+  }
+  protected changeRanges(date: LocalDate, remove: number | null): void {
+    this.entries.update((entries) =>
+      entries.map((entry) =>
+        entry.localDate === date
+          ? {
+              ...entry,
+              fields:
+                remove === null
+                  ? [...entry.fields, { from: '', until: '' }]
+                  : entry.fields.filter((_, index) => index !== remove),
+            }
+          : entry,
+      ),
+    );
+    afterNextRender(
+      () => {
+        const inputs =
+          this.host.nativeElement.querySelectorAll<HTMLInputElement>(
+            '[data-preference="' + date + '"] input[type="time"]',
+          );
+        const index =
+          remove === null ? inputs.length - 2 : Math.max(0, (remove - 1) * 2);
+        inputs.item(index)?.focus();
+      },
+      { injector: this.injector },
+    );
+  }
+  protected confirmWatch(): void {
+    const days = this.validated().days;
+    if (
+      !days.length ||
+      days.length > this.policy().maxFlexibleDays ||
+      this.store.pending() ||
+      this.checkingWatch()
+    )
+      return;
+    this.watchAttempted.set(true);
+    this.watch.emit(days);
+  }
+  protected readonly watchAttempted = signal(false);
+  protected readonly watchFailure = computed(() => {
+    const error = this.store.error();
+    return this.watchAttempted() && !this.store.pending() && error
+      ? bookingErrorMessage(this.transloco, error)
+      : null;
+  });
+
+  protected watchDay(fromPrompt = false): void {
+    this.fromPrompt = fromPrompt;
+    this.watchAttempted.set(false);
+    this.reviewing.set(true);
+    this.focusPane(true);
+  }
 
   /** "Now" on the shop's wall clock — the lead time's floor. */
   private readonly now = computed<ShopNow>(() =>
@@ -276,6 +625,7 @@ export class BookingTimeSheet {
     },
   );
 
+  protected readonly readFailed = computed(() => this.dayDocs()?.ok === false);
   protected readonly loading = computed(() => this.timedOptions() === null);
 
   private readonly options = computed<readonly TimedOption[]>(
@@ -318,8 +668,37 @@ export class BookingTimeSheet {
     );
   });
 
+  // Offer only a start that fits the original date's current preference.
+  // This uses the already loaded day and searches for a single option.
+  protected readonly available = computed(() => {
+    const day = this.validated().days.find(
+      (row) => row.localDate === this.day(),
+    );
+    const query = this.dayQuery(),
+      docs = this.dayDocs();
+    if (!day || !query || !docs?.ok || this.hasNoTimes() || this.loading())
+      return null;
+    if (!day.windows.length) return this.dayparts()[0]?.starts[0];
+    const first = BookingCartSystem.dayOptions(
+      query,
+      docs.value,
+      AvailabilitySystem.withinOf(day),
+      { ...AvailabilitySystem.DEFAULT_BUDGET, maxOptions: 1 },
+    )[0];
+    if (!first) return null;
+    for (const part of this.dayparts()) {
+      const match = part.starts.find(
+        (start) =>
+          start.startMinutes === first.option.startMinutes &&
+          start.locationId === first.locationId,
+      );
+      if (match) return match;
+    }
+    return null;
+  });
+
   protected readonly hasNoTimes = computed(
-    () => !this.loading() && this.dayparts().length === 0,
+    () => !this.readFailed() && !this.loading() && this.dayparts().length === 0,
   );
 
   /**
@@ -342,7 +721,7 @@ export class BookingTimeSheet {
   });
 
   protected readonly canContinue = computed(
-    () => this.selectedOption() !== null,
+    () => this.selectedOption() !== null && !this.store.pending(),
   );
 
   /**

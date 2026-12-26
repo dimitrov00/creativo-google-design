@@ -7,7 +7,9 @@ import { UiLinkDirective } from './link.directive';
   template: `<p>
     Agree to the
     <a uiLink href="/terms" data-testid="anchor">Terms</a> or
-    <button type="button" uiLink data-testid="button">Edit</button>
+    <button type="button" uiLink uiTint="accent" data-testid="button">
+      Edit
+    </button>
   </p>`,
 })
 class HostComponent {}
@@ -35,6 +37,7 @@ describe('UiLinkDirective', () => {
       '[data-testid="button"]',
     );
     expect(button.getAttribute('data-link')).toBe('');
+    expect(button.getAttribute('data-link-tint')).toBe('accent');
     expect(button.type).toBe('button');
   });
 });

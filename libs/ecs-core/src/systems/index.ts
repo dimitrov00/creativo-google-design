@@ -146,6 +146,8 @@ export * from './visit-sides.system';
 export * from './visit-story.system';
 export * from './voucher.system';
 export * from './waitlist.system';
+export * from './waitlist-preferences.system';
+export * from './waitlist-offer.system';
 export * from './wallet.system';
 export * from './webmail.system';
 export * from './work-budget.system';

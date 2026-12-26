@@ -377,6 +377,17 @@ export async function readAppointmentsOwnedBy(
   return snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
 }
 
+/** Confirm a client really withdrew their own request after the sheet closed. */
+export async function readWaitlistStatuses(
+  ownerUserId: string,
+): Promise<unknown[]> {
+  const snapshot = await getFirestore(adminApp())
+    .collection(Collections.WaitlistRequests)
+    .where('ownerUserId', '==', ownerUserId)
+    .get();
+  return snapshot.docs.map((doc) => doc.get('waitlistStatus') as unknown);
+}
+
 /**
  * Reads back `appointments/{id}`'s stored `bookingStatus` directly via the
  * Admin SDK — used to prove a cancel-own flow actually persisted the

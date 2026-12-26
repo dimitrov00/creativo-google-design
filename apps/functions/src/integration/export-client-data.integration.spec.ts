@@ -330,6 +330,8 @@ function walkInPartyCall(): BookingCall {
       email: null,
       note: null,
     },
+    waitlistRequestId: null,
+    offerExpiresAtUtcMs: null,
     bookedFromAppointmentId: null,
     placement: Placement.Staff,
     onBehalfOfUserId: null,

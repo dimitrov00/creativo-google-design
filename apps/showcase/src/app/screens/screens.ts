@@ -290,7 +290,7 @@ export const SCREENS: readonly Screen[] = [
     url: '/account/appointments',
     name: 'Visits',
     area: ScreenArea.Client,
-    summary: 'The visits ahead and behind.',
+    summary: 'Upcoming appointments, past visits and active waitlist requests.',
     personas: [Persona.Client],
     data: READS,
   },
@@ -376,7 +376,8 @@ export const SCREENS: readonly Screen[] = [
     url: '/staff/schedule',
     name: 'Schedule',
     area: ScreenArea.Staff,
-    summary: 'The day at the chairs, as a list, a day, three days or a week.',
+    summary:
+      'Appointments, time off and the team waitlist for a day, three days or a week.',
     personas: [Persona.Barber, Persona.Receptionist, Persona.Owner],
     data: READS,
   },

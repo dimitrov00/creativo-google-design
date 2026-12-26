@@ -150,6 +150,8 @@ function command(
     seats: [SEAT],
     attemptId: ATTEMPT,
     operationId: OperationId.of(ATTEMPT),
+    waitlistRequestId: null,
+    offerExpiresAtUtcMs: null,
     bookedFromAppointmentId: null,
     contact: null,
     ownerUserId: FIXTURE_IDS.client,
@@ -301,6 +303,7 @@ describe('bookAppointment', () => {
       barberId: FIXTURE_IDS.barber,
       localDate: TOMORROW,
       utcEpochMs: ZonedTimeSystem.startOfLocalDay(TOMORROW, FIXTURE_TIME_ZONE),
+      holds: [],
       blocks: [MinuteBlock.of(at(10), until(10, 30), BlockKind.Busy)],
     });
     const expected: Omit<Customer, 'id'> = {

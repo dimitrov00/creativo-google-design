@@ -13,10 +13,10 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { toSignal, toObservable } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { map } from 'rxjs';
+import { map, startWith, takeWhile, timer, of, switchMap } from 'rxjs';
 import {
   CLOCK_PORTS,
   SCHEDULING_READ_PORTS,
@@ -40,6 +40,7 @@ import {
   visitLookupOf,
   visitRowOf,
   visitSectionLabel,
+  visitWaitlistWordsOf,
   visitWordsOf,
 } from '@creativo/features/shared/visits';
 import {
@@ -52,6 +53,7 @@ import {
 import { UiBadge, UiBadgeTone, UiButton } from '@creativo/ui/button';
 import {
   UiAvatar,
+  UiAsyncImage,
   UiModalSheet,
   UiTextField,
   UiSegmentedControl,
@@ -78,6 +80,7 @@ import {
   UiQuickActions,
   UiReference,
   UiSheetActionBar,
+  UiHeadlineMedia,
   UiSheetHeadline,
 } from '@creativo/ui/patterns';
 import {
@@ -95,6 +98,7 @@ import {
   type BarberId,
   BookingStatus,
   LocalDate,
+  type WaitlistRequestId,
 } from '@core/primitives';
 import { BookingErrorCode, CancellationRefusalCode } from '@core/errors';
 import {
@@ -109,6 +113,7 @@ import {
 } from '@core/components';
 import {
   BillingSystem,
+  WaitlistOfferSystem,
   CalendarGridSystem,
   CancellationPolicySystem,
   type ClientMoveAnswer,
@@ -129,6 +134,8 @@ import {
   appointmentsStateWords,
 } from '../appointments.store';
 import type { ClientVisitVm } from '../visit.vm';
+import { waitingRequestOf, offerClock } from '../waitlist.presenter';
+import { WaitlistAvailability } from './waitlist-availability';
 import { buildVisitIcs } from '../visit-ics';
 import { shareOrDownloadFile } from '@creativo/infrastructure/web-storage';
 
@@ -189,6 +196,7 @@ interface VisitDayVm {
   readonly dayOfMonth: number | null;
   readonly isToday: boolean;
   readonly visits: readonly ClientVisitVm[];
+  readonly waits: readonly WaitlistRequestId[];
 }
 
 /** One visit, both ways the page draws it: a row of the list, and the calendar's and the sheet's view model. */
@@ -255,6 +263,7 @@ interface VisitMonthVm {
     RouterLink,
     TranslocoDirective,
     UiAvatar,
+    UiAsyncImage,
     UiBadge,
     UiButton,
     UiCalendarGrid,
@@ -277,6 +286,7 @@ interface VisitMonthVm {
     UiRadiusDirective,
     UiReference,
     UiSheetActionBar,
+    UiHeadlineMedia,
     UiSheetHeadline,
     UiSegmentedControl,
     UiSkeleton,
@@ -289,6 +299,7 @@ interface VisitMonthVm {
     UiWeightDirective,
     VisitFilterMenu,
     VisitsBrowser,
+    WaitlistAvailability,
   ],
   providers: [AppointmentsStore],
   templateUrl: './client-appointments.html',
@@ -440,7 +451,7 @@ export class ClientAppointments {
    * `computed` can start a load — a write the computed would read back and
    * never settle on (the staff card's store reads its words the same way).
    */
-  private readonly loadedLang = toSignal(loadedLanguage(this.transloco), {
+  protected readonly loadedLang = toSignal(loadedLanguage(this.transloco), {
     initialValue: null,
   });
 
@@ -468,6 +479,149 @@ export class ClientAppointments {
       text: (localized) => this.content.text(localized),
     }),
   );
+
+  protected readonly waitlistRows = computed(() => {
+    const locale = this.loadedLang();
+    const today = this.store.today();
+    const requests = this.store.waiting();
+    if (locale === null || today === null || requests.length === 0) return [];
+    const words = visitWaitlistWordsOf((key, params) =>
+      this.transloco.translate(key, params, locale),
+    );
+    const lookup = this.lookup();
+    return requests.map((request) =>
+      waitingRequestOf(request, { locale, today, words }, lookup),
+    );
+  });
+  private readonly selectedWaitlistId = signal<WaitlistRequestId | null>(null);
+  protected readonly openWaitlist = computed(() =>
+    this.waitlistRows().find((row) => row.id === this.selectedWaitlistId()),
+  );
+  protected readonly confirmLeave = signal(false);
+  private readonly leaveButton = viewChild('leaveButton', {
+    read: ElementRef<HTMLElement>,
+  });
+  private readonly keepButton = viewChild('keepButton', {
+    read: ElementRef<HTMLElement>,
+  });
+  protected askToLeave(ask: boolean): void {
+    this.confirmLeave.set(ask);
+    afterNextRender(
+      () => {
+        const target = ask ? this.keepButton() : this.leaveButton();
+        target?.nativeElement.focus();
+      },
+      { injector: this.injector },
+    );
+  }
+  protected readonly dayDetails = signal<VisitDayVm | null>(null);
+  protected readonly calendarRequests = computed(() =>
+    this.waitlistRows().filter((row) =>
+      this.dayDetails()?.waits.includes(row.id),
+    ),
+  );
+  protected openCalendarDay(day: VisitDayVm): void {
+    if (day.waits.length && day.waits.length + day.visits.length > 1) {
+      this.dayDetails.set(day);
+      return;
+    }
+    if (day.waits[0]) this.showWaitlist(day.waits[0]);
+    else if (day.visits[0]) this.showVisit(day.visits[0].id);
+  }
+  protected waitDayLabel(day: VisitDayVm): string {
+    const date = day.dayKey
+      ? formatWallClock(day.dayKey, null, this.loadedLang() ?? 'en', {
+          weekday: 'long',
+          month: 'long',
+          day: 'numeric',
+        })
+      : '';
+    return [
+      this.dayAriaLabel(day.visits) || date,
+      this.transloco.translate('appointments.waitlist.title'),
+    ].join(' · ');
+  }
+  protected readonly watch = computed(() =>
+    this.store.waiting().find((r) => r.id === this.selectedWaitlistId()),
+  );
+  protected readonly watchCover = computed(() => {
+    const serviceId = this.watch()?.cartSeats[0]?.lines[0]?.serviceId;
+    return (
+      this.catalog.serviceVms().find((service) => service.id === serviceId)
+        ?.coverSrc ?? null
+    );
+  });
+  protected readonly watchVerbCount = computed(
+    () =>
+      Number(!!this.watchReach().directionsHref) +
+      Number(!!this.watchReach().callHref),
+  );
+  protected readonly watchReach = computed(() =>
+    ShopReachSystem.reach(
+      this.catalog.locations(),
+      this.watch()?.locationId ?? null,
+    ),
+  );
+  private readonly offerNow = toSignal(
+    toObservable(this.store.waiting).pipe(
+      switchMap((requests) =>
+        requests.some((request) => request.offerExpiresAtUtcMs !== null)
+          ? timer(1000, 1000).pipe(
+              startWith(0),
+              map(() => this.clock.nowUtcMs()),
+              // Deliver the final tick, then sleep until a request changes.
+              takeWhile(
+                (now) => requests.some((r) => WaitlistOfferSystem.live(r, now)),
+                true,
+              ),
+            )
+          : of(null),
+      ),
+    ),
+    { initialValue: null },
+  );
+  protected readonly heldIds = computed(() => {
+    const now = this.offerNow();
+    const held = new Set<WaitlistRequestId>();
+    if (now)
+      for (const request of this.store.waiting()) {
+        if (WaitlistOfferSystem.live(request, now)) held.add(request.id);
+      }
+    return held;
+  });
+  protected readonly offer = computed(() => {
+    const request = this.watch(),
+      now = this.offerNow();
+    const seat = request?.offerSeats?.[0];
+    const day = this.openWaitlist()?.days.find(
+      (day) => day.localDate === request?.offerLocalDate,
+    );
+    if (!request || !now || !seat || !day) return null;
+    const remaining = WaitlistOfferSystem.secondsLeft(request, now);
+    return remaining
+      ? {
+          day,
+          clock: offerClock(remaining),
+          time: formatMinute(seat.startMinutes, this.loadedLang() ?? 'en'),
+        }
+      : null;
+  });
+  // Keep the reason for the change visible if this sheet was open at expiry.
+  // A new sheet starts fresh, even when it belongs to the same person.
+  protected readonly seenHold = linkedSignal({
+    source: () => ({
+      id: this.selectedWaitlistId(),
+      active: this.offer() !== null,
+    }),
+    computation: ({ id, active }, previous): boolean =>
+      active ||
+      (id !== null && previous?.source.id === id && previous.value === true),
+  });
+  protected showWaitlist(id: WaitlistRequestId | null): void {
+    this.confirmLeave.set(false);
+    this.selectedWaitlistId.set(id);
+    if (id !== null) this.store.clearLeaveFeedback();
+  }
 
   /**
    * Every visit the two lists hold, each ONCE. The store files each visit in
@@ -638,7 +792,7 @@ export class ClientAppointments {
     // window is never unreachable (`CalendarGridSystem.monthSpan`). Months
     // are their first shop day.
     const { from, to } = CalendarGridSystem.monthSpan(
-      [...byDay.keys()],
+      [...byDay.keys(), ...this.store.waiting().flatMap((r) => r.localDates)],
       today,
       this.monthsBack(),
       this.monthsAhead(),
@@ -795,8 +949,9 @@ export class ClientAppointments {
   constructor() {
     effect(() => {
       const principal = this.accountState.principal();
-      if (!Principal.isActive(principal)) return;
-      this.store.setUserId(principal.userId);
+      this.store.setUserId(
+        Principal.isActive(principal) ? principal.userId : null,
+      );
     });
     // A visit's barber who is on no list this client holds is read by id,
     // once — the catalogue keeps the asked set, so a re-run asks nothing.
@@ -1191,18 +1346,24 @@ export class ClientAppointments {
     // The grid is `CalendarGridSystem.monthGrid` on the shop's civil days
     // (no zone, no day table — the weekday is the day's own); this list pads
     // with BLANKS, so a neighbour's day reads as one.
+    const waits = WaitlistOfferSystem.byDay(this.store.waiting());
     const weeks: VisitDayVm[][] = CalendarGridSystem.monthGrid(month, []).map(
       (week) =>
         week.map((cell) =>
           cell.inMonth
             ? {
                 dayKey: cell.localDate,
+                waits:
+                  cell.localDate >= today
+                    ? (waits.get(cell.localDate)?.map((r) => r.id) ?? [])
+                    : [],
                 dayOfMonth: cell.dayOfMonth,
                 isToday: cell.localDate === today,
                 visits: byDay.get(cell.localDate) ?? [],
               }
             : {
                 dayKey: null,
+                waits: [],
                 dayOfMonth: null,
                 isToday: false,
                 visits: [] as readonly ClientVisitVm[],

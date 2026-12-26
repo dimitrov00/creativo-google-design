@@ -1,5 +1,6 @@
 import {
   LocationId,
+  NotificationId,
   Result,
   ServiceId,
   type UserId,
@@ -12,12 +13,17 @@ import {
 } from '@core/errors';
 import {
   BookingPolicy,
+  NotificationPayload,
   type BookingCart,
   WriteOp,
   type WaitlistCall,
 } from '@core/components';
 import {
   Collections,
+  type Barber,
+  type BarberLink,
+  Subcollections,
+  BARBER_LINK_DOC,
   type Service,
   type ShopLocation,
   type WaitlistRequest,
@@ -36,6 +42,7 @@ import {
   PartyAdmissionSystem,
   type WaitlistIdBasis,
   WaitlistSystem,
+  WaitlistOfferSystem,
   ZonedTimeSystem,
 } from '@core/systems';
 import { readShopZone } from './shop-zone-read.pipeline';
@@ -99,13 +106,15 @@ function namedLocation(raw: string | null): LocationId | null {
   return id.ok ? id.value : null;
 }
 
-/** The deterministic id of a decided request. */
+/** A new id per verified withdrawal keeps late cancellations on their original request. */
 export function waitlistRequestIdOf(
   body: WaitlistIdBasis,
   hash: (input: string) => string,
+  priorWithdrawals = 0,
 ): WaitlistRequestId {
+  const suffix = priorWithdrawals === 0 ? '' : `_${priorWithdrawals}`;
   return WaitlistRequestId.of(
-    `wl_${hash(WaitlistSystem.idBasis(body)).slice(0, ID_DIGEST_LENGTH)}`,
+    `wl_${hash(WaitlistSystem.idBasis(body)).slice(0, ID_DIGEST_LENGTH)}${suffix}`,
   );
 }
 
@@ -175,7 +184,8 @@ export const requestWaitlist =
     if (!decided.ok) return decided;
 
     const body = decided.value;
-    const requestId = waitlistRequestIdOf(body, ports.hash);
+    const priorWithdrawals = cmd.ask.priorWithdrawals;
+    const requestId = waitlistRequestIdOf(body, ports.hash, priorWithdrawals);
     const firstDay = body.localDates[0];
     // `decide` never answers a request without a day.
     if (firstDay === undefined) {
@@ -186,12 +196,88 @@ export const requestWaitlist =
       utcEpochMs: ZonedTimeSystem.startOfLocalDay(firstDay, timeZone),
     };
     const path = [Collections.WaitlistRequests, requestId];
+    // At most two reads even for a forged count. A missing predecessor, or
+    // one that still watches, cannot authorize a second active request.
+    const previousPath =
+      priorWithdrawals === 0
+        ? null
+        : [
+            Collections.WaitlistRequests,
+            waitlistRequestIdOf(body, ports.hash, priorWithdrawals - 1),
+          ];
     const committed = await ports.commit(
-      (tx) => tx.get<WaitlistRequest>(path),
-      (existing) =>
-        existing !== null
-          ? Result.err(WaitlistError.alreadyWatching())
-          : Result.ok({ writes: [WriteOp.create(path, stored)] }),
+      async (tx) => {
+        const existing = await tx.get<WaitlistRequest>(path);
+        const barbers = existing
+          ? []
+          : await tx.query<Barber>({
+              collection: [Collections.Barbers],
+              where: [],
+              orderBy: [],
+              // unbounded-ok: the shop's finite staff roster.
+              limit: null,
+            });
+        const recipients = WaitlistOfferSystem.recipients(
+          { id: requestId, ...stored },
+          barbers,
+          services,
+        );
+        const links = recipients.length
+          ? await tx.getAll<BarberLink>(
+              recipients.map((barber) => [
+                Collections.Barbers,
+                barber.id,
+                Subcollections.Restricted,
+                BARBER_LINK_DOC,
+              ]),
+            )
+          : [];
+        return {
+          existing,
+          recipients,
+          links,
+          previous:
+            previousPath === null
+              ? null
+              : await tx.get<WaitlistRequest>(previousPath),
+        };
+      },
+      ({
+        existing,
+        recipients,
+        links,
+        previous,
+      }): Result<{ readonly writes: readonly WriteOp[] }, WaitlistError> => {
+        if (existing !== null)
+          return Result.err(WaitlistError.alreadyWatching());
+        if (
+          previousPath !== null &&
+          !WaitlistSystem.canRejoin(previous, body)
+        ) {
+          return Result.err(WaitlistError.invalidRequest('priorWithdrawals'));
+        }
+        const writes: WriteOp[] = [WriteOp.create(path, stored)];
+        const sent = new Set<UserId>();
+        for (const [index, barber] of recipients.entries()) {
+          const uid = links[index]?.linkedUserId;
+          if (!uid || uid === body.ownerUserId || sent.has(uid)) continue;
+          sent.add(uid);
+          const id = NotificationId.of(
+            ports.hash('wl_join:' + requestId + ':' + uid),
+          );
+          writes.push(
+            WriteOp.create(
+              [Collections.Users, uid, Subcollections.Notifications, id],
+              {
+                ...NotificationPayload.waitlistJoined(barber.id, firstDay),
+                sentAtUtcMs: now.utcEpochMs,
+                readAtUtcMs: null,
+              },
+            ),
+          );
+        }
+        return Result.ok({ writes });
+      },
     );
     if (!committed.ok) {
       // A lost create race is the same answer as the read: already watched.

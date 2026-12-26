@@ -62,9 +62,12 @@ describe('encryptWebPush', () => {
 describe('vapidAuthorization', () => {
   const server = createECDH('prime256v1');
   server.generateKeys();
+  // Node can omit leading zero bytes. VAPID requires the full 32 bytes.
   const keys = {
     publicKey: base64UrlEncode(server.getPublicKey()),
-    privateKey: base64UrlEncode(server.getPrivateKey()),
+    privateKey: base64UrlEncode(
+      Buffer.from(server.getPrivateKey('hex').padStart(64, '0'), 'hex'),
+    ),
   };
 
   it("signs a token for the push service's origin that the public key verifies", () => {

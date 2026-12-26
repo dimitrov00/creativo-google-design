@@ -258,6 +258,11 @@ export class UiMap {
   private destroyed = false;
   /** The map exists and its style has loaded — markers may be attached. */
   private readonly ready = signal(false);
+  private readonly initialError = signal(false);
+  /** Let the host describe loading and failure in its language. A later
+   * successful load supersedes an early style or tile failure. */
+  readonly uiReady = this.ready.asReadonly();
+  readonly uiLoadFailed = computed(() => !this.ready() && this.initialError());
   /** The camera has been framed on a real pin set at least once. */
   private fitted = false;
   /**
@@ -273,7 +278,10 @@ export class UiMap {
   constructor() {
     this.destroyRef.onDestroy(() => {
       this.destroyed = true;
-      this.map?.remove();
+      // The host is leaving the DOM. Tear down the worker and GL resources
+      // in the next task so the next screen can paint in this frame.
+      const map = this.map;
+      if (map) setTimeout(() => map.remove(), 0);
     });
 
     afterNextRender(() => void this.initialise());
@@ -407,13 +415,18 @@ export class UiMap {
               }
             : { center: [0, 0] as [number, number], zoom: 1 }),
         attributionControl: { compact: true },
+        // The pane observer below owns resize. The SDK's second observer
+        // also redraws a zero-size canvas when a wizard step detaches it.
+        trackResize: false,
         cooperativeGestures: this.uiCooperativeGestures(),
       });
       this.map = map;
       collapseAttribution(map, container);
-      map.on('error', (event) =>
-        console.error('[ui-map] map error:', event.error),
-      );
+      map.on('error', (event) => {
+        if (this.destroyed) return;
+        if (!this.ready()) this.initialError.set(true);
+        console.error('[ui-map] map error:', event.error);
+      });
       // Every style that loads — the first, and each scheme swap, which
       // drops what was added to the last — gets the pins' footprint.
       map.on('style.load', () => this.addFootprint(map));
@@ -423,7 +436,12 @@ export class UiMap {
       // once layout settles, and MapLibre sizes its canvas ONCE at
       // construction. Without this the canvas stays at its initial box and
       // paints black forever. Verified: canvas 371x300 inside a 371x762 pane.
-      const resizeObserver = new ResizeObserver(() => map.resize());
+      const resizeObserver = new ResizeObserver(([entry]) => {
+        if (this.destroyed || !container.isConnected) return;
+        if (entry && (!entry.contentRect.width || !entry.contentRect.height))
+          return;
+        map.resize();
+      });
       resizeObserver.observe(container);
       this.destroyRef.onDestroy(() => resizeObserver.disconnect());
 
@@ -437,6 +455,8 @@ export class UiMap {
       // MapLibre's chunks failed to load, no WebGL, or a CSP blocking the
       // worker. Logged rather than swallowed: it can also mask a real,
       // fixable bug. Consumers keep a list.
+      if (this.destroyed) return;
+      this.initialError.set(true);
       console.error('[ui-map] failed to initialise:', error);
     }
   }
@@ -934,6 +954,9 @@ function collapseAttribution(map: MapLibreMap, container: HTMLElement): void {
     );
     if (!attribution) return;
     attribution.classList.remove('maplibregl-compact-show');
+    // The compact control is a native details element. Its accessible
+    // expanded state should match the credits' initial visibility.
+    attribution.removeAttribute('open');
     map.off('styledata', collapse);
   };
   map.on('styledata', collapse);

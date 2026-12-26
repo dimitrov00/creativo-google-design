@@ -41,7 +41,10 @@
     <div id="visit" class="cr-landing__anchor">
       <!-- The locations section owns a MapLibre map (~1MB) — `@defer (on
              viewport)` keeps it out of the initial bundle (v2 lazy rule). -->
-      @defer (on viewport) {
+      <!-- If shops arrive before team and services, this placeholder sits
+           exactly at the hero's bottom. Touching the viewport boundary
+           counts as an intersection, even with no visible pixels. -->
+      @defer (on viewport({rootMargin: '0px 0px -1px 0px'})) {
       <cr-locations [shops]="shops()" />
       } @placeholder {
       <!-- Reserves room so the section doesn't jump on hydrate. -->

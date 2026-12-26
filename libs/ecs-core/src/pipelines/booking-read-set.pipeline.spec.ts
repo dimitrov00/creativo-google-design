@@ -360,6 +360,7 @@ describe('the booking read set', () => {
           FIXTURE_TODAY,
           FIXTURE_TIME_ZONE,
         ),
+        holds: [],
         blocks: [
           MinuteBlock.of(at(10), until(11), BlockKind.Busy),
           MinuteBlock.of(at(12), until(12, 30), BlockKind.Busy),

@@ -65,13 +65,16 @@
           <button
             type="button"
             uiListRow
+            uiSize="regular"
             uiAlignment="leading"
             [uiInteractive]="true"
             [uiSelected]="row.selected"
+            uiLabelWraps
             data-testid="booking-location-row"
             [attr.data-location]="row.key"
             [attr.aria-pressed]="row.selected"
-            (click)="select(row)"
+            (focus)="revealForKeyboard($event.currentTarget)"
+            (click)="select(row, $event.detail === 0)"
           >
             <ui-icon
               uiLeading
@@ -111,6 +114,7 @@
         type="button"
         uiButton
         uiPrimaryAction
+        #forward
         data-testid="booking-location-continue"
         (click)="store.next()"
       >

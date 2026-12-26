@@ -921,6 +921,10 @@ export function martinWaitlist(
   const first = localDates[0];
   return {
     id: WaitlistRequestId.of(overrides.id ?? 'waitlist-dev-martin'),
+    offerLocationId: null,
+    offerLocalDate: null,
+    offerExpiresAtUtcMs: null,
+    offerSeats: [],
     ownerUserId: UserId.of(MARTIN),
     locationId: LocationId.of('loc-center'),
     localDates,

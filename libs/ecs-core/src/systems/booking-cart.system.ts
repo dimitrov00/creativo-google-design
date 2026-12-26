@@ -47,6 +47,7 @@ import {
 } from '@core/primitives';
 import { SchedulingError } from '@core/errors';
 import type {
+  Barber,
   BarberBusyDay,
   BarberSchedule,
   ScheduleException,
@@ -113,6 +114,7 @@ export type CartRider = AvailabilityRider & { readonly serviceId: ServiceId };
  * dropped it); a CARRIED seat's unknown service is served nowhere.
  */
 export type CartPartyServices = {
+  readonly barberIds: readonly BarberId[];
   readonly lineServiceIds: readonly ServiceId[];
   readonly riderServiceIds: readonly ServiceId[];
 };
@@ -733,23 +735,44 @@ export const BookingCartSystem = {
     return lines;
   },
 
+  /** A zero projection may be a closure. Only offer an alert if a shop
+   * that can serve the party has hours that day. */
+  servingShopOpenOn(
+    shops: readonly Pick<ShopLocation, 'id' | 'openingHours'>[],
+    serving: readonly LocationId[],
+    chosen: LocationId | null,
+    localDate: LocalDate,
+  ): boolean {
+    for (const shop of shops) {
+      if (chosen !== null && chosen !== shop.id) continue;
+      if (!serving.includes(shop.id)) continue;
+      const hours = RosterSystem.shopDayHours(shop.openingHours, localDate);
+      if (hours !== null && hours.length > 0) return true;
+    }
+    return false;
+  },
+
   /** The services a cart and the seats a move carries ask a shop for (`partyServicesOf`). */
   partyServicesOf(
     cart: BookingCart,
     riders: readonly CartRider[],
   ): CartPartyServices {
     const lineServiceIds: ServiceId[] = [];
+    const barberIds: BarberId[] = [];
     for (let s = 0; s < cart.cartSeats.length; s++) {
       const lines = (cart.cartSeats[s] as CartSeatLines).lines;
       for (let k = 0; k < lines.length; k++) {
-        lineServiceIds.push((lines[k] as CartLine).serviceId);
+        const line = lines[k] as CartLine;
+        lineServiceIds.push(line.serviceId);
+        if (line.barberId !== null) barberIds.push(line.barberId);
       }
     }
     const riderServiceIds: ServiceId[] = [];
     for (let r = 0; r < riders.length; r++) {
       riderServiceIds.push((riders[r] as CartRider).serviceId);
+      barberIds.push((riders[r] as CartRider).barberId);
     }
-    return { lineServiceIds, riderServiceIds };
+    return { lineServiceIds, riderServiceIds, barberIds };
   },
 
   /**
@@ -763,10 +786,18 @@ export const BookingCartSystem = {
     party: CartPartyServices,
     services: readonly CartServiceScope[],
     locationIds: readonly LocationId[],
+    barbers: readonly Pick<Barber, 'id' | 'locationIds'>[] = [],
   ): readonly LocationId[] {
     const serving: LocationId[] = [];
     shops: for (let i = 0; i < locationIds.length; i++) {
       const locationId = locationIds[i] as LocationId;
+      // The public roster may not include a carried seat's barber. Leave
+      // unknown chairs to the day engine, which has their actual windows.
+      for (const id of party.barberIds) {
+        const barber = barbers.find((candidate) => candidate.id === id);
+        if (barber && !LocationScopeSystem.servesLocation(barber, locationId))
+          continue shops;
+      }
       for (let k = 0; k < party.lineServiceIds.length; k++) {
         const served = offers(
           services,
@@ -1484,7 +1515,12 @@ export const BookingCartSystem = {
    * is applied once, as a floor on the starts
    * ({@link AvailabilitySystem.leadFloor}), never by trimming windows.
    */
-  dayOptions(query: DayQuery, docs: DayDocs): readonly CartLocatedOption[] {
+  dayOptions(
+    query: DayQuery,
+    docs: DayDocs,
+    within: readonly MinuteRange[] | null = null,
+    budget = AvailabilitySystem.DEFAULT_BUDGET,
+  ): readonly CartLocatedOption[] {
     return BookingCartSystem.optionsForDay({
       cart: query.cart,
       // The catalogue as it stands on the day: a change scheduled from it
@@ -1499,8 +1535,8 @@ export const BookingCartSystem = {
         query.policy,
         query.localDate,
       ),
-      within: null,
-      budget: AvailabilitySystem.DEFAULT_BUDGET,
+      within,
+      budget,
     });
   },
 } as const;

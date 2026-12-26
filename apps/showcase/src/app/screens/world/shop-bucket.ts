@@ -12,6 +12,17 @@ import { BarberPhotoSystem } from '@core/systems';
 import { SHOP_PHOTO_ART } from './shop-gallery';
 import { SHOP_OBJECT_PREFIX } from './shop-journal';
 
+// The same catalogue photos as the local web seed. Uploaded replacements
+// keep their own operation ids and always resolve from the phone's bucket.
+const catalogueArt = new Map([
+  ['classic-clippers.jpg', '/work/classic-clippers.jpg'],
+  ['fade-styling.jpg', '/work/fade-styling.jpg'],
+  ['scissors-trim.jpg', '/work/scissors-trim.jpg'],
+  ['beard-shave.jpg', '/work/beard-shave.jpg'],
+  ['ivan.jpg', '/barbers/ivan.jpg'],
+  ['niko.jpg', '/barbers/niko.jpg'],
+]);
+
 /**
  * THE PICTURES OF ONE TAB — the showcase's Cloud Storage: every object a
  * phone uploaded or the shop's server copied, kept in the tab's
@@ -98,7 +109,10 @@ export const ShopBucket = {
   ): MediaResolvePorts {
     return {
       resolveMedia: async (ref) => {
-        const body = objectAt(storage, ref.mediaPath);
+        const body =
+          objectAt(storage, ref.mediaPath) ??
+          catalogueArt.get(ref.mediaId) ??
+          null;
         return body === null
           ? fallback.resolveMedia(ref)
           : Result.ok([{ width: ref.mediaWidth, url: body }]);

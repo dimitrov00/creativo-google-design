@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { endMinute, localDate, minute } from '@core/testing';
 import {
+  bookingWatchWeek,
   formatBookingDay,
   formatBookingMonth,
   formatBookingTime,
@@ -13,6 +14,16 @@ import {
  */
 describe('the booking steps’ clock faces', () => {
   const thursday = localDate('2026-08-20');
+
+  it('keeps both month names on a week spanning two months', () => {
+    const week = bookingWatchWeek(
+      [localDate('2026-09-30'), localDate('2026-10-01')],
+      'en',
+    );
+    expect(week).toBe('Sep 30 – Oct 1');
+    expect(bookingWatchWeek([thursday], 'en')).toBe('Aug 20');
+    expect(bookingWatchWeek([], 'en')).toBe('');
+  });
 
   it('says a minute of the shop day on the 24-hour clock, in both languages', () => {
     expect(formatBookingTime(thursday, minute(14 * 60), 'bg')).toBe('14:00');

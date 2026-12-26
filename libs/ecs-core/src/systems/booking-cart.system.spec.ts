@@ -516,6 +516,7 @@ function party(lines: readonly string[], riders: readonly string[] = []) {
   return {
     lineServiceIds: lines.map(svc),
     riderServiceIds: riders.map(svc),
+    barberIds: [],
   };
 }
 
@@ -527,6 +528,49 @@ function serving(
 }
 
 describe('BookingCartSystem.shopsServingParty — the shops that can serve the whole visit', () => {
+  it('only considers opening hours at eligible shops, respecting a pinned shop', () => {
+    const centre = shop('loc-center');
+    const other = shop('loc-mladost');
+    const monday = localDate('2026-08-03');
+    const shops = [
+      locationFixture({
+        id: centre,
+        openingHours: Array.from({ length: 7 }, () => DayHours.closed()),
+      }),
+      locationFixture({
+        id: other,
+        openingHours: Array.from({ length: 7 }, () =>
+          DayHours.open(minute(540), endMinute(1080)),
+        ),
+      }),
+    ];
+    const before = structuredClone(shops);
+    const open = (serving: readonly LocationId[], chosen: LocationId | null) =>
+      BookingCartSystem.servingShopOpenOn(shops, serving, chosen, monday);
+    expect(open([centre, other], centre)).toBe(false);
+    expect(open([centre], null)).toBe(false);
+    expect(open([centre, other], null)).toBe(true);
+    expect(open([centre, other], null)).toBe(true);
+    expect(shops).toEqual(before);
+  });
+
+  it('intersects pinned barbers with shop scope without changing the cart', () => {
+    const cart = added(BookingCart.empty(), SELF, line('svc-cut', 'niko'));
+    const before = structuredClone(cart);
+    const barbers = [
+      { id: barber('niko'), locationIds: [shop('loc-mladost')] },
+    ];
+    const shops = () =>
+      BookingCartSystem.shopsServingParty(
+        BookingCartSystem.partyServicesOf(cart, []),
+        CATALOG,
+        SHOPS,
+        barbers,
+      );
+    expect(shops()).toEqual(['loc-mladost']);
+    expect(shops()).toEqual(shops());
+    expect(cart).toEqual(before);
+  });
   it('keeps every shop, in the order given, for services every shop offers', () => {
     expect(serving(party(['svc-cut'], ['svc-cut']))).toEqual(SHOPS);
     expect(serving(party([]))).toEqual(SHOPS);
@@ -600,6 +644,7 @@ describe('BookingCartSystem.partyServicesOf — what a visit asks a shop for', (
 
     expect(asked.lineServiceIds).toEqual(['svc-cut', 'svc-beard']);
     expect(asked.riderServiceIds).toEqual(['svc-perm']);
+    expect(asked.barberIds).toEqual([barber('niko')]);
     expect(BookingCartSystem.partyServicesOf(cart, []).riderServiceIds).toEqual(
       [],
     );

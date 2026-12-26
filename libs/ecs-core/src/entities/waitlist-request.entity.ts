@@ -5,6 +5,10 @@ import type {
 } from '@core/components';
 import type {
   LocationId,
+  BarberId,
+  CartLineId,
+  MinuteOfDay,
+  EndMinute,
   UserId,
   WaitlistRequestId,
   LocalDate,
@@ -34,6 +38,18 @@ export type WaitlistRequestMeta = {
   readonly localDates: readonly LocalDate[];
   readonly utcEpochMs: UtcEpochMs;
   readonly createdAtUtcMs: UtcEpochMs;
+  /** Private matched offer. Its expiry also identifies the round being claimed. */
+  readonly offerExpiresAtUtcMs: UtcEpochMs | null;
+  readonly offerLocalDate: LocalDate | null;
+  readonly offerLocationId: LocationId | null;
+  readonly offerSeats: readonly {
+    readonly lineId: CartLineId;
+    readonly barberId: BarberId;
+    readonly startMinutes: MinuteOfDay;
+    readonly endMinutes: EndMinute;
+    readonly chairStartMinutes: MinuteOfDay;
+    readonly chairEndMinutes: EndMinute;
+  }[];
 };
 
 /**

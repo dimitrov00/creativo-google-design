@@ -137,6 +137,7 @@ export type CreateIntent = (typeof CreateIntent)[keyof typeof CreateIntent];
 interface FrameSubject {
   readonly appointmentId: AppointmentId | null;
   readonly chair: BarberId | null;
+  readonly day: LocalDate | null;
 }
 
 type ClockPort =
@@ -154,6 +155,7 @@ export interface DashboardVisitWorkflowDeps {
   readonly dayWords: Signal<StaffDayWords>;
   readonly chromeWords: Signal<StaffChromeWords>;
   readonly lanes: Signal<readonly LaneVm[]>;
+  readonly lanesOn: (day: LocalDate) => readonly LaneVm[];
   readonly rowContext: Signal<DayRowContext>;
   readonly nowMinute: Signal<MinuteOfDay>;
   readonly scopeOptions: Signal<
@@ -259,8 +261,10 @@ export function createDashboardVisitWorkflow(deps: DashboardVisitWorkflowDeps) {
 
   /** Active cancellation sheet target. */
   const cancelId = signal<AppointmentId | null>(null);
+  const cancelRow = signal<string | null>(null);
   const blockAfterCancel = signal<{
     readonly appointmentId: AppointmentId;
+    readonly day: LocalDate;
     readonly chair: BarberId;
     readonly startMinute: TrackMinute;
     readonly endMinute: TrackMinute;
@@ -299,13 +303,23 @@ export function createDashboardVisitWorkflow(deps: DashboardVisitWorkflowDeps) {
   >(null);
 
   function visitRowOf(rowKey: string): DayRowVm | undefined {
-    return deps
-      .lanes()
-      .flatMap((lane) => lane.entries)
-      .find(
-        (entry): entry is DayRowVm =>
-          entry.agendaRow === AgendaRow.Visit && entry.id === rowKey,
-      );
+    // The grid spans visible days. Exclude the editor's background probe
+    // and keep the agenda's filter for the already projected anchor day.
+    const visible = deps.store.visibleDays();
+    const anchor = deps.store.dayKey();
+    return (
+      rowOf(
+        rowKey,
+        [],
+        deps.lanes(),
+        deps.store
+          .dayCells()
+          .filter(
+            (cell) => cell.dayKey !== anchor && visible.includes(cell.dayKey),
+          ),
+        deps.rowContext(),
+      ) ?? undefined
+    );
   }
 
   function rowFor(
@@ -359,9 +373,9 @@ export function createDashboardVisitWorkflow(deps: DashboardVisitWorkflowDeps) {
 
   function editorVmOfRow(row: DayRowVm): VisitEditorVm | null {
     return editorVmOf(row, {
-      dayKey: deps.store.dayKey(),
-      lanes: deps.lanes(),
-      storeLanes: deps.store.lanes(),
+      dayKey: row.localDate,
+      lanes: deps.lanesOn(row.localDate),
+      storeLanes: deps.store.cellFor(row.localDate)?.lanes ?? [],
       zoneAt: deps.store.zoneAt(),
       dayWords: deps.dayWords(),
       lang: deps.transloco.getActiveLang(),
@@ -388,7 +402,12 @@ export function createDashboardVisitWorkflow(deps: DashboardVisitWorkflowDeps) {
 
   /** The chair's menu on the day the open visit is drafted for. */
   function offersOn(barberId: BarberId): readonly VisitEditorServiceOption[] {
-    const day = visitDraftDay() ?? createDraftDay() ?? deps.store.dayKey();
+    const day =
+      visitDraftDay() ??
+      createDraftDay() ??
+      visitSheetRow()?.localDate ??
+      createVisit()?.dayKey ??
+      deps.store.dayKey();
     return serviceOptionsOf(deps.catalog.allServiceVms(), barberId, day, {
       ...deps.catalogNames,
       price: (money) => deps.content.price(money),
@@ -397,19 +416,11 @@ export function createDashboardVisitWorkflow(deps: DashboardVisitWorkflowDeps) {
 
   const visitServiceOptions = computed<readonly VisitEditorServiceOption[]>(
     () => {
-      const row = visitSheetRow();
-      const lane =
-        row === null
-          ? null
-          : deps
-              .lanes()
-              .find((entry) =>
-                entry.entries.some(
-                  (e) => e.agendaRow === AgendaRow.Visit && e.id === row.id,
-                ),
-              );
       const barberId: BarberId | null =
-        visitDraftChair() ?? lane?.barberId ?? createVisit()?.barberId ?? null;
+        visitDraftChair() ??
+        visitEditorVm()?.chairId ??
+        createVisit()?.barberId ??
+        null;
       return barberId === null ? [] : offersOn(barberId);
     },
   );
@@ -419,10 +430,9 @@ export function createDashboardVisitWorkflow(deps: DashboardVisitWorkflowDeps) {
     draftDay: LocalDate | null,
     draftChair: BarberId | null,
   ): VisitEditorFrameDay | null {
-    const shownDay = deps.store.dayKey();
-    const day = draftDay ?? shownDay;
+    const day = draftDay ?? subject.day;
     const barberId = draftChair ?? subject.chair;
-    if (day === shownDay && barberId === subject.chair) return null;
+    if (day === subject.day && barberId === subject.chair) return null;
     const cell = day === null ? null : deps.store.cellFor(day);
     const lane = cell?.lanes.find((entry) => entry.barberId === barberId);
     const neighbours =
@@ -447,15 +457,12 @@ export function createDashboardVisitWorkflow(deps: DashboardVisitWorkflowDeps) {
   const visitFrameDay = computed<VisitEditorFrameDay | null>(() => {
     const row = visitSheetRow();
     if (row === null) return null;
-    const lane = deps
-      .lanes()
-      .find((entry) =>
-        entry.entries.some(
-          (e) => e.agendaRow === AgendaRow.Visit && e.id === row.id,
-        ),
-      );
     return frameDayFor(
-      { appointmentId: row.appointmentId, chair: lane?.barberId ?? null },
+      {
+        appointmentId: row.appointmentId,
+        chair: visitEditorVm()?.chairId ?? null,
+        day: row.localDate,
+      },
       visitDraftDay(),
       visitDraftChair(),
     );
@@ -465,7 +472,11 @@ export function createDashboardVisitWorkflow(deps: DashboardVisitWorkflowDeps) {
     const create = createVisit();
     if (create === null) return null;
     return frameDayFor(
-      { appointmentId: null, chair: create.barberId },
+      {
+        appointmentId: null,
+        chair: create.barberId,
+        day: create.dayKey ?? deps.store.dayKey(),
+      },
       createDraftDay(),
       createDraftChair(),
     );
@@ -477,11 +488,11 @@ export function createDashboardVisitWorkflow(deps: DashboardVisitWorkflowDeps) {
     const dayKey = create.dayKey ?? deps.store.dayKey();
     if (dayKey === null) return null;
     const lane = deps
-      .lanes()
+      .lanesOn(dayKey)
       .find((entry) => entry.barberId === create.barberId);
     const storeLane = deps.store
-      .lanes()
-      .find((entry) => entry.barberId === create.barberId);
+      .cellFor(dayKey)
+      ?.lanes.find((entry) => entry.barberId === create.barberId);
     const roster = IntervalSetSystem.hull(storeLane?.rostered ?? []);
     const neighbours = occupyingRows(lane, storeLane?.appointments ?? [], null);
     const chair = deps
@@ -972,6 +983,7 @@ export function createDashboardVisitWorkflow(deps: DashboardVisitWorkflowDeps) {
   }
 
   function startCancelSheet(row: DayRowVm): void {
+    cancelRow.set(row.id);
     cancelId.set(row.appointmentId);
     cancelSeatIds.set(
       AppointmentLifecycleSystem.transitionSeats(BookingStatus.Cancelled, row),
@@ -984,6 +996,7 @@ export function createDashboardVisitWorkflow(deps: DashboardVisitWorkflowDeps) {
   async function confirmCancel(): Promise<void> {
     const appointmentId = cancelId();
     if (appointmentId === null) return;
+    const rowId = cancelRow();
     const seatIds = cancelSeatIds();
     const note = cancelNote().trim();
     const reasonCode = BookingCall.staffCancelReason(cancelReasonCode(), note);
@@ -1017,14 +1030,7 @@ export function createDashboardVisitWorkflow(deps: DashboardVisitWorkflowDeps) {
     const stillOpen = cancelId() === appointmentId;
     if (done) {
       if (stillOpen) cancelId.set(null);
-      const row = deps
-        .lanes()
-        .flatMap((lane) => lane.entries)
-        .find(
-          (entry): entry is DayRowVm =>
-            entry.agendaRow === AgendaRow.Visit &&
-            entry.appointmentId === appointmentId,
-        );
+      const row = rowId === null ? undefined : visitRowOf(rowId);
       const inverse = AppointmentLifecycleSystem.inverseOf(
         BookingStatus.Cancelled,
         seatIds.length === 0,
@@ -1036,6 +1042,8 @@ export function createDashboardVisitWorkflow(deps: DashboardVisitWorkflowDeps) {
       if (blocked?.appointmentId === appointmentId) {
         blockAfterCancel.set(null);
         deps.openBlockSheet(blocked.chair, blocked);
+        if (blocked.day !== deps.store.dayKey())
+          deps.setBlockDayAndProbe(blocked.day);
       }
     }
 
@@ -1158,6 +1166,7 @@ export function createDashboardVisitWorkflow(deps: DashboardVisitWorkflowDeps) {
     deps.clearVisitClientOptions();
     createVisit.set({
       barberId: range.barberId,
+      dayKey: range.dayKey,
       startMinute: start.value,
       minutes: VisitDraftSystem.floorSpan(
         TrackMinute.span(range.startMinute, range.endMinute),
@@ -1175,6 +1184,7 @@ export function createDashboardVisitWorkflow(deps: DashboardVisitWorkflowDeps) {
     if (chair === null) return;
     blockAfterCancel.set({
       appointmentId: row.appointmentId,
+      day: row.localDate,
       chair,
       startMinute: vm.startMinute,
       endMinute: vm.endMinute,

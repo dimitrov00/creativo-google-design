@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { EMPTY, type Observable, Subject, of } from 'rxjs';
 import {
   APPOINTMENT_READ_PORTS,
+  WAITLIST_READ_PORTS,
   CLOCK_PORTS,
   DEFAULT_LOCATION_PORTS,
   GATEWAY_PORTS,
@@ -47,6 +48,7 @@ import {
   appointmentFixture,
   locationFixture,
   memoryAppointmentReadPorts,
+  memoryWaitlistReadPorts,
   memoryDefaultLocationPorts,
   memoryIdPorts,
   memoryLocationLoadPorts,
@@ -168,6 +170,7 @@ function configure(
     providers: [
       AppointmentsStore,
       { provide: APPOINTMENT_READ_PORTS, useValue: reads },
+      { provide: WAITLIST_READ_PORTS, useValue: memoryWaitlistReadPorts([]) },
       {
         // Cancellation goes through the CALLABLE gateway, never a write
         // port — the web never writes an appointment.

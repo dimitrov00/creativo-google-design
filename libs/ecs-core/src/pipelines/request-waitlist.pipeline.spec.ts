@@ -20,6 +20,7 @@ import {
   ServiceId,
   ServiceVariantId,
   WaitlistRequestId,
+  WaitlistStatus,
 } from '@core/primitives';
 import { BookingErrorCode, RepositoryError, WaitlistError } from '@core/errors';
 import {
@@ -152,6 +153,7 @@ function askOf(
   locationId: string | null = CENTRE,
 ): WaitlistCall.Input {
   return {
+    priorWithdrawals: 0,
     locationId,
     days: [
       { localDate: DAY, windows: [{ startMinutes: 600, endMinutes: 720 }] },
@@ -212,6 +214,10 @@ function storedRequest(
     localDates: [DAY],
     ...WaitlistLifecycle.open(FIXTURE_NOW_UTC_MS),
     createdAtUtcMs: FIXTURE_NOW_UTC_MS,
+    offerLocationId: null,
+    offerLocalDate: null,
+    offerExpiresAtUtcMs: null,
+    offerSeats: [],
     utcEpochMs: ZonedTimeSystem.startOfLocalDay(DAY, FIXTURE_TIME_ZONE),
   };
 }
@@ -568,6 +574,47 @@ describe('requestWaitlist — one request per meaning', () => {
       ok: false,
       error: WaitlistError.alreadyWatching(),
     });
+  });
+
+  it('only opens a fresh request after a real withdrawal, once per withdrawal', async () => {
+    const cart = cartOf(CUT);
+    const body = storedRequest(cart, CENTRE);
+    const id = waitlistRequestIdOf(body, fixtureHash);
+    const path = [Collections.WaitlistRequests, id];
+    const retry = command({ ...askOf(cart), priorWithdrawals: 1 });
+    const { run, tx } = rig({
+      stored: [
+        { path, body: { ...body, waitlistStatus: WaitlistStatus.Cancelled } },
+      ],
+    });
+    const reopened = unwrapOk(await run(retry));
+    expect(reopened.requestId).not.toBe(id);
+    expect(tx.plans[0]).toEqual([
+      WriteOp.create([Collections.WaitlistRequests, reopened.requestId], body),
+    ]);
+    expect(await run(retry)).toEqual(
+      Result.err(WaitlistError.alreadyWatching()),
+    );
+    expect((await run(command(askOf(cart)))).ok).toBe(false);
+    expect(
+      (await run(command({ ...askOf(cart), priorWithdrawals: 2 }))).ok,
+    ).toBe(false);
+    expect(tx.plans).toHaveLength(1);
+    for (const waitlistStatus of [
+      WaitlistStatus.Open,
+      WaitlistStatus.Matched,
+      WaitlistStatus.Booked,
+    ]) {
+      const live = rig({
+        stored: [{ path, body: { ...body, waitlistStatus } }],
+      });
+      expect((await live.run(retry)).ok).toBe(false);
+      expect(live.tx.plans).toEqual([]);
+    }
+    expect((await rig().run(retry)).ok).toBe(false);
+    expect(
+      (await rig().run(command({ ...askOf(cart), priorWithdrawals: -1 }))).ok,
+    ).toBe(false);
   });
 
   it('answers a policy it cannot read, reading nothing else', async () => {

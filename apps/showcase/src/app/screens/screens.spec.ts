@@ -13,19 +13,41 @@ import {
   provideTransloco,
 } from '@jsverse/transloco';
 import { firstValueFrom, of } from 'rxjs';
-import { BookingLifecycle } from '@core/components';
+import {
+  BookingLifecycle,
+  CancellationReason,
+  NotificationPayload,
+  NotificationTopic,
+} from '@core/components';
 import { Callables } from '@core/ports';
+import {
+  AuditResourceId,
+  BookingStatus,
+  ClientOperationId,
+  NotificationId,
+  type UserId,
+  WaitlistStatus,
+} from '@core/primitives';
 import { ANALYTICS_FIXTURE_BARBERS, at, sequentialIds } from '@core/testing';
 import { appRoutes } from '@creativo/features/app/routes';
 import { CATALOG } from '@showcase/catalog/catalog';
 import { appRoutes as showcaseRoutes } from '../app.routes';
 import { frameWorld } from './frame/frame.config';
-import { type FrameShop, openFrameShop } from './frame/frame-shop';
+import {
+  type FrameShop,
+  callerOf,
+  openFrameShop,
+  tabSaves,
+} from './frame/frame-shop';
+import { ShopJournal } from './world/shop-journal';
+import { inboxOf, inboxPath } from './world/shop-inbox';
+import { SHOWCASE_CLOCK } from './world/showcase-clock';
 import { JOURNEYS, actsUpTo, journeyPath } from './journeys';
 import { SCREENS, screenOf, screenPath } from './screens';
 import { DataState, FrameSettings, Persona } from './world/frame-settings';
 import { SHOP_ACTS, type ShopAct, actsNamed } from './world/shop-acts';
-import { SHOP_SERVER } from './world/shop-server';
+import { SHOP_SERVER, expireOffers } from './world/shop-server';
+import { tablesOf } from './world/shop-store';
 
 /**
  * EVERY PAGE OF THE APP HAS ITS SCREEN — the app's pages held to the
@@ -292,6 +314,215 @@ describe('the shop keeps what the app saves', () => {
     expect([...parsed.store]).toEqual([...direct.store]);
   });
 
+  it('hides a previous reminder once that appointment has been cancelled', async () => {
+    const client = await shopFor(Persona.Client, DataState.LivedIn, [book]);
+    const uid = callerOf(Persona.Client).userId;
+    const cancel = SHOP_ACTS['petar-cancels-the-fade'];
+    if (!uid || cancel.callable !== Callables.CancelAppointment)
+      throw new Error('Missing client fixture');
+    const id = cancel.input.appointmentId;
+    const visit = client.tables.visits.find((v) => v.id === id);
+    if (!visit) throw new Error('Missing appointment');
+    const reminder = NotificationId.of('spec-existing-reminder');
+    client.keep(`${inboxPath(uid)}/${reminder}`, {
+      ...NotificationPayload.appointmentReminder(
+        id,
+        visit.localDate,
+        visit.startMinutes,
+      ),
+      readAtUtcMs: null,
+      sentAtUtcMs: SHOWCASE_CLOCK.nowUtcMs,
+    });
+    const read = () => firstValueFrom(client.inbox.observeInbox(uid));
+    expect(await read()).toMatchObject({
+      ok: true,
+      value: expect.arrayContaining([
+        expect.objectContaining({ id: reminder }),
+      ]),
+    });
+    expect((await client.call(cancel.callable, cancel.input)).ok).toBe(true);
+    const after = await read();
+    expect(
+      after.ok &&
+        after.value.every(
+          (message) =>
+            !('appointmentId' in message) || message.appointmentId !== id,
+        ),
+    ).toBe(true);
+    client.close();
+  });
+
+  describe('shared phones in one tab', () => {
+    const data = DataState.LivedIn;
+    const frames: FrameShop[] = [];
+    const open = async (persona: Persona) => {
+      const frame = await openFrameShop(
+        { ...FrameSettings.DEFAULT, data, persona },
+        tabSaves(sessionStorage, data, {
+          nextId: sequentialIds(`spec-phone-${frames.length}`),
+        }),
+      );
+      frames.push(frame);
+      return frame;
+    };
+    beforeEach(() => ShopJournal.clear(sessionStorage));
+    afterEach(() => {
+      for (const frame of frames.splice(0)) frame.close();
+      ShopJournal.clear(sessionStorage);
+    });
+
+    it('delivers real book, move and cancel notices to the other person, keeping read receipts across reloads', async () => {
+      const clientId = callerOf(Persona.Client).userId;
+      const barberId = callerOf(Persona.Barber).userId;
+      const move = ClientOperationId.parse('spec-move-the-fade');
+      const cancel = SHOP_ACTS['petar-cancels-the-fade'];
+      if (
+        !clientId ||
+        !barberId ||
+        !move.ok ||
+        book.callable !== Callables.CommitBooking ||
+        cancel.callable !== Callables.CancelAppointment
+      ) {
+        throw new Error('Missing booking fixtures');
+      }
+      const { appointmentId } = cancel.input;
+      const messages = async (shop: FrameShop, uid: UserId) => {
+        const read = await firstValueFrom(shop.inbox.observeInbox(uid));
+        if (!read.ok) throw new Error('Cannot read own inbox');
+        return read.value.filter(
+          (message) =>
+            'appointmentId' in message &&
+            message.appointmentId === appointmentId,
+        );
+      };
+
+      const client = await open(Persona.Client);
+      expect((await client.call(book.callable, book.input)).ok).toBe(true);
+      expect((await client.call(book.callable, book.input)).ok).toBe(true);
+      expect(
+        (await firstValueFrom(client.inbox.observeInbox(barberId))).ok,
+      ).toBe(false);
+      const barber = await open(Persona.Barber);
+      const booked = await messages(barber, barberId);
+      expect(booked).toMatchObject([
+        {
+          notificationTopic: NotificationTopic.ChairBooked,
+          startMinutes: at(15),
+          readAtUtcMs: null,
+        },
+      ]);
+      expect(
+        (
+          await barber.inbox.markNotificationsRead(
+            barberId,
+            booked.map((n) => n.id),
+            SHOWCASE_CLOCK.nowUtcMs,
+          )
+        ).ok,
+      ).toBe(true);
+
+      const moved = await client.call(Callables.RescheduleAppointment, {
+        appointmentId,
+        locationId: book.input.locationId,
+        localDate: book.input.localDate,
+        attemptId: move.value,
+        contact: null,
+        seats: book.input.seats.map((seat) => ({
+          ...seat,
+          startMinutes: at(17),
+        })),
+      });
+      expect(moved).toMatchObject({ ok: true });
+      expect(await messages(await open(Persona.Client), clientId)).toEqual([]);
+      const reopened = await open(Persona.Barber);
+      expect(await messages(reopened, barberId)).toMatchObject([
+        {
+          notificationTopic: NotificationTopic.ChairMoved,
+          movedFromStartMinutes: at(15),
+          startMinutes: at(17),
+          readAtUtcMs: null,
+        },
+        {
+          notificationTopic: NotificationTopic.ChairBooked,
+          readAtUtcMs: SHOWCASE_CLOCK.nowUtcMs,
+        },
+      ]);
+      const cancelled = await reopened.call(Callables.TransitionAppointment, {
+        appointmentId,
+        operationId: cancel.input.operationId,
+        toBookingStatus: BookingStatus.Cancelled,
+        cancellationReason: CancellationReason.StaffBarberAbsence,
+        seatId: null,
+      });
+      expect(cancelled).toMatchObject({ ok: true });
+      const final = await open(Persona.Client);
+      expect(await messages(final, clientId)).toMatchObject([
+        {
+          notificationTopic: NotificationTopic.AppointmentCancelled,
+          startMinutes: at(17),
+        },
+      ]);
+      const owner = await open(Persona.Owner);
+      expect(
+        owner.tables.audit.some(
+          (row) =>
+            row.resourceId === AuditResourceId.forAppointment(appointmentId),
+        ),
+      ).toBe(true);
+      expect(await messages(reopened, barberId)).toHaveLength(2);
+      expect(final.refused).toEqual([]);
+    });
+
+    it('keeps team notes across staff frames, honours clears and never shares them with clients', async () => {
+      const barber = await open(Persona.Barber);
+      const colleague = await open(Persona.Owner);
+      const visit = barber.tables.visits[0];
+      if (!visit) throw new Error('Missing fixture appointment');
+      const id = visit.id;
+      const note = {
+        id,
+        text: 'Scissors only',
+        authorUserId: callerOf(Persona.Barber).userId,
+        writtenAtUtcMs: SHOWCASE_CLOCK.nowUtcMs,
+      };
+      const read = (frame: FrameShop) =>
+        firstValueFrom(frame.notes.observeAppointmentNote(id));
+      expect((await barber.notes.saveAppointmentNote(id, note)).ok).toBe(true);
+      const appended = await colleague.notes.updateAppointmentNote(
+        id,
+        (stored) => ({
+          ...note,
+          authorUserId: callerOf(Persona.Owner).userId,
+          text: `${stored?.text} · no product`,
+        }),
+      );
+      expect(appended).toMatchObject({
+        ok: true,
+        value: { text: 'Scissors only · no product' },
+      });
+      const reopened = await open(Persona.Barber);
+      expect(await read(reopened)).toEqual(appended);
+      const client = await open(Persona.Client);
+      expect((await read(client)).ok).toBe(false);
+      expect((await client.notes.saveAppointmentNote(id, null)).ok).toBe(false);
+      expect(client.tables.visits.find((row) => row.id === id)).toEqual(visit);
+      expect((await reopened.notes.saveAppointmentNote(id, null)).ok).toBe(
+        true,
+      );
+      expect(await read(await open(Persona.Owner))).toEqual({
+        ok: true,
+        value: null,
+      });
+      expect(ShopJournal.read(sessionStorage, data)).toHaveLength(3);
+      await reopened.notes.saveAppointmentNote(id, note);
+      ShopJournal.clear(sessionStorage);
+      expect(await read(await open(Persona.Barber))).toEqual({
+        ok: true,
+        value: null,
+      });
+    });
+  });
+
   it('reads the profile a save changed', async () => {
     const shop = await shopFor(Persona.Client, DataState.LivedIn);
     const answer = await shop.call(Callables.UpdateProfile, {
@@ -326,6 +557,107 @@ describe('the app’s journeys', () => {
           .map(() => journey.slug),
       ),
     ).toEqual([]);
+  });
+
+  it('distinguishes an isolated first step from a gallery phone across the frame URL', () => {
+    const roundTrip = (settings: FrameSettings) =>
+      FrameSettings.fromQuery(
+        new URL(
+          FrameSettings.frameUrl('/book', settings),
+          'https://showcase.test',
+        ).searchParams,
+      );
+    expect(roundTrip(FrameSettings.DEFAULT).acts).toBeNull();
+    expect(roundTrip({ ...FrameSettings.DEFAULT, acts: [] }).acts).toEqual([]);
+    const acts = ['petar-joins-waitlist', 'petar-leaves-waitlist'];
+    expect(roundTrip({ ...FrameSettings.DEFAULT, acts }).acts).toEqual(acts);
+  });
+
+  it('keeps the waitlist journey phones independent with the same booked visits', async () => {
+    const journey = JOURNEYS.find((entry) => entry.slug === 'waitlist');
+    if (!journey) throw new Error('Missing waitlist journey');
+    const phones = await Promise.all(
+      journey.steps.map((step, index) =>
+        shopFor(
+          step.persona,
+          DataState.LivedIn,
+          actsNamed(actsUpTo(journey, index)),
+        ),
+      ),
+    );
+    const active = () =>
+      phones.map(
+        (shop) =>
+          shop.tables.waitlist.filter(
+            (request) => request.waitlistStatus === WaitlistStatus.Open,
+          ).length,
+      );
+    expect(active()).toEqual([0, 1, 0, 1, 1]);
+    const joined = phones[1];
+    const request = joined?.tables.waitlist[0];
+    if (!joined || !request)
+      throw new Error('The active phone needs a request');
+    const left = await joined.call(Callables.CancelWaitlist, {
+      requestId: request.id,
+    });
+    expect(left.ok).toBe(true);
+    expect(active()).toEqual([0, 0, 0, 1, 1]);
+    for (const phone of phones) {
+      expect(phone.tables.visits).toEqual(phones[0]?.tables.visits);
+      phone.close();
+    }
+  });
+
+  it('offers the cancelled chair and expires it in only the phone whose clock advances', async () => {
+    const journey = JOURNEYS.find((entry) => entry.slug === 'waitlist-offer');
+    if (!journey) throw new Error('Missing waitlist offer journey');
+    const phones = await Promise.all(
+      journey.steps.map((step, index) =>
+        shopFor(
+          step.persona,
+          DataState.LivedIn,
+          actsNamed(actsUpTo(journey, index)),
+        ),
+      ),
+    );
+    try {
+      const [, barber, client, other] = phones;
+      const ivan = callerOf(Persona.Barber).userId;
+      const petar = callerOf(Persona.Client).userId;
+      if (!barber || !client || !other || !ivan || !petar)
+        throw new Error('Missing waitlist actors');
+      expect(inboxOf(barber.store, ivan)).toContainEqual(
+        expect.objectContaining({
+          notificationTopic: NotificationTopic.WaitlistJoined,
+        }),
+      );
+      expect(inboxOf(client.store, petar)).toContainEqual(
+        expect.objectContaining({
+          notificationTopic: NotificationTopic.WaitlistMatch,
+        }),
+      );
+      const offer = client.tables.waitlist[0];
+      if (!offer?.offerExpiresAtUtcMs) throw new Error('Missing lease');
+      expect(offer.localDates).toHaveLength(2);
+      expect(offer.offerSeats[0]?.startMinutes).toBe(at(15));
+      expect(offer.waitlistStatus).toBe(WaitlistStatus.Matched);
+      await expireOffers(
+        client.store,
+        client.base.policy,
+        offer.offerExpiresAtUtcMs,
+      );
+      const refreshed = tablesOf(client.store);
+      expect(refreshed.waitlist[0]).toMatchObject({
+        waitlistStatus: WaitlistStatus.Open,
+        offerExpiresAtUtcMs: null,
+        offerSeats: [],
+      });
+      expect(refreshed.busyDays.flatMap((day) => day.holds)).toEqual([]);
+      expect(other.tables.waitlist[0]).toEqual(offer);
+      expect(other.tables.busyDays.flatMap((day) => day.holds)).toHaveLength(1);
+    } finally {
+      for (const phone of phones) phone.close();
+    }
   });
 
   it('lists every journey in the catalogue, each with its showcase route', () => {

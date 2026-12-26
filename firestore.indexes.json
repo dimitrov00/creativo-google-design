@@ -651,6 +651,16 @@
       "indexes": []
     },
     {
+      "collectionGroup": "waitlistRequests",
+      "fieldPath": "offerSeats",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "barberBusy",
+      "fieldPath": "holds",
+      "indexes": []
+    },
+    {
       "collectionGroup": "barberBusy",
       "fieldPath": "blocks",
       "indexes": []

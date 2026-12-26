@@ -201,6 +201,13 @@
   inset: 0;
 }
 
+/* MapLibre makes the canvas keyboard navigable. Keep its focus ring
+   inside the clipped edges of a map on a booking card. */
+.ui-map .maplibregl-canvas:focus-visible {
+  outline: var(--sys-focus-ring-width) solid var(--sys-color-ring);
+  outline-offset: calc(-1 * var(--sys-focus-ring-width));
+}
+
 /* ── MapLibre stacking containment ──────────────────────────────────────
    Also UNLAYERED, and for the same reason as the glyph block above:
    `maplibre-gl/dist/maplibre-gl.css` is loaded unlayered (by
@@ -268,6 +275,24 @@
 }
 .maplibregl-map .maplibregl-ctrl-attrib a {
   color: inherit;
+}
+/* MapLibre’s compact disclosure starts at the 24px minimum. Give the button
+   room beside the credits, with the same target in both states. */
+.maplibregl-map
+  .maplibregl-ctrl-bottom-right
+  > .maplibregl-ctrl-attrib.maplibregl-compact {
+  box-sizing: border-box;
+  min-block-size: var(--control-size-regular);
+  padding-inline-end: var(--control-size-regular);
+  border-radius: var(--control-radius-capsule);
+}
+.maplibregl-map
+  .maplibregl-ctrl-bottom-right
+  .maplibregl-compact
+  .maplibregl-ctrl-attrib-button {
+  inline-size: var(--control-size-regular);
+  block-size: var(--control-size-regular);
+  border-radius: 50%;
 }
 .maplibregl-map
   .maplibregl-ctrl.maplibregl-ctrl-attrib

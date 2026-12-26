@@ -190,7 +190,6 @@ import {
   type AgendaGroupVm,
   type DayRowVm,
   type GapRowVm,
-  type LaneVm,
   type StaffTranslate,
 } from './staff-day.vm';
 import { refusalSentence } from './staff-day-error.words';
@@ -231,6 +230,7 @@ import { StaffSearchSheet } from '../staff-search-sheet/staff-search-sheet';
 import { StaffStatusFilterSheet } from '../staff-status-filter-sheet/staff-status-filter-sheet';
 import { ScheduleStatusFilter } from '../schedule-status-filter';
 import { createDashboardClientLookup } from './dashboard-client-lookup';
+import { createDashboardWaitlist } from './dashboard-waitlist';
 import { createDashboardBlockSheet } from './dashboard-block-sheet';
 import {
   buildAgendaGroups,
@@ -466,6 +466,11 @@ export class StaffDashboard {
   );
 
   protected readonly store = inject(StaffDayStore);
+
+  protected readonly waiting = createDashboardWaitlist(
+    this.principal,
+    this.clientCardCatalog,
+  );
   protected readonly breakFlow = inject(BreakFlow);
   protected readonly gates = inject(ScheduleAccess);
 
@@ -631,14 +636,14 @@ export class StaffDashboard {
     return ScheduleFilterSystem.shown(rows, this.statusFilter.hidden(), kept);
   }
 
-  protected readonly lanes = computed<readonly LaneVm[]>(() => {
+  protected readonly lanes = computed(() => this.lanesFor(this.store.dayKey()));
+
+  private lanesFor(day: LocalDate | null, lanes = this.store.workingLanes()) {
     const vmById = new Map(
       this.team.teamBarberVms().map((vm) => [vm.id, vm] as const),
     );
     const context = this.rowContext();
-    const localDate = this.store.dayKey();
-
-    return this.store.workingLanes().map((lane) => {
+    return lanes.map((lane) => {
       const vm = vmById.get(lane.barberId);
       const chair = {
         barberId: lane.barberId,
@@ -646,11 +651,9 @@ export class StaffDashboard {
         barberAvatarSrc: vm?.avatarSrc ?? null,
         barberTone: this.toneOf(lane.barberId),
       };
-      return laneVmOf(lane, chair, localDate, context, (rows) =>
-        this.drawn(rows),
-      );
+      return laneVmOf(lane, chair, day, context, (rows) => this.drawn(rows));
     });
-  });
+  }
 
   protected readonly homeOf = (id: BarberId) => this.shopOfChair(id);
   private shopOfChair(barberId: BarberId): LocationId | null {
@@ -736,6 +739,10 @@ export class StaffDashboard {
     dayWords: this.dayWords,
     chromeWords: this.chromeWords,
     lanes: this.lanes,
+    lanesOn: (day) =>
+      day === this.store.dayKey()
+        ? this.lanes()
+        : this.lanesFor(day, this.store.cellFor(day)?.lanes ?? []),
     rowContext: this.rowContext,
     nowMinute: this.nowMinute,
     scopeOptions: this.scopeOptions,
@@ -1038,10 +1045,7 @@ export class StaffDashboard {
     return dayHealthRowsOf({
       lanes,
       chairs,
-      words: dayHealthWordsOf(
-        (key, params) => this.transloco.translate<string>(key, params),
-        lang,
-      ),
+      words: dayHealthWordsOf(this.say, lang),
     });
   });
 

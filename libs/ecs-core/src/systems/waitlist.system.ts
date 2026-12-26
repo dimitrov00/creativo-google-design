@@ -104,6 +104,10 @@ export type WaitlistRequestBody = Omit<WaitlistRequest, 'id' | 'utcEpochMs'>;
  * and every barber rostered that day at a LISTED shop, busy already padded —
  * the grid's own read, shared by every request naming the day.
  */
+export type WaitlistOpening = {
+  readonly barberId: BarberId;
+  readonly released: readonly MinuteRange[];
+};
 export type WaitlistDaySnapshot = {
   readonly services: readonly CartService[];
   readonly barbers: readonly CartBarberDay[];
@@ -136,14 +140,18 @@ export type WaitlistMatch = {
   readonly assignments: readonly AvailabilityAssignment[];
 };
 
-/**
- * The matcher's write, in ONE plan: the notification and the `MATCHED`
- * transition land together or not at all (`match-waitlist.ts:192-202`).
- */
-export type WaitlistMatchPlan = {
-  readonly notification: InboxNotification;
-  readonly waitlist: WaitlistLifecycle;
-  readonly writes: readonly WriteOp[];
+export type ScheduleWaitlistEntry = {
+  readonly request: WaitlistRequest;
+  readonly day: DayWindows;
+};
+
+/** The badge counts people. Each day keeps every request with its own hours. */
+export type ScheduleWaitlist = {
+  readonly owners: readonly UserId[];
+  readonly days: readonly {
+    readonly localDate: LocalDate;
+    readonly entries: readonly ScheduleWaitlistEntry[];
+  }[];
 };
 
 /** How long a notification suppresses the next one for the same request. */
@@ -280,6 +288,9 @@ export const WaitlistSystem = {
     if (door.ownerUserId === null || door.ownerUserId.trim().length === 0) {
       return Result.err(WaitlistError.unauthenticated());
     }
+    if (!WaitlistSystem.validWithdrawalCount(ask.priorWithdrawals)) {
+      return Result.err(WaitlistError.invalidRequest('priorWithdrawals'));
+    }
     if (
       ask.locationId !== null &&
       (ask.locationId.trim().length === 0 || !door.shopListed)
@@ -353,6 +364,10 @@ export const WaitlistSystem = {
       localDates: FlexibleWhen.localDates(when),
       ...WaitlistLifecycle.open(door.now.utcEpochMs),
       createdAtUtcMs: door.now.utcEpochMs,
+      offerLocationId: null,
+      offerLocalDate: null,
+      offerExpiresAtUtcMs: null,
+      offerSeats: [],
     });
   },
 
@@ -485,6 +500,138 @@ export const WaitlistSystem = {
     return last !== null && last < today;
   },
 
+  validWithdrawalCount(value: unknown): value is number {
+    return (
+      typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
+    );
+  },
+
+  /** An active watch covers its dates. Only the exact cancelled windows can be renewed. */
+  dayWatch(
+    requests: readonly WaitlistRequest[],
+    ownerUserId: UserId,
+    cart: BookingCart,
+    locationId: LocationId | null,
+    day: LocalDate,
+    flexibleDays: readonly DayWindows[] = [DayWindows.wholeDay(day)],
+  ): { readonly watching: boolean; readonly priorWithdrawals: number } {
+    // A calendar asks about many days. Build the cart key only on dates
+    // that actually intersect an existing request for this customer.
+    let basis: string | undefined;
+    let priorWithdrawals = 0;
+    let watching = false;
+    for (const request of requests) {
+      if (
+        request.ownerUserId !== ownerUserId ||
+        request.locationId !== locationId ||
+        !flexibleDays.some((entry) =>
+          request.localDates.includes(entry.localDate),
+        )
+      )
+        continue;
+      basis ??= WaitlistSystem.idBasis({
+        ...cart,
+        ownerUserId,
+        locationId,
+        flexibleDays,
+      });
+      if (
+        WaitlistLifecycle.isWatching(request) &&
+        WaitlistSystem.idBasis({
+          ...request,
+          flexibleDays,
+        }) === basis
+      )
+        watching = true;
+      if (
+        request.waitlistStatus === WaitlistStatus.Cancelled &&
+        WaitlistSystem.idBasis(request) === basis
+      )
+        priorWithdrawals++;
+    }
+    return { watching, priorWithdrawals };
+  },
+
+  /** Monday through Sunday, clipped to the shop's bookable horizon. */
+  weeks(
+    day: LocalDate,
+    today: LocalDate,
+    end: LocalDate,
+  ): readonly (readonly LocalDate[])[] {
+    const weeks: LocalDate[][] = [];
+    const first = LocalDate.startOfWeek(day);
+    for (let i = 0; ; i++) {
+      const date = LocalDate.addDays(first, i);
+      if (date > end) break;
+      if (date < today) continue;
+      if (!weeks.length || i % 7 === 0) weeks.push([]);
+      weeks.at(-1)?.push(date);
+      if (date === end) break;
+    }
+    return weeks;
+  },
+
+  /** A replay can never revive an old request or skip past an active one. */
+  canRejoin(previous: WaitlistRequest | null, next: WaitlistIdBasis): boolean {
+    return (
+      previous?.waitlistStatus === WaitlistStatus.Cancelled &&
+      WaitlistSystem.idBasis(previous) === WaitlistSystem.idBasis(next)
+    );
+  },
+
+  /** The staff book watches visible dates only. Never include a past date or a probed editor day. */
+  scheduleDays(
+    visible: readonly LocalDate[],
+    today: LocalDate | null,
+  ): readonly LocalDate[] {
+    return today === null
+      ? []
+      : visible.filter((day) => LocalDate.compare(day, today) >= 0);
+  },
+
+  /** Team-wide demand, oldest request first. A date match never grants a hold or priority. */
+  onSchedule(
+    requests: readonly WaitlistRequest[],
+    days: readonly LocalDate[],
+  ): ScheduleWaitlist {
+    const owners = new Set<UserId>();
+    const byDay = new Map<LocalDate, ScheduleWaitlistEntry[]>();
+    for (const date of days) byDay.set(date, []);
+    for (const request of requests) {
+      if (!WaitlistLifecycle.isWatching(request)) continue;
+      for (const day of request.flexibleDays) {
+        const entries = byDay.get(day.localDate);
+        if (!entries) continue;
+        owners.add(request.ownerUserId);
+        entries.push({ request, day });
+      }
+    }
+    const groups = [];
+    for (const [localDate, entries] of byDay) {
+      if (!entries.length) continue;
+      entries.sort(
+        ({ request: a }, { request: b }) =>
+          UtcEpochMs.compare(a.createdAtUtcMs, b.createdAtUtcMs) ||
+          (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
+      );
+      groups.push({ localDate, entries });
+    }
+    return { owners: [...owners], days: groups };
+  },
+
+  /** All active requests in read order, even after an unrelated booking. */
+  watching(
+    requests: readonly WaitlistRequest[],
+    today: LocalDate,
+  ): readonly WaitlistRequest[] {
+    return requests.filter(
+      (request) =>
+        WaitlistLifecycle.isWatching(request) &&
+        request.flexibleDays.length > 0 &&
+        !WaitlistSystem.hasLapsed(request, today),
+    );
+  },
+
   /**
    * From when a sent notification still suppresses the next one for its
    * request — a cooldown measured in elapsed real time on the stamps (T2).
@@ -520,6 +667,7 @@ export const WaitlistSystem = {
     localDate: LocalDate,
     snapshot: WaitlistDaySnapshot,
     ctx: WaitlistMatchContext,
+    opening: WaitlistOpening | null = null,
   ): WaitlistMatch | null {
     const declared = FlexibleWhen.windowsFor(request, localDate);
     if (declared === null) return null;
@@ -559,10 +707,22 @@ export const WaitlistSystem = {
       within,
       budget: {
         nodeBudget: AvailabilitySystem.DEFAULT_BUDGET.nodeBudget,
-        maxOptions: 1,
+        maxOptions: opening ? AvailabilitySystem.DEFAULT_BUDGET.maxOptions : 1,
       },
     });
-    const first = options[0];
+    const first = opening
+      ? options.find((option) =>
+          option.option.assignments.some(
+            (seat) =>
+              seat.barberId === opening.barberId &&
+              opening.released.some(
+                (span) =>
+                  seat.startMinutes >= span.startMinutes &&
+                  seat.startMinutes < span.endMinutes,
+              ),
+          ),
+        )
+      : options[0];
     if (first === undefined) return null;
 
     const barberIds: BarberId[] = [];
@@ -582,22 +742,14 @@ export const WaitlistSystem = {
     };
   },
 
-  /**
-   * The matcher's write for a match, in ONE plan
-   * (`match-waitlist.ts:192-202`): the notification — FACTS, never words
-   * (§9 D20): the request and the freed start on the shop's clock, worded by
-   * the inbox in the reader's locale — created under the owner's ACCOUNT,
-   * and the request moved to `MATCHED`, both stamped with `now.utcEpochMs`.
-   * Refused when the request can no longer be matched
-   * (`SCHEDULING_WAITLIST_INVALID_TRANSITION`), so a terminal request is
-   * never told anything.
-   */
-  planMatch(
+  /** Validate the transition before notifying the owner. The lease owns
+   * the single request update. Both parts commit in the same transaction. */
+  planMatchNotice(
     request: WaitlistRequest,
     match: WaitlistMatch,
     now: ShopNow,
     nextId: () => string,
-  ): Result<WaitlistMatchPlan, SchedulingError> {
+  ): Result<WriteOp.Create, SchedulingError> {
     const waitlist = WaitlistLifecycle.transition(
       request,
       WaitlistStatus.Matched,
@@ -615,25 +767,17 @@ export const WaitlistSystem = {
       ),
     };
     const { id, ...body } = notification;
-    return Result.ok({
-      notification,
-      waitlist: waitlist.value,
-      writes: [
-        WriteOp.create(
-          [
-            Collections.Users,
-            request.ownerUserId,
-            Subcollections.Notifications,
-            id,
-          ],
-          body,
-        ),
-        WriteOp.update([Collections.WaitlistRequests, request.id], {
-          waitlistStatus: waitlist.value.waitlistStatus,
-          waitlistStatusAtUtcMs: waitlist.value.waitlistStatusAtUtcMs,
-        }),
-      ],
-    });
+    return Result.ok(
+      WriteOp.create(
+        [
+          Collections.Users,
+          request.ownerUserId,
+          Subcollections.Notifications,
+          id,
+        ],
+        body,
+      ),
+    );
   },
 
   /**

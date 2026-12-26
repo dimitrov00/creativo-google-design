@@ -22,17 +22,19 @@ import {
   BookingFlowStep,
   BookingPolicy,
   type ChairTime,
+  DayWindows,
   FlexibleWhen,
   type MoveRider,
   Party,
   type PartyMember,
   Placement,
   PrefillCompanions,
-  type ScheduleSelection,
+  ScheduleSelection,
   type WaitlistedSummary,
 } from '@core/components';
 import {
   type AppointmentId,
+  type UtcEpochMs,
   type BarberId,
   type CartLineId,
   ClientOperationId,
@@ -55,9 +57,11 @@ import {
 import {
   type AddOnOffer,
   BookingCartSystem,
+  WaitlistOfferSystem,
   type BookingFlowLimits,
   BookingFlowSystem,
   CartAddOnSystem,
+  CatalogListingSystem,
   type CartRider,
   GuestLabelSystem,
   MoveSystem,
@@ -214,6 +218,21 @@ export class BookingFlowStore {
     }
   });
 
+  /** One set of offers for the shelf, service editor, bag and add-ons. */
+  readonly services = computed(() => {
+    const location = this.locationId();
+    const services = this.catalog.services();
+    return location === null ||
+      services.length === 0 ||
+      !this.catalog.barbersKnown()
+      ? services
+      : CatalogListingSystem.atLocation(
+          services,
+          this.catalog.barbers(),
+          location,
+        );
+  });
+
   // Both terminal states hold their party and cart INSIDE their receipt, so
   // the screens that render them read the same signals every other step does
   // rather than reaching into a state-specific shape.
@@ -292,7 +311,7 @@ export class BookingFlowStore {
   readonly addOnOffer = computed<readonly AddOnOffer<Service>[]>(() =>
     CartAddOnSystem.stepOffer(
       this.cart() ?? BookingCart.empty(),
-      this.catalog.services(),
+      this.services(),
     ),
   );
 
@@ -402,7 +421,7 @@ export class BookingFlowStore {
       CartAddOnSystem.togglePlan(
         this.cart() ?? BookingCart.empty(),
         offer,
-        this.catalog.services(),
+        this.services(),
       ),
     );
   }
@@ -455,6 +474,7 @@ export class BookingFlowStore {
     // A fresh idempotency key per ARMED selection: retries of this attempt
     // reuse it (a lost response replays as success server-side), while a new
     // selection after a bounce is honestly a new attempt.
+    this._offer = null;
     this._attemptId = this.mintAttemptId();
     this.dispatch({
       bookingFlowEventKind: BookingFlowEventKind.SelectSchedule,
@@ -462,25 +482,42 @@ export class BookingFlowStore {
     });
   }
 
-  /**
-   * Declare EXACTLY this day as the one to watch — what the waitlist bell
-   * sends.
-   *
-   * `FlexibleWhen` still models a set of days with optional windows, because
-   * that is what a waitlist request genuinely is server-side (`decideWaitlist`
-   * prunes and caps them) and the matcher reads it back the same way. The
-   * client just never asks for more than one any more: the multi-date search
-   * was removed as over-complication (owner ruling 2026-08-01), so this
-   * replaces whatever was declared rather than adding to it — otherwise a
-   * restored draft's days would ride along on a request the user thinks is
-   * about the single day in front of them.
-   */
-  watchOnly(localDate: LocalDate): void {
-    this.dispatch({ bookingFlowEventKind: BookingFlowEventKind.ClearFlexible });
+  /** Replace the draft selection, keeping the shop's canonical dates. */
+  watchDays(flexibleDays: readonly DayWindows[]): void {
     this.dispatch({
-      bookingFlowEventKind: BookingFlowEventKind.ToggleFlexibleDay,
-      localDate,
+      bookingFlowEventKind: BookingFlowEventKind.SetFlexibleDays,
+      flexibleDays,
     });
+  }
+
+  watchOnly(localDate: LocalDate): void {
+    this.watchDays([DayWindows.wholeDay(localDate)]);
+  }
+
+  async undoWaitlist(): Promise<void> {
+    const summary = this.waitlisted();
+    if (!summary || this.pending()) return;
+    this._pending.set(true);
+    try {
+      const answer = await this.gateway.callableClient(
+        Callables.CancelWaitlist,
+      )({ requestId: summary.requestId });
+      if (!answer.ok) {
+        this._error.set(answer.error);
+        return;
+      }
+      this._error.set(null);
+      this._state.set({
+        bookingFlowStep: BookingFlowStep.Schedule,
+        party: summary.party,
+        cart: summary.cart,
+        locationId: summary.locationId,
+        when: FlexibleWhen.empty(),
+      });
+      this.persist();
+    } finally {
+      this._pending.set(false);
+    }
   }
 
   /** The chosen shop day. A different day cannot keep the previous day's time. */
@@ -541,7 +578,7 @@ export class BookingFlowStore {
    * The declaration survives the round trip either way: it is persisted in the
    * draft, so a sign-in redirect costs the user nothing.
    */
-  async submitWaitlist(): Promise<void> {
+  async submitWaitlist(priorWithdrawals = 0): Promise<void> {
     const state = this._state();
     if (state.bookingFlowStep !== BookingFlowStep.Schedule || this._pending()) {
       return;
@@ -555,6 +592,7 @@ export class BookingFlowStore {
       const result = await this.gateway.callableClient(
         Callables.RequestWaitlist,
       )({
+        priorWithdrawals,
         locationId: state.locationId,
         days: state.when.flexibleDays,
         cart: state.cart,
@@ -720,6 +758,7 @@ export class BookingFlowStore {
     this._moveRefusal.set(null);
     // A move keeps its own appointment; it is not a booking made from one.
     this._bookedFrom.set(null);
+    this._contact.set(BookingContact.sliceOf(appointment));
     this._rescheduleOf.set({
       ...this.sourceOf(appointment),
       localDate: appointment.localDate,
@@ -872,7 +911,7 @@ export class BookingFlowStore {
 
   /**
    * A MOVE, not a second booking (`rescheduleAppointment`): the server keeps
-   * the appointment's id, its status and its contact, and refuses the same
+   * the appointment's id and its status, saves the reviewed contact and refuses the same
    * window a cancellation would be refused in. Its attempt id is required
    * on the wire (WS-4.1), so a selection the id source could not name is
    * refused here, never sent — as {@link sendBooking} refuses it.
@@ -886,8 +925,12 @@ export class BookingFlowStore {
     if (attemptId === null) {
       return Result.err(PipelineError.bare(PipelineErrorCode.InvalidRequest));
     }
+    const contact = this._contact();
     return this.gateway.callableClient(Callables.RescheduleAppointment)({
       appointmentId: moving.appointmentId,
+      contact: BookingContact.isPresent(contact)
+        ? BookingContact.inputOf(contact)
+        : null,
       locationId: selection.locationId,
       localDate: selection.localDate,
       seats,
@@ -927,6 +970,12 @@ export class BookingFlowStore {
         : null,
       // `null` on a cold booking: "we don't know" is all a cold booking can
       // say.
+      ...(this._offer?.offerExpiresAtUtcMs
+        ? {
+            waitlistRequestId: this._offer.id,
+            offerExpiresAtUtcMs: this._offer.offerExpiresAtUtcMs,
+          }
+        : { waitlistRequestId: null, offerExpiresAtUtcMs: null }),
       bookedFromAppointmentId: this._bookedFrom()?.appointmentId ?? null,
       // The client places their own booking, whoever is signed in.
       placement: Placement.Self,
@@ -973,7 +1022,7 @@ export class BookingFlowStore {
       current,
       step,
       FLOW_LIMITS,
-      this.catalog.services(),
+      this.services(),
     );
     if (rewound !== current) this._state.set(rewound);
   }
@@ -984,6 +1033,10 @@ export class BookingFlowStore {
    * freed day without another tap. Cleared on read.
    */
   private readonly _waitlistArrival = signal(false);
+  private _offer: WaitlistRequest | null = null;
+  get currentOffer(): WaitlistRequest | null {
+    return this._offer;
+  }
 
   consumeWaitlistArrival(): boolean {
     const arrived = this._waitlistArrival();
@@ -1015,6 +1068,7 @@ export class BookingFlowStore {
     request: WaitlistRequest,
     day: LocalDate | null | undefined,
     guestLabel: (ordinal: number) => string,
+    now?: UtcEpochMs,
   ): boolean {
     // The stored bag, read back the forgiving way: a line with a blank id is
     // dropped, a corrupt counter refused.
@@ -1031,6 +1085,14 @@ export class BookingFlowStore {
     );
     if (party === null) return false;
 
+    // A restored waitlist is always a new booking. Do not send it as a
+    // previous draft's move or carry that visit's contact instructions.
+    this._rescheduleOf.set(null);
+    this._bookedFrom.set(null);
+    this._contact.set(BookingContact.NONE);
+    this._selectedLocalDate.set(null);
+    this._selectedStartMinutes.set(null);
+    this._selectedLocationId.set(null);
     this._state.set({
       bookingFlowStep: BookingFlowStep.Schedule,
       party,
@@ -1043,6 +1105,29 @@ export class BookingFlowStore {
     const landed =
       day === undefined ? FlexibleWhen.firstLocalDate(request) : day;
     if (landed !== null) this.selectDay(landed);
+    this._offer = null;
+    if (
+      now !== undefined &&
+      WaitlistOfferSystem.live(request, now) &&
+      request.offerLocalDate &&
+      request.offerLocationId &&
+      request.offerSeats &&
+      (!day || request.offerLocalDate === day)
+    ) {
+      const selection = ScheduleSelection.of(
+        request.offerLocationId,
+        request.offerLocalDate,
+        request.offerSeats,
+      );
+      if (selection) {
+        this.selectDay(selection.localDate);
+        this.selectStart(selection.startMinutes, selection.locationId);
+        this.selectSchedule(selection);
+        this._offer = request;
+        this.persist();
+        return true;
+      }
+    }
     this._waitlistArrival.set(true);
     this.persist();
     return true;
@@ -1148,6 +1233,7 @@ export class BookingFlowStore {
     const moving = this._rescheduleOf();
     if (moving !== null && moving.readerUserId !== reader) {
       this._rescheduleOf.set(null);
+      this._contact.set(BookingContact.NONE);
       released = true;
     }
     if (released) this.persist();
@@ -1278,10 +1364,10 @@ export class BookingFlowStore {
    * its first clock reading, and a flow that has since left the schedule
    * step keeps what it holds until it comes back.
    */
-  settleLapsedDays(today: LocalDate): void {
-    if (!this.lapsedUnsettled) return;
+  settleLapsedDays(today: LocalDate): readonly DayWindows[] {
+    if (!this.lapsedUnsettled) return [];
     const state = this._state();
-    if (state.bookingFlowStep !== BookingFlowStep.Schedule) return;
+    if (state.bookingFlowStep !== BookingFlowStep.Schedule) return [];
     this.lapsedUnsettled = false;
     const settled = BookingCartSystem.restore(
       { state, selectedLocalDate: this._selectedLocalDate() },
@@ -1295,6 +1381,9 @@ export class BookingFlowStore {
     }
     this._selectedLocalDate.set(settled.selectedLocalDate);
     this.persist();
+    // A one-shot cue to review the saved declaration. A fresh booking or
+    // a notification about a held time carries no draft preferences.
+    return this.when().flexibleDays;
   }
 
   clearDraft(): void {
@@ -1335,7 +1424,7 @@ export class BookingFlowStore {
       this._state(),
       event,
       FLOW_LIMITS,
-      this.catalog.services(),
+      this.services(),
     );
     if (!result.ok) {
       this._error.set(result.error);

@@ -262,13 +262,9 @@ export class BookingStepTitle {
 
       // The toolbar's own height is the trigger line: the title is "gone" the
       // moment it passes behind the bar, not when it leaves the viewport.
-      const barHeight = Math.round(
-        parseFloat(
-          getComputedStyle(document.documentElement).getPropertyValue(
-            '--control-size-large',
-          ),
-        ) || 52,
-      );
+      // Reuse the toolbar's measurement. Asking for computed document
+      // styles while a new grid mounts forces a synchronous style pass.
+      const barHeight = Math.round(this.chrome.restingHeight()) || 52;
 
       // The collapse is an ENHANCEMENT: without an observer the bar simply
       // stays quiet and the in-content title keeps doing the job on its own.

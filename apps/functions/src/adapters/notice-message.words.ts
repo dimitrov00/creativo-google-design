@@ -105,6 +105,10 @@ const TITLES: Readonly<
     bg: 'Час мина при друг бръснар',
     en: 'A visit went to another barber',
   },
+  [NotificationTopic.WaitlistJoined]: {
+    en: 'New waitlist request',
+    bg: 'Нова заявка за изчакване',
+  },
   [NotificationTopic.WaitlistMatch]: {
     bg: 'Освободи се час',
     en: 'A time opened up',
@@ -136,6 +140,8 @@ function bodyOf(notification: InboxNotification, locale: Locale): string {
     case NotificationTopic.ChairReleased:
     case NotificationTopic.WaitlistMatch:
       return whenOf(notification.localDate, notification.startMinutes, locale);
+    case NotificationTopic.WaitlistJoined:
+      return dayOf(notification.localDate, locale);
     case NotificationTopic.ChairBooked: {
       const when = whenOf(
         notification.localDate,

@@ -26,6 +26,8 @@ import {
 import {
   type Appointment,
   type AppointmentNote,
+  type BarberBusyDay,
+  type WaitlistRequest,
   Collections,
   type Customer,
   type ImpersonationSession,
@@ -56,6 +58,7 @@ import {
   ERASURE_MAX_DOCUMENTS,
   type ErasureFootprint,
   type ErasureLooseDocuments,
+  WaitlistOfferSystem,
   WorkBudgetSystem,
 } from '@core/systems';
 import type { StepBudget } from './continue-policy-recompute.pipeline';
@@ -855,11 +858,41 @@ function unitsOf(
     referralCopy: footprint.referralCopy,
   });
   for (const chunk of chunksOf(removals, ERASURE_CHUNK_SIZE)) {
+    // Deleting an offer also deletes its expiry. Re-read inside the
+    // transaction to catch a match issued after the erasure census.
+    const paths = chunk
+      .filter((op) => op.path[0] === Collections.WaitlistRequests)
+      .map((op) => op.path);
     units.push(async () => {
       const committed = await ports.commit(
-        async () => null,
-        (): Result<{ readonly writes: readonly WriteOp[] }, never> =>
-          Result.ok({ writes: chunk }),
+        async (tx) => {
+          const requests = paths.length
+            ? (await tx.getAll<WaitlistRequest>(paths)).filter(
+                (request) => request !== null,
+              )
+            : [];
+          const keys = [
+            ...new Set(
+              requests.flatMap((request) => WaitlistOfferSystem.keys(request)),
+            ),
+          ];
+          const days = keys.length
+            ? await tx.getAll<BarberBusyDay>(
+                keys.map((key) => [Collections.BarberBusy, key]),
+              )
+            : [];
+          return { requests, days };
+        },
+        ({
+          requests,
+          days,
+        }): Result<{ readonly writes: readonly WriteOp[] }, never> =>
+          Result.ok({
+            writes: [
+              ...WaitlistOfferSystem.releaseRemoved(requests, days),
+              ...chunk,
+            ],
+          }),
       );
       return committed.ok ? Result.ok(true) : committed;
     });

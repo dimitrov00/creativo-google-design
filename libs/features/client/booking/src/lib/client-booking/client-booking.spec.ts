@@ -1252,6 +1252,7 @@ describe('ClientBooking — the moved visit’s own day on the calendar', () => 
         }),
       ),
       busyDays: ids.map((id): BarberBusyDay => ({
+        holds: [],
         id: BarberBusyDayId.of(BusyKey.of(id, visitDate)),
         barberId: id,
         localDate: visitDate,
@@ -1299,6 +1300,17 @@ describe('ClientBooking — the moved visit’s own day on the calendar', () => 
     expect(day(fixture, '2026-08-20')?.disabled).toBe(false);
     // Any other day is still the projection's to answer.
     expect(day(fixture, '2026-08-21')?.disabled).toBe(true);
+    day(fixture, '2026-08-20')?.click();
+    await settle(fixture);
+    click(fixture, 'booking-time-pick');
+    await settle(fixture);
+    expect(
+      host(fixture).querySelector('[data-testid="booking-time"]'),
+    ).not.toBeNull();
+    // A waitlist request would lose both the appointment and its riders.
+    expect(
+      host(fixture).querySelector('[data-testid="booking-time-watch"]'),
+    ).toBeNull();
   });
 
   it('greys that day when something else still fills it — never a tappable day with an empty sheet', async () => {
@@ -1798,6 +1810,10 @@ describe('ClientBooking — a waitlist match’s deep link', () => {
   const createdAtUtcMs = utcMs('2026-08-03T08:00:00.000+03:00');
   /** `client-1`'s open request at the Center for the 25th, its fade frozen. */
   const request: WaitlistRequest = {
+    offerLocationId: null,
+    offerLocalDate: null,
+    offerExpiresAtUtcMs: null,
+    offerSeats: [],
     id: WaitlistRequestId.of('wl-1'),
     ownerUserId: UserId.of('client-1'),
     locationId: LocationId.of('loc-center'),
@@ -1821,6 +1837,12 @@ describe('ClientBooking — a waitlist match’s deep link', () => {
     expect(store.selectedLocalDate()).toBe('2026-08-25');
     expect(store.locationId()).toBe('loc-center');
     expect(store.lineCount()).toBe(1);
+    expect(
+      host(fixture).querySelector('[data-testid="booking-time-watch"]'),
+    ).toBeNull();
+    expect(
+      host(fixture).querySelector('[data-testid="booking-manage-waitlist"]'),
+    ).toBeTruthy();
   });
 
   // pass D, D-4: `?day=` is parsed ONCE, at the shell's edge — three

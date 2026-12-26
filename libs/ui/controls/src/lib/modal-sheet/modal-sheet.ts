@@ -317,14 +317,18 @@ export class UiModalSheet implements UiEnvironmentSource, UiSheetDock {
       const chrome = this.chrome()?.nativeElement;
       const scroller = this.scroller()?.nativeElement;
       if (!chrome || !scroller || typeof ResizeObserver === 'undefined') return;
-      const publish = () =>
+      // The first delivery already runs before paint. Reading layout here as
+      // well forced the entire sheet to lay out in its opening click handler.
+      const observer = new ResizeObserver(([entry]) => {
+        const height =
+          entry?.borderBoxSize?.[0]?.blockSize ??
+          chrome.getBoundingClientRect().height;
         scroller.style.setProperty(
           '--modal-sheet-chrome-height',
-          `${chrome.getBoundingClientRect().height}px`,
+          `${height}px`,
         );
-      publish();
-      const observer = new ResizeObserver(publish);
-      observer.observe(chrome);
+      });
+      observer.observe(chrome, { box: 'border-box' });
       this.destroyRef.onDestroy(() => observer.disconnect());
     });
     /*

@@ -1,6 +1,7 @@
 import { Result, StoredFields, WaitlistRequestId } from '@core/primitives';
 import { WaitlistError } from '@core/errors';
 import type { WaitlistCall } from '@core/components';
+import { WaitlistSystem } from '@core/systems';
 import type {
   CancelWaitlistCommand,
   RequestWaitlistCommand,
@@ -24,7 +25,7 @@ import { fieldId } from './decode';
  * cancellation alike, wired as it is), and a refusal leaves as its ecs-core struct (`refusalOf`: a
  * store failure thrown).
  *
- * - `requestWaitlist` `{ locationId, days: [{ localDate, windows:
+ * - `requestWaitlist` `{ priorWithdrawals, locationId, days: [{ localDate, windows:
  *   [{ startMinutes, endMinutes }] }], cart: { cartSeats: [{ seatKey,
  *   lines: [{ lineId, seatKey, serviceId, variantId, barberId, locationId
  *   }] }], cartNextSequence } }` → `{ requestId }`. Every field is re-read
@@ -89,9 +90,17 @@ export function decodeRequestWaitlist(
   request: WireRequest,
 ): Result<RequestWaitlistCommand, EdgeError> {
   const payload = payloadOf(request);
+  const priorWithdrawals = StoredFields.field(payload, 'priorWithdrawals');
+  if (
+    priorWithdrawals !== undefined &&
+    !WaitlistSystem.validWithdrawalCount(priorWithdrawals)
+  ) {
+    return Result.err(WaitlistError.invalidRequest('priorWithdrawals'));
+  }
   return Result.ok({
     ownerUserId: callerUserId(request),
     ask: {
+      priorWithdrawals: priorWithdrawals ?? 0,
       locationId: textOrNull(payload, 'locationId'),
       days: daysOf(StoredFields.field(payload, 'days')),
       cart: cartOf(StoredFields.field(payload, 'cart')),

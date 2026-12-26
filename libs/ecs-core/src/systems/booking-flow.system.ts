@@ -302,6 +302,17 @@ export const BookingFlowSystem = {
               cart: state.cart,
               selection: event.selection,
             });
+          case E.SetFlexibleDays: {
+            const when = FlexibleWhen.of(event.flexibleDays);
+            if (FlexibleWhen.isEmpty(when))
+              return Result.err(BookingFlowError.noFlexibleDays());
+            if (when.flexibleDays.length > limits.maxFlexibleDays) {
+              return Result.err(
+                BookingFlowError.flexibleDaysFull(limits.maxFlexibleDays),
+              );
+            }
+            return Result.ok({ ...state, when });
+          }
           case E.ToggleFlexibleDay: {
             if (FlexibleWhen.has(state.when, event.localDate)) {
               return Result.ok({

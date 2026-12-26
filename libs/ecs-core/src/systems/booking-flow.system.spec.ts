@@ -590,6 +590,23 @@ function scheduleState(): BookingFlowState.Schedule {
 describe('BookingFlowSystem.next — the schedule step', () => {
   const day = (raw: string): LocalDate => localDate(raw);
 
+  it('sets the complete request atomically and refuses an empty or excessive date list', () => {
+    const state = scheduleState();
+    const set = (length: number) =>
+      next(state, {
+        bookingFlowEventKind: E.SetFlexibleDays,
+        flexibleDays: Array.from({ length }, (_, i) => ({
+          localDate: day('2026-09-' + String(i + 1).padStart(2, '0')),
+          windows: [],
+        })),
+      });
+    expect(set(0).ok).toBe(false);
+    expect(set(LIMITS.maxFlexibleDays + 1).ok).toBe(false);
+    expect(set(2)).toEqual(set(2));
+    expect(set(2).ok).toBe(true);
+    expect(state.when.flexibleDays).toEqual([]);
+  });
+
   it('toggles a day in and out, and refuses past the policy’s day cap', () => {
     let state: BookingFlowState = scheduleState();
     for (let d = 1; d <= LIMITS.maxFlexibleDays; d++) {
@@ -629,8 +646,7 @@ describe('BookingFlowSystem.next — the schedule step', () => {
     );
     if (state.bookingFlowStep !== BookingFlowStep.Schedule)
       throw new Error('unexpected');
-    // The client watches one WHOLE day (owner, 2026-08-01): no window verb
-    // narrows it (OR-23).
+    // Selecting a date alone still defaults to any time.
     expect(state.when).toEqual(
       FlexibleWhen.of([DayWindows.wholeDay(day('2026-09-10'))]),
     );

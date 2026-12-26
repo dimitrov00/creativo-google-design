@@ -131,6 +131,7 @@ function ask(
   locationId: string | null = CENTER,
 ): WaitlistCall.Input {
   return {
+    priorWithdrawals: 0,
     locationId,
     days: [{ localDate: DAY, windows: [window('10:00', '12:00')] }],
     cart: cartOf(seats),
@@ -776,6 +777,7 @@ describe('WaitlistSystem.idBasis — the flat stored body, key for key', () => {
     const body = unwrapOk(
       WaitlistSystem.decide(
         {
+          priorWithdrawals: 0,
           locationId: CENTER,
           days: [
             {
@@ -1006,6 +1008,10 @@ function requestFor(wanted: Ask): WaitlistRequest {
   ]);
   return {
     id: WaitlistRequestId.of('wl-1'),
+    offerLocationId: null,
+    offerLocalDate: null,
+    offerExpiresAtUtcMs: null,
+    offerSeats: [],
     ownerUserId: UserId.of(OWNER),
     locationId: wanted.locationId,
     localDates: FlexibleWhen.localDates(when),
@@ -1469,7 +1475,7 @@ describe('WaitlistSystem.match — every match is a promise the grid keeps', () 
   });
 });
 
-describe('WaitlistSystem.planMatch — one plan, notification and lifecycle together', () => {
+describe('WaitlistSystem.planMatchNotice — notice for a valid transition', () => {
   const request = requestFor({
     locationId: CENTER,
     seats: [{ seatKey: 'self', serviceId: 'svc-cut' }],
@@ -1480,18 +1486,14 @@ describe('WaitlistSystem.planMatch — one plan, notification and lifecycle toge
     request,
   );
 
-  it('writes the notification FACTS under the owner and moves the request to MATCHED', () => {
+  it('addresses the owner with the freed start on the shop clock', () => {
     if (found === null) throw new Error('bad fixture');
     const plan = unwrapOk(
-      WaitlistSystem.planMatch(request, found, NOW, () => 'n-1'),
+      WaitlistSystem.planMatchNotice(request, found, NOW, () => 'n-1'),
     );
-    expect(plan.waitlist).toEqual({
-      waitlistStatus: WaitlistStatus.Matched,
-      waitlistStatusAtUtcMs: NOW_UTC_MS,
-    });
-    // The freed start on the shop's clock — no zone, no instant to word.
-    expect(plan.notification).toEqual({
-      id: 'n-1',
+    expect(plan.writeAction).toBe(WriteAction.Create);
+    expect(plan.path).toEqual(['users', OWNER, 'notifications', 'n-1']);
+    expect(plan.body).toEqual({
       sentAtUtcMs: NOW_UTC_MS,
       readAtUtcMs: null,
       notificationTopic: NotificationTopic.WaitlistMatch,
@@ -1499,18 +1501,6 @@ describe('WaitlistSystem.planMatch — one plan, notification and lifecycle toge
       localDate: DAY,
       startMinutes: found.startMinutes,
     });
-    expect(plan.writes.map((op) => [op.writeAction, op.path])).toEqual([
-      [WriteAction.Create, ['users', OWNER, 'notifications', 'n-1']],
-      [WriteAction.Update, ['waitlistRequests', 'wl-1']],
-    ]);
-    // The transition writes root fields only (Law 5).
-    const update = plan.writes[1];
-    expect(update?.writeAction === WriteAction.Update && update.fields).toEqual(
-      {
-        waitlistStatus: WaitlistStatus.Matched,
-        waitlistStatusAtUtcMs: NOW_UTC_MS,
-      },
-    );
     // No words: the inbox words the facts in the reader's locale.
     expect(JSON.stringify(plan)).not.toMatch(/Освободи|"title"|"deepLink"/);
   });
@@ -1523,7 +1513,7 @@ describe('WaitlistSystem.planMatch — one plan, notification and lifecycle toge
       waitlistStatusAtUtcMs: NOW_UTC_MS,
     };
     const error = unwrapErr(
-      WaitlistSystem.planMatch(booked, found, NOW, () => 'n-1'),
+      WaitlistSystem.planMatchNotice(booked, found, NOW, () => 'n-1'),
     );
     expect(error.errorCode).toBe(SchedulingErrorCode.WaitlistInvalidTransition);
   });
@@ -1686,7 +1676,7 @@ describe('WaitlistSystem.sortPoint — where a waiting request files', () => {
   });
 });
 
-describe('WaitlistSystem.glancePick — the glance’s waiting request', () => {
+describe('WaitlistSystem — active requests in Visits and at a glance', () => {
   const base = requestFor({
     locationId: null,
     seats: [{ seatKey: 'self', serviceId: 'svc-cut' }],
@@ -1702,11 +1692,169 @@ describe('WaitlistSystem.glancePick — the glance’s waiting request', () => {
   const ids = (pick: { readonly newest: WaitlistRequest | null }) =>
     pick.newest === null ? null : pick.newest.id;
 
+  it('counts each person once across dates while keeping the hours and order for each day', () => {
+    const next = localDate('2030-01-16');
+    const whole = DayWindows.wholeDay(next);
+    const middle = DayWindows.wholeDay(TODAY);
+    const days = WaitlistSystem.scheduleDays([TODAY, DAY, next], DAY);
+    expect(days).toEqual([DAY, next]);
+    expect(WaitlistSystem.scheduleDays([DAY], null)).toEqual([]);
+    const both = {
+      ...made('wl-both', hour(-1)),
+      waitlistStatus: WaitlistStatus.Matched,
+      localDates: [TODAY, DAY, next],
+      flexibleDays: [middle, ...base.flexibleDays, whole],
+    };
+    const other = {
+      ...made('wl-other', hour(-2)),
+      ownerUserId: UserId.of('second'),
+    };
+    const requests = deepFreeze([
+      base,
+      both,
+      other,
+      {
+        ...made('withdrawn', hour(-3)),
+        waitlistStatus: WaitlistStatus.Cancelled,
+      },
+      { ...made('booked', hour(-4)), waitlistStatus: WaitlistStatus.Booked },
+    ]);
+    const grouped = WaitlistSystem.onSchedule(requests, days);
+    expect(grouped.owners).toEqual([base.ownerUserId, other.ownerUserId]);
+    expect(grouped.days).toEqual([
+      {
+        localDate: DAY,
+        entries: [other, both, base].map((request) => ({
+          request,
+          day: base.flexibleDays[0],
+        })),
+      },
+      { localDate: next, entries: [{ request: both, day: whole }] },
+    ]);
+    expect(WaitlistSystem.onSchedule(requests, [next]).owners).toEqual([
+      base.ownerUserId,
+    ]);
+    expect(WaitlistSystem.onSchedule(requests, [])).toEqual({
+      owners: [],
+      days: [],
+    });
+    expect(WaitlistSystem.onSchedule(requests, days)).toEqual(grouped);
+  });
+
+  it('keeps every open or matched request through its last day, in read order', () => {
+    const matched = {
+      ...made('wl-matched', hour(-1)),
+      waitlistStatus: WaitlistStatus.Matched,
+    };
+    const requests = deepFreeze([
+      base,
+      {
+        ...made('wl-left', hour(-1)),
+        waitlistStatus: WaitlistStatus.Cancelled,
+      },
+      matched,
+      { ...made('wl-booked', hour(-2)), waitlistStatus: WaitlistStatus.Booked },
+      { ...made('wl-undated', hour(-3)), flexibleDays: [] },
+    ]);
+    expect(WaitlistSystem.watching(requests, DAY)).toEqual([base, matched]);
+    expect(WaitlistSystem.watching(requests, DAY)).toEqual([base, matched]);
+    expect(WaitlistSystem.watching(requests, localDate('2030-01-16'))).toEqual(
+      [],
+    );
+    expect(requests).toHaveLength(5);
+  });
+
   it('shows the request still waiting, and no others (glance 960)', () => {
     expect(WaitlistSystem.glancePick([base], [], TODAY, false)).toEqual({
       newest: base,
       others: 0,
     });
+  });
+
+  it('clips Monday-based weeks and prevents another request for overlapping active dates', () => {
+    const end = localDate('2030-01-22');
+    const weeks = () => WaitlistSystem.weeks(DAY, DAY, end);
+    expect(weeks()).toEqual([
+      [
+        '2030-01-15',
+        '2030-01-16',
+        '2030-01-17',
+        '2030-01-18',
+        '2030-01-19',
+        '2030-01-20',
+      ],
+      ['2030-01-21', '2030-01-22'],
+    ]);
+    expect(weeks()).toEqual(weeks());
+    const dates = deepFreeze([DAY, end]);
+    const ask = deepFreeze({
+      ...base,
+      localDates: dates,
+      flexibleDays: dates.map((d) => DayWindows.wholeDay(d)),
+    });
+    const left = deepFreeze({
+      ...ask,
+      waitlistStatus: WaitlistStatus.Cancelled,
+    });
+    expect(
+      WaitlistSystem.dayWatch([ask], base.ownerUserId, base, null, end),
+    ).toEqual({ watching: true, priorWithdrawals: 0 });
+    expect(
+      WaitlistSystem.dayWatch([left], base.ownerUserId, base, null, end),
+    ).toEqual({ watching: false, priorWithdrawals: 0 });
+    expect(
+      WaitlistSystem.dayWatch(
+        [left],
+        base.ownerUserId,
+        base,
+        null,
+        DAY,
+        ask.flexibleDays,
+      ),
+    ).toEqual({ watching: false, priorWithdrawals: 1 });
+  });
+
+  it('tracks the selected cart, owner, shop and day and only counts identical withdrawals', () => {
+    const allDay = { ...base, flexibleDays: [DayWindows.wholeDay(DAY)] };
+    const left = { ...allDay, waitlistStatus: WaitlistStatus.Cancelled };
+    const requests = deepFreeze([
+      left,
+      { ...left, id: WaitlistRequestId.of('wl-2') },
+      { ...left, ownerUserId: UserId.of('other') },
+      { ...left, locationId: LocationId.of('another-shop') },
+      { ...left, flexibleDays: base.flexibleDays },
+    ]);
+    const day = () =>
+      WaitlistSystem.dayWatch(requests, base.ownerUserId, base, null, DAY);
+    expect(
+      WaitlistSystem.dayWatch(
+        requests,
+        base.ownerUserId,
+        base,
+        null,
+        DAY,
+        base.flexibleDays,
+      ),
+    ).toEqual({ watching: false, priorWithdrawals: 1 });
+    expect(day()).toEqual({ watching: false, priorWithdrawals: 2 });
+    expect(day()).toEqual({ watching: false, priorWithdrawals: 2 });
+    expect(
+      WaitlistSystem.dayWatch([allDay], base.ownerUserId, base, null, DAY)
+        .watching,
+    ).toBe(true);
+    expect(
+      WaitlistSystem.dayWatch([allDay], base.ownerUserId, base, null, TODAY)
+        .watching,
+    ).toBe(false);
+    expect(
+      WaitlistSystem.dayWatch(
+        [allDay],
+        base.ownerUserId,
+        cartOf([[{ serviceId: 'different' }]]),
+        null,
+        DAY,
+      ).watching,
+    ).toBe(false);
   });
 
   it('shows the NEWEST request and counts the others (glance 989)', () => {

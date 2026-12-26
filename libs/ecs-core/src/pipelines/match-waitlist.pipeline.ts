@@ -49,9 +49,12 @@ import {
   ServiceScheduleSystem,
   TriggerAttemptSystem,
   type WaitlistMatch,
+  type WaitlistOpening,
   WaitlistSystem,
+  WaitlistOfferSystem,
   ZonedTimeSystem,
 } from '@core/systems';
+import { readBookingSet, readPlacementSet } from './booking-read-set.pipeline';
 import { readShopZone } from './shop-zone-read.pipeline';
 
 /**
@@ -80,8 +83,8 @@ import { readShopZone } from './shop-zone-read.pipeline';
  *   — so two overlapping deliveries can never both notify (the second meets
  *   either a non-`OPEN` request or its own notification, `ALREADY_EXISTS`).
  *
- * The notification is an invitation, never a hold: `bookAppointment` stays
- * the only authority, and its words are the inbox's (facts only, §9 D20).
+ * Matching reserves every assigned chair for one round. The booking commit
+ * rechecks the owner, expiry and exact seats under the same busy keys.
  *
  * **Retried (edge-hardening D-5).** The trigger deploys `retry: true`. Each
  * request's failure (a rejection or a refusal of its settle) is logged and
@@ -102,9 +105,9 @@ import { readShopZone } from './shop-zone-read.pipeline';
  * shop its barber works at), read once per invocation; a zone that cannot
  * be read is the match's store failure.
  */
-export type MatchWaitlistCommand = {
-  readonly localDate: LocalDate;
-};
+export type MatchWaitlistCommand =
+  | { readonly localDate: LocalDate }
+  | ({ readonly localDate: LocalDate } & WaitlistOpening);
 
 export type MatchWaitlistAnswer = {
   /** Requests told about the day, in the order they were read. */
@@ -142,8 +145,9 @@ export function waitlistMatchNotificationId(
   requestId: WaitlistRequestId,
   localDate: LocalDate,
   hash: (input: string) => string,
+  round = '',
 ): NotificationId {
-  return NotificationId.of(hash(`wl_match${requestId}${localDate}`));
+  return NotificationId.of(hash(`wl_match${requestId}${localDate}${round}`));
 }
 
 /** One request's plan and how it would leave the request (`WaitlistDeliveryOutcome`, a component). */
@@ -316,38 +320,124 @@ export const matchWaitlist = (ports: MatchWaitlistPorts) => {
   async function notify(
     request: WaitlistRequest,
     found: WaitlistMatch,
-    now: ShopNow,
+    policy: BookingPolicy,
+    day: MatchDay,
+    opening: WaitlistOpening | null,
   ): Promise<Result<WaitlistDeliveryOutcome, RepositoryError>> {
     const path = [Collections.WaitlistRequests, request.id];
-    const notificationId = waitlistMatchNotificationId(
-      request.id,
-      found.localDate,
-      ports.hash,
+    const barberIds = day.barbers.map((barber) => barber.barberId);
+    const serviceIds = request.cartSeats.flatMap((seat) =>
+      seat.lines.map((line) => line.serviceId),
     );
     const committed = await ports.commit(
-      (tx) => tx.get<WaitlistRequest>(path),
-      (stored): Result<OutcomePlan, never> => {
-        if (stored === null || stored.waitlistStatus !== WaitlistStatus.Open) {
-          return Result.ok({
-            waitlistDeliveryOutcome: WaitlistDeliveryOutcome.None,
-            writes: [],
+      async (tx) => {
+        const [stored, set, placement] = await Promise.all([
+          tx.get<WaitlistRequest>(path),
+          readBookingSet(tx, {
+            locationId: found.locationId,
+            barberIds,
+            serviceIds,
+            customerIds: [],
+          }),
+          readPlacementSet(
+            tx,
+            barberIds.map((id) => BusyKey.of(id, found.localDate)),
+          ),
+        ]);
+        return { stored, set, placement, at: ports.nowUtcMs() };
+      },
+      ({ stored, set, placement, at }): Result<OutcomePlan, never> => {
+        const none = Result.ok({
+          waitlistDeliveryOutcome: WaitlistDeliveryOutcome.None,
+          writes: [],
+        });
+        if (
+          !stored ||
+          stored.waitlistStatus !== WaitlistStatus.Open ||
+          stored.waitlistStatusAtUtcMs !== request.waitlistStatusAtUtcMs ||
+          !set.location ||
+          !PartyAdmissionSystem.shopListed(set.location)
+        )
+          return none;
+        const now = ZonedTimeSystem.shopNow(at, set.location.timeZone);
+        const services = ServiceScheduleSystem.asOfEach(
+          PartyAdmissionSystem.bookableServices(set.services),
+          found.localDate,
+        );
+        const shopHours = RosterSystem.shopHoursOn(
+          [set.location],
+          found.localDate,
+        );
+        const barbers: CartBarberDay[] = [];
+        for (const record of set.barbers) {
+          const barberId = record.id;
+          const schedule = set.schedules.find((s) => s.id === barberId);
+          if (!schedule) continue;
+          const windows = RosterSystem.offeredWindows({
+            barberId,
+            localDate: found.localDate,
+            versions: schedule.versions,
+            exceptions: placement.exceptions,
+            shopHours,
+          });
+          const busy =
+            placement.busy.find((d) => d.barberId === barberId) ?? null;
+          barbers.push({
+            barberId,
+            windows,
+            barberJoinsAnyPool: record.barberJoinsAnyPool,
+            barberStartsLocalDate: record.barberStartsLocalDate,
+            barberLastWorkingLocalDate: record.barberLastWorkingLocalDate,
+            busy: AvailabilitySystem.paddedBusy(barberId, busy, schedule, []),
           });
         }
-        const plan = WaitlistSystem.planMatch(
+        const fresh = WaitlistSystem.match(
           stored,
-          found,
+          found.localDate,
+          { services, barbers },
+          {
+            now,
+            policy,
+            admissible: PartyAdmissionSystem.admitCart(
+              stored,
+              services,
+              policy,
+              stored.locationId,
+            ).ok,
+          },
+          opening,
+        );
+        if (!fresh) return none;
+        const notificationId = waitlistMatchNotificationId(
+          stored.id,
+          fresh.localDate,
+          ports.hash,
+          stored.waitlistStatusAtUtcMs === stored.createdAtUtcMs
+            ? ''
+            : String(stored.waitlistStatusAtUtcMs),
+        );
+        const notice = WaitlistSystem.planMatchNotice(
+          stored,
+          fresh,
           now,
           () => notificationId,
         );
-        return plan.ok
-          ? Result.ok({
-              waitlistDeliveryOutcome: WaitlistDeliveryOutcome.Notified,
-              writes: plan.value.writes,
-            })
-          : Result.ok({
-              waitlistDeliveryOutcome: WaitlistDeliveryOutcome.None,
-              writes: [],
-            });
+        const reserve = WaitlistOfferSystem.reserve(
+          stored,
+          fresh,
+          services,
+          placement.busy,
+          at,
+          ZonedTimeSystem.startOfLocalDay(
+            fresh.localDate,
+            set.location.timeZone,
+          ),
+        );
+        if (!notice.ok || !reserve) return none;
+        return Result.ok({
+          waitlistDeliveryOutcome: WaitlistDeliveryOutcome.Notified,
+          writes: [notice.value, ...reserve],
+        });
       },
     );
     if (committed.ok) return Result.ok(committed.value.waitlistDeliveryOutcome);
@@ -362,22 +452,29 @@ export const matchWaitlist = (ports: MatchWaitlistPorts) => {
     localDate: LocalDate,
     now: ShopNow,
     policy: BookingPolicy,
+    opening: WaitlistOpening | null,
   ): Promise<Result<WaitlistDeliveryOutcome, RepositoryError>> {
     // A request whose days have all passed is retired, not re-evaluated forever.
     if (WaitlistSystem.hasLapsed(request, now.localDate)) {
       return expire(request, now);
     }
-    const found = WaitlistSystem.match(request, localDate, day, {
-      now,
-      policy,
-      // Catalogue drift since the request is never a promise.
-      admissible: PartyAdmissionSystem.admitCart(
-        request,
-        day.services,
+    const found = WaitlistSystem.match(
+      request,
+      localDate,
+      day,
+      {
+        now,
         policy,
-        request.locationId,
-      ).ok,
-    });
+        // Catalogue drift since the request is never a promise.
+        admissible: PartyAdmissionSystem.admitCart(
+          request,
+          day.services,
+          policy,
+          request.locationId,
+        ).ok,
+      },
+      opening,
+    );
     if (found === null) return Result.ok(WaitlistDeliveryOutcome.None);
     // The cross-day cooldown: one afternoon of rescheduling must not send
     // the same person a dozen identical messages.
@@ -389,7 +486,7 @@ export const matchWaitlist = (ports: MatchWaitlistPorts) => {
     );
     if (!recent.ok) return recent;
     if (recent.value) return Result.ok(WaitlistDeliveryOutcome.None);
-    return notify(request, found, now);
+    return notify(request, found, policy, day, opening);
   }
 
   /**
@@ -406,7 +503,7 @@ export const matchWaitlist = (ports: MatchWaitlistPorts) => {
     if (!watching.ok) return watching;
     const expiredRequestIds: WaitlistRequestId[] = [];
     const failures: unknown[] = [];
-    for (const request of watching.value) {
+    for (const request of WaitlistOfferSystem.queue(watching.value)) {
       if (!WaitlistSystem.hasLapsed(request, now.localDate)) continue;
       let expired: Result<WaitlistDeliveryOutcome, RepositoryError>;
       try {
@@ -465,7 +562,7 @@ export const matchWaitlist = (ports: MatchWaitlistPorts) => {
     const notifiedRequestIds: WaitlistRequestId[] = [];
     const expiredRequestIds: WaitlistRequestId[] = [];
     const failures: unknown[] = [];
-    for (const request of watching.value) {
+    for (const request of WaitlistOfferSystem.queue(watching.value)) {
       // Independent promises to different people: one request's failure is
       // logged, collected for the verdict, and never costs the others their
       // notification.
@@ -477,6 +574,7 @@ export const matchWaitlist = (ports: MatchWaitlistPorts) => {
           cmd.localDate,
           now,
           policy.value,
+          'released' in cmd ? cmd : null,
         );
       } catch (error) {
         ports.log('error', LogEvent.WaitlistMatchFailed, {

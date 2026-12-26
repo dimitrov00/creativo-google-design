@@ -5,9 +5,114 @@
  * drift from the sheet the moment the DS retunes them.
  */
 .booking-time__body {
+  container: booking-time / inline-size;
   padding-inline: var(--ui-sheet-inset, var(--sys-space-comfortable));
   padding-block-end: var(
     --ui-sheet-action-bar-clearance,
     var(--sys-space-spacious)
   );
+}
+
+/* Use the regular month grid's seven control widths in a form dialog.
+   The title, arrows and week shortcut share the same column. */
+@media (min-width: 761px) {
+  .booking-time__calendar {
+    inline-size: 100%;
+    max-inline-size: calc(
+      7 * var(--control-size-regular) + 6 * var(--sys-space-tight) + 2 *
+        var(--ui-sheet-inset, var(--sys-space-comfortable))
+    );
+    margin-inline: auto;
+  }
+}
+
+/* Keep a keyboard-selected day clear of the floating actions. */
+.booking-time__watch-choice {
+  scroll-margin-block-end: var(
+    --ui-sheet-action-bar-clearance,
+    var(--sys-space-spacious)
+  );
+  scroll-margin-block-start: var(--control-size-large);
+}
+
+.booking-time__title {
+  /* The Cyrillic font's ink box extends above its tight title line. */
+  padding-block-start: 0.16em;
+  scroll-margin-block-start: var(
+    --modal-sheet-chrome-height,
+    var(--control-size-large)
+  );
+  overflow-wrap: anywhere;
+}
+
+.booking-time__title:focus-visible {
+  outline: var(--sys-focus-ring-width) solid var(--sys-color-ring);
+  outline-offset: calc(-1 * var(--sys-focus-ring-width));
+  border-radius: var(--control-radius-subtle);
+  corner-shape: var(--sys-corner-shape);
+}
+
+.booking-time__cover {
+  inline-size: var(--control-size-large);
+  block-size: var(--control-size-large);
+  overflow: clip;
+  border-radius: var(--control-radius-prominent);
+  corner-shape: var(--sys-corner-shape);
+}
+
+.booking-time__prompt {
+  text-align: center;
+  padding-block: var(--sys-space-compact);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+/* Both links have clear space above and below them. Extend only the
+   touch area so the invitation still reads like a sentence. */
+.booking-time__watch-choice[data-link] {
+  position: relative;
+}
+.booking-time__watch-choice[data-link]::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: calc((100% - max(100%, var(--control-size-regular))) / 2);
+  block-size: max(100%, var(--control-size-regular));
+}
+
+/* Leave the next row entirely to the time preference menu. */
+.booking-time__availability {
+  padding-block-end: var(--sys-space-compact);
+}
+
+.booking-time__week {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--sys-space-tight);
+}
+
+/* Preserve the title at enlarged text sizes. The service stays named. */
+@container booking-time (width < 15rem) {
+  .booking-time__cover {
+    display: none;
+  }
+}
+
+.booking-time__entry,
+.booking-time__range {
+  display: flex;
+  align-items: center;
+  gap: var(--sys-space-tight) var(--sys-space-compact);
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.booking-time__entry {
+  justify-content: space-between;
+  inline-size: 100%;
+}
+.booking-time__range {
+  scroll-margin-block: var(--control-size-large)
+    var(--ui-sheet-action-bar-clearance);
 }

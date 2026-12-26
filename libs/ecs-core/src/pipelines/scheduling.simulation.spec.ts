@@ -369,6 +369,8 @@ function bookingOf(
     seats,
     attemptId,
     operationId: OperationId.of(attemptId),
+    waitlistRequestId: null,
+    offerExpiresAtUtcMs: null,
     bookedFromAppointmentId: null,
     contact: null,
     ownerUserId: owner,
@@ -387,6 +389,7 @@ function moveOf(
   return {
     appointmentId,
     callerUserId: caller,
+    contact: null,
     locationId: SHOP,
     localDate: day,
     seats,

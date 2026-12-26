@@ -264,6 +264,10 @@ function moneyOf(customerId: CustomerId): ClientMoneyRecord {
 function waitlistRequest(id: string, ownerUserId: UserId): WaitlistRequest {
   return {
     id: WaitlistRequestId.of(id),
+    offerLocationId: null,
+    offerLocalDate: null,
+    offerExpiresAtUtcMs: null,
+    offerSeats: [],
     ownerUserId,
     locationId: null,
     localDates: [FIXTURE_NOW.localDate],

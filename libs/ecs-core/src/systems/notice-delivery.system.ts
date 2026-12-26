@@ -32,6 +32,7 @@ export const NoticeDeliverySystem = {
       case NotificationTopic.ChairBooked:
       case NotificationTopic.ChairMoved:
       case NotificationTopic.ChairCancelled:
+      case NotificationTopic.WaitlistJoined:
       case NotificationTopic.ChairReleased:
       case NotificationTopic.WaitlistMatch:
       case NotificationTopic.RewardGranted:
@@ -41,7 +42,7 @@ export const NoticeDeliverySystem = {
   },
 
   /**
-   * A freed slot is a race (the waitlist offer holds nothing), and a change
+   * A freed slot has a five-minute hold, and a change
    * to a chair or a visit may be within hours: those wake the device; a
    * reward or an announcement waits for its next convenient moment.
    */
@@ -57,6 +58,7 @@ export const NoticeDeliverySystem = {
       case NotificationTopic.ChairBooked:
       case NotificationTopic.ChairMoved:
       case NotificationTopic.ChairCancelled:
+      case NotificationTopic.WaitlistJoined:
       case NotificationTopic.ChairReleased:
       case NotificationTopic.WaitlistMatch:
         return PushUrgency.High;
@@ -65,14 +67,14 @@ export const NoticeDeliverySystem = {
 
   /**
    * How long a push service keeps a notice for a device that is off (the
-   * `TTL` header, seconds): an offer is stale within hours, news of a visit
+   * `TTL` header, seconds): an offer is stale within minutes, news of a visit
    * within a day, a reward or an announcement within a week. The inbox
    * keeps every notice regardless.
    */
   ttlSeconds(topic: NotificationTopic): number {
     switch (topic) {
       case NotificationTopic.WaitlistMatch:
-        return 2 * HOUR_SECONDS;
+        return 5 * 60;
       case NotificationTopic.AppointmentReminder:
       case NotificationTopic.AppointmentBooked:
       case NotificationTopic.AppointmentChanged:
@@ -80,6 +82,7 @@ export const NoticeDeliverySystem = {
       case NotificationTopic.ChairBooked:
       case NotificationTopic.ChairMoved:
       case NotificationTopic.ChairCancelled:
+      case NotificationTopic.WaitlistJoined:
       case NotificationTopic.ChairReleased:
         return 24 * HOUR_SECONDS;
       case NotificationTopic.RewardGranted:

@@ -10,6 +10,7 @@ import type {
   WaitlistRequestId,
 } from '@core/primitives';
 import type { BookingCart } from './booking-cart.data';
+import type { DayWindows } from './day-windows.data';
 import type { ScheduleSelection } from './schedule-selection.data';
 
 /**
@@ -28,7 +29,8 @@ export const BookingFlowEventKind = {
   /** `null` is the "any shop" answer — a choice, not the absence of one. */
   SelectLocation: 'SELECT_LOCATION',
   SelectSchedule: 'SELECT_SCHEDULE',
-  /** Select or deselect a day of the flexible declaration — one tap, one event. */
+  /** Commit the complete date and time selection in one transition. */
+  SetFlexibleDays: 'SET_FLEXIBLE_DAYS',
   ToggleFlexibleDay: 'TOGGLE_FLEXIBLE_DAY',
   /** Back to a single-day pick — drops the whole declaration deliberately. */
   ClearFlexible: 'CLEAR_FLEXIBLE',
@@ -59,6 +61,7 @@ export type BookingFlowEvent =
   | BookingFlowEvent.SetLineBarber
   | BookingFlowEvent.SelectLocation
   | BookingFlowEvent.SelectSchedule
+  | BookingFlowEvent.SetFlexibleDays
   | BookingFlowEvent.ToggleFlexibleDay
   | BookingFlowEvent.ClearFlexible
   | BookingFlowEvent.Confirmed
@@ -109,6 +112,10 @@ export namespace BookingFlowEvent {
   export type SelectSchedule = {
     readonly bookingFlowEventKind: typeof BookingFlowEventKind.SelectSchedule;
     readonly selection: ScheduleSelection;
+  };
+  export type SetFlexibleDays = {
+    readonly bookingFlowEventKind: typeof BookingFlowEventKind.SetFlexibleDays;
+    readonly flexibleDays: readonly DayWindows[];
   };
   export type ToggleFlexibleDay = {
     readonly bookingFlowEventKind: typeof BookingFlowEventKind.ToggleFlexibleDay;

@@ -7,6 +7,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { timer, map, of, startWith, takeWhile } from 'rxjs';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
@@ -25,6 +26,7 @@ import {
 } from '@core/components';
 import {
   BookingCartSystem,
+  WaitlistOfferSystem,
   BookingTotalSystem,
   CalendarGridSystem,
   MoveSystem,
@@ -226,6 +228,30 @@ export class BookingReviewStep {
   protected readonly catalog = inject(CatalogContentService);
   protected readonly content = inject(CatalogWording);
   protected readonly store = inject(BookingFlowStore);
+  protected readonly offerSeconds = toSignal(
+    this.store.currentOffer
+      ? timer(1000, 1000).pipe(
+          startWith(0),
+          map(() =>
+            this.store.currentOffer
+              ? WaitlistOfferSystem.secondsLeft(
+                  this.store.currentOffer,
+                  this.clock.nowUtcMs(),
+                )
+              : null,
+          ),
+          // Keep zero visible and disable Confirm even before the first paint.
+          takeWhile((seconds) => seconds !== null && seconds > 0, true),
+        )
+      : of(null),
+    { initialValue: null },
+  );
+  protected readonly offerTime = computed(() => {
+    const seconds = this.offerSeconds();
+    return seconds === null
+      ? null
+      : Math.floor(seconds / 60) + '∶' + String(seconds % 60).padStart(2, '0');
+  });
 
   /** The booker has an account. Until then Confirm asks them to sign in. */
   protected readonly isSignedIn = computed(() =>
@@ -388,9 +414,12 @@ export class BookingReviewStep {
    * the long one run into the ellipsis. Two lines, longest first, and
    * neither truncates.
    */
-  protected readonly contactEmail = computed(
-    () => this.store.contact().contactEmail ?? this.account()?.email ?? null,
-  );
+  protected readonly contactEmail = computed(() => {
+    const contact = this.store.contact();
+    return BookingContact.isPresent(contact)
+      ? contact.contactEmail
+      : (this.account()?.email ?? null);
+  });
 
   /**
    * "+359 89 633 0113" — INTERNATIONAL, the same form the session chip and

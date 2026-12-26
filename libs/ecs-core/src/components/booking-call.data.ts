@@ -17,6 +17,8 @@ import {
   type ServiceVariantId,
   type UserId,
   type CartLineId,
+  type UtcEpochMs,
+  type WaitlistRequestId,
 } from '@core/primitives';
 import { type PipelineError } from '@core/errors';
 import type { BarberPreference } from './barber-pref.data';
@@ -114,6 +116,8 @@ export type BookingCall = {
   readonly seats: readonly BookingCall.Seat[];
   readonly attemptId: ClientOperationId;
   readonly contact: BookingContact.Input | null;
+  readonly waitlistRequestId: WaitlistRequestId | null;
+  readonly offerExpiresAtUtcMs: UtcEpochMs | null;
   readonly bookedFromAppointmentId: AppointmentId | null;
   readonly placement: Placement;
   readonly onBehalfOfUserId: UserId | null;
@@ -573,6 +577,8 @@ export namespace BookingCall {
    */
   export type Reschedule = {
     readonly appointmentId: AppointmentId;
+    /** The reviewed contact. Null preserves the existing appointment's details. */
+    readonly contact: BookingContact.Input | null;
     readonly locationId: LocationId;
     readonly localDate: LocalDate;
     readonly seats: readonly Seat[];

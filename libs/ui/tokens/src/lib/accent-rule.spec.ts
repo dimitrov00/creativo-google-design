@@ -65,6 +65,26 @@ import {
 /** The AA floor plus a margin, so a renderer's rounding cannot tip a word under 4.5. */
 const FLOOR = 4.6;
 
+describe('inline actions inside a sentence', () => {
+  it('reserves the link colour for the underlined uiLink accent variant', () => {
+    const readers = lawRules().filter((rule) =>
+      rule.body.includes('var(--sys-color-link)'),
+    );
+    expect(readers.map((rule) => rule.selector)).toEqual([
+      "[data-link][data-link-tint='accent']",
+    ]);
+  });
+  it.each(THEMES)(
+    'keeps link text above AA on sheets and rows in %s mode',
+    (theme) => {
+      const ink = opaque('--sys-color-link', themeTokens(theme));
+      for (const ground of Object.values(groundsOf(theme)) as Srgb[]) {
+        expect(contrastRatio(ink, ground)).toBeGreaterThanOrEqual(FLOOR);
+      }
+    },
+  );
+});
+
 const at = (path: string): string => resolve(REPO_ROOT, path);
 
 const BUTTON = 'libs/ui/button/src/lib/button/button.css';

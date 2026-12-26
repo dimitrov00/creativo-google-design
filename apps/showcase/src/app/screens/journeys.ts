@@ -42,7 +42,7 @@ export type Journey = {
 };
 
 /** Tomorrow's day in Ivan's schedule: the day Petar books (`shop-acts.ts`). */
-const TOMORROWS_SCHEDULE = `/staff/schedule?day=${LocalDate.addDays(SHOWCASE_CLOCK.today, 1)}`;
+const TOMORROWS_SCHEDULE = `/staff/schedule?day=${LocalDate.addDays(SHOWCASE_CLOCK.today, 1)}&view=day`;
 
 export const JOURNEYS: readonly Journey[] = [
   {
@@ -86,6 +86,94 @@ export const JOURNEYS: readonly Journey[] = [
         persona: Persona.Barber,
         acts: [],
         caption: 'Ivan’s 15:00 is free again.',
+      },
+    ],
+  },
+  {
+    slug: 'waitlist',
+    name: 'A client manages the waitlist',
+    summary:
+      'Petar wants his usual cut with Ivan at Centre. He can ask for an alert, check live times, leave and join again. Try each step independently.',
+    steps: [
+      {
+        screen: 'book',
+        url: '/book?repeat=an-august',
+        persona: Persona.Client,
+        acts: [],
+        caption:
+          'Tap a bell date or Join waitlist below the times. Choose Custom hours and add a second interval. Open Add another day to select dates or a week in the calendar, then join and try Undo.',
+      },
+      {
+        screen: 'visits',
+        url: null,
+        persona: Persona.Client,
+        acts: ['petar-joins-waitlist'],
+        caption:
+          'Open Classic cut under Waitlist. Compare the available times on your dates and nearby days. The studio map is below the dates.',
+      },
+      {
+        screen: 'visits',
+        url: null,
+        persona: Persona.Client,
+        acts: ['petar-leaves-waitlist'],
+        caption:
+          'After Petar leaves, the request disappears. His booked visits stay in place.',
+      },
+      {
+        screen: 'visits',
+        url: null,
+        persona: Persona.Client,
+        acts: ['petar-rejoins-waitlist'],
+        caption:
+          'Petar rejoins for the same day. Open the new request and try Leave waitlist, then Keep waiting.',
+      },
+      {
+        screen: 'schedule',
+        url: `/staff/schedule?day=${LocalDate.addDays(SHOWCASE_CLOCK.today, 4)}&view=three-day`,
+        persona: Persona.Barber,
+        acts: [],
+        caption:
+          'Ivan opens the bell in the lower toolbar. Petar is waiting on the second day. Choose View day to see that day’s schedule.',
+      },
+    ],
+  },
+  {
+    slug: 'waitlist-offer',
+    name: 'A chair opens up',
+    summary:
+      'A cancellation opens a time with Ivan. The first client has five minutes to book. Each phone runs its own clock.',
+    steps: [
+      {
+        screen: 'visits',
+        persona: Persona.Client,
+        url: null,
+        acts: ['petar-books-a-fade', 'petar-watches-two-days'],
+        caption:
+          'In Calendar, open the first watched day. Compare its two time intervals with the second day, then see nearby times and the studio map.',
+      },
+      {
+        screen: 'notifications',
+        persona: Persona.Barber,
+        url: null,
+        acts: [],
+        caption:
+          'Ivan gets a new waitlist request. Open it to see the day and the count in the toolbar.',
+      },
+      {
+        screen: 'notifications',
+        persona: Persona.Client,
+        url: null,
+        acts: ['petar-cancels-the-fade'],
+        caption:
+          'A cancellation frees a chair. Open the alert to review the held time.',
+      },
+      {
+        screen: 'visits',
+        persona: Persona.Client,
+        url: null,
+        acts: [],
+        caption:
+          'Open the request and book the held time. Leave the waitlist to release it, or let the timer run out to keep watching.',
       },
     ],
   },

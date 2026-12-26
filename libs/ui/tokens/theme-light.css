@@ -49,6 +49,8 @@
        grouped segment, where it may not. accent-rule.spec.ts holds the
        law; accent-label.spec.ts holds the calendars' marks. */
     --sys-color-accent: #f26b22;
+    /* Underlined actions within copy. The fill orange is too light for body text. */
+    --sys-color-link: #b5490b;
 
     /* The same lift `-label` performs for the accent, for the destructive
        tone: `--sys-color-destructive` is 3.12:1 on the dark card, so an

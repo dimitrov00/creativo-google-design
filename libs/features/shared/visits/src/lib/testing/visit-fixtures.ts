@@ -559,6 +559,10 @@ export function waitlistOf(
   const first = localDates[0];
   return {
     id: WaitlistRequestId.of(id),
+    offerLocationId: null,
+    offerLocalDate: null,
+    offerExpiresAtUtcMs: null,
+    offerSeats: [],
     ownerUserId: GEORGI_UID,
     locationId: null,
     localDates,

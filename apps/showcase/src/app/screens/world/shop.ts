@@ -40,9 +40,12 @@ import {
   defect,
 } from '@core/primitives';
 import {
+  BarberPhotoSystem,
   BusySystem,
   ClientStatsSystem,
   SearchFieldsSystem,
+  ServiceCoverSystem,
+  TeamSystem,
   ZonedTimeSystem,
 } from '@core/systems';
 import {
@@ -140,16 +143,36 @@ const locations: readonly ShopLocation[] = ANALYTICS_FIXTURE_LOCATIONS.map(
   }),
 );
 
+function portrait(barber: Barber, name: string): Barber {
+  const media = BarberPhotoSystem.referenceOf(barber.id, name, 800, 1000);
+  if (!media) defect('Invalid showcase portrait');
+  const result = TeamSystem.setPhoto(barber, media, null);
+  if (!result.ok) defect('Invalid showcase barber');
+  return result.value;
+}
+
+function cover(id: ServiceId, name: string) {
+  const media = ServiceCoverSystem.mediaOf(id, name, 1100, 1400);
+  if (!media.ok) defect('Invalid showcase cover');
+  return ServiceCoverSystem.coverOf(media.value);
+}
+
 const barbers: readonly Barber[] = [
-  barberFixture({ id: ivan, locationIds: [centre, mladost], sortOrder: 0 }),
-  barberFixture({
-    id: niko,
-    name: textFixture('Niko', 'Нико'),
-    bio: textFixture('Fades and beards.', 'Фейдове и бради.'),
-    yearsExperience: 5,
-    locationIds: [mladost],
-    sortOrder: 1,
-  }),
+  portrait(
+    barberFixture({ id: ivan, locationIds: [centre, mladost], sortOrder: 0 }),
+    'ivan.jpg',
+  ),
+  portrait(
+    barberFixture({
+      id: niko,
+      name: textFixture('Niko', 'Нико'),
+      bio: textFixture('Fades and beards.', 'Фейдове и бради.'),
+      yearsExperience: 5,
+      locationIds: [mladost],
+      sortOrder: 1,
+    }),
+    'niko.jpg',
+  ),
   barberFixture({
     id: maria,
     name: textFixture('Maria', 'Мария'),
@@ -170,12 +193,14 @@ const everyone = (priceCents: number, minutes: number) =>
 
 const services: readonly Service[] = [
   serviceFixture({
+    ...cover(FIXTURE_IDS.service, 'classic-clippers.jpg'),
     ...termsFixture(2800, 30),
     offerings: everyone(2800, 30),
     locationIds: [centre, mladost],
   }),
   serviceFixture({
     id: ServiceId.of('svc-fade'),
+    ...cover(ServiceId.of('svc-fade'), 'fade-styling.jpg'),
     name: textFixture('Skin fade', 'Фейд'),
     description: textFixture('Clippers to the skin.', 'Машинка до кожата.'),
     ...termsFixture(3200, 45),
@@ -185,6 +210,7 @@ const services: readonly Service[] = [
   }),
   serviceFixture({
     id: ServiceId.of('svc-scissor'),
+    ...cover(ServiceId.of('svc-scissor'), 'scissors-trim.jpg'),
     name: textFixture('Scissor cut', 'Подстригване с ножица'),
     description: textFixture('Scissors only.', 'Само с ножица.'),
     ...termsFixture(3500, 45),
@@ -194,6 +220,7 @@ const services: readonly Service[] = [
   }),
   serviceFixture({
     id: ServiceId.of('svc-beard'),
+    ...cover(ServiceId.of('svc-beard'), 'beard-shave.jpg'),
     name: textFixture('Beard trim', 'Оформяне на брада'),
     description: textFixture('Shape and line.', 'Форма и контур.'),
     categoryId: GROOMING,

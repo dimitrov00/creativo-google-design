@@ -18,6 +18,8 @@ import {
 import type { Appointment, WaitlistRequest } from '@core/entities';
 import {
   BookingCall,
+  BookingContact,
+  E164,
   BookingDraft,
   BookingFlowStep,
   DayWindows,
@@ -777,6 +779,36 @@ describe('BookingFlowStore — who a prefilled bag holds', () => {
     store = createStore(gateway);
   });
 
+  it.each(['Keep the length', 'Shorter please', null])(
+    'reviews the saved contact and sends the requested note %s',
+    async (note) => {
+      store.claim(CLIENT);
+      const original = {
+        ...visit('appt-moving'),
+        contactName: 'Petar',
+        contactPhone: E164.of('+359888123456'),
+        contactEmail: null,
+        contactNote: 'Keep the length',
+      };
+      store.rescheduleFrom(original, guestLabel);
+      expect(store.contact()).toEqual({
+        contactName: 'Petar',
+        contactPhone: original.contactPhone,
+        contactEmail: null,
+        contactNote: 'Keep the length',
+      });
+      armSchedule(store);
+      store.setContact({ ...store.contact(), contactNote: note });
+      await store.commit();
+      expect(gateway.moves()[0]?.contact).toEqual({
+        name: 'Petar',
+        phone: original.contactPhone,
+        email: null,
+        note,
+      });
+    },
+  );
+
   it('leaves a companion ACCOUNT out of a move — the server carries them, so no phantom guest', () => {
     expect(store.rescheduleFrom(partyVisit('appt-moving'), guestLabel).ok).toBe(
       true,
@@ -1456,16 +1488,26 @@ describe('BookingFlowStore — the sources survive the sign-in round trip', () =
     expect(drafts.raw()).toBeNull();
   });
 
-  it('drops the riders with the move when a different account signs in', () => {
+  it('drops the riders and private visit details when a different account signs in', () => {
     const before = createStore(server(), drafts);
     before.claim(CLIENT);
-    before.rescheduleFrom(partyVisit('appt-moving'), guestLabel);
+    before.rescheduleFrom(
+      {
+        ...partyVisit('appt-moving'),
+        contactName: 'Petar',
+        contactPhone: E164.of('+359888123456'),
+        contactNote: 'Keep the length',
+      },
+      guestLabel,
+    );
 
     const store = afterRoundTrip();
+    expect(store.contact().contactNote).toBe('Keep the length');
     store.claim(UserId.of('client-2'));
 
     expect(store.isRescheduling()).toBe(false);
     expect(store.moveRiders()).toEqual([]);
+    expect(store.contact()).toEqual(BookingContact.NONE);
   });
 
   it('re-binds the party to a DIFFERENT account that signs in — and judges that person’s visit as theirs', () => {
@@ -1664,7 +1706,9 @@ describe('BookingFlowStore — a restored draft’s days, judged against the sho
   it('drops the picked day and the declared days that have gone by — once today is known', () => {
     const store = scheduleDraft('2026-08-01', ['2026-08-01', '2026-08-05']);
 
-    store.settleLapsedDays(localDate('2026-08-03'));
+    const remaining = store.settleLapsedDays(localDate('2026-08-03'));
+    expect(remaining.map((day) => day.localDate)).toEqual(['2026-08-05']);
+    expect(store.settleLapsedDays(localDate('2026-08-03'))).toEqual([]);
 
     expect(store.step()).toBe(BookingFlowStep.Schedule);
     expect(store.selectedLocalDate()).toBeNull();
@@ -1826,6 +1870,10 @@ describe('BookingFlowStore.restoreFromWaitlist — one label, one guest', () => 
   const createdAtUtcMs = utcMs('2026-08-03T10:00:00.000+03:00');
   /** The stored request: the bag, the shop, the one watched day, open. */
   const request: WaitlistRequest = {
+    offerLocationId: null,
+    offerLocalDate: null,
+    offerExpiresAtUtcMs: null,
+    offerSeats: [],
     id: WaitlistRequestId.of('wl-1'),
     ownerUserId: CLIENT,
     locationId: CENTER,
@@ -1856,6 +1904,22 @@ describe('BookingFlowStore.restoreFromWaitlist — one label, one guest', () => 
       true,
     );
     expect(guestLabels(store)).toEqual(['Guest 1', 'Guest 2']);
+  });
+
+  it('cannot move an unrelated visit or reuse its note when checking a waitlist request', () => {
+    const store = createStore(server());
+    store.claim(CLIENT);
+    store.rescheduleFrom(
+      { ...visit('appt-source'), contactNote: 'Private note' },
+      guestLabel,
+    );
+    expect(store.isRescheduling()).toBe(true);
+    expect(store.restoreFromWaitlist(request, undefined, guestLabel)).toBe(
+      true,
+    );
+    expect(store.isRescheduling()).toBe(false);
+    expect(store.contact()).toEqual(BookingContact.NONE);
+    expect(store.selectedLocalDate()).toBe(watched);
   });
 
   it('never hands two guests one placeholder, even from copy that drops the number', () => {

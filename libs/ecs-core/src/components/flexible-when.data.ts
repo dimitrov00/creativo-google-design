@@ -78,9 +78,7 @@ export const FlexibleWhen = {
   },
 
   /**
-   * Select a day, as "any time" — the client watches one whole day (owner,
-   * 2026-08-01), so nothing here narrows it; a stored declaration's windows
-   * are read, never written (OR-23 deleted the window verbs). Re-selecting a
+   * Select a day as "any time". Re-selecting a
    * held day is a no-op, never a reset (a double-fire must not discard the
    * windows a restored request carries). Refused past `maxDays`
    * (`SCHEDULING_FLEXIBLE_WHEN_FULL`): each day is its own search.

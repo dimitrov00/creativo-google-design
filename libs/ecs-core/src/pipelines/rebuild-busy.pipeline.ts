@@ -7,7 +7,12 @@ import {
   Result,
 } from '@core/primitives';
 import { type RepositoryError } from '@core/errors';
-import { type Appointment, Collections, QueryOp } from '@core/entities';
+import {
+  type Appointment,
+  type BarberBusyDay,
+  Collections,
+  QueryOp,
+} from '@core/entities';
 import type {
   CommitPorts,
   DefaultLocationPorts,
@@ -136,9 +141,18 @@ export const rebuildBusy =
       let committed: Result<unknown, RepositoryError>;
       try {
         committed = await ports.commit(
-          (tx) => tx.query<Appointment>(liveOnBusyDay(key)),
-          (live) => {
-            const write = BusySystem.rebuild(key, live, dayStartUtcMs);
+          (tx) =>
+            Promise.all([
+              tx.query<Appointment>(liveOnBusyDay(key)),
+              tx.get<BarberBusyDay>([Collections.BarberBusy, key]),
+            ]),
+          ([live, previous]) => {
+            const write = BusySystem.rebuild(
+              key,
+              live,
+              dayStartUtcMs,
+              previous?.holds,
+            );
             return Result.ok({ writes: write === null ? [] : [write] });
           },
         );

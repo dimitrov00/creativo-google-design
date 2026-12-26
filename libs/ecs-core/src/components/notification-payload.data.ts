@@ -38,11 +38,8 @@ export const NotificationTopic = {
   ChairCancelled: 'CHAIR_CANCELLED',
   /** Somebody else gave a visit on the barber's chair to another barber. */
   ChairReleased: 'CHAIR_RELEASED',
-  /**
-   * A standing waitlist request found something. The one time-critical
-   * topic: the slot it names is NOT held, so the notification invites a
-   * race for it and its copy must say so.
-   */
+  WaitlistJoined: 'WAITLIST_JOINED',
+  /** The named time is reserved for a short, exclusive round. */
   WaitlistMatch: 'WAITLIST_MATCH',
   RewardGranted: 'REWARD_GRANTED',
   Announcement: 'ANNOUNCEMENT',
@@ -76,6 +73,7 @@ export type NotificationPayload =
   | NotificationPayload.ChairMoved
   | NotificationPayload.ChairCancelled
   | NotificationPayload.ChairReleased
+  | NotificationPayload.WaitlistJoined
   | NotificationPayload.WaitlistMatch
   | NotificationPayload.RewardGranted
   | NotificationPayload.Announcement;
@@ -210,6 +208,17 @@ export const NotificationPayload = {
   },
 
   /** The freed slot a waitlist request matched: when it starts, on the shop's clock. */
+  waitlistJoined(
+    barberId: BarberId,
+    localDate: LocalDate,
+  ): NotificationPayload.WaitlistJoined {
+    return {
+      notificationTopic: NotificationTopic.WaitlistJoined,
+      barberId,
+      localDate,
+    };
+  },
+
   waitlistMatch(
     waitlistRequestId: WaitlistRequestId,
     localDate: LocalDate,
@@ -294,6 +303,11 @@ export namespace NotificationPayload {
     readonly barberId: BarberId;
     readonly localDate: LocalDate;
     readonly startMinutes: MinuteOfDay;
+  };
+  export type WaitlistJoined = {
+    readonly notificationTopic: typeof NotificationTopic.WaitlistJoined;
+    readonly barberId: BarberId;
+    readonly localDate: LocalDate;
   };
   export type WaitlistMatch = {
     readonly notificationTopic: typeof NotificationTopic.WaitlistMatch;

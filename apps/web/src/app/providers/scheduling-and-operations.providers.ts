@@ -28,6 +28,7 @@ import {
   SERVICE_GALLERY_STAFF_READ_PORTS,
   USER_SEARCH_PORTS,
   WAITLIST_READ_PORTS,
+  SCHEDULE_WAITLIST_PORTS,
   errorHandlerLogPorts,
   provideLazyPort,
 } from '@creativo/infrastructure/port-tokens';
@@ -107,6 +108,12 @@ export function provideSchedulingAndOperationsPorts(): (
         pageClientHistory: LazyMethod.Promise,
         searchAppointmentWindow: LazyMethod.Promise,
       },
+      onLoadError: dataUnavailable,
+    }),
+    provideLazyPort(SCHEDULE_WAITLIST_PORTS, firebaseData, {
+      factory: (m) => (inj) =>
+        m.firestore.scheduleWaitlistPorts(inj.get(FIREBASE_FIRESTORE)),
+      methods: { observeScheduleWaitlist: LazyMethod.Observable },
       onLoadError: dataUnavailable,
     }),
     provideLazyPort(WAITLIST_READ_PORTS, firebaseData, {
