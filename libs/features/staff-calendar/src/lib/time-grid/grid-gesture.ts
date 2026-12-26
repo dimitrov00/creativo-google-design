@@ -263,7 +263,7 @@ export type DragGesture = typeof EditCommand.Move | ResizeEdge;
  * Why the drafted interval cannot stand as drawn — the field
  * `placementVerdict`. `SHORT`: under the floor. `OVERLAP`: another booking
  * holds the chair. `OUTSIDE`: past the shift. Shared by the grid and the
- * chair timeline. The dictionary is domains's (`grid-placement.data.ts`,
+ * chair timeline. The dictionary belongs to the domain (`grid-placement.data.ts`,
  * `GridLayoutSystem.placementVerdict`'s answer — pass C, Y-14, values
  * unchanged); the grid binds it and re-exports it under the name its
  * readers always imported from here (D-9).

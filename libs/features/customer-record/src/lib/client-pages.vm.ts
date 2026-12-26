@@ -551,7 +551,7 @@ export interface ClientHeroVm {
 /**
  * BD — which birthday the card says, the field `birthdayMoment` (Law 6):
  * `TODAY` the solid band, `UPCOMING` the quiet notice of a birthday within
- * the week. The dictionary is domains's (`AgeSystem.birthdayMoment`
+ * the week. The dictionary belongs to the domain (`AgeSystem.birthdayMoment`
  * decides it, Law 10.2); the card binds it and re-exports it under the
  * name its readers always imported from here.
  */

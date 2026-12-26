@@ -60,7 +60,7 @@ import { THEMES, pinTheme } from './support/theme';
  * cannot be loaded here (its runtime half is the specs').
  */
 function georgiLoyalty(): LoyaltyClientJson {
-  // eslint-disable-next-line security/detect-non-literal-fs-filename -- a fixed path to domains's own fixture.
+  // eslint-disable-next-line security/detect-non-literal-fs-filename -- a fixed path to the domain fixture.
   const json = readFileSync(
     join(
       workspaceRoot,

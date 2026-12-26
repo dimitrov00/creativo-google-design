@@ -205,7 +205,7 @@ describe('translateCodedError', () => {
     ).toBe('„nope“ не е валиден имейл адрес.');
   });
 
-  it('reads an domains struct: errors.<errorCode>, the struct as its params (en)', async () => {
+  it('reads a domain struct: errors.<errorCode>, the struct as its params (en)', async () => {
     await transloco.load('en').toPromise();
     transloco.setActiveLang('en');
 
@@ -234,7 +234,7 @@ describe('translateCodedError', () => {
     ).toBe('Invalid value.');
   });
 
-  it('reads an domains struct in bg: errors.<errorCode>, the struct as its params', async () => {
+  it('reads a domain struct in bg: errors.<errorCode>, the struct as its params', async () => {
     await transloco.load('bg').toPromise();
     transloco.setActiveLang('bg');
 

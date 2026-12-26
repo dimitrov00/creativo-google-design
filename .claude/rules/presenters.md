@@ -59,7 +59,7 @@ The store calls it inside a `computed()`; the template prints `pass().figure`.
 
 - **Decides nothing (Law 10.2).** A state, what is owed or earned, what
   qualifies, which items exist or are hidden, an ordering or grouping rule, a
-  threshold — each is an domains system's answer (Law 3) and arrives as an
+  threshold — each is a domain system's answer (Law 3) and arrives as an
   input value or tag. A presenter may call a system; it never re-derives one,
   and it calls the system itself — never re-exports or renames one.
   If you find yourself comparing numbers, filtering a list by a domain rule,

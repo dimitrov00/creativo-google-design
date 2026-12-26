@@ -8,7 +8,7 @@ import {
 } from '@creativo/domains/foundation/primitives';
 
 /**
- * The one shape a refusal reaches the UI in (Law 7.5): an domains error
+ * The one shape a refusal reaches the UI in (Law 7.5): a domain error
  * struct, `{ errorCode, …fields }`. The SCREAMING `errorCode` is looked up
  * as `errors.<errorCode>` and the struct IS its params — every other field
  * interpolates.

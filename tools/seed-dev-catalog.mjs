@@ -109,7 +109,7 @@
  * `pnpm run seed:dev`), then check again.
  *
  * ### Loyalty (client-card-redesign.md §4.6, client-card-revision-3.md §4)
- * The loyalty catalogue is `catalog.json` from domains's test fixtures
+ * The loyalty catalogue is `catalog.json` from the loyalty test fixtures
  * (`libs/domains/src/loyalty/testing/fixtures/loyalty/`), its
  * seasons moved to the shop's today. The accounts of Георги and Мартин —
  * account, family and season progress, the journal — are the engine's
@@ -483,7 +483,7 @@ console.log(`seeded settings/${BOOKING_POLICY.id}`);
 /*
  * THE LOYALTY CATALOGUE (client-card-redesign.md §4.6): the achievement
  * shelves and their medal families, the seasons and the event, the tiers,
- * the rewards and the rhythm — `catalog.json` from domains's test fixtures
+ * the rewards and the rhythm — `catalog.json` from the loyalty test fixtures
  * (`libs/domains/src/loyalty/testing/fixtures/loyalty/`), the same file the
  * domains specs (`@creativo/domains/<owner>/testing`'s loyalty fixtures) and the e2e read,
  * with its seasons moved to the shop's today so every run has one open

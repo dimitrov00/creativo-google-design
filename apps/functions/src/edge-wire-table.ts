@@ -131,7 +131,7 @@ export type EdgeCode =
   | WaitlistErrorCode;
 
 /**
- * A refusal as a pipeline returns it: an domains error struct — its code
+ * A refusal as a pipeline returns it: a domain error struct — its code
  * named `errorCode` (Law 7.5) and its own flat fields; an aggregate carries
  * its nested refusals as `errors`.
  */

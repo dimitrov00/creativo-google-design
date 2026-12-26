@@ -496,7 +496,7 @@ describe('edge — the wire table', () => {
       expect(todaysThrowSites()).toEqual([]);
     });
 
-    it('finds no use-case error class — every refusal is an domains struct', () => {
+    it('finds no use-case error class — every refusal is a domain struct', () => {
       expect(todaysErrorClassCodes()).toEqual([]);
     });
   });

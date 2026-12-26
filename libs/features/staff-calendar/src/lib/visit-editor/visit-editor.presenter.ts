@@ -56,8 +56,8 @@ import {
 } from './visit-editor.vm';
 
 /*
- * THE VISIT SHEET'S WORDS (Law 10), the ladder and the bar. What is legal,
- * how long and where is domains's (`AppointmentLifecycleSystem`,
+ * THE VISIT SHEET'S WORDS (Law 10), the ladder and the bar. Domain systems
+ * decide duration, placement and eligibility (`AppointmentLifecycleSystem`,
  * `VisitDraftSystem`, `GridLayoutSystem`); they arrive here as values and
  * tags, and this words them. The bill's words are
  * `visit-discount.presenter.ts`, the person rows'

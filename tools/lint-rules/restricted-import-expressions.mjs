@@ -8,7 +8,7 @@
  * lints clean and only the uncached `verify-tools:layering` sees it.
  *
  * Options: `{ patterns: [{ regex, caseSensitive?, message? }] }` — the same
- * objects libs/domains's `no-restricted-imports` blocks list, so one table
+ * objects the `libs/domains` import restrictions list, so one table
  * drives both halves. A specifier is reported once, for the first pattern it
  * matches; a computed specifier (`import(name)`, a template with `${…}`) is
  * not a literal and is left to the verifier. Options replace, never merge,

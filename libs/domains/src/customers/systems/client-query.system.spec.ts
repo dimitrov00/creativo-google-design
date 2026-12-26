@@ -142,6 +142,12 @@ describe('clientLookupKeys', () => {
     ]);
   });
 
+  it('keeps the first name token when the longest words tie', () => {
+    expect(clientLookupKeys(parseClientQuery('Мария Петрова Иванова'))).toEqual(
+      ['петрова'],
+    );
+  });
+
   it('dials a bare number every way the index holds it', () => {
     expect(phoneLookupVariants(parseClientQuery('887654321'))).toEqual([
       '887654321',

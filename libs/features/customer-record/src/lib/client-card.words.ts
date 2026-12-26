@@ -208,7 +208,7 @@ export type AchievementWhoWord =
   (typeof AchievementWhoWord)[keyof typeof AchievementWhoWord];
 
 /**
- * A family's metric by its id in the loyalty catalogue — domains's
+ * A family's metric by its id in the loyalty catalogue — the shared
  * `Metric` itself, never a copy of its values (pass C, K-7).
  */
 export type AchievementMetricWord = Metric;

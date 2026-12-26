@@ -54,7 +54,7 @@ SwiftUI-parity rulings). Exceptions belong in
   …). `cr-root` and the showcase pages keep it too; the showcase scaffold is
   `sc-`. Feature and app section classes are unprefixed BEM blocks (`hero`,
   `location-card`): emulated encapsulation scopes them. A shared feature
-  part (`libs/features/shared/*`, such as `lib-visit-row`) is imported by
+  part (such as `lib-visit-row` in `libs/features/visit-browser`) is imported by
   other features, which is the reuse «Design system first» asks for. Do not
   abbreviate block names (`work-gallery__card`, not `wg-card`).
 - Token names follow SwiftUI-style semantic scales

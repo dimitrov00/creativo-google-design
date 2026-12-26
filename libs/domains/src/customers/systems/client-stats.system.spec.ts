@@ -837,16 +837,17 @@ describe('stats — preferred barber and usual services', () => {
     ).toBeNull();
   });
 
+  const on = (id: string, days: number, services: string[]): VisitSpec => ({
+    id,
+    startMs: daysAgo(days),
+    seats: services.map((service) => ({
+      who: 'ana' as const,
+      outcome: WORKED,
+      service,
+    })),
+  });
+
   it('calls a service usual when it is on three of the last five visits', () => {
-    const on = (id: string, days: number, services: string[]): VisitSpec => ({
-      id,
-      startMs: daysAgo(days),
-      seats: services.map((service) => ({
-        who: 'ana' as const,
-        outcome: WORKED,
-        service,
-      })),
-    });
     const result = stats([
       on('v0', 300, ['beard']),
       on('v0b', 280, ['beard']),
@@ -858,6 +859,18 @@ describe('stats — preferred barber and usual services', () => {
     ]);
     // Last five: v1..v5 — cut ×3, beard ×2, wash ×2. The older beards are out.
     expect(result.usualServiceIds).toEqual(['cut']);
+  });
+
+  it('orders usual services by visit count, then recency, then service id', () => {
+    const result = stats([
+      on('v1', 150, ['wash', 'beard', 'trim']),
+      on('v2', 120, ['wash', 'beard', 'cut']),
+      on('v3', 90, ['wash', 'beard']),
+      on('v4', 60, ['wash', 'trim', 'cut']),
+      on('v5', 30, ['trim', 'cut']),
+    ]);
+    // Wash wins with four visits. Only cut and trim share the latest visit.
+    expect(result.usualServiceIds).toEqual(['wash', 'cut', 'trim', 'beard']);
   });
 });
 

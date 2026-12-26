@@ -51,7 +51,7 @@ import {
  * stamps and no reader computes with.
  *
  * Three runners, one case list (§7): the in-memory port doubles
- * (`memoryLoadBusyDay`/`memoryObserveBusyDay`, domains's own spec), the
+ * (`memoryLoadBusyDay`/`memoryObserveBusyDay`, the domain test suite), the
  * browser `scheduling.adapter.ts` bundle and the functions busy adapter of
  * the booking-core flip — and, until that flip, the legacy matcher's reader
  * (`apps/functions/src/lib/booking/load-day-availability.spec.ts`), which

@@ -296,7 +296,7 @@ before editing:
    (`formatCents`, cached `Intl` formatters in `@creativo/infrastructure/i18n`
    and `@creativo/ui/foundations/formatting`).
 2. **It decides nothing.** Every domain decision (state, eligibility, totals,
-   ordering, grouping, thresholds) lives in an domains system (Law 3) and
+   ordering, grouping, thresholds) lives in a domain system (Law 3) and
    reaches the presenter as an input value or tag; the presenter only words it.
 3. **A display model** (`*.vm.ts`) holds readonly display-struct types and
    tag-to-word tables — no function values, no class.

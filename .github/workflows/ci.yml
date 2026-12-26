@@ -239,7 +239,7 @@ jobs:
       - uses: ./.github/actions/setup-workspace
       - run: pnpm exec nx run verify-tools:runbook-gates
 
-  # domains's coverage thresholds fail the job. The timeout flag is the
+  # The domain coverage thresholds fail the job. The timeout flag is the
   # baseline's: a property case runs ~5 s under v8 coverage.
   coverage:
     runs-on: ubuntu-24.04

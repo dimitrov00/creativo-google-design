@@ -142,6 +142,20 @@ describe('AuthFlowSystem.next', () => {
     expect(advance(otp, AuthFlowEvent.submitOtp())).toEqual(otp);
   });
 
+  it('rejects another identifier while waiting for the code', () => {
+    const error = unwrapErr(
+      AuthFlowSystem.next(
+        submitted(),
+        AuthFlowEvent.submitIdentifier(IDENTIFIER),
+      ),
+    );
+    expect(error).toEqual({
+      errorCode: IdentityErrorCode.AuthFlowInvalidTransition,
+      from: AuthFlowStep.Otp,
+      event: AuthFlowEventKind.SubmitIdentifier,
+    });
+  });
+
   it('rejects an illegal transition from a terminal state', () => {
     const error = unwrapErr(
       AuthFlowSystem.next(AuthFlowState.authenticated(), AuthFlowEvent.back()),

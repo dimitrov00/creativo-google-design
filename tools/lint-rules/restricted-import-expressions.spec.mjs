@@ -52,7 +52,10 @@ tester.run(
         options,
       },
       // Case-sensitive patterns miss a differently-cased specifier.
-      { code: "export const y = () => import('@CREATIVO/DOMAINS/BOOKING/components');", options },
+      {
+        code: "export const y = () => import('@CREATIVO/DOMAINS/BOOKING/components');",
+        options,
+      },
     ],
     invalid: [
       {

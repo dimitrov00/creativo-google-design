@@ -51,8 +51,8 @@ export const LAYER_IMPORT_RESTRICTIONS = {
 };
 
 /**
- * `@creativo/<lib>/testing` entry points and `@creativo/domains/<owner>/testing` (libs/domains's
- * test-support tier, Law 8) hold TEST SUPPORT — a port's
+ * `@creativo/<lib>/testing` entry points and `@creativo/domains/<owner>/testing` (the
+ * domain testing tier in Law 8) hold TEST SUPPORT — a port's
  * executable contract, its in-memory reference adapter, fixtures — kept off
  * the production barrels so a provider can never be handed one
  * (`libs/features/public-home/src/testing.ts`, behind
@@ -324,7 +324,7 @@ export default [
   // the UI-residue guards below decide their scope from the file's physical
   // path, not from a glob. So these rules are unconditional here, and the
   // exempt zones (`libs/infrastructure/*` and `apps/functions` for firebase;
-  // libs/domains's `src/systems/phone.system.ts` for libphonenumber) turn
+  // the domain foundation’s `phone.system.ts` for libphonenumber) turn
   // the relevant half off in their OWN eslint.config.mjs instead — see the
   // `no-restricted-imports` overrides in apps/functions/eslint.config.mjs,
   // the libs/infrastructure/*/eslint.config.mjs of the projects that import
@@ -355,7 +355,7 @@ export default [
     // replaced, never merged, by a later block, so this restates the layer
     // half without the testing one. `*.type-spec.ts` (compile-time
     // assertions, type-checked by their lib's tsconfig.spec.json) are specs
-    // too: libs/domains's take their fixtures from `@creativo/domains/<owner>/testing`. A
+    // too: domain specs take their fixtures from `@creativo/domains/<owner>/testing`. A
     // `*.spec-support.ts` (a harness several specs of one library share,
     // excluded from its tsconfig.lib.json) is compiled only with them.
     files: ['**/*.spec.ts', '**/*.type-spec.ts', '**/*.spec-support.ts'],
@@ -458,7 +458,7 @@ export default [
   // only, never on every `*.ts`: the web's Angular wiring
   // (`ports.tokens.ts`, the SDK providers, the `libs/ui/*` tokens,
   // `app.config.ts`) declares its tokens lawfully, so the every-file half
-  // stays in libs/domains's and apps/functions' own configs
+  // stays in the configs for libs/domains and apps/functions
   // (`ecsProjectBlocks`), where no Angular lives. Selectors live in
   // tools/lint-rules/ecs-syntax.mjs and are tested there.
   ...ecsSyntaxBlocks(ECS_ALL_SUFFIXES, { extra: ECS_TOKEN_RESTRICTIONS }),

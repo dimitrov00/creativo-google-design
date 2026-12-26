@@ -391,6 +391,14 @@ describe('masks', () => {
     expect(runsB?.overlap).toEqual([fractionRun(b, 0, 0.5)]);
   });
 
+  it('leaves the clear minutes between two overlaps unmarked', () => {
+    const [runs] = S.columnRuns(
+      [event('a', 600, 660), event('b', 640, 680), event('c', 610, 620)],
+      [window(540, 1080)],
+    );
+    expect(runs?.overlap).toEqual([window(610, 620), window(640, 660)]);
+  });
+
   it('does not call a gap a collision — landing on one is the point', () => {
     const [runs] = S.columnRuns(
       [event('a', 600, 660), event('g', 600, 660, GridEvent.Gap)],

@@ -9,8 +9,9 @@ import { type CalendarCell, CalendarGridSystem } from './calendar-grid.system';
  * src/lib/calendar-month.spec.ts (`buildCalendarMonth`) — the anchor and
  * today as day keys, the appointments as the day keys they fall on, the
  * cell's `date.day` as `dayOfMonth`, `inCurrentMonth` as `inMonth`, and
- * `isToday` as the template's day-key comparison. libs/ui/patterns/src/lib/
- * calendar-grid/calendar-grid.spec.ts holds no grid math (three DOM cases of
+ * `isToday` as the template's day-key comparison. The date picker test in
+ * libs/ui/components/selection-and-input/date-pickers/calendar-grid/
+ * calendar-grid.spec.ts holds no grid math (three DOM cases of
  * a headless layout), so nothing of it is copied. Plus the blank-padded
  * reading of `client-appointments.ts` `buildMonth`, the grid range, the
  * Monday-first week, properties and purity.
