@@ -1,0 +1,8 @@
+{
+  "name": "ui-selection-and-input",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/ui/components/selection-and-input",
+  "prefix": "ui",
+  "projectType": "library",
+  "tags": ["scope:shared", "type:ui"]
+}

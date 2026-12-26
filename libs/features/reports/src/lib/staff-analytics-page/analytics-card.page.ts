@@ -30,30 +30,35 @@ import {
   UiLineChart,
   UiRadar,
   UiRingChart,
-} from '@creativo/ui/charts';
-import { UiButton } from '@creativo/ui/button';
-import { UiChip, UiSegmentedControl, UiSkeleton } from '@creativo/ui/controls';
-import { UiHeaderProminenceDirective } from '@creativo/ui/environment';
-import { UiIcon, UiLabel } from '@creativo/ui/icons';
-import { UiStack } from '@creativo/ui/layout';
+} from '@creativo/ui/content';
+import { UiButton } from '@creativo/ui/menus-and-actions';
+import { UiChip, UiSegmentedControl } from '@creativo/ui/selection-and-input';
+import { UiSkeleton } from '@creativo/ui/status';
 import {
+  UiHeaderProminenceDirective,
+  UiIcon,
   UiForegroundStyleDirective,
   UiFrameDirective,
-  UiInteractiveDirective,
   UiPaddingDirective,
   UiTextDirective,
   UiWeightDirective,
-} from '@creativo/ui/modifiers';
+} from '@creativo/ui/foundations';
 import {
+  UiLabel,
+  UiStack,
   UiCard,
   UiListGroup,
   UiListRow,
   UiSectionHeader,
+} from '@creativo/ui/layout-and-organization';
+
+import { UiInteractiveDirective } from '@creativo/ui/inputs';
+import {
   UiSheetHeader,
   type UiAlertAction,
   UiAlert,
   UiNotice,
-} from '@creativo/ui/patterns';
+} from '@creativo/ui/presentation';
 import { AnalyticsRows } from '../analytics-rows-page/analytics-rows';
 import { AnalyticsRowsPage } from '../analytics-rows-page/analytics-rows-page';
 import { analyticsCardVm, cardTopicOf } from '../analytics-card.presenter';

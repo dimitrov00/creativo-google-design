@@ -4,7 +4,7 @@ import {
   type DayRow,
 } from '@creativo/domains/analytics/components';
 import { StaffAnalyticsSystem } from '@creativo/domains/analytics/systems';
-import { formatCentsFigure } from '@creativo/ui/wall-clock';
+import { formatCentsFigure } from '@creativo/ui/foundations/formatting';
 import { type AnalyticsNames, REPORT_CURRENCY } from './analytics.presenter';
 import type { AnalyticsExportFile } from './analytics.vm';
 import type { AnalyticsWords } from './analytics.words';

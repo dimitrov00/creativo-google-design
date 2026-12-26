@@ -17,29 +17,34 @@ import {
 } from '@creativo/infrastructure/i18n';
 import type { NotificationId } from '@creativo/domains/foundation/primitives';
 import { NotificationSystem } from '@creativo/domains/notifications/systems';
-import { UiButton } from '@creativo/ui/button';
-import { UiSkeleton, UiSwitch } from '@creativo/ui/controls';
-import { UiIcon, UiLabel } from '@creativo/ui/icons';
-import { UiStack } from '@creativo/ui/layout';
+import { UiButton } from '@creativo/ui/menus-and-actions';
+import { UiSkeleton } from '@creativo/ui/status';
+import { UiSwitch } from '@creativo/ui/selection-and-input';
 import {
-  UiEmptyState,
-  UiListGroup,
-  UiListRow,
-  UiNotice,
-  UiSectionFooter,
-  UiSectionHeader,
-  UiSheetHeader,
-  UiSheetHeadline,
-} from '@creativo/ui/patterns';
-import {
+  UiIcon,
   UiForegroundStyleDirective,
   UiFrameDirective,
-  UiInteractiveDirective,
   UiPaddingDirective,
   UiTextDirective,
   UiVisuallyHiddenDirective,
   UiWeightDirective,
-} from '@creativo/ui/modifiers';
+} from '@creativo/ui/foundations';
+import {
+  UiLabel,
+  UiStack,
+  UiListGroup,
+  UiListRow,
+  UiSectionFooter,
+  UiSectionHeader,
+} from '@creativo/ui/layout-and-organization';
+
+import { UiEmptyState } from '@creativo/ui/patterns';
+import {
+  UiNotice,
+  UiSheetHeader,
+  UiSheetHeadline,
+} from '@creativo/ui/presentation';
+import { UiInteractiveDirective } from '@creativo/ui/inputs';
 import { LoadState, loadStateWords } from '@creativo/shared/view-state';
 import { devicePushVm } from '../device-push.presenter';
 import { DevicePushStore } from '../device-push.store';

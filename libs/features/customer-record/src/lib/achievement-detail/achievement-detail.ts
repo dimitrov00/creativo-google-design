@@ -14,31 +14,28 @@ import {
   VisitRow,
   rhythmRuleWords,
 } from '@creativo/features/visit-browser';
-import { UiBadge, UiButton } from '@creativo/ui/button';
+import { UiBadge, UiSkeleton, UiMetric } from '@creativo/ui/status';
+import { UiButton } from '@creativo/ui/menus-and-actions';
+import { UiAvatar, UiAvatarGroup, UiMediaCard } from '@creativo/ui/content';
+import { UI_SHEET_HEADLINE, UiNotice } from '@creativo/ui/presentation';
 import {
-  UiAvatar,
-  UiAvatarGroup,
-  UiMediaCard,
-  UiSkeleton,
-} from '@creativo/ui/controls';
-import {
-  UI_SHEET_HEADLINE,
   UiCard,
-  UiEmptyState,
   UiListGroup,
-  UiMedal,
-  UiMetric,
-  UiNotice,
   UiSectionHeader,
-} from '@creativo/ui/patterns';
-import { UiGrid, UiStack } from '@creativo/ui/layout';
-import { UiIcon } from '@creativo/ui/icons';
+  UiGrid,
+  UiStack,
+} from '@creativo/ui/layout-and-organization';
+import { UiEmptyState } from '@creativo/ui/patterns';
+import { UiMedal } from '@creativo/ui/loyalty';
+
 import {
+  UiIcon,
   UiForegroundStyleDirective,
   UiFrameDirective,
   UiTextDirective,
   UiWeightDirective,
-} from '@creativo/ui/modifiers';
+} from '@creativo/ui/foundations';
+
 import { LoadSlice, LoadState } from '@creativo/shared/view-state';
 import { AchievementTile } from '../client-achievements/achievement-tile';
 import {

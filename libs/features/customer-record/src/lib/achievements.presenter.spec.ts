@@ -15,7 +15,7 @@ import {
 import { LoyaltyCatalogSystem } from '@creativo/domains/loyalty/systems';
 import { duration } from '@creativo/domains/booking/testing';
 import { localDate, minute, utcMs } from '@creativo/domains/contracts/testing';
-import { isUiIconName } from '@creativo/ui/icons';
+import { isUiIconName } from '@creativo/ui/foundations';
 import {
   BADGE_CATEGORY_ICONS,
   BADGE_EMBLEM_ICONS,

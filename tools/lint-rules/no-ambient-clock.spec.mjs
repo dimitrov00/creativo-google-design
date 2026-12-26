@@ -13,7 +13,7 @@ const authSession =
   '/libs/infrastructure/firebase-auth/src/lib/auth-session.adapter.ts';
 const mediaCache =
   '/libs/features/catalog-browser/src/lib/content/media-url-cache.ts';
-const confetti = '/libs/ui/patterns/src/lib/confetti/confetti.ts';
+const confetti = '/libs/ui/patterns/feedback/confetti/confetti.ts';
 const options = [
   {
     include: [
@@ -31,7 +31,7 @@ const options = [
 
 const repo = '/repo';
 const feature = `${repo}/libs/features/staff-calendar/src/lib/staff-dashboard.ts`;
-const uiLib = `${repo}/libs/ui/controls/src/lib/month-picker/month-picker.ts`;
+const uiLib = `${repo}/libs/ui/components/selection-and-input/date-pickers/month-picker/month-picker.ts`;
 const shared = `${repo}/libs/shared/view-state/src/lib/load-state.data.ts`;
 const web = `${repo}/apps/web/src/app/app.config.ts`;
 const showcase = `${repo}/apps/showcase/src/app/pages/controls/menu/menu.page.ts`;

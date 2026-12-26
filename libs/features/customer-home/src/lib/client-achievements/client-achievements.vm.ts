@@ -1,5 +1,5 @@
-import type { UiIconName } from '@creativo/ui/icons';
-import type { UiMedalState } from '@creativo/ui/patterns';
+import type { UiIconName } from '@creativo/ui/foundations';
+import type { UiMedalState } from '@creativo/ui/loyalty';
 
 /** Display model for one medal tile on `/account/achievements` (Law 10.3). */
 export interface ClientMedalVm {

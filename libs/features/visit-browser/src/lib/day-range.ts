@@ -1,5 +1,5 @@
 import { LocalDate } from '@creativo/domains/foundation/primitives';
-import { formatWallClockRange } from '@creativo/ui/wall-clock';
+import { formatWallClockRange } from '@creativo/ui/foundations/formatting';
 
 /*
  * THE HOUSE DATE RANGE — a span of shop days as the locale's own range,

@@ -19,7 +19,7 @@ import {
   UtcEpochMs,
 } from '@creativo/domains/foundation/primitives';
 import { localDate } from '@creativo/domains/contracts/testing';
-import { isUiIconName } from '@creativo/ui/icons';
+import { isUiIconName } from '@creativo/ui/foundations';
 import { RECORD_KIND_WORDS, type RecordKindWord } from './client-card.words';
 import type { AchievementsData, RecordRowVm } from './client-pages.vm';
 import { medalsPageVm } from './medals.presenter';

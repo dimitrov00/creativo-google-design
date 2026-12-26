@@ -7,14 +7,19 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { UiButton } from '@creativo/ui/button';
-import { UiAmountField, UiModalSheet } from '@creativo/ui/controls';
-import { UiStack } from '@creativo/ui/layout';
+import { UiButton } from '@creativo/ui/menus-and-actions';
+import { UiAmountField } from '@creativo/ui/selection-and-input';
+import {
+  UiModalSheet,
+  UiSheetActionBar,
+  UiSheetHeadline,
+} from '@creativo/ui/presentation';
+import { UiStack } from '@creativo/ui/layout-and-organization';
 import {
   UiForegroundStyleDirective,
   UiTextDirective,
-} from '@creativo/ui/modifiers';
-import { UiSheetActionBar, UiSheetHeadline } from '@creativo/ui/patterns';
+} from '@creativo/ui/foundations';
+
 import type { AnalyticsGoalSheetVm } from '../analytics.vm';
 
 let sequence = 0;

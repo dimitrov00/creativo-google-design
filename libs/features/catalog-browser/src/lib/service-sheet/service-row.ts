@@ -9,17 +9,17 @@ import {
 import { TranslocoDirective } from '@jsverse/transloco';
 import { CompositionKind } from '@creativo/domains/catalog/components';
 import type { DurationMinutes } from '@creativo/domains/foundation/primitives';
-import { UiAsyncImage } from '@creativo/ui/controls';
-import { UiIcon } from '@creativo/ui/icons';
-import { UiStack } from '@creativo/ui/layout';
+import { UiAsyncImage } from '@creativo/ui/content';
 import {
+  UiIcon,
   UiForegroundStyleDirective,
-  UiInteractiveDirective,
   UiLineLimitDirective,
   UiRadiusDirective,
   UiTextDirective,
-} from '@creativo/ui/modifiers';
-import { UiListRow } from '@creativo/ui/patterns';
+} from '@creativo/ui/foundations';
+import { UiStack, UiListRow } from '@creativo/ui/layout-and-organization';
+import { UiInteractiveDirective } from '@creativo/ui/inputs';
+
 import { CatalogWording } from '../content/catalog-wording.service';
 import type { ServiceVm } from '../content/catalog.vm';
 

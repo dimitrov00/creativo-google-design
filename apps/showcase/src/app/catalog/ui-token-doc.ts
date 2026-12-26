@@ -1,5 +1,5 @@
 /**
- * One custom property of `libs/ui/tokens` as the showcase reads it. The
+ * One custom property of `libs/ui/support/tokens` as the showcase reads it. The
  * records are generated (`tokens.generated.ts`, `pnpm showcase:tokens`)
  * from the token stylesheets themselves.
  */

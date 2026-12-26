@@ -5,22 +5,24 @@ import {
   input,
 } from '@angular/core';
 import { JournalFeed } from '@creativo/domains/loyalty/components';
-import { UiButton } from '@creativo/ui/button';
-import { UiChip, UiSkeleton } from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/menus-and-actions';
+import { UiChip } from '@creativo/ui/selection-and-input';
+import { UiSkeleton } from '@creativo/ui/status';
+import { UI_SHEET_HEADLINE, UiNotice } from '@creativo/ui/presentation';
+import { UiEmptyState } from '@creativo/ui/patterns';
 import {
-  UI_SHEET_HEADLINE,
-  UiEmptyState,
   UiListGroup,
   UiListRow,
-  UiNotice,
-} from '@creativo/ui/patterns';
-import { UiFlow, UiStack } from '@creativo/ui/layout';
+  UiFlow,
+  UiStack,
+} from '@creativo/ui/layout-and-organization';
+
 import {
   UiForegroundStyleDirective,
   UiFrameDirective,
   UiTextDirective,
   UiWeightDirective,
-} from '@creativo/ui/modifiers';
+} from '@creativo/ui/foundations';
 import { ActivityList } from '../activity-list/activity-list';
 import { ClientCardRegion } from '../client-card.contracts';
 import { ClientCardStore } from '../client-card.store';

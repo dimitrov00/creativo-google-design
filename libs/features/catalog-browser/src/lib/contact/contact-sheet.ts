@@ -8,19 +8,19 @@ import {
 } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import type { ContactLink } from '@creativo/domains/marketing/components';
-import { UiModalSheet } from '@creativo/ui/controls';
-import { UiIcon, UiLabel } from '@creativo/ui/icons';
+import { UiModalSheet, UiSheetHeadline } from '@creativo/ui/presentation';
 import {
+  UiIcon,
   UiForegroundStyleDirective,
   UiTextDirective,
-} from '@creativo/ui/modifiers';
+} from '@creativo/ui/foundations';
 import {
+  UiLabel,
   UiListGroup,
   UiListRow,
-  UiRichText,
-  type UiRichImageSource,
-  UiSheetHeadline,
-} from '@creativo/ui/patterns';
+} from '@creativo/ui/layout-and-organization';
+
+import { UiRichText, type UiRichImageSource } from '@creativo/ui/content';
 import { opensNewTab } from './program-contact.presenter';
 import { CONTACT_ICON, type ContactSheetVm } from './program-contact.vm';
 

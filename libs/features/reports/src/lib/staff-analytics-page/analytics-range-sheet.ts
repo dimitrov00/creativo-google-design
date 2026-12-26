@@ -7,21 +7,21 @@ import {
   signal,
 } from '@angular/core';
 import { LocalDate } from '@creativo/domains/foundation/primitives';
-import { UiButton } from '@creativo/ui/button';
+import { UiButton } from '@creativo/ui/menus-and-actions';
 import {
   type UiDateFieldParts,
   UiDateRow,
+} from '@creativo/ui/selection-and-input';
+import {
   UiModalSheet,
-} from '@creativo/ui/controls';
+  UiSheetActionBar,
+  UiSheetHeadline,
+} from '@creativo/ui/presentation';
 import {
   UiForegroundStyleDirective,
   UiTextDirective,
-} from '@creativo/ui/modifiers';
-import {
-  UiListGroup,
-  UiSheetActionBar,
-  UiSheetHeadline,
-} from '@creativo/ui/patterns';
+} from '@creativo/ui/foundations';
+import { UiListGroup } from '@creativo/ui/layout-and-organization';
 import { partsToLocalDate } from '../analytics.presenter';
 import type { AnalyticsRangeVm } from '../analytics.vm';
 

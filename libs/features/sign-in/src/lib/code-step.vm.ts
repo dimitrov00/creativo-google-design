@@ -1,5 +1,5 @@
 import { WebmailProvider } from '@creativo/domains/foundation/components';
-import type { UiProgressDiscPhase } from '@creativo/ui/patterns';
+import type { UiProgressDiscPhase } from '@creativo/ui/status';
 
 /**
  * Where the code step stands — the field `codeStepPhase`. `SENDING`: a code

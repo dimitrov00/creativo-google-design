@@ -18,7 +18,7 @@ import {
   clientCardWordsOf,
 } from './client-card.words';
 import { catalogueOf, translatorOf } from '../testing/client-card.fixtures';
-import { formatCount } from '@creativo/ui/wall-clock';
+import { formatCount } from '@creativo/ui/foundations/formatting';
 
 /** The sixteen words a metric is said with («Как се печели», the progress card). */
 const HOW_WORDS = [
@@ -1655,7 +1655,7 @@ describe('the gaps K1b fills (lead ruling G1-6)', () => {
 
 describe('the card’s dates and figures (R59)', () => {
   // The short and heard forms («12.08», «4 септември») are
-  // `@creativo/ui/wall-clock`'s (`formatDayShort`, `formatDayLong`), proved
+  // `@creativo/ui/foundations/formatting`'s (`formatDayShort`, `formatDayLong`), proved
   // in `wall-clock.spec.ts`; the card's own forms stay here.
   it('prints a date that always names its year', () => {
     expect(dayWithYear(localDate('2026-03-06'), 'bg')).toBe('6.03.2026 г.');

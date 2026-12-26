@@ -45,7 +45,7 @@ import {
   unwrapOk,
   utcMs,
 } from '@creativo/domains/contracts/testing';
-import { formatDayShort } from '@creativo/ui/wall-clock';
+import { formatDayShort } from '@creativo/ui/foundations/formatting';
 import {
   type VisitTranslate,
   rhythmRuleWords,

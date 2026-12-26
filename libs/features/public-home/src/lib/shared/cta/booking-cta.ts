@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { UiButton } from '@creativo/ui/button';
-import { UiBackdropDirective } from '@creativo/ui/environment';
+import { UiButton } from '@creativo/ui/menus-and-actions';
+import { UiBackdropDirective } from '@creativo/ui/foundations';
 
 /**
  * The page's booking chord — the capsule `/auth → /book` CTA the landing

@@ -50,6 +50,7 @@
  * The section and its heading survive for structure and for screen readers;
  * only the visual column goes. */
 .agenda-group {
+  container: agenda / inline-size;
   min-inline-size: 0;
 }
 
@@ -231,6 +232,23 @@
 .agenda-card__head {
   flex: 1 1 auto;
   min-inline-size: 0;
+}
+
+/* A weekday can contain long client names and a phone number that must
+   stay readable. At enlarged text sizes give the facts their own line. */
+@container agenda (width < 17rem) {
+  .agenda-card {
+    padding-inline: var(--sys-space-tight);
+  }
+
+  .agenda-card__body,
+  .agenda-card__head {
+    flex-direction: column;
+  }
+
+  .agenda-card__head {
+    align-self: stretch;
+  }
 }
 
 /* ── THE CLIENT'S DISC, and what rides it ─────────────────────────────

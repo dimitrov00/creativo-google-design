@@ -1,6 +1,6 @@
 /**
  * `no-restricted-syntax` selectors that keep icon artwork inside the
- * registry boundary (`libs/ui/icons`). Used by the root eslint.config.mjs
+ * registry boundary (`libs/ui/foundations/icons`). Used by the root eslint.config.mjs
  * and exercised by icon-syntax.spec.mjs so the selectors are tested, not
  * just configured.
  */
@@ -11,12 +11,12 @@ export const ICON_SYNTAX_RESTRICTIONS = [
   {
     selector: `ImportDeclaration[source.value=/${ICON_PACKAGE}/]`,
     message:
-      'Icon artwork ships only through @creativo/ui/icons (ui-icon, ui-logo, UiIconRegistry). Import nothing from an icon font or Angular Material.',
+      'Icon artwork ships only through @creativo/ui/foundations (ui-icon, ui-logo, UiIconRegistry). Import nothing from an icon font or Angular Material.',
   },
   {
     selector: `ImportExpression[source.value=/${ICON_PACKAGE}/]`,
     message:
-      'Icon artwork ships only through @creativo/ui/icons. Do not lazy-load an icon font or Angular Material.',
+      'Icon artwork ships only through @creativo/ui/foundations. Do not lazy-load an icon font or Angular Material.',
   },
   {
     selector:

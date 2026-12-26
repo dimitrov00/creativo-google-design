@@ -329,23 +329,6 @@
       ],
       "@creativo/shared/axe-scan": ["./libs/shared/axe-scan/src/index.ts"],
       "@creativo/shared/view-state": ["./libs/shared/view-state/src/index.ts"],
-      "@creativo/ui/tokens": ["./libs/ui/tokens/src/index.ts"],
-      "@creativo/ui/environment": ["./libs/ui/environment/src/index.ts"],
-      "@creativo/ui/environment/testing": [
-        "./libs/ui/environment/src/testing.ts"
-      ],
-      "@creativo/ui/button": ["./libs/ui/button/src/index.ts"],
-      "@creativo/ui/modifiers": ["./libs/ui/modifiers/src/index.ts"],
-      "@creativo/ui/charts": ["./libs/ui/charts/src/index.ts"],
-      "@creativo/ui/controls": ["./libs/ui/controls/src/index.ts"],
-      "@creativo/ui/controls/text-editor": [
-        "./libs/ui/controls/src/text-editor.ts"
-      ],
-      "@creativo/ui/docs": ["./libs/ui/docs/src/index.ts"],
-      "@creativo/ui/layout": ["./libs/ui/layout/src/index.ts"],
-      "@creativo/ui/patterns": ["./libs/ui/patterns/src/index.ts"],
-      "@creativo/ui/wall-clock": ["./libs/ui/wall-clock/src/index.ts"],
-      "@creativo/ui/theme": ["./libs/ui/theme/src/index.ts"],
       "@creativo/infrastructure/firebase-app": [
         "./libs/infrastructure/firebase-app/src/index.ts"
       ],
@@ -379,11 +362,7 @@
       "@creativo/infrastructure/clock": [
         "./libs/infrastructure/clock/src/index.ts"
       ],
-      "@creativo/ui/icons": ["./libs/ui/icons/src/index.ts"],
       "@creativo/config/feature-flags": ["./config/feature-flags.json"],
-      "@showcase/catalog/*": ["./apps/showcase/src/app/catalog/*"],
-      "@showcase/examples/*": ["./apps/showcase/src/app/examples/*"],
-      "@showcase/shared/*": ["./apps/showcase/src/app/shared/*"],
       "@creativo/features/careers": ["./libs/features/careers/src/index.ts"],
       "@creativo/features/catalog-browser": [
         "./libs/features/catalog-browser/src/index.ts"
@@ -486,7 +465,42 @@
       ],
       "@creativo/features/working-hours/words": [
         "./libs/features/working-hours/src/words.ts"
-      ]
+      ],
+      "@creativo/ui/content": ["./libs/ui/components/content/index.ts"],
+      "@creativo/ui/docs": ["./libs/ui/support/docs/index.ts"],
+      "@creativo/ui/foundations": ["./libs/ui/foundations/index.ts"],
+      "@creativo/ui/foundations/formatting": [
+        "./libs/ui/support/formatting/index.ts"
+      ],
+      "@creativo/ui/foundations/testing": [
+        "./libs/ui/foundations/testing/index.ts"
+      ],
+      "@creativo/ui/foundations/tokens": ["./libs/ui/support/tokens/index.ts"],
+      "@creativo/ui/inputs": ["./libs/ui/inputs/index.ts"],
+      "@creativo/ui/layout-and-organization": [
+        "./libs/ui/components/layout-and-organization/index.ts"
+      ],
+      "@creativo/ui/loyalty": ["./libs/ui/extensions/loyalty/index.ts"],
+      "@creativo/ui/menus-and-actions": [
+        "./libs/ui/components/menus-and-actions/index.ts"
+      ],
+      "@creativo/ui/navigation-and-search": [
+        "./libs/ui/components/navigation-and-search/index.ts"
+      ],
+      "@creativo/ui/patterns": ["./libs/ui/patterns/index.ts"],
+      "@creativo/ui/presentation": [
+        "./libs/ui/components/presentation/index.ts"
+      ],
+      "@creativo/ui/selection-and-input": [
+        "./libs/ui/components/selection-and-input/index.ts"
+      ],
+      "@creativo/ui/selection-and-input/text-editor": [
+        "./libs/ui/components/selection-and-input/text-editors/index.ts"
+      ],
+      "@creativo/ui/status": ["./libs/ui/components/status/index.ts"],
+      "@creativo/showcase/catalog/*": ["./apps/showcase/src/app/catalog/*"],
+      "@creativo/showcase/examples/*": ["./apps/showcase/src/app/examples/*"],
+      "@creativo/showcase/shared/*": ["./apps/showcase/src/app/shared/*"]
     }
   }
 }

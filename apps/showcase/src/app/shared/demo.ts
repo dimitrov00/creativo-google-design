@@ -7,9 +7,12 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { UiSegmentedControl, type UiSegment } from '@creativo/ui/controls';
-import { DemoSources } from '@showcase/catalog/demo-sources.service';
-import { SampleLanguage } from '@showcase/catalog/sample-language.service';
+import {
+  UiSegmentedControl,
+  type UiSegment,
+} from '@creativo/ui/selection-and-input';
+import { DemoSources } from '@creativo/showcase/catalog/demo-sources.service';
+import { SampleLanguage } from '@creativo/showcase/catalog/sample-language.service';
 import { ScCode } from './code';
 import { ScSection } from './section';
 import { ScToc, anchorOf, listInToc } from './toc';

@@ -6,11 +6,13 @@ import {
   input,
   output,
 } from '@angular/core';
-import { UiBadge, UiButton } from '@creativo/ui/button';
-import { UiCouponCard, UiNotice, UiOccasionBand } from '@creativo/ui/patterns';
-import { UiIcon } from '@creativo/ui/icons';
+import { UiBadge } from '@creativo/ui/status';
+import { UiButton } from '@creativo/ui/menus-and-actions';
+import { UiCouponCard, UiOccasionBand } from '@creativo/ui/loyalty';
+import { UiNotice } from '@creativo/ui/presentation';
+import { UiIcon } from '@creativo/ui/foundations';
 import type { CouponGrantId } from '@creativo/domains/foundation/primitives';
-import { UiInteractiveDirective } from '@creativo/ui/modifiers';
+import { UiInteractiveDirective } from '@creativo/ui/inputs';
 import { ClientCardStore } from '../client-card.store';
 import {
   BirthdayMoment,

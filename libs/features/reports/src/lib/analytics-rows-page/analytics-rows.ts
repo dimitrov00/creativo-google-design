@@ -20,15 +20,19 @@ import {
   VisitPerspective,
   type VisitSectionVm,
 } from '@creativo/features/visit-browser';
-import { UiAvatar } from '@creativo/ui/controls';
-import { UiIcon } from '@creativo/ui/icons';
-import { UiListGroup, UiListRow } from '@creativo/ui/patterns';
-import { UiStack } from '@creativo/ui/layout';
+import { UiAvatar } from '@creativo/ui/content';
 import {
+  UiIcon,
   UiForegroundStyleDirective,
-  UiInteractiveDirective,
   UiTextDirective,
-} from '@creativo/ui/modifiers';
+} from '@creativo/ui/foundations';
+import {
+  UiListGroup,
+  UiListRow,
+  UiStack,
+} from '@creativo/ui/layout-and-organization';
+
+import { UiInteractiveDirective } from '@creativo/ui/inputs';
 import { type AnalyticsDrillVm, DrillRows } from '../analytics.vm';
 
 /** How many rows (visits, days, barbers) each page reveals. */

@@ -35,8 +35,8 @@ import {
 import { StandingSystem } from '@creativo/domains/customers/systems';
 import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import { localeFor } from '@creativo/infrastructure/i18n';
-import type { UiIconName } from '@creativo/ui/icons';
-import type { UiMedalState } from '@creativo/ui/patterns';
+import type { UiIconName } from '@creativo/ui/foundations';
+import type { UiMedalState } from '@creativo/ui/loyalty';
 import {
   AchievementScope,
   type ClientCardCatalog,

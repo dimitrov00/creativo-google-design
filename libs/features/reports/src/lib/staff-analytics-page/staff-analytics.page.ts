@@ -17,36 +17,37 @@ import {
   Tag,
 } from '@creativo/domains/foundation/primitives';
 import { shareOrDownloadFile } from '@creativo/infrastructure/web-storage';
-import { UiSparkBars } from '@creativo/ui/charts';
-import { UiButton } from '@creativo/ui/button';
+import { UiSparkBars, UiAvatar } from '@creativo/ui/content';
+import { UiButton, UiMenuTrigger } from '@creativo/ui/menus-and-actions';
 import {
-  UiAvatar,
   UiChoiceMenu,
   type UiChoiceToggle,
-  UiSkeleton,
-} from '@creativo/ui/controls';
-import { UiIcon, UiLabel } from '@creativo/ui/icons';
-import { UiHeaderProminenceDirective } from '@creativo/ui/environment';
-import { UiStack } from '@creativo/ui/layout';
+} from '@creativo/ui/selection-and-input';
+import { UiSkeleton, UiGauge } from '@creativo/ui/status';
 import {
+  UiIcon,
+  UiHeaderProminenceDirective,
   UiForegroundStyleDirective,
   UiFrameDirective,
-  UiInteractiveDirective,
   UiPaddingDirective,
   UiTextDirective,
   UiWeightDirective,
-} from '@creativo/ui/modifiers';
+} from '@creativo/ui/foundations';
 import {
+  UiLabel,
+  UiStack,
   UiCard,
-  UiGauge,
   UiListGroup,
   UiListRow,
-  UiMenuTrigger,
+  UiSectionHeader,
+} from '@creativo/ui/layout-and-organization';
+
+import { UiInteractiveDirective } from '@creativo/ui/inputs';
+import {
   type UiAlertAction,
   UiAlert,
   UiNotice,
-  UiSectionHeader,
-} from '@creativo/ui/patterns';
+} from '@creativo/ui/presentation';
 import { analyticsExportFile } from '../analytics-export.presenter';
 import { analyticsHomeVm } from '../analytics-home.presenter';
 import {

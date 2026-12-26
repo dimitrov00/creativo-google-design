@@ -83,7 +83,7 @@ import {
   ShopZoneService,
   STAGED_UPLOAD_PORTS,
 } from '@creativo/infrastructure/port-tokens';
-import { UiModalSheet } from '@creativo/ui/controls';
+import { UiModalSheet } from '@creativo/ui/presentation';
 import { AdminServices } from './admin-services';
 
 /*

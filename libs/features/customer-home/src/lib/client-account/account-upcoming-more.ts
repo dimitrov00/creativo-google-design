@@ -10,7 +10,7 @@ import {
   type AppointmentRowVm,
   VisitRow,
 } from '@creativo/features/visit-browser';
-import { UiListGroup } from '@creativo/ui/patterns';
+import { UiListGroup } from '@creativo/ui/layout-and-organization';
 
 /**
  * Deferred follow-up upcoming visit rows on Client Home: fetched only when a

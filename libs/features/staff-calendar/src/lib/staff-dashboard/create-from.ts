@@ -8,7 +8,7 @@ import {
   MinuteOfDay,
   type TrackMinute,
 } from '@creativo/domains/foundation/primitives';
-import { ClockClosing, formatClock } from '@creativo/ui/wall-clock';
+import { ClockClosing, formatClock } from '@creativo/ui/foundations/formatting';
 import type { GridColumn, GridPendingSlot } from '../time-grid/staff-time-grid';
 import type { VisitEditorVm } from '../visit-editor/staff-visit-editor';
 

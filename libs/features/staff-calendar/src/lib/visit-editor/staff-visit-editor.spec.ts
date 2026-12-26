@@ -4,8 +4,8 @@ import { resolve } from 'node:path';
 import { EnvironmentProviders, Injectable, type Type } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { UiMap } from '@creativo/ui/controls';
-import { UiCodeScanner } from '@creativo/ui/patterns';
+import { UiMap } from '@creativo/ui/content';
+import { UiCodeScanner } from '@creativo/ui/inputs';
 import {
   Translation,
   TranslocoLoader,

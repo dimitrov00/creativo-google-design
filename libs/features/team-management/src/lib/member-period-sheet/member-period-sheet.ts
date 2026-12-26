@@ -15,19 +15,20 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import type { Barber } from '@creativo/domains/team/entities';
 import { LocalDate } from '@creativo/domains/foundation/primitives';
 import { EmploymentSystem, TeamSystem } from '@creativo/domains/team/systems';
-import { UiButton } from '@creativo/ui/button';
-import { UiDateRow, UiModalSheet } from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/menus-and-actions';
+import { UiDateRow } from '@creativo/ui/selection-and-input';
 import {
-  UiForegroundStyleDirective,
-  UiTextDirective,
-} from '@creativo/ui/modifiers';
-import {
+  UiModalSheet,
   UiAlert,
-  UiListGroup,
   UiNotice,
   UiSheetActionBar,
   UiSheetHeadline,
-} from '@creativo/ui/patterns';
+} from '@creativo/ui/presentation';
+import {
+  UiForegroundStyleDirective,
+  UiTextDirective,
+} from '@creativo/ui/foundations';
+import { UiListGroup } from '@creativo/ui/layout-and-organization';
 import { BookingsAheadStore } from '../bookings-ahead.store';
 import { LeftoverSearch } from '../leftover-search/leftover-search';
 import { LinkAnswer } from '../link.vm';

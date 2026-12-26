@@ -35,25 +35,22 @@
       "path": "../../infrastructure/i18n/tsconfig.lib.json"
     },
     {
-      "path": "../../ui/button/tsconfig.lib.json"
+      "path": "../../ui/components/layout-and-organization/tsconfig.lib.json"
     },
     {
-      "path": "../../ui/controls/tsconfig.lib.json"
+      "path": "../../ui/components/menus-and-actions/tsconfig.lib.json"
     },
     {
-      "path": "../../ui/icons/tsconfig.lib.json"
+      "path": "../../ui/components/presentation/tsconfig.lib.json"
     },
     {
-      "path": "../../ui/layout/tsconfig.lib.json"
+      "path": "../../ui/components/selection-and-input/tsconfig.lib.json"
     },
     {
-      "path": "../../ui/modifiers/tsconfig.lib.json"
+      "path": "../../ui/foundations/tsconfig.lib.json"
     },
     {
-      "path": "../../ui/patterns/tsconfig.lib.json"
-    },
-    {
-      "path": "../../ui/wall-clock/tsconfig.lib.json"
+      "path": "../../ui/support/formatting/tsconfig.lib.json"
     }
   ]
 }

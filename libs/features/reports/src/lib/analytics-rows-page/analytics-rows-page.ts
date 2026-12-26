@@ -6,12 +6,12 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { UiModalSheet } from '@creativo/ui/controls';
-import { UI_SHEET_HEADLINE } from '@creativo/ui/patterns';
+import { UiModalSheet, UI_SHEET_HEADLINE } from '@creativo/ui/presentation';
+
 import {
   UiForegroundStyleDirective,
   UiTextDirective,
-} from '@creativo/ui/modifiers';
+} from '@creativo/ui/foundations';
 import type {
   BarberId,
   LocalDate,

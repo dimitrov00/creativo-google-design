@@ -21,28 +21,33 @@ import {
   translateCodedError,
   wordServerRefusal,
 } from '@creativo/infrastructure/i18n';
-import { UiBadge, UiButton, UiProgressView } from '@creativo/ui/button';
-import { UiMediaCard } from '@creativo/ui/controls';
-import { UiControlSizeDirective } from '@creativo/ui/environment';
-import { UiIcon } from '@creativo/ui/icons';
-import { UiGrid, UiStack } from '@creativo/ui/layout';
+import { UiBadge, UiProgressView } from '@creativo/ui/status';
 import {
-  UiForegroundStyleDirective,
-  UiInteractiveDirective,
-  UiRadiusDirective,
-  UiTextDirective,
-  UiVisuallyHiddenDirective,
-} from '@creativo/ui/modifiers';
-import {
-  UiListGroup,
-  UiListRow,
+  UiButton,
   UiMenu,
   UiMenuItem,
   UiMenuTrigger,
-  UiNotice,
+} from '@creativo/ui/menus-and-actions';
+import { UiMediaCard } from '@creativo/ui/content';
+import {
+  UiControlSizeDirective,
+  UiIcon,
+  UiForegroundStyleDirective,
+  UiRadiusDirective,
+  UiTextDirective,
+  UiVisuallyHiddenDirective,
+} from '@creativo/ui/foundations';
+
+import {
+  UiGrid,
+  UiStack,
+  UiListGroup,
+  UiListRow,
   UiSectionFooter,
   UiSectionHeader,
-} from '@creativo/ui/patterns';
+} from '@creativo/ui/layout-and-organization';
+import { UiInteractiveDirective } from '@creativo/ui/inputs';
+import { UiNotice } from '@creativo/ui/presentation';
 import { AdminServicesStore } from '../admin-services.store';
 import { RowPlace, placeIndex } from '../catalogue-form';
 import { galleryTilesVm } from './service-gallery.presenter';

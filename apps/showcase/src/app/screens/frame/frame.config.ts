@@ -12,7 +12,7 @@ import {
 } from '@angular/router';
 import { appRoutes } from '@creativo/features/routes';
 import { provideI18n } from '@creativo/infrastructure/i18n';
-import { provideUiScrollbarWidth } from '@creativo/ui/layout';
+import { provideUiScrollbarWidth } from '@creativo/ui/presentation';
 import { provideShellUiWords } from '@creativo/features/shell/ui-words';
 import type { FrameSettings } from '../world/frame-settings';
 import { framePorts } from './frame-ports';

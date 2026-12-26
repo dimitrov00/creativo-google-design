@@ -1,0 +1,44 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "../../../../dist/out-tsc/libs/ui/components/menus-and-actions/lib",
+    "tsBuildInfoFile": "../../../../dist/out-tsc/libs/ui/components/menus-and-actions/lib/tsconfig.lib.tsbuildinfo",
+    "declaration": true,
+    "declarationMap": true,
+    "inlineSources": true,
+    "types": [],
+    "composite": true,
+    "rootDir": "../../../..",
+    "sourceMap": true
+  },
+  "include": ["**/*.ts"],
+  "exclude": [
+    "**/*.spec.ts",
+    "**/*.test.ts",
+    "vite.config.ts",
+    "vite.config.mts",
+    "vitest.config.ts",
+    "vitest.config.mts",
+    "**/*.test.tsx",
+    "**/*.spec.tsx",
+    "**/*.test.js",
+    "**/*.spec.js",
+    "**/*.test.jsx",
+    "**/*.spec.jsx",
+    "test-setup.ts"
+  ],
+  "references": [
+    {
+      "path": "../layout-and-organization/tsconfig.lib.json"
+    },
+    {
+      "path": "../status/tsconfig.lib.json"
+    },
+    {
+      "path": "../../foundations/tsconfig.lib.json"
+    },
+    {
+      "path": "../../support/docs/tsconfig.lib.json"
+    }
+  ]
+}

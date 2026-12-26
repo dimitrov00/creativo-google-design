@@ -50,8 +50,9 @@ import {
   formatDayLong,
   formatDayShort,
   formatMonthLong,
-} from '@creativo/ui/wall-clock';
-import type { UiMark, UiStreakPeriod } from '@creativo/ui/patterns';
+} from '@creativo/ui/foundations/formatting';
+import type { UiMark } from '@creativo/ui/status';
+import type { UiStreakPeriod } from '@creativo/ui/loyalty';
 import { dayMonth, monthYearLong, runningCase } from './client-card.format';
 import {
   type GaugeVm,

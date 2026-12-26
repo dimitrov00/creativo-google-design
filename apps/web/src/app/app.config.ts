@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { provideUiScrollbarWidth } from '@creativo/ui/layout';
+import { provideUiScrollbarWidth } from '@creativo/ui/presentation';
 import { provideHttpClient } from '@angular/common/http';
 import {
   ApplicationConfig,

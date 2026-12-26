@@ -136,6 +136,7 @@ export const CHECKS = {
   deepRelative: '(d) deep relative',
   barrels: '(e) barrels',
   systemFiles: '(f) system files',
+  ui: '(g) UI boundaries',
 };
 
 // ── reading ──────────────────────────────────────────────────────────────
@@ -879,6 +880,82 @@ export function checkNameHomes(snapshot) {
   return found;
 }
 
+/**
+ * A category may share a DI contract with another category. Screens only
+ * consume the resulting behaviour. Keep the workbench's private paths local.
+ */
+export function checkUiBoundaries(snapshot) {
+  const found = [];
+  for (const [path, text] of snapshot.files) {
+    if (!isCodeFile(path)) continue;
+    const internal = path.startsWith('libs/ui/');
+    if (
+      !text.includes('@creativo/showcase/') &&
+      (internal || !text.includes('@creativo/ui/foundations'))
+    )
+      continue;
+    for (const { specifier, line } of extractImports(path, text)) {
+      if (
+        specifier.startsWith('@creativo/showcase/') &&
+        !path.startsWith('apps/showcase/')
+      ) {
+        found.push(
+          violation(
+            CHECKS.ui,
+            path,
+            line,
+            'Showcase entries are private to apps/showcase.',
+          ),
+        );
+      }
+    }
+    if (internal || !text.includes('@creativo/ui/foundations')) continue;
+    const source = ts.createSourceFile(
+      path,
+      text,
+      ts.ScriptTarget.Latest,
+      true,
+    );
+    const reject = (node) =>
+      found.push(
+        violation(
+          CHECKS.ui,
+          path,
+          source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1,
+          'Use named imports from foundations. UI_MEDIA_SLOT_ENVIRONMENT is internal to the UI libraries.',
+        ),
+      );
+    function visit(node) {
+      if (
+        (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) &&
+        node.moduleSpecifier?.text === '@creativo/ui/foundations'
+      ) {
+        const bindings = ts.isImportDeclaration(node)
+          ? node.importClause?.namedBindings
+          : node.exportClause;
+        if (
+          !bindings?.elements ||
+          bindings.elements.some(
+            (item) =>
+              (item.propertyName ?? item.name).text ===
+              'UI_MEDIA_SLOT_ENVIRONMENT',
+          )
+        )
+          reject(node);
+      } else if (
+        ts.isCallExpression(node) &&
+        (node.expression.kind === ts.SyntaxKind.ImportKeyword ||
+          MODULE_CALLS.has(callName(node.expression))) &&
+        node.arguments[0]?.text === '@creativo/ui/foundations'
+      )
+        reject(node);
+      ts.forEachChild(node, visit);
+    }
+    visit(source);
+  }
+  return found;
+}
+
 // ── all of it ────────────────────────────────────────────────────────────
 
 export function checkLayering(snapshot) {
@@ -888,6 +965,7 @@ export function checkLayering(snapshot) {
     ...checkHierarchy(snapshot, modules),
     ...checkCycles(snapshot, modules),
     ...checkDeepRelative(snapshot),
+    ...checkUiBoundaries(snapshot),
     ...checkBarrels(snapshot),
     ...checkSystemFiles(snapshot),
     ...checkNameHomes(snapshot),

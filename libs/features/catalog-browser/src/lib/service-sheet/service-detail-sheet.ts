@@ -21,25 +21,26 @@ import type {
   MinuteCount,
 } from '@creativo/domains/foundation/primitives';
 import { CatalogPricingSystem } from '@creativo/domains/catalog/systems';
-import { UiBadge, UiButton } from '@creativo/ui/button';
+import { UiBadge } from '@creativo/ui/status';
+import { UiButton } from '@creativo/ui/menus-and-actions';
+import { UiAvatar } from '@creativo/ui/content';
+import { UiDetailSheet, UiDetailSheetActions } from '@creativo/ui/presentation';
 import {
-  UiAvatar,
-  UiDetailSheet,
-  UiDetailSheetActions,
-} from '@creativo/ui/controls';
-import { UiIcon, UiLabel } from '@creativo/ui/icons';
-import { UiHeaderProminenceDirective } from '@creativo/ui/environment';
-import { UiGrid, UiStack } from '@creativo/ui/layout';
-import {
+  UiIcon,
+  UiHeaderProminenceDirective,
   UiMultilineTextAlignmentDirective,
   UiTextDirective,
-} from '@creativo/ui/modifiers';
+} from '@creativo/ui/foundations';
 import {
+  UiLabel,
+  UiGrid,
+  UiStack,
   UiCard,
   UiListGroup,
   UiListRow,
   UiSectionHeader,
-} from '@creativo/ui/patterns';
+} from '@creativo/ui/layout-and-organization';
+
 import { CatalogContentService } from '../content/catalog-content.service';
 import { CatalogWording } from '../content/catalog-wording.service';
 import {

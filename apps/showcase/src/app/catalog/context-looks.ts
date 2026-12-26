@@ -1,31 +1,30 @@
+import { BADGE_LOOKS, PROGRESS_VIEW_LOOKS } from '@creativo/ui/status';
 import {
-  BADGE_LOOKS,
   BUTTON_INSTEAD,
   BUTTON_LOOKS,
-  PROGRESS_VIEW_LOOKS,
-} from '@creativo/ui/button';
+  MENU_LOOKS,
+} from '@creativo/ui/menus-and-actions';
+import { AVATAR_LOOKS } from '@creativo/ui/content';
 import {
-  AVATAR_LOOKS,
   CHIP_LOOKS,
   CHOICE_MENU_INSTEAD,
   CHOICE_MENU_LOOKS,
   DATE_PILL_INSTEAD,
   DATE_PILL_LOOKS,
   DATE_ROW_INSTEAD,
-  SEARCH_FIELD_LOOKS,
   SEGMENTED_CONTROL_INSTEAD,
   SEGMENTED_CONTROL_LOOKS,
   SWITCH_INSTEAD,
   TEXT_FIELD_LOOKS,
   VALUE_FIELD_LOOKS,
-} from '@creativo/ui/controls';
-import type { UiContext } from '@creativo/ui/environment';
-import { ICON_LOOKS, LABEL_LOOKS } from '@creativo/ui/icons';
+} from '@creativo/ui/selection-and-input';
+import { SEARCH_FIELD_LOOKS } from '@creativo/ui/navigation-and-search';
+import { type UiContext, ICON_LOOKS } from '@creativo/ui/foundations';
 import {
+  LABEL_LOOKS,
   LIST_ROW_LOOKS,
-  MENU_LOOKS,
   SECTION_HEADER_LOOKS,
-} from '@creativo/ui/patterns';
+} from '@creativo/ui/layout-and-organization';
 
 /** An element's context table: one flat look per context, `content` first. */
 export type ScContextLooks = Readonly<Record<UiContext, object>>;

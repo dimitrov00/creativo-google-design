@@ -5,7 +5,7 @@ import {
   MAPLIBRE_SOURCES,
   UiMap,
   type MapLibreSources,
-} from '@creativo/ui/controls';
+} from '@creativo/ui/content';
 import { CLOCK_PORTS } from '@creativo/infrastructure/port-tokens';
 import type { ShopLocation } from '@creativo/domains/scheduling/entities';
 import type { UtcEpochMs } from '@creativo/domains/foundation/primitives';

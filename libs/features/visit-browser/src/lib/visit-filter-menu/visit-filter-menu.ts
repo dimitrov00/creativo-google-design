@@ -7,11 +7,14 @@ import {
   signal,
 } from '@angular/core';
 import { translateSignal } from '@jsverse/transloco';
-import { UiButton } from '@creativo/ui/button';
-import { UiChoiceMenu, type UiChoiceOption } from '@creativo/ui/controls';
-import type { UiButtonStyle, UiControlSize } from '@creativo/ui/environment';
-import { UiLabel } from '@creativo/ui/icons';
-import { UiMenuTrigger } from '@creativo/ui/patterns';
+import { UiButton, UiMenuTrigger } from '@creativo/ui/menus-and-actions';
+import {
+  UiChoiceMenu,
+  type UiChoiceOption,
+} from '@creativo/ui/selection-and-input';
+import type { UiButtonStyle, UiControlSize } from '@creativo/ui/foundations';
+import { UiLabel } from '@creativo/ui/layout-and-organization';
+
 import { visitFilterWords } from '@creativo/infrastructure/i18n';
 import { VisitListSystem } from '@creativo/domains/customers/records';
 import { visitFilterWordKey } from '../visit-filter';

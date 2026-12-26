@@ -8,23 +8,28 @@ import {
   signal,
 } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { UiAvatar, UiModalSheet, UiSearchField } from '@creativo/ui/controls';
-import { UiIcon } from '@creativo/ui/icons';
-import { UiStack } from '@creativo/ui/layout';
+import { UiAvatar } from '@creativo/ui/content';
 import {
-  UiForegroundStyleDirective,
-  UiTextDirective,
-} from '@creativo/ui/modifiers';
-import {
+  UiModalSheet,
   UiAlert,
-  UiEmptyState,
-  UiListGroup,
-  UiListRow,
   UiNotice,
-  UiSectionHeader,
   UiSheetActionBar,
   UiSheetHeadline,
-} from '@creativo/ui/patterns';
+} from '@creativo/ui/presentation';
+import { UiSearchField } from '@creativo/ui/navigation-and-search';
+import {
+  UiIcon,
+  UiForegroundStyleDirective,
+  UiTextDirective,
+} from '@creativo/ui/foundations';
+import {
+  UiStack,
+  UiListGroup,
+  UiListRow,
+  UiSectionHeader,
+} from '@creativo/ui/layout-and-organization';
+
+import { UiEmptyState } from '@creativo/ui/patterns';
 import type { LinkQuestionVm, LinkRowVm, LinkVm } from '../link.vm';
 
 /**

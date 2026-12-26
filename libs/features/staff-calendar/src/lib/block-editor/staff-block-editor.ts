@@ -50,38 +50,39 @@ import {
   formatDayPillRange,
   formatWallClock,
   formatWeekdayLabels,
-} from '@creativo/ui/wall-clock';
-import { UiButton } from '@creativo/ui/button';
+} from '@creativo/ui/foundations/formatting';
+import {
+  UiButton,
+  UiMenuTrigger,
+  UiSwipeAction,
+  UiSwipeActions,
+} from '@creativo/ui/menus-and-actions';
 import {
   UiButtonStyleDirective,
   UiTintDirective,
-} from '@creativo/ui/environment';
+  UiIcon,
+  UiForegroundStyleDirective,
+  UiTextDirective,
+} from '@creativo/ui/foundations';
 import {
   UiChoiceMenu,
   type UiChoiceOption,
-  UiAvatar,
   UiDatePill,
   UiSwitch,
   UiTimeField,
   UiUnitField,
   UiWeekdayPicker,
-} from '@creativo/ui/controls';
-import { UiIcon, UiLabel } from '@creativo/ui/icons';
-import { UiStack } from '@creativo/ui/layout';
+} from '@creativo/ui/selection-and-input';
+import { UiAvatar } from '@creativo/ui/content';
 import {
-  UiForegroundStyleDirective,
-  UiInteractiveDirective,
-  UiTextDirective,
-} from '@creativo/ui/modifiers';
-import {
+  UiLabel,
+  UiStack,
   UiListGroup,
   UiListRow,
-  UiMenuTrigger,
-  UiSheetActionBar,
-  UiSheetHeadline,
-  UiSwipeAction,
-  UiSwipeActions,
-} from '@creativo/ui/patterns';
+} from '@creativo/ui/layout-and-organization';
+
+import { UiInteractiveDirective } from '@creativo/ui/inputs';
+import { UiSheetActionBar, UiSheetHeadline } from '@creativo/ui/presentation';
 import { injectFrameFullscreen } from '../shared/frame-fullscreen';
 import { injectRowFocus } from '../shared/row-focus';
 import { StaffTimeline } from '../timeline/staff-timeline';

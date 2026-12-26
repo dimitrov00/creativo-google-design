@@ -6,12 +6,12 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { UiGrid } from '@creativo/ui/layout';
-import { UiTextDirective } from '@creativo/ui/modifiers';
-import { UiNotice } from '@creativo/ui/patterns';
-import { CHAPTERS } from '@showcase/catalog/catalog';
-import { ScPage } from '@showcase/shared/page';
-import { ScTile } from '@showcase/shared/tile';
+import { UiGrid } from '@creativo/ui/layout-and-organization';
+import { UiTextDirective } from '@creativo/ui/foundations';
+import { UiNotice } from '@creativo/ui/presentation';
+import { CHAPTERS } from '@creativo/showcase/catalog/navigation';
+import { ScPage } from '@creativo/showcase/shared/page';
+import { ScTile } from '@creativo/showcase/shared/tile';
 import { map } from 'rxjs';
 
 /**

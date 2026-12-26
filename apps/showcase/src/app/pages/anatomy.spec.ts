@@ -2,7 +2,7 @@ import type { Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
-import { ScAnatomy } from '@showcase/shared/anatomy';
+import { ScAnatomy } from '@creativo/showcase/shared/anatomy';
 import { appRoutes } from '../app.routes';
 
 /**

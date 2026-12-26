@@ -7,24 +7,27 @@ import {
   input,
   output,
 } from '@angular/core';
-import { UiBadge } from '@creativo/ui/button';
-import { UiAvatar, UiMediaCard } from '@creativo/ui/controls';
-import type { UiHeaderProminence } from '@creativo/ui/environment';
+import { UiBadge } from '@creativo/ui/status';
 import {
-  UiCard,
-  type UiCardPadding,
-  type UiCardTone,
+  UiAvatar,
+  UiMediaCard,
   UiDateTile,
   type UiDateTileTone,
-} from '@creativo/ui/patterns';
+} from '@creativo/ui/content';
 import {
+  type UiHeaderProminence,
   UiForegroundStyleDirective,
-  UiInteractiveDirective,
   UiRadiusDirective,
   UiTextDirective,
   UiVisuallyHiddenDirective,
   UiWeightDirective,
-} from '@creativo/ui/modifiers';
+} from '@creativo/ui/foundations';
+import {
+  UiCard,
+  type UiCardPadding,
+  type UiCardTone,
+} from '@creativo/ui/layout-and-organization';
+import { UiInteractiveDirective } from '@creativo/ui/inputs';
 import type { AppointmentPhotoId } from '@creativo/domains/foundation/primitives';
 import {
   type VisitCardVm,

@@ -11,7 +11,7 @@ import type { StreakDefinition } from '@creativo/domains/loyalty/entities';
 import { ClientStatsSystem } from '@creativo/domains/customers/statistics';
 import { RecordsSystem } from '@creativo/domains/customers/systems';
 import { StreakRuleSystem } from '@creativo/domains/loyalty/systems';
-import type { UiIconName } from '@creativo/ui/icons';
+import type { UiIconName } from '@creativo/ui/foundations';
 import type { AchievementsContext } from './achievements.presenter';
 import { dayWithYear, monthYearLong, runningCase } from './client-card.format';
 import {
@@ -30,7 +30,10 @@ import {
 } from './client-card.words';
 import { rhythmStateOf } from './loyalty.presenter';
 import { RECORD_ICONS, recordCardVm, recordsOf } from './medals.presenter';
-import { formatCount, formatDayLong } from '@creativo/ui/wall-clock';
+import {
+  formatCount,
+  formatDayLong,
+} from '@creativo/ui/foundations/formatting';
 
 /*
  * «РЕКОРДИ» (client-card-revision-3 §2.3.4, §4.8) — the page behind the

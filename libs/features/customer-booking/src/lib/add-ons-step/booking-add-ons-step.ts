@@ -21,14 +21,18 @@ import {
   CatalogWording,
   ServiceCardComponent,
 } from '@creativo/features/catalog-browser';
-import { UiButton } from '@creativo/ui/button';
-import { UiAvatar } from '@creativo/ui/controls';
-import { UiGrid, UiStack } from '@creativo/ui/layout';
+import { UiButton, UiPageActions } from '@creativo/ui/menus-and-actions';
+import { UiAvatar } from '@creativo/ui/content';
+import {
+  UiGrid,
+  UiStack,
+  UiSectionHeader,
+} from '@creativo/ui/layout-and-organization';
 import {
   UiForegroundStyleDirective,
   UiTextDirective,
-} from '@creativo/ui/modifiers';
-import { UiPageActions, UiSectionHeader } from '@creativo/ui/patterns';
+} from '@creativo/ui/foundations';
+
 import { SessionIdentityService } from '@creativo/features/shell';
 import { BookingFlowStore } from '../booking-flow.store';
 import {

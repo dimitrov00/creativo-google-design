@@ -16,20 +16,20 @@ import {
   CatalogContentService,
   CatalogWording,
 } from '@creativo/features/catalog-browser';
-import { UiButton } from '@creativo/ui/button';
-import { UiSpacer, UiStack } from '@creativo/ui/layout';
+import { UiButton, UiPageActionBar } from '@creativo/ui/menus-and-actions';
+import {
+  UiSpacer,
+  UiStack,
+  UiListGroup,
+  UiListRow,
+} from '@creativo/ui/layout-and-organization';
 import {
   UiForegroundStyleDirective,
   UiFrameDirective,
   UiRevealDirective,
   UiTextDirective,
-} from '@creativo/ui/modifiers';
-import {
-  UiListGroup,
-  UiListRow,
-  UiPageActionBar,
-  UiRewardMoment,
-} from '@creativo/ui/patterns';
+} from '@creativo/ui/foundations';
+import { UiRewardMoment } from '@creativo/ui/loyalty';
 import { SessionIdentityService } from '@creativo/features/shell';
 import { BookingFlowStore } from '../booking-flow.store';
 import {

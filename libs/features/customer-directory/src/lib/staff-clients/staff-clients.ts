@@ -17,10 +17,17 @@ import type { Customer } from '@creativo/domains/customers/entities';
 import { intlLocaleOf, loadedLanguage } from '@creativo/infrastructure/i18n';
 import { FLAGS_PORTS } from '@creativo/infrastructure/port-tokens';
 import { LoadSlice, LoadState, PagingState } from '@creativo/shared/view-state';
-import { UiButton } from '@creativo/ui/button';
-import { UiAvatar, UiSearchField, UiSkeleton } from '@creativo/ui/controls';
-import { UiLabel } from '@creativo/ui/icons';
-import { UiStack } from '@creativo/ui/layout';
+import { UiButton, UiPageActionBar } from '@creativo/ui/menus-and-actions';
+import { UiAvatar, UiMarkedText } from '@creativo/ui/content';
+import { UiSearchField } from '@creativo/ui/navigation-and-search';
+import { UiSkeleton } from '@creativo/ui/status';
+import {
+  UiLabel,
+  UiStack,
+  UiListGroup,
+  UiListRow,
+} from '@creativo/ui/layout-and-organization';
+
 import {
   UiForegroundStyleDirective,
   UiFrameDirective,
@@ -28,17 +35,13 @@ import {
   UiPaddingDirective,
   UiTextDirective,
   UiVisuallyHiddenDirective,
-} from '@creativo/ui/modifiers';
+} from '@creativo/ui/foundations';
+import { UiEmptyState } from '@creativo/ui/patterns';
 import {
-  UiEmptyState,
-  UiListGroup,
-  UiListRow,
-  UiMarkedText,
   UiNotice,
-  UiPageActionBar,
   UiSheetHeader,
   UiSheetHeadline,
-} from '@creativo/ui/patterns';
+} from '@creativo/ui/presentation';
 import { clientListRows } from '../client-list.presenter';
 import { ClientListStore } from '../client-list.store';
 import type { ClientListRowVm } from '../client-list.vm';

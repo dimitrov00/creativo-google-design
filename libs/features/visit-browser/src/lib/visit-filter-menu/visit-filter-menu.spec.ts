@@ -4,8 +4,8 @@ import { Component, computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@jsverse/transloco';
 import { describe, expect, it } from 'vitest';
-import { UiButton } from '@creativo/ui/button';
-import type { UiControlSize } from '@creativo/ui/environment';
+import { UiButton } from '@creativo/ui/menus-and-actions';
+import type { UiControlSize } from '@creativo/ui/foundations';
 import { VisitGrain } from '@creativo/domains/customers/components';
 import { FIXTURE_TODAY } from '@creativo/domains/contracts/testing';
 import {

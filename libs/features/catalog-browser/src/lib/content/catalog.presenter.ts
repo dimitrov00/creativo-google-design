@@ -172,7 +172,7 @@ export function serviceGalleryFrames(
 // ─── Formatting ─────────────────────────────────────────────────────────
 //
 // Neither money nor minutes are formatted here. A price is `formatCents`
-// (`@creativo/ui/wall-clock`, the ONE money formatter — the currency's own
+// (`@creativo/ui/foundations/formatting`, the ONE money formatter — the currency's own
 // fraction digits, so «28,00 €» lines up beside «17,50 €» in a tabular
 // column), reached through `CatalogWording.price`; a duration range is
 // `formatMinutesRange` (the same lib, cached per locale — pass E, E-12),

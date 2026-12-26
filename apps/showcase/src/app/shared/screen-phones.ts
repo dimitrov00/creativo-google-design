@@ -9,8 +9,8 @@ import { RouterLink } from '@angular/router';
 import {
   UiForegroundStyleDirective,
   UiTextDirective,
-} from '@creativo/ui/modifiers';
-import { SampleLanguage } from '@showcase/catalog/sample-language.service';
+} from '@creativo/ui/foundations';
+import { SampleLanguage } from '@creativo/showcase/catalog/sample-language.service';
 import { DesignSystemPreferences } from '../design-system-preferences.service';
 import { ScPhoneFrame } from '../screens/phone-frame';
 import { ScreenChoice } from '../screens/screen-choice';

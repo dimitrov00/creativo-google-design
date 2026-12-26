@@ -24,8 +24,8 @@ import { EmploymentReminderSystem } from '@creativo/domains/team/systems';
 import { StaffAccessService } from '@creativo/features/session';
 import { TeamCatalogService } from '@creativo/features/catalog-browser';
 import { AppTabs } from '@creativo/features/shell';
-import { UiButton } from '@creativo/ui/button';
-import { UiNotice } from '@creativo/ui/patterns';
+import { UiButton } from '@creativo/ui/menus-and-actions';
+import { UiNotice } from '@creativo/ui/presentation';
 import { analyticsRemindersVm } from './analytics-reminders.presenter';
 import type { AnalyticsReminderVm } from './analytics-reminders.vm';
 

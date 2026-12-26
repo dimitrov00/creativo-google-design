@@ -37,7 +37,7 @@ import {
   type UserId,
   Tag,
 } from '@creativo/domains/foundation/primitives';
-import type { UiDateFieldParts } from '@creativo/ui/controls';
+import type { UiDateFieldParts } from '@creativo/ui/selection-and-input';
 import {
   type AnalyticsCarouselSpan,
   AnalyticsCarouselSystem,

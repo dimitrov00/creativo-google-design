@@ -22,7 +22,7 @@ tester.run('creativo/presenter-purity', presenterPurity, {
         "import type { LoyaltyAccount } from '@creativo/domains/booking/entities';",
         "import { LoyaltyStandingSystem } from '@creativo/domains/booking/systems';",
         "import { relativeTime } from '@creativo/infrastructure/i18n';",
-        "import type { UiBadgeTone } from '@creativo/ui/controls';",
+        "import type { UiBadgeTone } from '@creativo/ui/selection-and-input';",
         "import type { PassVm } from './client-pages.vm';",
         'export function passVm(account: LoyaltyAccount, words: { unit: string }): PassVm {',
         '  const standing = LoyaltyStandingSystem.standingOf(account);',

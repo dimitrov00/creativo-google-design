@@ -1,11 +1,16 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { StaffEventHead } from '@creativo/features/visit-browser';
-import { UiIcon } from '@creativo/ui/icons';
-import { UiListGroup, UiListRow, UiSectionHeader } from '@creativo/ui/patterns';
 import {
+  UiIcon,
   UiTextDirective,
   UiVisuallyHiddenDirective,
-} from '@creativo/ui/modifiers';
+} from '@creativo/ui/foundations';
+import {
+  UiListGroup,
+  UiListRow,
+  UiSectionHeader,
+} from '@creativo/ui/layout-and-organization';
+
 import type { ActivityGroupVm } from '../client-pages.vm';
 
 /** The month heading's level: `h4` under the wallet's «Движение», `h3` on the ledger page. */

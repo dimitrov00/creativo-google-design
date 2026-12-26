@@ -4,12 +4,12 @@ import {
   input,
   output,
 } from '@angular/core';
-import { UiCard } from '@creativo/ui/patterns';
+import { UiCard } from '@creativo/ui/layout-and-organization';
 import {
   UiForegroundStyleDirective,
   UiTextDirective,
   UiWeightDirective,
-} from '@creativo/ui/modifiers';
+} from '@creativo/ui/foundations';
 import type { LoyaltyGlanceVm } from '../client-pages.vm';
 
 /**

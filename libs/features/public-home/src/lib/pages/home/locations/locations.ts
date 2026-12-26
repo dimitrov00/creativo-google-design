@@ -13,23 +13,25 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { UiButton } from '@creativo/ui/button';
-import { UiMap, UiModalSheet, type UiMapPin } from '@creativo/ui/controls';
-import { UiIcon, UiLabel } from '@creativo/ui/icons';
-import { UiStack } from '@creativo/ui/layout';
+import { UiButton } from '@creativo/ui/menus-and-actions';
+import { UiMap, type UiMapPin } from '@creativo/ui/content';
+import { UiModalSheet, UiSheetActionBar } from '@creativo/ui/presentation';
 import {
+  UiIcon,
   UiTextDirective,
   UiVisuallyHiddenDirective,
   UiWeightDirective,
-} from '@creativo/ui/modifiers';
-import { UiControlSizeDirective } from '@creativo/ui/environment';
+  UiControlSizeDirective,
+} from '@creativo/ui/foundations';
 import {
+  UiLabel,
+  UiStack,
   UiListGroup,
   UiListRow,
   UiSectionHeader,
-  UiSheetActionBar,
-  UiStatusIndicator,
-} from '@creativo/ui/patterns';
+} from '@creativo/ui/layout-and-organization';
+
+import { UiStatusIndicator } from '@creativo/ui/status';
 import {
   LocalDate,
   TimeZone,
@@ -41,7 +43,7 @@ import { RosterSystem } from '@creativo/domains/scheduling/systems';
 import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import { CLOCK_PORTS } from '@creativo/infrastructure/port-tokens';
 import { loadedLanguage } from '@creativo/infrastructure/i18n';
-import { ClockClosing, formatClock } from '@creativo/ui/wall-clock';
+import { ClockClosing, formatClock } from '@creativo/ui/foundations/formatting';
 import { ThemeService } from '@creativo/features/shell';
 import {
   CatalogWording,

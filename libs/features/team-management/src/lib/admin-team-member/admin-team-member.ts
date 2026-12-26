@@ -34,35 +34,37 @@ import {
   CLOCK_PORTS,
   ShopZoneService,
 } from '@creativo/infrastructure/port-tokens';
-import { UiButton } from '@creativo/ui/button';
+import { UiButton } from '@creativo/ui/menus-and-actions';
+import { UiAvatar } from '@creativo/ui/content';
+import { UiChoiceMenu, UiSwitch } from '@creativo/ui/selection-and-input';
+import { UiSkeleton } from '@creativo/ui/status';
 import {
-  UiAvatar,
-  UiChoiceMenu,
-  UiSkeleton,
-  UiSwitch,
-} from '@creativo/ui/controls';
-import { UiIcon, UiLabel } from '@creativo/ui/icons';
-import { UiStack } from '@creativo/ui/layout';
-import {
+  UiIcon,
   UiForegroundStyleDirective,
   UiFrameDirective,
-  UiInteractiveDirective,
   UiPaddingDirective,
   UiTextDirective,
   UiVisuallyHiddenDirective,
-} from '@creativo/ui/modifiers';
+  UiHeaderProminenceDirective,
+} from '@creativo/ui/foundations';
 import {
-  UiAlert,
+  UiLabel,
+  UiStack,
   UiListGroup,
   UiListRow,
-  UiNotice,
   UiSectionFooter,
   UiSectionHeader,
+} from '@creativo/ui/layout-and-organization';
+
+import { UiInteractiveDirective } from '@creativo/ui/inputs';
+import {
+  UiAlert,
+  UiNotice,
   UiSheetHeader,
   UiSheetHeadline,
   UiToast,
-} from '@creativo/ui/patterns';
-import { UiHeaderProminenceDirective } from '@creativo/ui/environment';
+} from '@creativo/ui/presentation';
+
 import { LinkAnswer } from '../link.vm';
 import { MemberLinkSheet } from '../member-link-sheet/member-link-sheet';
 import { MemberOfferingsSheet } from '../member-offerings-sheet/member-offerings-sheet';

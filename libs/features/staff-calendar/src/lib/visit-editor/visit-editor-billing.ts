@@ -32,9 +32,9 @@ import {
   VoucherSystem,
 } from '@creativo/domains/loyalty/redemption';
 import { LocationScopeSystem } from '@creativo/domains/foundation/systems';
-import { formatCentsFigure } from '@creativo/ui/wall-clock';
-import type { UiMapPin } from '@creativo/ui/controls';
-import { isCodeScannerSupported } from '@creativo/ui/patterns';
+import { formatCentsFigure } from '@creativo/ui/foundations/formatting';
+import type { UiMapPin } from '@creativo/ui/content';
+import { isCodeScannerSupported } from '@creativo/ui/inputs';
 import { parsePriceInput } from './price-input';
 import {
   combinabilityOf,

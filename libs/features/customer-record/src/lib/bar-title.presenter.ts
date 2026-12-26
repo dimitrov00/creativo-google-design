@@ -4,7 +4,7 @@ import {
 } from '@creativo/domains/foundation/primitives';
 import { LocalizedText } from '@creativo/domains/catalog/components';
 import { localeFor } from '@creativo/infrastructure/i18n';
-import { formatDayShort } from '@creativo/ui/wall-clock';
+import { formatDayShort } from '@creativo/ui/foundations/formatting';
 import {
   achievementScopeOf,
   scopeTitleOf,

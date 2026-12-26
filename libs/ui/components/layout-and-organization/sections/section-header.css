@@ -1,0 +1,258 @@
+@layer sys-components {
+  .ui-section-header {
+    display: block;
+  }
+
+  /* Slot attributes are lowercased by the HTML parser (uiEyebrow →
+     uieyebrow) — selectors use the DOM form. */
+  .ui-section-header > [uieyebrow] {
+    /* UA-margin reset only (the slot accepts any p/heading element). */
+    margin: 0;
+    font: var(--sys-font-eyebrow);
+    letter-spacing: var(--sys-tracking-eyebrow);
+    text-transform: uppercase;
+    /* WORDS ARE INK (the accent law, 2026-09-29). An 11 px word is never
+       tinted: the raw accent reads 3.04:1 on the light page, and the cut
+       dark enough to pass is rust, not the brand's orange. The eyebrow is
+       set in primary ink and the orange is a THING in front of it (the
+       dot below). */
+    color: var(--sys-color-foreground);
+  }
+
+  /* The accent eyebrow's orange: the status dot, in the one accent, leading
+     the words. It is the line's own inline box, so a centred eyebrow
+     centres dot and words as one run, and it sits on the capitals' middle
+     (the line is uppercase: half of what the cap height leaves of the dot
+     lifts it off the baseline). A browser without the `cap` unit keeps the
+     dot on the baseline, a quarter of a pixel lower at this size. */
+  .ui-section-header[data-eyebrow-tone='accent'] > [uieyebrow]::before {
+    content: '';
+    display: inline-block;
+    inline-size: var(--sys-size-dot);
+    block-size: var(--sys-size-dot);
+    margin-inline-end: var(--sys-space-compact);
+    border-radius: var(--control-radius-capsule);
+    background: var(--sys-color-accent);
+    vertical-align: baseline;
+    vertical-align: calc((1cap - var(--sys-size-dot)) / 2);
+  }
+
+  /* Status-qualifier eyebrows (uiEyebrowTone="secondary") — quiet
+     secondary ink and no dot: color signals importance, and a status
+     marker ("Optional") is the least important word on its screen. */
+  .ui-section-header[data-eyebrow-tone='secondary'] > [uieyebrow] {
+    color: var(--sys-color-secondary-label);
+  }
+
+  .ui-section-header > [uititle] {
+    /* Sanctioned internal contract: the eyebrow→title rhythm (10px) is
+       this pattern's art-directed typographic geometry — off the space
+       scale by design, and top-margin-only so optional slots collapse. */
+    margin: 0.625rem 0 0;
+    font: var(--sys-font-extraLargeTitle);
+    letter-spacing: var(--sys-tracking-largeTitle);
+    color: var(--sys-color-foreground);
+  }
+
+  .ui-section-header > [uilede] {
+    /* Sanctioned internal contract: the title→lede rhythm (12px) is this
+       pattern's art-directed typographic geometry — off the space scale by
+       design, and distinct from the eyebrow→title step, so a single stack
+       gap cannot express the trio. */
+    margin: 0.75rem 0 0;
+    max-inline-size: 26.25rem;
+    font: var(--sys-font-body);
+    color: var(--sys-color-secondary-label);
+  }
+
+  .ui-section-header[data-alignment='center'] {
+    text-align: center;
+  }
+  .ui-section-header[data-alignment='center'] > [uititle],
+  .ui-section-header[data-alignment='center'] > [uilede] {
+    /* Sanctioned internal contract: auto inline margins center the
+       max-width-capped lede (uiFrame-maxWidth-style centering) on the
+       pattern's own projected slots. */
+    margin-inline: auto;
+  }
+
+  /* Over media (video/photography) the ink rides the white overlay ramp —
+     theme-independent by design, like ui-button's overlay variant. */
+  .ui-section-header[data-on-media] > [uieyebrow] {
+    color: var(--sys-color-on-media-subtle);
+  }
+  .ui-section-header[data-on-media] > [uititle] {
+    color: var(--sys-color-on-media);
+  }
+  .ui-section-header[data-on-media] > [uilede] {
+    color: var(--sys-color-on-media-muted);
+  }
+
+  /* ── Sheet-sized headings (2026-09-28) ≙ `.headerProminence` ──────────
+     One row: glyph · title · detail · action, the title taking what is
+     left. Flex, not a grid of fixed tracks: a heading without a glyph or an
+     action must not keep an empty track's gap at its edge, and flex gaps
+     only sit between the items that are there. Never uppercase, never
+     tracked: the trio's display type is a landing's voice, not a sheet's. */
+  .ui-section-header[data-header-prominence] {
+    display: flex;
+    align-items: center;
+    column-gap: var(--sys-space-compact);
+  }
+
+  .ui-section-header[data-header-prominence] > [uititle] {
+    flex: 1 1 0;
+    min-inline-size: 0;
+    margin: 0;
+    letter-spacing: normal;
+  }
+
+  .ui-section-header[data-header-prominence] > [uisectiondetail],
+  .ui-section-header[data-header-prominence] > [uisectionaction] {
+    flex: none;
+    margin: 0;
+  }
+
+  /* THE ACTION STAYS INSIDE THE COLUMN (2026-09-29; owner, at «Всички ›»:
+     "on hover it is visible that they don't respect the padding /
+     container"). Nothing on either axis is negative: the 44 target, the
+     anchor of its slop and the paint above the card below are the
+     button's own, for the context it stands in here (`button.placement.css`,
+     `data-ui-context='sectionHeader'`); its face is the context sheet's
+     (`libs/ui/support/tokens/theme-contexts.css`). */
+
+  /* `increased` — a module heading in a sheet: the title3 role (20/600),
+     one rung over the 18/600 headline of the card under it, so a heading
+     outranks what it heads; the glyph a quiet 20 px lead in secondary ink
+     (it names the module; the words carry it), the detail a subheadline. */
+  .ui-section-header[data-header-prominence='increased'] > [uititle] {
+    font: var(--sys-font-title3);
+    font-variant-numeric: tabular-nums;
+    color: var(--sys-color-foreground);
+  }
+
+  .ui-section-header[data-header-prominence='increased']
+    > .ui-section-header__glyph {
+    flex: none;
+    color: var(--sys-color-secondary-label);
+  }
+
+  .ui-section-header[data-header-prominence='increased'] > [uisectiondetail] {
+    font: var(--sys-font-subheadline);
+    font-variant-numeric: tabular-nums;
+    color: var(--sys-color-secondary-label);
+  }
+
+  /* EVERY `increased` HEADING IS THE SMALL RUNG TALL (2026-09-29), action
+     or not: one rhythm, and nothing has to overhang to keep it. «Посещения
+     24 ›» and «Снимки» stand the same 36 over their bodies, the stack's one
+     compact rung under both; the action is the `small` button, whose box
+     IS the row's height. A taller action still renders, inside the column,
+     and grows its own row (the component says so in development). */
+  .ui-section-header[data-header-prominence='increased'] {
+    min-block-size: var(--control-size-small);
+  }
+
+  /* `standard` — a list-section label: a footnote line in secondary ink,
+     flush with the group's OUTER edge (the edge the sheet's group labels
+     already use); a host on another edge says so with
+     `--ui-section-header-inset`. */
+  .ui-section-header[data-header-prominence='standard'] {
+    padding-inline: var(--ui-section-header-inset, 0);
+  }
+
+  .ui-section-header[data-header-prominence='standard'] > [uititle],
+  .ui-section-header[data-header-prominence='standard'] > [uisectiondetail] {
+    font: var(--sys-font-footnote);
+    font-variant-numeric: tabular-nums;
+    color: var(--sys-color-secondary-label);
+  }
+
+  /* THE TITLE WRAPS (owner ruling R6, 2026-12-16; ≙ a `Section` header's
+     Text, which has no line limit): a long label — a category named for a
+     shop, «Подстригване и оформяне на брада · Витоша» — goes onto a second
+     line instead of ending in «…». It takes the room the detail leaves,
+     keeps more than one word on its last line, and only a word too long
+     for the whole line breaks inside itself. The detail is a figure («9 посещения») and keeps its
+     line, centred on the title's lines as the row centres it. Pinned, the
+     band grows with it: its cover is the head's own box. */
+  .ui-section-header[data-header-prominence='standard'] > [uititle] {
+    overflow-wrap: break-word;
+    text-wrap: pretty;
+  }
+
+  .ui-section-header[data-header-prominence='standard'] > [uisectiondetail] {
+    white-space: nowrap;
+  }
+
+  /* Pinned ≙ a plain List's section header: it sticks under the sheet's
+     chrome (the height ui-modal-sheet publishes) on the sheet's surface,
+     so the rows pass beneath it. A REAL BAND (2026-09-28): the tight rung
+     left the rows cut 4 pt under the label — a half-sliced «19» and
+     «17,50 €» against «2026 · 10 посещения». The compact rung either side
+     centres the footnote line in a solid 32 pt band (≥ 28); one more
+     compact rung under it is the RAMP the rows fade in through (the cover
+     below paints both). The ramp is the head's own box, so in flow it lies
+     over nothing but the sheet — never over the first row's press, hover
+     or focus ring, which a ramp hung past the head would wash. */
+  .ui-section-header[data-header-prominence='standard'][data-pinned] {
+    position: sticky;
+    inset-block-start: var(--modal-sheet-chrome-height, 0);
+    z-index: 1;
+    padding-block: var(--sys-space-compact) calc(var(--sys-space-compact) * 2);
+  }
+
+  /* THE REGION ABOVE A PINNED HEAD IS THE BAR'S (2026-09-28). Stuck at the
+     chrome's bottom edge, the head still let the row that had scrolled past
+     it show above it — through the chrome's fade, cut in half by the band,
+     under the compact title and the ‹/✕ chips. A plain List's pinned header
+     hides what of its section went up under it, so the head paints the
+     surface up to the scroller's top: a cover from the chrome's height
+     above the band down through the band, the sheet's full width (a plain
+     row's glyphs and bleed reach into the gutter beside the band), under
+     the head's own words (−1 inside the head's layer) and under the chrome
+     (`--sys-layer-header`), so only the bar and its controls sit above a
+     pinned head. Hit-testable on purpose: a hidden row is not a target.
+     IT ENDS IN THE HOUSE FADE, NEVER A CUT (2026-09-28): solid through the
+     band, then the chrome's quintic smootherstep (the same stops as
+     modal-sheet.css's fade) over the ramp rung under it — the rows pass
+     under a short ramp below the band, as they pass under the bar's,
+     instead of being sliced at its edge. In flow the rung lies over
+     nothing but the sheet's own surface, so an unpinned head only stands
+     a rung further from its first row. */
+  .ui-section-header[data-header-prominence='standard'][data-pinned]::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset-inline: calc(-1 * var(--ui-sheet-inset, 0px));
+    inset-block: calc(-1 * var(--modal-sheet-chrome-height, 0px)) 0;
+    background: linear-gradient(
+      to bottom,
+      var(--sys-color-surface) calc(100% - var(--sys-space-compact)),
+      color-mix(in srgb, var(--sys-color-surface) 98%, transparent)
+        calc(100% - var(--sys-space-compact) * 0.875),
+      color-mix(in srgb, var(--sys-color-surface) 90%, transparent)
+        calc(100% - var(--sys-space-compact) * 0.75),
+      color-mix(in srgb, var(--sys-color-surface) 73%, transparent)
+        calc(100% - var(--sys-space-compact) * 0.625),
+      color-mix(in srgb, var(--sys-color-surface) 50%, transparent)
+        calc(100% - var(--sys-space-compact) * 0.5),
+      color-mix(in srgb, var(--sys-color-surface) 27%, transparent)
+        calc(100% - var(--sys-space-compact) * 0.375),
+      color-mix(in srgb, var(--sys-color-surface) 10%, transparent)
+        calc(100% - var(--sys-space-compact) * 0.25),
+      color-mix(in srgb, var(--sys-color-surface) 2%, transparent)
+        calc(100% - var(--sys-space-compact) * 0.125),
+      transparent 100%
+    );
+  }
+
+  /* …and only what went up under it. The head's parent is its SECTION (the
+     box it sticks inside), and the section clips its own TOP edge: in flow,
+     with the previous section's last row right above the head, the cover
+     lies wholly outside the clip and hides nothing; pinned, it shows exactly
+     the section's part that scrolled above the band. The section is the
+     caller's own box, so the caller writes that clip in its own sheet
+     (`clip-path: inset(0 -100vmax -100vmax)`, the `uiPinned` contract in
+     section-header.ts): the heading names no box around it. */
+}

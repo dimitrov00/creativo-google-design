@@ -29,16 +29,22 @@
   ],
   "references": [
     {
-      "path": "../../ui/modifiers/tsconfig.lib.json"
-    },
-    {
-      "path": "../../ui/patterns/tsconfig.lib.json"
-    },
-    {
       "path": "../shell/tsconfig.lib.json"
     },
     {
       "path": "../../domains/tsconfig.lib.json"
+    },
+    {
+      "path": "../../ui/components/content/tsconfig.lib.json"
+    },
+    {
+      "path": "../../ui/components/layout-and-organization/tsconfig.lib.json"
+    },
+    {
+      "path": "../../ui/components/presentation/tsconfig.lib.json"
+    },
+    {
+      "path": "../../ui/foundations/tsconfig.lib.json"
     }
   ]
 }

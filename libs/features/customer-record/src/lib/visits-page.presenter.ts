@@ -40,7 +40,7 @@ import {
   historyCells,
   historyNoteWords,
 } from './history.presenter';
-import { formatCount } from '@creativo/ui/wall-clock';
+import { formatCount } from '@creativo/ui/foundations/formatting';
 
 /*
  * «ПОСЕЩЕНИЯ», REVISION 3 (client-card-revision-3 §2.5, R2-I) — the staff

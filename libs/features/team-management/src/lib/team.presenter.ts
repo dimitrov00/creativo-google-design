@@ -15,7 +15,7 @@ import type {
   Locale,
 } from '@creativo/domains/foundation/primitives';
 import type { TeamSections } from '@creativo/domains/team/systems';
-import { formatDayPill } from '@creativo/ui/wall-clock';
+import { formatDayPill } from '@creativo/ui/foundations/formatting';
 import { dayWords, firstWord, lineOf, rolesLine } from './team.format';
 import {
   type LevelPageVm,

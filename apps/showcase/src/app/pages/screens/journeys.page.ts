@@ -6,7 +6,7 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { SampleLanguage } from '@showcase/catalog/sample-language.service';
+import { SampleLanguage } from '@creativo/showcase/catalog/sample-language.service';
 import { DesignSystemPreferences } from '../../design-system-preferences.service';
 import { ScJourneyStrip } from '../../screens/journey-strip';
 import {
@@ -17,8 +17,8 @@ import {
 } from '../../screens/journeys';
 import { ScreenChoice } from '../../screens/screen-choice';
 import { ScScreenSettings } from '../../screens/screen-settings';
-import { ScPage } from '@showcase/shared/page';
-import { ScSection } from '@showcase/shared/section';
+import { ScPage } from '@creativo/showcase/shared/page';
+import { ScSection } from '@creativo/showcase/shared/section';
 
 /** The look a Journeys page was opened with, from its address. */
 function lookOf(

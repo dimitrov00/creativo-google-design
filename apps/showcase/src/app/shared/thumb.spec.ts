@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { CATALOG } from '@showcase/catalog/catalog';
-import { SampleLanguage } from '@showcase/catalog/sample-language.service';
+import { CATALOG } from '@creativo/showcase/catalog/navigation';
+import { SampleLanguage } from '@creativo/showcase/catalog/sample-language.service';
 import { ScThumb, THUMB_SLUGS, slugOf } from './thumb';
 
 /** Every page the components index shows as a tile. */

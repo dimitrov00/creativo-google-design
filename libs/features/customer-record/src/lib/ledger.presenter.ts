@@ -21,7 +21,7 @@ import {
   type ValidLoyaltyCatalog,
 } from '@creativo/domains/loyalty/systems';
 import { visitSectionLabel } from '@creativo/features/visit-browser';
-import type { UiIconName } from '@creativo/ui/icons';
+import type { UiIconName } from '@creativo/ui/foundations';
 import {
   LINE_JOINT,
   dayMonth,
@@ -38,7 +38,10 @@ import {
 } from './client-pages.vm';
 import { LoadState, PagingState } from '@creativo/shared/view-state';
 import { type ClientCardWords, LedgerVerbWord } from './client-card.words';
-import { formatDayLong, formatDayShort } from '@creativo/ui/wall-clock';
+import {
+  formatDayLong,
+  formatDayShort,
+} from '@creativo/ui/foundations/formatting';
 import { localeFor } from '@creativo/infrastructure/i18n';
 
 /*

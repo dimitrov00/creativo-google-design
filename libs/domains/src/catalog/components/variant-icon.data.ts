@@ -7,7 +7,7 @@
  * A short curated set, one mark per way a variant differs: the hair's length
  * (one mark, a ruler, for every length — owner, 2026-12-18), its type, the tool, the colour, the wash, the blow-dry, the care. Declared
  * in the order the picker lists them, after «Без икона» (`Tag.values`).
- * Which glyph draws each is the design system's (`libs/ui/icons`), never
+ * Which glyph draws each is the design system's (`libs/ui/foundations/icons`), never
  * stored (`docs/designs/catalogue-editor.md` «Variants»).
  */
 export const VariantIcon = {

@@ -6,10 +6,10 @@ import {
   input,
   output,
 } from '@angular/core';
-import { UiBadge } from '@creativo/ui/button';
-import { UiAvatar } from '@creativo/ui/controls';
-import { UiCard } from '@creativo/ui/patterns';
-import { type UiFontStyle, UiTextDirective } from '@creativo/ui/modifiers';
+import { UiBadge } from '@creativo/ui/status';
+import { UiAvatar } from '@creativo/ui/content';
+import { UiCard } from '@creativo/ui/layout-and-organization';
+import { type UiFontStyle, UiTextDirective } from '@creativo/ui/foundations';
 import { boundSuffix } from '../client-card.format';
 import { PersonalRecordKind } from '@creativo/domains/customers/components';
 import type { RecordCardVm } from '../client-pages.vm';

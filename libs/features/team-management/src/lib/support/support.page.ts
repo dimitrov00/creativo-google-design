@@ -11,15 +11,15 @@ import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import type { UserId } from '@creativo/domains/foundation/primitives';
-import { UiButton } from '@creativo/ui/button';
-import { UiLabel } from '@creativo/ui/icons';
-import { UiSheetHeader, UiSheetHeadline } from '@creativo/ui/patterns';
+import { UiButton } from '@creativo/ui/menus-and-actions';
+import { UiLabel } from '@creativo/ui/layout-and-organization';
+import { UiSheetHeader, UiSheetHeadline } from '@creativo/ui/presentation';
 import {
   UiForegroundStyleDirective,
   UiFrameDirective,
   UiPaddingDirective,
   UiTextDirective,
-} from '@creativo/ui/modifiers';
+} from '@creativo/ui/foundations';
 import { AccountLookupStore } from '../account-lookup.store';
 import { AccountPickSheet } from '../account-pick-sheet/account-pick-sheet';
 import type { LinkRowVm, LinkVm } from '../link.vm';

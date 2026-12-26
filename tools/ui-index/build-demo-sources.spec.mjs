@@ -93,9 +93,9 @@ describe('build-demo-sources', () => {
   });
 
   it('reads a page route off its folder', () => {
-    expect(routeOf('/x/pages/controls/chip/chip.page.html', '/x/pages')).toBe(
-      '/controls/chip',
-    );
+    expect(
+      routeOf('/x/pages/components/status/chip/chip.page.html', '/x/pages'),
+    ).toBe('/controls/chip');
     expect(routeOf('/x/pages/tokens/tokens.page.html', '/x/pages')).toBe(
       '/tokens',
     );

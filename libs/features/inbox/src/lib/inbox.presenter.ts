@@ -16,7 +16,7 @@ import {
   localeFor,
   relativeTime,
 } from '@creativo/infrastructure/i18n';
-import { formatWallClock } from '@creativo/ui/wall-clock';
+import { formatWallClock } from '@creativo/ui/foundations/formatting';
 import {
   type InboxRouteVm,
   type InboxRowVm,

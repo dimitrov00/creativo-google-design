@@ -26,7 +26,7 @@ import {
   type TrackEvent,
   type TrackSpan,
 } from '@creativo/domains/scheduling/systems';
-import { ClockClosing, formatClock } from '@creativo/ui/wall-clock';
+import { ClockClosing, formatClock } from '@creativo/ui/foundations/formatting';
 
 /** How close to an edge the finger has to be before the frame scrolls itself. */
 export const EDGE_SCROLL_MARGIN_PX = 28;

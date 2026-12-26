@@ -5,7 +5,7 @@ import {
 } from '@creativo/domains/scheduling/components';
 import type { ShopLocation } from '@creativo/domains/scheduling/entities';
 import { ShopReachSystem } from '@creativo/domains/scheduling/systems';
-import { ClockClosing, formatClock } from '@creativo/ui/wall-clock';
+import { ClockClosing, formatClock } from '@creativo/ui/foundations/formatting';
 import type { ShopHoursLine, ShopVm, ShopWeekLines } from './locations.vm';
 
 /**

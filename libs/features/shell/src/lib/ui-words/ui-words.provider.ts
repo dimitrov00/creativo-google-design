@@ -1,6 +1,6 @@
 import { computed } from '@angular/core';
 import { translateSignal } from '@jsverse/transloco';
-import { provideUiWords } from '@creativo/ui/environment';
+import { provideUiWords } from '@creativo/ui/foundations';
 
 /**
  * The words a button's role says when the caller writes none (`uiRole="close"`,

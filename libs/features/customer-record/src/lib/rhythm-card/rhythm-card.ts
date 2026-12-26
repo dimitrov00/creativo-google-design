@@ -8,10 +8,12 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { UiBadge, UiButton } from '@creativo/ui/button';
-import { UiCard, UiStreakTrack } from '@creativo/ui/patterns';
-import { UiIcon } from '@creativo/ui/icons';
-import { UiTextDirective } from '@creativo/ui/modifiers';
+import { UiBadge } from '@creativo/ui/status';
+import { UiButton } from '@creativo/ui/menus-and-actions';
+import { UiCard } from '@creativo/ui/layout-and-organization';
+import { UiStreakTrack } from '@creativo/ui/loyalty';
+import { UiIcon, UiTextDirective } from '@creativo/ui/foundations';
+
 import type { WalletRhythmVm } from '../client-pages.vm';
 import { sheetColumnOf } from '../sheet-width';
 import {

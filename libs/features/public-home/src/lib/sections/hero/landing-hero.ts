@@ -1,15 +1,19 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { UiAmbientVideo } from '@creativo/ui/controls';
-import { UiBackdropDirective } from '@creativo/ui/environment';
-import { UiSpacer, UiStack } from '@creativo/ui/layout';
+import { UiAmbientVideo } from '@creativo/ui/content';
 import {
+  UiBackdropDirective,
   UiOverlayDirective,
   UiPaddingDirective,
   UiRadiusDirective,
   UiRevealDirective,
-} from '@creativo/ui/modifiers';
-import { UiSectionHeader } from '@creativo/ui/patterns';
+} from '@creativo/ui/foundations';
+import {
+  UiSpacer,
+  UiStack,
+  UiSectionHeader,
+} from '@creativo/ui/layout-and-organization';
+
 import { BookingCtaComponent } from '../../shared/cta/booking-cta';
 import { LocaleThemeToggleComponent } from '@creativo/features/shell';
 

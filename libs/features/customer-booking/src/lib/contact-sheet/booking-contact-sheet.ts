@@ -25,25 +25,28 @@ import { Profile } from '@creativo/domains/identity/entities';
 import type { OwnProfileWriteFailure } from '@creativo/domains/identity/errors';
 import type { SchedulingError } from '@creativo/domains/scheduling/errors';
 import { ProfileEditSystem } from '@creativo/domains/identity/systems';
-import { UiButton } from '@creativo/ui/button';
+import { UiButton } from '@creativo/ui/menus-and-actions';
 import {
   UiModalSheet,
+  UiSheetActionBar,
+  UiSheetHeadline,
+} from '@creativo/ui/presentation';
+import {
   UiPhoneField,
   UiSwitch,
   UiTextField,
-} from '@creativo/ui/controls';
-import { UiStack } from '@creativo/ui/layout';
+} from '@creativo/ui/selection-and-input';
 import {
-  UiForegroundStyleDirective,
-  UiTextDirective,
-} from '@creativo/ui/modifiers';
-import {
+  UiStack,
   UiListGroup,
   UiListRow,
   UiSectionFooter,
-  UiSheetActionBar,
-  UiSheetHeadline,
-} from '@creativo/ui/patterns';
+} from '@creativo/ui/layout-and-organization';
+import {
+  UiForegroundStyleDirective,
+  UiTextDirective,
+} from '@creativo/ui/foundations';
+
 import { BookingContactStore } from './booking-contact.store';
 
 /**

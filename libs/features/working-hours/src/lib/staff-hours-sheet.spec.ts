@@ -160,6 +160,27 @@ describe('StaffHoursSheet', () => {
     expect(fixture.componentInstance.open()).toBe(false);
   });
 
+  it.each(['back', 'done'])(
+    'keeps focus in the sheet after %s so Escape discards the draft',
+    async (action) => {
+      await mount();
+      find('staff-hours-day-3')?.focus();
+      press('staff-hours-day-3');
+      expect(document.activeElement).toBe(find('staff-hours-working'));
+      press('staff-hours-working');
+      const exit = 'staff-hours-' + action;
+      find(exit)?.focus();
+      press(exit);
+      expect(document.activeElement).toBe(find('staff-hours-day-3'));
+      document.activeElement?.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+      );
+      fixture.detectChanges();
+      expect(fixture.componentInstance.open()).toBe(false);
+      expect(setRosterWeek).not.toHaveBeenCalled();
+    },
+  );
+
   it('keeps the edited week open on refusal and cancels without another write', async () => {
     await mount();
     press('staff-hours-day-3');

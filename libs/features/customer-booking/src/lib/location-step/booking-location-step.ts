@@ -16,23 +16,25 @@ import {
   CatalogWording,
 } from '@creativo/features/catalog-browser';
 import { ThemeService } from '@creativo/features/shell';
-import { UiButton } from '@creativo/ui/button';
-import { UiMap, type UiMapPin } from '@creativo/ui/controls';
-import { UiIcon } from '@creativo/ui/icons';
-import { UiStack } from '@creativo/ui/layout';
+import { UiButton, UiPageActionBar } from '@creativo/ui/menus-and-actions';
+import { UiMap, type UiMapPin } from '@creativo/ui/content';
 import {
+  UiIcon,
   UiForegroundStyleDirective,
   UiTextDirective,
-} from '@creativo/ui/modifiers';
+} from '@creativo/ui/foundations';
+import {
+  UiStack,
+  UiListGroup,
+  UiListRow,
+} from '@creativo/ui/layout-and-organization';
+
 import {
   UI_DETENT_FRACTION,
   type UiDetent,
   UiDetentSheet,
-  UiListGroup,
-  UiListRow,
   UiNotice,
-  UiPageActionBar,
-} from '@creativo/ui/patterns';
+} from '@creativo/ui/presentation';
 import { BookingFlowStore } from '../booking-flow.store';
 
 /** One shop as the sheet lists it. `id` is `null` for the "any shop" row. */

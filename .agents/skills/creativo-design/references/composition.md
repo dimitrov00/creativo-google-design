@@ -35,14 +35,14 @@ screen cannot settle the product's information architecture.
 | Input modality and accessibility preferences       | CSS preferences and behavior where needed            |
 
 Existing mechanisms already cover much of this:
-[button](../../../../libs/ui/button/src/lib/button/button.ts) has independent
+[button](../../../../libs/ui/components/menus-and-actions/buttons/button.ts) has independent
 style/role/size axes;
-[sheet-header](../../../../libs/ui/patterns/src/lib/sheet-header/sheet-header.css)
-and [modifiers](../../../../libs/ui/modifiers/modifiers.css) provide control
+[sheet-header](../../../../libs/ui/components/presentation/sheets/sheet-header/sheet-header.css)
+and [modifiers](../../../../libs/ui/foundations/styles/modifiers.css) provide control
 backdrop context;
-[media-card](../../../../libs/ui/controls/src/lib/media-card/media-card.css)
+[media-card](../../../../libs/ui/components/content/media/media-card/media-card.css)
 owns its caption presentation; the
-[page action bar](../../../../libs/ui/patterns/src/lib/page-action-bar/page-action-bar.ts)
+[page action bar](../../../../libs/ui/components/menus-and-actions/toolbars/page-action-bar/page-action-bar.ts)
 provides placement slots.
 
 For example, saving from a sheet header and from a content action area can use
@@ -57,7 +57,7 @@ selection) ([contextual styling](../../../../docs/architecture/decisions/2026-12
 An element resolves each look from its explicit input, then the nearest
 environment, then the app's theme (`provideUiLooks`), then its own table
 (`*.context.ts`), then its default; what a look is in a place is a knob in
-[theme-contexts.css](../../../../libs/ui/tokens/theme-contexts.css). So write
+[theme-contexts.css](../../../../libs/ui/support/tokens/theme-contexts.css). So write
 meaning and let the place decide: an input that restates the place's look
 fails `creativo/contextual-defaults`, and a sheet that restyles an element
 from outside fails stylelint

@@ -75,7 +75,10 @@ function metafile({
       bytes: 900,
       imports: [],
       inputs: inputs([
-        ['libs/ui/controls/src/lib/phone-field/phone-field.lazy.ts', 0],
+        [
+          'libs/ui/components/selection-and-input/text-fields/phone-field/phone-field.lazy.ts',
+          0,
+        ],
         [PHONE_SYSTEM, 100],
         [PHONE_METADATA, 800],
       ]),

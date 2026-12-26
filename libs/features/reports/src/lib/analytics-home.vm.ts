@@ -3,8 +3,8 @@ import type {
   LocalDate,
   LocationId,
 } from '@creativo/domains/foundation/primitives';
-import type { UiChoiceOption } from '@creativo/ui/controls';
-import type { UiIconName } from '@creativo/ui/icons';
+import type { UiChoiceOption } from '@creativo/ui/selection-and-input';
+import type { UiIconName } from '@creativo/ui/foundations';
 import type {
   AnalyticsBlockedVm,
   AnalyticsGoalVm,

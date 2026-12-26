@@ -13,28 +13,33 @@ import { Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { UserId } from '@creativo/domains/foundation/primitives';
 import { StaffAccessService } from '@creativo/features/session';
-import { UiButton } from '@creativo/ui/button';
-import { UiAvatar, UiSkeleton } from '@creativo/ui/controls';
-import { UiIcon, UiLabel } from '@creativo/ui/icons';
+import { UiButton, UiPageActionBar } from '@creativo/ui/menus-and-actions';
+import { UiAvatar } from '@creativo/ui/content';
+import { UiSkeleton } from '@creativo/ui/status';
 import {
+  UiIcon,
   UiForegroundStyleDirective,
   UiFrameDirective,
   UiPaddingDirective,
   UiTextDirective,
-} from '@creativo/ui/modifiers';
+  UiHeaderProminenceDirective,
+} from '@creativo/ui/foundations';
 import {
-  UiAlert,
+  UiLabel,
   UiListGroup,
   UiListRow,
-  UiNotice,
-  UiPageActionBar,
   UiSectionFooter,
   UiSectionHeader,
+} from '@creativo/ui/layout-and-organization';
+
+import {
+  UiAlert,
+  UiNotice,
   UiSheetHeader,
   UiSheetHeadline,
   UiToast,
-} from '@creativo/ui/patterns';
-import { UiHeaderProminenceDirective } from '@creativo/ui/environment';
+} from '@creativo/ui/presentation';
+
 import { accountPageVm } from './account.presenter';
 import type { AccountPageVm } from './account.vm';
 import { LinkAnswer } from '../link.vm';

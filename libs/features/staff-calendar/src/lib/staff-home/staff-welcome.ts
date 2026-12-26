@@ -22,16 +22,17 @@ import {
   type BarberVm,
   TeamCatalogService,
 } from '@creativo/features/catalog-browser';
-import { UiButton } from '@creativo/ui/button';
-import { UiAvatarOrbit, UiModalSheet } from '@creativo/ui/controls';
-import { UiSpacer, UiStack } from '@creativo/ui/layout';
+import { UiButton, UiPageActionBar } from '@creativo/ui/menus-and-actions';
+import { UiAvatarOrbit } from '@creativo/ui/content';
+import { UiModalSheet } from '@creativo/ui/presentation';
+import { UiSpacer, UiStack } from '@creativo/ui/layout-and-organization';
 import {
   UiForegroundStyleDirective,
   UiPaddingDirective,
   UiRevealDirective,
   UiTextDirective,
-} from '@creativo/ui/modifiers';
-import { UiPageActionBar } from '@creativo/ui/patterns';
+} from '@creativo/ui/foundations';
+
 import type { WelcomeFaceVm, WelcomeVm } from './staff-home.vm';
 import { welcomeVm } from './staff-welcome.presenter';
 

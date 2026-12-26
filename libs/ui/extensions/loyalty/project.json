@@ -1,0 +1,8 @@
+{
+  "name": "ui-loyalty",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/ui/extensions/loyalty",
+  "prefix": "ui",
+  "projectType": "library",
+  "tags": ["scope:shared", "type:ui"]
+}

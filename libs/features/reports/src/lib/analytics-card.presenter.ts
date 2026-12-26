@@ -16,11 +16,11 @@ import {
   formatDayLong,
   formatMonthLong,
   formatPercent,
-} from '@creativo/ui/wall-clock';
+} from '@creativo/ui/foundations/formatting';
 import { spanWords } from '@creativo/features/visit-browser';
-import type { UiChartPart } from '@creativo/ui/charts';
-import type { UiSegment } from '@creativo/ui/controls';
-import type { UiIconName } from '@creativo/ui/icons';
+import type { UiChartPart } from '@creativo/ui/content';
+import type { UiSegment } from '@creativo/ui/selection-and-input';
+import type { UiIconName } from '@creativo/ui/foundations';
 import {
   type AnalyticsScreenInput,
   blockedOf,

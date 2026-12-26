@@ -11,20 +11,25 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import type { BookingStatus } from '@creativo/domains/booking/primitives';
 import { TranslocoService } from '@jsverse/transloco';
-import { UiButton } from '@creativo/ui/button';
-import { UiAvatar, UiModalSheet, UiSwitch } from '@creativo/ui/controls';
-import { UiIcon } from '@creativo/ui/icons';
-import { UiStack } from '@creativo/ui/layout';
+import { UiButton } from '@creativo/ui/menus-and-actions';
+import { UiAvatar } from '@creativo/ui/content';
 import {
-  UiForegroundStyleDirective,
-  UiTextDirective,
-} from '@creativo/ui/modifiers';
-import {
-  UiListGroup,
-  UiListRow,
+  UiModalSheet,
   UiSheetActionBar,
   UiSheetHeadline,
-} from '@creativo/ui/patterns';
+} from '@creativo/ui/presentation';
+import { UiSwitch } from '@creativo/ui/selection-and-input';
+import {
+  UiIcon,
+  UiForegroundStyleDirective,
+  UiTextDirective,
+} from '@creativo/ui/foundations';
+import {
+  UiStack,
+  UiListGroup,
+  UiListRow,
+} from '@creativo/ui/layout-and-organization';
+
 import { SCOPE_ALL, type ScopeChoiceVm } from '../staff-dashboard/staff-day.vm';
 import {
   SCHEDULE_STATUSES,

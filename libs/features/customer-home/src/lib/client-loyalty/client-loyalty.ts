@@ -28,26 +28,31 @@ import { LoadSlice, LoadState } from '@creativo/shared/view-state';
 import { AccountStateService } from '@creativo/features/session';
 import { LanguageService } from '@creativo/features/shell';
 import { loadedLanguage } from '@creativo/infrastructure/i18n';
-import { UiBadge, UiButton } from '@creativo/ui/button';
-import { UiSkeleton } from '@creativo/ui/controls';
-import { UiIcon, UiLabel } from '@creativo/ui/icons';
-import { UiStack } from '@creativo/ui/layout';
+import { UiBadge, UiSkeleton } from '@creativo/ui/status';
+import { UiButton } from '@creativo/ui/menus-and-actions';
+
 import {
-  UiCard,
-  UiCouponCard,
-  UiEmptyState,
-  UiNotice,
-  UiSectionHeader,
-  UiSheetHeader,
-  UiSheetHeadline,
-  UiStreakTrack,
-} from '@creativo/ui/patterns';
-import {
+  UiIcon,
   UiForegroundStyleDirective,
   UiFrameDirective,
   UiPaddingDirective,
   UiTextDirective,
-} from '@creativo/ui/modifiers';
+} from '@creativo/ui/foundations';
+import {
+  UiLabel,
+  UiStack,
+  UiCard,
+  UiSectionHeader,
+} from '@creativo/ui/layout-and-organization';
+
+import { UiCouponCard, UiStreakTrack } from '@creativo/ui/loyalty';
+import { UiEmptyState } from '@creativo/ui/patterns';
+import {
+  UiNotice,
+  UiSheetHeader,
+  UiSheetHeadline,
+} from '@creativo/ui/presentation';
+
 import type { ClientRhythmWords } from '../client-account/client-rhythm.vm';
 import { clientLoyaltyVm } from './client-loyalty.presenter';
 import type { ClientLoyaltyVm } from './client-loyalty.vm';

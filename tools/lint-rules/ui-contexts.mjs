@@ -5,7 +5,7 @@
  * § 6.1, § 6.2).
  *
  * At run time a design-system container provides its content's environment
- * through Angular's injector (`@creativo/ui/environment`). DI follows the
+ * through Angular's injector (`@creativo/ui/foundations`). DI follows the
  * declaration tree, so in one template the nearest container written around
  * an element is the one it reads; this module walks a parsed template
  * (`@angular/compiler`'s `parseTemplate`, the same nodes angular-eslint's
@@ -24,10 +24,10 @@ import { join } from 'node:path';
 import vm from 'node:vm';
 
 export const BUTTON_CONTEXT_FILE =
-  'libs/ui/button/src/lib/button/button.context.ts';
+  'libs/ui/components/menus-and-actions/buttons/button.context.ts';
 
 export const LABEL_CONTEXT_FILE =
-  'libs/ui/icons/src/lib/label/label.context.ts';
+  'libs/ui/components/layout-and-organization/labels/label.context.ts';
 
 /** What an element reads where no container stands above it. */
 export const DEFAULT_ENVIRONMENT = Object.freeze({
@@ -624,8 +624,6 @@ export function redundantInputs(button, environments, written, primaries) {
 
 // ── The other contextual elements ────────────────────────────────────
 
-const CONTROLS = 'libs/ui/controls/src/lib';
-
 /** A static boolean attribute: present (or `true`) is on. */
 const asBoolean = (value) => value !== 'false';
 
@@ -648,7 +646,7 @@ export const VALUE_FIELD_STYLE_UNSET = 'bordered';
 function valueFieldContext(label) {
   return {
     label,
-    file: `${CONTROLS}/unit-field/unit-field.context.ts`,
+    file: `libs/ui/components/selection-and-input/text-fields/unit-field/unit-field.context.ts`,
     table: 'VALUE_FIELD_LOOKS',
     inputs: {
       uiControlSize: 'controlSize',
@@ -691,28 +689,28 @@ function valueFieldContext(label) {
  */
 export const ELEMENT_CONTEXTS = Object.freeze({
   badge: {
-    file: 'libs/ui/button/src/lib/badge/badge.context.ts',
+    file: 'libs/ui/components/status/badges/badge.context.ts',
     table: 'BADGE_LOOKS',
     resolve: 'resolveBadgeLook',
     inputs: { uiProminence: 'prominence', uiTone: 'tone' },
     flags: (element) => ({ corner: carries(element, 'uiCorner') }),
   },
   avatar: {
-    file: 'libs/ui/controls/src/lib/avatar/avatar.context.ts',
+    file: 'libs/ui/components/content/avatars/avatar/avatar.context.ts',
     table: 'AVATAR_LOOKS',
     resolve: 'resolveAvatarLook',
     inputs: { uiControlSize: 'controlSize', uiDisplaySize: 'displaySize' },
     flags: () => ({}),
   },
   progressView: {
-    file: 'libs/ui/button/src/lib/progress-view/progress-view.context.ts',
+    file: 'libs/ui/components/status/progress-indicators/progress-view/progress-view.context.ts',
     table: 'PROGRESS_VIEW_LOOKS',
     resolve: 'resolveProgressViewLook',
     inputs: { uiControlSize: 'controlSize' },
     flags: () => ({}),
   },
   sectionHeader: {
-    file: 'libs/ui/patterns/src/lib/section-header/section-header.context.ts',
+    file: 'libs/ui/components/layout-and-organization/sections/section-header.context.ts',
     table: 'SECTION_HEADER_LOOKS',
     resolve: 'resolveSectionHeaderLook',
     inputs: { uiHeaderProminence: 'headerProminence' },
@@ -720,7 +718,7 @@ export const ELEMENT_CONTEXTS = Object.freeze({
   },
   textField: {
     label: 'uiTextField',
-    file: `${CONTROLS}/text-field/text-field.context.ts`,
+    file: `libs/ui/components/selection-and-input/text-fields/text-field/text-field.context.ts`,
     table: 'TEXT_FIELD_LOOKS',
     inputs: {
       uiTextFieldStyle: 'textFieldStyle',
@@ -732,7 +730,7 @@ export const ELEMENT_CONTEXTS = Object.freeze({
   },
   searchField: {
     label: 'ui-search-field',
-    file: `${CONTROLS}/search-field/search-field.context.ts`,
+    file: `libs/ui/components/navigation-and-search/search-fields/search-field.context.ts`,
     table: 'SEARCH_FIELD_LOOKS',
     inputs: { uiControlSize: 'controlSize', uiFill: 'fill' },
     parse: { fill: asBoolean },
@@ -745,12 +743,12 @@ export const ELEMENT_CONTEXTS = Object.freeze({
   timeField: valueFieldContext('ui-time-field'),
   switch: {
     label: 'uiSwitch',
-    file: `${CONTROLS}/switch/switch.context.ts`,
+    file: `libs/ui/components/selection-and-input/toggles/switch.context.ts`,
     instead: 'SWITCH_INSTEAD',
   },
   chip: {
     label: 'uiChip',
-    file: `${CONTROLS}/chip/chip.context.ts`,
+    file: `libs/ui/components/selection-and-input/chips/chip.context.ts`,
     table: 'CHIP_LOOKS',
     inputs: { uiControlSize: 'controlSize', uiTint: 'tint' },
     resolve: 'resolveChipLook',
@@ -759,7 +757,7 @@ export const ELEMENT_CONTEXTS = Object.freeze({
   },
   segmentedControl: {
     label: 'ui-segmented-control',
-    file: `${CONTROLS}/segmented-control/segmented-control.context.ts`,
+    file: `libs/ui/components/selection-and-input/segmented-controls/segmented-control.context.ts`,
     table: 'SEGMENTED_CONTROL_LOOKS',
     instead: 'SEGMENTED_CONTROL_INSTEAD',
     inputs: { uiControlSize: 'controlSize' },
@@ -768,7 +766,7 @@ export const ELEMENT_CONTEXTS = Object.freeze({
   },
   choiceMenu: {
     label: 'ui-choice-menu',
-    file: `${CONTROLS}/choice-menu/choice-menu.context.ts`,
+    file: `libs/ui/components/selection-and-input/pickers/choice-menu/choice-menu.context.ts`,
     table: 'CHOICE_MENU_LOOKS',
     instead: 'CHOICE_MENU_INSTEAD',
     inputs: { uiAlignment: 'alignment' },
@@ -778,7 +776,7 @@ export const ELEMENT_CONTEXTS = Object.freeze({
   },
   datePill: {
     label: 'ui-date-pill',
-    file: `${CONTROLS}/date-pill/date-pill.context.ts`,
+    file: `libs/ui/components/selection-and-input/date-pickers/date-pill/date-pill.context.ts`,
     table: 'DATE_PILL_LOOKS',
     instead: 'DATE_PILL_INSTEAD',
     inputs: { uiControlSize: 'controlSize', uiAlignment: 'alignment' },
@@ -787,12 +785,12 @@ export const ELEMENT_CONTEXTS = Object.freeze({
   },
   dateRow: {
     label: 'ui-date-row',
-    file: `${CONTROLS}/date-row/date-row.context.ts`,
+    file: `libs/ui/components/selection-and-input/date-pickers/date-row/date-row.context.ts`,
     instead: 'DATE_ROW_INSTEAD',
   },
   menu: {
     label: 'ui-menu',
-    file: 'libs/ui/patterns/src/lib/menu/menu.context.ts',
+    file: 'libs/ui/components/menus-and-actions/menus/menu.context.ts',
     table: 'MENU_LOOKS',
     inputs: { uiPlacement: 'placement', uiControlSize: 'controlSize' },
     resolve: (m, inputs, _environment, look) => m.resolveMenuLook(inputs, look),

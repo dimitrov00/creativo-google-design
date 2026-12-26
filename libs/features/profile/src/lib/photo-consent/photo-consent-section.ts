@@ -11,13 +11,18 @@ import {
   translateCodedError,
   wordPipelineError,
 } from '@creativo/infrastructure/i18n';
-import { UiSwitch } from '@creativo/ui/controls';
-import { UiStack } from '@creativo/ui/layout';
+import { UiSwitch } from '@creativo/ui/selection-and-input';
+import {
+  UiStack,
+  UiListGroup,
+  UiListRow,
+  UiSectionFooter,
+} from '@creativo/ui/layout-and-organization';
 import {
   UiForegroundStyleDirective,
   UiTextDirective,
-} from '@creativo/ui/modifiers';
-import { UiListGroup, UiListRow, UiSectionFooter } from '@creativo/ui/patterns';
+} from '@creativo/ui/foundations';
+
 import { photoConsentVm } from './photo-consent.presenter';
 import { PhotoConsentStore } from './photo-consent.store';
 import type { PhotoConsentVm } from './photo-consent.vm';

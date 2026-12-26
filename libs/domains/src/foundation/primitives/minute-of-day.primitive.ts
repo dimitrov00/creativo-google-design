@@ -92,7 +92,7 @@ export const MinuteOfDay = {
    * answers the minute's own refusal, `PRIMITIVE_MINUTE_OUT_OF_RANGE` with
    * `raw` the text as received (the family's one generic word; no new code,
    * D-5). The 24-hour FACE of a minute is the UI's (`formatClock` in
-   * `@creativo/ui/wall-clock`, Law 5); `parseClock` reads every minute it
+   * `@creativo/ui/foundations/formatting`, Law 5); `parseClock` reads every minute it
    * prints with `WRAP` back to itself.
    */
   parseClock(raw: string): Result<MinuteOfDay, PrimitiveError> {

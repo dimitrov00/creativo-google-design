@@ -5,7 +5,7 @@ import type { RepositoryError } from '@creativo/domains/contracts/errors';
 import type { Result } from '@creativo/domains/foundation/primitives';
 import { ProgramImageSystem } from '@creativo/domains/marketing/systems';
 import { PROGRAM_IMAGE_RESOLVE_PORTS } from '@creativo/infrastructure/port-tokens';
-import type { UiRichImageSource } from '@creativo/ui/patterns';
+import type { UiRichImageSource } from '@creativo/ui/content';
 
 /** A stored description as its read answers it: the thing's `…Bodies/{id}` document. */
 type StoredBody = { readonly body: LocalizedText };

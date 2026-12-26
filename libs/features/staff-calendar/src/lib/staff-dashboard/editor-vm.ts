@@ -11,7 +11,7 @@ import {
   type UtcEpochMs,
 } from '@creativo/domains/foundation/primitives';
 import { IntervalSetSystem } from '@creativo/domains/foundation/systems';
-import { formatDayPill } from '@creativo/ui/wall-clock';
+import { formatDayPill } from '@creativo/ui/foundations/formatting';
 import type { BarberDayLane } from '../staff-day.store';
 import type {
   VisitEditorPhoto,

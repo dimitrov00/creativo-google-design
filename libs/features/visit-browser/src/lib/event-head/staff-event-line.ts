@@ -1,4 +1,4 @@
-import type { UiIconName } from '@creativo/ui/icons';
+import type { UiIconName } from '@creativo/ui/foundations';
 
 /*
  * The event head's LINES, apart from the component that draws them: a row's

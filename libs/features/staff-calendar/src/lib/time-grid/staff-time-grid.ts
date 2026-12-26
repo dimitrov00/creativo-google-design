@@ -16,15 +16,16 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { UiAvatar } from '@creativo/ui/controls';
-import { UiIcon } from '@creativo/ui/icons';
+import { UiAvatar } from '@creativo/ui/content';
 import {
+  UiIcon,
   type UiForegroundStyle,
   UiTextDirective,
   UiVisuallyHiddenDirective,
   UiWeightDirective,
-} from '@creativo/ui/modifiers';
-import { ClockClosing, formatClock } from '@creativo/ui/wall-clock';
+} from '@creativo/ui/foundations';
+
+import { ClockClosing, formatClock } from '@creativo/ui/foundations/formatting';
 import {
   hollowStatus,
   StaffEventHead,

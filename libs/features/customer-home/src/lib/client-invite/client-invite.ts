@@ -23,18 +23,24 @@ import {
   translateCodedError,
 } from '@creativo/infrastructure/i18n';
 import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/port-tokens';
-import { UiButton } from '@creativo/ui/button';
-import { UiAvatar, UiProgressRing } from '@creativo/ui/controls';
-import { UiHeaderProminenceDirective } from '@creativo/ui/environment';
-import { UiIcon } from '@creativo/ui/icons';
-import { UiStack } from '@creativo/ui/layout';
+import { UiButton } from '@creativo/ui/menus-and-actions';
+import { UiAvatar } from '@creativo/ui/content';
+import { UiProgressRing } from '@creativo/ui/status';
 import {
+  UiHeaderProminenceDirective,
+  UiIcon,
   UiForegroundStyleDirective,
   UiFrameDirective,
   UiTextDirective,
   UiVisuallyHiddenDirective,
-} from '@creativo/ui/modifiers';
-import { UiListGroup, UiListRow } from '@creativo/ui/patterns';
+} from '@creativo/ui/foundations';
+
+import {
+  UiStack,
+  UiListGroup,
+  UiListRow,
+} from '@creativo/ui/layout-and-organization';
+
 import { acceptedInviteVm, inviteOfferVm } from './client-invite.presenter';
 import { ClientInviteStore, InviteStage } from './client-invite.store';
 import { inviteWords } from './client-invite.words';

@@ -1,7 +1,8 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, RouterLink } from '@angular/router';
-import { UiForm, UiListRow } from '@creativo/ui/patterns';
+import { UiForm } from '@creativo/ui/selection-and-input';
+import { UiListRow } from '@creativo/ui/layout-and-organization';
 @Component({
   imports: [UiForm, UiListRow, RouterLink],
   template: `

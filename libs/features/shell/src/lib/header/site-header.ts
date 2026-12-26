@@ -14,18 +14,20 @@ import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { SessionAccessSystem } from '@creativo/domains/identity/systems';
 import { HOME_PATH } from '@creativo/features/session';
-import { UiButton } from '@creativo/ui/button';
-import { UiAvatar } from '@creativo/ui/controls';
-import { UiIcon, UiLabel, UiLogo } from '@creativo/ui/icons';
-import { UiStack, UiToolbar } from '@creativo/ui/layout';
-import { UiFrameDirective } from '@creativo/ui/modifiers';
+import { UiButton, UiToolbar } from '@creativo/ui/menus-and-actions';
+import { UiAvatar } from '@creativo/ui/content';
+import {
+  UiIcon,
+  UiLogo,
+  UiFrameDirective,
+  UiBackdropDirective,
+  UiButtonStyleDirective,
+} from '@creativo/ui/foundations';
+import { UiLabel, UiStack } from '@creativo/ui/layout-and-organization';
+
 import { MenuIconComponent } from '../icons/icons';
 import { SessionIdentityService } from '../identity/session-identity.service';
 import { SiteMenuComponent } from '../menu/site-menu';
-import {
-  UiBackdropDirective,
-  UiButtonStyleDirective,
-} from '@creativo/ui/environment';
 
 /**
  * The fixed top bar — v2 `app-header.tsx` with `surface="hero"`:

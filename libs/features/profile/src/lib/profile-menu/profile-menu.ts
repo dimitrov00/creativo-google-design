@@ -17,12 +17,19 @@ import {
   menuRowsVm,
 } from '@creativo/features/shell';
 import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/port-tokens';
-import { UiBadge } from '@creativo/ui/button';
-import { UiHeaderProminenceDirective } from '@creativo/ui/environment';
-import { UiIcon } from '@creativo/ui/icons';
-import { UiStack } from '@creativo/ui/layout';
-import { UiForegroundStyleDirective } from '@creativo/ui/modifiers';
-import { UiListGroup, UiListRow, UiSectionHeader } from '@creativo/ui/patterns';
+import { UiBadge } from '@creativo/ui/status';
+import {
+  UiHeaderProminenceDirective,
+  UiIcon,
+  UiForegroundStyleDirective,
+} from '@creativo/ui/foundations';
+
+import {
+  UiStack,
+  UiListGroup,
+  UiListRow,
+  UiSectionHeader,
+} from '@creativo/ui/layout-and-organization';
 
 /** Which part of the menu to draw — the `menuSection` input. */
 export const ProfileMenuSection = {

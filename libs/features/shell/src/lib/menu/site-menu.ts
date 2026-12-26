@@ -10,17 +10,21 @@ import {
   UiButtonStyleDirective,
   UiControlSizeDirective,
   UiTintDirective,
-} from '@creativo/ui/environment';
+  UiIcon,
+  UiFrameDirective,
+  UiRevealDirective,
+} from '@creativo/ui/foundations';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { UiIcon } from '@creativo/ui/icons';
-import { UiSheetBehavior, UiStack } from '@creativo/ui/layout';
+
+import { UiSheetBehavior } from '@creativo/ui/presentation';
 import {
-  UiFrameDirective,
-  UiInteractiveDirective,
-  UiRevealDirective,
-} from '@creativo/ui/modifiers';
-import { UiListGroup, UiListRow } from '@creativo/ui/patterns';
+  UiStack,
+  UiListGroup,
+  UiListRow,
+} from '@creativo/ui/layout-and-organization';
+import { UiInteractiveDirective } from '@creativo/ui/inputs';
+
 import { LocaleThemeToggleComponent } from '../prefs/locale-theme-toggle';
 import { menuRowsVm } from './menu-rows.presenter';
 import { SiteSectionsService } from '../site-sections/site-sections.service';

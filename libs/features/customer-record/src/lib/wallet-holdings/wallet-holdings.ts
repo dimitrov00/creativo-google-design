@@ -4,11 +4,13 @@ import {
   input,
   output,
 } from '@angular/core';
-import { UiBadge, UiButton } from '@creativo/ui/button';
-import { UiCard, UiCouponCard, UiGauge } from '@creativo/ui/patterns';
-import { UiIcon } from '@creativo/ui/icons';
+import { UiBadge, UiGauge } from '@creativo/ui/status';
+import { UiButton } from '@creativo/ui/menus-and-actions';
+import { UiCard } from '@creativo/ui/layout-and-organization';
+import { UiCouponCard } from '@creativo/ui/loyalty';
+import { UiIcon, UiTextDirective } from '@creativo/ui/foundations';
 import type { CouponGrantId } from '@creativo/domains/foundation/primitives';
-import { UiTextDirective } from '@creativo/ui/modifiers';
+
 import { WalletHolding, type WalletHoldingVm } from '../client-pages.vm';
 
 /** The two words the holdings print that no view model carries. */

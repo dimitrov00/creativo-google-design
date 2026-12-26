@@ -26,7 +26,8 @@
          A schedule wants a hard edge between the chrome and the day. -->
     <ui-toolbar uiSticky uiPlacement="top" class="staff-toolbar">
       <ui-stack uiSpacing="tight" class="staff-toolbar__column">
-        <ui-stack uiAxis="horizontal" uiAlignment="center" uiSpacing="compact">
+        <!-- At enlarged text sizes the actions can move below the date. -->
+        <ui-flow uiAlignment="center" uiSpacing="compact">
           <!-- The period IS the control, and it sits BESIDE the search rather
                than centred — the reference's anatomy, and it puts the two
                things you reach for in one leading group.
@@ -241,7 +242,7 @@
               </ui-label>
             </button>
           </div>
-        </ui-stack>
+        </ui-flow>
 
         <!-- THE WEEK STRIP — it slides, and there is nothing to press.
              `ui-scroll-row` supplies `scroll-snap-type: x mandatory` with

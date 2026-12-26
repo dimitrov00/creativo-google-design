@@ -46,36 +46,39 @@ import {
   type VisitLookup,
   visitWordsOf,
 } from '@creativo/features/visit-browser';
-import { UiButton } from '@creativo/ui/button';
+import { UiButton, UiPageActionBar } from '@creativo/ui/menus-and-actions';
+import { UiAvatar, UiAvatarGroup, UiMarkedText } from '@creativo/ui/content';
 import {
-  UiAvatar,
-  UiAvatarGroup,
   UiPersonTile,
   UiChip,
-  UiModalSheet,
   UiMonthPicker,
+} from '@creativo/ui/selection-and-input';
+import { UiModalSheet, UiSheetHeadline } from '@creativo/ui/presentation';
+import {
   UiSearchDropdown,
   UiSearchField,
-} from '@creativo/ui/controls';
-import { UiIcon, UiLabel } from '@creativo/ui/icons';
-import { UiFlow, UiGrid, UiStack } from '@creativo/ui/layout';
+} from '@creativo/ui/navigation-and-search';
+import {
+  UiIcon,
+  UiForegroundStyleDirective,
+  UiTextDirective,
+  UiHeaderProminenceDirective,
+} from '@creativo/ui/foundations';
+import {
+  UiLabel,
+  UiFlow,
+  UiGrid,
+  UiStack,
+  UiListGroup,
+  UiListRow,
+  UiSectionHeader,
+} from '@creativo/ui/layout-and-organization';
+
 import {
   ServiceCoverGridComponent,
   type ServiceVm,
 } from '@creativo/features/catalog-browser';
-import {
-  UiForegroundStyleDirective,
-  UiTextDirective,
-} from '@creativo/ui/modifiers';
-import {
-  UiListGroup,
-  UiListRow,
-  UiMarkedText,
-  UiPageActionBar,
-  UiSectionHeader,
-  UiSheetHeadline,
-} from '@creativo/ui/patterns';
-import { UiHeaderProminenceDirective } from '@creativo/ui/environment';
+
 import { guestLabelOf } from '../staff-dashboard/staff-day-guest.words';
 import { type SearchServiceArt, searchSheetVm } from './staff-search.presenter';
 import {

@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { UiButton } from '@creativo/ui/button';
+import { UiButton } from '@creativo/ui/menus-and-actions';
 import {
   VisitGrain,
   VisitPerspective,

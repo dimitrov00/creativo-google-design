@@ -30,34 +30,43 @@ import {
   loadedLanguage,
   localeFor,
 } from '@creativo/infrastructure/i18n';
-import { UiButton } from '@creativo/ui/button';
-import { UiIcon, UiLabel } from '@creativo/ui/icons';
-import { UiStack } from '@creativo/ui/layout';
 import {
-  UiDisclosureGroup,
-  UiEmptyState,
-  UiListGroup,
-  UiListRow,
+  UiButton,
   UiMenu,
   UiMenuItem,
   UiMenuTrigger,
-  UiNotice,
   UiPageActionBar,
-  UiSectionHeader,
-  UiSheetHeader,
-  UiSheetHeadline,
-} from '@creativo/ui/patterns';
+} from '@creativo/ui/menus-and-actions';
 import {
+  UiIcon,
   UiForegroundStyleDirective,
   UiFrameDirective,
   UiPaddingDirective,
+  UiTextDirective,
+  UiVisuallyHiddenDirective,
+  UiHeaderProminenceDirective,
+} from '@creativo/ui/foundations';
+import {
+  UiLabel,
+  UiStack,
+  UiDisclosureGroup,
+  UiListGroup,
+  UiListRow,
+  UiSectionHeader,
+} from '@creativo/ui/layout-and-organization';
+
+import { UiEmptyState } from '@creativo/ui/patterns';
+import {
+  UiNotice,
+  UiSheetHeader,
+  UiSheetHeadline,
+} from '@creativo/ui/presentation';
+import {
   UiReorderHandle,
   UiReorderList,
   type UiReorderMove,
-  UiTextDirective,
-  UiVisuallyHiddenDirective,
-} from '@creativo/ui/modifiers';
-import { UiHeaderProminenceDirective } from '@creativo/ui/environment';
+} from '@creativo/ui/inputs';
+
 import { AdminServicesStore } from '../admin-services.store';
 import {
   archivedServicesVm,

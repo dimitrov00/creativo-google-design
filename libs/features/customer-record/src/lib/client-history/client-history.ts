@@ -10,16 +10,16 @@ import {
   VisitsBrowser,
 } from '@creativo/features/visit-browser';
 import { LoadState } from '@creativo/shared/view-state';
-import { UiButton } from '@creativo/ui/button';
-import { UiSkeleton } from '@creativo/ui/controls';
-import { UI_SHEET_HEADLINE, UiNotice } from '@creativo/ui/patterns';
+import { UiButton } from '@creativo/ui/menus-and-actions';
+import { UiSkeleton } from '@creativo/ui/status';
+import { UI_SHEET_HEADLINE, UiNotice } from '@creativo/ui/presentation';
 import {
   UiForegroundStyleDirective,
   UiFrameDirective,
   UiTextDirective,
   UiVisuallyHiddenDirective,
   UiWeightDirective,
-} from '@creativo/ui/modifiers';
+} from '@creativo/ui/foundations';
 import { ClientCardRegion } from '../client-card.contracts';
 import { ClientCardStore } from '../client-card.store';
 import type { LinePart } from '../client-pages.vm';

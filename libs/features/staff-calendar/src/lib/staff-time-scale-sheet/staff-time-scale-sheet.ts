@@ -7,20 +7,23 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoService } from '@jsverse/transloco';
-import { UiButton } from '@creativo/ui/button';
-import { UiModalSheet } from '@creativo/ui/controls';
-import { UiIcon } from '@creativo/ui/icons';
-import { UiStack } from '@creativo/ui/layout';
+import { UiButton } from '@creativo/ui/menus-and-actions';
 import {
-  UiForegroundStyleDirective,
-  UiTextDirective,
-} from '@creativo/ui/modifiers';
-import {
-  UiListGroup,
-  UiListRow,
+  UiModalSheet,
   UiSheetActionBar,
   UiSheetHeadline,
-} from '@creativo/ui/patterns';
+} from '@creativo/ui/presentation';
+import {
+  UiIcon,
+  UiForegroundStyleDirective,
+  UiTextDirective,
+} from '@creativo/ui/foundations';
+import {
+  UiStack,
+  UiListGroup,
+  UiListRow,
+} from '@creativo/ui/layout-and-organization';
+
 import {
   GridTimeScale,
   TIME_SCALES,

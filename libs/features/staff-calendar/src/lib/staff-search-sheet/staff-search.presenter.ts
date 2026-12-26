@@ -48,8 +48,8 @@ import {
   type VisitSectionVm,
   visitRowOf,
 } from '@creativo/features/visit-browser';
-import type { UiIconName } from '@creativo/ui/icons';
-import { formatWallClock } from '@creativo/ui/wall-clock';
+import type { UiIconName } from '@creativo/ui/foundations';
+import { formatWallClock } from '@creativo/ui/foundations/formatting';
 import { BOOKING_STATUS_ICONS } from '../staff-dashboard/staff-day.vm';
 import {
   phoneAsTyped,

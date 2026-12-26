@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { UiTextEditor } from '@creativo/ui/controls/text-editor';
+import { UiTextEditor } from '@creativo/ui/selection-and-input/text-editor';
 import { EnvironmentProviders, Injectable, signal } from '@angular/core';
 import {
   Translation,
@@ -71,7 +71,7 @@ import {
   STAGED_UPLOAD_PORTS,
 } from '@creativo/infrastructure/port-tokens';
 import { By } from '@angular/platform-browser';
-import { UiModalSheet } from '@creativo/ui/controls';
+import { UiModalSheet } from '@creativo/ui/presentation';
 import { AdminPrograms } from './admin-programs';
 
 /*

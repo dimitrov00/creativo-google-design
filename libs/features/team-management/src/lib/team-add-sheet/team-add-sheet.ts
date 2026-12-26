@@ -17,25 +17,24 @@ import {
 } from '@creativo/domains/foundation/primitives';
 import { RoleAssignmentSystem } from '@creativo/domains/team/systems';
 import { TeamCatalogService } from '@creativo/features/catalog-browser';
-import { UiButton } from '@creativo/ui/button';
+import { UiButton } from '@creativo/ui/menus-and-actions';
 import {
   UiChoiceMenu,
   type UiChoiceOption,
   UiDateRow,
-  UiModalSheet,
   UiTextField,
-} from '@creativo/ui/controls';
+} from '@creativo/ui/selection-and-input';
 import {
-  UiForegroundStyleDirective,
-  UiTextDirective,
-} from '@creativo/ui/modifiers';
-import {
-  UiListGroup,
-  UiListRow,
+  UiModalSheet,
   UiNotice,
   UiSheetActionBar,
   UiSheetHeadline,
-} from '@creativo/ui/patterns';
+} from '@creativo/ui/presentation';
+import {
+  UiForegroundStyleDirective,
+  UiTextDirective,
+} from '@creativo/ui/foundations';
+import { UiListGroup, UiListRow } from '@creativo/ui/layout-and-organization';
 import type { BarberAccountPick } from '../team-barber-account-sheet/team-barber-account-sheet';
 import { TeamAddStore } from './team-add.store';
 import { TeamRolesStore } from '../team-roles.store';

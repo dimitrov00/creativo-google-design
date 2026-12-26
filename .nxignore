@@ -1,4 +1,4 @@
-# Bundler metadata only. Each `src/package.json` below says `"sideEffects": false`,
+# Bundler metadata only. Each `package.json` below says `"sideEffects": false`,
 # which lets esbuild skip the modules behind a barrel that a bundle does not
 # use (the web app's initial chunk). None of them is an Nx project.
 libs/domains/src/package.json
@@ -38,14 +38,16 @@ libs/features/customer-record/src/package.json
 libs/features/customer-directory/src/package.json
 libs/features/staff-calendar/src/package.json
 libs/shared/view-state/src/package.json
-libs/ui/button/src/package.json
-libs/ui/charts/src/package.json
-libs/ui/controls/src/package.json
-libs/ui/environment/src/package.json
-libs/ui/icons/src/package.json
-libs/ui/layout/src/package.json
-libs/ui/modifiers/src/package.json
-libs/ui/patterns/src/package.json
-libs/ui/theme/src/package.json
-libs/ui/tokens/src/package.json
-libs/ui/wall-clock/src/package.json
+libs/ui/components/content/package.json
+libs/ui/components/layout-and-organization/package.json
+libs/ui/components/menus-and-actions/package.json
+libs/ui/components/navigation-and-search/package.json
+libs/ui/components/presentation/package.json
+libs/ui/components/selection-and-input/package.json
+libs/ui/components/status/package.json
+libs/ui/extensions/loyalty/package.json
+libs/ui/foundations/package.json
+libs/ui/inputs/package.json
+libs/ui/patterns/package.json
+libs/ui/support/formatting/package.json
+libs/ui/support/tokens/package.json

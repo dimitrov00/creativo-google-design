@@ -49,49 +49,52 @@ import {
   formatMinute,
   formatWallClock,
   formatWeekdayLabels,
-} from '@creativo/ui/wall-clock';
-import { UiBadge, UiBadgeTone, UiButton } from '@creativo/ui/button';
+} from '@creativo/ui/foundations/formatting';
+import { UiBadge, UiBadgeTone, UiSkeleton } from '@creativo/ui/status';
 import {
-  UiAvatar,
-  UiAsyncImage,
-  UiModalSheet,
-  UiTextField,
-  UiSegmentedControl,
-  type UiSegment,
-  UiSkeleton,
-} from '@creativo/ui/controls';
-import { UiIcon, UiLabel } from '@creativo/ui/icons';
-import {
-  UiSpacer,
-  UiStack,
+  UiButton,
   UiToolbar,
   UiToolbarPrincipal,
-} from '@creativo/ui/layout';
-import {
-  UiCalendarGrid,
-  UiCalendarScroller,
-  UiDateBadge,
-  UiListGroup,
-  UiListRow,
-  UiSectionFooter,
-  UiNotice,
   UiPageActionBar,
   UiQuickAction,
   UiQuickActions,
+} from '@creativo/ui/menus-and-actions';
+import { UiAvatar, UiAsyncImage } from '@creativo/ui/content';
+import {
+  UiModalSheet,
+  UiNotice,
   UiReference,
   UiSheetActionBar,
   UiHeadlineMedia,
   UiSheetHeadline,
-} from '@creativo/ui/patterns';
+} from '@creativo/ui/presentation';
 import {
+  UiTextField,
+  UiSegmentedControl,
+  type UiSegment,
+  UiCalendarGrid,
+  UiCalendarScroller,
+  UiDateBadge,
+} from '@creativo/ui/selection-and-input';
+import {
+  UiIcon,
   UiFrameDirective,
   UiForegroundStyleDirective,
-  UiInteractiveDirective,
   UiPaddingDirective,
   UiRadiusDirective,
   UiTextDirective,
   UiWeightDirective,
-} from '@creativo/ui/modifiers';
+} from '@creativo/ui/foundations';
+import {
+  UiLabel,
+  UiSpacer,
+  UiStack,
+  UiListGroup,
+  UiListRow,
+  UiSectionFooter,
+} from '@creativo/ui/layout-and-organization';
+
+import { UiInteractiveDirective } from '@creativo/ui/inputs';
 import type { Appointment } from '@creativo/domains/booking/entities';
 import {
   AppointmentId,
@@ -1201,7 +1204,7 @@ export class ClientAppointments {
    * "Free cancellation until …" — the deadline, human-shaped, on the shop's
    * calendar: the visit's own shop's zone, else the default shop's (an
    * instant is read in a LOCATION's zone, never the device's — 4A-11). Its
-   * clock is the app's one 24-hour face (`@creativo/ui/wall-clock`), as
+   * clock is the app's one 24-hour face (`@creativo/ui/foundations/formatting`), as
    * every other time on the visit is.
    */
   protected cancellationDeadline(appointment: Appointment): string {

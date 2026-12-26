@@ -38,7 +38,7 @@ import {
   textFixture,
 } from '@creativo/domains/contracts/testing';
 import { userFixture } from '@creativo/domains/identity/testing';
-import { UiDateRow } from '@creativo/ui/controls';
+import { UiDateRow } from '@creativo/ui/selection-and-input';
 import { type TeamBedOptions, teamBed } from '../team-bed.spec-support';
 import {
   IVAN,

@@ -12,11 +12,11 @@ import {
   type UiEnvironmentModifier,
   injectUiEnvironment,
   provideUiEnvironmentModifier,
-} from '@creativo/ui/environment';
+} from '@creativo/ui/foundations';
 import {
   SC_ELEMENT_CONTEXTS,
   type ScElementContexts,
-} from '@showcase/catalog/context-looks';
+} from '@creativo/showcase/catalog/context-looks';
 import { ScReferenceTable, type ScReferenceRow } from './reference-table';
 
 /**

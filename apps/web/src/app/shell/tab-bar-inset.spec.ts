@@ -47,7 +47,9 @@ describe('the app’s tab bar inset', () => {
   };
 
   test('is the bar’s height over the floor the shell stands it on', () => {
-    const bar = sheet('libs/ui/controls/src/lib/tab-bar/tab-bar.css');
+    const bar = sheet(
+      'libs/ui/components/navigation-and-search/tab-bars/tab-bar.css',
+    );
     const capsule = rule(bar, '.ui-tab-bar');
     const tab = declared(rule(bar, '.ui-tab-bar__tab'), 'min-block-size');
     const padding = declared(capsule, '--ui-tab-bar-inset');

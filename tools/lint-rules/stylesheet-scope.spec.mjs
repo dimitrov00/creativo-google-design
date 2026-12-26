@@ -37,7 +37,8 @@ async function reports(path, code) {
   return results[0].warnings.map(({ rule, text }) => ({ rule, text }));
 }
 
-const LIST_ROW = 'libs/ui/patterns/src/lib/list-row/list-row.css';
+const LIST_ROW =
+  'libs/ui/components/layout-and-organization/lists/list-row/list-row.css';
 const FEATURE = 'libs/features/customer-booking/src/lib/bag-sheet/__spec__.css';
 
 describe('creativo/ds-sheet-scope', () => {
@@ -63,16 +64,21 @@ describe('creativo/ds-sheet-scope', () => {
    * owns the element, and only the element.
    */
   it('lets a second sheet of an element style that element, and no other', async () => {
-    const PLACEMENT = 'libs/ui/button/src/lib/button/button.placement.css';
-    expect(elementOfSheet('libs/ui/button/src/lib/button/button.css')).toBe(
-      'ui-button',
-    );
+    const PLACEMENT =
+      'libs/ui/components/menus-and-actions/buttons/button.placement.css';
+    expect(
+      elementOfSheet('libs/ui/components/menus-and-actions/buttons/button.css'),
+    ).toBe('ui-button');
     expect(elementOfSheet(PLACEMENT)).toBe('ui-button');
     const owners = ownersOf();
     expect([...(owners.get(PLACEMENT) ?? [])]).toEqual(['ui-button']);
     expect(
-      owners.get('libs/ui/button/src/lib/button/button.file-picker.css'),
-    ).toEqual(owners.get('libs/ui/button/src/lib/button/button.css'));
+      owners.get(
+        'libs/ui/components/menus-and-actions/buttons/button.file-picker.css',
+      ),
+    ).toEqual(
+      owners.get('libs/ui/components/menus-and-actions/buttons/button.css'),
+    );
     expect(
       await reports(
         PLACEMENT,
@@ -205,7 +211,7 @@ describe('creativo/ds-sheet-scope', () => {
     expect(found[0].text).toContain('reaches [data-name]');
     expect(
       await reports(
-        'libs/ui/icons/src/lib/icon/icon.css',
+        'libs/ui/foundations/icons/icon/icon.css',
         `ui-icon:where([data-name='nav.disclosure']):not(svg) { color: red; }`,
       ),
     ).toEqual([]);
@@ -235,7 +241,7 @@ describe('creativo/ds-sheet-scope', () => {
     ).toEqual(['.ui-icon', '[data-popover-surface]', 'what stands around it']);
     expect(
       await reports(
-        'libs/ui/icons/src/lib/icon/icon.css',
+        'libs/ui/foundations/icons/icon/icon.css',
         `@scope (ui-icon[data-name='nav.disclosure']) { :scope { color: red; } }`,
       ),
     ).toEqual([]);
@@ -258,7 +264,7 @@ describe('creativo/ds-sheet-scope', () => {
   it('leaves the context sheet and the showcase alone', async () => {
     expect(
       await reports(
-        'libs/ui/tokens/theme-contexts.css',
+        'libs/ui/support/tokens/theme-contexts.css',
         `.ui-button[data-ui-context='topBar'] { --ui-button-x: 0; }`,
       ),
     ).toEqual([]);
@@ -597,14 +603,14 @@ describe('creativo/feature-sheet-scope', () => {
       FEATURE,
       `@import '../shared/bag-line.css';
        @import url('./bag-sheet.rows.css') layer(rows);
-       @import '../../../../../../ui/patterns/src/lib/list-row/list-row.css';
+       @import '../../../../../ui/components/layout-and-organization/lists/list-row/list-row.css';
        @import url(data:text/css,.ui-button{color:red});
        @import '@fontsource/dm-sans/400.css';
        @import 'bag-sheet.rows.css';
        @import url('https://example.com/x.css');`,
     );
     expect(found.map(({ text }) => text.split('"')[1])).toEqual([
-      '@import ../../../../../../ui/patterns/src/lib/list-row/list-row.css',
+      '@import ../../../../../ui/components/layout-and-organization/lists/list-row/list-row.css',
       '@import data:text/css,.ui-button{color:red}',
       '@import @fontsource/dm-sans/400.css',
       '@import bag-sheet.rows.css',
@@ -617,7 +623,7 @@ describe('creativo/feature-sheet-scope', () => {
     expect(
       await reports(
         'apps/web/src/styles.css',
-        `@import '../../../libs/ui/tokens/theme-contexts.css';
+        `@import '../../../libs/ui/support/tokens/theme-contexts.css';
          @import '@fontsource/dm-sans/400.css';`,
       ),
     ).toEqual([]);

@@ -1085,7 +1085,7 @@ review '4a · retired names in comments (provenance and dead: notes — 4b sweep
 
 The phase-4b plan's §6 gate (`docs/architecture/flips/phase-4b-delete.md`) on this preamble's helpers. It runs after Phase 4b lands, after §4.2–§4.5 (as rewritten for 4b: the inert pathspecs into the deleted trees dropped, §4.3's "legacy loyalty half" gate an existence check) and §4.7. It proves that no path, alias, tag, package or dotted key of the legacy shape survives outside the history (`docs/**`, and the constitution's REMOVED sentences, reviewed rather than gated).
 
-Two rules carried from §4.7: NO `\b` (git 2.45's ERE on macOS never matches it), and `git grep` on a MISSING positive pathspec exits 1 (`ok`) whatever the tree holds — a gate over a deleted path proves nothing, so the deletions are proved with `[ ! -e … ]`, the project graph and the catalogue walk instead. Every gate is proved by a known-bad probe (a scratch line or file that must FAIL) and then by the tree (must be `ok`) before the status line below is written. Gate 9 probes the root ESLint config and can pass only once the root carries the widened ECS blocks (phase-4b plan 4B-7); if its selector names drift (`ClassDeclaration` is the root of `CLASS_GUARD` in `tools/lint-rules/ecs-syntax.mjs`), fix the probe, never the rule, and if `eslint --print-config` refuses a missing path, use the Node API (`new ESLint().calculateConfigForFile`). Its third probe runs from `libs/ui/icons` itself (ESLint 9's lookup resolves only the cwd's config; the Nx executor runs from the workspace root and hands ESLint the project's config as `overrideConfigFile`), so it proves that no nested project config cancels the root blocks (phase-4b plan R8); gate 6c proves the feature-level aliases of dictionary members stay deleted (R7), word-bounded because the successor values contain the alias names.
+Two rules carried from §4.7: NO `\b` (git 2.45's ERE on macOS never matches it), and `git grep` on a MISSING positive pathspec exits 1 (`ok`) whatever the tree holds — a gate over a deleted path proves nothing, so the deletions are proved with `[ ! -e … ]`, the project graph and the catalogue walk instead. Every gate is proved by a known-bad probe (a scratch line or file that must FAIL) and then by the tree (must be `ok`) before the status line below is written. Gate 9 probes the root ESLint config and can pass only once the root carries the widened ECS blocks (phase-4b plan 4B-7); if its selector names drift (`ClassDeclaration` is the root of `CLASS_GUARD` in `tools/lint-rules/ecs-syntax.mjs`), fix the probe, never the rule, and if `eslint --print-config` refuses a missing path, use the Node API (`new ESLint().calculateConfigForFile`). Its third probe runs from `libs/ui/foundations/icons` itself (ESLint 9's lookup resolves only the cwd's config; the Nx executor runs from the workspace root and hands ESLint the project's config as `overrideConfigFile`), so it proves that no nested project config cancels the root blocks (phase-4b plan R8); gate 6c proves the feature-level aliases of dictionary members stay deleted (R7), word-bounded because the successor values contain the alias names.
 
 ```bash
 FAILED=0
@@ -1170,14 +1170,14 @@ if pnpm nx graph --file="$GRAPH4B" >/dev/null 2>&1 && node -e '
 #    need not exist; an infrastructure path proves the ROOT installs it (no project block there).
 #    The icons probe runs FROM its project (ESLint 9's lookup resolves only the cwd's config; the
 #    Nx executor runs from the workspace root with the project's config as overrideConfigFile — the
-#    same nested file) and proves no nested config cancels the root blocks: libs/ui/icons
+#    same nested file) and proves no nested config cancels the root blocks: libs/ui/foundations/icons
 #    turns the rule off on its other .ts files. It FAILS before R8 — the known-bad run. A probe is
 #    `<cwd>|<file relative to it>`; severity 0 ('off' keeping stale options — measured: the icons
 #    probe keeps `ClassDeclaration` at severity 0) is a FAIL. NOT `pnpm exec`: it runs from the
 #    workspace root whatever the cwd, so the nested config would never load.
 ROOT4B="$PWD"
 for probe in '.|libs/infrastructure/clock/src/lib/probe.adapter.ts' '.|libs/features/probe/src/lib/probe.port.ts' \
-  'libs/ui/icons|src/lib/probe.data.ts'; do
+  'libs/ui/foundations|icons/probe.data.ts'; do
   dir="${probe%%|*}"; file="${probe#*|}"
   if (cd "$dir" && node "$ROOT4B/node_modules/eslint/bin/eslint.js" --print-config "$file" 2>/dev/null) | node -e '
     let s = ""; process.stdin.on("data", (d) => (s += d)).on("end", () => {
@@ -1240,7 +1240,7 @@ gate 'ui · zone literal' -F "'Europe/Sofia'" -- 'libs/features/**/*.ts' ':!**/*
 # 4. No kind/status key in a production object literal of features/ui (the rule covers type
 #    signatures; this covers untyped literals and a bare-literal PARAMETER such as the retired
 #    `openCreate(kind: 'booking' | 'block')`). client-loyalty.ts: PLACEHOLDER_HEIGHTS.status is a
-#    CSS height key, not a discriminator. libs/ui/icons is no longer exempt: the manifest's asset
+#    CSS height key, not a discriminator. libs/ui/foundations/icons is no longer exempt: the manifest's asset
 #    discriminator is `iconAsset` since schema 2 (pass D, DEP-16; its README is prose, outside
 #    PROD49).
 gate 'ui · kind/status literal keys' -E "(^|[^A-Za-z_.])(kind|status)[[:space:]]*:[[:space:]]*'" -- \
@@ -1258,8 +1258,8 @@ RULES49='creativo/no-undecorated-class creativo/no-ambient-clock creativo/no-gen
 #     MANIFEST probe shows no-generic-discriminator at 2 with NO `allowIn` naming the manifest
 #     (pass D, DEP-16: schema 2's `iconAsset` — the manifest is checked like every UI file).
 #     A probe is `<project dir>|<file relative to it>`; the file need not exist.
-for probe in 'libs/features/visit-browser|src/lib/probe.ts' 'libs/ui/controls|src/lib/probe.ts' \
-  'apps/showcase|src/app/probe.ts' 'apps/web|src/app/probe.ts' 'libs/ui/icons|src/lib/manifest/icon-manifest.ts'; do
+for probe in 'libs/features/visit-browser|src/lib/probe.ts' 'libs/ui/components/selection-and-input|text-editors/probe.ts' \
+  'apps/showcase|src/app/probe.ts' 'apps/web|src/app/probe.ts' 'libs/ui/foundations|icons/manifest/icon-manifest.ts'; do
   dir="${probe%%|*}"; file="${probe#*|}"
   for base in executor lookup; do
     if [ "$base" = executor ]; then
@@ -1280,22 +1280,22 @@ for probe in 'libs/features/visit-browser|src/lib/probe.ts' 'libs/ui/controls|sr
           return (entry[0] === 2 || entry[0] === "error") && Array.isArray(entry[1]?.include);
         });
         const checked = !manifest || !JSON.stringify(rules["creativo/no-generic-discriminator"]?.[1]?.allowIn ?? [])
-          .includes("/libs/ui/icons/src/lib/manifest/");
+          .includes("/libs/ui/foundations/icons/manifest/");
         process.exit(on && checked ? 0 : 1);
       });' "$file" "$RULES49"; then echo "ok    ui · the four rules on $dir/$file ($base)"; else echo "FAIL  ui · the four rules on $dir/$file ($base)"; FAILED=1; fi
   done
 done
 # 5b. The icon manifest carries no generic discriminator (DEP-16: `iconAsset`, schema 2) — the rule,
-#     ON there since pass D, reports nothing in it, from the root and from libs/ui/icons.
+#     ON there since pass D, reports nothing in it, from the root and from libs/ui/foundations/icons.
 for base in executor lookup; do
   if [ "$base" = executor ]; then
     hits=$(node --input-type=module -e '
       import { ESLint } from "eslint";
-      const eslint = new ESLint({ cwd: process.cwd(), overrideConfigFile: "libs/ui/icons/eslint.config.mjs" });
-      const [r] = await eslint.lintFiles(["libs/ui/icons/src/lib/manifest/icon-manifest.ts"]);
+      const eslint = new ESLint({ cwd: process.cwd(), overrideConfigFile: "libs/ui/foundations/eslint.config.mjs" });
+      const [r] = await eslint.lintFiles(["libs/ui/foundations/icons/manifest/icon-manifest.ts"]);
       console.log(r.messages.filter((m) => m.ruleId === "creativo/no-generic-discriminator").length);' 2>/dev/null)
   else
-    hits=$(cd libs/ui/icons && node "$ROOT49/node_modules/eslint/bin/eslint.js" -f json src/lib/manifest/icon-manifest.ts 2>/dev/null \
+    hits=$(cd libs/ui/foundations && node "$ROOT49/node_modules/eslint/bin/eslint.js" -f json icons/manifest/icon-manifest.ts 2>/dev/null \
       | node -e 'let s="";process.stdin.on("data",(d)=>(s+=d)).on("end",()=>console.log(JSON.parse(s)[0].messages.filter((m)=>m.ruleId==="creativo/no-generic-discriminator").length))')
   fi
   [ "$hits" = 0 ] && echo "ok    ui · the icon manifest carries no generic discriminator ($base)" || { echo "FAIL  ui · the icon manifest carries no generic discriminator ($base)"; FAILED=1; }
@@ -1308,7 +1308,7 @@ CANARY49='export class Canary {}
 export const canaryNow = Date.now();
 export type CanaryState = { kind: "CANARY" };
 export const canarySlice = { loadState: LoadState.Loading };'
-for probe in 'visit-browser|libs/features/visit-browser|src/lib' 'controls|libs/ui/controls|src/lib' \
+for probe in 'visit-browser|libs/features/visit-browser|src/lib' 'ui-selection-and-input|libs/ui/components/selection-and-input|text-editors' \
   'showcase|apps/showcase|src/app' 'web|apps/web|src/app'; do
   project="${probe%%|*}"; rest="${probe#*|}"; dir="${rest%%|*}"; sub="${rest#*|}"
   canary="$dir/$sub/__canary__.ts"
@@ -1346,7 +1346,7 @@ gate 'ui · no bare SCREAMING tag comparisons' -E -e "([!=]==[[:space:]]*|@case 
 #    Known-bad on c77e932: 33 lines.
 gate 'ui · no bare load-state words' -E -e "[!=]==[[:space:]]*'(loading|failed|ready|error|empty|idle)'" --and --not -e "cameraState|codeState" -- \
   libs/features libs/ui apps/web/src apps/showcase/src "${PROD49[@]}" \
-  ':!libs/ui/patterns/src/lib/camera/**'
+  ':!libs/ui/inputs/camera/**'
 [ "$FAILED" = 0 ] && echo 'ui residue gate: PASS' || echo 'ui residue gate: FAIL'
 ```
 

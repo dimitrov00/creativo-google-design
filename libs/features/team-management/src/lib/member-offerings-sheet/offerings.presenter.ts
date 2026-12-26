@@ -17,7 +17,7 @@ import {
   formatCentsFigure,
   formatCount,
   formatCurrencyUnit,
-} from '@creativo/ui/wall-clock';
+} from '@creativo/ui/foundations/formatting';
 import type {
   OfferingPageVm,
   OfferingRowVm,

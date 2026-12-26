@@ -5,42 +5,47 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { UiBadge, UiButton, UiProgressView } from '@creativo/ui/button';
+import { UiBadge, UiProgressView } from '@creativo/ui/status';
 import {
-  UiAvatar,
-  UiChoiceMenu,
-  UiMediaCard,
-  UiSwitch,
-  UiTab,
-  UiTabBar,
-  UiTextField,
-} from '@creativo/ui/controls';
-import { UiIcon, UiLabel } from '@creativo/ui/icons';
-import {
-  type UiButtonStyle,
-  UiButtonStyleDirective,
-  UiHeaderProminenceDirective,
-} from '@creativo/ui/environment';
-import { UiToolbar } from '@creativo/ui/layout';
-import {
-  UiAlert,
-  type UiAlertAction,
-  UiCard,
-  UiForm,
-  UiListGroup,
-  UiListRow,
+  UiButton,
+  UiToolbar,
   UiMenu,
   UiMenuTrigger,
   UiPageActionBar,
+} from '@creativo/ui/menus-and-actions';
+import { UiAvatar, UiMediaCard } from '@creativo/ui/content';
+import {
+  UiChoiceMenu,
+  UiSwitch,
+  UiTextField,
+  UiForm,
+} from '@creativo/ui/selection-and-input';
+import { UiTab, UiTabBar } from '@creativo/ui/navigation-and-search';
+import {
+  UiIcon,
+  type UiButtonStyle,
+  UiButtonStyleDirective,
+  UiHeaderProminenceDirective,
+} from '@creativo/ui/foundations';
+import {
+  UiLabel,
+  UiCard,
+  UiListGroup,
+  UiListRow,
   UiSectionHeader,
+} from '@creativo/ui/layout-and-organization';
+
+import {
+  UiAlert,
+  type UiAlertAction,
   UiSheetHeader,
-} from '@creativo/ui/patterns';
-import { placeOf } from '@showcase/catalog/catalog';
-import { SampleLanguage } from '@showcase/catalog/sample-language.service';
-import { ScCode } from '@showcase/shared/code';
-import { ScPage } from '@showcase/shared/page';
-import { ScScreenPhones } from '@showcase/shared/screen-phones';
-import { ScSection } from '@showcase/shared/section';
+} from '@creativo/ui/presentation';
+import { placeOf } from '@creativo/showcase/catalog/navigation';
+import { SampleLanguage } from '@creativo/showcase/catalog/sample-language.service';
+import { ScCode } from '@creativo/showcase/shared/code';
+import { ScPage } from '@creativo/showcase/shared/page';
+import { ScScreenPhones } from '@creativo/showcase/shared/screen-phones';
+import { ScSection } from '@creativo/showcase/shared/section';
 import { ScContextCell } from './context-cell';
 import { ScContextProbe } from './context-probe';
 import { ScSampleTheme } from './sample-theme';

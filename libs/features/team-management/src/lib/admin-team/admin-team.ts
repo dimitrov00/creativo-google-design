@@ -27,29 +27,37 @@ import {
   ShopZoneService,
 } from '@creativo/infrastructure/port-tokens';
 import { LoadState } from '@creativo/shared/view-state';
-import { UiButton } from '@creativo/ui/button';
-import { UiAvatar, UiSkeleton } from '@creativo/ui/controls';
-import { UiIcon, UiLabel } from '@creativo/ui/icons';
-import { UiStack } from '@creativo/ui/layout';
 import {
+  UiButton,
+  UiMenu,
+  UiMenuItem,
+  UiMenuTrigger,
+  UiPageActionBar,
+} from '@creativo/ui/menus-and-actions';
+import { UiAvatar } from '@creativo/ui/content';
+import { UiSkeleton } from '@creativo/ui/status';
+import {
+  UiIcon,
   UiForegroundStyleDirective,
   UiFrameDirective,
   UiPaddingDirective,
   UiTextDirective,
-} from '@creativo/ui/modifiers';
+  UiHeaderProminenceDirective,
+} from '@creativo/ui/foundations';
 import {
+  UiLabel,
+  UiStack,
   UiListGroup,
   UiListRow,
-  UiMenu,
-  UiMenuItem,
-  UiMenuTrigger,
-  UiNotice,
-  UiPageActionBar,
   UiSectionHeader,
+} from '@creativo/ui/layout-and-organization';
+
+import {
+  UiNotice,
   UiSheetHeader,
   UiSheetHeadline,
-} from '@creativo/ui/patterns';
-import { UiHeaderProminenceDirective } from '@creativo/ui/environment';
+} from '@creativo/ui/presentation';
+
 import { TeamAddSheet } from '../team-add-sheet/team-add-sheet';
 import {
   type BarberAccountPick,

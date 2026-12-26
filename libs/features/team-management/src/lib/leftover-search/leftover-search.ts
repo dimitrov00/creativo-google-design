@@ -10,7 +10,7 @@ import {
   type BarberId,
   LocalDate,
 } from '@creativo/domains/foundation/primitives';
-import { UiButton } from '@creativo/ui/button';
+import { UiButton } from '@creativo/ui/menus-and-actions';
 
 /**
  * «ВИЖ ЗАПИСИТЕ» — the visits a last working day leaves behind, found by

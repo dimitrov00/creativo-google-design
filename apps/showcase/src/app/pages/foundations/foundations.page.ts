@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { UiGrid } from '@creativo/ui/layout';
-import { CATALOG } from '@showcase/catalog/catalog';
-import { ScChapterTile } from '@showcase/shared/chapter-tile';
-import { ScPage } from '@showcase/shared/page';
+import { UiGrid } from '@creativo/ui/layout-and-organization';
+import { CATALOG } from '@creativo/showcase/catalog/navigation';
+import { ScChapterTile } from '@creativo/showcase/shared/chapter-tile';
+import { ScPage } from '@creativo/showcase/shared/page';
 
 /**
  * The Foundations landing page: each foundation as a tile, the way the HIG

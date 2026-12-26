@@ -98,19 +98,13 @@
       "path": "../../infrastructure/port-tokens/tsconfig.lib.json"
     },
     {
-      "path": "../../ui/controls/tsconfig.lib.json"
+      "path": "../../ui/components/layout-and-organization/tsconfig.lib.json"
     },
     {
-      "path": "../../ui/layout/tsconfig.lib.json"
+      "path": "../../ui/components/menus-and-actions/tsconfig.lib.json"
     },
     {
-      "path": "../../ui/modifiers/tsconfig.lib.json"
-    },
-    {
-      "path": "../../ui/button/tsconfig.lib.json"
-    },
-    {
-      "path": "../../ui/environment/tsconfig.lib.json"
+      "path": "../../ui/foundations/tsconfig.lib.json"
     }
   ]
 }

@@ -9,7 +9,10 @@ import {
   type ParsedClientQuery,
 } from '@creativo/domains/customers/records';
 import { PhoneSystem } from '@creativo/domains/foundation/systems';
-import { formatDayShort, formatMinute } from '@creativo/ui/wall-clock';
+import {
+  formatDayShort,
+  formatMinute,
+} from '@creativo/ui/foundations/formatting';
 import type { ClientListWords } from './client-list.words';
 import type { ClientListRowVm } from './client-list.vm';
 

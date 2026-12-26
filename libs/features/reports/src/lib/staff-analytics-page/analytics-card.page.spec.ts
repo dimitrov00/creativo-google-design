@@ -4,8 +4,8 @@ import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { LocationId } from '@creativo/domains/foundation/primitives';
 import { locationFixture } from '@creativo/domains/booking/testing';
-import { UiLineChart } from '@creativo/ui/charts';
-import { UiSheetHeader } from '@creativo/ui/patterns';
+import { UiLineChart } from '@creativo/ui/content';
+import { UiSheetHeader } from '@creativo/ui/presentation';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   byTestId,

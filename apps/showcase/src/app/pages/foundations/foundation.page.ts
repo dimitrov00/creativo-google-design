@@ -6,14 +6,14 @@ import {
   signal,
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { UiSearchField } from '@creativo/ui/controls';
-import { UI_ICON_NAMES, UiIcon, isUiIconName } from '@creativo/ui/icons';
-import { UiStack } from '@creativo/ui/layout';
-import { placeOf } from '@showcase/catalog/catalog';
-import { ScInline } from '@showcase/shared/inline';
-import { ScPage } from '@showcase/shared/page';
-import { ScSection } from '@showcase/shared/section';
-import { ScTokenTable } from '@showcase/shared/token-table';
+import { UiSearchField } from '@creativo/ui/navigation-and-search';
+import { UI_ICON_NAMES, UiIcon, isUiIconName } from '@creativo/ui/foundations';
+import { UiStack } from '@creativo/ui/layout-and-organization';
+import { placeOf } from '@creativo/showcase/catalog/navigation';
+import { ScInline } from '@creativo/showcase/shared/inline';
+import { ScPage } from '@creativo/showcase/shared/page';
+import { ScSection } from '@creativo/showcase/shared/section';
+import { ScTokenTable } from '@creativo/showcase/shared/token-table';
 import { FOUNDATIONS } from './foundations';
 
 /** Every icon name, in the vocabulary's order, as names the icon takes. */

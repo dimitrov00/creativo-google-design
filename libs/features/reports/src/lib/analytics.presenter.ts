@@ -40,7 +40,7 @@ import {
   formatSignedPercent,
   formatWallClock,
   formatWeekdayLabels,
-} from '@creativo/ui/wall-clock';
+} from '@creativo/ui/foundations/formatting';
 import {
   type AppointmentRowVm,
   TrailingFactFace,
@@ -51,7 +51,7 @@ import {
   spanWords,
   visitSectionLabel,
 } from '@creativo/features/visit-browser';
-import type { UiDateFieldParts } from '@creativo/ui/controls';
+import type { UiDateFieldParts } from '@creativo/ui/selection-and-input';
 import type { AnalyticsWords } from './analytics.words';
 import {
   type AnalyticsAheadVm,

@@ -34,46 +34,55 @@ import {
   loadedLanguage,
   localeFor,
 } from '@creativo/infrastructure/i18n';
-import { UiButton } from '@creativo/ui/button';
+import {
+  UiButton,
+  UiMenu,
+  UiMenuItem,
+  UiMenuTrigger,
+  UiPageActionBar,
+  UiSwipeAction,
+  UiSwipeActions,
+} from '@creativo/ui/menus-and-actions';
 import {
   UiChoiceMenu,
-  UiModalSheet,
   UiPhoneField,
   UiSegmentedControl,
   UiSwitch,
   UiTextField,
-} from '@creativo/ui/controls';
-import { UiIcon, UiLabel } from '@creativo/ui/icons';
-import { UiTextEditor } from '@creativo/ui/controls/text-editor';
-import { UiStack } from '@creativo/ui/layout';
-import {
   UiCheckList,
-  UiEmptyState,
-  UiListGroup,
-  UiListRow,
-  UiMenu,
-  UiMenuItem,
-  UiMenuTrigger,
+} from '@creativo/ui/selection-and-input';
+import {
+  UiModalSheet,
   UiNotice,
-  UiPageActionBar,
-  UiSectionHeader,
   UiSheetActionBar,
   UiSheetHeader,
   UiSheetHeadline,
-  UiSwipeAction,
-  UiSwipeActions,
-} from '@creativo/ui/patterns';
+} from '@creativo/ui/presentation';
 import {
+  UiIcon,
   UiForegroundStyleDirective,
   UiFrameDirective,
   UiPaddingDirective,
+  UiTextDirective,
+  UiVisuallyHiddenDirective,
+  UiHeaderProminenceDirective,
+} from '@creativo/ui/foundations';
+import {
+  UiLabel,
+  UiStack,
+  UiListGroup,
+  UiListRow,
+  UiSectionHeader,
+} from '@creativo/ui/layout-and-organization';
+import { UiTextEditor } from '@creativo/ui/selection-and-input/text-editor';
+
+import { UiEmptyState } from '@creativo/ui/patterns';
+import {
   UiReorderHandle,
   UiReorderList,
   type UiReorderMove,
-  UiTextDirective,
-  UiVisuallyHiddenDirective,
-} from '@creativo/ui/modifiers';
-import { UiHeaderProminenceDirective } from '@creativo/ui/environment';
+} from '@creativo/ui/inputs';
+
 import { AdminProgramsStore, ProgramsTab } from '../admin-programs.store';
 import { createAdminProgramsForm } from './admin-programs-form';
 import {
@@ -89,27 +98,16 @@ import {
 } from './admin-programs.helpers';
 
 /**
- * Staff edit positions, courses and events in three tabs on `/admin/programs`.
- * Each form shows the shop language first and translations in a separate
- * section. «Запази» saves the form. Closing discards it (OR-37).
+ * Staff edit positions, courses and events at /admin/programs (OR-37, OR-42).
+ * Forms lead with the shop language. Closing discards unsaved edits.
+ * Position and course moves save immediately via the list handles, keyboard
+ * or placement menu. New entries append, edits keep their position and
+ * the date determines an event's position.
  *
- * ORDER is not a field of the form: it is arranged in the list, as the
- * public pages show it (≙ `List` in edit mode with `.onMove`). «Подреди»
- * gives every row a handle — dragged, moved a place with the arrow keys,
- * or tapped for «Най-горе · Нагоре · Надолу · Най-долу» — and each move is
- * saved at once (`reorderPositions`, `reorderCourses`); «Готово» leaves.
- * A new position or course goes to the end of its list
- * (`ProgramsSystem.nextSortOrder`); an edit keeps the place it has. An
- * event's place is its date, so the events list is never arranged.
- *
- * The shops (OR-37, OR-42): an event is at one of the ACTIVE shops or at
- * none (`ui-choice-menu`, «Без конкретен салон» first), a role is open at
- * the shops its chips name or at every shop (none chosen). Both pickers
- * draw only on a known list with shops to tell apart
- * (`LocationScopeSystem.isMultiShop`) — or when the edited program holds a
- * stored shop the list does not: that id stays, as an extra option worded
- * hidden («Център (скрит)») or deleted («Изтрит салон») from one read of
- * it, never dropped silently; a hidden picker keeps the stored value.
+ * Events can name one active shop. Roles apply to all shops when none are
+ * selected. Show a picker for multiple shops or an unlisted stored choice.
+ * Keep hidden and deleted shops as labelled options and preserve the saved
+ * selection when the picker is hidden.
  */
 @Component({
   selector: 'lib-admin-programs',

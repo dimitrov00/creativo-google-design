@@ -20,27 +20,31 @@ import type {
 } from '@creativo/domains/foundation/primitives';
 import { OfferingEditSystem } from '@creativo/domains/catalog/systems';
 import { CatalogContentService } from '@creativo/features/catalog-browser';
-import { UiButton } from '@creativo/ui/button';
+import { UiButton } from '@creativo/ui/menus-and-actions';
 import {
   UiModalSheet,
   UiSheetLeading,
+  UiNotice,
+  UiSheetActionBar,
+  UiSheetHeadline,
+} from '@creativo/ui/presentation';
+import {
   UiSwitch,
   UiUnitField,
   parseAmountFigure,
-} from '@creativo/ui/controls';
-import { UiIcon, UiLabel } from '@creativo/ui/icons';
+} from '@creativo/ui/selection-and-input';
 import {
+  UiIcon,
   UiForegroundStyleDirective,
   UiTextDirective,
-} from '@creativo/ui/modifiers';
+} from '@creativo/ui/foundations';
 import {
+  UiLabel,
   UiListGroup,
   UiListRow,
-  UiNotice,
   UiSectionHeader,
-  UiSheetActionBar,
-  UiSheetHeadline,
-} from '@creativo/ui/patterns';
+} from '@creativo/ui/layout-and-organization';
+
 import { offeringsVm } from './offerings.presenter';
 import type { OfferingsVm } from './offerings.vm';
 import { TeamMemberStore } from '../team-member.store';

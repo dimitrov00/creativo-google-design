@@ -21,7 +21,7 @@ import {
 } from '@creativo/infrastructure/i18n';
 import { inSentence } from './client-card.format';
 import type { RecordTheme } from './client-pages.vm';
-import { formatCount } from '@creativo/ui/wall-clock';
+import { formatCount } from '@creativo/ui/foundations/formatting';
 
 /*
  * THE CARD'S WORDS — every key the presenters read, looked up ONCE per

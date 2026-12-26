@@ -75,7 +75,7 @@ import {
 } from '@creativo/domains/catalog/testing';
 import { memoryInboxPorts } from '@creativo/domains/notifications/testing';
 import { memoryProgramsWorld } from '@creativo/domains/marketing/testing';
-import { UiDateField, UiDateFieldFill } from '@creativo/ui/controls';
+import { UiDateField, UiDateFieldFill } from '@creativo/ui/selection-and-input';
 import { ClientProfile } from './client-profile';
 
 const USER_ID = UserId.of('user_1');

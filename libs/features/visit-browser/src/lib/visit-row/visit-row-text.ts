@@ -5,12 +5,13 @@ import {
   computed,
   input,
 } from '@angular/core';
-import { UiBadge } from '@creativo/ui/button';
-import { UiIcon } from '@creativo/ui/icons';
+import { UiBadge } from '@creativo/ui/status';
 import {
+  UiIcon,
   UiForegroundStyleDirective,
   UiTextDirective,
-} from '@creativo/ui/modifiers';
+} from '@creativo/ui/foundations';
+
 import { StaffEventHead } from '../event-head/staff-event-head';
 import {
   StatusFactTone,

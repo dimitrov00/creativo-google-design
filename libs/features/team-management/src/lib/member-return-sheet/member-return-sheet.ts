@@ -31,21 +31,25 @@ import {
   CLOCK_PORTS,
   PROFILE_PORTS,
 } from '@creativo/infrastructure/port-tokens';
-import { UiStack } from '@creativo/ui/layout';
-import { UiButton } from '@creativo/ui/button';
-import { UiDateRow, UiModalSheet, UiSwitch } from '@creativo/ui/controls';
+import {
+  UiStack,
+  UiListGroup,
+  UiListRow,
+  UiSectionFooter,
+} from '@creativo/ui/layout-and-organization';
+import { UiButton } from '@creativo/ui/menus-and-actions';
+import { UiDateRow, UiSwitch } from '@creativo/ui/selection-and-input';
+import {
+  UiModalSheet,
+  UiNotice,
+  UiSheetActionBar,
+  UiSheetHeadline,
+} from '@creativo/ui/presentation';
 import {
   UiForegroundStyleDirective,
   UiTextDirective,
-} from '@creativo/ui/modifiers';
-import {
-  UiListGroup,
-  UiListRow,
-  UiNotice,
-  UiSectionFooter,
-  UiSheetActionBar,
-  UiSheetHeadline,
-} from '@creativo/ui/patterns';
+} from '@creativo/ui/foundations';
+
 import { TeamMemberStore } from '../team-member.store';
 import { TeamWording } from '../team-wording.service';
 import { firstWord } from '../team.format';

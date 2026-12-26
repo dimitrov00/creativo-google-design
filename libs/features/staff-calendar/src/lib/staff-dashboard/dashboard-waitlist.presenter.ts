@@ -14,7 +14,7 @@ import {
   formatClock,
   formatMinute,
   formatWallClock,
-} from '@creativo/ui/wall-clock';
+} from '@creativo/ui/foundations/formatting';
 import type { StaffTranslate } from './staff-day.vm';
 
 /** One heading per visible date. The time windows belong to that date alone. */

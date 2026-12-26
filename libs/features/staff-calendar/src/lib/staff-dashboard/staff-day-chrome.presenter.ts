@@ -15,16 +15,19 @@ import {
   type TimeZone,
   type UtcEpochMs,
 } from '@creativo/domains/foundation/primitives';
-import type { UiChoiceOption, UiSegment } from '@creativo/ui/controls';
-import type { UiIconName } from '@creativo/ui/icons';
-import type { UiAlertAction } from '@creativo/ui/patterns';
+import type {
+  UiChoiceOption,
+  UiSegment,
+} from '@creativo/ui/selection-and-input';
+import type { UiIconName } from '@creativo/ui/foundations';
+import type { UiAlertAction } from '@creativo/ui/presentation';
 import {
   formatDayPill,
   formatDayPillRange,
   formatWallClock,
   formatZoneName,
   wallClockParts,
-} from '@creativo/ui/wall-clock';
+} from '@creativo/ui/foundations/formatting';
 import { firstNameOf } from '@creativo/features/visit-browser';
 import type { GridColumn } from '../time-grid/staff-time-grid';
 import type {

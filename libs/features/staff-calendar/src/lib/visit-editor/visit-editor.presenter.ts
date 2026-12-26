@@ -16,16 +16,16 @@ import { AppointmentLifecycleSystem } from '@creativo/domains/booking/systems';
 import { TextMatchSystem } from '@creativo/domains/foundation/systems';
 import type {
   UiChoiceOption,
-  UiMapPin,
   UiSegment,
-} from '@creativo/ui/controls';
+} from '@creativo/ui/selection-and-input';
+import type { UiMapPin } from '@creativo/ui/content';
 import {
   type ServiceCoverGrid,
   type ServiceCoverTile,
   coverRowsOf,
 } from '@creativo/features/catalog-browser';
 import { listWords } from '@creativo/features/visit-browser';
-import { ClockClosing, formatClock } from '@creativo/ui/wall-clock';
+import { ClockClosing, formatClock } from '@creativo/ui/foundations/formatting';
 import { ROW_VERB_WORD } from '../row-verb';
 import type {
   VisitEditorBarberOption,

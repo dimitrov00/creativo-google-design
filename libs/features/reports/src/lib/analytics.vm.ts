@@ -10,10 +10,10 @@ import type {
   PriceCents,
   ServiceId,
 } from '@creativo/domains/foundation/primitives';
-import type { UiChartPart } from '@creativo/ui/charts';
-import type { UiSegment } from '@creativo/ui/controls';
-import type { UiIconName } from '@creativo/ui/icons';
-import type { UiForegroundStyle } from '@creativo/ui/modifiers';
+import type { UiChartPart } from '@creativo/ui/content';
+import type { UiSegment } from '@creativo/ui/selection-and-input';
+import type { UiIconName, UiForegroundStyle } from '@creativo/ui/foundations';
+
 import type { VisitSectionVm } from '@creativo/features/visit-browser';
 
 /*
@@ -78,7 +78,7 @@ export const FIGURE_TOPICS = {
 } as const satisfies Record<AnalyticsFigure, AnalyticsTopic>;
 
 /**
- * Each time-bar part's chart part (`UiChartPart` of `@creativo/ui/charts`,
+ * Each time-bar part's chart part (`UiChartPart` of `@creativo/ui/content`,
  * the `data-part` hook `charts.css` colours) — the shape it is drawn as
  * (the accent law: colour is a shape; worked is the one orange, the rest
  * graded ink). Values: external contract, the kit's vocabulary.

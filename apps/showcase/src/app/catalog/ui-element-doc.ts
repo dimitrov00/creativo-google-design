@@ -14,7 +14,7 @@ export interface UiElementDoc {
   /**
    * What it is imported from: the sub-library's barrel,
    * `@creativo/ui/<library>`, or an entry of its own beside it
-   * (`@creativo/ui/controls/text-editor`).
+   * (`@creativo/ui/selection-and-input/text-editor`).
    */
   readonly importFrom: string;
   readonly className: string;

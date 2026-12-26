@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { UiAvatar, UiAvatarGroup, UiChip } from '@creativo/ui/controls';
+import { UiAvatar, UiAvatarGroup } from '@creativo/ui/content';
+import { UiChip } from '@creativo/ui/selection-and-input';
 @Component({
   imports: [UiAvatar, UiAvatarGroup, UiChip],
   template: `

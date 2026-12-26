@@ -43,7 +43,7 @@ injectables. That permission ends at the framework boundary.
   `timeZone`, never the browser's.
 - Formatting (money, dates, durations) happens in the template layer — a
   template's pipes, or a presenter (Law 10) — via existing helpers: the
-  wall clock, instants and money in `@creativo/ui/wall-clock`
+  wall clock, instants and money in `@creativo/ui/foundations/formatting`
   (`formatWallClock`, `formatMinute`, `formatInstant`, `formatCents` — native
   `Intl.DateTimeFormat` / `Intl.NumberFormat`), relative times and plural
   forms in the i18n lib (`relativeTime`, `pluralForm`); formatters cached per
@@ -110,7 +110,7 @@ injectables. That permission ends at the framework boundary.
   (`creativo/feature-sheet-scope`). A design-system sheet names only its own
   element and parts (`creativo/ds-sheet-scope`). A one-off goes through a
   knob the element documents, set on the feature's own element; how a look
-  differs by place is a knob in `libs/ui/tokens/theme-contexts.css`. Both
+  differs by place is a knob in `libs/ui/support/tokens/theme-contexts.css`. Both
   rules waive nothing, and a disable comment naming them is itself an
   error. They read `.css` files only, so a feature or web component keeps
   its styles there: `styleUrl: './x.css'` in metadata written as an object

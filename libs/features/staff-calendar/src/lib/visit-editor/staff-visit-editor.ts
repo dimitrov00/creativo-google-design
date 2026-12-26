@@ -138,64 +138,75 @@ import {
   ClientRecordsPage,
   WalletAnchor,
 } from '@creativo/features/customer-record';
-import { UiBadge, UiButton, UiProgressView } from '@creativo/ui/button';
+import { UiBadge, UiProgressView } from '@creativo/ui/status';
+import {
+  UiButton,
+  UiMenu,
+  UiMenuItem,
+  UiMenuTrigger,
+  UiSwipeAction,
+  UiSwipeActions,
+} from '@creativo/ui/menus-and-actions';
 import {
   UiAmountField,
-  UiAsyncImage,
-  UiAvatar,
   UiChoiceLeading,
   UiChoiceMenu,
   UiChoiceTiles,
   UiCodeField,
-  UiMap,
   UiPhoneField,
   UiSegmentedControl,
-  UiSearchField,
   UiSlider,
   UiTextField,
   UiTimeField,
   UiUnitField,
   UiChip,
   UiDatePill,
-} from '@creativo/ui/controls';
-import { UiIcon, UiLabel } from '@creativo/ui/icons';
-import { catalogNoteWords, catalogTagWords } from '../shared/catalog-tag.words';
-import { StaffEventHead } from '@creativo/features/visit-browser';
-import { intlLocaleOf } from '@creativo/infrastructure/i18n';
-import { formatCurrencyUnit, formatDayPill } from '@creativo/ui/wall-clock';
-import { injectFrameFullscreen } from '../shared/frame-fullscreen';
-import { injectRowFocus } from '../shared/row-focus';
-import { UiFlow, UiScrollColumn, UiSpacer, UiStack } from '@creativo/ui/layout';
+} from '@creativo/ui/selection-and-input';
+import { UiAsyncImage, UiAvatar, UiMap } from '@creativo/ui/content';
+import { UiSearchField } from '@creativo/ui/navigation-and-search';
 import {
+  UiIcon,
   UiMaterialDirective,
   UiForegroundStyleDirective,
-  UiInteractiveDirective,
   UiTextDirective,
   UiVisuallyHiddenDirective,
   UiWeightDirective,
-} from '@creativo/ui/modifiers';
-import {
-  UiCameraCapture,
-  UiCodeScanner,
-  UiCouponCard,
-  UiDisclosureGroup,
-  UiListGroup,
-  UiListRow,
-  UiMenu,
-  UiMenuItem,
-  UiMenuTrigger,
-  UiSectionFooter,
-  UiSectionHeader,
-  UiSheetActionBar,
-  UiSheetHeadline,
-  UiSwipeAction,
-  UiSwipeActions,
-} from '@creativo/ui/patterns';
-import {
   UiButtonStyleDirective,
   UiHeaderProminenceDirective,
   UiTintDirective,
-} from '@creativo/ui/environment';
+} from '@creativo/ui/foundations';
+import {
+  UiLabel,
+  UiFlow,
+  UiSpacer,
+  UiStack,
+  UiDisclosureGroup,
+  UiListGroup,
+  UiListRow,
+  UiSectionFooter,
+  UiSectionHeader,
+} from '@creativo/ui/layout-and-organization';
+import { catalogNoteWords, catalogTagWords } from '../shared/catalog-tag.words';
+import { StaffEventHead } from '@creativo/features/visit-browser';
+import { intlLocaleOf } from '@creativo/infrastructure/i18n';
+import {
+  formatCurrencyUnit,
+  formatDayPill,
+} from '@creativo/ui/foundations/formatting';
+import { injectFrameFullscreen } from '../shared/frame-fullscreen';
+import { injectRowFocus } from '../shared/row-focus';
+import {
+  UiScrollColumn,
+  UiSheetActionBar,
+  UiSheetHeadline,
+} from '@creativo/ui/presentation';
+import {
+  UiInteractiveDirective,
+  UiCameraCapture,
+  UiCodeScanner,
+} from '@creativo/ui/inputs';
+import { UiCouponCard } from '@creativo/ui/loyalty';
+
 import {
   type GridColumn,
   type GridCommit,
@@ -239,8 +250,7 @@ export * from './visit-editor.types';
 export { nameSaysRule } from './visit-discount.presenter';
 export { parsePriceInput } from './price-input';
 
-/** The shortest duration worth applying MID-TYPE. */
-const MIN_TYPED_MINUTES = 10;
+const MIN_TYPED_MINUTES = 10; // Ignore shorter durations while typing.
 const DAY_MINUTES = 1440;
 /** The frame's axis from the shop day's midnight to the closing one — literals on the track. */
 const TRACK_DAY_START: TrackMinute = TrackMinute.ofProven(0);

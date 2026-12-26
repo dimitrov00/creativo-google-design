@@ -82,7 +82,7 @@ import {
   mountAchievementsPage,
 } from '../../testing/achievements-pages.rig';
 import { cssRule } from '../../testing/css-rule';
-import { UiAlert } from '@creativo/ui/patterns';
+import { UiAlert } from '@creativo/ui/presentation';
 import { ClientCard } from './client-card';
 import { LoadState } from '@creativo/shared/view-state';
 

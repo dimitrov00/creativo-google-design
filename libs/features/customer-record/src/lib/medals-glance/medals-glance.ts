@@ -7,15 +7,15 @@ import {
   input,
   output,
 } from '@angular/core';
-import { UiCard } from '@creativo/ui/patterns';
-import { UiGrid } from '@creativo/ui/layout';
+import { UiCard, UiGrid } from '@creativo/ui/layout-and-organization';
+
 import {
   UiForegroundStyleDirective,
-  UiInteractiveDirective,
   UiRadiusDirective,
   UiTextDirective,
   UiWeightDirective,
-} from '@creativo/ui/modifiers';
+} from '@creativo/ui/foundations';
+import { UiInteractiveDirective } from '@creativo/ui/inputs';
 import { AchievementTile } from '../client-achievements/achievement-tile';
 import { ClientCardStore } from '../client-card.store';
 import type { MedalsGlanceVm } from '../client-pages.vm';

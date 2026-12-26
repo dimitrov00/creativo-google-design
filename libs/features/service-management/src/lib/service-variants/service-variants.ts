@@ -23,25 +23,28 @@ import {
   loadedLanguage,
   localeFor,
 } from '@creativo/infrastructure/i18n';
-import { UiButton } from '@creativo/ui/button';
-import { UiIcon, UiLabel } from '@creativo/ui/icons';
-import { UiStack } from '@creativo/ui/layout';
 import {
-  UiListGroup,
-  UiListRow,
+  UiButton,
   UiMenu,
   UiMenuItem,
   UiMenuTrigger,
-  UiNotice,
+} from '@creativo/ui/menus-and-actions';
+import { UiIcon, UiVisuallyHiddenDirective } from '@creativo/ui/foundations';
+import {
+  UiLabel,
+  UiStack,
+  UiListGroup,
+  UiListRow,
   UiSectionFooter,
   UiSectionHeader,
-} from '@creativo/ui/patterns';
+} from '@creativo/ui/layout-and-organization';
+
+import { UiNotice } from '@creativo/ui/presentation';
 import {
   UiReorderHandle,
   UiReorderList,
   type UiReorderMove,
-  UiVisuallyHiddenDirective,
-} from '@creativo/ui/modifiers';
+} from '@creativo/ui/inputs';
 import { AdminServicesStore } from '../admin-services.store';
 import { RowPlace, placeIndex } from '../catalogue-form';
 import { variantRowsVm } from './service-variants.presenter';

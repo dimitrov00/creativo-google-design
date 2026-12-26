@@ -19,7 +19,7 @@ import {
   formatCents,
   formatDayLong,
   formatMinutesRange,
-} from '@creativo/ui/wall-clock';
+} from '@creativo/ui/foundations/formatting';
 import type { ScheduledChangeVm } from './admin-services.vm';
 import { chairTimeValue, type ChairTimeWords } from './chair-time.presenter';
 

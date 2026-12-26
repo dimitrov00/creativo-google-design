@@ -98,7 +98,7 @@ describe('build-token-specs', () => {
 });
 
 describe('the committed token specifications', () => {
-  it('are up to date with libs/ui/tokens', async () => {
+  it('are up to date with libs/ui/support/tokens', async () => {
     const committed = readFileSync(join(WORKSPACE_ROOT, OUTPUT), 'utf8');
     expect(await render(collect())).toBe(committed);
   });

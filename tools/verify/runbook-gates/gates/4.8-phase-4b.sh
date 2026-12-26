@@ -80,14 +80,14 @@ if pnpm nx graph --file="$GRAPH4B" >/dev/null 2>&1 && node -e '
 #    need not exist; an infrastructure path proves the ROOT installs it (no project block there).
 #    The icons probe runs FROM its project (ESLint 9's lookup resolves only the cwd's config; the
 #    Nx executor runs from the workspace root with the project's config as overrideConfigFile — the
-#    same nested file) and proves no nested config cancels the root blocks: libs/ui/icons
+#    same nested file) and proves no nested config cancels the root blocks: libs/ui/foundations/icons
 #    turns the rule off on its other .ts files. It FAILS before R8 — the known-bad run. A probe is
 #    `<cwd>|<file relative to it>`; severity 0 ('off' keeping stale options — measured: the icons
 #    probe keeps `ClassDeclaration` at severity 0) is a FAIL. NOT `pnpm exec`: it runs from the
 #    workspace root whatever the cwd, so the nested config would never load.
 ROOT4B="$PWD"
 for probe in '.|libs/infrastructure/clock/src/lib/probe.adapter.ts' '.|libs/features/probe/src/lib/probe.port.ts' \
-  'libs/ui/icons|src/lib/probe.data.ts'; do
+  'libs/ui/foundations|icons/probe.data.ts'; do
   dir="${probe%%|*}"; file="${probe#*|}"
   if (cd "$dir" && node "$ROOT4B/node_modules/eslint/bin/eslint.js" --print-config "$file" 2>/dev/null) | node -e '
     let s = ""; process.stdin.on("data", (d) => (s += d)).on("end", () => {

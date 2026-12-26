@@ -4,10 +4,13 @@ import {
   ViewEncapsulation,
   input,
 } from '@angular/core';
-import { UiBadge } from '@creativo/ui/button';
-import type { UiIconName } from '@creativo/ui/icons';
-import { UiFlow, UiStack } from '@creativo/ui/layout';
-import { UiSectionHeader } from '@creativo/ui/patterns';
+import { UiBadge } from '@creativo/ui/status';
+import type { UiIconName } from '@creativo/ui/foundations';
+import {
+  UiFlow,
+  UiStack,
+  UiSectionHeader,
+} from '@creativo/ui/layout-and-organization';
 
 /** One display capsule — an optional semantic glyph beside its label. */
 export interface CapsuleVm {

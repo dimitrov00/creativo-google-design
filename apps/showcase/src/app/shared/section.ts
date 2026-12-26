@@ -7,7 +7,7 @@ import {
   input,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { UiStack } from '@creativo/ui/layout';
+import { UiStack } from '@creativo/ui/layout-and-organization';
 import { anchorOf, listInToc } from './toc';
 
 /**

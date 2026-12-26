@@ -9,7 +9,7 @@ import { LocationId } from '@creativo/domains/foundation/primitives';
 import { locationFixture } from '@creativo/domains/booking/testing';
 import { memoryCatalogReadPorts } from '@creativo/domains/catalog/testing';
 import { CATALOG_PORTS } from '@creativo/infrastructure/port-tokens';
-import { UiMap, type UiMapPin } from '@creativo/ui/controls';
+import { UiMap, type UiMapPin } from '@creativo/ui/content';
 import {
   bookingPortProviders,
   provideBookingTestI18n,

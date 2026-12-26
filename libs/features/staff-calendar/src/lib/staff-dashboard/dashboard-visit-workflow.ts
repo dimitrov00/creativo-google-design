@@ -50,8 +50,8 @@ import type {
   CatalogContentService,
   CatalogWording,
 } from '@creativo/features/catalog-browser';
-import { formatDayPill } from '@creativo/ui/wall-clock';
-import type { UiAlertAction } from '@creativo/ui/patterns';
+import { formatDayPill } from '@creativo/ui/foundations/formatting';
+import type { UiAlertAction } from '@creativo/ui/presentation';
 import { StaffDayStore, StaffView } from '../staff-day.store';
 import type { BlockEditorRange } from '../block-editor/staff-block-editor';
 import type {

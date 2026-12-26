@@ -13,10 +13,10 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { UiButton } from '@creativo/ui/button';
-import { UiLabel } from '@creativo/ui/icons';
-import { TokenSpecs } from '@showcase/catalog/token-specs.service';
-import type { UiTokenDoc } from '@showcase/catalog/ui-token-doc';
+import { UiButton } from '@creativo/ui/menus-and-actions';
+import { UiLabel } from '@creativo/ui/layout-and-organization';
+import { TokenSpecs } from '@creativo/showcase/catalog/token-specs.service';
+import type { UiTokenDoc } from '@creativo/showcase/catalog/ui-token-doc';
 
 /** How a token's value is drawn beside its name. */
 export type ScTokenPreview =

@@ -10,7 +10,10 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { UiLabelStyleDirective } from '@creativo/ui/environment';
+import {
+  UiLabelStyleDirective,
+  UiTextDirective,
+} from '@creativo/ui/foundations';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { LocalizedText } from '@creativo/domains/catalog/components';
@@ -32,26 +35,28 @@ import {
 import { TextMatchSystem } from '@creativo/domains/foundation/systems';
 import type { CategoryGroup } from '@creativo/domains/catalog/systems';
 import { rhythmRuleUnits } from '@creativo/features/visit-browser';
-import { UiButton } from '@creativo/ui/button';
+import { UiButton } from '@creativo/ui/menus-and-actions';
 import {
   UiChoiceMenu,
   UiCountStepper,
-  UiModalSheet,
   UiMonthPicker,
-  UiSearchField,
   UiSwitch,
-} from '@creativo/ui/controls';
+} from '@creativo/ui/selection-and-input';
 import {
+  UiModalSheet,
   UI_SHEET_HEADLINE,
+  UiNotice,
+  UiSheetActionBar,
+} from '@creativo/ui/presentation';
+import { UiSearchField } from '@creativo/ui/navigation-and-search';
+import {
   UiListGroup,
   UiListRow,
-  UiNotice,
   UiSectionFooter,
   UiSectionHeader,
-  UiSheetActionBar,
-} from '@creativo/ui/patterns';
-import { UiStack } from '@creativo/ui/layout';
-import { UiTextDirective } from '@creativo/ui/modifiers';
+  UiStack,
+} from '@creativo/ui/layout-and-organization';
+
 import {
   coverRowsOf,
   ServiceCoverGridComponent,

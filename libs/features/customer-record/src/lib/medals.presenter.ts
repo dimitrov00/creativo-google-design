@@ -26,8 +26,8 @@ import {
   RecordsSystem,
   StandingSystem,
 } from '@creativo/domains/customers/systems';
-import type { UiIconName } from '@creativo/ui/icons';
-import type { UiMedalControlSize, UiMedalState } from '@creativo/ui/patterns';
+import type { UiIconName } from '@creativo/ui/foundations';
+import type { UiMedalControlSize, UiMedalState } from '@creativo/ui/loyalty';
 import {
   type AchievementsContext,
   PENDING_RING,
@@ -75,7 +75,7 @@ import {
   formatCount,
   formatDayLong,
   formatDayShort,
-} from '@creativo/ui/wall-clock';
+} from '@creativo/ui/foundations/formatting';
 
 /*
  * «ПОСТИЖЕНИЯ», REVISION 3 (client-card-revision-3 §2.3, §3.8): the

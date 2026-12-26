@@ -9,12 +9,10 @@ import {
   viewChild,
 } from '@angular/core';
 import { translateSignal } from '@jsverse/transloco';
-import { UiSkeleton } from '@creativo/ui/controls';
-import { UiScrollRow } from '@creativo/ui/layout';
-import {
-  UiFrameDirective,
-  UiInteractiveDirective,
-} from '@creativo/ui/modifiers';
+import { UiSkeleton } from '@creativo/ui/status';
+import { UiScrollRow } from '@creativo/ui/presentation';
+import { UiFrameDirective } from '@creativo/ui/foundations';
+import { UiInteractiveDirective } from '@creativo/ui/inputs';
 import type { VisitSectionVm } from '../visit-row.vm';
 
 /**

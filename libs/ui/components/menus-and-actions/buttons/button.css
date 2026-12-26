@@ -1,0 +1,628 @@
+@layer sys-components {
+  /* THE KNOBS (docs/designs/contextual-styling.md § 3.6). Each value a
+     context varies is read through a `--ui-button-*` custom property with
+     today's token as the fallback, so a knob nobody sets changes no pixel.
+     `libs/ui/support/tokens/theme-contexts.css` sets them on the button by its
+     `data-ui-context`; this sheet only reads them. */
+  .ui-button {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sys-space-compact);
+    min-block-size: var(--control-size-regular);
+    /* Height comes from the size token ALONE. The UiPadding host directive
+       stamps no attribute when unset (a caller can still opt in via
+       uiPadding); the explicit zero keeps any stamped block padding from
+       breaking the exact 36/44/52 scale. */
+    padding-block: var(--ui-button-padding-block, 0);
+    padding-inline: var(--ui-button-padding-inline, var(--sys-space-regular));
+    border: 0;
+    border-radius: var(--ui-button-radius, var(--control-radius-regular));
+    corner-shape: var(--ui-button-corner-shape, var(--sys-corner-shape));
+    font: var(--ui-button-font, var(--sys-font-callout));
+    font-weight: var(--ui-button-font-weight, var(--sys-font-weight-semibold));
+    background: transparent;
+    color: var(--sys-color-foreground);
+    cursor: pointer;
+    text-decoration: none;
+    /* The corners ease too: a caller that reshapes them by state through
+       the radius knob (a toolbar group's item rounding whole under the
+       press) morphs rather than snaps. Reduced motion is the global
+       kill-switch's (reduced-motion.css). */
+    transition:
+      background-color var(--sys-motion-duration-regular)
+        var(--sys-motion-ease-standard),
+      transform var(--sys-motion-duration-instant)
+        var(--sys-motion-ease-standard),
+      border-radius var(--sys-motion-duration-regular)
+        var(--sys-motion-ease-standard);
+  }
+
+  /* Styles — ≙ .buttonStyle(_:), the exact SwiftUI names:
+     borderedProminent / bordered (the soft tinted fill iOS renders) /
+     plain / glass (iOS 26) — plus strokedBorder, the one house extension
+     (SwiftUI has no outline style; named from Shape.strokeBorder). */
+  .ui-button[data-button-style='borderedProminent'] {
+    /* v2 "default". Its fill and that fill's ink are knobs a caller sets
+       on one button for a one-off (≙ `.tint(_:)` written on one prominent
+       `ToolbarItem`): unset, the primary pair. Hover and press mix the
+       same fill; the destructive role and media keep their own pairs. */
+    background: var(--ui-button-prominent-fill, var(--sys-color-primary));
+    color: var(--ui-button-prominent-ink, var(--sys-color-on-primary));
+  }
+  /* v2 "outline", and the edge glass keeps ONLY over media. The outline
+     rides currentColor, not the separator token: separator (~8-12% ink)
+     reads too faint for a control edge, and a currentColor mix is
+     theme-proof for free — white-ish over dark media, near-black ink in
+     light theme, no per-surface tuning. 28% is the optical match for the
+     old hand-rolled glass borders (rgb(255 255 255 / 0.2-0.3)) while
+     staying quieter than the hover fill it composes with.
+
+     On a page surface glass carries no edge at all (owner ruling
+     2026-07-31): the material and its interactive film already separate it,
+     and a rule around a frosted pill reads as a second, harder shape drawn
+     on top of it. Over MEDIA the edge stays — a control on moving footage
+     has nothing stable to sit against, and the hairline is what keeps its
+     silhouette when a bright frame passes under it. */
+  .ui-button[data-button-style='strokedBorder'],
+  .ui-button[data-button-style='glass'][data-on-media] {
+    box-shadow: inset 0 0 0 1px
+      color-mix(in srgb, currentColor 28%, transparent);
+  }
+  .ui-button[data-button-style='bordered'] {
+    /* v2 "soft" */
+    background: color-mix(in srgb, var(--sys-color-accent) 12%, transparent);
+    /* THE ACCENT LAW (2026-09-29): the wash is the colour, the label is
+       ink. 12% is this style's identity and does not move; the label is
+       the primary ink on it (16.46:1 on a light page or card, 15.45:1 on
+       a grouped segment; 11.00:1 at the worst in dark, on an elevated
+       card), so the wash is free to deepen under the pointer and when
+       selected on any ground. The label's darker cut of the accent
+       (#b04100) is gone. accent-rule.spec.ts in libs/ui/support/tokens reads this
+       rule's rungs and holds the ink to 4.6:1 on every one of them. */
+    color: var(--sys-color-foreground);
+  }
+  /* …and the GLYPH beside the label is the orange (2.67:1 on its own wash
+     in light: legal because the label names the verb, SC 1.4.11 binds a
+     graphic that is the only carrier). So an ICON-ONLY bordered button
+     keeps the foreground glyph: nothing else names it. The neutral tint
+     and the destructive role keep their own ink, glyph included. Said as
+     `--ui-icon-ink`, the knob `ui-icon` documents and inherits, set on the
+     button itself (≙ the style's `foregroundStyle` flowing down its
+     label): the button names no glyph from outside, and a glyph's own
+     `uiForegroundStyle` still wins. */
+  .ui-button[data-button-style='bordered']:not([data-tint]):not(
+      [data-icon-only]
+    ):not([data-role='destructive']) {
+    --ui-icon-ink: var(--sys-color-accent);
+  }
+  .ui-button[data-button-style='plain'] {
+    color: var(--ui-button-ink, var(--sys-color-secondary-label));
+  } /* v2 ghost */
+  /* Tint — ≙ .tint(_:): neutral turns the bordered chip gray (foreground
+     ink over the alpha-ladder fill) for utility controls — sheet closes,
+     layout toggles — that shouldn't shout the accent. */
+  .ui-button[data-button-style='bordered'][data-tint='neutral'] {
+    background: color-mix(
+      in srgb,
+      currentColor var(--sys-alpha-interactive),
+      transparent
+    );
+    color: var(--sys-color-foreground);
+  }
+  /* FLOATING CHROME (a bar's frost under the bordered fill):
+     `button.placement.css`. */
+  /* Role — ≙ Button(role: .destructive): recolors ANY style, exactly like
+     SwiftUI. Filled style swaps its fill; quiet styles swap their ink;
+     bordered swaps its tint. The INK is the `-label` lift (legible on the
+     dark card and on the role's own wash); the fill and the wash keep the
+     tone. */
+  .ui-button[data-role='destructive'] {
+    color: var(--sys-color-destructive-label);
+  }
+  .ui-button[data-button-style='bordered'][data-role='destructive'] {
+    background: color-mix(
+      in srgb,
+      var(--sys-color-destructive) 12%,
+      transparent
+    );
+  }
+  .ui-button[data-button-style='borderedProminent'][data-role='destructive'] {
+    background: var(--sys-color-destructive);
+    /* The tone's own ink, never the primary's: in dark `on-primary` is
+       near-black, 3.9:1 on the red (axe, 2026-11-26). */
+    color: var(--sys-color-on-destructive);
+  }
+  /* On media (video/photography) the prominent pill is white-on-media in
+     BOTH themes — the light theme's near-black primary would sink into
+     dark footage. Theme-independent by design, like the overlay variant. */
+  .ui-button[data-button-style='borderedProminent'][data-on-media] {
+    background: #ffffff;
+    color: #0d0d0d;
+  }
+
+  /*
+   * ≙ SwiftUI `.glass` — chrome that floats over CONTENT and adapts to it.
+   *
+   * The fill is the shared material recipe, so it follows the theme exactly
+   * like every other material in the app: a light frost in light mode, a dark
+   * one in dark. It used to be a hardcoded white film, which was right for
+   * the seven call sites that sit on `--sys-color-media-canvas` (#0a0a0a in
+   * BOTH themes) and silently wrong for anything on a page surface — three
+   * booking controls rendered white-on-white in light mode, invisible.
+   *
+   * The hairline is `--sys-color-separator`, the same edge every other piece
+   * of chrome uses, rather than a white rule that only reads on dark.
+   */
+  .ui-button[data-button-style='glass'] {
+    /* The material is the BACKDROP; a control still needs its own quiet film
+       on top, or it is nothing but an edge — a 78%-surface fill laid over a
+       surface is invisible by construction. That film is the same
+       `currentColor @ --sys-alpha-interactive` the neutral bordered chip
+       uses, composited into the material instead of into transparency, so
+       the rest / hover / press ladder is one grammar at three alphas. */
+    background: color-mix(
+      in srgb,
+      currentColor var(--sys-alpha-interactive),
+      var(--sys-material-fill)
+    );
+    color: var(--sys-color-foreground);
+    -webkit-backdrop-filter: blur(var(--sys-material-regular-blur))
+      saturate(var(--sys-material-saturation));
+    backdrop-filter: blur(var(--sys-material-regular-blur))
+      saturate(var(--sys-material-saturation));
+  }
+
+  /* A `destructive` glass control keeps its role's ink — the white fill used
+     to swallow it, so the remove button read as an ordinary one. */
+  .ui-button[data-button-style='glass'][data-role='destructive'] {
+    color: var(--sys-color-destructive-label);
+  }
+
+  /*
+   * ON MEDIA — the white film, theme-independent by design.
+   *
+   * A control over a photograph or video has no theme: the backdrop is dark
+   * in light mode too, so it takes white ink in both. This is what `glass`
+   * used to be unconditionally; it is now asked for, which is the difference
+   * between a style that suits its context and one that assumes it.
+   */
+  .ui-button[data-button-style='glass'][data-on-media] {
+    /* No material: media has no theme surface to frost, so the film is a
+       fixed fraction of the on-media ink. The alpha is a constant rather
+       than `--sys-alpha-interactive`, which is theme-scaled — the backdrop
+       here is dark in BOTH themes, so the light theme's quieter rung would
+       under-read. The edge comes from the shared stroked rule above, where
+       `currentColor 28%` already resolves to white over media. */
+    background: color-mix(in srgb, var(--sys-color-on-media) 13%, transparent);
+    color: var(--sys-color-on-media);
+    -webkit-backdrop-filter: blur(var(--sys-material-regular-blur));
+    backdrop-filter: blur(var(--sys-material-regular-blur));
+  }
+
+  /* Hover tier — one state-layer grammar per variant (filled variants mix
+     toward background; quiet variants gain a foreground-alpha fill; tinted
+     deepens its accent fill 12% → 18%, the recipe the landing toolbar
+     controls already proved out). Pointer-hover devices only. */
+  @media (hover: hover) {
+    .ui-button[data-button-style='borderedProminent']:hover:not(:disabled) {
+      background: color-mix(
+        in srgb,
+        var(--ui-button-prominent-fill, var(--sys-color-primary)) 85%,
+        var(--sys-color-background)
+      );
+    }
+    /* Under `uiInteractive` the shared state layer is the one wash (a
+       second fill here composited the tint twice). */
+    .ui-button[data-button-style='strokedBorder']:not(
+        [data-interactive]
+      ):hover:not(:disabled),
+    .ui-button[data-button-style='plain']:not([data-interactive]):hover:not(
+        :disabled
+      ) {
+      background: color-mix(
+        in srgb,
+        currentColor var(--sys-alpha-fill-hover),
+        transparent
+      );
+    }
+    .ui-button[data-button-style='bordered']:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--sys-color-accent) 18%, transparent);
+    }
+    .ui-button[data-button-style='bordered'][data-tint='neutral']:hover:not(
+        :disabled
+      ) {
+      background: color-mix(
+        in srgb,
+        currentColor var(--sys-alpha-press),
+        transparent
+      );
+    }
+    .ui-button[data-button-style='bordered'][data-role='destructive']:hover:not(
+        :disabled
+      ) {
+      background: color-mix(
+        in srgb,
+        var(--sys-color-destructive) 18%,
+        transparent
+      );
+    }
+    .ui-button[data-button-style='borderedProminent'][data-role='destructive']:hover:not(
+        :disabled
+      ) {
+      background: color-mix(
+        in srgb,
+        var(--sys-color-destructive) 85%,
+        var(--sys-color-background)
+      );
+    }
+    .ui-button[data-button-style='glass']:hover:not(:disabled) {
+      background: color-mix(
+        in srgb,
+        currentColor var(--sys-alpha-fill-hover),
+        var(--sys-material-fill)
+      );
+    }
+    .ui-button[data-button-style='glass'][data-on-media]:hover:not(:disabled) {
+      background: color-mix(
+        in srgb,
+        var(--sys-color-on-media) 20%,
+        transparent
+      );
+    }
+    .ui-button[data-button-style='borderedProminent'][data-on-media]:hover:not(
+        :disabled
+      ) {
+      background: rgb(255 255 255 / 0.88);
+    }
+  }
+
+  /* Press tier — the SAME tints as hover above, restated on :active with
+     no media gate. Touch devices never satisfy `(hover: hover)`, so
+     without this a tap shows only the press-scale transform (below) and
+     never the fill: the button looks inert until release. Every filled/
+     tinted variant gets its tap-visible mirror here; glass keeps its own
+     deeper 0.28 (already the intended press tier, not a hover repeat). */
+  .ui-button[data-button-style='borderedProminent']:active:not(:disabled) {
+    background: color-mix(
+      in srgb,
+      var(--ui-button-prominent-fill, var(--sys-color-primary)) 85%,
+      var(--sys-color-background)
+    );
+  }
+  .ui-button[data-button-style='strokedBorder']:not(
+      [data-interactive]
+    ):active:not(:disabled),
+  .ui-button[data-button-style='plain']:not([data-interactive]):active:not(
+      :disabled
+    ) {
+    background: color-mix(
+      in srgb,
+      currentColor var(--sys-alpha-fill-hover),
+      transparent
+    );
+  }
+  .ui-button[data-button-style='bordered']:active:not(:disabled) {
+    background: color-mix(in srgb, var(--sys-color-accent) 18%, transparent);
+  }
+  .ui-button[data-button-style='bordered'][data-tint='neutral']:active:not(
+      :disabled
+    ) {
+    background: color-mix(
+      in srgb,
+      currentColor var(--sys-alpha-press),
+      transparent
+    );
+  }
+  .ui-button[data-button-style='bordered'][data-role='destructive']:active:not(
+      :disabled
+    ) {
+    background: color-mix(
+      in srgb,
+      var(--sys-color-destructive) 18%,
+      transparent
+    );
+  }
+  .ui-button[data-button-style='borderedProminent'][data-role='destructive']:active:not(
+      :disabled
+    ) {
+    background: color-mix(
+      in srgb,
+      var(--sys-color-destructive) 85%,
+      var(--sys-color-background)
+    );
+  }
+  .ui-button[data-button-style='borderedProminent'][data-on-media]:active:not(
+      :disabled
+    ) {
+    background: rgb(255 255 255 / 0.88);
+  }
+  .ui-button[data-button-style='glass']:active:not(:disabled) {
+    background: color-mix(
+      in srgb,
+      currentColor var(--sys-alpha-press),
+      var(--sys-material-fill)
+    );
+  }
+  .ui-button[data-button-style='glass'][data-on-media]:active:not(:disabled) {
+    background: color-mix(in srgb, var(--sys-color-on-media) 28%, transparent);
+  }
+
+  /* Sizes — semantic, not t-shirt */
+  .ui-button[data-control-size='small'] {
+    min-block-size: var(--control-size-small);
+    padding-inline: var(--ui-button-padding-inline, var(--sys-space-compact));
+    font: var(--ui-button-font, var(--sys-font-subheadline));
+    font-weight: var(--ui-button-font-weight, var(--sys-font-weight-semibold));
+  }
+  .ui-button[data-control-size='large'] {
+    min-block-size: var(--control-size-large);
+    padding-inline: var(
+      --ui-button-padding-inline,
+      var(--sys-space-comfortable)
+    );
+    border-radius: var(--ui-button-radius, var(--control-radius-prominent));
+    corner-shape: var(--ui-button-corner-shape, var(--sys-corner-shape));
+  }
+  .ui-button[data-border-shape='capsule'] {
+    border-radius: var(--ui-button-radius, var(--control-radius-capsule));
+    corner-shape: var(--ui-button-corner-shape, round);
+  }
+
+  /* THE 44 FLOOR IS A TARGET, NEVER PAINT. The small rung shows 36 and
+     answers 44 (HIG's tap target; WCAG 2.5.8 asks 24, and a thumb asks
+     more): a transparent box past its edges makes up the difference — the
+     recipe the section header's action and the visit sheet's leg chips
+     already wear, said once for every small button. A labelled pill is
+     wide enough, so its slop is on the block axis only; an icon-only one
+     (36 × 36) takes it on both. Real controls only: the decorative
+     `span[uiButton]` sits inside a surface that is the target (a span
+     that holds a file input is a real control, and takes its own below:
+     THE FILE PICKER).
+
+     `:where()` keeps the anchor at zero specificity, so a button that a
+     consumer or another rule of this sheet positions keeps its own
+     `position` — any of them anchors the box as well. `::before`, because
+     `::after` is the dot badge's. A busy button takes no pointer, and the
+     box inherits that. In a section header the button's own rule for
+     that context (below) writes the same three properties after these, so
+     there it replaces them whole (it keeps the inline axis inside the
+     column). */
+  :where(.ui-button[data-control-size='small']):where(button, a) {
+    position: relative;
+  }
+  .ui-button[data-control-size='small']:where(button, a)::before {
+    content: '';
+    position: absolute;
+    inset: calc((var(--control-size-small) - var(--control-size-regular)) / 2) 0;
+  }
+  .ui-button[data-control-size='small'][data-icon-only]:where(
+      button,
+      a
+    )::before {
+    inset: calc((var(--control-size-small) - var(--control-size-regular)) / 2);
+  }
+
+  /* WHERE IT STANDS (a section header, an alert): `button.placement.css`,
+     after this sheet in `styleUrls`, so what it ties here it wins by
+     order, as it did when it stood here. */
+
+  /* Icon-only (SwiftUI .labelStyle(.iconOnly)) — a square glyph box at the
+     exact 36/44/52 tier: inline-size comes from the SAME size token as the
+     height, inline padding is zeroed so the box never stretches, and
+     aspect-ratio holds the square even when a consumer overrides one axis.
+     Pair with data-shape="capsule" for the circular icon button. */
+  .ui-button[data-icon-only] {
+    inline-size: var(--control-size-regular);
+    padding-inline: 0;
+    aspect-ratio: 1;
+  }
+  .ui-button[data-icon-only][data-control-size='small'] {
+    inline-size: var(--control-size-small);
+  }
+  .ui-button[data-icon-only][data-control-size='large'] {
+    inline-size: var(--control-size-large);
+  }
+
+  /* Control-glyph tier — ONE optical glyph size per button tier, labeled
+     and icon-only alike (policy study: icon/README.md §"Icon size
+     policy"). SwiftUI keeps toolbar symbols optically uniform because
+     every control in the bar resolves its symbol from the same ambient
+     font; our icon-only boxes instead owned a fixed glyph ladder
+     (1.25rem in the 36/44 boxes, 1.5rem in the 52 box — the landing's
+     proven sizes) while labeled buttons let the glyph ride the label
+     font (~17px). Result: a 24px icon-only glyph next to a 17px trailing
+     arrow in the same 52px action row. The TIER now owns the glyph size
+     for every button, so a prominent row's trailing arrow matches its
+     icon-only neighbors.
+
+     Plumbed onto the FIXED icon ladder (--ui-icon-* in icon.css) so the
+     tiers and explicit uiImageScale steps are the SAME three numbers:
+     compact/regular → medium (20px), large → large (24px).
+     An explicit uiImageScale inside a button also snaps to that ladder (it
+     sets the glyph's own font-size in icon.css), so no glyph can render
+     off-ladder inside a control — but it should be rare here since the
+     tier already picks the right step. Said as `--ui-icon-size`, the
+     knob `ui-icon` documents and inherits, set on the button itself: the
+     button names no glyph from outside. Layered on purpose: consumer
+     component styles are unlayered and can still override locally
+     (e.g. the header locale/theme chips). */
+  .ui-button {
+    --ui-icon-size: var(--ui-icon-medium);
+  }
+  .ui-button[data-control-size='large'] {
+    --ui-icon-size: var(--ui-icon-large);
+  }
+
+  /* Selected (toggle isOn) — the open/pressed resting state for triggers
+     and layout toggles. Each quiet variant deepens along its OWN hover
+     grammar: tinted to its press-tier 18% accent fill, bordered/plain to
+     the segment-selected rung of the alpha ladder. The label is the
+     primary ink, so the selected accent wash may sit on any ground. */
+  .ui-button[data-button-style='bordered'][data-selected] {
+    background: color-mix(in srgb, var(--sys-color-accent) 18%, transparent);
+  }
+  .ui-button[data-button-style='bordered'][data-tint='neutral'][data-selected] {
+    background: color-mix(
+      in srgb,
+      currentColor var(--sys-alpha-segment-selected),
+      transparent
+    );
+  }
+  /* Glass deepens to the accent press-tier AND tints its glyph: over a busy
+     surface the 18% wash alone is too quiet for an icon-only toggle to read
+     as "on" at a glance. */
+  .ui-button[data-button-style='glass'][data-selected] {
+    background: color-mix(in srgb, var(--sys-color-accent) 18%, transparent);
+    color: var(--sys-color-accent);
+  }
+  .ui-button[data-button-style='strokedBorder'][data-selected],
+  .ui-button[data-button-style='plain'][data-selected] {
+    background: color-mix(
+      in srgb,
+      currentColor var(--sys-alpha-segment-selected),
+      transparent
+    );
+  }
+
+  /* Multiline — a genuinely wrapping label (localized CTAs). Height GROWS
+     from the size tier's min-block-size; this padding-block is the ONE
+     sanctioned block padding on a button (the base `padding-block: 0` keeps
+     the exact 36/44/52 scale — see the comment up top), needed so wrapped
+     lines don't kiss the box edges. Single-line multiline buttons still
+     land exactly on the size tier: compact padding × 2 stays inside the
+     min-block-size at every tier. */
+  .ui-button[data-multiline] {
+    block-size: auto;
+    white-space: normal;
+    text-wrap: balance;
+    padding-block: var(--sys-space-compact);
+  }
+
+  /* A LABEL'S TITLE IS ONE LINE (≙ a `Label` in a `Button`, its title cut
+     at the tail when the button is squeezed; R27 made it the bar
+     primary's rule, and it is every button's): a button whose `ui-label`
+     shows its title keeps it on one line unless it is `uiMultiline`, and
+     what squeezes it (a row short of room, a column narrower than its
+     words) ends the title in «…» (the label's own cut, label.css) while
+     its glyph keeps its size. So its least width is its glyph and its
+     padding (its size's padding, the same fallbacks as above), which a
+     row may squeeze it to, and it never stands wider than what holds it.
+     Bare words keep their wrap (R27): only words in a box of their own can
+     be cut. Keyed on the button's own stamp, never on its place: the cut
+     is the label's, wherever the button stands. */
+  .ui-button[data-label-title]:not([data-multiline]) {
+    white-space: nowrap;
+    min-inline-size: calc(
+      var(--ui-icon-size, 1em) + 2 *
+        var(--ui-button-padding-inline, var(--sys-space-regular))
+    );
+    max-inline-size: 100%;
+  }
+  .ui-button[data-label-title][data-control-size='small']:not(
+      [data-multiline]
+    ) {
+    min-inline-size: calc(
+      var(--ui-icon-size, 1em) + 2 *
+        var(--ui-button-padding-inline, var(--sys-space-compact))
+    );
+  }
+  .ui-button[data-label-title][data-control-size='large']:not(
+      [data-multiline]
+    ) {
+    min-inline-size: calc(
+      var(--ui-icon-size, 1em) + 2 *
+        var(--ui-button-padding-inline, var(--sys-space-comfortable))
+    );
+  }
+
+  .ui-button:active:not(:disabled) {
+    transform: scale(var(--sys-press-scale-control));
+  }
+  /* No `pointer-events: none`: `disabled` already refuses activation, and
+     taking the button out of hit-testing meant the pointer landed on whatever
+     sat BEHIND it — so a disabled CTA showed the cursor of the action bar
+     under it, and any `cursor` rule on the button itself was dead. The shared
+     disabled recipe (modifiers.css) owns the cursor; every hover and press
+     rule here is already `:not(:disabled)`-gated, so nothing lights up. */
+  .ui-button:disabled {
+    opacity: var(--sys-opacity-disabled);
+  }
+
+  /* States — attributes only, never modifier classes.
+
+     BUSY (owner, 2026-09-17: "when saving or performing an async operation
+     in any button add a spinner so you instantly know what is happening"):
+     the ring IS the label. The label's ink goes clear — text through the
+     fill colour, element children (glyphs, stacks) through visibility — so
+     the box keeps its exact width and tier, and the ring turns at the
+     centre in the button's own `color`, on a filled pill as on a quiet
+     one: the App Store's "Get" pill mid-download. No dimming, whatever
+     `disabled` says beside it: a button at work is not a button asleep. It
+     takes no pointer; `aria-busy` says why. */
+  .ui-button[data-state='loading'] {
+    position: relative;
+    pointer-events: none;
+    opacity: 1;
+    -webkit-text-fill-color: transparent;
+  }
+  .ui-button[data-state='loading'] > :not(.ui-button__progress) {
+    visibility: hidden;
+  }
+  .ui-button__progress {
+    --ui-progress-view-tint: currentColor;
+    --ui-progress-view-track: color-mix(in srgb, currentColor 25%, transparent);
+
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+  }
+  /* THE DOT BADGE (`uiDotBadge`, SwiftUI `.badge()` as a mark): one accent
+     disc on the top-trailing corner, ringed in the page's ground so it
+     reads as cut out of the control rather than lying on it — the Canva
+     filter's count, said as a dot. Colour is the shape; the control keeps
+     its own tint (the accent law). It sits on the box's corner inset by the
+     capsule's own curve, so it lands on the rim of a round button. */
+  .ui-button[data-dot-badge] {
+    position: relative;
+  }
+  .ui-button[data-dot-badge]::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 14%;
+    inset-inline-end: 14%;
+    inline-size: var(--sys-size-dot);
+    block-size: var(--sys-size-dot);
+    border-radius: 50%;
+    corner-shape: round;
+    background: var(--sys-color-accent);
+    box-shadow: 0 0 0 2px var(--sys-color-background);
+    pointer-events: none;
+  }
+  /* THE COUNT BADGE (`uiBadgeCount`, SwiftUI `.badge(_:)` with a number):
+     the DS's corner count (`ui-badge` with `uiCorner`), which places and
+     rings itself on the box's top-trailing corner; the box anchors it. */
+  .ui-button[data-badge-count] {
+    position: relative;
+  }
+  .ui-button:focus-visible {
+    outline: var(--sys-focus-ring-width) solid var(--sys-color-ring);
+    outline-offset: var(--sys-focus-ring-offset);
+  }
+  /* Over media the ring has no theme either: footage is dark in light mode
+     too, and the light theme's near-black ring (#121212) vanished into it.
+     The on-media white, as the pill's own ink and edge are. */
+  .ui-button[data-on-media]:focus-visible {
+    outline-color: var(--sys-color-on-media);
+  }
+
+  /* THE FILE PICKER (≙ `PhotosPicker`): `button.file-picker.css`. */
+
+  @media (prefers-reduced-motion: reduce) {
+    .ui-button:active:not(:disabled) {
+      transform: none;
+    }
+  }
+}

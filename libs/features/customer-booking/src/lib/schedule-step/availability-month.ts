@@ -4,7 +4,7 @@ import {
   MinuteCount,
 } from '@creativo/domains/foundation/primitives';
 import { CalendarGridSystem } from '@creativo/domains/foundation/systems';
-import type { UiDateBadgeState } from '@creativo/ui/patterns';
+import type { UiDateBadgeState } from '@creativo/ui/selection-and-input';
 
 export interface AvailabilityDayCell {
   /** The shop day — also the cell's `data-day-key`. */

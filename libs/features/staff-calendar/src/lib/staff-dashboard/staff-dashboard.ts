@@ -101,52 +101,58 @@ import {
   operationReferenceWords,
   translateCodedError,
 } from '@creativo/infrastructure/i18n';
-import { UiButton } from '@creativo/ui/button';
+import {
+  UiButton,
+  UiToolbar,
+  UiToolbarItemGroup,
+  UiMenu,
+  UiMenuItem,
+  UiMenuTrigger,
+  UiPageActionBar,
+} from '@creativo/ui/menus-and-actions';
 import {
   UiChoiceMenu,
   type UiChoiceOption,
   UiSegmentedControl,
   type UiSegment,
-  UiAvatar,
   UiChip,
   UiDatePill,
-  UiModalSheet,
-  UiSheetLeading,
   UiSwitch,
   UiTextField,
-} from '@creativo/ui/controls';
-import { UiIcon, type UiIconName, UiLabel } from '@creativo/ui/icons';
+} from '@creativo/ui/selection-and-input';
+import { UiAvatar } from '@creativo/ui/content';
 import {
-  UiFlow,
+  UiModalSheet,
+  UiSheetLeading,
   UiScrollRow,
-  UiSpacer,
-  UiStack,
-  UiToolbar,
-  UiToolbarItemGroup,
-} from '@creativo/ui/layout';
+  UiAlert,
+  type UiAlertAction,
+  UiNotice,
+  UiSheetActionBar,
+  UiSheetHeadline,
+  UiToast,
+} from '@creativo/ui/presentation';
 import {
+  UiIcon,
+  type UiIconName,
   UiForegroundStyleDirective,
   UiFrameDirective,
-  UiInteractiveDirective,
   UiPaddingDirective,
   UiTextDirective,
   UiVisuallyHiddenDirective,
   UiWeightDirective,
-} from '@creativo/ui/modifiers';
+} from '@creativo/ui/foundations';
 import {
+  UiLabel,
+  UiFlow,
+  UiSpacer,
+  UiStack,
   UiListGroup,
   UiListRow,
-  UiMenu,
-  UiAlert,
-  type UiAlertAction,
-  UiMenuItem,
-  UiMenuTrigger,
-  UiNotice,
-  UiPageActionBar,
-  UiSheetActionBar,
-  UiSheetHeadline,
-  UiToast,
-} from '@creativo/ui/patterns';
+} from '@creativo/ui/layout-and-organization';
+
+import { UiInteractiveDirective } from '@creativo/ui/inputs';
+
 import {
   STAFF_DAY_PROVIDERS,
   StaffDayStore,
@@ -249,11 +255,7 @@ import {
 export { AgendaRow, type DayRowVm } from './staff-day.vm';
 export { CreateIntent, DiscardTarget } from './dashboard-visit-workflow';
 
-/**
- * Which toolbar menu is open (the field `openPicker`) — the view picker is
- * the one since the chair moved into the filter sheet (2026-12-14).
- * Internal: compared here and in the template, printed nowhere.
- */
+/** The view picker is the only menu left in the toolbar. */
 export const DayPicker = {
   View: 'VIEW',
 } as const;

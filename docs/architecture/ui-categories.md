@@ -4,7 +4,7 @@ Start with the interaction you need. [The element index](../ui-elements.md) give
 
 ## Layout and imports
 
-The [category registry](../../tools/ui-index/category-map.mjs) maps project roots to import paths and example directories. P06 prepares the registry and host tests. P07 switches the live projects and imports together. The table gives paths under `libs/ui/` and suffixes after `@creativo/ui/`.
+The [category registry](../../tools/ui-index/category-map.mjs) maps project roots to import paths and example directories. The table gives paths under `libs/ui/` and suffixes after `@creativo/ui/`.
 
 | Folder                               | Import suffix             | Responsibility                                                            |
 | ------------------------------------ | ------------------------- | ------------------------------------------------------------------------- |
@@ -22,6 +22,8 @@ The [category registry](../../tools/ui-index/category-map.mjs) maps project root
 | `support/formatting`                 | `foundations/formatting`  | Pure time, date and money formatting                                      |
 | `support/tokens`                     | `foundations/tokens`      | Theme variables, CSS layers and pre-paint behavior                        |
 | `support/docs`                       | `docs`                    | Erased documentation types                                                |
+
+The environment’s nine container modifiers remain part of the context contract. They are documented with their hosts and stay outside the standalone element index.
 
 The two narrow entries are `foundations/testing` for test hosts and `selection-and-input/text-editor` for deferred editor code. Import named elements together from the category you use. Keep the editor behind its dynamic import. Features choose eligibility and supply display values from presenters. Loyalty visuals have no policy or SDK dependency.
 

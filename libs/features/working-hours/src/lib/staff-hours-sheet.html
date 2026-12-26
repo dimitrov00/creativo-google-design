@@ -82,6 +82,7 @@
       @for (day of days(); track day.weekday) {
       <li>
         <button
+          #weekdayButton
           uiListRow
           uiSize="large"
           uiTrailingWraps
@@ -139,6 +140,7 @@
         <li uiListRow uiSize="large">
           {{ t('staff.hours.working') }}
           <button
+            #workingSwitch
             uiSwitch
             uiTrailing
             [uiOn]="shifts().length > 0"

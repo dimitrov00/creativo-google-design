@@ -15,8 +15,8 @@ import {
   SiteHeaderComponent,
   ThemeService,
 } from '@creativo/features/shell';
-import { UiSkeleton } from '@creativo/ui/controls';
-import { UiFrameDirective } from '@creativo/ui/modifiers';
+import { UiSkeleton } from '@creativo/ui/status';
+import { UiFrameDirective } from '@creativo/ui/foundations';
 import { ShopReachSystem } from '@creativo/domains/scheduling/systems';
 import { CoursesSectionComponent } from '../../sections/courses/courses-section';
 import { LandingHeroComponent } from '../../sections/hero/landing-hero';

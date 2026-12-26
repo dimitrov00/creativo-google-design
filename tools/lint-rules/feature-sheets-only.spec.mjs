@@ -132,7 +132,7 @@ new RuleTester({ languageOptions: { parser: tsParser } }).run(
       },
       {
         code: component(
-          "styleUrls: ['./bag-sheet.css', '../../../../../../ui/patterns/src/lib/list-row/list-row.css']",
+          "styleUrls: ['./bag-sheet.css', '../../../../../ui/components/layout-and-organization/lists/list-row/list-row.css']",
         ),
         filename: FEATURE,
         errors: [{ messageId: 'sheetOutsideScope' }],

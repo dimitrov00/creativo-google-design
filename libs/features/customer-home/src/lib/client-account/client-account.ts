@@ -77,24 +77,24 @@ import {
   visitRowOf,
   visitWordsOf,
 } from '@creativo/features/visit-browser';
-import { UiButton } from '@creativo/ui/button';
-import { UiSkeleton } from '@creativo/ui/controls';
-import { UiIcon } from '@creativo/ui/icons';
-import { UiStack } from '@creativo/ui/layout';
+import { UiButton } from '@creativo/ui/menus-and-actions';
+import { UiSkeleton } from '@creativo/ui/status';
 import {
-  UiCard,
-  UiEmptyState,
-  UiListGroup,
-  UiListRow,
-  UiNotice,
-  UiSheetHeadline,
-} from '@creativo/ui/patterns';
-import {
+  UiIcon,
   UiForegroundStyleDirective,
   UiFrameDirective,
   UiPaddingDirective,
   UiTextDirective,
-} from '@creativo/ui/modifiers';
+} from '@creativo/ui/foundations';
+import {
+  UiStack,
+  UiCard,
+  UiListGroup,
+  UiListRow,
+} from '@creativo/ui/layout-and-organization';
+import { UiEmptyState } from '@creativo/ui/patterns';
+import { UiNotice, UiSheetHeadline } from '@creativo/ui/presentation';
+
 import { loadedLanguage, pluralForm } from '@creativo/infrastructure/i18n';
 import { ClientReferral } from '../client-referral/client-referral';
 import { AccountRhythmCard } from './account-rhythm-card';

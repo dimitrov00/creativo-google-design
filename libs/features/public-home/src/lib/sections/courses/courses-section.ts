@@ -1,12 +1,14 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { UiButton } from '@creativo/ui/button';
-import { UiIcon } from '@creativo/ui/icons';
-import { UiStack } from '@creativo/ui/layout';
-import { UiOverlayDirective, UiRevealDirective } from '@creativo/ui/modifiers';
-import { UiSectionHeader } from '@creativo/ui/patterns';
-import { UiBackdropDirective } from '@creativo/ui/environment';
+import { UiButton } from '@creativo/ui/menus-and-actions';
+import {
+  UiIcon,
+  UiOverlayDirective,
+  UiRevealDirective,
+  UiBackdropDirective,
+} from '@creativo/ui/foundations';
+import { UiStack, UiSectionHeader } from '@creativo/ui/layout-and-organization';
 
 /**
  * Barber courses teaser — an evergreen invite, still no per-course cards

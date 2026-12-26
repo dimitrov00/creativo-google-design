@@ -24,7 +24,7 @@ const options = [
 
 const repo = '/repo';
 const store = `${repo}/libs/features/customer-record/src/lib/client-card.store.ts`;
-const uiLib = `${repo}/libs/ui/controls/src/lib/date-field/date-field.ts`;
+const uiLib = `${repo}/libs/ui/components/selection-and-input/date-pickers/date-field/date-field.ts`;
 const web = `${repo}/apps/web/src/app/x.ts`;
 const showcase = `${repo}/apps/showcase/src/app/x.ts`;
 

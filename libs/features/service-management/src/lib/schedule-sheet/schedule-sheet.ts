@@ -31,21 +31,25 @@ import {
   translateCodedError,
   wordServerRefusal,
 } from '@creativo/infrastructure/i18n';
-import { UiButton } from '@creativo/ui/button';
-import { UiDateRow, UiModalSheet } from '@creativo/ui/controls';
-import { UiHeaderProminenceDirective } from '@creativo/ui/environment';
-import { UiStack } from '@creativo/ui/layout';
+import { UiButton } from '@creativo/ui/menus-and-actions';
+import { UiDateRow } from '@creativo/ui/selection-and-input';
 import {
-  UiForegroundStyleDirective,
-  UiTextDirective,
-} from '@creativo/ui/modifiers';
-import {
-  UiListGroup,
+  UiModalSheet,
   UiNotice,
-  UiSectionFooter,
   UiSheetActionBar,
   UiSheetHeadline,
-} from '@creativo/ui/patterns';
+} from '@creativo/ui/presentation';
+import {
+  UiHeaderProminenceDirective,
+  UiForegroundStyleDirective,
+  UiTextDirective,
+} from '@creativo/ui/foundations';
+import {
+  UiStack,
+  UiListGroup,
+  UiSectionFooter,
+} from '@creativo/ui/layout-and-organization';
+
 import { AdminServicesStore } from '../admin-services.store';
 
 /**

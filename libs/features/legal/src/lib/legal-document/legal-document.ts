@@ -9,8 +9,10 @@ import {
   SiteFooterComponent,
   SiteHeaderComponent,
 } from '@creativo/features/shell';
-import { UiFrameDirective, UiTextDirective } from '@creativo/ui/modifiers';
-import { UiNotice, UiRichText, UiSectionHeader } from '@creativo/ui/patterns';
+import { UiFrameDirective, UiTextDirective } from '@creativo/ui/foundations';
+import { UiNotice } from '@creativo/ui/presentation';
+import { UiRichText } from '@creativo/ui/content';
+import { UiSectionHeader } from '@creativo/ui/layout-and-organization';
 import type { LegalDocumentTable } from './legal-document.vm';
 import { MarkdownBlocksPipe } from './markdown-blocks.pipe';
 

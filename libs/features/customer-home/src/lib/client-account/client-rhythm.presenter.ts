@@ -4,8 +4,8 @@ import {
   type StreakState,
 } from '@creativo/domains/loyalty/components';
 import type { LocalDate } from '@creativo/domains/foundation/primitives';
-import type { UiStreakMark, UiStreakPeriod } from '@creativo/ui/patterns';
-import { formatWallClock } from '@creativo/ui/wall-clock';
+import type { UiStreakMark, UiStreakPeriod } from '@creativo/ui/loyalty';
+import { formatWallClock } from '@creativo/ui/foundations/formatting';
 import type { ClientRhythmVm, ClientRhythmWords } from './client-rhythm.vm';
 
 const MARK_MAP: Readonly<Record<StreakPeriodMark, UiStreakMark>> = {

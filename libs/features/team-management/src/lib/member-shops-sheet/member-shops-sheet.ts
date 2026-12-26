@@ -19,22 +19,26 @@ import type {
 import { LocationScopeSystem } from '@creativo/domains/foundation/systems';
 import { TeamSystem } from '@creativo/domains/team/systems';
 import { CatalogContentService } from '@creativo/features/catalog-browser';
-import { UiButton } from '@creativo/ui/button';
-import { UiModalSheet, UiSwitch } from '@creativo/ui/controls';
-import { UiIcon } from '@creativo/ui/icons';
-import { UiStack } from '@creativo/ui/layout';
+import { UiButton } from '@creativo/ui/menus-and-actions';
 import {
-  UiForegroundStyleDirective,
-  UiTextDirective,
-} from '@creativo/ui/modifiers';
-import {
-  UiListGroup,
-  UiListRow,
+  UiModalSheet,
   UiNotice,
-  UiSectionFooter,
   UiSheetActionBar,
   UiSheetHeadline,
-} from '@creativo/ui/patterns';
+} from '@creativo/ui/presentation';
+import { UiSwitch } from '@creativo/ui/selection-and-input';
+import {
+  UiIcon,
+  UiForegroundStyleDirective,
+  UiTextDirective,
+} from '@creativo/ui/foundations';
+import {
+  UiStack,
+  UiListGroup,
+  UiListRow,
+  UiSectionFooter,
+} from '@creativo/ui/layout-and-organization';
+
 import { shopRows } from './shops.presenter';
 import type { ShopRowVm } from './shops.vm';
 import { TeamMemberStore } from '../team-member.store';

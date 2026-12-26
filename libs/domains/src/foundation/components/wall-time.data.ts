@@ -35,7 +35,7 @@ export const WallTime = {
    * `<input type="datetime-local">` holds, and the `wallClock` param a
    * `DST_GAP_INVALID_TIME` refusal names the refused time by. A struct
    * carrying `localDate` and `minute` (the refusal itself) passes straight
-   * in. Formatting for a READER stays the UI's (`@creativo/ui/wall-clock`).
+   * in. Formatting for a READER stays the UI's (`@creativo/ui/foundations/formatting`).
    */
   toLocalIso(time: WallTime): string {
     const hours = String(Math.floor(time.minute / 60)).padStart(2, '0');

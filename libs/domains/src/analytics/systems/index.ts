@@ -6,5 +6,4 @@ export * from './day-figures.system';
 export * from './lead-time.system';
 export * from './money-allocation.system';
 export * from './retention.system';
-export type * from './staff-analytics-figures.system';
 export * from './staff-analytics.system';

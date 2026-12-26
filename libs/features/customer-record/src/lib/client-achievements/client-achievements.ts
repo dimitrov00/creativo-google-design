@@ -10,26 +10,27 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { UiButton } from '@creativo/ui/button';
-import { UiSkeleton } from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/menus-and-actions';
+import { UiSkeleton, UiGauge } from '@creativo/ui/status';
+import { UI_SHEET_HEADLINE, UiNotice } from '@creativo/ui/presentation';
 import {
-  UI_SHEET_HEADLINE,
   UiCard,
-  UiEmptyState,
-  UiGauge,
   UiListGroup,
   UiListRow,
-  UiMedal,
-  UiNotice,
   UiSectionHeader,
-} from '@creativo/ui/patterns';
-import { UiGrid, UiStack } from '@creativo/ui/layout';
-import { UiIcon } from '@creativo/ui/icons';
+  UiGrid,
+  UiStack,
+} from '@creativo/ui/layout-and-organization';
+import { UiEmptyState } from '@creativo/ui/patterns';
+import { UiMedal } from '@creativo/ui/loyalty';
+
 import {
+  UiIcon,
   UiFrameDirective,
   UiRadiusDirective,
   UiTextDirective,
-} from '@creativo/ui/modifiers';
+} from '@creativo/ui/foundations';
+
 import { LoadSlice, LoadState } from '@creativo/shared/view-state';
 import { AchievementCategoryPage } from '../achievement-category/achievement-category';
 import { AchievementChips } from '../achievement-chips/achievement-chips';

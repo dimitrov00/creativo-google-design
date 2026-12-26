@@ -1,16 +1,17 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { UiSkeleton } from '@creativo/ui/controls';
-import { UiSparkBars, UiSparkLine } from '@creativo/ui/charts';
+import { UiSkeleton, UiGauge } from '@creativo/ui/status';
+import { UiSparkBars, UiSparkLine } from '@creativo/ui/content';
 import {
   UiForegroundStyleDirective,
-  UiInteractiveDirective,
   UiPaddingDirective,
   UiTextDirective,
   UiWeightDirective,
-} from '@creativo/ui/modifiers';
-import { UiIcon } from '@creativo/ui/icons';
-import { UiCard, UiGauge } from '@creativo/ui/patterns';
+  UiIcon,
+} from '@creativo/ui/foundations';
+import { UiInteractiveDirective } from '@creativo/ui/inputs';
+
+import { UiCard } from '@creativo/ui/layout-and-organization';
 import type { AnalyticsPageVm } from '../analytics-home.vm';
 import { AnalyticsTrendGlyph } from '../analytics.vm';
 

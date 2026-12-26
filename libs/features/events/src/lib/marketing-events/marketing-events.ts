@@ -21,18 +21,23 @@ import {
   SiteFooterComponent,
   SiteHeaderComponent,
 } from '@creativo/features/shell';
-import { UiButton } from '@creativo/ui/button';
-import { UiChip, UiSkeleton } from '@creativo/ui/controls';
-import { UiIcon } from '@creativo/ui/icons';
-import { UiStack } from '@creativo/ui/layout';
+import { UiButton } from '@creativo/ui/menus-and-actions';
+import { UiChip } from '@creativo/ui/selection-and-input';
+import { UiSkeleton } from '@creativo/ui/status';
 import {
+  UiIcon,
+  UiFrameDirective,
+  UiTextDirective,
+} from '@creativo/ui/foundations';
+import {
+  UiStack,
   UiCard,
-  UiEmptyState,
   UiListGroup,
   UiListRow,
   UiSectionHeader,
-} from '@creativo/ui/patterns';
-import { UiFrameDirective, UiTextDirective } from '@creativo/ui/modifiers';
+} from '@creativo/ui/layout-and-organization';
+import { UiEmptyState } from '@creativo/ui/patterns';
+
 import { LoadSlice, LoadState } from '@creativo/shared/view-state';
 import { eventRowsVm, eventSheetVm } from './marketing-events.presenter';
 import type { EventRowVm } from './marketing-events.vm';

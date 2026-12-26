@@ -1,6 +1,6 @@
 import type { LocationId } from '@creativo/domains/foundation/primitives';
-import type { UiChartPart, UiChartTick } from '@creativo/ui/charts';
-import type { UiSegment } from '@creativo/ui/controls';
+import type { UiChartPart, UiChartTick } from '@creativo/ui/content';
+import type { UiSegment } from '@creativo/ui/selection-and-input';
 import type {
   AnalyticsCard,
   AnalyticsLocationRowVm,

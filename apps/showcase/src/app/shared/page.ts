@@ -13,17 +13,24 @@ import {
   viewChild,
 } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { UiIcon } from '@creativo/ui/icons';
-import { UiStack } from '@creativo/ui/layout';
 import {
+  UiIcon,
   UiForegroundStyleDirective,
-  UiInteractiveDirective,
   UiTextDirective,
-} from '@creativo/ui/modifiers';
-import { UiNotice } from '@creativo/ui/patterns';
-import { chapterPath, pathOfElement, placeOf } from '@showcase/catalog/catalog';
-import { ElementDocs } from '@showcase/catalog/element-docs.service';
-import type { UiChange, UiElementDoc } from '@showcase/catalog/ui-element-doc';
+} from '@creativo/ui/foundations';
+import { UiStack } from '@creativo/ui/layout-and-organization';
+import { UiInteractiveDirective } from '@creativo/ui/inputs';
+import { UiNotice } from '@creativo/ui/presentation';
+import {
+  chapterPath,
+  pathOfElement,
+  placeOf,
+} from '@creativo/showcase/catalog/navigation';
+import { ElementDocs } from '@creativo/showcase/catalog/element-docs.service';
+import type {
+  UiChange,
+  UiElementDoc,
+} from '@creativo/showcase/catalog/ui-element-doc';
 import { ScApiTable } from './api-table';
 import { ScCode } from './code';
 import { ScInline } from './inline';
@@ -46,7 +53,7 @@ const READING_LINE = 140;
  * previous and next page. An «On this page» rail follows the reader.
  *
  * A page says nothing about where it lives: its route finds its entry in
- * `catalog.ts`, and the entry names its elements.
+ * `navigation.ts`, and the entry names its elements.
  */
 @Component({
   selector: 'sc-page',

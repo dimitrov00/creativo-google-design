@@ -3,7 +3,10 @@ import { LocalizedText } from '@creativo/domains/catalog/components';
 import type { Money } from '@creativo/domains/foundation/components';
 import type { DurationMinutes } from '@creativo/domains/foundation/primitives';
 import { LanguageService } from '@creativo/features/shell';
-import { formatCents, formatMinutesRange } from '@creativo/ui/wall-clock';
+import {
+  formatCents,
+  formatMinutesRange,
+} from '@creativo/ui/foundations/formatting';
 import { type ServiceVm } from './catalog.vm';
 import { formatServiceMeta, serviceCardPrice } from './catalog.presenter';
 

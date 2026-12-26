@@ -74,36 +74,16 @@ export const CATEGORIES = [
   category('docs', 'Documentation', 'support/docs', { elements: false }),
 ];
 
-// The live generators change over together when the UI projects move.
-export const ACTIVE = [
-  'button',
-  'controls',
-  'layout',
-  'patterns',
-  'modifiers',
-  'charts',
-  'icons',
-  'tokens',
-].map((name) =>
-  category(name, name, name + (name === 'tokens' ? '' : '/src'), {
-    elements: name !== 'tokens',
-    extra:
-      name === 'controls'
-        ? [
-            {
-              file: 'text-editor.ts',
-              alias: '@creativo/ui/controls/text-editor',
-            },
-          ]
-        : [],
-  }),
-);
+// Container-level context modifiers belong to the environment contract.
+// Their host elements have the reference pages. Keep the environment out
+// of element discovery as before it joined the foundations project.
+export const CONTEXT_MODIFIERS = 'environment/environment-modifiers.ts';
 
 export function categoryOf(file, registry = CATEGORIES) {
   const path = file.replaceAll('\\', '/');
   return registry.find((item) => path.startsWith(item.root + '/'));
 }
-export function uiProject(name, registry = ACTIVE) {
+export function uiProject(name, registry = CATEGORIES) {
   const item = registry.find((item) => item.name === name);
   if (!item) throw new Error('Unregistered UI category ' + name);
   return item;

@@ -9,8 +9,8 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   UiForegroundStyleDirective,
   UiTextDirective,
-} from '@creativo/ui/modifiers';
-import { SampleLanguage } from '@showcase/catalog/sample-language.service';
+} from '@creativo/ui/foundations';
+import { SampleLanguage } from '@creativo/showcase/catalog/sample-language.service';
 import { DesignSystemPreferences } from '../../design-system-preferences.service';
 import { ScPhoneFrame } from '../../screens/phone-frame';
 import { ScreenChoice } from '../../screens/screen-choice';
@@ -23,8 +23,8 @@ import {
   screensIn,
 } from '../../screens/screens';
 import { PERSONA_WORDS } from '../../screens/world/frame-settings';
-import { ScPage } from '@showcase/shared/page';
-import { ScSection } from '@showcase/shared/section';
+import { ScPage } from '@creativo/showcase/shared/page';
+import { ScSection } from '@creativo/showcase/shared/section';
 
 /** The gallery's phones, at half the device's size. */
 const GALLERY_SCALE = 0.5;

@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 /* The Instagram mark moved into the icon registry as `social.instagram`
-   (libs/ui/icons, a vector entry) — brand marks are vocabulary, not
+   (libs/ui/foundations/icons, a vector entry) — brand marks are vocabulary, not
    per-feature SVG. What stays here is a CONTROL, not a glyph: */
 
 /** Animated hamburger ⟷ close — the pre-migration landing's two-line mark:

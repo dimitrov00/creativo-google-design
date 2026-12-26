@@ -17,9 +17,12 @@ import type {
   StaffEventLine,
   StaffEventRun,
 } from '@creativo/features/visit-browser';
-import type { UiChoiceOption, UiChoiceTileSize } from '@creativo/ui/controls';
-import type { UiIconName } from '@creativo/ui/icons';
-import type { UiForegroundStyle } from '@creativo/ui/modifiers';
+import type {
+  UiChoiceOption,
+  UiChoiceTileSize,
+} from '@creativo/ui/selection-and-input';
+import type { UiIconName, UiForegroundStyle } from '@creativo/ui/foundations';
+
 import type { ROW_VERB_WORD, RowVerb } from '../row-verb';
 import type {
   VisitEditorClientOption,

@@ -4,19 +4,19 @@ import type {
   UtcEpochMs,
 } from '@creativo/domains/foundation/primitives';
 import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
-import { formatWallClock } from '@creativo/ui/wall-clock';
+import { formatWallClock } from '@creativo/ui/foundations/formatting';
 import type { LinePart } from './client-pages.vm';
 
 /*
  * THE CARD'S DATES — the few formatting rules every presenter shares, in
  * one place so a page never words a date two ways. A figure (a count,
  * grouped the locale's way) is the shared cached `formatCount` of
- * `@creativo/ui/wall-clock`, which every presenter calls directly.
+ * `@creativo/ui/foundations/formatting`, which every presenter calls directly.
  *
  * Dates are the house form (old spec R59): a fact line or a caption says
  * «12.08», with the year only outside the current one («6.03.2025 г.»); a
  * sentence someone hears says the month in words («4 септември») — those
- * two and the month alone are `@creativo/ui/wall-clock`'s (`formatDayShort`,
+ * two and the month alone are `@creativo/ui/foundations/formatting`'s (`formatDayShort`,
  * `formatDayLong`, `formatMonthLong`), the card's own forms are here. Every
  * date is a day on the SHOP'S calendar (its location's zone, Law 7.2): an
  * instant becomes one through `shopDayOf`, and a day is formatted as

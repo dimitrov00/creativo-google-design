@@ -155,263 +155,293 @@ export const appRoutes: Route[] = [
   {
     path: 'controls',
     loadComponent: () =>
-      import('./pages/controls/controls.page').then((m) => m.ControlsPage),
+      import('./pages/components/components.page').then((m) => m.ControlsPage),
   },
   ...elementDocsRoutes,
   {
     path: 'controls/text-field',
     loadComponent: () =>
-      import('./pages/controls/text-field/text-field.page').then(
+      import('./pages/components/selection-and-input/text-field/text-field.page').then(
         (m) => m.TextFieldPage,
       ),
   },
   {
     path: 'controls/progress-disc',
     loadComponent: () =>
-      import('./pages/controls/progress-disc/progress-disc.page').then(
+      import('./pages/components/status/progress-disc/progress-disc.page').then(
         (m) => m.ProgressDiscPage,
       ),
   },
   {
     path: 'controls/otp-field',
     loadComponent: () =>
-      import('./pages/controls/otp-field/otp-field.page').then(
+      import('./pages/components/selection-and-input/otp-field/otp-field.page').then(
         (m) => m.OtpFieldPage,
       ),
   },
   {
     path: 'controls/phone-field',
     loadComponent: () =>
-      import('./pages/controls/phone-field/phone-field.page').then(
+      import('./pages/components/selection-and-input/phone-field/phone-field.page').then(
         (m) => m.PhoneFieldPage,
       ),
   },
   {
     path: 'controls/date-field',
     loadComponent: () =>
-      import('./pages/controls/date-field/date-field.page').then(
+      import('./pages/components/selection-and-input/date-field/date-field.page').then(
         (m) => m.DateFieldPage,
       ),
   },
   {
     path: 'controls/chip',
     loadComponent: () =>
-      import('./pages/controls/chip/chip.page').then((m) => m.ChipPage),
+      import('./pages/components/selection-and-input/chip/chip.page').then(
+        (m) => m.ChipPage,
+      ),
   },
   {
     path: 'controls/badge',
     loadComponent: () =>
-      import('./pages/controls/badge/badge.page').then((m) => m.BadgePage),
+      import('./pages/components/status/badge/badge.page').then(
+        (m) => m.BadgePage,
+      ),
   },
   {
     path: 'controls/avatar',
     loadComponent: () =>
-      import('./pages/controls/avatar/avatar.page').then((m) => m.AvatarPage),
+      import('./pages/components/content/avatar/avatar.page').then(
+        (m) => m.AvatarPage,
+      ),
   },
   {
     path: 'controls/progress-view',
     loadComponent: () =>
-      import('./pages/controls/progress-view/progress-view.page').then(
+      import('./pages/components/status/progress-view/progress-view.page').then(
         (m) => m.ProgressViewPage,
       ),
   },
   {
     path: 'controls/skeleton',
     loadComponent: () =>
-      import('./pages/controls/skeleton/skeleton.page').then(
+      import('./pages/components/status/skeleton/skeleton.page').then(
         (m) => m.SkeletonPage,
       ),
   },
   {
     path: 'controls/stack',
     loadComponent: () =>
-      import('./pages/controls/stack/stack.page').then((m) => m.StackPage),
+      import('./pages/components/layout-and-organization/stack/stack.page').then(
+        (m) => m.StackPage,
+      ),
   },
   {
     path: 'controls/toolbar',
     loadComponent: () =>
-      import('./pages/controls/toolbar/toolbar.page').then(
+      import('./pages/components/menus-and-actions/toolbar/toolbar.page').then(
         (m) => m.ToolbarPage,
       ),
   },
   {
     path: 'controls/sheet',
     loadComponent: () =>
-      import('./pages/controls/sheet/sheet.page').then((m) => m.SheetPage),
+      import('./pages/components/presentation/sheet/sheet.page').then(
+        (m) => m.SheetPage,
+      ),
   },
   {
     path: 'controls/card',
     loadComponent: () =>
-      import('./pages/controls/card/card.page').then((m) => m.CardPage),
+      import('./pages/components/layout-and-organization/card/card.page').then(
+        (m) => m.CardPage,
+      ),
   },
   {
     path: 'controls/grid',
     loadComponent: () =>
-      import('./pages/controls/grid/grid.page').then((m) => m.GridPage),
+      import('./pages/components/layout-and-organization/grid/grid.page').then(
+        (m) => m.GridPage,
+      ),
   },
   {
     path: 'controls/flow',
     loadComponent: () =>
-      import('./pages/controls/flow/flow.page').then((m) => m.FlowPage),
+      import('./pages/components/layout-and-organization/flow/flow.page').then(
+        (m) => m.FlowPage,
+      ),
   },
   {
     path: 'controls/scroll-row',
     loadComponent: () =>
-      import('./pages/controls/scroll-row/scroll-row.page').then(
+      import('./pages/components/presentation/scroll-row/scroll-row.page').then(
         (m) => m.ScrollRowPage,
       ),
   },
   {
     path: 'controls/scroll-column',
     loadComponent: () =>
-      import('./pages/controls/scroll-column/scroll-column.page').then(
+      import('./pages/components/presentation/scroll-column/scroll-column.page').then(
         (m) => m.ScrollColumnPage,
       ),
   },
   {
     path: 'controls/slider',
     loadComponent: () =>
-      import('./pages/controls/slider/slider.page').then((m) => m.SliderPage),
+      import('./pages/components/selection-and-input/slider/slider.page').then(
+        (m) => m.SliderPage,
+      ),
   },
   {
     path: 'controls/segmented-control',
     loadComponent: () =>
-      import('./pages/controls/segmented-control/segmented-control.page').then(
+      import('./pages/components/selection-and-input/segmented-control/segmented-control.page').then(
         (m) => m.SegmentedControlPage,
       ),
   },
   {
     path: 'controls/divider-and-spacer',
     loadComponent: () =>
-      import('./pages/controls/divider-and-spacer/divider-and-spacer.page').then(
+      import('./pages/components/layout-and-organization/divider-and-spacer/divider-and-spacer.page').then(
         (m) => m.DividerAndSpacerPage,
       ),
   },
   {
     path: 'controls/icon',
     loadComponent: () =>
-      import('./pages/controls/icon/icon.page').then((m) => m.IconPage),
+      import('./pages/components/foundations/icon/icon.page').then(
+        (m) => m.IconPage,
+      ),
   },
   {
     path: 'controls/async-image',
     loadComponent: () =>
-      import('./pages/controls/async-image/async-image.page').then(
+      import('./pages/components/content/async-image/async-image.page').then(
         (m) => m.AsyncImagePage,
       ),
   },
   {
     path: 'controls/list-row',
     loadComponent: () =>
-      import('./pages/controls/list-row/list-row.page').then(
+      import('./pages/components/layout-and-organization/list-row/list-row.page').then(
         (m) => m.ListRowPage,
       ),
   },
   {
     path: 'controls/section-header',
     loadComponent: () =>
-      import('./pages/controls/section-header/section-header.page').then(
+      import('./pages/components/layout-and-organization/section-header/section-header.page').then(
         (m) => m.SectionHeaderPage,
       ),
   },
   {
     path: 'controls/stepper',
     loadComponent: () =>
-      import('./pages/controls/stepper/stepper.page').then(
+      import('./pages/components/navigation-and-search/stepper/stepper.page').then(
         (m) => m.StepperPage,
       ),
   },
   {
     path: 'controls/sheet-headline',
     loadComponent: () =>
-      import('./pages/controls/sheet-headline/sheet-headline.page').then(
+      import('./pages/components/presentation/sheet-headline/sheet-headline.page').then(
         (m) => m.SheetHeadlinePage,
       ),
   },
   {
     path: 'controls/quick-actions',
     loadComponent: () =>
-      import('./pages/controls/quick-actions/quick-actions.page').then(
+      import('./pages/components/menus-and-actions/quick-actions/quick-actions.page').then(
         (m) => m.QuickActionsPage,
       ),
   },
   {
     path: 'controls/notice',
     loadComponent: () =>
-      import('./pages/controls/notice/notice.page').then((m) => m.NoticePage),
+      import('./pages/components/presentation/notice/notice.page').then(
+        (m) => m.NoticePage,
+      ),
   },
   {
     path: 'controls/metric',
     loadComponent: () =>
-      import('./pages/controls/metric/metric.page').then((m) => m.MetricPage),
+      import('./pages/components/status/metric/metric.page').then(
+        (m) => m.MetricPage,
+      ),
   },
   {
     path: 'controls/mark-scale',
     loadComponent: () =>
-      import('./pages/controls/mark-scale/mark-scale.page').then(
+      import('./pages/components/status/mark-scale/mark-scale.page').then(
         (m) => m.MarkScalePage,
       ),
   },
   {
     path: 'controls/search-field',
     loadComponent: () =>
-      import('./pages/controls/search-field/search-field.page').then(
+      import('./pages/components/navigation-and-search/search-field/search-field.page').then(
         (m) => m.SearchFieldPage,
       ),
   },
   {
     path: 'controls/marked-text',
     loadComponent: () =>
-      import('./pages/controls/marked-text/marked-text.page').then(
+      import('./pages/components/content/marked-text/marked-text.page').then(
         (m) => m.MarkedTextPage,
       ),
   },
   {
     path: 'controls/gauge',
     loadComponent: () =>
-      import('./pages/controls/gauge/gauge.page').then((m) => m.GaugePage),
+      import('./pages/components/status/gauge/gauge.page').then(
+        (m) => m.GaugePage,
+      ),
   },
   {
     path: 'controls/charts',
     loadComponent: () =>
-      import('./pages/controls/charts/charts.page').then((m) => m.ChartsPage),
+      import('./pages/components/content/charts/charts.page').then(
+        (m) => m.ChartsPage,
+      ),
   },
   {
     path: 'controls/streak-track',
     loadComponent: () =>
-      import('./pages/controls/streak-track/streak-track.page').then(
+      import('./pages/components/loyalty/streak-track/streak-track.page').then(
         (m) => m.StreakTrackPage,
       ),
   },
   {
     path: 'controls/medal',
     loadComponent: () =>
-      import('./pages/controls/medal/medal.page').then((m) => m.MedalPage),
+      import('./pages/components/loyalty/medal/medal.page').then(
+        (m) => m.MedalPage,
+      ),
   },
   {
     path: 'controls/date-tile',
     loadComponent: () =>
-      import('./pages/controls/date-tile/date-tile.page').then(
+      import('./pages/components/content/date-tile/date-tile.page').then(
         (m) => m.DateTilePage,
       ),
   },
   {
     path: 'controls/month-picker',
     loadComponent: () =>
-      import('./pages/controls/month-picker/month-picker.page').then(
+      import('./pages/components/selection-and-input/month-picker/month-picker.page').then(
         (m) => m.MonthPickerPage,
       ),
   },
   {
     path: 'controls/coupon-card',
     loadComponent: () =>
-      import('./pages/controls/coupon-card/coupon-card.page').then(
+      import('./pages/components/loyalty/coupon-card/coupon-card.page').then(
         (m) => m.CouponCardPage,
       ),
   },
   {
     path: 'controls/pass-card',
     loadComponent: () =>
-      import('./pages/controls/pass-card/pass-card.page').then(
+      import('./pages/components/loyalty/pass-card/pass-card.page').then(
         (m) => m.PassCardPage,
       ),
   },
@@ -420,193 +450,201 @@ export const appRoutes: Route[] = [
   {
     path: 'controls/alert',
     loadComponent: () =>
-      import('./pages/controls/alert/alert.page').then((m) => m.AlertPage),
+      import('./pages/components/presentation/alert/alert.page').then(
+        (m) => m.AlertPage,
+      ),
   },
   {
     path: 'controls/toast',
     loadComponent: () =>
-      import('./pages/controls/toast/toast.page').then((m) => m.ToastPage),
+      import('./pages/components/presentation/toast/toast.page').then(
+        (m) => m.ToastPage,
+      ),
   },
   {
     path: 'controls/empty-state',
     loadComponent: () =>
-      import('./pages/controls/empty-state/empty-state.page').then(
+      import('./pages/components/patterns/empty-state/empty-state.page').then(
         (m) => m.EmptyStatePage,
       ),
   },
   {
     path: 'controls/status-indicator',
     loadComponent: () =>
-      import('./pages/controls/status-indicator/status-indicator.page').then(
+      import('./pages/components/status/status-indicator/status-indicator.page').then(
         (m) => m.StatusIndicatorPage,
       ),
   },
   {
     path: 'controls/rating',
     loadComponent: () =>
-      import('./pages/controls/rating/rating.page').then((m) => m.RatingPage),
+      import('./pages/components/status/rating/rating.page').then(
+        (m) => m.RatingPage,
+      ),
   },
   {
     path: 'controls/swipe-actions',
     loadComponent: () =>
-      import('./pages/controls/swipe-actions/swipe-actions.page').then(
+      import('./pages/components/menus-and-actions/swipe-actions/swipe-actions.page').then(
         (m) => m.SwipeActionsPage,
       ),
   },
   {
     path: 'controls/switch',
     loadComponent: () =>
-      import('./pages/controls/switch/switch.page').then((m) => m.SwitchPage),
+      import('./pages/components/selection-and-input/switch/switch.page').then(
+        (m) => m.SwitchPage,
+      ),
   },
   {
     path: 'controls/choice-menu',
     loadComponent: () =>
-      import('./pages/controls/choice-menu/choice-menu.page').then(
+      import('./pages/components/selection-and-input/choice-menu/choice-menu.page').then(
         (m) => m.ChoiceMenuPage,
       ),
   },
   {
     path: 'controls/choice-tiles',
     loadComponent: () =>
-      import('./pages/controls/choice-tiles/choice-tiles.page').then(
+      import('./pages/components/selection-and-input/choice-tiles/choice-tiles.page').then(
         (m) => m.ChoiceTilesPage,
       ),
   },
   {
     path: 'controls/check-list',
     loadComponent: () =>
-      import('./pages/controls/check-list/check-list.page').then(
+      import('./pages/components/selection-and-input/check-list/check-list.page').then(
         (m) => m.CheckListPage,
       ),
   },
   {
     path: 'controls/count-stepper',
     loadComponent: () =>
-      import('./pages/controls/count-stepper/count-stepper.page').then(
+      import('./pages/components/selection-and-input/count-stepper/count-stepper.page').then(
         (m) => m.CountStepperPage,
       ),
   },
   {
     path: 'controls/unit-field',
     loadComponent: () =>
-      import('./pages/controls/unit-field/unit-field.page').then(
+      import('./pages/components/selection-and-input/unit-field/unit-field.page').then(
         (m) => m.UnitFieldPage,
       ),
   },
   {
     path: 'controls/amount-field',
     loadComponent: () =>
-      import('./pages/controls/amount-field/amount-field.page').then(
+      import('./pages/components/selection-and-input/amount-field/amount-field.page').then(
         (m) => m.AmountFieldPage,
       ),
   },
   {
     path: 'controls/time-field',
     loadComponent: () =>
-      import('./pages/controls/time-field/time-field.page').then(
+      import('./pages/components/selection-and-input/time-field/time-field.page').then(
         (m) => m.TimeFieldPage,
       ),
   },
   {
     path: 'controls/code-field',
     loadComponent: () =>
-      import('./pages/controls/code-field/code-field.page').then(
+      import('./pages/components/selection-and-input/code-field/code-field.page').then(
         (m) => m.CodeFieldPage,
       ),
   },
   {
     path: 'controls/weekday-picker',
     loadComponent: () =>
-      import('./pages/controls/weekday-picker/weekday-picker.page').then(
+      import('./pages/components/selection-and-input/weekday-picker/weekday-picker.page').then(
         (m) => m.WeekdayPickerPage,
       ),
   },
   {
     path: 'controls/person-tile',
     loadComponent: () =>
-      import('./pages/controls/person-tile/person-tile.page').then(
+      import('./pages/components/selection-and-input/person-tile/person-tile.page').then(
         (m) => m.PersonTilePage,
       ),
   },
   {
     path: 'controls/calendar-scroller',
     loadComponent: () =>
-      import('./pages/controls/calendar-scroller/calendar-scroller.page').then(
+      import('./pages/components/selection-and-input/calendar-scroller/calendar-scroller.page').then(
         (m) => m.CalendarScrollerPage,
       ),
   },
   {
     path: 'controls/page-control',
     loadComponent: () =>
-      import('./pages/controls/page-control/page-control.page').then(
+      import('./pages/components/presentation/page-control/page-control.page').then(
         (m) => m.PageControlPage,
       ),
   },
   {
     path: 'controls/detail-sheet',
     loadComponent: () =>
-      import('./pages/controls/detail-sheet/detail-sheet.page').then(
+      import('./pages/components/presentation/detail-sheet/detail-sheet.page').then(
         (m) => m.DetailSheetPage,
       ),
   },
   {
     path: 'controls/detent-sheet',
     loadComponent: () =>
-      import('./pages/controls/detent-sheet/detent-sheet.page').then(
+      import('./pages/components/presentation/detent-sheet/detent-sheet.page').then(
         (m) => m.DetentSheetPage,
       ),
   },
   {
     path: 'controls/page-action-bar',
     loadComponent: () =>
-      import('./pages/controls/page-action-bar/page-action-bar.page').then(
+      import('./pages/components/menus-and-actions/page-action-bar/page-action-bar.page').then(
         (m) => m.PageActionBarPage,
       ),
   },
   {
     path: 'controls/reward-moment',
     loadComponent: () =>
-      import('./pages/controls/reward-moment/reward-moment.page').then(
+      import('./pages/components/loyalty/reward-moment/reward-moment.page').then(
         (m) => m.RewardMomentPage,
       ),
   },
   {
     path: 'controls/map',
     loadComponent: () =>
-      import('./pages/controls/map/map.page').then((m) => m.MapPage),
+      import('./pages/components/content/map/map.page').then((m) => m.MapPage),
   },
   {
     path: 'controls/media-card',
     loadComponent: () =>
-      import('./pages/controls/media-card/media-card.page').then(
+      import('./pages/components/content/media-card/media-card.page').then(
         (m) => m.MediaCardPage,
       ),
   },
   {
     path: 'controls/ambient-video',
     loadComponent: () =>
-      import('./pages/controls/ambient-video/ambient-video.page').then(
+      import('./pages/components/content/ambient-video/ambient-video.page').then(
         (m) => m.AmbientVideoPage,
       ),
   },
   {
     path: 'controls/progress-ring',
     loadComponent: () =>
-      import('./pages/controls/progress-ring/progress-ring.page').then(
+      import('./pages/components/status/progress-ring/progress-ring.page').then(
         (m) => m.ProgressRingPage,
       ),
   },
   {
     path: 'controls/camera-capture',
     loadComponent: () =>
-      import('./pages/controls/camera-capture/camera-capture.page').then(
+      import('./pages/components/inputs/camera-capture/camera-capture.page').then(
         (m) => m.CameraCapturePage,
       ),
   },
   {
     path: 'controls/code-scanner',
     loadComponent: () =>
-      import('./pages/controls/code-scanner/code-scanner.page').then(
+      import('./pages/components/inputs/code-scanner/code-scanner.page').then(
         (m) => m.CodeScannerPage,
       ),
   },

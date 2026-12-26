@@ -7,14 +7,14 @@ import {
 } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { CompositionKind } from '@creativo/domains/catalog/components';
-import { UiMediaCard } from '@creativo/ui/controls';
-import { UiIcon } from '@creativo/ui/icons';
-import { UiStack } from '@creativo/ui/layout';
+import { UiMediaCard } from '@creativo/ui/content';
 import {
-  UiInteractiveDirective,
+  UiIcon,
   UiRadiusDirective,
   UiTextDirective,
-} from '@creativo/ui/modifiers';
+} from '@creativo/ui/foundations';
+import { UiStack } from '@creativo/ui/layout-and-organization';
+import { UiInteractiveDirective } from '@creativo/ui/inputs';
 import {
   CatalogWording,
   type ServiceVm,

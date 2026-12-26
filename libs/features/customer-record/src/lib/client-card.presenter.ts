@@ -65,7 +65,10 @@ import {
   type QuickActionVm,
 } from './client-pages.vm';
 import type { ClientCardWords } from './client-card.words';
-import { formatDayLong, formatDayShort } from '@creativo/ui/wall-clock';
+import {
+  formatDayLong,
+  formatDayShort,
+} from '@creativo/ui/foundations/formatting';
 import { localeFor } from '@creativo/infrastructure/i18n';
 
 /*

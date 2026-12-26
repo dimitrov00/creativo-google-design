@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { UiBadge } from '@creativo/ui/button';
+import { UiBadge } from '@creativo/ui/status';
 import {
   CssVarAccess,
   type UiElementDoc,
-} from '@showcase/catalog/ui-element-doc';
+} from '@creativo/showcase/catalog/ui-element-doc';
 import { ScCodeBreaks } from './api-table';
 import { ScInline } from './inline';
 

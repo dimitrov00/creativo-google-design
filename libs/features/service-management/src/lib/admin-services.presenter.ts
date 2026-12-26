@@ -9,7 +9,10 @@ import {
   type CategoryGroup,
 } from '@creativo/domains/catalog/systems';
 import { formatServiceMeta } from '@creativo/features/catalog-browser';
-import { formatCents, formatMinutesRange } from '@creativo/ui/wall-clock';
+import {
+  formatCents,
+  formatMinutesRange,
+} from '@creativo/ui/foundations/formatting';
 import type { CategorySectionVm, ServiceRowVm } from './admin-services.vm';
 import { type DayWording, pendingLine } from './service-schedule.presenter';
 

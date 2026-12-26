@@ -12,7 +12,7 @@ import {
   type CameraCaptureState,
   isCameraSupported,
   type UiCameraCapture,
-} from '@creativo/ui/patterns';
+} from '@creativo/ui/inputs';
 import { photoDoors, photoPersonOf } from './visit-editor.presenter';
 import {
   EditorPage,

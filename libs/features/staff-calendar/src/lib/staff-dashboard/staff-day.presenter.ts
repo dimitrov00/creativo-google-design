@@ -56,12 +56,12 @@ import {
   ZonedTimeSystem,
 } from '@creativo/domains/foundation/systems';
 import { VisitStorySystem } from '@creativo/domains/customers/systems';
-import type { UiIconName } from '@creativo/ui/icons';
+import type { UiIconName } from '@creativo/ui/foundations';
 import {
   formatCents,
   formatInstant,
   formatWallClock,
-} from '@creativo/ui/wall-clock';
+} from '@creativo/ui/foundations/formatting';
 import {
   bookingStatusWords,
   cancellationReasonWords,

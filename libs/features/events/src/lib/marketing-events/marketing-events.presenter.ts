@@ -10,7 +10,7 @@ import {
   namedShopsOf,
 } from '@creativo/features/catalog-browser';
 import { programDescriptionVm } from '@creativo/features/catalog-browser/description';
-import { formatWallClock } from '@creativo/ui/wall-clock';
+import { formatWallClock } from '@creativo/ui/foundations/formatting';
 import type { EventRowVm } from './marketing-events.vm';
 import { localeFor } from '@creativo/infrastructure/i18n';
 

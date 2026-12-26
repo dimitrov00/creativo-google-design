@@ -29,7 +29,10 @@ import { type RewardReadyVm } from './client-pages.vm';
 import { LoadSlice, LoadState } from '@creativo/shared/view-state';
 import type { ClientCardWords } from './client-card.words';
 import type { VisitNames } from './ledger.presenter';
-import { formatDayLong, formatDayShort } from '@creativo/ui/wall-clock';
+import {
+  formatDayLong,
+  formatDayShort,
+} from '@creativo/ui/foundations/formatting';
 
 /*
  * «ЛОЯЛНОСТ» — what the wallet (`wallet.presenter.ts`) and the glance

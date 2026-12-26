@@ -11,7 +11,7 @@ import {
   type TrackMinute,
 } from '@creativo/domains/foundation/primitives';
 import { RosterBreakSystem } from '@creativo/domains/scheduling/systems';
-import type { UiAlertAction } from '@creativo/ui/patterns';
+import type { UiAlertAction } from '@creativo/ui/presentation';
 import { StaffDayStore } from '../staff-day.store';
 import { ScheduleAccess } from './schedule-access';
 

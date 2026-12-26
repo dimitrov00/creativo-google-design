@@ -13,6 +13,7 @@ import {
   checkBarrels,
   checkCycles,
   checkDeepRelative,
+  checkUiBoundaries,
   checkEntryPoints,
   checkHierarchy,
   checkLayering,
@@ -297,7 +298,7 @@ describe('(a) entry points', () => {
 
   it('requires exactly the derived domain aliases in tsconfig.base.json', () => {
     const paths = {
-      '@creativo/ui/icons': ['./libs/ui/icons/src/index.ts'],
+      '@creativo/ui/foundations': ['./libs/ui/foundations/icons/src/index.ts'],
       [LEGACY_ALIAS]: ['./libs/domains/src/booking/index.ts'],
       ...LAW_PATHS,
       '@creativo/domains/booking/systems': [
@@ -684,7 +685,7 @@ describe('(d) deep relative imports, repo-wide', () => {
         withFiles({
           'libs/features/loyalty-management/eslint.config.mjs':
             "import base from '../../../../eslint.config.mjs';\nimport rules from '../../../../tools/lint-rules/index.mjs';\nexport default [...base, ...rules];\n",
-          'libs/ui/patterns/eslint.config.mjs':
+          'libs/ui/components/presentation/eslint.config.mjs':
             "import base from '#eslint-config';\nexport default [...base];\n",
           'libs/domains/eslint.config.mjs':
             "import base from '../../eslint.config.mjs';\nexport default [...base];\n",
@@ -920,5 +921,45 @@ describe('(f) system files', () => {
     );
     assert.equal(found.length, 1);
     assert.equal(found[0].file, `${SYSTEMS}/helper.ts`);
+  });
+});
+
+describe('UI and workbench boundaries', () => {
+  it('permits assembly inside UI and links inside Showcase', () => {
+    const found = checkUiBoundaries(
+      snapshotOf(
+        withFiles({
+          'libs/ui/components/presentation/sheet.ts':
+            "import { UI_MEDIA_SLOT_ENVIRONMENT } from '@creativo/ui/foundations';",
+          'apps/showcase/src/a.ts':
+            "export * from '@creativo/showcase/catalog/navigation';",
+          'libs/features/shell/src/a.ts':
+            "import { UiIcon } from '@creativo/ui/foundations';",
+        }),
+      ),
+    );
+    assert.deepEqual(found, []);
+  });
+  it('rejects renamed imports, broad access, re-exports and private paths', () => {
+    const found = checkUiBoundaries(
+      snapshotOf(
+        withFiles({
+          'apps/web/src/a.ts':
+            "import {UI_MEDIA_SLOT_ENVIRONMENT as slot} from '@creativo/ui/foundations';",
+          'apps/showcase/src/b.ts':
+            "export { UI_MEDIA_SLOT_ENVIRONMENT } from '@creativo/ui/foundations';",
+          'libs/features/shell/src/c.ts':
+            "import * as ui from '@creativo/ui/foundations';",
+          'libs/features/shell/src/d.ts':
+            "export * from '@creativo/ui/foundations';",
+          'libs/features/shell/src/e.ts':
+            "const f=()=>import('@creativo/showcase/shared/page');",
+          'libs/features/shell/src/f.ts':
+            "const f=()=>import('@creativo/ui/foundations');",
+        }),
+      ),
+    );
+    assert.equal(found.length, 6);
+    assert.ok(found.every((item) => item.check === CHECKS.ui));
   });
 });

@@ -28,7 +28,7 @@ export type PassVm = {
 // wallet.presenter.ts — domains values + words in, the display struct out.
 import { PassFigure, PassState } from '@creativo/domains/<owner>/components';
 import { LoyaltyPassSystem } from '@creativo/domains/<owner>/systems'; // the DECISION
-import { formatCount } from '@creativo/ui/wall-clock';
+import { formatCount } from '@creativo/ui/foundations/formatting';
 import type { PassVm } from './client-pages.vm';
 
 export function passVm(input: WalletInput): PassVm {
@@ -69,7 +69,7 @@ The store calls it inside a `computed()`; the template prints `pass().figure`.
   `@creativo/infrastructure/*` but `i18n`, Firebase, `rxjs`), no `async`, no
   clock, no randomness — `now` arrives as an input (`ShopNow` / `UtcEpochMs`).
 - **Formatting through the shared helpers** — `formatCents` (money), the cached `Intl`
-  formatters of `@creativo/infrastructure/i18n` and `@creativo/ui/wall-clock`
+  formatters of `@creativo/infrastructure/i18n` and `@creativo/ui/foundations/formatting`
   (never a formatter built per row), the location's zone for any date or time.
 - **A display model (`*.vm.ts`)** holds display-struct types (readonly
   records of strings, numbers, booleans, ids) and tag-to-word tables — no

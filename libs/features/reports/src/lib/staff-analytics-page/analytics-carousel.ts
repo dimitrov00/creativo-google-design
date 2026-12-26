@@ -10,7 +10,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { UiPageControl } from '@creativo/ui/controls';
+import { UiPageControl } from '@creativo/ui/presentation';
 import type { AnalyticsPageVm } from '../analytics-home.vm';
 import { AnalyticsBento } from './analytics-bento';
 

@@ -13,25 +13,27 @@ import {
   type TeamMember,
 } from '@creativo/domains/team/components';
 import { TeamRosterSystem } from '@creativo/domains/team/systems';
-import { UiButton } from '@creativo/ui/button';
-import { UiLabel } from '@creativo/ui/icons';
-import { UiStack } from '@creativo/ui/layout';
+import { UiButton, UiPageActionBar } from '@creativo/ui/menus-and-actions';
+import {
+  UiLabel,
+  UiStack,
+  UiListGroup,
+  UiListRow,
+  UiSectionFooter,
+} from '@creativo/ui/layout-and-organization';
+
 import {
   UiForegroundStyleDirective,
   UiPaddingDirective,
   UiTextDirective,
   UiVisuallyHiddenDirective,
-} from '@creativo/ui/modifiers';
+} from '@creativo/ui/foundations';
 import {
-  UiListGroup,
-  UiListRow,
   UiNotice,
-  UiPageActionBar,
-  UiSectionFooter,
   UiSheetHeader,
   UiSheetHeadline,
   UiToast,
-} from '@creativo/ui/patterns';
+} from '@creativo/ui/presentation';
 import { PermissionsStore } from '../permissions.store';
 import { TeamWording } from '../team-wording.service';
 import { levelsVm } from '../team.presenter';

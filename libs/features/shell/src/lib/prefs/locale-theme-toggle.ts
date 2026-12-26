@@ -6,15 +6,16 @@ import {
 } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Locale } from '@creativo/domains/foundation/primitives';
-import { UiButton } from '@creativo/ui/button';
+import { UiButton } from '@creativo/ui/menus-and-actions';
 import {
   UiBackdropDirective,
   UiButtonStyleDirective,
   UiControlSizeDirective,
   UiTintDirective,
-} from '@creativo/ui/environment';
-import { UiIcon, UiLabel } from '@creativo/ui/icons';
-import { UiStack } from '@creativo/ui/layout';
+  UiIcon,
+} from '@creativo/ui/foundations';
+import { UiLabel, UiStack } from '@creativo/ui/layout-and-organization';
+
 import { LanguageService } from '../language.service';
 import { ThemeService } from './theme.service';
 

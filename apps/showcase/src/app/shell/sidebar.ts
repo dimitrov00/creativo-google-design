@@ -12,17 +12,21 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
-import { UiSearchField } from '@creativo/ui/controls';
-import { UiIcon, type UiIconName } from '@creativo/ui/icons';
-import { UiTextDirective } from '@creativo/ui/modifiers';
+import { UiSearchField } from '@creativo/ui/navigation-and-search';
+import {
+  UiIcon,
+  type UiIconName,
+  UiTextDirective,
+} from '@creativo/ui/foundations';
+
 import {
   CATALOG,
   CHAPTERS,
   type CatalogEntry,
   chapterPath,
-} from '@showcase/catalog/catalog';
-import { ElementDocs } from '@showcase/catalog/element-docs.service';
-import { keptInView } from '@showcase/shared/toc';
+} from '@creativo/showcase/catalog/navigation';
+import { ElementDocs } from '@creativo/showcase/catalog/element-docs.service';
+import { keptInView } from '@creativo/showcase/shared/toc';
 import { filter } from 'rxjs';
 import { JOURNEYS, journeyPath } from '../screens/journeys';
 import { SCREEN_AREAS, screenPath, screensIn } from '../screens/screens';

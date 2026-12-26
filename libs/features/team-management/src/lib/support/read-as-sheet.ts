@@ -10,17 +10,19 @@ import {
 } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import type { UserId } from '@creativo/domains/foundation/primitives';
-import { UiButton } from '@creativo/ui/button';
-import { UiModalSheet, UiTextField } from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/menus-and-actions';
 import {
-  UiForegroundStyleDirective,
-  UiTextDirective,
-} from '@creativo/ui/modifiers';
-import {
+  UiModalSheet,
   UiNotice,
   UiSheetActionBar,
   UiSheetHeadline,
-} from '@creativo/ui/patterns';
+} from '@creativo/ui/presentation';
+import { UiTextField } from '@creativo/ui/selection-and-input';
+import {
+  UiForegroundStyleDirective,
+  UiTextDirective,
+} from '@creativo/ui/foundations';
+
 import { TeamWording } from '../team-wording.service';
 import { ReadAsStartStore } from './read-as-start.store';
 

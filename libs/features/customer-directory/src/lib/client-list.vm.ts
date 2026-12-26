@@ -1,5 +1,5 @@
 import type { CustomerId } from '@creativo/domains/foundation/primitives';
-import type { UiMarkedRun } from '@creativo/ui/patterns';
+import type { UiMarkedRun } from '@creativo/ui/content';
 
 /** One client on the list, worded. */
 export type ClientListRowVm = {

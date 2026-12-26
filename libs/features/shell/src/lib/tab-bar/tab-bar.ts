@@ -13,8 +13,8 @@ import {
 import { TranslocoDirective } from '@jsverse/transloco';
 import { AppTabs } from '../tabs/app-tabs.service';
 import { AppTab, litTabOf } from '../tabs/app-tab';
-import { UiTab, UiTabBar } from '@creativo/ui/controls';
-import type { UiIconName } from '@creativo/ui/icons';
+import { UiTab, UiTabBar } from '@creativo/ui/navigation-and-search';
+import type { UiIconName } from '@creativo/ui/foundations';
 
 /** How the bar draws one tab: where it leads, its glyph and its word. */
 type TabLook = {

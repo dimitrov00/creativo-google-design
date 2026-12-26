@@ -1,7 +1,7 @@
 import { provideRouter } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
 import { App } from './app';
-import { CATALOG_ENTRIES } from './catalog/catalog';
+import { CATALOG_ENTRIES } from './catalog/navigation';
 import { appRoutes } from './app.routes';
 
 describe('App', () => {

@@ -11,13 +11,13 @@ import { firstValueFrom } from 'rxjs';
 import { Principal } from '@creativo/domains/identity/components';
 import { HomeLandingService } from '@creativo/features/session';
 import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/port-tokens';
-import { UiButton } from '@creativo/ui/button';
-import { UiSpacer, UiStack } from '@creativo/ui/layout';
+import { UiButton } from '@creativo/ui/menus-and-actions';
+import { UiSpacer, UiStack } from '@creativo/ui/layout-and-organization';
 import {
   UiFrameDirective,
   UiPaddingDirective,
   UiTextDirective,
-} from '@creativo/ui/modifiers';
+} from '@creativo/ui/foundations';
 
 /**
  * THE ADDRESS NO ROUTE ANSWERS (`**`). It used to redirect to `/`

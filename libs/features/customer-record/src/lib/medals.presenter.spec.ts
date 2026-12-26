@@ -23,7 +23,7 @@ import {
 } from '@creativo/domains/loyalty/systems';
 import { RecordsSystem } from '@creativo/domains/customers/systems';
 import { localDate } from '@creativo/domains/contracts/testing';
-import { isUiIconName } from '@creativo/ui/icons';
+import { isUiIconName } from '@creativo/ui/foundations';
 import { RECORD_KIND_WORDS, type RecordKindWord } from './client-card.words';
 import { PENDING_RING, medalVm } from './achievements.presenter';
 import type { AchievementsData, MedalVm } from './client-pages.vm';

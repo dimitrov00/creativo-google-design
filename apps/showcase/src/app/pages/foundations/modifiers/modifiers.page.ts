@@ -5,18 +5,16 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { UiButton } from '@creativo/ui/button';
-import { UiIcon, type UiIconName, UiLabel } from '@creativo/ui/icons';
-import { UiFlow, UiStack } from '@creativo/ui/layout';
+import { UiButton } from '@creativo/ui/menus-and-actions';
 import {
+  UiIcon,
+  type UiIconName,
   UiFontDirective,
   type UiFontStyle,
   type UiFontWeight,
   type UiForegroundStyle,
   UiForegroundStyleDirective,
   UiFrameDirective,
-  UiInteractiveDirective,
-  UiLinkDirective,
   UiMaterialDirective,
   type UiMaterialTier,
   UiMultilineTextAlignmentDirective,
@@ -26,25 +24,37 @@ import {
   type UiPaddingScale,
   UiRadiusDirective,
   type UiRadiusScale,
-  UiReorderHandle,
-  UiReorderList,
-  type UiReorderMove,
   UiRevealDirective,
   type UiRevealTransition,
   type UiTextAlignment,
   UiTextDirective,
   UiVisuallyHiddenDirective,
   UiWeightDirective,
-} from '@creativo/ui/modifiers';
-import { UiListGroup, UiListRow } from '@creativo/ui/patterns';
-import { placeOf } from '@showcase/catalog/catalog';
-import { ScCaption } from '@showcase/shared/caption';
-import { ScDemo } from '@showcase/shared/demo';
-import { ScFigure, ScFigures } from '@showcase/shared/figure';
-import { type ScKey, ScKeys } from '@showcase/shared/keys';
-import { ScPage } from '@showcase/shared/page';
-import { ScPractice } from '@showcase/shared/practice';
-import { ScSection } from '@showcase/shared/section';
+} from '@creativo/ui/foundations';
+import {
+  UiLabel,
+  UiFlow,
+  UiStack,
+  UiListGroup,
+  UiListRow,
+} from '@creativo/ui/layout-and-organization';
+
+import {
+  UiInteractiveDirective,
+  UiLinkDirective,
+  UiReorderHandle,
+  UiReorderList,
+  type UiReorderMove,
+} from '@creativo/ui/inputs';
+
+import { placeOf } from '@creativo/showcase/catalog/navigation';
+import { ScCaption } from '@creativo/showcase/shared/caption';
+import { ScDemo } from '@creativo/showcase/shared/demo';
+import { ScFigure, ScFigures } from '@creativo/showcase/shared/figure';
+import { type ScKey, ScKeys } from '@creativo/showcase/shared/keys';
+import { ScPage } from '@creativo/showcase/shared/page';
+import { ScPractice } from '@creativo/showcase/shared/practice';
+import { ScSection } from '@creativo/showcase/shared/section';
 
 /**
  * A table's rows, in the order written, each key still typed as the
@@ -183,7 +193,7 @@ function moved<T>(
 }
 
 /**
- * The Modifiers page: the directives of `@creativo/ui/modifiers`, each drawn
+ * The Modifiers page: the directives of `@creativo/ui/foundations`, each drawn
  * on plain elements. Their API tables are the page frame's, read from the
  * catalogue entry.
  */

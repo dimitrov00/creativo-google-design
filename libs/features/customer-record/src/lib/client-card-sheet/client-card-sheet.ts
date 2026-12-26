@@ -15,10 +15,10 @@ import {
   viewChild,
 } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { UiButton } from '@creativo/ui/button';
-import { UiModalSheet, UiSheetLeading } from '@creativo/ui/controls';
-import { UiHeaderProminenceDirective } from '@creativo/ui/environment';
-import { UiLabel } from '@creativo/ui/icons';
+import { UiButton } from '@creativo/ui/menus-and-actions';
+import { UiModalSheet, UiSheetLeading } from '@creativo/ui/presentation';
+import { UiHeaderProminenceDirective } from '@creativo/ui/foundations';
+import { UiLabel } from '@creativo/ui/layout-and-organization';
 import { AchievementCategoryPage } from '../achievement-category/achievement-category';
 import { AchievementDetailPage } from '../achievement-detail/achievement-detail';
 import {

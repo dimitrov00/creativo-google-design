@@ -1,5 +1,5 @@
-import { type UiIconName } from '@creativo/ui/icons';
-import { ClockClosing, formatClock } from '@creativo/ui/wall-clock';
+import type { UiIconName } from '@creativo/ui/foundations';
+import { ClockClosing, formatClock } from '@creativo/ui/foundations/formatting';
 import { type DragGesture } from './grid-gesture';
 import {
   toMinuteRun,

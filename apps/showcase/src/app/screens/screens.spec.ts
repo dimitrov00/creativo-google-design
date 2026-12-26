@@ -34,7 +34,7 @@ import { ANALYTICS_FIXTURE_BARBERS } from '@creativo/domains/analytics/testing';
 import { at } from '@creativo/domains/booking/testing';
 import { sequentialIds } from '@creativo/domains/contracts/testing';
 import { appRoutes } from '@creativo/features/routes';
-import { CATALOG } from '@showcase/catalog/catalog';
+import { CATALOG } from '@creativo/showcase/catalog/navigation';
 import { appRoutes as showcaseRoutes } from '../app.routes';
 import { frameWorld } from './frame/frame.config';
 import {

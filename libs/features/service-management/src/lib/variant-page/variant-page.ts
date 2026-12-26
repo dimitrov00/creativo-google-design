@@ -35,26 +35,32 @@ import {
   translateCodedError,
   wordServerRefusal,
 } from '@creativo/infrastructure/i18n';
-import { UiButton } from '@creativo/ui/button';
-import { UiChoiceTiles } from '@creativo/ui/controls';
-import { UiLabel } from '@creativo/ui/icons';
-import { UiStack } from '@creativo/ui/layout';
 import {
-  UiAlert,
-  UiListGroup,
-  UiListRow,
+  UiButton,
   UiMenu,
   UiMenuTrigger,
-  UiNotice,
+} from '@creativo/ui/menus-and-actions';
+import { UiChoiceTiles } from '@creativo/ui/selection-and-input';
+import {
+  UiLabel,
+  UiStack,
+  UiListGroup,
+  UiListRow,
   UiSectionFooter,
+} from '@creativo/ui/layout-and-organization';
+
+import {
+  UiAlert,
+  UiNotice,
   UiSheetHeadline,
   type UiAlertAction,
-} from '@creativo/ui/patterns';
-import { UiTextDirective } from '@creativo/ui/modifiers';
+} from '@creativo/ui/presentation';
 import {
+  UiTextDirective,
   UiControlSizeDirective,
   UiHeaderProminenceDirective,
-} from '@creativo/ui/environment';
+} from '@creativo/ui/foundations';
+
 import { AdminServicesStore } from '../admin-services.store';
 import {
   CatalogueTerms,

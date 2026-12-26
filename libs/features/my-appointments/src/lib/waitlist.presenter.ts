@@ -12,7 +12,7 @@ import {
   ClockClosing,
   formatClock,
   formatWallClock,
-} from '@creativo/ui/wall-clock';
+} from '@creativo/ui/foundations/formatting';
 
 /** Match the shared visit row, with the exact dates and windows for re-entry. */
 export function waitingRequestOf(

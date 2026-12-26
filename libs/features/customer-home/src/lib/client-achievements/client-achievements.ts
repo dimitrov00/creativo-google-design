@@ -24,24 +24,25 @@ import type { UserId } from '@creativo/domains/foundation/primitives';
 import { AccountStateService } from '@creativo/features/session';
 import { LanguageService } from '@creativo/features/shell';
 import { loadedLanguage } from '@creativo/infrastructure/i18n';
-import { UiButton } from '@creativo/ui/button';
-import { UiSkeleton } from '@creativo/ui/controls';
-import { UiLabel } from '@creativo/ui/icons';
-import { UiGrid, UiStack } from '@creativo/ui/layout';
+import { UiButton } from '@creativo/ui/menus-and-actions';
+import { UiSkeleton } from '@creativo/ui/status';
 import {
+  UiLabel,
+  UiGrid,
+  UiStack,
   UiCard,
-  UiEmptyState,
-  UiMedal,
   UiSectionHeader,
-  UiSheetHeader,
-  UiSheetHeadline,
-} from '@creativo/ui/patterns';
+} from '@creativo/ui/layout-and-organization';
+
+import { UiEmptyState } from '@creativo/ui/patterns';
+import { UiMedal } from '@creativo/ui/loyalty';
+import { UiSheetHeader, UiSheetHeadline } from '@creativo/ui/presentation';
 import {
   UiForegroundStyleDirective,
   UiFrameDirective,
   UiPaddingDirective,
   UiTextDirective,
-} from '@creativo/ui/modifiers';
+} from '@creativo/ui/foundations';
 import { clientAchievementsVm } from './client-achievements.presenter';
 import type { ClientAchievementsVm } from './client-achievements.vm';
 

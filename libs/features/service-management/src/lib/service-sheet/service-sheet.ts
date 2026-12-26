@@ -53,41 +53,45 @@ import {
   translateCodedError,
   wordServerRefusal,
 } from '@creativo/infrastructure/i18n';
-import { UiButton } from '@creativo/ui/button';
 import {
-  UiChoiceMenu,
-  UiMediaCard,
-  UiModalSheet,
-  UiSheetLeading,
-  UiSwitch,
-} from '@creativo/ui/controls';
-import { UiIcon, UiLabel } from '@creativo/ui/icons';
-import { UiStack } from '@creativo/ui/layout';
-import {
-  UiAlert,
-  type UiAlertAction,
-  type UiCheckOption,
-  UiCheckList,
-  UiListGroup,
-  UiListRow,
+  UiButton,
   UiMenu,
   UiMenuItem,
   UiMenuTrigger,
+} from '@creativo/ui/menus-and-actions';
+import {
+  UiChoiceMenu,
+  UiSwitch,
+  type UiCheckOption,
+  UiCheckList,
+} from '@creativo/ui/selection-and-input';
+import { UiMediaCard } from '@creativo/ui/content';
+import {
+  UiModalSheet,
+  UiSheetLeading,
+  UiAlert,
+  type UiAlertAction,
   UiNotice,
-  UiSectionFooter,
-  UiSectionHeader,
   UiSheetActionBar,
   UiSheetHeadline,
-} from '@creativo/ui/patterns';
+} from '@creativo/ui/presentation';
 import {
+  UiIcon,
   UiForegroundStyleDirective,
   UiRadiusDirective,
   UiTextDirective,
-} from '@creativo/ui/modifiers';
-import {
   UiControlSizeDirective,
   UiHeaderProminenceDirective,
-} from '@creativo/ui/environment';
+} from '@creativo/ui/foundations';
+import {
+  UiLabel,
+  UiStack,
+  UiListGroup,
+  UiListRow,
+  UiSectionFooter,
+  UiSectionHeader,
+} from '@creativo/ui/layout-and-organization';
+
 import { AdminServicesStore } from '../admin-services.store';
 import { CatalogueText } from '../catalogue-text/catalogue-text';
 import { languageNames } from '../catalogue-text/catalogue-text.presenter';

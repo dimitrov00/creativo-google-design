@@ -6,7 +6,10 @@ import { describe, expect, it } from 'vitest';
 import { VisitPerspective } from '@creativo/domains/customers/components';
 import { AppointmentPhotoId } from '@creativo/domains/foundation/primitives';
 import { FIXTURE_TODAY } from '@creativo/domains/contracts/testing';
-import type { UiCardPadding, UiCardTone } from '@creativo/ui/patterns';
+import type {
+  UiCardPadding,
+  UiCardTone,
+} from '@creativo/ui/layout-and-organization';
 import { appCatalogue } from '../testing/app-catalogue';
 import { cssRule } from '../testing/css-rule';
 import {

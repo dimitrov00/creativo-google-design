@@ -294,7 +294,7 @@ before editing:
    pure functions: domain values + words table + locale → a display struct
    (`passVm(input): PassVm`). Formatting goes through shared helpers
    (`formatCents`, cached `Intl` formatters in `@creativo/infrastructure/i18n`
-   and `@creativo/ui/wall-clock`).
+   and `@creativo/ui/foundations/formatting`).
 2. **It decides nothing.** Every domain decision (state, eligibility, totals,
    ordering, grouping, thresholds) lives in an domains system (Law 3) and
    reaches the presenter as an input value or tag; the presenter only words it.
@@ -335,7 +335,7 @@ Tests mirror their subject: `x.system.spec.ts`, `x.pipeline.spec.ts`.
   See [ownership](docs/architecture/domain-boundaries.md) and [imports](docs/architecture/imports.md).
   Server and browser pipelines live with their domain.
 - **Design system:** `libs/ui/*` (`ui-*` elements, `--sys-*` tokens), with
-  taste rules in `docs/styling-conventions.md`. **Look up existing elements in
+  [category entries](docs/architecture/ui-categories.md) and taste rules in `docs/styling-conventions.md`. **Look up existing elements in
   `docs/ui-elements.md` before writing one** (generated from docblock tags via
   `pnpm ui:index`; CI enforces `pnpm ui:index:check`).
 - **Boundaries:** enforced by `@nx/enforce-module-boundaries` in

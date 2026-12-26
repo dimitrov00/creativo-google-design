@@ -8,21 +8,25 @@ import {
   signal,
 } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { UiButton } from '@creativo/ui/button';
-import { UiAvatar } from '@creativo/ui/controls';
-import { UiIcon, UiLabel } from '@creativo/ui/icons';
-import { UiGrid, UiSpacer, UiStack } from '@creativo/ui/layout';
+import { UiButton } from '@creativo/ui/menus-and-actions';
+import { UiAvatar } from '@creativo/ui/content';
 import {
-  UiInteractiveDirective,
+  UiIcon,
   UiRadiusDirective,
   UiTextDirective,
-} from '@creativo/ui/modifiers';
+} from '@creativo/ui/foundations';
 import {
+  UiLabel,
+  UiGrid,
+  UiSpacer,
+  UiStack,
   UiListGroup,
   UiSectionHeader,
-  UiSheetActionBar,
-} from '@creativo/ui/patterns';
-import { UiModalSheet } from '@creativo/ui/controls';
+} from '@creativo/ui/layout-and-organization';
+
+import { UiInteractiveDirective } from '@creativo/ui/inputs';
+import { UiSheetActionBar, UiModalSheet } from '@creativo/ui/presentation';
+
 import {
   type BarberVm,
   CatalogWording,

@@ -1,10 +1,6 @@
-import { renderInEachContext } from '@creativo/ui/environment/testing';
-import {
-  UiListGroup,
-  UiListRow,
-  UiMenu,
-  UiMenuTrigger,
-} from '@creativo/ui/patterns';
+import { renderInEachContext } from '@creativo/ui/foundations/testing';
+import { UiListGroup, UiListRow } from '@creativo/ui/layout-and-organization';
+import { UiMenu, UiMenuTrigger } from '@creativo/ui/menus-and-actions';
 function stamped(row: HTMLElement) {
   return {
     context: row.dataset['uiContext'],

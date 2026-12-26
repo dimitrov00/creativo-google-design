@@ -29,7 +29,7 @@ describe('icon syntax restrictions', () => {
   it('lets registry-shaped code through', async () => {
     expect(
       await lint(`
-        import { UiIcon, isUiIconName, type UiIconName } from '@creativo/ui/icons';
+        import { UiIcon, isUiIconName, type UiIconName } from '@creativo/ui/foundations';
         const key: UiIconName = 'sheet.close';
         const maybe: unknown = 'x';
         const narrowed = isUiIconName(maybe) ? maybe : null;
@@ -50,7 +50,7 @@ describe('icon syntax restrictions', () => {
       const messages = await lint(code);
       expect(messages.length, code).toBeGreaterThanOrEqual(1);
       expect(
-        messages.some((m) => m.includes('@creativo/ui/icons')),
+        messages.some((m) => m.includes('@creativo/ui/foundations')),
         code,
       ).toBe(true);
     }

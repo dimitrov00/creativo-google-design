@@ -51,7 +51,7 @@ import {
 } from '@creativo/domains/identity/systems';
 import { CatalogPricingSystem } from '@creativo/domains/catalog/systems';
 import { PhoneSystem } from '@creativo/domains/foundation/systems';
-import { formatCents } from '@creativo/ui/wall-clock';
+import { formatCents } from '@creativo/ui/foundations/formatting';
 import {
   CatalogContentService,
   ServiceCardComponent,
@@ -59,33 +59,41 @@ import {
   type ServiceVm,
   formatServiceMeta,
 } from '@creativo/features/catalog-browser';
-import { UiButton, UiProgressView } from '@creativo/ui/button';
 import {
-  UiAvatar,
+  UiButton,
+  UiToolbar,
+  UiPageActionBar,
+} from '@creativo/ui/menus-and-actions';
+import { UiProgressView } from '@creativo/ui/status';
+import { UiAvatar } from '@creativo/ui/content';
+import {
   UiDateField,
   UiDateFieldBlurEvent,
   UiDateFieldFill,
   UiDateFieldParts,
   UiPhoneField,
   UiTextField,
-  UiDetailSheetActions,
-} from '@creativo/ui/controls';
-import { UiControlSizeDirective } from '@creativo/ui/environment';
-import { UiLabel } from '@creativo/ui/icons';
-import { UiGrid, UiSpacer, UiStack, UiToolbar } from '@creativo/ui/layout';
+} from '@creativo/ui/selection-and-input';
+import { UiDetailSheetActions } from '@creativo/ui/presentation';
 import {
-  UiRewardMoment,
-  UiPageActionBar,
-  UiSectionHeader,
-  UiStepper,
-  preloadConfetti,
-} from '@creativo/ui/patterns';
-import {
+  UiControlSizeDirective,
   UiFrameDirective,
   UiPaddingDirective,
   UiRevealDirective,
   UiTextDirective,
-} from '@creativo/ui/modifiers';
+} from '@creativo/ui/foundations';
+import {
+  UiLabel,
+  UiGrid,
+  UiSpacer,
+  UiStack,
+  UiSectionHeader,
+} from '@creativo/ui/layout-and-organization';
+
+import { UiRewardMoment } from '@creativo/ui/loyalty';
+import { UiStepper } from '@creativo/ui/navigation-and-search';
+import { preloadConfetti } from '@creativo/ui/patterns';
+
 import {
   OnboardingPhase,
   SessionIdentityService,

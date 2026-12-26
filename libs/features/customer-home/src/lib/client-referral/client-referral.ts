@@ -15,33 +15,34 @@ import {
   wordPipelineError,
 } from '@creativo/infrastructure/i18n';
 import { LoadSlice, LoadState } from '@creativo/shared/view-state';
-import { UiButton } from '@creativo/ui/button';
+import { UiButton } from '@creativo/ui/menus-and-actions';
+import { UiAvatar } from '@creativo/ui/content';
 import {
-  UiAvatar,
   UiModalSheet,
-  UiProgressRing,
-  UiSkeleton,
-} from '@creativo/ui/controls';
-import { UiHeaderProminenceDirective } from '@creativo/ui/environment';
-import { UiIcon } from '@creativo/ui/icons';
-import { UiStack } from '@creativo/ui/layout';
+  UI_SHEET_HEADLINE,
+  UiNotice,
+  UiSheetActionBar,
+  UiToast,
+} from '@creativo/ui/presentation';
+import { UiProgressRing, UiSkeleton } from '@creativo/ui/status';
 import {
+  UiHeaderProminenceDirective,
+  UiIcon,
   UiForegroundStyleDirective,
   UiFrameDirective,
   UiTextDirective,
   UiVisuallyHiddenDirective,
-} from '@creativo/ui/modifiers';
+} from '@creativo/ui/foundations';
+
 import {
-  UI_SHEET_HEADLINE,
+  UiStack,
   UiCard,
   UiListGroup,
   UiListRow,
-  UiNotice,
   UiSectionFooter,
   UiSectionHeader,
-  UiSheetActionBar,
-  UiToast,
-} from '@creativo/ui/patterns';
+} from '@creativo/ui/layout-and-organization';
+
 import {
   howItWorksVm,
   invitationCardVm,

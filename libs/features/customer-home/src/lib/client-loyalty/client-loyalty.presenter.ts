@@ -7,7 +7,7 @@ import type {
   LoyaltyCatalogParts,
 } from '@creativo/domains/loyalty/entities';
 import type { Locale } from '@creativo/domains/foundation/primitives';
-import { formatCents } from '@creativo/ui/wall-clock';
+import { formatCents } from '@creativo/ui/foundations/formatting';
 import { clientRhythmVm } from '../client-account/client-rhythm.presenter';
 import type { ClientRhythmWords } from '../client-account/client-rhythm.vm';
 import type { ClientCouponVm, ClientLoyaltyVm } from './client-loyalty.vm';

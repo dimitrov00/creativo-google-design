@@ -18,7 +18,7 @@ import type {
 import { ClientStatsSystem } from '@creativo/domains/customers/statistics';
 import { VisitListSystem } from '@creativo/domains/customers/records';
 import { type VisitRowVm, visitRowOf } from '@creativo/features/visit-browser';
-import { formatCents, formatCount } from '@creativo/ui/wall-clock';
+import { formatCents, formatCount } from '@creativo/ui/foundations/formatting';
 import type { ClientCardCatalog } from './client-card.contracts';
 
 import {

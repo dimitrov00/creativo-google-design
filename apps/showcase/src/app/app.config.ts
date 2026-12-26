@@ -13,8 +13,8 @@ import {
   withInMemoryScrolling,
   withViewTransitions,
 } from '@angular/router';
-import { provideUiWords } from '@creativo/ui/environment';
-import { provideUiIcons } from '@creativo/ui/icons';
+import { provideUiWords, provideUiIcons } from '@creativo/ui/foundations';
+
 import { appRoutes } from './app.routes';
 import { pageIconOverrides } from './catalog/page-icons';
 import { SampleLanguage } from './catalog/sample-language.service';

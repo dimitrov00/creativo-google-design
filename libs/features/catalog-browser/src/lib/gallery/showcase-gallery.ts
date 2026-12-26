@@ -11,11 +11,17 @@ import {
   model,
   output,
 } from '@angular/core';
-import { UiButton } from '@creativo/ui/button';
-import { UiAsyncImage, UiSelectionMark } from '@creativo/ui/controls';
-import { UiLabel } from '@creativo/ui/icons';
-import { UiGrid, UiScrollRow, UiSpacer, UiStack } from '@creativo/ui/layout';
-import { UiFrameDirective, UiRadiusDirective } from '@creativo/ui/modifiers';
+import { UiButton } from '@creativo/ui/menus-and-actions';
+import { UiAsyncImage } from '@creativo/ui/content';
+import { UiSelectionMark } from '@creativo/ui/selection-and-input';
+import {
+  UiLabel,
+  UiGrid,
+  UiSpacer,
+  UiStack,
+} from '@creativo/ui/layout-and-organization';
+import { UiScrollRow } from '@creativo/ui/presentation';
+import { UiFrameDirective, UiRadiusDirective } from '@creativo/ui/foundations';
 
 /** Mirrors --sys-motion-duration-cinematic / --sys-motion-ease-entrance —
  *  WAAPI options cannot read CSS custom properties, so both are restated

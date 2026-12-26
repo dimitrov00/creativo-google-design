@@ -7,7 +7,7 @@ import {
 import {
   UiForegroundStyleDirective,
   UiTextDirective,
-} from '@creativo/ui/modifiers';
+} from '@creativo/ui/foundations';
 import { ScPhoneFrame } from './phone-frame';
 import type { ScreenChoice } from './screen-choice';
 import { type Journey, actsUpTo } from './journeys';

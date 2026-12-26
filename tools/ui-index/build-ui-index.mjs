@@ -47,7 +47,8 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import prettier from 'prettier';
-import { ACTIVE, uiProject } from './category-map.mjs';
+import { CATEGORIES, CONTEXT_MODIFIERS, uiProject } from './category-map.mjs';
+
 import ts from 'typescript';
 import {
   customPropertiesInMarkup,
@@ -85,7 +86,7 @@ export const CHANGELOG_OUTPUT =
 export const CHANGELOG_DEPTH = 8;
 
 /** The sub-libraries of `libs/ui` that export elements, in reading order. */
-export const LIBRARIES = ACTIVE.filter((item) => item.elements).map(
+export const LIBRARIES = CATEGORIES.filter((item) => item.elements).map(
   (item) => item.name,
 );
 
@@ -96,7 +97,7 @@ const NO_COUNTERPART = 'none';
 
 /**
  * The files a sub-library's barrel exports from its own `lib/` folder. A
- * re-export of another package (`@creativo/ui/layout`) belongs to that
+ * re-export of another package (`@creativo/ui/layout-and-organization`) belongs to that
  * package's own row set and is skipped here.
  */
 export function exportedFiles(barrelText) {
@@ -823,7 +824,7 @@ export function readStylesheet(file, seen = new Set()) {
 /**
  * The specifier an entry of a sub-library is imported by: the barrel is
  * `@creativo/ui/<library>`, an entry of its own beside it adds its name
- * (`@creativo/ui/controls/text-editor`).
+ * (`@creativo/ui/selection-and-input/text-editor`).
  */
 export function importOf(library, entry) {
   const record = uiProject(library).entries.find((item) => item.file === entry);
@@ -848,6 +849,11 @@ export function collect(root = WORKSPACE_ROOT) {
         }));
       });
     const elements = specifiers.flatMap(({ file, importFrom }) => {
+      if (
+        name === 'foundations' &&
+        relative(source, file) === CONTEXT_MODIFIERS
+      )
+        return [];
       if (!existsSync(file)) return [];
       const beside = (path) => resolve(dirname(file), path);
       return parseElements(

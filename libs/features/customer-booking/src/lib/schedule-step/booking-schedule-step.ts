@@ -51,28 +51,31 @@ import {
 import { WaitlistSystem } from '@creativo/domains/waitlist/systems';
 import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import { AccountStateService } from '@creativo/features/session';
-import { formatWeekdayLabels } from '@creativo/ui/wall-clock';
+import { formatWeekdayLabels } from '@creativo/ui/foundations/formatting';
 import {
   CatalogContentService,
   CatalogWording,
 } from '@creativo/features/catalog-browser';
 import { NgTemplateOutlet } from '@angular/common';
-import { UiButton } from '@creativo/ui/button';
-import { UiIcon, UiLabel } from '@creativo/ui/icons';
-import { UiStack } from '@creativo/ui/layout';
+import { UiButton, UiPageActions } from '@creativo/ui/menus-and-actions';
 import {
+  UiIcon,
   UiForegroundStyleDirective,
-  UiInteractiveDirective,
   UiRadiusDirective,
   UiTextDirective,
-} from '@creativo/ui/modifiers';
+} from '@creativo/ui/foundations';
+import {
+  UiLabel,
+  UiStack,
+  UiSectionHeader,
+} from '@creativo/ui/layout-and-organization';
+
+import { UiInteractiveDirective } from '@creativo/ui/inputs';
 import {
   UiCalendarGrid,
   UiCalendarScroller,
   UiDateBadge,
-  UiPageActions,
-  UiSectionHeader,
-} from '@creativo/ui/patterns';
+} from '@creativo/ui/selection-and-input';
 import { BookingFlowStore } from '../booking-flow.store';
 import { BookingDayStore } from './booking-day.store';
 import { bookingSignInReturnUrl } from '../booking-return-url';

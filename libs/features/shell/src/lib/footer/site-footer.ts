@@ -16,13 +16,19 @@ import {
   CLOCK_PORTS,
   ShopZoneService,
 } from '@creativo/infrastructure/port-tokens';
-import { UiIcon } from '@creativo/ui/icons';
-import { UiDivider, UiFlow, UiGrid, UiStack } from '@creativo/ui/layout';
 import {
+  UiIcon,
   UiForegroundStyleDirective,
   UiFrameDirective,
   UiTextDirective,
-} from '@creativo/ui/modifiers';
+} from '@creativo/ui/foundations';
+import {
+  UiDivider,
+  UiFlow,
+  UiGrid,
+  UiStack,
+} from '@creativo/ui/layout-and-organization';
+
 import { LocaleThemeToggleComponent } from '../prefs/locale-theme-toggle';
 import { SiteSectionsService } from '../site-sections/site-sections.service';
 

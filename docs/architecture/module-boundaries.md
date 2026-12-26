@@ -95,7 +95,7 @@ through `src/edge.ts` and `src/wire/*`. It gets a scope of its own rather than
 | `type:infrastructure` | Adapters implementing `@creativo/domains/<owner>/ports` bundles over one SDK each, the web's `InjectionToken` wiring and the SDK providers (`libs/infrastructure/*`)                                            |
 | `type:domain`         | `libs/domains` **only** (D10(a)): primitives, components, entities, ports, systems and pipelines — pure TypeScript, zero Angular, zero Firebase                                                                 |
 | `type:util`           | Pure helpers with no framework opinions (`libs/shared/view-state`), and the `scope:tooling` projects `tools/lint-rules`, `tools/icons`, `tools/flags` (Node scripts, `.mjs` — outside the `.ts` rules, below)   |
-| `type:tokens`         | Design tokens — a true dependency-free leaf (`libs/ui/tokens`: the `--sys-*` CSS, the baseline reset and reduced-motion sheets, the theme vocabulary)                                                           |
+| `type:tokens`         | Design tokens — a true dependency-free leaf (`libs/ui/support/tokens`: the `--sys-*` CSS, the baseline reset and reduced-motion sheets, the theme vocabulary)                                                   |
 | `type:tooling`        | Workspace tooling whose inputs are typed against the ECS core (`tools/seed`, the `seed-tools` project; `tools/verify`, whose production preflight runs the domain through `tools/seed/load-domain.mjs` — OR-35) |
 
 **Rule** (the root `depConstraints`, layer half):
@@ -221,100 +221,90 @@ and the lint-rule specs therefore name `@creativo/domains/<owner>/*` aliases fre
 relative-import half of Law 8 still covers them through the layering
 verifier).
 
-## Today's projects (61)
+## Today's projects (63)
 
-| Project              | Root                                   | Tags                                  |
-| -------------------- | -------------------------------------- | ------------------------------------- |
-| `functions`          | `apps/functions`                       | `scope:backend`, `type:app`           |
-| `showcase`           | `apps/showcase`                        | `scope:showcase`, `type:app`          |
-| `web`                | `apps/web`                             | `scope:web`, `type:app`               |
-| `domains`            | `libs/domains`                         | `scope:shared`, `type:domain`         |
-| `careers`            | `libs/features/careers`                | `scope:app`, `type:feature`           |
-| `catalog-browser`    | `libs/features/catalog-browser`        | `scope:app`, `type:feature`           |
-| `courses`            | `libs/features/courses`                | `scope:app`, `type:feature`           |
-| `customer-booking`   | `libs/features/customer-booking`       | `scope:app`, `type:feature`           |
-| `customer-directory` | `libs/features/customer-directory`     | `scope:app`, `type:feature`           |
-| `customer-home`      | `libs/features/customer-home`          | `scope:app`, `type:feature`           |
-| `customer-record`    | `libs/features/customer-record`        | `scope:app`, `type:feature`           |
-| `events`             | `libs/features/events`                 | `scope:app`, `type:feature`           |
-| `inbox`              | `libs/features/inbox`                  | `scope:app`, `type:feature`           |
-| `legal`              | `libs/features/legal`                  | `scope:app`, `type:feature`           |
-| `loyalty-management` | `libs/features/loyalty-management`     | `scope:app`, `type:feature`           |
-| `my-appointments`    | `libs/features/my-appointments`        | `scope:app`, `type:feature`           |
-| `onboarding`         | `libs/features/onboarding`             | `scope:app`, `type:feature`           |
-| `profile`            | `libs/features/profile`                | `scope:app`, `type:feature`           |
-| `program-management` | `libs/features/program-management`     | `scope:app`, `type:feature`           |
-| `public-home`        | `libs/features/public-home`            | `scope:app`, `type:feature`           |
-| `reports`            | `libs/features/reports`                | `scope:app`, `type:feature`           |
-| `routes`             | `libs/features/routes`                 | `scope:app`, `type:feature`           |
-| `service-management` | `libs/features/service-management`     | `scope:app`, `type:feature`           |
-| `session`            | `libs/features/session`                | `scope:app`, `type:feature`           |
-| `shell`              | `libs/features/shell`                  | `scope:app`, `type:feature`           |
-| `sign-in`            | `libs/features/sign-in`                | `scope:app`, `type:feature`           |
-| `staff-calendar`     | `libs/features/staff-calendar`         | `scope:app`, `type:feature`           |
-| `team-management`    | `libs/features/team-management`        | `scope:app`, `type:feature`           |
-| `visit-browser`      | `libs/features/visit-browser`          | `scope:app`, `type:feature`           |
-| `working-hours`      | `libs/features/working-hours`          | `scope:app`, `type:feature`           |
-| `clock`              | `libs/infrastructure/clock`            | `scope:shared`, `type:infrastructure` |
-| `firebase-app`       | `libs/infrastructure/firebase-app`     | `scope:shared`, `type:infrastructure` |
-| `firebase-auth`      | `libs/infrastructure/firebase-auth`    | `scope:shared`, `type:infrastructure` |
-| `firestore`          | `libs/infrastructure/firestore`        | `scope:shared`, `type:infrastructure` |
-| `functions-client`   | `libs/infrastructure/functions-client` | `scope:shared`, `type:infrastructure` |
-| `i18n`               | `libs/infrastructure/i18n`             | `scope:shared`, `type:infrastructure` |
-| `port-tokens`        | `libs/infrastructure/port-tokens`      | `scope:shared`, `type:infrastructure` |
-| `storage`            | `libs/infrastructure/storage`          | `scope:shared`, `type:infrastructure` |
-| `web-storage`        | `libs/infrastructure/web-storage`      | `scope:shared`, `type:infrastructure` |
-| `axe-scan`           | `libs/shared/axe-scan`                 | `scope:shared`, `type:util`           |
-| `view-state`         | `libs/shared/view-state`               | `scope:shared`, `type:util`           |
-| `ui-button`          | `libs/ui/button`                       | `scope:shared`, `type:ui`             |
-| `charts`             | `libs/ui/charts`                       | `scope:shared`, `type:ui`             |
-| `controls`           | `libs/ui/controls`                     | `scope:shared`, `type:ui`             |
-| `ui-docs`            | `libs/ui/docs`                         | `scope:shared`, `type:util`           |
-| `ui-environment`     | `libs/ui/environment`                  | `scope:shared`, `type:ui`             |
-| `icons`              | `libs/ui/icons`                        | `scope:shared`, `type:ui`             |
-| `layout`             | `libs/ui/layout`                       | `scope:shared`, `type:ui`             |
-| `modifiers`          | `libs/ui/modifiers`                    | `scope:shared`, `type:ui`             |
-| `patterns`           | `libs/ui/patterns`                     | `scope:shared`, `type:ui`             |
-| `ui-theme`           | `libs/ui/theme`                        | `scope:shared`, `type:ui`             |
-| `tokens`             | `libs/ui/tokens`                       | `scope:shared`, `type:tokens`         |
-| `ui-wall-clock`      | `libs/ui/wall-clock`                   | `scope:shared`, `type:ui`             |
-| `flag-tools`         | `tools/flags`                          | `scope:tooling`, `type:util`          |
-| `icon-tools`         | `tools/icons`                          | `scope:tooling`, `type:util`          |
-| `lint-rules`         | `tools/lint-rules`                     | `scope:tooling`, `type:util`          |
-| `script-tools`       | `tools`                                | `scope:tooling`, `type:util`          |
-| `release-tools`      | `tools/release`                        | `scope:tooling`, `type:util`          |
-| `seed-tools`         | `tools/seed`                           | `scope:tooling`, `type:tooling`       |
-| `ui-index-tools`     | `tools/ui-index`                       | `scope:tooling`, `type:util`          |
-| `verify-tools`       | `tools/verify`                         | `scope:tooling`, `type:tooling`       |
+| Project                      | Root                                         | Tags                                  |
+| ---------------------------- | -------------------------------------------- | ------------------------------------- |
+| `functions`                  | `apps/functions`                             | `scope:backend`, `type:app`           |
+| `showcase`                   | `apps/showcase`                              | `scope:showcase`, `type:app`          |
+| `web`                        | `apps/web`                                   | `scope:web`, `type:app`               |
+| `domains`                    | `libs/domains`                               | `scope:shared`, `type:domain`         |
+| `careers`                    | `libs/features/careers`                      | `scope:app`, `type:feature`           |
+| `catalog-browser`            | `libs/features/catalog-browser`              | `scope:app`, `type:feature`           |
+| `courses`                    | `libs/features/courses`                      | `scope:app`, `type:feature`           |
+| `customer-booking`           | `libs/features/customer-booking`             | `scope:app`, `type:feature`           |
+| `customer-directory`         | `libs/features/customer-directory`           | `scope:app`, `type:feature`           |
+| `customer-home`              | `libs/features/customer-home`                | `scope:app`, `type:feature`           |
+| `customer-record`            | `libs/features/customer-record`              | `scope:app`, `type:feature`           |
+| `events`                     | `libs/features/events`                       | `scope:app`, `type:feature`           |
+| `inbox`                      | `libs/features/inbox`                        | `scope:app`, `type:feature`           |
+| `legal`                      | `libs/features/legal`                        | `scope:app`, `type:feature`           |
+| `loyalty-management`         | `libs/features/loyalty-management`           | `scope:app`, `type:feature`           |
+| `my-appointments`            | `libs/features/my-appointments`              | `scope:app`, `type:feature`           |
+| `onboarding`                 | `libs/features/onboarding`                   | `scope:app`, `type:feature`           |
+| `profile`                    | `libs/features/profile`                      | `scope:app`, `type:feature`           |
+| `program-management`         | `libs/features/program-management`           | `scope:app`, `type:feature`           |
+| `public-home`                | `libs/features/public-home`                  | `scope:app`, `type:feature`           |
+| `reports`                    | `libs/features/reports`                      | `scope:app`, `type:feature`           |
+| `routes`                     | `libs/features/routes`                       | `scope:app`, `type:feature`           |
+| `service-management`         | `libs/features/service-management`           | `scope:app`, `type:feature`           |
+| `session`                    | `libs/features/session`                      | `scope:app`, `type:feature`           |
+| `shell`                      | `libs/features/shell`                        | `scope:app`, `type:feature`           |
+| `sign-in`                    | `libs/features/sign-in`                      | `scope:app`, `type:feature`           |
+| `staff-calendar`             | `libs/features/staff-calendar`               | `scope:app`, `type:feature`           |
+| `team-management`            | `libs/features/team-management`              | `scope:app`, `type:feature`           |
+| `visit-browser`              | `libs/features/visit-browser`                | `scope:app`, `type:feature`           |
+| `working-hours`              | `libs/features/working-hours`                | `scope:app`, `type:feature`           |
+| `clock`                      | `libs/infrastructure/clock`                  | `scope:shared`, `type:infrastructure` |
+| `firebase-app`               | `libs/infrastructure/firebase-app`           | `scope:shared`, `type:infrastructure` |
+| `firebase-auth`              | `libs/infrastructure/firebase-auth`          | `scope:shared`, `type:infrastructure` |
+| `firestore`                  | `libs/infrastructure/firestore`              | `scope:shared`, `type:infrastructure` |
+| `functions-client`           | `libs/infrastructure/functions-client`       | `scope:shared`, `type:infrastructure` |
+| `i18n`                       | `libs/infrastructure/i18n`                   | `scope:shared`, `type:infrastructure` |
+| `port-tokens`                | `libs/infrastructure/port-tokens`            | `scope:shared`, `type:infrastructure` |
+| `storage`                    | `libs/infrastructure/storage`                | `scope:shared`, `type:infrastructure` |
+| `web-storage`                | `libs/infrastructure/web-storage`            | `scope:shared`, `type:infrastructure` |
+| `axe-scan`                   | `libs/shared/axe-scan`                       | `scope:shared`, `type:util`           |
+| `view-state`                 | `libs/shared/view-state`                     | `scope:shared`, `type:util`           |
+| `ui-content`                 | `libs/ui/components/content`                 | `scope:shared`, `type:ui`             |
+| `ui-layout-and-organization` | `libs/ui/components/layout-and-organization` | `scope:shared`, `type:ui`             |
+| `ui-menus-and-actions`       | `libs/ui/components/menus-and-actions`       | `scope:shared`, `type:ui`             |
+| `ui-navigation-and-search`   | `libs/ui/components/navigation-and-search`   | `scope:shared`, `type:ui`             |
+| `ui-presentation`            | `libs/ui/components/presentation`            | `scope:shared`, `type:ui`             |
+| `ui-selection-and-input`     | `libs/ui/components/selection-and-input`     | `scope:shared`, `type:ui`             |
+| `ui-status`                  | `libs/ui/components/status`                  | `scope:shared`, `type:ui`             |
+| `ui-loyalty`                 | `libs/ui/extensions/loyalty`                 | `scope:shared`, `type:ui`             |
+| `ui-foundations`             | `libs/ui/foundations`                        | `scope:shared`, `type:ui`             |
+| `ui-inputs`                  | `libs/ui/inputs`                             | `scope:shared`, `type:ui`             |
+| `ui-patterns`                | `libs/ui/patterns`                           | `scope:shared`, `type:ui`             |
+| `ui-docs`                    | `libs/ui/support/docs`                       | `scope:shared`, `type:util`           |
+| `ui-formatting`              | `libs/ui/support/formatting`                 | `scope:shared`, `type:ui`             |
+| `ui-tokens`                  | `libs/ui/support/tokens`                     | `scope:shared`, `type:tokens`         |
+| `flag-tools`                 | `tools/flags`                                | `scope:tooling`, `type:util`          |
+| `icon-tools`                 | `tools/icons`                                | `scope:tooling`, `type:util`          |
+| `lint-rules`                 | `tools/lint-rules`                           | `scope:tooling`, `type:util`          |
+| `script-tools`               | `tools`                                      | `scope:tooling`, `type:util`          |
+| `release-tools`              | `tools/release`                              | `scope:tooling`, `type:util`          |
+| `seed-tools`                 | `tools/seed`                                 | `scope:tooling`, `type:tooling`       |
+| `ui-index-tools`             | `tools/ui-index`                             | `scope:tooling`, `type:util`          |
+| `verify-tools`               | `tools/verify`                               | `scope:tooling`, `type:tooling`       |
 
 Read off every `project.json` (`git ls-files '**/project.json'`); check it at
 any time with `pnpm nx show projects` (52) and `pnpm nx graph`.
 
-Four of them carry a dependency budget stricter than their tag's row: two
-exist for the UI residue cleanup
-(`docs/architecture/flips/ui-residue-cleanup.md` UR-2, UR-9), two for
-contextual styling
-(`docs/architecture/decisions/2026-12-15-contextual-styling.md`):
+## Shared presentation dependencies
 
-| Project          | May import                                                                       | Imported by                                                                      |
-| ---------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `view-state`     | nothing — zero dependencies (`type:util`)                                        | every `type:feature`, `type:ui` and `type:app`                                   |
-| `ui-wall-clock`  | `@creativo/domains/foundation/primitives` only (`type:ui` → domain)              | every `type:feature`, `type:ui` and `type:app`                                   |
-| `ui-environment` | nothing — zero dependencies (its own `eslint.config.mjs` refuses any library)    | every `type:feature`, `type:ui` and `type:app`                                   |
-| `ui-button`      | `ui-environment`, `modifiers`, `icons`, `ui-docs` (never `controls`, `patterns`) | `controls`, `patterns`, every `type:feature` and `type:app`; re-exported by none |
+Keep these dependencies narrow. [UI categories](ui-categories.md) lists the entry points and the [import policy](imports.md) gives examples.
 
-`view-state` (`@creativo/shared/view-state`) is the one read-state
-vocabulary — `LoadState`, `LoadSlice`, `PagingState`, `loadStateWords` — so
-a `type:ui` lib and a feature can share it without a feature → feature or
-ui → infrastructure edge; being `type:util` it cannot reach `@creativo/domains/<owner>/*`, which
-is why it is not the home of anything domain-shaped. `ui-wall-clock`
-(`@creativo/ui/wall-clock`) is the template layer's ONE set of cached `Intl`
-date and money formatters, moved out of `visit-browser` so the design
-system, the showcase, the shell and every feature format through the same
-cache instead of growing their own; `type:ui` because a `type:util` lib may
-not import `@creativo/domains/foundation/primitives`, and because `@creativo/infrastructure/i18n`
-(which `.claude/rules/angular-ui.md` names for formatting) is unreachable
-from `type:ui`.
+| Project or folder                 | Dependencies                                  | Used by                                                             |
+| --------------------------------- | --------------------------------------------- | ------------------------------------------------------------------- |
+| `view-state`                      | No other workspace library                    | UI and features that read `LoadState`, `LoadSlice` or `PagingState` |
+| `ui-formatting`                   | `@creativo/domains/foundation/primitives`     | Presenters, UI and Showcase use the same cached `Intl` formatters   |
+| `libs/ui/foundations/environment` | Local environment modules only                | Components and their context tests                                  |
+| `ui-menus-and-actions`            | Foundations, status, layout and documentation | Controls, sheets and screens that compose actions                   |
+
+`@creativo/shared/view-state` owns the read-state vocabulary. It carries no domain types.
+`@creativo/ui/foundations/formatting` owns pure date, time and money formatting. UI cannot depend on infrastructure to obtain these helpers. The formatting project has no Angular dependency.
 
 ## Worked example
 

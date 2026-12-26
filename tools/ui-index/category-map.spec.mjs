@@ -1,5 +1,7 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { describe, it, expect } from 'vitest';
-import { categoryOf, uiProject, ACTIVE, CATEGORIES } from './category-map.mjs';
+import { categoryOf, uiProject, CATEGORIES } from './category-map.mjs';
 
 describe('UI categories', () => {
   it('maps fully qualified roots, including nested groups, to one public category', () => {
@@ -34,12 +36,38 @@ describe('UI categories', () => {
     expect(uiProject('foundations', CATEGORIES).entries[1].testing).toBe(true);
   });
   it('resolves every active source to its own project and examples', () => {
-    for (const item of ACTIVE) {
-      expect(categoryOf(item.root + '/index.ts', ACTIVE)).toEqual(item);
+    for (const item of CATEGORIES) {
+      expect(categoryOf(item.root + '/index.ts', CATEGORIES)).toEqual(item);
       expect(uiProject(item.name).exampleRoot).toBe(
         'apps/showcase/src/app/examples/' + item.name,
       );
     }
     expect(() => uiProject('unknown')).toThrow('Unregistered');
   });
+});
+
+it('exposes every UI entry through the compiler at its registered path', () => {
+  const file = (path) =>
+    fileURLToPath(new URL('../../' + path, import.meta.url));
+  const aliases = JSON.parse(readFileSync(file('tsconfig.base.json'), 'utf8'))
+    .compilerOptions.paths;
+  const ui = Object.fromEntries(
+    Object.entries(aliases).filter(([alias]) =>
+      alias.startsWith('@creativo/ui/'),
+    ),
+  );
+  const expected = {};
+  for (const category of CATEGORIES) {
+    const metadata = JSON.parse(
+      readFileSync(file(category.root + '/project.json'), 'utf8'),
+    );
+    expect(metadata.name).toBe('ui-' + category.name);
+    expect(metadata.sourceRoot).toBe(category.root);
+    for (const entry of category.entries) {
+      const path = category.root + '/' + entry.file;
+      expect(existsSync(file(path))).toBe(true);
+      expected[entry.alias] = ['./' + path];
+    }
+  }
+  expect(ui).toEqual(expected);
 });

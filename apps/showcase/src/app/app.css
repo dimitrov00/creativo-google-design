@@ -28,6 +28,8 @@
 
 .sc-shell__bar {
   z-index: var(--sys-layer-header);
+  /* At enlarged text sizes, keep the search and theme controls in reach. */
+  flex-wrap: wrap;
   gap: var(--sys-space-regular);
   /* The bar spans the window; what is in it keeps to the page's measure. */
   padding-inline: max(

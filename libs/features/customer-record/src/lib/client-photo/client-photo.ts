@@ -6,14 +6,18 @@ import {
   input,
 } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { UiAsyncImage, UiAvatar } from '@creativo/ui/controls';
-import { UiStack } from '@creativo/ui/layout';
+import { UiAsyncImage, UiAvatar } from '@creativo/ui/content';
+import {
+  UiStack,
+  UiListGroup,
+  UiListRow,
+} from '@creativo/ui/layout-and-organization';
 import {
   UiForegroundStyleDirective,
   UiTextDirective,
   UiVisuallyHiddenDirective,
-} from '@creativo/ui/modifiers';
-import { UiListGroup, UiListRow } from '@creativo/ui/patterns';
+} from '@creativo/ui/foundations';
+
 import type { ClientCardCatalog } from '../client-card.contracts';
 import { ClientCardStore } from '../client-card.store';
 

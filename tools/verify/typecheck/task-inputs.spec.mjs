@@ -89,7 +89,7 @@ describe('the files a typecheck reads', () => {
         'libs/features/team-management/src/test-setup.ts',
         'dist/out-tsc/libs/domains/lib/libs/domains/src/foundation/primitives/brand.d.ts',
         'node_modules/.pnpm/typescript@6.0.3/node_modules/typescript/lib/lib.es2022.d.ts',
-        'libs/ui/controls/node_modules/some-package/index.d.ts',
+        'libs/ui/components/selection-and-input/node_modules/some-package/index.d.ts',
         'config/feature-flags.json',
       ],
       inputs: hashedOn(

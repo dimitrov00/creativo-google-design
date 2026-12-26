@@ -1,13 +1,18 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
+  Injector,
   ViewEncapsulation,
+  afterNextRender,
   computed,
   inject,
   input,
   linkedSignal,
   output,
   signal,
+  viewChild,
+  viewChildren,
 } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoService } from '@jsverse/transloco';
@@ -25,30 +30,34 @@ import {
   RosterWeekSystem,
 } from '@creativo/domains/scheduling/systems';
 import { translateCodedError } from '@creativo/infrastructure/i18n';
-import { UiButton } from '@creativo/ui/button';
+import { UiButton } from '@creativo/ui/menus-and-actions';
 import {
   UiChoiceMenu,
   type UiChoiceOption,
   UiDatePill,
-  UiModalSheet,
-  UiSheetLeading,
   UiSwitch,
   UiTimeField,
   UiWeekdayPicker,
-} from '@creativo/ui/controls';
-import { UiIcon, UiLabel } from '@creativo/ui/icons';
-import { UiStack } from '@creativo/ui/layout';
+} from '@creativo/ui/selection-and-input';
 import {
+  UiModalSheet,
+  UiSheetLeading,
+  UiSheetActionBar,
+  UiSheetHeadline,
+} from '@creativo/ui/presentation';
+import {
+  UiIcon,
   UiForegroundStyleDirective,
   UiTextDirective,
-} from '@creativo/ui/modifiers';
+} from '@creativo/ui/foundations';
 import {
+  UiLabel,
+  UiStack,
   UiListGroup,
   UiListRow,
   UiSectionHeader,
-  UiSheetActionBar,
-  UiSheetHeadline,
-} from '@creativo/ui/patterns';
+} from '@creativo/ui/layout-and-organization';
+
 import { StaffBlockFailurePipe } from './staff-block-failure.pipe';
 import { WEEKDAY_WORD } from './weekday.words';
 import { HOURS_DESK } from './hours-desk';
@@ -184,6 +193,13 @@ export class StaffHoursSheet {
   /** The page's two lists, in order: the shifts, then the breaks inside them. */
   protected readonly lists: readonly DayList[] = ['shifts', 'breaks'];
   protected readonly openDay = signal<Weekday | null>(null);
+  private readonly injector = inject(Injector);
+  private readonly workingSwitch = viewChild('workingSwitch', {
+    read: ElementRef<HTMLButtonElement>,
+  });
+  private readonly weekdayButtons = viewChildren('weekdayButton', {
+    read: ElementRef<HTMLButtonElement>,
+  });
   protected readonly shifts = signal<readonly MinuteRange[]>([]);
   protected readonly breaks = signal<readonly MinuteRange[]>([]);
   protected readonly copyTo = signal<readonly Weekday[]>([]);
@@ -224,6 +240,10 @@ export class StaffHoursSheet {
     this.breaks.set(day.breaks);
     this.copyTo.set([weekday]);
     this.openDay.set(weekday);
+    // Both pages replace the opener. Keep key events inside the dialog.
+    afterNextRender(() => this.workingSwitch()?.nativeElement.focus(), {
+      injector: this.injector,
+    });
   }
 
   /** ‹ or «Готово»: the day kept in the draft, and copied where asked. */
@@ -233,6 +253,13 @@ export class StaffHoursSheet {
     if (day === null || week === null || this.dayError() !== null) return;
     this.week.set(RosterWeekSystem.copyDay(week, day, this.copyTo()));
     this.openDay.set(null);
+    afterNextRender(
+      () => {
+        const index = this.days().findIndex((row) => row.weekday === day);
+        if (index >= 0) this.weekdayButtons().at(index)?.nativeElement.focus();
+      },
+      { injector: this.injector },
+    );
   }
 
   protected setWorking(on: boolean): void {

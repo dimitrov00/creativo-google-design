@@ -14,9 +14,9 @@ import type {
   UiChoiceOption,
   UiChoiceTile,
   UiSliderMark,
-} from '@creativo/ui/controls';
-import type { UiIconName } from '@creativo/ui/icons';
-import { formatCents } from '@creativo/ui/wall-clock';
+} from '@creativo/ui/selection-and-input';
+import type { UiIconName } from '@creativo/ui/foundations';
+import { formatCents } from '@creativo/ui/foundations/formatting';
 import type {
   VisitEditorGrantOption,
   VisitEditorPromoOption,

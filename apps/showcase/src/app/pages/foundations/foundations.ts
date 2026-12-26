@@ -1,4 +1,4 @@
-import type { ScTokenPreview } from '@showcase/shared/token-table';
+import type { ScTokenPreview } from '@creativo/showcase/shared/token-table';
 
 /** One rule of a foundation: the rule, then its reason (backticks are code). */
 export interface FoundationPractice {

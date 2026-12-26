@@ -1,4 +1,4 @@
-import type { UiIconName } from '@creativo/ui/icons';
+import type { UiIconName } from '@creativo/ui/foundations';
 
 /** One destination the visitor's menu or the Profile tab lists. */
 export type MenuRowVm = {

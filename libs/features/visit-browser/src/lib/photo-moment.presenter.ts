@@ -5,7 +5,7 @@ import type {
   UtcEpochMs,
 } from '@creativo/domains/foundation/primitives';
 import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
-import { formatWallClock } from '@creativo/ui/wall-clock';
+import { formatWallClock } from '@creativo/ui/foundations/formatting';
 import type { PhotoMomentVm } from './photo-moment.vm';
 import { visitClockOf, yearOutsideNow } from './visit-row.presenter';
 

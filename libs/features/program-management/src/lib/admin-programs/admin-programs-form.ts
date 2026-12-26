@@ -47,9 +47,13 @@ import {
   DEFAULT_LOCALE,
   translateCodedError,
 } from '@creativo/infrastructure/i18n';
-import type { UiChoiceOption, UiSegment } from '@creativo/ui/controls';
-import type { UiRichImageUpload } from '@creativo/ui/controls/text-editor';
-import type { UiCheckOption } from '@creativo/ui/patterns';
+import type {
+  UiChoiceOption,
+  UiSegment,
+  UiCheckOption,
+} from '@creativo/ui/selection-and-input';
+import type { UiRichImageUpload } from '@creativo/ui/selection-and-input/text-editor';
+
 import { type AdminProgramsStore, ProgramsTab } from '../admin-programs.store';
 import {
   ENDONYM,

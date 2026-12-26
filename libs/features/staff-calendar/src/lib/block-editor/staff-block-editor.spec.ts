@@ -16,7 +16,7 @@ import {
   trackMinute,
   utcMs,
 } from '@creativo/domains/contracts/testing';
-import { formatDayPill } from '@creativo/ui/wall-clock';
+import { formatDayPill } from '@creativo/ui/foundations/formatting';
 import {
   type BlockEditorCommit,
   type BlockEditorVm,

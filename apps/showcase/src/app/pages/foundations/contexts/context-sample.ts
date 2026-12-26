@@ -5,7 +5,12 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { UiButton } from '@creativo/ui/button';
+import {
+  UiButton,
+  UiMenu,
+  UiMenuItem,
+  UiMenuTrigger,
+} from '@creativo/ui/menus-and-actions';
 import {
   CHOICE_MENU_INSTEAD,
   DATE_PILL_INSTEAD,
@@ -16,7 +21,6 @@ import {
   UiChoiceMenu,
   UiDatePill,
   UiDateRow,
-  UiSearchField,
   UiSegmentedControl,
   UiSwitch,
   UiTextField,
@@ -24,9 +28,10 @@ import {
   UiUnitField,
   type UiChoiceOption,
   type UiSegment,
-} from '@creativo/ui/controls';
-import { injectUiEnvironment, type UiContext } from '@creativo/ui/environment';
-import { UiMenu, UiMenuItem, UiMenuTrigger } from '@creativo/ui/patterns';
+} from '@creativo/ui/selection-and-input';
+import { UiSearchField } from '@creativo/ui/navigation-and-search';
+import { injectUiEnvironment, type UiContext } from '@creativo/ui/foundations';
+
 import { ScContextProbe } from './context-probe';
 
 /** The elements the page can put in every place, as markup names them. */

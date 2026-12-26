@@ -4,7 +4,10 @@ import {
   VARIANT_ICON_GLYPHS,
   formatServiceMeta,
 } from '@creativo/features/catalog-browser';
-import { formatCents, formatMinutesRange } from '@creativo/ui/wall-clock';
+import {
+  formatCents,
+  formatMinutesRange,
+} from '@creativo/ui/foundations/formatting';
 import type { VariantRowVm } from './service-variants.vm';
 
 /** What the service sheet's variant list is worded from. */

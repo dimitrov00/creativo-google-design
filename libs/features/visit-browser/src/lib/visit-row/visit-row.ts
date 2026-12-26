@@ -6,15 +6,15 @@ import {
   input,
   output,
 } from '@angular/core';
-import { UiAvatar } from '@creativo/ui/controls';
-import { UiDateTile, UiListRow } from '@creativo/ui/patterns';
-import { UiIcon } from '@creativo/ui/icons';
+import { UiAvatar, UiDateTile } from '@creativo/ui/content';
+import { UiListRow } from '@creativo/ui/layout-and-organization';
 import {
+  UiIcon,
   UiForegroundStyleDirective,
-  UiInteractiveDirective,
   UiTextDirective,
   UiVisuallyHiddenDirective,
-} from '@creativo/ui/modifiers';
+} from '@creativo/ui/foundations';
+import { UiInteractiveDirective } from '@creativo/ui/inputs';
 import { StaffEventHead } from '../event-head/staff-event-head';
 import {
   VisitPerspective,

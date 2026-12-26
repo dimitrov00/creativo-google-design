@@ -18,19 +18,21 @@ import {
   type BarberProfileInput,
   TeamSystem,
 } from '@creativo/domains/team/systems';
-import { UiButton } from '@creativo/ui/button';
-import { UiModalSheet, UiTextField } from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/menus-and-actions';
+import {
+  UiModalSheet,
+  UiNotice,
+  UiSheetActionBar,
+  UiSheetHeadline,
+} from '@creativo/ui/presentation';
+import { UiTextField } from '@creativo/ui/selection-and-input';
 import {
   UiForegroundStyleDirective,
   UiTextDirective,
-} from '@creativo/ui/modifiers';
-import {
-  UiNotice,
-  UiSectionHeader,
-  UiSheetActionBar,
-  UiSheetHeadline,
-} from '@creativo/ui/patterns';
-import { UiHeaderProminenceDirective } from '@creativo/ui/environment';
+  UiHeaderProminenceDirective,
+} from '@creativo/ui/foundations';
+import { UiSectionHeader } from '@creativo/ui/layout-and-organization';
+
 import { TeamMemberStore } from '../team-member.store';
 import { TeamWording } from '../team-wording.service';
 

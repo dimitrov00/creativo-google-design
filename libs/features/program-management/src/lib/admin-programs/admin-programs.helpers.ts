@@ -17,8 +17,8 @@ import type {
   LocationId,
   Result,
 } from '@creativo/domains/foundation/primitives';
-import type { UiTextEditorWords } from '@creativo/ui/controls/text-editor';
-import type { UiIconName } from '@creativo/ui/icons';
+import type { UiTextEditorWords } from '@creativo/ui/selection-and-input/text-editor';
+import type { UiIconName } from '@creativo/ui/foundations';
 import { ProgramsTab } from '../admin-programs.store';
 
 /** How one contact method's field is typed. */

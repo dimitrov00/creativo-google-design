@@ -36,29 +36,34 @@ import {
   WebmailSystem,
 } from '@creativo/domains/identity/systems';
 import { PhoneSystem } from '@creativo/domains/foundation/systems';
-import { UiButton } from '@creativo/ui/button';
+import {
+  UiButton,
+  UiToolbar,
+  UiPageActionBar,
+} from '@creativo/ui/menus-and-actions';
 import {
   UiOtpField,
   UiPhoneField,
-  UiProgressRing,
   UiTextField,
-} from '@creativo/ui/controls';
-import { UiIcon, UiLabel } from '@creativo/ui/icons';
-import { UiSpacer, UiStack, UiToolbar } from '@creativo/ui/layout';
+} from '@creativo/ui/selection-and-input';
+import { UiProgressRing, UiProgressDisc } from '@creativo/ui/status';
 import {
-  UiPageActionBar,
-  UiProgressDisc,
-  UiSectionHeader,
-  UiStepper,
-} from '@creativo/ui/patterns';
-import {
+  UiIcon,
   UiFrameDirective,
-  UiLinkDirective,
   UiPaddingDirective,
   UiRevealDirective,
   UiTextDirective,
   UiVisuallyHiddenDirective,
-} from '@creativo/ui/modifiers';
+} from '@creativo/ui/foundations';
+import {
+  UiLabel,
+  UiSpacer,
+  UiStack,
+  UiSectionHeader,
+} from '@creativo/ui/layout-and-organization';
+
+import { UiStepper } from '@creativo/ui/navigation-and-search';
+import { UiLinkDirective } from '@creativo/ui/inputs';
 import {
   AUTH_DEPLOYMENT_PORTS,
   AUTH_SESSION_PORTS,

@@ -18,12 +18,12 @@ pending action, preserve geometry and guard repeat activation. Keep success and
 failure understandable without motion or color alone. A gesture needs an
 equivalent discoverable control and must coexist with ordinary scrolling.
 
-Reuse the [spring implementation](../../../../libs/ui/tokens/src/lib/spring.ts)
-and [reduced-motion CSS](../../../../libs/ui/tokens/reduced-motion.css). The house
+Reuse the [spring implementation](../../../../libs/ui/support/tokens/spring.ts)
+and [reduced-motion CSS](../../../../libs/ui/support/tokens/reduced-motion.css). The house
 policy distinguishes movement/resizing from in-place color/opacity changes and
 names its exceptions. A sampled CSS spring easing does not preserve gesture
 velocity. The existing
-[swipe actions](../../../../libs/ui/patterns/src/lib/swipe-actions/swipe-actions.ts)
+[swipe actions](../../../../libs/ui/components/menus-and-actions/swipe-actions/swipe-actions.ts)
 show when cancelable imperative animation is justified.
 
 Prefer existing CSS transitions for ordinary state changes. Use the established
@@ -39,7 +39,7 @@ every script-driven animation automatically.
 
 ## Preserve the semantic icon system
 
-Use [the icon component](../../../../libs/ui/icons/src/lib/icon/icon.ts) and its
+Use [the icon component](../../../../libs/ui/foundations/icons/icon/icon.ts) and its
 semantic registry names. Check optical alignment and proportions beside actual
 text at the intended size. Decorative icons should not repeat an adjacent label;
 icon-only actions need an accessible name. Selection variants should be authored
@@ -55,7 +55,7 @@ and meaningful, not simulated through arbitrary weight or color changes.
 | Per-part or variable-color effect | Named artwork parts, origins and explicit supported capabilities           |
 | Unsupported capability            | Static symbol or documented whole-symbol fallback                          |
 
-The [manifest](../../../../libs/ui/icons/src/lib/manifest/icon-manifest.ts)
+The [manifest](../../../../libs/ui/foundations/icons/manifest/icon-manifest.ts)
 contains inert paths, not semantic layer/pivot metadata. Do not infer layers
 from path order or promise every effect for every symbol. If a real need requires
 parts, keep capability data with the artwork, timing/preference handling in a

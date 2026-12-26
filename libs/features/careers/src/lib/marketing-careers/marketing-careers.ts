@@ -20,18 +20,24 @@ import {
   SiteFooterComponent,
   SiteHeaderComponent,
 } from '@creativo/features/shell';
-import { UiButton } from '@creativo/ui/button';
-import { UiSkeleton } from '@creativo/ui/controls';
-import { UiIcon, UiLabel } from '@creativo/ui/icons';
-import { UiStack } from '@creativo/ui/layout';
+import { UiButton } from '@creativo/ui/menus-and-actions';
+import { UiSkeleton } from '@creativo/ui/status';
 import {
+  UiIcon,
+  UiFrameDirective,
+  UiTextDirective,
+} from '@creativo/ui/foundations';
+import {
+  UiLabel,
+  UiStack,
   UiCard,
-  UiEmptyState,
   UiListGroup,
   UiListRow,
   UiSectionHeader,
-} from '@creativo/ui/patterns';
-import { UiFrameDirective, UiTextDirective } from '@creativo/ui/modifiers';
+} from '@creativo/ui/layout-and-organization';
+
+import { UiEmptyState } from '@creativo/ui/patterns';
+
 import { LoadSlice, LoadState } from '@creativo/shared/view-state';
 import { positionRowsVm, positionSheetVm } from './marketing-careers.presenter';
 import type { PositionRowVm } from './marketing-careers.vm';

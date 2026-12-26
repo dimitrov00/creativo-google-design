@@ -155,22 +155,25 @@ describe('pathScope', () => {
   });
 
   it('is active inside include, inactive outside it and on allowIn', () => {
-    const first = { include: ['/libs/'], allowIn: ['/libs/ui/icons/'] };
+    const first = {
+      include: ['/libs/'],
+      allowIn: ['/libs/ui/foundations/icons/'],
+    };
     expect(pathScope(contextOf('/r/libs/features/a.ts', first)).active).toBe(
       true,
     );
     expect(pathScope(contextOf('libs/features/a.ts', first)).active).toBe(true);
     expect(pathScope(contextOf('/r/tools/a.ts', first)).active).toBe(false);
-    expect(pathScope(contextOf('/r/libs/ui/icons/a.ts', first)).active).toBe(
-      false,
-    );
+    expect(
+      pathScope(contextOf('/r/libs/ui/foundations/icons/a.ts', first)).active,
+    ).toBe(false);
     expect(pathScope(contextOf('/r/tools/a.ts')).active).toBe(true);
   });
 
   it('answers listed() for any option key', () => {
     const scope = pathScope(
-      contextOf('/r/libs/ui/patterns/src/lib/confetti/confetti.ts', {
-        allowRandomIn: ['/libs/ui/patterns/src/lib/confetti/confetti.ts'],
+      contextOf('/r/libs/ui/patterns/feedback/confetti/confetti.ts', {
+        allowRandomIn: ['/libs/ui/patterns/feedback/confetti/confetti.ts'],
       }),
     );
     expect(scope.listed('allowRandomIn')).toBe(true);

@@ -30,42 +30,48 @@ import {
 } from '@creativo/domains/identity/systems';
 import { PhoneSystem } from '@creativo/domains/foundation/systems';
 import { LoadState, loadStateWords } from '@creativo/shared/view-state';
-import { formatWallClock } from '@creativo/ui/wall-clock';
+import { formatWallClock } from '@creativo/ui/foundations/formatting';
 import { SessionIdentityService } from '@creativo/features/shell';
 import { CLOCK_PORTS } from '@creativo/infrastructure/port-tokens';
 import { translateCodedError } from '@creativo/infrastructure/i18n';
-import { UiButton } from '@creativo/ui/button';
 import {
-  UiAvatar,
+  UiButton,
+  UiMenu,
+  UiMenuItem,
+  UiMenuTrigger,
+} from '@creativo/ui/menus-and-actions';
+import { UiAvatar } from '@creativo/ui/content';
+import {
   UiDateField,
   type UiDateFieldBlurEvent,
   UiDateFieldFill,
   type UiDateFieldParts,
-  UiModalSheet,
-  UiSkeleton,
   UiTextField,
-} from '@creativo/ui/controls';
-import { UiIcon, UiLabel } from '@creativo/ui/icons';
-import { UiStack } from '@creativo/ui/layout';
+} from '@creativo/ui/selection-and-input';
 import {
+  UiModalSheet,
+  UiSheetActionBar,
+  UiSheetHeader,
+  UiSheetHeadline,
+} from '@creativo/ui/presentation';
+import { UiSkeleton } from '@creativo/ui/status';
+import {
+  UiIcon,
   UiForegroundStyleDirective,
   UiFrameDirective,
   UiMultilineTextAlignmentDirective,
   UiPaddingDirective,
   UiTextDirective,
-} from '@creativo/ui/modifiers';
-import { UiControlSizeDirective } from '@creativo/ui/environment';
+  UiControlSizeDirective,
+} from '@creativo/ui/foundations';
 import {
+  UiLabel,
+  UiStack,
   UiListGroup,
   UiSectionFooter,
   UiListRow,
-  UiMenu,
-  UiMenuItem,
-  UiMenuTrigger,
-  UiSheetActionBar,
-  UiSheetHeader,
-  UiSheetHeadline,
-} from '@creativo/ui/patterns';
+} from '@creativo/ui/layout-and-organization';
+
 import { ProfileStore } from '../profile.store';
 
 /** Which value the sheet edits — the field `profileEditField`, the ONLY

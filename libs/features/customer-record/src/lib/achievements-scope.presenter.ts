@@ -20,8 +20,8 @@ import {
 } from '@creativo/domains/loyalty/systems';
 import { StandingSystem } from '@creativo/domains/customers/systems';
 import { localeFor } from '@creativo/infrastructure/i18n';
-import type { UiIconName } from '@creativo/ui/icons';
-import { formatDayShort } from '@creativo/ui/wall-clock';
+import type { UiIconName } from '@creativo/ui/foundations';
+import { formatDayShort } from '@creativo/ui/foundations/formatting';
 import {
   type AchievementsContext,
   BADGE_CATEGORY_ICONS,

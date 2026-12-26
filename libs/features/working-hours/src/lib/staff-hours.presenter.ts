@@ -7,7 +7,7 @@ import {
   type RosterWeek,
   RosterWeekSystem,
 } from '@creativo/domains/scheduling/systems';
-import { ClockClosing, formatClock } from '@creativo/ui/wall-clock';
+import { ClockClosing, formatClock } from '@creativo/ui/foundations/formatting';
 import type { HoursDayVm, HoursWords } from './staff-hours.vm';
 
 /** The week's days in the sheet's order, Monday first. */

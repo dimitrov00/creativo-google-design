@@ -19,17 +19,18 @@ import {
   UiAmountField,
   UiUnitField,
   parseAmountFigure,
-} from '@creativo/ui/controls';
-import { UiStack } from '@creativo/ui/layout';
+} from '@creativo/ui/selection-and-input';
 import {
+  UiStack,
   UiDisclosureGroup,
   UiListGroup,
   UiListRow,
   UiSectionFooter,
   UiSectionHeader,
-} from '@creativo/ui/patterns';
-import { UiForegroundStyleDirective } from '@creativo/ui/modifiers';
-import { formatCurrencyUnit } from '@creativo/ui/wall-clock';
+} from '@creativo/ui/layout-and-organization';
+
+import { UiForegroundStyleDirective } from '@creativo/ui/foundations';
+import { formatCurrencyUnit } from '@creativo/ui/foundations/formatting';
 import { chairTimeValue } from '../chair-time.presenter';
 
 /** A time the terms hold, by its field. */

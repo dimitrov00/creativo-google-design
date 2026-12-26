@@ -18,7 +18,7 @@ import {
   type VisitLookup,
   joinedNames,
 } from '@creativo/features/visit-browser';
-import { formatDayLong } from '@creativo/ui/wall-clock';
+import { formatDayLong } from '@creativo/ui/foundations/formatting';
 import type {
   SameAgainBarberVm,
   SameAgainGroupVm,

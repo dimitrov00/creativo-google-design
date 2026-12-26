@@ -7,13 +7,13 @@ import {
 import { RouterLink, type UrlTree } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { HomeLandingService } from '@creativo/features/session';
-import { UiButton } from '@creativo/ui/button';
-import { UiSpacer, UiStack } from '@creativo/ui/layout';
+import { UiButton } from '@creativo/ui/menus-and-actions';
+import { UiSpacer, UiStack } from '@creativo/ui/layout-and-organization';
 import {
   UiFrameDirective,
   UiPaddingDirective,
   UiTextDirective,
-} from '@creativo/ui/modifiers';
+} from '@creativo/ui/foundations';
 
 /**
  * `rolesGuard`'s redirect target (blueprint §1.4) — a signed-in principal

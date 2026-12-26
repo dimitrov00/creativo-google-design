@@ -80,7 +80,10 @@ import {
 import type { HistoryRowsInput } from './history.presenter';
 import { medalRingVm } from './medals.presenter';
 import { visitsRows } from './visits-page.presenter';
-import { formatCount, formatDayLong } from '@creativo/ui/wall-clock';
+import {
+  formatCount,
+  formatDayLong,
+} from '@creativo/ui/foundations/formatting';
 
 /*
  * A MEDAL'S DETAIL (client-card revision 3 §2.4, R2-H) — one family's page

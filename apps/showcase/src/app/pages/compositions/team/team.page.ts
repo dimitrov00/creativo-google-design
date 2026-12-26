@@ -17,10 +17,9 @@ import {
   StaffCapability,
 } from '@creativo/domains/team/primitives';
 import { LocalDate } from '@creativo/domains/foundation/primitives';
-import { UiButton } from '@creativo/ui/button';
+import { UiButton } from '@creativo/ui/menus-and-actions';
+import { UiAvatar, UiAvatarGroup } from '@creativo/ui/content';
 import {
-  UiAvatar,
-  UiAvatarGroup,
   UiChoiceMenu,
   UiChoiceTiles,
   UiDateRow,
@@ -28,27 +27,32 @@ import {
   UiTextField,
   type UiChoiceOption,
   type UiChoiceTile,
-} from '@creativo/ui/controls';
-import { UiHeaderProminenceDirective } from '@creativo/ui/environment';
-import { UiIcon, type UiIconName, UiLabel } from '@creativo/ui/icons';
-import { UiStack } from '@creativo/ui/layout';
+} from '@creativo/ui/selection-and-input';
 import {
+  UiHeaderProminenceDirective,
+  UiIcon,
+  type UiIconName,
   UiForegroundStyleDirective,
-  UiInteractiveDirective,
   UiTextDirective,
   UiVisuallyHiddenDirective,
-} from '@creativo/ui/modifiers';
+} from '@creativo/ui/foundations';
 import {
-  UI_SHEET_HEADLINE,
+  UiLabel,
+  UiStack,
   UiListGroup,
   UiListRow,
-  UiNotice,
   UiSectionFooter,
   UiSectionHeader,
+} from '@creativo/ui/layout-and-organization';
+
+import { UiInteractiveDirective } from '@creativo/ui/inputs';
+import {
+  UI_SHEET_HEADLINE,
+  UiNotice,
   UiSheetHeader,
-} from '@creativo/ui/patterns';
-import { SampleLanguage } from '@showcase/catalog/sample-language.service';
-import { ScPage } from '@showcase/shared/page';
+} from '@creativo/ui/presentation';
+import { SampleLanguage } from '@creativo/showcase/catalog/sample-language.service';
+import { ScPage } from '@creativo/showcase/shared/page';
 
 /*
  * THE TEAM SCREENS, COMPOSED (staff permissions, stage T: "a prototype pass

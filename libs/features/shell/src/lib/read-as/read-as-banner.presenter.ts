@@ -1,6 +1,6 @@
 import type { ReadAsClaims } from '@creativo/domains/governance/components';
 import type { TimeZone } from '@creativo/domains/foundation/primitives';
-import { formatInstant } from '@creativo/ui/wall-clock';
+import { formatInstant } from '@creativo/ui/foundations/formatting';
 import type { ReadAsBannerVm } from './read-as-banner.vm';
 import type { ReadAsBannerWords } from './read-as.words';
 

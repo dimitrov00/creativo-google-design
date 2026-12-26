@@ -5,7 +5,7 @@ import {
   input,
   output,
 } from '@angular/core';
-import { UiGrid, UiStack } from '@creativo/ui/layout';
+import { UiGrid, UiStack } from '@creativo/ui/layout-and-organization';
 import { ServiceCardComponent } from './service-card';
 import type {
   ServiceCoverGrid,

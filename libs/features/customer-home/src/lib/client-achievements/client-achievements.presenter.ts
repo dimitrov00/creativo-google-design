@@ -11,8 +11,8 @@ import type {
 } from '@creativo/domains/loyalty/entities';
 import type { Locale } from '@creativo/domains/foundation/primitives';
 import { BadgeSystem } from '@creativo/domains/loyalty/systems';
-import type { UiIconName } from '@creativo/ui/icons';
-import type { UiMedalState } from '@creativo/ui/patterns';
+import type { UiIconName } from '@creativo/ui/foundations';
+import type { UiMedalState } from '@creativo/ui/loyalty';
 import type {
   ClientAchievementsVm,
   ClientMedalVm,

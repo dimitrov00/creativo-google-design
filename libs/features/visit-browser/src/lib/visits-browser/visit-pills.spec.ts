@@ -3,8 +3,8 @@ import { resolve } from 'node:path';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { UiButton } from '@creativo/ui/button';
-import { UiLabel } from '@creativo/ui/icons';
+import { UiButton } from '@creativo/ui/menus-and-actions';
+import { UiLabel } from '@creativo/ui/layout-and-organization';
 import { appCatalogue } from '../testing/app-catalogue';
 import { cssAtRest, cssRule } from '../testing/css-rule';
 import { provideVisitsCatalogues } from '../testing/visit-fixtures';
@@ -260,7 +260,11 @@ describe('VisitPills · a pill', () => {
     // …and that grammar is what the spec asks of a pill. jsdom lays nothing
     // out, so the DS's own stylesheet is the contract.
     const grammar = readFileSync(
-      resolve(__dirname, '../../../../../ui/modifiers/modifiers.css'),
+      resolve(
+        __dirname,
+        '../../../../../ui',
+        'foundations/styles/modifiers.css',
+      ),
       'utf8',
     )
       .replace(/\/\*[\s\S]*?\*\//g, '')

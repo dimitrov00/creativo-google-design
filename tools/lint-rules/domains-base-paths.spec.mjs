@@ -65,7 +65,7 @@ describe('libs/domains lint: the tier rules from either base path', () => {
  * same text in a spec, and in a library outside the scope, draws no guard
  * report — and keeps L7 from the every-file blocks.
  *
- * libs/ui/icons is the registry boundary: its own config lifts the icon
+ * libs/ui/foundations/icons is the registry boundary: its own config lifts the icon
  * selectors and restates the raw-brand guard and L7 (pass E, E-5), so the
  * same canary draws the same reports there — its specs L7 alone.
  */
@@ -105,14 +105,19 @@ describe('features and UI lint: the raw-brand guard from either base path', () =
   it.each(
     [
       'libs/features/staff-calendar',
-      'libs/ui/controls',
-      'libs/ui/icons',
+      'libs/ui/components/selection-and-input',
+      'libs/ui/foundations',
     ].flatMap((project) => bases.map(([label, cwd]) => [project, label, cwd])),
   )(
     'reports three raw brand fields in %s, linted from %s',
     async (project, _label, cwd) => {
+      const dir = project.endsWith('/foundations')
+        ? 'icons'
+        : project.startsWith('libs/ui/')
+          ? 'text-fields'
+          : 'src/lib';
       expect(
-        await syntaxMessages(project, 'src/lib/__canary__.vm.ts', cwd),
+        await syntaxMessages(project, dir + '/__canary__.vm.ts', cwd),
       ).toEqual({ guard: 3, cast: 1 });
     },
     60_000,
@@ -122,7 +127,7 @@ describe('features and UI lint: the raw-brand guard from either base path', () =
     [
       ['libs/features/staff-calendar', 'src/lib/__canary__.spec.ts'],
       ['libs/features/staff-calendar', 'src/testing/__canary__.ts'],
-      ['libs/ui/icons', 'src/lib/__canary__.spec.ts'],
+      ['libs/ui/foundations', 'icons/__canary__.spec.ts'],
       ['libs/shared/view-state', 'src/lib/__canary__.ts'],
     ].flatMap(([project, file]) =>
       bases.map(([label, cwd]) => [project, file, label, cwd]),

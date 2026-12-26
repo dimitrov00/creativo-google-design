@@ -26,7 +26,7 @@ import {
   seatFixture,
 } from '@creativo/domains/booking/testing';
 import type { VisitLookup } from '@creativo/features/visit-browser';
-import { UiModalSheet } from '@creativo/ui/controls';
+import { UiModalSheet } from '@creativo/ui/presentation';
 import { type SearchLink, StaffDayStore } from '../staff-day.store';
 import { SEARCH_RECENTS_KEY, loadRecents } from './staff-search-recents';
 import { StaffSearchSheet } from './staff-search-sheet';

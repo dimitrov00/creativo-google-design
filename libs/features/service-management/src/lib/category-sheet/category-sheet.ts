@@ -1,5 +1,11 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { UiLabel } from '@creativo/ui/icons';
+import {
+  UiLabel,
+  UiStack,
+  UiListGroup,
+  UiListRow,
+  UiSectionFooter,
+} from '@creativo/ui/layout-and-organization';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -25,25 +31,22 @@ import {
   translateCodedError,
   wordServerRefusal,
 } from '@creativo/infrastructure/i18n';
-import { UiButton } from '@creativo/ui/button';
-import { UiModalSheet, UiSheetLeading } from '@creativo/ui/controls';
-import { UiStack } from '@creativo/ui/layout';
+import { UiButton } from '@creativo/ui/menus-and-actions';
 import {
-  UiListGroup,
-  UiListRow,
+  UiModalSheet,
+  UiSheetLeading,
   UiNotice,
-  UiSectionFooter,
   UiSheetActionBar,
   UiSheetHeadline,
-} from '@creativo/ui/patterns';
+} from '@creativo/ui/presentation';
+
 import {
   UiForegroundStyleDirective,
   UiTextDirective,
-} from '@creativo/ui/modifiers';
-import {
   UiControlSizeDirective,
   UiHeaderProminenceDirective,
-} from '@creativo/ui/environment';
+} from '@creativo/ui/foundations';
+
 import { AdminServicesStore } from '../admin-services.store';
 import { CatalogueText } from '../catalogue-text/catalogue-text';
 import { languageNames } from '../catalogue-text/catalogue-text.presenter';

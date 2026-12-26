@@ -15,17 +15,16 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { UiButton } from '@creativo/ui/button';
-import { UiAmbientVideo } from '@creativo/ui/controls';
-import { UiIcon } from '@creativo/ui/icons';
-import { UiStack } from '@creativo/ui/layout';
+import { UiButton } from '@creativo/ui/menus-and-actions';
+import { UiAmbientVideo } from '@creativo/ui/content';
 import {
+  UiIcon,
   UiFrameDirective,
   UiOverlayDirective,
   UiRevealDirective,
-} from '@creativo/ui/modifiers';
-import { UiSectionHeader } from '@creativo/ui/patterns';
-import { UiBackdropDirective } from '@creativo/ui/environment';
+  UiBackdropDirective,
+} from '@creativo/ui/foundations';
+import { UiStack, UiSectionHeader } from '@creativo/ui/layout-and-organization';
 
 /**
  * Careers — v2 `hiring-section.tsx`: a dark video card whose only

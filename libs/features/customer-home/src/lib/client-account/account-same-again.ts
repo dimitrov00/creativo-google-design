@@ -1,17 +1,19 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { UiBadge, UiButton } from '@creativo/ui/button';
-import { UiAsyncImage, UiAvatar } from '@creativo/ui/controls';
-import { UiIcon } from '@creativo/ui/icons';
-import { UiStack } from '@creativo/ui/layout';
+import { UiBadge } from '@creativo/ui/status';
+import { UiButton } from '@creativo/ui/menus-and-actions';
+import { UiAsyncImage, UiAvatar } from '@creativo/ui/content';
 import {
+  UiIcon,
   UiForegroundStyleDirective,
   UiFrameDirective,
   UiRadiusDirective,
   UiTextDirective,
-} from '@creativo/ui/modifiers';
-import { UiCard, UiNotice } from '@creativo/ui/patterns';
+} from '@creativo/ui/foundations';
+import { UiStack, UiCard } from '@creativo/ui/layout-and-organization';
+
+import { UiNotice } from '@creativo/ui/presentation';
 import type { SameAgainVm } from './same-again.vm';
 
 /**

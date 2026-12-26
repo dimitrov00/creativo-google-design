@@ -978,11 +978,14 @@ tester.run('creativo/contextual-defaults', contextualDefaults, {
 // that changed its default without the table would let the rule delete a
 // look the template meant.
 describe('the value fields’ unset style', () => {
-  for (const field of ['unit-field', 'time-field']) {
+  for (const [family, field] of [
+    ['text-fields', 'unit-field'],
+    ['pickers', 'time-field'],
+  ]) {
     it(`is ui-${field}'s own default`, () => {
       const source = readFileSync(
         new URL(
-          `../../libs/ui/controls/src/lib/${field}/${field}.ts`,
+          `../../libs/ui/components/selection-and-input/${family}/${field}/${field}.ts`,
           import.meta.url,
         ),
         'utf8',

@@ -3,7 +3,7 @@
  * Trusted Types sinks MapLibre GL trips on every map render (measured on
  * maplibre-gl 6.16 under the Hosting report-only policy), as the browser
  * writes each one's `sample`: the tile worker it starts from its self-hosted
- * module (`MAPLIBRE_WORKER_PATH` in `@creativo/ui/controls`; a `blob:` URL
+ * module (`MAPLIBRE_WORKER_PATH` in `@creativo/ui/selection-and-input`; a `blob:` URL
  * until v6), and the attribution control's `DOMParser` and `innerHTML`. Enforcing
  * Trusted Types waits on exactly these (owner rulings, Deferred #3: the DS
  * map's attribution footnote and a worker policy).

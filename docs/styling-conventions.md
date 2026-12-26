@@ -2,7 +2,7 @@
 
 House rules for every app and lib in this workspace. The design system is
 `libs/ui/*` — `ui-*` elements and `ui*` modifier directives — over the
-`--sys-*` tokens of `libs/ui/tokens`. The rules were first derived from the
+`--sys-*` tokens of `libs/ui/support/tokens`. The rules were first derived from the
 [styling & typography case study](./design-research/styling-typography-case-study.md)
 (2026-07-20, written against the retired `cr` system — its rules carry over,
 its file names do not) and extended by the owner's later rulings in
@@ -75,7 +75,7 @@ SwiftUI-parity rulings). Exceptions belong in
   `uiWeight` (≙ `.fontWeight`) and `uiForegroundStyle`
   (≙ `.foregroundStyle`) only when the role's own weight or ink is not the
   answer. Role metrics live only in the `--sys-font-*` shorthand tokens of
-  `libs/ui/tokens/tokens.css` (family, weight, size and line-height in one
+  `libs/ui/support/tokens/tokens.css` (family, weight, size and line-height in one
   value) with tracking in `--sys-tracking-*`; fluid sizing (`clamp()`) lives
   inside role tokens, never at call sites. A DS sheet writes
   `font: var(--sys-font-<role>)` and at most a literal weight from 400–700.
@@ -105,7 +105,7 @@ tabular-nums` on every element because the `font` shorthand resets it. An
   component custom properties are fine, but must resolve to a `--sys-*` token
   whenever one exists.
 - **The accent law** ([client card revision 3](./design-research/client-card-revision-3.md)
-  §1; guarded by `libs/ui/tokens/src/lib/accent-rule.spec.ts` and
+  §1; guarded by `libs/ui/support/tokens/accent-rule.spec.ts` and
   `accent-label.spec.ts`): _one orange; colour is a shape, words are ink._
   1. Apart from a chair's identity tone (below), everything seen as colour —
      a fill, a wash, a ring, a track, a dot, a disc, a glyph — is
@@ -141,7 +141,7 @@ tabular-nums` on every element because the `font` shorthand resets it. An
   lifted on any ground; a bordered button's fill, its accent wash, is
   translucent too. In a bar that content scrolls under, these fill controls
   frost over the bar's backdrop (`--ui-control-backdrop`, its contract in
-  `control-backdrop.ts` of `@creativo/ui/environment`; each control reads it
+  `control-backdrop.ts` of `@creativo/ui/foundations`; each control reads it
   in its own sheet, the button in `button.placement.css`). In a floating bar
   the search field stands on glass instead, the glass button's surface
   (`data-glass`, `search-field.css`; ≙ iOS 26's search in the bottom
@@ -197,8 +197,8 @@ tabular-nums` on every element because the `font` shorthand resets it. An
   `transform`, never by a layout property. «Motion by job» below gives each
   job its token, names the three exceptions and lists what is still owed.
   The numbers are hand-written in `tokens.css` and recomputed by
-  `libs/ui/tokens/src/lib/spring.spec.ts`.
-- **Reduced motion** is handled globally: `libs/ui/tokens/reduced-motion.css`
+  `libs/ui/support/tokens/spring.spec.ts`.
+- **Reduced motion** is handled globally: `libs/ui/support/tokens/reduced-motion.css`
   (`@layer cr-base`) cuts every transition and animation to 1 ms. Do not add
   per-component `prefers-reduced-motion` blocks to null durations; a block
   exists only to _add back_ motion that carries meaning
@@ -233,7 +233,7 @@ tabular-nums` on every element because the `font` shorthand resets it. An
   phone field's popover keeps its search field and country list on their own
   radii, not concentric with it (owner, 2026-12-06). Browsers
   without `corner-shape` (Safari, Firefox) draw the same radii round.
-  `libs/ui/tokens/src/lib/corner-shape.spec.ts` holds the corner token, the
+  `libs/ui/support/tokens/corner-shape.spec.ts` holds the corner token, the
   `inherit` pairing and `round` on capsules and circles in those four trees;
   a rule the owner sends back to `round` goes on its allow-list with a dated
   reason. Concentric nesting is checked in review, because a stylesheet test
@@ -419,10 +419,10 @@ comment.
     values but reads them as `--sys-motion-duration-slowest` and
     `--sys-motion-ease-emphasized`;
   - the map camera's moves, on MapLibre's own curve: `ui-map`'s
-    (`libs/ui/controls/src/lib/map/map.ts`, `fitBounds` and `flyTo` on a
+    (`libs/ui/components/content/maps/map.ts`, `fitBounds` and `flyTo` on a
     literal 700 ms, `CAMERA_FLIGHT_MS`), which every map in the app is, the
     landing's two included: the smooth spring. MapLibre takes its easing as a
-    function, which `springProgress` in `libs/ui/tokens/src/lib/spring.ts`
+    function, which `springProgress` in `libs/ui/support/tokens/spring.ts`
     gives;
   - `uiReorderList`'s settle timer (`reorder.directive.ts`,
     `GLIDE_REST_MS = 800`, which waits for the snappy spring to come to
@@ -484,7 +484,7 @@ declares its title, and the design system stands it there:
 - The head is `ui-sheet-headline` holding an `[uiSheetLargeTitle]` (and any
   lines under it). Never a bare `h1`/`h2` with `uiSheetLargeTitle`, never a
   feature wrapper that restacks title and lede.
-- Two tokens own the distance (`libs/ui/tokens/tokens.css`):
+- Two tokens own the distance (`libs/ui/support/tokens/tokens.css`):
   `--sys-large-title-gap` (18, buttons to the line box) and
   `--sys-bar-edge-room` (`compact` + 1, the room a navigation bar leaves under
   its buttons: its padding and hairline). The standard headline adds
@@ -535,7 +535,7 @@ which has no bar.
   (owner, 2026-12-11). The theme files decide through
   `--sys-elevation-interactive`, `--sys-elevation-interactive-lifted` and
   `--sys-state-layer-hover-lifted`, and `card.css` names no theme
-  (`libs/ui/tokens/src/lib/interactive-card.spec.ts` holds both halves).
+  (`libs/ui/support/tokens/interactive-card.spec.ts` holds both halves).
   While the layer is on a surface (a card, a row, a tile) its quiet inks
   read `--sys-color-secondary-label-highlighted`,
   `--sys-color-tertiary-label-highlighted` and
@@ -592,7 +592,7 @@ which has no bar.
   makes sense with a mouse (an explore label, an arrow) is hidden under
   `@media (hover: none), (max-width: 760px)`, because the whole card is the
   tap target. Neither is ever left bare. The mirror rests on the
-  tap-highlight reset in `libs/ui/tokens/reset.css` (`cr-reset`) and on a
+  tap-highlight reset in `libs/ui/support/tokens/reset.css` (`cr-reset`) and on a
   passive no-op `touchstart` listener on `document` in each app root,
   registered with `document.addEventListener`, never `@HostListener`;
   without it iOS Safari skips `:active`.
@@ -686,7 +686,7 @@ figure is `ui-unit-field`, a code `ui-code-field`, a sum that is the screen
 `ui-alert`, a form `ui-modal-sheet`; a sheet page's title and search are
 `ui-sheet-headline` + `ui-search-field`. When the element is missing a
 capability, extend the original in `libs/ui` — never copy it beside itself.
-Icons are `ui-icon` over the registry in `libs/ui/icons` (inline SVG); no
+Icons are `ui-icon` over the registry in `libs/ui/foundations/icons` (inline SVG); no
 stylesheet may summon an icon font.
 
 **One domain vocabulary (owner, 2026-11-15 and 2026-11-16).** Each domain
@@ -713,7 +713,7 @@ element's sheet.
 
 - **Containers provide, elements resolve.** A container gives its content a
   context through Angular DI (`provideUiEnvironment`,
-  `@creativo/ui/environment`) and stamps it on itself as `data-ui-provides`:
+  `@creativo/ui/foundations`) and stamps it on itself as `data-ui-provides`:
   a top or bottom toolbar, the page and sheet action bars (`floatingBar`),
   a section header, a card, a list group and the row inside it, a form, a
   menu, an alert, a tab bar. A look depends on where an element stands only
@@ -739,7 +739,7 @@ element's sheet.
   as a row of a list or a form (`button[uiListRow]`). An input that differs
   from the place's look is a deliberate choice and stays.
 - **What a look is in a place lives in one sheet**,
-  `libs/ui/tokens/theme-contexts.css` (layer `sys-tokens`), held by
+  `libs/ui/support/tokens/theme-contexts.css` (layer `sys-tokens`), held by
   `theme-contexts.spec.ts` to four rules:
   1. a block sets knobs on the element that reads them, never on an
      ancestor: one element's class with `[data-ui-context]`, optionally
@@ -836,7 +836,7 @@ a[uiButton]'`, `input[uiTextField]`, `a[uiCard]` — never wrapper elements
   component's own host under emulated encapsulation. (`ui-alert`, `ui-toast`
   and `ui-modal-sheet` keep their sheets unlayered on purpose; `alert.css`
   says why at its head.) Modifier directives have
-  no view, so their CSS is the one global sheet `libs/ui/modifiers/modifiers.css`,
+  no view, so their CSS is the one global sheet `libs/ui/foundations/styles/modifiers.css`,
   imported once per app `styles.css`. DOM a library builds imperatively
   (MapLibre's pins) is styled from a global sheet the same way (`map.css`).
 - Feature components keep the default encapsulation; `::ng-deep` is banned.
@@ -872,7 +872,7 @@ a[uiButton]'`, `input[uiTextField]`, `a[uiCard]` — never wrapper elements
   point exports them, so only the staff dashboard uses them today, and
   `settledViewTransition()` waits only for a transition started through
   `runViewTransition()`: not for the theme's cross-fade (`ThemeService`,
-  `libs/ui/theme`) and not for the router's own. Owed (2026-12-03): the
+  `libs/ui/foundations/dark-mode`) and not for the router's own. Owed (2026-12-03): the
   helpers move to a `libs/ui` library the first time a second feature
   navigates after an animated change, and they then also track the
   transitions `ThemeService` starts.
@@ -880,7 +880,7 @@ a[uiButton]'`, `input[uiTextField]`, `a[uiCard]` — never wrapper elements
 ## Layers
 
 Every `@import` sits in one leading block of each app's `styles.css`. The
-first one, `libs/ui/tokens/layers.css`, declares the cascade-layer order
+first one, `libs/ui/support/tokens/layers.css`, declares the cascade-layer order
 for both apps, whatever order the rest are imported in — later layers win
 regardless of specificity:
 
@@ -888,7 +888,7 @@ regardless of specificity:
 | --------------------------- | ----------------------------------------------------------------------------------------------- |
 | `apps/web`, `apps/showcase` | `cr-reset`, `cr-base`, `sys-reset`, `sys-tokens`, `sys-base`, `sys-components`, `sys-overrides` |
 
-- `cr-reset` and `cr-base` are `libs/ui/tokens/reset.css` and
+- `cr-reset` and `cr-base` are `libs/ui/support/tokens/reset.css` and
   `reduced-motion.css`; the names predate the `--sys-*` system (see
   `reset.css`).
 - `sys-reset` is each app's box-sizing and body margin; `sys-tokens` is
@@ -909,9 +909,9 @@ regardless of specificity:
   rule. Never `!important` against a DS style. `!important` is sanctioned
   only where an operating-system accessibility setting must win over every
   style, and only in these places. Reduced motion: the kill-switch in
-  `libs/ui/tokens/reduced-motion.css`, and the view-transition block of each
+  `libs/ui/support/tokens/reduced-motion.css`, and the view-transition block of each
   app's `styles.css`. Forced colours: the focus outline in
-  `libs/ui/modifiers/modifiers.css`.
+  `libs/ui/foundations/styles/modifiers.css`.
 
 ## Enforcement
 
@@ -960,7 +960,7 @@ regardless of specificity:
 - `creativo/contextual-defaults` (the root `eslint.config.mjs`, an error on
   `libs/features/**` and `apps/web/**` templates): no input restating what
   the place resolves, no element where the place does not draw one.
-- `libs/ui/tokens` specs: the accent law (`accent-rule.spec.ts`,
+- `libs/ui/support/tokens` specs: the accent law (`accent-rule.spec.ts`,
   `accent-label.spec.ts`), corners (`corner-shape.spec.ts`), contrast
   (`contrast.spec.ts`) and the pre-paint theme script (`pre-paint.spec.ts`).
 - **Frames:** smoothness is judged by frames, not only bytes (owner,
@@ -970,4 +970,4 @@ regardless of specificity:
   screen. Whoever builds or changes a screen runs the design check on it; CI
   does not run it (owner, 2026-12-03).
 - `creativo/icon-registry-only` and the icon guards of the root
-  `eslint.config.mjs`: icons come from `libs/ui/icons` only.
+  `eslint.config.mjs`: icons come from `libs/ui/foundations/icons` only.

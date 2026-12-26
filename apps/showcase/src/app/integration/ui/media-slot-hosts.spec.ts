@@ -1,13 +1,13 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { uiEnvironmentAt } from '@creativo/ui/environment/testing';
+import { uiEnvironmentAt } from '@creativo/ui/foundations/testing';
 import {
   UiOccasionBand,
   UiOccasionDetail,
   UiPassBadge,
   UiPassCard,
-  UI_SHEET_HEADLINE,
-} from '@creativo/ui/patterns';
+} from '@creativo/ui/loyalty';
+import { UI_SHEET_HEADLINE } from '@creativo/ui/presentation';
 
 /*
  * THE MEDIA SLOTS (docs/designs/contextual-styling.md § 4): a slot drawn on

@@ -4,11 +4,12 @@
   "sourceRoot": "tools/ui-index",
   "projectType": "library",
   "tags": ["scope:tooling", "type:util"],
-  "// inputs": "each generator's spec ends in an «up to date» test that renders its output again from files outside this folder (the elements, docs files and tokens of libs/ui, the showcase's pages and examples) and compares it with the committed file. Those files are inputs: without them an edit to an element, a docs file, a token, a page or an example alone replays a cached pass, and `nx affected` never runs the spec at all",
+  "// inputs": "each generator's spec ends in an \u00abup to date\u00bb test that renders its output again from files outside this folder (the elements, docs files and tokens of libs/ui, the showcase's pages and examples) and compares it with the committed file. Those files are inputs: without them an edit to an element, a docs file, a token, a page or an example alone replays a cached pass, and `nx affected` never runs the spec at all",
   "targets": {
     "test": {
       "inputs": [
         "...",
+        "{workspaceRoot}/tsconfig.base.json",
         "{workspaceRoot}/libs/ui/**/*",
         "{workspaceRoot}/apps/showcase/src/app/pages/**/*",
         "{workspaceRoot}/apps/showcase/src/app/examples/**/*",
@@ -74,6 +75,13 @@
         {
           "externalDependencies": ["prettier", "typescript"]
         }
+      ]
+    },
+    "test-ci--category-map.spec.mjs": {
+      "inputs": [
+        "...",
+        "{workspaceRoot}/tsconfig.base.json",
+        "{workspaceRoot}/libs/ui/**/*"
       ]
     }
   }

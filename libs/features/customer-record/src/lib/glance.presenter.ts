@@ -16,7 +16,7 @@ import {
   formatCount,
   formatDayShort,
   formatWallClock,
-} from '@creativo/ui/wall-clock';
+} from '@creativo/ui/foundations/formatting';
 import {
   type CouponId,
   type LocalDate,

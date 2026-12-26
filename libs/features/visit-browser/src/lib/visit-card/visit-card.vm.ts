@@ -8,7 +8,7 @@ import type {
   UserId,
   WaitlistRequestId,
 } from '@creativo/domains/foundation/primitives';
-import type { UiBadgeTone } from '@creativo/ui/button';
+import type { UiBadgeTone } from '@creativo/ui/status';
 import type { VisitRowPhotoSource } from '../visit-row.presenter';
 import type {
   VisitRowPhoto,

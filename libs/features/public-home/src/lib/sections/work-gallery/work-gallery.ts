@@ -13,23 +13,22 @@ import {
   viewChildren,
 } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { UiButton, UiProgressView } from '@creativo/ui/button';
-import { UiAsyncImage } from '@creativo/ui/controls';
-import { UiSheet } from '@creativo/ui/layout';
+import { UiButton } from '@creativo/ui/menus-and-actions';
+import { UiProgressView } from '@creativo/ui/status';
+import { UiAsyncImage } from '@creativo/ui/content';
+import { UiSheet } from '@creativo/ui/presentation';
+import { UiInteractiveDirective } from '@creativo/ui/inputs';
 import {
-  UiInteractiveDirective,
   UiMaterialDirective,
   UiOverlayDirective,
   UiTextDirective,
   UiVisuallyHiddenDirective,
-} from '@creativo/ui/modifiers';
+  UiBackdropDirective,
+  UiLabelStyleDirective,
+} from '@creativo/ui/foundations';
 import { CatalogWording } from '@creativo/features/catalog-browser';
 import { LandingContentService } from '../../content/landing-content.service';
 import type { WorkShotVm } from '../../content/landing-content';
-import {
-  UiBackdropDirective,
-  UiLabelStyleDirective,
-} from '@creativo/ui/environment';
 
 /** Mirrors --sys-motion-ease-emphasized — WAAPI `easing` cannot read CSS
  *  custom properties, so the curve is restated here. */

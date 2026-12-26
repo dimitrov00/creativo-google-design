@@ -7,16 +7,18 @@ import {
   output,
 } from '@angular/core';
 import type { ServiceId } from '@creativo/domains/foundation/primitives';
-import { UiButton } from '@creativo/ui/button';
-import { UiMediaCard, UiSelectionMark } from '@creativo/ui/controls';
-import { UiBackdropDirective } from '@creativo/ui/environment';
-import { UiIcon, UiLabel } from '@creativo/ui/icons';
+import { UiButton } from '@creativo/ui/menus-and-actions';
+import { UiMediaCard } from '@creativo/ui/content';
+import { UiSelectionMark } from '@creativo/ui/selection-and-input';
 import {
+  UiBackdropDirective,
+  UiIcon,
   UiForegroundStyleDirective,
-  UiInteractiveDirective,
   UiRadiusDirective,
   UiTextDirective,
-} from '@creativo/ui/modifiers';
+} from '@creativo/ui/foundations';
+import { UiLabel } from '@creativo/ui/layout-and-organization';
+import { UiInteractiveDirective } from '@creativo/ui/inputs';
 
 /**
  * One selectable cover-art service card — the shared surface BOTH the

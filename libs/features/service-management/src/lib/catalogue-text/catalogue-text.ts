@@ -19,26 +19,24 @@ import { TranslocoService } from '@jsverse/transloco';
 import { LocalizedText } from '@creativo/domains/catalog/components';
 import { Locale, Tag } from '@creativo/domains/foundation/primitives';
 import { loadedLanguage, localeFor } from '@creativo/infrastructure/i18n';
-import { UiTextField } from '@creativo/ui/controls';
-import { UiIcon } from '@creativo/ui/icons';
-import { UiStack } from '@creativo/ui/layout';
+import { UiTextField } from '@creativo/ui/selection-and-input';
 import {
-  UiListGroup,
-  UiListRow,
-  UiNotice,
-  UiSectionFooter,
-  UiSectionHeader,
-  UiSheetHeadline,
-  UiStatusIndicator,
-} from '@creativo/ui/patterns';
-import {
+  UiIcon,
   UiForegroundStyleDirective,
   UiTextDirective,
-} from '@creativo/ui/modifiers';
-import {
   UiControlSizeDirective,
   UiHeaderProminenceDirective,
-} from '@creativo/ui/environment';
+} from '@creativo/ui/foundations';
+import {
+  UiStack,
+  UiListGroup,
+  UiListRow,
+  UiSectionFooter,
+  UiSectionHeader,
+} from '@creativo/ui/layout-and-organization';
+import { UiNotice, UiSheetHeadline } from '@creativo/ui/presentation';
+import { UiStatusIndicator } from '@creativo/ui/status';
+
 import { inputValue } from '../catalogue-form';
 import { languageNames } from './catalogue-text.presenter';
 import type {

@@ -7,9 +7,9 @@ import {
 } from '@angular/core';
 import { BookingLifecycle } from '@creativo/domains/booking/components';
 import type { BookingStatus } from '@creativo/domains/booking/primitives';
-import { UiIcon } from '@creativo/ui/icons';
-import { UiForegroundStyleDirective } from '@creativo/ui/modifiers';
-import { UiMarkedText } from '@creativo/ui/patterns';
+import { UiIcon, UiForegroundStyleDirective } from '@creativo/ui/foundations';
+
+import { UiMarkedText } from '@creativo/ui/content';
 import type { StaffEventLine, StaffEventRun } from './staff-event-line';
 
 /**

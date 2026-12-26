@@ -1,5 +1,5 @@
 import type { ServiceVariantId } from '@creativo/domains/foundation/primitives';
-import type { UiIconName } from '@creativo/ui/icons';
+import type { UiIconName } from '@creativo/ui/foundations';
 
 /**
  * One variant of the service sheet's list, worded: its icon's glyph

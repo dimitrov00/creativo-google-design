@@ -8,22 +8,23 @@ import {
 import { TranslocoDirective } from '@jsverse/transloco';
 import { LoadState, PagingState } from '@creativo/shared/view-state';
 import { visitPerspectiveWords } from '@creativo/infrastructure/i18n';
-import { UiButton } from '@creativo/ui/button';
-import { UiSkeleton } from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/menus-and-actions';
+import { UiSkeleton } from '@creativo/ui/status';
+import { UiEmptyState } from '@creativo/ui/patterns';
 import {
-  UiEmptyState,
   UiListGroup,
   UiListRow,
-  UiNotice,
   UiSectionHeader,
-} from '@creativo/ui/patterns';
-import { UiStack } from '@creativo/ui/layout';
+  UiStack,
+} from '@creativo/ui/layout-and-organization';
+import { UiNotice } from '@creativo/ui/presentation';
+
 import {
   UiFrameDirective,
   UiMultilineTextAlignmentDirective,
   UiRadiusDirective,
   UiTextDirective,
-} from '@creativo/ui/modifiers';
+} from '@creativo/ui/foundations';
 import type { AppointmentId } from '@creativo/domains/foundation/primitives';
 import { VisitRow } from '../visit-row/visit-row';
 import {

@@ -3,7 +3,7 @@ import type {
   LocalDate,
   Locale,
 } from '@creativo/domains/foundation/primitives';
-import { formatWallClock } from '@creativo/ui/wall-clock';
+import { formatWallClock } from '@creativo/ui/foundations/formatting';
 
 /*
  * THE TEAM SCREENS' SHARED WORDING HELPERS (Law 10): how a quiet line of

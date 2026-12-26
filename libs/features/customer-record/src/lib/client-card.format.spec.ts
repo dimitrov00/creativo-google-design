@@ -12,7 +12,7 @@ import {
   runsOf,
   unbroken,
 } from './client-card.format';
-import { formatCount } from '@creativo/ui/wall-clock';
+import { formatCount } from '@creativo/ui/foundations/formatting';
 
 /*
  * THE CARD'S QUIET LINES — the one grammar every presenter cuts a sentence

@@ -15,12 +15,12 @@ import {
   type SeasonTrackOutlook,
 } from '@creativo/domains/loyalty/systems';
 import { StandingSystem } from '@creativo/domains/customers/systems';
-import type { UiMark } from '@creativo/ui/patterns';
+import type { UiMark } from '@creativo/ui/status';
 import {
   formatCount,
   formatDayLong,
   formatDayShort,
-} from '@creativo/ui/wall-clock';
+} from '@creativo/ui/foundations/formatting';
 import {
   type AchievementsContext,
   completesWithThisVisit,

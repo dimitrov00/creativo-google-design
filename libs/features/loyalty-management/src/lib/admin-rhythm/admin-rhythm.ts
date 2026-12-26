@@ -52,39 +52,43 @@ import {
   type RhythmRuleUnits,
   rhythmRuleUnits,
 } from '@creativo/features/visit-browser';
-import { UiBadge, UiButton } from '@creativo/ui/button';
+import { UiBadge, UiSkeleton, UiMetric } from '@creativo/ui/status';
+import { UiButton, UiPageActionBar } from '@creativo/ui/menus-and-actions';
 import {
   UiChoiceMenu,
-  UiSkeleton,
   UiSlider,
   UiSwitch,
   UiUnitField,
-} from '@creativo/ui/controls';
+} from '@creativo/ui/selection-and-input';
 import {
   UiAlert,
   type UiAlertAction,
+  UiNotice,
+  UiSheetHeader,
+  UiSheetHeadline,
+  UiToast,
+} from '@creativo/ui/presentation';
+import {
   UiCard,
   UiListGroup,
   UiListRow,
-  UiMetric,
-  UiNotice,
-  UiPageActionBar,
   UiSectionFooter,
   UiSectionHeader,
-  UiSheetHeader,
-  UiSheetHeadline,
-  UiStreakTrack,
-  UiToast,
-} from '@creativo/ui/patterns';
-import { UiGrid, UiStack } from '@creativo/ui/layout';
-import { UiIcon, UiLabel } from '@creativo/ui/icons';
+  UiGrid,
+  UiStack,
+  UiLabel,
+} from '@creativo/ui/layout-and-organization';
+import { UiStreakTrack } from '@creativo/ui/loyalty';
+
 import {
+  UiIcon,
   UiForegroundStyleDirective,
   UiFrameDirective,
-  UiInteractiveDirective,
   UiPaddingDirective,
   UiTextDirective,
-} from '@creativo/ui/modifiers';
+  UiHeaderProminenceDirective,
+} from '@creativo/ui/foundations';
+import { UiInteractiveDirective } from '@creativo/ui/inputs';
 import { LoadState, loadStateWords } from '@creativo/shared/view-state';
 import type { AdminRhythmLeaving } from '../admin-rhythm.guard';
 import { RHYTHM_PREVIEW_CAP } from '../admin-rhythm.preview';
@@ -129,8 +133,7 @@ import {
   upcomingLine,
   weekMarks,
 } from './admin-rhythm.words';
-import { formatDayShort } from '@creativo/ui/wall-clock';
-import { UiHeaderProminenceDirective } from '@creativo/ui/environment';
+import { formatDayShort } from '@creativo/ui/foundations/formatting';
 
 /** A word the page prints that is not a bare key: built once the catalogue has loaded. */
 type Translate = AdminRhythmContext['translate'];

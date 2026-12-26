@@ -1,4 +1,4 @@
-import type { UiStreakPeriod } from '@creativo/ui/patterns';
+import type { UiStreakPeriod } from '@creativo/ui/loyalty';
 
 /** Display model for the Client Home rhythm / streak card (Law 10.3). */
 export interface ClientRhythmVm {

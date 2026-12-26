@@ -25,16 +25,23 @@ import {
   CatalogWording,
 } from '@creativo/features/catalog-browser';
 import { SCHEDULING_READ_PORTS } from '@creativo/infrastructure/port-tokens';
-import { UiProgressView } from '@creativo/ui/button';
-import { UiMap } from '@creativo/ui/controls';
-import { UiIcon } from '@creativo/ui/icons';
-import { UiStack } from '@creativo/ui/layout';
+import { UiProgressView } from '@creativo/ui/status';
+import { UiMap, UiDateTile } from '@creativo/ui/content';
 import {
+  UiIcon,
   UiForegroundStyleDirective,
   UiTextDirective,
-} from '@creativo/ui/modifiers';
-import { UiDateTile, UiListGroup, UiListRow } from '@creativo/ui/patterns';
-import { formatMinute, formatWallClock } from '@creativo/ui/wall-clock';
+} from '@creativo/ui/foundations';
+import {
+  UiStack,
+  UiListGroup,
+  UiListRow,
+} from '@creativo/ui/layout-and-organization';
+
+import {
+  formatMinute,
+  formatWallClock,
+} from '@creativo/ui/foundations/formatting';
 import { AppointmentsStore } from '../appointments.store';
 import type { waitingRequestOf } from '../waitlist.presenter';
 

@@ -8,7 +8,7 @@
  *
  * What a person writes for one page:
  *
- *   libs/ui/<library>/src/lib/<name>/<slug>.docs.ts
+ *   libs/ui/<category>/<name>/<slug>.docs.ts
  *       `export const DOCS: ElementPageDocs` (`@creativo/ui/docs`): the
  *       overview, the practices, the anatomy's labels, the keys and the
  *       ordered list of examples. Plain data, type imports only.
@@ -43,7 +43,7 @@ import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import vm from 'node:vm';
 import prettier from 'prettier';
-import { ACTIVE, categoryOf, uiProject } from './category-map.mjs';
+import { CATEGORIES, categoryOf, uiProject } from './category-map.mjs';
 import ts from 'typescript';
 import {
   LIBRARIES,
@@ -74,7 +74,7 @@ const PAGE_SUFFIX = '.page.generated.ts';
 const KEBAB = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 /** What an example may not import: the page's frame, which is generated. */
 const FRAME_IMPORTS =
-  /^@showcase\/shared\/(?:page|section|demo|practice|do-dont|anatomy|keys|code|toc)$|^@angular\/router$/;
+  /^@creativo\/showcase\/shared\/(?:page|section|demo|practice|do-dont|anatomy|keys|code|toc)$|^@angular\/router$/;
 /** The fewest characters a piece of prose may be, by the field's last name. */
 const FLOORS = {
   title: 2,
@@ -115,9 +115,9 @@ export function examplesFolder(library, slug) {
   return uiProject(library).exampleRoot + '/' + slug;
 }
 
-/** The sub-library a file of `libs/ui` belongs to: `controls`. */
+/** The sub-library a file of `libs/ui` belongs to: `menus-and-actions`. */
 export function libraryOf(file) {
-  return categoryOf(file, ACTIVE)?.name ?? '';
+  return categoryOf(file, CATEGORIES)?.name ?? '';
 }
 
 /**
@@ -224,6 +224,21 @@ export function validate({
   markers = new Set(),
   contextFiles = [],
 }) {
+  function pageFile(path) {
+    const slug = slugOf(path);
+    if (path.startsWith('/controls/')) {
+      const match = handPages.find(
+        (file) =>
+          file.startsWith(PAGES + '/components/') &&
+          file.endsWith('/' + slug + '/' + slug + '.page.ts'),
+      );
+      if (match) return match;
+      const primary = byName.get(legacy.pages[path]?.[0]);
+      if (primary)
+        return `${PAGES}/components/${libraryOf(primary.file)}/${slug}/${slug}.page.ts`;
+    }
+    return `${PAGES}${path}/${slug}.page.ts`;
+  }
   const problems = [];
   const nameOf = (element) => selectorNames(element.selector)[0];
   const byName = new Map(elements.map((element) => [nameOf(element), element]));
@@ -327,7 +342,7 @@ export function validate({
       );
     }
 
-    const handPage = `${PAGES}${path}/${slug}.page.ts`;
+    const handPage = pageFile(path);
     if (handPages.includes(handPage)) {
       problems.push(
         `${handPage}: \`${path}\` is generated from ${file} now: delete the hand-written page and its route`,
@@ -527,7 +542,7 @@ export function validate({
   // component page that is not on it, no name that is not an element.
   const seenOnList = new Map();
   for (const [path, names] of Object.entries(legacy.pages)) {
-    const handPage = `${PAGES}${path}/${slugOf(path)}.page.ts`;
+    const handPage = pageFile(path);
     if (!handPages.includes(handPage)) {
       problems.push(
         `${LEGACY}: \`${path}\` has no hand-written page any more (${handPage}): remove the entry`,
@@ -555,16 +570,17 @@ export function validate({
     }
   }
   for (const handPage of handPages) {
-    // A component page is `pages/controls/<slug>/<slug>.page.ts`; the
-    // chapter's own index (`controls.page.ts`) is not one.
-    const [section, slug, name, ...deeper] = relative(PAGES, handPage).split(
-      sep,
-    );
-    if (section !== 'controls' || deeper.length > 0) continue;
+    // The component category is a physical directory only. Preview links
+    // use the historic /controls/<slug> route.
+    const [section, category, slug, name, ...deeper] = relative(
+      PAGES,
+      handPage,
+    ).split(sep);
+    if (section !== 'components' || !category || deeper.length > 0) continue;
     if (name !== `${slug}.page.ts`) continue;
     if (`/controls/${slug}` in legacy.pages || slugs.has(slug)) continue;
     problems.push(
-      `${handPage}: a hand-written component page that is not on the list of pages still to convert (${LEGACY}). A new page is not written by hand: write a docs file beside its element (libs/ui/<library>/src/lib/<name>/${slug}${DOCS_SUFFIX})`,
+      `${handPage}: a hand-written component page that is not on the list of pages still to convert (${LEGACY}). A new page is not written by hand: write a docs file beside its element (libs/ui/<category>/<name>/${slug}${DOCS_SUFFIX})`,
     );
   }
 
@@ -589,7 +605,7 @@ export function describe(pages, elements, root = WORKSPACE_ROOT) {
         docs,
         slug,
         folder: examplesFolder(library, slug),
-        importFrom: `@showcase/examples/${library}/${slug}`,
+        importFrom: `@creativo/showcase/examples/${library}/${slug}`,
         exampleIds: exampleIdsOf(docs),
         contexts:
           docs.contexts === undefined || docs.contexts.gives === true

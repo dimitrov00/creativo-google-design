@@ -47,41 +47,50 @@ import {
   ShopZoneService,
 } from '@creativo/infrastructure/port-tokens';
 import { loadedLanguage } from '@creativo/infrastructure/i18n';
-import { formatMinute, formatWeekdayLabels } from '@creativo/ui/wall-clock';
+import {
+  formatMinute,
+  formatWeekdayLabels,
+} from '@creativo/ui/foundations/formatting';
 import { AccountStateService } from '@creativo/features/session';
 import {
   CatalogContentService,
   CatalogWording,
 } from '@creativo/features/catalog-browser';
-import { UiBadge, UiButton } from '@creativo/ui/button';
+import { UiBadge } from '@creativo/ui/status';
+import { UiButton, UiPageActions } from '@creativo/ui/menus-and-actions';
 import {
   UiAsyncImage,
   UiAvatar,
   UiMap,
   type UiMapPin,
-  UiModalSheet,
-  UiTextField,
-} from '@creativo/ui/controls';
-import { UiIcon, UiLabel } from '@creativo/ui/icons';
-import { UiStack } from '@creativo/ui/layout';
+} from '@creativo/ui/content';
 import {
+  UiModalSheet,
+  UiReference,
+  UiSheetActionBar,
+  UiSheetHeadline,
+} from '@creativo/ui/presentation';
+import {
+  UiTextField,
+  UiCalendarGrid,
+  UiDateBadge,
+} from '@creativo/ui/selection-and-input';
+import {
+  UiIcon,
   UiForegroundStyleDirective,
   UiFrameDirective,
   UiTextDirective,
   UiWeightDirective,
-} from '@creativo/ui/modifiers';
+} from '@creativo/ui/foundations';
 import {
-  UiCalendarGrid,
+  UiLabel,
+  UiStack,
   UiCard,
-  UiDateBadge,
   UiListGroup,
   UiListRow,
-  UiPageActions,
-  UiReference,
   UiSectionHeader,
-  UiSheetActionBar,
-  UiSheetHeadline,
-} from '@creativo/ui/patterns';
+} from '@creativo/ui/layout-and-organization';
+
 import { SessionIdentityService, ThemeService } from '@creativo/features/shell';
 import { BookingFlowStore } from '../booking-flow.store';
 import {

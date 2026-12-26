@@ -46,30 +46,37 @@ import {
   type ServiceVm,
   VARIANT_ICON_GLYPHS,
 } from '@creativo/features/catalog-browser';
-import { UiBadge, UiButton } from '@creativo/ui/button';
+import { UiBadge } from '@creativo/ui/status';
 import {
-  UiAvatar,
-  UiChip,
-  UiChoiceMenu,
-  type UiChoiceOption,
-  UiTextField,
-  UiDetailSheetActions,
-} from '@creativo/ui/controls';
-import { UiIcon, type UiIconName, UiLabel } from '@creativo/ui/icons';
-import { UiGrid, UiScrollRow, UiStack } from '@creativo/ui/layout';
-import {
-  UiForegroundStyleDirective,
-  UiTextDirective,
-} from '@creativo/ui/modifiers';
-import {
-  UiListGroup,
-  UiListRow,
+  UiButton,
   UiMenu,
   UiMenuItem,
   UiMenuTrigger,
   UiPageActions,
+} from '@creativo/ui/menus-and-actions';
+import { UiAvatar } from '@creativo/ui/content';
+import {
+  UiChip,
+  UiChoiceMenu,
+  type UiChoiceOption,
+  UiTextField,
+} from '@creativo/ui/selection-and-input';
+import { UiDetailSheetActions, UiScrollRow } from '@creativo/ui/presentation';
+import {
+  UiIcon,
+  type UiIconName,
+  UiForegroundStyleDirective,
+  UiTextDirective,
+} from '@creativo/ui/foundations';
+import {
+  UiLabel,
+  UiGrid,
+  UiStack,
+  UiListGroup,
+  UiListRow,
   UiSectionHeader,
-} from '@creativo/ui/patterns';
+} from '@creativo/ui/layout-and-organization';
+
 import { SessionIdentityService } from '@creativo/features/shell';
 import {
   translateCodedError,

@@ -1,6 +1,6 @@
 import type { NotificationTopic } from '@creativo/domains/notifications/components';
 import type { NotificationId } from '@creativo/domains/foundation/primitives';
-import type { UiIconName } from '@creativo/ui/icons';
+import type { UiIconName } from '@creativo/ui/foundations';
 
 /*
  * THE INBOX'S DISPLAY MODEL (OR-19, Law 10.3) — what one row of

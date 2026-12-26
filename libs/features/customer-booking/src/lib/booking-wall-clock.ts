@@ -3,7 +3,7 @@ import {
   LocalDate,
   type MinuteOfDay,
 } from '@creativo/domains/foundation/primitives';
-import { formatWallClock } from '@creativo/ui/wall-clock';
+import { formatWallClock } from '@creativo/ui/foundations/formatting';
 
 /*
  * THE BOOKING STEPS' CLOCK FACES — the one place the flow says a day or a

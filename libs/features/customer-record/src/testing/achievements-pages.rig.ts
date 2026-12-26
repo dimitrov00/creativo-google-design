@@ -70,7 +70,7 @@ import {
 import {
   UiHeaderProminenceDirective,
   type UiHeaderProminence,
-} from '@creativo/ui/environment';
+} from '@creativo/ui/foundations';
 import type {
   ClientCardContext,
   ClientCardSubject,

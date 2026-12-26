@@ -1,7 +1,3 @@
-# patterns
+# Patterns
 
-This library was generated with [Nx](https://nx.dev).
-
-## Running unit tests
-
-Run `nx test patterns` to execute the unit tests.
+Use `@creativo/ui/patterns` for public imports. See [UI categories](../../../docs/architecture/ui-categories.md).

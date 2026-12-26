@@ -11,28 +11,33 @@ import {
   viewChild,
 } from '@angular/core';
 import type { CouponGrantId } from '@creativo/domains/foundation/primitives';
-import { UiBadge, UiButton } from '@creativo/ui/button';
-import { UiAvatar, UiSkeleton } from '@creativo/ui/controls';
+import { UiBadge, UiSkeleton, UiGauge } from '@creativo/ui/status';
 import {
-  UiCard,
-  UiEmptyState,
-  UiGauge,
-  UiListGroup,
-  UiListRow,
-  UiNotice,
-  UiPassBadge,
-  UiPassCard,
+  UiButton,
   UiQuickAction,
   UiQuickActions,
-  UiSectionHeader,
-} from '@creativo/ui/patterns';
-import { UiGrid, UiStack } from '@creativo/ui/layout';
-import { UiIcon, UiLogo } from '@creativo/ui/icons';
+} from '@creativo/ui/menus-and-actions';
+import { UiAvatar } from '@creativo/ui/content';
 import {
+  UiCard,
+  UiListGroup,
+  UiListRow,
+  UiSectionHeader,
+  UiGrid,
+  UiStack,
+} from '@creativo/ui/layout-and-organization';
+import { UiEmptyState } from '@creativo/ui/patterns';
+import { UiNotice } from '@creativo/ui/presentation';
+import { UiPassBadge, UiPassCard } from '@creativo/ui/loyalty';
+
+import {
+  UiIcon,
+  UiLogo,
   UiFrameDirective,
   UiTextDirective,
   UiVisuallyHiddenDirective,
-} from '@creativo/ui/modifiers';
+} from '@creativo/ui/foundations';
+
 import { ActivityList } from '../activity-list/activity-list';
 import { ClientCardRegion, WalletAnchor } from '../client-card.contracts';
 import { ClientCardStore } from '../client-card.store';

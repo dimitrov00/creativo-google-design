@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { UiProgressRing } from '@creativo/ui/controls';
-import { UiFrameDirective } from '@creativo/ui/modifiers';
-import { UiListGroup, UiListRow } from '@creativo/ui/patterns';
+import { UiProgressRing } from '@creativo/ui/status';
+import { UiFrameDirective } from '@creativo/ui/foundations';
+import { UiListGroup, UiListRow } from '@creativo/ui/layout-and-organization';
 import { OnboardingPhase } from './onboarding-link';
 import { SessionIdentityService } from './session-identity.service';
 

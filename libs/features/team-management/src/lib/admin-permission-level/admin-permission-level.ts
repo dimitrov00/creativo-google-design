@@ -19,28 +19,31 @@ import {
 } from '@creativo/domains/team/primitives';
 import { Tag } from '@creativo/domains/foundation/primitives';
 import { TeamRosterSystem } from '@creativo/domains/team/systems';
-import { UiButton } from '@creativo/ui/button';
-import { UiChoiceMenu, UiSwitch } from '@creativo/ui/controls';
-import { UiLabel } from '@creativo/ui/icons';
-import { UiStack } from '@creativo/ui/layout';
+import { UiButton, UiPageActionBar } from '@creativo/ui/menus-and-actions';
+import { UiChoiceMenu, UiSwitch } from '@creativo/ui/selection-and-input';
+import {
+  UiLabel,
+  UiStack,
+  UiListGroup,
+  UiListRow,
+  UiSectionHeader,
+} from '@creativo/ui/layout-and-organization';
+
 import {
   UiForegroundStyleDirective,
-  UiInteractiveDirective,
   UiPaddingDirective,
   UiTextDirective,
   UiVisuallyHiddenDirective,
-} from '@creativo/ui/modifiers';
+  UiHeaderProminenceDirective,
+} from '@creativo/ui/foundations';
+import { UiInteractiveDirective } from '@creativo/ui/inputs';
 import {
-  UiListGroup,
-  UiListRow,
   UiNotice,
-  UiPageActionBar,
-  UiSectionHeader,
   UiSheetHeader,
   UiSheetHeadline,
   UiToast,
-} from '@creativo/ui/patterns';
-import { UiHeaderProminenceDirective } from '@creativo/ui/environment';
+} from '@creativo/ui/presentation';
+
 import { PermissionsStore } from '../permissions.store';
 import { TeamWording } from '../team-wording.service';
 import { levelPageVm } from '../team.presenter';

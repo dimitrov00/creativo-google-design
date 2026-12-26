@@ -31,28 +31,30 @@ import {
   CatalogWording,
   type ServiceVm,
 } from '@creativo/features/catalog-browser';
-import { UiButton } from '@creativo/ui/button';
+import { UiButton, UiMenuTrigger } from '@creativo/ui/menus-and-actions';
+import { UiAsyncImage, UiAvatar } from '@creativo/ui/content';
 import {
-  UiAsyncImage,
-  UiAvatar,
   UiChoiceMenu,
   type UiChoiceOption,
-  UiModalSheet,
-} from '@creativo/ui/controls';
-import { UiIcon, UiLabel } from '@creativo/ui/icons';
-import { UiStack } from '@creativo/ui/layout';
+} from '@creativo/ui/selection-and-input';
 import {
+  UiModalSheet,
+  UiSheetActionBar,
+  UiSheetHeadline,
+} from '@creativo/ui/presentation';
+import {
+  UiIcon,
   UiForegroundStyleDirective,
   UiFrameDirective,
   UiTextDirective,
-} from '@creativo/ui/modifiers';
+} from '@creativo/ui/foundations';
 import {
+  UiLabel,
+  UiStack,
   UiListGroup,
   UiListRow,
-  UiMenuTrigger,
-  UiSheetActionBar,
-  UiSheetHeadline,
-} from '@creativo/ui/patterns';
+} from '@creativo/ui/layout-and-organization';
+
 import { BookingFlowStore } from '../booking-flow.store';
 import type { SeatScopeVm } from '../seat-scope.vm';
 

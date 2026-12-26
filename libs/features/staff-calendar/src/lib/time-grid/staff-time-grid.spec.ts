@@ -2327,7 +2327,7 @@ describe("the all-day chip's ink", () => {
       /\/\*[\s\S]*?\*\//g,
       '',
     );
-  const TOKENS = resolve(__dirname, '../../../../../ui/tokens');
+  const TOKENS = resolve(__dirname, '../../../../../ui/support/tokens');
   const theme = (name: 'light' | 'dark'): string =>
     stylesheet(resolve(TOKENS, `theme-${name}.css`));
 

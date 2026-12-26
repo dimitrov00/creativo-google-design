@@ -64,7 +64,7 @@ import {
   scriptedGatewayPorts,
 } from '@creativo/domains/scheduling/testing';
 import { memoryCatalogReadPorts } from '@creativo/domains/catalog/testing';
-import { UiMap, type UiMapPin } from '@creativo/ui/controls';
+import { UiMap, type UiMapPin } from '@creativo/ui/content';
 import {
   bookingPortProviders,
   provideBookingTestI18n,

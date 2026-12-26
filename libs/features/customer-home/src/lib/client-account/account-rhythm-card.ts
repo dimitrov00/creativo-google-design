@@ -1,12 +1,13 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { UiIcon } from '@creativo/ui/icons';
-import { UiStack } from '@creativo/ui/layout';
 import {
+  UiIcon,
   UiForegroundStyleDirective,
   UiTextDirective,
-} from '@creativo/ui/modifiers';
-import { UiCard, UiStreakTrack } from '@creativo/ui/patterns';
+} from '@creativo/ui/foundations';
+import { UiStack, UiCard } from '@creativo/ui/layout-and-organization';
+
+import { UiStreakTrack } from '@creativo/ui/loyalty';
 import type { ClientRhythmVm } from './client-rhythm.vm';
 
 /**

@@ -43,7 +43,7 @@ import {
   formatCents,
   formatMinute,
   formatWallClock,
-} from '@creativo/ui/wall-clock';
+} from '@creativo/ui/foundations/formatting';
 import type { VisitLookup } from './visit-lookup.contracts';
 import {
   type AppointmentRowVm,

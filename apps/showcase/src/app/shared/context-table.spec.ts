@@ -1,4 +1,4 @@
-import { SEARCH_FIELD_LOOKS } from '@creativo/ui/controls';
+import { SEARCH_FIELD_LOOKS } from '@creativo/ui/navigation-and-search';
 import { contextTableOf, type ScContextLooks } from './context-table';
 
 /** A row's cells as the table prints them, by its context. */

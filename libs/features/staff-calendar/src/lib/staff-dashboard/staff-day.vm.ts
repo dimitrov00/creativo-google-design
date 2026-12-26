@@ -16,7 +16,7 @@ import type {
 } from '@creativo/domains/foundation/primitives';
 import type { CancellationReason } from '@creativo/domains/booking/components';
 import type { Email } from '@creativo/domains/foundation/components';
-import type { UiIconName } from '@creativo/ui/icons';
+import type { UiIconName } from '@creativo/ui/foundations';
 import type {
   StaffEventLine,
   SpanWords,

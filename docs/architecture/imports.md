@@ -22,6 +22,6 @@ The workspace uses one prefix for TypeScript aliases, `@creativo/`. The next seg
 - Keep host-specific permissions, saves and state at the host. A shared feature defines what its host supplies. Route, editor and storefront entry points must preserve their lazy loading behavior.
 - When moving files, include code, templates, style URLs, path-based tests, Nx inputs, TypeScript outputs, fixtures and generated docs. The compiler cannot find every string used at runtime.
 
-## Transition
+## Checking a move
 
-This is the target of the [restructure](restructure-checkpoints.md). The active paths and checks change together in each phase. Until P07, use the existing UI paths and `@showcase/*` aliases. The effective rules are in `AGENTS.md` and its mirror. Remove the former entry when its consumers move.
+Use the [UI category registry](ui-categories.md) for shared elements and `@creativo/showcase/*` inside Showcase. Remove the former entry when its consumers move. Run `pnpm nx run verify-tools:layering` and the affected projects' type, template, lint and test checks. The [checkpoints](restructure-checkpoints.md) record the migration and verification history.

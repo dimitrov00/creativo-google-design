@@ -1,7 +1,7 @@
 import { VariantIcon } from '@creativo/domains/catalog/components';
 import { Tag } from '@creativo/domains/foundation/primitives';
 import { VARIANT_ICON_GLYPHS } from '@creativo/features/catalog-browser';
-import type { UiChoiceTile } from '@creativo/ui/controls';
+import type { UiChoiceTile } from '@creativo/ui/selection-and-input';
 import type { VariantIconTileVm } from './variant-icon.vm';
 
 /** The «Без икона» tile's id: the grid's answer for `null`. */

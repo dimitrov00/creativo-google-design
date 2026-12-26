@@ -60,35 +60,38 @@ import {
   CatalogContentService,
   CatalogWording,
 } from '@creativo/features/catalog-browser';
-import { UiButton } from '@creativo/ui/button';
-import { ClockClosing, formatClock } from '@creativo/ui/wall-clock';
+import { UiButton } from '@creativo/ui/menus-and-actions';
+import { ClockClosing, formatClock } from '@creativo/ui/foundations/formatting';
+import { UiAsyncImage, UiDateTile } from '@creativo/ui/content';
 import {
-  UiAsyncImage,
   UiMonthPicker,
-  UiModalSheet,
   UiChoiceMenu,
   type UiChoiceOption,
   UiTimeField,
-  UiSheetLeading,
-} from '@creativo/ui/controls';
-import { UiIcon, UiLabel } from '@creativo/ui/icons';
-import { UiStack } from '@creativo/ui/layout';
+} from '@creativo/ui/selection-and-input';
 import {
+  UiModalSheet,
+  UiSheetLeading,
+  UiHeadlineMedia,
+  UiSheetActionBar,
+  UiSheetHeadline,
+} from '@creativo/ui/presentation';
+import {
+  UiIcon,
   UiForegroundStyleDirective,
   UiFrameDirective,
-  UiInteractiveDirective,
-  UiLinkDirective,
   UiTextDirective,
-} from '@creativo/ui/modifiers';
+} from '@creativo/ui/foundations';
 import {
-  UiHeadlineMedia,
-  UiDateTile,
+  UiLabel,
+  UiStack,
   UiListGroup,
   UiListRow,
   UiSectionHeader,
-  UiSheetActionBar,
-  UiSheetHeadline,
-} from '@creativo/ui/patterns';
+} from '@creativo/ui/layout-and-organization';
+
+import { UiInteractiveDirective, UiLinkDirective } from '@creativo/ui/inputs';
+
 import { SessionIdentityService } from '@creativo/features/shell';
 import { BookingFlowStore } from '../../booking-flow.store';
 import { bookingErrorMessage } from '../../review-step/booking-error-message';

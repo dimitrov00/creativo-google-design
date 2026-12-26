@@ -4,9 +4,9 @@ import {
   ViewEncapsulation,
   input,
 } from '@angular/core';
-import { UiSpacer, UiStack } from '@creativo/ui/layout';
-import { UiFrameDirective, UiPaddingDirective } from '@creativo/ui/modifiers';
-import { UiPageActionBar } from '@creativo/ui/patterns';
+import { UiSpacer, UiStack } from '@creativo/ui/layout-and-organization';
+import { UiFrameDirective, UiPaddingDirective } from '@creativo/ui/foundations';
+import { UiPageActionBar } from '@creativo/ui/menus-and-actions';
 
 /**
  * The geometry every `/book` step shares: a centred, gutter-padded measure

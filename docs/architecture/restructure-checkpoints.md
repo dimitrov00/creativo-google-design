@@ -2,18 +2,18 @@
 
 The implementation follows architecture proposal v2. Each checkpoint records the scope, the evidence available at that revision and anything still open. A passing source scan alone does not establish application behavior.
 
-| Phase | Deliverable                                            | Status                                        |
-| ----- | ------------------------------------------------------ | --------------------------------------------- |
-| P00   | Establish the baseline on current main                 | Recorded with 26 existing screenshot failures |
-| P01   | Define ownership rules and rehearse the import rewrite | Passed                                        |
-| P02   | Share session and working hours                        | Passed                                        |
-| P03   | Remove cross-domain coupling                           | Passed                                        |
-| P04   | Switch domain entries and their consumers              | Passed                                        |
-| P05   | Organize feature projects by user task                 | Passed                                        |
-| P06   | Prepare category tooling and cross-category tests      | Passed                                        |
-| P07   | Switch the UI library, Showcase and consumers          | Planned                                       |
-| P08   | Regroup backend endpoint registrations                 | Planned                                       |
-| P09   | Verify the integrated tree                             | Planned                                       |
+| Phase | Deliverable                                            | Status                                         |
+| ----- | ------------------------------------------------------ | ---------------------------------------------- |
+| P00   | Establish the baseline on current main                 | Recorded with 26 existing screenshot failures  |
+| P01   | Define ownership rules and rehearse the import rewrite | Passed                                         |
+| P02   | Share session and working hours                        | Passed                                         |
+| P03   | Remove cross-domain coupling                           | Passed                                         |
+| P04   | Switch domain entries and their consumers              | Passed                                         |
+| P05   | Organize feature projects by user task                 | Passed                                         |
+| P06   | Prepare category tooling and cross-category tests      | Passed                                         |
+| P07   | Switch the UI library, Showcase and consumers          | Functional checks passed, design findings open |
+| P08   | Regroup backend endpoint registrations                 | Planned                                        |
+| P09   | Verify the integrated tree                             | Planned                                        |
 
 ## P00 · Baseline
 
@@ -64,3 +64,16 @@ The implementation follows architecture proposal v2. Each checkpoint records the
 - Added the [category registry and migration guide](ui-categories.md). Switched the generator code to registered paths while keeping the existing element list and generated outputs unchanged. The proposed graph is acyclic across 14 UI projects with 44 project dependencies including test support.
 - Split cross-category behavior from local CSS and context specs. Ran Showcase with `--include='**/integration/ui/*.spec.ts' --reporters=verbose --skip-nx-cache` and verified six passing tests across four files. The full suites passed for Showcase (599), controls (650), patterns (883) and UI generators (95).
 - Passed affected typechecks, lint, Showcase template checks, layering, `pnpm ui:check` and `pnpm icons:check`. The physical UI move follows in P07.
+
+## P07 · UI categories, Showcase and consumers
+
+- Moved the UI library and Showcase together. The 14 UI projects have 16 public paths and an acyclic graph. All 601 original names keep one owner. Only UI implementation code can use the added `UI_MEDIA_SLOT_ENVIRONMENT` contract. Kept the editor lazy. The regenerated index covers 136 elements and 413 demos. Transferred the changelog to the new paths so the move preserves the history of the old folders.
+- Checked source declarations for all 2,741 domain exports from P00. Kept analytics helpers private by removing a redundant type re-export. Five shared fake helpers are available to tests. `PhoneSystem.parseContactPhone` replaces one standalone function.
+- Loading the entire status category for a deferred gauge broke six route budgets. The deferred component now uses a private, single-component entry. Startup is 729,935 bytes, 25 below P00. Every budget and the lazy dependency guard passed.
+- A clean rendering with the old catalog and changelog in an isolated copy reproduced the same 26 failed snapshots as P00. The remaining 12 differences came from the visible import and source paths. Reviewed the 19 light and dark pairs and refreshed exactly 38 Showcase snapshots with owner approval. Left web snapshots, test tolerances and timeouts unchanged.
+- The P05 sign-in wait alone did not prevent the open-menu timeout. The test now follows the authenticated staff link, retaining the original session. It still checks the stored denial and the removal and return of the action. All 265 web tests passed. Direct schedule URLs remain covered by separate journeys.
+- The first schedule design run found that removing the active control broke Escape. Focus now follows the working switch into the weekday editor and returns to the selected day after Back or Done. Both tests reproduced the failure first, then passed and confirmed no write on cancellation. The date and actions can wrap at enlarged text.
+- The menu design run opened the translated example but waited for the English label. A language-independent browser test now verifies Enter, focus, Arrow Down and Escape in reduced motion. Gave the focusable code sample an accessible name and let the toolbar wrap. A second browser test verified the 390 px page at 200% text, down from a scroll width of 625 px. The original automated design reports retain their failures.
+- Passed all 263 Showcase browser tests, the workspace unit and lint runs, 57 typechecks, both template checks, targeted follow-up tests, styling, generated files, harness sync, runbook, layering and production builds.
+- The third and final design run cleared all 202 keyboard findings and the covered-control finding. The phone video and the final captures show cancellation. It still reported 556 px of content at 390 px and 200% text before and after the steps. Eight frames measured 61–85 ms on a 4× slowed CPU. There were 24 warnings including truncated text, target size, contrast and frame timing. No waiver or timing limit changed.
+- A focused mobile test with the full fixture set isolated the width to agenda cards. The name, phone and time competed for the same row. The same browser measured 556 px with the original layout and 390 px with narrow cards stacked. Retained a regression test with a seeded visit. The three design runs are exhausted. The frame findings remain open.

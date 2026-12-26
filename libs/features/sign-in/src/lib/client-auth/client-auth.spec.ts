@@ -31,7 +31,7 @@ import {
   AUTH_SESSION_PORTS,
   OTP_CHALLENGE_PORTS,
 } from '@creativo/infrastructure/port-tokens';
-import { UiOtpField } from '@creativo/ui/controls';
+import { UiOtpField } from '@creativo/ui/selection-and-input';
 import { ClientAuth } from './client-auth';
 
 @Injectable()

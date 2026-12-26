@@ -9,23 +9,24 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { LocalDate } from '@creativo/domains/foundation/primitives';
 import { DayWindows } from '@creativo/domains/scheduling/components';
 import { CatalogWording } from '@creativo/features/catalog-browser';
-import { ClockClosing, formatClock } from '@creativo/ui/wall-clock';
-import { UiButton } from '@creativo/ui/button';
-import { UiIcon } from '@creativo/ui/icons';
-import { UiSpacer, UiStack } from '@creativo/ui/layout';
+import { ClockClosing, formatClock } from '@creativo/ui/foundations/formatting';
+import { UiButton, UiPageActionBar } from '@creativo/ui/menus-and-actions';
 import {
+  UiIcon,
   UiForegroundStyleDirective,
   UiFrameDirective,
   UiRevealDirective,
   UiTextDirective,
-} from '@creativo/ui/modifiers';
+} from '@creativo/ui/foundations';
 import {
-  UiDateTile,
+  UiSpacer,
+  UiStack,
   UiListGroup,
   UiListRow,
-  UiPageActionBar,
-  UiStatusIndicator,
-} from '@creativo/ui/patterns';
+} from '@creativo/ui/layout-and-organization';
+
+import { UiDateTile } from '@creativo/ui/content';
+import { UiStatusIndicator } from '@creativo/ui/status';
 import { BookingFlowStore } from '../booking-flow.store';
 import { formatBookingDay } from '../booking-wall-clock';
 

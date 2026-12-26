@@ -12,13 +12,9 @@ import type {
   LoadState,
   PagingState,
 } from '@creativo/shared/view-state';
-import type { UiBadgeTone } from '@creativo/ui/button';
-import type { UiIconName } from '@creativo/ui/icons';
-import type {
-  UiStreakPeriod,
-  UiMark,
-  UiMedalState,
-} from '@creativo/ui/patterns';
+import type { UiBadgeTone, UiMark } from '@creativo/ui/status';
+import type { UiIconName } from '@creativo/ui/foundations';
+import type { UiStreakPeriod, UiMedalState } from '@creativo/ui/loyalty';
 import type {
   AchievementRuleId,
   AppointmentId,

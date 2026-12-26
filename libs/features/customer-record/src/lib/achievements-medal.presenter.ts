@@ -21,12 +21,12 @@ import {
   type MedalMeterReading,
 } from '@creativo/domains/loyalty/systems';
 import { StandingSystem } from '@creativo/domains/customers/systems';
-import type { UiIconName } from '@creativo/ui/icons';
+import type { UiIconName } from '@creativo/ui/foundations';
 import {
   formatCount,
   formatDayLong,
   formatDayShort,
-} from '@creativo/ui/wall-clock';
+} from '@creativo/ui/foundations/formatting';
 import {
   type AchievementsContext,
   BADGE_EMBLEM_ICONS,

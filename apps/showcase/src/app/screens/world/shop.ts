@@ -82,7 +82,7 @@ import {
   termsFixture,
 } from '@creativo/domains/booking/testing';
 import { customerFixture } from '@creativo/domains/identity/testing';
-import { formatWallClock } from '@creativo/ui/wall-clock';
+import { formatWallClock } from '@creativo/ui/foundations/formatting';
 import { DataState } from './frame-settings';
 import { SHOP_ZONE, SHOWCASE_CLOCK, onShowcaseDay } from './showcase-clock';
 import { SHOP_ACTS } from './shop-acts';

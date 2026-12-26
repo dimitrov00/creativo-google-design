@@ -36,15 +36,20 @@ import { ShopReachSystem } from '@creativo/domains/scheduling/systems';
 import { NgTemplateOutlet } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { UiButton } from '@creativo/ui/button';
-import { UiIcon, UiLabel } from '@creativo/ui/icons';
-import { UiSpacer, UiStack, UiToolbar } from '@creativo/ui/layout';
-import { UiFrameDirective, UiTextDirective } from '@creativo/ui/modifiers';
+import { UiButton, UiToolbar } from '@creativo/ui/menus-and-actions';
 import {
-  UiEmptyState,
-  UiStepper,
-  preloadConfetti,
-} from '@creativo/ui/patterns';
+  UiIcon,
+  UiFrameDirective,
+  UiTextDirective,
+} from '@creativo/ui/foundations';
+import {
+  UiLabel,
+  UiSpacer,
+  UiStack,
+} from '@creativo/ui/layout-and-organization';
+
+import { UiEmptyState, preloadConfetti } from '@creativo/ui/patterns';
+import { UiStepper } from '@creativo/ui/navigation-and-search';
 import { AccountStateService } from '@creativo/features/session';
 import { CatalogContentService } from '@creativo/features/catalog-browser';
 import { BookingFlowStore } from '../booking-flow.store';

@@ -70,7 +70,7 @@ export const TESTING_ENTRY_POINT_RESTRICTION = {
 
 /**
  * The ECS lint pieces the project-scoped configs (libs/domains,
- * apps/functions, libs/ui/icons) restate, re-exported from HERE on purpose: this file
+ * apps/functions, libs/ui/foundations/icons) restate, re-exported from HERE on purpose: this file
  * belongs to no Nx project, but a project config importing
  * tools/lint-rules directly gives that project a graph edge to
  * `lint-rules` — and the functions build then writes eslint's parsers into
@@ -395,7 +395,7 @@ export default [
       'no-unsanitized/property': 'error',
     },
   },
-  // ── Icons go through the registry (libs/ui/icons) ──────────────────
+  // ── Icons go through the registry (libs/ui/foundations/icons) ──────────────────
   // Three guards, each catching what the others cannot:
   //  1. `no-restricted-syntax` (TypeScript): icon-font / Angular Material
   //     imports, `as UiIconName` casts, Material class or font names in
@@ -404,7 +404,7 @@ export default [
   //     the angular-template processor): <mat-icon>, raw ligature spans, raw
   //     glyph names in `uiName`/`uiIcon`, <img> logos.
   //  3. `pnpm icons:check` in CI: the repo-wide sweep behind both.
-  // The allow-list is the registry's own project — libs/ui/icons turns the
+  // The allow-list is the registry's own project — libs/ui/foundations/icons turns the
   // relevant halves off in its eslint.config.mjs. Selectors live in
   // tools/lint-rules/icon-syntax.mjs and are tested there. The same two
   // every-file blocks carry the flatten pass's L7 (flatten-spec §7, D29): no
@@ -422,7 +422,7 @@ export default [
   // ESLint base paths (the note above the import cages); it restates the
   // every-file icon and L7 guards (options replace); specs and test support
   // keep the blocks above; it sits before the suffix blocks so a suffix file
-  // keeps its kind's list. libs/ui/icons lifts only the icon selectors on its
+  // keeps its kind's list. libs/ui/foundations/icons lifts only the icon selectors on its
   // non-suffix files (the registry boundary) and restates this guard and L7
   // there (pass E, E-5).
   // Selectors and specs: tools/lint-rules/ecs-syntax.mjs; both base paths:
@@ -488,7 +488,7 @@ export default [
     plugins: { creativo },
     rules: { 'creativo/presenter-purity': 'error' },
   },
-  // An element's docs file (`libs/ui/<library>/src/lib/**/<slug>.docs.ts`)
+  // An element's docs file (`libs/ui/<category>/**/<slug>.docs.ts`)
   // is one typed record of plain data — type imports only, one
   // `export const DOCS: ElementPageDocs`, nothing that runs — because
   // `pnpm ui:docs` loads it as data and writes the showcase's page from it
@@ -557,7 +557,7 @@ export default [
   },
   // ── The UI-residue guards (ui-residue-cleanup.md §3, UR-12) ────────────
   // Four rules, not `no-restricted-syntax` entries: a later block REPLACES
-  // that rule's options, and libs/ui/icons turns it off on its non-suffix
+  // that rule's options, and libs/ui/foundations/icons turns it off on its non-suffix
   // files, so a selector there could be erased; a separate rule name cannot.
   // Scope is decided INSIDE each rule — `include` / `allowIn` /
   // `allowRandomIn` path fragments matched against the file's physical path
@@ -589,7 +589,7 @@ export default [
   {
     // Law 7: no ambient clock, date object or entropy read in the UI layer —
     // `inject(CLOCK_PORTS).nowUtcMs()` (specs pin `memoryClockPorts`),
-    // `ZonedTimeSystem`, `LocalDate`, the `@creativo/ui/wall-clock`
+    // `ZonedTimeSystem`, `LocalDate`, the `@creativo/ui/foundations/formatting`
     // formatters, `ID_PORTS`. `Date.UTC` and `performance.now()` stay legal.
     files: ['**/*.ts'],
     ignores: PRODUCTION_TS_IGNORES,
@@ -620,7 +620,7 @@ export default [
             '/libs/features/catalog-browser/src/lib/content/media-url-cache.ts',
             // A purely visual particle effect; nothing observable depends on
             // where a confetto lands.
-            '/libs/ui/patterns/src/lib/confetti/confetti.ts',
+            '/libs/ui/patterns/feedback/confetti/confetti.ts',
           ],
         },
       ],
@@ -676,7 +676,7 @@ export default [
       'creativo/icon-registry-only': [
         'error',
         {
-          // The ONLY hand-drawn <svg>s outside libs/ui/icons, each a shape
+          // The ONLY hand-drawn <svg>s outside libs/ui/foundations/icons, each a shape
           // rather than a glyph: a progress ring, the toast's countdown ring,
           // the progress disc's turning ring and draw-on check (the stroke
           // whose geometry IS the animation, which the reward moment
@@ -686,20 +686,20 @@ export default [
           // over the DS tokens, chosen by the chart-library survey). A new
           // entry here is a design decision, not a shortcut.
           allowInlineSvg: [
-            'libs/ui/controls/src/lib/progress-ring/progress-ring.ts',
-            'libs/ui/patterns/src/lib/toast/toast.ts',
-            'libs/ui/patterns/src/lib/progress-disc/progress-disc.ts',
+            'libs/ui/components/status/progress-indicators/progress-ring/progress-ring.ts',
+            'libs/ui/components/presentation/toasts/toast.ts',
+            'libs/ui/components/status/progress-indicators/progress-disc/progress-disc.ts',
             // The check and the dash DRAW themselves across the mark and
             // trade places by one drawing over the other (2026-11-27): a
             // stroke on a dash offset, as the progress disc's check is.
-            'libs/ui/patterns/src/lib/check-list/check-list.ts',
-            'libs/ui/patterns/src/lib/gauge/gauge.ts',
-            'libs/ui/charts/src/lib/bar-chart/bar-chart.html',
-            'libs/ui/charts/src/lib/line-chart/line-chart.html',
-            'libs/ui/charts/src/lib/radar/radar.html',
-            'libs/ui/charts/src/lib/spark-bars/spark-bars.html',
-            'libs/ui/charts/src/lib/spark-line/spark-line.html',
-            'libs/ui/charts/src/lib/ring-chart/ring-chart.html',
+            'libs/ui/components/selection-and-input/checklists/check-list.ts',
+            'libs/ui/components/status/gauges/gauge.ts',
+            'libs/ui/components/content/charts/bar-chart/bar-chart.html',
+            'libs/ui/components/content/charts/line-chart/line-chart.html',
+            'libs/ui/components/content/charts/radar/radar.html',
+            'libs/ui/components/content/charts/spark-bars/spark-bars.html',
+            'libs/ui/components/content/charts/spark-line/spark-line.html',
+            'libs/ui/components/content/charts/ring-chart/ring-chart.html',
           ],
         },
       ],

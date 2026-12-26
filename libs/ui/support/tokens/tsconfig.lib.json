@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "../../../../dist/out-tsc/libs/ui/support/tokens/lib",
+    "tsBuildInfoFile": "../../../../dist/out-tsc/libs/ui/support/tokens/lib/tsconfig.lib.tsbuildinfo",
+    "declaration": true,
+    "types": ["node"],
+    "composite": true,
+    "rootDir": "../../../.."
+  },
+  "include": ["**/*.ts"],
+  "references": [],
+  "exclude": ["**/*.spec.ts", "**/*.test.ts"]
+}

@@ -1,8 +1,9 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { UiRevealDirective, UiTextDirective } from '@creativo/ui/modifiers';
-import { UiScrollRow, UiStack } from '@creativo/ui/layout';
-import { UiSectionHeader } from '@creativo/ui/patterns';
+import { UiRevealDirective, UiTextDirective } from '@creativo/ui/foundations';
+import { UiScrollRow } from '@creativo/ui/presentation';
+import { UiStack, UiSectionHeader } from '@creativo/ui/layout-and-organization';
+
 import { LandingContentService } from '../../content/landing-content.service';
 import type { ServiceVm } from '@creativo/features/catalog-browser';
 

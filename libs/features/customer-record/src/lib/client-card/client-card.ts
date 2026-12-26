@@ -16,36 +16,39 @@ import type {
   CustomerId,
 } from '@creativo/domains/foundation/primitives';
 import { VisitCard } from '@creativo/features/visit-browser';
-import { UiBadge, UiButton, UiProgressView } from '@creativo/ui/button';
+import { UiBadge, UiProgressView, UiSkeleton } from '@creativo/ui/status';
 import {
-  UiAvatar,
-  UiPersonTile,
-  UiMediaCard,
-  UiSkeleton,
-} from '@creativo/ui/controls';
-import { UiFlow, UiGrid, UiStack } from '@creativo/ui/layout';
-import { UiIcon } from '@creativo/ui/icons';
+  UiButton,
+  UiQuickAction,
+  UiQuickActions,
+} from '@creativo/ui/menus-and-actions';
+import { UiAvatar, UiMediaCard } from '@creativo/ui/content';
+import { UiPersonTile } from '@creativo/ui/selection-and-input';
 import {
+  UiFlow,
+  UiGrid,
+  UiStack,
+  UiListGroup,
+  UiListRow,
+  UiSectionFooter,
+  UiSectionHeader,
+} from '@creativo/ui/layout-and-organization';
+import {
+  UiIcon,
   UiForegroundStyleDirective,
   UiFrameDirective,
-  UiInteractiveDirective,
   UiRadiusDirective,
   UiTextDirective,
   UiVisuallyHiddenDirective,
   UiWeightDirective,
-} from '@creativo/ui/modifiers';
+} from '@creativo/ui/foundations';
+import { UiInteractiveDirective } from '@creativo/ui/inputs';
 import {
   UiAlert,
   UI_SHEET_HEADLINE,
-  UiCouponCard,
-  UiListGroup,
-  UiListRow,
   UiNotice,
-  UiQuickAction,
-  UiQuickActions,
-  UiSectionFooter,
-  UiSectionHeader,
-} from '@creativo/ui/patterns';
+} from '@creativo/ui/presentation';
+import { UiCouponCard } from '@creativo/ui/loyalty';
 import { shareOrDownloadFile } from '@creativo/infrastructure/web-storage';
 import { BirthdayCard } from '../birthday-card/birthday-card';
 import { ClientCardRegion, type WalletAnchor } from '../client-card.contracts';
@@ -61,7 +64,7 @@ import { LoadState } from '@creativo/shared/view-state';
 import { LoyaltyGlance } from '../loyalty-glance/loyalty-glance';
 import { MedalsGlance } from '../medals-glance/medals-glance';
 import { regularSheetWidth } from '../sheet-width';
-import { formatCount } from '@creativo/ui/wall-clock';
+import { formatCount } from '@creativo/ui/foundations/formatting';
 
 /** A module of the glance that reads data of its own, and can fail on its own. */
 type GlanceModule = Exclude<

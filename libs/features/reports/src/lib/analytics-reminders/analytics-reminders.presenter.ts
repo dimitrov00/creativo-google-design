@@ -5,7 +5,7 @@ import type {
   Locale,
 } from '@creativo/domains/foundation/primitives';
 import { firstNameOf } from '@creativo/features/visit-browser';
-import { formatDayPill } from '@creativo/ui/wall-clock';
+import { formatDayPill } from '@creativo/ui/foundations/formatting';
 import type { AnalyticsReminderVm } from './analytics-reminders.vm';
 
 /** The reminder's words, in the catalogue's language (`admin.team.reminder.*`). */
