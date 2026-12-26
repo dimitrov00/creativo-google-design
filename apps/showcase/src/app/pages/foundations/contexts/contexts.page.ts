@@ -11,7 +11,6 @@ import {
   UiToolbar,
   UiMenu,
   UiMenuTrigger,
-  UiPageActionBar,
 } from '@creativo/ui/menus-and-actions';
 import { UiAvatar, UiMediaCard } from '@creativo/ui/content';
 import {
@@ -135,7 +134,6 @@ const ALERT_ACTIONS: readonly UiAlertAction[] = [
     UiMediaCard,
     UiMenu,
     UiMenuTrigger,
-    UiPageActionBar,
     UiProgressView,
     UiSectionHeader,
     UiSheetHeader,

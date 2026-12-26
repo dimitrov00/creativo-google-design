@@ -42,7 +42,7 @@ export const DEFAULT_ENVIRONMENT = Object.freeze({
   imageScale: undefined,
   symbolVariant: undefined,
   // The model's own, beside what the element reads: whether the bar it
-  // stands in lays its items in a column (`ui-page-action-bar[uiStacked]`,
+  // stands in lays its items in a column (`bottom toolbar[uiStacked]`,
   // the Setup-Assistant anatomy), where they share no row and so no rung.
   stacked: undefined,
 });
@@ -199,25 +199,25 @@ export function containerValues(element) {
   if (name === 'ui-toolbar') {
     const placement = valueOf(element, 'uiPlacement');
     const background = valueOf(element, 'uiToolbarBackground');
-    const contexts =
-      placement === null
-        ? ['topBar']
-        : placement.bound
-          ? ['topBar', 'bottomBar']
-          : [placement.value === 'bottom' ? 'bottomBar' : 'topBar'];
-    const backdrops =
-      background === null
-        ? ['surface']
-        : background.bound
-          ? ['surface', undefined]
-          : [background.value === 'hidden' ? undefined : 'surface'];
-    return contexts.flatMap((context) =>
-      backdrops.map((backdrop) => ({ context, backdrop })),
-    );
+    const values = [];
+    if (!placement || placement.bound || placement.value === 'top') {
+      if (!background || background.bound || background.value !== 'hidden')
+        values.push({ context: 'topBar', backdrop: 'surface' });
+      if (background?.bound || background?.value === 'hidden')
+        values.push({ context: 'topBar', backdrop: undefined });
+    }
+    if (placement?.bound || placement?.value === 'bottom') {
+      if (background?.bound || background?.value === 'solid')
+        values.push({ context: 'bottomBar', backdrop: 'surface' });
+      if (!background || background.bound || background.value !== 'solid')
+        for (const stacked of stackedValues(element))
+          values.push({ context: 'floatingBar', stacked });
+    }
+    return values;
   }
   if (name === 'ui-sheet-header')
     return [{ context: 'topBar', backdrop: 'surface' }];
-  if (name === 'ui-page-action-bar' || name === 'ui-sheet-action-bar') {
+  if (name === 'ui-sheet-action-bar') {
     return stackedValues(element).map((stacked) => ({
       context: 'floatingBar',
       stacked,
@@ -942,7 +942,7 @@ export const RUNG_CONTROLS = Object.freeze([
 export function offRung(root, button, name, element, environments) {
   if (!RUNG_CONTROLS.includes(name)) return null;
   // A stacked bar's column shares no row: its quiet way out under the
-  // primary is small on purpose (`ui-page-action-bar`, owner 2026-07-27).
+  // primary is small on purpose (`bottom toolbar`, owner 2026-07-27).
   const bars = environments.filter(
     (environment) =>
       BAR_CONTEXTS.includes(environment.context) &&

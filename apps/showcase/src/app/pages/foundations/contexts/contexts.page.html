@@ -79,10 +79,10 @@
 
       <sc-context-cell
         scContext="bottomBar"
-        scContainer='ui-toolbar uiPlacement="bottom"'
+        scContainer='ui-toolbar uiPlacement="bottom" uiToolbarBackground="solid"'
         scStage="bottom"
       >
-        <ui-toolbar uiPlacement="bottom">
+        <ui-toolbar uiPlacement="bottom" uiToolbarBackground="solid">
           <button uiButton scContextProbe>
             <ui-label uiIcon="action.add">Добави</ui-label>
           </button>
@@ -91,14 +91,14 @@
 
       <sc-context-cell
         scContext="floatingBar"
-        scContainer="ui-page-action-bar"
+        scContainer='ui-toolbar uiPlacement="bottom"'
         scStage="pane"
       >
-        <ui-page-action-bar uiAnchor="pane">
+        <ui-toolbar uiPlacement="bottom" uiAnchor="pane">
           <button uiButton scContextProbe>
             <ui-label uiIcon="action.add">Добави</ui-label>
           </button>
-        </ui-page-action-bar>
+        </ui-toolbar>
         <p scNote class="contexts__note">
           <code>uiAnchor="pane"</code> pins the bar to this box. On a page it
           sticks to the bottom edge.
@@ -263,22 +263,22 @@
 
       <sc-context-cell
         scContext="bottomBar"
-        scContainer='ui-toolbar uiPlacement="bottom"'
+        scContainer='ui-toolbar uiPlacement="bottom" uiToolbarBackground="solid"'
         scStage="bottom"
       >
-        <ui-toolbar uiPlacement="bottom">
+        <ui-toolbar uiPlacement="bottom" uiToolbarBackground="solid">
           <ui-label uiIcon="action.add" scContextProbe>Добави</ui-label>
         </ui-toolbar>
       </sc-context-cell>
 
       <sc-context-cell
         scContext="floatingBar"
-        scContainer="ui-page-action-bar"
+        scContainer='ui-toolbar uiPlacement="bottom"'
         scStage="pane"
       >
-        <ui-page-action-bar uiAnchor="pane">
+        <ui-toolbar uiPlacement="bottom" uiAnchor="pane">
           <ui-label uiIcon="action.add" scContextProbe>Добави</ui-label>
-        </ui-page-action-bar>
+        </ui-toolbar>
       </sc-context-cell>
 
       <sc-context-cell
@@ -369,22 +369,22 @@
 
       <sc-context-cell
         scContext="bottomBar"
-        scContainer='ui-toolbar uiPlacement="bottom"'
+        scContainer='ui-toolbar uiPlacement="bottom" uiToolbarBackground="solid"'
         scStage="bottom"
       >
-        <ui-toolbar uiPlacement="bottom">
+        <ui-toolbar uiPlacement="bottom" uiToolbarBackground="solid">
           <sc-context-sample [scElement]="element()" />
         </ui-toolbar>
       </sc-context-cell>
 
       <sc-context-cell
         scContext="floatingBar"
-        scContainer="ui-page-action-bar"
+        scContainer='ui-toolbar uiPlacement="bottom"'
         scStage="pane"
       >
-        <ui-page-action-bar uiAnchor="pane">
+        <ui-toolbar uiPlacement="bottom" uiAnchor="pane">
           <sc-context-sample [scElement]="element()" />
-        </ui-page-action-bar>
+        </ui-toolbar>
       </sc-context-cell>
 
       <sc-context-cell
@@ -515,15 +515,15 @@
 
       <sc-context-cell
         scContext="floatingBar"
-        scContainer="ui-page-action-bar"
+        scContainer='ui-toolbar uiPlacement="bottom"'
         scStage="pane"
       >
-        <ui-page-action-bar uiAnchor="pane">
+        <ui-toolbar uiPlacement="bottom" uiAnchor="pane">
           <button uiButton scContextProbe="other">Отказ</button>
           <button uiButton uiPrimaryAction scContextProbe="primary">
             Запази
           </button>
-        </ui-page-action-bar>
+        </ui-toolbar>
       </sc-context-cell>
     </div>
   </sc-section>
@@ -972,10 +972,10 @@
 
         <sc-context-cell
           scContext="bottomBar"
-          scContainer="ui-toolbar [uiPlacement=bottom]"
+          scContainer="ui-toolbar [uiPlacement=bottom] [uiToolbarBackground=solid]"
           scStage="bottom"
         >
-          <ui-toolbar uiPlacement="bottom">
+          <ui-toolbar uiPlacement="bottom" uiToolbarBackground="solid">
             <button uiButton scContextProbe>
               <ui-label uiIcon="action.add">Добави</ui-label>
             </button>

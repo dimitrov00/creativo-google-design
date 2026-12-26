@@ -58,7 +58,7 @@
  * the window.
  */
 /*
- * A COLUMN, not a block — which is what `ui-page-action-bar` asks its parent
+ * A COLUMN, not a block — which is what the bottom toolbar asks its parent
  * to be. `main` is `display: block` by default, and in block flow the bar's
  * `margin-block-start: auto` (and the `<ui-spacer />` above it) both compute
  * to nothing: the bar landed in normal flow right under the last lane, so a
@@ -614,7 +614,7 @@
   background: transparent;
 }
 
-/* THE MIRRORED HOUSE CHROME FADE — exact mirror of ui-page-action-bar's
+/* THE MIRRORED HOUSE CHROME FADE — exact mirror of bottom toolbar's
    `to top` quintic smootherstep ramp (`to bottom`, same `calc(100% + 3rem)`
    height and identical 12.5% stops), full-bleed across the agenda's gutter. */
 .staff-allday::before {

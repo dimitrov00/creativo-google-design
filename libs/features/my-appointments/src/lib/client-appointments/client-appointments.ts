@@ -55,7 +55,6 @@ import {
   UiButton,
   UiToolbar,
   UiToolbarPrincipal,
-  UiPageActionBar,
   UiQuickAction,
   UiQuickActions,
 } from '@creativo/ui/menus-and-actions';
@@ -289,7 +288,6 @@ interface VisitMonthVm {
     UiSectionFooter,
     UiModalSheet,
     UiNotice,
-    UiPageActionBar,
     UiPaddingDirective,
     UiQuickAction,
     UiQuickActions,

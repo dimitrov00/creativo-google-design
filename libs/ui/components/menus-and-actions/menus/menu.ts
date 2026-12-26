@@ -298,7 +298,8 @@ const SURFACE_EXIT_MS = 150;
  * beneath them, and a popover opened low in the body ran under «Запази» —
  * its last week of days behind the button (the block sheet, 2026-10-06).
  */
-const DOCK_SELECTOR = '.ui-sheet-action-bar[data-visible], .ui-page-action-bar';
+const DOCK_SELECTOR =
+  '.ui-sheet-action-bar[data-visible], .ui-toolbar--floating';
 /** The surface of the sheet a trigger lives in — the scope its docks are found in. */
 const SHEET_SURFACE_SELECTOR = '.ui-sheet__surface';
 

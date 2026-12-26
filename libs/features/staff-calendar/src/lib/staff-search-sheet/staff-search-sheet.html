@@ -319,11 +319,14 @@
       </p>
       }
     </ui-stack>
-    <!-- THE FIELD, on the floor: the page's own bottom bar (its fade, its
-         floor, the keyboard) holds it as its fill, at the bar's rung. Its
-         frame and the schedule bar's search capsule share a
-         view-transition name, so one grows into the other. -->
-    <ui-page-action-bar uiAvoidsKeyboard class="staff-search-sheet__bar">
+    <!-- This is the live search field in the scrolling sheet body. The bottom
+         toolbar follows the keyboard and shares the schedule's search transition.
+         Sheet confirmation buttons use ui-sheet-action-bar. -->
+    <ui-toolbar
+      uiPlacement="bottom"
+      uiAvoidsKeyboard
+      class="staff-search-sheet__bar"
+    >
       <ui-search-field
         [uiValue]="typed()"
         [uiIcon]="vm().glyph"
@@ -470,6 +473,6 @@
         {{ applyVm.label }}
       </button>
       }
-    </ui-page-action-bar>
+    </ui-toolbar>
   </ui-modal-sheet>
 </ng-container>

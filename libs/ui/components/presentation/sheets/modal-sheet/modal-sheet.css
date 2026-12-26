@@ -62,7 +62,7 @@ ui-modal-sheet {
   inset: 0 0 calc(-1 * var(--modal-sheet-fade-overhang));
   z-index: -1;
   /* THE house chrome fade — quintic smootherstep alpha (6t⁵−15t⁴+10t³
-     sampled every 12.5%), the ramp ui-sheet-action-bar / ui-page-action-bar
+     sampled every 12.5%), the ramp ui-sheet-action-bar / ui-toolbar uiPlacement="bottom"
      use — run in the 3rem OVERHANG only (2026-09-28). Spread over the bar
      and the overhang, the ramp was 50% at its middle and ≈40% at the bar's
      bottom edge, so at full fade the band the compact title and the ‹ ✕
@@ -285,7 +285,7 @@ ui-modal-sheet {
  * its container): a scroll-anchored bar in the body registers with the
  * shell through `UI_SHEET_DOCK`. A full-screen sheet that is a page (the
  * schedule search, 2026-11-05) docks the PAGE's bar instead,
- * `ui-page-action-bar`, as the shell's own direct child — the bar the page
+ * `ui-toolbar uiPlacement="bottom"`, as the shell's own direct child — the bar the page
  * it grew from wears — which the shell queries itself. */
 .modal-sheet__scroll[data-docks-bar] {
   display: flex;

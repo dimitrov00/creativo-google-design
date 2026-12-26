@@ -257,6 +257,7 @@ interface HeadlineRing {
   host: {
     class: 'ui-sheet-headline',
     '[attr.data-headline-style]': 'uiHeadlineStyle()',
+    '[attr.data-foldable]': 'uiFolded() === undefined ? null : ""',
     '[attr.data-folded]': 'uiFolded() ? "" : null',
     '[attr.data-media]': 'media() ? "" : null',
     '[attr.data-media-tone]': 'media() ? uiMediaTone() : null',
@@ -265,8 +266,10 @@ interface HeadlineRing {
   },
 })
 export class UiSheetHeadline {
-  /** Folded away while a search is engaged. */
-  readonly uiFolded = input(false, { transform: booleanAttribute });
+  /** Set during search. With no binding the headline never folds. */
+  readonly uiFolded = input<boolean, unknown>(undefined, {
+    transform: booleanAttribute,
+  });
   /** ≙ the head's display mode: `hero` centres an `extraLarge` face over the name. */
   readonly uiHeadlineStyle = input<UiHeadlineStyle>('standard');
   /** The ring the face wears; `null` (the default) is no ring. In the hero it wins over `uiMediaValue`. */

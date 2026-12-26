@@ -108,9 +108,9 @@
       height, here a frame the size of a phone's screen. It shows no scrollbar,
       and a scroll that reaches its end is not handed to the page behind. A
       glass button docked over the box in a
-      <code>ui-page-action-bar</code> scrolls back to today, and the frame sets
-      <code>--ui-calendar-scroller-floor</code> to the bar's height, so the last
-      week scrolls clear of it.
+      <code>ui-toolbar uiPlacement="bottom"</code> scrolls back to today, and
+      the frame sets <code>--ui-calendar-scroller-floor</code> to the bar's
+      height, so the last week scrolls clear of it.
     </ng-container>
     <ui-stack uiSpacing="tight" uiAlignment="stretch">
       <div class="calendar-scroller__screen">
@@ -173,7 +173,7 @@
           </section>
           }
         </ui-calendar-scroller>
-        <ui-page-action-bar uiAnchor="pane">
+        <ui-toolbar uiPlacement="bottom" uiAnchor="pane">
           <button type="button" uiButton (click)="backToToday()">
             <ui-label uiLabelStyle="iconOnly"
               ><ui-icon
@@ -183,7 +183,7 @@
               />Back to today</ui-label
             >
           </button>
-        </ui-page-action-bar>
+        </ui-toolbar>
       </div>
       <p scCaption scLive>day={{ day() ?? 'null' }}</p>
     </ui-stack>

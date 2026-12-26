@@ -135,9 +135,9 @@ export type UiContext =
   | 'content'
   /** `ui-toolbar` (top), `ui-sheet-header`. */
   | 'topBar'
-  /** `ui-toolbar uiPlacement="bottom"`. */
+  /** `ui-toolbar uiPlacement="bottom" uiToolbarBackground="solid"`. */
   | 'bottomBar'
-  /** `ui-page-action-bar`, `ui-sheet-action-bar`. */
+  /** `ui-toolbar uiPlacement="bottom"`, `ui-sheet-action-bar`. */
   | 'floatingBar'
   /** `ui-section-header`'s action and detail. */
   | 'sectionHeader'

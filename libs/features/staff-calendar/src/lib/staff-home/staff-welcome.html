@@ -78,7 +78,8 @@
       <!-- The completion anatomy (Apple Setup Assistant): one filled
            primary, the quiet «not now» beneath, both centred, sticky in the
            thumb zone like every bottom bar in the app. -->
-      <ui-page-action-bar
+      <ui-toolbar
+        uiPlacement="bottom"
         [uiStacked]="true"
         uiReveal="fade"
         uiRevealTrigger="mount"
@@ -103,7 +104,7 @@
         >
           {{ t('staff.welcome.later') }}
         </button>
-      </ui-page-action-bar>
+      </ui-toolbar>
     </ui-stack>
   </ui-modal-sheet>
   }

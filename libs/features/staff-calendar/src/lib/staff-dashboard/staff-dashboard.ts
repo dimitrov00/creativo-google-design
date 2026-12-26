@@ -108,7 +108,6 @@ import {
   UiMenu,
   UiMenuItem,
   UiMenuTrigger,
-  UiPageActionBar,
 } from '@creativo/ui/menus-and-actions';
 import {
   UiChoiceMenu,
@@ -320,7 +319,6 @@ const MIDNIGHT = MinuteOfDay.ofProven(0);
     UiSheetLeading,
     UiNotice,
     UiPaddingDirective,
-    UiPageActionBar,
     UiScrollRow,
     UiSheetActionBar,
     UiSheetHeadline,

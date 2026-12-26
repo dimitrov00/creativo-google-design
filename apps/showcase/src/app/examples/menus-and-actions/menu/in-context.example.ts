@@ -5,7 +5,6 @@ import {
   UiMenu,
   UiMenuItem,
   UiMenuTrigger,
-  UiPageActionBar,
 } from '@creativo/ui/menus-and-actions';
 
 import { UiListGroup, UiListRow } from '@creativo/ui/layout-and-organization';
@@ -28,7 +27,6 @@ import { ScFigure, ScFigures } from '@creativo/showcase/shared/figure';
     UiMenu,
     UiMenuItem,
     UiMenuTrigger,
-    UiPageActionBar,
     UiToolbar,
   ],
   template: `
@@ -84,10 +82,10 @@ import { ScFigure, ScFigures } from '@creativo/showcase/shared/figure';
       </sc-figure>
       <sc-figure
         scCaption="Floating bar · opens above"
-        scCode="ui-page-action-bar"
+        scCode='ui-toolbar uiPlacement="bottom"'
       >
         <div class="menu-in-context__pane">
-          <ui-page-action-bar uiAnchor="pane">
+          <ui-toolbar uiPlacement="bottom" uiAnchor="pane">
             <ui-menu
               uiLabel="More"
               [uiPresented]="open() === 'bottom'"
@@ -106,7 +104,7 @@ import { ScFigure, ScFigures } from '@creativo/showcase/shared/figure';
                 Delete
               </button>
             </ui-menu>
-          </ui-page-action-bar>
+          </ui-toolbar>
         </div>
       </sc-figure>
     </sc-figures>

@@ -336,8 +336,8 @@
      fade"), as the modal sheet's chrome draws it: the page's ground solid
      through the bar, then the quintic smootherstep ramp over a 3rem
      overhang — IDENTICAL ramp to the sheet chrome, ui-sheet-action-bar and
-     ui-page-action-bar, keyed to the PAGE background, as
-     ui-page-action-bar's is. Gated like the sheet's: hidden at rest, in
+     ui-toolbar uiPlacement="bottom", keyed to the PAGE background, as
+     ui-toolbar uiPlacement="bottom"'s is. Gated like the sheet's: hidden at rest, in
      once the large title is under the bar. The scroll-linked cross-fade's
      scope is the page's own: it declares `timeline-scope:
      --ui-sheet-headline` on the element that holds the header and its

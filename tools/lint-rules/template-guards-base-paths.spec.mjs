@@ -28,7 +28,7 @@ const at = (project) => ({
  *  where stylelint never reads it. */
 const CANARY = [
   '<select><option>Един</option></select>',
-  '<ui-page-action-bar><button uiButton uiPrimaryAction uiControlSize="large">Напред</button></ui-page-action-bar>',
+  '<ui-toolbar uiPlacement="bottom"><button uiButton uiPrimaryAction uiControlSize="large">Напред</button></ui-toolbar>',
   '<ui-list-group><button uiButton>Добави</button></ui-list-group>',
   '<style>.canary .ui-button { color: red; }</style>',
 ].join('\n');

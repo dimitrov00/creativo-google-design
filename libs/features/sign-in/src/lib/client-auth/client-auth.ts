@@ -36,11 +36,7 @@ import {
   WebmailSystem,
 } from '@creativo/domains/identity/systems';
 import { PhoneSystem } from '@creativo/domains/foundation/systems';
-import {
-  UiButton,
-  UiToolbar,
-  UiPageActionBar,
-} from '@creativo/ui/menus-and-actions';
+import { UiButton, UiToolbar } from '@creativo/ui/menus-and-actions';
 import {
   UiOtpField,
   UiPhoneField,
@@ -158,7 +154,6 @@ interface LegalPart {
     UiLabel,
     UiLinkDirective,
     UiOtpField,
-    UiPageActionBar,
     UiPhoneField,
     UiProgressDisc,
     UiProgressRing,

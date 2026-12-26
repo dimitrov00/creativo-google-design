@@ -13,7 +13,7 @@ import {
   type TeamMember,
 } from '@creativo/domains/team/components';
 import { TeamRosterSystem } from '@creativo/domains/team/systems';
-import { UiButton, UiPageActionBar } from '@creativo/ui/menus-and-actions';
+import { UiButton, UiToolbar } from '@creativo/ui/menus-and-actions';
 import {
   UiLabel,
   UiStack,
@@ -62,7 +62,7 @@ import type { LevelsVm } from '../team.vm';
     UiListRow,
     UiNotice,
     UiPaddingDirective,
-    UiPageActionBar,
+    UiToolbar,
     UiSheetHeader,
     UiStack,
     UiTextDirective,

@@ -43,6 +43,6 @@
   );
 }
 
-.detent-sheet-page__pane--docked ui-page-action-bar {
+.detent-sheet-page__pane--docked ui-toolbar[uiPlacement='bottom'] {
   --ui-action-bar-scrim: var(--sys-color-surface);
 }

@@ -19,7 +19,7 @@ import {
 } from '@creativo/domains/team/primitives';
 import { Tag } from '@creativo/domains/foundation/primitives';
 import { TeamRosterSystem } from '@creativo/domains/team/systems';
-import { UiButton, UiPageActionBar } from '@creativo/ui/menus-and-actions';
+import { UiButton, UiToolbar } from '@creativo/ui/menus-and-actions';
 import { UiChoiceMenu, UiSwitch } from '@creativo/ui/selection-and-input';
 import {
   UiLabel,
@@ -77,7 +77,7 @@ import type { LevelPageVm } from '../team.vm';
     UiListRow,
     UiNotice,
     UiPaddingDirective,
-    UiPageActionBar,
+    UiToolbar,
     UiSectionHeader,
     UiSheetHeader,
     UiStack,

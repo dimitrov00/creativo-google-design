@@ -6,31 +6,31 @@ import {
   uiEnvironmentAt,
 } from '@creativo/ui/foundations/testing';
 import { UI_CONTROL_BACKDROP_FROSTED } from '@creativo/ui/foundations';
-import { UiPageActionBar } from './page-action-bar';
+import { UiToolbar } from '../toolbar';
 
 @Component({
-  imports: [UiPageActionBar, UiContextStage],
+  imports: [UiToolbar, UiContextStage],
   template: `
     <ui-context-stage uiContext="card">
-      <ui-page-action-bar>
+      <ui-toolbar uiPlacement="bottom">
         <button type="button" data-testid="secondary">Отказ</button>
         <button type="button" uiPrimaryAction data-testid="primary">
           Запази
         </button>
-      </ui-page-action-bar>
+      </ui-toolbar>
     </ui-context-stage>
   `,
 })
 class Host {}
 
-describe('UiPageActionBar — where its content stands', () => {
+describe('UiToolbar — where its content stands', () => {
   function render() {
     const fixture = TestBed.createComponent(Host);
     fixture.detectChanges();
-    const debug = fixture.debugElement.query(By.directive(UiPageActionBar));
+    const debug = fixture.debugElement.query(By.directive(UiToolbar));
     return {
       fixture,
-      bar: debug.injector.get(UiPageActionBar),
+      bar: debug.injector.get(UiToolbar),
       element: debug.nativeElement as HTMLElement,
     };
   }
@@ -58,6 +58,8 @@ describe('UiPageActionBar — where its content stands', () => {
   it('stands where it is put: its own element reads the outer environment', () => {
     const { fixture } = render();
 
-    expect(uiEnvironmentAt(fixture, 'ui-page-action-bar').context).toBe('card');
+    expect(
+      uiEnvironmentAt(fixture, 'ui-toolbar[data-placement="bottom"]').context,
+    ).toBe('card');
   });
 });

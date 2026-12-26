@@ -281,7 +281,11 @@
          Programs, and Visits): opens a menu when multiple roles can be added,
          or acts directly when there is only one option. -->
     @if (addOptions().length > 1 || soleAdd()) {
-    <ui-page-action-bar class="team-page__dock" data-testid="admin-team-dock">
+    <ui-toolbar
+      uiPlacement="bottom"
+      class="team-page__dock"
+      data-testid="admin-team-dock"
+    >
       @if (addOptions().length > 1) {
       <ui-menu
         uiPrimaryAction
@@ -334,7 +338,7 @@
         >
       </button>
       }
-    </ui-page-action-bar>
+    </ui-toolbar>
     }
 
     <!-- «НОВ БРЪСНАР», THE ACCOUNT FIRST (account first, A2): the person's

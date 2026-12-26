@@ -90,8 +90,29 @@ test.describe('account appointments', () => {
     const rowBox = await row.boundingBox();
     expect(Math.abs((pillBox?.x ?? -1) - (rowBox?.x ?? 0))).toBeLessThan(1);
 
+    // Page commands move with the view. Shell destinations keep their own
+    // active link and remain clear of the command row in both layouts.
+    const book = page.getByTestId('appointments-book-cta');
+    const visits = page.getByTestId('tab-visits');
+    const toolbar = page.locator('ui-toolbar[data-placement="bottom"]');
+    const expectClear = async () => {
+      await expect(visits).toHaveAttribute('aria-current', 'page');
+      await expect(book).toHaveAttribute('href', '/book');
+      await expect(book).toBeVisible();
+      await expect
+        .poll(async () => {
+          const action = await book.boundingBox();
+          const tab = await visits.boundingBox();
+          return action && tab && action.y + action.height <= tab.y;
+        })
+        .toBe(true);
+    };
+    await expect(toolbar).toHaveAttribute('data-anchor', 'page');
+    await expectClear();
     await page.getByTestId('appointments-view-calendar').click();
     await expect(page.getByTestId('appointments-calendar')).toBeVisible();
+    await expect(toolbar).toHaveAttribute('data-anchor', 'pane');
+    await expectClear();
     // Its day is a live cell — the run widens to reach a visit years out.
     const day = page.locator(
       `[data-testid="appointments-calendar-day"][data-day-key="${visitDay}"]`,

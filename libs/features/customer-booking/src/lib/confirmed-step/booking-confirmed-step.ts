@@ -16,7 +16,7 @@ import {
   CatalogContentService,
   CatalogWording,
 } from '@creativo/features/catalog-browser';
-import { UiButton, UiPageActionBar } from '@creativo/ui/menus-and-actions';
+import { UiButton, UiToolbar } from '@creativo/ui/menus-and-actions';
 import {
   UiSpacer,
   UiStack,
@@ -72,7 +72,7 @@ interface ConfirmedLineVm {
     UiFrameDirective,
     UiListGroup,
     UiListRow,
-    UiPageActionBar,
+    UiToolbar,
     UiRevealDirective,
     UiRewardMoment,
     UiSpacer,

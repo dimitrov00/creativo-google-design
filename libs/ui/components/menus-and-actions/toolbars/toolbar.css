@@ -28,7 +28,7 @@
     );
   }
 
-  .ui-toolbar {
+  .ui-toolbar:where(:not(.ui-toolbar--floating)) {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -40,7 +40,7 @@
   }
 
   /* Bottom bar (SwiftUI `.bottomBar`) — hairline flips to the top edge. */
-  .ui-toolbar[data-placement='bottom'] {
+  .ui-toolbar[data-placement='bottom'][data-toolbar-background='solid'] {
     border-block-end: 0;
     border-block-start: 1px solid var(--sys-color-separator);
   }
@@ -62,7 +62,7 @@
   }
 
   /*
-   * Scrim tone — the mirror image of `ui-page-action-bar`'s bottom ramp,
+   * Scrim tone — the mirror image of `ui-toolbar uiPlacement="bottom"`'s bottom ramp,
    * pointing the other way. The bar carries no fill of its own; the fade sits
    * behind it and cascades DOWN from the top edge, so whatever is underneath
    * (a map, a hero) stays visible while the controls keep their contrast.

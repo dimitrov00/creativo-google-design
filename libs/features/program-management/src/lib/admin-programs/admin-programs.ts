@@ -36,7 +36,7 @@ import {
   UiMenu,
   UiMenuItem,
   UiMenuTrigger,
-  UiPageActionBar,
+  UiToolbar,
   UiSwipeAction,
   UiSwipeActions,
 } from '@creativo/ui/menus-and-actions';
@@ -133,7 +133,7 @@ import {
     UiModalSheet,
     UiNotice,
     UiPaddingDirective,
-    UiPageActionBar,
+    UiToolbar,
     UiReorderHandle,
     UiReorderList,
     UiSectionHeader,

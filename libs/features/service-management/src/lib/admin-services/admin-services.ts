@@ -35,7 +35,7 @@ import {
   UiMenu,
   UiMenuItem,
   UiMenuTrigger,
-  UiPageActionBar,
+  UiToolbar,
 } from '@creativo/ui/menus-and-actions';
 import {
   UiIcon,
@@ -159,7 +159,7 @@ function inOrder<T extends { readonly id: string }>(
     UiMenuTrigger,
     UiNotice,
     UiPaddingDirective,
-    UiPageActionBar,
+    UiToolbar,
     UiReorderHandle,
     UiReorderList,
     UiSectionHeader,

@@ -5,7 +5,7 @@
      stack must never shrink-wrap the bar; only its CONTROLS hug. No fill
      or hairline, but the bar carries the Apple-light bottom scrim below —
      content dissolves as it scrolls under the controls. */
-  .ui-page-action-bar {
+  .ui-toolbar--floating {
     position: sticky;
     inset-block-end: 0;
     /* Sticky alone does NOT floor the bar. `inset-block-end: 0` only ever
@@ -44,7 +44,7 @@
      scroll end on its own. Sticky+z-index make the bar a stacking
      context, so z-index -1 paints under the projected controls. */
   /* Riding the keyboard: the bar's floor is the keyboard's top edge. */
-  .ui-page-action-bar[data-avoids-keyboard] {
+  .ui-toolbar--floating[data-avoids-keyboard] {
     inset-block-end: var(--ui-keyboard-inset, 0px);
   }
 
@@ -52,7 +52,7 @@
      stick to, so the bar pins to its positioned ancestor's bottom edge
      instead. Everything else — geometry, safe areas, the scrim — is shared,
      because the bar must read as the SAME control wherever it is used. */
-  .ui-page-action-bar[data-anchor='pane'] {
+  .ui-toolbar--floating[data-anchor='pane'] {
     position: absolute;
     inset-block-end: 0;
     inset-inline: 0;
@@ -62,7 +62,7 @@
     margin-block-start: 0;
   }
 
-  .ui-page-action-bar::before {
+  .ui-toolbar--floating::before {
     /* The colour the scrim ramps FROM — whatever surface the bar floats
        over: `--ui-action-bar-scrim`, inherited, so the element that paints
        the ground says it (a sheet's surface), or the caller sets it on the
@@ -70,7 +70,7 @@
        page. Read here, never declared on the bar, so a value set on an
        ancestor reaches it. Over a sheet the wrong colour reads as a smudge
        instead of as content dissolving. */
-    --ui-page-action-bar-fade: var(
+    --ui-toolbar-bottom-fade: var(
       --ui-action-bar-scrim,
       var(--sys-color-background)
     );
@@ -85,14 +85,14 @@
        the bar floats over (above). */
     background: linear-gradient(
       to top,
-      var(--ui-page-action-bar-fade) 0%,
-      color-mix(in srgb, var(--ui-page-action-bar-fade) 98%, transparent) 12.5%,
-      color-mix(in srgb, var(--ui-page-action-bar-fade) 90%, transparent) 25%,
-      color-mix(in srgb, var(--ui-page-action-bar-fade) 73%, transparent) 37.5%,
-      color-mix(in srgb, var(--ui-page-action-bar-fade) 50%, transparent) 50%,
-      color-mix(in srgb, var(--ui-page-action-bar-fade) 27%, transparent) 62.5%,
-      color-mix(in srgb, var(--ui-page-action-bar-fade) 10%, transparent) 75%,
-      color-mix(in srgb, var(--ui-page-action-bar-fade) 2%, transparent) 87.5%,
+      var(--ui-toolbar-bottom-fade) 0%,
+      color-mix(in srgb, var(--ui-toolbar-bottom-fade) 98%, transparent) 12.5%,
+      color-mix(in srgb, var(--ui-toolbar-bottom-fade) 90%, transparent) 25%,
+      color-mix(in srgb, var(--ui-toolbar-bottom-fade) 73%, transparent) 37.5%,
+      color-mix(in srgb, var(--ui-toolbar-bottom-fade) 50%, transparent) 50%,
+      color-mix(in srgb, var(--ui-toolbar-bottom-fade) 27%, transparent) 62.5%,
+      color-mix(in srgb, var(--ui-toolbar-bottom-fade) 10%, transparent) 75%,
+      color-mix(in srgb, var(--ui-toolbar-bottom-fade) 2%, transparent) 87.5%,
       transparent 100%
     );
     pointer-events: none;
@@ -110,7 +110,7 @@
      what the bar gives its primary. The primary HUGS its label at EVERY
      viewport (SwiftUI bottom-bar trailing placement; owner ruling
      2026-07-25 — no full-width spread anywhere). */
-  .ui-page-action-bar > :is([uiprimaryaction], [data-primary-action]) {
+  .ui-toolbar--floating > :is([uiprimaryaction], [data-primary-action]) {
     margin-inline-start: auto;
     /* The primary keeps its label whole: beside a fill it is the fill that
        gives way, never the action (a squeezed «Приложи (2)» wrapped onto
@@ -123,25 +123,14 @@
      rule). Only the shrink is the bar's: a child's own grow stays its own,
      so a `ui-spacer` (≙ `Spacer()` in the bar's HStack) takes the room,
      and what follows it travels with the primary on the thumb side. */
-  .ui-page-action-bar > :not([uiprimaryaction], [data-primary-action]) {
+  .ui-toolbar--floating > :not([uiprimaryaction], [data-primary-action]) {
     flex-shrink: 0;
-  }
-
-  /* …AND INTO A GROUP OF ITS OWN (`uiPageActions`, ≙ `ToolbarItemGroup`):
-     the caller lays the group out (a total beside the action, a pick above
-     a row), and its primary docks trailing and keeps its label whole, as
-     the bar's own does. The group's layout is the caller's; this is the
-     dock alone. */
-  .ui-page-actions > :is([uiprimaryaction], [data-primary-action]) {
-    margin-inline-start: auto;
-    flex-shrink: 0;
-    white-space: nowrap;
   }
 
   /* The fill (Mail's bottom search field): the room between the leading
      controls and the primary. Two attribute matches, so it outranks the
      intrinsic-box rule above. */
-  .ui-page-action-bar > :is([uifill], [data-fill]):is([uifill], [data-fill]) {
+  .ui-toolbar--floating > :is([uifill], [data-fill]):is([uifill], [data-fill]) {
     flex: 1 1 auto;
     min-inline-size: 0;
   }
@@ -154,13 +143,13 @@
      The base row's `flex-end` (a field's baseline row, 2026-11-05) read
      here as "flush right" and pushed the onboarding finale's and the
      booking confirmation's buttons to the trailing edge until 2026-11-17. */
-  .ui-page-action-bar[data-layout='stacked'] {
+  .ui-toolbar--floating[data-layout='stacked'] {
     flex-direction: column;
     align-items: center;
     justify-content: center;
   }
 
-  .ui-page-action-bar[data-layout='stacked']
+  .ui-toolbar--floating[data-layout='stacked']
     > :is([uiprimaryaction], [data-primary-action]) {
     margin-inline-start: 0;
   }

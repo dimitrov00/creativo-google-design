@@ -16,7 +16,7 @@
 
 /* THE house chrome fade — identical quintic smootherstep alpha ramp
    (6t⁵−15t⁴+10t³ sampled every 12.5%, owner ruling 2026-07-27) as
-   ui-page-action-bar, so every tabbed screen dissolves cleanly under the
+   bottom toolbar, so every tabbed screen dissolves cleanly under the
    floating tab bar without needing a page action bar of its own. */
 :host::before {
   content: '';

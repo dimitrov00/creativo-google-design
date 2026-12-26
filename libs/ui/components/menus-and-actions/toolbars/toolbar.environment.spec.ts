@@ -54,8 +54,9 @@ describe('UiToolbar — where its content stands', () => {
     expect(element.dataset['uiProvides']).toBe('topBar');
   });
 
-  it('a bottom toolbar gives the bottom bar, on both channels at once', () => {
+  it('an explicitly solid bottom toolbar gives the bottom bar, on both channels at once', () => {
     const { fixture, element } = render();
+    fixture.componentInstance.background.set('solid');
     fixture.componentInstance.placement.set('bottom');
     fixture.detectChanges();
 

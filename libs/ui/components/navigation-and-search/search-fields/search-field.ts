@@ -154,7 +154,7 @@ export class UiSearchDropdown implements UiEnvironmentModifier {
  *
  * ON THE FLOOR (2026-11-05, ≙ iOS 26 Mail and Photos). The field does not
  * dock itself: a bottom search rides the page's own bar
- * (`ui-page-action-bar`, as its fill), which owns the fade, the floor, the
+ * (`ui-toolbar uiPlacement="bottom"`, as its fill), which owns the fade, the floor, the
  * safe area and the keyboard. There the field takes the bar's large rung
  * for itself and its ✕, and fills the room between the bar's other
  * controls, from where it stands (below); content projected with

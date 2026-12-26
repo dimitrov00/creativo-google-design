@@ -928,7 +928,7 @@ describe('UiMenu as the tools of a field', () => {
       <div class="ui-sheet-action-bar" data-visible id="dock"></div>
       <div class="ui-sheet-action-bar" id="hidden"></div>
     </div>
-    <div class="ui-page-action-bar" id="page"></div>
+    <div class="ui-toolbar ui-toolbar--floating" id="page"></div>
   `,
 })
 class DockedHost {

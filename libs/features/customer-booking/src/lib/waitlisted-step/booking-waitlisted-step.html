@@ -74,7 +74,8 @@
     </ui-stack>
     <ui-spacer />
 
-    <ui-page-action-bar
+    <ui-toolbar
+      uiPlacement="bottom"
       [uiStacked]="true"
       uiReveal="fade"
       uiRevealTrigger="mount"
@@ -107,6 +108,6 @@
       >
         {{ t('booking.waitlisted.done') }}
       </a>
-    </ui-page-action-bar>
+    </ui-toolbar>
   </ui-stack>
 </ng-container>

@@ -384,7 +384,8 @@
   <!-- Unified bottom floating action bar (matching Staff Schedule, Services,
        Programs, and Team): Filter leading (+ «Today» in calendar mode),
        primary ＋ trailing. -->
-  <ui-page-action-bar
+  <ui-toolbar
+    uiPlacement="bottom"
     [uiAnchor]="view() === AppointmentsView.Calendar ? 'pane' : 'page'"
     class="appointments__anchor"
   >
@@ -423,7 +424,7 @@
         }}</ui-label
       >
     </a>
-  </ui-page-action-bar>
+  </ui-toolbar>
 
   @if(dayDetails();as day){
   <ui-modal-sheet

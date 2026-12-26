@@ -52,7 +52,7 @@ import {
   rhythmRuleUnits,
 } from '@creativo/features/visit-browser';
 import { UiBadge, UiSkeleton, UiMetric } from '@creativo/ui/status';
-import { UiButton, UiPageActionBar } from '@creativo/ui/menus-and-actions';
+import { UiButton, UiToolbar } from '@creativo/ui/menus-and-actions';
 import {
   UiChoiceMenu,
   UiSlider,
@@ -217,7 +217,7 @@ let sequence = 0;
     UiMetric,
     UiNotice,
     UiPaddingDirective,
-    UiPageActionBar,
+    UiToolbar,
     UiSectionFooter,
     UiSectionHeader,
     UiSheetHeader,

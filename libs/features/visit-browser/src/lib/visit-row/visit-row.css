@@ -16,6 +16,13 @@
   display: block;
 }
 
+/* The page supplies the insets of any bars over its list. Keyboard focus
+   needs to expose the complete row, including its focus ring. */
+button.visit-row {
+  scroll-margin-block: var(--visit-list-anchor-clearance, 0px)
+    var(--visit-list-bottom-clearance, 0px);
+}
+
 /* A waiting request's glyph holds the stamp's square at the list's rung
    (the tile's 44), so its title lines up with the tiles around it. */
 .visit-row__lead[data-glyph] {

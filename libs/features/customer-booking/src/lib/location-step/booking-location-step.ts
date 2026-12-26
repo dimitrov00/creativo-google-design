@@ -16,7 +16,7 @@ import {
   CatalogWording,
 } from '@creativo/features/catalog-browser';
 import { ThemeService } from '@creativo/features/shell';
-import { UiButton, UiPageActionBar } from '@creativo/ui/menus-and-actions';
+import { UiButton, UiToolbar } from '@creativo/ui/menus-and-actions';
 import { UiMap, type UiMapPin } from '@creativo/ui/content';
 import {
   UiIcon,
@@ -89,7 +89,7 @@ const ANY_SHOP_KEY = 'any';
     UiListRow,
     UiMap,
     UiNotice,
-    UiPageActionBar,
+    UiToolbar,
     UiStack,
     UiTextDirective,
   ],

@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { LocalDate } from '@creativo/domains/foundation/primitives';
 import { CalendarGridSystem } from '@creativo/domains/foundation/systems';
-import { UiButton, UiPageActionBar } from '@creativo/ui/menus-and-actions';
+import { UiButton, UiToolbar } from '@creativo/ui/menus-and-actions';
 import {
   UiIcon,
   UiRadiusDirective,
@@ -92,7 +92,7 @@ const FIRST_DAYS: readonly LocalDate[] = [
     UiIcon,
     UiLabel,
     UiInteractiveDirective,
-    UiPageActionBar,
+    UiToolbar,
     UiRadiusDirective,
     UiSectionHeader,
     UiStack,

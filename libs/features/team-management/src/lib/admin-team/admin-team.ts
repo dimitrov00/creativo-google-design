@@ -30,7 +30,7 @@ import {
   UiMenu,
   UiMenuItem,
   UiMenuTrigger,
-  UiPageActionBar,
+  UiToolbar,
 } from '@creativo/ui/menus-and-actions';
 import { UiAvatar } from '@creativo/ui/content';
 import { UiSkeleton } from '@creativo/ui/status';
@@ -107,7 +107,7 @@ import type { TeamAddOptionVm, TeamPageVm } from '../team.vm';
     UiMenuTrigger,
     UiNotice,
     UiPaddingDirective,
-    UiPageActionBar,
+    UiToolbar,
     UiSectionHeader,
     UiSheetHeader,
     UiSkeleton,

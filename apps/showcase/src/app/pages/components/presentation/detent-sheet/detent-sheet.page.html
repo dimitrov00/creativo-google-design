@@ -164,7 +164,7 @@
   <sc-demo scTitle="A bar over the sheet">
     <ng-container scAbout>
       A bar that floats over the sheet is a
-      <code>ui-page-action-bar</code> pinned to the same pane with
+      <code>ui-toolbar uiPlacement="bottom"</code> pinned to the same pane with
       <code>uiAnchor="pane"</code>, so its action is reachable at every detent.
       The owner reserves the bar's height on the sheet through
       <code>--ui-detent-sheet-bottom-inset</code>, and tells the bar the sheet's
@@ -206,7 +206,7 @@
             }
           </ui-list-group>
         </ui-detent-sheet>
-        <ui-page-action-bar uiAnchor="pane">
+        <ui-toolbar uiPlacement="bottom" uiAnchor="pane">
           <button
             type="button"
             uiButton
@@ -215,7 +215,7 @@
           >
             Continue
           </button>
-        </ui-page-action-bar>
+        </ui-toolbar>
       </div>
       <p scCaption scLive>
         uiDetent="{{ docked() }}" · picked: {{ picked() ?? 'none' }} ·

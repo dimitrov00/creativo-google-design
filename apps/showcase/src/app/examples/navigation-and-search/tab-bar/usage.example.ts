@@ -8,7 +8,7 @@ type Place = {
   readonly word: string;
 };
 
-/** A client's three places, as the app's phone bar holds them. */
+/** A client's three places, as the app's shell holds them. */
 const PLACES: readonly Place[] = [
   { id: 'home', icon: 'tab.home', word: 'Home' },
   { id: 'visits', icon: 'tab.visits', word: 'Visits' },
@@ -20,7 +20,7 @@ const PLACES: readonly Place[] = [
   imports: [UiTab, UiTabBar],
   styleUrl: './tab-bar.examples.css',
   template: `
-    <div class="sc-tab-bar-phone">
+    <div class="sc-tab-bar-compact">
       <nav uiTabBar aria-label="Main navigation">
         @for (place of places; track place.id) {
           <a

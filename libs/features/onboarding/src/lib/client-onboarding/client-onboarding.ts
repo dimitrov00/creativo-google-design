@@ -59,11 +59,7 @@ import {
   type ServiceVm,
   formatServiceMeta,
 } from '@creativo/features/catalog-browser';
-import {
-  UiButton,
-  UiToolbar,
-  UiPageActionBar,
-} from '@creativo/ui/menus-and-actions';
+import { UiButton, UiToolbar } from '@creativo/ui/menus-and-actions';
 import { UiProgressView } from '@creativo/ui/status';
 import { UiAvatar } from '@creativo/ui/content';
 import {
@@ -163,7 +159,6 @@ const ONBOARDING_STEP_WORDS = {
     UiFrameDirective,
     UiGrid,
     UiLabel,
-    UiPageActionBar,
     UiPhoneField,
     UiRevealDirective,
     UiSectionHeader,

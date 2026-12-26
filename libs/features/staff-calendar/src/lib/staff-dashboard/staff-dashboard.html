@@ -1010,7 +1010,7 @@
     }
 
     <!-- The shop's three write actions, in the page's own bottom bar.
-         `ui-page-action-bar` brings the house chrome fade (the quintic
+         the bottom toolbar brings the house chrome fade (the quintic
          smootherstep ramp shared with the sheet chrome) and the trailing
          thumb-zone dock, so this surface stops hand-rolling a floating
          island and gets the same bottom edge every other page has.
@@ -1022,7 +1022,8 @@
          (the grid does), and `sticky` has nothing to stick to — `pane` pins
          the bar to this positioned column instead, which is the case its own
          docs describe. The list scrolls the page, so it keeps `page`. -->
-    <ui-page-action-bar
+    <ui-toolbar
+      uiPlacement="bottom"
       class="staff-bar"
       [attr.inert]="undo() || notice() ? '' : null"
       [uiAnchor]="isGrid() ? 'pane' : 'page'"
@@ -1139,7 +1140,7 @@
           [ngTemplateOutletInjector]="addMenuHost.contentInjector"
         />
       </ui-menu>
-    </ui-page-action-bar>
+    </ui-toolbar>
 
     <!-- THE ＋'S TWO ACTS, one template for its three doors: the ＋ itself,
          a free-time row of the list, and a slot tapped on the grid (owner,

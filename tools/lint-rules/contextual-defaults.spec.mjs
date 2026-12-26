@@ -18,6 +18,12 @@ const tester = new RuleTester({
  */
 tester.run('creativo/contextual-defaults', contextualDefaults, {
   valid: [
+    {
+      code: '<ui-toolbar [uiPlacement]="where()"><button uiButton uiPrimaryAction>Save</button></ui-toolbar>',
+    },
+    {
+      code: '<ui-toolbar uiPlacement="bottom" [uiToolbarBackground]="background()"><button uiButton>Back</button></ui-toolbar>',
+    },
     // Nothing written: nothing to delete.
     {
       code: '<ui-section-header><h3 uiTitle>Посещения</h3><button uiButton uiSectionAction>Всички</button></ui-section-header>',
@@ -47,22 +53,22 @@ tester.run('creativo/contextual-defaults', contextualDefaults, {
     // A bound primary action may be either: the bar's chip or its primary,
     // so the filled style stays (its accent goes: see invalid).
     {
-      code: '<ui-page-action-bar><button uiButton [uiPrimaryAction]="last()" uiButtonStyle="borderedProminent">Напред</button></ui-page-action-bar>',
+      code: '<ui-toolbar uiPlacement="bottom"><button uiButton [uiPrimaryAction]="last()" uiButtonStyle="borderedProminent">Напред</button></ui-toolbar>',
     },
     // A bound placement puts the toolbar on top or at the bottom; a style
     // neither gives stays.
     {
-      code: '<ui-toolbar [uiPlacement]="where()"><button uiButton uiButtonStyle="plain">Готово</button></ui-toolbar>',
+      code: '<ui-toolbar [uiPlacement]="where()" uiToolbarBackground="solid"><button uiButton uiButtonStyle="plain">Готово</button></ui-toolbar>',
     },
     // A stacked action bar lays its items in a column, which shares no
     // row and so no rung: the quiet way out under the primary is small on
     // purpose (the Setup-Assistant anatomy, owner 2026-07-27), written
     // statically or as a literal binding.
     {
-      code: '<ui-page-action-bar uiStacked><button uiButton uiPrimaryAction>Продължи</button><button uiButton uiButtonStyle="plain" uiControlSize="small">Не сега</button></ui-page-action-bar>',
+      code: '<ui-toolbar uiPlacement="bottom" uiStacked><button uiButton uiPrimaryAction>Продължи</button><button uiButton uiButtonStyle="plain" uiControlSize="small">Не сега</button></ui-toolbar>',
     },
     {
-      code: '<ui-page-action-bar [uiStacked]="true"><a uiButton uiPrimaryAction href="/a">Часове</a><a uiButton uiButtonStyle="plain" uiControlSize="small" href="/">Готово</a></ui-page-action-bar>',
+      code: '<ui-toolbar uiPlacement="bottom" [uiStacked]="true"><a uiButton uiPrimaryAction href="/a">Часове</a><a uiButton uiButtonStyle="plain" uiControlSize="small" href="/">Готово</a></ui-toolbar>',
     },
     // A style modifier around the button: the template cannot say whether
     // it reaches it, so the button keeps what it wrote.
@@ -146,7 +152,7 @@ tester.run('creativo/contextual-defaults', contextualDefaults, {
     // A label asking for what its place does not give: the glyph alone in a
     // floating bar, both in a top bar.
     {
-      code: '<ui-page-action-bar><button uiButton><ui-label uiIcon="action.add" uiLabelStyle="iconOnly">Добави</ui-label></button></ui-page-action-bar>',
+      code: '<ui-toolbar uiPlacement="bottom"><button uiButton><ui-label uiIcon="action.add" uiLabelStyle="iconOnly">Добави</ui-label></button></ui-toolbar>',
     },
     {
       code: '<ui-toolbar><button uiButton><ui-label uiIcon="action.add" uiLabelStyle="titleAndIcon">Добави</ui-label></button></ui-toolbar>',
@@ -216,7 +222,7 @@ tester.run('creativo/contextual-defaults', contextualDefaults, {
     },
     // On top or at the bottom, a bar's buttons stand at the regular rung.
     {
-      code: '<ui-toolbar [uiPlacement]="where()"><button uiButton uiPrimaryAction uiControlSize="large">Готово</button></ui-toolbar>',
+      code: '<ui-toolbar [uiPlacement]="where()" uiToolbarBackground="solid"><button uiButton uiPrimaryAction uiControlSize="large">Готово</button></ui-toolbar>',
       errors: [
         {
           messageId: 'offRung',
@@ -232,7 +238,7 @@ tester.run('creativo/contextual-defaults', contextualDefaults, {
     },
     // A floating bar's row stands at the large rung.
     {
-      code: '<ui-page-action-bar><button uiButton uiPrimaryAction>Запази</button><button uiButton uiButtonStyle="plain" uiControlSize="small">Отказ</button></ui-page-action-bar>',
+      code: '<ui-toolbar uiPlacement="bottom"><button uiButton uiPrimaryAction>Запази</button><button uiButton uiButtonStyle="plain" uiControlSize="small">Отказ</button></ui-toolbar>',
       errors: [
         {
           messageId: 'offRung',
@@ -248,7 +254,7 @@ tester.run('creativo/contextual-defaults', contextualDefaults, {
     },
     // A binding the template cannot read may lay the bar out as a row.
     {
-      code: '<ui-page-action-bar [uiStacked]="stack()"><button uiButton uiButtonStyle="plain" uiControlSize="small">Не сега</button></ui-page-action-bar>',
+      code: '<ui-toolbar uiPlacement="bottom" [uiStacked]="stack()"><button uiButton uiButtonStyle="plain" uiControlSize="small">Не сега</button></ui-toolbar>',
       errors: [
         {
           messageId: 'offRung',
@@ -384,9 +390,9 @@ tester.run('creativo/contextual-defaults', contextualDefaults, {
     // Both placements a bound toolbar can take show the glyph alone; a
     // sheet's leading slot is a bar too.
     {
-      code: '<ui-toolbar [uiPlacement]="where()"><button uiButton><ui-label uiIcon="sheet.close" uiLabelStyle="iconOnly">Затвори</ui-label></button></ui-toolbar>',
+      code: '<ui-toolbar [uiPlacement]="where()" uiToolbarBackground="solid"><button uiButton><ui-label uiIcon="sheet.close" uiLabelStyle="iconOnly">Затвори</ui-label></button></ui-toolbar>',
       output:
-        '<ui-toolbar [uiPlacement]="where()"><button uiButton><ui-label uiIcon="sheet.close">Затвори</ui-label></button></ui-toolbar>',
+        '<ui-toolbar [uiPlacement]="where()" uiToolbarBackground="solid"><button uiButton><ui-label uiIcon="sheet.close">Затвори</ui-label></button></ui-toolbar>',
       errors: [
         {
           messageId: 'redundantLabel',
@@ -521,9 +527,9 @@ tester.run('creativo/contextual-defaults', contextualDefaults, {
     // A style the caller names keeps the accent, so the accent written out
     // goes — and the style stays while the primary is bound.
     {
-      code: '<ui-page-action-bar><button uiButton [uiPrimaryAction]="last()" uiButtonStyle="borderedProminent" uiTint="accent">Напред</button></ui-page-action-bar>',
+      code: '<ui-toolbar uiPlacement="bottom"><button uiButton [uiPrimaryAction]="last()" uiButtonStyle="borderedProminent" uiTint="accent">Напред</button></ui-toolbar>',
       output:
-        '<ui-page-action-bar><button uiButton [uiPrimaryAction]="last()" uiButtonStyle="borderedProminent">Напред</button></ui-page-action-bar>',
+        '<ui-toolbar uiPlacement="bottom"><button uiButton [uiPrimaryAction]="last()" uiButtonStyle="borderedProminent">Напред</button></ui-toolbar>',
       errors: [
         {
           messageId: 'redundant',
@@ -540,9 +546,9 @@ tester.run('creativo/contextual-defaults', contextualDefaults, {
     // A floating bar's primary: filled, accent, large — `uiRole="confirm"`
     // marks it as `uiPrimaryAction` does. Only the size is written here.
     {
-      code: '<ui-page-action-bar><button uiButton uiRole="confirm" uiControlSize="large">Запази</button></ui-page-action-bar>',
+      code: '<ui-toolbar uiPlacement="bottom"><button uiButton uiRole="confirm" uiControlSize="large">Запази</button></ui-toolbar>',
       output:
-        '<ui-page-action-bar><button uiButton uiRole="confirm">Запази</button></ui-page-action-bar>',
+        '<ui-toolbar uiPlacement="bottom"><button uiButton uiRole="confirm">Запази</button></ui-toolbar>',
       errors: [
         {
           messageId: 'redundant',
@@ -558,9 +564,9 @@ tester.run('creativo/contextual-defaults', contextualDefaults, {
     },
     // Both placements a bound toolbar can take agree on the size.
     {
-      code: '<ui-toolbar [uiPlacement]="where()"><button uiButton uiControlSize="regular">Още</button></ui-toolbar>',
+      code: '<ui-toolbar [uiPlacement]="where()" uiToolbarBackground="solid"><button uiButton uiControlSize="regular">Още</button></ui-toolbar>',
       output:
-        '<ui-toolbar [uiPlacement]="where()"><button uiButton>Още</button></ui-toolbar>',
+        '<ui-toolbar [uiPlacement]="where()" uiToolbarBackground="solid"><button uiButton>Още</button></ui-toolbar>',
       errors: [
         {
           messageId: 'redundant',
@@ -612,9 +618,9 @@ tester.run('creativo/contextual-defaults', contextualDefaults, {
     // Phase 6: the floating bar's search, written out by hand, takes it all
     // from where it stands.
     {
-      code: '<ui-page-action-bar><ui-search-field uiControlSize="large" uiFill uiPlaceholder="Търси" /></ui-page-action-bar>',
+      code: '<ui-toolbar uiPlacement="bottom"><ui-search-field uiControlSize="large" uiFill uiPlaceholder="Търси" /></ui-toolbar>',
       output:
-        '<ui-page-action-bar><ui-search-field uiPlaceholder="Търси" /></ui-page-action-bar>',
+        '<ui-toolbar uiPlacement="bottom"><ui-search-field uiPlaceholder="Търси" /></ui-toolbar>',
       errors: [
         {
           messageId: 'redundant',

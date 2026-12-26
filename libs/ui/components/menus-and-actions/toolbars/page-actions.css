@@ -1,0 +1,8 @@
+@layer sys-components {
+  /* The caller lays out the group. The primary still docks at its trailing edge. */
+  .ui-page-actions > :is([uiprimaryaction], [data-primary-action]) {
+    margin-inline-start: auto;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+}

@@ -225,7 +225,7 @@ export const STAMPED_BY = {
   'data-ui-sheet-stacked': ['ui-sheet'],
   'data-presented': ['ui-sheet', 'ui-alert', 'ui-toast'],
   'data-presentation-sizing': ['ui-sheet', 'ui-modal-sheet'],
-  'data-anchor': ['ui-page-action-bar', 'ui-sheet-action-bar'],
+  'data-anchor': ['ui-toolbar', 'ui-sheet-action-bar'],
   'data-collapsed': ['ui-sheet-header', 'ui-modal-sheet'],
   'data-page': ['ui-sheet-header'],
   'data-pinned': ['ui-section-header', 'ui-search-field'],
@@ -322,7 +322,7 @@ export function elementOfSheet(path) {
  * (`list-row.css` → `ui-list-row`; every sheet of a split element, as
  * `elementOfSheet` reads its name), and any element with no sheet named
  * after it that this element's sheets alone style (`ui-quick-action` in
- * `quick-actions.css`, `ui-page-actions` in `page-action-bar.css`).
+ * `quick-actions.css`, `ui-toolbar__group` in `toolbar.css`).
  */
 export function ownersOf(root = ROOT) {
   const known = homes.get(root);

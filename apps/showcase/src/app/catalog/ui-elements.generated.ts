@@ -4051,91 +4051,6 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     ],
   },
   {
-    name: 'ui-page-action-bar',
-    names: ['ui-page-action-bar'],
-    selector: 'ui-page-action-bar',
-    library: 'menus-and-actions',
-    importFrom: '@creativo/ui/menus-and-actions',
-    className: 'UiPageActionBar',
-    file: 'libs/ui/components/menus-and-actions/toolbars/page-action-bar/page-action-bar.ts',
-    purpose:
-      'The bottom action row of a full-height page, pinned in the thumb zone with the primary action at the trailing edge.',
-    swiftUI:
-      '`.safeAreaInset(edge: .bottom)` on a page, or a `ToolbarItem(placement: .bottomBar)`',
-    aliases: ['bottom bar', 'action bar', 'sticky footer', 'cta bar', 'dock'],
-    notThis: 'Inside a sheet the bottom row is `ui-sheet-action-bar`.',
-    partOf: null,
-    api: [
-      {
-        name: 'uiStacked',
-        apiKind: 'INPUT',
-        valueType: 'boolean',
-        values: '',
-        default: 'false',
-        required: false,
-        doc: '',
-      },
-      {
-        name: 'uiAnchor',
-        apiKind: 'INPUT',
-        valueType: 'UiPageActionBarAnchor',
-        values: "'page' | 'pane'",
-        default: "'page'",
-        required: false,
-        doc: '',
-      },
-      {
-        name: 'uiAvoidsKeyboard',
-        apiKind: 'INPUT',
-        valueType: 'boolean',
-        values: '',
-        default: 'false',
-        required: false,
-        doc: 'Ride the on-screen keyboard — a bar that holds a field.',
-      },
-    ],
-    slots: [
-      {
-        select: '',
-        doc: '',
-      },
-    ],
-    cssVars: [
-      {
-        name: '--ui-action-bar-scrim',
-        cssVarAccess: 'SET',
-        value: 'var(--sys-color-background)',
-        doc: "The colour the bar's fade rises from: the ground it floats over. Inherited; the page background where nothing sets it, a sheet's surface where the sheet says so.",
-      },
-    ],
-    hostAttrs: [
-      {
-        name: 'data-ui-provides',
-        values: '',
-        inputs: [],
-        doc: '',
-      },
-      {
-        name: 'data-layout',
-        values: "'stacked'",
-        inputs: ['uiStacked'],
-        doc: '',
-      },
-      {
-        name: 'data-anchor',
-        values: "'page' | 'pane'",
-        inputs: ['uiAnchor'],
-        doc: '',
-      },
-      {
-        name: 'data-avoids-keyboard',
-        values: '',
-        inputs: ['uiAvoidsKeyboard'],
-        doc: '',
-      },
-    ],
-  },
-  {
     name: 'ui-quick-actions',
     names: ['ui-quick-actions'],
     selector: 'ui-quick-actions',
@@ -4309,13 +4224,50 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     className: 'UiToolbar',
     file: 'libs/ui/components/menus-and-actions/toolbars/toolbar.ts',
     purpose:
-      'A horizontal bar for a page header or a bottom action bar that holds its title and actions.',
-    swiftUI: '`.toolbar` with `ToolbarItem`',
-    aliases: ['toolbar', 'app bar', 'header bar', 'navbar', 'action bar'],
+      'A page title and actions at the top, or floating actions at the bottom with `uiPlacement="bottom"`.',
+    swiftUI:
+      '`.toolbar` with `ToolbarItem` and `ToolbarItemGroup`, including `.bottomBar`',
+    aliases: [
+      'toolbar',
+      'app bar',
+      'header bar',
+      'navbar',
+      'action bar',
+      'bottom bar',
+      'sticky footer',
+      'dock',
+    ],
     notThis:
-      "A sheet's own top bar is `ui-sheet-header`; a page's docked actions are `ui-page-action-bar`.",
+      'Use `uiTabBar` for destinations and `ui-sheet-action-bar` for sheet actions.',
     partOf: null,
     api: [
+      {
+        name: 'uiStacked',
+        apiKind: 'INPUT',
+        valueType: 'boolean',
+        values: '',
+        default: 'false',
+        required: false,
+        doc: '',
+      },
+      {
+        name: 'uiAnchor',
+        apiKind: 'INPUT',
+        valueType: 'UiToolbarAnchor',
+        values: "'page' | 'pane'",
+        default: "'page'",
+        required: false,
+        doc: '',
+      },
+      {
+        name: 'uiAvoidsKeyboard',
+        apiKind: 'INPUT',
+        valueType: 'boolean',
+        values: '',
+        default: 'false',
+        required: false,
+        doc: '',
+      },
       {
         name: 'uiSticky',
         apiKind: 'INPUT',
@@ -4338,7 +4290,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         name: 'uiToolbarBackground',
         apiKind: 'INPUT',
         valueType: 'UiToolbarBackground',
-        values: "'automatic' | 'hidden' | 'scrim' | 'pinnedHeader'",
+        values: "'automatic' | 'solid' | 'hidden' | 'scrim' | 'pinnedHeader'",
         default: "'automatic'",
         required: false,
         doc: '',
@@ -4373,8 +4325,32 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
           'calc( (var(--control-size-large) + var(--control-size-regular)) / 2 + var(--sys-bar-edge-room) )',
         doc: "Where a page's content starts under a one-row sticky bar when its large title leads it: where a navigation bar's edge would stand under the bar's button row (its 44 row's bottom plus `--sys-bar-edge-room`), so the head under it stands its title `--sys-large-title-gap` under the buttons, as under a `ui-sheet-header`. Published on `:root`.",
       },
+      {
+        name: '--ui-action-bar-scrim',
+        cssVarAccess: 'SET',
+        value: 'var(--sys-color-background)',
+        doc: 'The surface a floating bottom toolbar fades into. Inherits from the sheet or defaults to the page background.',
+      },
     ],
     hostAttrs: [
+      {
+        name: 'data-layout',
+        values: "'stacked'",
+        inputs: ['uiStacked'],
+        doc: '',
+      },
+      {
+        name: 'data-anchor',
+        values: '',
+        inputs: ['uiAnchor'],
+        doc: '',
+      },
+      {
+        name: 'data-avoids-keyboard',
+        values: '',
+        inputs: ['uiAvoidsKeyboard'],
+        doc: '',
+      },
       {
         name: 'data-ui-provides',
         values: '',
@@ -4395,14 +4371,14 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       },
       {
         name: 'data-toolbar-background',
-        values: "'automatic' | 'hidden' | 'scrim' | 'pinnedHeader'",
+        values: '',
         inputs: ['uiToolbarBackground'],
         doc: '',
       },
       {
         name: 'data-background-visibility',
-        values: "'automatic'",
-        inputs: ['uiBackgroundVisibility'],
+        values: "'top' | 'automatic'",
+        inputs: ['uiPlacement', 'uiBackgroundVisibility'],
         doc: '',
       },
       {
@@ -4821,13 +4797,13 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     library: 'menus-and-actions',
     importFrom: '@creativo/ui/menus-and-actions',
     className: 'UiPageActions',
-    file: 'libs/ui/components/menus-and-actions/toolbars/page-action-bar/page-action-bar.ts',
+    file: 'libs/ui/components/menus-and-actions/toolbars/page-actions.ts',
     purpose:
-      "Holds a run of the bar's controls in a layout of the caller's own, standing them in the bar and docking its primary trailing.",
+      'Groups controls such as a booking total and its confirmation button in a custom bottom layout.',
     swiftUI: '',
     aliases: [],
     notThis: '',
-    partOf: 'ui-page-action-bar',
+    partOf: 'ui-toolbar',
     api: [],
     slots: [],
     cssVars: [],
@@ -5523,20 +5499,17 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     className: 'UiTabBar',
     file: 'libs/ui/components/navigation-and-search/tab-bars/tab-bar.ts',
     purpose:
-      "The app's top-level destinations on a phone: a floating glass capsule of tabs, each a glyph over a word, the current one raised.",
-    swiftUI: '`TabView` with `.tabItem { Label(…) }`; `.badge(_:)` for a count',
+      "Links to the app's main sections in a floating capsule. The shell positions the bar on narrow and wide screens.",
+    swiftUI: '`TabView` with `Tab` and `.badge(_:)` for a count',
     aliases: [
       'tab bar',
       'tabs',
       'bottom navigation',
       'bottom nav',
-      'bottom bar',
-      'nav bar',
       'app navigation',
-      'dock',
     ],
     notThis:
-      "Switching views inside one page is `ui-segmented-control`; a page's own bottom buttons are `ui-page-action-bar`.",
+      'Switch views inside a page with `ui-segmented-control`. Put page actions in `ui-toolbar`.',
     partOf: null,
     api: [],
     slots: [
@@ -6671,7 +6644,8 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       'cta bar',
       'modal footer',
     ],
-    notThis: 'On a full-height page the bottom row is `ui-page-action-bar`.',
+    notThis:
+      'On a full-height page the bottom row is `ui-toolbar uiPlacement="bottom"`.',
     partOf: null,
     api: [
       {
@@ -6938,9 +6912,9 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         apiKind: 'INPUT',
         valueType: 'boolean',
         values: '',
-        default: 'false',
+        default: 'undefined',
         required: false,
-        doc: 'Folded away while a search is engaged.',
+        doc: 'Set during search. With no binding the headline never folds.',
       },
       {
         name: 'uiHeadlineStyle',
@@ -7018,6 +6992,12 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         name: 'data-headline-style',
         values: "'standard' | 'hero'",
         inputs: ['uiHeadlineStyle'],
+        doc: '',
+      },
+      {
+        name: 'data-foldable',
+        values: '',
+        inputs: ['uiFolded'],
         doc: '',
       },
       {
