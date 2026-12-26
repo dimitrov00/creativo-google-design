@@ -4,8 +4,9 @@
 
 ## Storage adapters
 
-Each implements one `@creativo/domains/<owner>/ports` bundle over one browser store and is wired
-in `apps/web/src/app/app.config.ts` under its token:
+Each adapter implements one `@creativo/domains/<owner>/ports` bundle. The booking
+wizard provides its draft locally. The app root provides the analytics cache
+because sign-out clears it across routes.
 
 | Adapter                             | Bundle                | Store            | What it keeps                                                                                                      |
 | ----------------------------------- | --------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------ |

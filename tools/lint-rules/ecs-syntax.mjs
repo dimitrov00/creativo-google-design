@@ -607,7 +607,7 @@ export const ECS_PRIMITIVE_RESTRICTIONS = [
  * Law 4: no IoC container outside Angular UI wiring. Installed at the root
  * on the eight suffix blocks, and on every file of libs/domains and
  * apps/functions through `ecsProjectBlocks`. Never on every root `*.ts`: the
- * web's Angular wiring (`ports.tokens.ts`, the SDK providers, the
+ * web's Angular wiring (`libs/infrastructure/ports/src/tokens/*.tokens.ts`, the SDK providers, the
  * `libs/ui/*` tokens, `app.config.ts`) declares its tokens lawfully.
  */
 export const ECS_TOKEN_RESTRICTIONS = [

@@ -2,7 +2,7 @@
  * Where the local emulators answer — every emulated service's address in one
  * struct, sourced from the dev `environment.ts`, never hardcoded in a
  * provider. A deployed build has none: its environment says `null`, and each
- * provider below connects to an emulator only when handed this struct whole.
+ * service provider connects to an emulator only when handed this struct whole.
  */
 export type FirebaseEmulatorConfig = {
   readonly authUrl: string;

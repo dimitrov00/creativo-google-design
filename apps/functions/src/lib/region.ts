@@ -8,7 +8,7 @@
  * `main.ts`.
  *
  * The web's callable client names the same region
- * (`libs/infrastructure/firebase-app/src/lib/firebase-app.provider.ts`), and
+ * (`libs/infrastructure/firebase/functions/src/firebase-functions.provider.ts`), and
  * the CSP's callables host follows it (`tools/verify/csp/check-csp.mjs`,
  * `firebase.json`): `tools/verify/csp/functions-region.spec.mjs` holds the
  * copies equal.

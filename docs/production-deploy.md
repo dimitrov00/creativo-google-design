@@ -659,8 +659,8 @@ Source: `apps/functions/src/adapters/postmark-otp-sender.adapter.ts`,
       mints the token (OR-32 removed the popup and redirect resolver). Enabling
       Phone, e-mail link or Google would open a second sign-in path that skips
       the OTP limits.
-      Source: `libs/infrastructure/firebase-auth/src/lib/otp-challenge.adapter.ts:1`, `:19`;
-      `libs/infrastructure/firebase-app/src/lib/firebase-app.provider.ts:85-114`;
+      Source: `libs/infrastructure/firebase/auth/src/otp-challenge.adapter.ts:1`, `:19`;
+      `libs/infrastructure/firebase/auth/src/firebase-auth.provider.ts`;
       `apps/functions/src/adapters/auth-claims.adapter.ts:58-80`;
       `docs/architecture/decisions/2026-10-26-owner-rulings.md:843-854`.
 - [ ] **Authorized domains: leave them as they are for launch.** Custom-token
@@ -882,7 +882,7 @@ tools/ops/log-metrics.sh --project "$PROJECT_ID" --apply
       signals to tell people from bots); and whether loading it before
       consent is acceptable under GDPR is the owner's view to take. Nothing
       loads while the key is empty (today).
-      Source: `libs/infrastructure/firebase-app/src/lib/app-check.provider.ts`;
+      Source: `libs/infrastructure/firebase/app/src/app-check/app-check.provider.ts`;
       security hardening §7 item 7.
 - [ ] **Grant the Storage rules agent its Firestore read, once.** Since
       security hardening S-DEP-4 an avatar upload's rule reads
@@ -970,7 +970,7 @@ console after use. Do it in this order:
       the Trusted Types report-only samples of BOTH directives
       (`require-trusted-types-for`, `trusted-types`) and correct
       `RECAPTCHA_REPORT_ONLY_SINKS` / `RECAPTCHA_REPORT_ONLY_POLICIES`
-      (`libs/infrastructure/firebase-app/src/lib/csp-baseline.ts`) if they
+      (`libs/infrastructure/diagnostics/src/csp-baseline.ts`) if they
       differ; block `www.google.com` in DevTools (request blocking) and
       reload — the app must still work, its calls going out headerless
       (`MISSING`); then unblock it, block only `www.gstatic.com/recaptcha/`
@@ -1011,7 +1011,7 @@ console after use. Do it in this order:
 Source: `config/app-check.json`; `apps/functions/src/lib/app-check.ts`
 (`APP_CHECK_MODE`), `apps/functions/src/edge.ts` (`callableEdge`);
 `libs/domains/src/contracts/ports/callables.ts` (`CALLABLE_APP_CHECK_TOKEN`);
-`libs/infrastructure/firebase-app/src/lib/app-check.provider.ts`;
+`libs/infrastructure/firebase/app/src/app-check/app-check.provider.ts`;
 `tools/flags/write-functions-env.mjs`; `tools/verify/preflight/preflight.mjs`
 (P10); `docs/security/csp-baseline.md`;
 `docs/architecture/flips/security-hardening.md` §2.A.6, §7 items 3–6.
@@ -1406,7 +1406,7 @@ writers already comply, so the rules can deploy before or after the hosting
 that carries them; a document written by hand (console, script) under any
 other id or with any other key is refused to a client — the Admin SDK
 bypasses rules. Source: `firestore.rules` (the three blocks);
-`libs/infrastructure/firestore/src/lib/rules-key-parity.rules-text.spec.ts`.
+`libs/infrastructure/firebase/firestore/src/testing/rules-key-parity.rules-text.spec.ts`.
 
 Since security hardening Phase 4 (S-DEP-4) an avatar upload reads the
 uploader's account across services: `storage.rules` (`accountMayUpload`)

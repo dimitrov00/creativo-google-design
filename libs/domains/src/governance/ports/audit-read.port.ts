@@ -92,5 +92,5 @@ export type AuditOperationPorts = {
   readonly auditRowsForOperation: AuditRowsForOperation;
 };
 
-/** The admin's read of the audit trail — `AUDIT_READ_PORTS`, `auditReadPorts(db)` (`libs/infrastructure/firestore`). */
+/** The admin's read of the audit trail — `AUDIT_READ_PORTS`, `auditReadPorts(db)` (`libs/infrastructure/firebase/firestore`). */
 export type AuditReadPorts = AuditTimelinePorts & AuditOperationPorts;

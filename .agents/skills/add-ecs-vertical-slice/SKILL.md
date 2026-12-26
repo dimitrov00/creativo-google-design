@@ -41,7 +41,7 @@ Avoid importing a tier through its own barrel or introducing a root barrel.
   compose lazy bundles in `runtime.ts`, export endpoints in `main.ts`, and update
   endpoint/wiring assertions in `main.spec.ts` when that contract changes.
 - **Browser:** adapters live under `libs/infrastructure/`; focused tokens in
-  `libs/infrastructure/firebase-app/src/lib/ports.tokens.ts` are wired with
+  `libs/infrastructure/ports/src/tokens/*.tokens.ts` are wired with
   `provideLazyPort(...)` under `apps/web/src/app/providers/`.
 - **Persistence:** invoke
   [firestore-schema-change](../firestore-schema-change/SKILL.md) for changed

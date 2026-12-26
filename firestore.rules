@@ -21,7 +21,7 @@ rules_version = '2';
 //
 // Verify with the Firestore Rules Emulator / `@firebase/rules-unit-testing`
 // before treating a change here as final — see
-// `libs/infrastructure/firestore/src/lib/firestore.rules.integration.spec.ts`.
+// `libs/infrastructure/firebase/firestore/src/testing/firestore.rules.integration.spec.ts`.
 service cloud.firestore {
   match /databases/{database}/documents {
 

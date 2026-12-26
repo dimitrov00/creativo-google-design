@@ -42,7 +42,7 @@ and [modifiers](../../../../libs/ui/foundations/styles/modifiers.css) provide co
 backdrop context;
 [media-card](../../../../libs/ui/components/content/media/media-card/media-card.css)
 owns its caption presentation; the
-[page action bar](../../../../libs/ui/components/menus-and-actions/toolbars/page-action-bar/page-action-bar.ts)
+[bottom toolbar](../../../../libs/ui/components/menus-and-actions/toolbars/toolbar.ts)
 provides placement slots.
 
 For example, saving from a sheet header and from a content action area can use

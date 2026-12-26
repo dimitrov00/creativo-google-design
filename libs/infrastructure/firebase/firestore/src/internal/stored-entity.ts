@@ -12,8 +12,7 @@ export function entityOf<E>(id: string, data: DocumentData): E {
 }
 
 /**
- * The store's own reason for a failure: the SDK's string `code` (Firestore's
- * `permission-denied`, Storage's `storage/unauthorized`), else the message.
+ * Use the Firestore error code when available, falling back to the message.
  */
 export function reasonOf(cause: unknown): string | null {
   if (typeof cause === 'object' && cause !== null) {

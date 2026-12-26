@@ -15,14 +15,14 @@ this doc covers only who may import whom.
 
 ## `scope:*` — which part of the product a project belongs to
 
-| Tag              | Meaning                                                                                                                  |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `scope:shared`   | The ECS core, the design system and the adapters: `libs/domains`, `libs/ui/*`, `libs/shared/*`, `libs/infrastructure/*`  |
-| `scope:app`      | Every `type:feature` slice — marketing, client, staff, admin, the shared shell, catalogue and visits (`libs/features/*`) |
-| `scope:web`      | The single consolidated SPA (`apps/web`)                                                                                 |
-| `scope:showcase` | The design-system workbench and the app's screens (`apps/showcase`)                                                      |
-| `scope:backend`  | Cloud Functions (`apps/functions`) — see [`scope:backend`](#scopebackend)                                                |
-| `scope:tooling`  | Workspace tooling projects under `tools/` (lint rules, icons, flags, seed, verify, the root scripts)                     |
+| Tag              | Meaning                                                                                                                                            |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `scope:shared`   | The ECS core, the design system and the adapters: `libs/domains`, `libs/ui/*`, `libs/shared/*`, `libs/infrastructure/*`, `shop-time` and `wording` |
+| `scope:app`      | Routed and shell features — marketing, client, staff, admin, the shared shell, catalogue and visits (`libs/features/*`)                            |
+| `scope:web`      | The single consolidated SPA (`apps/web`)                                                                                                           |
+| `scope:showcase` | The design-system workbench and the app's screens (`apps/showcase`)                                                                                |
+| `scope:backend`  | Cloud Functions (`apps/functions`) — see [`scope:backend`](#scopebackend)                                                                          |
+| `scope:tooling`  | Workspace tooling projects under `tools/` (lint rules, icons, flags, seed, verify, the root scripts)                                               |
 
 **Rules** (the root `depConstraints`, scope half):
 
@@ -126,16 +126,16 @@ Why each arrow:
   display structs (`*.vm.ts`) for templates (`.claude/rules/angular-ui.md`,
   `.claude/rules/presenters.md`). A feature reaches I/O only through an
   `InjectionToken` typed against an `@creativo/domains/<owner>/ports` bundle (Law 9.1,
-  `libs/infrastructure/firebase-app/src/lib/ports.tokens.ts`).
-- **`feature` → `infrastructure`** directly: the tokens above live there, and
-  narrow cross-cutting infrastructure (the i18n locale types, the language
-  service) needs no port of its own — the same edge `apps/*` composition
-  roots always had.
-- **`infrastructure` → `infrastructure`** (Goal 04): the Firebase-backed
-  adapter libs (`firestore`, `firebase-auth`, `storage`) take the
-  `FIREBASE_*` SDK singletons from `infrastructure/firebase-app`; that is the
-  one legitimate infra → infra edge, not a licence for one adapter concern to
-  reach into an unrelated one.
+  `libs/infrastructure/ports/src/tokens/*.tokens.ts`).
+- **`feature` → `infrastructure`**. Import tokens from `@creativo/infrastructure/ports`.
+  Pure presenters can import formatters from `@creativo/infrastructure/i18n`,
+  shared wording from `@creativo/features/wording` and feature-local words.
+  Angular code gets the loader and translation helpers from `@creativo/infrastructure/i18n/angular`.
+- **`infrastructure` → `infrastructure`**. Firebase services share app configuration.
+  Firestore uses data-access helpers. Storage uses browser image preparation.
+  Each service owns its provider and SDK imports. The web composition root
+  binds adapters to ports and joins the two photo adapters through the
+  customer deletion pipeline. See [the infrastructure guide](../../libs/infrastructure/README.md).
 - **`domain` → `domain` only**: `libs/domains` imports no other project.
 - **`tooling` → `domain`** (2026-10-10, ECS Phase 3a): `seed-tools`' fixture
   bodies (`tools/seed/fixtures/*.ts`) import their archetype from
@@ -198,7 +198,7 @@ that.
 
 | Cage                                                           | Allowed only in                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `firebase`, `firebase/*`, `firebase-admin`, `firebase-admin/*` | `libs/infrastructure/**` — the projects that need it restate the rule without the firebase half (`firebase-app`, `firebase-auth`, `firestore`, `storage`; `clock`, `i18n` and `web-storage` take the root rule whole) — `apps/functions/**`, and the Playwright e2e tooling under `**/e2e/**/*.ts`                                                                                                                                                         |
+| `firebase`, `firebase/*`, `firebase-admin`, `firebase-admin/*` | `libs/infrastructure/firebase/**` owns the five browser SDK projects. Backend and end-to-end exceptions are described below.                                                                                                                                                                                                                                                                                                                               |
 | `libphonenumber-js`, `libphonenumber-js/*`                     | `libs/domains/src/foundation/systems/phone.system.ts` (the domain config exempts that one file); everything else goes through `PhoneSystem` and the `PhoneNumber` component                                                                                                                                                                                                                                                                                |
 | `luxon`, `dinero.js`                                           | nowhere — retired (D5, D4). Neither is a dependency since Phase 4b; the bans stay as guards (root `LAYER_IMPORT_RESTRICTIONS`, restated by `apps/functions`). Time is native `Intl` inside `zoned-time.system.ts`, money the plain integer `Money` struct                                                                                                                                                                                                  |
 | `@creativo/**/testing`, `@creativo/domains/<owner>/testing`    | specs (`*.spec.ts`, `*.type-spec.ts` — the root's spec block restates the layer half without the testing one) the e2e tooling, and the showcase's «Screens» chapter (`apps/showcase/src/app/screens/**`, which binds the app's ports to the in-memory doubles; the showcase is never deployed); never production code (`TESTING_ENTRY_POINT_RESTRICTION`, e.g. `libs/features/public-home/src/testing.ts` behind `@creativo/features/public-home/testing`) |
@@ -255,15 +255,19 @@ verifier).
 | `team-management`            | `libs/features/team-management`              | `scope:app`, `type:feature`           |
 | `visit-browser`              | `libs/features/visit-browser`                | `scope:app`, `type:feature`           |
 | `working-hours`              | `libs/features/working-hours`                | `scope:app`, `type:feature`           |
-| `clock`                      | `libs/infrastructure/clock`                  | `scope:shared`, `type:infrastructure` |
-| `firebase-app`               | `libs/infrastructure/firebase-app`           | `scope:shared`, `type:infrastructure` |
-| `firebase-auth`              | `libs/infrastructure/firebase-auth`          | `scope:shared`, `type:infrastructure` |
-| `firestore`                  | `libs/infrastructure/firestore`              | `scope:shared`, `type:infrastructure` |
-| `functions-client`           | `libs/infrastructure/functions-client`       | `scope:shared`, `type:infrastructure` |
+| `shop-time`                  | `libs/features/shop-time`                    | `scope:shared`, `type:feature`        |
+| `wording`                    | `libs/features/wording`                      | `scope:shared`, `type:feature`        |
+| `browser`                    | `libs/infrastructure/browser`                | `scope:shared`, `type:infrastructure` |
+| `callables`                  | `libs/infrastructure/callables`              | `scope:shared`, `type:infrastructure` |
+| `data-access`                | `libs/infrastructure/data-access`            | `scope:shared`, `type:infrastructure` |
+| `diagnostics`                | `libs/infrastructure/diagnostics`            | `scope:shared`, `type:infrastructure` |
+| `firebase-app`               | `libs/infrastructure/firebase/app`           | `scope:shared`, `type:infrastructure` |
+| `firebase-auth`              | `libs/infrastructure/firebase/auth`          | `scope:shared`, `type:infrastructure` |
+| `firestore`                  | `libs/infrastructure/firebase/firestore`     | `scope:shared`, `type:infrastructure` |
+| `firebase-functions`         | `libs/infrastructure/firebase/functions`     | `scope:shared`, `type:infrastructure` |
+| `storage`                    | `libs/infrastructure/firebase/storage`       | `scope:shared`, `type:infrastructure` |
 | `i18n`                       | `libs/infrastructure/i18n`                   | `scope:shared`, `type:infrastructure` |
-| `port-tokens`                | `libs/infrastructure/port-tokens`            | `scope:shared`, `type:infrastructure` |
-| `storage`                    | `libs/infrastructure/storage`                | `scope:shared`, `type:infrastructure` |
-| `web-storage`                | `libs/infrastructure/web-storage`            | `scope:shared`, `type:infrastructure` |
+| `ports`                      | `libs/infrastructure/ports`                  | `scope:shared`, `type:infrastructure` |
 | `axe-scan`                   | `libs/shared/axe-scan`                       | `scope:shared`, `type:util`           |
 | `view-state`                 | `libs/shared/view-state`                     | `scope:shared`, `type:util`           |
 | `ui-content`                 | `libs/ui/components/content`                 | `scope:shared`, `type:ui`             |
@@ -309,7 +313,7 @@ Keep these dependencies narrow. [UI categories](ui-categories.md) lists the entr
 ## Worked example
 
 `apps/web` depends on every feature lib (`scope:app`) plus any `scope:shared`
-lib it needs directly (`libs/infrastructure/firebase-app` and
+lib it needs directly (`libs/infrastructure/firebase/app` and
 `libs/infrastructure/i18n` for its composition root, `@creativo/domains/<owner>/*` for the
 pipelines its providers bind) — all legal because `apps/web` is tagged
 `scope:web`. `libs/features/shell` importing
@@ -318,7 +322,7 @@ pipelines its providers bind) — all legal because `apps/web` is tagged
 account screens do.
 
 The edges still rejected are the ones that matter: any `scope:shared` project
-— `libs/domains`, `libs/ui/patterns`, `libs/infrastructure/firestore` —
+— `libs/domains`, `libs/ui/patterns`, `libs/infrastructure/firebase/firestore` —
 importing a feature, the SPA or the functions; `libs/ui/*` importing an
 adapter; `libs/domains` importing anything at all. The ECS core and the
 design system never learn what screens exist; features depend on them, never
