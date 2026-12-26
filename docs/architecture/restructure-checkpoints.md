@@ -13,7 +13,7 @@ The implementation follows architecture proposal v2. Each checkpoint records the
 | P06   | Prepare category tooling and cross-category tests      | Passed                                         |
 | P07   | Switch the UI library, Showcase and consumers          | Functional checks passed, design findings open |
 | P08   | Regroup backend endpoint registrations                 | Passed                                         |
-| P09   | Verify the integrated tree                             | Planned                                        |
+| P09   | Verify the integrated tree                             | Local checks passed, design findings open      |
 
 ## P00 · Baseline
 
@@ -89,3 +89,28 @@ The implementation follows architecture proposal v2. Each checkpoint records the
 - Installed the frozen lockfile in a separate checkout at `6364a793`. All 56 project typechecks, 60 project test suites (25,434 tests), 63 lint targets, both Angular template checks, builds, coverage, layering, runbook, P0 and emulator integration passed. The formatting check caught one wrapped assertion in the import rule tests. Corrected it, rechecked the rule and cleaned up old wording and paths.
 - The first coverage comparison varied with the inputs chosen by the property tests. Added fixed cases for separate grid overlaps, ranking usual services, equally long search tokens and an invalid sign-in transition while awaiting a code. Kept the property tests. All 9,657 domain tests now pass. Statement, branch, function and line coverage measured 97.90%, 94.64%, 98.92% and 98.82% respectively, against 97.90%, 94.61%, 98.92% and 98.82% on main.
 - The follow-up typecheck, lint, formatting of the changed specs, layering and verification tests passed. Browser checks and the final handoff follow in P09.
+
+## P09 · Integrated verification and handoff
+
+- The clean sequence at `6364a793` took 15 minutes 49 seconds across 29 checks, excluding installation. Web passed 266 browser tests and Showcase passed 263, with zero skips, flaky tests or failures. P0, emulator integration, the Firestore runbook, CSP and App Check passed. The checkout remained clean.
+- After P09a at `d8a5bebc`, reran formatting, typechecks, both template checks, tests (25,438 total), lint, layering, harness checks, all three production builds and bundle guards. All passed. The only differences among 1,439 browser files were the timestamps in the two service worker manifests. The Functions bundle, package manifest and lockfile matched byte for byte.
+- Reconciled all 4,959 original paths against the 5,095 tracked files and 63 projects. The worklist records 3,467 moves, 1,451 paths retained, 27 consolidated configs, eight tier entries replaced and six endpoint files regrouped. It also accounts for 177 additions. No case collisions. No old imports remain in active code. Historical references, deliberate negative fixtures and the checks that reject retired names remain.
+- The [public import policy](imports.md) covers 175 exact paths (102 domain, 43 feature, 16 UI, 11 infrastructure, two shared and one configuration). Showcase has three app-private patterns. Rechecked the [domain boundaries](domain-boundaries.md), [UI categories](ui-categories.md), 2,741 original domain exports, 601 original public UI names, 121 route properties and 83 registrations. No runtime cycles. All 56 previous feature loading points map to 55 outputs. The two editor references share one lazy sheet. Initial web bytes fell from 729,960 to 729,935.
+- ShellCheck, secret scanning and hook checks passed. The audit found two low and nine moderate dependency advisories. No high or critical findings. No dependency update or schema change was needed.
+- **Open evidence.** The three P07 design reports retain their original failures and warnings, including eight frames over 50 ms under 4× CPU slowdown. The follow-up keyboard and phone layout tests passed. Hosted CI and PR checks are pending. Nothing was pushed, deployed or released.
+
+### Local checkpoints
+
+| Phase | Revision        | Scope                             |
+| ----- | --------------- | --------------------------------- |
+| P00   | `a0c9293b`      | Baseline from `3591ae1e`          |
+| P01   | `efc0558c`      | Decision and boundary checks      |
+| P02   | `5144d772`      | Session and working hours         |
+| P03   | `171435f1`      | Shared operations                 |
+| P04   | `b812882d`      | Domain entries                    |
+| P05   | `71b273b0`      | Feature ownership                 |
+| P06   | `564ac411`      | UI tooling and test hosts         |
+| P07   | `621ec179`      | UI and Showcase categories        |
+| P08   | `6364a793`      | Functions registration groups     |
+| P09a  | `d8a5bebc`      | Clean checkout findings and tests |
+| P09   | This checkpoint | Final evidence                    |
