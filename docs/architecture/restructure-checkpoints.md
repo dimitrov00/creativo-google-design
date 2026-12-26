@@ -1,0 +1,26 @@
+# Creativo restructure checkpoints
+
+The implementation follows architecture proposal v2. Each checkpoint records the scope, the evidence available at that revision and anything still open. A passing source scan alone does not establish application behavior.
+
+| Phase | Deliverable                                            | Status                                        |
+| ----- | ------------------------------------------------------ | --------------------------------------------- |
+| P00   | Establish the baseline on current main                 | Recorded with 26 existing screenshot failures |
+| P01   | Define ownership rules and rehearse the import rewrite | Planned                                       |
+| P02   | Share session and working hours                        | Planned                                       |
+| P03   | Remove cross-domain coupling                           | Planned                                       |
+| P04   | Switch domain entries and their consumers              | Planned                                       |
+| P05   | Organize feature projects by user task                 | Planned                                       |
+| P06   | Prepare category tooling and cross-category tests      | Planned                                       |
+| P07   | Switch the UI library, Showcase and consumers          | Planned                                       |
+| P08   | Regroup backend endpoint registrations                 | Planned                                       |
+| P09   | Verify the integrated tree                             | Planned                                       |
+
+## P00 · Baseline
+
+- Fetched `origin/main` and started `codex/creativo-restructure` at `3591ae1e`. This includes the changes for walk-in clients, staff navigation and multi-day waitlist offers since `48e2e680`.
+- Started from 4,959 tracked files and 60 Nx projects. The frozen dependency install completed using Node 24.24.0 and pnpm 9.15.9.
+- Updated the planning inventory. The customer directory is a separate task from the customer record, giving 26 target feature projects. Preserve its catalog entry, the new waitlist systems and `sweepWaitlistOffers`. The backend now has 83 exports.
+- The new catalog listing uses location scope, while team uses offering prices. Place the existing shared location predicate in the domain foundation to avoid a runtime cycle between the two systems entries. The projected runtime graph then has no cycles. The three type-only groups still need checking in P04.
+- Passed Nx sync, layering, all 54 typechecks uncached, both Angular template checks, unit suites, lint, styles, coverage, UI and icon inventories, AI sync and harness tests. Some tasks used Nx cache. The exact-output verification test passed uncached after removing the conflicting terminal color setting.
+- Passed emulator integration, web end-to-end, CSP, App Check, bundle budgets (729,960 initial bytes), Functions and Showcase builds and the Firestore runbook. The P0 emulator suite passed in isolation. Keep build and test commands that write Functions outputs separate from emulator runs so they cannot remove the test secrets.
+- **Known baseline failure.** On macOS, Showcase passed 235 tests and failed 26 light and dark screenshot comparisons on avatar, badge, button, charts, chip, list row, menu, modal sheet, modifiers, segmented control, sheet, text field and toolbar. Saved the 26 actual captures outside the worktree for comparison. No snapshots were updated. Standalone ShellCheck was unavailable locally.
