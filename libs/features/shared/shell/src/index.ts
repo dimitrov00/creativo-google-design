@@ -13,3 +13,4 @@ export * from './lib/prefs/theme.service';
 export * from './lib/prefs/locale-theme-toggle';
 export * from './lib/language.service';
 export * from './lib/icons/icons';
+export * from './lib/page-query/page-query-write';

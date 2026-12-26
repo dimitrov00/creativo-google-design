@@ -10,7 +10,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Router } from '@angular/router';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { type Observable, combineLatest, map, of, switchMap } from 'rxjs';
 import { settledViewTransition } from './shared/view-transition';
@@ -75,6 +75,7 @@ import {
   CatalogContentService,
   TeamCatalogService,
 } from '@creativo/features/shared/catalog';
+import { injectPageQueryWrite } from '@creativo/features/shared/shell';
 import { ScheduleStatusFilter } from './schedule-status-filter';
 import { HOURS_DESK } from './staff-hours-sheet/hours-desk';
 import {
@@ -163,7 +164,6 @@ export class StaffDayStore {
   /** What the schedule draws — `?free=1` turns free time on for this visit. */
   private readonly statusFilter = inject(ScheduleStatusFilter);
   private readonly injector = inject(Injector);
-  private readonly route = inject(ActivatedRoute);
 
   /**
    * WHO IS AT THE BOOK — the session the stamps name: who wrote a team note,
@@ -435,10 +435,6 @@ export class StaffDayStore {
     inject(DestroyRef).onDestroy(() => {
       clearInterval(tick);
       document.removeEventListener('visibilitychange', onVisible);
-      // A URL write scheduled by a store that is leaving would navigate a
-      // page that is no longer showing.
-      if (this.urlWrite !== null) clearTimeout(this.urlWrite);
-      this.destroyed = true;
       // A link's one-off free time (`?free=1`) ends with the schedule.
       this.statusFilter.endFreeTimeOnce();
     });
@@ -580,41 +576,30 @@ export class StaffDayStore {
     if (
       next.day === current.day &&
       (next.view ?? null) === (current.view ?? null) &&
-      next.barber === current.barber &&
-      !this.onceInUrl
+      next.barber === current.barber
     ) {
       return;
     }
-    if (this.urlWrite !== null) return;
-    this.urlWrite = setTimeout(() => {
-      this.urlWrite = null;
-      void settledViewTransition().then(() => {
-        if (this.destroyed) return;
-        const stated = this._published();
-        this.onceInUrl = false;
-        void this.router.navigate([], {
-          relativeTo: this.route,
-          queryParams: {
-            day: stated.day ?? null,
-            view: stated.view ?? null,
-            barber: stated.barber ?? null,
-            ...READ_ONCE_PARAMS,
-          },
-          queryParamsHandling: 'merge',
-          replaceUrl: true,
-        });
-      });
-    }, 0);
+    this.urlWrite.ask();
   }
 
-  /** Set on destroy, so a write that waited on a transition stays unsent. */
-  private destroyed = false;
-
-  /** The pending address-bar write, if one is scheduled. */
-  private urlWrite: ReturnType<typeof setTimeout> | null = null;
-
-  /** A read-once parameter (`READ_ONCE_PARAMS`) still stands in the address bar: the next write removes it. */
-  private onceInUrl = false;
+  /**
+   * The published record's write to the address bar, the read-once
+   * parameters taken out of it — after a view switch's own transition, and
+   * never in the place of a tap that leaves the schedule.
+   */
+  private readonly urlWrite = injectPageQueryWrite({
+    query: () => {
+      const stated = this._published();
+      return {
+        day: stated.day ?? null,
+        view: stated.view ?? null,
+        barber: stated.barber ?? null,
+        ...READ_ONCE_PARAMS,
+      };
+    },
+    ready: settledViewTransition,
+  });
 
   /**
    * `?free=1` — the analytics screen's open-hours card (staff-analytics
@@ -623,8 +608,7 @@ export class StaffDayStore {
   applyRouteFree(requested: string | null | undefined): void {
     if (requested === null || requested === undefined) return;
     if (requested === '1') this.statusFilter.showFreeTimeOnce();
-    this.onceInUrl = true;
-    this.publishQuery({});
+    this.urlWrite.ask();
   }
 
   /**
@@ -637,8 +621,7 @@ export class StaffDayStore {
     fromRaw: string | null | undefined,
   ): void {
     if (barberRaw == null && fromRaw == null) return;
-    this.onceInUrl = true;
-    this.publishQuery({});
+    this.urlWrite.ask();
     const policy = untracked(this.search.policy);
     const zone = untracked(this.zone);
     const seed = searchLinkOf(barberRaw, fromRaw, zone, this.readNow(), policy);
@@ -651,8 +634,7 @@ export class StaffDayStore {
   /** `?visit=`, read once (notifications §6): the spotlight takes it. */
   applyRouteVisit(raw: string | null | undefined): void {
     if (raw == null) return;
-    this.onceInUrl = true;
-    this.publishQuery({});
+    this.urlWrite.ask();
     this.spotlight.take(raw);
   }
 
