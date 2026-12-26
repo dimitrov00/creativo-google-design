@@ -61,7 +61,6 @@
             (uiPicked)="pickDay($event, true)"
           />
           }
-
           <!-- Midnight rolled over under an open tab. The sheet says so
                rather than moving the day under a thumb mid-tap. Words are
                ink (the accent law): the orange is the day's glyph before
@@ -1016,6 +1015,7 @@
          docs describe. The list scrolls the page, so it keeps `page`. -->
     <ui-page-action-bar
       class="staff-bar"
+      [attr.inert]="undo() || notice() ? '' : null"
       [uiAnchor]="isGrid() ? 'pane' : 'page'"
     >
       <!-- Back to today, in the bar rather than the header — the same
@@ -1051,7 +1051,25 @@
           'staff.day.backToNow' : 'staff.day.backToToday') }}</ui-label
         >
       </button>
+      } @if (waiting.count() || waiting.failed() || waiting.open()) {
+      <button
+        type="button"
+        uiButton
+        [title]="t('staff.waitlist.title')"
+        [uiBadgeCount]="waiting.count()"
+        data-testid="staff-waitlist-open"
+        aria-haspopup="dialog"
+        (click)="waiting.open.set(true)"
+      >
+        <ui-label
+          uiLabelStyle="iconOnly"
+          [uiIcon]="waiting.failed() ? 'notice.warning' : 'calendar.watching'"
+          >{{ waiting.failed() ? t('staff.waitlist.failed') :
+          t('staff.waitlist.label', { count: waiting.count() }) }}</ui-label
+        >
+      </button>
       }
+
       <!-- THE SEARCH AT THE THUMB (≙ iOS 26 Mail's bottom bar, 2026-11-05):
            field-shaped, filling the room between the bar's leading controls
            and ＋, on a phone; from 600px of bar the toolbar's own search
@@ -1300,7 +1318,88 @@
   <!-- In the calendar views «Настройки» is the time scale (owner,
        2026-11-06), drafted and applied from its own bar. -->
   <lib-staff-time-scale-sheet (closed)="fieldsOpen.set(false)" />
-  } } @if (fieldsOpen() && !isGrid()) {
+  } } @if (waiting.open()) {
+  <ui-modal-sheet
+    sheetId="staff-waitlist-sheet"
+    labelledBy="staff-waitlist-title"
+    [closeLabel]="t('staff.day.cancelDismiss')"
+    [open]="true"
+    data-testid="staff-waitlist-sheet"
+    (dismissed)="waiting.open.set(false)"
+  >
+    <span sheet-title>{{ t('staff.waitlist.title') }}</span>
+    <ui-stack uiSpacing="loose" class="staff-cancel__body">
+      <ui-sheet-headline class="staff-sheet__headline">
+        <h2
+          id="staff-waitlist-title"
+          uiSheetLargeTitle
+          uiText
+          uiFont="largeTitle"
+        >
+          {{ t('staff.waitlist.title') }}
+        </h2>
+        <p uiText uiFont="subheadline" uiForegroundStyle="secondary">
+          {{ t('staff.waitlist.scope') }}
+        </p>
+      </ui-sheet-headline>
+      @if (waiting.failed()) {
+      <ui-notice [uiLabel]="t('staff.waitlist.failed')">
+        <p>{{ t('staff.waitlist.failed') }}</p>
+        <button
+          uiNoticeActions
+          type="button"
+          uiButton
+          data-testid="staff-waitlist-retry"
+          (click)="waiting.retry()"
+        >
+          {{ t('visits.retry') }}
+        </button>
+      </ui-notice>
+      } @else if (!waiting.result()) {
+      <p uiText uiFont="body" role="status">
+        {{ t('staff.waitlist.loading') }}
+      </p>
+      } @else { @for (group of waiting.days(); track group.localDate) {
+      <ui-stack uiSpacing="compact" [attr.data-waitlist-date]="group.localDate">
+        <h3 uiText uiFont="headline">{{ group.date }}</h3>
+        <ul uiListGroup>
+          @for (entry of group.entries; track entry.id) {
+          <li uiListRow uiSize="regular" data-testid="staff-waitlist-request">
+            <ui-stack uiSpacing="tight">
+              <span uiText uiFont="body" uiWeight="semibold"
+                >{{ entry.name }}</span
+              >
+              <span uiText uiFont="subheadline">{{ entry.title }}</span>
+              <span uiText uiFont="footnote" uiForegroundStyle="secondary"
+                >{{ entry.preference }}</span
+              >
+            </ui-stack>
+          </li>
+          }
+        </ul>
+        @if (store.view() !== StaffView.Day) {
+        <button
+          type="button"
+          uiButton
+          data-testid="staff-waitlist-day"
+          (click)="waiting.open.set(false); openDay(group.localDate)"
+        >
+          <ui-label uiIcon="staff.day"
+            >{{ t('staff.waitlist.openDay') }}<span uiVisuallyHidden>
+              {{ group.date }}</span
+            ></ui-label
+          >
+        </button>
+        }
+      </ui-stack>
+      } @empty {
+      <p uiText uiFont="body" role="status" data-testid="staff-waitlist-empty">
+        {{ t('staff.waitlist.empty') }}
+      </p>
+      } }
+    </ui-stack>
+  </ui-modal-sheet>
+  } @if (fieldsOpen() && !isGrid()) {
   <ui-modal-sheet
     sheetId="staff-fields-sheet"
     labelledBy="staff-fields-title"

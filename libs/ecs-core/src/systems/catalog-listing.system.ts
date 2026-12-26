@@ -1,5 +1,9 @@
 import { type BarberOffering, ServiceStatus } from '@core/components';
-import type { BarberId } from '@core/primitives';
+import type { BarberId, LocationId } from '@core/primitives';
+import {
+  type LocationScoped,
+  LocationScopeSystem,
+} from './location-scope.system';
 
 /** What the listing reads of a service: where it is in its life, and who performs it. A whole `Service` passes. */
 export type ListableService = {
@@ -22,6 +26,20 @@ export type ListedBarber = {
  * (`docs/architecture/decisions/2026-12-18-a-new-service-before-it-is-published.md`).
  */
 export const CatalogListingSystem = {
+  /** Scope both sides of an offering before quoting a price or a duration. */
+  atLocation<S extends ListableService & LocationScoped>(
+    services: readonly S[],
+    barbers: readonly (ListedBarber & LocationScoped)[],
+    locationId: LocationId,
+  ): readonly S[] {
+    const here = (item: LocationScoped) =>
+      LocationScopeSystem.servesLocation(item, locationId);
+    return CatalogListingSystem.listedServices(
+      services.filter(here),
+      barbers.filter(here),
+    );
+  },
+
   /**
    * Every service as the public sees it, in the given order:
    *

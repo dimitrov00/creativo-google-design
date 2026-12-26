@@ -1255,6 +1255,8 @@ const WALK_IN: BookAppointmentCommand = {
   ],
   attemptId: AppointmentId.of('walk-in-attempt-0123456789'),
   operationId: OperationId.of('walk-in-attempt-0123456789'),
+  waitlistRequestId: null,
+  offerExpiresAtUtcMs: null,
   bookedFromAppointmentId: null,
   contact: null,
   ownerUserId: null,

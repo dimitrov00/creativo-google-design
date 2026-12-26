@@ -960,7 +960,10 @@ export const AvailabilitySystem = {
    */
   paddedBusy(
     barberId: BarberId,
-    busy: BusyBlocks | null,
+    busy:
+      | BusyBlocks
+      | (BusyBlocks & { readonly holds: readonly MinuteRange[] })
+      | null,
     schedule: Pick<BarberSchedule, 'turnaroundMinutes'> | null,
     release: readonly ChairTime[],
   ): NormalizedRanges {
@@ -974,6 +977,9 @@ export const AvailabilitySystem = {
     }
     const taken = IntervalSetSystem.subtract(spans, released);
     const padded: MinuteRange[] = [];
+    for (const hold of busy && 'holds' in busy ? busy.holds : []) {
+      padded.push(MinuteRange.pad(hold, turnaround, turnaround));
+    }
     for (let i = 0; i < taken.length; i++) {
       padded.push(
         MinuteRange.pad(taken[i] as MinuteRange, turnaround, turnaround),

@@ -2,11 +2,14 @@ import { type DocBody, StaffPermissions } from '@core/components';
 import {
   type Appointment,
   type AppointmentPhoto,
+  type AuditEntry,
   type Barber,
   type BarberBusyDay,
   type BarberSchedule,
   type CapacityMonth,
   Collections,
+  BARBER_LINK_DOC,
+  Subcollections,
   type Customer,
   type ScheduleException,
   type Service,
@@ -17,6 +20,7 @@ import {
   STAFF_PERMISSIONS_DOC,
   type StaffPermissionsSettings,
   type User,
+  type WaitlistRequest,
 } from '@core/entities';
 import { type MemoryStore, bodyOf, memoryStore } from '@core/testing';
 import type { Shop } from './shop';
@@ -46,6 +50,8 @@ export type ShopTables = {
   readonly exceptions: ScheduleException[];
   readonly busyDays: BarberBusyDay[];
   readonly visits: Appointment[];
+  readonly audit: AuditEntry[];
+  readonly waitlist: WaitlistRequest[];
   readonly customers: Customer[];
   readonly users: User[];
   /** The services' galleries, and the visits' photos (staff-written in production). */
@@ -70,6 +76,8 @@ const TABLE_COLLECTIONS: Readonly<Record<keyof ShopTables, string>> = {
   exceptions: Collections.ScheduleExceptions,
   busyDays: Collections.BarberBusy,
   visits: Collections.Appointments,
+  audit: Collections.AuditLog,
+  waitlist: Collections.WaitlistRequests,
   customers: Collections.Customers,
   users: Collections.Users,
   servicePhotos: Collections.ServicePhotos,
@@ -93,6 +101,8 @@ export function storeOf(
     ...shop,
     users,
     serviceDrafts: [],
+    audit: [],
+    waitlist: [],
     capacityMonths: [],
   };
   const documents = TABLES.flatMap((table) =>
@@ -101,6 +111,18 @@ export function storeOf(
       body: bodyOf(entity),
     })),
   );
+  for (const user of users) {
+    if (user.linkedBarberId)
+      documents.push({
+        path: [
+          Collections.Barbers,
+          user.linkedBarberId,
+          Subcollections.Restricted,
+          BARBER_LINK_DOC,
+        ],
+        body: { linkedUserId: user.id },
+      });
+  }
   const unset = StaffPermissions.LEVELS.every((level) =>
     StaffPermissions.CAPABILITIES.every(
       (capability) =>
@@ -121,7 +143,7 @@ export function storeOf(
 }
 
 /** Every document of one collection, as its entity, by id. */
-function rowsOf<E>(store: MemoryStore, collection: string): E[] {
+export function rowsOf<E>(store: MemoryStore, collection: string): E[] {
   const prefix = `${collection}/`;
   const rows: E[] = [];
   for (const [key, body] of store) {

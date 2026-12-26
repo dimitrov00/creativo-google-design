@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ServiceLifecycle, ServiceStatus } from '@core/components';
-import { BarberId, ServiceId } from '@core/primitives';
+import { BarberId, LocationId, ServiceId } from '@core/primitives';
 import {
   barberFixture,
   deepFreeze,
@@ -32,6 +32,30 @@ describe('CatalogListingSystem.listedServices', () => {
   const petarsOnly = serviceFixture({
     id: ServiceId.of('svc-d'),
     offerings: [offering(petar)],
+  });
+
+  it('restricts both the service and its terms to the chosen shop without changing the catalog', () => {
+    const here = LocationId.of('centre');
+    const away = LocationId.of('mladost');
+    const chairs = deepFreeze([
+      barberFixture({ id: ivan, locationIds: [] }),
+      barberFixture({ id: petar, locationIds: [away] }),
+    ]);
+    const offers = deepFreeze([
+      { ...everyone, locationIds: [away] },
+      { ...shared, locationIds: [] },
+      { ...petarsOnly, locationIds: [] },
+    ]);
+    const actual = CatalogListingSystem.atLocation(offers, chairs, here);
+    expect(actual).toEqual([
+      { ...shared, locationIds: [], offerings: [offering(ivan)] },
+    ]);
+    expect(CatalogListingSystem.atLocation(offers, chairs, here)).toEqual(
+      actual,
+    );
+    expect(CatalogListingSystem.atLocation(offers, chairs, away)).toEqual(
+      offers,
+    );
   });
 
   it('keeps a service everyone performs, and one only listed barbers perform — the same objects', () => {

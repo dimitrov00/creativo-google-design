@@ -1,4 +1,4 @@
-import { Directive } from '@angular/core';
+import { Directive, input } from '@angular/core';
 
 /**
  * Inline text link — the classic underlined link INSIDE a sentence (legal
@@ -21,6 +21,12 @@ import { Directive } from '@angular/core';
  */
 @Directive({
   selector: 'a[uiLink], button[uiLink]',
-  host: { 'data-link': '' },
+  host: {
+    'data-link': '',
+    '[attr.data-link-tint]': "uiTint() === 'accent' ? 'accent' : null",
+  },
 })
-export class UiLinkDirective {}
+export class UiLinkDirective {
+  /** Distinguish an inline action that needs emphasis from supporting links. */
+  readonly uiTint = input<'neutral' | 'accent'>('neutral');
+}

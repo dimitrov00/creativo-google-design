@@ -32,6 +32,10 @@ function requestOf(
 ): WaitlistRequest {
   return {
     id: WaitlistRequestId.of(id),
+    offerLocationId: null,
+    offerLocalDate: null,
+    offerExpiresAtUtcMs: null,
+    offerSeats: [],
     ownerUserId: FIXTURE_IDS.client,
     locationId: null,
     localDates: days,

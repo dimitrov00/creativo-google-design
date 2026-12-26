@@ -106,6 +106,7 @@ export const {
   requestWaitlist,
   cancelWaitlist,
   matchWaitlistOnBusyChange,
+  sweepWaitlistOffers,
   dispatchClientProjections,
   recomputeClientStatsOnPolicyChange,
   continueClientStatsPolicyRecompute,

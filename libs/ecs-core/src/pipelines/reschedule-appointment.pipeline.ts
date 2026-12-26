@@ -2,6 +2,7 @@ import {
   type Actor,
   AuditContext,
   BookingCall,
+  BookingContact,
   type BookingPolicy,
   BookingReadSnapshot,
   type ChairTime,
@@ -94,7 +95,8 @@ import { customerIdsFor } from './customer-records.pipeline';
  * ITSELF, so its own chair time is handed back to the decision first
  * (`MovePlan.release` — on the visit's own shop day; a move to another day
  * hands back nothing there), and it keeps its identity — id, status,
- * contact, booking instant, arrival, bill, placement stamp.
+ * booking instant, arrival, bill, placement stamp. The contact is the
+ * snapshot accepted at review, including an explicitly cleared note.
  *
  * - **Outside:** the tenant policy.
  * - **In the transaction, stated explicitly:** the stored visit (the
@@ -149,6 +151,7 @@ import { customerIdsFor } from './customer-records.pipeline';
  */
 export type RescheduleAppointmentCommand = {
   readonly appointmentId: AppointmentId;
+  readonly contact: BookingContact.Input | null;
   /** The verified caller; only the visit's owner may move it. */
   readonly callerUserId: UserId | null;
   /** The shop as sent — a move may take the visit to another shop. */
@@ -239,6 +242,7 @@ export const rescheduleAppointment =
             locationId: cmd.locationId,
             localDate: cmd.localDate,
             seats: cmd.seats,
+            ...(cmd.contact === null ? {} : { contact: cmd.contact }),
           }),
         ),
       ),
@@ -683,7 +687,17 @@ function decideMove(
       writes: [],
     });
   }
-  if (snapshot.bookingReadSnapshot === BookingReadSnapshot.Unchanged) {
+  const { stored } = snapshot;
+  let contact = BookingContact.sliceOf(stored);
+  if (cmd.contact !== null) {
+    const parsed = BookingContact.create(cmd.contact, parseContactPhone);
+    if (!parsed.ok) return Result.err(BookingError.invalidInput('contact'));
+    contact = parsed.value;
+  }
+  if (
+    snapshot.bookingReadSnapshot === BookingReadSnapshot.Unchanged &&
+    BookingContact.equals(stored, contact)
+  ) {
     return Result.ok({
       moveOutcome: MoveOutcome.Unchanged,
       revision: snapshot.stored.revision,
@@ -691,8 +705,6 @@ function decideMove(
       writes: [],
     });
   }
-  const loaded = snapshot;
-  const { stored, plan } = loaded;
   // The free-cancellation window, on the stored start: a move inside it is
   // a cancellation by another name.
   const allowed = CancellationPolicySystem.mayMove(stored, policy, nowUtcMs);
@@ -705,6 +717,21 @@ function decideMove(
       ),
     );
   }
+  // A contact-only edit needs the same policy, revision, ledger and audit
+  // as a move, but must never rebuild the seats or claim the chairs again.
+  if (snapshot.bookingReadSnapshot === BookingReadSnapshot.Unchanged) {
+    return commitMove(
+      stored,
+      { ...stored, ...contact },
+      [],
+      cmd,
+      operation,
+      nowUtcMs,
+      ports,
+    );
+  }
+  const loaded = snapshot;
+  const { plan } = loaded;
   const cartLines = plan.cart.map(cartLine);
   // The whole party, else the cart alone — the ladder is `MoveSystem`'s.
   const decided = MoveSystem.decideCarried(
@@ -726,14 +753,38 @@ function decideMove(
   // The cart seats are the decided ones; a carried seat keeps everything
   // it was but its start.
   const seats = MoveSystem.seatsAfter(decided.value, plan);
-  const revision = stored.revision + 1;
-  const after = AppointmentIndexSystem.withQueryKeys({
+  const moved = AppointmentIndexSystem.withQueryKeys({
     ...stored,
+    ...contact,
     locationId: loaded.locationId,
     localDate: loaded.localDate,
     // The envelope's instant, computed ONCE at ingestion from the shop's zone.
     utcEpochMs: loaded.startUtcMs,
     seats,
+  });
+  return commitMove(
+    stored,
+    moved,
+    busyMergeWrites(loaded.placement, decided.value.busyWrites, loaded.zone),
+    cmd,
+    operation,
+    nowUtcMs,
+    ports,
+  );
+}
+
+function commitMove(
+  stored: Appointment,
+  moved: Appointment,
+  busy: readonly WriteOp[],
+  cmd: RescheduleAppointmentCommand,
+  operation: Operation,
+  nowUtcMs: UtcEpochMs,
+  ports: DecidePorts,
+): Result<Decided, RescheduleAppointmentError> {
+  const revision = stored.revision + 1;
+  const after = {
+    ...moved,
     revision,
     appliedOperations: AppointmentEditSystem.record(
       stored.appliedOperations,
@@ -743,7 +794,7 @@ function decideMove(
     ),
     // The call that wrote it last (WS-4.3) — the join key to its row.
     writeOperationId: cmd.operationId,
-  });
+  };
   // Everyone the move touched: who the visit had, and who it has now.
   const audit = AuditSystem.commitWrites(
     [
@@ -771,12 +822,11 @@ function decideMove(
     revision,
     unaudited: audit.unaudited,
     writes: [
-      WriteOp.update(appointmentPath(stored.id), placementFields(after)),
-      ...busyMergeWrites(
-        loaded.placement,
-        decided.value.busyWrites,
-        loaded.zone,
-      ),
+      WriteOp.update(appointmentPath(stored.id), {
+        ...placementFields(after),
+        ...BookingContact.sliceOf(after),
+      }),
+      ...busy,
       ...audit.writes,
     ],
   });

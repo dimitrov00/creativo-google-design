@@ -19,6 +19,8 @@ import {
 } from '@core/components';
 import {
   AppointmentId,
+  WaitlistRequestId,
+  UtcEpochMs,
   BarberId,
   BookingStatus,
   ClientOperationId,
@@ -305,12 +307,28 @@ export function decodeCommitBooking(
       ? UserId.of(onBehalfOf)
       : null;
   const bookedFrom = StoredFields.field(payload, 'bookedFromAppointmentId');
+  const waitlistRequestId = StoredFields.field(payload, 'waitlistRequestId');
+  const offerExpiresAtUtcMs = StoredFields.field(
+    payload,
+    'offerExpiresAtUtcMs',
+  );
+  if (
+    (waitlistRequestId != null || offerExpiresAtUtcMs != null) &&
+    (staffPlacement ||
+      !WaitlistRequestId.is(waitlistRequestId) ||
+      !UtcEpochMs.is(offerExpiresAtUtcMs))
+  )
+    return Result.err(BookingError.invalidInput('waitlistRequestId'));
   return Result.ok({
     locationId: text(payload, 'locationId'),
     localDate: text(payload, 'localDate'),
     seats,
     attemptId,
     operationId,
+    ...(WaitlistRequestId.is(waitlistRequestId) &&
+    UtcEpochMs.is(offerExpiresAtUtcMs)
+      ? { waitlistRequestId, offerExpiresAtUtcMs }
+      : { waitlistRequestId: null, offerExpiresAtUtcMs: null }),
     bookedFromAppointmentId:
       typeof bookedFrom === 'string' && BOOKED_FROM.test(bookedFrom)
         ? AppointmentId.of(bookedFrom)
@@ -405,6 +423,7 @@ export function decodeRescheduleAppointment(
   return Result.ok({
     appointmentId,
     callerUserId: caller,
+    contact: contactOf(StoredFields.field(payload, 'contact')),
     locationId: text(payload, 'locationId'),
     localDate: text(payload, 'localDate'),
     seats: seatsOf(StoredFields.field(payload, 'seats')),

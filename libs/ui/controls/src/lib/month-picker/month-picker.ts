@@ -10,7 +10,7 @@ import {
 } from '@angular/core';
 import { LocalDate } from '@core/primitives';
 import { CalendarGridSystem } from '@core/systems';
-import { UiSpacer, UiStack } from '@creativo/ui/layout';
+import { UiStack } from '@creativo/ui/layout';
 import { formatWallClock, formatWeekdayLabels } from '@creativo/ui/wall-clock';
 import {
   UiFontDirective,
@@ -122,7 +122,6 @@ interface UiMonthPickerCell {
     UiLabel,
     UiInteractiveDirective,
     UiRadiusDirective,
-    UiSpacer,
     UiStack,
     UiTextDirective,
     UiWeightDirective,
@@ -133,7 +132,7 @@ interface UiMonthPickerCell {
   // Unscoped: bare `.ui-*` selectors never match a component's own host under
   // emulated encapsulation, and the global `.ui-*` cascade is the contract.
   encapsulation: ViewEncapsulation.None,
-  host: { class: 'ui-month-picker' },
+  host: { class: 'ui-month-picker', '[attr.data-size]': 'uiSize()' },
 })
 export class UiMonthPicker {
   /**
@@ -142,6 +141,22 @@ export class UiMonthPicker {
    * empty and the steps page nothing) until one arrives.
    */
   readonly uiSelected = input.required<LocalDate | null>();
+  /** Passing a collection enables independent day toggles. The caller
+   * retains the selection across months and owns the response to a pick. */
+  readonly uiSelectedDays = input<readonly LocalDate[] | null>(null);
+  readonly uiSelectionLimit = input<number | null>(null);
+  /** Optional finite calendar. Only these dates can answer a tap or key. */
+  readonly uiEnabledDays = input<readonly LocalDate[] | null>(null);
+  readonly uiMonthChanged = output<LocalDate>();
+  private readonly allowed = computed(() => {
+    const days = this.uiEnabledDays();
+    return days === null ? null : new Set(days);
+  });
+  protected readonly selected = computed(() => {
+    const single = this.uiSelected();
+    return new Set(this.uiSelectedDays() ?? (single ? [single] : []));
+  });
+  protected readonly multiple = computed(() => this.uiSelectedDays() !== null);
   /**
    * The month to draw while NO day is chosen — an optional date opens on
    * the month it would most likely be picked in (a period's last day on
@@ -295,11 +310,40 @@ export class UiMonthPicker {
 
   private readonly grid = viewChild.required(UiCalendarGrid);
 
-  /** Before the floor — on the calendar's own day order. */
-  protected isBeforeMin(dayKey: LocalDate): boolean {
+  protected unavailable(dayKey: LocalDate | null): boolean {
+    if (!dayKey) return true;
     const min = this.uiMin();
-    return min !== null && LocalDate.compare(dayKey, min) < 0;
+    const allowed = this.allowed();
+    if ((min && dayKey < min) || (allowed && !allowed.has(dayKey))) return true;
+    const limit = this.uiSelectionLimit();
+    return (
+      this.multiple() &&
+      limit !== null &&
+      this.selected().size >= limit &&
+      !this.selected().has(dayKey)
+    );
   }
+
+  /** Paging leaves the current selection alone and skips empty months. */
+  private adjacentMonth(direction: -1 | 1): LocalDate | null {
+    const first = this.shownMonth();
+    if (first === null) return null;
+    const allowed = this.allowed();
+    if (!allowed) return LocalDate.addMonths(first, direction);
+    const edge = direction < 0 ? first : LocalDate.addMonths(first, 1);
+    let nearest: LocalDate | null = null;
+    for (const date of allowed) {
+      if (
+        direction < 0
+          ? date < edge && (!nearest || date > nearest)
+          : date >= edge && (!nearest || date < nearest)
+      )
+        nearest = date;
+    }
+    return nearest ? LocalDate.startOfMonth(nearest) : null;
+  }
+  protected readonly previous = computed(() => this.adjacentMonth(-1));
+  protected readonly next = computed(() => this.adjacentMonth(1));
 
   /**
    * Resolved against `uiToday`, so a relative shortcut cannot drift from
@@ -313,15 +357,16 @@ export class UiMonthPicker {
   }
 
   /** A 1st plus whole months is a 1st (`addMonths` clamps the day to 1). */
-  protected page(delta: number): void {
-    const first = this.shownMonth();
-    if (first === null) return;
-    this.shownMonth.set(LocalDate.addMonths(first, delta));
+  protected page(delta: -1 | 1): void {
+    const month = delta === -1 ? this.previous() : this.next();
+    if (!month) return;
+    this.shownMonth.set(month);
+    this.uiMonthChanged.emit(month);
   }
 
   /** An inert shortcut (`null`) picks nothing. */
   protected pick(dayKey: LocalDate | null): void {
-    if (dayKey === null) return;
+    if (dayKey === null || this.unavailable(dayKey)) return;
     this.uiPicked.emit(dayKey);
   }
 
@@ -353,11 +398,29 @@ export class UiMonthPicker {
               (edge.move === 'year' ? 12 : 1) * edge.direction,
             );
     const min = this.uiMin();
-    const target = min === null ? stepped : LocalDate.later(stepped, min);
+    let target = min === null ? stepped : LocalDate.later(stepped, min);
+    const allowed = this.allowed();
+    if (allowed && this.unavailable(target)) {
+      let nearest: LocalDate | null = null;
+      for (const date of allowed) {
+        if (this.unavailable(date)) continue;
+        if (
+          edge.direction < 0
+            ? date <= target && (!nearest || date > nearest)
+            : date >= target && (!nearest || date < nearest)
+        )
+          nearest = date;
+      }
+      if (!nearest) return;
+      target = nearest;
+    }
     if (target === from) return;
 
     const month = LocalDate.startOfMonth(target);
-    if (month !== this.shownMonth()) this.shownMonth.set(month);
+    if (month !== this.shownMonth()) {
+      this.shownMonth.set(month);
+      this.uiMonthChanged.emit(month);
+    }
     // The day is drawn by the render this starts; the grid waits for it.
     this.grid().focusDay(target);
   }

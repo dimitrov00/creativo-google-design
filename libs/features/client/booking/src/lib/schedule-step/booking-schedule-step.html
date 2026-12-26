@@ -42,7 +42,13 @@
              it, not when the title does. -->
         <ui-section-header>
           <h1 uiTitle>{{ t('booking.schedule.title') }}</h1>
+          @if (capacityFailed()) {
+          <p uiLede role="alert">{{ t('booking.schedule.lede.readFailed') }}</p>
+          } @else if (store.isRescheduling()) {
+          <p uiLede>{{ t('booking.schedule.lede.move') }}</p>
+          } @else {
           <p uiLede>{{ t('booking.schedule.lede.single') }}</p>
+          }
         </ui-section-header>
 
         <!-- A shop that cannot serve somebody on the visit (`shopCoverage`). The
@@ -171,7 +177,8 @@
             data-testid="booking-day"
             [attr.data-day-key]="cell.localDate"
             [attr.data-selected]="cell.localDate === selectedDay() ? '' : null"
-            [disabled]="!cell.bookable"
+            [attr.data-waitlist]="cell.waitlist ? '' : null"
+            [disabled]="!cell.bookable && !cell.waitlist"
             [attr.aria-label]="cell.aria"
             (click)="selectDay(cell)"
           >
@@ -182,6 +189,12 @@
               "
               [uiToday]="cell.isToday"
             />
+            @if(cell.waitlist){<ui-icon
+              class="booking-schedule__bell"
+              uiName="calendar.watching"
+              uiImageScale="small"
+              aria-hidden="true"
+            />}
           </button>
           } } }
         </ui-calendar-grid>
@@ -195,12 +208,7 @@
          the answer is spent. The row beneath follows HIG bottom-bar grammar —
          quiet contextual controls leading, one confirming action trailing.
 
-         There is ONE way to answer "when" (owner ruling 2026-08-01): a day and
-         a time. The multi-date search toggle that used to sit here is gone —
-         it earned a mode, a second sheet layout and a per-day window editor
-         for a question most people never ask, and everything it touched had to
-         branch on it. The waitlist survives it, one day at a time, as the bell
-         inside the sheet. -->
+         Multiple dates and intervals belong to the waitlist editor. -->
     <div stepActions uiPageActions uiFill class="booking-schedule__decision">
       <!-- The required question, as the select the services sheet docks: a
            glass pill stating the answer once given, asking until then. The
@@ -268,16 +276,20 @@
   </ng-template>
 
   <!-- ── The times ────────────────────────────────────────────────────
-       The chosen day's starts, grouped by daypart. Its bar carries the bell,
-       which watches this day. -->
+       The chosen day's starts, grouped by daypart. The bell opens the
+       same waitlist editor as a fully booked date. -->
   @if (timeOpen() && canOpenTimes() && sheet(); as about) {
   <lib-booking-time-sheet
     [day]="about.day"
+    [restoredDays]="restoredDays()"
+    [watchWeeks]="watchWeeks()"
+    [watching]="dayWatch()?.watching === true"
+    [checkingWatch]="dayWatch() === undefined"
     [zone]="about.zone"
     [policy]="policy()"
     (confirmed)="onTimeConfirmed($event)"
-    (watch)="watchSelectedDay()"
-    (dismissed)="timeOpen.set(false)"
+    (watch)="watchSelectedDay($event)"
+    (dismissed)="closeTimeSheet()"
   />
   }
 </ng-container>

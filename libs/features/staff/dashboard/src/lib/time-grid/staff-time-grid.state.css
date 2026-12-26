@@ -280,6 +280,9 @@
    between them and leave the tag floating mid-block whenever the warning
    glyph appeared (owner, 2026-09-09). */
 .staff-grid__event-marks {
+  /* The share precedes the name in reading order so hiding the clock at
+     phone width never splits the visible label. Keep it on the bottom edge. */
+  order: 1;
   display: flex;
   align-items: center;
   /* Trailing by default — a lone glyph sits at the end, not the start. */

@@ -77,7 +77,7 @@
          are "what this destination looks like", after the pitch and
          before the fine print. ── -->
     <ng-container ngProjectAs="[sheet-media]">
-      @if (frames().length > 0) {
+      @if ((uiDetail() === 'full' || galleryReady()) && frames().length > 0) {
       <cr-showcase-gallery
         [images]="frames()"
         [imageAlt]="content.text(service().name)"

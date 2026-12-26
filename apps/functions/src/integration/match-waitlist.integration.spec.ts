@@ -3,6 +3,9 @@ import { deleteApp, getApps, initializeApp } from 'firebase-admin/app';
 import { type Firestore, getFirestore } from 'firebase-admin/firestore';
 import {
   BookingPolicy,
+  Actor,
+  BarberPreference,
+  RequestedSubjectRole,
   DayWindows,
   MinuteRange,
   NotificationTopic,
@@ -10,6 +13,10 @@ import {
 } from '@core/components';
 import {
   CartLineId,
+  UserId,
+  BusyKey,
+  AppointmentId,
+  OperationId,
   Result,
   SeatKeyText,
   UtcEpochMs,
@@ -22,7 +29,14 @@ import {
   type WaitlistRequest,
 } from '@core/entities';
 import { StoredDocumentSystem, ZonedTimeSystem } from '@core/systems';
-import { matchWaitlist } from '@core/pipelines';
+import { WaitlistError } from '@core/errors';
+import {
+  cancelWaitlist,
+  bookAppointment,
+  expireWaitlistOffers,
+  matchWaitlist,
+  requestWaitlist,
+} from '@core/pipelines';
 import {
   barberFixture,
   barberScheduleFixture,
@@ -36,8 +50,10 @@ import {
   pinnedNowUtcMs,
   recordingTelemetry,
   serviceFixture,
+  unwrapOk,
 } from '@core/testing';
-import { sha256Hex } from '../adapters/crypto.adapter';
+import { firestoreAccountPorts } from '../adapters/firestore-accounts.adapter';
+import { sha256Hex, walkInKeyPorts } from '../adapters/crypto.adapter';
 import { firestoreCatalogPorts } from '../adapters/firestore-catalog.adapter';
 import { firestoreNotificationPorts } from '../adapters/firestore-notifications.adapter';
 import { firestoreSchedulePorts } from '../adapters/firestore-schedules.adapter';
@@ -71,6 +87,10 @@ const REQUEST = WaitlistRequestId.of('wl_integration');
 
 const request: WaitlistRequest = {
   id: REQUEST,
+  offerLocationId: null,
+  offerLocalDate: null,
+  offerExpiresAtUtcMs: null,
+  offerSeats: [],
   ownerUserId: OWNER,
   locationId: null,
   localDates: [DAY],
@@ -141,9 +161,9 @@ describe('matchWaitlist (emulator)', () => {
    * it — the shop's zone read off the seeded default location (4A-11), the
    * catalogue adapter's `loadLocation`.
    */
-  function run() {
+  function ports() {
     const telemetry = recordingTelemetry();
-    return matchWaitlist({
+    return {
       commit: firestoreCommitPlan(
         db,
         StoredDocumentSystem.guardOf,
@@ -162,7 +182,11 @@ describe('matchWaitlist (emulator)', () => {
       ...telemetry,
       loadPolicy: async () => Result.ok(BookingPolicy.DEFAULT),
       defaultLocationId: FIXTURE_IDS.location,
-    });
+    };
+  }
+
+  function run() {
+    return matchWaitlist(ports());
   }
 
   const command = { localDate: DAY };
@@ -176,6 +200,219 @@ describe('matchWaitlist (emulator)', () => {
         .get()
     ).docs.map((doc) => doc.data());
   }
+
+  it('admits one simultaneous rejoin and a delayed withdrawal cannot cancel it', async () => {
+    const join = requestWaitlist(ports());
+    const leave = cancelWaitlist(ports());
+    const ask = {
+      locationId: FIXTURE_IDS.location,
+      days: [DayWindows.wholeDay(DAY)],
+      cart: {
+        cartSeats: request.cartSeats,
+        cartNextSequence: request.cartNextSequence,
+      },
+      priorWithdrawals: 0,
+    };
+    const original = unwrapOk(await join({ ownerUserId: OWNER, ask }));
+    const withdrawal = { ...original, ownerUserId: OWNER };
+    expect(await leave(withdrawal)).toEqual(Result.ok(original));
+
+    const again = { ownerUserId: OWNER, ask: { ...ask, priorWithdrawals: 1 } };
+    const replies = await Promise.all([join(again), join(again)]);
+    const admitted = replies.flatMap((answer) =>
+      answer.ok ? [answer.value.requestId] : [],
+    );
+    expect(admitted).toHaveLength(1);
+    expect(replies).toContainEqual(Result.err(WaitlistError.alreadyWatching()));
+    expect(admitted[0]).not.toBe(original.requestId);
+    expect(await leave(withdrawal)).toEqual(Result.ok(original));
+    const requests = db.collection(Collections.WaitlistRequests);
+    expect(
+      (await requests.doc(original.requestId).get()).get('waitlistStatus'),
+    ).toBe(WaitlistStatus.Cancelled);
+    const replacement = admitted[0];
+    if (!replacement) throw new Error('Expected a new request');
+    expect((await requests.doc(replacement).get()).get('waitlistStatus')).toBe(
+      WaitlistStatus.Open,
+    );
+  });
+
+  const deadline = UtcEpochMs.plusMs(FIXTURE_NOW_UTC_MS, 300000);
+  async function place(
+    id: string,
+    owner = OWNER,
+    claim = true,
+    now = FIXTURE_NOW_UTC_MS,
+  ) {
+    let minted = 0;
+    return bookAppointment({
+      ...ports(),
+      ...walkInKeyPorts(() => 'walkin-integration-key'),
+      ...firestoreAccountPorts(db),
+      nowUtcMs: pinnedNowUtcMs(now),
+      nextId: () => `id-${++minted}`,
+    })({
+      locationId: FIXTURE_IDS.location,
+      localDate: DAY,
+      seats: [
+        {
+          lineId: 'line-1',
+          serviceId: FIXTURE_IDS.service,
+          variantId: null,
+          barberId: FIXTURE_IDS.barber,
+          barberPreference: BarberPreference.Specific,
+          startMinutes: 600,
+          subject: { requestedSubjectRole: RequestedSubjectRole.Self },
+        },
+      ],
+      attemptId: AppointmentId.of(id),
+      operationId: OperationId.of(id),
+      contact: null,
+      bookedFromAppointmentId: null,
+      actor: Actor.user(owner),
+      ownerUserId: owner,
+      staffPlacement: false,
+      ...(claim
+        ? { waitlistRequestId: REQUEST, offerExpiresAtUtcMs: deadline }
+        : { waitlistRequestId: null, offerExpiresAtUtcMs: null }),
+    });
+  }
+
+  it('holds a chair through public and foreign claims, honours one owner tab and replays its attempt', async () => {
+    const stranger = UserId.of('other');
+    for (const id of [OWNER, stranger])
+      await db.collection(Collections.Users).doc(id).set({
+        firstName: 'Maria',
+        lastName: 'Ivanova',
+        phone: '+359888123456',
+        email: null,
+      });
+    expect((await run()(command)).ok).toBe(true);
+    expect((await place('foreign-claim', stranger)).ok).toBe(false);
+    expect((await place('public-booking', stranger, false)).ok).toBe(false);
+    expect((await place('at-expiry', OWNER, true, deadline)).ok).toBe(false);
+    const tabs = await Promise.all([
+      place('claim-tab-one'),
+      place('claim-tab-two'),
+    ]);
+    expect(tabs.filter((r) => r.ok)).toHaveLength(1);
+    expect(
+      (await place(tabs[0]?.ok ? 'claim-tab-one' : 'claim-tab-two')).ok,
+    ).toBe(true);
+    expect((await db.collection(Collections.Appointments).get()).size).toBe(1);
+    expect(
+      (
+        await db.collection(Collections.WaitlistRequests).doc(REQUEST).get()
+      ).get('waitlistStatus'),
+    ).toBe(WaitlistStatus.Booked);
+  });
+
+  it('serialises a claim against withdrawal so no chair is left held after either outcome', async () => {
+    await db.collection(Collections.Users).doc(OWNER).set({
+      firstName: 'Maria',
+      lastName: 'Ivanova',
+      phone: '+359888123456',
+      email: null,
+    });
+    expect((await run()(command)).ok).toBe(true);
+    const leave = cancelWaitlist(ports());
+    const [claimed, left] = await Promise.all([
+      place('claim-while-leaving'),
+      leave({ requestId: REQUEST, ownerUserId: OWNER }),
+    ]);
+    expect([claimed, left].filter((reply) => reply.ok)).toHaveLength(1);
+    const stored = await db
+      .collection(Collections.WaitlistRequests)
+      .doc(REQUEST)
+      .get();
+    expect(stored.get('waitlistStatus')).toBe(
+      claimed.ok ? WaitlistStatus.Booked : WaitlistStatus.Cancelled,
+    );
+    expect(stored.get('offerSeats')).toEqual([]);
+    expect(stored.get('offerExpiresAtUtcMs')).toBeNull();
+    const day = await db
+      .collection(Collections.BarberBusy)
+      .doc(BusyKey.of(FIXTURE_IDS.barber, DAY))
+      .get();
+    expect(day.get('holds')).toEqual([]);
+    expect((await db.collection(Collections.Appointments).get()).size).toBe(
+      claimed.ok ? 1 : 0,
+    );
+  });
+
+  it('skips the gap and a start too close to the break, then holds the second interval once', async () => {
+    const intervals = [
+      MinuteRange.of(minute(600), endMinute(780)),
+      MinuteRange.of(minute(900), endMinute(1140)),
+    ];
+    await db
+      .collection(Collections.WaitlistRequests)
+      .doc(REQUEST)
+      .update({ flexibleDays: [DayWindows.of(DAY, intervals)] });
+    const opening = (at: number) =>
+      run()({
+        localDate: DAY,
+        barberId: FIXTURE_IDS.barber,
+        released: [MinuteRange.of(minute(at), endMinute(at + 15))],
+      });
+    for (const start of [765, 840]) {
+      const result = await opening(start);
+      expect(result.ok && result.value.notifiedRequestIds).toEqual([]);
+    }
+    expect(await inbox()).toEqual([]);
+    const pair = await Promise.all([opening(900), opening(900)]);
+    expect(
+      pair.flatMap((r) => (r.ok ? r.value.notifiedRequestIds : [])),
+    ).toEqual([REQUEST]);
+    expect(await inbox()).toMatchObject([
+      { notificationTopic: NotificationTopic.WaitlistMatch, startMinutes: 900 },
+    ]);
+  });
+
+  it('orders two competitors for one slot and hands it off after a concurrent pair of expiry sweeps', async () => {
+    const requests = db.collection(Collections.WaitlistRequests);
+    const flexibleDays = [
+      DayWindows.of(DAY, [MinuteRange.of(minute(600), endMinute(630))]),
+    ];
+    await requests.doc(REQUEST).update({ flexibleDays });
+    const later = WaitlistRequestId.of('wl_earlier_alphabetically');
+    await requests.doc(later).set({
+      ...bodyOf(request),
+      flexibleDays,
+      createdAtUtcMs: FIXTURE_NOW_UTC_MS,
+      ownerUserId: UserId.of('other'),
+    });
+    await Promise.all([run()(command), run()(command)]);
+    expect((await requests.doc(REQUEST).get()).get('offerExpiresAtUtcMs')).toBe(
+      deadline,
+    );
+    expect((await requests.doc(later).get()).get('waitlistStatus')).toBe(
+      WaitlistStatus.Open,
+    );
+    const after = { ...ports(), nowUtcMs: pinnedNowUtcMs(deadline) };
+    const sweep = expireWaitlistOffers(after);
+    expect((await Promise.all([sweep(), sweep()])).every((r) => r.ok)).toBe(
+      true,
+    );
+    expect((await requests.doc(REQUEST).get()).get('waitlistStatus')).toBe(
+      WaitlistStatus.Open,
+    );
+    expect(await matchWaitlist(after)(command)).toMatchObject({
+      ok: true,
+      value: { notifiedRequestIds: [later] },
+    });
+    const busy = await db
+      .collection(Collections.BarberBusy)
+      .doc(BusyKey.of(FIXTURE_IDS.barber, DAY))
+      .get();
+    expect(busy.get('holds')).toEqual([
+      {
+        startMinutes: 600,
+        endMinutes: 630,
+        expiresAtUtcMs: UtcEpochMs.plusMs(deadline, 300000),
+      },
+    ]);
+  });
 
   it('notifies once across two overlapping deliveries of one freed day', async () => {
     const [first, second] = await Promise.all([run()(command), run()(command)]);

@@ -41,7 +41,20 @@ export function formatBookingDay(localDate: LocalDate, locale: string): string {
   return formatWallClock(localDate, null, locale, LONG_DAY);
 }
 
-/** A month heading — «август». */
+/** Range of the eligible days covered by the calendar’s week action. */
+export function bookingWatchWeek(
+  dates: readonly LocalDate[],
+  locale: string,
+): string {
+  const edge = (date: LocalDate) =>
+    formatWallClock(date, null, locale, { month: 'short', day: 'numeric' });
+  const first = dates[0],
+    last = dates.at(-1);
+  if (!first || !last) return '';
+  return first === last ? edge(first) : edge(first) + ' – ' + edge(last);
+}
+
+/** A month heading without the year. */
 const MONTH: Intl.DateTimeFormatOptions = { month: 'long' };
 
 /** A month heading outside this year — «август 2027 г.». */

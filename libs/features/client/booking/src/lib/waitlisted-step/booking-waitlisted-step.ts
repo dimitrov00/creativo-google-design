@@ -6,6 +6,7 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { LocalDate } from '@core/primitives';
 import { DayWindows } from '@core/components';
 import { CatalogWording } from '@creativo/features/shared/catalog';
 import { ClockClosing, formatClock } from '@creativo/ui/wall-clock';
@@ -19,6 +20,7 @@ import {
   UiTextDirective,
 } from '@creativo/ui/modifiers';
 import {
+  UiDateTile,
   UiListGroup,
   UiListRow,
   UiPageActionBar,
@@ -28,7 +30,8 @@ import { BookingFlowStore } from '../booking-flow.store';
 import { formatBookingDay } from '../booking-wall-clock';
 
 interface WatchedDayVm {
-  readonly key: string;
+  readonly key: LocalDate;
+  readonly tile: ReturnType<typeof LocalDate.parts>;
   readonly dateLabel: string;
   readonly windowsLabel: string;
 }
@@ -63,6 +66,7 @@ interface WatchedDayVm {
     UiForegroundStyleDirective,
     UiFrameDirective,
     UiIcon,
+    UiDateTile,
     UiListGroup,
     UiListRow,
     UiPageActionBar,
@@ -84,6 +88,7 @@ export class BookingWaitlistedStep {
   protected readonly days = computed<readonly WatchedDayVm[]>(() =>
     this.store.when().flexibleDays.map((dayWindows) => ({
       key: dayWindows.localDate,
+      tile: LocalDate.parts(dayWindows.localDate),
       // The shop day as it is — a wall-clock reading needs no zone.
       dateLabel: formatBookingDay(dayWindows.localDate, this.content.locale()),
       windowsLabel: DayWindows.isWholeDay(dayWindows)

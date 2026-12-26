@@ -117,10 +117,11 @@ tabular-nums` on every element because the `font` shorthand resets it. An
        (the schedule's marks, a person's chart series), never a state and
        never "look here". They are shapes, never words (rule 2 still holds),
        and identity blue is not the retired brand blue.
-  2. Words are ink: primary, or secondary where they are quiet. A small word
-     is never tinted; when it has to feel orange it gets an orange _thing_ —
-     a glyph or dot before it, a wash capsule behind it, an accent underline
-     under a link.
+  2. Use primary or secondary ink for text. For an action inside a sentence,
+     `uiLink uiTint="accent"` keeps the underline and uses `--sys-color-link`.
+     This role is reserved for inline links. Its contrast is tested at body
+     size in both themes, including on grouped rows. Elsewhere, use a glyph,
+     dot or wash to carry the orange.
   3. A **display figure** (≥ 24 px, or ≥ 18.66 px at weight ≥ 700) may itself
      be the accent: on a white or elevated surface in light, on any opaque
      surface in dark — never on a grey segment, a fill or a wash.

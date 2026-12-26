@@ -1,6 +1,7 @@
 import { type WritableSignal, computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
+import { Subject } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   type AnalyticsCall,
@@ -744,6 +745,37 @@ describe('StaffAnalyticsStore — the URL (staff-analytics-v2, State and URL)', 
     expect(router.url).toBe('/');
     await settle();
     expect(router.url).toBe('/?span=WEEK&from=2026-09-28&barber=ivan');
+  });
+
+  it('does not replace a pending Profile navigation with the first period write', async () => {
+    const { router } = build({ principal: admin() });
+    const guard = new Subject<boolean>();
+    router.resetConfig([
+      { path: 'account/profile', canActivate: [() => guard], children: [] },
+    ]);
+    const leave = router.navigateByUrl('/account/profile');
+    await settle();
+    const pending = router.currentNavigation()?.initialUrl.toString();
+    guard.next(true);
+    expect(await leave).toBe(true);
+    expect(pending).toBe('/account/profile');
+    expect(router.url).toBe('/account/profile');
+  });
+
+  it('publishes the latest period if the navigation away is cancelled', async () => {
+    const { router, store } = build({ principal: admin() });
+    const guard = new Subject<boolean>();
+    router.resetConfig([
+      { path: 'account/profile', canActivate: [() => guard], children: [] },
+    ]);
+    const leave = router.navigateByUrl('/account/profile');
+    store.step('previous');
+    await settle();
+    expect(router.url).toBe('/');
+    guard.next(false);
+    expect(await leave).toBe(false);
+    await settle();
+    expect(router.url).toBe('/?span=MONTH&from=2026-08-01');
   });
 
   it('a barber’s write-back names no barber', async () => {

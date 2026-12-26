@@ -445,7 +445,10 @@ export class BookingBagSheet {
   private describe(
     line: CartLine,
   ): readonly { vm: BagLineVm; span: TermsSpan }[] {
-    const service = this.catalog.findService(line.serviceId);
+    // Keep an incompatible carried line removable after a change of shop.
+    const service =
+      this.store.services().find((entry) => entry.id === line.serviceId) ??
+      this.catalog.findService(line.serviceId);
     if (!service) return [];
     const vm = this.catalog.toServiceVm(service);
 

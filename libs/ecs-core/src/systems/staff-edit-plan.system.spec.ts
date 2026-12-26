@@ -1207,6 +1207,8 @@ describe('StaffEditPlanSystem.bookingRequest — the create sheet’s booking (:
       },
       placement: Placement.Staff,
       onBehalfOfUserId: 'user-martin',
+      waitlistRequestId: null,
+      offerExpiresAtUtcMs: null,
       bookedFromAppointmentId: null,
     };
     expect(request).toEqual({ ok: true, value: expected });

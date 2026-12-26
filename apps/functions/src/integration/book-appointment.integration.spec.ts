@@ -79,6 +79,8 @@ function booking(
     attemptId,
     // The act's name — the attempt id's own text, as the edge parses it (WS-4.1).
     operationId: OperationId.of(attemptId),
+    waitlistRequestId: null,
+    offerExpiresAtUtcMs: null,
     bookedFromAppointmentId: null,
     contact: null,
     ownerUserId: FIXTURE_IDS.client,

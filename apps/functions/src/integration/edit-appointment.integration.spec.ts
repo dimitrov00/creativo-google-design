@@ -278,6 +278,7 @@ describe('editAppointment — one named intent, one change (emulator)', () => {
   it("keeps the ledger through a client's move, so a late re-send is still recognised", async () => {
     await staffEdit(11, { operationId: OPERATION });
     const moved = await rescheduleAppointment(ports())({
+      contact: null,
       appointmentId: FIXTURE_IDS.appointment,
       callerUserId: FIXTURE_IDS.client,
       locationId: FIXTURE_IDS.location,

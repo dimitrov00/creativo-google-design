@@ -1,11 +1,12 @@
 import { Injectable, computed, inject, resource, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { of, startWith, switchMap } from 'rxjs';
+import { map, of, startWith, switchMap } from 'rxjs';
 import {
   APPOINTMENT_READ_PORTS,
   CLOCK_PORTS,
   GATEWAY_PORTS,
   ID_PORTS,
+  WAITLIST_READ_PORTS,
   ShopZoneService,
   distinctLocationIds,
   nowOfZones,
@@ -20,10 +21,15 @@ import {
   type LocationId,
   type UserId,
   type UtcEpochMs,
+  type WaitlistRequestId,
 } from '@core/primitives';
 import { PipelineError, PipelineErrorCode } from '@core/errors';
 import { BookingCall, BookingLifecycle, ShopNow } from '@core/components';
-import { VisitListSystem, ZonedTimeSystem } from '@core/systems';
+import {
+  VisitListSystem,
+  WaitlistSystem,
+  ZonedTimeSystem,
+} from '@core/systems';
 import { LoadSlice, LoadState } from '@creativo/shared/view-state';
 
 /**
@@ -133,6 +139,51 @@ export class AppointmentsStore {
    * (`MoveSystem.hasSeatTheBookerCanMove`).
    */
   readonly owner = this.userId.asReadonly();
+
+  // Waitlist reads and withdrawals are independent of appointment history.
+  private readonly waitlistReads = inject(WAITLIST_READ_PORTS);
+  private readonly leaveCall = inject(GATEWAY_PORTS).callableClient(
+    Callables.CancelWaitlist,
+  );
+  private readonly waitlistAttempt = signal(0);
+  private readonly waitlistReading = computed(() => ({
+    owner: this.owner(),
+    attempt: this.waitlistAttempt(),
+  }));
+  private readonly waitlistResult = toSignal(
+    toObservable(this.waitlistReading).pipe(
+      switchMap(({ owner }) =>
+        owner === null
+          ? of(undefined)
+          : this.waitlistReads.observeMyWaitlistRequests(owner).pipe(
+              map((result) => ({ owner, result })),
+              startWith(undefined),
+            ),
+      ),
+    ),
+  );
+  private readonly waitlist = computed(() => {
+    const read = this.waitlistResult();
+    return read?.owner === this.owner() ? read.result : undefined;
+  });
+  readonly waitlistFailed = computed(() => this.waitlist()?.ok === false);
+  private readonly leaving = signal<WaitlistRequestId | null>(null);
+  readonly leavingId = this.leaving.asReadonly();
+  private readonly left = signal<WaitlistRequestId | null>(null);
+  readonly leftId = this.left.asReadonly();
+  private readonly withdrawn = signal<readonly WaitlistRequestId[]>([]);
+  private readonly leaveFailure = signal<WaitlistRequestId | null>(null);
+  readonly leaveFailedId = this.leaveFailure.asReadonly();
+  readonly waiting = computed(() => {
+    const read = this.waitlist();
+    const today = this.today();
+    if (!read?.ok || today === null) return [];
+    // The callable can finish before the live query delivers its change.
+    const withdrawn = this.withdrawn();
+    return WaitlistSystem.watching(read.value, today).filter(
+      (request) => !withdrawn.includes(request.id),
+    );
+  });
 
   /** Bumped by {@link retry}: each bump is a fresh pair of listeners. */
   private readonly attempt = signal(0);
@@ -324,8 +375,38 @@ export class AppointmentsStore {
   private readonly _cancelError = signal<PipelineError | null>(null);
   readonly cancelError = this._cancelError.asReadonly();
 
-  setUserId(userId: UserId): void {
+  setUserId(userId: UserId | null): void {
+    if (this.userId() === userId) return;
     this.userId.set(userId);
+    this.leaving.set(null);
+    this.withdrawn.set([]);
+    this.clearLeaveFeedback();
+  }
+
+  retryWaitlist(): void {
+    this.waitlistAttempt.update((attempt) => attempt + 1);
+  }
+
+  clearLeaveFeedback(): void {
+    this.left.set(null);
+    this.leaveFailure.set(null);
+  }
+
+  async leaveWaitlist(requestId: WaitlistRequestId): Promise<void> {
+    if (
+      this.leavingId() !== null ||
+      !this.waiting().some((request) => request.id === requestId)
+    )
+      return;
+    this.leaving.set(requestId);
+    this.leaveFailure.set(null);
+    const result = await this.leaveCall({ requestId });
+    if (this.leavingId() !== requestId) return;
+    this.leaving.set(null);
+    if (result.ok) {
+      this.withdrawn.update((ids) => [...ids, requestId]);
+      this.left.set(requestId);
+    } else this.leaveFailure.set(requestId);
   }
 
   /**

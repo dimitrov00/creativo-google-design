@@ -182,6 +182,7 @@ export function schedulingPortsContract(
     }
     return {
       id: BarberBusyDayId.of(key),
+      holds: [],
       barberId,
       localDate,
       utcEpochMs: dayStartUtcMs,

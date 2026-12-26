@@ -4,6 +4,7 @@ import {
   Locale,
   NotificationId,
   PushDeviceId,
+  WaitlistRequestId,
 } from '@core/primitives';
 import { NotificationPayload, Placement, PushOutcome } from '@core/components';
 import type { InboxNotification, PushDevice } from '@core/entities';
@@ -30,7 +31,10 @@ const browser = createECDH('prime256v1');
 browser.generateKeys();
 const server = createECDH('prime256v1');
 server.generateKeys();
-const VAPID_PRIVATE = base64UrlEncode(server.getPrivateKey());
+// Node can omit leading zero bytes. VAPID requires the full 32 bytes.
+const VAPID_PRIVATE = base64UrlEncode(
+  Buffer.from(server.getPrivateKey('hex').padStart(64, '0'), 'hex'),
+);
 
 const device: PushDevice = {
   id: PushDeviceId.of('device-1'),
@@ -118,6 +122,40 @@ describe('webPushSender', () => {
           },
         },
       },
+    });
+  });
+
+  it('routes a join to the barber and gives the client offer a five-minute push lifetime', async () => {
+    const { ports, sent } = rig(status(201));
+    const meta = {
+      id: notice.id,
+      sentAtUtcMs: notice.sentAtUtcMs,
+      readAtUtcMs: null,
+    };
+    const requestId = WaitlistRequestId.of('wl-test');
+    const joined = {
+      ...meta,
+      ...NotificationPayload.waitlistJoined(FIXTURE_IDS.barber, FIXTURE_TODAY),
+    };
+    const offer = {
+      ...meta,
+      ...NotificationPayload.waitlistMatch(
+        requestId,
+        FIXTURE_TODAY,
+        minute(600),
+      ),
+    };
+    const url = (entry: InboxNotification) =>
+      JSON.parse(pushPayloadOf(device, entry)).notification.data.onActionClick
+        .default.url;
+    expect(url(joined)).toBe(
+      `/staff/schedule?day=${FIXTURE_TODAY}&barber=${FIXTURE_IDS.barber}`,
+    );
+    expect(url(offer)).toBe(`/book?waitlist=${requestId}&day=${FIXTURE_TODAY}`);
+    expect(await ports.sendPush(device, offer)).toBe(PushOutcome.Delivered);
+    expect(sent[0]?.init.headers).toMatchObject({
+      TTL: '300',
+      Urgency: 'high',
     });
   });
 

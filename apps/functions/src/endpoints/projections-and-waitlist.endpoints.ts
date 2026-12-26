@@ -11,6 +11,7 @@ import {
   foldServiceChanges,
   continuePolicyRecompute,
   matchWaitlist,
+  expireWaitlistOffers,
   projectClientStats,
   rebuildBusy,
   rebuildCapacity,
@@ -256,6 +257,14 @@ export function createProjectionsAndWaitlistEndpoints() {
     },
   );
 
+  const sweepWaitlistOffers = onSchedule(
+    { schedule: 'every 1 minutes', timeZone: CRON_TIME_ZONE, retryCount: 3 },
+    async () => {
+      const result = await expireWaitlistOffers(root.ports())();
+      if (!result.ok) throw result.error;
+    },
+  );
+
   const requestWaitlist = onCall(
     LOG_DIGEST_SECRETS,
     wiredCallable(
@@ -453,6 +462,7 @@ export function createProjectionsAndWaitlistEndpoints() {
     requestWaitlist,
     cancelWaitlist,
     matchWaitlistOnBusyChange,
+    sweepWaitlistOffers,
     dispatchClientProjections,
     recomputeClientStatsOnPolicyChange,
     continueClientStatsPolicyRecompute,

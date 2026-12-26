@@ -78,6 +78,7 @@ function busyDay(day: LocalDate, from: number, to: number): BarberBusyDay {
     barberId: IVAN,
     localDate: day,
     utcEpochMs: ZonedTimeSystem.startOfLocalDay(day, FIXTURE_TIME_ZONE),
+    holds: [],
     blocks: [MinuteBlock.of(minute(from), endMinute(to), BlockKind.Busy)],
   };
 }

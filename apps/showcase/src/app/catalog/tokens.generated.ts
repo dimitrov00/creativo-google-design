@@ -103,6 +103,15 @@ export const UI_TOKENS: readonly UiTokenDoc[] = [
     note: '',
   },
   {
+    name: '--sys-color-link',
+    group: 'color',
+    value: '#b5490b',
+    dark: '#ff9557',
+    compact: null,
+    spacious: null,
+    note: '',
+  },
+  {
     name: '--sys-color-destructive-label',
     group: 'color',
     value: '#b71c1c',

@@ -5,6 +5,7 @@ import {
   CustomerPhotoConsent,
   ErasureLifecycle,
   MinuteBlock,
+  MinuteRange,
   Seat,
   StoodSeatPairs,
   TimeCoordinate,
@@ -204,7 +205,19 @@ function busyDayFault(doc: StoredDocument): string | null {
   if (!BarberId.is(doc['barberId'])) return 'barberId';
   if (!LocalDate.is(doc['localDate'])) return 'localDate';
   if (!UtcEpochMs.is(doc['utcEpochMs'])) return 'utcEpochMs';
-  return structArrayFault('blocks', doc['blocks'], MinuteBlock.fieldFault);
+  const blocks = structArrayFault(
+    'blocks',
+    doc['blocks'],
+    MinuteBlock.fieldFault,
+  );
+  if (blocks || doc['holds'] === undefined) return blocks;
+  return structArrayFault(
+    'holds',
+    doc['holds'],
+    (hold) =>
+      MinuteRange.fieldFault(hold) ??
+      (UtcEpochMs.is(hold['expiresAtUtcMs']) ? null : 'expiresAtUtcMs'),
+  );
 }
 
 function appointmentNoteFault(doc: StoredDocument): string | null {

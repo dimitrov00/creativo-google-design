@@ -90,10 +90,19 @@ const CALL_JSON = {
 };
 
 describe('decodeRequestWaitlist', () => {
+  it('decodes an explicit rejoin count, rejecting malformed counts', () => {
+    const read = (priorWithdrawals: unknown) =>
+      decodeRequestWaitlist(callable({ ...CALL_JSON, priorWithdrawals }));
+    expect(valueOf(read(1)).ask.priorWithdrawals).toBe(1);
+    for (const invalid of [-1, 0.1, '1', null, Number.MAX_SAFE_INTEGER + 1]) {
+      expect(read(invalid).ok).toBe(false);
+    }
+  });
   it('turns the call component into the command: the verified owner, the ask on the shop’s minutes, the flat cart as raw strings — no zone, the pipeline reads the shop’s', () => {
     const expected: RequestWaitlistCommand = {
       ownerUserId: UserId.of('u-waiting'),
       ask: {
+        priorWithdrawals: 0,
         locationId: 'loc-center',
         days: [
           {

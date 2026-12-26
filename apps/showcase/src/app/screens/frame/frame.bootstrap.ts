@@ -20,7 +20,7 @@ const APP_STYLESHEET = 'app-frame.css';
  */
 function savesOf(settings: FrameSettings): FrameSaves {
   const ids = browserIdPorts();
-  return settings.acts.length > 0
+  return settings.acts !== null
     ? { before: actsNamed(settings.acts), ids, journal: null }
     : tabSaves(sessionStorage, settings.data, ids);
 }

@@ -37,8 +37,8 @@
       <!-- THE HEAD AT THREE WIDTHS (2026-09-23, §4): the full name, the
            first name (or the short weekday), the weekday's initial — all
            three rendered, ONE shown, by the head cell's own width through a
-           container query. The cell's accessible name is the whole name or
-           the long date at every width. A DATE head is a button that opens
+           container query. The visible text names the date button and the
+           long date describes it. A DATE head is a button that opens
            that day in the day view — Apple's own week-head tap: the week
            is read for its shape, and a day is opened for its words. -->
       <!-- The whole name reaches a reader ONE way: the date button's own
@@ -55,7 +55,7 @@
         <button
           type="button"
           class="staff-grid__head-day"
-          [attr.aria-label]="column.fullTitle ?? column.title"
+          [attr.aria-description]="column.fullTitle ?? column.title"
           [attr.aria-current]="column.isToday ? 'date' : null"
           data-testid="staff-grid-head-day"
           (click)="pickDay(column)"
@@ -92,11 +92,8 @@
       </span>
       @for (column of placedColumns(); track column.id) {
       <!-- THE CELL IS A DOOR, AND ITS CHIPS ARE DOORS (owner, 2026-09-23):
-           a tap on the blank band above a column opens the block sheet for
-           that chair or date with «цял ден» already on; a tap on a chip
-           opens THAT chair's day off to edit or lift it. A button cannot
-           hold buttons, so the blank space is a button laid UNDER the
-           chips, filling the cell, and each chip a button on top. In a
+           The blank band or + opens an all-day block for that chair or date.
+           Each chip opens that barber's day off to edit or lift it. In a
            sheet's frame, where nothing is a target, both are pictures. -->
       <div class="staff-grid__allday-cell" data-testid="staff-grid-allday-cell">
         @if (allDayOpens(column.id)) {
@@ -106,7 +103,15 @@
           [attr.aria-label]="allDayCellLabel(column)"
           data-testid="staff-grid-allday-add"
           (click)="allDayPicked.emit(column.id)"
-        ></button>
+        >
+          @if (allDayFor(column.id).length) {
+          <ui-icon
+            uiName="action.add"
+            uiImageScale="small"
+            aria-hidden="true"
+          />
+          }
+        </button>
         } @for (entry of allDayFor(column.id); track entry.key) { @if
         (allDayOpens(entry.key)) {
         <button
@@ -260,6 +265,7 @@
         [attr.inert]="inertBlock(event) ? '' : null"
         [attr.aria-disabled]="readOnly(event) ? 'true' : null"
         [attr.data-readonly]="readOnly(event) ? '' : null"
+        (focus)="revealKeyboardEvent($event.currentTarget)"
         (click)="pick(event)"
       >
         <!-- The leading rail is an ELEMENT, so it can have its own shape:
@@ -282,24 +288,6 @@
           [style.--staff-mask-to]="mask.to"
         ></span>
         } }
-        <!-- THE HEAD — the words on the left, the clock on the right: ONE
-             recipe with the agenda card, at the block's density (owner,
-             2026-09-16: "the agenda card should be the same as the grid
-             event, but bigger"). A quarter-hour block holds one line, so
-             the service rides the title's on it and the end time is
-             withheld; the clock is decoration here — the accessible name
-             states the times whatever the width, and the head withholds
-             the clock on a column too narrow to spare it. -->
-        <lib-staff-event-head
-          size="compact"
-          [title]="event.title"
-          [struck]="hollowStatus(event.bookingStatus)"
-          [lines]="eventLines(event)"
-          [inline]="event.short && event.detail !== null"
-          [start]="timeOf(event.startMinute)"
-          [end]="event.short ? null : timeOf(event.endMinute)"
-          [timesDecorative]="true"
-        />
         <!-- THE MARK ROW — one line on the block's bottom edge that every
              mark shares (owner, 2026-09-09: the tag "should always stay
              where it is, bottom trailing next to the icon"). Two marks each
@@ -352,6 +340,24 @@
           />
           }
         </span>
+        <!-- THE HEAD — the words on the left, the clock on the right: ONE
+             recipe with the agenda card, at the block's density (owner,
+             2026-09-16: "the agenda card should be the same as the grid
+             event, but bigger"). A quarter-hour block holds one line, so
+             the service rides the title's on it and the end time is
+             withheld; the clock is decoration here — the accessible name
+             states the times whatever the width, and the head withholds
+             the clock on a column too narrow to spare it. -->
+        <lib-staff-event-head
+          size="compact"
+          [title]="event.title"
+          [struck]="hollowStatus(event.bookingStatus)"
+          [lines]="eventLines(event)"
+          [inline]="event.short && event.detail !== null"
+          [start]="timeOf(event.startMinute)"
+          [end]="event.short ? null : timeOf(event.endMinute)"
+          [timesDecorative]="true"
+        />
       </button>
       }
 

@@ -33,6 +33,7 @@ const busyDay = (
   barberId,
   localDate: day,
   utcEpochMs: FIXTURE_NOW_UTC_MS,
+  holds: [],
   blocks,
 });
 

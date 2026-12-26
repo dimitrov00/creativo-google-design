@@ -7,14 +7,18 @@ import {
   CATALOG_PORTS,
   SCHEDULING_READ_PORTS,
 } from '@creativo/infrastructure/port-tokens';
-import type { CatalogReadPorts } from '@core/ports';
+import {
+  Callables,
+  type CatalogReadPorts,
+  type GatewayPorts,
+} from '@core/ports';
 import type {
   Barber,
   CapacityMonth,
   Service,
   ShopLocation,
 } from '@core/entities';
-import { CapacityEntry, DayHours } from '@core/components';
+import { BookingPolicy, CapacityEntry, DayHours } from '@core/components';
 import {
   BarberId,
   MonthKey,
@@ -23,8 +27,14 @@ import {
   MinuteCount,
   Result,
   ServiceId,
+  WaitlistRequestId,
 } from '@core/primitives';
-import { RepositoryError } from '@core/errors';
+import {
+  HttpsStatus,
+  PipelineError,
+  RepositoryError,
+  WaitlistError,
+} from '@core/errors';
 import {
   at,
   barberFixture,
@@ -32,6 +42,7 @@ import {
   locationFixture,
   memoryCatalogReadPorts,
   memorySchedulingReadPorts,
+  scriptedGatewayPorts,
   serviceFixture,
   termsFixture,
   unwrapOk,
@@ -41,6 +52,7 @@ import {
 import {
   bookingPortProviders,
   provideBookingTestI18n,
+  signedIn,
 } from '../../testing/booking-shell.rig';
 import { BookingFlowStore } from '../booking-flow.store';
 import { ClientBooking } from '../client-booking/client-booking';
@@ -50,6 +62,7 @@ import { ClientBooking } from '../client-booking/client-booking';
  * the shop names it is given. Everything else answers as its own key.
  */
 const COPY: Translation = {
+  errors: { BOOKING_WAITLIST_ALREADY_WATCHING: 'Already watching this day' },
   booking: {
     schedule: {
       dayFree: 'FREE:{{date}}',
@@ -188,13 +201,17 @@ async function renderShell(
     readonly locations?: readonly ShopLocation[] | 'pending' | 'failed';
     /** The projection. No free minutes anywhere by default. */
     readonly capacity?: CapacityRoom;
+    readonly policy?: BookingPolicy;
     /** Collects every `capacity/{YYYY-MM}` month the step opens a listener on. */
     readonly capacityReads?: string[];
+    readonly gateway?: GatewayPorts;
+    readonly failCapacity?: boolean;
   } = {},
 ): Promise<ComponentFixture<ClientBooking>> {
   const unavailable = Result.err(RepositoryError.unavailable());
   const shops = Array.isArray(options.locations) ? options.locations : [];
   const scheduling = memorySchedulingReadPorts({
+    policy: options.policy ?? BookingPolicy.DEFAULT,
     capacityMonths: capacityMonths(
       options.capacity,
       options.barbers ?? [],
@@ -206,7 +223,11 @@ async function renderShell(
     providers: [
       provideRouter([]),
       ...provideBookingTestI18n(COPY),
-      ...bookingPortProviders(),
+      ...bookingPortProviders(
+        options.gateway
+          ? { principal: signedIn('waiting-client'), gateway: options.gateway }
+          : {},
+      ),
       {
         // No roster, the default policy, and the projection's months.
         provide: SCHEDULING_READ_PORTS,
@@ -214,6 +235,7 @@ async function renderShell(
           ...scheduling,
           observeCapacityMonth: (month: MonthKey) => {
             options.capacityReads?.push(month);
+            if (options.failCapacity) return of(unavailable);
             return scheduling.observeCapacityMonth(month);
           },
         },
@@ -266,6 +288,8 @@ async function toSchedule(
   options: Parameters<typeof renderShell>[0] & {
     /** The shop picked on WHERE; "any shop" by default. */
     readonly shopId?: string;
+    /** A retained bag after choosing a different shop. */
+    readonly changeTo?: string;
     /** The barber the line asks for; "anyone" by default. */
     readonly barberId?: string;
   } = {},
@@ -300,6 +324,12 @@ async function toSchedule(
 
   click(fixture, 'booking-services-continue');
   await settle(fixture);
+  if (options.changeTo) {
+    fixture.debugElement.injector
+      .get(BookingFlowStore)
+      .selectLocation(LocationId.of(options.changeTo));
+    await settle(fixture);
+  }
 
   return fixture;
 }
@@ -395,15 +425,14 @@ describe('BookingScheduleStep', () => {
   });
 
   // There is exactly ONE sheet, and it only opens when asked for.
-  // "Fully booked" is a fact about the chairs: a past day was never full.
-  it('hears a past day as not open, and a day the chairs fill as fully booked', () => {
+  it('never labels a past day or a day with no known shops as fully booked', () => {
     const aria = (day: string) =>
       host(fixture)
         .querySelector(`[data-day-key="${day}"]`)
         ?.getAttribute('aria-label');
     // The pinned today is 2026-08-03; no free minute anywhere by default.
     expect(aria('2026-08-01')).toMatch(/^CLOSED:/);
-    expect(aria('2026-08-10')).toMatch(/^FULL:/);
+    expect(aria('2026-08-10')).toMatch(/^CLOSED:/);
   });
 
   it('opens no sheet on arrival', () => {
@@ -495,7 +524,7 @@ describe('BookingScheduleStep — a shop that cannot serve the visit', () => {
       barbers: BARBERS,
       locations: SHOPS,
       capacity: roomEveryDay,
-      shopId: 'loc-mladost',
+      changeTo: 'loc-mladost',
     });
 
     expect(notice(fixture)?.getAttribute('data-reach')).toBe('elsewhere');
@@ -513,7 +542,7 @@ describe('BookingScheduleStep — a shop that cannot serve the visit', () => {
       barbers: BARBERS,
       locations: SHOPS,
       capacity: roomEveryDay,
-      shopId: 'loc-mladost',
+      changeTo: 'loc-mladost',
     });
     // A day already chosen (a draft, a deep link) opens nothing either.
     store(fixture).selectDay(localDate('2026-08-04'));
@@ -542,7 +571,7 @@ describe('BookingScheduleStep — a shop that cannot serve the visit', () => {
       barbers: BARBERS,
       locations: SHOPS,
       capacity: roomEveryDay,
-      shopId: 'loc-mladost',
+      changeTo: 'loc-mladost',
     });
 
     const button = host(fixture).querySelector<HTMLButtonElement>(
@@ -559,6 +588,27 @@ describe('BookingScheduleStep — a shop that cannot serve the visit', () => {
         '[data-testid="booking-day"][data-day-key="2026-08-04"]',
       )?.disabled,
     ).toBe(false);
+  });
+
+  it('keeps the chosen barber when switching back to a shop where they work', async () => {
+    const fixture = await toSchedule({
+      services: [service('cut')],
+      barbers: [
+        { ...barber('ivan'), locationIds: [LocationId.of('loc-center')] },
+      ],
+      locations: SHOPS,
+      capacity: roomEveryDay,
+      barberId: 'ivan',
+      changeTo: 'loc-mladost',
+    });
+    expect(notice(fixture)?.getAttribute('data-reach')).toBe('elsewhere');
+    click(fixture, 'booking-shop-scope-switch');
+    await settle(fixture);
+    expect(store(fixture).locationId()).toBe('loc-center');
+    expect(store(fixture).cart()?.cartSeats[0]?.lines[0]?.barberId).toBe(
+      'ivan',
+    );
+    expect(notice(fixture)).toBeNull();
   });
 
   it('says nothing at a shop that serves the visit', async () => {
@@ -592,9 +642,11 @@ describe('BookingScheduleStep — a shop that cannot serve the visit', () => {
 
     expect(notice(fixture)).toBeNull();
     expect(
-      host(fixture).querySelector<HTMLButtonElement>(
-        '[data-testid="booking-day"][data-day-key="2026-08-04"]',
-      )?.disabled,
+      host(fixture)
+        .querySelector<HTMLButtonElement>(
+          '[data-testid="booking-day"][data-day-key="2026-08-04"]',
+        )
+        ?.hasAttribute('data-waitlist'),
     ).toBe(true);
   });
 
@@ -670,7 +722,7 @@ describe('BookingScheduleStep — a visit that asks for its barber', () => {
 
   // Niko's chair has room every day, Ivan's none: asked about Ivan alone the
   // day stays grey, asked about every barber Niko's minutes light it.
-  it('asks the projection about that barber alone, and greys the days only other chairs have room on', async () => {
+  it('offers the waitlist when only other chairs have room, excluding closed days', async () => {
     const fixture = await toSchedule({
       barbers: BARBERS,
       locations: SHOPS,
@@ -679,7 +731,122 @@ describe('BookingScheduleStep — a visit that asks for its barber', () => {
       capacity: roomForNikoOnly,
     });
 
+    expect(day(fixture, '2026-08-04')?.hasAttribute('data-waitlist')).toBe(
+      true,
+    );
+    expect(day(fixture, '2026-08-04')?.getAttribute('aria-label')).toMatch(
+      /^FULL:/,
+    );
+    expect(day(fixture, '2026-08-09')?.disabled).toBe(true);
+    expect(day(fixture, '2026-08-02')?.disabled).toBe(true);
+  });
+
+  it('never offers a partial week as a whole week or restores a deliberately cleared date', async () => {
+    const fixture = await toSchedule({
+      barbers: BARBERS,
+      locations: SHOPS,
+      shopId: 'loc-center',
+      barberId: 'ivan',
+      policy: { ...BookingPolicy.DEFAULT, maxFlexibleDays: 2 },
+    });
+    day(fixture, '2026-08-04')?.click();
+    await settle(fixture);
+    click(fixture, 'booking-watch-add-day');
+    await settle(fixture);
+    const panel = host(fixture);
+    const dates = () =>
+      panel.querySelectorAll<HTMLButtonElement>(
+        '[data-testid="booking-watch-calendar"] button[data-day-key]',
+      );
+    const selected = () =>
+      panel.querySelectorAll(
+        '[data-testid="booking-watch-calendar"] button[data-day-key][aria-pressed="true"]',
+      );
+    const enabled = Array.from(dates()).filter((cell) => !cell.disabled);
+    expect(enabled.length).toBeGreaterThan(2);
+    expect(
+      panel.querySelector('[data-testid="booking-watch-week"]'),
+    ).toBeNull();
+    expect(selected()).toHaveLength(1);
+    panel
+      .querySelector<HTMLButtonElement>(
+        '[data-testid="booking-watch-calendar"] button[data-day-key][aria-pressed="true"]',
+      )
+      ?.click();
+    await settle(fixture);
+    expect(
+      panel.querySelector('[data-testid="booking-watch-back"]'),
+    ).not.toBeNull();
+    expect(selected()).toHaveLength(0);
+    expect(
+      panel.querySelector<HTMLButtonElement>(
+        '[data-testid="booking-watch-apply"]',
+      )?.disabled,
+    ).toBe(true);
+    enabled[0]?.click();
+    await settle(fixture);
+    enabled[1]?.click();
+    await settle(fixture);
+    expect(selected()).toHaveLength(2);
+    expect(enabled[2]?.disabled).toBe(true);
+    enabled[1]?.click();
+    await settle(fixture);
+    expect(enabled[2]?.disabled).toBe(false);
+  });
+
+  it('opens the exact day, shows a refusal and lets the client retry the same request', async () => {
+    let attempts = 0;
+    const fixture = await toSchedule({
+      barbers: BARBERS,
+      locations: SHOPS,
+      shopId: 'loc-center',
+      barberId: 'ivan',
+      gateway: scriptedGatewayPorts({
+        [Callables.RequestWaitlist]: (input) => {
+          expect(input.days.map((d) => d.localDate)).toEqual(['2026-08-04']);
+          expect(input.locationId).toBe('loc-center');
+          return ++attempts === 1
+            ? Result.err(
+                PipelineError.fromWire(
+                  HttpsStatus.AlreadyExists,
+                  WaitlistError.alreadyWatching(),
+                ),
+              )
+            : Result.ok({ requestId: WaitlistRequestId.of('wl-1') });
+        },
+      }),
+    });
+    day(fixture, '2026-08-04')?.click();
+    await settle(fixture);
+    expect(
+      host(fixture).querySelector('[data-testid="booking-no-times"]'),
+    ).not.toBeNull();
+    expect(
+      host(fixture).querySelector('[data-testid="booking-watch-entry"]'),
+    ).not.toBeNull();
+    expect(attempts).toBe(0);
+    click(fixture, 'booking-watch-confirm');
+    await settle(fixture);
+    expect(
+      host(fixture).querySelector('[data-testid="booking-watch-error"]')
+        ?.textContent,
+    ).toContain('Already watching this day');
+    click(fixture, 'booking-watch-confirm');
+    await settle(fixture);
+    expect(attempts).toBe(2);
+    expect(host(fixture).getAttribute('data-state')).toBe('waitlisted');
+  });
+
+  it('distinguishes a failed month read from waitlist availability', async () => {
+    const fixture = await toSchedule({
+      barbers: BARBERS,
+      locations: SHOPS,
+      shopId: 'loc-center',
+      failCapacity: true,
+    });
     expect(day(fixture, '2026-08-04')?.disabled).toBe(true);
+    expect(host(fixture).querySelector('[data-waitlist]')).toBeNull();
+    expect(host(fixture).querySelector('[role="alert"]')).not.toBeNull();
   });
 
   it('still asks about every barber when the line takes anyone', async () => {

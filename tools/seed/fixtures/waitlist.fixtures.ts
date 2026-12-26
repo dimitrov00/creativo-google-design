@@ -91,6 +91,10 @@ export function waitlistRequestBody(plan: WaitlistPlan): Body<WaitlistRequest> {
   const createdAtUtcMs = sure(UtcEpochMs.of(plan.createdAtUtcMs), 'created');
   return {
     ownerUserId: UserId.of(plan.ownerUserId),
+    offerLocationId: null,
+    offerLocalDate: null,
+    offerExpiresAtUtcMs: null,
+    offerSeats: [],
     locationId:
       plan.locationId === null ? null : LocationId.of(plan.locationId),
     localDates,

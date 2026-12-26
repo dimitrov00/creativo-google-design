@@ -795,6 +795,9 @@ export class StaffTimeGrid {
     this.viewportCtrl.onFrameScroll();
   }
 
+  protected readonly revealKeyboardEvent =
+    this.viewportCtrl.revealKeyboardEvent;
+
   /** Back to the present — «Към сега» on a day already today. */
   scrollToNow(behavior: ScrollBehavior = 'smooth'): void {
     this.viewportCtrl.scrollToNow(behavior);

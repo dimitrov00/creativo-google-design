@@ -338,6 +338,8 @@ describe('audit rows commit with the act (emulator)', () => {
           ],
           attemptId: BOOK_ATTEMPT,
           operationId: OperationId.of(BOOK_ATTEMPT),
+          waitlistRequestId: null,
+          offerExpiresAtUtcMs: null,
           bookedFromAppointmentId: null,
           contact: null,
           ownerUserId: FIXTURE_IDS.client,
@@ -364,6 +366,7 @@ describe('audit rows commit with the act (emulator)', () => {
       visit: thursdayVisit(),
       act: () =>
         rescheduleAppointment(ports())({
+          contact: null,
           appointmentId: VISIT,
           callerUserId: FIXTURE_IDS.client,
           locationId: FIXTURE_IDS.location,

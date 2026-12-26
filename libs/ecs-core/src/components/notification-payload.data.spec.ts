@@ -27,6 +27,7 @@ describe('NotificationPayload', () => {
       'CHAIR_MOVED',
       'CHAIR_CANCELLED',
       'CHAIR_RELEASED',
+      'WAITLIST_JOINED',
       'WAITLIST_MATCH',
       'REWARD_GRANTED',
       'ANNOUNCEMENT',

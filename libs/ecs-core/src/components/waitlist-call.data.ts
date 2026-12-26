@@ -13,6 +13,8 @@ import type { BookingCart } from './booking-cart.data';
  * system's `WaitlistAskInput`, re-homed here).
  */
 export type WaitlistCall = {
+  /** Rejoin only after this many withdrawals of the identical request. */
+  readonly priorWithdrawals: number;
   readonly locationId: LocationId | null;
   readonly days: readonly DayWindows[];
   readonly cart: BookingCart;
@@ -40,6 +42,7 @@ export namespace WaitlistCall {
    * {@link WaitlistCall} is one.
    */
   export type Input = {
+    readonly priorWithdrawals: number;
     readonly locationId: string | null;
     readonly days: readonly DayInput[];
     readonly cart: CartInput;

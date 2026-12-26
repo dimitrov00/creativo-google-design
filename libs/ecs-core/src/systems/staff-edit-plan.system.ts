@@ -868,6 +868,8 @@ export const StaffEditPlanSystem = {
       placement: Placement.Staff,
       onBehalfOfUserId: ownerUserId,
       // An empty id is no edge (the sheet's truthiness rule, kept).
+      waitlistRequestId: null,
+      offerExpiresAtUtcMs: null,
       bookedFromAppointmentId:
         bookedFrom === null || bookedFrom.length === 0 ? null : bookedFrom,
     });

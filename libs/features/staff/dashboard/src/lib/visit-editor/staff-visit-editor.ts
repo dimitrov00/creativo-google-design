@@ -340,7 +340,7 @@ export class StaffVisitEditor {
     FlagName.ClientProfile,
   );
   protected readonly theme = inject(ThemeService);
-  protected readonly stage = signal(this.staged ? 0 : 2);
+  protected readonly stage = signal(this.staged ? 0 : 3);
 
   // ── Inputs & Outputs ─────────────────────────────────────────────────
 
@@ -451,7 +451,7 @@ export class StaffVisitEditor {
   protected readonly dayRelatives = computed(() => dayRelatives(this.words()));
   protected readonly snapMinutes = VisitDraftSystem.GRAIN_MINUTES;
 
-  private reseededMark = 0;
+  private reseededMark: number | undefined;
   private adoptedMark = 0;
 
   protected readonly draft = linkedSignal<string, VisitDraft>({
@@ -1025,16 +1025,14 @@ export class StaffVisitEditor {
 
   protected readonly reseedOnMark = effect(() => {
     const mark = this.uiReseedMark();
-    if (
-      mark === null ||
-      mark.n === 0 ||
-      mark.n === this.reseededMark ||
-      mark.appointmentId !== this.vm().appointmentId
-    ) {
-      return;
-    }
-    this.reseededMark = mark.n;
-    untracked(() => this.discard());
+    // The dashboard outlives this sheet. Its initial value belongs to a
+    // previous save or Undo and must never erase the drop that opened us.
+    const previous = this.reseededMark;
+    this.reseededMark = mark?.n ?? 0;
+    if (previous === undefined || !mark || mark.n <= previous) return;
+    untracked(() => {
+      if (mark.appointmentId === this.vm().appointmentId) this.discard();
+    });
   });
 
   protected readonly adoptStoredSides = effect(() => {
@@ -1058,7 +1056,7 @@ export class StaffVisitEditor {
   );
 
   constructor() {
-    if (this.staged) climbStages(this.stage, 2, this.injector);
+    if (this.staged) climbStages(this.stage, 3, this.injector);
     effect(() => {
       const open = this.page()?.editorPage === EditorPage.Service;
       untracked(() => {
@@ -1581,10 +1579,10 @@ export class StaffVisitEditor {
   }
 
   protected commitNote(value: string): void {
-    this.draft.update((draft) => ({
-      ...draft,
-      note: VisitSidesSystem.storedNote(value),
-    }));
+    // Keep an existing field open through a clear. The save comparison
+    // and commit normalise the text, so a space between words survives typing.
+    this.noteOpen.set(true);
+    this.draft.update((draft) => ({ ...draft, note: value }));
   }
 
   private savedCommit: VisitEditorCommit | null = null;

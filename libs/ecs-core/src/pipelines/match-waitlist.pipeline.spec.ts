@@ -121,6 +121,10 @@ function requestFixture(
     localDates: [DAY],
     utcEpochMs: ZonedTimeSystem.startOfLocalDay(DAY, FIXTURE_TIME_ZONE),
     createdAtUtcMs: EARLIER,
+    offerLocationId: null,
+    offerLocalDate: null,
+    offerExpiresAtUtcMs: null,
+    offerSeats: [],
     ...CART,
     flexibleDays: [
       DayWindows.of(DAY, [MinuteRange.of(minute(600), endMinute(720))]),
@@ -160,6 +164,7 @@ function busyBlocks(barberId: BarberId, ...spans: [number, number][]) {
     barberId,
     localDate: DAY,
     utcEpochMs: ZonedTimeSystem.startOfLocalDay(DAY, FIXTURE_TIME_ZONE),
+    holds: [],
     blocks: spans.map(([from, to]) =>
       MinuteBlock.of(minute(from), endMinute(to), BlockKind.Busy),
     ),
@@ -212,6 +217,26 @@ function rig(world: World) {
     ...(world.stored ?? world.watching).map((request) => ({
       path: [Collections.WaitlistRequests, request.id],
       body: bodyOf(request),
+    })),
+    ...(world.locations ?? [locationFixture()]).map((doc) => ({
+      path: [Collections.Locations, doc.id],
+      body: bodyOf(doc),
+    })),
+    ...(world.schedules ?? [barberScheduleFixture()]).map((doc) => ({
+      path: [Collections.BarberSchedules, doc.id],
+      body: bodyOf(doc),
+    })),
+    ...(world.exceptions ?? []).map((doc) => ({
+      path: [Collections.ScheduleExceptions, doc.id],
+      body: bodyOf(doc),
+    })),
+    ...(world.barbers ?? [barberFixture()]).map((doc) => ({
+      path: [Collections.Barbers, doc.id],
+      body: bodyOf(doc),
+    })),
+    ...[serviceFixture({ offerings: [], locationIds: [] })].map((doc) => ({
+      path: [Collections.Services, doc.id],
+      body: bodyOf(doc),
     })),
     ...(world.busy ?? []),
     ...(world.extra ?? []),
@@ -295,9 +320,28 @@ function matchPlan(request: WaitlistRequest, startMinutes: number) {
         startMinutes: minute(startMinutes),
       },
     ),
-    WriteOp.update([Collections.WaitlistRequests, request.id], {
-      waitlistStatus: WaitlistStatus.Matched,
-      waitlistStatusAtUtcMs: FIXTURE_NOW_UTC_MS,
+    expect.objectContaining({
+      path: [Collections.BarberBusy, expect.any(String)],
+      body: expect.objectContaining({
+        holds: expect.arrayContaining([
+          expect.objectContaining({
+            startMinutes: minute(startMinutes),
+            expiresAtUtcMs: FIXTURE_NOW_UTC_MS + 300000,
+          }),
+        ]),
+      }),
+    }),
+    expect.objectContaining({
+      path: [Collections.WaitlistRequests, request.id],
+      fields: expect.objectContaining({
+        waitlistStatus: WaitlistStatus.Matched,
+        waitlistStatusAtUtcMs: FIXTURE_NOW_UTC_MS,
+        offerLocalDate: DAY,
+        offerExpiresAtUtcMs: FIXTURE_NOW_UTC_MS + 300000,
+        offerSeats: expect.arrayContaining([
+          expect.objectContaining({ startMinutes: minute(startMinutes) }),
+        ]),
+      }),
     }),
   ];
 }
@@ -328,9 +372,13 @@ describe('matchWaitlist — one plan per match', () => {
       },
     });
     expect(tx.plans).toEqual([matchPlan(request, 600)]);
-    expect(tx.transactions[0]?.reads).toEqual([
-      [Collections.WaitlistRequests, request.id],
-    ]);
+    expect(tx.transactions[0]?.reads).toEqual(
+      expect.arrayContaining([
+        [Collections.WaitlistRequests, request.id],
+        [Collections.BarberBusy, BusyKey.of(IVAN, DAY)],
+        [Collections.ScheduleExceptions, BusyKey.of(IVAN, DAY)],
+      ]),
+    );
     expect(waitlistMatchNotificationId(request.id, DAY, fixtureHash)).toBe(
       fixtureHash(`wl_match${request.id}${DAY}`),
     );
@@ -764,7 +812,7 @@ describe('matchWaitlist — retried (edge-hardening D-5)', () => {
     // re-read as MATCHED — an empty plan.
     expect(tx.plans).toEqual([
       matchPlan(second, 600),
-      matchPlan(first, 600),
+      matchPlan(first, 630),
       [],
     ]);
     const told = (owner: UserId) =>

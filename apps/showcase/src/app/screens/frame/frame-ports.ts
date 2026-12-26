@@ -13,19 +13,13 @@ import {
   AuthDeployment,
   type DocBody,
   FlagName,
-  NotificationPayload,
-  Placement,
   PushSupport,
+  Roles,
   type StaffPermissions,
   StreakRule,
   TenantConfig,
 } from '@core/components';
-import {
-  type Appointment,
-  Collections,
-  type InboxNotification,
-  type User,
-} from '@core/entities';
+import { Collections, type User } from '@core/entities';
 import {
   PipelineError,
   PipelineErrorCode,
@@ -34,7 +28,6 @@ import {
 import { type StaffAnalyticsPorts, staffAnalytics } from '@core/pipelines';
 import {
   type AnalyticsCallPorts,
-  type AppointmentNotePorts,
   type AppointmentPhotoPorts,
   type BarberAheadPorts,
   type BookingDraftPorts,
@@ -47,14 +40,7 @@ import {
   type StaffPermissionsStreamPorts,
   type TeamBarberPorts,
 } from '@core/ports';
-import {
-  type BarberId,
-  MinuteOfDay,
-  NotificationId,
-  Result,
-  type UserId,
-  UtcEpochMs,
-} from '@core/primitives';
+import { Result } from '@core/primitives';
 import {
   ANALYTICS_FIXTURE_BARBERS,
   analyticsFixturePorts,
@@ -80,7 +66,6 @@ import {
   memoryCustomerPorts,
   memoryCustomerSearchPorts,
   memoryFlagsPorts,
-  memoryInboxPorts,
   memoryInvitedFriendsPorts,
   memoryLocationLoadPorts,
   memoryLoyaltyAccountReadPorts,
@@ -105,6 +90,7 @@ import {
   memoryStreakWorld,
   memoryUserSearchPorts,
   memoryWaitlistReadPorts,
+  memoryScheduleWaitlistPorts,
   pushChannelInputFixture,
   scriptedGatewayPorts,
   scriptedPushBrowserPorts,
@@ -174,6 +160,7 @@ import {
   TIMER_PORTS,
   USER_SEARCH_PORTS,
   WAITLIST_READ_PORTS,
+  SCHEDULE_WAITLIST_PORTS,
 } from '@creativo/infrastructure/port-tokens';
 import {
   browserIdPorts,
@@ -287,125 +274,6 @@ function memoryBookingDraftPorts(): BookingDraftPorts {
 const LOYALTY_CATALOG = onShowcaseDay(loyaltyCatalogFixture());
 
 /**
- * A lived-in account's inbox on the showcase's day, so a capture shows its
- * rows, their age and the unread dot: an unread reminder of the account's
- * next visit and an unread change to it (when it has one), and a read word
- * from the shop three days back.
- */
-function livedInbox(
-  userId: UserId,
-  visits: readonly Appointment[],
-  nowUtcMs: UtcEpochMs,
-): InboxNotification[] {
-  let next: Appointment | null = null;
-  for (const visit of visits) {
-    if (visit.ownerUserId !== userId) continue;
-    if (UtcEpochMs.compare(visit.utcEpochMs, nowUtcMs) < 0) continue;
-    if (
-      next === null ||
-      UtcEpochMs.compare(visit.utcEpochMs, next.utcEpochMs) < 0
-    ) {
-      next = visit;
-    }
-  }
-  const visitNotes: InboxNotification[] =
-    next === null
-      ? []
-      : [
-          {
-            id: NotificationId.of('showcase-reminder'),
-            sentAtUtcMs: UtcEpochMs.plusHours(nowUtcMs, -2),
-            readAtUtcMs: null,
-            ...NotificationPayload.appointmentReminder(
-              next.id,
-              next.localDate,
-              next.startMinutes,
-            ),
-          },
-          {
-            id: NotificationId.of('showcase-change'),
-            sentAtUtcMs: UtcEpochMs.plusHours(nowUtcMs, -26),
-            readAtUtcMs: null,
-            ...NotificationPayload.appointmentChanged(
-              next.id,
-              next.localDate,
-              next.startMinutes,
-            ),
-          },
-        ];
-  return [
-    ...visitNotes,
-    {
-      id: NotificationId.of('showcase-announcement'),
-      sentAtUtcMs: UtcEpochMs.plusHours(nowUtcMs, -72),
-      readAtUtcMs: UtcEpochMs.plusHours(nowUtcMs, -70),
-      ...NotificationPayload.announcement(
-        {
-          bg: 'Работим и в неделя през декември',
-          en: 'We are open on Sundays in December',
-        },
-        null,
-      ),
-    },
-  ];
-}
-
-/**
- * A barber's inbox on the showcase's day — the chair notices the shop
- * would have sent them: their next visit booked online ten minutes ago,
- * and the one after moved an hour later. Each opens the schedule on its
- * day with the visit spotlit.
- */
-function livedChairInbox(
-  barberId: BarberId,
-  visits: readonly Appointment[],
-  nowUtcMs: UtcEpochMs,
-): InboxNotification[] {
-  const upcoming = visits
-    .filter(
-      (visit) =>
-        visit.barberIds.includes(barberId) &&
-        UtcEpochMs.compare(visit.utcEpochMs, nowUtcMs) >= 0,
-    )
-    .sort((a, b) => UtcEpochMs.compare(a.utcEpochMs, b.utcEpochMs));
-  const [next, after] = upcoming;
-  const notes: InboxNotification[] = [];
-  if (next !== undefined) {
-    notes.push({
-      id: NotificationId.of('showcase-chair-booked'),
-      sentAtUtcMs: UtcEpochMs.plusMs(nowUtcMs, -10 * 60_000),
-      readAtUtcMs: null,
-      ...NotificationPayload.chairBooked(
-        next.id,
-        barberId,
-        next.localDate,
-        next.startMinutes,
-        Placement.Self,
-      ),
-    });
-  }
-  if (after !== undefined && after.startMinutes >= 60) {
-    const from = MinuteOfDay.of(after.startMinutes - 60);
-    if (from.ok) {
-      notes.push({
-        id: NotificationId.of('showcase-chair-moved'),
-        sentAtUtcMs: UtcEpochMs.plusHours(nowUtcMs, -1),
-        readAtUtcMs: null,
-        ...NotificationPayload.chairMoved(
-          after.id,
-          barberId,
-          after.localDate,
-          after.startMinutes,
-          after.localDate,
-          from.value,
-        ),
-      });
-    }
-  }
-  return notes;
-}
-
-/**
  * The analytics pipeline's ports for a frame: the fixture month's, with
  * every read of a dated table, the clients' first visits and the clock
  * answered by the lived-in shop on the showcase's day (`shopFigures`).
@@ -508,8 +376,6 @@ export function framePorts(
   });
   const streaks = memoryStreakWorld();
   const client = PEOPLE.client.user;
-  /** The barber whose chair notices the barber persona's inbox holds. */
-  const chair = PEOPLE.barber.user;
   // Georgi's loyalty, worn by the client, on the showcase's day.
   const loyalty = memoryLoyaltyWorld(
     lived && client !== null
@@ -552,12 +418,6 @@ export function framePorts(
       ),
     loadBarberDay: async (key) =>
       Result.ok(tables.visits.filter((visit) => visit.busyKeys.includes(key))),
-  };
-
-  const notes: AppointmentNotePorts = {
-    observeAppointmentNote: () => of(Result.ok(null)),
-    saveAppointmentNote: async () => Result.ok(undefined),
-    updateAppointmentNote: async (_id, decide) => Result.ok(decide(null)),
   };
 
   const readAs: ReadAsSessionPorts = {
@@ -616,7 +476,7 @@ export function framePorts(
     bind(AUTH_DEPLOYMENT_PORTS, { authDeployment: AuthDeployment.DEFAULT }),
     bind(OTP_CHALLENGE_PORTS, memoryOtpChallengePorts()),
     bind(READ_AS_SESSION_PORTS, readAs),
-    bind(CLOCK_PORTS, memoryClockPorts(SHOWCASE_CLOCK.nowUtcMs)),
+    bind(CLOCK_PORTS, { nowUtcMs: shop.nowUtcMs }),
     bind(ID_PORTS, browserIdPorts()),
     bind(TIMER_PORTS, browserTimerPorts()),
     // Referrals are offered here, so their card and page have something to
@@ -705,56 +565,28 @@ export function framePorts(
     ),
     read(APPOINTMENT_READ_PORTS, appointments),
     read(BARBER_AHEAD_PORTS, barberAhead),
-    read(WAITLIST_READ_PORTS, memoryWaitlistReadPorts([])),
+    read(WAITLIST_READ_PORTS, memoryWaitlistReadPorts(tables.waitlist)),
+    read(SCHEDULE_WAITLIST_PORTS, memoryScheduleWaitlistPorts(tables.waitlist)),
     read(
       CLIENT_STATS_READ_PORTS,
       memoryClientStatsReadPorts({
         stats: lived ? shopFigures().clientStats : [],
       }),
     ),
-    read(AUDIT_READ_PORTS, memoryAuditReadPorts([])),
+    read(
+      AUDIT_READ_PORTS,
+      memoryAuditReadPorts(
+        Roles.isAdmin(person.user?.roles ?? []) ? tables.audit : [],
+      ),
+    ),
     read(TEAM_BARBER_PORTS, teamBarbers),
-    read(APPOINTMENT_NOTE_PORTS, notes),
+    read(APPOINTMENT_NOTE_PORTS, shop.notes),
     read(APPOINTMENT_PHOTO_PORTS, visitPhotos),
     read(CUSTOMER_PORTS, memoryCustomerPorts(tables.customers)),
     read(USER_SEARCH_PORTS, memoryUserSearchPorts(tables.users)),
     read(CUSTOMER_LIST_PORTS, memoryCustomerListPorts(tables.customers)),
     read(CUSTOMER_SEARCH_PORTS, memoryCustomerSearchPorts(tables.customers)),
-    read(
-      INBOX_PORTS,
-      memoryInboxPorts(
-        new Map(
-          lived
-            ? [
-                ...(client === null
-                  ? []
-                  : [
-                      [
-                        client.id,
-                        livedInbox(
-                          client.id,
-                          tables.visits,
-                          SHOWCASE_CLOCK.nowUtcMs,
-                        ),
-                      ] as const,
-                    ]),
-                ...(chair === null || chair.linkedBarberId === null
-                  ? []
-                  : [
-                      [
-                        chair.id,
-                        livedChairInbox(
-                          chair.linkedBarberId,
-                          tables.visits,
-                          SHOWCASE_CLOCK.nowUtcMs,
-                        ),
-                      ] as const,
-                    ]),
-              ]
-            : [],
-        ),
-      ),
-    ),
+    read(INBOX_PORTS, shop.inbox),
     // This device's push, in memory: the switch turns on and off as on a
     // phone that allows notices; nothing is ever sent.
     bind(

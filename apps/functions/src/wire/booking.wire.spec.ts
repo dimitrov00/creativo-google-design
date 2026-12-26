@@ -658,6 +658,22 @@ describe('booking.wire — the flipped callable wire (Phase 4a 4A-4)', () => {
   });
 
   describe('rescheduleAppointment', () => {
+    it('passes the reviewed booking contact including a cleared note to the transaction', () => {
+      const contact = {
+        name: 'Petar',
+        phone: '+359888123456',
+        email: null,
+        note: null,
+      };
+      const command = valueOf(
+        decodeRescheduleAppointment({
+          ...signedIn('u-client'),
+          data: { appointmentId: 'a1', attemptId: ATTEMPT, contact },
+        }),
+      );
+      expect(command.contact).toEqual(contact);
+    });
+
     it('decodes the cart on the wall clock: the booker or a guest, never another account; the caller off the token', () => {
       const command = valueOf(
         decodeRescheduleAppointment({

@@ -1,5 +1,28 @@
+import type { AppointmentNote } from '@core/entities';
+import type {
+  AppointmentId,
+  NotificationId,
+  UserId,
+  UtcEpochMs,
+} from '@core/primitives';
 import type { ShopAct } from './shop-acts';
 import { DataState } from './frame-settings';
+
+/** A read receipt and a staff note are direct browser writes, separate
+ * from the appointment a client can read. */
+export type InboxReceipt = {
+  readonly userId: UserId;
+  readonly notificationIds: readonly NotificationId[];
+  readonly readAtUtcMs: UtcEpochMs;
+};
+
+export type ShopSave =
+  | ShopAct
+  | InboxReceipt
+  | {
+      readonly appointmentId: AppointmentId;
+      readonly note: AppointmentNote | null;
+    };
 
 /**
  * THE SAVES OF ONE TAB — every act a phone saved, in order, kept in the
@@ -32,19 +55,19 @@ export const ShopJournal = {
   },
 
   /** The saves kept for `data`, oldest first; none when the storage holds nothing readable. */
-  read(storage: Storage, data: DataState): readonly ShopAct[] {
+  read(storage: Storage, data: DataState): readonly ShopSave[] {
     const key = ShopJournal.keyOf(data);
     if (key === null) return [];
     try {
       const kept: unknown = JSON.parse(storage.getItem(key) ?? '[]');
-      return Array.isArray(kept) ? (kept as ShopAct[]) : [];
+      return Array.isArray(kept) ? (kept as ShopSave[]) : [];
     } catch {
       return [];
     }
   },
 
   /** Keeps one more save for `data`. */
-  append(storage: Storage, data: DataState, act: ShopAct): void {
+  append(storage: Storage, data: DataState, act: ShopSave): void {
     const key = ShopJournal.keyOf(data);
     if (key === null) return;
     storage.setItem(

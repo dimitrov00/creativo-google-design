@@ -9,6 +9,7 @@ import {
   signal,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { bookingVisibleCount } from '../booking-paint';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import type {
   BarberId,
@@ -232,8 +233,18 @@ export class BookingServicesStep {
    * (`CatalogSystem.shelf`) — an add-on is never booked on its own; the
    * add-ons step offers it beside the services in the bag.
    */
-  protected readonly gridServices = computed<readonly ServiceVm[]>(() =>
-    CatalogSystem.shelf(this.catalog.serviceVms()),
+  protected readonly shopServices = computed(() =>
+    this.store.services().map((service) => this.catalog.toServiceVm(service)),
+  );
+  private readonly shelf = computed<readonly ServiceVm[]>(() =>
+    CatalogSystem.shelf(this.shopServices()),
+  );
+  private readonly visibleCount = bookingVisibleCount(
+    computed(() => this.shelf().length),
+    4,
+  );
+  protected readonly gridServices = computed(() =>
+    this.shelf().slice(0, this.visibleCount()),
   );
 
   /** The lines a seat holds, in the order they were added. */
@@ -722,7 +733,7 @@ export class BookingServicesStep {
   private readonly detailsService = computed<Service | null>(() => {
     const id = this.detailsId();
     if (id === null) return null;
-    return this.catalog.findService(id) ?? null;
+    return this.store.services().find((service) => service.id === id) ?? null;
   });
 
   protected readonly detailsVm = computed<ServiceVm | null>(() => {
@@ -973,7 +984,11 @@ export class BookingServicesStep {
    * assumption the user never made (owner ruling 2026-07-31).
    */
   protected readonly canAdd = computed(() => {
-    return this.variantAnswered() && this.barberAnswered();
+    return (
+      this.variantAnswered() &&
+      this.barberAnswered() &&
+      (this.draftBarberId() === null || this.draftBarber() !== null)
+    );
   });
 
   /**
@@ -1108,9 +1123,10 @@ export class BookingServicesStep {
     this.editingLineId.set(lineId);
     this.draftVariantId.set(line.variantId);
     this.draftBarberId.set(line.barberId);
-    // A saved line HAS an answer for both, whatever it was — reopening it must
-    // not present them as unasked.
-    this.barberAnswered.set(true);
+    // A saved answer can cease to be valid when the client changes shop.
+    this.barberAnswered.set(
+      line.barberId === null || this.draftBarber() !== null,
+    );
     this.resetBarChrome();
   }
 

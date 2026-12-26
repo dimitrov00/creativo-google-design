@@ -10,7 +10,7 @@ import {
   MEDIA_RESOLVE_PORTS,
 } from '@creativo/infrastructure/port-tokens';
 import type { MediaResolvePorts } from '@core/ports';
-import type { Service } from '@core/entities';
+import type { Barber, Service } from '@core/entities';
 import {
   BookingCart,
   BookingFlowStep,
@@ -25,6 +25,7 @@ import {
 import {
   BarberId,
   CustomerId,
+  LocationId,
   MediaRefId,
   Result,
   SeatId,
@@ -136,6 +137,7 @@ const CATALOG = [
 
 /** What a spec changes about the shell's world. */
 interface ShellOptions {
+  readonly barbers?: readonly Barber[];
   /** The live catalogue; `CATALOG` by default. */
   readonly catalog?: readonly Service[];
   /** How a cover resolves; to nothing by default. */
@@ -157,7 +159,7 @@ async function renderShell(
         provide: CATALOG_PORTS,
         useValue: memoryCatalogReadPorts({
           services: options.catalog ?? CATALOG,
-          barbers: performersOf(options.catalog ?? CATALOG),
+          barbers: options.barbers ?? performersOf(options.catalog ?? CATALOG),
         }),
       },
       {
@@ -865,6 +867,40 @@ describe('BookingServicesStep', () => {
     expect(price).toContain('13,00');
     expect(price).toContain('14,50');
     expect(price).toContain('–');
+  });
+
+  it('offers only the selected shop’s barbers and prices Anyone there', async () => {
+    const centre = LocationId.of('centre');
+    const away = LocationId.of('mladost');
+    const fixture = await renderShell({
+      barbers: performersOf(CATALOG).map((barber) => ({
+        ...barber,
+        locationIds: [barber.id === 'niko' ? away : centre],
+      })),
+    });
+    const store = fixture.debugElement.injector.get(BookingFlowStore);
+    store.selectLocation(centre);
+    fixture.detectChanges();
+    click(fixture, 'booking-location-continue');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(store.locationId()).toBe(centre);
+    click(fixture, 'service-card-beard');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    click(fixture, 'booking-barber-menu');
+    expect(
+      host(fixture).querySelector('[data-testid="booking-barber-ivan"]'),
+    ).toBeTruthy();
+    expect(
+      host(fixture).querySelector('[data-testid="booking-barber-niko"]'),
+    ).toBeNull();
+    click(fixture, 'booking-barber-any');
+    const price = host(fixture).querySelector(
+      '[data-testid="booking-add-price"]',
+    )?.textContent;
+    expect(price).toContain('14,50');
+    expect(price).not.toContain('13,00');
   });
 
   it('skips the variant select entirely when the service declares none', async () => {

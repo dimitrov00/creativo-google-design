@@ -145,7 +145,7 @@ export function createDashboardBlockSheet(deps: DashboardBlockSheetDeps) {
   async function convertBlockFromEditor(
     range: BlockEditorRange,
   ): Promise<void> {
-    if (range.dayKey !== deps.store.dayKey()) return;
+    if (range.dayKey !== (blockEdit()?.dayKey ?? deps.store.dayKey())) return;
     const lifted = minuteRangeOf(range.startMinute, range.endMinute);
     if (lifted === null) return;
     const done = await deps.store.clearBlock(
@@ -219,12 +219,13 @@ export function createDashboardBlockSheet(deps: DashboardBlockSheetDeps) {
       return;
     }
     const key = blockKeyOf(blockKey);
-    if (key === null || key.localDate !== deps.store.dayKey()) return;
+    if (key === null || !deps.store.visibleDays().includes(key.localDate))
+      return;
     const start = MinuteOfDay.of(Number(blockKey.split(':').at(-1)));
     if (!start.ok) return;
     const lane = deps.store
-      .lanes()
-      .find((entry) => entry.barberId === key.barberId);
+      .cellFor(key.localDate)
+      ?.lanes.find((entry) => entry.barberId === key.barberId);
     const interval = lane?.blocks.find(
       (block) => block.startMinutes === start.value,
     );
@@ -233,6 +234,7 @@ export function createDashboardBlockSheet(deps: DashboardBlockSheetDeps) {
     blockLiftArmed.set(false);
     blockEdit.set({
       blockId: blockKey,
+      dayKey: key.localDate,
       barberIds: [lane.barberId],
       allDay: false,
       startMinute: interval.startMinutes,
@@ -243,7 +245,7 @@ export function createDashboardBlockSheet(deps: DashboardBlockSheetDeps) {
   async function commitBlock(commit: BlockEditorCommit): Promise<void> {
     const edit = blockEdit();
     if (edit === null) return;
-    const shownDay = deps.store.dayKey();
+    const shownDay = edit.dayKey ?? deps.store.dayKey();
     if (shownDay === null) return;
     if (commit.standing !== null) {
       const lift =

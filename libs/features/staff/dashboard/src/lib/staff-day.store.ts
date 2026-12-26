@@ -1127,24 +1127,18 @@ export class StaffDayStore {
   });
 
   /** Lanes worth drawing: rostered today, OR holding bookings anyway. */
-  readonly workingLanes = computed(() =>
+  readonly workingLanes = computed<readonly BarberDayLane[]>(() =>
     this.lanes().filter((lane) =>
       RosterSystem.worksDay(lane.rostered.length, lane.appointments.length),
     ),
   );
 
-  /** Rostered nowhere today — named under the run, never drawn as a column. */
+  /** A closed chair can still have visits to resolve. Keep both visible. */
   readonly offToday = computed(() => {
     const gone = new Set(this.leavers().map((barber) => barber.id));
     return this.lanes()
       .filter(
-        (lane) =>
-          !lane.failed &&
-          !gone.has(lane.barberId) &&
-          !RosterSystem.worksDay(
-            lane.rostered.length,
-            lane.appointments.length,
-          ),
+        (lane) => !gone.has(lane.barberId) && RosterSystem.offAllDay(lane),
       )
       .map((lane) => lane.barberId);
   });

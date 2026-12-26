@@ -491,8 +491,7 @@ export class StaffAnalyticsStore {
   /** Bumped by every send: an answer to an older one is dropped. */
   private ticket = 0;
   private destroyed = false;
-  /** The pending address-bar write, if one is scheduled. */
-  private urlWrite: ReturnType<typeof setTimeout> | null = null;
+  private readonly urlWritePending = signal(false);
   /** The first request has been stated in the URL (the one write-back that is not a pick). */
   private stated = false;
 
@@ -504,10 +503,20 @@ export class StaffAnalyticsStore {
     }, NOW_TICK_MS);
     inject(DestroyRef).onDestroy(() => {
       clearInterval(tick);
-      // A URL write scheduled by a store that is leaving would navigate a
-      // page that is no longer showing.
-      if (this.urlWrite !== null) clearTimeout(this.urlWrite);
       this.destroyed = true;
+    });
+    // Let navigation finish first. A tab change may already be loading
+    // its next page while this store is still alive. If it is cancelled
+    // the effect resumes with the latest picks. Leaving disposes the timer.
+    effect((onCleanup) => {
+      if (!this.urlWritePending() || this.router.currentNavigation() !== null)
+        return;
+      const timer = setTimeout(() => {
+        if (this.destroyed || this.router.currentNavigation() !== null) return;
+        this.urlWritePending.set(false);
+        this.writeQuery();
+      }, 0);
+      onCleanup(() => clearTimeout(timer));
     });
     effect(() => {
       const request = this.request();
@@ -946,24 +955,23 @@ export class StaffAnalyticsStore {
     // before that one has settled — the schedule hung a tab that way
     // (2026-09-23). Written on the next task, three parameters stated in
     // one tick are one navigation with the final record.
-    if (this.urlWrite !== null) return;
-    this.urlWrite = setTimeout(() => {
-      this.urlWrite = null;
-      if (this.destroyed) return;
-      const stated = this._published();
-      void this.router.navigate([], {
-        relativeTo: this.route,
-        queryParams: {
-          span: stated.span ?? null,
-          from: stated.from ?? null,
-          to: stated.to ?? null,
-          barber: paramOf(stated.barber),
-          location: paramOf(stated.location),
-        },
-        queryParamsHandling: 'merge',
-        replaceUrl: true,
-      });
-    }, 0);
+    this.urlWritePending.set(true);
+  }
+
+  private writeQuery(): void {
+    const stated = this._published();
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: {
+        span: stated.span ?? null,
+        from: stated.from ?? null,
+        to: stated.to ?? null,
+        barber: paramOf(stated.barber),
+        location: paramOf(stated.location),
+      },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
   }
 
   /** «Опитай пак» — the same request again. */

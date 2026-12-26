@@ -464,7 +464,12 @@ export function busyMergeWrites(
         MinuteBlock.of(span.startMinutes, span.endMinutes, BlockKind.Busy),
       );
     }
+    const holds = placement.busy.find(
+      (day) =>
+        day.barberId === owner.barberId && day.localDate === owner.localDate,
+    )?.holds;
     const body: Omit<BarberBusyDay, 'id'> = {
+      holds: holds ?? [],
       barberId: owner.barberId,
       localDate: owner.localDate,
       utcEpochMs: ZonedTimeSystem.startOfLocalDay(owner.localDate, timeZone),

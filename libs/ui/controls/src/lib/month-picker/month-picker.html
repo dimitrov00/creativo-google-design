@@ -12,7 +12,7 @@
      hit slop, button.css): one space unit past every edge. The two stand a
      compact gap apart — two units — so their targets meet in the middle of
      it and never overlap, at any density. -->
-<ui-stack uiAxis="horizontal" uiAlignment="center" uiSpacing="compact">
+<div class="ui-month-picker__header">
   <span
     uiText
     uiFont="headline"
@@ -22,42 +22,47 @@
   >
     {{ monthLabel() }}
   </span>
-  <ui-spacer />
-  <button
-    type="button"
-    uiButton
-    uiButtonStyle="plain"
-    uiTint="neutral"
-    uiControlSize="small"
-    data-testid="ui-month-prev"
-    (click)="page(-1)"
-  >
-    <ui-label uiLabelStyle="iconOnly"
-      ><ui-icon
-        uiLabelIcon
-        uiName="calendar.previous"
-        uiForegroundStyle="accent"
-      />{{ uiPreviousLabel() }}</ui-label
+  <ui-stack uiAxis="horizontal" uiAlignment="center" uiSpacing="compact">
+    <button
+      type="button"
+      uiButton
+      uiButtonStyle="plain"
+      uiTint="neutral"
+      uiControlSize="small"
+      data-testid="ui-month-prev"
+      class="ui-month-picker__step"
+      [disabled]="!previous()"
+      (click)="page(-1)"
     >
-  </button>
-  <button
-    type="button"
-    uiButton
-    uiButtonStyle="plain"
-    uiTint="neutral"
-    uiControlSize="small"
-    data-testid="ui-month-next"
-    (click)="page(1)"
-  >
-    <ui-label uiLabelStyle="iconOnly"
-      ><ui-icon
-        uiLabelIcon
-        uiName="calendar.next"
-        uiForegroundStyle="accent"
-      />{{ uiNextLabel() }}</ui-label
+      <ui-label uiLabelStyle="iconOnly"
+        ><ui-icon
+          uiLabelIcon
+          uiName="calendar.previous"
+          uiForegroundStyle="accent"
+        />{{ uiPreviousLabel() }}</ui-label
+      >
+    </button>
+    <button
+      type="button"
+      uiButton
+      uiButtonStyle="plain"
+      uiTint="neutral"
+      uiControlSize="small"
+      data-testid="ui-month-next"
+      class="ui-month-picker__step"
+      [disabled]="!next()"
+      (click)="page(1)"
     >
-  </button>
-</ui-stack>
+      <ui-label uiLabelStyle="iconOnly"
+        ><ui-icon
+          uiLabelIcon
+          uiName="calendar.next"
+          uiForegroundStyle="accent"
+        />{{ uiNextLabel() }}</ui-label
+      >
+    </button>
+  </ui-stack>
+</div>
 
 <!-- Reminders' Today / Tomorrow: on a surface where most changes are one or
      two days, aiming at a cell is the wrong amount of work. Absent unless a
@@ -111,15 +116,17 @@
        dot's meaning after it; the number printed is part of that name
        (WCAG 2.5.3). `data-day-key` is how the grid tells the picker which
        day a key was pressed on, and which one to put the keyboard on. -->
-  @let beforeMin = isBeforeMin(cell.dayKey);
+  @let disabled = unavailable(cell.dayKey); @let chosen =
+  selected().has(cell.dayKey);
   <button
     type="button"
     uiDay
+    class="ui-month-picker__day"
     uiInteractive
     uiRadius="capsule"
-    [disabled]="beforeMin"
+    [disabled]="disabled"
     [attr.aria-label]="cell.name"
-    [attr.aria-pressed]="cell.dayKey === uiSelected() ? 'true' : null"
+    [attr.aria-pressed]="chosen ? 'true' : multiple() ? 'false' : null"
     [attr.aria-current]="cell.dayKey === uiToday() ? 'date' : null"
     [attr.data-day-key]="cell.dayKey"
     [attr.data-testid]="'ui-month-day-' + cell.dayKey"
@@ -127,11 +134,12 @@
     (click)="pick(cell.dayKey)"
   >
     <ui-date-badge
+      class="ui-month-picker__number"
       [uiDay]="cell.day"
       [uiState]="
-        cell.dayKey === uiSelected()
+        chosen
           ? 'selected'
-          : beforeMin
+          : disabled
             ? 'unavailable'
             : 'plain'
       "

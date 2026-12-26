@@ -109,7 +109,17 @@
  * top, veiled. The ramp's depth is in the margin too, so the day lands where
  * the ramp has ended and the week above it is what dissolves.
  */
+.booking-schedule__bell {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: 50%;
+  translate: -50% 30%;
+  font-size: var(--sys-font-size-footnote, 0.8rem);
+  color: var(--sys-color-secondary-label);
+  pointer-events: none;
+}
 .booking-schedule__day {
+  position: relative;
   scroll-margin-block-start: calc(
     var(--booking-step-ceiling) + var(--control-size-regular) +
       var(--sys-space-regular) + var(--ui-toolbar-fade-clearance)

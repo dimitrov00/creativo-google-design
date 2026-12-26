@@ -22,6 +22,9 @@ import { PrivacyError, RepositoryError } from '@core/errors';
 import {
   AppointmentId,
   AppointmentPhotoId,
+  BusyKey,
+  CartLineId,
+  WaitlistStatus,
   CustomerId,
   InvitationId,
   LogEvent,
@@ -51,6 +54,10 @@ import {
   type ErasureStores,
   type ErasureStoresScript,
   FIXTURE_NOW_UTC_MS,
+  FIXTURE_IDS,
+  FIXTURE_NOW,
+  minute,
+  endMinute,
   fixtureWalkInHash,
   footprintStoreOf,
   type MemoryStore,
@@ -942,6 +949,49 @@ describe('eraseClient — the units', () => {
     });
     expect(r.tx.plans).toHaveLength(2);
     expect(JSON.stringify(snapshotOf(store))).not.toContain('Walkin Lone');
+  });
+
+  it('returns a held chair when erasure removes the private request before its expiry', async () => {
+    const r = rig();
+    const path = Collections.WaitlistRequests + '/wl-p';
+    const localDate = FIXTURE_NOW.localDate;
+    const barberId = FIXTURE_IDS.barber;
+    const busy = Collections.BarberBusy + '/' + BusyKey.of(barberId, localDate);
+    const startMinutes = minute(600),
+      endMinutes = endMinute(630),
+      expiresAtUtcMs = FIXTURE_NOW_UTC_MS;
+    const unrelated = {
+      startMinutes: minute(660),
+      endMinutes: endMinute(690),
+      expiresAtUtcMs,
+    };
+    r.store.set(path, {
+      ...r.store.get(path),
+      waitlistStatus: WaitlistStatus.Matched,
+      offerExpiresAtUtcMs: expiresAtUtcMs,
+      offerLocalDate: localDate,
+      offerLocationId: FIXTURE_IDS.location,
+      offerSeats: [
+        {
+          lineId: CartLineId.of('hair'),
+          barberId,
+          startMinutes,
+          endMinutes,
+          chairStartMinutes: startMinutes,
+          chairEndMinutes: endMinutes,
+        },
+      ],
+    });
+    r.store.set(busy, {
+      localDate,
+      barberId,
+      utcEpochMs: FIXTURE_NOW_UTC_MS,
+      blocks: [],
+      holds: [{ startMinutes, endMinutes, expiresAtUtcMs }, unrelated],
+    });
+    expect(unwrapOk(await r.erase()).erasureDone).toBe(true);
+    expect(r.store.has(path)).toBe(false);
+    expect(r.store.get(busy)?.['holds']).toEqual([unrelated]);
   });
 
   it('a linked uid whose users document is gone while its Auth user exists → PRIVACY_ERASURE_STAFF_ACCOUNT: nothing written, the Auth user kept (P3-DEP-29 — production never sets custom claims)', async () => {

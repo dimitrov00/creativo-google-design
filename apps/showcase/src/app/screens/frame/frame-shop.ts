@@ -1,22 +1,38 @@
-import { BehaviorSubject, type Observable } from 'rxjs';
-import type { DocBody } from '@core/components';
-import type { PipelineError } from '@core/errors';
-import type { CallableName, CallableWire, IdPorts } from '@core/ports';
-import type { Result } from '@core/primitives';
-import type { MemoryStore } from '@core/testing';
+import { BehaviorSubject, type Observable, defer, of } from 'rxjs';
+import { type DocBody, Roles } from '@core/components';
+import { type AppointmentNote, Collections } from '@core/entities';
+import { type PipelineError, RepositoryError } from '@core/errors';
 import type {
+  AppointmentNotePorts,
+  CallableName,
+  CallableWire,
+  IdPorts,
+  InboxPorts,
+} from '@core/ports';
+import { browserClockPorts } from '@creativo/infrastructure/clock';
+import { SHOWCASE_CLOCK } from '../world/showcase-clock';
+import { type AppointmentId, Result, UtcEpochMs } from '@core/primitives';
+import { type MemoryStore, memoryInboxPorts } from '@core/testing';
+import {
   DataState,
-  FrameSettings,
-  Persona,
+  type FrameSettings,
+  type Persona,
 } from '../world/frame-settings';
 import { PEOPLE, permissionsOf, storedUsers } from '../world/people';
 import { type Shop, shopOf } from '../world/shop';
 import type { ShopAct } from '../world/shop-acts';
-import { ShopJournal } from '../world/shop-journal';
+import {
+  applyReceipt,
+  inboxOf,
+  inboxPath,
+  seedInboxes,
+} from '../world/shop-inbox';
+import { ShopJournal, type ShopSave } from '../world/shop-journal';
 import {
   type ShopCaller,
   operationIdOf,
   perform,
+  expireOffers,
   sweepCapacity,
 } from '../world/shop-server';
 import {
@@ -37,12 +53,15 @@ import {
 export type FrameShop = {
   /** The shop's documents, as the server reads and writes them. */
   readonly store: MemoryStore;
+  readonly nowUtcMs: () => UtcEpochMs;
   /** What the screens read, refilled from the store after every act. */
   readonly tables: ShopTables;
   /** What the store does not hold: the policy, the programs the content pages read. */
   readonly base: Shop;
   /** Ticks after every act that changed the store. */
   readonly changes: Observable<number>;
+  readonly notes: AppointmentNotePorts;
+  readonly inbox: InboxPorts;
   /** A call of the phone's person: performed, and kept when it changed the shop. */
   readonly call: <N extends CallableName>(
     callable: N,
@@ -67,7 +86,7 @@ export type FrameShop = {
 /** Where a phone's saves come from and go. */
 export type FrameSaves = {
   /** The acts the phone opens after, oldest first. */
-  readonly before: readonly ShopAct[];
+  readonly before: readonly ShopSave[];
   /** Mints the operation id of a call that carries none (`ID_PORTS`'s). */
   readonly ids: IdPorts;
   /**
@@ -121,23 +140,70 @@ export async function openFrameShop(
   );
   // Book's calendar months, as production's 03:00 sweep leaves them.
   await sweepCapacity(store, base.policy);
+  if (settings.data === DataState.LivedIn) seedInboxes(store, base);
   const refused: { act: ShopAct; error: PipelineError }[] = [];
-  const replay = async (act: ShopAct) => {
+  const caller = callerOf(settings.persona);
+  const mayBook = Roles.mayBook(caller.roles);
+  const teamNotes = new Map<AppointmentId, AppointmentNote>();
+  const applyNote = (id: AppointmentId, note: AppointmentNote | null) => {
+    if (note === null) teamNotes.delete(id);
+    else teamNotes.set(id, note);
+  };
+  const replay = async (act: ShopSave, index: number) => {
+    if ('notificationIds' in act) {
+      applyReceipt(store, act);
+      return;
+    }
+    if ('note' in act) {
+      if (mayBook) applyNote(act.appointmentId, act.note);
+      return;
+    }
     const answer = await perform(
       store,
       base.policy,
       act,
       callerOf(act.persona),
+      index,
     );
     if (!answer.ok) refused.push({ act, error: answer.error });
   };
-  for (const act of saves.before) await replay(act);
+  for (const [index, act] of saves.before.entries()) await replay(act, index);
   let applied = saves.before.length;
 
   const tables = tablesOf(store);
+  const clock = browserClockPorts();
+  let start: UtcEpochMs | null = null;
+  const nowUtcMs = () =>
+    start === null
+      ? SHOWCASE_CLOCK.nowUtcMs
+      : UtcEpochMs.plusMs(
+          SHOWCASE_CLOCK.nowUtcMs,
+          UtcEpochMs.elapsedMs(start, clock.nowUtcMs()),
+        );
+  let timeout: ReturnType<typeof setTimeout> | null = null;
+  let closed = false;
+  const scheduleExpiry = () => {
+    if (timeout !== null) clearTimeout(timeout);
+    if (closed) return;
+    const due = tables.waitlist
+      .flatMap((r) => (r.offerExpiresAtUtcMs ? [r.offerExpiresAtUtcMs] : []))
+      .sort()[0];
+    if (!due) return;
+    start ??= clock.nowUtcMs();
+    timeout = setTimeout(
+      () =>
+        void inTurn(async () => {
+          if (closed) return;
+          await expireOffers(store, base.policy, nowUtcMs());
+          changed();
+        }),
+      Math.max(50, UtcEpochMs.elapsedMs(nowUtcMs(), due)),
+    );
+  };
   const changes = new BehaviorSubject(0);
   const changed = () => {
     refillTables(tables, store);
+    scheduleExpiry();
     changes.next(changes.value + 1);
   };
 
@@ -150,12 +216,20 @@ export async function openFrameShop(
     return next;
   };
 
-  const caller = callerOf(settings.persona);
+  scheduleExpiry();
+  const journal = saves.journal;
+  const record = (save: ShopSave) => {
+    if (journal !== null)
+      ShopJournal.append(journal.storage, journal.data, save);
+    applied += 1;
+    changed();
+  };
   const call = <N extends CallableName>(
     callable: N,
     input: CallableWire[N]['input'],
   ) =>
     inTurn(async () => {
+      await catchUp();
       const act = {
         persona: settings.persona,
         callable,
@@ -163,37 +237,121 @@ export async function openFrameShop(
         operationId: operationIdOf(callable, input, saves.ids.nextId),
       } as ShopAct;
       const before = new Map(store);
-      const answer = await perform(store, base.policy, act, caller);
-      if (answer.ok && wrote(before, store)) {
-        applied += 1;
-        if (saves.journal !== null) {
-          ShopJournal.append(saves.journal.storage, saves.journal.data, act);
-        }
-        changed();
-      }
+      const answer = await perform(
+        store,
+        base.policy,
+        act,
+        caller,
+        applied,
+        nowUtcMs(),
+      );
+      if (answer.ok && wrote(before, store)) record(act);
       return answer as Result<CallableWire[N]['answer'], PipelineError>;
     });
 
   // The other phones' saves, as the tab's storage tells of them.
-  const journal = saves.journal;
   const key = journal === null ? null : ShopJournal.keyOf(journal.data);
+  const catchUp = async () => {
+    if (journal === null) return;
+    const kept = ShopJournal.read(journal.storage, journal.data);
+    if (kept.length < applied) {
+      location.reload();
+      return;
+    }
+    const fresh = kept.slice(applied);
+    for (const [index, act] of fresh.entries())
+      await replay(act, applied + index);
+    applied = kept.length;
+    if (fresh.length > 0) changed();
+  };
   const hear = (event: StorageEvent) => {
     if (journal === null || event.storageArea !== journal.storage) return;
     if (event.key !== key && event.key !== null) return;
-    void inTurn(async () => {
-      const kept = ShopJournal.read(journal.storage, journal.data);
-      if (kept.length < applied) {
-        // The tab started over: open on the starting shop again.
-        location.reload();
-        return;
-      }
-      const fresh = kept.slice(applied);
-      for (const act of fresh) await replay(act);
-      applied = kept.length;
-      if (fresh.length > 0) changed();
-    });
+    void inTurn(catchUp);
   };
   if (journal !== null) addEventListener('storage', hear);
+
+  const inbox: InboxPorts = {
+    observeInbox: (uid) =>
+      defer(() => {
+        if (uid !== caller.userId) {
+          return of(
+            Result.err(
+              RepositoryError.readFailed(inboxPath(uid), 'permission-denied'),
+            ),
+          );
+        }
+        return memoryInboxPorts(
+          new Map([[uid, inboxOf(store, uid)]]),
+        ).observeInbox(uid);
+      }),
+    markNotificationsRead: (userId, notificationIds, readAtUtcMs) =>
+      inTurn(async () => {
+        await catchUp();
+        const receipt = { userId, notificationIds, readAtUtcMs };
+        if (userId !== caller.userId || !applyReceipt(store, receipt)) {
+          return Result.err(
+            RepositoryError.writeFailed(inboxPath(userId), 'permission-denied'),
+          );
+        }
+        record(receipt);
+        return Result.ok(undefined);
+      }),
+  };
+
+  // The book's own read and write boundary, matching appointmentNotes.
+  // Read the latest journal inside the turn before appending a cancellation
+  // reason, even if the other phone's storage event is still on its way.
+  const writeNote = (id: AppointmentId, note: AppointmentNote | null) => {
+    const path = `${Collections.AppointmentNotes}/${id}`;
+    if (
+      !mayBook ||
+      (note !== null &&
+        (note.id !== id ||
+          note.authorUserId !== caller.userId ||
+          !store.has(`${Collections.Appointments}/${id}`)))
+    ) {
+      return Result.err(RepositoryError.writeFailed(path, 'permission-denied'));
+    }
+    applyNote(id, note);
+    record({ appointmentId: id, note });
+    return Result.ok(undefined);
+  };
+  const notes: AppointmentNotePorts = {
+    observeAppointmentNote: (id) =>
+      defer(() =>
+        of(
+          mayBook
+            ? Result.ok(teamNotes.get(id) ?? null)
+            : Result.err(
+                RepositoryError.readFailed(
+                  `${Collections.AppointmentNotes}/${id}`,
+                  'permission-denied',
+                ),
+              ),
+        ),
+      ),
+    saveAppointmentNote: (id, note) =>
+      inTurn(async () => {
+        await catchUp();
+        return writeNote(id, note);
+      }),
+    updateAppointmentNote: (id, decide) =>
+      inTurn(async () => {
+        if (!mayBook)
+          return Result.err(
+            RepositoryError.writeFailed(
+              `${Collections.AppointmentNotes}/${id}`,
+              'permission-denied',
+            ),
+          );
+        await catchUp();
+        const next = decide(teamNotes.get(id) ?? null);
+        if (next === null) return Result.ok(null);
+        const write = writeNote(id, next);
+        return write.ok ? Result.ok(next) : write;
+      }),
+  };
 
   const keep = (path: string, body: DocBody | null) => {
     if (body === null) store.delete(path);
@@ -203,12 +361,19 @@ export async function openFrameShop(
 
   return {
     store,
+    nowUtcMs,
     tables,
     base,
     changes,
+    notes,
+    inbox,
     call,
     keep,
     refused,
-    close: () => removeEventListener('storage', hear),
+    close: () => {
+      closed = true;
+      if (timeout !== null) clearTimeout(timeout);
+      removeEventListener('storage', hear);
+    },
   };
 }

@@ -21,13 +21,19 @@ import {
   LOCATION_LOAD_PORTS,
   MEDIA_RESOLVE_PORTS,
   SCHEDULING_READ_PORTS,
+  WAITLIST_READ_PORTS,
 } from '@creativo/infrastructure/port-tokens';
-import { type AppointmentReadPorts, Callables } from '@core/ports';
+import {
+  type AppointmentReadPorts,
+  Callables,
+  type WaitlistReadPorts,
+} from '@core/ports';
 import type {
   Appointment,
   Barber,
   Service,
   ShopLocation,
+  WaitlistRequest,
 } from '@core/entities';
 import {
   type BookingCall,
@@ -41,18 +47,24 @@ import {
   SeatOccupant,
   SeatSubject,
   SubjectRelationship,
+  type WaitlistCall,
+  WaitlistLifecycle,
 } from '@core/components';
 import {
   AppointmentId,
   BarberId,
   BusyKey,
+  CartLineId,
   ClientOperationId,
   CustomerId,
   LocationId,
   Result,
   SeatId,
+  SeatKeyText,
   ServiceId,
   UserId,
+  WaitlistRequestId,
+  WaitlistStatus,
 } from '@core/primitives';
 import {
   CancellationRefusalCode,
@@ -63,10 +75,14 @@ import { ZonedTimeSystem } from '@core/systems';
 import { LoadState } from '@creativo/shared/view-state';
 import {
   FIXTURE_TIME_ZONE,
+  minute,
+  endMinute,
   appointmentFixture,
   barberFixture,
   locationFixture,
+  localDate,
   memoryAppointmentReadPorts,
+  memoryWaitlistReadPorts,
   memoryCatalogReadPorts,
   memoryDefaultLocationPorts,
   memoryIdPorts,
@@ -318,6 +334,12 @@ function ivan(): Barber {
 }
 
 interface ConfigureExtras {
+  readonly waitlist?: WaitlistReadPorts;
+  readonly leave?: (
+    input: WaitlistCall.Cancel,
+  ) =>
+    | Result<WaitlistCall.Requested, PipelineError>
+    | Promise<Result<WaitlistCall.Requested, PipelineError>>;
   /** The catalogue's services and barbers — none by default, see below. */
   readonly services?: readonly Service[];
   readonly barbers?: readonly Barber[];
@@ -388,11 +410,17 @@ async function configure(
       },
       { provide: MEDIA_RESOLVE_PORTS, useValue: memoryMediaResolvePorts() },
       {
+        provide: WAITLIST_READ_PORTS,
+        useValue: extras.waitlist ?? memoryWaitlistReadPorts([]),
+      },
+      {
         // Cancellation is the CALLABLE's job; the web never writes an
         // appointment.
         provide: GATEWAY_PORTS,
         useValue: scriptedGatewayPorts({
           [Callables.CancelAppointment]: cancelBehavior,
+          [Callables.CancelWaitlist]:
+            extras.leave ?? ((input) => Result.ok(input)),
         }),
       },
       {
@@ -451,6 +479,180 @@ describe('ClientAppointments', () => {
       host.querySelector(`[data-testid="${testId}"]`) as HTMLButtonElement
     )?.click();
   }
+
+  describe('waitlist requests', () => {
+    const tomorrow = localDate('2026-09-29');
+    const later = localDate('2026-10-02');
+    const createdAtUtcMs = utcMs('2026-09-25T10:00:00.000+03:00');
+    const seatKey = SeatKeyText.of('self');
+    const request: WaitlistRequest = {
+      id: WaitlistRequestId.of('wl-1'),
+      offerLocationId: null,
+      offerLocalDate: null,
+      offerExpiresAtUtcMs: null,
+      offerSeats: [],
+      ownerUserId: PRINCIPAL.userId,
+      locationId: centerShop().id,
+      localDates: [tomorrow, later],
+      utcEpochMs: ZonedTimeSystem.startOfLocalDay(tomorrow, FIXTURE_TIME_ZONE),
+      createdAtUtcMs,
+      cartSeats: [
+        {
+          seatKey,
+          lines: [
+            {
+              seatKey,
+              lineId: CartLineId.of('line-0'),
+              serviceId: fadeService().id,
+              variantId: null,
+              barberId: ivan().id,
+              locationId: null,
+            },
+          ],
+        },
+      ],
+      cartNextSequence: 1,
+      flexibleDays: [tomorrow, later].map((day) => ({
+        localDate: day,
+        windows: [],
+      })),
+      ...WaitlistLifecycle.open(createdAtUtcMs),
+    };
+
+    it('retries only the failed waitlist, shows each watched date and leaves the visit alone', async () => {
+      const read = memoryWaitlistReadPorts([
+        {
+          ...request,
+          waitlistStatus: WaitlistStatus.Matched,
+          offerLocationId: centerShop().id,
+          offerLocalDate: tomorrow,
+          offerExpiresAtUtcMs: utcMs('2026-09-28T09:05:00.000+03:00'),
+          offerSeats: [
+            {
+              lineId: CartLineId.of('line-0'),
+              barberId: ivan().id,
+              startMinutes: minute(600),
+              endMinutes: endMinute(630),
+              chairStartMinutes: minute(600),
+              chairEndMinutes: endMinute(630),
+            },
+          ],
+        },
+      ]);
+      let failed = true;
+      const fixture = await configure(
+        [appointment('appt_1', SOON)],
+        cancelled,
+        [],
+        [centerShop()],
+        {
+          services: [fadeService()],
+          barbers: [ivan()],
+          waitlist: {
+            observeMyWaitlistRequests: (owner) =>
+              failed ? of(DENIED) : read.observeMyWaitlistRequests(owner),
+          },
+        },
+      );
+      const host = await render(fixture);
+      expect(
+        host.querySelector('[data-testid="appointment-row"]'),
+      ).toBeTruthy();
+      expect(
+        host.querySelector('[data-testid="appointments-waitlist-retry"]'),
+      ).toBeTruthy();
+      failed = false;
+      click(host, 'appointments-waitlist-retry');
+      await render(fixture);
+      const row = host.querySelector(
+        '[data-testid="appointments-waitlist-row"]',
+      );
+      expect(row?.textContent).toContain('appointments.waitlist.matched');
+      click(host, 'appointments-waitlist-row');
+      await render(fixture);
+      const links = host.querySelectorAll(
+        '[data-testid="appointments-waitlist-check"]',
+      );
+      expect(links).toHaveLength(2);
+      expect(links[0]?.getAttribute('href')).toContain(
+        'waitlist=wl-1&day=2026-09-29',
+      );
+      expect(links[1]?.getAttribute('href')).toContain(
+        'waitlist=wl-1&day=2026-10-02',
+      );
+      click(host, 'appointments-waitlist-leave');
+      await render(fixture);
+      click(host, 'appointments-waitlist-keep');
+      await render(fixture);
+      expect(
+        host.querySelectorAll('[data-testid="appointments-waitlist-check"]'),
+      ).toHaveLength(2);
+      expect(
+        host.querySelector('[data-testid="appointment-row"]'),
+      ).toBeTruthy();
+    });
+
+    it('guards repeated confirmations, offers a retry and only removes the chosen request', async () => {
+      const calls: WaitlistCall.Cancel[] = [];
+      const second = { ...request, id: WaitlistRequestId.of('wl-2') };
+      const fixture = await configure(
+        [appointment('appt_1', SOON)],
+        cancelled,
+        [],
+        [],
+        {
+          waitlist: memoryWaitlistReadPorts([request, second]),
+          leave: (input) => {
+            calls.push(input);
+            return calls.length === 1
+              ? Result.err(refused('unavailable'))
+              : Result.ok(input);
+          },
+        },
+      );
+      const host = await render(fixture);
+      click(host, 'appointments-waitlist-row');
+      await render(fixture);
+      click(host, 'appointments-waitlist-leave');
+      await render(fixture);
+      click(host, 'appointments-waitlist-confirm');
+      click(host, 'appointments-waitlist-confirm');
+      await render(fixture);
+      expect(calls).toEqual([{ requestId: second.id }]);
+      expect(
+        host.querySelector('[data-testid="appointments-waitlist-error"]'),
+      ).toBeTruthy();
+      click(host, 'appointments-waitlist-confirm');
+      await render(fixture);
+      expect(calls).toEqual([
+        { requestId: second.id },
+        { requestId: second.id },
+      ]);
+      expect(
+        host.querySelector('[data-testid="appointments-waitlist-left"]'),
+      ).toBeTruthy();
+      expect(
+        host.querySelectorAll('[data-testid="appointments-waitlist-row"]'),
+      ).toHaveLength(1);
+      expect(
+        host.querySelector('[data-testid="appointments-waitlist-sheet"]'),
+      ).toBeNull();
+      expect(
+        host.querySelector('[data-testid="appointment-row"]'),
+      ).toBeTruthy();
+      // The snapshot may still hold the withdrawn row when another one opens.
+      click(host, 'appointments-waitlist-row');
+      await render(fixture);
+      expect(
+        host.querySelectorAll('[data-testid="appointments-waitlist-row"]'),
+      ).toHaveLength(1);
+      expect(
+        host
+          .querySelector('[data-testid="appointments-waitlist-check"]')
+          ?.getAttribute('href'),
+      ).toContain('waitlist=wl-1&');
+    });
+  });
 
   /** Open a visit — the row is the only way in, and the sheet is where the
    *  cancel action and the window copy live. */

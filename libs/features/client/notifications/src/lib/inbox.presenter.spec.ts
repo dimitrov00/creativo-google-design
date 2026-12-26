@@ -224,6 +224,11 @@ function inputOf(
   return {
     notifications: [
       MATCH,
+      note(
+        'n-join',
+        '2026-09-28T11:00:00+03:00',
+        NotificationPayload.waitlistJoined(IVAN, localDate('2026-10-02')),
+      ),
       REMINDER,
       BOOKED,
       CHANGED,
@@ -534,6 +539,7 @@ describe('inboxRowsOf', () => {
     const rows = inboxRowsOf(inputOf('bg'));
     expect(rows.map((each) => each.id)).toEqual([
       'n-match',
+      'n-join',
       'n-reminder',
       'n-booked',
       'n-changed',

@@ -215,6 +215,11 @@ export type ObserveMyWaitlistRequests = (
   ownerUserId: UserId,
 ) => Observable<Result<readonly WaitlistRequest[], RepositoryError>>;
 
+/** Staff schedule only. The visible shop days, from one to seven (index #14). */
+export type ObserveScheduleWaitlist = (
+  days: readonly LocalDate[],
+) => Observable<Result<readonly WaitlistRequest[], RepositoryError>>;
+
 // ── Client stats ──────────────────────────────────────────────────────────
 
 /** `clientStats/{customerId}` — `null` before the record's first projection (D29). */
@@ -555,6 +560,10 @@ export type AppointmentReadPorts = StaffAppointmentReadPorts &
 /** An account's own waitlist requests — `WAITLIST_READ_PORTS`. */
 export type WaitlistReadPorts = {
   readonly observeMyWaitlistRequests: ObserveMyWaitlistRequests;
+};
+
+export type ScheduleWaitlistPorts = {
+  readonly observeScheduleWaitlist: ObserveScheduleWaitlist;
 };
 
 /** One client record's statistics and money. */

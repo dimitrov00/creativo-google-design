@@ -1,12 +1,16 @@
 import {
   BarberPreference,
   BarberStatus,
+  BookingCart,
   BookingCall,
   BookingContact,
   CancellationReason,
+  DayWindows,
+  MinuteRange,
   Placement,
 } from '@core/components';
 import { Callables, type CallableName, type CallableWire } from '@core/ports';
+import { waitlistRequestIdOf } from '@core/pipelines';
 import {
   AppointmentId,
   BarberId,
@@ -14,6 +18,7 @@ import {
   CartLineId,
   ClientOperationId,
   LocalDate,
+  SeatKeyText,
   ServiceId,
 } from '@core/primitives';
 import {
@@ -21,6 +26,10 @@ import {
   ANALYTICS_FIXTURE_SHOPS,
   FIXTURE_IDS,
   at,
+  minute,
+  endMinute,
+  fixtureHash,
+  unwrapOk,
 } from '@core/testing';
 import { Persona } from './frame-settings';
 import { PEOPLE } from './people';
@@ -86,6 +95,38 @@ const TOMORROW = LocalDate.addDays(TODAY, 1);
 /** A week from today: the weekday the fixtures' Monday became. */
 const NEXT_WEEK = LocalDate.addDays(TODAY, 7);
 
+// The shifted Saturday. Centre is open but Ivan has no shift. This is
+// the same single cut the booking screen restores from an-august.
+const waitlistCart = unwrapOk(
+  BookingCart.addLine(BookingCart.empty(), SeatKeyText.of('self'), {
+    serviceId: CUT,
+    variantId: null,
+    barberId: ivan,
+    locationId: null,
+  }),
+);
+const waitlistAsk = {
+  locationId: centre,
+  days: [DayWindows.wholeDay(LocalDate.addDays(TODAY, 5))],
+  cart: waitlistCart,
+  priorWithdrawals: 0,
+};
+
+function firstWaitlistId() {
+  const petar = PEOPLE[Persona.Client].user;
+  if (petar === null)
+    throw new Error('The waitlist journey needs a client account');
+  return waitlistRequestIdOf(
+    {
+      ownerUserId: petar.id,
+      locationId: centre,
+      flexibleDays: waitlistAsk.days,
+      ...waitlistCart,
+    },
+    fixtureHash,
+  );
+}
+
 /** A booking's one seat: `serviceId` with `barberId` by name, at `hour` o'clock. */
 function seat(
   serviceId: ServiceId,
@@ -127,6 +168,8 @@ export const SHOP_ACTS = {
       seats: [seat(FADE, ivan, 15, BookingCall.selfSubject())],
       attemptId,
       contact: ownContact(Persona.Client),
+      waitlistRequestId: null,
+      offerExpiresAtUtcMs: null,
       bookedFromAppointmentId: null,
       placement: Placement.Self,
       onBehalfOfUserId: null,
@@ -143,6 +186,39 @@ export const SHOP_ACTS = {
       operationId,
     }),
   ),
+  'petar-watches-two-days': act(
+    Persona.Client,
+    Callables.RequestWaitlist,
+    'journey-petar-watches-two-days',
+    () => ({
+      ...waitlistAsk,
+      days: [
+        DayWindows.of(TOMORROW, [
+          MinuteRange.of(minute(600), endMinute(780)),
+          MinuteRange.of(minute(900), endMinute(1140)),
+        ]),
+        ...waitlistAsk.days,
+      ],
+    }),
+  ),
+  'petar-joins-waitlist': act(
+    Persona.Client,
+    Callables.RequestWaitlist,
+    'journey-petar-joins-waitlist',
+    () => waitlistAsk,
+  ),
+  'petar-leaves-waitlist': act(
+    Persona.Client,
+    Callables.CancelWaitlist,
+    'journey-petar-leaves-waitlist',
+    () => ({ requestId: firstWaitlistId() }),
+  ),
+  'petar-rejoins-waitlist': act(
+    Persona.Client,
+    Callables.RequestWaitlist,
+    'journey-petar-rejoins-waitlist',
+    () => ({ ...waitlistAsk, priorWithdrawals: 1 }),
+  ),
   /** Elena at the desk seats a walk-in in Ivan's chair, now: a cut at 09:00. */
   'desk-seats-a-walk-in': act(
     Persona.Receptionist,
@@ -156,6 +232,8 @@ export const SHOP_ACTS = {
       ],
       attemptId,
       contact: null,
+      waitlistRequestId: null,
+      offerExpiresAtUtcMs: null,
       bookedFromAppointmentId: null,
       placement: Placement.Staff,
       onBehalfOfUserId: null,

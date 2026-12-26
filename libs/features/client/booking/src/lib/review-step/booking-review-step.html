@@ -14,6 +14,13 @@
       </h1>
     </ui-section-header>
 
+    @if(offerTime();as left){
+    <p uiText uiFont="headline" data-testid="booking-review-offer">
+      <ui-icon uiName="calendar.watching" />
+      {{offerSeconds()===0?t('booking.waitlisted.expired'):t('appointments.waitlist.remaining',{time:left})}}
+    </p>
+    }
+
     <!-- WHERE, as a place rather than a name — a card whose whole top IS the
          map, the Maps place-card anatomy (≙ Map { Marker } with no
          selection: there is nothing to choose here). The pin is a picture
@@ -584,7 +591,7 @@
         type="button"
         uiButton
         uiPrimaryAction
-        [disabled]="store.pending()"
+        [disabled]="store.pending() || offerSeconds()===0"
         [uiLoading]="store.pending()"
         data-testid="booking-review-confirm"
         (click)="confirm()"

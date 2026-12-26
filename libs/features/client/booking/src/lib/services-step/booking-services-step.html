@@ -304,7 +304,7 @@
   <cr-service-detail-sheet
     [service]="details"
     [barbers]="catalog.barberVms()"
-    [catalogServices]="catalog.serviceVms()"
+    [catalogServices]="shopServices()"
     uiDetail="story"
     (serviceSelected)="openDetails($event.id)"
     (closed)="closeDetails()"

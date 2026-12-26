@@ -1,97 +1,413 @@
 <ng-container *transloco="let t">
   <ui-modal-sheet
     sheetId="booking-time-sheet"
+    uiPresentationSizing="automatic"
+    [fitted]="reviewing()"
     labelledBy="booking-time-title"
     [closeLabel]="t('booking.schedule.times.close')"
     [open]="true"
     data-testid="booking-time-sheet"
     (dismissed)="dismissed.emit()"
   >
-    <p sheet-title>{{ dayLabel() }}</p>
+    @if (reviewing() && (editingDates() || dayparts().length)) {
+    <button
+      sheet-leading
+      type="button"
+      uiButton
+      data-testid="booking-watch-back"
+      [disabled]="store.pending()"
+      (click)="editingDates()?closeDates(false):showTimes()"
+    >
+      <ui-label uiIcon="nav.back"
+        >{{
+        t(editingDates()?'booking.waitlisted.backToRequest':'booking.waitlisted.back')
+        }}</ui-label
+      >
+    </button>
+    }
+    <p sheet-title>
+      {{ editingDates()? t('booking.waitlisted.editDays'): reviewing() ?
+      t('booking.waitlisted.pick') : dayLabel() }}
+    </p>
 
-    <ui-stack uiSpacing="loose" class="booking-time__body">
+    <ui-stack
+      [uiSpacing]="editingDates() ? 'regular' : 'comfortable'"
+      class="booking-time__body"
+      [class.booking-time__calendar]="editingDates()"
+    >
       <ui-sheet-headline>
         <h2
+          #heading
+          tabindex="-1"
           id="booking-time-title"
           uiSheetLargeTitle
           uiText
-          uiFont="largeTitle"
+          class="booking-time__title"
+          [uiFont]="reviewing() ? 'title' : 'largeTitle'"
         >
-          {{ t('booking.schedule.times.title') }}
+          {{ t(editingDates() ? 'booking.waitlisted.editDays' : reviewing() ?
+          'booking.waitlisted.pick' : hasNoTimes() && !store.isRescheduling() ?
+          'booking.schedule.times.waitlist' : 'booking.schedule.times.title') }}
         </h2>
-        <p uiText uiFont="subheadline" uiForegroundStyle="secondary">
-          {{ dayLabel() }}
+        @if (reviewing() && !editingDates() && services().cover; as cover) {
+        <span uiHeadlineMedia class="booking-time__cover">
+          <ui-async-image
+            uiFrame
+            uiFrameWidth="100%"
+            uiFrameHeight="100%"
+            [uiSrc]="cover"
+            uiAlt=""
+          />
+        </span>
+        } @if (editingDates()) {
+        <p
+          uiText
+          uiFont="subheadline"
+          uiForegroundStyle="secondary"
+          role="status"
+          data-testid="booking-watch-count"
+          [attr.data-count]="selectedDates().length"
+        >
+          {{ t(selectedDates().length > policy().maxFlexibleDays ?
+          'booking.waitlisted.overLimit' : selectedDates().length ===
+          policy().maxFlexibleDays ? 'booking.waitlisted.atLimit' :
+          'booking.waitlisted.selection', { count: selectedDates().length, max:
+          policy().maxFlexibleDays }) }}
         </p>
+        } @else {
+        <p uiText uiFont="subheadline" uiForegroundStyle="secondary">
+          {{ reviewing() ? services().label : dayLabel() }}
+        </p>
+        }
       </ui-sheet-headline>
-
-      @if (loading()) {
+      @if (!editingDates() && watchFailure(); as failure) {
+      <p
+        uiText
+        uiFont="footnote"
+        uiForegroundStyle="destructive"
+        role="alert"
+        data-testid="booking-watch-error"
+      >
+        {{ failure }}
+      </p>
+      } @if (editingDates()) {
+      <ui-month-picker
+        data-testid="booking-watch-calendar"
+        uiSize="large"
+        [uiSelected]="null"
+        [uiOpensOn]="opensOn()"
+        [uiSelectedDays]="selectedDates()"
+        [uiSelectionLimit]="policy().maxFlexibleDays"
+        [uiEnabledDays]="enabledDays()"
+        [uiLocale]="content.locale()"
+        [uiToday]="shopToday()"
+        [uiPreviousLabel]="t('booking.waitlisted.previous')"
+        [uiNextLabel]="t('booking.waitlisted.next')"
+        (uiPicked)="toggleDate($event)"
+        (uiMonthChanged)="onMonth($event)"
+      />
+      @if (weekChoice(); as group) {
+      <ui-stack uiAlignment="leading">
+        <button
+          type="button"
+          uiButton
+          uiButtonStyle="bordered"
+          [uiMultiline]="true"
+          class="booking-time__watch-choice"
+          data-testid="booking-watch-week"
+          [disabled]="!group.selection.all && group.selection.dates.length > policy().maxFlexibleDays"
+          (click)="selectedDates.set(group.selection.dates)"
+        >
+          <ui-label uiIcon="calendar.today">
+            {{t(group.selection.all ? 'booking.waitlisted.clear' :
+            'booking.waitlisted.week', {range:group.range})}}
+          </ui-label>
+        </button>
+      </ui-stack>
+      } }
+      <!-- Retain native time controls, partially entered values and menus
+           across day edits. The inactive form cannot take focus. -->
+      @if (reviewing()) {
+      <div [hidden]="editingDates()" [attr.inert]="editingDates() ? '' : null">
+        <ui-stack uiSpacing="comfortable">
+          @if(hasNoTimes()){
+          <p uiText uiFont="body" data-testid="booking-no-times">
+            {{ t('booking.schedule.noTimes.title') }}
+          </p>
+          }
+          <p uiText uiFont="body">{{ t('booking.waitlisted.hint') }}</p>
+          <ui-stack uiSpacing="regular">
+            @for(row of rows(); track row.localDate){
+            <ui-stack
+              uiSpacing="tight"
+              role="group"
+              [attr.aria-label]="row.label"
+              [attr.data-preference]="row.localDate"
+              data-testid="booking-watch-entry"
+            >
+              <ui-list-group>
+                <ui-list-row uiLabelWraps uiSize="large">
+                  <ui-date-tile
+                    uiLeading
+                    uiTone="upcoming"
+                    [uiDay]="row.tile.day"
+                    [uiCaption]="t('visits.tile.month.'+row.tile.month)"
+                  />
+                  <ui-stack uiSpacing="tight" uiAlignment="leading">
+                    <span uiText uiFont="body" uiWeight="semibold"
+                      >{{row.label}}</span
+                    >
+                    @if (row.localDate === day() && available(); as start) {
+                    <span
+                      uiText
+                      uiFont="subheadline"
+                      class="booking-time__availability"
+                    >
+                      <button
+                        type="button"
+                        uiLink
+                        uiTint="accent"
+                        class="booking-time__watch-choice"
+                        data-testid="booking-watch-available"
+                        [disabled]="store.pending()"
+                        (click)="showTimes(start)"
+                      >
+                        {{ t('booking.waitlisted.available', { time:start.label
+                        }) }}
+                      </button>
+                    </span>
+                    }
+                  </ui-stack>
+                  @if(rows().length > 1){
+                  <button
+                    uiButton
+                    uiTrailing
+                    type="button"
+                    [disabled]="store.pending()"
+                    data-testid="booking-watch-remove"
+                    (click)="removeDay(row.localDate)"
+                  >
+                    <ui-label uiIcon="action.remove" uiLabelStyle="iconOnly"
+                      >{{ t('booking.waitlisted.remove',{day:row.label})
+                      }}</ui-label
+                    >
+                  </button>
+                  }
+                </ui-list-row>
+                <ui-list-row uiLabelWraps>
+                  <div class="booking-time__entry">
+                    <span uiText uiFont="body"
+                      >{{ t('booking.waitlisted.preference') }}</span
+                    >
+                    <ui-choice-menu
+                      [uiLabel]="t('booking.waitlisted.time',{day:row.label})"
+                      [uiOptions]="presets()"
+                      [uiSelectedId]="row.waitlistPreset"
+                      [uiDisabled]="store.pending()"
+                      uiTestId="booking-watch-preset"
+                      (uiPicked)="choose(row.localDate,$event)"
+                    />
+                  </div>
+                </ui-list-row>
+                @if(row.waitlistPreset===preset.Custom){ @for(field of
+                row.fields;track $index; let i=$index){
+                <ui-list-row uiLabelWraps uiSize="regular">
+                  <div class="booking-time__range">
+                    <ui-time-field
+                      [uiLabel]="t('booking.waitlisted.from',{day:row.label,n:i+1})"
+                      [uiValue]="field.from"
+                      [uiDisabled]="store.pending()"
+                      uiTestId="booking-watch-from"
+                      (uiValueChange)="editField(row.localDate,i,'from',$event)"
+                    />
+                    <span aria-hidden="true">–</span>
+                    <ui-time-field
+                      [uiLabel]="t('booking.waitlisted.until',{day:row.label,n:i+1})"
+                      [uiValue]="field.until"
+                      [uiDisabled]="store.pending()"
+                      uiTestId="booking-watch-until"
+                      (uiValueChange)="editField(row.localDate,i,'until',$event)"
+                    />
+                  </div>
+                  @if(row.fields.length>1){
+                  <button
+                    uiButton
+                    uiTrailing
+                    type="button"
+                    [disabled]="store.pending()"
+                    data-testid="booking-watch-remove-range"
+                    (click)="changeRanges(row.localDate,i)"
+                  >
+                    <ui-label uiIcon="action.remove" uiLabelStyle="iconOnly"
+                      >{{t('booking.waitlisted.removeRange',{day:row.label,n:i+1})}}</ui-label
+                    >
+                  </button>
+                  }
+                </ui-list-row>
+                }
+                <button
+                  type="button"
+                  uiListRow
+                  uiLabelWraps
+                  [uiInteractive]="true"
+                  data-testid="booking-watch-add-range"
+                  [disabled]="store.pending() || !!row.issue"
+                  (click)="changeRanges(row.localDate,null)"
+                >
+                  <ui-icon uiLeading uiName="action.add" />
+                  {{t('booking.waitlisted.addRange')}}
+                </button>
+                }
+              </ui-list-group>
+              @if(row.issue; as issue){
+              <p
+                uiText
+                uiFont="footnote"
+                [uiForegroundStyle]="issue===incomplete?'secondary':'destructive'"
+                role="status"
+                data-testid="booking-watch-issue"
+              >
+                {{t('booking.waitlisted.issues.'+issue)}}
+              </p>
+              }
+            </ui-stack>
+            }
+            <div class="booking-time__week">
+              <button
+                #addDayButton
+                uiButton
+                class="booking-time__watch-choice"
+                uiButtonStyle="bordered"
+                type="button"
+                [disabled]="store.pending()"
+                [uiMultiline]="true"
+                data-testid="booking-watch-add-day"
+                (click)="openDates()"
+              >
+                <ui-label
+                  [uiIcon]="rows().length >= policy().maxFlexibleDays ? 'calendar.today' : 'action.add'"
+                  >{{t(rows().length >= policy().maxFlexibleDays ?
+                  'booking.waitlisted.editDays' :
+                  'booking.waitlisted.addDay')}}</ui-label
+                >
+              </button>
+              <span
+                uiText
+                uiFont="footnote"
+                uiForegroundStyle="secondary"
+                role="status"
+                >{{t(rows().length>policy().maxFlexibleDays?'booking.waitlisted.overLimit':'booking.waitlisted.selection',{count:rows().length,max:policy().maxFlexibleDays})}}</span
+              >
+            </div>
+          </ui-stack>
+          @if (watching()) {
+          <p uiText uiFont="subheadline" role="status">
+            {{ t('booking.schedule.noTimes.watching') }}
+          </p>
+          <a
+            uiButton
+            uiButtonStyle="plain"
+            routerLink="/account/appointments"
+            data-testid="booking-manage-waitlist"
+          >
+            {{ t('booking.waitlisted.manage') }}
+          </a>
+          }
+        </ui-stack>
+      </div>
+      } @else if (readFailed()) {
+      <p uiText uiFont="body" role="alert" data-testid="booking-times-error">
+        {{ t('booking.schedule.times.readFailed') }}
+      </p>
+      } @else if (loading()) {
       <p uiText uiFont="footnote" uiForegroundStyle="secondary">
         {{ t('booking.schedule.loading') }}
       </p>
       } @else if (hasNoTimes()) {
-      <!-- Honest, not blank: this day genuinely cannot hold this party. The
-           waitlist bell in the bar below stands there whatever the day holds
-           (owner, 2026-08-01); on an empty day, it is the next step. -->
       <ui-stack uiSpacing="compact" data-testid="booking-no-times">
         <p uiText uiFont="body">{{ t('booking.schedule.noTimes.title') }}</p>
         <p uiText uiFont="footnote" uiForegroundStyle="secondary">
-          {{ t('booking.schedule.noTimes.body') }}
+          {{ t(watching() ? 'booking.schedule.noTimes.watching' :
+          store.isRescheduling() ? 'booking.schedule.lede.move' :
+          'booking.schedule.noTimes.body') }}
         </p>
       </ui-stack>
-      } @else {
-      <!-- Segmented list runs, one per daypart — the house grouped-list
+      }
+      <!-- Keep the live day rows and their DOM identity while reviewing a
+           week. The hidden pane cannot receive focus or pointer input. -->
+      @if (dayparts().length) {
+      <div [hidden]="reviewing()" [attr.inert]="reviewing() ? '' : null">
+        <!-- Segmented list runs, one per daypart — the house grouped-list
            idiom (ui-list-group), not a wall of chips: a row states its time
            at body scale, carries its shop when "any shop" makes that matter,
            and shows selection the way every other list on the product does. -->
-      <ui-stack uiSpacing="comfortable" data-testid="booking-times">
-        @for (part of dayparts(); track part.key) {
-        <ui-stack uiSpacing="compact">
-          <!-- A grouped-list header — the quietest thing on the screen, like
+        <ui-stack uiSpacing="comfortable" data-testid="booking-times">
+          @for (part of dayparts(); track part.key) {
+          <ui-stack uiSpacing="compact">
+            <!-- A grouped-list header — the quietest thing on the screen, like
                an iOS section label: in a sheet the section header speaks at
                the sheet's `standard` prominence (≙ a Section header styled
                by its List), one footnote line in secondary ink. -->
-          <ui-section-header>
-            <h3 uiTitle>{{ t('booking.schedule.daypart.' + part.key) }}</h3>
-          </ui-section-header>
-          <ui-list-group>
-            @for (start of part.starts; track start.key) {
-            <!-- `uiSelected` is the row's paint and says nothing to a screen
+            <ui-section-header>
+              <h3 uiTitle>{{ t('booking.schedule.daypart.' + part.key) }}</h3>
+            </ui-section-header>
+            <ui-list-group>
+              @for (start of part.starts; track start.key) {
+              <!-- `uiSelected` is the row's paint and says nothing to a screen
                  reader: the chosen time is told by `aria-pressed`, the same
                  pair the shop rows of the location step carry. -->
-            <button
-              uiListRow
-              type="button"
-              [uiInteractive]="true"
-              [uiSelected]="isSelectedStart(start)"
-              data-testid="booking-time"
-              [attr.data-start]="start.startUtcMs"
-              [attr.data-shop]="start.locationId"
-              [attr.aria-pressed]="isSelectedStart(start)"
-              (click)="selectStart(start)"
-            >
-              <span uiText uiFont="body">{{ start.label }}</span>
-              @if (start.shopName) {
-              <!-- Only under "any shop": two shops can offer the same minute,
-                   and they are different appointments. -->
-              <span
-                uiTrailing
-                uiText
-                uiFont="footnote"
-                uiForegroundStyle="secondary"
-                >{{ start.shopName }}</span
+              <button
+                uiListRow
+                type="button"
+                [uiInteractive]="true"
+                [uiSelected]="isSelectedStart(start)"
+                #timeButton
+                class="booking-time__watch-choice"
+                data-testid="booking-time"
+                [attr.data-start]="start.startUtcMs"
+                [attr.data-shop]="start.locationId"
+                [attr.aria-pressed]="isSelectedStart(start)"
+                (click)="selectStart(start)"
               >
+                <span uiText uiFont="body">{{ start.label }}</span>
+                @if (start.shopName) {
+                <!-- Only under "any shop": two shops can offer the same minute,
+                   and they are different appointments. -->
+                <span
+                  uiTrailing
+                  uiText
+                  uiFont="footnote"
+                  uiForegroundStyle="secondary"
+                  >{{ start.shopName }}</span
+                >
+                }
+              </button>
               }
+            </ui-list-group>
+          </ui-stack>
+          } @if(!store.isRescheduling() && !watching()) {
+          <p uiText uiFont="body" class="booking-time__prompt">
+            {{ t('booking.waitlisted.prompt') }}{{ ' ' }}<button
+              #prompt
+              type="button"
+              uiLink
+              uiTint="accent"
+              class="booking-time__watch-choice"
+              data-testid="booking-time-join-link"
+              [disabled]="store.pending() || checkingWatch()"
+              (click)="watchDay(true)"
+            >
+              {{ t('booking.schedule.times.join') }}
             </button>
-            }
-          </ui-list-group>
+          </p>
+          }
         </ui-stack>
-        }
-      </ui-stack>
+      </div>
       }
 
       <!-- Which arrangement the user just picked. Only for a party: one person
            served by one barber at the time they tapped explains itself. -->
-      @if (arrangement().length > 0) {
+      @if (!reviewing() && arrangement().length > 0) {
       <ui-stack uiSpacing="tight" data-testid="booking-arrangement">
         <ui-section-header>
           <p uiTitle>
@@ -115,26 +431,73 @@
       }
     </ui-stack>
 
-    <!-- HIG bottom-bar grammar: the contextual option leading as a quiet
-         icon, the single confirming action trailing.
-
-         The bell is a STANDING option here (owner ruling 2026-08-01) and it
-         watches the ONE day this sheet is about. It is an option, never an
-         admission of failure, which is why it is a quiet icon beside the real
-         action rather than a CTA that replaces it. -->
+    <!-- A single day. Keep the bell beside a genuine time choice. When
+         no start fits, make the alert the one named action. -->
     <ui-sheet-action-bar sheet-overlay [uiVisible]="true">
+      @if(editingDates()){
       <button
         type="button"
         uiButton
-        [disabled]="store.pending()"
+        uiPrimaryAction
+        data-testid="booking-watch-apply"
+        [disabled]="!selectedDates().length || selectedDates().length > policy().maxFlexibleDays"
+        (click)="closeDates(true)"
+      >
+        {{t('booking.waitlisted.done')}}
+      </button>
+      } @else if(reviewing()){
+      <button
+        type="button"
+        uiButton
+        uiPrimaryAction
+        [uiMultiline]="true"
+        data-testid="booking-watch-confirm"
+        [uiLoading]="store.pending()"
+        [disabled]="store.pending() || !validated().days.length || rows().length > policy().maxFlexibleDays || checkingWatch()"
+        (click)="confirmWatch()"
+      >
+        {{t('booking.waitlisted.confirm',{count:rows().length})}}
+      </button>
+      } @else if (readFailed() || (hasNoTimes() && store.isRescheduling())) {
+      <button type="button" uiButton uiPrimaryAction (click)="dismissed.emit()">
+        {{ t('booking.schedule.times.close') }}
+      </button>
+      } @else if (hasNoTimes() && watching()) {
+      <a
+        uiButton
+        uiPrimaryAction
+        routerLink="/account/appointments"
+        data-testid="booking-manage-waitlist"
+      >
+        {{ t('booking.waitlisted.manage') }}
+      </a>
+      } @else if (!hasNoTimes()) { @if (!store.isRescheduling() && watching()) {
+      <a
+        uiButton
+        routerLink="/account/appointments"
+        data-testid="booking-manage-waitlist"
+      >
+        <ui-label uiLabelStyle="iconOnly">
+          <ui-icon uiLabelIcon uiName="calendar.watching" />
+          {{ t('booking.waitlisted.manage') }}
+        </ui-label>
+      </a>
+      } @else if (!store.isRescheduling()) {
+      <button
+        type="button"
+        uiButton
+        [uiLoading]="store.pending()"
+        [disabled]="store.pending() || loading() || checkingWatch()"
+        #watchButton
         data-testid="booking-time-watch"
-        (click)="watch.emit()"
+        (click)="watchDay()"
       >
         <ui-label uiLabelStyle="iconOnly"
           ><ui-icon uiLabelIcon uiName="calendar.watching" />{{
           t('booking.schedule.times.watchAria') }}</ui-label
         >
       </button>
+      }
       <button
         type="button"
         uiButton
@@ -145,6 +508,7 @@
       >
         {{ t('booking.schedule.times.confirm') }}
       </button>
+      }
     </ui-sheet-action-bar>
   </ui-modal-sheet>
 </ng-container>

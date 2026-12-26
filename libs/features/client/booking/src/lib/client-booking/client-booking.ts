@@ -14,6 +14,7 @@ import { filter, firstValueFrom, take } from 'rxjs';
 import {
   APPOINTMENT_READ_PORTS,
   WAITLIST_READ_PORTS,
+  CLOCK_PORTS,
 } from '@creativo/infrastructure/port-tokens';
 import {
   AppointmentId,
@@ -21,7 +22,11 @@ import {
   type UserId,
   WaitlistRequestId,
 } from '@core/primitives';
-import { BookingFlowStep, Principal } from '@core/components';
+import {
+  BookingFlowStep,
+  Principal,
+  WaitlistLifecycle,
+} from '@core/components';
 import { MoveRefusal } from '@core/errors';
 import type { Appointment } from '@core/entities';
 import {
@@ -154,6 +159,8 @@ export class ClientBooking {
   /** `?waitlist={requestId}&day={YYYY-MM-DD}` — the match notification's deep link. */
   readonly waitlist = input<string | undefined>(undefined);
   readonly day = input<string | undefined>(undefined);
+  /** A time preview is a link to the day, even while a separate offer is live. */
+  readonly browse = input<string | undefined>(undefined);
 
   /**
    * `?day=` as a shop day — parsed ONCE, here at the edge (`LocalDate.parse`,
@@ -175,6 +182,7 @@ export class ClientBooking {
   /** `?reschedule={appointmentId}` — the SAME booking, at a new time. */
   readonly reschedule = input<string | undefined>(undefined);
 
+  private readonly waitlistClock = inject(CLOCK_PORTS);
   private readonly waitlistReads = inject(WAITLIST_READ_PORTS);
   private readonly appointments = inject(APPOINTMENT_READ_PORTS);
   private readonly transloco = inject(TranslocoService);
@@ -204,15 +212,25 @@ export class ClientBooking {
     const mine = await firstValueFrom(
       this.waitlistReads.observeMyWaitlistRequests(owner).pipe(take(1)),
     );
-    if (!mine.ok) return;
+    const principal = this.accountState.principal();
+    if (
+      !mine.ok ||
+      !Principal.isActive(principal) ||
+      principal.userId !== owner
+    )
+      return;
     const found = mine.value.find((request) => request.id === requestId);
-    if (found === undefined) return;
+    if (!found || !WaitlistLifecycle.isWatching(found)) return;
     // The day is a shop day as it stands; the zone it is judged in is the
     // schedule step's (the location's, Law 7.2).
-    this.store.restoreFromWaitlist(found, this.linkDay(), (ordinal) =>
-      this.transloco.translate('booking.party.guest', {
-        number: ordinal,
-      }),
+    this.store.restoreFromWaitlist(
+      found,
+      this.linkDay(),
+      (ordinal) =>
+        this.transloco.translate('booking.party.guest', {
+          number: ordinal,
+        }),
+      this.browse() === '1' ? undefined : this.waitlistClock.nowUtcMs(),
     );
   }
 
@@ -412,8 +430,8 @@ export class ClientBooking {
     //
     // Every genuine continuation announces itself IN THE URL, which is what
     // makes this safe: the sign-in round trip returns to `?step=schedule`,
-    // a reload and browser Back/Forward carry the step they were on, and a
-    // waitlist match arrives as `?waitlist=…`. Those restore. Nothing else
+    // a reload and browser Back/Forward carry the step they were on.
+    // A fresh waitlist link gets its bag from the saved request. Nothing else
     // does — and the stale draft is dropped rather than left to ambush the
     // next reload, which would otherwise restore a flow the user had just
     // been shown the start of.
@@ -427,7 +445,7 @@ export class ClientBooking {
     // Without a step, `?repeat=` / `?reschedule=` is a FRESH arrival that
     // starts a new, prefilled flow — the draft it replaces must go, or the
     // prefill lands on top of it.
-    if (params.has('step') || params.has('waitlist')) {
+    if (params.has('step')) {
       this.restoredDraft = this.store.restore();
     } else {
       this.store.clearDraft();
@@ -449,7 +467,13 @@ export class ClientBooking {
     effect(() => {
       const principal = this.accountState.principal();
       const waitlistLink = this.waitlist();
-      if (this.waitlistLanded || !waitlistLink) return;
+      if (
+        this.waitlistLanded ||
+        !waitlistLink ||
+        this.reschedule() ||
+        this.repeat()
+      )
+        return;
       if (!Principal.isActive(principal)) return;
       this.waitlistLanded = true;
       // The link's id, parsed ONCE (pass D, D-4). Text that is no request id
@@ -541,6 +565,10 @@ export class ClientBooking {
     effect(() => {
       const urlStep = this.step();
       untracked(() => {
+        // A shared repeat link may carry step=schedule with no draft on
+        // this device. Correcting it to the empty wizard while its visit
+        // loads would race the landing and rewind the restored bag.
+        if (this.landingInFlight() > 0 && !this.restoredDraft) return;
         if (!urlStep || urlStep === this.stepWord()) return;
 
         // A URL BEHIND the machine is a browser Back — rewind to it. A word
@@ -577,6 +605,10 @@ export class ClientBooking {
       relativeTo: this.route,
       queryParams: { step },
       queryParamsHandling: 'merge',
+      // The landing and its initial step are one history entry. Back
+      // should return to Visits without passing through the same day twice.
+      replaceUrl:
+        this.waitlistLanded && !this.route.snapshot.queryParamMap.has('step'),
     });
   }
 

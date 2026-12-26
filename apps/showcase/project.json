@@ -14,6 +14,7 @@
         "^production",
         "{workspaceRoot}/apps/web/public/hero.mp4",
         "{workspaceRoot}/apps/web/public/work/*.jpg",
+        "{workspaceRoot}/tools/seed/media/barbers/*.jpg",
         "{workspaceRoot}/apps/web/src/styles.css",
         "{workspaceRoot}/libs/infrastructure/i18n/src/assets/i18n/*.json"
       ],
@@ -45,6 +46,11 @@
             "glob": "*.jpg",
             "input": "apps/web/public/work",
             "output": "work"
+          },
+          {
+            "glob": "{ivan,niko}.jpg",
+            "input": "tools/seed/media/barbers",
+            "output": "barbers"
           },
           {
             "glob": "*.json",

@@ -747,21 +747,14 @@
   padding-block-start: var(--sys-space-regular);
 }
 
-/* ── THE UNDO TOAST ────────────────────────────────────────────────────
-   Raised over the page's own room only: the bottom bar (`.staff-bar`, one
-   large control — «Към сега», ＋ — plus a breath) and, on a phone, the tab
-   bar it stands on, so a receipt never sits on ＋. An open sheet's docked
-   Save is the toast's own business (A.16): on a phone it clears the sheet's
-   bar in place of this, and wider the sheet is a centred dialog. The
-   toast's own knob, set on this page's host: the page's toast inherits it.
+/* Receipts temporarily occupy the actions' row. The toast's own knob, set on this page's host: the page's toast inherits it.
    The tab bar counts WITHOUT the safe area: the app's `--cr-tab-bar-inset`
    (0 where there is no tab bar) already holds the home indicator's strip,
    and the toast stands on that strip itself (`toast.css`), so counting it
    here as well raised the toast a second strip on a notched phone. */
 :host {
   --ui-toast-clearance: calc(
-    max(0px, var(--cr-tab-bar-inset, 0px) - env(safe-area-inset-bottom, 0px)) +
-      var(--control-size-large) + var(--sys-space-comfortable)
+    max(0px, var(--cr-tab-bar-inset, 0px) - env(safe-area-inset-bottom, 0px))
   );
 }
 
@@ -792,6 +785,27 @@
 }
 
 /* ＋ docks trailing: nothing leads it but «Към сега», when it shows. */
+.staff-bar[inert] {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .staff-bar:not([hidden]) {
+    transition:
+      opacity var(--sys-motion-duration-instant)
+        var(--sys-motion-ease-emphasized),
+      visibility var(--sys-motion-duration-instant);
+  }
+  .staff-bar > * {
+    transition: translate var(--sys-motion-duration-instant)
+      var(--sys-motion-ease-emphasized);
+  }
+  .staff-bar[inert] > * {
+    translate: 0 var(--sys-space-compact);
+  }
+}
+
 .staff-bar > :last-child {
   margin-inline-start: auto;
 }

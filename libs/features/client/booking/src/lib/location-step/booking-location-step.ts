@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   computed,
   inject,
   signal,
@@ -202,7 +203,24 @@ export class BookingLocationStep {
       : this.transloco.translate('booking.continue'),
   );
 
-  protected select(row: ShopRowVm): void {
+  private readonly forward = viewChild('forward', {
+    read: ElementRef<HTMLElement>,
+  });
+
+  protected revealForKeyboard(row: EventTarget | null): void {
+    // At the middle detent a long address or larger type can put the
+    // focused shop under Continue. Only the expanded detent can scroll.
+    if (!(row instanceof HTMLElement) || !row.matches(':focus-visible')) return;
+    const action = this.forward()?.nativeElement;
+    if (
+      action &&
+      row.getBoundingClientRect().bottom > action.getBoundingClientRect().top
+    ) {
+      this.detent.set('large');
+    }
+  }
+
+  protected select(row: ShopRowVm, keyboard = false): void {
     // The shop already chosen, pressed again (after a pan, say): the choice
     // does not change, so by itself the camera would not move. Ask the map
     // to bring it back, as setting a `Map`'s position to the place again
@@ -214,7 +232,7 @@ export class BookingLocationStep {
     // Picking a specific shop is a request to SEE it: drop the sheet to the
     // shorter detent so the camera flight is actually visible. Choosing "any
     // shop" has nothing to look at, so the sheet stays where it is.
-    if (row.id !== null) this.detent.set('medium');
+    if (row.id !== null && !keyboard) this.detent.set('medium');
   }
 
   /** A pin tap selects its row — the map and the list are one selection. */

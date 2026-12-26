@@ -43,6 +43,10 @@ function requestWith(status: WaitlistStatus): WaitlistRequest {
     localDates: [DAY],
     utcEpochMs: ZonedTimeSystem.startOfLocalDay(DAY, FIXTURE_TIME_ZONE),
     createdAtUtcMs: EARLIER,
+    offerLocationId: null,
+    offerLocalDate: null,
+    offerExpiresAtUtcMs: null,
+    offerSeats: [],
     cartSeats: [],
     cartNextSequence: 0,
     flexibleDays: [

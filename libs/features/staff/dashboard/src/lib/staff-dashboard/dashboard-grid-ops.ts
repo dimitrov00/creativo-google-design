@@ -362,8 +362,8 @@ export function createDashboardGridOps(deps: DashboardGridOpsDeps) {
     const row = deps.visitRowOf(commit.id);
     const vm = row === undefined ? null : deps.editorVmOf(row);
     const lane = deps.store
-      .lanes()
-      .find((entry) => entry.barberId === vm?.chairId);
+      .cellFor(row?.localDate ?? null)
+      ?.lanes.find((entry) => entry.barberId === vm?.chairId);
     const blocks = lane === undefined ? [] : [...lane.blocks, ...lane.breaks];
     const route =
       vm === null ? DropRoute.Stay : dropRouteOf(vm, blocks, commit);

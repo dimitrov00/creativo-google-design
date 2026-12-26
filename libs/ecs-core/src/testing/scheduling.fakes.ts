@@ -5,6 +5,7 @@ import {
   DayExceptionsRequest,
   PageStep,
   StaffPermissions,
+  WaitlistLifecycle,
 } from '@core/components';
 import {
   BusyKey,
@@ -42,6 +43,7 @@ import type {
   ShopDayReadPorts,
   StaffPermissionsReadPorts,
   StaffPermissionsStreamPorts,
+  ScheduleWaitlistPorts,
   WaitlistReadPorts,
 } from '@core/ports';
 import { PagingSystem } from '@core/systems';
@@ -320,6 +322,22 @@ export function memoryAppointmentReadPorts(
         capped: pastAll.length > capPerSide || upcomingAll.length > capPerSide,
       });
     },
+  };
+}
+
+/** The schedule date query returns each active request once, even across a week. */
+export function memoryScheduleWaitlistPorts(
+  requests: readonly WaitlistRequest[],
+): ScheduleWaitlistPorts {
+  return {
+    observeScheduleWaitlist: (days) =>
+      stream(() =>
+        requests.filter(
+          (request) =>
+            WaitlistLifecycle.isWatching(request) &&
+            request.localDates.some((day) => days.includes(day)),
+        ),
+      ),
   };
 }
 

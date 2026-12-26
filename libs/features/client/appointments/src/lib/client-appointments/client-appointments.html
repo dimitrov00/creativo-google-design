@@ -114,6 +114,60 @@
       }
     </ui-sheet-headline>
 
+    @if (store.waitlistFailed()) {
+    <ui-notice [uiLabel]="t('appointments.waitlist.failed')">
+      <p>{{ t('appointments.waitlist.failed') }}</p>
+      <button
+        uiNoticeActions
+        type="button"
+        uiButton
+        data-testid="appointments-waitlist-retry"
+        (click)="store.retryWaitlist()"
+      >
+        {{ t('visits.retry') }}
+      </button>
+    </ui-notice>
+    } @else if (waitlistRows().length) {
+    <ui-stack uiSpacing="compact">
+      <h2 uiText uiFont="headline">{{ t('appointments.waitlist.title') }}</h2>
+      <ui-list-group>
+        @for (request of waitlistRows(); track request.id) {
+        <button
+          type="button"
+          uiListRow
+          uiSize="regular"
+          [uiInteractive]="true"
+          uiLabelWraps
+          data-testid="appointments-waitlist-row"
+          (click)="showWaitlist(request.id)"
+        >
+          <ui-icon uiLeading uiName="calendar.watching" />
+          <ui-stack uiSpacing="none">
+            <span uiText uiFont="body">{{ request.title }}</span>
+            <span uiText uiFont="footnote" uiForegroundStyle="secondary"
+              >{{ request.summary }}</span
+            >
+            @if (heldIds().has(request.id)) {
+            <span uiText uiFont="footnote"
+              >{{ t('appointments.waitlist.matched') }}</span
+            >
+            }
+          </ui-stack>
+        </button>
+        }
+      </ui-list-group>
+    </ui-stack>
+    } @if (store.leftId()) {
+    <p
+      uiText
+      uiFont="subheadline"
+      role="status"
+      data-testid="appointments-waitlist-left"
+    >
+      {{ t('appointments.waitlist.left') }}
+    </p>
+    }
+
     <!-- The shared visits BROWSER, in the client's perspective (client-card
          revision 3 §3.11): the jump pills over the list — one per section
          that actually holds a visit, so every option leads somewhere, the
@@ -240,7 +294,7 @@
           @for (week of month.weeks; track $index) { @for (day of week; track
           $index) { @if (day.dayOfMonth === null) {
           <span uiDay aria-hidden="true"></span>
-          } @else if (day.visits.length > 0) {
+          } @else if (day.visits.length > 0 || day.waits.length) {
           <!-- A day with a visit says WHO, not merely that something is
                there: the barber's face under the date, which is the fact a
                person actually scans a month for. -->
@@ -252,8 +306,9 @@
             class="visit-day"
             data-testid="appointments-calendar-day"
             [attr.data-day-key]="day.dayKey"
-            [attr.aria-label]="dayAriaLabel(day.visits)"
-            (click)="showVisit(day.visits[0]!.id)"
+            [attr.data-waitlist]="day.waits.length || null"
+            [attr.aria-label]="day.waits.length?waitDayLabel(day):dayAriaLabel(day.visits)"
+            (click)="openCalendarDay(day)"
           >
             <!-- The SAME `ui-date-badge` an empty day renders: a date does
                  not shrink because something happened on it, and a
@@ -264,7 +319,12 @@
               uiState="plain"
               [uiToday]="day.isToday"
             />
-            @if (day.visits[0]; as visit) {
+            @if(day.waits.length){<ui-icon
+              uiName="calendar.watching"
+              uiForegroundStyle="accent"
+              [class.visit-day__corner]="day.visits.length>0"
+              aria-hidden="true"
+            />} @if (day.visits[0]; as visit) {
             <ui-avatar
               [uiSrc]="visit.barberAvatarSrc"
               [uiName]="visit.barberMonogram"
@@ -364,6 +424,356 @@
       >
     </a>
   </ui-page-action-bar>
+
+  @if(dayDetails();as day){
+  <ui-modal-sheet
+    sheetId="visits-day"
+    labelledBy="visits-day-title"
+    [closeLabel]="t('appointments.visit.close')"
+    [open]="true"
+    (dismissed)="dayDetails.set(null)"
+  >
+    <ui-stack class="visit-sheet__body" uiSpacing="comfortable">
+      <h2 id="visits-day-title" uiText uiFont="title2">
+        {{t('appointments.header.title')}}
+      </h2>
+      <ui-list-group>
+        @for(visit of day.visits;track visit.id){
+        <button
+          type="button"
+          uiListRow
+          [uiInteractive]="true"
+          (click)="dayDetails.set(null);showVisit(visit.id)"
+        >
+          {{visit.timeLabel}} · {{visit.title}}
+        </button>
+        } @for(wait of calendarRequests();track wait.id){
+        <button
+          type="button"
+          uiListRow
+          [uiInteractive]="true"
+          data-testid="appointments-day-request"
+          (click)="dayDetails.set(null);showWaitlist(wait.id)"
+        >
+          <ui-icon
+            uiLeading
+            uiName="calendar.watching"
+          />{{t('appointments.waitlist.title')}} · {{wait.title}}
+        </button>
+        }
+      </ui-list-group>
+    </ui-stack>
+  </ui-modal-sheet>
+  } @if (openWaitlist(); as request) {
+  <ui-modal-sheet
+    sheetId="appointments-waitlist-sheet"
+    uiPresentationSizing="automatic"
+    labelledBy="appointments-waitlist-title"
+    [closeLabel]="t('appointments.visit.close')"
+    [open]="true"
+    data-testid="appointments-waitlist-sheet"
+    (dismissed)="showWaitlist(null)"
+  >
+    <span sheet-title>{{ request.title }}</span>
+    @let held = offer(); @let previouslyHeld = seenHold();
+    <ui-stack uiSpacing="comfortable" class="visit-sheet__body watch-body">
+      <ui-stack uiSpacing="tight" uiAlignment="leading">
+        <ui-sheet-headline>
+          <h2
+            id="appointments-waitlist-title"
+            uiSheetLargeTitle
+            uiText
+            uiFont="largeTitle"
+            class="watch-heading"
+          >
+            {{ confirmLeave() ? t('appointments.waitlist.leave') : request.title
+            }}
+          </h2>
+          @if(watchCover(); as cover){
+          <span uiHeadlineMedia class="watch-art">
+            <ui-async-image
+              uiFrame
+              uiFrameWidth="100%"
+              uiFrameHeight="100%"
+              [uiSrc]="cover"
+              uiAlt=""
+            />
+          </span>
+          }
+          <p uiText uiFont="subheadline" uiForegroundStyle="secondary">
+            {{ confirmLeave() ? request.title : held ? held.day.date :
+            t('appointments.waitlist.title') }}
+          </p>
+        </ui-sheet-headline>
+        @if(!confirmLeave()){
+        <span
+          uiBadge
+          [uiTone]="held?'success':'accent'"
+          uiIcon="calendar.watching"
+        >
+          {{t(held?'appointments.waitlist.held':'appointments.waitlist.watching')}}
+        </span>
+        }
+      </ui-stack>
+
+      @if (!confirmLeave() && held) {
+      <div class="watch-deadline" data-testid="appointments-offer">
+        <strong uiText uiFont="largeTitle">{{ held.time }}</strong>
+        <span uiText uiFont="subheadline" role="timer">
+          {{ t('appointments.waitlist.remaining',{time:held.clock}) }}
+        </span>
+      </div>
+      } @if(!confirmLeave() && watchVerbCount()){
+      <ui-quick-actions
+        class="visit-sheet__verbs"
+        [uiLabel]="t('appointments.visit.actions')"
+        [uiColumns]="watchVerbCount()"
+      >
+        @if (watchReach().directionsHref; as href) {
+        <a
+          uiQuickAction
+          uiIcon="location.directions"
+          [href]="href"
+          target="_blank"
+          rel="noopener"
+          data-testid="appointments-waitlist-directions"
+        >
+          {{t('appointments.visit.directions')}}
+        </a>
+        } @if (watchReach().callHref; as href) {
+        <a
+          uiQuickAction
+          uiIcon="location.call"
+          [href]="href"
+          data-testid="appointments-waitlist-call"
+        >
+          {{ t('appointments.visit.call') }}
+        </a>
+        }
+      </ui-quick-actions>
+      }
+      <ui-stack uiSpacing="compact">
+        @if(request.faces.length){
+        <ui-list-group>
+          @for(face of request.faces; track face.id) {
+          <ui-list-row uiSize="large" uiLabelWraps>
+            <ui-avatar uiLeading [uiSrc]="face.src" [uiName]="face.name" />
+            <ui-stack uiSpacing="none">
+              <span uiText uiFont="body" uiWeight="semibold"
+                >{{face.name}}</span
+              >
+              <span uiText uiFont="footnote" uiForegroundStyle="secondary"
+                >{{ t('appointments.visit.barberRole') }}</span
+              >
+            </ui-stack>
+          </ui-list-row>
+          }
+        </ui-list-group>
+        }
+        <p
+          uiText
+          uiFont="subheadline"
+          uiForegroundStyle="secondary"
+          role="status"
+        >
+          {{ t(confirmLeave() ? held ? 'appointments.waitlist.stopHold' :
+          'appointments.waitlist.confirm' : held ?
+          'appointments.waitlist.expires' : previouslyHeld ?
+          'appointments.waitlist.released' : 'booking.waitlisted.notHeld') }}
+        </p>
+      </ui-stack>
+      @if (confirmLeave()) { @if (store.leaveFailedId() === request.id) {
+      <p
+        uiText
+        uiFont="body"
+        role="alert"
+        data-testid="appointments-waitlist-error"
+      >
+        {{ t('appointments.waitlist.leaveFailed') }}
+      </p>
+      }
+      <ui-stack uiAlignment="center" uiSpacing="compact">
+        <button
+          type="button"
+          uiButton
+          uiRole="destructive"
+          [uiLoading]="store.leavingId() === request.id"
+          [disabled]="store.leavingId() !== null"
+          data-testid="appointments-waitlist-confirm"
+          (click)="store.leaveWaitlist(request.id)"
+        >
+          {{ t('appointments.waitlist.leave') }}
+        </button>
+        <button
+          type="button"
+          uiButton
+          uiButtonStyle="plain"
+          [disabled]="store.leavingId() !== null"
+          data-testid="appointments-waitlist-keep"
+          #keepButton
+          (click)="askToLeave(false)"
+        >
+          {{ t('appointments.waitlist.keep') }}
+        </button>
+      </ui-stack>
+      } @else {
+      <ui-stack uiSpacing="compact">
+        <h3 uiText uiFont="headline">
+          {{ t('appointments.waitlist.watched') }}
+        </h3>
+        <ui-list-group>
+          @for (day of request.days; track day.localDate) {
+          <a
+            uiListRow
+            uiSize="regular"
+            [uiInteractive]="true"
+            routerLink="/book"
+            [queryParams]="{ waitlist: request.id, day: day.localDate, browse: '1' }"
+            uiLabelWraps
+            data-testid="appointments-waitlist-check"
+          >
+            <ui-date-tile
+              uiLeading
+              uiTone="upcoming"
+              [uiDay]="day.tile.day"
+              [uiCaption]="t('visits.tile.month.'+day.tile.month)"
+            />
+            <ui-stack uiSpacing="none">
+              <span uiText uiFont="body">{{ day.date }}</span>
+              @if(previews().days.get(day.localDate);as preview){
+              <span
+                uiText
+                uiFont="footnote"
+                uiForegroundStyle="secondary"
+                data-testid="waitlist-available"
+              >
+                {{preview.failed?t('appointments.waitlist.check',{day:day.date}):preview.time?t('appointments.waitlist.from',{time:preview.time}):t(preview.ready?'appointments.waitlist.full':'booking.schedule.loading')}}
+              </span>
+              } @if (day.windows) {
+              <span uiText uiFont="footnote" uiForegroundStyle="secondary"
+                >{{ day.windows }}</span
+              >
+              }
+            </ui-stack>
+          </a>
+          }
+        </ui-list-group>
+      </ui-stack>
+      @if(previews().nearby.length){
+      <ui-stack uiSpacing="compact">
+        <ui-stack uiSpacing="tight">
+          <h3 uiText uiFont="headline">
+            {{ t('appointments.waitlist.nearby') }}
+          </h3>
+          <p uiText uiFont="footnote" uiForegroundStyle="secondary">
+            {{ t('appointments.waitlist.separate') }}
+          </p>
+        </ui-stack>
+        <ui-list-group>
+          @for(other of previews().nearby;track other.localDate){
+          <a
+            uiListRow
+            [uiInteractive]="true"
+            uiLabelWraps
+            uiTrailingProminence="primary"
+            data-testid="appointments-nearby"
+            routerLink="/book"
+            [queryParams]="{waitlist:request.id,day:other.localDate,browse:'1'}"
+          >
+            <ui-date-tile
+              uiLeading
+              uiTone="upcoming"
+              [uiDay]="other.tile.day"
+              [uiCaption]="t('visits.tile.month.'+other.tile.month)"
+            />
+            {{other.date}}<span uiTrailing>{{other.time}}</span></a
+          >
+          }
+        </ui-list-group>
+      </ui-stack>
+      } @if (request.shop) {
+      <ui-stack uiSpacing="compact">
+        <ui-list-group>
+          <ui-list-row uiSize="large" uiAlignment="leading" uiLabelWraps>
+            <ui-icon
+              uiLeading
+              uiName="location.place"
+              uiForegroundStyle="secondary"
+            />
+            <ui-stack uiSpacing="none">
+              <span uiText uiFont="body">{{ request.shop }}</span>
+              @if(watchPins()[0]?.address; as address){
+              <span uiText uiFont="footnote" uiForegroundStyle="secondary"
+                >{{ address }}</span
+              >
+              }
+            </ui-stack>
+          </ui-list-row>
+        </ui-list-group>
+        @if (watchPins()[0]; as place) {
+        <div class="watch-map" data-testid="appointments-waitlist-map-pane">
+          <ui-map
+            #visitMap
+            class="watch-map__view"
+            [style.visibility]="visitMap.uiReady() ? null : 'hidden'"
+            [uiPins]="watchPins()"
+            [uiSelectable]="false"
+            [uiSelectedPinId]="place.id"
+          />
+          @if (!visitMap.uiReady()) {
+          <ui-stack
+            class="watch-map__status"
+            role="status"
+            uiSpacing="compact"
+            uiAlignment="center"
+          >
+            @if (!visitMap.uiLoadFailed()) {
+            <ui-progress-view aria-hidden="true" />
+            }
+            <p uiText uiFont="subheadline">
+              {{ t(visitMap.uiLoadFailed() ? 'appointments.waitlist.mapError' :
+              'appointments.waitlist.mapLoading') }}
+            </p>
+          </ui-stack>
+          }
+        </div>
+
+        }
+      </ui-stack>
+      }
+      <ui-list-group>
+        <button
+          type="button"
+          uiListRow
+          uiSize="regular"
+          uiRole="destructive"
+          [uiInteractive]="true"
+          [disabled]="store.leavingId() !== null"
+          data-testid="appointments-waitlist-leave"
+          #leaveButton
+          (click)="askToLeave(true)"
+        >
+          {{ t('appointments.waitlist.leave') }}
+        </button>
+      </ui-list-group>
+      }
+    </ui-stack>
+    @if (!confirmLeave() && held) {
+    <ui-sheet-action-bar sheet-overlay [uiVisible]="true">
+      <a
+        uiButton
+        uiPrimaryAction
+        [uiMultiline]="true"
+        data-testid="appointments-offer-book"
+        routerLink="/book"
+        [queryParams]="{waitlist:request.id,day:held.day.localDate}"
+      >
+        {{ t('appointments.waitlist.review') }}
+      </a>
+    </ui-sheet-action-bar>
+    }
+  </ui-modal-sheet>
+  }
 
   <!-- ── The visit ─────────────────────────────────────────────────────
        What a row opens: the facts, then the one thing there is to DO about

@@ -26,10 +26,17 @@ import {
   StaffEditError,
   StaffEditErrorCode,
   EngagementError,
+  WaitlistError,
 } from '@core/errors';
 import type {
   AccountContact,
   Appointment,
+  Service,
+  Barber,
+  BarberSchedule,
+  BarberBusyDay,
+  ScheduleException,
+  WaitlistRequest,
   ShopLocation,
   User,
 } from '@core/entities';
@@ -44,6 +51,7 @@ import {
   amendRosterBreaks,
   bookAppointment,
   cancelAppointment,
+  cancelWaitlist,
   deleteDraftBarber,
   editAppointment,
   editBarber,
@@ -51,9 +59,14 @@ import {
   editServiceGallery,
   listTeam,
   markArrival,
+  noticeAppointmentWrite,
   rebuildBusy,
   rebuildCapacity,
   recordSeatTip,
+  requestWaitlist,
+  matchWaitlist,
+  expireWaitlistOffers,
+  type MatchWaitlistPorts,
   rescheduleAppointment,
   setBarberOfferings,
   setDayExceptions,
@@ -68,29 +81,37 @@ import {
   Callables,
   type CallableName,
   type CallableWire,
+  type LoadCatalog,
   OPERATION_ID_FIELD,
 } from '@core/ports';
 import {
   AppointmentId,
   BarberId,
+  WaitlistStatus,
+  BusyKey,
   ClientOperationId,
   CustomerId,
   type LocationId,
   OperationId,
   Result,
   type UserId,
+  UtcEpochMs,
 } from '@core/primitives';
 import {
   type MemoryStore,
   fixtureWalkInHash,
+  memoryAuditReadPorts,
+  memoryBarberLinkPorts,
   memoryDefaultLocationPorts,
   memoryTxPorts,
   pinnedNowUtcMs,
   sequentialIds,
   storeClientServicePhotoPorts,
 } from '@core/testing';
-import type { ConsentRecord } from '@core/systems';
+import { WaitlistOfferSystem, type ConsentRecord } from '@core/systems';
 import { ShopBucket } from './shop-bucket';
+import { inboxOf } from './shop-inbox';
+import { rowsOf } from './shop-store';
 import { SHOWCASE_CLOCK } from './showcase-clock';
 
 /**
@@ -101,8 +122,8 @@ import { SHOWCASE_CLOCK } from './showcase-clock';
  * production, and written where the next screen reads it.
  *
  * What it leaves to `apps/functions`: decoding raw JSON (the app sends the
- * typed call, so the call is taken as it is), App Check, and the triggers
- * beyond the busy days. The gate each callable's wire keeps (who may work
+ * typed call, so the call is taken as it is), App Check, and external
+ * delivery of notices. The gate each callable's wire keeps (who may work
  * the book, who is staff) is kept here too, so a person the server would
  * turn away is turned away.
  *
@@ -138,6 +159,18 @@ function serverPorts(
     const body = store.get(`${Collections.Users}/${id}`);
     return body === undefined ? null : ({ id, ...body } as User);
   };
+  const locationOf = (id: LocationId): ShopLocation | null => {
+    const body = store.get(`${Collections.Locations}/${id}`);
+    return body === undefined ? null : ({ id, ...body } as ShopLocation);
+  };
+  const loadCatalog: LoadCatalog = async (ids, locationId) =>
+    Result.ok({
+      services: ids.map((id) => {
+        const body = store.get(`${Collections.Services}/${id}`);
+        return body === undefined ? null : ({ id, ...body } as Service);
+      }),
+      location: locationId === null ? null : locationOf(locationId),
+    });
   return {
     ...tx,
     ...ShopBucket.serverPorts(sessionStorage),
@@ -169,12 +202,8 @@ function serverPorts(
           }),
         ),
       ),
-    loadLocation: async (id: LocationId) => {
-      const body = store.get(`${Collections.Locations}/${id}`);
-      return Result.ok(
-        body === undefined ? null : ({ id, ...body } as ShopLocation),
-      );
-    },
+    loadCatalog,
+    loadLocation: async (id: LocationId) => Result.ok(locationOf(id)),
     revokeRefreshTokens: async () => Result.ok(undefined),
     // The sweep's population, as production lists it: one id per roster.
     listBarbers: async () => Result.ok(rosteredBarbers(store)),
@@ -311,6 +340,8 @@ export const SHOP_SERVER: ShopServer = {
         seats: input.seats,
         attemptId: AppointmentId.of(input.attemptId),
         operationId,
+        waitlistRequestId: input.waitlistRequestId,
+        offerExpiresAtUtcMs: input.offerExpiresAtUtcMs,
         bookedFromAppointmentId: input.bookedFromAppointmentId,
         contact: input.contact,
         ownerUserId: staffPlacement ? input.onBehalfOfUserId : caller.userId,
@@ -347,6 +378,7 @@ export const SHOP_SERVER: ShopServer = {
     return answered(
       await rescheduleAppointment(ports)({
         appointmentId: input.appointmentId,
+        contact: input.contact,
         callerUserId: caller.userId,
         locationId: input.locationId,
         localDate: input.localDate,
@@ -468,11 +500,21 @@ export const SHOP_SERVER: ShopServer = {
       }),
     );
   },
-  [Callables.RequestWaitlist]: {
-    notKept: 'The waitlist is read empty; a request is not kept yet.',
-  },
-  [Callables.CancelWaitlist]: {
-    notKept: 'The waitlist is read empty; a request is not kept yet.',
+  [Callables.RequestWaitlist]: async (input, caller, ports) =>
+    answered(
+      await requestWaitlist(ports)({ ownerUserId: caller.userId, ask: input }),
+      same,
+    ),
+  [Callables.CancelWaitlist]: async (input, caller, ports) => {
+    if (caller.userId === null)
+      return Result.err(refused(WaitlistError.unauthenticated()));
+    return answered(
+      await cancelWaitlist(ports)({
+        ownerUserId: caller.userId,
+        requestId: input.requestId,
+      }),
+      same,
+    );
   },
 
   // ── The chairs' hours ──
@@ -764,7 +806,7 @@ export async function sweepCapacity(
 /**
  * Performs one act over `store`: its callable's pipeline, then what the
  * store's triggers would run on the write — each changed visit's busy days
- * rebuilt (`rebuildBusy`), so a cancelled chair is free on the next read,
+ * rebuilt (`rebuildBusy`), notices written to the recipients' inboxes,
  * and Book's calendar months swept again (`sweepCapacity`).
  * A callable the showcase does not keep answers `PIPELINE_UNKNOWN`.
  */
@@ -777,12 +819,17 @@ export async function perform<N extends CallableName>(
     readonly operationId: string;
   },
   caller: ShopCaller,
+  journalIndex = 0,
+  at = SHOWCASE_CLOCK.nowUtcMs,
 ): Promise<Result<CallableWire[N]['answer'], PipelineError>> {
   const entry = SHOP_SERVER[act.callable] as Handler<N> | NotKept;
   if (!isKept(entry)) {
     return Result.err(PipelineError.bare(PipelineErrorCode.Unknown));
   }
-  const ports = serverPorts(store, policy, act.operationId);
+  const ports = {
+    ...serverPorts(store, policy, act.operationId),
+    nowUtcMs: pinnedNowUtcMs(at),
+  };
   const before = new Map(store);
   const answer = await entry(act.input, caller, ports, opOf(act.operationId));
   for (const change of appointmentChanges(before, store)) {
@@ -792,13 +839,36 @@ export async function perform<N extends CallableName>(
       salvagedLocationId: null,
       refusal: null,
     });
+    // Read the actor from the audit entry in this very commit, as the
+    // Functions trigger does. The demo accounts carry the chair links.
+    const visit = change.after ?? change.before;
+    if (visit === null) continue;
+    const links = new Map<BarberId, UserId>();
+    for (const user of rowsOf<User>(store, Collections.Users)) {
+      if (user.linkedBarberId !== null) links.set(user.linkedBarberId, user.id);
+    }
+    const notices = await noticeAppointmentWrite({
+      ...ports,
+      // The fixture clock is pinned. Break inbox ties in replay order so a
+      // cancellation always appears above the booking that preceded it.
+      nowUtcMs: pinnedNowUtcMs(
+        UtcEpochMs.plusMs(SHOWCASE_CLOCK.nowUtcMs, journalIndex),
+      ),
+      ...memoryBarberLinkPorts(links),
+      ...memoryAuditReadPorts(rowsOf(store, Collections.AuditLog)),
+    })({ ...change, eventId: `${act.operationId}:${visit.id}` });
+    if (!notices.ok)
+      console.warn('showcase: appointment notice', notices.error);
   }
   for (const change of consentChanges(before, store)) {
     const synced = await syncServicePhotoConsent(ports)(change);
     if (!synced.ok)
       console.warn('showcase: gallery consent pass', synced.error);
   }
-  if (wroteAny(before, store)) await sweepCapacity(store, policy);
+  if (wroteAny(before, store)) {
+    await offerOnChanges(store, before, policy, at);
+    await sweepCapacity(store, policy);
+  }
   return answer;
 }
 
@@ -850,4 +920,89 @@ function wroteAny(
   if (before.size !== after.size) return true;
   for (const [key, body] of after) if (before.get(key) !== body) return true;
   return false;
+}
+
+/** Mirror the Firestore busy-day trigger over THIS phone's commit log. */
+async function offerOnChanges(
+  store: MemoryStore,
+  before: MemoryStore,
+  policy: BookingPolicy,
+  at: UtcEpochMs,
+) {
+  const openings = [];
+  const prefix = Collections.BarberBusy + '/';
+  for (const [path, body] of before) {
+    if (!path.startsWith(prefix) || store.get(path) === body) continue;
+    const key = BusyKey.parse(path.slice(prefix.length));
+    const opening = key
+      ? WaitlistOfferSystem.freed(key, body, store.get(path))
+      : null;
+    if (opening) openings.push(opening);
+  }
+  if (!openings.length) return;
+  const ports: MatchWaitlistPorts = {
+    ...serverPorts(store, policy, 'journey-availability'),
+    nowUtcMs: pinnedNowUtcMs(at),
+    loadListedCatalog: async () =>
+      Result.ok({
+        barbers: rowsOf<Barber>(store, Collections.Barbers),
+        services: rowsOf<Service>(store, Collections.Services),
+        locations: rowsOf<ShopLocation>(store, Collections.Locations),
+      }),
+    loadOpenWaitlist: async (date) =>
+      Result.ok(
+        rowsOf<WaitlistRequest>(store, Collections.WaitlistRequests).filter(
+          (r) =>
+            r.waitlistStatus === WaitlistStatus.Open &&
+            r.localDates.includes(date),
+        ),
+      ),
+    loadSchedule: async (id) =>
+      Result.ok(
+        rowsOf<BarberSchedule>(store, Collections.BarberSchedules).find(
+          (s) => s.id === id,
+        ) ?? null,
+      ),
+    loadScheduleException: async (id) =>
+      Result.ok(
+        rowsOf<ScheduleException>(store, Collections.ScheduleExceptions).find(
+          (e) => String(e.id) === id,
+        ) ?? null,
+      ),
+    loadBusyDay: async (id) =>
+      Result.ok(
+        rowsOf<BarberBusyDay>(store, Collections.BarberBusy).find(
+          (d) => String(d.id) === id,
+        ) ?? null,
+      ),
+    hasRecentNotification: async (uid, topic, id, since) =>
+      Result.ok(
+        inboxOf(store, uid).some(
+          (message) =>
+            message.notificationTopic === topic &&
+            'waitlistRequestId' in message &&
+            message.waitlistRequestId === id &&
+            UtcEpochMs.compare(message.sentAtUtcMs, since) >= 0,
+        ),
+      ),
+  };
+  for (const opening of openings) {
+    const matched = await matchWaitlist(ports)(opening);
+    if (!matched.ok || matched.value.failures.length)
+      console.warn('showcase: offer failed', matched);
+  }
+}
+
+export async function expireOffers(
+  store: MemoryStore,
+  policy: BookingPolicy,
+  at: UtcEpochMs,
+) {
+  const before = new Map(store);
+  const expired = await expireWaitlistOffers({
+    ...serverPorts(store, policy, 'journey-expiry'),
+    nowUtcMs: pinnedNowUtcMs(at),
+  })();
+  if (!expired.ok) console.warn('showcase: expiry failed', expired.error);
+  await offerOnChanges(store, before, policy, at);
 }

@@ -1097,13 +1097,22 @@ function nameClock(
  * state only in form and a glyph; none of that reaches a screen reader, so
  * the whole fact is composed here.
  */
-export function blockName(row: DayRowVm, words: StaffDayWords): string {
+export function blockName(
+  row: DayRowVm,
+  words: StaffDayWords,
+  attribute = false,
+): string {
+  const state = stateLabel(row, words);
+  // The share comes first in the grid's reading order. Its optional clock
+  // can then disappear at phone width without splitting the visible label.
   return [
+    ...(row.partyLabel === null ? [] : [row.partyLabel]),
     row.clientLabel,
-    row.serviceLabel,
+    state ?? row.serviceLabel,
+    ...(attribute ? [row.barberName] : []),
     `${row.startLabel}–${row.endLabel}`,
-    row.barberName,
-    words.statusName(row.bookingStatus),
+    ...(!attribute ? [row.barberName] : []),
+    state === null ? words.statusName(row.bookingStatus) : row.serviceLabel,
     // The party share is drawn as a glyph and a ratio, and a short block
     // drops it entirely — neither reaches a screen reader, and "this is one
     // of two seats" is exactly the fact that changes what a move means.
@@ -1137,7 +1146,7 @@ export function gridVisitEvent(
     // behind us by noon. Same rule the search sheet sorts by — the
     // row's own (`VisitStorySystem.hasEnded`, on the wall clock).
     past: row.past,
-    accessibleName: blockName(row, words),
+    accessibleName: blockName(row, words, attribute),
     // One vocabulary across the three surfaces (owner review
     // 2026-09-08): the sheet's arrived glyph is the block's too, for as
     // long as the visit is live.
@@ -1229,7 +1238,9 @@ export function gridBlockEvent(
         shopNow,
       ),
     // Says WHAT it is and WHEN — the channel the shading never had.
-    accessibleName: `${title}, ${from}–${to}`,
+    accessibleName: facts.attribute
+      ? `${title}, ${facts.barberName}, ${from}–${to}`
+      : `${title}, ${from}–${to}`,
     statusIcon: 'booking.blocked',
     // A carve-out is time, not a booking — there is no party to be part of.
     partyLabel: null,
@@ -1380,7 +1391,7 @@ export interface RestingChairVm {
 }
 
 /**
- * Barbers with neither a window nor a booking (`StaffDayStore.offToday`), each
+ * Barbers off all day, including those with bookings (`StaffDayStore.offToday`), each
  * by the catalogue's name — by its id when the catalogue has no such chair.
  */
 export function restingChairs(

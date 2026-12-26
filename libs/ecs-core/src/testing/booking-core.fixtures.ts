@@ -357,6 +357,7 @@ export function barberBusyDayFixture(
 ): BarberBusyDay {
   return {
     id: BarberBusyDayId.of(BusyKey.of(IDS.barber, TODAY)),
+    holds: [],
     barberId: IDS.barber,
     localDate: TODAY,
     utcEpochMs: ZonedTimeSystem.startOfLocalDay(TODAY, SHOP_ZONE),

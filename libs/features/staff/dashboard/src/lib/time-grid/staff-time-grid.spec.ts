@@ -739,7 +739,11 @@ describe('StaffTimeGrid', () => {
       const button = date?.querySelector<HTMLButtonElement>(
         '[data-testid="staff-grid-head-day"]',
       );
-      expect(button?.getAttribute('aria-label')).toBe('понеделник, 3 август');
+      expect(button?.getAttribute('aria-label')).toBeNull();
+      expect(button?.getAttribute('aria-description')).toBe(
+        'понеделник, 3 август',
+      );
+      expect(button?.textContent).toContain('Пон');
       expect(button?.getAttribute('aria-current')).toBeNull();
       button?.click();
       expect(picked).toEqual(['2026-08-03']);

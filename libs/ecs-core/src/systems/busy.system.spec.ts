@@ -195,6 +195,7 @@ describe('BusySystem.mergeBusy and the stored blocks', () => {
         barberId: IVAN,
         localDate: JUNE_1,
         utcEpochMs: dayStart(JUNE_1),
+        holds: [],
         blocks: [busy(600, 630), busy(1410, 1440)],
       }),
     );
@@ -257,6 +258,7 @@ describe('BusySystem.mergeBusy and the stored blocks', () => {
         barberId: IVAN,
         localDate: spring,
         utcEpochMs: dayStart(spring),
+        holds: [],
         blocks: [busy(150, 270)],
       }),
     );
@@ -290,6 +292,7 @@ describe('BusySystem.rebuild over the affected keys — a rebuild, not a subtrac
         barberId: IVAN,
         localDate: '2026-06-01',
         utcEpochMs: dayStart(JUNE_1),
+        holds: [],
         blocks: [busy(600, 660)],
       }),
     ]);
@@ -302,6 +305,7 @@ describe('BusySystem.rebuild over the affected keys — a rebuild, not a subtrac
         barberId: IVAN,
         localDate: '2026-06-01',
         utcEpochMs: dayStart(JUNE_1),
+        holds: [],
         blocks: [busy(630, 660)],
       }),
     ]);

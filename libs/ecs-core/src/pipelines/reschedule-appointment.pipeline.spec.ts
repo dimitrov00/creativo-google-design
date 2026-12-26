@@ -73,6 +73,7 @@ import {
   seatFixture,
   serviceFixture,
   until,
+  unwrapOk,
   utcMs,
   barberFixture,
 } from '@core/testing';
@@ -148,6 +149,7 @@ function command(
     appointmentId: FIXTURE_IDS.appointment,
     callerUserId: FIXTURE_IDS.client,
     locationId: FIXTURE_IDS.location,
+    contact: null,
     localDate: FRIDAY,
     seats: [CART_SEAT],
     attemptId: ATTEMPT,
@@ -210,6 +212,73 @@ const digestOf = (cmd: RescheduleAppointmentCommand): string =>
   ).slice(0, 16);
 
 describe('rescheduleAppointment — the client moving their own visit', () => {
+  const contact = {
+    name: 'Petar',
+    phone: '+359888123456',
+    email: 'p@example.com',
+    note: 'Leave the top long',
+  };
+
+  it('saves contact and time together, replays once and rejects a different note under the same attempt', async () => {
+    const { store, rows, run } = rig([...catalogue(), stored(visit())]);
+    const move = command({ contact });
+    expect((await run(move)).ok).toBe(true);
+    expect(store.get(PATH)).toMatchObject({
+      localDate: FRIDAY,
+      contactName: contact.name,
+      contactPhone: contact.phone,
+      contactEmail: contact.email,
+      contactNote: contact.note,
+    });
+    expect(JSON.stringify(rows)).not.toContain(contact.note);
+    expect(await run(move)).toMatchObject({
+      ok: true,
+      value: { replayed: true, revision: 2 },
+    });
+    expect(
+      (await run(command({ contact: { ...contact, note: null } }))).ok,
+    ).toBe(false);
+    expect(store.get(PATH)).toMatchObject({
+      contactNote: contact.note,
+      revision: 2,
+    });
+  });
+
+  it('clears just the note at the same time without rebooking any chair', async () => {
+    const { store, tx, run } = rig([...catalogue(), stored(visit())]);
+    expect((await run(command({ contact }))).ok).toBe(true);
+    const seats = store.get(PATH)?.['seats'];
+    const attemptId = unwrapOk(
+      ClientOperationId.parse('move-clear-0123456789'),
+    );
+    expect(
+      await run(
+        command({
+          contact: { ...contact, note: null },
+          attemptId,
+          operationId: OperationId.of(attemptId),
+        }),
+      ),
+    ).toMatchObject({ ok: true, value: { revision: 3 } });
+    expect(store.get(PATH)).toMatchObject({
+      seats,
+      contactNote: null,
+      contactEmail: contact.email,
+    });
+    expect(
+      tx.plans.at(-1)?.some((op) => op.path[0] === Collections.BarberBusy),
+    ).toBe(false);
+  });
+
+  it('rejects invalid contact before writing the new time', async () => {
+    const { store, tx, run } = rig([...catalogue(), stored(visit())]);
+    expect(
+      (await run(command({ contact: { ...contact, phone: 'invalid' } }))).ok,
+    ).toBe(false);
+    expect(store.get(PATH)).toMatchObject({ localDate: THURSDAY, revision: 1 });
+    expect(tx.plans.flat()).toHaveLength(0);
+  });
+
   it('moves the visit in ONE plan: its Update (revision, ledger), the busy Set of the NEW day only and, last, the act’s row (WS-1)', async () => {
     const { store, tx, rows, run } = rig([...catalogue(), stored(visit())]);
     const answer = await run(command());

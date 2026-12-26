@@ -35,6 +35,7 @@ export interface GridViewportController {
   readonly refreshOffscreen: () => void;
   readonly scrollToNow: (behavior?: ScrollBehavior) => void;
   readonly focusFrame: () => void;
+  readonly revealKeyboardEvent: (target: EventTarget | null) => void;
   readonly recenter: (behavior?: ScrollBehavior) => void;
   readonly watchFrameWidth: () => void;
   readonly revealWorkingDay: () => void;
@@ -258,6 +259,21 @@ export function createGridViewport(
       const now = deps.nowMinute();
       if (now === null || !deps.showsNow()) return;
       landOn(now, stillMotion() ? 'auto' : behavior);
+    },
+    // Apply the frame's scroll padding for Tab stops under the sticky
+    // dates or toolbar. A pointer press must leave the drag origin still.
+    revealKeyboardEvent: (target) => {
+      if (
+        deps.framed() ||
+        !(target instanceof HTMLElement) ||
+        !target.matches(':focus-visible')
+      )
+        return;
+      target.scrollIntoView?.({
+        block: 'nearest',
+        inline: 'nearest',
+        behavior: 'instant',
+      });
     },
     focusFrame: () => {
       deps.frame()?.focus({ preventScroll: true });

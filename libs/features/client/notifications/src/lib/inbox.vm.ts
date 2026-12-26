@@ -60,6 +60,7 @@ export const notificationGlyphs = {
   CHAIR_MOVED: 'visit.reschedule',
   CHAIR_CANCELLED: 'visit.cancelled',
   CHAIR_RELEASED: 'visit.released',
+  WAITLIST_JOINED: 'calendar.watching',
   WAITLIST_MATCH: 'calendar.watching',
   REWARD_GRANTED: 'loyalty.reward',
   ANNOUNCEMENT: 'account.notifications',

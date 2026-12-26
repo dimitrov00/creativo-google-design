@@ -43,6 +43,7 @@ import {
   serviceFixture,
   termsFixture,
   until,
+  unwrapOk,
   utcMs,
 } from '@core/testing';
 import { sha256Hex } from '../adapters/crypto.adapter';
@@ -131,6 +132,7 @@ function fatherAndSon(): Appointment {
 
 /** Every move is named (WS-4.1): the attempt id, and the act's name in its text. */
 const MOVE: RescheduleAppointmentCommand = {
+  contact: null,
   appointmentId: FIXTURE_IDS.appointment,
   callerUserId: FIXTURE_IDS.client,
   locationId: FIXTURE_IDS.location,
@@ -224,6 +226,41 @@ describe('rescheduleAppointment (emulator)', () => {
 
   const stored = async (): Promise<Record<string, unknown>> =>
     (await db.doc(PATH).get()).data() ?? {};
+
+  it('persists reviewed details and an explicit note removal on the original visit', async () => {
+    const contact = {
+      name: 'Petar',
+      phone: '+359888123456',
+      email: null,
+      note: 'Trim the top',
+    };
+    expect((await run({ ...MOVE, contact })).ok).toBe(true);
+    expect(await stored()).toMatchObject({
+      localDate: FRIDAY,
+      contactNote: contact.note,
+      contactPhone: contact.phone,
+      revision: 2,
+    });
+    const attemptId = unwrapOk(
+      ClientOperationId.parse('move-clear-0123456789'),
+    );
+    expect(
+      (
+        await run({
+          ...MOVE,
+          attemptId,
+          operationId: OperationId.of(attemptId),
+          contact: { ...contact, note: null },
+        })
+      ).ok,
+    ).toBe(true);
+    expect(await stored()).toMatchObject({
+      localDate: FRIDAY,
+      contactNote: null,
+      contactPhone: contact.phone,
+      revision: 3,
+    });
+  });
 
   it('moves the father and CARRIES his son — same seat, same terms, new time, both chairs claimed', async () => {
     const answer = await run(MOVE);

@@ -292,9 +292,17 @@ describe('decodeMatchWaitlistEvent', () => {
   it('reads the busy day a write touched — a deletion too — and nothing for an id that is no busy key', () => {
     expect(
       decodeMatchWaitlistEvent(
-        writeEvent({ docId: `b-ivan__${FIXTURE_TODAY}` }, { blocks: [] }, null),
+        writeEvent(
+          { docId: `b-ivan__${FIXTURE_TODAY}` },
+          { blocks: [{ startMinutes: 600, endMinutes: 630 }] },
+          null,
+        ),
       ),
-    ).toEqual({ localDate: FIXTURE_TODAY });
+    ).toEqual({
+      localDate: FIXTURE_TODAY,
+      barberId: 'b-ivan',
+      released: [{ startMinutes: 600, endMinutes: 630 }],
+    });
     expect(
       decodeMatchWaitlistEvent(writeEvent({ docId: 'b-ivan' }, null, null)),
     ).toBeNull();

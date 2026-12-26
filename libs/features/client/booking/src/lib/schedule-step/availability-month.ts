@@ -42,6 +42,8 @@ export interface ScheduleDayVm {
   readonly dayOfMonth: number;
   readonly isToday: boolean;
   readonly bookable: boolean;
+  /** The projection has no start. Open the live day and offer an alert. */
+  readonly waitlist: boolean;
   /**
    * The badge's resting state — the date badge's own input values (a
    * design-system contract), never `selected`, which the template adds.

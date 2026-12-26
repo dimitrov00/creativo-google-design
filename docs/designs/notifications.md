@@ -91,14 +91,15 @@ offer it.
 Every notice is written once, as the inbox document
 `users/{uid}/notifications/{id}`. The two deliveries ride its creation:
 `deliverNotice` fires on `onDocumentCreated`, so one writer serves all three
-channels. The waitlist matcher's offers, the one existing topic in a hurry,
-now reach the phone too.
+channels. Joining the waitlist alerts eligible linked barbers. A matched
+client gets a five-minute hold from issuance. The server verifies the
+deadline during booking, even if the notification arrived late.
 
-| Topic                                                          | Inbox | Push | Email         |
-| -------------------------------------------------------------- | ----- | ---- | ------------- |
-| `APPOINTMENT_REMINDER` / `_BOOKED` / `_CHANGED` / `_CANCELLED` | ✓     | ✓    | ✓ (Bulgarian) |
-| `CHAIR_BOOKED` / `_MOVED` / `_CANCELLED` / `_RELEASED`         | ✓     | ✓    | —             |
-| `WAITLIST_MATCH`, `REWARD_GRANTED`, `ANNOUNCEMENT`             | ✓     | ✓    | —             |
+| Topic                                                                 | Inbox | Push | Email         |
+| --------------------------------------------------------------------- | ----- | ---- | ------------- |
+| `APPOINTMENT_REMINDER` / `_BOOKED` / `_CHANGED` / `_CANCELLED`        | ✓     | ✓    | ✓ (Bulgarian) |
+| `CHAIR_BOOKED` / `_MOVED` / `_CANCELLED` / `_RELEASED`                | ✓     | ✓    | —             |
+| `WAITLIST_JOINED`, `WAITLIST_MATCH`, `REWARD_GRANTED`, `ANNOUNCEMENT` | ✓     | ✓    | —             |
 
 - **Inbox:** the existing page, `/account/notifications`, for clients and
   staff alike.
@@ -165,13 +166,14 @@ the person.
 One table, `NoticeLink.of(payload)` (a component), serves the inbox row
 (web) and the push notification (server):
 
-| Topic            | Link                                                                      |
-| ---------------- | ------------------------------------------------------------------------- |
-| `APPOINTMENT_*`  | `/account/appointments?visit=<appointmentId>`: the visit's sheet opens    |
-| `CHAIR_*`        | `/staff/schedule?day=<localDate>&barber=<barberId>&visit=<appointmentId>` |
-| `WAITLIST_MATCH` | `/book?waitlist=<requestId>&day=<localDate>` (as before)                  |
-| `REWARD_GRANTED` | `/account`                                                                |
-| `ANNOUNCEMENT`   | none                                                                      |
+| Topic             | Link                                                                      |
+| ----------------- | ------------------------------------------------------------------------- |
+| `APPOINTMENT_*`   | `/account/appointments?visit=<appointmentId>`: the visit's sheet opens    |
+| `CHAIR_*`         | `/staff/schedule?day=<localDate>&barber=<barberId>&visit=<appointmentId>` |
+| `WAITLIST_JOINED` | `/staff/schedule?day=<localDate>&barber=<barberId>`                       |
+| `WAITLIST_MATCH`  | `/book?waitlist=<requestId>&day=<localDate>`                              |
+| `REWARD_GRANTED`  | `/account`                                                                |
+| `ANNOUNCEMENT`    | none                                                                      |
 
 ### The schedule spotlight
 

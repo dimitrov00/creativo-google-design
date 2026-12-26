@@ -32,9 +32,11 @@
         </p>
       </ui-stack>
 
-      <!-- The single most important line on the screen. A waitlist match is
-           an invitation to race for a slot, never a reservation, and letting
-           someone believe otherwise sets up the worst possible surprise. -->
+      @if(store.error()){
+      <p role="alert" uiText uiFont="body">
+        {{ t('appointments.waitlist.leaveFailed') }}
+      </p>
+      }
       <ui-status-indicator
         uiTone="warning"
         data-testid="booking-waitlisted-hold"
@@ -49,12 +51,21 @@
         </h2>
         <ui-list-group data-testid="booking-waitlisted-days">
           @for (day of days(); track day.key) {
-          <ui-list-row>
-            {{ day.dateLabel }} @if (day.windowsLabel) {
-            <span uiTrailing uiText uiFont="body" uiForegroundStyle="secondary">
-              {{ day.windowsLabel }}
-            </span>
-            }
+          <ui-list-row uiLabelWraps uiSize="large">
+            <ui-date-tile
+              uiLeading
+              uiTone="upcoming"
+              [uiDay]="day.tile.day"
+              [uiCaption]="t('visits.tile.month.'+day.tile.month)"
+            />
+            <ui-stack uiSpacing="tight">
+              <span uiText uiFont="body">{{ day.dateLabel }}</span> @if
+              (day.windowsLabel) {
+              <span uiText uiFont="body" uiForegroundStyle="secondary">
+                {{ day.windowsLabel }}
+              </span>
+              }
+            </ui-stack>
           </ui-list-row>
           }
         </ui-list-group>
@@ -75,8 +86,18 @@
         routerLink="/account/appointments"
         data-testid="booking-waitlisted-appointments"
       >
-        {{ t('booking.confirmed.viewAppointments') }}
+        {{ t('booking.waitlisted.manage') }}
       </a>
+      <button
+        type="button"
+        uiButton
+        [uiLoading]="store.pending()"
+        [disabled]="store.pending()"
+        data-testid="booking-waitlisted-undo"
+        (click)="store.undoWaitlist()"
+      >
+        {{t('booking.waitlisted.undo')}}
+      </button>
       <a
         uiButton
         uiButtonStyle="plain"

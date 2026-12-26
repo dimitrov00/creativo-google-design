@@ -1,3 +1,4 @@
+import { Collections, type WaitlistRequest } from '@core/entities';
 import {
   type Actor,
   AuditContext,
@@ -26,6 +27,8 @@ import {
   TimeZone,
   type UserId,
   type UtcEpochMs,
+  type WaitlistRequestId,
+  WaitlistStatus,
 } from '@core/primitives';
 import {
   type BookAppointmentError,
@@ -55,6 +58,7 @@ import {
   type AuditFact,
   AuditSystem,
   BookingDecisionSystem,
+  WaitlistOfferSystem,
   ClientErasureSystem,
   CustomerRecordSystem,
   type DecideBookingInput,
@@ -168,6 +172,8 @@ export type BookAppointmentCommand = {
   /** The act's operation id — the attempt id's own text, parsed once at the edge (RU-20). */
   readonly operationId: OperationId;
   /** The rebooking edge — an analytics link, no authority. */
+  readonly waitlistRequestId: WaitlistRequestId | null;
+  readonly offerExpiresAtUtcMs: UtcEpochMs | null;
   readonly bookedFromAppointmentId: AppointmentId | null;
   readonly contact: BookingContact.Input | null;
   /**
@@ -375,20 +381,33 @@ export const bookAppointment =
           return readBooking(tx, cmd, [
             ...customerIdsOf(customerIds),
             ...walkIns.map((walkIn) => walkIn.customerId),
-          ]).then((snapshot) => {
+          ]).then(async (snapshot) => {
             lastRead = snapshot;
-            return snapshot;
+            const offer =
+              cmd.waitlistRequestId &&
+              snapshot.bookingReadSnapshot === BookingReadSnapshot.Loaded
+                ? await tx.get<WaitlistRequest>([
+                    Collections.WaitlistRequests,
+                    cmd.waitlistRequestId,
+                  ])
+                : null;
+            return {
+              ...snapshot,
+              offer,
+              at: cmd.waitlistRequestId ? ports.nowUtcMs() : nowUtcMs,
+            };
           });
         },
         (snapshot) =>
           decideBooking(
             snapshot,
+            snapshot.offer,
             cmd,
             policy.value,
             customerIds,
             walkIns,
             contacts.value,
-            nowUtcMs,
+            snapshot.at,
             ports.nextId,
             ports.hash,
           ),
@@ -511,6 +530,7 @@ async function readBooking(
 /** The pure half — the decision and its one write plan. */
 function decideBooking(
   snapshot: Snapshot,
+  offer: WaitlistRequest | null,
   cmd: BookAppointmentCommand,
   policy: BookingPolicy,
   customerIds: ReadonlyMap<UserId, CustomerId>,
@@ -532,7 +552,35 @@ function decideBooking(
   if (snapshot.bookingReadSnapshot === BookingReadSnapshot.Refused) {
     return Result.err(snapshot.error);
   }
-  const { set, placement, frame } = snapshot;
+  const { set, frame } = snapshot;
+  if (
+    cmd.waitlistRequestId &&
+    (cmd.staffPlacement ||
+      !WaitlistOfferSystem.claimable(
+        offer,
+        cmd.ownerUserId,
+        cmd.offerExpiresAtUtcMs,
+        nowUtcMs,
+        snapshot.placement.busy,
+      ))
+  ) {
+    const seat = cmd.seats[0];
+    const barber = BarberId.parse(seat?.barberId ?? '');
+    const start = frame.startMinutes[0];
+    return Result.err(
+      barber.ok && start !== undefined && start !== null && frame.localDate
+        ? BookingError.slotUnavailable(barber.value, frame.localDate, start, 0)
+        : BookingError.invalidInput('waitlistRequestId'),
+    );
+  }
+  const placement = offer
+    ? {
+        ...snapshot.placement,
+        busy: snapshot.placement.busy.map((day) =>
+          WaitlistOfferSystem.release(day, offer),
+        ),
+      }
+    : snapshot.placement;
   const location = set.location;
   if (location === null) {
     return Result.err(
@@ -601,6 +649,8 @@ function decideBooking(
     ...decided.value.appointment,
     writeOperationId: cmd.operationId,
   };
+  if (offer && !WaitlistOfferSystem.fits(offer, appointment))
+    return Result.err(BookingError.invalidInput('waitlistRequestId'));
   const { id, ...body } = appointment;
   const audit = AuditSystem.commitWrites(
     [
@@ -627,6 +677,9 @@ function decideBooking(
     unaudited: audit.unaudited,
     writes: [
       WriteOp.create(appointmentPath(id), body),
+      ...(offer
+        ? [WaitlistOfferSystem.close(offer, WaitlistStatus.Booked, nowUtcMs)]
+        : []),
       ...busyMergeWrites(placement, decided.value.busyWrites, zone),
       ...CustomerRecordSystem.createsFor(
         customerIds,

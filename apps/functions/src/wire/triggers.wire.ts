@@ -42,6 +42,7 @@ import {
   type StoredDocument,
   StoredDocumentSystem,
   TriggerAttemptSystem,
+  WaitlistOfferSystem,
   ZonedTimeSystem,
 } from '@core/systems';
 import {
@@ -312,7 +313,13 @@ export function decodeMatchWaitlistEvent(
   event: DocumentWriteEvent<{ readonly docId: string }>,
 ): MatchWaitlistCommand | null {
   const key = BusyKey.parse(event.params.docId);
-  return key === null ? null : { localDate: BusyKey.split(key).localDate };
+  if (!key) return null;
+  if (!event.data) return { localDate: BusyKey.split(key).localDate };
+  return WaitlistOfferSystem.freed(
+    key,
+    event.data.before?.data(),
+    event.data.after?.data(),
+  );
 }
 
 /**

@@ -32,6 +32,8 @@ describe('UiMap', () => {
     });
 
     const fixture = TestBed.createComponent(UiMap);
+    expect(fixture.componentInstance.uiLoadFailed()).toBe(false);
+    expect(fixture.componentInstance.uiReady()).toBe(false);
     fixture.detectChanges();
     await fixture.whenStable();
 
@@ -43,6 +45,8 @@ describe('UiMap', () => {
         offline,
       ),
     );
+    expect(fixture.componentInstance.uiLoadFailed()).toBe(true);
+    expect(fixture.componentInstance.uiReady()).toBe(false);
     const host: HTMLElement = fixture.nativeElement;
     expect(host.querySelector('[data-ui-map-canvas]')?.childElementCount).toBe(
       0,
@@ -314,6 +318,11 @@ describe('UiMap · pins and edge chips', () => {
 
   beforeEach(async () => {
     ({ fixture, map } = await build());
+  });
+
+  it('lets the host replace the loading message with a usable map', () => {
+    expect(fixture.componentInstance.uiReady()).toBe(true);
+    expect(fixture.componentInstance.uiLoadFailed()).toBe(false);
   });
 
   it('stands an unseen footprint at every pin in the style’s labels, so a city label steps aside', () => {

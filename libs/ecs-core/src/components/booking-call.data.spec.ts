@@ -489,6 +489,7 @@ describe('BookingCall.Operated — every mutating booking call names its act (WS
   it('a move names itself by its attempt id — required, never null', () => {
     const move: BookingCall.Reschedule = {
       appointmentId: visit,
+      contact: null,
       locationId: LocationId.of('loc-1'),
       localDate: localDate('2026-11-02'),
       seats: [],

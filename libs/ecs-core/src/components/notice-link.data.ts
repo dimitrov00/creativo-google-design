@@ -94,6 +94,12 @@ export const NoticeLink = {
           linkBarberId: payload.barberId,
           linkVisitId: payload.appointmentId,
         };
+      case NotificationTopic.WaitlistJoined:
+        return {
+          ...plainLink(NoticePath.Schedule),
+          linkDay: payload.localDate,
+          linkBarberId: payload.barberId,
+        };
       case NotificationTopic.WaitlistMatch:
         return {
           ...plainLink(NoticePath.Book),

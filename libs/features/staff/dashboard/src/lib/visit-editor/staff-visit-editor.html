@@ -1167,8 +1167,8 @@
        agreed. The same order on a new visit and an old one. -->
   <div class="staff-visit__body" data-testid="staff-visit-root">
     <!-- THE STAGES (staged-render.ts): the tap's frame draws the sheet's
-         chrome and dock, so its slide starts at once; the first screen comes
-         two frames later, while the sheet is still low; the rest two after. -->
+         chrome and dock. Separate the chair and services from the
+         interactive day grid, then add the rows below the fold. -->
     @if (stage() >= 1) {
     <!-- ⚠ NO LARGE TITLE. The sheet's name lives in the BAR, always.
          (owner ruling 2026-09-04, reversing 2026-08-27)
@@ -1569,8 +1569,7 @@
     >
       {{ notice }}
     </p>
-    }
-
+    } } @if (stage() >= 2) {
     <!-- ── НАЧАЛО + ВРЕМЕТРАЕНЕ ────────────────────────────────────
            ONE GROUP, THREE SEGMENTS: the frame FIRST — the chair's day as a
            picture, the day pill in its head — and the typed pair beneath it
@@ -2026,7 +2025,7 @@
 
     <!-- THE LAST STAGE: everything below sits under the dock on the first
          screen (`stage`, staged-render.ts). -->
-    @if (stage() >= 2) {
+    @if (stage() >= 3) {
     <!-- ── САЛОН — UNDER THE PEOPLE ────────────────────────────────────
          (owner, 2026-09-18: "not one of the first items … maybe under the
          client section is best"): after the client, the client's own note
@@ -2255,7 +2254,7 @@
             class="staff-visit__note"
             [value]="draft().note ?? ''"
             data-testid="staff-visit-note-field"
-            (change)="commitNote($any($event.target).value)"
+            (input)="commitNote($any($event.target).value)"
           ></textarea>
         </ui-stack>
       </li>

@@ -1,4 +1,4 @@
-import type { MinuteBlock } from '@core/components';
+import type { MinuteBlock, MinuteRange } from '@core/components';
 import {
   type BarberId,
   BarberBusyDayId,
@@ -26,4 +26,8 @@ export type BarberBusyDay = {
   readonly utcEpochMs: UtcEpochMs;
   /** Occupied spans on the day's wall clock, sorted. */
   readonly blocks: readonly MinuteBlock[];
+  /** Temporary chair occupancy. Never publish an owner or a request key. */
+  readonly holds: readonly (MinuteRange & {
+    readonly expiresAtUtcMs: UtcEpochMs;
+  })[];
 };

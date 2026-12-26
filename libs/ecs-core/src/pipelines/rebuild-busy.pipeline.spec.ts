@@ -101,6 +101,7 @@ function busyBody(day: LocalDate, blocks: readonly MinuteBlock[]): DocBody {
     localDate: day,
     utcEpochMs: dayStart(day),
     blocks,
+    holds: [],
   };
 }
 
