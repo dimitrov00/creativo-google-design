@@ -278,7 +278,8 @@
   <!-- ── The times ────────────────────────────────────────────────────
        The chosen day's starts, grouped by daypart. The bell opens the
        same waitlist editor as a fully booked date. -->
-  @if (timeOpen() && canOpenTimes() && sheet(); as about) {
+  @defer (when timeOpen(); prefetch on idle) { @if (timeOpen() && canOpenTimes()
+  && sheet(); as about) {
   <lib-booking-time-sheet
     [day]="about.day"
     [restoredDays]="restoredDays()"
@@ -291,5 +292,5 @@
     (watch)="watchSelectedDay($event)"
     (dismissed)="closeTimeSheet()"
   />
-  }
+  } }
 </ng-container>

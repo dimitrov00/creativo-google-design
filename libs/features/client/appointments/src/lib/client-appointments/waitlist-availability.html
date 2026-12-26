@@ -1,0 +1,123 @@
+<ui-stack *transloco="let t" uiSpacing="comfortable">
+  @let request = details();
+  <ui-stack uiSpacing="compact">
+    <h3 uiText uiFont="headline">{{ t('appointments.waitlist.watched') }}</h3>
+    <ui-list-group>
+      @for (day of request.days; track day.localDate) {
+      <a
+        uiListRow
+        uiSize="regular"
+        [uiInteractive]="true"
+        routerLink="/book"
+        [queryParams]="{ waitlist: request.id, day: day.localDate, browse: '1' }"
+        uiLabelWraps
+        data-testid="appointments-waitlist-check"
+      >
+        <ui-date-tile
+          uiLeading
+          uiTone="upcoming"
+          [uiDay]="day.tile.day"
+          [uiCaption]="t('visits.tile.month.'+day.tile.month)"
+        />
+        <ui-stack uiSpacing="none">
+          <span uiText uiFont="body">{{ day.date }}</span>
+          @if(previews().days.get(day.localDate);as preview){
+          <span
+            uiText
+            uiFont="footnote"
+            uiForegroundStyle="secondary"
+            data-testid="waitlist-available"
+          >
+            {{preview.failed?t('appointments.waitlist.check',{day:day.date}):preview.time?t('appointments.waitlist.from',{time:preview.time}):t(preview.ready?'appointments.waitlist.full':'booking.schedule.loading')}}
+          </span>
+          } @if (day.windows) {
+          <span uiText uiFont="footnote" uiForegroundStyle="secondary"
+            >{{ day.windows }}</span
+          >
+          }
+        </ui-stack>
+      </a>
+      }
+    </ui-list-group>
+  </ui-stack>
+  @if(previews().nearby.length){
+  <ui-stack uiSpacing="compact">
+    <ui-stack uiSpacing="tight">
+      <h3 uiText uiFont="headline">{{ t('appointments.waitlist.nearby') }}</h3>
+      <p uiText uiFont="footnote" uiForegroundStyle="secondary">
+        {{ t('appointments.waitlist.separate') }}
+      </p>
+    </ui-stack>
+    <ui-list-group>
+      @for(other of previews().nearby;track other.localDate){
+      <a
+        uiListRow
+        [uiInteractive]="true"
+        uiLabelWraps
+        uiTrailingProminence="primary"
+        data-testid="appointments-nearby"
+        routerLink="/book"
+        [queryParams]="{waitlist:request.id,day:other.localDate,browse:'1'}"
+      >
+        <ui-date-tile
+          uiLeading
+          uiTone="upcoming"
+          [uiDay]="other.tile.day"
+          [uiCaption]="t('visits.tile.month.'+other.tile.month)"
+        />
+        {{other.date}}<span uiTrailing>{{other.time}}</span></a
+      >
+      }
+    </ui-list-group>
+  </ui-stack>
+  } @if (request.shop) {
+  <ui-stack uiSpacing="compact">
+    <ui-list-group>
+      <ui-list-row uiSize="large" uiAlignment="leading" uiLabelWraps>
+        <ui-icon
+          uiLeading
+          uiName="location.place"
+          uiForegroundStyle="secondary"
+        />
+        <ui-stack uiSpacing="none">
+          <span uiText uiFont="body">{{ request.shop }}</span>
+          @if(watchPins()[0]?.address; as address){
+          <span uiText uiFont="footnote" uiForegroundStyle="secondary"
+            >{{ address }}</span
+          >
+          }
+        </ui-stack>
+      </ui-list-row>
+    </ui-list-group>
+    @if (watchPins()[0]; as place) {
+    <div class="watch-map" data-testid="appointments-waitlist-map-pane">
+      <ui-map
+        #visitMap
+        class="watch-map__view"
+        [style.visibility]="visitMap.uiReady() ? null : 'hidden'"
+        [uiPins]="watchPins()"
+        [uiSelectable]="false"
+        [uiSelectedPinId]="place.id"
+      />
+      @if (!visitMap.uiReady()) {
+      <ui-stack
+        class="watch-map__status"
+        role="status"
+        uiSpacing="compact"
+        uiAlignment="center"
+      >
+        @if (!visitMap.uiLoadFailed()) {
+        <ui-progress-view aria-hidden="true" />
+        }
+        <p uiText uiFont="subheadline">
+          {{ t(visitMap.uiLoadFailed() ? 'appointments.waitlist.mapError' :
+          'appointments.waitlist.mapLoading') }}
+        </p>
+      </ui-stack>
+      }
+    </div>
+
+    }
+  </ui-stack>
+  }
+</ui-stack>

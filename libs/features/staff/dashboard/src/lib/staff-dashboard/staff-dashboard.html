@@ -395,7 +395,11 @@
         </button>
       </ui-notice>
     </ui-stack>
-    } @if (isGrid()) { @if (dayHealth().length > 0) {
+    }
+    <!-- The agenda has no grid. Fetch it on idle so the first change of
+         view is ready, or immediately on a link into a day or week. -->
+    @defer (when isGrid(); prefetch on idle) { @if (isGrid()) { @if
+    (dayHealth().length > 0) {
     <!-- THE DAY'S HEALTH above the calendar (OR-2): the same rows the
          agenda's all-day strip opens with — a chair the sheet could not read
          in full is said before any column is read. -->
@@ -450,7 +454,11 @@
       </p>
       }
     </div>
-    } @else {
+    } } @error { @if (isGrid()) {
+    <ui-notice [uiLabel]="t('staff.day.zoneFailed')">
+      <p>{{ t('staff.day.laneFailed') }}</p>
+    </ui-notice>
+    } } @if (!isGrid()) {
     <ui-stack
       uiSpacing="loose"
       uiPaddingHorizontal="regular"

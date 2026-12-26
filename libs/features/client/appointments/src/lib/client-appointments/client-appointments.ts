@@ -16,17 +16,7 @@ import {
 import { toSignal, toObservable } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import {
-  map,
-  startWith,
-  takeWhile,
-  timer,
-  of,
-  combineLatest,
-  switchMap,
-  distinctUntilChanged,
-} from 'rxjs';
-import { observeDayDocs } from '@core/pipelines';
+import { map, startWith, takeWhile, timer, of, switchMap } from 'rxjs';
 import {
   CLOCK_PORTS,
   SCHEDULING_READ_PORTS,
@@ -60,15 +50,9 @@ import {
   formatWallClock,
   formatWeekdayLabels,
 } from '@creativo/ui/wall-clock';
-import {
-  UiBadge,
-  UiBadgeTone,
-  UiButton,
-  UiProgressView,
-} from '@creativo/ui/button';
+import { UiBadge, UiBadgeTone, UiButton } from '@creativo/ui/button';
 import {
   UiAvatar,
-  UiMap,
   UiAsyncImage,
   UiModalSheet,
   UiTextField,
@@ -87,7 +71,6 @@ import {
   UiCalendarGrid,
   UiCalendarScroller,
   UiDateBadge,
-  UiDateTile,
   UiListGroup,
   UiListRow,
   UiSectionFooter,
@@ -120,7 +103,6 @@ import {
 import { BookingErrorCode, CancellationRefusalCode } from '@core/errors';
 import {
   BookingPolicy,
-  FlexibleWhen,
   ClientMove,
   Principal,
   ShopReach,
@@ -131,10 +113,7 @@ import {
 } from '@core/components';
 import {
   BillingSystem,
-  AvailabilitySystem,
-  BookingCartSystem,
   WaitlistOfferSystem,
-  type DayQuery,
   CalendarGridSystem,
   CancellationPolicySystem,
   type ClientMoveAnswer,
@@ -156,6 +135,7 @@ import {
 } from '../appointments.store';
 import type { ClientVisitVm } from '../visit.vm';
 import { waitingRequestOf, offerClock } from '../waitlist.presenter';
+import { WaitlistAvailability } from './waitlist-availability';
 import { buildVisitIcs } from '../visit-ics';
 import { shareOrDownloadFile } from '@creativo/infrastructure/web-storage';
 
@@ -283,15 +263,12 @@ interface VisitMonthVm {
     RouterLink,
     TranslocoDirective,
     UiAvatar,
-    UiMap,
     UiAsyncImage,
     UiBadge,
     UiButton,
-    UiProgressView,
     UiCalendarGrid,
     UiCalendarScroller,
     UiDateBadge,
-    UiDateTile,
     UiForegroundStyleDirective,
     UiFrameDirective,
     UiIcon,
@@ -322,6 +299,7 @@ interface VisitMonthVm {
     UiWeightDirective,
     VisitFilterMenu,
     VisitsBrowser,
+    WaitlistAvailability,
   ],
   providers: [AppointmentsStore],
   templateUrl: './client-appointments.html',
@@ -473,7 +451,7 @@ export class ClientAppointments {
    * `computed` can start a load — a write the computed would read back and
    * never settle on (the staff card's store reads its words the same way).
    */
-  private readonly loadedLang = toSignal(loadedLanguage(this.transloco), {
+  protected readonly loadedLang = toSignal(loadedLanguage(this.transloco), {
     initialValue: null,
   });
 
@@ -563,7 +541,7 @@ export class ClientAppointments {
       this.transloco.translate('appointments.waitlist.title'),
     ].join(' · ');
   }
-  private readonly watch = computed(() =>
+  protected readonly watch = computed(() =>
     this.store.waiting().find((r) => r.id === this.selectedWaitlistId()),
   );
   protected readonly watchCover = computed(() => {
@@ -572,22 +550,6 @@ export class ClientAppointments {
       this.catalog.serviceVms().find((service) => service.id === serviceId)
         ?.coverSrc ?? null
     );
-  });
-  protected readonly watchPins = computed(() => {
-    const shop = this.catalog
-      .locations()
-      .find((s) => s.id === this.watch()?.locationId);
-    return shop
-      ? [
-          {
-            id: shop.id,
-            label: this.content.text(shop.name),
-            address: this.content.text(shop.address),
-            lat: shop.latitude,
-            lng: shop.longitude,
-          },
-        ]
-      : [];
   });
   protected readonly watchVerbCount = computed(
     () =>
@@ -655,89 +617,6 @@ export class ClientAppointments {
       active ||
       (id !== null && previous?.source.id === id && previous.value === true),
   });
-  private readonly previewQueries = computed<readonly DayQuery[]>(() => {
-    const cart = this.watch(),
-      now = this.store.now(),
-      policy = this.policy();
-    if (!cart || !now) return [];
-    return WaitlistOfferSystem.previewDates(
-      cart,
-      now.localDate,
-      BookingPolicy.horizonEndFrom(policy, now.localDate),
-    ).map((localDate) => ({
-      cart,
-      services: this.catalog.services(),
-      barbers: this.catalog.barbers(),
-      locationId: cart.locationId,
-      localDate,
-      policy,
-      now,
-      riders: [],
-      release: [],
-      releaseLocalDate: null,
-      shops: this.catalog.locations(),
-    }));
-  });
-  private readonly previewReads = toSignal(
-    toObservable(this.previewQueries).pipe(
-      map((queries) => queries.map((q) => BookingCartSystem.dayDocsKey(q))),
-      distinctUntilChanged(
-        (a, b) =>
-          a.length === b.length &&
-          a.every((k, i) => BookingCartSystem.sameDayDocsKey(k, b[i] ?? null)),
-      ),
-      switchMap((keys) =>
-        keys.length
-          ? combineLatest(
-              keys.map((key) => observeDayDocs(this.scheduling, key)),
-            )
-          : of([]),
-      ),
-    ),
-  );
-  protected readonly previews = computed(() => {
-    const reads = this.previewReads(),
-      locale = this.loadedLang() ?? 'en';
-    const rows = this.previewQueries().map((query, index) => {
-      const read = reads?.[index];
-      const ready =
-        read?.ok &&
-        BookingCartSystem.sameDayDocsKey(
-          read.value.key,
-          BookingCartSystem.dayDocsKey(query),
-        );
-      const request = this.watch();
-      const day = request && FlexibleWhen.windowsFor(request, query.localDate);
-      // Watched dates use the same mask as an offer. Neighbouring dates
-      // are explicitly separate suggestions. Only the first start is shown.
-      const first = ready
-        ? BookingCartSystem.dayOptions(
-            query,
-            read.value,
-            day ? AvailabilitySystem.withinOf(day) : null,
-            { ...AvailabilitySystem.DEFAULT_BUDGET, maxOptions: 1 },
-          )[0]
-        : undefined;
-      return {
-        localDate: query.localDate,
-        tile: LocalDate.parts(query.localDate),
-        date: formatWallClock(query.localDate, null, locale, {
-          weekday: 'short',
-          day: 'numeric',
-          month: 'short',
-        }),
-        time: first ? formatMinute(first.option.startMinutes, locale) : null,
-        ready,
-        failed: read?.ok === false,
-      };
-    });
-    const dates = this.watch()?.localDates ?? [];
-    return {
-      days: new Map(rows.map((row) => [row.localDate, row])),
-      nearby: rows.filter((row) => row.time && !dates.includes(row.localDate)),
-    };
-  });
-
   protected showWaitlist(id: WaitlistRequestId | null): void {
     this.confirmLeave.set(false);
     this.selectedWaitlistId.set(id);

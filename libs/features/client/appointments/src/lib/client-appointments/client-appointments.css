@@ -166,24 +166,6 @@
   gap: var(--sys-space-compact);
   justify-content: space-between;
 }
-.watch-map {
-  display: grid;
-  background: var(--sys-color-surface-secondary);
-  border-radius: var(--control-radius-prominent);
-  corner-shape: var(--sys-corner-shape);
-  overflow: hidden;
-}
-.watch-map__view {
-  grid-area: 1 / 1;
-  min-block-size: 12rem;
-  min-inline-size: 0;
-}
-.watch-map__status {
-  grid-area: 1 / 1;
-  place-self: center;
-  text-align: center;
-  padding: var(--sys-space-regular);
-}
 .visit-day__corner {
   position: absolute;
   inset-inline-end: 0;

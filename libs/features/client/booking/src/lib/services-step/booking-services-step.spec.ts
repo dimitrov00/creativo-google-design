@@ -267,6 +267,14 @@ async function addLine(
   fixture.detectChanges();
 }
 
+async function openBag(
+  fixture: ComponentFixture<ClientBooking>,
+): Promise<void> {
+  click(fixture, 'booking-bag-trigger');
+  await fixture.whenStable();
+  fixture.detectChanges();
+}
+
 /**
  * The bag's rows, as one whitespace-collapsed string each.
  *
@@ -1240,7 +1248,7 @@ describe('BookingServicesStep', () => {
       const fixture = await toServices();
       await addLine(fixture, 'service-card-cut', 'booking-variant-short');
       await addLine(fixture, 'service-card-beard');
-      click(fixture, 'booking-bag-trigger');
+      await openBag(fixture);
 
       expect(bagLines(fixture)).toHaveLength(2);
       const prices = bagPrices(fixture);
@@ -1268,7 +1276,7 @@ describe('BookingServicesStep', () => {
     it('collapses the span the moment a performer is pinned', async () => {
       const fixture = await toServices();
       await addLine(fixture, 'service-card-beard');
-      click(fixture, 'booking-bag-trigger');
+      await openBag(fixture);
 
       // Open while nobody is pinned…
       expect(bagPrices(fixture)[0]).toContain('13,00');
@@ -1305,7 +1313,7 @@ describe('BookingServicesStep', () => {
       await fixture.whenStable();
       fixture.detectChanges();
       await addLine(fixture, 'service-card-beard');
-      click(fixture, 'booking-bag-trigger');
+      await openBag(fixture);
 
       expect(
         [
@@ -1342,7 +1350,7 @@ describe('BookingServicesStep', () => {
       const fixture = await toServices();
       await addLine(fixture, 'service-card-cut', 'booking-variant-short');
       await addLine(fixture, 'service-card-beard');
-      click(fixture, 'booking-bag-trigger');
+      await openBag(fixture);
 
       bagRemoves(fixture)[0]?.click();
       fixture.detectChanges();
@@ -1360,7 +1368,7 @@ describe('BookingServicesStep', () => {
     it('closes itself when the last line is removed — an empty bag is not a screen', async () => {
       const fixture = await toServices();
       await addLine(fixture, 'service-card-cut', 'booking-variant-short');
-      click(fixture, 'booking-bag-trigger');
+      await openBag(fixture);
       expect(
         host(fixture).querySelector('[data-testid="booking-bag-sheet"]'),
       ).not.toBeNull();
@@ -1385,7 +1393,7 @@ describe('BookingServicesStep', () => {
       await fixture.whenStable();
       fixture.detectChanges();
       await addLine(fixture, 'service-card-beard');
-      click(fixture, 'booking-bag-trigger');
+      await openBag(fixture);
 
       host(fixture)
         .querySelector<HTMLButtonElement>('[data-testid^="booking-bag-edit-"]')
@@ -1561,7 +1569,7 @@ describe('BookingAddOnsStep — the extras after the services', () => {
     await tick(fixture, 'self:pomade');
     storeOf(fixture).back();
     await settle(fixture);
-    click(fixture, 'booking-bag-trigger');
+    await openBag(fixture);
 
     expect(bagLines(fixture)).toHaveLength(2);
     const addOn = servicesIn(fixture)[1];
@@ -1587,7 +1595,7 @@ describe('BookingAddOnsStep — the extras after the services', () => {
     await tick(fixture, 'self:pomade');
     storeOf(fixture).back();
     await settle(fixture);
-    click(fixture, 'booking-bag-trigger');
+    await openBag(fixture);
 
     bagRemoves(fixture)[0]?.click();
     fixture.detectChanges();

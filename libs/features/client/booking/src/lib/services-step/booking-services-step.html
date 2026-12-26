@@ -472,7 +472,7 @@
        what it comes to. It owns the removes and the inline performer
        changes (pure cart writes); the step keeps the two moves that belong
        to the FLOW — opening a line in the full sheet, and going forward. -->
-  @if (bagOpen()) {
+  @defer (when bagOpen(); prefetch on idle) { @if (bagOpen()) {
   <lib-booking-bag-sheet
     [seats]="seats()"
     [forwardLabel]="forwardLabel()"
@@ -481,5 +481,5 @@
     (proceed)="leaveBag(); advance()"
     (dismissed)="bagOpen.set(false)"
   />
-  }
+  } }
 </ng-container>
