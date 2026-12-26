@@ -43,6 +43,7 @@ import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import vm from 'node:vm';
 import prettier from 'prettier';
+import { ACTIVE, categoryOf, uiProject } from './category-map.mjs';
 import ts from 'typescript';
 import {
   LIBRARIES,
@@ -65,7 +66,7 @@ export const LOADERS_OUTPUT =
   'apps/showcase/src/app/catalog/element-pages.loaders.generated.ts';
 export const PAGE_OUTPUTS = 'apps/showcase/src/app/catalog/pages';
 /** The context sheet: the knobs each element takes in each context. */
-export const CONTEXT_SHEET = 'libs/ui/tokens/theme-contexts.css';
+export const CONTEXT_SHEET = uiProject('tokens').root + '/theme-contexts.css';
 
 const DOCS_SUFFIX = '.docs.ts';
 const EXAMPLE_SUFFIX = '.example.ts';
@@ -111,12 +112,12 @@ export function exampleSelector(slug, id) {
 
 /** Where the examples of one page live: `…/examples/<library>/<slug>`. */
 export function examplesFolder(library, slug) {
-  return `${EXAMPLES}/${library}/${slug}`;
+  return uiProject(library).exampleRoot + '/' + slug;
 }
 
 /** The sub-library a file of `libs/ui` belongs to: `controls`. */
 export function libraryOf(file) {
-  return file.split('/')[2] ?? '';
+  return categoryOf(file, ACTIVE)?.name ?? '';
 }
 
 /**
@@ -892,7 +893,7 @@ export async function loadPages(root = WORKSPACE_ROOT) {
   const pages = [];
   for (const library of LIBRARIES) {
     for (const file of filesUnder(
-      join(root, 'libs/ui', library, 'src/lib'),
+      join(root, uiProject(library).root),
       DOCS_SUFFIX,
     )) {
       pages.push({ file: relative(root, file), ...(await loadDocs(file)) });

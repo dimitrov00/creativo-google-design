@@ -2,7 +2,6 @@ import { UI_CONTEXTS, provideUiLooks } from '@creativo/ui/environment';
 import { renderInEachContext } from '@creativo/ui/environment/testing';
 import { UiCard } from '../card/card';
 import { UiListGroup } from '../list-group/list-group';
-import { UiMenu, UiMenuTrigger } from '../menu/menu';
 import { UiListRow } from './list-row';
 import { LIST_ROW_LOOKS, resolveListRowLook } from './list-row.context';
 
@@ -69,37 +68,6 @@ describe('ui-list-row · where it stands', () => {
     expect(resolveListRowLook(LIST_ROW_LOOKS.card, 'material')).toEqual(
       LIST_ROW_LOOKS.card,
     );
-  });
-
-  it('stands in the group it is written in, through a wrapper, and as a menu’s trigger', () => {
-    const matrix = renderInEachContext({
-      template: `<ul uiListGroup>
-        <li uiListRow data-testid="bare">Начало</li>
-        <li><ui-list-row data-testid="wrapped">Край</ui-list-row></li>
-        <li>
-          <ui-menu uiLabel="Бръснар">
-            <button type="button" uiListRow uiMenuTrigger data-testid="trigger">
-              Бръснар
-            </button>
-          </ui-menu>
-        </li>
-      </ul>`,
-      imports: [UiListGroup, UiListRow, UiMenu, UiMenuTrigger],
-      contexts: ['content', 'card'],
-    });
-
-    for (const context of matrix.contexts) {
-      for (const id of ['bare', 'wrapped', 'trigger']) {
-        const row = matrix
-          .at(context)
-          .querySelector(`[data-testid="${id}"]`) as HTMLElement;
-        expect(stamped(row), `${id} in ${context}`).toEqual({
-          context: 'list',
-          background: 'segment',
-          layout: 'inline',
-        });
-      }
-    }
   });
 
   it('draws glass in a menu’s run, and stands in a card it is written in', () => {

@@ -5,7 +5,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, RouterLink } from '@angular/router';
 import { UiContextStage } from '@creativo/ui/environment/testing';
 import { UiIcon } from '@creativo/ui/icons';
-import { UiForm } from '../form/form';
 import { UiListGroup } from '../list-group/list-group';
 import { UiListRow, type UiListRowRole } from './list-row';
 
@@ -687,33 +686,7 @@ describe('UiListRow · figure, wrapping label, leading glyph', () => {
     );
   });
 
-  it('drops the value in a form too: the input said wins over the columns the place lays out', async () => {
-    @Component({
-      imports: [UiForm, UiListRow],
-      template: `
-        <form uiForm>
-          <ui-list-row data-testid="form-drop-row" uiTrailingDrops>
-            Кой може да записва
-            <span uiTrailing>Всички</span>
-          </ui-list-row>
-        </form>
-      `,
-    })
-    class FormDropHost {}
-    await TestBed.configureTestingModule({
-      imports: [FormDropHost],
-      errorOnUnknownElements: true,
-      errorOnUnknownProperties: true,
-    }).compileComponents();
-    const fixture = TestBed.createComponent(FormDropHost);
-    fixture.detectChanges();
-    const row = fixture.nativeElement.querySelector(
-      '[data-testid="form-drop-row"]',
-    ) as HTMLElement;
-    // The place lays the row out in columns, and the row says it drops.
-    expect(row.getAttribute('data-row-layout')).toBe('columns');
-    expect(row.hasAttribute('data-trailing-drops')).toBe(true);
-
+  it('places the trailing drop rule after the form column rules', () => {
     // A form's column gives the value a zero basis, which fits on any line,
     // so it would never drop and its one line would run into the label. The
     // drop gives it back its own width, and says so after the column at the
@@ -1053,7 +1026,7 @@ describe('UiListRow · uiSelected', () => {
  * `.navigationLinkIndicatorVisibility(.hidden)`).
  */
 @Component({
-  imports: [UiContextStage, UiForm, UiIcon, UiListGroup, UiListRow, RouterLink],
+  imports: [UiContextStage, UiIcon, UiListGroup, UiListRow, RouterLink],
   template: `
     <ul uiListGroup>
       <li>
@@ -1090,9 +1063,6 @@ describe('UiListRow · uiSelected', () => {
         >Известия</a
       >
     </ui-list-group>
-    <form uiForm>
-      <a uiListRow routerLink="/f" data-testid="in-form">Работно време</a>
-    </form>
     <ui-context-stage uiContext="menu" uiBackdrop="material">
       <ui-list-group>
         <a uiListRow routerLink="/g" data-testid="on-menu">Профил</a>
@@ -1146,10 +1116,6 @@ describe('UiListRow · a row that pushes', () => {
     for (const id of ['anchor', 'button', 'standalone']) {
       expect(marks(id)).toHaveLength(0);
     }
-  });
-
-  it('draws it in a form, whose rows are a grouped list’s cells too', () => {
-    expect(marks('in-form')).toHaveLength(1);
   });
 
   it('draws none on a menu’s glass, where a row is the menu’s item', () => {

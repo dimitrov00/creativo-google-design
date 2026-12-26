@@ -47,6 +47,7 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import prettier from 'prettier';
+import { ACTIVE, uiProject } from './category-map.mjs';
 import ts from 'typescript';
 import {
   customPropertiesInMarkup,
@@ -84,15 +85,9 @@ export const CHANGELOG_OUTPUT =
 export const CHANGELOG_DEPTH = 8;
 
 /** The sub-libraries of `libs/ui` that export elements, in reading order. */
-export const LIBRARIES = [
-  'button',
-  'controls',
-  'layout',
-  'patterns',
-  'modifiers',
-  'charts',
-  'icons',
-];
+export const LIBRARIES = ACTIVE.filter((item) => item.elements).map(
+  (item) => item.name,
+);
 
 const TAGS = ['uiPurpose', 'uiSwiftUI', 'uiAliases', 'uiNotThis', 'uiPartOf'];
 /** The tags an element writes once per thing it describes. */
@@ -831,36 +826,28 @@ export function readStylesheet(file, seen = new Set()) {
  * (`@creativo/ui/controls/text-editor`).
  */
 export function importOf(library, entry) {
-  return entry === 'index.ts'
-    ? `@creativo/ui/${library}`
-    : `@creativo/ui/${library}/${entry.replace(/\.ts$/, '')}`;
+  const record = uiProject(library).entries.find((item) => item.file === entry);
+  if (!record)
+    throw new Error('Unregistered UI entry ' + library + '/' + entry);
+  return record.alias;
 }
 
 /** Reads `libs/ui` under `root` and returns its elements by sub-library. */
 export function collect(root = WORKSPACE_ROOT) {
   const namedInCode = customPropertiesInCode(root);
   const libraries = LIBRARIES.map((name) => {
-    const source = join(root, 'libs/ui', name, 'src');
-    // The barrel, and every entry of its own beside it (an element kept
-    // out of the barrel so only the screens that mount it load it —
-    // `text-editor.ts`).
-    const entries = readdirSync(source)
-      .filter(
-        (file) =>
-          file.endsWith('.ts') &&
-          !file.endsWith('.spec.ts') &&
-          file !== 'test-setup.ts',
-      )
-      .sort((a, b) =>
-        a === 'index.ts' ? -1 : b === 'index.ts' ? 1 : a.localeCompare(b),
-      );
-    const specifiers = entries.flatMap((entry) =>
-      exportedFiles(readFileSync(join(source, entry), 'utf8')).map(
-        (specifier) => ({ specifier, importFrom: importOf(name, entry) }),
-      ),
-    );
-    const elements = specifiers.flatMap(({ specifier, importFrom }) => {
-      const file = join(source, `${specifier}.ts`);
+    const project = uiProject(name);
+    const source = join(root, project.root);
+    const specifiers = project.entries
+      .filter((entry) => !entry.testing)
+      .flatMap(({ file, alias }) => {
+        const barrel = join(source, file);
+        return exportedFiles(readFileSync(barrel, 'utf8')).map((specifier) => ({
+          file: join(dirname(barrel), specifier + '.ts'),
+          importFrom: alias,
+        }));
+      });
+    const elements = specifiers.flatMap(({ file, importFrom }) => {
       if (!existsSync(file)) return [];
       const beside = (path) => resolve(dirname(file), path);
       return parseElements(

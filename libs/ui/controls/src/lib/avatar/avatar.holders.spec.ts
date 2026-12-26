@@ -4,7 +4,6 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { UiButton } from '@creativo/ui/button';
 import { UiAvatarGroup } from '../avatar-group/avatar-group';
-import { UiChip } from '../chip/chip';
 import { UiAvatar } from './avatar';
 
 /*
@@ -15,7 +14,7 @@ import { UiAvatar } from './avatar';
  */
 
 @Component({
-  imports: [UiAvatar, UiAvatarGroup, UiButton, UiChip],
+  imports: [UiAvatar, UiAvatarGroup, UiButton],
   template: `
     <button uiButton uiControlSize="large" class="large">
       <ui-avatar uiName="Ана Чек" />
@@ -25,22 +24,6 @@ import { UiAvatar } from './avatar';
     </button>
     <button uiButton class="own">
       <ui-avatar uiName="Ана Чек" uiControlSize="small" />
-    </button>
-    <button uiChip class="chip-regular">
-      <ui-avatar uiName="Ана Чек" />
-      Ана
-    </button>
-    <button uiChip uiControlSize="large" class="chip-large">
-      <ui-avatar uiName="Ана Чек" />
-      Ана
-    </button>
-    <button uiChip class="chip-words">Ана</button>
-    <button uiChip class="chip-group">
-      <ui-avatar-group>
-        <ui-avatar uiName="Ана Чек" />
-        <ui-avatar uiName="Иван Колев" />
-      </ui-avatar-group>
-      Двама
     </button>
     <ui-avatar-group uiControlSize="large" class="group-large">
       <ui-avatar uiName="Ана Чек" />
@@ -71,27 +54,10 @@ describe('ui-avatar · what holds it gives it its size', () => {
     expect(sizeIn(host, '.own')).toBe('small');
   });
 
-  it('is one rung under the chip’s size in a chip, and the chip says it holds a face', () => {
-    const host = render();
-    expect(sizeIn(host, '.chip-regular')).toBe('small');
-    expect(sizeIn(host, '.chip-large')).toBe('regular');
-    for (const chip of ['.chip-regular', '.chip-large', '.chip-group']) {
-      expect(host.querySelector(chip)?.hasAttribute('data-face')).toBe(true);
-    }
-    expect(host.querySelector('.chip-words')?.hasAttribute('data-face')).toBe(
-      false,
-    );
-  });
-
-  it('is the group’s size in a group, and a group takes the size where it stands', () => {
+  it('is the group’s size in a group, including a group without an explicit size', () => {
     const host = render();
     expect(sizeIn(host, '.group-large')).toBe('large');
     expect(sizeIn(host, '.group-plain')).toBe('regular');
-    const inChip = host.querySelector<HTMLElement>(
-      '.chip-group ui-avatar-group',
-    );
-    expect(inChip?.dataset['controlSize']).toBe('small');
-    expect(sizeIn(host, '.chip-group ui-avatar-group')).toBe('small');
   });
 });
 

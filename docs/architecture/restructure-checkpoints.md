@@ -10,7 +10,7 @@ The implementation follows architecture proposal v2. Each checkpoint records the
 | P03   | Remove cross-domain coupling                           | Passed                                        |
 | P04   | Switch domain entries and their consumers              | Passed                                        |
 | P05   | Organize feature projects by user task                 | Passed                                        |
-| P06   | Prepare category tooling and cross-category tests      | Planned                                       |
+| P06   | Prepare category tooling and cross-category tests      | Passed                                        |
 | P07   | Switch the UI library, Showcase and consumers          | Planned                                       |
 | P08   | Regroup backend endpoint registrations                 | Planned                                       |
 | P09   | Verify the integrated tree                             | Planned                                       |
@@ -58,3 +58,9 @@ The implementation follows architecture proposal v2. Each checkpoint records the
 - Checked the working routes against `3591ae1e`. All 121 relevant route properties, 36 paths and 34 dynamic imports match after applying the alias map. Updated the workspace lint glob, TS references, documentation, icon keys for lint suggestions and path-based fixtures. Corrected locale paths in the moved test helpers and the verification fixtures for the shallower folders.
 - The P04 timeout recurred when the front desk reloaded immediately after the sign-in hook. Added a positive check for its signed-in schedule link before the direct navigation. No changes to application permissions, writes, browser retries or the timeout. The final web run passed all 265 tests. Keep monitoring the open-menu assertion in subsequent checks.
 - Passed Nx sync, layering, all typechecks, both template checks, the workspace test and lint runs, UI and icon checks, styles, harness sync, runbook, web and Showcase builds and bundle guard. Initial web bytes remain 729,877.
+
+## P06 · UI registry and integration hosts
+
+- Added the [category registry and migration guide](ui-categories.md). Switched the generator code to registered paths while keeping the existing element list and generated outputs unchanged. The proposed graph is acyclic across 14 UI projects with 44 project dependencies including test support.
+- Split cross-category behavior from local CSS and context specs. Ran Showcase with `--include='**/integration/ui/*.spec.ts' --reporters=verbose --skip-nx-cache` and verified six passing tests across four files. The full suites passed for Showcase (599), controls (650), patterns (883) and UI generators (95).
+- Passed affected typechecks, lint, Showcase template checks, layering, `pnpm ui:check` and `pnpm icons:check`. The physical UI move follows in P07.

@@ -18,6 +18,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import prettier from 'prettier';
+import { uiProject } from './category-map.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const WORKSPACE_ROOT = resolve(here, '..', '..');
@@ -28,9 +29,9 @@ export const OUTPUT = 'apps/showcase/src/app/catalog/tokens.generated.ts';
  * (background, foreground, surface) before the ones mixed from them.
  */
 export const SOURCES = [
-  'libs/ui/tokens/theme-light.css',
-  'libs/ui/tokens/tokens.css',
-  'libs/ui/tokens/theme-dark.css',
+  uiProject('tokens').root + '/theme-light.css',
+  uiProject('tokens').root + '/tokens.css',
+  uiProject('tokens').root + '/theme-dark.css',
 ];
 
 /** Which scope a selector declares its tokens for; null for one to skip. */
