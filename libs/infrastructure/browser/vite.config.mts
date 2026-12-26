@@ -7,10 +7,10 @@ export default defineConfig(() => ({
     tsconfigPaths: true,
   },
   root: import.meta.dirname,
-  cacheDir: '../../../node_modules/.vite/libs/infrastructure/clock',
+  cacheDir: '../../../node_modules/.vite/libs/infrastructure/browser',
   plugins: [angular({ tsconfig: 'tsconfig.spec.json' })],
   test: {
-    name: 'clock',
+    name: 'browser',
     watch: false,
     globals: true,
     environment: 'jsdom',
@@ -18,7 +18,7 @@ export default defineConfig(() => ({
     setupFiles: ['src/test-setup.ts'],
     reporters: ['default'],
     coverage: {
-      reportsDirectory: '../../../coverage/libs/infrastructure/clock',
+      reportsDirectory: '../../../coverage/libs/infrastructure/browser',
       provider: 'v8' as const,
     },
   },

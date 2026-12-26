@@ -145,7 +145,7 @@ import type { ClientVisitVm } from '../visit.vm';
 import { waitingRequestOf, offerClock } from '../waitlist.presenter';
 import { WaitlistAvailability } from './waitlist-availability';
 import { buildVisitIcs } from '../visit-ics';
-import { shareOrDownloadFile } from '@creativo/infrastructure/web-storage';
+import { shareOrDownloadFile } from '@creativo/infrastructure/browser';
 
 /**
  * The page's two readings: the list or the calendar. Values: external

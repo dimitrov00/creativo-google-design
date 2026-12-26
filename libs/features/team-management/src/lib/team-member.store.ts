@@ -72,7 +72,7 @@ import {
   STAGED_UPLOAD_PORTS,
   TEAM_ADMIN_PORTS,
 } from '@creativo/infrastructure/port-tokens';
-import { downscaleImage } from '@creativo/infrastructure/storage';
+import { downscaleImage } from '@creativo/infrastructure/browser';
 import { TeamRolesStore } from './team-roles.store';
 import { TeamStore } from './team.store';
 

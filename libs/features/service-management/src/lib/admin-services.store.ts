@@ -58,7 +58,7 @@ import {
   STAGED_UPLOAD_PORTS,
   ShopZoneService,
 } from '@creativo/infrastructure/port-tokens';
-import { downscaleImage } from '@creativo/infrastructure/storage';
+import { downscaleImage } from '@creativo/infrastructure/browser';
 import { servicePhotoRefOf } from './service-gallery/service-photo-ref';
 
 /** The three live lists, read together: all, or `null` when any failed. */

@@ -15,13 +15,16 @@
   "exclude": ["src/**/*.spec.ts", "src/**/*.test.ts"],
   "references": [
     {
+      "path": "../../domains/tsconfig.lib.json"
+    },
+    {
+      "path": "../browser/tsconfig.lib.json"
+    },
+    {
       "path": "../firebase-app/tsconfig.lib.json"
     },
     {
       "path": "../firestore/tsconfig.lib.json"
-    },
-    {
-      "path": "../../domains/tsconfig.lib.json"
     }
   ]
 }

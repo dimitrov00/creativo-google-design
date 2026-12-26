@@ -356,12 +356,6 @@
       "@creativo/infrastructure/storage": [
         "./libs/infrastructure/storage/src/index.ts"
       ],
-      "@creativo/infrastructure/web-storage": [
-        "./libs/infrastructure/web-storage/src/index.ts"
-      ],
-      "@creativo/infrastructure/clock": [
-        "./libs/infrastructure/clock/src/index.ts"
-      ],
       "@creativo/config/feature-flags": ["./config/feature-flags.json"],
       "@creativo/features/careers": ["./libs/features/careers/src/index.ts"],
       "@creativo/features/catalog-browser": [
@@ -500,7 +494,10 @@
       "@creativo/ui/status": ["./libs/ui/components/status/index.ts"],
       "@creativo/showcase/catalog/*": ["./apps/showcase/src/app/catalog/*"],
       "@creativo/showcase/examples/*": ["./apps/showcase/src/app/examples/*"],
-      "@creativo/showcase/shared/*": ["./apps/showcase/src/app/shared/*"]
+      "@creativo/showcase/shared/*": ["./apps/showcase/src/app/shared/*"],
+      "@creativo/infrastructure/browser": [
+        "./libs/infrastructure/browser/src/index.ts"
+      ]
     }
   }
 }

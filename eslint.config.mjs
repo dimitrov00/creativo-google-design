@@ -605,7 +605,8 @@ export default [
             // `browserClockPorts` / `browserIdPorts`: the one place the web
             // reads `Date.now()` and `crypto.randomUUID()`, behind
             // CLOCK_PORTS and ID_PORTS.
-            '/libs/infrastructure/clock/src/lib/browser-runtime.adapter.ts',
+            '/libs/infrastructure/browser/src/runtime/clock.adapter.ts',
+            '/libs/infrastructure/browser/src/runtime/identifiers.adapter.ts',
             // The Firebase session adapter stamps `iat`/`exp` (epoch
             // seconds) on the UNSIGNED custom token it mints for the Auth
             // emulator only — an SDK seam, not a UI read.

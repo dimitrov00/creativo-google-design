@@ -3,4 +3,3 @@
 // lazy chunk behind `loadStorageAdapters()` (./lib/storage.lazy.ts); bind
 // their ports with `provideLazyPort` (@creativo/infrastructure/firebase-app).
 export * from './lib/storage.lazy';
-export * from './lib/downscale-image';

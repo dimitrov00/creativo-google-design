@@ -18,7 +18,7 @@ import {
   LinkHandoff,
   type SharedLink,
   shareOrCopyLink,
-} from '@creativo/infrastructure/web-storage';
+} from '@creativo/infrastructure/browser';
 import { LoadSlice } from '@creativo/shared/view-state';
 
 /** What the toast has to say of the last link somebody tried to send. */

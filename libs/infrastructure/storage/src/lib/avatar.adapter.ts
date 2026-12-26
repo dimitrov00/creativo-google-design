@@ -8,7 +8,7 @@ import {
 import { Result } from '@creativo/domains/foundation/primitives';
 import type { AvatarPorts } from '@creativo/domains/contracts/ports';
 import { BarberPhotoSystem } from '@creativo/domains/team/systems';
-import { downscaleImage } from './downscale-image';
+import { downscaleImage } from '@creativo/infrastructure/browser';
 import {
   OBJECT_NOT_FOUND,
   mediaErrorOf,

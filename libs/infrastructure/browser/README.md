@@ -1,7 +1,6 @@
-# web-storage
+# Browser
 
-`@creativo/infrastructure/web-storage` — the browser's own storage and file
-hand-off, for the web app only (`scope:shared`, `type:infrastructure`).
+`@creativo/infrastructure/browser` — the browser's clock, timers, ID generation, push notifications, image resizing, storage and sharing, for the web app only (`scope:shared`, `type:infrastructure`).
 
 ## Storage adapters
 

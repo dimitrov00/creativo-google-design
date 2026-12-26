@@ -83,13 +83,11 @@ import {
 import {
   localStorageAnalyticsCachePorts,
   sessionStorageBookingDraftPorts,
-} from '@creativo/infrastructure/web-storage';
-import {
   browserClockPorts,
   browserIdPorts,
   browserPushPorts,
   browserTimerPorts,
-} from '@creativo/infrastructure/clock';
+} from '@creativo/infrastructure/browser';
 
 import { ScheduleReuseStrategy } from './schedule-reuse.strategy';
 import { providePageScroll } from './shell/page-scroll';

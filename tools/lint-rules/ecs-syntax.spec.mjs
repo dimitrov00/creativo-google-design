@@ -826,7 +826,7 @@ describe('ecsSyntaxBlocks', () => {
       overrideConfigFile: ROOT_CONFIG,
     });
     for (const dir of [
-      'libs/infrastructure/clock/src/lib',
+      'libs/infrastructure/browser/src/runtime',
       'libs/features/probe/src/lib',
     ]) {
       for (const suffix of ECS_ALL_SUFFIXES) {
@@ -1295,7 +1295,7 @@ describe('the features/UI raw-brand guard (pass D, D-13.1)', () => {
       'libs/ui/probe/src/lib/probe.type-spec.ts',
       'libs/features/probe/src/testing/fixtures.ts',
       'libs/shared/view-state/src/lib/probe.ts',
-      'libs/infrastructure/clock/src/lib/probe.ts',
+      'libs/infrastructure/browser/src/runtime/probe.ts',
       'apps/web/src/app/probe.ts',
     ]) {
       expect(await resolved(file), file).not.toEqual(

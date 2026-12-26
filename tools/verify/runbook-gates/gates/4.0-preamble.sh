@@ -9,7 +9,7 @@ STORE=(apps/functions/src libs/infrastructure tools/seed tools/seed-dev-catalog.
 # Stores and components: review, not gate (see above).
 REVIEW=(libs/features apps/web/src/app)
 # Not Firestore: the sessionStorage booking draft (blueprint §4.2) and prose.
-NOT_FS=(':(exclude)libs/infrastructure/web-storage/**' ':(exclude)*.md')
+NOT_FS=(':(exclude)libs/infrastructure/browser/src/storage/**' ':(exclude)*.md')
 # Exclude the gate scripts themselves (which spell the banned patterns they guard).
 ALLOW=(':(exclude)tools/verify/runbook-gates/gates/**')
 # The frozen callable wire (flip-1 plan F1-3) kept today's wire spellings until

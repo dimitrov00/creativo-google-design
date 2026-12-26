@@ -186,7 +186,7 @@ import {
 import {
   browserIdPorts,
   browserTimerPorts,
-} from '@creativo/infrastructure/clock';
+} from '@creativo/infrastructure/browser';
 import {
   clientPrivacyPorts,
   catalogEditPorts,

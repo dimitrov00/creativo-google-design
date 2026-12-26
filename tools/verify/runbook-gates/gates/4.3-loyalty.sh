@@ -3,7 +3,7 @@ STORE=(apps/functions/src libs/infrastructure tools/seed tools/seed-dev-catalog.
        apps/web/e2e apps/web/src/testing tools/verify firestore.rules
        libs/domains/src/*/pipelines libs/domains/src/*/ports libs/domains/src/*/testing)
 REVIEW=(libs/features apps/web/src/app)
-NOT_FS=(':(exclude)libs/infrastructure/web-storage/**' ':(exclude)*.md')
+NOT_FS=(':(exclude)libs/infrastructure/browser/src/storage/**' ':(exclude)*.md')
 # The frozen publish wire (F3-3): it still spells the nested draft and today's words.
 WIRE3=(':(exclude)apps/functions/src/wire/loyalty.wire.ts' ':(exclude)apps/functions/src/wire/loyalty.wire.spec.ts'
        ':(exclude)libs/infrastructure/firestore/src/lib/streak-publish-gateway.adapter.ts'
@@ -60,7 +60,7 @@ T3=(-e LOYALTY_READER -e LOYALTY_ACTIVITY_READER -e LOYALTY_CATALOG_READER
     -e CreateInvitationUseCase -e RedeemInvitationUseCase -e StreakPublishFailedError
     -e StreakPublishRefusedError -e loyaltyFixtures -e LoyaltyAccountFixture -e legacyCallable
     -e rhythmRuleUnavailable -e listLedgerTail -e LedgerEntryRef -e LoyaltyCatalogSession)
-# The functions clock (P1) — scoped to apps/functions: the WEB clock (`libs/infrastructure/clock`,
+# The functions clock (P1) — scoped to apps/functions: the WEB clock (`libs/infrastructure/browser`,
 # `SystemClock` bound to `CLOCK` in cfg) is not this flip's and stays (§7.1).
 FCLOCK=(-e SystemClock -e FixedClock)
 # Stale pointers to the files this flip deletes (exact strings).

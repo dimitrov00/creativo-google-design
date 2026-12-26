@@ -57,6 +57,18 @@
     },
     {
       "path": "../../libs/ui/support/tokens/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/infrastructure/browser/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/infrastructure/functions-client/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/infrastructure/i18n/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/infrastructure/port-tokens/tsconfig.lib.json"
     }
   ]
 }

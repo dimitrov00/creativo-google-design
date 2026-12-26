@@ -77,37 +77,10 @@
       "path": "../../libs/features/session/tsconfig.lib.json"
     },
     {
-      "path": "../../libs/infrastructure/clock/tsconfig.lib.json"
-    },
-    {
-      "path": "../../libs/infrastructure/web-storage/tsconfig.lib.json"
-    },
-    {
-      "path": "../../libs/infrastructure/firestore/tsconfig.lib.json"
-    },
-    {
-      "path": "../../libs/infrastructure/firebase-auth/tsconfig.lib.json"
-    },
-    {
-      "path": "../../libs/infrastructure/i18n/tsconfig.lib.json"
-    },
-    {
-      "path": "../../libs/infrastructure/storage/tsconfig.lib.json"
-    },
-    {
-      "path": "../../libs/infrastructure/firebase-app/tsconfig.lib.json"
-    },
-    {
       "path": "../../libs/shared/axe-scan/tsconfig.lib.json"
     },
     {
       "path": "../../libs/domains/tsconfig.lib.json"
-    },
-    {
-      "path": "../../libs/infrastructure/port-tokens/tsconfig.lib.json"
-    },
-    {
-      "path": "../../libs/infrastructure/functions-client/tsconfig.lib.json"
     },
     {
       "path": "../../libs/ui/components/presentation/tsconfig.lib.json"
@@ -117,6 +90,30 @@
     },
     {
       "path": "../../libs/ui/support/tokens/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/infrastructure/browser/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/infrastructure/firebase-app/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/infrastructure/firebase-auth/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/infrastructure/firestore/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/infrastructure/functions-client/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/infrastructure/i18n/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/infrastructure/port-tokens/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/infrastructure/storage/tsconfig.lib.json"
     }
   ]
 }

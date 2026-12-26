@@ -30,15 +30,6 @@
   ],
   "references": [
     {
-      "path": "../../infrastructure/web-storage/tsconfig.lib.json"
-    },
-    {
-      "path": "../../infrastructure/port-tokens/tsconfig.lib.json"
-    },
-    {
-      "path": "../../infrastructure/i18n/tsconfig.lib.json"
-    },
-    {
       "path": "../visit-browser/tsconfig.lib.json"
     },
     {
@@ -82,6 +73,15 @@
     },
     {
       "path": "../../ui/support/formatting/tsconfig.lib.json"
+    },
+    {
+      "path": "../../infrastructure/browser/tsconfig.lib.json"
+    },
+    {
+      "path": "../../infrastructure/i18n/tsconfig.lib.json"
+    },
+    {
+      "path": "../../infrastructure/port-tokens/tsconfig.lib.json"
     }
   ]
 }

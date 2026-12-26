@@ -49,7 +49,7 @@ import {
   PROGRAMS_PORTS,
   STAGED_UPLOAD_PORTS,
 } from '@creativo/infrastructure/port-tokens';
-import { downscaleImage } from '@creativo/infrastructure/storage';
+import { downscaleImage } from '@creativo/infrastructure/browser';
 
 /** A read that answered with a list: neither unanswered nor failed. */
 const isListed = (read: readonly unknown[] | null | undefined): boolean =>

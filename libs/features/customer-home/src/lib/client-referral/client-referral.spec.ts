@@ -36,12 +36,12 @@ import {
   LinkHandoff,
   type SharedLink,
   shareOrCopyLink,
-} from '@creativo/infrastructure/web-storage';
+} from '@creativo/infrastructure/browser';
 import { BG_CATALOGUE } from '../bg-catalogue.spec-support';
 import { ClientReferral } from './client-referral';
 
 /** The browser's own share sheet and clipboard: the helper's spec has them. */
-vi.mock('@creativo/infrastructure/web-storage', async (original) => ({
+vi.mock('@creativo/infrastructure/browser', async (original) => ({
   ...(await original<object>()),
   shareOrCopyLink: vi.fn(),
 }));

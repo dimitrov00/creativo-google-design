@@ -3,7 +3,7 @@ STORE=(apps/functions/src libs/infrastructure tools/seed tools/seed-dev-catalog.
        apps/web/e2e apps/web/src/testing tools/verify firestore.rules
        libs/domains/src/*/pipelines libs/domains/src/*/ports libs/domains/src/*/testing)
 REVIEW=(libs/features apps/web/src/app)
-NOT_FS=(':(exclude)libs/infrastructure/web-storage/**' ':(exclude)*.md')
+NOT_FS=(':(exclude)libs/infrastructure/browser/src/storage/**' ':(exclude)*.md')
 # The flip's own files: the programs adapter, the four features, the system, the pipeline, and the
 # input component (its three form structs live in their own files since pass D's L-1 split).
 FLIPPED4=(libs/features/program-management libs/features/careers

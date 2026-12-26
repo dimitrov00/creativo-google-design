@@ -14,7 +14,7 @@ import type {
   IdPorts,
 } from '@creativo/domains/contracts/ports';
 import type { InboxPorts } from '@creativo/domains/notifications/ports';
-import { browserClockPorts } from '@creativo/infrastructure/clock';
+import { browserClockPorts } from '@creativo/infrastructure/browser';
 import { SHOWCASE_CLOCK } from '../world/showcase-clock';
 import {
   type AppointmentId,
