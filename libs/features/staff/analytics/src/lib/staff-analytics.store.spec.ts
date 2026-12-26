@@ -1,7 +1,21 @@
-import { type WritableSignal, computed, signal } from '@angular/core';
+import { Location } from '@angular/common';
+import {
+  Component,
+  type Type,
+  type WritableSignal,
+  computed,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { Router, provideRouter } from '@angular/router';
-import { Subject } from 'rxjs';
+import {
+  Router,
+  RouterOutlet,
+  type Routes,
+  provideRouter,
+  withComponentInputBinding,
+} from '@angular/router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   type AnalyticsCall,
@@ -54,7 +68,11 @@ import {
   AnalyticsGoalSave,
   AnalyticsLoad,
 } from './analytics.vm';
-import { StaffAnalyticsStore } from './staff-analytics.store';
+import { bindAnalyticsRouteInputs } from './staff-analytics-page/route-inputs';
+import {
+  type AnalyticsAddress,
+  StaffAnalyticsStore,
+} from './staff-analytics.store';
 
 const BARBER_UID = UserId.of('dev-staff-ivan');
 const ADMIN_UID = UserId.of('dev-admin');
@@ -107,12 +125,13 @@ function refusal(errorCode: string, status = 'permission-denied') {
   );
 }
 
-/** The URL's four parameters as the page's binder hands them to the store; absent is `null`. */
-type RouteText = {
-  readonly span?: string | null;
-  readonly from?: string | null;
-  readonly to?: string | null;
-  readonly barber?: string | null;
+/** An address that says nothing: `/staff/analytics` with no query. */
+const SILENT: AnalyticsAddress = {
+  span: null,
+  from: null,
+  to: null,
+  barber: null,
+  location: null,
 };
 
 /** Lets the deferred URL write (`setTimeout(0)`) and the router run to rest. */
@@ -124,15 +143,18 @@ async function settle(): Promise<void> {
   TestBed.tick();
 }
 
-function build(options: {
+type WorldOptions = {
   readonly principal: Principal;
   readonly linkedBarberId?: BarberId | null;
   readonly cache?: ReturnType<typeof memoryAnalyticsCachePorts>;
-  /** What the URL says on arrival — silent by default, as the page's binder speaks for every parameter. */
-  readonly route?: RouteText;
   /** The clock the store reads; pinned at `FIXTURE_NOW_UTC_MS` by default. */
   readonly nowUtcMs?: () => UtcEpochMs;
-}) {
+  /** The router's table — none by default: the store alone, at `/`. */
+  readonly routes?: Routes;
+};
+
+/** The store's ports and services, in memory. */
+function configure(options: WorldOptions) {
   const principal = signal<Principal>(options.principal);
   const linked: WritableSignal<BarberId | null> = signal(
     options.linkedBarberId ?? null,
@@ -141,7 +163,7 @@ function build(options: {
   const cache = options.cache ?? memoryAnalyticsCachePorts();
   TestBed.configureTestingModule({
     providers: [
-      provideRouter([]),
+      provideRouter(options.routes ?? [], withComponentInputBinding()),
       StaffAnalyticsStore,
       { provide: ANALYTICS_CALL_PORTS, useValue: calls.ports },
       { provide: ANALYTICS_CACHE_PORTS, useValue: cache },
@@ -199,14 +221,20 @@ function build(options: {
       },
     ],
   });
+  return { calls, cache, linked };
+}
+
+function build(
+  options: WorldOptions & {
+    /** What the URL says on arrival — silent where the spec names nothing. */
+    readonly route?: Partial<AnalyticsAddress>;
+  },
+) {
+  const { calls, cache, linked } = configure(options);
   const store = TestBed.inject(StaffAnalyticsStore);
   TestBed.tick();
-  // The page's binder, in its first activation: every parameter spoken once.
-  const route = options.route ?? {};
-  store.applyRouteSpan(route.span ?? null);
-  store.applyRouteFrom(route.from ?? null);
-  store.applyRouteTo(route.to ?? null);
-  store.applyRouteBarber(route.barber ?? null);
+  // The page's binder, in its first activation.
+  store.applyRoute({ ...SILENT, ...options.route });
   TestBed.tick();
   return { store, calls, cache, linked, router: TestBed.inject(Router) };
 }
@@ -738,8 +766,8 @@ describe('StaffAnalyticsStore — the URL (staff-analytics-v2, State and URL)', 
       span: AnalyticsSpan.Week,
       from: '2026-09-28',
       to: null,
-      barber: [IVAN],
-      location: [],
+      barber: 'ivan',
+      location: null,
     });
     // …and written on the next task, never inside the activation.
     expect(router.url).toBe('/');
@@ -747,35 +775,16 @@ describe('StaffAnalyticsStore — the URL (staff-analytics-v2, State and URL)', 
     expect(router.url).toBe('/?span=WEEK&from=2026-09-28&barber=ivan');
   });
 
-  it('does not replace a pending Profile navigation with the first period write', async () => {
-    const { router } = build({ principal: admin() });
-    const guard = new Subject<boolean>();
-    router.resetConfig([
-      { path: 'account/profile', canActivate: [() => guard], children: [] },
-    ]);
-    const leave = router.navigateByUrl('/account/profile');
+  it('an address that already states the reading is not written again', async () => {
+    const { store, router } = build({
+      principal: admin(),
+      linkedBarberId: NIKO,
+      route: { span: 'WEEK', from: '2026-09-28', barber: 'ivan' },
+    });
+    const navigate = vi.spyOn(router, 'navigate');
     await settle();
-    const pending = router.currentNavigation()?.initialUrl.toString();
-    guard.next(true);
-    expect(await leave).toBe(true);
-    expect(pending).toBe('/account/profile');
-    expect(router.url).toBe('/account/profile');
-  });
-
-  it('publishes the latest period if the navigation away is cancelled', async () => {
-    const { router, store } = build({ principal: admin() });
-    const guard = new Subject<boolean>();
-    router.resetConfig([
-      { path: 'account/profile', canActivate: [() => guard], children: [] },
-    ]);
-    const leave = router.navigateByUrl('/account/profile');
-    store.step('previous');
-    await settle();
-    expect(router.url).toBe('/');
-    guard.next(false);
-    expect(await leave).toBe(false);
-    await settle();
-    expect(router.url).toBe('/?span=MONTH&from=2026-08-01');
+    expect(store.period()?.fromLocalDate).toBe('2026-09-28');
+    expect(navigate).not.toHaveBeenCalled();
   });
 
   it('a barber’s write-back names no barber', async () => {
@@ -788,8 +797,8 @@ describe('StaffAnalyticsStore — the URL (staff-analytics-v2, State and URL)', 
       span: AnalyticsSpan.Month,
       from: '2026-09-01',
       to: null,
-      barber: [],
-      location: [],
+      barber: null,
+      location: null,
     });
     await settle();
     expect(router.url).toBe('/?span=MONTH&from=2026-09-01');
@@ -801,14 +810,11 @@ describe('StaffAnalyticsStore — the URL (staff-analytics-v2, State and URL)', 
       principal: principalFixture.anonymous(),
       route: { span: 'WEEK' },
     });
-    expect(store.published()).toEqual({
-      span: undefined,
-      from: undefined,
-      to: undefined,
-      barber: undefined,
-      location: undefined,
-    });
+    const navigate = vi.spyOn(router, 'navigate');
+    // The record is what the address says, and no more.
+    expect(store.published()).toEqual({ ...SILENT, span: 'WEEK' });
     await settle();
+    expect(navigate).not.toHaveBeenCalled();
     expect(router.url).toBe('/');
   });
 
@@ -820,7 +826,7 @@ describe('StaffAnalyticsStore — the URL (staff-analytics-v2, State and URL)', 
     await settle();
     const navigate = vi.spyOn(router, 'navigate');
     store.step('previous');
-    expect(store.published().from).toBe('2026-08-01');
+    expect(store.published()?.from).toBe('2026-08-01');
     store.pickSpan(AnalyticsSpan.Week);
     await settle();
     // Two picks in one task: one navigation with the final record.
@@ -859,10 +865,10 @@ describe('StaffAnalyticsStore — the URL (staff-analytics-v2, State and URL)', 
     await settle();
     const params = router.parseUrl(router.url).queryParams;
     expect(params).toEqual({ span: 'MONTH', from: '2026-08-01' });
-    // The page's binder compares the URL's text against the record and
-    // hands nothing on; a route request would have cleared the pick.
-    expect(params['span']).toBe(store.published().span);
-    expect(params['from']).toBe(store.published().from);
+    // The store compares the URL's text against the record and reads no
+    // ask in it; a route request would have cleared the pick.
+    expect(params['span']).toBe(store.published()?.span);
+    expect(params['from']).toBe(store.published()?.from);
     expect(store.period()?.fromLocalDate).toBe('2026-08-01');
     expect(calls.calls).toHaveLength(2);
   });
@@ -872,8 +878,7 @@ describe('StaffAnalyticsStore — the URL (staff-analytics-v2, State and URL)', 
     store.step('previous');
     TestBed.tick();
     expect(store.period()?.fromLocalDate).toBe('2026-08-01');
-    store.applyRouteFrom('2026-09-15');
-    store.applyRouteSpan('WEEK');
+    store.applyRoute({ ...SILENT, span: 'WEEK', from: '2026-09-15' });
     TestBed.tick();
     expect(store.period()?.fromLocalDate).toBe('2026-09-14');
   });
@@ -903,5 +908,199 @@ describe('StaffAnalyticsStore — the URL (staff-analytics-v2, State and URL)', 
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+/** The page reduced to its wiring: its own store, fed by the real route binder. */
+@Component({ template: '', providers: [StaffAnalyticsStore] })
+class AnalyticsPageStub {
+  readonly store = inject(StaffAnalyticsStore);
+  readonly span = input<string | undefined>();
+  readonly from = input<string | undefined>();
+  readonly to = input<string | undefined>();
+  readonly barber = input<string | undefined>();
+  readonly location = input<string | undefined>();
+
+  constructor() {
+    bindAnalyticsRouteInputs(this, this.store);
+  }
+}
+
+@Component({ template: '' })
+class ProfileStub {}
+
+@Component({ imports: [RouterOutlet], template: '<router-outlet />' })
+class AppStub {}
+
+/** A promise the spec settles by hand. */
+function held<T>() {
+  let resolve!: (value: T) => void;
+  let reject!: (reason: Error) => void;
+  const promise = new Promise<T>((yes, no) => {
+    resolve = yes;
+    reject = no;
+  });
+  return { promise, resolve, reject };
+}
+
+/** The app on `/staff/analytics`, its first write queued, and the Profile tab's chunk held until the spec answers it. */
+async function openPage(principal: Principal = barber()) {
+  const chunk = held<Type<unknown>>();
+  configure({
+    principal,
+    linkedBarberId: IVAN,
+    routes: [
+      { path: 'staff/analytics', component: AnalyticsPageStub },
+      { path: 'account/profile', loadComponent: () => chunk.promise },
+    ],
+  });
+  const router = TestBed.inject(Router);
+  // The router hears the browser's Back.
+  router.setUpLocationChangeListener();
+  const app = TestBed.createComponent(AppStub);
+  await router.navigateByUrl('/staff/analytics');
+  TestBed.tick();
+  const { store } = app.debugElement.query(
+    (node) => node.componentInstance instanceof AnalyticsPageStub,
+  ).componentInstance as AnalyticsPageStub;
+  // The first write-back is recorded and queued, not yet in the URL.
+  expect(store.published()?.span).toBe(AnalyticsSpan.Month);
+  expect(router.url).toBe('/staff/analytics');
+  /** The Profile tab, tapped: whether the person arrives. */
+  const tapProfile = () =>
+    router.navigateByUrl('/account/profile').catch(() => false);
+  /** The «Анализи» tab, tapped again: its link names no reading. */
+  const tapAnalytics = async () => {
+    await router.navigateByUrl('/staff/analytics');
+    await settle();
+  };
+  const goBack = async () => {
+    TestBed.inject(Location).back();
+    await settle();
+  };
+  return { router, chunk, store, tapProfile, tapAnalytics, goBack };
+}
+
+describe('StaffAnalyticsStore — a tap that leaves outranks the URL write', () => {
+  it('a tab tapped right after the page opens is reached, though its chunk is still loading when the write is due', async () => {
+    const { router, chunk, tapProfile } = await openPage();
+    const tap = tapProfile();
+    await settle();
+    chunk.resolve(ProfileStub);
+    expect(await tap).toBe(true);
+    await settle();
+    expect(router.url).toBe('/account/profile');
+  });
+
+  it('the write held back for a tap is made once the tap fails and the person stays', async () => {
+    const { router, chunk, tapProfile } = await openPage();
+    const tap = tapProfile();
+    await settle();
+    expect(router.url).toBe('/staff/analytics');
+    chunk.reject(new Error('offline'));
+    expect(await tap).toBe(false);
+    await settle();
+    expect(router.url).toBe('/staff/analytics?span=MONTH&from=2026-09-01');
+  });
+
+  it('a pick made while the tap is under way joins the held write: one navigation, the last record', async () => {
+    const { router, chunk, store, tapProfile } = await openPage();
+    const navigate = vi.spyOn(router, 'navigate');
+    const tap = tapProfile();
+    await settle();
+    store.step('previous');
+    await settle();
+    expect(navigate).not.toHaveBeenCalled();
+    chunk.reject(new Error('offline'));
+    await tap;
+    await settle();
+    expect(navigate).toHaveBeenCalledTimes(1);
+    expect(router.url).toBe('/staff/analytics?span=MONTH&from=2026-08-01');
+  });
+
+  it('a pick held back for a tap gives way to the page asked for anew: the pick is not written over it', async () => {
+    const { router, chunk, store, tapProfile } = await openPage();
+    await settle();
+    const tap = tapProfile();
+    await settle();
+    store.step('previous');
+    await settle();
+    // The person changes their mind: «Анализи» again, before Profile arrives.
+    await router.navigateByUrl('/staff/analytics');
+    chunk.resolve(ProfileStub);
+    expect(await tap).toBe(false);
+    await settle();
+    expect(store.period()?.fromLocalDate).toBe('2026-09-01');
+    expect(router.url).toBe('/staff/analytics');
+  });
+});
+
+describe('StaffAnalyticsStore — the record follows the address', () => {
+  it('Back after the tab is tapped again shows the period the address names', async () => {
+    const { router, store, tapAnalytics, goBack } = await openPage();
+    await settle();
+    store.step('previous');
+    await settle();
+    expect(router.url).toBe('/staff/analytics?span=MONTH&from=2026-08-01');
+
+    await tapAnalytics();
+    expect(store.period()?.fromLocalDate).toBe('2026-09-01');
+    // Recorded, never written: the store picked nothing here.
+    expect(router.url).toBe('/staff/analytics');
+
+    await goBack();
+    expect(router.url).toBe('/staff/analytics?span=MONTH&from=2026-08-01');
+    expect(store.period()?.fromLocalDate).toBe('2026-08-01');
+  });
+
+  it('a barber picked after the tab is tapped again is written with the period on screen', async () => {
+    const { router, store, tapAnalytics } = await openPage(admin());
+    await settle();
+    store.step('previous');
+    await settle();
+    await tapAnalytics();
+
+    store.pickBarber(IVAN);
+    await settle();
+    expect(store.period()?.fromLocalDate).toBe('2026-09-01');
+    expect(router.url).toBe(
+      '/staff/analytics?span=MONTH&from=2026-09-01&barber=ivan',
+    );
+  });
+
+  it('Back to an address that shares its span with the one left reads the whole address', async () => {
+    const { router, store, tapAnalytics, goBack } = await openPage();
+    await settle();
+    store.step('previous');
+    store.pickSpan(AnalyticsSpan.Week);
+    await settle();
+    expect(router.url).toBe('/staff/analytics?span=WEEK&from=2026-08-31');
+
+    await tapAnalytics();
+    store.pickSpan(AnalyticsSpan.Week);
+    await settle();
+    expect(router.url).toBe('/staff/analytics?span=WEEK&from=2026-09-28');
+
+    await goBack();
+    expect(router.url).toBe('/staff/analytics?span=WEEK&from=2026-08-31');
+    expect(store.period()).toMatchObject({
+      analyticsSpan: AnalyticsSpan.Week,
+      fromLocalDate: '2026-08-31',
+    });
+  });
+
+  it('Back to a barber’s address asks for that barber again', async () => {
+    const { router, store, tapAnalytics, goBack } = await openPage(admin());
+    await settle();
+    store.pickBarber(NIKO);
+    await settle();
+    await tapAnalytics();
+    expect(store.scopeBarberId()).toBeNull();
+
+    await goBack();
+    expect(router.url).toBe(
+      '/staff/analytics?span=MONTH&from=2026-09-01&barber=niko',
+    );
+    expect(store.scopeBarberId()).toBe(NIKO);
   });
 });

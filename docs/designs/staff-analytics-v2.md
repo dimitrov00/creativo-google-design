@@ -792,7 +792,8 @@ the store's output; a barber's `?barber=` is ignored; an unknown `span` reads as
 current month; each pick replaces the URL (`replaceUrl`), so Back returns to the schedule,
 not through the picks; the store never rewrites a URL it did not pick, and its first
 write-back — the deferred write after the first non-null request — writes the period's
-first day. The comparison is the constant `PREVIOUS` until a second value is enabled — no
+first day. An address is read whole and recorded without being written back, so Back to an
+earlier one is an ask again, and a pick writes the whole reading on screen. The comparison is the constant `PREVIOUS` until a second value is enabled — no
 picker, no state. The cache key encodes the span, the two dates and the comparison.
 
 ### Entry from the schedule

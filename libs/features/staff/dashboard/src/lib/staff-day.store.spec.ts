@@ -1,4 +1,12 @@
+import { Component, type Type, inject, input } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import {
+  type ActivatedRouteSnapshot,
+  BaseRouteReuseStrategy,
+  type DetachedRouteHandle,
+  RouteReuseStrategy,
+  RouterOutlet,
+} from '@angular/router';
 import { of } from 'rxjs';
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -67,7 +75,8 @@ import {
   utcMs,
 } from '@core/testing';
 import { ScheduleStatusFilter } from './schedule-status-filter';
-import { type StaffDayStore, StaffView, parseView } from './staff-day.store';
+import { bindRouteInputs } from './staff-dashboard/route-inputs';
+import { StaffDayStore, StaffView, parseView } from './staff-day.store';
 import {
   CENTER,
   CENTER_SHOP,
@@ -1173,5 +1182,117 @@ describe('StaffDayStore — the search window reaches the horizon and stays fres
     await Promise.all([store.openSearch(), store.ensureWindow()]);
 
     expect(reads).toHaveLength(1);
+  });
+});
+
+/** The schedule reduced to its wiring: its own store, fed by the real route binder. */
+@Component({ template: '', providers: [StaffDayStore] })
+class SchedulePageStub {
+  readonly store = inject(StaffDayStore);
+  readonly day = input<string | null>(null);
+  readonly view = input<string | null>(null);
+  readonly barber = input<string | null>(null);
+  readonly free = input<string | null>(null);
+  readonly searchBarber = input<string | null>(null);
+  readonly searchFrom = input<string | null>(null);
+  readonly visit = input<string | null>(null);
+
+  constructor() {
+    bindRouteInputs(this, this.store);
+  }
+}
+
+@Component({ template: '' })
+class AnalyticsStub {}
+
+@Component({ imports: [RouterOutlet], template: '<router-outlet />' })
+class AppStub {}
+
+/** The app parks the schedule on leaving it (`ScheduleReuseStrategy`, apps/web): alive, its route gone. */
+class ParkingStub extends BaseRouteReuseStrategy {
+  private handle: DetachedRouteHandle | null = null;
+  override shouldDetach(route: ActivatedRouteSnapshot): boolean {
+    return route.routeConfig?.path === 'staff/schedule';
+  }
+  override store(
+    route: ActivatedRouteSnapshot,
+    handle: DetachedRouteHandle | null,
+  ): void {
+    if (this.shouldDetach(route)) this.handle = handle;
+  }
+  override shouldAttach(route: ActivatedRouteSnapshot): boolean {
+    return this.shouldDetach(route) && this.handle !== null;
+  }
+  override retrieve(route: ActivatedRouteSnapshot): DetachedRouteHandle | null {
+    return this.shouldDetach(route) ? this.handle : null;
+  }
+}
+
+/** A promise the spec settles by hand. */
+function held<T>() {
+  let resolve!: (value: T) => void;
+  let reject!: (reason: Error) => void;
+  const promise = new Promise<T>((yes, no) => {
+    resolve = yes;
+    reject = no;
+  });
+  return { promise, resolve, reject };
+}
+
+describe('StaffDayStore — a tap that leaves outranks the URL write', () => {
+  /** The app on `/staff/schedule`, a view switch's write queued, and the «Анализи» chunk held until the spec answers it. */
+  async function openSchedule() {
+    const chunk = held<Type<unknown>>();
+    TestBed.configureTestingModule({
+      providers: [{ provide: RouteReuseStrategy, useClass: ParkingStub }],
+    });
+    const { router } = await build({
+      routes: [
+        { path: 'staff/schedule', component: SchedulePageStub },
+        { path: 'staff/analytics', loadComponent: () => chunk.promise },
+      ],
+    });
+    const app = TestBed.createComponent(AppStub);
+    await router.navigateByUrl('/staff/schedule');
+    await settle();
+    expect(router.url).toBe('/staff/schedule');
+    const { store } = app.debugElement.query(
+      (node) => node.componentInstance instanceof SchedulePageStub,
+    ).componentInstance as SchedulePageStub;
+    store.setView(StaffView.Week);
+    /** The «Анализи» tab, tapped: whether the person arrives. */
+    const tapAnalytics = () =>
+      router.navigateByUrl('/staff/analytics').catch(() => false);
+    return { router, chunk, store, tapAnalytics };
+  }
+
+  it('a tab tapped while a write is queued is reached, and the parked schedule never takes the person back', async () => {
+    const { router, chunk, store, tapAnalytics } = await openSchedule();
+    const tap = tapAnalytics();
+    await settle();
+    chunk.resolve(AnalyticsStub);
+    expect(await tap).toBe(true);
+    await settle();
+    expect(router.url).toBe('/staff/analytics');
+    // A pick the parked store still records waits for the schedule too.
+    store.setView(StaffView.ThreeDay);
+    await settle();
+    expect(router.url).toBe('/staff/analytics');
+    // Back on the schedule, the bar states what it shows.
+    await router.navigateByUrl('/staff/schedule');
+    await settle();
+    expect(store.view()).toBe(StaffView.ThreeDay);
+    expect(router.url).toBe('/staff/schedule?view=three-day');
+  });
+
+  it('the write held back for a tap is made once the tap fails and the person stays', async () => {
+    const { router, chunk, tapAnalytics } = await openSchedule();
+    const tap = tapAnalytics();
+    await settle();
+    expect(router.url).toBe('/staff/schedule');
+    chunk.reject(new Error('offline'));
+    expect(await tap).toBe(false);
+    await settle();
+    expect(router.url).toBe('/staff/schedule?view=week');
   });
 });
