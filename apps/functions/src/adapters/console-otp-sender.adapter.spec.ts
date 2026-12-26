@@ -1,5 +1,7 @@
-import { E164, Email, ParsedIdentifier } from '@core/components';
-import type { Log, OtpDeliveryPorts } from '@core/ports';
+import { E164, Email } from '@creativo/domains/foundation/components';
+import { ParsedIdentifier } from '@creativo/domains/identity/components';
+import type { Log } from '@creativo/domains/contracts/ports';
+import type { OtpDeliveryPorts } from '@creativo/domains/identity/ports';
 import { consoleOtpSender } from './console-otp-sender.adapter';
 
 type Line = {

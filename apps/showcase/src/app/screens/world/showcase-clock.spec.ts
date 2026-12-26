@@ -3,7 +3,7 @@ import {
   FIXTURE_TIME_ZONE,
   FIXTURE_TODAY,
   utcMs,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
 import {
   FIXTURE_DAY,
   SHOP_ZONE,

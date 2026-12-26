@@ -1,7 +1,10 @@
 import { InjectionToken } from '@angular/core';
-import type { LocalDate, Result } from '@core/primitives';
-import type { RepositoryError } from '@core/errors';
-import type { LoyaltyCatalogParts } from '@core/entities';
+import type {
+  LocalDate,
+  Result,
+} from '@creativo/domains/foundation/primitives';
+import type { RepositoryError } from '@creativo/domains/contracts/errors';
+import type { LoyaltyCatalogParts } from '@creativo/domains/loyalty/entities';
 
 /** One read of the loyalty catalogue, as `LoadLoyaltyCatalog` answers it. */
 export type LoyaltyCatalogRead = Promise<
@@ -12,7 +15,7 @@ export type LoyaltyCatalogRead = Promise<
  * THE SESSION'S COPY of the loyalty catalogue (flip-3 plan F3-10): one read,
  * the shop day it was made on, and the way to drop it — a record of
  * closures over one held value, never a class, and NOT a port: it is web
- * wiring, so it is declared here and never in `@core/ports`.
+ * wiring, so it is declared here and never in `@creativo/domains/<owner>/ports`.
  *
  * It lives behind the ROOT token {@link LOYALTY_CATALOG_MEMO} because two
  * lazily loaded bundles meet in it, each built by a factory of its own

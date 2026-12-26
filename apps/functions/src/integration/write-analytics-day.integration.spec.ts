@@ -3,58 +3,65 @@ import { deleteApp, getApps, initializeApp } from 'firebase-admin/app';
 import { type Firestore, getFirestore } from 'firebase-admin/firestore';
 import {
   ANALYTICS_DEFINITION_VERSION,
+  DayFigures,
+} from '@creativo/domains/analytics/components';
+import {
   type AppliedDiscount,
   BookingLifecycle,
   CancellationReason,
   CancellationReasonSet,
   CancelledBy,
-  Combinability,
-  DayFigures,
-  DiscountMethod,
   DiscountSource,
-  ExceptionEffectRule,
-  MinuteRange,
   Seat,
   SeatOutcome,
-} from '@core/components';
+} from '@creativo/domains/booking/components';
+import {
+  Combinability,
+  DiscountMethod,
+} from '@creativo/domains/loyalty/components';
+import { ExceptionEffectRule } from '@creativo/domains/scheduling/components';
+import { MinuteRange } from '@creativo/domains/foundation/components';
 import {
   AppliedDiscountId,
   AppointmentId,
   BarberId,
-  BusyKey,
   Currency,
   type LocalDate,
   ScheduleExceptionId,
   SeatId,
   UtcEpochMs,
-} from '@core/primitives';
-import { type Appointment, Collections } from '@core/entities';
-import { ZonedTimeSystem } from '@core/systems';
+} from '@creativo/domains/foundation/primitives';
+import { BusyKey } from '@creativo/domains/scheduling/primitives';
+import type { Appointment } from '@creativo/domains/booking/entities';
+import { Collections } from '@creativo/domains/contracts/entities';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import {
   AnalyticsDaySource,
   type WriteAnalyticsDayCommand,
   writeAnalyticsDay,
-} from '@core/pipelines';
+} from '@creativo/domains/analytics/pipelines';
 import {
   FIXTURE_IDS,
   FIXTURE_NOW_UTC_MS,
   FIXTURE_TIME_ZONE,
-  appointmentFixture,
-  barberFixture,
-  barberScheduleFixture,
   endMinute,
   fixtureHash,
   localDate,
-  locationFixture,
   minute,
   pinnedNowUtcMs,
   recordingTelemetry,
+  sequentialIds,
+  unwrapOk,
+} from '@creativo/domains/contracts/testing';
+import {
+  appointmentFixture,
+  barberFixture,
+  barberScheduleFixture,
+  locationFixture,
   scheduleExceptionFixture,
   seatFixture,
-  sequentialIds,
   termsFixture,
-  unwrapOk,
-} from '@core/testing';
+} from '@creativo/domains/booking/testing';
 import { firestorePorts } from '../adapters/firestore-ports';
 import { bodyOf } from '../adapters/store-answer';
 import {

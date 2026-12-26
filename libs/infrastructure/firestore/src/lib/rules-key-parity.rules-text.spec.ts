@@ -4,9 +4,13 @@ import { describe, expect, it } from 'vitest';
 import type {
   AppointmentNote,
   AppointmentPhoto,
-  PushDevice,
-} from '@core/entities';
-import { blockOf, occurrences, rulesCode } from '@core/testing';
+} from '@creativo/domains/customers/entities';
+import type { PushDevice } from '@creativo/domains/notifications/entities';
+import {
+  blockOf,
+  occurrences,
+  rulesCode,
+} from '@creativo/domains/contracts/testing';
 
 /*
  * The browser-written collections as rules TEXT (security
@@ -22,7 +26,7 @@ import { blockOf, occurrences, rulesCode } from '@core/testing';
  * onboarding O4: the `setDayExceptions` callable is its one door). Like
  * `stamp-window.rules-text.spec.ts` and `role.rules-parity.spec.ts`, it
  * reads the rules file as text, comments removed — through the one rules
- * reader of `@core/testing` (`rules-text.ts`).
+ * reader of `@creativo/domains/<owner>/testing` (`rules-text.ts`).
  */
 
 /** The workspace's own `firestore.rules`, comments removed (`src/lib` is five levels down). */

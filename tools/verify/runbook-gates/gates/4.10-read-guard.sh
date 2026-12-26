@@ -26,8 +26,8 @@ gate 'or-33 · no defaulted refusal hook in an adapter' -E 'onRefused: \(error: 
 #    `<project dir>|<file relative to it>|on|off`; the file need not exist.
 ROOT410="$PWD"
 for probe in 'libs/infrastructure/firestore|src/lib/probe.ts|on' 'apps/functions|src/adapters/probe.ts|on' \
-  'libs/ecs-core|src/systems/probe.system.ts|on' 'tools/seed|probe.mjs|on' \
-  'libs/infrastructure/firestore|src/testing/probe.ts|off' 'libs/ecs-core|src/testing/probe.ts|off' \
+  'libs/domains|src/systems/probe.system.ts|on' 'tools/seed|probe.mjs|on' \
+  'libs/infrastructure/firestore|src/testing/probe.ts|off' 'libs/domains|src/testing/probe.ts|off' \
   'apps/functions|src/test-support/probe.ts|off' 'apps/functions|src/adapters/probe.spec.ts|off'; do
   dir="${probe%%|*}"; rest="${probe#*|}"; file="${rest%%|*}"; want="${rest#*|}"
   for base in executor lookup; do

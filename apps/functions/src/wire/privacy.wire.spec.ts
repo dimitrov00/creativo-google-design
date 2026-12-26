@@ -1,11 +1,17 @@
-import { CustomerId, OperationId, type Result } from '@core/primitives';
+import {
+  CustomerId,
+  OperationId,
+  type Result,
+} from '@creativo/domains/foundation/primitives';
 import {
   PipelineError,
   PipelineErrorCode,
+  RepositoryError,
+} from '@creativo/domains/contracts/errors';
+import {
   PrivacyError,
   PrivacyErrorCode,
-  RepositoryError,
-} from '@core/errors';
+} from '@creativo/domains/governance/errors';
 import { type EdgeError, toHttpsError } from '../edge';
 import {
   decodeClientPrivacyCall,

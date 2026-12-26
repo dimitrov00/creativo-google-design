@@ -2,42 +2,48 @@ import {
   ArrivalVerb,
   BarberPreference,
   CancellationReason,
-  DiscountMethod,
   DiscountSource,
-  E164,
-  Email,
-  VoucherCode,
   EditCommand,
   MarkArrivalAction,
   Placement,
   RequestedSubjectRole,
   ResizeEdge,
-} from '@core/components';
+} from '@creativo/domains/booking/components';
+import {
+  DiscountMethod,
+  VoucherCode,
+} from '@creativo/domains/loyalty/components';
+import { E164, Email } from '@creativo/domains/foundation/components';
 import {
   AppointmentId,
   BarberId,
-  BookingStatus,
   CouponGrantId,
   OperationId,
   SeatId,
   UserId,
   Result,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
+import { BookingStatus } from '@creativo/domains/booking/primitives';
 import {
   BookingError,
   BookingErrorCode,
   CancellationRefusal,
-  RepositoryError,
-  SchedulingError,
   StaffEditError,
   StaffEditErrorCode,
-} from '@core/errors';
+} from '@creativo/domains/booking/errors';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
+import { SchedulingError } from '@creativo/domains/scheduling/errors';
+import type {
+  BookAppointmentAnswer,
+  MarkArrivalCommand,
+  RecordSeatTipCommand,
+} from '@creativo/domains/booking/pipelines';
 import {
-  type BookAppointmentAnswer,
-  type MarkArrivalCommand,
-  type RecordSeatTipCommand,
-} from '@core/pipelines';
-import { endMinute, localDate, minute, utcMs } from '@core/testing';
+  endMinute,
+  localDate,
+  minute,
+  utcMs,
+} from '@creativo/domains/contracts/testing';
 import { type EdgeError, toHttpsError } from '../edge';
 import {
   arrivalRefusal,

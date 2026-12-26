@@ -2,14 +2,14 @@ import {
   CustomerPhotoConsent,
   PhotoConsent,
   PhotoConsentSource,
-  ServicePhotoLifecycle,
-} from '@core/components';
+} from '@creativo/domains/customers/components';
+import { ServicePhotoLifecycle } from '@creativo/domains/catalog/components';
+import type { Appointment } from '@creativo/domains/booking/entities';
 import type {
-  Appointment,
   AppointmentPhoto,
   Customer,
-  ServicePhoto,
-} from '@core/entities';
+} from '@creativo/domains/customers/entities';
+import type { ServicePhoto } from '@creativo/domains/catalog/entities';
 import {
   AppointmentPhotoId,
   BarberId,
@@ -18,13 +18,11 @@ import {
   type UserId,
   UtcEpochMs,
   defect,
-} from '@core/primitives';
-import { ServicePhotoSystem } from '@core/systems';
-import {
-  ANALYTICS_FIXTURE_USERS,
-  FIXTURE_IDS,
-  visitPhotoFixture,
-} from '@core/testing';
+} from '@creativo/domains/foundation/primitives';
+import { ServicePhotoSystem } from '@creativo/domains/catalog/systems';
+import { ANALYTICS_FIXTURE_USERS } from '@creativo/domains/analytics/testing';
+import { FIXTURE_IDS } from '@creativo/domains/contracts/testing';
+import { visitPhotoFixture } from '@creativo/domains/catalog/testing';
 
 /**
  * THE LIVED-IN SHOP'S SERVICE GALLERY (`docs/designs/catalogue-editor.md`

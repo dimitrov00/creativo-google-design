@@ -9,7 +9,7 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { type UiContext, injectUiEnvironment } from '@creativo/ui/environment';
+import { type UiContext, injectUiEnvironment } from '@creativo/ui/foundations';
 
 /**
  * The attributes the elements stamp their look with (`uiButton`,

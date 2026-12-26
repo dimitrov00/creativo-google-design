@@ -20,7 +20,7 @@ describe('readCallableAnswer — a refusal is only ever a well-formed {error}', 
 
   it('reads a well-formed {error} as a refusal, on any status', () => {
     // The flipped wire (Phase 4a 4A-4): the message is the errorCode, the
-    // details the ecs-core struct projected to its code's allowlist.
+    // details the domains struct projected to its code's allowlist.
     const error = {
       status: 'PERMISSION_DENIED',
       message: 'OPS_BACKFILL_FORBIDDEN',

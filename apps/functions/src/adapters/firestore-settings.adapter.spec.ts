@@ -1,6 +1,7 @@
 import type { Firestore } from 'firebase-admin/firestore';
-import { RepositoryErrorCode } from '@core/errors';
-import { BookingPolicy, StaffPermissions } from '@core/components';
+import { RepositoryErrorCode } from '@creativo/domains/contracts/errors';
+import { BookingPolicy } from '@creativo/domains/booking/components';
+import { StaffPermissions } from '@creativo/domains/team/components';
 import { createProjectionFirestore } from '../test-support/fake-projection-firestore';
 import { firestoreSettingsPorts } from './firestore-settings.adapter';
 

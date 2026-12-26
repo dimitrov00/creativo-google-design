@@ -2,10 +2,13 @@ import {
   ANALYTICS_DEFINITION_VERSION,
   AnalyticsCall,
   type AnalyticsReport,
-} from '@core/components';
-import { Result } from '@core/primitives';
-import { RepositoryError } from '@core/errors';
-import type { AnalyticsCacheKey, AnalyticsCachePorts } from '@core/ports';
+} from '@creativo/domains/analytics/components';
+import { Result } from '@creativo/domains/foundation/primitives';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
+import type {
+  AnalyticsCacheKey,
+  AnalyticsCachePorts,
+} from '@creativo/domains/analytics/ports';
 import { storageReason } from './storage-reason';
 
 /** Every key of this cache starts here — what a clear sweeps. */

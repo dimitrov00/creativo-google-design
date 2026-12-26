@@ -84,7 +84,7 @@ if (report.forbidden.length > 0) {
       'loadFirestoreAdapters()/loadStorageAdapters(); import neither SDK nor ' +
       'an adapter module from eager code. PhoneSystem loads through a ' +
       "component-local named re-export (import('./phone-field.lazy')), never " +
-      'a dynamic import of the @core/systems namespace (phase-4a §9 R10).',
+      'a dynamic import of the @creativo/domains/<owner>/systems namespace (phase-4a §9 R10).',
   );
   process.exit(1);
 }

@@ -7,28 +7,32 @@ import {
 } from 'firebase-admin/firestore';
 import {
   Actor,
+  Role,
+  SystemSource,
+} from '@creativo/domains/identity/components';
+import {
   AuditAction,
   AuditContext,
   AuditTargetRef,
   BackfillJobName,
   BackfillStart,
+  PolicyStepOutcome,
+  PolicySweepOutcome,
+} from '@creativo/domains/governance/components';
+import {
   BarberPreference,
   BookingLifecycle,
   BookingPolicy,
   CancellationReason,
   CancelledBy,
   Placement,
-  PolicyStepOutcome,
-  PolicySweepOutcome,
-  PreciseInstant,
-  Role,
   type Seat,
   SeatLabel,
   SeatOccupant,
   SeatOutcome,
   SubjectRelationship,
-  SystemSource,
-} from '@core/components';
+} from '@creativo/domains/booking/components';
+import { PreciseInstant } from '@creativo/domains/customers/components';
 import {
   AppointmentId,
   BarberId,
@@ -37,44 +41,46 @@ import {
   ServiceId,
   UserId,
   UtcEpochMs,
-} from '@core/primitives';
-import { RepositoryError } from '@core/errors';
+} from '@creativo/domains/foundation/primitives';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
+import type { Appointment } from '@creativo/domains/booking/entities';
+import type {
+  BackfillJob,
+  PolicyRecomputeJob,
+} from '@creativo/domains/governance/entities';
 import {
-  type Appointment,
-  type BackfillJob,
   CLIENT_MONEY_DOC,
   Collections,
   POLICY_RECOMPUTE_DOC,
-  type PolicyRecomputeJob,
   Subcollections,
-} from '@core/entities';
-import {
-  AppointmentIndexSystem,
-  type BackfillRequest,
-  StoredDocumentSystem,
-  ZonedTimeSystem,
-} from '@core/systems';
-import type { LoadPolicy } from '@core/ports';
+} from '@creativo/domains/contracts/entities';
+import { AppointmentIndexSystem } from '@creativo/domains/booking/indexing';
+import type { BackfillRequest } from '@creativo/domains/governance/systems';
+import { StoredDocumentSystem } from '@creativo/domains/contracts/systems';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
+import type { LoadPolicy } from '@creativo/domains/scheduling/ports';
 import {
   continuePolicyRecompute,
-  projectClientStats,
   runBackfill,
   startPolicyRecompute,
   sweepPolicyRecompute,
-} from '@core/pipelines';
+} from '@creativo/domains/governance/pipelines';
+import { projectClientStats } from '@creativo/domains/customers/pipelines';
 import {
   appointmentFixture,
+  locationFixture,
+  seatFixture,
+  termsFixture,
+} from '@creativo/domains/booking/testing';
+import {
   customerOf,
   FIXTURE_IDS,
   FIXTURE_TIME_ZONE,
   hourCount,
-  locationFixture,
   recordingTelemetry,
-  seatFixture,
   sequentialIds,
-  termsFixture,
   utcMs,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
 import { sha256Hex } from '../adapters/crypto.adapter';
 import { firestoreAuditPorts } from '../adapters/firestore-audit.adapter';
 import { firestoreCatalogPorts } from '../adapters/firestore-catalog.adapter';

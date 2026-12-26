@@ -1,15 +1,25 @@
 import type { Firestore } from 'firebase-admin/firestore';
 import { vi } from 'vitest';
-import { NotificationPayload, NotificationTopic } from '@core/components';
-import { UserId, UtcEpochMs, WaitlistRequestId } from '@core/primitives';
-import { RepositoryError } from '@core/errors';
-import { Collections, Subcollections } from '@core/entities';
+import {
+  NotificationPayload,
+  NotificationTopic,
+} from '@creativo/domains/notifications/components';
+import {
+  UserId,
+  UtcEpochMs,
+  WaitlistRequestId,
+} from '@creativo/domains/foundation/primitives';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
+import {
+  Collections,
+  Subcollections,
+} from '@creativo/domains/contracts/entities';
 import {
   FIXTURE_IDS,
   FIXTURE_NOW_UTC_MS,
   FIXTURE_TODAY,
   minute,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
 import { createProjectionFirestore } from '../test-support/fake-projection-firestore';
 import { firestoreNotificationPorts } from './firestore-notifications.adapter';
 

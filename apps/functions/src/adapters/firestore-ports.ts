@@ -1,43 +1,55 @@
 import type { Firestore } from 'firebase-admin/firestore';
 import type {
   AccountContactPorts,
+  CallerRolesPorts,
+  OtpStorePorts,
+  ProfileLoadPorts,
+  UserLookupPorts,
+} from '@creativo/domains/identity/ports';
+import type {
   AdminBatchPorts,
+  AppointmentLoadPorts,
+  BarberListPorts,
+  CapacityReadPorts,
+  LeadTimeWritePorts,
+  OpenWaitlistReadPorts,
+  PolicyLinePorts,
+  PolicyReadPorts,
+  ShopDayReadPorts,
+  StaffPermissionsReadPorts,
+} from '@creativo/domains/scheduling/ports';
+import type {
   AnalyticsDayReadPorts,
   AnalyticsGoalPorts,
   AnalyticsReadPorts,
   AnalyticsRecomputeJobPorts,
-  AppointmentLoadPorts,
+} from '@creativo/domains/analytics/ports';
+import type {
   AuditPorts,
   BackfillJobPorts,
-  BarberListPorts,
-  CallerRolesPorts,
-  CapacityReadPorts,
+  TriggerFailurePorts,
+} from '@creativo/domains/governance/ports';
+import type {
   CatalogLoadPorts,
-  ClockPorts,
-  CouponLookupPorts,
-  HashPorts,
-  IdPorts,
-  LeadTimeWritePorts,
   ListedCatalogPorts,
   LiveBarberListPorts,
   LocationLoadPorts,
-  OpenWaitlistReadPorts,
-  OtpStorePorts,
-  PolicyLinePorts,
-  PolicyReadPorts,
-  ProfileLoadPorts,
+} from '@creativo/domains/catalog/ports';
+import type {
+  ClockPorts,
+  HashPorts,
+  IdPorts,
+  TelemetryPorts,
+  TxPorts,
+} from '@creativo/domains/contracts/ports';
+import type { CouponLookupPorts } from '@creativo/domains/loyalty/ports';
+import type {
   RecentNotificationPorts,
   BarberLinkReadPorts,
   PushDeviceListPorts,
   PushDeviceRemovePorts,
-  ShopDayReadPorts,
-  StaffPermissionsReadPorts,
-  TelemetryPorts,
-  TriggerFailurePorts,
-  TxPorts,
-  UserLookupPorts,
-} from '@core/ports';
-import { StoredDocumentSystem } from '@core/systems';
+} from '@creativo/domains/notifications/ports';
+import { StoredDocumentSystem } from '@creativo/domains/contracts/systems';
 import { firestoreAccountPorts } from './firestore-accounts.adapter';
 import {
   firestoreAnalyticsDayPorts,

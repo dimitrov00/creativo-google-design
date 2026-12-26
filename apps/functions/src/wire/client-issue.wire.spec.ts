@@ -1,12 +1,21 @@
-import { type ClientIssue, ClientIssueKind } from '@core/components';
+import {
+  type ClientIssue,
+  ClientIssueKind,
+} from '@creativo/domains/customers/components';
 import {
   ClientIssueBatchRefusedReason,
   ClientIssueError,
   ClientIssueErrorCode,
-} from '@core/errors';
-import { ClientOperationId, type Result } from '@core/primitives';
-import { ClientIssueSystem } from '@core/systems';
-import { recordingTelemetry, unwrapOk } from '@core/testing';
+} from '@creativo/domains/customers/errors';
+import {
+  ClientOperationId,
+  type Result,
+} from '@creativo/domains/foundation/primitives';
+import { ClientIssueSystem } from '@creativo/domains/customers/systems';
+import {
+  recordingTelemetry,
+  unwrapOk,
+} from '@creativo/domains/contracts/testing';
 import { type EdgeError, toHttpsError } from '../edge';
 import {
   CLIENT_ISSUE_RATE,

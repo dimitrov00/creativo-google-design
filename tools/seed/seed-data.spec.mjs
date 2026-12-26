@@ -5,7 +5,7 @@
  * derives from its seats and the one instant `ZonedTimeSystem` derives from
  * its shop day, and every named fixture (design §12.4 P0 «Seed») is asserted
  * through the real client-stats projection (`clientStatsOf` of
- * `@core/pipelines`, the trigger's own) — so "Георги is a regular with 23
+ * `@creativo/domains/<owner>/pipelines`, the trigger's own) — so "Георги is a regular with 23
  * visits" is a fact the stats engine agrees with, not a comment.
  *
  * "Now" is pinned. A sweep of anchor days (DST changes, 29 February, every
@@ -13,34 +13,43 @@
  */
 import {
   AccountStatus,
+  ParsedIdentifier,
+  RegistrationState,
+} from '@creativo/domains/identity/components';
+import {
   BarberPreference,
   BookingLifecycle,
   BookingPolicy,
   CancellationReason,
   CancelledBy,
+  Placement,
+  Seat,
+} from '@creativo/domains/booking/components';
+import {
   ClientStatsPolicy,
   CustomerOrigin,
-  ErasureStatus,
-  ParsedIdentifier,
-  Placement,
-  RegistrationState,
-  Seat,
-  ServicePhotoStatus,
-  TimeCoordinate,
-  WriteAction,
-} from '@core/components';
-import { clientStatsOf } from '@core/pipelines';
-import { LocalDate, TimeZone, UserId, Weekday } from '@core/primitives';
+} from '@creativo/domains/customers/components';
+import { ErasureStatus } from '@creativo/domains/governance/components';
+import { ServicePhotoStatus } from '@creativo/domains/catalog/components';
+import { TimeCoordinate } from '@creativo/domains/foundation/components';
+import { WriteAction } from '@creativo/domains/contracts/components';
+import { clientStatsOf } from '@creativo/domains/customers/pipelines';
 import {
-  AppointmentIndexSystem,
-  BusySystem,
-  ClientStatsSystem,
+  LocalDate,
+  TimeZone,
+  UserId,
+  Weekday,
+} from '@creativo/domains/foundation/primitives';
+import { AppointmentIndexSystem } from '@creativo/domains/booking/indexing';
+import { BusySystem } from '@creativo/domains/scheduling/systems';
+import { ClientStatsSystem } from '@creativo/domains/customers/statistics';
+import {
   ProfileEditSystem,
   RegistrationSystem,
-  ServicePhotoSystem,
-  StoredDocumentSystem,
-  ZonedTimeSystem,
-} from '@core/systems';
+} from '@creativo/domains/identity/systems';
+import { ServicePhotoSystem } from '@creativo/domains/catalog/systems';
+import { StoredDocumentSystem } from '@creativo/domains/contracts/systems';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import fc from 'fast-check';
 import { appointmentDocumentOf } from './appointments.mjs';
 import { createShopCalendar } from './calendar.mjs';

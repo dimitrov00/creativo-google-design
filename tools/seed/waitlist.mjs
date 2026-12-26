@@ -13,10 +13,10 @@
  * Plain values in, a plain `{ path, data }` out; nothing here touches
  * Firebase.
  */
-import { Weekday } from '@core/primitives';
+import { Weekday } from '@creativo/domains/foundation/primitives';
 import { waitlistRequestBody } from './fixtures/waitlist.fixtures.ts';
 
-/** `Collections.WaitlistRequests` of `@core/entities` (the spec holds them equal). */
+/** `Collections.WaitlistRequests` of `@creativo/domains/<owner>/entities` (the spec holds them equal). */
 export const WAITLIST_REQUESTS_COLLECTION = 'waitlistRequests';
 
 /** The one request the seed writes: whose, under which id. */

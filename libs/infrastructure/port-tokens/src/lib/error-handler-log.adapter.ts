@@ -1,5 +1,5 @@
 import type { ErrorHandler } from '@angular/core';
-import type { LogPorts } from '@core/ports';
+import type { LogPorts } from '@creativo/domains/contracts/ports';
 
 /** The `name` of the error a data-layer log line is reported under — the console line's word. */
 export const DATA_LOG_ERROR = 'DataLog';

@@ -2,24 +2,24 @@ import type { Firestore } from 'firebase-admin/firestore';
 import {
   type AppointmentId,
   BarberId,
-  type BusyKey,
   Result,
-} from '@core/primitives';
-import type { RepositoryError } from '@core/errors';
-import {
-  type Appointment,
-  type BarberBusyDay,
-  type BarberSchedule,
-  Collections,
-  type ScheduleException,
-} from '@core/entities';
+} from '@creativo/domains/foundation/primitives';
+import type { BusyKey } from '@creativo/domains/scheduling/primitives';
+import type { RepositoryError } from '@creativo/domains/contracts/errors';
+import type { Appointment } from '@creativo/domains/booking/entities';
+import type {
+  BarberBusyDay,
+  BarberSchedule,
+  ScheduleException,
+} from '@creativo/domains/scheduling/entities';
+import { Collections } from '@creativo/domains/contracts/entities';
 import type {
   AppointmentLoadPorts,
   BarberListPorts,
-  Log,
   ShopDayReadPorts,
-} from '@core/ports';
-import type { StoredGuardOf } from '@core/systems';
+} from '@creativo/domains/scheduling/ports';
+import type { Log } from '@creativo/domains/contracts/ports';
+import type { StoredGuardOf } from '@creativo/domains/contracts/systems';
 import { admitStored } from './firestore-tx.adapter';
 import { readFailed } from './store-answer';
 

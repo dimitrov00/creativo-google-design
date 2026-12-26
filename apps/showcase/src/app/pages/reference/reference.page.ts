@@ -6,17 +6,18 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { UiSearchField } from '@creativo/ui/controls';
+import { UiSearchField } from '@creativo/ui/navigation-and-search';
+import { UiInteractiveDirective } from '@creativo/ui/inputs';
+import { UiTextDirective } from '@creativo/ui/foundations';
 import {
-  UiInteractiveDirective,
-  UiTextDirective,
-} from '@creativo/ui/modifiers';
-import { pageOfElement, pathOfElement } from '@showcase/catalog/catalog';
-import { ElementDocs } from '@showcase/catalog/element-docs.service';
-import type { UiElementDoc } from '@showcase/catalog/ui-element-doc';
-import { ScInline } from '@showcase/shared/inline';
-import { ScPage } from '@showcase/shared/page';
-import { ScSection } from '@showcase/shared/section';
+  pageOfElement,
+  pathOfElement,
+} from '@creativo/showcase/catalog/navigation';
+import { ElementDocs } from '@creativo/showcase/catalog/element-docs.service';
+import type { UiElementDoc } from '@creativo/showcase/catalog/ui-element-doc';
+import { ScInline } from '@creativo/showcase/shared/inline';
+import { ScPage } from '@creativo/showcase/shared/page';
+import { ScSection } from '@creativo/showcase/shared/section';
 
 interface Row {
   readonly element: UiElementDoc;

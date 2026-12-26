@@ -1,5 +1,9 @@
-import type { ClockPorts, IdPorts, TimerPorts } from '@core/ports';
-import { UtcEpochMs, defect } from '@core/primitives';
+import type {
+  ClockPorts,
+  IdPorts,
+  TimerPorts,
+} from '@creativo/domains/contracts/ports';
+import { UtcEpochMs, defect } from '@creativo/domains/foundation/primitives';
 
 /**
  * The browser's clock, id source and timer as ECS bundles (flip 4, plan
@@ -7,7 +11,7 @@ import { UtcEpochMs, defect } from '@core/primitives';
  * and `TIMER_PORTS` bind in the web's composition root, so a feature reads
  * "now", draws an id and waits through a port its specs pin
  * (`memoryClockPorts`, `memoryIdPorts`, `immediateTimerPorts` of
- * `@core/testing`).
+ * `@creativo/domains/<owner>/testing`).
  *
  * No SDK: eager, in the initial chunk.
  */

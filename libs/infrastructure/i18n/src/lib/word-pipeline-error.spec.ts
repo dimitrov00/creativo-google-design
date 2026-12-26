@@ -24,23 +24,30 @@ import {
 } from '@jsverse/transloco';
 import { Observable, firstValueFrom, of } from 'rxjs';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { BookingStatus, StaffCapability } from '@core/primitives';
+import { BookingStatus } from '@creativo/domains/booking/primitives';
+import { StaffCapability } from '@creativo/domains/team/primitives';
 import {
   AccessErrorCode,
   AppCheckErrorCode,
+  IdentityErrorCode,
+} from '@creativo/domains/identity/errors';
+import {
   BookingErrorCode,
   CancellationRefusalCode,
-  GovernanceErrorCode,
-  HttpsStatus,
-  IdentityErrorCode,
   MoveErrorCode,
+  StaffEditErrorCode,
+} from '@creativo/domains/booking/errors';
+import {
+  GovernanceErrorCode,
+  PrivacyErrorCode,
+} from '@creativo/domains/governance/errors';
+import {
+  HttpsStatus,
   PipelineError,
   PipelineErrorCode,
-  PrivacyErrorCode,
-  StaffEditErrorCode,
-  StreakPublishErrorCode,
-  TimeErrorCode,
-} from '@core/errors';
+} from '@creativo/domains/contracts/errors';
+import { StreakPublishErrorCode } from '@creativo/domains/loyalty/errors';
+import { TimeErrorCode } from '@creativo/domains/foundation/errors';
 import bg from '../assets/i18n/bg.json';
 import en from '../assets/i18n/en.json';
 import { bookingStatusWords } from './booking-status-words';

@@ -4,16 +4,21 @@ import {
   AnalyticsComparison,
   AnalyticsSpan,
   type AnalyticsReport,
-} from '@core/components';
-import { BarberId, LocalDate, LocationId, UserId } from '@core/primitives';
-import { RepositoryErrorCode } from '@core/errors';
-import type { AnalyticsCacheKey } from '@core/ports';
+} from '@creativo/domains/analytics/components';
 import {
-  analyticsReportFixture,
+  BarberId,
+  LocalDate,
+  LocationId,
+  UserId,
+} from '@creativo/domains/foundation/primitives';
+import { RepositoryErrorCode } from '@creativo/domains/contracts/errors';
+import type { AnalyticsCacheKey } from '@creativo/domains/analytics/ports';
+import { analyticsReportFixture } from '@creativo/domains/analytics/testing';
+import {
   deepFreeze,
   unwrapErr,
   unwrapOk,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
 import {
   ANALYTICS_CACHE_CAPACITY,
   analyticsCacheStorageKey,

@@ -1,17 +1,20 @@
 import {
   type DurationMinutes,
-  IdentifierChannel,
-  LogEvent,
   Result,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
+import { IdentifierChannel } from '@creativo/domains/identity/primitives';
+import { LogEvent } from '@creativo/domains/contracts/primitives';
 import {
   IdentityError,
   IdentityErrorCode,
+} from '@creativo/domains/identity/errors';
+import {
   PipelineError,
   PipelineErrorCode,
-} from '@core/errors';
-import type { ParsedIdentifier } from '@core/components';
-import type { Log, OtpDeliveryPorts } from '@core/ports';
+} from '@creativo/domains/contracts/errors';
+import type { ParsedIdentifier } from '@creativo/domains/identity/components';
+import type { Log } from '@creativo/domains/contracts/ports';
+import type { OtpDeliveryPorts } from '@creativo/domains/identity/ports';
 import { otpEmailOf } from './otp-email.words';
 
 /**

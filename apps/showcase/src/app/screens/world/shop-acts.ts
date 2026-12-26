@@ -1,36 +1,42 @@
 import {
   BarberPreference,
-  BarberStatus,
   BookingCart,
   BookingCall,
   BookingContact,
   CancellationReason,
-  DayWindows,
-  MinuteRange,
   Placement,
-} from '@core/components';
-import { Callables, type CallableName, type CallableWire } from '@core/ports';
-import { waitlistRequestIdOf } from '@core/pipelines';
+} from '@creativo/domains/booking/components';
+import { BarberStatus } from '@creativo/domains/team/components';
+import { DayWindows } from '@creativo/domains/scheduling/components';
+import { MinuteRange } from '@creativo/domains/foundation/components';
+import {
+  Callables,
+  type CallableName,
+  type CallableWire,
+} from '@creativo/domains/contracts/ports';
+import { waitlistRequestIdOf } from '@creativo/domains/waitlist/pipelines';
 import {
   AppointmentId,
   BarberId,
-  BookingStatus,
   CartLineId,
   ClientOperationId,
   LocalDate,
   SeatKeyText,
   ServiceId,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
+import { BookingStatus } from '@creativo/domains/booking/primitives';
 import {
   ANALYTICS_FIXTURE_BARBERS,
   ANALYTICS_FIXTURE_SHOPS,
+} from '@creativo/domains/analytics/testing';
+import {
   FIXTURE_IDS,
-  at,
   minute,
   endMinute,
   fixtureHash,
   unwrapOk,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
+import { at } from '@creativo/domains/booking/testing';
 import { Persona } from './frame-settings';
 import { PEOPLE } from './people';
 import { SHOWCASE_CLOCK } from './showcase-clock';

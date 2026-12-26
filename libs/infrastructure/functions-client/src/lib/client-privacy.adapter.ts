@@ -1,8 +1,6 @@
-import {
-  Callables,
-  type ClientPrivacyGatewayPorts,
-  type GatewayPorts,
-} from '@core/ports';
+import { Callables } from '@creativo/domains/contracts/ports';
+import type { ClientPrivacyGatewayPorts } from '@creativo/domains/governance/ports';
+import type { GatewayPorts } from '@creativo/domains/scheduling/ports';
 
 /**
  * THE ADMIN'S PRIVACY CALLABLES as the web's `ClientPrivacyGatewayPorts`

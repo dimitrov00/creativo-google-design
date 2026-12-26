@@ -1,9 +1,12 @@
 import type { SwPush } from '@angular/service-worker';
 import { firstValueFrom } from 'rxjs';
-import { type PushChannelInput, PushSupport } from '@core/components';
-import { NoticeError } from '@core/errors';
-import { Result } from '@core/primitives';
-import type { PushBrowserPorts } from '@core/ports';
+import {
+  type PushChannelInput,
+  PushSupport,
+} from '@creativo/domains/notifications/components';
+import { NoticeError } from '@creativo/domains/notifications/errors';
+import { Result } from '@creativo/domains/foundation/primitives';
+import type { PushBrowserPorts } from '@creativo/domains/notifications/ports';
 
 /**
  * The browser's facts the push adapter reads — the platform's globals in

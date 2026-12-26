@@ -1,8 +1,8 @@
 import { HttpsError } from 'firebase-functions/v2/https';
+import { Actor } from '@creativo/domains/identity/components';
+import { AuditAction } from '@creativo/domains/governance/components';
+import { FlagName } from '@creativo/domains/contracts/components';
 import {
-  Actor,
-  AuditAction,
-  FlagName,
   HeadRole,
   StreakExcuse,
   StreakInterval,
@@ -13,37 +13,41 @@ import {
   StreakRule,
   StreakRuleDirection,
   StreakTransition,
-} from '@core/components';
+} from '@creativo/domains/loyalty/components';
 import {
   type LocalDate,
   Result,
   ServiceId,
   UserId,
   type UtcEpochMs,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
 import {
-  RepositoryError,
   StreakPublishError,
   StreakPublishErrorCode,
   StreakRuleField,
-} from '@core/errors';
-import type { PublishStreakDefinitionPorts } from '@core/pipelines';
+} from '@creativo/domains/loyalty/errors';
+import type { PublishStreakDefinitionPorts } from '@creativo/domains/loyalty/pipelines';
 import {
   fixtureHash,
   localDate,
-  locationFixture,
-  memoryDefaultLocationPorts,
-  memoryLocationLoadPorts,
-  memoryProgramsWorld,
-  memoryStreakWorld,
   memoryTxPorts,
   pinnedNowUtcMs,
   recordingTelemetry,
+  utcMs,
+} from '@creativo/domains/contracts/testing';
+import { locationFixture } from '@creativo/domains/booking/testing';
+import {
+  memoryDefaultLocationPorts,
+  memoryLocationLoadPorts,
+} from '@creativo/domains/catalog/testing';
+import { memoryProgramsWorld } from '@creativo/domains/marketing/testing';
+import {
+  memoryStreakWorld,
   streakDefinitionFixture,
   streakDefinitionVersionFixture,
   type StreakWorld,
-  utcMs,
-} from '@core/testing';
+} from '@creativo/domains/loyalty/testing';
 import { type EdgeError, isAnswered, toHttpsError, wireRuleOf } from '../edge';
 import {
   answerStreakPublish,
@@ -62,7 +66,7 @@ import {
  * `effectiveFromLocalDate` the day asked; a withdrawal is the call that
  * carries no `rule`), the answer `StreakPublishCall.Answer`
  * (`streakPublishOutcome: 'PUBLISHED' | 'WITHDRAWN' | 'REFUSED'`), the
- * thrown faults the ecs-core structs projected by the shared table. The
+ * thrown faults the domains structs projected by the shared table. The
  * order (the caller before the envelope) and the whole callable over the
  * REAL pipelines on the in-memory commit are pinned as before; what a
  * rejected commit answers is `main.spec.ts`'s; the exact `WriteOp[]` is the

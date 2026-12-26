@@ -1,7 +1,7 @@
 cd "$(git rev-parse --show-toplevel)" || echo 'ERROR run this inside the repository'
 STORE=(apps/functions/src libs/infrastructure tools/seed tools/seed-dev-catalog.mjs
        apps/web/e2e apps/web/src/testing tools/verify firestore.rules
-       libs/ecs-core/src/pipelines libs/ecs-core/src/ports libs/ecs-core/src/testing)
+       libs/domains/src/*/pipelines libs/domains/src/*/ports libs/domains/src/*/testing)
 REVIEW=(libs/features apps/web/src/app)
 NOT_FS=(':(exclude)libs/infrastructure/web-storage/**' ':(exclude)*.md')
 # The frozen publish wire (F3-3): it still spells the nested draft and today's words.
@@ -9,11 +9,11 @@ WIRE3=(':(exclude)apps/functions/src/wire/loyalty.wire.ts' ':(exclude)apps/funct
        ':(exclude)libs/infrastructure/firestore/src/lib/streak-publish-gateway.adapter.ts'
        ':(exclude)libs/infrastructure/firestore/src/lib/streak-publish-gateway.adapter.spec.ts')
 # The flip's directories: no legacy engagement import may survive (F3-14).
-FLIPPED=(apps/functions libs/features/staff/client-card libs/features/admin/loyalty
-         libs/features/shared/visits apps/web/e2e
+FLIPPED=(apps/functions libs/features/customer-record libs/features/loyalty-management
+         libs/features/visit-browser apps/web/e2e
          ':(glob)libs/infrastructure/firestore/src/lib/*loyalty*'
          ':(glob)libs/infrastructure/firestore/src/lib/*streak*'
-         libs/features/staff/dashboard/src/lib/visit-editor/staff-visit-editor.spec.ts)
+         libs/features/staff-calendar/src/lib/visit-editor/staff-visit-editor.spec.ts)
 
 # Removed document fields (whole words; runbook W3).
 W3=(-e lastQualifiedAt -e publishedAt -e withdrawnAt -e announcedAt -e earnedAt
@@ -117,26 +117,26 @@ node -e '
   && echo 'ok    flip 3 · indexes' || { echo 'FAIL  flip 3 · indexes'; FAILED=1; }
 # Law 9 (port composition) — flip 2's block, unchanged.
 gate 'flip 3 · Law 9 no Pick/Omit of a *Ports type'   -E -e "$SLICE" -- "${CODE[@]}"
-gate 'flip 3 · Law 9 ports tier holds no Pick/Omit'   -E -e '(^|[^A-Za-z0-9_])(Pick|Omit)<' -- libs/ecs-core/src/ports
+gate 'flip 3 · Law 9 ports tier holds no Pick/Omit'   -E -e '(^|[^A-Za-z0-9_])(Pick|Omit)<' -- libs/domains/src/*/ports
 gate 'flip 3 · Law 9 no bundle record outside ports'  -E -e 'type [A-Za-z0-9_]*Ports(<[^>]*>)? = \{' \
-  -- "${CODE[@]}" ':(exclude)libs/ecs-core/src/ports/**'
+  -- "${CODE[@]}" ':(exclude)libs/domains/src/*/ports/**'
 gate 'flip 3 · Law 9 inline member in a *Ports intersection' -E \
   -e 'Ports(<[^>]*>)? = [^;]*&[[:space:]]*\{' -e 'Ports(<[^>]*>)? =[[:space:]]*$' \
-  -- "${CODE[@]}" ':(exclude)libs/ecs-core/src/ports/**'
+  -- "${CODE[@]}" ':(exclude)libs/domains/src/*/ports/**'
 gate 'flip 3 · Law 9 pipeline XPorts hold no record' -E -e 'export type [A-Za-z0-9_]+Ports = [^;]*\{' \
-  -- libs/ecs-core/src/pipelines
+  -- libs/domains/src/*/pipelines
 gate 'flip 3 · Law 9 adapter factories return *Ports' -E \
   -e "^export const [a-zA-Z]+ = (<[^>]*>)?\\([^)]*\\): ${NOT_PORTS}([^A-Za-z0-9_]|\$)" \
   -- 'apps/functions/src/adapters/*.adapter.ts' 'libs/infrastructure/**/*.adapter.ts' \
   ':(exclude)apps/functions/src/adapters/firestore-tx.adapter.ts'
 gate 'flip 3 · Law 9 no port function type outside ports' -E \
   -e '^export type [A-Z][A-Za-z0-9_]* =[[:space:]]*(<[^>]*>)?\([^)]*\)[[:space:]]*=>' \
-  -- libs/ecs-core/src/pipelines apps/functions/src libs/infrastructure
+  -- libs/domains/src/*/pipelines apps/functions/src libs/infrastructure
 gate 'flip 3 · Law 9 retired bundles'                 -wF "${R9[@]}" -- "${CODE[@]}"
 review 'flip 3 · Law 9 *Ports aliases outside ports/pipelines (expect only intersections: FirestorePorts, EdgePorts, ServerPorts)' \
   -E -e 'type [A-Za-z0-9_]*Ports(<[^>]*>)? =' -- "${CODE[@]}" \
-  ':(exclude)libs/ecs-core/src/ports/**' ':(exclude)libs/ecs-core/src/pipelines/**'
+  ':(exclude)libs/domains/src/*/ports/**' ':(exclude)libs/domains/src/*/pipelines/**'
 review 'flip 3 · lowercase loyalty literals in the flipped features (expect only words tables, i18n keys, test ids)' \
   -E -e "'(active|atRisk|inGrace|frozen|broken|kept|protected|repaired|missed|longestRhythm|firstVisit|grandfather|recompute|looser|stricter)'" \
-  -- libs/features/staff/client-card libs/features/admin/loyalty libs/features/shared/visits/src/lib/rhythm-rule
+  -- libs/features/customer-record libs/features/loyalty-management libs/features/visit-browser/src/lib/rhythm-rule
 [ "$FAILED" = 0 ] && echo 'flip 3 gate: PASS' || echo 'flip 3 gate: FAIL'

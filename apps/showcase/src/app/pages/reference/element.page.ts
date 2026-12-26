@@ -6,11 +6,11 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { UiTextDirective } from '@creativo/ui/modifiers';
-import { UiNotice } from '@creativo/ui/patterns';
-import { pageOfElement } from '@showcase/catalog/catalog';
-import { ElementDocs } from '@showcase/catalog/element-docs.service';
-import { ScPage } from '@showcase/shared/page';
+import { UiTextDirective } from '@creativo/ui/foundations';
+import { UiNotice } from '@creativo/ui/presentation';
+import { pageOfElement } from '@creativo/showcase/catalog/navigation';
+import { ElementDocs } from '@creativo/showcase/catalog/element-docs.service';
+import { ScPage } from '@creativo/showcase/shared/page';
 import { map } from 'rxjs';
 
 /**

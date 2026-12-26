@@ -15,7 +15,7 @@ boundaries change; do not generate every layer for a local capability.
 1. Define foreign-input validation, branded coordinates/ids, and flat failure
    values in existing primitive/error modules where possible.
 2. Extend flat data slices and compose entities by intersection. Stored collection
-   names live in `libs/ecs-core/src/entities/collections.ts`. Update the entity
+   names live in `libs/domains/src/contracts/entities/collections.ts`. Update the entity
    type-spec to prove valid intersections and variant narrowing.
 3. Implement the decision in pure systems using entities/slices directly. Prove
    determinism, unchanged inputs, and the relevant math boundaries. Inject time

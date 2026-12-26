@@ -1,4 +1,4 @@
-import type { WordPair } from '@showcase/catalog/sample-words';
+import type { WordPair } from '@creativo/showcase/catalog/sample-words';
 
 /** Sample words of the pages added on 2026-12-01. `[bg, en]`. */
 export const ACTIONS_WORDS: readonly WordPair[] = [

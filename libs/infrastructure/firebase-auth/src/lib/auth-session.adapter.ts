@@ -8,15 +8,21 @@ import {
 } from 'firebase/auth';
 import {
   AuthClaims,
-  E164,
-  Email,
   ParsedIdentifier,
   Principal,
-  ReadAsClaims,
-} from '@core/components';
-import { Result, StoredFields, UserId } from '@core/primitives';
-import { PipelineError, PipelineErrorCode } from '@core/errors';
-import type { AuthSessionPorts } from '@core/ports';
+} from '@creativo/domains/identity/components';
+import { E164, Email } from '@creativo/domains/foundation/components';
+import { ReadAsClaims } from '@creativo/domains/governance/components';
+import {
+  Result,
+  StoredFields,
+  UserId,
+} from '@creativo/domains/foundation/primitives';
+import {
+  PipelineError,
+  PipelineErrorCode,
+} from '@creativo/domains/contracts/errors';
+import type { AuthSessionPorts } from '@creativo/domains/identity/ports';
 
 /** The custom-claims bag AS STORED on a token (`AuthClaims.toToken`'s shape). */
 type TokenClaims = { readonly [claim: string]: unknown };

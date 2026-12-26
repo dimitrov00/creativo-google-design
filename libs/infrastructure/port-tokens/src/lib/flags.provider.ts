@@ -2,8 +2,8 @@ import {
   type EnvironmentProviders,
   makeEnvironmentProviders,
 } from '@angular/core';
-import { FeatureFlags } from '@core/components';
-import type { FlagsPorts } from '@core/ports';
+import { FeatureFlags } from '@creativo/domains/contracts/components';
+import type { FlagsPorts } from '@creativo/domains/contracts/ports';
 import { FLAGS_PORTS } from './ports.tokens';
 
 /**

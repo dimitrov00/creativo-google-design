@@ -1,4 +1,4 @@
-import type { DurationMinutes } from '@core/primitives';
+import type { DurationMinutes } from '@creativo/domains/foundation/primitives';
 
 /**
  * The sign-in code e-mail — the words of the login-OTP sender identity

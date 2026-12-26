@@ -1,7 +1,8 @@
-import { LogEvent, Result } from '@core/primitives';
-import type { Log } from '@core/ports';
-import type { ReportClientIssuesCommand } from '@core/pipelines';
-import { ClientIssueSystem } from '@core/systems';
+import { LogEvent } from '@creativo/domains/contracts/primitives';
+import { Result } from '@creativo/domains/foundation/primitives';
+import type { Log } from '@creativo/domains/contracts/ports';
+import type { ReportClientIssuesCommand } from '@creativo/domains/customers/pipelines';
+import { ClientIssueSystem } from '@creativo/domains/customers/systems';
 import type { EdgeError, ThrottleRate } from '../edge';
 import { callerKnownRoles, callerUserId } from '../lib/booking/caller-roles';
 import type { WireRequest } from './wire-read';

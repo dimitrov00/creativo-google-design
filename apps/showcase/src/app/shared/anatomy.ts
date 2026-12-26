@@ -13,7 +13,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { UiTextDirective } from '@creativo/ui/modifiers';
+import { UiTextDirective } from '@creativo/ui/foundations';
 
 /** One named piece of the element on the stage. */
 export interface ScAnatomyPart {

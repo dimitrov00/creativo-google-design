@@ -1,8 +1,6 @@
-import {
-  Callables,
-  type GatewayPorts,
-  type ReadAsCallPorts,
-} from '@core/ports';
+import { Callables } from '@creativo/domains/contracts/ports';
+import type { GatewayPorts } from '@creativo/domains/scheduling/ports';
+import type { ReadAsCallPorts } from '@creativo/domains/governance/ports';
 
 /**
  * THE SUPPORT READ-AS's TWO CALLS as the web's `ReadAsCallPorts` (OR-24,

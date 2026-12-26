@@ -2,15 +2,15 @@ import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { CATALOG_ENTRIES } from '@showcase/catalog/catalog';
-import { SC_ELEMENT_CONTEXTS } from '@showcase/catalog/context-looks';
+import { CATALOG_ENTRIES } from '@creativo/showcase/catalog/navigation';
+import { SC_ELEMENT_CONTEXTS } from '@creativo/showcase/catalog/context-looks';
 import {
   ELEMENT_PAGE_INDEX,
   ELEMENT_PAGE_SLUGS,
-} from '@showcase/catalog/element-pages.index.generated';
-import { ELEMENT_PAGE_LOADERS } from '@showcase/catalog/element-pages.loaders.generated';
-import { UI_ELEMENTS } from '@showcase/catalog/ui-elements.generated';
-import { ScAnatomy } from '@showcase/shared/anatomy';
+} from '@creativo/showcase/catalog/element-pages.index.generated';
+import { ELEMENT_PAGE_LOADERS } from '@creativo/showcase/catalog/element-pages.loaders.generated';
+import { UI_ELEMENTS } from '@creativo/showcase/catalog/ui-elements.generated';
+import { ScAnatomy } from '@creativo/showcase/shared/anatomy';
 import { appRoutes } from '../app.routes';
 
 /**

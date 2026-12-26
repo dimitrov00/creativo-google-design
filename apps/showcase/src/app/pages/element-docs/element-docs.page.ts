@@ -1,21 +1,21 @@
 import { NgComponentOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { UiStack } from '@creativo/ui/layout';
-import type { ElementPageContent } from '@showcase/catalog/element-page';
+import { UiStack } from '@creativo/ui/layout-and-organization';
+import type { ElementPageContent } from '@creativo/showcase/catalog/element-page';
 import {
   ScAnatomy,
   type ScAnatomyMeasure,
   type ScAnatomyPart,
-} from '@showcase/shared/anatomy';
-import { ScDemo } from '@showcase/shared/demo';
-import { ScDoDont } from '@showcase/shared/do-dont';
-import { ScInline } from '@showcase/shared/inline';
-import { ScKeys } from '@showcase/shared/keys';
-import { ScPage } from '@showcase/shared/page';
-import { ScPractice } from '@showcase/shared/practice';
-import { ScReferenceTable } from '@showcase/shared/reference-table';
-import { ScSection } from '@showcase/shared/section';
+} from '@creativo/showcase/shared/anatomy';
+import { ScDemo } from '@creativo/showcase/shared/demo';
+import { ScDoDont } from '@creativo/showcase/shared/do-dont';
+import { ScInline } from '@creativo/showcase/shared/inline';
+import { ScKeys } from '@creativo/showcase/shared/keys';
+import { ScPage } from '@creativo/showcase/shared/page';
+import { ScPractice } from '@creativo/showcase/shared/practice';
+import { ScReferenceTable } from '@creativo/showcase/shared/reference-table';
+import { ScSection } from '@creativo/showcase/shared/section';
 
 /**
  * The page of every element whose documentation is a docs file beside it

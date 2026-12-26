@@ -13,9 +13,9 @@ import {
   ReCaptchaEnterpriseProvider,
   initializeAppCheck,
 } from 'firebase/app-check';
-import { ClientIssueKind } from '@core/components';
-import type { ClientIssuePorts } from '@core/ports';
-import { ClientIssueSystem } from '@core/systems';
+import { ClientIssueKind } from '@creativo/domains/customers/components';
+import type { ClientIssuePorts } from '@creativo/domains/contracts/ports';
+import { ClientIssueSystem } from '@creativo/domains/customers/systems';
 import {
   FIREBASE_APP,
   type FirebaseEmulatorConfig,

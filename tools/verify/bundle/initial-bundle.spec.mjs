@@ -18,7 +18,7 @@ const AUTH =
   'node_modules/.pnpm/@firebase+auth@1.12.0_@firebase+app@0.15.1/node_modules/@firebase/auth/dist/esm/index.js';
 const PHONE_METADATA =
   'node_modules/.pnpm/libphonenumber-js@1.12.10/node_modules/libphonenumber-js/metadata.min.json.js';
-const PHONE_SYSTEM = 'libs/ecs-core/src/systems/phone.system.ts';
+const PHONE_SYSTEM = 'libs/domains/src/foundation/systems/phone.system.ts';
 
 /** A metafile shaped like the Angular builder's `stats.json`. */
 function metafile({
@@ -52,7 +52,9 @@ function metafile({
     'chunk-SHARED.js': {
       bytes: 200,
       imports: [{ path: 'chunk-DATA.js', kind: sharedEdge }],
-      inputs: inputs([['libs/ecs-core/src/primitives/result.data.ts', 200]]),
+      inputs: inputs([
+        ['libs/domains/src/foundation/primitives/result.data.ts', 200],
+      ]),
     },
     'chunk-DATA.js': {
       bytes: 5000,
@@ -73,7 +75,10 @@ function metafile({
       bytes: 900,
       imports: [],
       inputs: inputs([
-        ['libs/ui/controls/src/lib/phone-field/phone-field.lazy.ts', 0],
+        [
+          'libs/ui/components/selection-and-input/text-fields/phone-field/phone-field.lazy.ts',
+          0,
+        ],
         [PHONE_SYSTEM, 100],
         [PHONE_METADATA, 800],
       ]),
@@ -179,8 +184,8 @@ describe('ownerOf — who an input belongs to', () => {
       'libs/infrastructure/firestore',
     );
     assert.equal(
-      ownerOf('libs/features/staff/dashboard/src/index.ts'),
-      'libs/features/staff/dashboard',
+      ownerOf('libs/features/staff-calendar/src/index.ts'),
+      'libs/features/staff-calendar',
     );
     assert.equal(ownerOf('apps/web/src/main.ts'), 'apps/web');
   });
@@ -201,7 +206,7 @@ describe('routeBytes', () => {
       'chunk-SHARED.js': { bytes: 40, imports: [] },
       'chunk-ROUTE.js': {
         bytes: 10,
-        entryPoint: 'libs/features/client/booking/src/index.ts',
+        entryPoint: 'libs/features/customer-booking/src/index.ts',
         imports: [
           { path: 'chunk-SHARED.js', kind: 'import-statement' },
           { path: 'chunk-LAZY.js', kind: 'dynamic-import' },
@@ -209,7 +214,7 @@ describe('routeBytes', () => {
       },
       'chunk-PAGE.js': {
         bytes: 1,
-        entryPoint: 'libs/features/app/routes/src/forbidden.route.ts',
+        entryPoint: 'libs/features/routes/src/forbidden.route.ts',
         imports: [],
       },
       'chunk-LAZY.js': {
@@ -222,8 +227,8 @@ describe('routeBytes', () => {
 
   it('counts the initial files and the static closure, never a dynamic import', () => {
     assert.deepEqual(routeBytes(meta), [
-      { route: 'libs/features/client/booking/src/index.ts', bytes: 150 },
-      { route: 'libs/features/app/routes/src/forbidden.route.ts', bytes: 101 },
+      { route: 'libs/features/customer-booking/src/index.ts', bytes: 150 },
+      { route: 'libs/features/routes/src/forbidden.route.ts', bytes: 101 },
     ]);
   });
 
@@ -233,19 +238,22 @@ describe('routeBytes', () => {
         'main-A.js': { bytes: 100, imports: [] },
         'chunk-MEMBER.js': {
           bytes: 30,
-          entryPoint: 'libs/features/admin/team/src/member.route.ts',
+          entryPoint: 'libs/features/team-management/src/member.route.ts',
           imports: [],
         },
         // A sheet loaded on demand inside a page: no route opens on it.
         'chunk-SHEET.js': {
           bytes: 500,
-          entryPoint: 'libs/features/staff/dashboard/src/hours.ts',
+          entryPoint: 'libs/features/staff-calendar/src/hours.ts',
           imports: [],
         },
       },
     };
     assert.deepEqual(routeBytes(split), [
-      { route: 'libs/features/admin/team/src/member.route.ts', bytes: 130 },
+      {
+        route: 'libs/features/team-management/src/member.route.ts',
+        bytes: 130,
+      },
     ]);
   });
 
@@ -265,11 +273,11 @@ describe('routeBytes', () => {
   it('holds a named route to its own ceiling and any other to the default', () => {
     const budgets = {
       defaultRouteBytes: 100,
-      routes: { 'libs/features/client/booking/src/index.ts': 200 },
+      routes: { 'libs/features/customer-booking/src/index.ts': 200 },
     };
     assert.deepEqual(routesOverBudget(routeBytes(meta), budgets), [
       {
-        route: 'libs/features/app/routes/src/forbidden.route.ts',
+        route: 'libs/features/routes/src/forbidden.route.ts',
         bytes: 101,
         limit: 100,
       },

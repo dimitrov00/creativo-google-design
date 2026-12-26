@@ -9,22 +9,25 @@ import {
   startAfter,
   where,
 } from 'firebase/firestore';
-import { JournalVisibility, PageStep } from '@core/components';
-import { Result } from '@core/primitives';
+import { JournalVisibility } from '@creativo/domains/loyalty/components';
+import { PageStep } from '@creativo/domains/foundation/components';
+import { Result } from '@creativo/domains/foundation/primitives';
+import type {
+  BadgeProgress,
+  JournalEntry,
+  LoyaltyAccount,
+  SeasonProgress,
+} from '@creativo/domains/loyalty/entities';
 import {
-  type BadgeProgress,
   Collections,
-  type JournalEntry,
-  type LoyaltyAccount,
-  type SeasonProgress,
   Subcollections,
-} from '@core/entities';
+} from '@creativo/domains/contracts/entities';
 import type {
   ClientJournalPorts,
   JournalPage,
   LoyaltyAccountReadPorts,
-} from '@core/ports';
-import { PagingSystem } from '@core/systems';
+} from '@creativo/domains/loyalty/ports';
+import { PagingSystem } from '@creativo/domains/foundation/systems';
 import { readDoc, readQuery } from './observe';
 
 /**

@@ -5,11 +5,12 @@ import {
   runTransaction,
   setDoc,
 } from 'firebase/firestore';
-import { Result, defect } from '@core/primitives';
-import type { RepositoryError } from '@core/errors';
-import { type AppointmentNote, Collections } from '@core/entities';
-import type { AppointmentNotePorts } from '@core/ports';
-import type { StoredDocument } from '@core/systems';
+import { Result, defect } from '@creativo/domains/foundation/primitives';
+import type { RepositoryError } from '@creativo/domains/contracts/errors';
+import type { AppointmentNote } from '@creativo/domains/customers/entities';
+import { Collections } from '@creativo/domains/contracts/entities';
+import type { AppointmentNotePorts } from '@creativo/domains/customers/ports';
+import type { StoredDocument } from '@creativo/domains/contracts/systems';
 import { admitted, attemptWrite, observeDoc, type ReadGuard } from './observe';
 import { entityOf, writeFailed } from './stored-entity';
 

@@ -1,6 +1,6 @@
 import { type FirebaseStorage, getDownloadURL, ref } from 'firebase/storage';
-import { Result } from '@core/primitives';
-import type { MediaResolvePorts } from '@core/ports';
+import { Result } from '@creativo/domains/foundation/primitives';
+import type { MediaResolvePorts } from '@creativo/domains/contracts/ports';
 import { mediaErrorOf } from './storage-error-code';
 
 /**

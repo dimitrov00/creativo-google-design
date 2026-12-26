@@ -10,7 +10,7 @@ const tester = new RuleTester({
 // The options the root config passes (ui-residue-cleanup §3.1): every lib and
 // app, never tools/**.
 const options = [{ include: ['/libs/', '/apps/'] }];
-const feature = '/repo/libs/features/shared/visits/src/lib/visit-clock.ts';
+const feature = '/repo/libs/features/visit-browser/src/lib/visit-clock.ts';
 const uiLib = 'C:\\repo\\libs\\ui\\controls\\src\\lib\\x.ts';
 const showcase = '/repo/apps/showcase/src/app/x.ts';
 const tool = '/repo/tools/seed/settle.ts';
@@ -68,7 +68,7 @@ tester.run('creativo/no-undecorated-class', noUndecoratedClass, {
     {
       code: 'export class Fake {}',
       filename: feature,
-      options: [{ include: ['/libs/'], allowIn: ['/shared/visits/'] }],
+      options: [{ include: ['/libs/'], allowIn: ['/visit-browser/'] }],
     },
   ],
   invalid: [
@@ -155,22 +155,25 @@ describe('pathScope', () => {
   });
 
   it('is active inside include, inactive outside it and on allowIn', () => {
-    const first = { include: ['/libs/'], allowIn: ['/libs/ui/icons/'] };
+    const first = {
+      include: ['/libs/'],
+      allowIn: ['/libs/ui/foundations/icons/'],
+    };
     expect(pathScope(contextOf('/r/libs/features/a.ts', first)).active).toBe(
       true,
     );
     expect(pathScope(contextOf('libs/features/a.ts', first)).active).toBe(true);
     expect(pathScope(contextOf('/r/tools/a.ts', first)).active).toBe(false);
-    expect(pathScope(contextOf('/r/libs/ui/icons/a.ts', first)).active).toBe(
-      false,
-    );
+    expect(
+      pathScope(contextOf('/r/libs/ui/foundations/icons/a.ts', first)).active,
+    ).toBe(false);
     expect(pathScope(contextOf('/r/tools/a.ts')).active).toBe(true);
   });
 
   it('answers listed() for any option key', () => {
     const scope = pathScope(
-      contextOf('/r/libs/ui/patterns/src/lib/confetti/confetti.ts', {
-        allowRandomIn: ['/libs/ui/patterns/src/lib/confetti/confetti.ts'],
+      contextOf('/r/libs/ui/patterns/feedback/confetti/confetti.ts', {
+        allowRandomIn: ['/libs/ui/patterns/feedback/confetti/confetti.ts'],
       }),
     );
     expect(scope.listed('allowRandomIn')).toBe(true);

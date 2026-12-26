@@ -12,7 +12,10 @@ import {
   PROFILE_PORTS,
 } from '@creativo/infrastructure/port-tokens';
 import { FIREBASE_AUTH } from '@creativo/infrastructure/firebase-app';
-import { memoryAuthSessionPorts, memoryProfilePorts } from '@core/testing';
+import {
+  memoryAuthSessionPorts,
+  memoryProfilePorts,
+} from '@creativo/domains/identity/testing';
 import { App } from './app';
 
 @Injectable()

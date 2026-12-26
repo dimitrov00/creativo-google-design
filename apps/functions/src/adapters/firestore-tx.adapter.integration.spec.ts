@@ -13,12 +13,15 @@ import {
   Timestamp,
   getFirestore,
 } from 'firebase-admin/firestore';
-import { Result } from '@core/primitives';
-import { RepositoryError } from '@core/errors';
-import { WriteOp } from '@core/components';
-import { QueryOp } from '@core/entities';
-import { StoredDocumentSystem } from '@core/systems';
-import { recordingTelemetry, unguarded } from '@core/testing';
+import { Result } from '@creativo/domains/foundation/primitives';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
+import { WriteOp } from '@creativo/domains/contracts/components';
+import { QueryOp } from '@creativo/domains/contracts/entities';
+import { StoredDocumentSystem } from '@creativo/domains/contracts/systems';
+import {
+  recordingTelemetry,
+  unguarded,
+} from '@creativo/domains/contracts/testing';
 import { firestoreCommitPlan } from './firestore-tx.adapter';
 
 /**

@@ -1,0 +1,48 @@
+import type {
+  ServiceId,
+  LocalDate,
+} from '@creativo/domains/foundation/primitives';
+
+/**
+ * A personal best of the «Рекорди» rail — the element's field
+ * `personalRecordKind`.
+ */
+export const PersonalRecordKind = {
+  /** The longest run, dated by the run's last visit (`on`). */
+  LongestRhythm: 'LONGEST_RHYTHM',
+  /** The most visits in one `year`. */
+  MostVisitsInYear: 'MOST_VISITS_IN_YEAR',
+  /** The service visited most (`serviceId`), and its visits. */
+  FavouriteService: 'FAVOURITE_SERVICE',
+  /** `value` 1 on its day. */
+  FirstVisit: 'FIRST_VISIT',
+} as const;
+export type PersonalRecordKind =
+  (typeof PersonalRecordKind)[keyof typeof PersonalRecordKind];
+
+/**
+ * A personal best — an element of `loyaltyAccounts/{customerId}.records[]`
+ * (the legacy `loyalty-document.ts`, deleted in flip 3). Every field is present on every kind;
+ * the ones a kind does not use are `null`.
+ */
+export type PersonalRecord = {
+  readonly personalRecordKind: PersonalRecordKind;
+  readonly value: number;
+  readonly on: LocalDate | null;
+  readonly year: number | null;
+  readonly serviceId: ServiceId | null;
+};
+
+export const PersonalRecord = {
+  /** The record of one kind, or `null` — at most one per kind. */
+  find(
+    records: readonly PersonalRecord[],
+    personalRecordKind: PersonalRecordKind,
+  ): PersonalRecord | null {
+    for (let i = 0; i < records.length; i++) {
+      const record = records[i] as PersonalRecord;
+      if (record.personalRecordKind === personalRecordKind) return record;
+    }
+    return null;
+  },
+} as const;

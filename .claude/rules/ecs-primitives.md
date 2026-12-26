@@ -1,7 +1,7 @@
 ---
 paths:
   - '**/*.primitive.ts'
-  - 'libs/ecs-core/src/primitives/**'
+  - 'libs/domains/src/foundation/primitives/**'
 ---
 
 # Branded primitives — Law 7 of `CLAUDE.md`
@@ -25,7 +25,7 @@ export type Brand<T, B extends string> = T & { readonly [BrandSymbol]: B };
 ```ts
 import type { Brand } from './brand';
 import type { MinuteCount } from './duration-minutes.primitive';
-import { Result } from './result.data'; // Result and PrimitiveError live in primitives; every other error is @core/errors (Law 8)
+import { Result } from './result.data'; // Result and PrimitiveError live in primitives; every other error is @creativo/domains/<owner>/errors (Law 8)
 import { PrimitiveErrorCode, type PrimitiveError } from './primitive.error';
 
 /**

@@ -30,7 +30,7 @@ tester.run('creativo/icon-registry-only', iconRegistryOnly, {
     {
       code: '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" /></svg>',
       filename:
-        'libs/ui/controls/src/lib/progress-ring/progress-ring.ts/inline-template.html',
+        'libs/ui/components/status/progress-indicators/progress-ring/progress-ring.ts/inline-template.html',
       options: [{ allowInlineSvg: ['progress-ring/progress-ring.ts'] }],
     },
   ],

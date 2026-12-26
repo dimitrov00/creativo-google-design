@@ -1,18 +1,28 @@
 import { BehaviorSubject, type Observable, defer, of } from 'rxjs';
-import { type DocBody, Roles } from '@core/components';
-import { type AppointmentNote, Collections } from '@core/entities';
-import { type PipelineError, RepositoryError } from '@core/errors';
+import type { DocBody } from '@creativo/domains/contracts/components';
+import { Roles } from '@creativo/domains/identity/components';
+import type { AppointmentNote } from '@creativo/domains/customers/entities';
+import { Collections } from '@creativo/domains/contracts/entities';
+import {
+  type PipelineError,
+  RepositoryError,
+} from '@creativo/domains/contracts/errors';
+import type { AppointmentNotePorts } from '@creativo/domains/customers/ports';
 import type {
-  AppointmentNotePorts,
   CallableName,
   CallableWire,
   IdPorts,
-  InboxPorts,
-} from '@core/ports';
+} from '@creativo/domains/contracts/ports';
+import type { InboxPorts } from '@creativo/domains/notifications/ports';
 import { browserClockPorts } from '@creativo/infrastructure/clock';
 import { SHOWCASE_CLOCK } from '../world/showcase-clock';
-import { type AppointmentId, Result, UtcEpochMs } from '@core/primitives';
-import { type MemoryStore, memoryInboxPorts } from '@core/testing';
+import {
+  type AppointmentId,
+  Result,
+  UtcEpochMs,
+} from '@creativo/domains/foundation/primitives';
+import type { MemoryStore } from '@creativo/domains/contracts/testing';
+import { memoryInboxPorts } from '@creativo/domains/notifications/testing';
 import {
   DataState,
   type FrameSettings,

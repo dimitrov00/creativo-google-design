@@ -12,11 +12,11 @@ boundaries. Read `tsconfig.base.json`, the nearest consumer tsconfig, and
 
 ## Classify the dependency
 
-| Mechanism               | Evidence                                                                        | Correct place to investigate                                                                                                                                                                   |
-| ----------------------- | ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Sanctioned source alias | Alias mapped in `tsconfig.base.json`, such as `@core/*` or `@creativo/ui/*`     | Correct tier/subpath, exported symbol, file existence, consumer tsconfig inheritance, Nx/ESLint boundaries, and test/build resolver configuration. These aliases are part of the architecture. |
-| Named workspace package | A matching package `name` in a `package.json` included by `pnpm-workspace.yaml` | Consumer dependency declaration, package `exports`/entry points, build outputs if required, and installed pnpm links/lockfile.                                                                 |
-| External package        | No local alias or included package owns the import                              | Existing approved dependency and consumer boundary; adding a new dependency requires task justification.                                                                                       |
+| Mechanism               | Evidence                                                                                | Correct place to investigate                                                                                                                                                                   |
+| ----------------------- | --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sanctioned source alias | Alias mapped in `tsconfig.base.json`, such as `@creativo/domains/*` or `@creativo/ui/*` | Correct tier/subpath, exported symbol, file existence, consumer tsconfig inheritance, Nx/ESLint boundaries, and test/build resolver configuration. These aliases are part of the architecture. |
+| Named workspace package | A matching package `name` in a `package.json` included by `pnpm-workspace.yaml`         | Consumer dependency declaration, package `exports`/entry points, build outputs if required, and installed pnpm links/lockfile.                                                                 |
+| External package        | No local alias or included package owns the import                                      | Existing approved dependency and consumer boundary; adding a new dependency requires task justification.                                                                                       |
 
 Not every library is a package: a nested `package.json` with only `sideEffects`
 does not make it a named workspace dependency. `apps/functions` has special

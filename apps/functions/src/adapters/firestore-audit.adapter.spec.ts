@@ -8,18 +8,23 @@ import {
   Result,
   UserId,
   UtcEpochMs,
-} from '@core/primitives';
-import { type RepositoryError, RepositoryErrorCode } from '@core/errors';
+} from '@creativo/domains/foundation/primitives';
 import {
-  Actor,
-  AttemptOutcome,
+  type RepositoryError,
+  RepositoryErrorCode,
+} from '@creativo/domains/contracts/errors';
+import { Actor, Role } from '@creativo/domains/identity/components';
+import { AttemptOutcome } from '@creativo/domains/contracts/components';
+import {
   AuditAction,
   AuditContext,
   AuditTargetRef,
-  Role,
-} from '@core/components';
-import type { AuditEntry } from '@core/entities';
-import { recordingTelemetry, unwrapOk } from '@core/testing';
+} from '@creativo/domains/governance/components';
+import type { AuditEntry } from '@creativo/domains/governance/entities';
+import {
+  recordingTelemetry,
+  unwrapOk,
+} from '@creativo/domains/contracts/testing';
 import { createProjectionFirestore } from '../test-support/fake-projection-firestore';
 import { documentAuditReport } from '../wire/triggers.wire';
 import { firestoreAuditPorts } from './firestore-audit.adapter';

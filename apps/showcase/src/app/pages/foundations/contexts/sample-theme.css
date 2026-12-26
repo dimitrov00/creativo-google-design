@@ -1,7 +1,7 @@
 /* ════════════════════════════════════════════════════════════════
    The showcase's sample theme: its context sheet
    What the sample's looks (`sample-theme.ts`) measure where they stand,
-   as `libs/ui/tokens/theme-contexts.css` says it for the app: knobs on
+   as `libs/ui/support/tokens/theme-contexts.css` says it for the app: knobs on
    the element that reads them, keyed on its own `data-ui-context`, set
    to tokens, in `sys-tokens`. The one difference is the prefix: the
    blocks reach only the subtree the page switches

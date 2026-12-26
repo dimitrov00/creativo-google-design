@@ -1,0 +1,513 @@
+/* ════════════════════════════════════════════════════════════════
+   libs/ui/support/tokens/tokens.css — system tokens (theme-independent)
+   Naming: SwiftUI semantic scales. Space vocabulary (NO t-shirt sizes):
+   none · tight · compact · regular · comfortable · loose · spacious
+   Control sizes: SwiftUI .controlSize — small · regular · large
+   Radius emphasis: subtle · regular · prominent · hero · capsule
+   ════════════════════════════════════════════════════════════════ */
+@layer sys-tokens {
+  :root {
+    /* EVERY NUMBER LINES UP (owner, 2026-09-09): tabular figures are the
+       app's default, not a per-surface opt-in. Inherited by every text run;
+       the faces that have the feature honour it, the rest are unchanged.
+       ⚠ Inheritance alone does NOT survive the `font` shorthand — it resets
+       every font-variant longhand on the element it styles — so each app's
+       `sys-overrides` layer declares this again on every element (styles.css),
+       above the components' layer; a DS cell that must be stable digit for
+       digit says it once more after its own shorthand. */
+    font-variant-numeric: tabular-nums;
+    /* ── Typography: families (v2 parity: Onest / DM Sans / Geist Mono) ── */
+    --sys-font-family-display: 'Onest Variable', system-ui, sans-serif;
+    /* `Sys Figures` first: Onest's digits, by unicode-range (each app's
+       styles.css), because DM Sans carries no tabular figures. Letters fall
+       through to DM Sans, and the letters DM Sans does not have fall
+       through to Onest: DM Sans ships Latin only, so every Bulgarian word
+       in this role was drawn in whatever face the device calls
+       `system-ui`, a different one per platform (found in review,
+       2026-12-01). Onest is already loaded and carries Cyrillic. */
+    --sys-font-family-text:
+      'Sys Figures', 'DM Sans', 'Onest Variable', system-ui, sans-serif;
+    --sys-font-family-mono: 'Geist Mono', ui-monospace, monospace;
+
+    /* ── Typography: SwiftUI text roles (size/line-height ← v2 heading/text ladder) ── */
+    /* Line-height 0.98: the nominal 1.02 drifted ~2px versus the drawn
+       comps — hero/hiring/closing all want the tighter cut, so it lives in
+       the token instead of per-section overrides. */
+    --sys-font-extraLargeTitle: 800 clamp(2.125rem, 5vw, 2.75rem)/0.98
+      var(--sys-font-family-display);
+    --sys-font-largeTitle: 800 2.25rem/0.96 var(--sys-font-family-display); /* v2 heading, extra large tier */
+    --sys-font-title: 700 1.75rem/1.08 var(--sys-font-family-display); /* v2 heading, large tier, 28px */
+    --sys-font-title2: 700 1.5rem/1.1 var(--sys-font-family-display); /* v2 heading, medium tier */
+    --sys-font-title3: 600 1.25rem/1.2 var(--sys-font-family-display); /* v2 heading, small tier */
+    --sys-font-headline: 600 1.125rem/1.3 var(--sys-font-family-display); /* v2 heading, extra small tier */
+    --sys-font-body: 400 0.9375rem/1.5 var(--sys-font-family-text); /* v2 text, large tier, 15px */
+    --sys-font-callout: 400 0.875rem/1.45 var(--sys-font-family-text); /* v2 label, large tier, 14px */
+    --sys-font-subheadline: 500 0.8125rem/1.4 var(--sys-font-family-text); /* v2 label, 13px */
+    --sys-font-footnote: 500 0.75rem/1.35 var(--sys-font-family-text); /* v2 label, small tier, 12px */
+    --sys-font-caption: 500 0.6875rem/1.3 var(--sys-font-family-text); /* v2 label, extra small tier, 11px */
+    /* Marketing-scale roles (Phase 6 §1.4 landing) — beyond the control
+       type ramp at both ends: a hero-scale display headline and a tiny
+       overline label. Values carry forward the retired `--cr-*` token
+       set's cr-text-display/cr-text-eyebrow tiers verbatim (pixel parity
+       over reusing the nearest control-scale role). */
+    --sys-font-display: 630 clamp(3.3rem, 6vw, 6.6rem)/0.86
+      var(--sys-font-family-display);
+    /* Eyebrow: reconciled 2026-07 onto the caption-based overline recipe
+       (DM Sans 600 11px, +0.8px) — the cut 5 of 6 landing call sites were
+       hand-rolling — replacing the never-adopted Onest 760/0.64rem cut. */
+    --sys-font-eyebrow: 600 0.6875rem/1.3 var(--sys-font-family-text);
+    /* Weights a control sets over a role's own (≙ `.fontWeight(_:)`): the
+       button's label is semibold over its role, an alert's answers are
+       regular and the default action semibold. A context sheet names a
+       weight through these, never a bare number (theme-contexts.css,
+       rule 3). */
+    --sys-font-weight-regular: 400;
+    --sys-font-weight-semibold: 600;
+
+    --sys-tracking-largeTitle: -0.075rem; /* v2 -1.2px */
+    --sys-tracking-title: -0.0375rem; /* v2 -0.6px */
+    --sys-tracking-caption: 0.02em;
+    --sys-tracking-display: -0.074em;
+    --sys-tracking-eyebrow: 0.073em; /* ≈0.8px at the 11px eyebrow size */
+
+    /* ── Spacing: density-aware scale (v2 --spacing × --spacing-scale) ── */
+    --sys-density: 1; /* [data-density] overrides */
+    --sys-space-unit: calc(0.25rem * var(--sys-density));
+    --sys-space-none: 0;
+    --sys-space-tight: var(--sys-space-unit); /*  4px */
+    --sys-space-compact: calc(var(--sys-space-unit) * 2); /*  8px */
+    --sys-space-regular: calc(var(--sys-space-unit) * 4); /* 16px — v2 gutter */
+    --sys-space-comfortable: calc(var(--sys-space-unit) * 6); /* 24px */
+    --sys-space-loose: calc(var(--sys-space-unit) * 8); /* 32px */
+    --sys-space-spacious: calc(var(--sys-space-unit) * 12); /* 48px */
+    /* Section rhythm (landing ~7rem) — the vertical beat between page
+       sections, promoted from per-section 8/6/10rem literals. Density-aware
+       like the rest of the scale. */
+    --sys-space-section: calc(var(--sys-space-unit) * 28); /* 112px */
+
+    /* ── Controls — ≙ SwiftUI .controlSize(.small/.regular/.large):
+       36 / 44 (HIG tap) / 52. ── */
+    --control-size-small: calc(var(--sys-space-unit) * 9);
+
+    /* THE STATUS DOT — the one genuinely missing primitive. Three divergent
+       hand-rolled geometries existed for the same mark (0.5rem in the status
+       indicator, 0.26em in the date badge, a 5px radial-gradient literal in
+       the staff run), so the consolidation had happened at component level
+       and not at token level. Two components draw this now and must not
+       drift. */
+    --sys-size-dot: 0.5rem;
+    --control-size-regular: calc(var(--sys-space-unit) * 11);
+    --control-size-large: calc(var(--sys-space-unit) * 13);
+    /* THE LARGE-TITLE ROW (2026-12-21, ≙ UINavigationBar under
+       `.navigationBarTitleDisplayMode(.large)`): the page's large title is
+       the bar's second row, the same distance under the bar's 44 buttons on
+       every page and in every sheet. iOS 26 stands the title's capitals
+       ≈22 pt under the bar's buttons (measured on Apple Fitness's and
+       TIDE's native sheets, 0.761 px/pt captures); `largeTitle`'s capitals
+       sit 3.8 inside its line box, so its line box stands 18 under them.
+       `--sys-bar-edge-room` is what a bar already leaves under its buttons —
+       its block padding and its hairline, there even while transparent —
+       so a head under a bar adds only the difference. Only
+       `ui-sheet-headline` and the bars read these; a screen never does the
+       sum itself. */
+    --sys-large-title-gap: calc(var(--sys-space-unit) * 4.5);
+    --sys-bar-edge-room: calc(var(--sys-space-compact) + 1px);
+    /* The TILE FACE — a square action or choice tile (ui-quick-actions,
+       ui-choice-tiles): 64, one step past `large`, because a tile stacks
+       its glyph over its word and the 52pt button rung has room for only
+       one of them. Promoted from choice-tiles' `* 16` row literal so the
+       two tile families cannot drift apart. */
+    --control-size-tile: calc(var(--sys-space-unit) * 16);
+    /* The PORTRAIT rung: 112, the disc a page is ABOUT (a profile's face,
+       a medal on its own detail page). Promoted from the avatar's
+       `extraLarge` literal (`* 28`), so the avatar and the medal share one
+       rung and a hero that swaps one for the other does not move. Never a
+       control's height: nothing pressable is this tall. */
+    --control-size-extraLarge: calc(var(--sys-space-unit) * 28);
+
+    /* ── Radii (v2: --radius 0.75rem × --radius-scale 0.85) ──
+       Naming note: SwiftUI publishes NO radius token ladder — its only
+       named shapes are `Capsule` (our `capsule`, SwiftUI-exact) and
+       `RoundedRectangle(cornerRadius:)` with raw numbers. subtle/regular/
+       prominent/hero is therefore a HOUSE semantic ladder (per the token
+       policy: semantic rungs, never raw numbers at call sites), not a
+       SwiftUI mapping — there is nothing in SwiftUI to map it to. */
+    --sys-radius-base: 0.75rem;
+    --sys-radius-scale: 0.85;
+    --control-radius-subtle: calc(
+      var(--sys-radius-base) * var(--sys-radius-scale) * 0.5
+    );
+    --control-radius-regular: calc(
+      var(--sys-radius-base) * var(--sys-radius-scale)
+    );
+    --control-radius-prominent: calc(
+      var(--sys-radius-base) * var(--sys-radius-scale) * 1.75
+    );
+    /* Hero set-pieces (marketing cards, wide sheets) — absorbs the landing's
+       --landing-radius-sheet tier (≈27.2px) into the shared ladder. */
+    --control-radius-hero: calc(
+      var(--sys-radius-base) * var(--sys-radius-scale) * 2.67
+    );
+    --control-radius-capsule: 9999px;
+    /* The corner every ladder radius draws: a squircle, Apple's continuous
+       corner, through `corner-shape` (owner, 2026-12-02; widened from
+       `libs/ui` to `libs/features` and `apps/showcase` on 2026-12-03; see
+       docs/design-research/decisions.md). Every rule with a ladder radius
+       (subtle, regular, prominent or hero) declares
+       `corner-shape: var(--sys-corner-shape)` beside it. A capsule or a
+       circle never takes it, and declares `round` where a ladder rule
+       could reach the same element. A browser without `corner-shape`
+       (Safari, Firefox) draws the same radii round, and still concentric.
+       `round` here turns every squircle off. If corners read too tight,
+       the one value to tune is `--sys-radius-scale`, overridden inside
+       `@supports (corner-shape: squircle)`; `holds()` in
+       src/lib/accent-spec-support.ts must then accept that at-rule, since
+       `themeTokens()` throws on one it does not know. Held by
+       src/lib/corner-shape.spec.ts. */
+    --sys-corner-shape: squircle;
+
+    /* ── Containment (v2 parity) ── */
+    --sys-container-content: 40rem; /* v2 --app-max-width */
+    --sys-container-console: 48rem;
+    --sys-container-drawer: 36rem;
+    --sys-container-sidebar: 17rem;
+    /* An alert's card (ui-alert). The platform's 270pt read as small
+       against this app's 52pt buttons and 60pt rows (owner, 2026-09-23),
+       so the card takes the same step up: 320px, still a card and never a
+       sheet, and the viewport minus its gutters on a 320px phone. */
+    --sys-container-alert: 20rem;
+    /* Wide sheet surface (ui-sheet uiSize="wide") — the landing modal
+       sheet's 72rem editorial width, promoted from a per-sheet literal. */
+    --sys-container-sheet-wide: 72rem;
+
+    /* ── Control fill (SwiftUI parity: .systemFill) ──────────────────
+       The wash inside a text/date/OTP/phone field. TRANSLUCENT on
+       purpose — the same reason Apple's system fill colors are
+       semi-transparent: a control has no idea what it landed on, and the
+       same field has to read correctly on the page, inside a card, on a
+       sheet and inside a menu.
+
+       An opaque colour cannot do that. Fields used to paint
+       `--sys-color-background` (pure black in dark), so on any raised
+       surface they rendered DARKER than their own container — dark-mode
+       elevation inverted, a black hole punched in a sheet. This mixes the
+       foreground at the theme's existing fill alpha instead, so the field
+       is always a step lifted from whatever is behind it.
+
+       Not a material: `uiMaterial` is chrome (sheets, toolbars, the map
+       bar), where a blur samples a whole page behind it. Behind a 44px
+       input IN A FORM there is nothing to sample and the blur only buys a
+       compositing layer — in a bar that content scrolls under there is,
+       and the bar lends its fill controls a backdrop
+       (`--ui-control-backdrop`, «Floating chrome» in
+       libs/ui/foundations/environment/control-backdrop.ts). */
+    --sys-color-fill: color-mix(
+      in srgb,
+      var(--sys-color-foreground) var(--sys-alpha-fill),
+      transparent
+    );
+
+    /* ── Secondary ink ON A FILL (2026-09-28; a third of the way since
+       2026-10-06, 40% since 2026-11-26) — the quiet word inside a filled mark or a value pill: a
+       past date tile's caption, a step node still ahead, a coupon's detail
+       chip, a unit field's «дни» / «мин» / «€». A fill LIFTS its ground,
+       and in dark the plain secondary ink (#8c8c8c) fell to 3.70:1 on the
+       fill over a grouped segment and 4.38:1 on the fill over the sheet
+       (axe, the client card). A VALUE PILL lifts further: it paints the
+       bordered button's rest fill — the foreground at
+       --sys-alpha-interactive, one grey across a row (owner, 2026-09-09) —
+       #3c3c3c over a segment in dark, where the plain ink read 3.27:1 and a
+       quarter of the way to the foreground still only 4.43 (axe, the admin
+       page). A THIRD of the way clears the house 4.6:1 floor on both lifts
+       over every ground in both themes (dark: 4.85 on the pill over a
+       segment, 4.72 on the pill over an elevated card, 5.48 on the fill
+       over a segment; light: 7.13 at the worst) while it still reads a step
+       under the primary ink (7.9:1 against the primary's 15.3:1 on the dark
+       surface). Guarded by accent-label.spec.ts. 40% SINCE 2026-11-26: a
+       chip on a ticket hooked a fill step above a segment (#434343 in
+       dark) read 4.36:1 at a third (axe, the first full scan); 40% is
+       #b3b3b3 in dark — 4.72 there, 5.26 on the pill over a segment — and
+       still a step under the primary ink. Never for text on a bare
+       surface: there the plain secondary ink is the rung. */
+    --sys-color-secondary-label-on-fill: color-mix(
+      in srgb,
+      var(--sys-color-secondary-label) 60%,
+      var(--sys-color-foreground)
+    );
+
+    /* ── Tone wash — the ONE tint behind a toned mark (a badge's capsule,
+       a notice's card): the tone colour at this alpha over whatever sits
+       behind it. Theme-independent, unlike the fill ladder in the theme
+       files: the wash carries a hue, not a lift, and the tone inks are
+       already paired per theme. Promoted from badge.css's four 14%
+       literals, so a migrated badge is pixel-identical. */
+    --sys-alpha-tint: 14%;
+
+    /* ── Tone ink — the ONE share of its tone that a status capsule's
+       WORDS keep on that wash: the tone at this strength, and the rest
+       the primary ink, so the word darkens in light and lightens in dark
+       by construction. Promoted from badge.css's three 60% literals, so
+       a capsule at rest is pixel-identical. At rest it is the same in
+       both themes; what it reads under the hover and press layer is the
+       theme's to say (`-highlighted`, in theme-light.css and
+       theme-dark.css), and the shared grammar re-points it there
+       (modifiers.css, «The inks under the layer»). */
+    --sys-tone-ink-strength: 60%;
+
+    /* ── Interaction states (SwiftUI parity: .hoverEffect(.highlight)) ──
+       One state-layer grammar for every interactive surface: hover/press
+       fills mix currentColor at the theme's alpha ladder; press scales are
+       the only two sanctioned values (controls vs large surfaces). */
+    --sys-state-layer-hover: color-mix(
+      in srgb,
+      currentColor var(--sys-alpha-fill-hover),
+      transparent
+    );
+    --sys-state-layer-press: color-mix(
+      in srgb,
+      currentColor var(--sys-alpha-press),
+      transparent
+    );
+    --sys-press-scale-control: 0.97;
+    --sys-press-scale-surface: 0.99;
+    /* ≙ .disabled(_:) dimming — the one sanctioned disabled opacity (the
+       0.4 the controls' :disabled rules already use, promoted to a token
+       so uiDisabled and future controls share a single value). */
+    --sys-opacity-disabled: 0.4;
+    /* Loading dim — quieter than disabled (the control is busy, not inert);
+       promoted from button.css's raw 0.65. */
+    --sys-opacity-loading: 0.65;
+
+    /* ── Focus affordances — ONE ring recipe (buttons, chips, uiInteractive
+       surfaces) and ONE field-glow recipe (text-field, otp-field), promoted
+       from the literals the control sheets had each hand-copied. ── */
+    --sys-focus-ring-width: 2px;
+    --sys-focus-ring-offset: 2px;
+    --sys-focus-glow-width: 3px;
+    --sys-focus-glow-alpha: 25%;
+
+    /* ── Strokes — two weights for drawn marks (never for dividers, which
+       are `ui-divider`, nor for focus, above). `mark` outlines a quiet
+       shape: a ring, a dashed halo, an empty slot, a hollow date tile.
+       `emphasis` draws the one stroke meant to be seen first: a notch, the
+       current node on a track, a paused ring. Two rungs, so "a bit
+       heavier" is a decision and not a fresh literal per component. */
+    --sys-stroke-mark: 1.5px;
+    --sys-stroke-emphasis: 2px;
+
+    /* ── Materials (SwiftUI parity: .ultraThinMaterial / .regularMaterial /
+       .thickMaterial) — one glass grammar. Blur tiers consolidate the
+       landing's divergent recipes (sheet scrim 14, chrome 20, map toolbar
+       40); fill is per-theme (--sys-material-fill in the theme files). ── */
+    --sys-material-thin-blur: 14px;
+    --sys-material-regular-blur: 20px;
+    --sys-material-thick-blur: 40px;
+    --sys-material-saturation: 1.5;
+
+    /* ── On-media ink (theme-independent by design, like ui-button's
+       overlay variant): white overlay ramp for text over video/photography,
+       plus the film/letterbox canvas behind ambient media. ── */
+    --sys-color-on-media: #ffffff;
+    --sys-color-on-media-muted: rgb(255 255 255 / 0.78);
+    --sys-color-on-media-subtle: rgb(255 255 255 / 0.6);
+    --sys-color-media-canvas: #0a0a0a;
+
+    /* ── Elevation ── */
+    --sys-elevation-raised:
+      0 1px 2px rgb(0 0 0 / 0.06), 0 2px 8px rgb(0 0 0 / 0.04);
+    /* `raised` for a MASKED silhouette (the ticket and its notches). A
+       `box-shadow` is clipped away with the mask, and `filter:
+       drop-shadow()` takes ONE shadow where `raised` is a list of two, so
+       this is the same lift said once. Only ever inside `drop-shadow()`. */
+    --sys-elevation-raised-drop: 0 2px 8px rgb(0 0 0 / 0.08);
+    --sys-elevation-overlay: 0 8px 30px rgb(0 0 0 / 0.12);
+    /* Floating set-pieces (modal sheets over a media scrim): deliberately
+       heavier than `overlay` — deep offset + wide soft blur so the surface
+       reads as detached from the darkened page behind it. Value carried
+       forward from the landing modal sheet verbatim. */
+    --sys-elevation-floating: 0 2rem 7rem rgb(0 0 0 / 0.45);
+
+    /* ── Motion durations, for what changes in place ──
+       `instant`, `regular` and `deliberate`, with the ease curves, time what
+       changes in place: a colour, an opacity, a shadow, a corner's radius, a
+       stroke drawn (`instant` or `regular`; `deliberate` for a reset), and a
+       fold's row height (at most `deliberate`). Something appearing fades in
+       on `deliberate` and fades out on `regular`; a menu fades on `instant`
+       both ways, and a sheet's fade and any scrim ride `regular` both ways.
+       Any movement rides the matching spring. */
+    --sys-motion-duration-instant: 150ms;
+    --sys-motion-duration-regular: 200ms;
+    --sys-motion-duration-deliberate: 300ms;
+    /* `slow`, `slowest` and `cinematic` are for marketing-scale reveals
+       only: a landing section or a set piece, never a control. Values carry
+       forward the retired `--cr-*` token set's slower/slowest/cinematic tiers
+       verbatim. */
+    --sys-motion-duration-slow: 480ms;
+    --sys-motion-duration-slowest: 650ms;
+    --sys-motion-duration-cinematic: 900ms;
+    --sys-motion-ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+    --sys-motion-ease-emphasized: cubic-bezier(0.22, 1, 0.36, 1);
+    /* Cinematic entrance curve (v2 landing-hero) — long settle, no bounce. */
+    --sys-motion-ease-entrance: cubic-bezier(0.16, 1, 0.3, 1);
+
+    /* ── Springs (SwiftUI's presets, for whatever moves or resizes) ──
+       `.smooth` (0.5 s, no bounce) and `.snappy` (0.5 s, bounce 0.15) as
+       the spring equation sampled into `linear()`. SwiftUI's 0.5 s is when
+       the motion reads as done; the duration here is when the spring comes
+       to rest, so the curve keeps the spring's real speed (half the travel
+       is covered in about 150 ms). Use the pair as one value —
+       `transition: translate var(--sys-motion-spring-snappy)` — the parts
+       exist for script.
+       Hand-written, and checked: `src/lib/spring.spec.ts` recomputes both
+       from `src/lib/spring.ts` and fails when a number here differs.
+       Whatever moves or resizes uses `--sys-motion-spring-snappy` or
+       `--sys-motion-spring-smooth`; what changes in place (a colour, an
+       opacity, a shadow, a corner's radius, a stroke drawn) keeps the
+       `--sys-motion-duration-*` and `--sys-motion-ease-*` tokens (owner,
+       2026-12-02). Jobs, exceptions and the parts still owed:
+       docs/styling-conventions.md § Tokens are the only source of design
+       values, «Motion by job». */
+    --sys-motion-spring-smooth-duration: 740ms;
+    --sys-motion-spring-smooth-easing: linear(
+      0,
+      0.015,
+      0.054,
+      0.108,
+      0.171,
+      0.238,
+      0.307,
+      0.374,
+      0.438,
+      0.499,
+      0.555,
+      0.606,
+      0.653,
+      0.695,
+      0.733,
+      0.767,
+      0.797,
+      0.824,
+      0.847,
+      0.868,
+      0.886,
+      0.901,
+      0.915,
+      0.927,
+      0.937,
+      0.946,
+      0.954,
+      0.96,
+      0.966,
+      0.971,
+      0.975,
+      0.979,
+      0.982,
+      0.985,
+      0.987,
+      0.989,
+      0.99,
+      0.992,
+      0.993,
+      0.994,
+      0.995,
+      0.996,
+      0.996,
+      0.997,
+      0.997,
+      0.998,
+      0.998,
+      0.998,
+      0.999,
+      0.999,
+      1
+    );
+    --sys-motion-spring-smooth: var(--sys-motion-spring-smooth-duration)
+      var(--sys-motion-spring-smooth-easing);
+    --sys-motion-spring-snappy-duration: 700ms;
+    --sys-motion-spring-snappy-easing: linear(
+      0,
+      0.016,
+      0.057,
+      0.115,
+      0.183,
+      0.258,
+      0.334,
+      0.409,
+      0.482,
+      0.55,
+      0.613,
+      0.671,
+      0.723,
+      0.768,
+      0.809,
+      0.844,
+      0.874,
+      0.9,
+      0.921,
+      0.94,
+      0.955,
+      0.967,
+      0.977,
+      0.985,
+      0.991,
+      0.996,
+      0.999,
+      1.002,
+      1.004,
+      1.005,
+      1.006,
+      1.006,
+      1.006,
+      1.006,
+      1.006,
+      1.006,
+      1.005,
+      1.005,
+      1.004,
+      1.004,
+      1.003,
+      1.003,
+      1.002,
+      1.002,
+      1.002,
+      1.001,
+      1.001,
+      1
+    );
+    --sys-motion-spring-snappy: var(--sys-motion-spring-snappy-duration)
+      var(--sys-motion-spring-snappy-easing);
+
+    /* ── Layering (v2 z-ladder) ── */
+    /* Shell chrome that floats above content but below the header (safe-area
+       veils, deep-link anchors) — replaces calc(--sys-layer-header - n)
+       arithmetic at the call sites. */
+    --sys-layer-shell: 40;
+    --sys-layer-header: 60;
+    --sys-layer-banner: 70;
+    --sys-layer-overlay: 100;
+    --sys-layer-alert: 110;
+    --sys-layer-popover: 200;
+  }
+
+  :root[data-density='compact'] {
+    --sys-density: 0.92;
+  }
+  :root[data-density='spacious'] {
+    --sys-density: 1.08;
+  }
+
+  /* A browser without `linear()` gets the house glide in place of a
+     spring: the emphasized curve at the deliberate duration. */
+  @supports not (transition-timing-function: linear(0, 1)) {
+    :root {
+      --sys-motion-spring-smooth-duration: var(
+        --sys-motion-duration-deliberate
+      );
+      --sys-motion-spring-smooth-easing: var(--sys-motion-ease-emphasized);
+      --sys-motion-spring-snappy-duration: var(
+        --sys-motion-duration-deliberate
+      );
+      --sys-motion-spring-snappy-easing: var(--sys-motion-ease-emphasized);
+    }
+  }
+}

@@ -7,12 +7,21 @@ import {
   query,
   where,
 } from 'firebase/firestore';
-import { type OperationId, Result, type UtcEpochMs } from '@core/primitives';
-import type { RepositoryError } from '@core/errors';
-import { PageStep } from '@core/components';
-import { type AuditEntry, Collections } from '@core/entities';
-import type { AuditReadPorts, AuditTimelinePage } from '@core/ports';
-import { AuditSystem, PagingSystem } from '@core/systems';
+import {
+  type OperationId,
+  Result,
+  type UtcEpochMs,
+} from '@creativo/domains/foundation/primitives';
+import type { RepositoryError } from '@creativo/domains/contracts/errors';
+import { PageStep } from '@creativo/domains/foundation/components';
+import type { AuditEntry } from '@creativo/domains/governance/entities';
+import { Collections } from '@creativo/domains/contracts/entities';
+import type {
+  AuditReadPorts,
+  AuditTimelinePage,
+} from '@creativo/domains/governance/ports';
+import { AuditSystem } from '@creativo/domains/governance/audit';
+import { PagingSystem } from '@creativo/domains/foundation/systems';
 import { readQuery } from './observe';
 import { readFailed } from './stored-entity';
 

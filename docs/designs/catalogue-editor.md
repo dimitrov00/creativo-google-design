@@ -549,7 +549,7 @@ Each is worded as `errors.<code>` in both languages:
   `service-cover.system.ts` (a cover's checks, path and fields),
   `change-service-cover.pipeline.ts` (the browser's half of a cover),
   `catalog.error.ts`, `catalog-action.data.ts`, `catalog-call.data.ts`.
-- **Server:** `editCatalog` in `booking-and-team.endpoints.ts`, decoded by
+- **Server:** `editCatalog` in `catalog.endpoints.ts`, decoded by
   `wire/catalog.wire.ts`, App Check standard, read-as closed. It runs on
   the photo ports (`root.photo`), which add Storage's stat, copy and delete.
 - **Web:** `libs/features/admin/services` (page, service sheet, category
@@ -562,7 +562,7 @@ Each is worded as `errors.<code>` in both languages:
   comparison), `service-schedule.system.ts` (`asOf` and the day rules),
   `service-fold.system.ts` (the fold's write plan, apart so the browser's
   booking never carries the audit planner), `fold-service-changes.pipeline.ts` and
-  `foldServiceChangesDaily` (`projections-and-waitlist.endpoints.ts`).
+  `foldServiceChangesDaily` (`catalog.endpoints.ts`).
 - **Showcase:** `/screens/services`, with saves run through the same
   pipeline over the in-memory shop. Its Storage is the tab's own
   (`shop-bucket.ts`: data URLs in `sessionStorage`), so a cover set on the

@@ -42,11 +42,15 @@
 
 .sc-page__crumbs {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--sys-space-tight);
 }
 
 .sc-page__crumb {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--control-size-regular);
   text-decoration: none;
 }
 
@@ -190,6 +194,9 @@
 
 /* A link in prose: the ink around it, on the accent as a rule under it. */
 .sc-page__link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--control-size-regular);
   justify-self: start;
   color: var(--sys-color-foreground);
   font-weight: 600;
@@ -332,7 +339,9 @@
 
 /* The section being read wears the ink; the rest wait in grey. */
 .sc-page__rail-link {
-  display: block;
+  display: flex;
+  align-items: center;
+  min-block-size: var(--control-size-regular);
   margin-inline-start: -1px;
   padding: 0.25rem var(--sys-space-compact) 0.25rem var(--sys-space-regular);
   border-inline-start: 1px solid transparent;

@@ -72,7 +72,7 @@ describe('feature templates: the template guards from either base path', () => {
   ];
 
   it.each(
-    ['libs/features/client/booking', 'apps/web'].flatMap((project) =>
+    ['libs/features/customer-booking', 'apps/web'].flatMap((project) =>
       bases.map(([label, cwd]) => [project, label, cwd]),
     ),
   )(
@@ -93,7 +93,7 @@ describe('feature templates: the template guards from either base path', () => {
     async (_label, cwd) => {
       expect(
         await guardMessages(
-          'libs/features/client/booking',
+          'libs/features/customer-booking',
           'src/__canary__.ts',
           cwd,
           INLINE_CANARY,

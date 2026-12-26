@@ -6,8 +6,9 @@ const tester = new RuleTester({
   languageOptions: { parser: tsParser },
 });
 
-const DOCS = '/repo/libs/ui/controls/src/lib/button/button.docs.ts';
-const FAMILY = '/repo/libs/ui/charts/src/lib/charts.docs.ts';
+const DOCS =
+  '/repo/libs/ui/components/menus-and-actions/buttons/button.docs.ts';
+const FAMILY = '/repo/libs/ui/components/content/charts/charts.docs.ts';
 
 const RECORD = [
   "import type { ElementPageDocs } from '@creativo/ui/docs';",
@@ -56,7 +57,7 @@ tester.run('creativo/docs-data-only', docsDataOnly, {
     // Any other file is out of scope: the element itself runs code.
     {
       code: "import { Component } from '@angular/core';\nexport class UiButton { press() { return Date.now(); } }",
-      filename: '/repo/libs/ui/controls/src/lib/button/button.ts',
+      filename: '/repo/libs/ui/components/menus-and-actions/buttons/button.ts',
     },
     // A spec of the docs tooling is not a docs file.
     {

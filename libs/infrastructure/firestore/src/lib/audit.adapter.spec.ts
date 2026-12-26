@@ -2,11 +2,13 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Firestore } from 'firebase/firestore';
 import {
   Actor,
+  RegistrationField,
+} from '@creativo/domains/identity/components';
+import {
   AuditAction,
   AuditContext,
   AuditTargetRef,
-  RegistrationField,
-} from '@core/components';
+} from '@creativo/domains/governance/components';
 import {
   AppointmentId,
   AuditEntryId,
@@ -16,10 +18,13 @@ import {
   Result,
   UserId,
   UtcEpochMs,
-} from '@core/primitives';
-import { RepositoryErrorCode } from '@core/errors';
-import type { AuditEntry } from '@core/entities';
-import type { AuditReadPorts, AuditTimelinePage } from '@core/ports';
+} from '@creativo/domains/foundation/primitives';
+import { RepositoryErrorCode } from '@creativo/domains/contracts/errors';
+import type { AuditEntry } from '@creativo/domains/governance/entities';
+import type {
+  AuditReadPorts,
+  AuditTimelinePage,
+} from '@creativo/domains/governance/ports';
 import { FakeFirestore } from '../testing/fake-firestore';
 
 vi.mock('firebase/firestore', async () =>

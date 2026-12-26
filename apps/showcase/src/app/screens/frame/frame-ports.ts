@@ -9,92 +9,113 @@ import {
   of,
   switchMap,
 } from 'rxjs';
+import { AuthDeployment, Roles } from '@creativo/domains/identity/components';
 import {
-  AuthDeployment,
   type DocBody,
   FlagName,
-  PushSupport,
-  Roles,
-  type StaffPermissions,
-  StreakRule,
   TenantConfig,
-} from '@core/components';
-import { Collections, type User } from '@core/entities';
+} from '@creativo/domains/contracts/components';
+import { PushSupport } from '@creativo/domains/notifications/components';
+import type { StaffPermissions } from '@creativo/domains/team/components';
+import { StreakRule } from '@creativo/domains/loyalty/components';
+import { Collections } from '@creativo/domains/contracts/entities';
+import type { User } from '@creativo/domains/identity/entities';
 import {
   PipelineError,
   PipelineErrorCode,
   RepositoryError,
-} from '@core/errors';
-import { type StaffAnalyticsPorts, staffAnalytics } from '@core/pipelines';
+} from '@creativo/domains/contracts/errors';
 import {
-  type AnalyticsCallPorts,
-  type AppointmentPhotoPorts,
-  type BarberAheadPorts,
+  type StaffAnalyticsPorts,
+  staffAnalytics,
+} from '@creativo/domains/analytics/pipelines';
+import type { AnalyticsCallPorts } from '@creativo/domains/analytics/ports';
+import type { AppointmentPhotoPorts } from '@creativo/domains/customers/ports';
+import type {
+  BarberAheadPorts,
+  GatewayPorts,
+  StaffPermissionsStreamPorts,
+} from '@creativo/domains/scheduling/ports';
+import {
   type BookingDraftPorts,
   type CallableName,
   Callables,
-  type GatewayPorts,
-  type ProfilePorts,
   type ProgramImageResolvePorts,
-  type ReadAsSessionPorts,
-  type StaffPermissionsStreamPorts,
-  type TeamBarberPorts,
-} from '@core/ports';
-import { Result } from '@core/primitives';
+} from '@creativo/domains/contracts/ports';
+import type {
+  ProfilePorts,
+  ReadAsSessionPorts,
+} from '@creativo/domains/identity/ports';
+import type { TeamBarberPorts } from '@creativo/domains/catalog/ports';
+import { Result } from '@creativo/domains/foundation/primitives';
 import {
   ANALYTICS_FIXTURE_BARBERS,
   analyticsFixturePorts,
-  customerOf,
-  loyaltyAccountFixtures,
-  loyaltyCatalogFixture,
   memoryAnalyticsCachePorts,
   memoryAnalyticsReadPorts,
-  memoryAppointmentPhotoPorts,
-  memoryAppointmentReadPorts,
-  memoryAuditReadPorts,
-  memoryAuthSessionPorts,
+} from '@creativo/domains/analytics/testing';
+import {
+  customerOf,
   memoryAvatarPorts,
-  memoryCatalogEditorReadPorts,
-  memoryCatalogReadPorts,
-  memoryClientJournalPorts,
-  memoryClientStatsReadPorts,
   memoryClockPorts,
-  memoryCouponVoucherPorts,
-  memoryCourseBodyReadPorts,
-  memoryCourseReadPorts,
-  memoryCustomerListPorts,
-  memoryCustomerPorts,
-  memoryCustomerSearchPorts,
   memoryFlagsPorts,
+  memoryMediaResolvePorts,
+} from '@creativo/domains/contracts/testing';
+import {
+  loyaltyAccountFixtures,
+  loyaltyCatalogFixture,
+  memoryClientJournalPorts,
+  memoryCouponVoucherPorts,
   memoryInvitedFriendsPorts,
-  memoryLocationLoadPorts,
   memoryLoyaltyAccountReadPorts,
   memoryLoyaltyCatalogReadPorts,
   memoryLoyaltyWorld,
-  memoryMediaResolvePorts,
-  memoryOtpChallengePorts,
-  memoryPositionBodyReadPorts,
-  memoryPositionReadPorts,
-  memoryProfileLoadPorts,
-  memoryProgramsPorts,
-  memoryProgramsWorld,
-  memoryPushDeviceWritePorts,
-  memorySchedulingReadPorts,
-  memoryServiceGalleryReadPorts,
-  memoryServiceGalleryStaffReadPorts,
-  memoryShopDayReadPorts,
-  memoryShopEventBodyReadPorts,
-  memoryShopEventReadPorts,
   memoryStreakDefinitionPorts,
   memoryStreakPublishGatewayPorts,
   memoryStreakWorld,
-  memoryUserSearchPorts,
+} from '@creativo/domains/loyalty/testing';
+import { memoryAppointmentPhotoPorts } from '@creativo/domains/customers/testing';
+import {
+  memoryAppointmentReadPorts,
+  memoryClientStatsReadPorts,
+  memorySchedulingReadPorts,
+  memoryShopDayReadPorts,
   memoryWaitlistReadPorts,
   memoryScheduleWaitlistPorts,
-  pushChannelInputFixture,
   scriptedGatewayPorts,
+} from '@creativo/domains/scheduling/testing';
+import { memoryAuditReadPorts } from '@creativo/domains/governance/testing';
+import {
+  memoryAuthSessionPorts,
+  memoryCustomerListPorts,
+  memoryCustomerPorts,
+  memoryCustomerSearchPorts,
+  memoryOtpChallengePorts,
+  memoryProfileLoadPorts,
+  memoryUserSearchPorts,
+} from '@creativo/domains/identity/testing';
+import {
+  memoryCatalogEditorReadPorts,
+  memoryCatalogReadPorts,
+  memoryLocationLoadPorts,
+  memoryServiceGalleryReadPorts,
+  memoryServiceGalleryStaffReadPorts,
+} from '@creativo/domains/catalog/testing';
+import {
+  memoryCourseBodyReadPorts,
+  memoryCourseReadPorts,
+  memoryPositionBodyReadPorts,
+  memoryPositionReadPorts,
+  memoryProgramsPorts,
+  memoryProgramsWorld,
+  memoryShopEventBodyReadPorts,
+  memoryShopEventReadPorts,
+} from '@creativo/domains/marketing/testing';
+import {
+  memoryPushDeviceWritePorts,
+  pushChannelInputFixture,
   scriptedPushBrowserPorts,
-} from '@core/testing';
+} from '@creativo/domains/notifications/testing';
 import {
   ANALYTICS_CACHE_PORTS,
   ANALYTICS_CALL_PORTS,

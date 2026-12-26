@@ -20,17 +20,17 @@ const owned = (path) => ({ path, options: expectedOutput(path) });
 
 describe('typecheck output folders', () => {
   it('puts each config in dist/out-tsc/<project>/<kind>, its build info inside', () => {
-    assert.deepEqual(expectedOutput('libs/ecs-core/tsconfig.lib.json'), {
-      outDir: '../../dist/out-tsc/libs/ecs-core/lib',
+    assert.deepEqual(expectedOutput('libs/domains/tsconfig.lib.json'), {
+      outDir: '../../dist/out-tsc/libs/domains/lib',
       tsBuildInfoFile:
-        '../../dist/out-tsc/libs/ecs-core/lib/tsconfig.lib.tsbuildinfo',
+        '../../dist/out-tsc/libs/domains/lib/tsconfig.lib.tsbuildinfo',
     });
     assert.deepEqual(
-      expectedOutput('libs/features/admin/loyalty/tsconfig.spec.json'),
+      expectedOutput('libs/features/loyalty-management/tsconfig.spec.json'),
       {
-        outDir: '../../../../dist/out-tsc/libs/features/admin/loyalty/spec',
+        outDir: '../../../dist/out-tsc/libs/features/loyalty-management/spec',
         tsBuildInfoFile:
-          '../../../../dist/out-tsc/libs/features/admin/loyalty/spec/tsconfig.spec.tsbuildinfo',
+          '../../../dist/out-tsc/libs/features/loyalty-management/spec/tsconfig.spec.tsbuildinfo',
       },
     );
     assert.equal(
@@ -42,8 +42,8 @@ describe('typecheck output folders', () => {
   it('accepts configs that each own their folder', () => {
     assert.deepEqual(
       outDirProblems([
-        owned('libs/ecs-core/tsconfig.lib.json'),
-        owned('libs/ecs-core/tsconfig.spec.json'),
+        owned('libs/domains/tsconfig.lib.json'),
+        owned('libs/domains/tsconfig.spec.json'),
         owned('apps/web/tsconfig.app.json'),
       ]),
       [],

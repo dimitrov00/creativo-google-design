@@ -22,7 +22,7 @@ plain data, pure systems, impure-pure-impure pipelines, zero-mapper Firestore.
   composition root.
 - `apps/showcase` — the design-system workbench.
 
-The domain is `libs/ecs-core`, exported only through its `@core/*` tier
+The domain is `libs/domains`, exported only through its `@creativo/domains/<owner>/*` tier
 barrels (Law 8); the design system is `libs/ui/*`, the screens
 `libs/features/*`, the SDK adapters `libs/infrastructure/*`.
 

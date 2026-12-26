@@ -5,15 +5,15 @@ import {
   type Timestamp,
   getFirestore,
 } from 'firebase-admin/firestore';
+import { Actor } from '@creativo/domains/identity/components';
+import { AuditAction } from '@creativo/domains/governance/components';
 import {
-  Actor,
-  AuditAction,
   HeadRole,
   StreakRule,
   StreakRuleDirection,
   StreakTransition,
   type StreakRuleInput,
-} from '@core/components';
+} from '@creativo/domains/loyalty/components';
 import {
   AuditResourceId,
   OperationId,
@@ -21,26 +21,32 @@ import {
   Result,
   StreakDefinitionVersionId,
   UserId,
-} from '@core/primitives';
-import { StreakPublishError } from '@core/errors';
-import { Collections, Subcollections } from '@core/entities';
+} from '@creativo/domains/foundation/primitives';
+import { StreakPublishError } from '@creativo/domains/loyalty/errors';
+import {
+  Collections,
+  Subcollections,
+} from '@creativo/domains/contracts/entities';
 import {
   type PublishStreakDefinitionCommand,
   type PublishStreakDefinitionPorts,
   publishStreakDefinition,
   withdrawStreakDefinition,
-} from '@core/pipelines';
-import { AuditSystem, StoredDocumentSystem } from '@core/systems';
+} from '@creativo/domains/loyalty/pipelines';
+import { AuditSystem } from '@creativo/domains/governance/audit';
+import { StoredDocumentSystem } from '@creativo/domains/contracts/systems';
 import {
   FIXTURE_IDS,
   localDate,
-  locationFixture,
   pinnedNowUtcMs,
   recordingTelemetry,
+  utcMs,
+} from '@creativo/domains/contracts/testing';
+import { locationFixture } from '@creativo/domains/booking/testing';
+import {
   streakDefinitionFixture,
   streakDefinitionVersionFixture,
-  utcMs,
-} from '@core/testing';
+} from '@creativo/domains/loyalty/testing';
 import { sha256Hex } from '../adapters/crypto.adapter';
 import { firestoreCatalogPorts } from '../adapters/firestore-catalog.adapter';
 import { firestoreCommitPlan } from '../adapters/firestore-tx.adapter';

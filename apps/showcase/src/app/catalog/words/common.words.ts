@@ -1,4 +1,4 @@
-import type { WordPair } from '@showcase/catalog/sample-words';
+import type { WordPair } from '@creativo/showcase/catalog/sample-words';
 
 /**
  * The words many pages share, as the product says them (`bg.json` and

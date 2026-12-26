@@ -12,7 +12,7 @@
  *   selectors name only its own element and its parts. Another element is
  *   reached through an inherited custom property (what stands behind it, as
  *   `--ui-control-backdrop` or a card's `--ui-card-edge-radius`) or through
- *   the context sheet, `libs/ui/tokens/theme-contexts.css` (how it looks in a
+ *   the context sheet, `libs/ui/support/tokens/theme-contexts.css` (how it looks in a
  *   place, keyed on its own `data-ui-context`; `theme-contexts.spec.ts` holds
  *   that sheet, so this rule skips it). A selector reaches out when it names
  *   another element's class (`.ui-icon`, `.ui-list-row__label`, or by a

@@ -1,7 +1,9 @@
 import { type Page, expect, test } from '@playwright/test';
-import { AuditAction, BarberStatus, Role } from '@core/components';
-import { Collections } from '@core/entities';
-import { BarberId, LocalDate } from '@core/primitives';
+import { AuditAction } from '@creativo/domains/governance/components';
+import { BarberStatus } from '@creativo/domains/team/components';
+import { Role } from '@creativo/domains/identity/components';
+import { Collections } from '@creativo/domains/contracts/entities';
+import { BarberId, LocalDate } from '@creativo/domains/foundation/primitives';
 import { DEV_CHAIR } from './support/appointment-seed-document';
 import { attemptKey } from './support/attempt-key';
 import {

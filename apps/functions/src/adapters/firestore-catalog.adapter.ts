@@ -1,18 +1,23 @@
 import type { DocumentSnapshot, Firestore } from 'firebase-admin/firestore';
-import { BarberId, LocationId, Result, ServiceId } from '@core/primitives';
-import { BarberStatus, LocationStatus, ServiceStatus } from '@core/components';
 import {
-  type Barber,
-  Collections,
-  type Service,
-  type ShopLocation,
-} from '@core/entities';
+  BarberId,
+  LocationId,
+  Result,
+  ServiceId,
+} from '@creativo/domains/foundation/primitives';
+import { BarberStatus } from '@creativo/domains/team/components';
+import { LocationStatus } from '@creativo/domains/scheduling/components';
+import { ServiceStatus } from '@creativo/domains/catalog/components';
+import type { Barber } from '@creativo/domains/team/entities';
+import { Collections } from '@creativo/domains/contracts/entities';
+import type { Service } from '@creativo/domains/catalog/entities';
+import type { ShopLocation } from '@creativo/domains/scheduling/entities';
 import type {
   CatalogLoadPorts,
   ListedCatalogPorts,
   LiveBarberListPorts,
   LocationLoadPorts,
-} from '@core/ports';
+} from '@creativo/domains/catalog/ports';
 import { readFailed } from './store-answer';
 
 /**

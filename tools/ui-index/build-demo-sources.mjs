@@ -109,7 +109,10 @@ function templatesUnder(folder) {
 
 /** The route a page's template is served at: its folder under `pages/`. */
 export function routeOf(file, pagesRoot) {
-  return `/${relative(pagesRoot, dirname(file)).split(sep).join('/')}`;
+  const parts = relative(pagesRoot, dirname(file)).split(sep);
+  if (parts[0] === 'components')
+    return ['/controls', ...parts.slice(2)].join('/');
+  return `/${parts.join('/')}`;
 }
 
 /**

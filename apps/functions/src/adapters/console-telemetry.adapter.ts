@@ -1,13 +1,13 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { logger } from 'firebase-functions';
-import { StoredFields } from '@core/primitives';
+import { StoredFields } from '@creativo/domains/foundation/primitives';
 import type {
   Log,
   LogContext,
   LogContextPorts,
   TelemetryPorts,
-} from '@core/ports';
-import { ClientIssueSystem } from '@core/systems';
+} from '@creativo/domains/contracts/ports';
+import { ClientIssueSystem } from '@creativo/domains/customers/systems';
 
 /**
  * The telemetry ports (`telemetry.port.ts`) over `firebase-functions/logger`

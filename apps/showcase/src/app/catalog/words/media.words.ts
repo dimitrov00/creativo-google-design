@@ -1,4 +1,4 @@
-import type { WordPair } from '@showcase/catalog/sample-words';
+import type { WordPair } from '@creativo/showcase/catalog/sample-words';
 
 /**
  * Sample words of the Map, Media card, Ambient video and Progress ring
@@ -9,7 +9,7 @@ import type { WordPair } from '@showcase/catalog/sample-words';
  * (`landing.location.showOnMap`), the landing's hero (`landing.hero.*`)
  * and its bundle tell (`landing.services.bundle`), and the sign-in code's
  * countdown (`auth.code.resendIn`). The two addresses are the demo shops'
- * own (`libs/features/marketing/landing/src/testing/landing-catalog.ts`).
+ * own (`libs/features/public-home/src/testing/landing-catalog.ts`).
  * «Пусни» and the film's name are this site's: the product draws no pause
  * control and names no film yet.
  *

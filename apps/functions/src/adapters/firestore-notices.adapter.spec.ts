@@ -1,6 +1,11 @@
 import type { Firestore } from 'firebase-admin/firestore';
-import { BarberId, Locale, PushDeviceId, UserId } from '@core/primitives';
-import { FIXTURE_NOW_UTC_MS } from '@core/testing';
+import {
+  BarberId,
+  Locale,
+  PushDeviceId,
+  UserId,
+} from '@creativo/domains/foundation/primitives';
+import { FIXTURE_NOW_UTC_MS } from '@creativo/domains/contracts/testing';
 import { createProjectionFirestore } from '../test-support/fake-projection-firestore';
 import { firestoreNoticePorts } from './firestore-notices.adapter';
 

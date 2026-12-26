@@ -1,8 +1,9 @@
 import type { Firestore } from 'firebase-admin/firestore';
-import { Identifier } from '@core/components';
-import { OtpId, UtcEpochMs } from '@core/primitives';
-import { RepositoryErrorCode } from '@core/errors';
-import { FIXTURE_NOW_UTC_MS, otpFixture } from '@core/testing';
+import { Identifier } from '@creativo/domains/identity/components';
+import { OtpId, UtcEpochMs } from '@creativo/domains/foundation/primitives';
+import { RepositoryErrorCode } from '@creativo/domains/contracts/errors';
+import { FIXTURE_NOW_UTC_MS } from '@creativo/domains/contracts/testing';
+import { otpFixture } from '@creativo/domains/identity/testing';
 import { createProjectionFirestore } from '../test-support/fake-projection-firestore';
 import { firestoreOtpPorts } from './firestore-otps.adapter';
 import { bodyOf } from './store-answer';

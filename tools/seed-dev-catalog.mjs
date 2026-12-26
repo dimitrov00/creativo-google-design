@@ -17,7 +17,7 @@
  * ### What lives where
  * Every document this file writes is a FLAT ARCHETYPE BODY (Laws 5–7,
  * flip 1 of the ECS migration): `tools/seed/fixtures/*.fixtures.ts` builds
- * each one and holds it to its `@core/entities` type with
+ * each one and holds it to its `@creativo/domains/<owner>/entities` type with
  * `satisfies Body<X>`, so a stale shape fails
  * `pnpm nx typecheck seed-tools` before it could fail a query. The client
  * book is authored there too, in the entity's own vocabulary
@@ -109,8 +109,8 @@
  * `pnpm run seed:dev`), then check again.
  *
  * ### Loyalty (client-card-redesign.md §4.6, client-card-revision-3.md §4)
- * The loyalty catalogue is `catalog.json` from ecs-core's test fixtures
- * (`libs/ecs-core/src/testing/fixtures/loyalty/`), its
+ * The loyalty catalogue is `catalog.json` from the loyalty test fixtures
+ * (`libs/domains/src/loyalty/testing/fixtures/loyalty/`), its
  * seasons moved to the shop's today. The accounts of Георги and Мартин —
  * account, family and season progress, the journal — are the engine's
  * output over the same appointments (`tools/seed/loyalty.mjs`), never typed
@@ -483,9 +483,9 @@ console.log(`seeded settings/${BOOKING_POLICY.id}`);
 /*
  * THE LOYALTY CATALOGUE (client-card-redesign.md §4.6): the achievement
  * shelves and their medal families, the seasons and the event, the tiers,
- * the rewards and the rhythm — `catalog.json` from ecs-core's test fixtures
- * (`libs/ecs-core/src/testing/fixtures/loyalty/`), the same file the
- * ecs-core specs (`@core/testing`'s loyalty fixtures) and the e2e read,
+ * the rewards and the rhythm — `catalog.json` from the loyalty test fixtures
+ * (`libs/domains/src/loyalty/testing/fixtures/loyalty/`), the same file the
+ * domains specs (`@creativo/domains/<owner>/testing`'s loyalty fixtures) and the e2e read,
  * with its seasons moved to the shop's today so every run has one open
  * season, one open event and one ended season. Presentation, not personal data: anyone signed in reads it,
  * so the catalogue mode writes it too.
@@ -737,7 +737,7 @@ for (let i = 0; i < clientBook.appointments.length; i += WRITE_BATCH) {
 /*
  * CLIENT STATS, as the trigger computes them — because it IS the trigger's
  * code (design §12.5.7, "the seed is engine output"): `projectClientStats`
- * from `@core/pipelines`, committed through the server's own
+ * from `@creativo/domains/<owner>/pipelines`, committed through the server's own
  * `firestoreCommitPlan` under the policy `firestoreSettingsPorts` reads, on
  * the default location's zone (`TenantConfig.DEFAULT`, read through the
  * server's `firestoreCatalogPorts` from the shops written above), bundled at start and run here in-process for every client RECORD on a

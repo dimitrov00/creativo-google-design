@@ -1,32 +1,36 @@
 import {
   AccessScope,
+  StaffCapability,
+} from '@creativo/domains/team/primitives';
+import {
   BarberId,
   ImpersonationSessionId,
   Result,
-  StaffCapability,
   StoredFields,
   Tag,
   UserId,
   UtcEpochMs,
-} from '@core/primitives';
-import { GovernanceError } from '@core/errors';
+} from '@creativo/domains/foundation/primitives';
+import { GovernanceError } from '@creativo/domains/governance/errors';
 import {
   BarberLinkChange,
   BarberLinkRequest,
-  ImpersonationLifecycle,
   type PermissionChange,
   PermissionsCall,
-  Roles,
-} from '@core/components';
+} from '@creativo/domains/team/components';
+import { ImpersonationLifecycle } from '@creativo/domains/governance/components';
+import { Roles } from '@creativo/domains/identity/components';
 import {
   admitImpersonationCaller,
+  type EndImpersonationCommand,
+  type StartImpersonationCommand,
+} from '@creativo/domains/governance/pipelines';
+import {
   admitPermissionsCaller,
   admitRolesCaller,
-  type EndImpersonationCommand,
   type SetRolesCommand,
   type SetStaffPermissionsCommand,
-  type StartImpersonationCommand,
-} from '@core/pipelines';
+} from '@creativo/domains/team/pipelines';
 import type { EdgeError } from '../edge';
 import {
   callerKnownRoles,
@@ -42,7 +46,7 @@ import { operationIdOf, payloadOf, type WireRequest } from './wire-read';
  * call component `GovernanceCall` (`startImpersonation`) and
  * `GovernanceCall.End` (`endImpersonation`); each pipeline answers the call
  * component's answer itself (`GovernanceCall.Started` / `.Ended`, wired as
- * it is), and a refusal leaves as its ecs-core struct (`refusalOf`: a store
+ * it is), and a refusal leaves as its domains struct (`refusalOf`: a store
  * failure thrown).
  *
  * Both read the caller off the VERIFIED token FIRST — no session →

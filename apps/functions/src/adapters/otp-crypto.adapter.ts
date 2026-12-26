@@ -1,5 +1,8 @@
-import { OtpCode } from '@core/components';
-import type { OtpCrypto, OtpCryptoPorts } from '@core/ports';
+import { OtpCode } from '@creativo/domains/identity/components';
+import type {
+  OtpCrypto,
+  OtpCryptoPorts,
+} from '@creativo/domains/identity/ports';
 import {
   hexEqualInConstantTime,
   randomHex,

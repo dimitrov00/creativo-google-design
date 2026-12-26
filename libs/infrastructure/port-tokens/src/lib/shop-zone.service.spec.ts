@@ -1,14 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
-import type { ShopLocation } from '@core/entities';
-import { LocationId, Result } from '@core/primitives';
-import { CatalogErrorCode, RepositoryError } from '@core/errors';
-import { ZonedTimeSystem } from '@core/systems';
-import {
-  FIXTURE_TIME_ZONE,
-  locationFixture,
-  memoryDefaultLocationPorts,
-} from '@core/testing';
+import type { ShopLocation } from '@creativo/domains/scheduling/entities';
+import { LocationId, Result } from '@creativo/domains/foundation/primitives';
+import { CatalogErrorCode } from '@creativo/domains/catalog/errors';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
+import { FIXTURE_TIME_ZONE } from '@creativo/domains/contracts/testing';
+import { locationFixture } from '@creativo/domains/booking/testing';
+import { memoryDefaultLocationPorts } from '@creativo/domains/catalog/testing';
 import { DEFAULT_LOCATION_PORTS, LOCATION_LOAD_PORTS } from './ports.tokens';
 import { ShopZoneService } from './shop-zone.service';
 

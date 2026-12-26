@@ -9,19 +9,19 @@ import {
   viewChild,
 } from '@angular/core';
 import { Router } from '@angular/router';
-import { UiSearchField } from '@creativo/ui/controls';
+import { UiSearchField } from '@creativo/ui/navigation-and-search';
 import {
   UiTextDirective,
   UiVisuallyHiddenDirective,
-} from '@creativo/ui/modifiers';
+} from '@creativo/ui/foundations';
 import {
   CATALOG,
   CHAPTERS,
   type CatalogEntry,
   chapterPath,
   pageOfElement,
-} from '@showcase/catalog/catalog';
-import { ElementDocs } from '@showcase/catalog/element-docs.service';
+} from '@creativo/showcase/catalog/navigation';
+import { ElementDocs } from '@creativo/showcase/catalog/element-docs.service';
 
 interface Hit {
   readonly title: string;

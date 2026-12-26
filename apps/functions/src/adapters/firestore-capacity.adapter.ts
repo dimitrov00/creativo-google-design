@@ -1,7 +1,8 @@
 import type { Firestore } from 'firebase-admin/firestore';
-import { Result } from '@core/primitives';
-import { type CapacityMonth, Collections } from '@core/entities';
-import type { CapacityReadPorts } from '@core/ports';
+import { Result } from '@creativo/domains/foundation/primitives';
+import type { CapacityMonth } from '@creativo/domains/scheduling/entities';
+import { Collections } from '@creativo/domains/contracts/entities';
+import type { CapacityReadPorts } from '@creativo/domains/scheduling/ports';
 import { readFailed } from './store-answer';
 
 /**

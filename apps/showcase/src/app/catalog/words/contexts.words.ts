@@ -1,4 +1,4 @@
-import type { WordPair } from '@showcase/catalog/sample-words';
+import type { WordPair } from '@creativo/showcase/catalog/sample-words';
 
 /**
  * Sample words of the Contexts page (`/foundations/contexts`). `[bg, en]`.

@@ -9,13 +9,13 @@ import {
   type ServiceTermsInput,
   type VariantDraft,
   VariantIcon,
-} from '@core/components';
-import { CatalogError } from '@core/errors';
+} from '@creativo/domains/catalog/components';
+import { CatalogError } from '@creativo/domains/catalog/errors';
 import {
   type CatalogCaller,
   admitCatalogCaller,
   type EditCatalogCommand,
-} from '@core/pipelines';
+} from '@creativo/domains/catalog/pipelines';
 import {
   LocalDate,
   Result,
@@ -24,7 +24,7 @@ import {
   ServiceVariantId,
   StoredFields,
   Tag,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import type { EdgeError } from '../edge';
 import { callerKnownRoles, callerUserId } from '../lib/booking/caller-roles';
 import {

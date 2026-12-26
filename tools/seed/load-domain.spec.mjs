@@ -24,35 +24,39 @@
  */
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { BookingPolicy } from '@creativo/domains/booking/components';
+import { DayHours } from '@creativo/domains/scheduling/components';
+import { ParsedIdentifier, Role } from '@creativo/domains/identity/components';
+import { StreakRule } from '@creativo/domains/loyalty/components';
+import { TenantConfig } from '@creativo/domains/contracts/components';
+import { Collections } from '@creativo/domains/contracts/entities';
 import {
-  BookingPolicy,
-  DayHours,
-  ParsedIdentifier,
-  Role,
-  StreakRule,
-  TenantConfig,
-} from '@core/components';
-import { Collections } from '@core/entities';
-import { clientStatsPaths, projectClientStats } from '@core/pipelines';
-import { Result } from '@core/primitives';
+  clientStatsPaths,
+  projectClientStats,
+} from '@creativo/domains/customers/pipelines';
+import { Result } from '@creativo/domains/foundation/primitives';
 import {
   LoyaltyCatalogSystem,
-  ProfileEditSystem,
-  RegistrationSystem,
-  StoredDocumentSystem,
   StreakRuleSystem,
   StreakSystem,
-  ZonedTimeSystem,
-} from '@core/systems';
+} from '@creativo/domains/loyalty/systems';
 import {
-  locationFixture,
+  ProfileEditSystem,
+  RegistrationSystem,
+} from '@creativo/domains/identity/systems';
+import { StoredDocumentSystem } from '@creativo/domains/contracts/systems';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
+import { locationFixture } from '@creativo/domains/booking/testing';
+import {
   loyaltyAccountJson,
   loyaltyCatalogJson,
-  memoryDefaultLocationPorts,
+} from '@creativo/domains/loyalty/testing';
+import { memoryDefaultLocationPorts } from '@creativo/domains/catalog/testing';
+import {
   memoryStore,
   memoryTxPorts,
   recordingTelemetry,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
 // By its own path, as the bundle's entry names it: the server's TTL stamp
 // lives in the functions app.
 import { purgeAtFor } from '../../apps/functions/src/adapters/firestore-ttl.adapter';

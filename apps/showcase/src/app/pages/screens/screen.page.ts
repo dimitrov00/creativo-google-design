@@ -6,13 +6,14 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { UiButton } from '@creativo/ui/button';
-import { UiIcon } from '@creativo/ui/icons';
+import { UiButton } from '@creativo/ui/menus-and-actions';
 import {
+  UiIcon,
   UiForegroundStyleDirective,
   UiTextDirective,
-} from '@creativo/ui/modifiers';
-import { SampleLanguage } from '@showcase/catalog/sample-language.service';
+} from '@creativo/ui/foundations';
+
+import { SampleLanguage } from '@creativo/showcase/catalog/sample-language.service';
 import { DesignSystemPreferences } from '../../design-system-preferences.service';
 import { ScPhoneFrame } from '../../screens/phone-frame';
 import { ScreenChoice } from '../../screens/screen-choice';
@@ -24,7 +25,7 @@ import {
   PERSONA_WORDS,
   type Persona,
 } from '../../screens/world/frame-settings';
-import { ScPage } from '@showcase/shared/page';
+import { ScPage } from '@creativo/showcase/shared/page';
 
 /**
  * One screen of the app, live in a phone: the real page at its address,

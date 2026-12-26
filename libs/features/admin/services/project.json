@@ -1,8 +1,0 @@
-{
-  "name": "admin-services",
-  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
-  "sourceRoot": "libs/features/admin/services/src",
-  "prefix": "lib",
-  "projectType": "library",
-  "tags": ["scope:app", "type:feature"]
-}

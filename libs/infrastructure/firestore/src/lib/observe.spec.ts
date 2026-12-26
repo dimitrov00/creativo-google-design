@@ -1,13 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Firestore } from 'firebase/firestore';
-import { type Result } from '@core/primitives';
-import { RepositoryErrorCode } from '@core/errors';
-import type { StoredDocument } from '@core/systems';
+import type { Result } from '@creativo/domains/foundation/primitives';
+import { RepositoryErrorCode } from '@creativo/domains/contracts/errors';
+import type { StoredDocument } from '@creativo/domains/contracts/systems';
 import {
   appointmentFixture,
   barberBusyDayFixture,
-  recordingTelemetry,
-} from '@core/testing';
+} from '@creativo/domains/booking/testing';
+import { recordingTelemetry } from '@creativo/domains/contracts/testing';
 import { FakeFirestore } from '../testing/fake-firestore';
 import { UNGUARDED } from '../testing/unguarded';
 

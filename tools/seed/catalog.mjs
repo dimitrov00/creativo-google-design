@@ -15,8 +15,8 @@
  * Loaded by the specs (vitest resolves the `.ts` imports) and, at run time,
  * inside the seed's bundle (`load-domain.mjs`), never by plain Node.
  */
-import { OpeningState } from '@core/components';
-import { ExceptionEffect } from '@core/primitives';
+import { OpeningState } from '@creativo/domains/scheduling/components';
+import { ExceptionEffect } from '@creativo/domains/scheduling/primitives';
 import {
   BARBERS,
   CATEGORY,

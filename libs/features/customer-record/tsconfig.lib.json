@@ -1,0 +1,87 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "../../../dist/out-tsc/libs/features/customer-record/lib",
+    "tsBuildInfoFile": "../../../dist/out-tsc/libs/features/customer-record/lib/tsconfig.lib.tsbuildinfo",
+    "declaration": true,
+    "declarationMap": true,
+    "inlineSources": true,
+    "types": [],
+    "composite": true,
+    "rootDir": "../../..",
+    "sourceMap": true
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": [
+    "src/**/*.spec.ts",
+    "src/**/*.test.ts",
+    "vite.config.ts",
+    "vite.config.mts",
+    "vitest.config.ts",
+    "vitest.config.mts",
+    "src/**/*.test.tsx",
+    "src/**/*.spec.tsx",
+    "src/**/*.test.js",
+    "src/**/*.spec.js",
+    "src/**/*.test.jsx",
+    "src/**/*.spec.jsx",
+    "src/test-setup.ts",
+    "src/testing/**/*.ts"
+  ],
+  "references": [
+    {
+      "path": "../../infrastructure/web-storage/tsconfig.lib.json"
+    },
+    {
+      "path": "../../infrastructure/port-tokens/tsconfig.lib.json"
+    },
+    {
+      "path": "../../infrastructure/i18n/tsconfig.lib.json"
+    },
+    {
+      "path": "../visit-browser/tsconfig.lib.json"
+    },
+    {
+      "path": "../../shared/view-state/tsconfig.lib.json"
+    },
+    {
+      "path": "../../domains/tsconfig.lib.json"
+    },
+    {
+      "path": "../catalog-browser/tsconfig.lib.json"
+    },
+    {
+      "path": "../../ui/components/content/tsconfig.lib.json"
+    },
+    {
+      "path": "../../ui/components/layout-and-organization/tsconfig.lib.json"
+    },
+    {
+      "path": "../../ui/components/menus-and-actions/tsconfig.lib.json"
+    },
+    {
+      "path": "../../ui/components/presentation/tsconfig.lib.json"
+    },
+    {
+      "path": "../../ui/components/selection-and-input/tsconfig.lib.json"
+    },
+    {
+      "path": "../../ui/components/status/tsconfig.lib.json"
+    },
+    {
+      "path": "../../ui/extensions/loyalty/tsconfig.lib.json"
+    },
+    {
+      "path": "../../ui/foundations/tsconfig.lib.json"
+    },
+    {
+      "path": "../../ui/inputs/tsconfig.lib.json"
+    },
+    {
+      "path": "../../ui/patterns/tsconfig.lib.json"
+    },
+    {
+      "path": "../../ui/support/formatting/tsconfig.lib.json"
+    }
+  ]
+}

@@ -7,9 +7,9 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { UiButton } from '@creativo/ui/button';
-import { UiLabel } from '@creativo/ui/icons';
-import { UiVisuallyHiddenDirective } from '@creativo/ui/modifiers';
+import { UiButton } from '@creativo/ui/menus-and-actions';
+import { UiLabel } from '@creativo/ui/layout-and-organization';
+import { UiVisuallyHiddenDirective } from '@creativo/ui/foundations';
 import { highlight } from './highlight';
 
 /**
@@ -26,6 +26,8 @@ import { highlight } from './highlight';
     <div class="sc-code">
       <pre
         class="sc-code__pre"
+        role="group"
+        aria-label="Code example"
         tabindex="0"
       ><code>@for (run of runs(); track $index) {<span [attr.data-tone]="run.tone">{{ run.text }}</span>}</code></pre>
       <button

@@ -3,7 +3,7 @@
  * generated from per-client PLANS (`HISTORY_PLANS`,
  * `fixtures/book.fixtures.ts`) into the same `VisitIntent`s the day's
  * hand-authored appointments are — the seats' stored fields, the occupant
- * slices, the `attendanceState` and the tags from the ecs-core
+ * slices, the `attendanceState` and the tags from the domains
  * dictionaries.
  *
  * Deterministic by construction — a seeded PRNG per client, day offsets
@@ -15,8 +15,11 @@
  * at that barber's catalogue price, with the booking made before
  * the visit and the rebooking edge pointing at the visit it was made from.
  */
-import { BarberPreference, Placement } from '@core/components';
-import { AttendanceState } from '@core/primitives';
+import {
+  BarberPreference,
+  Placement,
+} from '@creativo/domains/booking/components';
+import { AttendanceState } from '@creativo/domains/booking/primitives';
 import { chairTerms, segmentsAt, turnaroundMinutesOf } from './catalog.mjs';
 import { accountSeat } from './fixtures/appointments.fixtures.ts';
 

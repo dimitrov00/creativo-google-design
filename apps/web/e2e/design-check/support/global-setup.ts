@@ -1,8 +1,8 @@
 import { execSync } from 'node:child_process';
 import { workspaceRoot } from '@nx/devkit';
 import type { FullConfig } from '@playwright/test';
-import type { Role } from '@core/components';
-import { Collections } from '@core/entities';
+import type { Role } from '@creativo/domains/identity/components';
+import { Collections } from '@creativo/domains/contracts/entities';
 import { readStoredBody, seedUserProfile } from '../../support/seed-firestore';
 import { browserNowUtcMs, fixSuiteInstant } from '../../support/suite-clock';
 import {

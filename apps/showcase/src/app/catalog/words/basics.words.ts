@@ -1,4 +1,4 @@
-import type { WordPair } from '@showcase/catalog/sample-words';
+import type { WordPair } from '@creativo/showcase/catalog/sample-words';
 
 /** Sample words of the layout and input pages. `[bg, en]`. */
 export const BASICS_WORDS: readonly WordPair[] = [

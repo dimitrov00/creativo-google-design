@@ -1,9 +1,9 @@
 import type { Firestore } from 'firebase-admin/firestore';
-import type { LocalizedText } from '@core/components';
-import { Collections } from '@core/entities';
-import { RepositoryError } from '@core/errors';
-import type { ProgramBodiesLoadPorts } from '@core/ports';
-import { Result } from '@core/primitives';
+import type { LocalizedText } from '@creativo/domains/catalog/components';
+import { Collections } from '@creativo/domains/contracts/entities';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
+import type { ProgramBodiesLoadPorts } from '@creativo/domains/marketing/ports';
+import { Result } from '@creativo/domains/foundation/primitives';
 import { readFailed } from './store-answer';
 
 /**

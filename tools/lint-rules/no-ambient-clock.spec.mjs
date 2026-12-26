@@ -12,8 +12,8 @@ const browserRuntime =
 const authSession =
   '/libs/infrastructure/firebase-auth/src/lib/auth-session.adapter.ts';
 const mediaCache =
-  '/libs/features/shared/catalog/src/lib/content/media-url-cache.ts';
-const confetti = '/libs/ui/patterns/src/lib/confetti/confetti.ts';
+  '/libs/features/catalog-browser/src/lib/content/media-url-cache.ts';
+const confetti = '/libs/ui/patterns/feedback/confetti/confetti.ts';
 const options = [
   {
     include: [
@@ -30,8 +30,8 @@ const options = [
 ];
 
 const repo = '/repo';
-const feature = `${repo}/libs/features/staff/dashboard/src/lib/staff-dashboard.ts`;
-const uiLib = `${repo}/libs/ui/controls/src/lib/month-picker/month-picker.ts`;
+const feature = `${repo}/libs/features/staff-calendar/src/lib/staff-dashboard.ts`;
+const uiLib = `${repo}/libs/ui/components/selection-and-input/date-pickers/month-picker/month-picker.ts`;
 const shared = `${repo}/libs/shared/view-state/src/lib/load-state.data.ts`;
 const web = `${repo}/apps/web/src/app/app.config.ts`;
 const showcase = `${repo}/apps/showcase/src/app/pages/controls/menu/menu.page.ts`;
@@ -86,7 +86,7 @@ tester.run('creativo/no-ambient-clock', noAmbientClock, {
       filename: `${repo}${authSession}`,
       options,
     },
-    // Outside `include`: tooling, the functions composition root, ecs-core.
+    // Outside `include`: tooling, the functions composition root, domains.
     {
       code: 'const now = Date.now();',
       filename: `${repo}/tools/x.ts`,
@@ -99,7 +99,7 @@ tester.run('creativo/no-ambient-clock', noAmbientClock, {
     },
     {
       code: 'const d = new Date();',
-      filename: `${repo}/libs/ecs-core/src/systems/x.system.ts`,
+      filename: `${repo}/libs/domains/src/booking/systems/x.system.ts`,
       options,
     },
   ],

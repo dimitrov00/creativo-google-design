@@ -1,15 +1,15 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { UiButton } from '@creativo/ui/button';
-import { UI_ELEMENTS } from '@showcase/catalog/ui-elements.generated';
-import { UiToolbar } from '@creativo/ui/layout';
-import { UiListGroup, UiListRow } from '@creativo/ui/patterns';
+import { UiButton, UiToolbar } from '@creativo/ui/menus-and-actions';
+import { UI_ELEMENTS } from '@creativo/showcase/catalog/ui-elements.generated';
+
+import { UiListGroup, UiListRow } from '@creativo/ui/layout-and-organization';
 import { SAMPLE_THEME_LOOKS, ScSampleTheme } from './sample-theme';
 
 /*
  * THE SAMPLE THEME RESTYLES A CONTEXT FROM ITS TWO PLACES ONLY: its looks,
  * through `provideUiLooks`, and its sheet, which keeps the context sheet's
- * rules (libs/ui/tokens/theme-contexts.css) under the one prefix the page
+ * rules (libs/ui/support/tokens/theme-contexts.css) under the one prefix the page
  * scopes it to — a block names one element's class and one context the
  * looks name, turns only the knobs that element documents (its `@uiCssVar`
  * tags, as the element index lists them), sets tokens only, and sits in

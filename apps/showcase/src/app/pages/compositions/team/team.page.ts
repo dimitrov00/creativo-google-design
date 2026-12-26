@@ -7,12 +7,19 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Role, type StaffLevel, StaffPermissions } from '@core/components';
-import { AccessScope, LocalDate, StaffCapability } from '@core/primitives';
-import { UiButton } from '@creativo/ui/button';
+import { Role } from '@creativo/domains/identity/components';
 import {
-  UiAvatar,
-  UiAvatarGroup,
+  type StaffLevel,
+  StaffPermissions,
+} from '@creativo/domains/team/components';
+import {
+  AccessScope,
+  StaffCapability,
+} from '@creativo/domains/team/primitives';
+import { LocalDate } from '@creativo/domains/foundation/primitives';
+import { UiButton } from '@creativo/ui/menus-and-actions';
+import { UiAvatar, UiAvatarGroup } from '@creativo/ui/content';
+import {
   UiChoiceMenu,
   UiChoiceTiles,
   UiDateRow,
@@ -20,27 +27,32 @@ import {
   UiTextField,
   type UiChoiceOption,
   type UiChoiceTile,
-} from '@creativo/ui/controls';
-import { UiHeaderProminenceDirective } from '@creativo/ui/environment';
-import { UiIcon, type UiIconName, UiLabel } from '@creativo/ui/icons';
-import { UiStack } from '@creativo/ui/layout';
+} from '@creativo/ui/selection-and-input';
 import {
+  UiHeaderProminenceDirective,
+  UiIcon,
+  type UiIconName,
   UiForegroundStyleDirective,
-  UiInteractiveDirective,
   UiTextDirective,
   UiVisuallyHiddenDirective,
-} from '@creativo/ui/modifiers';
+} from '@creativo/ui/foundations';
 import {
-  UI_SHEET_HEADLINE,
+  UiLabel,
+  UiStack,
   UiListGroup,
   UiListRow,
-  UiNotice,
   UiSectionFooter,
   UiSectionHeader,
+} from '@creativo/ui/layout-and-organization';
+
+import { UiInteractiveDirective } from '@creativo/ui/inputs';
+import {
+  UI_SHEET_HEADLINE,
+  UiNotice,
   UiSheetHeader,
-} from '@creativo/ui/patterns';
-import { SampleLanguage } from '@showcase/catalog/sample-language.service';
-import { ScPage } from '@showcase/shared/page';
+} from '@creativo/ui/presentation';
+import { SampleLanguage } from '@creativo/showcase/catalog/sample-language.service';
+import { ScPage } from '@creativo/showcase/shared/page';
 
 /*
  * THE TEAM SCREENS, COMPOSED (staff permissions, stage T: "a prototype pass
@@ -50,7 +62,7 @@ import { ScPage } from '@showcase/shared/page';
  * and two of its level pages.
  *
  * The people are samples. The permissions are not: the level pages read and
- * write the real cells (`StaffPermissions` of `@core/components`), so the
+ * write the real cells (`StaffPermissions` of `@creativo/domains/<owner>/components`), so the
  * grid, the defaults, which rows offer «Само своите» and how many changes a
  * level counts are the engine's own answers, not a drawing of them.
  */

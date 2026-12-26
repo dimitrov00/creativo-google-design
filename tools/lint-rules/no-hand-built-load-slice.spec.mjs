@@ -23,8 +23,8 @@ const options = [
 ];
 
 const repo = '/repo';
-const store = `${repo}/libs/features/staff/client-card/src/lib/client-card.store.ts`;
-const uiLib = `${repo}/libs/ui/controls/src/lib/date-field/date-field.ts`;
+const store = `${repo}/libs/features/customer-record/src/lib/client-card.store.ts`;
+const uiLib = `${repo}/libs/ui/components/selection-and-input/date-pickers/date-field/date-field.ts`;
 const web = `${repo}/apps/web/src/app/x.ts`;
 const showcase = `${repo}/apps/showcase/src/app/x.ts`;
 
@@ -90,7 +90,7 @@ tester.run('creativo/no-hand-built-load-slice', noHandBuiltLoadSlice, {
       filename: `${repo}${viewState}lib/load-slice.data.ts`,
       options,
     },
-    // Outside `include`: ecs-core and tooling are out.
+    // Outside `include`: domains and tooling are out.
     {
       code: 'const y = { loadState: LoadState.Failed };',
       filename: `${repo}/tools/verify/x.ts`,

@@ -1,0 +1,185 @@
+@layer sys-components {
+  .ui-text-field {
+    /* Size rides one custom property so the multiline (textarea) form can
+       scale from WHATEVER tier is set — a literal min-block-size in the
+       size rules would out-specificity the textarea rule and leave a
+       "large" textarea shorter than a regular one. */
+    --ui-text-field-size: var(--control-size-regular);
+    display: block;
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-block-size: var(--ui-text-field-size);
+    padding-inline: var(--sys-space-regular);
+    /* The hairline is a knob (`--ui-text-field-edge`, documented on the
+       field): a control that draws its own frame around the field (the
+       search field's capsule) sets it transparent; focus and an invalid
+       field keep their own edges. */
+    border: 1px solid var(--ui-text-field-edge, var(--sys-color-separator));
+    /* The rows' and cards' corner (owner, 2026-12-18: a field beside a
+       grouped list or a card draws the same squircle they do), at the
+       regular and large sizes; a small field keeps the regular rung,
+       where the prominent one would round it into a capsule. */
+    border-radius: var(--control-radius-prominent);
+    corner-shape: var(--sys-corner-shape);
+    background: var(--sys-color-fill);
+    color: var(--sys-color-foreground);
+    font: var(--sys-font-body);
+    transition:
+      border-color var(--sys-motion-duration-regular)
+        var(--sys-motion-ease-standard),
+      box-shadow var(--sys-motion-duration-regular)
+        var(--sys-motion-ease-standard);
+  }
+
+  /* THE FLOATING CHROME (≙ iOS 26: a control in a bar that content scrolls
+     under is glass). The bar writes `--ui-control-backdrop`
+     (control-backdrop.ts, `@creativo/ui/foundations`); the field's translucent fill
+     frosts from it, and from nothing elsewhere. Zero specificity, so a
+     material of the field's own (`[data-material]`, below) still wins. */
+  :where(.ui-text-field) {
+    -webkit-backdrop-filter: var(--ui-control-backdrop, none);
+    backdrop-filter: var(--ui-control-backdrop, none);
+  }
+
+  /* A MATERIAL OF ITS OWN (`uiMaterial`, or the material's own
+     `data-material` stamp — ≙ `.background(.regularMaterial)` on the one
+     view): the base rule's `background` lands after the global modifier in
+     this layer, so the material's fill is restated at the field's own
+     specificity (as `.ui-button[data-material]` does); its blur is the
+     modifier's. The plain field, below, still draws no fill. */
+  .ui-text-field[data-material] {
+    background-color: var(--ui-material-fill);
+  }
+
+  .ui-text-field[data-control-size='small'] {
+    --ui-text-field-size: var(--control-size-small);
+    border-radius: var(--control-radius-regular);
+    corner-shape: var(--sys-corner-shape);
+    padding-inline: var(--sys-space-compact);
+    font: var(--sys-font-footnote);
+  }
+  .ui-text-field[data-control-size='large'] {
+    --ui-text-field-size: var(--control-size-large);
+    padding-inline: var(--sys-space-comfortable);
+    font: var(--sys-font-callout);
+  }
+
+  /* The plain field (≙ `.textFieldStyle(.plain)`, a field in a grouped
+     form's row — text-field.context.ts): the words alone. No frame, no
+     fill and no inset of its own: the row draws the segment and its
+     margins. After the tier rules (same 0-2-0) so it wins their inset at
+     every size. */
+  .ui-text-field[data-text-field-style='plain'] {
+    padding-inline: 0;
+    border-color: transparent;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  /* iOS Safari zooms the whole page when a focused text control's COMPUTED
+     font-size is under 16px (its legibility heuristic — the canonical fix
+     is the size itself, never viewport maximum-scale, which Android honors
+     and which kills pinch-zoom, a WCAG 1.4.4 violation). Touch devices
+     floor every tier at 1rem — the user-respecting spelling of 16px — so
+     focusing never re-zooms the layout; pointer devices keep the designed
+     ladder (no zoom behavior exists there). The [data-control-size]
+     variant is required, not belt-and-braces: the tier rules above are
+     0-2-0 and a media query adds no specificity, so a bare 0-1-0 floor
+     loses to them. Same rule rides every text-entry control (phone/date
+     fields co-locate their own copy). */
+  @media (hover: none) and (pointer: coarse) {
+    .ui-text-field,
+    .ui-text-field[data-control-size] {
+      font-size: 1rem;
+    }
+  }
+
+  /* Multiline form (≙ SwiftUI TextField(axis: .vertical)) — the single-line
+     min-block-size would read as one squat row; the textarea instead opens
+     at roughly two rows OF ITS OWN TIER (small/regular/large scale with the
+     control size). Where content sizing is missing it keeps a fixed height
+     the reader can drag taller. */
+  textarea.ui-text-field {
+    min-block-size: calc(var(--ui-text-field-size) * 2);
+    padding-block: var(--sys-space-compact);
+    resize: vertical;
+  }
+
+  /* It grows with its text, a line at a time, and never needs a drag
+     handle: SwiftUI's vertical field has none. The markup's `rows` is the
+     room it keeps while it holds fewer lines, exactly that many
+     (≙ `.lineLimit(n, reservesSpace: true)`), in place of the two-row
+     floor: content sizing ignores `rows`, so the directive hands it over
+     as `--ui-text-field-rows`, counted in the field's own line height plus
+     its inset and its 1px frame. */
+  @supports (field-sizing: content) {
+    textarea.ui-text-field {
+      field-sizing: content;
+      resize: none;
+    }
+    textarea.ui-text-field[rows] {
+      min-block-size: calc(
+        var(--ui-text-field-rows, 2) * 1lh + 2 * var(--sys-space-compact) + 2px
+      );
+    }
+  }
+
+  /* Pointer-hover devices only — a pre-focus "this is clickable" cue with
+     no touch equivalent (tapping focuses the field almost immediately,
+     so an ungated rule would only flash before the focus ring replaces
+     it; gating resets the field to its plain border on tap instead). A
+     plain field has no frame to darken, so hover draws none on it. */
+  @media (hover: hover) {
+    .ui-text-field:hover:not(:disabled):not(:focus-visible):not(
+        [data-invalid],
+        [data-text-field-style='plain']
+      ) {
+      border-color: var(--ui-text-field-edge, var(--sys-color-foreground));
+    }
+  }
+
+  .ui-text-field:focus-visible {
+    outline: none;
+    border-color: var(--sys-color-accent);
+    box-shadow: 0 0 0 var(--sys-focus-glow-width)
+      color-mix(
+        in srgb,
+        var(--sys-color-accent) var(--sys-focus-glow-alpha),
+        transparent
+      );
+  }
+
+  .ui-text-field[data-invalid] {
+    border-color: var(--sys-color-destructive);
+  }
+  .ui-text-field[data-invalid]:focus-visible {
+    box-shadow: 0 0 0 var(--sys-focus-glow-width)
+      color-mix(
+        in srgb,
+        var(--sys-color-destructive) var(--sys-focus-glow-alpha),
+        transparent
+      );
+  }
+
+  /* A plain field draws no frame for focus to light: the caret is the
+     focus, as in a grouped form's row, and an invalid one says so in its
+     caret (the row's footer words the reason). 0-3-0, after the bordered
+     field's focus and invalid rules. */
+  .ui-text-field[data-text-field-style='plain']:focus-visible,
+  .ui-text-field[data-text-field-style='plain'][data-invalid] {
+    border-color: transparent;
+    box-shadow: none;
+  }
+  .ui-text-field[data-text-field-style='plain'][data-invalid] {
+    caret-color: var(--sys-color-destructive);
+  }
+
+  /* Its cursor is every disabled control's, the arrow (modifiers.css). */
+  .ui-text-field:disabled {
+    opacity: var(--sys-opacity-disabled);
+  }
+
+  .ui-text-field::placeholder {
+    color: var(--sys-color-secondary-label);
+  }
+}

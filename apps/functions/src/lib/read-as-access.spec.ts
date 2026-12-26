@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Callables } from '@core/ports';
+import { Callables } from '@creativo/domains/contracts/ports';
 import { CALLABLE_READ_AS_ACCESS, ReadAsAccess } from './read-as-access';
 
 describe('CALLABLE_READ_AS_ACCESS — what a support read-as may call (OR-24)', () => {

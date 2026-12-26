@@ -1,8 +1,6 @@
-import {
-  Callables,
-  type GatewayPorts,
-  type ProgramImageCallPorts,
-} from '@core/ports';
+import { Callables } from '@creativo/domains/contracts/ports';
+import type { GatewayPorts } from '@creativo/domains/scheduling/ports';
+import type { ProgramImageCallPorts } from '@creativo/domains/marketing/ports';
 
 /**
  * A DESCRIPTION'S PICTURE UPLOAD as the web's `ProgramImageCallPorts`

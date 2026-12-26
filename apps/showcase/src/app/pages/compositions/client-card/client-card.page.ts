@@ -7,38 +7,50 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { UiBadge, UiButton } from '@creativo/ui/button';
-import { UiAvatar, UiProgressRing } from '@creativo/ui/controls';
-import { UiHeaderProminenceDirective } from '@creativo/ui/environment';
-import { UiIcon, type UiIconName, UiLabel, UiLogo } from '@creativo/ui/icons';
-import { UiGrid, UiStack } from '@creativo/ui/layout';
 import {
+  UiBadge,
+  UiProgressRing,
+  UiGauge,
+  UiMetric,
+} from '@creativo/ui/status';
+import {
+  UiButton,
+  UiQuickAction,
+  UiQuickActions,
+} from '@creativo/ui/menus-and-actions';
+import { UiAvatar } from '@creativo/ui/content';
+import {
+  UiHeaderProminenceDirective,
+  UiIcon,
+  type UiIconName,
+  UiLogo,
   UiForegroundStyleDirective,
   UiFrameDirective,
-  UiInteractiveDirective,
   UiTextDirective,
   UiVisuallyHiddenDirective,
   UiWeightDirective,
-} from '@creativo/ui/modifiers';
+} from '@creativo/ui/foundations';
 import {
-  UI_SHEET_HEADLINE,
+  UiLabel,
+  UiGrid,
+  UiStack,
   UiCard,
-  UiCouponCard,
-  UiGauge,
   UiListGroup,
   UiListRow,
+  UiSectionHeader,
+} from '@creativo/ui/layout-and-organization';
+
+import { UiInteractiveDirective } from '@creativo/ui/inputs';
+import { UI_SHEET_HEADLINE, UiSheetHeader } from '@creativo/ui/presentation';
+import {
+  UiCouponCard,
   UiMedal,
-  UiMetric,
   UiOccasionBand,
   UiPassBadge,
   UiPassCard,
-  UiQuickAction,
-  UiQuickActions,
-  UiSectionHeader,
-  UiSheetHeader,
   type UiMedalState,
-} from '@creativo/ui/patterns';
-import { ScPage } from '@showcase/shared/page';
+} from '@creativo/ui/loyalty';
+import { ScPage } from '@creativo/showcase/shared/page';
 
 /**
  * The no-break space: BEFORE a separator, so a quiet line that wraps ends

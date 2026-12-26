@@ -5,7 +5,7 @@
 // nothing. Every run here is a dry run under a stub `gcloud` first on PATH,
 // which records any call; no run passes --apply. The metric and alert texts
 // are held to the `LogEvent` dictionary, read as a file
-// (libs/ecs-core/src/primitives/log-event.data.ts), so a renamed event
+// (libs/domains/src/contracts/primitives/log-event.data.ts), so a renamed event
 // cannot silently kill its metric (plan L-11).
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -45,7 +45,9 @@ const SINK_FILTER =
 
 /** Every value of the `LogEvent` dictionary, read off its source. */
 function logEventValues() {
-  const source = read('libs/ecs-core/src/primitives/log-event.data.ts');
+  const source = read(
+    'libs/domains/src/contracts/primitives/log-event.data.ts',
+  );
   const body = /export const LogEvent = \{([\s\S]*?)\} as const;/.exec(source);
   assert.ok(
     body,
@@ -395,7 +397,9 @@ describe('tools/ops/log-metrics.sh — metrics and alerts keyed on LogEvent valu
       // The login-OTP sender (2026-11-17): a flood of billed codes alerts.
       otp_code_sent: 'OtpSent',
     };
-    const source = read('libs/ecs-core/src/primitives/log-event.data.ts');
+    const source = read(
+      'libs/domains/src/contracts/primitives/log-event.data.ts',
+    );
     for (const [metric, key] of Object.entries(expected)) {
       const value = [
         ...source.matchAll(/^\s+([A-Z][A-Za-z]*):\s*'([^']*)',/gm),

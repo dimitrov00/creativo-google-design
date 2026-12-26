@@ -1,4 +1,4 @@
-import type { ClientOperationId } from '@core/primitives';
+import type { ClientOperationId } from '@creativo/domains/foundation/primitives';
 import type { TranslateCode } from './word-pipeline-error';
 
 /*

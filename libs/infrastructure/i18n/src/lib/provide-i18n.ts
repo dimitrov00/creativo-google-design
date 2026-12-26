@@ -3,7 +3,7 @@ import {
   provideTransloco,
   provideTranslocoTranspiler,
 } from '@jsverse/transloco';
-import { Locale, Tag } from '@core/primitives';
+import { Locale, Tag } from '@creativo/domains/foundation/primitives';
 import { DEFAULT_LOCALE } from './intl-locale';
 import { SinglePassTranspiler } from './single-pass-transpiler';
 import { TranslationHttpLoader } from './translation-loader';

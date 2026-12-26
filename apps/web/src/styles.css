@@ -5,7 +5,7 @@
  * full cascade-layer order is pinned explicitly up front:
  *   cr-reset < cr-base < sys-reset < sys-tokens < sys-base < sys-components < sys-overrides
  */
-@import '../../../libs/ui/tokens/layers.css';
+@import '../../../libs/ui/support/tokens/layers.css';
 @import '@fontsource-variable/onest';
 @import '@fontsource/dm-sans/400.css';
 @import '@fontsource/dm-sans/500.css';
@@ -14,7 +14,7 @@
 /* MapLibre's own chrome (`maplibre-gl/dist/maplibre-gl.css`, 69.9 kB) is NOT
    imported here any more (2026-09-26): every visitor paid for it at boot,
    and only lazy routes and a deferred landing section draw a map.
-   `MapLibreLoader` (libs/ui/controls, map/) injects it with the library,
+   `MapLibreLoader` (libs/ui/components/selection-and-input, map/) injects it with the library,
    once, first in <head>'s cascade — where this import used to put it. Every
    map loads through it; never re-add the import. */
 @import '@fontsource/geist-mono/400.css';
@@ -38,8 +38,8 @@
  *
  * `reset.css` and `reduced-motion.css` STAY — both are live, and neither
  * reads a legacy token. */
-@import '../../../libs/ui/tokens/reset.css';
-@import '../../../libs/ui/tokens/reduced-motion.css';
+@import '../../../libs/ui/support/tokens/reset.css';
+@import '../../../libs/ui/support/tokens/reduced-motion.css';
 /* `material.css` and `shape.css` are GONE from the bundle.
  *
  * Both were global sheets backing the legacy `crMaterial` / `crShape`
@@ -54,24 +54,24 @@
  * cascade. Verified by diffing the computed backdrop/background of every
  * `[data-material]` element before and after removal. */
 
-@import '../../../libs/ui/tokens/tokens.css';
-@import '../../../libs/ui/tokens/theme-light.css';
-@import '../../../libs/ui/tokens/theme-dark.css';
+@import '../../../libs/ui/support/tokens/tokens.css';
+@import '../../../libs/ui/support/tokens/theme-light.css';
+@import '../../../libs/ui/support/tokens/theme-dark.css';
 /* How each context looks: the elements' `--ui-*` knobs by their own
    `data-ui-context`, after the scheme files they point into. */
-@import '../../../libs/ui/tokens/theme-contexts.css';
-@import '../../../libs/ui/modifiers/modifiers.css';
+@import '../../../libs/ui/support/tokens/theme-contexts.css';
+@import '../../../libs/ui/foundations/styles/modifiers.css';
 
 /* Marketing landing (Phase 6 slice 06.1) — page-rhythm custom properties
    and cross-section classes shared by hero/work-gallery/team-showcase/
-   services/locations. Global for the same reason libs/ui/modifiers.css is:
+   services/locations. Global for the same reason libs/ui/foundations/styles/modifiers.css is:
    Angular's emulated encapsulation never scopes a global stylesheet. */
-@import '../../../libs/features/marketing/landing/src/lib/landing-shared.css';
+@import '../../../libs/features/public-home/src/lib/landing-shared.css';
 /* `ui-map` — the DS map recipe for every map in the app (pins, off-screen
    indicators, MapLibre containment, attribution theming). Global because its pin and indicator DOM is MapLibre-created (map.ts
    builds it imperatively) and never receives Angular's `_ngcontent-*` scope
    attribute. */
-@import '../../../libs/ui/controls/src/lib/map/map.css';
+@import '../../../libs/ui/components/content/maps/map.css';
 
 /* ⚠ AFTER THE LAST @import — a rule placed among them silently drops every
    import that follows (see the note at the top).

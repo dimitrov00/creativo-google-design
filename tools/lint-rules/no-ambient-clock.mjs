@@ -20,7 +20,7 @@
  * `inject(CLOCK_PORTS).nowUtcMs()` (specs pin `memoryClockPorts`), "today"
  * in the shop's zone is `ZonedTimeSystem.toLocal`/`shopNow`, day arithmetic
  * is `LocalDate.addDays`/`daysBetween`, formatting is the cached
- * `@creativo/ui/wall-clock` formatters, ids come from `ID_PORTS`.
+ * `@creativo/ui/foundations/formatting` formatters, ids come from `ID_PORTS`.
  *
  * Options (path fragments, see `pathScope` in `path-scope.mjs`):
  *   - `include` / `allowIn` — scope; `allowIn` names the sanctioned clock
@@ -34,9 +34,9 @@ const GLOBAL_OBJECTS = new Set(['globalThis', 'window', 'self']);
 
 const messages = {
   newDate:
-    'No `new Date` (Law 7.1): "now" is `inject(CLOCK_PORTS).nowUtcMs()`, a shop day and time are `ZonedTimeSystem.toLocal(…)` → `LocalDate` + `MinuteOfDay`, day arithmetic is `LocalDate.addDays`/`daysBetween`, and formatting goes through the `@creativo/ui/wall-clock` formatters (`formatWallClock`, `formatInstant`, …).',
+    'No `new Date` (Law 7.1): "now" is `inject(CLOCK_PORTS).nowUtcMs()`, a shop day and time are `ZonedTimeSystem.toLocal(…)` → `LocalDate` + `MinuteOfDay`, day arithmetic is `LocalDate.addDays`/`daysBetween`, and formatting goes through the `@creativo/ui/foundations/formatting` formatters (`formatWallClock`, `formatInstant`, …).',
   dateCall:
-    'No `Date()` (Law 7.1): "now" is `inject(CLOCK_PORTS).nowUtcMs()`; format an instant with `formatInstant` of `@creativo/ui/wall-clock`.',
+    'No `Date()` (Law 7.1): "now" is `inject(CLOCK_PORTS).nowUtcMs()`; format an instant with `formatInstant` of `@creativo/ui/foundations/formatting`.',
   dateNow:
     'No `Date.now` (Law 7.3): read the injected clock `inject(CLOCK_PORTS).nowUtcMs()` (specs pin `memoryClockPorts`) and derive the shop\'s "today" with `ZonedTimeSystem.shopNow`; an elapsed interval is `performance.now()`.',
   dateParse:

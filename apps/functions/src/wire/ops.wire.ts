@@ -1,8 +1,8 @@
-import { Result, StoredFields } from '@core/primitives';
-import { RunBackfillRefusalCode } from '@core/errors';
-import { Actor, Role } from '@core/components';
-import { BackfillPlanSystem } from '@core/systems';
-import type { RunBackfillCommand } from '@core/pipelines';
+import { Result, StoredFields } from '@creativo/domains/foundation/primitives';
+import { RunBackfillRefusalCode } from '@creativo/domains/governance/errors';
+import { Actor, Role } from '@creativo/domains/identity/components';
+import { BackfillPlanSystem } from '@creativo/domains/governance/systems';
+import type { RunBackfillCommand } from '@creativo/domains/governance/pipelines';
 import type { EdgeError } from '../edge';
 import { callerRoles, callerUserId } from '../lib/booking/caller-roles';
 import { payloadOf, type WireRequest } from './wire-read';

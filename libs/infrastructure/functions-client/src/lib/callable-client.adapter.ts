@@ -6,8 +6,15 @@ import {
   type HttpsCallableResult,
   httpsCallable,
 } from 'firebase/functions';
-import { AppCheckTokenUse, ClientOperationId, Result } from '@core/primitives';
-import { PipelineError, PipelineErrorCode } from '@core/errors';
+import { AppCheckTokenUse } from '@creativo/domains/identity/primitives';
+import {
+  ClientOperationId,
+  Result,
+} from '@creativo/domains/foundation/primitives';
+import {
+  PipelineError,
+  PipelineErrorCode,
+} from '@creativo/domains/contracts/errors';
 import {
   CALLABLE_ANSWER_DECODERS,
   CALLABLE_APP_CHECK_TOKEN,
@@ -15,11 +22,11 @@ import {
   Callables,
   type CallableWire,
   type ClientIssuePorts,
-  type GatewayPorts,
   type IdPorts,
   OPERATION_ID_FIELD,
-} from '@core/ports';
-import { ClientIssueSystem } from '@core/systems';
+} from '@creativo/domains/contracts/ports';
+import type { GatewayPorts } from '@creativo/domains/scheduling/ports';
+import { ClientIssueSystem } from '@creativo/domains/customers/systems';
 import { WEB_RELEASE } from '@creativo/infrastructure/port-tokens';
 
 /**

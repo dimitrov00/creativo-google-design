@@ -17,7 +17,7 @@
   ],
   "references": [
     {
-      "path": "../../libs/ecs-core/tsconfig.lib.json"
+      "path": "../../libs/domains/tsconfig.lib.json"
     }
   ]
 }

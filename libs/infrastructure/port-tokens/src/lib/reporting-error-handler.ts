@@ -8,8 +8,11 @@ import {
   inject,
 } from '@angular/core';
 import { type ActivatedRouteSnapshot, Router } from '@angular/router';
-import { type ClientIssue, ClientIssueKind } from '@core/components';
-import { ClientIssueSystem } from '@core/systems';
+import {
+  type ClientIssue,
+  ClientIssueKind,
+} from '@creativo/domains/customers/components';
+import { ClientIssueSystem } from '@creativo/domains/customers/systems';
 import {
   type ClientIssueReporter,
   clientIssueReporter,

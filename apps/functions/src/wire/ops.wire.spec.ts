@@ -1,8 +1,13 @@
 import type { CallableRequest } from 'firebase-functions/v2/https';
-import { Actor, BackfillJobName, BackfillStart, Role } from '@core/components';
-import { type Result, UserId } from '@core/primitives';
-import { RepositoryError, RunBackfillRefusalCode } from '@core/errors';
-import { WorkBudgetSystem } from '@core/systems';
+import { Actor, Role } from '@creativo/domains/identity/components';
+import {
+  BackfillJobName,
+  BackfillStart,
+} from '@creativo/domains/governance/components';
+import { type Result, UserId } from '@creativo/domains/foundation/primitives';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
+import { RunBackfillRefusalCode } from '@creativo/domains/governance/errors';
+import { WorkBudgetSystem } from '@creativo/domains/contracts/systems';
 import { type EdgeError, toHttpsError } from '../edge';
 import { decodeRunBackfill, RUN_BACKFILL_TIMEOUT_SECONDS } from './ops.wire';
 import { refusalOf } from './wire-read';
@@ -11,7 +16,7 @@ import { refusalOf } from './wire-read';
  * The `runBackfill` callable's flipped wire (Phase 4a 4A-4): the call
  * component `BackfillCall` `{ backfillJobName, backfillResume, cursor }`
  * decoded; the pipeline's page (`BackfillCall.Page`, no ISO text) is
- * answered as it is; a refusal leaves as the ecs-core struct projected by
+ * answered as it is; a refusal leaves as the domains struct projected by
  * the shared table (`refusalOf`).
  */
 

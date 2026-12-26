@@ -1,0 +1,117 @@
+{
+  "name": "ui-tokens",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/ui/support/tokens",
+  "projectType": "library",
+  "tags": ["scope:shared", "type:tokens"],
+  "// targets": "pnpm nx show project ui-tokens",
+  "targets": {
+    "test": {
+      "inputs": [
+        "...",
+        "{workspaceRoot}/libs/ui/**/*.css",
+        "{workspaceRoot}/libs/ui/**/*.html",
+        "{workspaceRoot}/libs/ui/**/*.ts",
+        "{workspaceRoot}/libs/features/**/*.css",
+        "{workspaceRoot}/libs/features/**/*.html",
+        "{workspaceRoot}/libs/features/**/*.ts",
+        "{workspaceRoot}/apps/web/**/*.css",
+        "{workspaceRoot}/apps/web/**/*.html",
+        "{workspaceRoot}/apps/web/**/*.ts",
+        "{workspaceRoot}/apps/showcase/**/*.css",
+        "{workspaceRoot}/apps/showcase/**/*.html",
+        "{workspaceRoot}/apps/showcase/**/*.ts",
+        "{workspaceRoot}/apps/web/src/index.html"
+      ]
+    },
+    "test-ci--accent-label.spec.ts": {
+      "inputs": [
+        "...",
+        "{workspaceRoot}/libs/ui/**/*.css",
+        "{workspaceRoot}/libs/ui/**/*.ts",
+        "{workspaceRoot}/libs/features/**/*.css",
+        "{workspaceRoot}/libs/features/**/*.ts",
+        "{workspaceRoot}/apps/web/**/*.css",
+        "{workspaceRoot}/apps/web/**/*.ts",
+        "{workspaceRoot}/apps/showcase/**/*.css",
+        "{workspaceRoot}/apps/showcase/**/*.ts"
+      ]
+    },
+    "test-ci--accent-rule.spec.ts": {
+      "inputs": [
+        "...",
+        "{workspaceRoot}/libs/ui/**/*.css",
+        "{workspaceRoot}/libs/ui/**/*.html",
+        "{workspaceRoot}/libs/ui/**/*.ts",
+        "{workspaceRoot}/libs/features/**/*.css",
+        "{workspaceRoot}/libs/features/**/*.html",
+        "{workspaceRoot}/libs/features/**/*.ts",
+        "{workspaceRoot}/apps/web/**/*.css",
+        "{workspaceRoot}/apps/web/**/*.html",
+        "{workspaceRoot}/apps/web/**/*.ts",
+        "{workspaceRoot}/apps/showcase/**/*.css",
+        "{workspaceRoot}/apps/showcase/**/*.html",
+        "{workspaceRoot}/apps/showcase/**/*.ts"
+      ]
+    },
+    "test-ci--corner-shape.spec.ts": {
+      "inputs": [
+        "...",
+        "{workspaceRoot}/libs/ui/**/*.css",
+        "{workspaceRoot}/libs/ui/**/*.ts",
+        "{workspaceRoot}/libs/features/**/*.css",
+        "{workspaceRoot}/libs/features/**/*.ts",
+        "{workspaceRoot}/apps/web/**/*.css",
+        "{workspaceRoot}/apps/web/**/*.ts",
+        "{workspaceRoot}/apps/showcase/**/*.css",
+        "{workspaceRoot}/apps/showcase/**/*.ts"
+      ]
+    },
+    "test-ci--highlighted-ink.spec.ts": {
+      "inputs": [
+        "...",
+        "{workspaceRoot}/libs/ui/**/*.css",
+        "{workspaceRoot}/libs/ui/**/*.ts",
+        "{workspaceRoot}/libs/features/**/*.css",
+        "{workspaceRoot}/libs/features/**/*.ts",
+        "{workspaceRoot}/apps/web/**/*.css",
+        "{workspaceRoot}/apps/web/**/*.ts",
+        "{workspaceRoot}/apps/showcase/**/*.css",
+        "{workspaceRoot}/apps/showcase/**/*.ts"
+      ]
+    },
+    "test-ci--interactive-card.spec.ts": {
+      "inputs": [
+        "...",
+        "{workspaceRoot}/libs/ui/**/*.css",
+        "{workspaceRoot}/libs/ui/**/*.ts",
+        "{workspaceRoot}/libs/features/**/*.css",
+        "{workspaceRoot}/libs/features/**/*.ts",
+        "{workspaceRoot}/apps/web/**/*.css",
+        "{workspaceRoot}/apps/web/**/*.ts",
+        "{workspaceRoot}/apps/showcase/**/*.css",
+        "{workspaceRoot}/apps/showcase/**/*.ts"
+      ]
+    },
+    "test-ci--tertiary-ink.spec.ts": {
+      "inputs": [
+        "...",
+        "{workspaceRoot}/libs/ui/**/*.css",
+        "{workspaceRoot}/libs/ui/**/*.html",
+        "{workspaceRoot}/libs/ui/**/*.ts",
+        "{workspaceRoot}/libs/features/**/*.css",
+        "{workspaceRoot}/libs/features/**/*.html",
+        "{workspaceRoot}/libs/features/**/*.ts",
+        "{workspaceRoot}/apps/web/**/*.css",
+        "{workspaceRoot}/apps/web/**/*.html",
+        "{workspaceRoot}/apps/web/**/*.ts",
+        "{workspaceRoot}/apps/showcase/**/*.css",
+        "{workspaceRoot}/apps/showcase/**/*.html",
+        "{workspaceRoot}/apps/showcase/**/*.ts"
+      ]
+    },
+    "test-ci--pre-paint.spec.ts": {
+      "inputs": ["...", "{workspaceRoot}/apps/web/src/index.html"]
+    }
+  }
+}

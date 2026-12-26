@@ -15,7 +15,7 @@ before editing:
 | `*.system.ts`                                    | `.claude/rules/ecs-systems.md`      |
 | `*.port.ts`                                      | `.claude/rules/ecs-ports.md`        |
 | `*.pipeline.ts`, `*.adapter.ts`                  | `.claude/rules/ecs-pipelines.md`    |
-| Cross-tier imports in `libs/ecs-core/**`         | `.claude/rules/ecs-layering.md`     |
+| Cross-tier imports in `libs/domains/**`          | `.claude/rules/ecs-layering.md`     |
 | Firestore schema, `firestore.rules`, indexes     | `.claude/rules/firestore-layout.md` |
 | `*.presenter.ts`, `*.vm.ts`, `*.words.ts`        | `.claude/rules/presenters.md`       |
 | Angular components, stores, templates, `libs/ui` | `.claude/rules/angular-ui.md`       |
@@ -34,7 +34,7 @@ before editing:
 - **No 3-tier OOP.** Never introduce rich domain classes (`private constructor`
   - `static create()`), class-based `Result`/`DomainError`,
     `reconstitute()`/`toDocument()` mappers, or `@Injectable` application
-    use-case classes. A web `InjectionToken` typed against an `@core/ports`
+    use-case classes. A web `InjectionToken` typed against an `@creativo/domains/<owner>/ports`
     bundle (Law 9.1, `ports.tokens.ts`) is the lawful Angular wiring.
 
 ## 1. The ten laws
@@ -61,7 +61,7 @@ before editing:
   flag, never intersected into an archetype — the one sanctioned non-prefixed
   discriminator). Errors are flat `{ errorCode: 'BOOKING_SLOT_UNAVAILABLE'; … }`
   structs translated as `errors.<errorCode>`, declared in a `*.error.ts` file
-  of `@core/errors` — never in a component, system or pipeline file. No `Error`
+  of `@creativo/domains/<owner>/errors` — never in a component, system or pipeline file. No `Error`
   subclasses; `throw` only for programmer defects.
 
 ### Law 2 — Entities are flat intersections with branded ids (`*.entity.ts`)
@@ -176,7 +176,7 @@ before editing:
 ### Law 7 — Data-oriented primitives, time governance and error structs
 
 1. **No date classes, anywhere.** `ZonedDateTime`, Luxon `DateTime`, Moment,
-   date-fns/dayjs wrappers and custom date classes are banned; `ecs-core` never
+   date-fns/dayjs wrappers and custom date classes are banned; `domains` never
    constructs a `Date`.
 2. **The physical chair invariant.** A haircut happens on the shop's wall
    clock. The IANA time zone lives on the **shop location only** —
@@ -204,7 +204,7 @@ before editing:
      `utcEpochMs` for lifecycle stamps and elapsed-time rules).
 4. **Universal branded primitives.** Never a raw `number` or `string` for a
    coordinate, amount of money or id. One helper,
-   `libs/ecs-core/src/primitives/brand.ts`:
+   `libs/domains/src/foundation/primitives/brand.ts`:
    `declare const BrandSymbol: unique symbol; export type Brand<T, B extends string> = T & { readonly [BrandSymbol]: B };`.
    Core set: `LocalDate`, `MinuteOfDay`, `DurationMinutes` (positive integer),
    `UtcEpochMs`, `PriceCents` (minor units), `TimeZone` (IANA), and every id
@@ -220,7 +220,7 @@ before editing:
    dictionary: `BookingErrorCode.SlotUnavailable` → `'BOOKING_SLOT_UNAVAILABLE'`)
    with flat context fields; the UI translates them as `errors.<errorCode>`.
    Every error dictionary and struct union lives in
-   `libs/ecs-core/src/errors/<domain>.error.ts` (`@core/errors`), whose context
+   `libs/domains/src/*/errors/<domain>.error.ts` (`@creativo/domains/<owner>/errors`), whose context
    fields are scalars and branded primitives (never component types);
    `primitives/primitive.error.ts` (`PrimitiveError`) is the one `*.error.ts`
    below it. No `Error` subclasses; `throw` is reserved for unrecoverable
@@ -228,34 +228,24 @@ before editing:
 
 ### Law 8 — Layered subpath exports and strict dependency tiering
 
-1. **No monolithic root barrel.** `libs/ecs-core` has no `src/index.ts` and no
-   `@creativo/ecs-core` alias. It is exported ONLY through seven tier barrels
-   in `tsconfig.base.json` (paths relative — `./libs/…`):
-
-   | Alias              | Barrel                                  |
-   | ------------------ | --------------------------------------- |
-   | `@core/primitives` | `libs/ecs-core/src/primitives/index.ts` |
-   | `@core/errors`     | `libs/ecs-core/src/errors/index.ts`     |
-   | `@core/components` | `libs/ecs-core/src/components/index.ts` |
-   | `@core/entities`   | `libs/ecs-core/src/entities/index.ts`   |
-   | `@core/ports`      | `libs/ecs-core/src/ports/index.ts`      |
-   | `@core/systems`    | `libs/ecs-core/src/systems/index.ts`    |
-   | `@core/pipelines`  | `libs/ecs-core/src/pipelines/index.ts`  |
-
-   plus `@core/testing` (`libs/ecs-core/src/testing/index.ts`), importable from
-   specs and test support only.
+1. **Owner and tier entries only.** `libs/domains` is a single Nx project.
+   Use `@creativo/domains/<owner>/<tier>`. There is no root barrel.
+   The [domain policy](docs/architecture/domain-boundaries.md) lists the owners
+   and the six focused entries. Each entry maps explicitly in `tsconfig.base.json`
+   to one implementation, a local `index.ts` or a focused `*.api.ts`.
+   Use testing entries only in tests and test support.
 
 2. **One-way dependency hierarchy** — an import may only point to a tier on its
    left:
 
    ```
-   @core/primitives ──> @core/errors ──> @core/components ──> @core/entities ──> @core/systems ──> @core/pipelines
-                                                                     ^                                    │
-                                                                     └─────────── @core/ports <───────────┘
+   primitives ← errors ← components ← entities ← systems ← pipelines
+                                            ↑                  │
+                                            └──── ports ←──────┘
    ```
 
    - **primitives** — brands, `Result`, `PrimitiveError` and base tag
-     dictionaries; imports NOTHING from the library.
+     dictionaries; imports no other tier.
    - **errors** — error dictionaries and structs (`*.error.ts`); imports only
      primitives.
    - **components** — atomic flat slices and companions; imports only errors
@@ -267,25 +257,24 @@ before editing:
    - **systems** — pure stateless math; imports components, errors, primitives,
      entities — never ports or pipelines (Law 3).
    - **pipelines** — pure coordination (server and browser alike, SDK-free);
-     imports systems, ports, entities, components, errors, primitives. Nothing
-     inside `libs/ecs-core` imports pipelines; composition roots do.
+     imports systems, ports, entities, components, errors, primitives. Pipelines can
+     coordinate other pipelines through acyclic imports.
 
-3. **Imports.** Cross-tier imports name their tier alias (`@core/primitives`).
-   Within one tier, siblings import via `./sibling` — never through their own
-   tier's barrel and never with `../`. No `../` inside `libs/ecs-core`; no deep
-   relative traversal (three or more `../`) in any code import repo-wide (use
-   root `package.json` `#eslint-config` where Node loads before tsconfig). CSS
-   `@import` in app global stylesheets is outside this rule. Specs/type-specs
-   are graph leaves and may import any tier except their own barrel (plus
-   `@core/testing`); `src/testing` may import every tier.
+3. **Imports.** Within an owner and tier, use `./sibling` and never the
+   entry itself. Across owners or tiers, import the declared public entry.
+   Cross-owner references within one tier must preserve an acyclic runtime
+   graph, including re-exports. Mark erased dependencies with `import type`
+   or `export type`. No `../` inside domains. No code import climbs three
+   or more levels repo-wide. Node configs may use `#eslint-config`.
+   Specs are graph leaves. Test support may import any production tier.
 4. **Enforced, not trusted.** Per-tier lint in
-   `libs/ecs-core/eslint.config.mjs` (`no-restricted-imports` +
+   `libs/domains/eslint.config.mjs` (`no-restricted-imports` +
    `creativo/no-restricted-import-expressions`), the layering verifier
    (`pnpm nx run verify-tools:layering`), and Nx `allowCircularSelfDependency`.
 
 ### Law 9 — Bottom-up port composition (no god-catalogs, no `Pick`/`Omit` slicing)
 
-1. **Focused bundles first.** Every port bundle in `libs/ecs-core/src/ports/`
+1. **Focused bundles first.** Every port bundle in `libs/domains/src/*/ports/`
    is a concrete record of named function types declared directly, mapping 1:1
    to one web `InjectionToken` or one functions adapter factory (multi-bundle
    adapters return their `&` intersection).
@@ -297,42 +286,42 @@ before editing:
    `*.port.ts` file. Inside the ports tier, no `Pick`/`Omit` appears at all,
    and no port function type is declared inside a pipeline or adapter.
 4. **Enforced** by `creativo/no-sliced-ports` repo-wide (strict `anyType` mode
-   in `*.port.ts` and `libs/ecs-core/src/ports/**`).
+   in `*.port.ts` and `libs/domains/src/*/ports/**`).
 
 ### Law 10 — Presenters word what systems decided (`*.presenter.ts`, `*.vm.ts`)
 
 1. **A presenter** (`*.presenter.ts`, in `libs/features/**`) is a module of
-   pure functions: ecs-core values + words table + locale → a display struct
+   pure functions: domain values + words table + locale → a display struct
    (`passVm(input): PassVm`). Formatting goes through shared helpers
    (`formatCents`, cached `Intl` formatters in `@creativo/infrastructure/i18n`
-   and `@creativo/ui/wall-clock`).
+   and `@creativo/ui/foundations/formatting`).
 2. **It decides nothing.** Every domain decision (state, eligibility, totals,
-   ordering, grouping, thresholds) lives in an ecs-core system (Law 3) and
+   ordering, grouping, thresholds) lives in a domain system (Law 3) and
    reaches the presenter as an input value or tag; the presenter only words it.
 3. **A display model** (`*.vm.ts`) holds readonly display-struct types and
    tag-to-word tables — no function values, no class.
 4. **Pure, and enforced.** Presenters, display models and wording helpers
    (`*.words.ts`, `*.format.ts`) hold no class, no Angular (`inject`, signals,
-   `@angular/*`), no I/O or streams (`@core/ports`, `@core/pipelines`,
+   `@angular/*`), no I/O or streams (`@creativo/domains/<owner>/ports`, `@creativo/domains/<owner>/pipelines`,
    `@creativo/infrastructure/*` except `i18n`, Firebase, `rxjs`), no `async`,
    no clock and no randomness. Enforced by `creativo/presenter-purity`; Law
    10.2 is a review rule.
 
 ## 2. File kinds at a glance
 
-| Kind          | Suffix                                                                | Contains                                                                       | Never contains                                          |
-| ------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------- |
-| Primitive     | `*.primitive.ts`                                                      | `Brand<T, B>` alias + JSDoc + companion with a `Result` smart constructor      | `class`, unchecked casts outside its own file           |
-| Error         | `*.error.ts`                                                          | `*ErrorCode`/`*RefusalCode` dictionary + flat struct union + factory companion | `class`, component types, `throw`                       |
-| Component     | `*.data.ts`                                                           | root type + `as const` companion + type-only namespace                         | `class`, `new`, I/O, imports of systems or pipelines    |
-| Entity        | `*.entity.ts`                                                         | branded id + id companion + flat slice intersection                            | logic, `assemble()`, `Object.freeze`                    |
-| System        | `*.system.ts`                                                         | pure functions over components and entities                                    | I/O, clock, randomness, mutation, SDK imports           |
-| Port          | `*.port.ts`                                                           | plain function types + focused bundle records, aggregates by `&` (Law 9)       | implementations, `Pick`/`Omit` slices                   |
-| Pipeline      | `*.pipeline.ts` in `libs/ecs-core/src/pipelines/` (`@core/pipelines`) | a factory taking ports, returning the use-case function                        | business math (call a system), SDK imports              |
-| Adapter       | `*.adapter.ts`                                                        | port implementations over one SDK                                              | business logic                                          |
-| Presenter     | `*.presenter.ts`                                                      | pure functions: ecs-core values + words → a display struct (Law 10)            | decisions (call a system), class, Angular, I/O, clock   |
-| Display model | `*.vm.ts`                                                             | display-struct types + tag-to-word tables                                      | function values, class                                  |
-| Angular       | `*.ts` (`@Component` / `@Directive` / `@Pipe` / `*.store.ts`)         | framework classes (`OnPush`), signals, templates                               | domain math (call a system), wording (call a presenter) |
+| Kind          | Suffix                                                                                     | Contains                                                                       | Never contains                                          |
+| ------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ | ------------------------------------------------------- |
+| Primitive     | `*.primitive.ts`                                                                           | `Brand<T, B>` alias + JSDoc + companion with a `Result` smart constructor      | `class`, unchecked casts outside its own file           |
+| Error         | `*.error.ts`                                                                               | `*ErrorCode`/`*RefusalCode` dictionary + flat struct union + factory companion | `class`, component types, `throw`                       |
+| Component     | `*.data.ts`                                                                                | root type + `as const` companion + type-only namespace                         | `class`, `new`, I/O, imports of systems or pipelines    |
+| Entity        | `*.entity.ts`                                                                              | branded id + id companion + flat slice intersection                            | logic, `assemble()`, `Object.freeze`                    |
+| System        | `*.system.ts`                                                                              | pure functions over components and entities                                    | I/O, clock, randomness, mutation, SDK imports           |
+| Port          | `*.port.ts`                                                                                | plain function types + focused bundle records, aggregates by `&` (Law 9)       | implementations, `Pick`/`Omit` slices                   |
+| Pipeline      | `*.pipeline.ts` in `libs/domains/src/*/pipelines/` (`@creativo/domains/<owner>/pipelines`) | a factory taking ports, returning the use-case function                        | business math (call a system), SDK imports              |
+| Adapter       | `*.adapter.ts`                                                                             | port implementations over one SDK                                              | business logic                                          |
+| Presenter     | `*.presenter.ts`                                                                           | pure functions: domain values + words → a display struct (Law 10)              | decisions (call a system), class, Angular, I/O, clock   |
+| Display model | `*.vm.ts`                                                                                  | display-struct types + tag-to-word tables                                      | function values, class                                  |
+| Angular       | `*.ts` (`@Component` / `@Directive` / `@Pipe` / `*.store.ts`)                              | framework classes (`OnPush`), signals, templates                               | domain math (call a system), wording (call a presenter) |
 
 `class` is legal **only** in the Angular row (`creativo/no-undecorated-class`).
 Tests mirror their subject: `x.system.spec.ts`, `x.pipeline.spec.ts`.
@@ -342,19 +331,18 @@ Tests mirror their subject: `x.system.spec.ts`, `x.pipeline.spec.ts`.
 - **Apps:** `apps/web` (Angular 22 zoneless SPA, Firebase Hosting),
   `apps/functions` (Firebase Cloud Functions gen 2, Node 22 — backend
   composition root), `apps/showcase` (design-system workbench).
-- **ECS core:** `libs/ecs-core` (`scope:shared`, `type:domain`), exported only
-  through `@core/{primitives,errors,components,entities,ports,systems,pipelines}`
-  (+ `@core/testing` for specs); every server and browser pipeline lives in
-  `@core/pipelines`.
+- **Domains:** `libs/domains/src/<owner>/<tier>` (`scope:shared`, `type:domain`).
+  See [ownership](docs/architecture/domain-boundaries.md) and [imports](docs/architecture/imports.md).
+  Server and browser pipelines live with their domain.
 - **Design system:** `libs/ui/*` (`ui-*` elements, `--sys-*` tokens), with
-  taste rules in `docs/styling-conventions.md`. **Look up existing elements in
+  [category entries](docs/architecture/ui-categories.md) and taste rules in `docs/styling-conventions.md`. **Look up existing elements in
   `docs/ui-elements.md` before writing one** (generated from docblock tags via
   `pnpm ui:index`; CI enforces `pnpm ui:index:check`).
 - **Boundaries:** enforced by `@nx/enforce-module-boundaries` in
   `eslint.config.mjs` (documented in `docs/architecture/module-boundaries.md`).
   `ui` never sees `infrastructure`; only `libs/infrastructure/**`,
   `apps/functions/**` and `**/e2e/**/*.ts` may import `firebase*`;
-  `libphonenumber-js` only inside `libs/ecs-core/src/systems/phone.system.ts`;
+  `libphonenumber-js` only inside `libs/domains/src/foundation/systems/phone.system.ts`;
   time uses native `Intl` inside `zoned-time.system.ts` (no Luxon); money uses
   integer `PriceCents` + `Currency` via the plain `Money` struct (no
   dinero.js).

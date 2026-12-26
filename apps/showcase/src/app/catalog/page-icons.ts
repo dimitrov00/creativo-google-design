@@ -4,7 +4,7 @@ import {
   type UiIconName,
   type UiIconOverrides,
   hasMaterialGlyph,
-} from '@creativo/ui/icons';
+} from '@creativo/ui/foundations';
 import { PAGE_GLYPHS } from './page-glyphs';
 import { PAGE_GLYPH_PATHS } from './page-glyphs.generated';
 

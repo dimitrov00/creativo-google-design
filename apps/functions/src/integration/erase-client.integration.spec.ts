@@ -21,34 +21,37 @@ import { logger } from 'firebase-functions';
 import {
   AccountStatus,
   Actor,
-  AuditAction,
   AuthDeployment,
-  BookingCall,
-  type ClientPrivacyCall,
-  EditCommand,
-  ErasureCensus,
-  ErasureStatus,
-  FlagName,
-  GovernedCollection,
   Identifier,
   OtpCode,
   OtpDestinationType,
-  Placement,
-  PrivacyMarker,
   Registration,
   RegistrationState,
-  RequestedSubjectRole,
   Role,
+} from '@creativo/domains/identity/components';
+import {
+  AuditAction,
+  type ClientPrivacyCall,
+  ErasureCensus,
+  ErasureStatus,
+  GovernedCollection,
+} from '@creativo/domains/governance/components';
+import {
+  BookingCall,
+  EditCommand,
+  Placement,
+  RequestedSubjectRole,
   SeatLabel,
   SeatSubject,
-} from '@core/components';
+} from '@creativo/domains/booking/components';
+import { FlagName } from '@creativo/domains/contracts/components';
+import { PrivacyMarker } from '@creativo/domains/customers/components';
 import {
   AppointmentId,
   BarberId,
   CartLineId,
   ClientOperationId,
   CustomerId,
-  IdentifierChannel,
   LocationId,
   MinuteOfDay,
   OperationId,
@@ -58,50 +61,65 @@ import {
   ServiceId,
   TenantId,
   UserId,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
+import { IdentifierChannel } from '@creativo/domains/identity/primitives';
 import {
   AccountsErrorCode,
-  BookingErrorCode,
   IdentityErrorCode,
-  PrivacyErrorCode,
-  RepositoryError,
-} from '@core/errors';
-import { type Appointment, Collections, Subcollections } from '@core/entities';
+} from '@creativo/domains/identity/errors';
+import { BookingErrorCode } from '@creativo/domains/booking/errors';
+import { PrivacyErrorCode } from '@creativo/domains/governance/errors';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
+import type { Appointment } from '@creativo/domains/booking/entities';
+import {
+  Collections,
+  Subcollections,
+} from '@creativo/domains/contracts/entities';
 import {
   auditDocumentChange,
-  type BookAppointmentCommand,
-  bookAppointment,
-  completeRegistration,
-  editAppointment,
   type EraseClientPorts,
   eraseClient,
   MAX_ERASURE_CALLS,
   previewClientErasure,
+} from '@creativo/domains/governance/pipelines';
+import {
+  type BookAppointmentCommand,
+  bookAppointment,
+  editAppointment,
+} from '@creativo/domains/booking/pipelines';
+import {
+  completeRegistration,
   updateProfile,
   verifyOtp,
-} from '@core/pipelines';
-import { StoredDocumentSystem } from '@core/systems';
+} from '@creativo/domains/identity/pipelines';
+import { StoredDocumentSystem } from '@creativo/domains/contracts/systems';
 import {
   barberFixture,
   barberScheduleFixture,
-  customerFixture,
   duration,
+  locationFixture,
+  serviceFixture,
+} from '@creativo/domains/booking/testing';
+import {
+  customerFixture,
+  otpFixture,
+} from '@creativo/domains/identity/testing';
+import {
   FIXTURE_IDS,
   FIXTURE_NOW_UTC_MS,
   fixtureHash,
   localDate,
-  locationFixture,
-  otpFixture,
+  pinnedNowUtcMs,
+  unwrapOk,
+} from '@creativo/domains/contracts/testing';
+import {
   PERSONS_PARTY_SELF_SEAT,
   personsParty,
-  pinnedNowUtcMs,
   PRIVACY_SENTINELS,
   privacyWorld,
-  serviceFixture,
-  unwrapOk,
   WALK_IN_SENTINELS,
   withSeatRemoved,
-} from '@core/testing';
+} from '@creativo/domains/governance/testing';
 import { authClaimsPorts } from '../adapters/auth-claims.adapter';
 import { consoleTelemetry } from '../adapters/console-telemetry.adapter';
 import { hmacSha256Hex, walkInKeyPorts } from '../adapters/crypto.adapter';
@@ -136,7 +154,7 @@ import { bodyOf } from '../adapters/store-answer';
  * Storage emulator's `demo-creativo-test.appspot.com` — an admin caller and
  * the clock pinned.
  *
- * The seed is the privacy world of `@core/testing`, stored as the
+ * The seed is the privacy world of `@creativo/domains/<owner>/testing`, stored as the
  * transaction adapter writes it (every TTL group's body stamped): person P
  * (the account with P's sentinels, an Auth user holding P's phone and
  * e-mail, the record R, an avatar object), P's solo visit with a note, a
@@ -155,7 +173,7 @@ import { bodyOf } from '../adapters/store-answer';
  * user — Phase 4a 4A-14) and NO `users` document; person Q, untouched.
  *
  * THE HASH. The world's account records are `CustomerId.forUser(uid,
- * fixtureHash)` (D29 under the fixture hash of `@core/testing`), so every
+ * fixtureHash)` (D29 under the fixture hash of `@creativo/domains/<owner>/testing`), so every
  * pipeline here runs over `fixtureHash`: the erasure checks the record's
  * account link with the `hash` port (P3-RU-37 (h)). The walk-in key is the
  * one the emulator's `.secret.local` would hold (OR-26).

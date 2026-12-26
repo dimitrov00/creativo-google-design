@@ -28,6 +28,8 @@
 
 .sc-shell__bar {
   z-index: var(--sys-layer-header);
+  /* At enlarged text sizes, keep the search and theme controls in reach. */
+  flex-wrap: wrap;
   gap: var(--sys-space-regular);
   /* The bar spans the window; what is in it keeps to the page's measure. */
   padding-inline: max(
@@ -48,6 +50,7 @@
 
 .sc-shell__brand {
   display: inline-flex;
+  min-block-size: var(--control-size-regular);
   /* The brand keeps its words: a flex item may shrink to the mark's own
      least width, and «Design System» then ran on under «Overview». What
      gives way when the bar runs short is the pickers (below), never the
@@ -190,14 +193,14 @@
 
 /* Density lives in the bar where there is room, and here where there is
    not: never in both. */
-.sc-shell__side-foot {
+.sc-shell__preferences {
   display: grid;
   gap: var(--sys-space-compact);
   padding: var(--sys-space-compact);
-  border-block-start: 1px solid var(--sys-color-separator);
+  border-block-end: 1px solid var(--sys-color-separator);
 }
 
-.sc-shell__side-foot ui-segmented-control {
+.sc-shell__preferences ui-segmented-control {
   inline-size: 100%;
 }
 
@@ -273,7 +276,7 @@
    pickers and the theme take 80rem, and the bar keeps to the measure less
    its padding (82rem). So from a window as wide as the measure (84rem,
    `--sc-measure`, which a media query cannot read); under it they stand at
-   the foot of the navigation. At 75rem they had come in at 83rem of
+   the head of the navigation. At 75rem they had come in at 83rem of
    content in a 73rem bar, and the brand ran under the tabs. */
 @media (min-width: 84rem) {
   .sc-shell__density,
@@ -281,7 +284,7 @@
     display: inline-flex;
   }
 
-  .sc-shell__side-foot {
+  .sc-shell__preferences {
     display: none;
   }
 }

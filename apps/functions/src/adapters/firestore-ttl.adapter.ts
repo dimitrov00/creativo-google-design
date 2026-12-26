@@ -1,8 +1,16 @@
 import { Timestamp } from 'firebase-admin/firestore';
-import { LocalDate, StoredFields, UtcEpochMs } from '@core/primitives';
-import { type DocBody, type DocPath, RetentionAnchor } from '@core/components';
-import { Collections, Subcollections } from '@core/entities';
-import { RetentionSystem } from '@core/systems';
+import {
+  LocalDate,
+  StoredFields,
+  UtcEpochMs,
+} from '@creativo/domains/foundation/primitives';
+import type { DocBody, DocPath } from '@creativo/domains/contracts/components';
+import { RetentionAnchor } from '@creativo/domains/analytics/components';
+import {
+  Collections,
+  Subcollections,
+} from '@creativo/domains/contracts/entities';
+import { RetentionSystem } from '@creativo/domains/analytics/systems';
 
 /**
  * THE ONE `purgeAt` STAMP (flip 1, F-1-7; `firestore-layout.md`): the TTL

@@ -1,16 +1,16 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Firestore } from 'firebase/firestore';
-import { E164, Email } from '@core/components';
-import { Result, UserId } from '@core/primitives';
-import { RepositoryErrorCode } from '@core/errors';
-import type { User } from '@core/entities';
-import { SearchFieldsSystem } from '@core/systems';
+import { E164, Email } from '@creativo/domains/foundation/components';
+import { Result, UserId } from '@creativo/domains/foundation/primitives';
+import { RepositoryErrorCode } from '@creativo/domains/contracts/errors';
+import type { User } from '@creativo/domains/identity/entities';
+import { SearchFieldsSystem } from '@creativo/domains/customers/records';
 import {
   FIXTURE_PHONE,
   blockedUserFixture,
   provisionedUserFixture,
   registeredUserFixture,
-} from '@core/testing';
+} from '@creativo/domains/identity/testing';
 import { FakeFirestore } from '../testing/fake-firestore';
 
 vi.mock('firebase/firestore', async () =>

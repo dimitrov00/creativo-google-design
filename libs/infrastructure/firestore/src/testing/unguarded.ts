@@ -7,7 +7,7 @@ import type { ReadGuard } from '../lib/observe';
  * SDK plumbing, not its guard, passes it explicitly; production binds
  * `guardedReads` (the composition root's), and the root ESLint config bans
  * the name outside specs, `testing/` and `test-support/`. The web twin of
- * `@core/testing`'s `unguarded`, restated rather than imported: this lib's
+ * `@creativo/domains/<owner>/testing`'s `unguarded`, restated rather than imported: this lib's
  * lint lets only a spec import a testing entry point.
  */
 export const UNGUARDED: ReadGuard = {

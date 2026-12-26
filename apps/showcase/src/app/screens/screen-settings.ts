@@ -6,19 +6,19 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { UiButton } from '@creativo/ui/button';
+import { UiButton, UiMenuTrigger } from '@creativo/ui/menus-and-actions';
 import {
   type UiChoiceOption,
   UiChoiceMenu,
   type UiSegment,
   UiSegmentedControl,
-} from '@creativo/ui/controls';
-import { UiIcon } from '@creativo/ui/icons';
+} from '@creativo/ui/selection-and-input';
 import {
+  UiIcon,
   UiForegroundStyleDirective,
   UiTextDirective,
-} from '@creativo/ui/modifiers';
-import { UiMenuTrigger } from '@creativo/ui/patterns';
+} from '@creativo/ui/foundations';
+
 import { ScreenChoice } from './screen-choice';
 import {
   DataState,

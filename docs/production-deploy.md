@@ -639,7 +639,7 @@ Source: `apps/functions/src/adapters/postmark-otp-sender.adapter.ts`,
 `OTP_EMAIL_FROM`, `OTP_REQUEST_OPTIONS`, `identityPorts`,
 `requestOtpChallenge`); `apps/functions/src/wire/identity.wire.ts`
 (`OTP_REQUEST_RATE`); `tools/ops/alerts/otp-codes-sent.yaml`;
-`libs/ecs-core/src/systems/otp.system.ts`
+`libs/domains/src/identity/systems/otp.system.ts`
 (`OtpLimits`, `issueRefusal`); `tools/flags/write-functions-env.mjs`
 (`EMULATOR_SECRETS`).
 
@@ -1010,7 +1010,7 @@ console after use. Do it in this order:
 
 Source: `config/app-check.json`; `apps/functions/src/lib/app-check.ts`
 (`APP_CHECK_MODE`), `apps/functions/src/edge.ts` (`callableEdge`);
-`libs/ecs-core/src/ports/callables.ts` (`CALLABLE_APP_CHECK_TOKEN`);
+`libs/domains/src/contracts/ports/callables.ts` (`CALLABLE_APP_CHECK_TOKEN`);
 `libs/infrastructure/firebase-app/src/lib/app-check.provider.ts`;
 `tools/flags/write-functions-env.mjs`; `tools/verify/preflight/preflight.mjs`
 (P10); `docs/security/csp-baseline.md`;
@@ -1102,8 +1102,8 @@ Admin-SDK edit of those collections is recorded as `SYSTEM` / `ADMIN_SDK`
       link, coordinates, phone and hours, and pass the file with `--from`
       (`shop.json` is git-ignored).
       Source: `firestore.rules:539-542`;
-      `libs/ecs-core/src/components/tenant-config.data.ts:20-24`;
-      `libs/ecs-core/src/entities/shop-location.entity.ts:63`;
+      `libs/domains/src/contracts/components/tenant-config.data.ts:20-24`;
+      `libs/domains/src/scheduling/entities/shop-location.entity.ts:63`;
       `tools/seed/fixtures/catalog.fixtures.ts:172-208`;
       `docs/architecture/firestore-runbook.md:210-219`;
       `tools/ops/shop-location.mjs`.
@@ -1196,13 +1196,13 @@ pnpm run preflight --project "$PROJECT_ID"
   The known tags are `client`, `barber`, `receptionist`, `content_manager`,
   `admin` and `sysadmin`; an unknown one is dropped from the token.
   Source: `firestore.rules:202-231`;
-  `libs/ecs-core/src/pipelines/verify-otp.pipeline.ts:60-64`;
-  `libs/ecs-core/src/components/role.data.ts:15-22`;
-  `libs/ecs-core/src/components/auth-claims.data.ts:94-101`;
+  `libs/domains/src/identity/pipelines/verify-otp.pipeline.ts:60-64`;
+  `libs/domains/src/identity/components/role.data.ts:15-22`;
+  `libs/domains/src/identity/components/auth-claims.data.ts:94-101`;
   `tools/seed/fixtures/users.fixtures.ts:30-40` (`registeredAccountBody`);
-  `libs/ecs-core/src/pipelines/set-roles.pipeline.ts` (every later change);
+  `libs/domains/src/team/pipelines/set-roles.pipeline.ts` (every later change);
   `tools/ops/first-admin.mjs`;
-  `libs/ecs-core/src/systems/registration.system.ts` (`provision`, `register`).
+  `libs/domains/src/identity/systems/registration.system.ts` (`provision`, `register`).
 
 Under the same application-default credentials as the shop document, print
 the template, fill it in, read the dry run, and write:
@@ -1252,21 +1252,14 @@ from an earlier one —
 `docs/architecture/decisions/2026-12-10-ci-replays-typechecks.md`), and
 `test` the affected unit tests, a bin of projects per machine; `main` is
 the required check over those two and `build`; `build` runs format, the affected builds, the static CSP hash
-check, the icon checks, `pnpm audit` and gitleaks (the audit ignores TWO
-advisories through
-`pnpm.auditConfig` in `package.json`. `GHSA-fc5q-39xc-vjpf`, picomatch's
-ReDoS, since 2026-11-17: no fixed picomatch is published, and it reaches
-only the build tools, never the web bundle or the functions' runtime
-dependencies, so `pnpm audit --prod` is clean. Drop the entry when a fixed
-picomatch ships. `GHSA-ghv9-86vm-4v8m`, cross-spawn's command injection
-when spawning batch files on Windows, since 2026-12-01: it too reaches only
-the build tools (Nx, ESLint, Jest; `pnpm audit --prod` stays clean), CI
-runs on Linux, and the fixed cross-spawn 7.1 was published on 2026-11-28,
-younger than the week every dependency waits. From 2026-12-05, replace the
-entry with a scoped override to the newest week-old cross-spawn 7.1); `static` the sync check, the layering check, the
+check, the icon checks, `pnpm audit --audit-level=high` and gitleaks.
+The lockfile is audited without advisory exclusions. Review the scoped
+`pnpm.overrides` in `package.json` when updating their parent packages.
+Keep the one-week release age for new dependencies. Run `pnpm audit` locally
+to include lower severities. The `static` job runs the sync check, the layering check, the
 seed-tools typecheck, the lint-rules tests, the style lint, the
 initial-bundle guard and the functions build with its dependency check;
-`runbook-gates` the runbook's §4 grep gates; `coverage` the ecs-core
+`runbook-gates` the runbook's §4 grep gates; `coverage` the domains
 coverage thresholds; `emulators` `pnpm run test:emulator`, then
 `pnpm run verify:p0`, then `pnpm run verify:appcheck` (App Check under
 `ENFORCE` and `MONITOR` on the Functions emulator); `e2e-web` `pnpm run e2e:web`
@@ -1311,7 +1304,7 @@ deploy, and P10 judges both predeploys (section 1, App Check).
 ### 3.0 The gate
 
 - [ ] Run the full gate from `docs/architecture/HANDOFF.md` §4 (sync:check,
-      layering, typecheck, lint, test, `test ecs-core --coverage`,
+      layering, typecheck, lint, test, `test domains --coverage`,
       `typecheck seed-tools`, build web, verify:bundle, build functions +
       check-functions-deps, the grep gates, `verify:p0`, `test:emulator`,
       `e2e:web`, `e2e showcase`, `verify:appcheck`). Run the emulator
@@ -1512,7 +1505,7 @@ with the Admin SDK as the functions' runtime service account —
 — or save any changed set from the card and then the original back (two
 audit rows).
 Source: `apps/functions/src/main.ts` (`setRoles`);
-`libs/ecs-core/src/pipelines/set-roles.pipeline.ts`;
+`libs/domains/src/team/pipelines/set-roles.pipeline.ts`;
 `docs/architecture/firestore-runbook.md` §3.
 
 Staff permissions, stage A, added `setStaffPermissions`: the owner's save
@@ -1530,7 +1523,7 @@ its `writeOperationId` gets a single-field index override (3.1). The order
 between rules and functions does not matter for this stage, because no
 browser reads the document yet.
 Source: `apps/functions/src/main.ts` (`setStaffPermissions`);
-`libs/ecs-core/src/pipelines/set-staff-permissions.pipeline.ts`;
+`libs/domains/src/team/pipelines/set-staff-permissions.pipeline.ts`;
 `docs/designs/staff-permissions.md` (P5, P6, stage A).
 
 The client list added the first cell the RULES read (`CLIENT_SEARCH`,

@@ -8,7 +8,7 @@ const tester = new RuleTester({
 
 // The options the root config passes (ui-residue-cleanup §3.3) — no
 // `allowIn` since the icon manifest's schema 2 (pass D, DEP-16).
-const manifest = '/libs/ui/icons/src/lib/manifest/';
+const manifest = '/libs/ui/foundations/icons/manifest/';
 const include = [
   '/libs/features/',
   '/libs/ui/',
@@ -20,8 +20,8 @@ const include = [
 const options = [{ include }];
 
 const repo = '/repo';
-const feature = `${repo}/libs/features/marketing/careers/src/lib/marketing-careers.ts`;
-const uiLib = `${repo}/libs/ui/controls/src/lib/date-field/date-field.ts`;
+const feature = `${repo}/libs/features/careers/src/lib/marketing-careers.ts`;
+const uiLib = `${repo}/libs/ui/components/selection-and-input/date-pickers/date-field/date-field.ts`;
 const web = `${repo}/apps/web/src/app/x.ts`;
 const showcase = `${repo}/apps/showcase/src/app/x.ts`;
 
@@ -75,7 +75,7 @@ tester.run('creativo/no-generic-discriminator', noGenericDiscriminator, {
       filename: `${repo}/libs/ui/legacy/src/lib/entry.ts`,
       options: [{ include, allowIn: ['/libs/ui/legacy/'] }],
     },
-    // Outside `include`: ecs-core has its own guards, tooling is out.
+    // Outside `include`: domains has its own guards, tooling is out.
     {
       code: 'type T = { kind: string };',
       filename: `${repo}/tools/verify/x.ts`,
@@ -141,7 +141,7 @@ tester.run('creativo/no-generic-discriminator', noGenericDiscriminator, {
     },
     {
       code: "export interface Reporter { readonly kind: 'missing' }",
-      filename: `${repo}/libs/ui/icons/src/lib/registry/icon-registry.service.ts`,
+      filename: `${repo}/libs/ui/foundations/icons/registry/icon-registry.service.ts`,
       options,
       errors: named('kind'),
     },

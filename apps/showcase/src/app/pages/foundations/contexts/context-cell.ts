@@ -5,7 +5,7 @@ import {
   input,
   signal,
 } from '@angular/core';
-import type { UiContext } from '@creativo/ui/environment';
+import type { UiContext } from '@creativo/ui/foundations';
 import {
   SC_CONTEXT_READINGS,
   type ScContextProbe,

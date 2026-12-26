@@ -1,0 +1,8 @@
+{
+  "name": "catalog-browser",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/features/catalog-browser/src",
+  "prefix": "cr",
+  "projectType": "library",
+  "tags": ["scope:app", "type:feature"]
+}

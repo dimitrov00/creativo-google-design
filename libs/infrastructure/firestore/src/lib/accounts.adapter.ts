@@ -7,8 +7,12 @@ import {
   query,
   where,
 } from 'firebase/firestore';
-import { Collections, type User } from '@core/entities';
-import type { ProfilePorts, UserSearchPorts } from '@core/ports';
+import { Collections } from '@creativo/domains/contracts/entities';
+import type { User } from '@creativo/domains/identity/entities';
+import type {
+  ProfilePorts,
+  UserSearchPorts,
+} from '@creativo/domains/identity/ports';
 import { observeDoc, readDoc, readQuery } from './observe';
 
 /**

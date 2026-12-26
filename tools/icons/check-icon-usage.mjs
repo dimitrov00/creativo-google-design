@@ -8,7 +8,7 @@
  *   node tools/icons/check-icon-usage.mjs --propose  # write a glyph→key proposal JSON for raw usages
  *   node tools/icons/check-icon-usage.mjs --fix --map keys.json   # rewrite raw spans/mat-icons to <ui-icon>
  *
- * What counts as a bypass (outside libs/ui/icons):
+ * What counts as a bypass (outside libs/ui/foundations/icons):
  *   - a Material class, font family, ligature span or <mat-icon>;
  *   - an icon-font import;
  *   - an `as UiIconName` cast;
@@ -34,10 +34,10 @@ const here = dirname(fileURLToPath(import.meta.url));
 export const WORKSPACE_ROOT = resolve(here, '..', '..');
 const VOCABULARY = join(
   WORKSPACE_ROOT,
-  'libs/ui/icons/src/lib/manifest/icon-vocabulary.ts',
+  'libs/ui/foundations/icons/manifest/icon-vocabulary.ts',
 );
 
-export const REGISTRY_BOUNDARY = 'libs/ui/icons/';
+export const REGISTRY_BOUNDARY = 'libs/ui/foundations/icons/';
 const SCAN_DIRS = ['apps', 'libs'];
 const EXTENSIONS = new Set(['.ts', '.html', '.css']);
 const SKIP_DIRS = new Set([
@@ -88,20 +88,20 @@ const CHECKS = [
 
 /** Hand-drawn <svg> that is a SHAPE, not a glyph — mirrors eslint.config.mjs. */
 export const INLINE_SVG_ALLOWED = [
-  'libs/ui/controls/src/lib/progress-ring/progress-ring.ts',
-  'libs/ui/patterns/src/lib/toast/toast.ts',
-  'libs/ui/patterns/src/lib/progress-disc/progress-disc.ts',
+  'libs/ui/components/status/progress-indicators/progress-ring/progress-ring.ts',
+  'libs/ui/components/presentation/toasts/toast.ts',
+  'libs/ui/components/status/progress-indicators/progress-disc/progress-disc.ts',
   // The check list's mark: a check and a dash that draw themselves.
-  'libs/ui/patterns/src/lib/check-list/check-list.ts',
-  'libs/ui/patterns/src/lib/gauge/gauge.ts',
+  'libs/ui/components/selection-and-input/checklists/check-list.ts',
+  'libs/ui/components/status/gauges/gauge.ts',
   // The chart kit's drawings (staff-analytics-v2 «Chart kit»): hand-drawn
   // SVG over the DS tokens, chosen by the chart-library survey.
-  'libs/ui/charts/src/lib/bar-chart/bar-chart.html',
-  'libs/ui/charts/src/lib/line-chart/line-chart.html',
-  'libs/ui/charts/src/lib/radar/radar.html',
-  'libs/ui/charts/src/lib/spark-bars/spark-bars.html',
-  'libs/ui/charts/src/lib/spark-line/spark-line.html',
-  'libs/ui/charts/src/lib/ring-chart/ring-chart.html',
+  'libs/ui/components/content/charts/bar-chart/bar-chart.html',
+  'libs/ui/components/content/charts/line-chart/line-chart.html',
+  'libs/ui/components/content/charts/radar/radar.html',
+  'libs/ui/components/content/charts/spark-bars/spark-bars.html',
+  'libs/ui/components/content/charts/spark-line/spark-line.html',
+  'libs/ui/components/content/charts/ring-chart/ring-chart.html',
 ];
 const INLINE_SVG = /<svg\b/g;
 
@@ -147,7 +147,9 @@ export function scanFile(path, source, knownKeys, root = WORKSPACE_ROOT) {
   const violations = [];
   const usages = [];
   const inBoundary =
-    rel.startsWith(REGISTRY_BOUNDARY) || rel.startsWith('tools/');
+    rel.startsWith(REGISTRY_BOUNDARY) ||
+    rel.startsWith('libs/ui/foundations/branding/') ||
+    rel.startsWith('tools/');
 
   if (!inBoundary) {
     if (
@@ -253,11 +255,10 @@ export function scan(root, knownKeys, dirs = SCAN_DIRS) {
 export function proposeKey(glyph, file) {
   const parts = file.split('/');
   const slice = parts.includes('features')
-    ? (parts[parts.indexOf('features') + 2] ??
-      parts[parts.indexOf('features') + 1])
+    ? (parts[parts.indexOf('features') + 1] ?? 'app')
     : (parts[1] ?? 'app');
   const camel = glyph.replace(/_([a-z0-9])/g, (_, c) => c.toUpperCase());
-  return `${slice.replace(/[^a-z0-9]/gi, '')}.${camel}`;
+  return `${slice.replace(/-([a-z])/g, (_, c) => c.toUpperCase()).replace(/[^a-z0-9]/gi, '')}.${camel}`;
 }
 
 export function rawGlyphs(source) {
@@ -370,7 +371,7 @@ async function main() {
     for (const v of violations)
       console.error(`${v.file}:${v.line}  ${v.code}  ${v.value}`);
     console.error(
-      `\n${violations.length} icon bypass(es) — every icon goes through libs/ui/icons.`,
+      `\n${violations.length} icon bypass(es) — every icon goes through libs/ui/foundations/icons.`,
     );
     process.exit(1);
   }

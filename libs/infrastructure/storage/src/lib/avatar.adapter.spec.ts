@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { FirebaseStorage } from 'firebase/storage';
-import { UserId } from '@core/primitives';
-import { MediaError } from '@core/errors';
-import { unwrapErr, unwrapOk } from '@core/testing';
+import { UserId } from '@creativo/domains/foundation/primitives';
+import { MediaError } from '@creativo/domains/contracts/errors';
+import { unwrapErr, unwrapOk } from '@creativo/domains/contracts/testing';
 
 const { refMock, uploadBytesMock, getDownloadURLMock, deleteObjectMock } =
   vi.hoisted(() => ({

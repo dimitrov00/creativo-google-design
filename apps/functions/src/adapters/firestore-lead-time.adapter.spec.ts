@@ -4,16 +4,17 @@ import {
   BarberLeadTimeSampleId,
   LocalDate,
   MinuteCount,
-} from '@core/primitives';
-import { RepositoryError } from '@core/errors';
-import { type BarberLeadTimeSample, Collections } from '@core/entities';
+} from '@creativo/domains/foundation/primitives';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
+import type { BarberLeadTimeSample } from '@creativo/domains/analytics/entities';
+import { Collections } from '@creativo/domains/contracts/entities';
 import {
   FIXTURE_IDS,
   FIXTURE_NOW_UTC_MS,
   FIXTURE_TODAY,
   localDate,
-  minuteCount,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
+import { minuteCount } from '@creativo/domains/booking/testing';
 import { createProjectionFirestore } from '../test-support/fake-projection-firestore';
 import { firestoreLeadTimePorts } from './firestore-lead-time.adapter';
 import { purgeAtFor } from './firestore-ttl.adapter';

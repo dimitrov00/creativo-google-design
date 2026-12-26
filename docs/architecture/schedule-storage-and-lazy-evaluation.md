@@ -568,14 +568,14 @@ pnpm nx build functions
 pnpm nx run functions:test-integration   # emulator lane, outside run-many
 ```
 
-**Fixtures used below** (from `@core/testing`):
+**Fixtures used below** (from `@creativo/domains/<owner>/testing`):
 
 - `FIXTURE_TODAY` is Monday 2026-09-28.
 - The fixture roster works Monday to Friday.
 - The spec file's `rig`, `seeded`, `run(today)`, `MONTH`, `MONTH_PATH`,
   `entry(…)` and `barberBusyDayFixture()` are its existing helpers.
 
-#### Step 1. Modify `libs/ecs-core/src/systems/capacity.system.spec.ts`
+#### Step 1. Modify `libs/domains/src/scheduling/systems/capacity.system.spec.ts`
 
 Add two `describe` blocks. Each comparison case uses separate arrays.
 
@@ -603,7 +603,7 @@ Add two `describe` blocks. Each comparison case uses separate arrays.
 - `false` for a stored month with equal entries but a different `month`;
 - `false` for a stored month with entries, whose new entries are empty.
 
-#### Step 2. Modify `libs/ecs-core/src/systems/capacity.system.ts`
+#### Step 2. Modify `libs/domains/src/scheduling/systems/capacity.system.ts`
 
 Add these two functions to the `CapacitySystem` companion, beside
 `applyPlan`:
@@ -620,10 +620,10 @@ monthUnchanged(
 - `sameEntries` is one linear `for` scan with no allocation.
 - `monthUnchanged` is defined as in §8. Its doc comment ends: "A field
   added to the month document must join this check."
-- `CapacityMonth` comes from `@core/entities`, which systems may import
+- `CapacityMonth` comes from `@creativo/domains/<owner>/entities`, which systems may import
   (Law 8).
 
-#### Step 3. Modify `libs/ecs-core/src/pipelines/rebuild-capacity.pipeline.spec.ts`
+#### Step 3. Modify `libs/domains/src/scheduling/pipelines/rebuild-capacity.pipeline.spec.ts`
 
 1. **Rewrite the idempotence case** (starts "is idempotent — a redelivered
    busy write…", about line 259):
@@ -652,7 +652,7 @@ MONTH`.
    about lines 40–47): after "of every month it touches — replace, never
    merge", add "— and none for a month whose document would not change".
 
-#### Step 4. Modify `libs/ecs-core/src/pipelines/rebuild-capacity.pipeline.ts`
+#### Step 4. Modify `libs/domains/src/scheduling/pipelines/rebuild-capacity.pipeline.ts`
 
 1. **In `capacityWrites`:** after `entries` is computed and before `body`
    is built, add
@@ -664,7 +664,7 @@ MONTH`.
    per month", about line 63): after "never `arrayUnion`)", add ", and no
    `Set` for a month whose document would not change".
 
-#### Step 5. Modify `libs/ecs-core/src/entities/capacity-month.entity.ts`
+#### Step 5. Modify `libs/domains/src/scheduling/entities/capacity-month.entity.ts`
 
 In the doc comment (starts "The calendar's cost ceiling"), after "never
 one barber's plan alone.", add: "A month whose entries did not change is
@@ -692,21 +692,21 @@ Each stays on one line: `creativo/query-needs-limit` reads only the `//`
 line directly above the statement. Each currently reads "unbounded-ok:
 one barber's one shop day: as many visits as fit in a day".
 
-| File (about line)                                                      | New text                                                                                                   |
-| ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `libs/ecs-core/src/pipelines/rebuild-busy.pipeline.ts` (106)           | `// unbounded-ok: one barber's day at every shop, live statuses only: as many visits as fit in a day`      |
-| `libs/ecs-core/src/pipelines/transition-appointment.pipeline.ts` (176) | the same text                                                                                              |
-| `libs/infrastructure/firestore/src/lib/appointments.adapter.ts` (291)  | `// unbounded-ok: one barber's day at every shop, every status: the day's visits, cancelled ones included` |
+| File (about line)                                                             | New text                                                                                                   |
+| ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `libs/domains/src/scheduling/pipelines/rebuild-busy.pipeline.ts` (106)        | `// unbounded-ok: one barber's day at every shop, live statuses only: as many visits as fit in a day`      |
+| `libs/domains/src/booking/pipelines/transition-appointment.pipeline.ts` (176) | the same text                                                                                              |
+| `libs/infrastructure/firestore/src/lib/appointments.adapter.ts` (291)         | `// unbounded-ok: one barber's day at every shop, every status: the day's visits, cancelled ones included` |
 
 #### Step 8. Modify the recurrence comments
 
-| File (about line)                                            | Starts                                             | Change                                                                                                                     |
-| ------------------------------------------------------------ | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `libs/ecs-core/src/components/recurrence-rule.data.ts` (114) | "The most days one series may write"               | Replace the comment with `/** The most days one series may write: 366 occurrences, with no limit on span. */`              |
-| `libs/ecs-core/src/systems/recurrence.system.ts` (327–328)   | "so no call materialises more than a year of days" | Replace with "so no call materialises more than {@link RecurrenceRule.MAX_OCCURRENCES} days, however far apart they fall." |
-| `libs/ecs-core/src/systems/recurrence.system.spec.ts` (301)  | the case title "…and more than a year of days"     | Change it to "…and more than 366 days"                                                                                     |
+| File (about line)                                                      | Starts                                             | Change                                                                                                                     |
+| ---------------------------------------------------------------------- | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `libs/domains/src/scheduling/components/recurrence-rule.data.ts` (114) | "The most days one series may write"               | Replace the comment with `/** The most days one series may write: 366 occurrences, with no limit on span. */`              |
+| `libs/domains/src/scheduling/systems/recurrence.system.ts` (327–328)   | "so no call materialises more than a year of days" | Replace with "so no call materialises more than {@link RecurrenceRule.MAX_OCCURRENCES} days, however far apart they fall." |
+| `libs/domains/src/scheduling/systems/recurrence.system.spec.ts` (301)  | the case title "…and more than a year of days"     | Change it to "…and more than 366 days"                                                                                     |
 
-#### Step 9. Modify `libs/features/staff/dashboard/src/lib/staff-day.store.ts`
+#### Step 9. Modify `libs/features/staff-calendar/src/lib/staff-day.store.ts`
 
 Comments only.
 

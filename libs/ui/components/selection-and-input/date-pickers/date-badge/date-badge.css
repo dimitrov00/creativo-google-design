@@ -1,0 +1,148 @@
+@layer sys-components {
+  .ui-date-badge {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    /* Set by `ui-calendar-grid`'s `uiSize` for every badge inside it; a badge
+       used on its own keeps the standing control size. */
+    inline-size: var(--ui-date-badge-size, var(--control-size-regular));
+    block-size: var(--ui-date-badge-size, var(--control-size-regular));
+    border-radius: var(--control-radius-capsule);
+    /* ONE SIZE, NOT A HOOK (2026-10-06, the accent law). A date badge is a
+       picker's day and draws at the inline picker's 20px (`title3`) wherever
+       it stands — a month embedded in a card, the month that is the screen,
+       the DS month picker. The size is the contrast: the chosen day is a
+       WHITE number on the SOLID accent (3.04:1), which clears only as large
+       text, 18.66px and over in bold. There used to be `--ui-date-badge-font`
+       with a 15px default, and the one grid that left it there (a read-only
+       month in a card) drew a chosen day the law could not pass; a size no
+       consumer may lower is a size no consumer can get wrong.
+       accent-label.spec.ts (libs/ui/support/tokens) reads this rule. */
+    font: var(--sys-font-title3);
+    /* REGULAR weight for the month's rank and file (Apple's inline picker,
+       owner 2026-09-24: "the dates at 20pt in regular weight"): the weight
+       is what today and the chosen day step UP from, and 400 → 700 is a
+       step the eye reads, where title3's own 600 → 700 was not. The month
+       picker used to lower it for itself alone; every grid takes it now,
+       so the booking's month and the picker's are one month. */
+    font-weight: 400;
+    /* Tabular figures so the columns of a month grid line up: proportional
+       digits make a column of 1s visibly narrower than a column of 8s, and
+       across six rows that drift reads as a wobble. */
+    font-variant-numeric: tabular-nums;
+    color: var(--sys-color-foreground);
+  }
+
+  /* De-emphasis through the foreground role alone (list-row precedent:
+     "never opacity") — the stacked 0.5 dim is gone. */
+  .ui-date-badge[data-state='outside'] {
+    color: var(--sys-color-secondary-label);
+  }
+
+  /* Nothing bookable that day. Tertiary rather than the `outside` secondary
+     so the two read as different facts on the same grid: "not this month"
+     and "this month, nothing free". */
+  .ui-date-badge[data-state='unavailable'] {
+    color: var(--sys-color-tertiary-label);
+  }
+
+  /*
+   * SELECTED — A SOLID ACCENT DISC UNDER A WHITE BOLD NUMBER (2026-10-06,
+   * the accent law: client card revision 3 §1, owner question Q1 answered
+   * for the orange).
+   *
+   * One orange; colour is a shape, words are ink. The chosen day is the
+   * SHAPE: the accent itself, as a disc, with the number in white on it —
+   * a display figure, which rule 4 allows on the solid accent. It was a
+   * pale 14% / 20% disc under a bold number in the accent's darker cut
+   * (`--sys-color-accent-label`, the brown-red the owner read as a second
+   * orange: "why not use the main accent one"). That cut is gone from the
+   * tree, and with it the one reason this disc was pale.
+   *
+   * Apple draws a chosen day two ways, and they are different controls:
+   * the Calendar APP's week header fills it with a dark disc (this app's
+   * staff week strip, which keeps it), while its date PICKERS lay a tint
+   * disc under the number. Every `ui-date-badge` grid is a picker; this is
+   * the picker's disc in the one orange the system has.
+   *
+   * THE CONTRAST: white on #f26b22 is 3.04:1, in both themes (the accent
+   * is the same value in each) and on every ground (the disc is opaque).
+   * That is large text's 3:1 and nothing smaller's, which is why the badge
+   * draws at 20px bold and lets no consumer lower it (the base rule).
+   * accent-label.spec.ts (libs/ui/support/tokens) reads the fill, the ink, the
+   * weight and the size from these rules.
+   *
+   * A chosen TODAY looks the same — the disc says "chosen" and today-ness
+   * goes unspoken (Material's picker makes the same choice). A second mark
+   * on the solid disc would have to be white, and the only white mark this
+   * badge has is the dot that means EVENTS.
+   */
+  .ui-date-badge[data-state='selected'] {
+    background: var(--sys-color-accent);
+    color: var(--sys-color-on-accent);
+    font-weight: 700;
+  }
+
+  /*
+   * ⚠ TODAY IS THE ACCENT-COLOURED NUMBER. (owner ruling 2026-09-04)
+   *
+   * It used to be a dot hung beneath the digits, on the stated grounds that
+   * this was "the iOS Calendar treatment". It is not: iOS Calendar renders
+   * today's date in RED TEXT, and the dot under a date means THERE ARE
+   * EVENTS THAT DAY. Borrowing the event indicator for today left this
+   * system with no way to say the other thing — `showsDot` was
+   * `uiToday() || uiMarker()`, so a booked day and today drew the same dot,
+   * and a booked today drew one dot meaning either.
+   *
+   * Ink also settles the argument the dot was introduced to win. The ring it
+   * replaced competed with the selected day's filled disc because both
+   * were SHAPES; a coloured numeral is not a shape and cannot compete with
+   * one.
+   *
+   * THE MAIN ACCENT, AT WEIGHT 700 (2026-10-06): a DISPLAY FIGURE under the
+   * accent law's rule 3 — 20px at weight 700 clears 3:1 as large text —
+   * where the darker label cut used to stand. #f26b22 reads 3.04:1 on
+   * white and on an elevated card in light, and 4.97:1 or better on every
+   * opaque ground in dark; it does NOT clear a light grouped segment
+   * (2.84:1), so a picker sits on the page, a sheet, a card or a menu's
+   * material, never in a grey list group. The weight is 700, not the 600
+   * it was: large text's bar needs the bold, and today and the chosen day
+   * are the same step up from the rest of the month.
+   *
+   * Specificity carries it over `outside` and `unavailable`: today stays
+   * findable even in a month it does not belong to.
+   */
+  .ui-date-badge[data-today]:not([data-state='selected']) {
+    color: var(--sys-color-accent);
+    font-weight: 700;
+  }
+
+  .ui-date-badge__marker {
+    position: absolute;
+    /* Hung from the NUMBER, not from the badge's edge: offset down from the
+       vertical centre, in `em`, so the dot rides just under the digits at
+       every size. Absolutely positioned and reserving nothing, so the number
+       in a today cell sits EXACTLY where it sits in every other cell — an
+       earlier pass padded a lane for the dot, which lifted today's number and
+       broke the row's rhythm on one column. */
+    inset-block-start: calc(50% + var(--ui-date-badge-dot-offset, 0.72em));
+    inline-size: var(--ui-date-badge-dot-size, 0.26em);
+    block-size: var(--ui-date-badge-dot-size, 0.26em);
+    border-radius: var(--control-radius-capsule);
+    /* SECONDARY INFORMATION, SECONDARY INK (2026-09-24). iOS Calendar's
+       event dots are grey: they say "something happens here" without
+       competing with the numbers, the chosen day or today's accent. In the
+       number's own ink, a run of weekdays under a series grew a second row
+       of black type (found on the repeat's end calendar). Not the accent
+       either: in this grid the accent already means TODAY. */
+    background: var(--sys-color-secondary-label);
+  }
+
+  /* On the chosen day's disc the dot takes the number's own ink
+     (`currentColor`): white on the solid accent, a mark at 3.04:1 — so it
+     never vanishes into the fill beneath. */
+  .ui-date-badge[data-state='selected'] .ui-date-badge__marker {
+    background: currentColor;
+  }
+}

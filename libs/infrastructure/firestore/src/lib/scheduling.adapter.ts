@@ -1,13 +1,13 @@
 import { type Firestore, doc } from 'firebase/firestore';
 import { distinctUntilChanged, map, startWith } from 'rxjs';
-import { BookingPolicy } from '@core/components';
-import { Result } from '@core/primitives';
+import { BookingPolicy } from '@creativo/domains/booking/components';
+import { Result } from '@creativo/domains/foundation/primitives';
 import {
   BOOKING_POLICY_DOC,
-  type BookingPolicySettings,
   Collections,
-} from '@core/entities';
-import type { SchedulingReadPorts } from '@core/ports';
+} from '@creativo/domains/contracts/entities';
+import type { BookingPolicySettings } from '@creativo/domains/booking/entities';
+import type { SchedulingReadPorts } from '@creativo/domains/scheduling/ports';
 import { observeDoc, type ReadGuard } from './observe';
 
 /**

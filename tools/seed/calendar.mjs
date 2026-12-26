@@ -21,10 +21,10 @@
  * seeds twice at one instant, the e2e suite at its own day's 10:00.
  *
  * Loaded inside the seed's bundle (`load-domain.mjs`) and by the specs,
- * never by plain Node: it imports the `@core/*` tiers by alias.
+ * never by plain Node: it imports the `@creativo/domains/<owner>/*` tiers by alias.
  */
-import { LocalDate, UtcEpochMs } from '@core/primitives';
-import { ZonedTimeSystem } from '@core/systems';
+import { LocalDate, UtcEpochMs } from '@creativo/domains/foundation/primitives';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import { SHOP_TIME_ZONE } from './fixtures/catalog.fixtures.ts';
 
 const MINUTES_PER_DAY = 1440;

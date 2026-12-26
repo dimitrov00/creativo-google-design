@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Generates `libs/ui/icons/src/lib/material/material-glyphs.generated.ts`:
+ * Generates `libs/ui/foundations/icons/material/material-glyphs.generated.ts`:
  * the path data of every Material Symbol the bundled vocabulary names, at
  * the house cut (Rounded · FILL 1 · wght 400 · GRAD 0 · opsz 24), fetched
  * from a PINNED revision of google/material-design-icons.
@@ -34,11 +34,11 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..', '..');
 const vocabularyPath = join(
   root,
-  'libs/ui/icons/src/lib/manifest/icon-vocabulary.ts',
+  'libs/ui/foundations/icons/manifest/icon-vocabulary.ts',
 );
 const outputPath = join(
   root,
-  'libs/ui/icons/src/lib/material/material-glyphs.generated.ts',
+  'libs/ui/foundations/icons/material/material-glyphs.generated.ts',
 );
 
 // The showcase's page marks: glyphs only the documentation site draws. They

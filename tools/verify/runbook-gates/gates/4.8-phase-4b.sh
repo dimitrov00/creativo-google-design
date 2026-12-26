@@ -64,8 +64,8 @@ gate '4b · retired dotted constants' -F -e "'accounts.upload_avatar" -e "'accou
   -e "'booking.transition.seat_resolved'" \
   -e 'identity.identifier.invalid' -e 'identity.birth_date.invalid' -e 'identity.otp_code.invalid' \
   -e 'booking.reschedule.carried_seat_unplaceable' -- apps libs \
-  ':!libs/ecs-core/src/errors/legacy-wire-successors.spec.ts' \
-  ':!libs/ecs-core/src/errors/pipeline.error.spec.ts'   # wire ledger labels (legacy code → successor), no i18n read
+  ':!libs/domains/src/contracts/errors/legacy-wire-successors.spec.ts' \
+  ':!libs/domains/src/contracts/errors/pipeline.error.spec.ts'   # wire ledger labels (legacy code → successor), no i18n read
 gate "4b · the generic 'unknown' constant" -E "= 'unknown';" -- libs/features libs/infrastructure
 gate "4b · 'repository_failure' as an i18n code" -F "code: 'repository_failure'" -- apps libs
 # 8. The graph: no project rooted under the legacy trees, so no functions → legacy edge.
@@ -80,14 +80,14 @@ if pnpm nx graph --file="$GRAPH4B" >/dev/null 2>&1 && node -e '
 #    need not exist; an infrastructure path proves the ROOT installs it (no project block there).
 #    The icons probe runs FROM its project (ESLint 9's lookup resolves only the cwd's config; the
 #    Nx executor runs from the workspace root with the project's config as overrideConfigFile — the
-#    same nested file) and proves no nested config cancels the root blocks: libs/ui/icons
+#    same nested file) and proves no nested config cancels the root blocks: libs/ui/foundations/icons
 #    turns the rule off on its other .ts files. It FAILS before R8 — the known-bad run. A probe is
 #    `<cwd>|<file relative to it>`; severity 0 ('off' keeping stale options — measured: the icons
 #    probe keeps `ClassDeclaration` at severity 0) is a FAIL. NOT `pnpm exec`: it runs from the
 #    workspace root whatever the cwd, so the nested config would never load.
 ROOT4B="$PWD"
 for probe in '.|libs/infrastructure/clock/src/lib/probe.adapter.ts' '.|libs/features/probe/src/lib/probe.port.ts' \
-  'libs/ui/icons|src/lib/probe.data.ts'; do
+  'libs/ui/foundations|icons/probe.data.ts'; do
   dir="${probe%%|*}"; file="${probe#*|}"
   if (cd "$dir" && node "$ROOT4B/node_modules/eslint/bin/eslint.js" --print-config "$file" 2>/dev/null) | node -e '
     let s = ""; process.stdin.on("data", (d) => (s += d)).on("end", () => {
@@ -107,7 +107,7 @@ cmp -s CLAUDE.md AGENTS.md && echo 'ok    4b · CLAUDE.md = AGENTS.md' || { echo
 review '4b · the constitution names the deleted libs only as removed' -nE 'libs/(application|domain)|Phase 4 deletes|until Phase 4' -- CLAUDE.md AGENTS.md
 # 11. firestore.rules is a test input of the projects whose specs parse it (moved from the deleted
 #     domain-accounts) — otherwise a rules-only change serves the parity specs from cache.
-for proj in ecs-core functions; do
+for proj in domains functions; do
   if pnpm nx show project "$proj" --json 2>/dev/null | node -e '
     let s = ""; process.stdin.on("data", (d) => (s += d)).on("end", () => {
       const t = JSON.parse(s).targets ?? {};

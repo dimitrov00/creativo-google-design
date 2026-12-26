@@ -16,12 +16,20 @@ import {
   RouterOutlet,
 } from '@angular/router';
 import { filter, map } from 'rxjs';
-import { UiButton } from '@creativo/ui/button';
-import { UiSegmentedControl, type UiSegment } from '@creativo/ui/controls';
-import { UiIcon, UiLabel, UiLogo } from '@creativo/ui/icons';
-import { UiSpacer, UiToolbar } from '@creativo/ui/layout';
-import { UiMaterialDirective, UiTextDirective } from '@creativo/ui/modifiers';
-import type { UiDensity } from '@creativo/ui/tokens';
+import { UiButton, UiToolbar } from '@creativo/ui/menus-and-actions';
+import {
+  UiSegmentedControl,
+  type UiSegment,
+} from '@creativo/ui/selection-and-input';
+import {
+  UiIcon,
+  UiLogo,
+  UiMaterialDirective,
+  UiTextDirective,
+} from '@creativo/ui/foundations';
+import { UiLabel, UiSpacer } from '@creativo/ui/layout-and-organization';
+
+import type { UiDensity } from '@creativo/ui/foundations/tokens';
 import { SampleLanguage } from './catalog/sample-language.service';
 import { DesignSystemPreferences } from './design-system-preferences.service';
 import { ScCommandPalette } from './shell/command-palette';

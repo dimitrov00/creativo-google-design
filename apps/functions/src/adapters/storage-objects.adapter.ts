@@ -1,11 +1,11 @@
 import { randomUUID } from 'node:crypto';
-import { Result, UtcEpochMs } from '@core/primitives';
+import { Result, UtcEpochMs } from '@creativo/domains/foundation/primitives';
+import type { ObjectEraserPorts } from '@creativo/domains/governance/ports';
 import type {
-  ObjectEraserPorts,
   StoredObjectCopyPorts,
   StoredObjectListPorts,
   StoredObjectPublishPorts,
-} from '@core/ports';
+} from '@creativo/domains/contracts/ports';
 import type { AdminBucket } from '../lib/firebase-admin';
 import { writeFailed } from './store-answer';
 

@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { type RouterStateSnapshot, TitleStrategy } from '@angular/router';
-import { CHAPTERS, placeOf } from '@showcase/catalog/catalog';
+import { CHAPTERS, placeOf } from '@creativo/showcase/catalog/navigation';
 
 const SITE = 'Creativo Design System';
 

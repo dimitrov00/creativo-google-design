@@ -6,7 +6,11 @@ import {
   visitGrainWords,
   visitPerspectiveWords,
 } from './visit-list-words';
-import { VisitFilter, VisitGrain, VisitPerspective } from '@core/components';
+import {
+  VisitFilter,
+  VisitGrain,
+  VisitPerspective,
+} from '@creativo/domains/customers/components';
 
 /*
  * ONE table per visit-list dictionary (UI residue cleanup §2.2): total over

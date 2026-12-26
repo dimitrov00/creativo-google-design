@@ -4,7 +4,7 @@ import {
   computed,
   input,
 } from '@angular/core';
-import type { UiContext } from '@creativo/ui/environment';
+import type { UiContext } from '@creativo/ui/foundations';
 import { ScReferenceTable, type ScReferenceRow } from './reference-table';
 
 /** An element's context table: one flat look per context, `content` first. */

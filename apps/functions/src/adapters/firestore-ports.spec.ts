@@ -1,20 +1,31 @@
 import { type Firestore, Timestamp } from 'firebase-admin/firestore';
-import { BusyKey, Result, TriggerEventId, UtcEpochMs } from '@core/primitives';
-import { RepositoryErrorCode } from '@core/errors';
+import { BusyKey } from '@creativo/domains/scheduling/primitives';
+import {
+  Result,
+  TriggerEventId,
+  UtcEpochMs,
+} from '@creativo/domains/foundation/primitives';
+import { RepositoryErrorCode } from '@creativo/domains/contracts/errors';
 import {
   AttemptOutcome,
-  Email,
-  ParsedIdentifier,
   WriteOp,
-} from '@core/components';
-import type { ClockPorts, HashPorts, IdPorts } from '@core/ports';
+} from '@creativo/domains/contracts/components';
+import { Email } from '@creativo/domains/foundation/components';
+import { ParsedIdentifier } from '@creativo/domains/identity/components';
+import type {
+  ClockPorts,
+  HashPorts,
+  IdPorts,
+} from '@creativo/domains/contracts/ports';
 import {
   appointmentFixture,
   barberBusyDayFixture,
+} from '@creativo/domains/booking/testing';
+import {
   otpFixture,
-  recordingTelemetry,
   registeredUserFixture,
-} from '@core/testing';
+} from '@creativo/domains/identity/testing';
+import { recordingTelemetry } from '@creativo/domains/contracts/testing';
 import { createProjectionFirestore } from '../test-support/fake-projection-firestore';
 import { type FirestorePorts, firestorePorts } from './firestore-ports';
 

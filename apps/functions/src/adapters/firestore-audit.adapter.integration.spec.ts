@@ -9,17 +9,17 @@ import {
   LocationId,
   UserId,
   type UtcEpochMs,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
+import { Actor, Role } from '@creativo/domains/identity/components';
 import {
-  Actor,
   AuditAction,
   AuditContext,
   AuditTargetRef,
-  Role,
-} from '@core/components';
-import { type AuditEntry, Collections } from '@core/entities';
-import { AuditSystem } from '@core/systems';
-import { recordingTelemetry, utcMs } from '@core/testing';
+} from '@creativo/domains/governance/components';
+import type { AuditEntry } from '@creativo/domains/governance/entities';
+import { Collections } from '@creativo/domains/contracts/entities';
+import { AuditSystem } from '@creativo/domains/governance/audit';
+import { recordingTelemetry, utcMs } from '@creativo/domains/contracts/testing';
 import { sha256Hex } from './crypto.adapter';
 import { firestoreAuditPorts } from './firestore-audit.adapter';
 

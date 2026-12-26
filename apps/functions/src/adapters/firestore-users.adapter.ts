@@ -1,7 +1,12 @@
 import type { Firestore } from 'firebase-admin/firestore';
-import { IdentifierChannel, Result } from '@core/primitives';
-import { Collections, type User } from '@core/entities';
-import type { ProfileLoadPorts, UserLookupPorts } from '@core/ports';
+import { IdentifierChannel } from '@creativo/domains/identity/primitives';
+import { Result } from '@creativo/domains/foundation/primitives';
+import { Collections } from '@creativo/domains/contracts/entities';
+import type { User } from '@creativo/domains/identity/entities';
+import type {
+  ProfileLoadPorts,
+  UserLookupPorts,
+} from '@creativo/domains/identity/ports';
 import { readFailed } from './store-answer';
 
 /**

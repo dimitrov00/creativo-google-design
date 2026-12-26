@@ -5,14 +5,41 @@ import {
   input,
   inject,
 } from '@angular/core';
-import { SampleLanguage } from '@showcase/catalog/sample-language.service';
-import { UiSparkBars } from '@creativo/ui/charts';
-import { UiBadge, UiButton, UiProgressView } from '@creativo/ui/button';
+import { SampleLanguage } from '@creativo/showcase/catalog/sample-language.service';
 import {
-  UiAmountField,
+  UiSparkBars,
   UiAsyncImage,
   UiAvatar,
   UiAvatarGroup,
+  UiMediaCard,
+  UiDateTile,
+  type UiMarkedRun,
+  UiMarkedText,
+  UiRichText,
+} from '@creativo/ui/content';
+import {
+  UiBadge,
+  UiProgressView,
+  UiProgressRing,
+  UiSkeleton,
+  UiGauge,
+  type UiMark,
+  UiMarkScale,
+  UiMetric,
+  UiProgressDisc,
+  UiRating,
+  UiStatusIndicator,
+} from '@creativo/ui/status';
+import {
+  UiButton,
+  UiToolbar,
+  UiQuickAction,
+  UiQuickActions,
+  UiSwipeAction,
+  UiSwipeActions,
+} from '@creativo/ui/menus-and-actions';
+import {
+  UiAmountField,
   UiChip,
   UiChoiceMenu,
   type UiChoiceOption,
@@ -20,20 +47,13 @@ import {
   UiCodeField,
   UiCountStepper,
   UiDateField,
-  UiMediaCard,
   UiMonthPicker,
   UiOtpField,
-  UiPageControl,
-  UiTab,
-  UiTabBar,
   UiPersonTile,
   UiPhoneField,
-  UiProgressRing,
-  UiSearchField,
   type UiSegment,
   UiSelectionMark,
   UiSegmentedControl,
-  UiSkeleton,
   UiSlider,
   type UiSliderMark,
   UiSwitch,
@@ -41,65 +61,63 @@ import {
   UiTimeField,
   UiUnitField,
   UiWeekdayPicker,
-} from '@creativo/ui/controls';
-import { UiIcon, UiLabel, UiLogo } from '@creativo/ui/icons';
+  UiCalendarGrid,
+  UiCalendarScroller,
+  UiCheckList,
+  UiDateBadge,
+  UiForm,
+} from '@creativo/ui/selection-and-input';
 import {
-  UiDivider,
-  UiFlow,
-  UiGrid,
+  UiPageControl,
   UiScrollColumn,
   UiScrollRow,
-  UiSpacer,
-  UiStack,
-  UiToolbar,
-} from '@creativo/ui/layout';
+  UiNotice,
+  UiSheetHeadline,
+} from '@creativo/ui/presentation';
 import {
+  UiTab,
+  UiTabBar,
+  UiSearchField,
+  UiStepper,
+} from '@creativo/ui/navigation-and-search';
+import {
+  UiIcon,
+  UiLogo,
   UiFrameDirective,
   UiRadiusDirective,
   UiTextDirective,
-} from '@creativo/ui/modifiers';
+} from '@creativo/ui/foundations';
 import {
-  UiCalendarGrid,
-  UiCalendarScroller,
+  UiLabel,
+  UiDivider,
+  UiFlow,
+  UiGrid,
+  UiSpacer,
+  UiStack,
   UiCard,
-  UiCheckList,
-  UiCouponCard,
-  UiDateBadge,
-  UiDateTile,
   UiDisclosureGroup,
-  UiEmptyState,
-  UiForm,
-  UiGauge,
   UiListGroup,
   UiListRow,
-  type UiMark,
-  type UiMarkedRun,
-  UiMarkedText,
-  UiRichText,
-  UiMarkScale,
+  UiSectionHeader,
+} from '@creativo/ui/layout-and-organization';
+
+import {
+  UiCouponCard,
   UiMedal,
-  UiMetric,
-  UiNotice,
   UiPassBadge,
   UiPassCard,
-  UiProgressDisc,
-  UiQuickAction,
-  UiQuickActions,
-  UiRating,
-  UiSectionHeader,
-  UiSheetHeadline,
-  UiStatusIndicator,
-  UiStepper,
   type UiStreakPeriod,
   UiStreakTrack,
-  UiSwipeAction,
-  UiSwipeActions,
-} from '@creativo/ui/patterns';
-import { LocalDate, Weekday } from '@core/primitives';
-import { PhoneSystem, RichTextSystem } from '@core/systems';
-import { UiTextEditor } from '@creativo/ui/controls/text-editor';
-import { TEXT_EDITOR_SAMPLES } from '@showcase/examples/controls/text-editor/text-editor.fixture';
-import { RICH_TEXT_SAMPLES } from '@showcase/examples/patterns/rich-text/rich-text.fixture';
+} from '@creativo/ui/loyalty';
+import { UiEmptyState } from '@creativo/ui/patterns';
+import { LocalDate, Weekday } from '@creativo/domains/foundation/primitives';
+import {
+  PhoneSystem,
+  RichTextSystem,
+} from '@creativo/domains/foundation/systems';
+import { UiTextEditor } from '@creativo/ui/selection-and-input/text-editor';
+import { TEXT_EDITOR_SAMPLES } from '@creativo/showcase/examples/selection-and-input/text-editor/text-editor.fixture';
+import { RICH_TEXT_SAMPLES } from '@creativo/showcase/examples/content/rich-text/rich-text.fixture';
 
 const bulgaria = PhoneSystem.parseCountry('BG');
 

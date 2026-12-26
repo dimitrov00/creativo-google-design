@@ -1,23 +1,30 @@
 import { Injector } from '@angular/core';
 import { of } from 'rxjs';
-import { AuthStage, Principal, PushSupport, Role } from '@core/components';
-import type { PushDevice } from '@core/entities';
+import {
+  AuthStage,
+  Principal,
+  Role,
+} from '@creativo/domains/identity/components';
+import { PushSupport } from '@creativo/domains/notifications/components';
+import type { PushDevice } from '@creativo/domains/notifications/entities';
 import {
   Locale,
   PushDeviceId,
   Result,
   TenantId,
   UserId,
-} from '@core/primitives';
-import type { AuthSessionPorts } from '@core/ports';
+} from '@creativo/domains/foundation/primitives';
+import type { AuthSessionPorts } from '@creativo/domains/identity/ports';
 import {
   FIXTURE_NOW_UTC_MS,
-  type ScriptedPushBrowser,
   memoryClockPorts,
+} from '@creativo/domains/contracts/testing';
+import {
+  type ScriptedPushBrowser,
   memoryPushDeviceWritePorts,
   pushChannelInputFixture,
   scriptedPushBrowserPorts,
-} from '@core/testing';
+} from '@creativo/domains/notifications/testing';
 import {
   CLOCK_PORTS,
   PUSH_BROWSER_PORTS,

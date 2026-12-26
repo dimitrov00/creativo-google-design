@@ -1,7 +1,11 @@
-import { CustomerId, Result, StoredFields } from '@core/primitives';
-import { PrivacyError } from '@core/errors';
-import { Roles } from '@core/components';
-import type { ClientPrivacyCommand } from '@core/pipelines';
+import {
+  CustomerId,
+  Result,
+  StoredFields,
+} from '@creativo/domains/foundation/primitives';
+import { PrivacyError } from '@creativo/domains/governance/errors';
+import { Roles } from '@creativo/domains/identity/components';
+import type { ClientPrivacyCommand } from '@creativo/domains/governance/pipelines';
 import type { EdgeError } from '../edge';
 import { callerKnownRoles, callerUserId } from '../lib/booking/caller-roles';
 import { idOf, operationIdOf, payloadOf, type WireRequest } from './wire-read';

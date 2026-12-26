@@ -26,12 +26,12 @@ import {
   Seat,
   SeatOccupant,
   SeatOutcome,
-  ServiceTerms,
   StoodSeatPairs,
   SubjectRelationship,
-  WriteProvenance,
-} from '@core/components';
-import type { Appointment } from '@core/entities';
+} from '@creativo/domains/booking/components';
+import { ServiceTerms } from '@creativo/domains/catalog/components';
+import { WriteProvenance } from '@creativo/domains/contracts/components';
+import type { Appointment } from '@creativo/domains/booking/entities';
 import {
   BarberId,
   Currency,
@@ -45,8 +45,9 @@ import {
   SeatId,
   ServiceId,
   UserId,
-} from '@core/primitives';
-import { AppointmentIndexSystem, ZonedTimeSystem } from '@core/systems';
+} from '@creativo/domains/foundation/primitives';
+import { AppointmentIndexSystem } from '@creativo/domains/booking/indexing';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import { SHOP_TIME_ZONE, shopInstant, sure } from './shop-clock';
 
 /** The dev catalogue's chair every seeded visit books: Ivan's beard trim at

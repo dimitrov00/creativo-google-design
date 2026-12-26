@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { LocationId, Result } from '@core/primitives';
-import { CatalogError, RepositoryError } from '@core/errors';
-import { ZonedTimeSystem } from '@core/systems';
-import { FIXTURE_TIME_ZONE, utcMs } from '@core/testing';
+import { LocationId, Result } from '@creativo/domains/foundation/primitives';
+import { CatalogError } from '@creativo/domains/catalog/errors';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
+import { FIXTURE_TIME_ZONE, utcMs } from '@creativo/domains/contracts/testing';
 import {
   distinctLocationIds,
   nowOfZones,

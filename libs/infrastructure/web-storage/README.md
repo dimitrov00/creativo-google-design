@@ -5,7 +5,7 @@ hand-off, for the web app only (`scope:shared`, `type:infrastructure`).
 
 ## Storage adapters
 
-Each implements one `@core/ports` bundle over one browser store and is wired
+Each implements one `@creativo/domains/<owner>/ports` bundle over one browser store and is wired
 in `apps/web/src/app/app.config.ts` under its token:
 
 | Adapter                             | Bundle                | Store            | What it keeps                                                                                                      |

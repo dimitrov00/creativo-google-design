@@ -1,9 +1,14 @@
 import type { Firestore } from 'firebase-admin/firestore';
-import { OperationId, TriggerEventId, UtcEpochMs } from '@core/primitives';
-import { RepositoryErrorCode } from '@core/errors';
-import { AttemptOutcome } from '@core/components';
-import { Collections, type TriggerFailure } from '@core/entities';
-import { unwrapOk } from '@core/testing';
+import {
+  OperationId,
+  TriggerEventId,
+  UtcEpochMs,
+} from '@creativo/domains/foundation/primitives';
+import { RepositoryErrorCode } from '@creativo/domains/contracts/errors';
+import { AttemptOutcome } from '@creativo/domains/contracts/components';
+import { Collections } from '@creativo/domains/contracts/entities';
+import type { TriggerFailure } from '@creativo/domains/governance/entities';
+import { unwrapOk } from '@creativo/domains/contracts/testing';
 import { createProjectionFirestore } from '../test-support/fake-projection-firestore';
 import { firestoreTriggerFailurePorts } from './firestore-trigger-failures.adapter';
 

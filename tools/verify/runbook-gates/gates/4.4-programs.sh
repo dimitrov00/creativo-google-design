@@ -1,18 +1,18 @@
 cd "$(git rev-parse --show-toplevel)" || echo 'ERROR run this inside the repository'
 STORE=(apps/functions/src libs/infrastructure tools/seed tools/seed-dev-catalog.mjs
        apps/web/e2e apps/web/src/testing tools/verify firestore.rules
-       libs/ecs-core/src/pipelines libs/ecs-core/src/ports libs/ecs-core/src/testing)
+       libs/domains/src/*/pipelines libs/domains/src/*/ports libs/domains/src/*/testing)
 REVIEW=(libs/features apps/web/src/app)
 NOT_FS=(':(exclude)libs/infrastructure/web-storage/**' ':(exclude)*.md')
 # The flip's own files: the programs adapter, the four features, the system, the pipeline, and the
 # input component (its three form structs live in their own files since pass D's L-1 split).
-FLIPPED4=(libs/features/admin/programs libs/features/marketing/careers
-          libs/features/marketing/courses libs/features/marketing/events
+FLIPPED4=(libs/features/program-management libs/features/careers
+          libs/features/courses libs/features/events
           ':(glob)libs/infrastructure/**/*program*' ':(glob)libs/infrastructure/**/*position*'
           ':(glob)libs/infrastructure/**/*course*' ':(glob)libs/infrastructure/**/*event*'
-          libs/ecs-core/src/systems/programs.system.ts libs/ecs-core/src/pipelines/program-content.pipeline.ts
-          libs/ecs-core/src/components/program-input.data.ts libs/ecs-core/src/components/position-input.data.ts
-          libs/ecs-core/src/components/course-input.data.ts libs/ecs-core/src/components/shop-event-input.data.ts)
+          libs/domains/src/marketing/systems/programs.system.ts libs/domains/src/marketing/pipelines/program-content.pipeline.ts
+          libs/domains/src/marketing/components/program-input.data.ts libs/domains/src/marketing/components/position-input.data.ts
+          libs/domains/src/marketing/components/course-input.data.ts libs/domains/src/marketing/components/shop-event-input.data.ts)
 
 # Removed document fields (whole words; runbook W4). `timezone` is scoped to the flip's files:
 # `edge.ts`, `tenant-zone.ts` and the shop location's docs spell it for other reasons.
@@ -65,7 +65,7 @@ DELETES4=$(grep -A3 -E 'match /(positions|courses|events)/\{' firestore.rules | 
 [ "$RULES4" = 3 ] && [ "$WRITES4" = 3 ] && [ "$DELETES4" = 3 ] \
   && echo 'ok    flip 4 · rules keep their three blocks, shape-checked (pass E, E-15), never under a read-as (OR-24)' \
   || { echo "FAIL  flip 4 · rules (blocks $RULES4, shape-checked catalogue-manager writes $WRITES4, refused deletes $DELETES4)"; FAILED=1; }
-gate 'flip 4 · the suite is an intersection'   -F  -e 'export type ProgramsPorts = {' -- libs/ecs-core/src/ports
+gate 'flip 4 · the suite is an intersection'   -F  -e 'export type ProgramsPorts = {' -- libs/domains/src/*/ports
 node -e '
   const { indexes = [], fieldOverrides = [] } = require(process.cwd() + "/firestore.indexes.json");
   const groups = new Set(["positions", "courses", "events"]);
@@ -87,26 +87,26 @@ node -e '
 ' && echo 'ok    flip 4 · indexes' || { echo 'FAIL  flip 4 · indexes'; FAILED=1; }
 # Law 9 (port composition) — flip 3's block, unchanged.
 gate 'flip 4 · Law 9 no Pick/Omit of a *Ports type'   -E -e "$SLICE" -- "${CODE[@]}"
-gate 'flip 4 · Law 9 ports tier holds no Pick/Omit'   -E -e '(^|[^A-Za-z0-9_])(Pick|Omit)<' -- libs/ecs-core/src/ports
+gate 'flip 4 · Law 9 ports tier holds no Pick/Omit'   -E -e '(^|[^A-Za-z0-9_])(Pick|Omit)<' -- libs/domains/src/*/ports
 gate 'flip 4 · Law 9 no bundle record outside ports'  -E -e 'type [A-Za-z0-9_]*Ports(<[^>]*>)? = \{' \
-  -- "${CODE[@]}" ':(exclude)libs/ecs-core/src/ports/**'
+  -- "${CODE[@]}" ':(exclude)libs/domains/src/*/ports/**'
 gate 'flip 4 · Law 9 inline member in a *Ports intersection' -E \
   -e 'Ports(<[^>]*>)? = [^;]*&[[:space:]]*\{' -e 'Ports(<[^>]*>)? =[[:space:]]*$' \
-  -- "${CODE[@]}" ':(exclude)libs/ecs-core/src/ports/**'
+  -- "${CODE[@]}" ':(exclude)libs/domains/src/*/ports/**'
 gate 'flip 4 · Law 9 pipeline XPorts hold no record' -E -e 'export type [A-Za-z0-9_]+Ports = [^;]*\{' \
-  -- libs/ecs-core/src/pipelines
+  -- libs/domains/src/*/pipelines
 gate 'flip 4 · Law 9 adapter factories return *Ports' -E \
   -e "^export const [a-zA-Z]+ = (<[^>]*>)?\\([^)]*\\): ${NOT_PORTS}([^A-Za-z0-9_]|\$)" \
   -- 'apps/functions/src/adapters/*.adapter.ts' 'libs/infrastructure/**/*.adapter.ts' \
   ':(exclude)apps/functions/src/adapters/firestore-tx.adapter.ts'
 gate 'flip 4 · Law 9 no port function type outside ports' -E \
   -e '^export type [A-Z][A-Za-z0-9_]* =[[:space:]]*(<[^>]*>)?\([^)]*\)[[:space:]]*=>' \
-  -- libs/ecs-core/src/pipelines apps/functions/src libs/infrastructure
+  -- libs/domains/src/*/pipelines apps/functions/src libs/infrastructure
 gate 'flip 4 · Law 9 retired bundles'                 -wF "${R9[@]}" -- "${CODE[@]}"
 review 'flip 4 · Law 9 *Ports aliases outside ports/pipelines (expect only intersections: FirestorePorts, EdgePorts, ServerPorts)' \
   -E -e 'type [A-Za-z0-9_]*Ports(<[^>]*>)? =' -- "${CODE[@]}" \
-  ':(exclude)libs/ecs-core/src/ports/**' ':(exclude)libs/ecs-core/src/pipelines/**'
+  ':(exclude)libs/domains/src/*/ports/**' ':(exclude)libs/domains/src/*/pipelines/**'
 review 'flip 4 · lowercase status literals in the flipped features (expect only the words tables and test ids)' \
-  -E -e "'(open|closed|upcoming)'" -- libs/features/admin/programs libs/features/marketing/careers \
-  libs/features/marketing/courses libs/features/marketing/events
+  -E -e "'(open|closed|upcoming)'" -- libs/features/program-management libs/features/careers \
+  libs/features/courses libs/features/events
 [ "$FAILED" = 0 ] && echo 'flip 4 gate: PASS' || echo 'flip 4 gate: FAIL'

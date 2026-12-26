@@ -2,7 +2,10 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { workspaceRoot } from '@nx/devkit';
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { ClientStats, type VisitFact } from '@core/components';
+import {
+  ClientStats,
+  type VisitFact,
+} from '@creativo/domains/customers/components';
 import {
   AppointmentId,
   BarberId,
@@ -11,9 +14,9 @@ import {
   MinuteOfDay,
   SeatId,
   ServiceId,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 // Types only (erased): the testing entry's runtime half is not Playwright's to load.
-import type { LoyaltyClientJson } from '@core/testing';
+import type { LoyaltyClientJson } from '@creativo/domains/loyalty/testing';
 import { DEV_CLASSIC_CUT } from './support/appointment-seed-document';
 import { attemptKey } from './support/attempt-key';
 import { expectNoAxeViolations } from '@creativo/shared/axe-scan';
@@ -52,16 +55,16 @@ import { THEMES, pinTheme } from './support/theme';
  */
 
 /**
- * Георги's shared loyalty fixture (`@core/testing`'s `account-georgi.json`,
+ * Георги's shared loyalty fixture (`@creativo/domains/<owner>/testing`'s `account-georgi.json`,
  * the flat documents as stored), read as JSON: the testing entry itself
  * cannot be loaded here (its runtime half is the specs').
  */
 function georgiLoyalty(): LoyaltyClientJson {
-  // eslint-disable-next-line security/detect-non-literal-fs-filename -- a fixed path to ecs-core's own fixture.
+  // eslint-disable-next-line security/detect-non-literal-fs-filename -- a fixed path to the domain fixture.
   const json = readFileSync(
     join(
       workspaceRoot,
-      'libs/ecs-core/src/testing/fixtures/loyalty/account-georgi.json',
+      'libs/domains/src/loyalty/testing/fixtures/loyalty/account-georgi.json',
     ),
     'utf8',
   );

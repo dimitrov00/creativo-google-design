@@ -36,8 +36,8 @@ import { FIREBASE_FIRESTORE } from '@creativo/infrastructure/firebase-app';
 import type {
   AppointmentPhotoPorts,
   AppointmentPhotoRecordPorts,
-  PhotoUploadPorts,
-} from '@core/ports';
+} from '@creativo/domains/customers/ports';
+import type { PhotoUploadPorts } from '@creativo/domains/contracts/ports';
 import {
   type FirebaseDataModule,
   dataUnavailable,

@@ -58,15 +58,15 @@ export function stringLiterals(ast, out = []) {
 
 const messages = {
   matIcon:
-    'Angular Material icons are not used here — render icons with <ui-icon uiName="…"> (see libs/ui/icons).',
+    'Angular Material icons are not used here — render icons with <ui-icon uiName="…"> (see libs/ui/foundations/icons).',
   materialClass:
     'A "{{value}}" class renders a raw icon-font ligature and bypasses the registry — use <ui-icon uiName="…">.',
   rawKey:
-    '"{{value}}" is a raw glyph name, not a semantic key — icons are named by intent (domain.action) in the vocabulary of libs/ui/icons.',
+    '"{{value}}" is a raw glyph name, not a semantic key — icons are named by intent (domain.action) in the vocabulary of libs/ui/foundations/icons.',
   rawLogo:
     'The logo is resolved through the registry — use <ui-logo> instead of an <img> pointing at "{{value}}".',
   inlineSvg:
-    'A hand-drawn <svg> is an icon outside the registry — add a vocabulary key (a Material glyph or a vector entry in libs/ui/icons) and render <ui-icon>. A ring, a chart or a choreographed stroke is allow-listed by file (allowInlineSvg) in eslint.config.mjs.',
+    'A hand-drawn <svg> is an icon outside the registry — add a vocabulary key (a Material glyph or a vector entry in libs/ui/foundations/icons) and render <ui-icon>. A ring, a chart or a choreographed stroke is allow-listed by file (allowInlineSvg) in eslint.config.mjs.',
 };
 
 export const iconRegistryOnly = {

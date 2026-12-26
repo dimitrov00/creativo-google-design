@@ -8,38 +8,36 @@ import {
 } from 'firebase-admin/firestore';
 import {
   AuthDeployment,
-  CustomerOrigin,
-  E164,
-  ErasureStatus,
   ParsedIdentifier,
   Registration,
   RegistrationState,
   type RegistrationFields,
   Role,
-} from '@core/components';
+} from '@creativo/domains/identity/components';
+import { CustomerOrigin } from '@creativo/domains/customers/components';
+import { E164 } from '@creativo/domains/foundation/components';
+import { ErasureStatus } from '@creativo/domains/governance/components';
 import {
   CustomerId,
-  IdentifierChannel,
   OperationId,
   TenantId,
   UserId,
-} from '@core/primitives';
-import { IdentityErrorCode } from '@core/errors';
-import { Collections } from '@core/entities';
+} from '@creativo/domains/foundation/primitives';
+import { IdentifierChannel } from '@creativo/domains/identity/primitives';
+import { IdentityErrorCode } from '@creativo/domains/identity/errors';
+import { Collections } from '@creativo/domains/contracts/entities';
 import {
   type CompleteRegistrationCommand,
   completeRegistration,
-} from '@core/pipelines';
-import {
-  IdentityAuditSystem,
-  RegistrationSystem,
-  StoredDocumentSystem,
-} from '@core/systems';
+} from '@creativo/domains/identity/pipelines';
+import { IdentityAuditSystem } from '@creativo/domains/governance/systems';
+import { RegistrationSystem } from '@creativo/domains/identity/systems';
+import { StoredDocumentSystem } from '@creativo/domains/contracts/systems';
 import {
   FIXTURE_NOW_UTC_MS,
   pinnedNowUtcMs,
   recordingTelemetry,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
 import { authClaimsPorts } from '../adapters/auth-claims.adapter';
 import { sha256Hex } from '../adapters/crypto.adapter';
 import { firestoreCommitPlan } from '../adapters/firestore-tx.adapter';

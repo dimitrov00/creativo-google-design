@@ -17,7 +17,7 @@ pnpm nx run web:typecheck-templates
 pnpm nx run showcase:typecheck-templates
 pnpm nx run-many -t lint
 pnpm nx run-many -t test --parallel=3
-pnpm nx test ecs-core --coverage
+pnpm nx test domains --coverage
 pnpm nx typecheck seed-tools
 pnpm run lint:styles
 pnpm ui:index:check

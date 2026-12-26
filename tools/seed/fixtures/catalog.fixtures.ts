@@ -18,30 +18,32 @@
  * becomes a brand through its companion's smart constructor, and a value a
  * companion refuses is a broken fixture — a programmer defect, thrown.
  */
+import { BarberStatus } from '@creativo/domains/team/components';
 import {
-  BarberStatus,
   DayHours,
-  GeoPoint,
   LocationStatus,
+  VenuePhone,
+} from '@creativo/domains/scheduling/components';
+import {
+  GeoPoint,
   type LocalizedText,
   ServiceComposition,
   ServicePhotoLifecycle,
   ServiceStatus,
   ServiceTerms,
-  TenantConfig,
   type BarberOffering,
   type ServiceVariant,
   VariantIcon,
   type VariantTerms,
-  VenuePhone,
-} from '@core/components';
+} from '@creativo/domains/catalog/components';
+import { TenantConfig } from '@creativo/domains/contracts/components';
+import type { Barber } from '@creativo/domains/team/entities';
 import type {
-  Barber,
   Service,
   ServiceCategory,
   ServicePhoto,
-  ShopLocation,
-} from '@core/entities';
+} from '@creativo/domains/catalog/entities';
+import type { ShopLocation } from '@creativo/domains/scheduling/entities';
 import {
   BarberId,
   Currency,
@@ -62,12 +64,12 @@ import {
   type TimeZone,
   UserId,
   UtcEpochMs,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import {
   PhoneSystem,
-  ServicePhotoSystem,
   ZonedTimeSystem,
-} from '@core/systems';
+} from '@creativo/domains/foundation/systems';
+import { ServicePhotoSystem } from '@creativo/domains/catalog/systems';
 
 /**
  * A document's body: the archetype minus its `id` — per VARIANT. TypeScript's

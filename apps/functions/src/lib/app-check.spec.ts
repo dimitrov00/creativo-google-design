@@ -1,8 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Expression } from 'firebase-functions/params';
 import type { CallableRequest } from 'firebase-functions/v2/https';
-import { AppCheckMode, AppCheckTokenUse } from '@core/primitives';
-import { CALLABLE_APP_CHECK_TOKEN, Callables } from '@core/ports';
+import {
+  AppCheckMode,
+  AppCheckTokenUse,
+} from '@creativo/domains/identity/primitives';
+import {
+  CALLABLE_APP_CHECK_TOKEN,
+  Callables,
+} from '@creativo/domains/contracts/ports';
 import {
   APP_CHECK_MODE,
   appCheckFactsOf,

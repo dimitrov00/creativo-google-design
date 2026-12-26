@@ -1,23 +1,26 @@
 import type { LoyaltyCatalogMemo } from '@creativo/infrastructure/port-tokens';
-import { StreakPublishCall, StreakPublishOutcome } from '@core/components';
+import {
+  StreakPublishCall,
+  StreakPublishOutcome,
+} from '@creativo/domains/loyalty/components';
 import {
   type LocalDate,
   Result,
   type StreakDefinitionId,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import {
   type PipelineError,
   PipelineErrorCode,
   RepositoryError,
+} from '@creativo/domains/contracts/errors';
+import {
   StreakPublishError,
   StreakPublishErrorCode,
-} from '@core/errors';
-import { Collections } from '@core/entities';
-import {
-  Callables,
-  type GatewayPorts,
-  type StreakPublishGatewayPorts,
-} from '@core/ports';
+} from '@creativo/domains/loyalty/errors';
+import { Collections } from '@creativo/domains/contracts/entities';
+import { Callables } from '@creativo/domains/contracts/ports';
+import type { GatewayPorts } from '@creativo/domains/scheduling/ports';
+import type { StreakPublishGatewayPorts } from '@creativo/domains/loyalty/ports';
 
 /**
  * The SDK statuses of "you may not": the callable throws the first when

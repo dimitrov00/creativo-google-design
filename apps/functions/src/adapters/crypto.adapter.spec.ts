@@ -4,8 +4,8 @@ import type {
   IdPorts,
   LogDigestPorts,
   WalkInKeyPorts,
-} from '@core/ports';
-import { LogDigestSystem } from '@core/systems';
+} from '@creativo/domains/contracts/ports';
+import { LogDigestSystem } from '@creativo/domains/contracts/systems';
 import {
   cryptoPorts,
   hexEqualInConstantTime,

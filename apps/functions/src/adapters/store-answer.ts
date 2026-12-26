@@ -1,6 +1,6 @@
 import type { DocumentData } from 'firebase-admin/firestore';
-import { RepositoryError } from '@core/errors';
-import { FailureCodeSystem } from '@core/systems';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
+import { FailureCodeSystem } from '@creativo/domains/contracts/systems';
 
 /**
  * What an adapter answers its port with — the ONE copy of the store-failure

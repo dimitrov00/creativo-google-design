@@ -1,28 +1,35 @@
 import type { Firestore } from 'firebase-admin/firestore';
 import { vi } from 'vitest';
-import { BackfillJobName, Role } from '@core/components';
-import { AppointmentId, BackfillJobId, UserId } from '@core/primitives';
-import { RepositoryError, RepositoryErrorCode } from '@core/errors';
+import { BackfillJobName } from '@creativo/domains/governance/components';
+import { Role } from '@creativo/domains/identity/components';
+import {
+  AppointmentId,
+  BackfillJobId,
+  UserId,
+  BarberId,
+} from '@creativo/domains/foundation/primitives';
+import {
+  RepositoryError,
+  RepositoryErrorCode,
+} from '@creativo/domains/contracts/errors';
 import {
   ANALYTICS_RECOMPUTE_DOC,
-  type AnalyticsRecomputeJob,
-  type BackfillJob,
   Collections,
-} from '@core/entities';
-import type { Log } from '@core/ports';
+} from '@creativo/domains/contracts/entities';
+import type { AnalyticsRecomputeJob } from '@creativo/domains/analytics/entities';
+import type { BackfillJob } from '@creativo/domains/governance/entities';
+import type { Log } from '@creativo/domains/contracts/ports';
+import { appointmentFixture } from '@creativo/domains/booking/testing';
 import {
-  appointmentFixture,
   FIXTURE_NOW_UTC_MS,
   recordingTelemetry,
   unguarded,
-} from '@core/testing';
-import {
-  AnalyticsRecomputeJobSystem,
-  StoredDocumentSystem,
-} from '@core/systems';
-import { AnalyticsPeriod } from '@core/components';
-import { localDate } from '@core/testing';
-import { BarberId } from '@core/primitives';
+  localDate,
+} from '@creativo/domains/contracts/testing';
+import { AnalyticsRecomputeJobSystem } from '@creativo/domains/analytics/systems';
+import { StoredDocumentSystem } from '@creativo/domains/contracts/systems';
+import { AnalyticsPeriod } from '@creativo/domains/analytics/components';
+
 import { createProjectionFirestore } from '../test-support/fake-projection-firestore';
 import { firestoreJobPorts } from './firestore-jobs.adapter';
 import { bodyOf } from './store-answer';

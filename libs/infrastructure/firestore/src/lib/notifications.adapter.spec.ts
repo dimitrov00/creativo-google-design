@@ -1,9 +1,14 @@
 import { webcrypto } from 'node:crypto';
 import { describe, expect, it, vi } from 'vitest';
 import type { Firestore } from 'firebase/firestore';
-import { Locale, NotificationId, Result, UserId } from '@core/primitives';
-import { RepositoryErrorCode } from '@core/errors';
-import { utcMs } from '@core/testing';
+import {
+  Locale,
+  NotificationId,
+  Result,
+  UserId,
+} from '@creativo/domains/foundation/primitives';
+import { RepositoryErrorCode } from '@creativo/domains/contracts/errors';
+import { utcMs } from '@creativo/domains/contracts/testing';
 import { FakeFirestore } from '../testing/fake-firestore';
 
 vi.mock('firebase/firestore', async () =>

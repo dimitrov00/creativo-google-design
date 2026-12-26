@@ -1,8 +1,11 @@
 import type { Firestore } from 'firebase-admin/firestore';
-import { Collections } from '@core/entities';
-import { RepositoryErrorCode } from '@core/errors';
-import { CustomerId, ServicePhotoId } from '@core/primitives';
-import { servicePhotoFixture } from '@core/testing';
+import { Collections } from '@creativo/domains/contracts/entities';
+import { RepositoryErrorCode } from '@creativo/domains/contracts/errors';
+import {
+  CustomerId,
+  ServicePhotoId,
+} from '@creativo/domains/foundation/primitives';
+import { servicePhotoFixture } from '@creativo/domains/catalog/testing';
 import { createProjectionFirestore } from '../test-support/fake-projection-firestore';
 import { firestoreServicePhotoPorts } from './firestore-service-photos.adapter';
 import { bodyOf } from './store-answer';

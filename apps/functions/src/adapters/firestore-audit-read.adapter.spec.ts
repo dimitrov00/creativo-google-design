@@ -2,11 +2,13 @@ import type { Firestore } from 'firebase-admin/firestore';
 import { vi } from 'vitest';
 import {
   Actor,
+  RegistrationField,
+} from '@creativo/domains/identity/components';
+import {
   AuditAction,
   AuditContext,
   AuditTargetRef,
-  RegistrationField,
-} from '@core/components';
+} from '@creativo/domains/governance/components';
 import {
   AppointmentId,
   AuditEntryId,
@@ -14,10 +16,14 @@ import {
   CustomerId,
   UserId,
   UtcEpochMs,
-} from '@core/primitives';
-import { RepositoryError } from '@core/errors';
-import { type AuditEntry, Collections } from '@core/entities';
-import type { AuditTimelinePage, AuditTimelinePorts } from '@core/ports';
+} from '@creativo/domains/foundation/primitives';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
+import type { AuditEntry } from '@creativo/domains/governance/entities';
+import { Collections } from '@creativo/domains/contracts/entities';
+import type {
+  AuditTimelinePage,
+  AuditTimelinePorts,
+} from '@creativo/domains/governance/ports';
 import { createProjectionFirestore } from '../test-support/fake-projection-firestore';
 import { firestoreAuditReadPorts } from './firestore-audit-read.adapter';
 import { bodyOf } from './store-answer';

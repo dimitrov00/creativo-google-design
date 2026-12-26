@@ -10,8 +10,8 @@ import {
   OperationId,
   UserId,
   type UtcEpochMs,
-} from '@core/primitives';
-import type { AuditReadPorts } from '@core/ports';
+} from '@creativo/domains/foundation/primitives';
+import type { AuditReadPorts } from '@creativo/domains/governance/ports';
 import {
   createEmulatorTestEnv,
   modularFirestore,

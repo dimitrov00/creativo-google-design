@@ -1,14 +1,17 @@
-import { StoredObjectFacts } from '@core/components';
-import { MediaError, RepositoryError } from '@core/errors';
+import { StoredObjectFacts } from '@creativo/domains/contracts/components';
+import {
+  MediaError,
+  RepositoryError,
+} from '@creativo/domains/contracts/errors';
 import type {
   MediaResolvePorts,
   StagedUploadPorts,
   StoredObjectCopyPorts,
-  StoredObjectDeletePorts,
   StoredObjectPublishPorts,
-} from '@core/ports';
-import { Result } from '@core/primitives';
-import { BarberPhotoSystem } from '@core/systems';
+} from '@creativo/domains/contracts/ports';
+import type { StoredObjectDeletePorts } from '@creativo/domains/governance/ports';
+import { Result } from '@creativo/domains/foundation/primitives';
+import { MediaSystem } from '@creativo/domains/contracts/systems';
 import { SHOP_PHOTO_ART } from './shop-gallery';
 import { SHOP_OBJECT_PREFIX } from './shop-journal';
 
@@ -50,7 +53,7 @@ export const ShopBucket = {
   stagedUploadPorts(storage: Storage): StagedUploadPorts {
     return {
       stageUpload: async (userId, stagedName, image) => {
-        const path = BarberPhotoSystem.stagedPathOf(userId, stagedName);
+        const path = MediaSystem.stagedPathOf(userId, stagedName);
         const body = await dataUrlOf(image);
         return body !== null && keep(storage, path, body)
           ? Result.ok(undefined)

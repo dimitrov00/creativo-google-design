@@ -7,10 +7,10 @@ import {
 } from 'firebase/firestore';
 import {
   Collections,
-  type InvitedFriend,
   Subcollections,
-} from '@core/entities';
-import type { InvitedFriendsReadPorts } from '@core/ports';
+} from '@creativo/domains/contracts/entities';
+import type { InvitedFriend } from '@creativo/domains/loyalty/entities';
+import type { InvitedFriendsReadPorts } from '@creativo/domains/loyalty/ports';
 import { observeQuery } from './observe';
 
 /** A surface, not an archive: the latest this many to accept. */

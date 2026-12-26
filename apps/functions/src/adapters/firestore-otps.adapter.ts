@@ -1,7 +1,8 @@
 import type { Firestore } from 'firebase-admin/firestore';
-import { Result } from '@core/primitives';
-import { Collections, type Otp } from '@core/entities';
-import type { OtpStorePorts } from '@core/ports';
+import { Result } from '@creativo/domains/foundation/primitives';
+import { Collections } from '@creativo/domains/contracts/entities';
+import type { Otp } from '@creativo/domains/identity/entities';
+import type { OtpStorePorts } from '@creativo/domains/identity/ports';
 import { readFailed } from './store-answer';
 
 /**

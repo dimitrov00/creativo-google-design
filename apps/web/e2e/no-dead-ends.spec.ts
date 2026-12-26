@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { workspaceRoot } from '@nx/devkit';
 import { expect, test, type Page } from '@playwright/test';
-import { Role } from '@core/components';
+import { Role } from '@creativo/domains/identity/components';
 import { seedUserProfile } from './support/seed-firestore';
 import { signInAs } from './support/sign-in';
 import { emulateInstalledApp } from './support/standalone';
@@ -114,7 +114,7 @@ const ROUTES: Readonly<Record<string, { exit: Exit; visit: string | null }>> = {
 function declaredPaths(): readonly string[] {
   // eslint-disable-next-line security/detect-non-literal-fs-filename -- a fixed path to the app's own route table.
   const source = readFileSync(
-    join(workspaceRoot, 'libs/features/app/routes/src/lib/app.routes.ts'),
+    join(workspaceRoot, 'libs/features/routes/src/lib/app.routes.ts'),
     'utf8',
   );
   return [...source.matchAll(/^\s*(?:\{ )?path: '([^']*)',/gm)].map(

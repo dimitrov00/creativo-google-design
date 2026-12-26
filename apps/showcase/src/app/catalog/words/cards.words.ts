@@ -1,4 +1,4 @@
-import type { WordPair } from '@showcase/catalog/sample-words';
+import type { WordPair } from '@creativo/showcase/catalog/sample-words';
 
 /**
  * Sample words of the card pages, the thumbnails and the home page. `[bg, en]`.

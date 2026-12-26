@@ -1,8 +1,0 @@
-{
-  "name": "staff-client-card",
-  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
-  "sourceRoot": "libs/features/staff/client-card/src",
-  "prefix": "lib",
-  "projectType": "library",
-  "tags": ["scope:app", "type:feature"]
-}

@@ -6,21 +6,21 @@
  *   promotions, the programs (OR-41), the waitlist request, the client
  *   records, the accounts (`users`, flip 2) and the booking policy are
  *   bodies in `tools/seed/fixtures/*.fixtures.ts`, each
- *   `satisfies Body<X>` of its `@core/entities` archetype, and the
+ *   `satisfies Body<X>` of its `@creativo/domains/<owner>/entities` archetype, and the
  *   plan modules that place them (`catalog.mjs`, `fixtures.mjs`,
  *   `appointments.mjs`, `loyalty.mjs`, `promotions.mjs`, `programs.mjs`,
  *   `waitlist.mjs`, over the shop calendar of `calendar.mjs`) import those
- *   bodies and the `@core/*` tiers;
+ *   bodies and the `@creativo/domains/<owner>/*` tiers;
  *   `seed-dev-catalog.mjs` takes the staff account's body straight from
  *   `users` and the policy's from `settings`. Plain Node can
- *   neither strip their types nor resolve their `@core/*` aliases, so
+ *   neither strip their types nor resolve their `@creativo/domains/<owner>/*` aliases, so
  *   `seed-dev-catalog.mjs` reaches every one of them through this bundle
  *   (`SEED_PLAN_MODULES`), in every mode. The specs import them directly:
  *   vitest resolves both.
  * - THE SERVER'S OWN CODE, by path (`SEED_SERVER_MODULES`), so the seed's
  *   writes are the server's by construction (design §12.5.7, "the seed is
  *   engine output"), never a second copy: `projectClientStats` from
- *   `@core/pipelines` writes `clientStats/{customerId}` and its
+ *   `@creativo/domains/<owner>/pipelines` writes `clientStats/{customerId}` and its
  *   `restricted/money` through the server's `firestoreCommitPlan` — which
  *   reads through the REAL read guard, the bundle's
  *   `StoredDocumentSystem.guardOf` (OR-33) — under the policy
@@ -30,7 +30,7 @@
  *   `purgeAt` stamp (F1-7) every busy day and waitlist request the seed
  *   writes carries.
  * - THE LOYALTY DOMAIN the loyalty fold is HANDED (flip 3), from the
- *   `@core/*` tier barrels: the rhythm's projector `StreakSystem` and the
+ *   `@creativo/domains/<owner>/*` tier barrels: the rhythm's projector `StreakSystem` and the
  *   rule in force `StreakRuleSystem` (`projectLoyaltyFor`), and the two
  *   run-time checks the seed reads its loyalty documents back with before
  *   writing them (`readLoyaltyWrites`): `LoyaltyCatalogSystem.validate`
@@ -57,7 +57,7 @@
  * `load-domain.spec.mjs` holds each name equal to the ordinary import.
  *
  * `tools/icons/load-ts.mjs` transpiles file by file and follows relative
- * imports only; this graph crosses the `@creativo/*` and `@core/*` path
+ * imports only; this graph crosses the `@creativo/*` and `@creativo/domains/<owner>/*` path
  * aliases and a few hundred files, so it is BUNDLED instead — with the
  * workspace's own esbuild, reading `tsconfig.base.json` for the aliases.
  * npm packages stay external and resolve from the workspace
@@ -101,7 +101,7 @@ export const SEED_SERVER_MODULES = Object.freeze({
 });
 
 const ENTRY = `
-export { projectClientStats } from '@core/pipelines';
+export { projectClientStats } from '@creativo/domains/customers/pipelines';
 export { firestoreCommitPlan } from './${SEED_SERVER_MODULES.commitPlan}';
 export { purgeAtFor } from './${SEED_SERVER_MODULES.ttl}';
 export { firestoreSettingsPorts } from './${SEED_SERVER_MODULES.settings}';
@@ -109,23 +109,15 @@ export { firestoreCatalogPorts } from './${SEED_SERVER_MODULES.catalog}';
 ${Object.entries(SEED_PLAN_MODULES)
   .map(([name, path]) => `export * as ${name} from './${path}';`)
   .join('\n')}
-export {
-  DayHours,
-  ParsedIdentifier,
-  Role,
-  StreakRule,
-  TenantConfig,
-} from '@core/components';
-export { Collections } from '@core/entities';
-export {
-  LoyaltyCatalogSystem,
-  ProfileEditSystem,
-  RegistrationSystem,
-  StoredDocumentSystem,
-  StreakRuleSystem,
-  StreakSystem,
-  ZonedTimeSystem,
-} from '@core/systems';
+export { DayHours } from '@creativo/domains/scheduling/components';
+export { ParsedIdentifier, Role } from '@creativo/domains/identity/components';
+export { StreakRule } from '@creativo/domains/loyalty/components';
+export { TenantConfig } from '@creativo/domains/contracts/components';
+export { Collections } from '@creativo/domains/contracts/entities';
+export { LoyaltyCatalogSystem, StreakRuleSystem, StreakSystem } from '@creativo/domains/loyalty/systems';
+export { ProfileEditSystem, RegistrationSystem } from '@creativo/domains/identity/systems';
+export { StoredDocumentSystem } from '@creativo/domains/contracts/systems';
+export { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 `;
 
 /** This very module, imported by the bundle where it lies (see the head of the file). */
@@ -144,9 +136,7 @@ const externalPackages = {
         : undefined,
     );
     build.onResolve({ filter: /^[^./]/ }, (args) =>
-      args.path.startsWith('@creativo/') ||
-      args.path.startsWith('@core/') ||
-      args.path.endsWith('.json')
+      args.path.startsWith('@creativo/') || args.path.endsWith('.json')
         ? undefined
         : { path: args.path, external: true },
     );

@@ -1,7 +1,7 @@
 /**
  * `creativo/no-sliced-ports` — Law 9 (bottom-up port composition): a port
  * bundle is never carved out of a larger one with `Pick`/`Omit`. Focused
- * bundles are concrete record types declared in `libs/ecs-core/src/ports/`,
+ * bundles are concrete record types declared in `libs/domains/src/<owner>/ports/`,
  * 1:1 with an Angular `InjectionToken` or a functions adapter factory, and
  * every aggregate is their intersection (`&`). A consumer that needs a
  * subset no bundle names has found a missing bundle — split it in the port
@@ -12,7 +12,7 @@
  * union or parenthesised type) — `Pick<SchedulingPorts, 'loadPolicy'>`,
  * `Omit<AppointmentPhotoPorts, 'uploadPhotoBytes'>`.
  *
- * Option `{ anyType: true }` — installed on `libs/ecs-core/src/ports/**`
+ * Option `{ anyType: true }` — installed on `libs/domains/src/<owner>/ports/**`
  * only — reports EVERY `Pick`/`Omit` there, over entities and data too:
  * the ports tier names its argument shapes (`AppointmentPhotoFacts`,
  * `AccountContact`) instead of carving them with string keys.
@@ -62,7 +62,7 @@ export const noSlicedPorts = {
     ],
     messages: {
       slicedPorts:
-        'Law 9: `{{slicer}}<{{target}}, …>` slices a port bundle. Depend on a named bundle or an `&` of bundles; a subset no bundle names is a missing bundle — declare it in libs/ecs-core/src/ports/.',
+        'Law 9: `{{slicer}}<{{target}}, …>` slices a port bundle. Depend on a named bundle or an `&` of bundles; a subset no bundle names is a missing bundle — declare it in libs/domains/src/<owner>/ports/.',
       slicedInPorts:
         'Law 9: no `{{slicer}}` in the ports tier — name the shape (a bundle record, or a slice type in components/entities) instead of carving it with string keys.',
     },

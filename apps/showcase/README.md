@@ -39,13 +39,13 @@ A new page needs its route in `src/app/app.routes.ts` and its entry in
 The «Screens» chapter shows every page of the app, live, in an iPhone frame
 ([decision](../../docs/architecture/decisions/2026-12-15-screens-in-the-showcase.md)).
 `src/app/screens/screens.ts` lists them, one row per page route of
-`@creativo/features/app/routes`: the address it opens, who it is for and the
+`@creativo/features/routes`: the address it opens, who it is for and the
 data states that apply. The chapter's pages, its catalogue entries and its
 sidebar are built from that list.
 
 The phone is a second app the showcase boots at `/frame`, over a shop held in
 memory (`src/app/screens/world/`, `src/app/screens/frame/`). Only
-`src/app/screens/**` may import the `@core/testing` doubles.
+`src/app/screens/**` may import the `@creativo/domains/<owner>/testing` doubles.
 
 A new page in the app needs its row in `screens.ts`:
 `src/app/screens/screens.spec.ts` fails by the page's path until it has one,

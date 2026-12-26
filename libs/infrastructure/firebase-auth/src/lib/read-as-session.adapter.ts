@@ -4,10 +4,13 @@ import {
   onIdTokenChanged,
   signInWithCustomToken,
 } from 'firebase/auth';
-import { ReadAsClaims } from '@core/components';
-import { Result } from '@core/primitives';
-import { PipelineError, PipelineErrorCode } from '@core/errors';
-import type { ReadAsSessionPorts } from '@core/ports';
+import { ReadAsClaims } from '@creativo/domains/governance/components';
+import { Result } from '@creativo/domains/foundation/primitives';
+import {
+  PipelineError,
+  PipelineErrorCode,
+} from '@creativo/domains/contracts/errors';
+import type { ReadAsSessionPorts } from '@creativo/domains/identity/ports';
 
 /**
  * THE SUPPORT READ-AS's SESSION FACTS (`ReadAsSessionPorts`, OR-24,

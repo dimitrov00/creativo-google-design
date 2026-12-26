@@ -71,7 +71,7 @@ describe('build-ui-index', () => {
   it('reads the local files a barrel exports and skips other packages', () => {
     const barrel = [
       "export * from './lib/button/button';",
-      "export * from '@creativo/ui/icons';",
+      "export * from '@creativo/ui/foundations';",
       'export {',
       '  A,',
       "} from './lib/material/material';",
@@ -256,19 +256,25 @@ describe('the element API', () => {
   });
 
   it('renders the catalogue as a typed module', () => {
-    const module = renderCatalog([{ name: 'controls', elements: [field] }]);
+    const module = renderCatalog([
+      { name: 'selection-and-input', elements: [field] },
+    ]);
     expect(module).toContain(
       'export const UI_ELEMENTS: readonly UiElementDoc[]',
     );
     expect(module).toContain('"name": "ui-field"');
-    expect(module).toContain('"library": "controls"');
-    expect(module).toContain('"importFrom": "@creativo/ui/controls"');
+    expect(module).toContain('"library": "selection-and-input"');
+    expect(module).toContain(
+      '"importFrom": "@creativo/ui/selection-and-input"',
+    );
   });
 
   it('imports an element of an entry of its own from that entry', () => {
-    expect(importOf('controls', 'index.ts')).toBe('@creativo/ui/controls');
-    expect(importOf('controls', 'text-editor.ts')).toBe(
-      '@creativo/ui/controls/text-editor',
+    expect(importOf('selection-and-input', 'index.ts')).toBe(
+      '@creativo/ui/selection-and-input',
+    );
+    expect(importOf('selection-and-input', 'text-editors/index.ts')).toBe(
+      '@creativo/ui/selection-and-input/text-editor',
     );
   });
 });

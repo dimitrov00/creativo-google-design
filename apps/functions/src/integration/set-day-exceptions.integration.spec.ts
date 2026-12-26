@@ -1,41 +1,47 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { deleteApp, getApps, initializeApp } from 'firebase-admin/app';
 import { type Firestore, getFirestore } from 'firebase-admin/firestore';
+import { Actor, Role } from '@creativo/domains/identity/components';
 import {
-  Actor,
   AuditAction,
+  GovernedCollection,
+} from '@creativo/domains/governance/components';
+import {
   DayExceptionsEdit,
   type DayExceptionsRequest,
-  GovernedCollection,
-  MinuteRange,
-  Role,
-} from '@core/components';
+} from '@creativo/domains/scheduling/components';
+import { MinuteRange } from '@creativo/domains/foundation/components';
 import {
   BarberId,
-  BusyKey,
-  ExceptionEffect,
   type LocalDate,
   OperationId,
-  StaffCapability,
   UserId,
-} from '@core/primitives';
-import { AccessErrorCode } from '@core/errors';
-import { Collections } from '@core/entities';
-import { StoredDocumentSystem } from '@core/systems';
-import { auditDocumentChange, setDayExceptions } from '@core/pipelines';
+} from '@creativo/domains/foundation/primitives';
+import {
+  BusyKey,
+  ExceptionEffect,
+} from '@creativo/domains/scheduling/primitives';
+import { StaffCapability } from '@creativo/domains/team/primitives';
+import { AccessErrorCode } from '@creativo/domains/identity/errors';
+import { Collections } from '@creativo/domains/contracts/entities';
+import { StoredDocumentSystem } from '@creativo/domains/contracts/systems';
+import { auditDocumentChange } from '@creativo/domains/governance/pipelines';
+import { setDayExceptions } from '@creativo/domains/scheduling/pipelines';
 import {
   barberFixture,
+  locationFixture,
+} from '@creativo/domains/booking/testing';
+import {
   bodyOf,
   endMinute,
   FIXTURE_IDS,
   FIXTURE_NOW_UTC_MS,
   localDate,
-  locationFixture,
   minute,
   pinnedNowUtcMs,
   recordingTelemetry,
-  registeredUserFixture,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
+import { registeredUserFixture } from '@creativo/domains/identity/testing';
 import { sha256Hex } from '../adapters/crypto.adapter';
 import { firestoreAuditPorts } from '../adapters/firestore-audit.adapter';
 import { firestoreCatalogPorts } from '../adapters/firestore-catalog.adapter';

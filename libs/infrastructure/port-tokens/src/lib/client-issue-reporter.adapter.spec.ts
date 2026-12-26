@@ -1,10 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TestBed } from '@angular/core/testing';
-import { type ClientIssue, ClientIssueKind } from '@core/components';
-import { Callables, type GatewayPorts } from '@core/ports';
-import { ClientOperationId, Result } from '@core/primitives';
-import { ClientIssueSystem } from '@core/systems';
-import { unwrapOk } from '@core/testing';
+import {
+  type ClientIssue,
+  ClientIssueKind,
+} from '@creativo/domains/customers/components';
+import { Callables } from '@creativo/domains/contracts/ports';
+import type { GatewayPorts } from '@creativo/domains/scheduling/ports';
+import {
+  ClientOperationId,
+  Result,
+} from '@creativo/domains/foundation/primitives';
+import { ClientIssueSystem } from '@creativo/domains/customers/systems';
+import { unwrapOk } from '@creativo/domains/contracts/testing';
 import { clientIssueReporter } from './client-issue-reporter.adapter';
 import { CLIENT_ISSUE_REPORTER } from './reporting-error-handler';
 

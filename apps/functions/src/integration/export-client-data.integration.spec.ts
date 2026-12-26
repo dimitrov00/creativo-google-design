@@ -11,20 +11,23 @@ import {
 import { deleteApp, getApps, initializeApp } from 'firebase-admin/app';
 import { type Firestore, getFirestore } from 'firebase-admin/firestore';
 import { logger } from 'firebase-functions';
+import { Actor, Role } from '@creativo/domains/identity/components';
 import {
-  Actor,
   AuditAction,
   AuditTarget,
-  BookingCall,
   ClientPrivacyCall,
-  FlagName,
+} from '@creativo/domains/governance/components';
+import {
+  BookingCall,
   Placement,
-  PrivacyMarker,
-  Role,
   SeatSubject,
+} from '@creativo/domains/booking/components';
+import {
+  FlagName,
   WriteAction,
   type WriteOp,
-} from '@core/components';
+} from '@creativo/domains/contracts/components';
+import { PrivacyMarker } from '@creativo/domains/customers/components';
 import {
   AuditEntryId,
   BarberId,
@@ -33,46 +36,50 @@ import {
   ClientMoneyStatsId,
   CustomerId,
   LocationId,
-  LogEvent,
   MinuteOfDay,
   OperationId,
   Result,
   ServiceId,
-} from '@core/primitives';
-import { PrivacyErrorCode } from '@core/errors';
+} from '@creativo/domains/foundation/primitives';
+import { LogEvent } from '@creativo/domains/contracts/primitives';
+import { PrivacyErrorCode } from '@creativo/domains/governance/errors';
+import type { Appointment } from '@creativo/domains/booking/entities';
 import {
-  type Appointment,
   Collections,
-  type JournalEntry,
   Subcollections,
-} from '@core/entities';
+} from '@creativo/domains/contracts/entities';
+import type { JournalEntry } from '@creativo/domains/loyalty/entities';
+import { AuditSystem } from '@creativo/domains/governance/audit';
 import {
-  AuditSystem,
   ClientExportSystem,
   EXPORT_MAX_DOCUMENTS,
-  StoredDocumentSystem,
-} from '@core/systems';
+} from '@creativo/domains/governance/systems';
+import { StoredDocumentSystem } from '@creativo/domains/contracts/systems';
+import { bookAppointment } from '@creativo/domains/booking/pipelines';
 import {
-  bookAppointment,
   type ExportClientDataPorts,
   exportClientData,
-} from '@core/pipelines';
+} from '@creativo/domains/governance/pipelines';
 import {
   barberFixture,
   barberScheduleFixture,
+  locationFixture,
+  serviceFixture,
+} from '@creativo/domains/booking/testing';
+import {
   FIXTURE_IDS,
   FIXTURE_NOW_UTC_MS,
   fixtureHash,
   localDate,
-  locationFixture,
-  OTHER_SENTINELS,
   pinnedNowUtcMs,
+  unwrapOk,
+} from '@creativo/domains/contracts/testing';
+import {
+  OTHER_SENTINELS,
   PRIVACY_SENTINELS,
   privacyWorld,
-  serviceFixture,
-  unwrapOk,
   WALK_IN_SENTINELS,
-} from '@core/testing';
+} from '@creativo/domains/governance/testing';
 import { consoleTelemetry } from '../adapters/console-telemetry.adapter';
 import {
   hmacSha256Hex,
@@ -97,7 +104,7 @@ import { bodyOf } from '../adapters/store-answer';
  * footprint reads, the audit timelines, the stored roles, the commit), the
  * clock pinned, the walk-in key the emulator's `.secret.local` would hold.
  *
- * The seed is the privacy world of `@core/testing` — person P (an account
+ * The seed is the privacy world of `@creativo/domains/<owner>/testing` — person P (an account
  * and its record, a solo visit with a note and a shot photo, a place on
  * Q's party with Q's contact, Q's walk-in companion's label, Q's note and a
  * line of Q's gift voucher, a LIBRARY photo naming P on that party, money,
@@ -113,7 +120,7 @@ import { bodyOf } from '../adapters/store-answer';
  * group's body carries its `purgeAt` stamp (`withPurgeAt`).
  *
  * THE HASH. The world's account records are `CustomerId.forUser(uid,
- * fixtureHash)` (D29 under the fixture hash of `@core/testing`), so the
+ * fixtureHash)` (D29 under the fixture hash of `@creativo/domains/<owner>/testing`), so the
  * pipeline runs over `fixtureHash` too: the export checks the record's
  * account link with the `hash` port (P3-RU-37 (h)), and under the
  * production `sha256Hex` every world record would read as a corrupt link.

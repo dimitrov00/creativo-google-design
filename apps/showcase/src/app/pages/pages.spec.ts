@@ -1,8 +1,8 @@
 import type { Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { CATALOG } from '@showcase/catalog/catalog';
-import { ELEMENT_PAGE_INDEX } from '@showcase/catalog/element-pages.index.generated';
+import { CATALOG } from '@creativo/showcase/catalog/navigation';
+import { ELEMENT_PAGE_INDEX } from '@creativo/showcase/catalog/element-pages.index.generated';
 import { appRoutes } from '../app.routes';
 
 /** The pages written from a docs file: `examples/examples.spec.ts` makes those. */

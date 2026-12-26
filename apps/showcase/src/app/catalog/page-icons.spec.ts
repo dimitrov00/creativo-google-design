@@ -1,5 +1,8 @@
-import { type UiIconOverrides, hasMaterialGlyph } from '@creativo/ui/icons';
-import { CATALOG_ENTRIES } from './catalog';
+import {
+  type UiIconOverrides,
+  hasMaterialGlyph,
+} from '@creativo/ui/foundations';
+import { CATALOG_ENTRIES } from './navigation';
 import { PAGE_GLYPHS } from './page-glyphs';
 import { PAGE_GLYPH_PATHS } from './page-glyphs.generated';
 import { pageIconOverrides } from './page-icons';

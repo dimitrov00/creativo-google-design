@@ -1,10 +1,14 @@
 import { TranslocoService } from '@jsverse/transloco';
-import { WallTime } from '@core/components';
-import { IdentityErrorCode, TimeErrorCode } from '@core/errors';
-import { LocalDate, MinuteOfDay } from '@core/primitives';
+import { WallTime } from '@creativo/domains/foundation/components';
+import { IdentityErrorCode } from '@creativo/domains/identity/errors';
+import { TimeErrorCode } from '@creativo/domains/foundation/errors';
+import {
+  LocalDate,
+  MinuteOfDay,
+} from '@creativo/domains/foundation/primitives';
 
 /**
- * The one shape a refusal reaches the UI in (Law 7.5): an ecs-core error
+ * The one shape a refusal reaches the UI in (Law 7.5): a domain error
  * struct, `{ errorCode, …fields }`. The SCREAMING `errorCode` is looked up
  * as `errors.<errorCode>` and the struct IS its params — every other field
  * interpolates.

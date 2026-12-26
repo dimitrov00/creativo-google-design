@@ -1,21 +1,21 @@
+import { BookingLifecycle } from '@creativo/domains/booking/components';
 import {
-  BookingLifecycle,
   NotificationPayload,
   NotificationTopic,
-} from '@core/components';
+} from '@creativo/domains/notifications/components';
 import {
   Collections,
-  type InboxNotification,
   Subcollections,
-} from '@core/entities';
+} from '@creativo/domains/contracts/entities';
+import type { InboxNotification } from '@creativo/domains/notifications/entities';
+import { BookingStatus } from '@creativo/domains/booking/primitives';
 import {
-  BookingStatus,
   NotificationId,
   type UserId,
   UtcEpochMs,
-} from '@core/primitives';
-import { ReminderSystem } from '@core/systems';
-import { type MemoryStore, bodyOf } from '@core/testing';
+} from '@creativo/domains/foundation/primitives';
+import { ReminderSystem } from '@creativo/domains/notifications/systems';
+import { type MemoryStore, bodyOf } from '@creativo/domains/contracts/testing';
 import { PEOPLE } from './people';
 import type { Shop } from './shop';
 import type { InboxReceipt } from './shop-journal';

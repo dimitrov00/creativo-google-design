@@ -1,6 +1,9 @@
 import { type Page, expect, test } from '@playwright/test';
-import { Role } from '@core/components';
-import { Collections, STAFF_PERMISSIONS_DOC } from '@core/entities';
+import { Role } from '@creativo/domains/identity/components';
+import {
+  Collections,
+  STAFF_PERMISSIONS_DOC,
+} from '@creativo/domains/contracts/entities';
 import { attemptKey } from './support/attempt-key';
 import {
   readStoredBody,
@@ -49,7 +52,12 @@ test.describe('«Екип» and «Права» — staff permissions', () => {
 
     // The front desk's own browser, on the schedule, with the ＋ open.
     await signInAs(desk, deskUid, ['receptionist']);
-    await desk.goto('/staff/schedule', { waitUntil: 'commit' });
+    // Follow the signed-in staff link so the same session and permission
+    // listener stay alive from sign-in through both changes in the open menu.
+    const schedule = desk.getByTestId('site-home-face');
+    await expect(schedule).toHaveAttribute('href', '/staff/schedule');
+    await schedule.click();
+    await expect(desk).toHaveURL(/\/staff\/schedule(?:[?#]|$)/);
     await desk.getByTestId('staff-add-trigger').click();
     await expect(hoursRow(desk)).toBeVisible({ timeout: 30_000 });
     await expect(desk.getByTestId('staff-add-block')).toBeVisible();

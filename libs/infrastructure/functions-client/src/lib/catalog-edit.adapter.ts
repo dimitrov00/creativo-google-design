@@ -1,8 +1,6 @@
-import {
-  Callables,
-  type CatalogEditPorts,
-  type GatewayPorts,
-} from '@core/ports';
+import { Callables } from '@creativo/domains/contracts/ports';
+import type { CatalogEditPorts } from '@creativo/domains/catalog/ports';
+import type { GatewayPorts } from '@creativo/domains/scheduling/ports';
 
 /**
  * THE CATALOGUE EDITOR'S CALL as the web's `CatalogEditPorts`

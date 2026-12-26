@@ -1,11 +1,11 @@
 cd "$(git rev-parse --show-toplevel)" || echo 'ERROR run this inside the repository'
 
 # Every file that touches a stored body. libs/application and libs/domain were
-# deleted in Phase 4b; libs/ecs-core has its own Law-6 lint, but its pipelines
+# deleted in Phase 4b; libs/domains has its own Law-6 lint, but its pipelines
 # are new code that must not learn an old name (flip 1).
 STORE=(apps/functions/src libs/infrastructure tools/seed tools/seed-dev-catalog.mjs
        apps/web/e2e apps/web/src/testing tools/verify firestore.rules
-       libs/ecs-core/src/pipelines)
+       libs/domains/src/*/pipelines)
 # Stores and components: review, not gate (see above).
 REVIEW=(libs/features apps/web/src/app)
 # Not Firestore: the sessionStorage booking draft (blueprint §4.2) and prose.
@@ -46,7 +46,7 @@ K1=(-e "['hours']" -e "hours:" -e "['timezone']" -e "timezone:" -e "['days']"
     -e "['geo']" -e "['composition']")
 L1=(-e priceMinorUnits -e catalogPriceMinorUnits -e currencyCode)
 # Flip 2 (flip-2 plan §6). Its scope adds the ports tier and the test support.
-STORE2=("${STORE[@]}" libs/ecs-core/src/ports libs/ecs-core/src/testing)
+STORE2=("${STORE[@]}" libs/domains/src/*/ports libs/domains/src/*/testing)
 # Legacy mappers, shims and classes that read or wrote the old bodies (whole words).
 W2=(-e accountStatusFromDocument -e accountStatusToDocument -e registeredToPersistence
     -e storedStatusOf -e StoredAccountStatus -e UserRecordSnapshot -e ProvisionedUser
@@ -77,9 +77,9 @@ F2=(-e firestore-user-repository -e firestore-otp-repository -e firebase-auth-to
     -e otp-repository.port -e user-repository.port -e auth-token.port
     -e profile.adapter -e user-search.adapter -e auth-state.service)
 # The flip-2 web directories: legacy ids and form value objects (flip-2 plan §3.5).
-WEB_P34=(libs/features/client/account-state libs/features/client/profile libs/features/client/onboarding
-         libs/features/client/booking libs/features/client/account libs/features/client/appointments
-         libs/features/shared/shell libs/features/staff/client-card libs/features/staff/dashboard)
+WEB_P34=(libs/features/session libs/features/profile libs/features/onboarding
+         libs/features/customer-booking libs/features/customer-home libs/features/my-appointments
+         libs/features/shell libs/features/customer-record libs/features/staff-calendar)
 # Law 9 — every code file of the monorepo (the lint rule's own fixtures excluded).
 CODE=(apps libs tools ':(exclude)*.md' ':(exclude)tools/lint-rules/**')
 # A Pick/Omit whose sliced type names a *Ports type (one line; the lint rule catches the rest).

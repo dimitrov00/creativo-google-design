@@ -7,11 +7,11 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { UiButton } from '@creativo/ui/button';
+import { UiButton } from '@creativo/ui/menus-and-actions';
 import {
   UiForegroundStyleDirective,
   UiTextDirective,
-} from '@creativo/ui/modifiers';
+} from '@creativo/ui/foundations';
 import type { DataState } from './world/frame-settings';
 import { ShopJournal } from './world/shop-journal';
 

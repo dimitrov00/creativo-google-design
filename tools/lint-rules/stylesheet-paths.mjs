@@ -11,8 +11,8 @@ import { fileURLToPath } from 'node:url';
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
 /** The context sheet: it names elements on purpose, and its own spec holds
- *  it (`libs/ui/tokens/src/lib/theme-contexts.spec.ts`). */
-export const CONTEXT_SHEET = 'libs/ui/tokens/theme-contexts.css';
+ *  it (`libs/ui/support/tokens/theme-contexts.spec.ts`). */
+export const CONTEXT_SHEET = 'libs/ui/support/tokens/theme-contexts.css';
 
 /**
  * The web app's global stylesheet (`apps/web/project.json`, the build's

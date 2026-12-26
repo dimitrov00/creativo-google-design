@@ -1,0 +1,8 @@
+{
+  "name": "ui-docs",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/ui/support/docs",
+  "prefix": "ui",
+  "projectType": "library",
+  "tags": ["scope:shared", "type:util"]
+}

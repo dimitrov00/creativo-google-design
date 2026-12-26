@@ -1,4 +1,6 @@
-import { Callables, type GatewayPorts, type TeamAdminPorts } from '@core/ports';
+import { Callables } from '@creativo/domains/contracts/ports';
+import type { GatewayPorts } from '@creativo/domains/scheduling/ports';
+import type { TeamAdminPorts } from '@creativo/domains/governance/ports';
 
 /**
  * THE TEAM SCREENS' CALLS as the web's `TeamAdminPorts` (team onboarding

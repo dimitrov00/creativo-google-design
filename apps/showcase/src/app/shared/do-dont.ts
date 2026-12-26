@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { UiIcon } from '@creativo/ui/icons';
+import { UiIcon } from '@creativo/ui/foundations';
 
 /**
  * A do and a don't, side by side: two live samples on plates, each under

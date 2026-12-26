@@ -5,7 +5,7 @@ import {
   inject,
   input,
 } from '@angular/core';
-import { type UiLookOverrides, provideUiLooks } from '@creativo/ui/environment';
+import { type UiLookOverrides, provideUiLooks } from '@creativo/ui/foundations';
 
 /**
  * A showcase-only theme (docs/designs/contextual-styling.md § 3.6, § 7.1):

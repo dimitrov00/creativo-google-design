@@ -29,12 +29,12 @@
   overflow: hidden;
 }
 
-/* One row of the tree. Each level steps in by the width of a chevron, so a
-   page's name stands under its chapter's. */
+/* Indent children by the icon column. The chevron and the label beside
+   it have separate targets, each at least a regular control wide. */
 .sc-side__row {
   display: flex;
   align-items: center;
-  min-block-size: 2rem;
+  min-block-size: var(--control-size-regular);
   padding-inline-start: calc(var(--sc-depth, 0) * 1.3125rem);
   font: var(--sys-font-callout);
   font-variant-numeric: tabular-nums;
@@ -53,11 +53,8 @@
   display: grid;
   place-items: center;
   flex: none;
-  /* 24 wide: the chevron is a button of its own beside the chapter's link,
-     and a target under 24 points with a neighbour that close fails WCAG
-     2.5.8. Every row keeps the same lead, so the names stay in one line. */
-  inline-size: 1.5rem;
-  block-size: 2rem;
+  inline-size: var(--control-size-regular);
+  block-size: var(--control-size-regular);
 }
 
 .sc-side__chevron {
@@ -86,8 +83,8 @@
   flex: 1;
   align-items: center;
   min-inline-size: 0;
-  min-block-size: 2rem;
-  padding: 0.25rem 0.375rem;
+  min-block-size: var(--control-size-regular);
+  padding: 0 0.375rem;
   border: 0;
   border-radius: var(--control-radius-subtle);
   corner-shape: var(--sys-corner-shape);
@@ -114,6 +111,7 @@
    after the chevron's column. */
 .sc-side__label {
   min-inline-size: 0;
+  overflow-wrap: anywhere;
   padding-inline-start: 0.375rem;
 }
 
@@ -153,30 +151,4 @@
 
 .sc-side__none {
   padding: var(--sys-space-compact);
-}
-
-/* In the drawer, and wherever the pointer is a finger, a row is a target:
-   44 tall. The chevron keeps its 18 of paint and takes the gutter before it
-   as slop, so opening a chapter is not a pinpoint and the name beside it
-   still opens the page. */
-@media (max-width: 63.99rem), (pointer: coarse) {
-  .sc-side__row {
-    min-block-size: 2.75rem;
-  }
-
-  .sc-side__lead {
-    block-size: 2.75rem;
-  }
-
-  .sc-side__chevron {
-    position: relative;
-  }
-
-  .sc-side__chevron::before {
-    content: '';
-    position: absolute;
-    inset-block: 0;
-    /* 44 with the 24 of the lead. */
-    inset-inline: -1.25rem 0;
-  }
 }

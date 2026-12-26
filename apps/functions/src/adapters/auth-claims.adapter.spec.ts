@@ -1,18 +1,17 @@
 import type { Auth } from 'firebase-admin/auth';
-import { TenantId, UserId } from '@core/primitives';
-import { PipelineErrorCode } from '@core/errors';
+import { TenantId, UserId } from '@creativo/domains/foundation/primitives';
+import { PipelineErrorCode } from '@creativo/domains/contracts/errors';
 import {
   AuthClaims,
-  E164,
-  Email,
   ParsedIdentifier,
   Role,
-} from '@core/components';
+} from '@creativo/domains/identity/components';
+import { E164, Email } from '@creativo/domains/foundation/components';
 import type {
   AuthAdminPorts,
   AuthSessionRevokePorts,
   AuthUserLookupPorts,
-} from '@core/ports';
+} from '@creativo/domains/identity/ports';
 import { authClaimsPorts, authSessionRevokePorts } from './auth-claims.adapter';
 
 type FakeAuth = {

@@ -7,42 +7,51 @@ import {
   StreakRule,
   StreakRuleDirection,
   StreakTransition,
-} from '@core/components';
+} from '@creativo/domains/loyalty/components';
 import type {
   LoyaltyCatalogParts,
   StreakDefinition,
   StreakDefinitionVersion,
-} from '@core/entities';
-import { Callables } from '@core/ports';
+} from '@creativo/domains/loyalty/entities';
+import { Callables } from '@creativo/domains/contracts/ports';
 import {
   type LocalDate,
   PublishRequestId,
   Result,
   StreakDefinitionVersionId,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import {
   EngagementErrorCode,
+  StreakPublishError,
+} from '@creativo/domains/loyalty/errors';
+import {
   PipelineError,
   PipelineErrorCode,
   RepositoryError,
   RepositoryErrorCode,
-  StreakPublishError,
-} from '@core/errors';
-import { LoyaltyCatalogSystem, StreakRuleSystem } from '@core/systems';
+} from '@creativo/domains/contracts/errors';
+import {
+  LoyaltyCatalogSystem,
+  StreakRuleSystem,
+} from '@creativo/domains/loyalty/systems';
 import {
   bodyOf,
   FIXTURE_TODAY,
-  type GatewayScript,
   localDate,
-  loyaltyCatalogFixture,
-  loyaltyCatalogJson,
-  scriptedGatewayPorts,
-  streakDefinitionFixture,
-  streakDefinitionVersionFixture,
   unwrapErr,
   unwrapOk,
   utcMs,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
+import {
+  type GatewayScript,
+  scriptedGatewayPorts,
+} from '@creativo/domains/scheduling/testing';
+import {
+  loyaltyCatalogFixture,
+  loyaltyCatalogJson,
+  streakDefinitionFixture,
+  streakDefinitionVersionFixture,
+} from '@creativo/domains/loyalty/testing';
 import { FakeFirestore } from '../testing/fake-firestore';
 
 vi.mock('firebase/firestore', async () =>

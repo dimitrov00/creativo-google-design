@@ -5,24 +5,21 @@ import {
   inject,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { UiButton } from '@creativo/ui/button';
-import { UiIcon, UiLogo } from '@creativo/ui/icons';
-import { UiGrid, UiStack } from '@creativo/ui/layout';
-import {
-  UiInteractiveDirective,
-  UiTextDirective,
-} from '@creativo/ui/modifiers';
+import { UiButton } from '@creativo/ui/menus-and-actions';
+import { UiIcon, UiLogo, UiTextDirective } from '@creativo/ui/foundations';
+import { UiGrid, UiStack } from '@creativo/ui/layout-and-organization';
+import { UiInteractiveDirective } from '@creativo/ui/inputs';
 import {
   CATALOG,
   CATALOG_ENTRIES,
   chapterPath,
-} from '@showcase/catalog/catalog';
-import { ElementDocs } from '@showcase/catalog/element-docs.service';
+} from '@creativo/showcase/catalog/navigation';
+import { ElementDocs } from '@creativo/showcase/catalog/element-docs.service';
 import {
   ScAnatomy,
   type ScAnatomyMeasure,
   type ScAnatomyPart,
-} from '@showcase/shared/anatomy';
+} from '@creativo/showcase/shared/anatomy';
 
 interface Place {
   readonly title: string;

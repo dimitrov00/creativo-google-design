@@ -9,7 +9,7 @@ export type Theme = (typeof THEMES)[number];
 /**
  * Opens every later navigation of `page` in `theme`: the `ui-theme` key the
  * app's pre-paint script reads (`apps/web/src/index.html`, `THEME_STORAGE_KEY`
- * in `libs/ui/tokens`) is written before any app script runs, so the first
+ * in `libs/ui/support/tokens`) is written before any app script runs, so the first
  * paint is already in that theme. Call it before the first `goto`.
  */
 export async function pinTheme(page: Page, theme: Theme): Promise<void> {

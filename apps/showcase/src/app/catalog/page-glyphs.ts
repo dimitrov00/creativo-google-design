@@ -1,4 +1,4 @@
-import type { UiIconName } from '@creativo/ui/icons';
+import type { UiIconName } from '@creativo/ui/foundations';
 
 /**
  * Each documented page's own mark: the Material Symbol that stands beside

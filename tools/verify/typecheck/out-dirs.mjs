@@ -3,9 +3,9 @@
  *
  * `tsc --build` writes declarations under `outDir`, mirrored from `rootDir`
  * (the repository root here). While every config shared `dist/out-tsc`, a
- * spec config that compiles ecs-core's sources (35 of them do: their
- * references stop short of `libs/ecs-core/tsconfig.lib.json`) re-emitted
- * ecs-core's declarations to the very paths ecs-core's own build writes and
+ * spec config that compiles domain sources (35 of them do: their
+ * references stop short of `libs/domains/tsconfig.lib.json`) re-emitted
+ * domain declarations to the very paths the domain build writes and
  * every dependent reads, so a parallel typecheck could read a half-written
  * `.d.ts` (`TS2305 … has no exported member`, main's CI after PR #17). Nx
  * also declared each project's outputs as the whole shared folder, so one

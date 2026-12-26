@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
-import { AuditAction, Role } from '@core/components';
-import { Collections } from '@core/entities';
+import { AuditAction } from '@creativo/domains/governance/components';
+import { Role } from '@creativo/domains/identity/components';
+import { Collections } from '@creativo/domains/contracts/entities';
 import { attemptKey } from './support/attempt-key';
 import { expectNoAxeViolations } from '@creativo/shared/axe-scan';
 import {

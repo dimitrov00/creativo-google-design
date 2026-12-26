@@ -15,14 +15,20 @@
 import { createHash } from 'node:crypto';
 import {
   CustomerOrigin,
-  Email,
-  ErasureLifecycle,
-  WriteProvenance,
   CustomerPhotoConsent,
-} from '@core/components';
-import { type Customer, Profile } from '@core/entities';
-import { CustomerId, UserId, type UtcEpochMs } from '@core/primitives';
-import { PhoneSystem, SearchFieldsSystem } from '@core/systems';
+} from '@creativo/domains/customers/components';
+import { Email } from '@creativo/domains/foundation/components';
+import { ErasureLifecycle } from '@creativo/domains/governance/components';
+import { WriteProvenance } from '@creativo/domains/contracts/components';
+import type { Customer } from '@creativo/domains/customers/entities';
+import { Profile } from '@creativo/domains/identity/entities';
+import {
+  CustomerId,
+  UserId,
+  type UtcEpochMs,
+} from '@creativo/domains/foundation/primitives';
+import { PhoneSystem } from '@creativo/domains/foundation/systems';
+import { SearchFieldsSystem } from '@creativo/domains/customers/records';
 import { type Body, present, sure } from './catalog.fixtures';
 
 /** The `hash` port's production function: sha256 of the UTF-8 input, lower-case hex. */

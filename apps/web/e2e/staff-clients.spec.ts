@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { Role } from '@core/components';
+import { Role } from '@creativo/domains/identity/components';
 import { attemptKey } from './support/attempt-key';
 import { seedUserProfile, seedWalkInRecord } from './support/seed-firestore';
 import { signInAs } from './support/sign-in';

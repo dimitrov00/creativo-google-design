@@ -1,13 +1,18 @@
-import { NotificationPayload, Placement } from '@core/components';
-import type { InboxNotification } from '@core/entities';
+import { NotificationPayload } from '@creativo/domains/notifications/components';
+import { Placement } from '@creativo/domains/booking/components';
+import type { InboxNotification } from '@creativo/domains/notifications/entities';
 import {
   AppointmentId,
   BarberId,
   Locale,
   NotificationId,
   WaitlistRequestId,
-} from '@core/primitives';
-import { FIXTURE_NOW_UTC_MS, localDate, minute } from '@core/testing';
+} from '@creativo/domains/foundation/primitives';
+import {
+  FIXTURE_NOW_UTC_MS,
+  localDate,
+  minute,
+} from '@creativo/domains/contracts/testing';
 import { noticeEmailOf, noticeMessageOf } from './notice-message.words';
 
 /*

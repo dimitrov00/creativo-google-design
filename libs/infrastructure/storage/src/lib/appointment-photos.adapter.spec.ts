@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Firestore } from 'firebase/firestore';
 import type { FirebaseStorage } from 'firebase/storage';
-import { PhotoOrigin } from '@core/components';
+import { PhotoOrigin } from '@creativo/domains/catalog/components';
 import {
   AppointmentId,
   AppointmentPhotoId,
@@ -9,10 +9,13 @@ import {
   CustomerId,
   Result,
   UserId,
-} from '@core/primitives';
-import { MediaErrorCode, RepositoryErrorCode } from '@core/errors';
-import type { AppointmentPhoto } from '@core/entities';
-import { utcMs } from '@core/testing';
+} from '@creativo/domains/foundation/primitives';
+import {
+  MediaErrorCode,
+  RepositoryErrorCode,
+} from '@creativo/domains/contracts/errors';
+import type { AppointmentPhoto } from '@creativo/domains/customers/entities';
+import { utcMs } from '@creativo/domains/contracts/testing';
 
 const {
   refMock,

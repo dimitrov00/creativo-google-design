@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { provideUiScrollbarWidth } from '@creativo/ui/layout';
+import { provideUiScrollbarWidth } from '@creativo/ui/presentation';
 import { provideHttpClient } from '@angular/common/http';
 import {
   ApplicationConfig,
@@ -69,10 +69,12 @@ import {
   teamAdminPorts,
 } from '@creativo/infrastructure/functions-client';
 import { provideI18n } from '@creativo/infrastructure/i18n';
-import { provideShellUiWords } from '@creativo/features/shared/shell/ui-words';
-import { appRoutes } from '@creativo/features/app/routes';
-import { AuthDeployment, TenantConfig } from '@core/components';
-import type { AuthDeploymentPorts, DefaultLocationPorts } from '@core/ports';
+import { provideShellUiWords } from '@creativo/features/shell/ui-words';
+import { appRoutes } from '@creativo/features/routes';
+import { AuthDeployment } from '@creativo/domains/identity/components';
+import { TenantConfig } from '@creativo/domains/contracts/components';
+import type { AuthDeploymentPorts } from '@creativo/domains/identity/ports';
+import type { DefaultLocationPorts } from '@creativo/domains/catalog/ports';
 import {
   authSessionPorts,
   otpChallengePorts,

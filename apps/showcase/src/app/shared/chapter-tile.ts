@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { UiIcon, type UiIconName } from '@creativo/ui/icons';
+import { UiIcon, type UiIconName } from '@creativo/ui/foundations';
 
 /**
  * A chapter's tile, after the HIG's category tiles: the chapter's mark,

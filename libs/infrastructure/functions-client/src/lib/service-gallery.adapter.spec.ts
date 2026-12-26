@@ -2,26 +2,33 @@ import { describe, expect, it } from 'vitest';
 import {
   PhotoConsent,
   type PhotoConsentCall,
+} from '@creativo/domains/customers/components';
+import {
   type ServiceGalleryCall,
   ServiceGalleryEdit,
   ServicePhotoStatus,
-} from '@core/components';
-import { PipelineError, PipelineErrorCode } from '@core/errors';
-import { Callables } from '@core/ports';
+} from '@creativo/domains/catalog/components';
+import {
+  PipelineError,
+  PipelineErrorCode,
+} from '@creativo/domains/contracts/errors';
+import { Callables } from '@creativo/domains/contracts/ports';
 import {
   AppointmentPhotoId,
   ClientOperationId,
   CustomerId,
   Result,
   ServiceId,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import {
   type GatewayCall,
-  deepFreeze,
   scriptedGatewayPorts,
+} from '@creativo/domains/scheduling/testing';
+import {
+  deepFreeze,
   unwrapErr,
   unwrapOk,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
 import {
   photoConsentPorts,
   serviceGalleryEditPorts,

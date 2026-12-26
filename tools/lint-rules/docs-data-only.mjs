@@ -18,7 +18,7 @@
  *    from: an untyped record is checked by nobody until the page breaks);
  *  - anything that runs: a function, a class, a call, `new`, a tagged
  *    template, `await`, a spread. The record is written out, not computed;
- *  - a docs file anywhere but `libs/ui/<library>/src/lib/**`: the home is
+ *  - a docs file anywhere but `libs/ui/<category>/**`: the home is
  *    the path beside the element, not the suffix.
  *
  * What the record says (lengths, names that exist, examples that exist) is
@@ -29,7 +29,7 @@
 
 const DOCS_FILE = /\.docs\.ts$/;
 const HOME =
-  /(^|\/)libs\/ui\/[a-z0-9-]+\/src\/lib\/(?:.+\/)?[a-z0-9-]+\.docs\.ts$/;
+  /(^|\/)libs\/ui\/(?:foundations|patterns|inputs|components\/[a-z0-9-]+|extensions\/loyalty)\/(?:.+\/)?[a-z0-9-]+\.docs\.ts$/;
 const RECORD = 'DOCS';
 const CONTRACT = 'ElementPageDocs';
 
@@ -83,7 +83,7 @@ export const docsDataOnly = {
     },
     schema: [],
     messages: {
-      home: 'A docs file lives beside the element it documents: `libs/ui/<library>/src/lib/<name>/<slug>.docs.ts` (a family page: `libs/ui/<library>/src/lib/<slug>.docs.ts`).',
+      home: 'A docs file lives beside the element it documents: `libs/ui/<category>/<name>/<slug>.docs.ts` (a family page: `libs/ui/<category>/<slug>.docs.ts`).',
       typeImportOnly:
         'A docs file imports types only (`import type … from "{{from}}"`): `pnpm ui:docs` loads it as data, and a value import would tie the element to the showcase.',
       onlyTheRecord:

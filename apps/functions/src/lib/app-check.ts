@@ -4,9 +4,16 @@ import {
   defineString,
   select,
 } from 'firebase-functions/params';
-import { AppCheckMode, AppCheckTokenUse, StoredFields } from '@core/primitives';
-import { CALLABLE_APP_CHECK_TOKEN, type CallableName } from '@core/ports';
-import type { AppCheckFacts } from '@core/systems';
+import {
+  AppCheckMode,
+  AppCheckTokenUse,
+} from '@creativo/domains/identity/primitives';
+import { StoredFields } from '@creativo/domains/foundation/primitives';
+import {
+  CALLABLE_APP_CHECK_TOKEN,
+  type CallableName,
+} from '@creativo/domains/contracts/ports';
+import type { AppCheckFacts } from '@creativo/domains/identity/systems';
 
 /**
  * THE App Check switch (security hardening S-WS-A, S-RU-19, S-L-1) — ONE

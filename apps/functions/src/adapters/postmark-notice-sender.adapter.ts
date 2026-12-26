@@ -1,6 +1,7 @@
-import { LogEvent } from '@core/primitives';
-import { NoticeEmailOutcome } from '@core/components';
-import type { Log, NoticeEmailPorts } from '@core/ports';
+import { LogEvent } from '@creativo/domains/contracts/primitives';
+import { NoticeEmailOutcome } from '@creativo/domains/notifications/components';
+import type { Log } from '@creativo/domains/contracts/ports';
+import type { NoticeEmailPorts } from '@creativo/domains/notifications/ports';
 import { noticeEmailOf } from './notice-message.words';
 import { isOff } from './web-push-sender.adapter';
 

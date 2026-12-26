@@ -6,9 +6,9 @@ import {
   type Timestamp,
   getFirestore,
 } from 'firebase-admin/firestore';
+import { AuditAction } from '@creativo/domains/governance/components';
+import { E164 } from '@creativo/domains/foundation/components';
 import {
-  AuditAction,
-  E164,
   Identifier,
   OtpCode,
   OtpDestinationType,
@@ -16,23 +16,30 @@ import {
   ParsedIdentifier,
   RegistrationState,
   SessionKind,
-} from '@core/components';
-import { OperationId, OtpId, UserId, UtcEpochMs } from '@core/primitives';
-import { IdentityErrorCode } from '@core/errors';
-import { Collections, type Otp } from '@core/entities';
-import { type VerifyOtpCommand, verifyOtp } from '@core/pipelines';
+} from '@creativo/domains/identity/components';
 import {
-  type AuditRowPlan,
-  IdentityAuditSystem,
-  RegistrationSystem,
-  StoredDocumentSystem,
-} from '@core/systems';
+  OperationId,
+  OtpId,
+  UserId,
+  UtcEpochMs,
+} from '@creativo/domains/foundation/primitives';
+import { IdentityErrorCode } from '@creativo/domains/identity/errors';
+import { Collections } from '@creativo/domains/contracts/entities';
+import type { Otp } from '@creativo/domains/identity/entities';
+import {
+  type VerifyOtpCommand,
+  verifyOtp,
+} from '@creativo/domains/identity/pipelines';
+import type { AuditRowPlan } from '@creativo/domains/governance/audit';
+import { IdentityAuditSystem } from '@creativo/domains/governance/systems';
+import { RegistrationSystem } from '@creativo/domains/identity/systems';
+import { StoredDocumentSystem } from '@creativo/domains/contracts/systems';
 import {
   FIXTURE_NOW_UTC_MS,
-  otpFixture,
   pinnedNowUtcMs,
   recordingTelemetry,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
+import { otpFixture } from '@creativo/domains/identity/testing';
 import { authClaimsPorts } from '../adapters/auth-claims.adapter';
 import { sha256Hex } from '../adapters/crypto.adapter';
 import { firestoreCommitPlan } from '../adapters/firestore-tx.adapter';
@@ -416,7 +423,7 @@ describe('verifyOtp (emulator)', () => {
       IdentityErrorCode.OtpAccountConflict,
     );
     if (!answer.ok) {
-      // The wire flip (Phase 4a 4A-4): the refusal leaves as its ecs-core
+      // The wire flip (Phase 4a 4A-4): the refusal leaves as its domains
       // struct, a refused adoption as a failed provisioning (F2-9).
       expect(verifyOtpRefusal(answer.error)).toEqual({
         errorCode: IdentityErrorCode.TokenMintingFailure,

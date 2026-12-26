@@ -7,41 +7,46 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { LocalDate } from '@core/primitives';
-import { UiButton } from '@creativo/ui/button';
+import { LocalDate } from '@creativo/domains/foundation/primitives';
+import { UiButton } from '@creativo/ui/menus-and-actions';
+import { UiAvatar } from '@creativo/ui/content';
 import {
-  UiAvatar,
   type UiChoiceOption,
   UiChoiceMenu,
   type UiChoiceTile,
   UiChoiceTiles,
   UiDateRow,
-  UiModalSheet,
-  UiProgressRing,
   UiSwitch,
-} from '@creativo/ui/controls';
-import { UiHeaderProminenceDirective } from '@creativo/ui/environment';
-import { UiIcon, type UiIconName, UiLabel } from '@creativo/ui/icons';
-import { UiStack } from '@creativo/ui/layout';
+} from '@creativo/ui/selection-and-input';
 import {
+  UiModalSheet,
+  UI_SHEET_HEADLINE,
+  UiSheetActionBar,
+  UiSheetHeader,
+} from '@creativo/ui/presentation';
+import { UiProgressRing } from '@creativo/ui/status';
+import {
+  UiHeaderProminenceDirective,
+  UiIcon,
+  type UiIconName,
   UiForegroundStyleDirective,
   UiFrameDirective,
   UiRevealDirective,
   UiTextDirective,
-} from '@creativo/ui/modifiers';
+} from '@creativo/ui/foundations';
 import {
-  UI_SHEET_HEADLINE,
+  UiLabel,
+  UiStack,
   UiCard,
-  UiConfetti,
   UiListGroup,
   UiListRow,
   UiSectionFooter,
   UiSectionHeader,
-  UiSheetActionBar,
-  UiSheetHeader,
-} from '@creativo/ui/patterns';
-import { SampleLanguage } from '@showcase/catalog/sample-language.service';
-import { ScPage } from '@showcase/shared/page';
+} from '@creativo/ui/layout-and-organization';
+
+import { UiConfetti } from '@creativo/ui/patterns';
+import { SampleLanguage } from '@creativo/showcase/catalog/sample-language.service';
+import { ScPage } from '@creativo/showcase/shared/page';
 
 /*
  * REFER A FRIEND, COMPOSED: a prototype pass with design-system elements

@@ -7,14 +7,15 @@ import {
   onSnapshot,
 } from 'firebase/firestore';
 import { type Observable, map } from 'rxjs';
-import { LogEvent, Result, defect } from '@core/primitives';
-import { RepositoryError } from '@core/errors';
-import type { Log, LogPorts } from '@core/ports';
+import { LogEvent } from '@creativo/domains/contracts/primitives';
+import { Result, defect } from '@creativo/domains/foundation/primitives';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
+import type { Log, LogPorts } from '@creativo/domains/contracts/ports';
 import {
   type StoredDocument,
   StoredDocumentSystem,
   type StoredGuardOf,
-} from '@core/systems';
+} from '@creativo/domains/contracts/systems';
 import { entityOf, readFailed, writeFailed } from './stored-entity';
 import { subscribeWithRetry } from './subscribe-with-retry';
 

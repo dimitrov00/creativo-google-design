@@ -1,7 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import { type Firestore, setDoc } from 'firebase/firestore';
 import { firstValueFrom } from 'rxjs';
-import { EnrollmentStatus, PositionStatus } from '@core/components';
+import {
+  EnrollmentStatus,
+  PositionStatus,
+} from '@creativo/domains/marketing/components';
 import type {
   Course,
   CourseBody,
@@ -9,8 +12,8 @@ import type {
   PositionBody,
   ShopEvent,
   ShopEventBody,
-} from '@core/entities';
-import type { EventsQuery } from '@core/ports';
+} from '@creativo/domains/marketing/entities';
+import type { EventsQuery } from '@creativo/domains/marketing/ports';
 import {
   CourseId,
   EventId,
@@ -18,20 +21,22 @@ import {
   LocationId,
   PositionId,
   Result,
-} from '@core/primitives';
-import { RepositoryError } from '@core/errors';
+} from '@creativo/domains/foundation/primitives';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
 import {
   bodyOf,
   FIXTURE_NOW_UTC_MS,
   FIXTURE_TODAY,
-  at,
+  textFixture,
+} from '@creativo/domains/contracts/testing';
+import { at } from '@creativo/domains/booking/testing';
+import {
   courseOf,
   memoryProgramsPorts,
   memoryProgramsWorld,
   positionOf,
   shopEventOf,
-  textFixture,
-} from '@core/testing';
+} from '@creativo/domains/marketing/testing';
 import { FakeFirestore } from '../testing/fake-firestore';
 
 vi.mock('firebase/firestore', async () => {
@@ -468,7 +473,7 @@ describe('shopEventReadPorts / shopEventWritePorts — events/{id}', () => {
     expect(ids).not.toContain('past-24a');
   });
 
-  it('agrees with the memory double of @core/testing on both sides, the cap and the ties included', async () => {
+  it('agrees with the memory double of @creativo/domains/<owner>/testing on both sides, the cap and the ties included', async () => {
     const tie = eventOn('x', 3).utcEpochMs;
     const events = [
       ...Array.from({ length: 25 }, (_, i) =>

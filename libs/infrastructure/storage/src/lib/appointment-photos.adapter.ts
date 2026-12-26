@@ -26,11 +26,16 @@ import {
   subscribeWithRetry,
   writeFailed,
 } from '@creativo/infrastructure/firestore';
-import { type AppointmentId, Result, UtcEpochMs } from '@core/primitives';
-import type { RepositoryError } from '@core/errors';
-import { PhotoOrigin } from '@core/components';
-import { type AppointmentPhoto, Collections } from '@core/entities';
-import type { AppointmentPhotoPorts } from '@core/ports';
+import {
+  type AppointmentId,
+  Result,
+  UtcEpochMs,
+} from '@creativo/domains/foundation/primitives';
+import type { RepositoryError } from '@creativo/domains/contracts/errors';
+import { PhotoOrigin } from '@creativo/domains/catalog/components';
+import type { AppointmentPhoto } from '@creativo/domains/customers/entities';
+import { Collections } from '@creativo/domains/contracts/entities';
+import type { AppointmentPhotoPorts } from '@creativo/domains/customers/ports';
 import {
   OBJECT_NOT_FOUND,
   mediaErrorOf,

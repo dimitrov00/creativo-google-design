@@ -1,11 +1,12 @@
 import {
   DayExceptionsEdit,
   type DayExceptionsRequest,
-  MinuteRange,
   RosterBreak,
   ShiftSegment,
-} from '@core/components';
-import { AccessError, SchedulingError } from '@core/errors';
+} from '@creativo/domains/scheduling/components';
+import { MinuteRange } from '@creativo/domains/foundation/components';
+import { AccessError } from '@creativo/domains/identity/errors';
+import { SchedulingError } from '@creativo/domains/scheduling/errors';
 import {
   BarberId,
   EndMinute,
@@ -15,12 +16,12 @@ import {
   Result,
   StoredFields,
   Weekday,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import type {
   AmendRosterBreaksCommand,
   SetDayExceptionsCommand,
   SetRosterWeekCommand,
-} from '@core/pipelines';
+} from '@creativo/domains/scheduling/pipelines';
 import type { EdgeError } from '../edge';
 import { callerIsStaff, callerUserId } from '../lib/booking/caller-roles';
 import {

@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { LocalDate, UtcEpochMs } from '@core/primitives';
+import { LocalDate, UtcEpochMs } from '@creativo/domains/foundation/primitives';
 import {
   browserPinOf,
   instantOfText,

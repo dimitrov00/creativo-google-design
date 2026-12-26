@@ -1,44 +1,48 @@
 import {
   AccountStatus,
   Actor,
-  AttemptOutcome,
-  BookingPolicy,
-  CapacityTrigger,
-  GovernedCollection,
-  PreciseInstant,
   Role,
   SystemSource,
-} from '@core/components';
+} from '@creativo/domains/identity/components';
+import { AttemptOutcome } from '@creativo/domains/contracts/components';
+import { BookingPolicy } from '@creativo/domains/booking/components';
+import { CapacityTrigger } from '@creativo/domains/scheduling/components';
+import { GovernedCollection } from '@creativo/domains/governance/components';
+import { PreciseInstant } from '@creativo/domains/customers/components';
 import {
   AuditResourceId,
   BarberId,
-  BusyKey,
   CustomerId,
   Result,
   TriggerEventId,
   UserId,
   WaitlistRequestId,
-} from '@core/primitives';
-import { GovernanceError, RepositoryError } from '@core/errors';
-import type { TriggerFailurePorts } from '@core/ports';
+} from '@creativo/domains/foundation/primitives';
+import { BusyKey } from '@creativo/domains/scheduling/primitives';
+import { GovernanceError } from '@creativo/domains/governance/errors';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
+import type { TriggerFailurePorts } from '@creativo/domains/governance/ports';
 import {
   ANALYTICS_RECOMPUTE_DOC,
-  type AnalyticsRecomputeJob,
-  type Appointment,
   POLICY_RECOMPUTE_DOC,
-  type PolicyRecomputeJob,
-  type TriggerFailure,
-} from '@core/entities';
-import { GovernedChangeSystem, TriggerAttemptSystem } from '@core/systems';
+} from '@creativo/domains/contracts/entities';
+import type { AnalyticsRecomputeJob } from '@creativo/domains/analytics/entities';
+import type { Appointment } from '@creativo/domains/booking/entities';
+import type {
+  PolicyRecomputeJob,
+  TriggerFailure,
+} from '@creativo/domains/governance/entities';
+import { GovernedChangeSystem } from '@creativo/domains/governance/audit';
+import { TriggerAttemptSystem } from '@creativo/domains/governance/systems';
+import { appointmentFixture } from '@creativo/domains/booking/testing';
 import {
-  appointmentFixture,
   FIXTURE_IDS,
   FIXTURE_TODAY,
   localDate,
   pinnedNowUtcMs,
   recordingTelemetry,
   utcMs,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
 import { retryingTrigger } from '../edge';
 import {
   attemptThrowable,

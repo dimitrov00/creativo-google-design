@@ -1,11 +1,12 @@
 import { type Auth, signInWithCustomToken } from 'firebase/auth';
-import { Result } from '@core/primitives';
-import { PipelineError, PipelineErrorCode } from '@core/errors';
+import { Result } from '@creativo/domains/foundation/primitives';
 import {
-  Callables,
-  type GatewayPorts,
-  type OtpChallengePorts,
-} from '@core/ports';
+  PipelineError,
+  PipelineErrorCode,
+} from '@creativo/domains/contracts/errors';
+import { Callables } from '@creativo/domains/contracts/ports';
+import type { GatewayPorts } from '@creativo/domains/scheduling/ports';
+import type { OtpChallengePorts } from '@creativo/domains/identity/ports';
 
 /** The e2e suite's window hook — the emulator's code, stashed for the OTP screen's journey. */
 type E2eWindow = Window & { __e2eLastOtpCode?: string };

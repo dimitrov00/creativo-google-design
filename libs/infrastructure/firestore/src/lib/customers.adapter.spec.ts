@@ -2,17 +2,23 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Firestore } from 'firebase/firestore';
 import {
   CustomerOrigin,
-  E164,
+  CustomerPhotoConsent,
+} from '@creativo/domains/customers/components';
+import { E164 } from '@creativo/domains/foundation/components';
+import {
   ErasureLifecycle,
   ErasureStatus,
-  WriteProvenance,
-  CustomerPhotoConsent,
-} from '@core/components';
-import { CustomerId, Result, UserId } from '@core/primitives';
-import { RepositoryErrorCode } from '@core/errors';
-import type { Customer } from '@core/entities';
-import { SearchFieldsSystem } from '@core/systems';
-import { recordingTelemetry, utcMs } from '@core/testing';
+} from '@creativo/domains/governance/components';
+import { WriteProvenance } from '@creativo/domains/contracts/components';
+import {
+  CustomerId,
+  Result,
+  UserId,
+} from '@creativo/domains/foundation/primitives';
+import { RepositoryErrorCode } from '@creativo/domains/contracts/errors';
+import type { Customer } from '@creativo/domains/customers/entities';
+import { SearchFieldsSystem } from '@creativo/domains/customers/records';
+import { recordingTelemetry, utcMs } from '@creativo/domains/contracts/testing';
 import { FakeFirestore } from '../testing/fake-firestore';
 import { UNGUARDED } from '../testing/unguarded';
 

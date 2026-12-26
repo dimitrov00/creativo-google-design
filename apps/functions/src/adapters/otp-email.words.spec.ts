@@ -1,5 +1,5 @@
-import { DurationMinutes } from '@core/primitives';
-import { unwrapOk } from '@core/testing';
+import { DurationMinutes } from '@creativo/domains/foundation/primitives';
+import { unwrapOk } from '@creativo/domains/contracts/testing';
 import { otpEmailOf } from './otp-email.words';
 
 const minutes = (n: number) => unwrapOk(DurationMinutes.of(n));

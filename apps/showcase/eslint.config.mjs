@@ -38,7 +38,7 @@ export default [
   },
   {
     // The «Screens» chapter runs the app over an in-memory shop: its port
-    // bindings are the `@core/testing` doubles the specs use. The showcase
+    // bindings are the `@creativo/domains/<owner>/testing` doubles the specs use. The showcase
     // is never deployed (firebase.json hosts the web app alone), so test
     // support may reach its pages here and nowhere else (decision
     // 2026-12-15-screens-in-the-showcase). A rule's options are replaced,

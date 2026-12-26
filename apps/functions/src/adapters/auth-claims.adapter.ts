@@ -1,14 +1,21 @@
 import type { Auth } from 'firebase-admin/auth';
-import { IdentifierChannel, Result, UserId } from '@core/primitives';
-import { PipelineError, PipelineErrorCode } from '@core/errors';
-import { AttemptOutcome, AuthClaims, ReadAsClaims } from '@core/components';
+import { IdentifierChannel } from '@creativo/domains/identity/primitives';
+import { Result, UserId } from '@creativo/domains/foundation/primitives';
+import {
+  PipelineError,
+  PipelineErrorCode,
+} from '@creativo/domains/contracts/errors';
+import { AttemptOutcome } from '@creativo/domains/contracts/components';
+import { AuthClaims } from '@creativo/domains/identity/components';
+import { ReadAsClaims } from '@creativo/domains/governance/components';
 import type {
   AuthAdminPorts,
   AuthSessionRevokePorts,
   AuthUserLookupPorts,
   ReadAsTokenPorts,
-} from '@core/ports';
-import { FailureCodeSystem, TriggerAttemptSystem } from '@core/systems';
+} from '@creativo/domains/identity/ports';
+import { FailureCodeSystem } from '@creativo/domains/contracts/systems';
+import { TriggerAttemptSystem } from '@creativo/domains/governance/systems';
 
 /**
  * The Admin-Auth bundles of `identity.port.ts` over `firebase-admin/auth`

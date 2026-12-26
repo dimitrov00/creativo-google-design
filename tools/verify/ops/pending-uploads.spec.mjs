@@ -5,7 +5,7 @@
 // `pending/{uid}/`, a callable takes it, and the bucket's lifecycle rule
 // (tools/ops/storage-lifecycle.json) deletes whatever was never taken. Three
 // homes name the folder — the lifecycle rule, the storage rule and the one
-// path builder, `BarberPhotoSystem.stagedPathOf` — so a rename that misses one
+// path builder, `MediaSystem.stagedPathOf` — so a rename that misses one
 // would leave leftovers that nothing deletes, or a rule that guards nothing.
 // This holds them to one prefix, and the lifecycle rule to that prefix alone,
 // so it can never reach a file the shop keeps.
@@ -23,7 +23,7 @@ const PREFIX = 'pending/';
 
 const LIFECYCLE = JSON.parse(read('tools/ops/storage-lifecycle.json'));
 const RULES = read('storage.rules');
-const SYSTEM = read('libs/ecs-core/src/systems/barber-photo.system.ts');
+const SYSTEM = read('libs/domains/src/contracts/systems/media.system.ts');
 
 /** The `match` block for the pending folder, from its line to its closing brace. */
 const pendingBlock = () => {

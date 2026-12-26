@@ -1,8 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Firestore } from 'firebase/firestore';
-import { StaffPermissions } from '@core/components';
-import { AccessScope, Result } from '@core/primitives';
-import { RepositoryErrorCode } from '@core/errors';
+import { StaffPermissions } from '@creativo/domains/team/components';
+import { AccessScope } from '@creativo/domains/team/primitives';
+import { Result } from '@creativo/domains/foundation/primitives';
+import { RepositoryErrorCode } from '@creativo/domains/contracts/errors';
 import { FakeFirestore } from '../testing/fake-firestore';
 
 vi.mock('firebase/firestore', async () =>

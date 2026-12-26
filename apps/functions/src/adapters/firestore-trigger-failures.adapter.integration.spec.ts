@@ -1,11 +1,16 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { deleteApp, getApps, initializeApp } from 'firebase-admin/app';
 import { type Firestore, getFirestore } from 'firebase-admin/firestore';
-import { OperationId, TriggerEventId, type UtcEpochMs } from '@core/primitives';
-import { RepositoryErrorCode } from '@core/errors';
-import { AttemptOutcome } from '@core/components';
-import { Collections, type TriggerFailure } from '@core/entities';
-import { utcMs } from '@core/testing';
+import {
+  OperationId,
+  TriggerEventId,
+  type UtcEpochMs,
+} from '@creativo/domains/foundation/primitives';
+import { RepositoryErrorCode } from '@creativo/domains/contracts/errors';
+import { AttemptOutcome } from '@creativo/domains/contracts/components';
+import { Collections } from '@creativo/domains/contracts/entities';
+import type { TriggerFailure } from '@creativo/domains/governance/entities';
+import { utcMs } from '@creativo/domains/contracts/testing';
 import { firestoreTriggerFailurePorts } from './firestore-trigger-failures.adapter';
 
 /**

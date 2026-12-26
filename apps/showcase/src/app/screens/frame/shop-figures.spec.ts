@@ -2,13 +2,13 @@ import {
   AnalyticsComparison,
   AnalyticsSpan,
   type AnalyticsReport,
-} from '@core/components';
-import { staffAnalytics } from '@core/pipelines';
-import { LocalDate } from '@core/primitives';
+} from '@creativo/domains/analytics/components';
+import { staffAnalytics } from '@creativo/domains/analytics/pipelines';
+import { LocalDate } from '@creativo/domains/foundation/primitives';
 import {
   ANALYTICS_FIXTURE_SHOPS,
   ANALYTICS_FIXTURE_USERS,
-} from '@core/testing';
+} from '@creativo/domains/analytics/testing';
 import { PermissionPreset } from '../world/frame-settings';
 import { permissionsOf, storedUsers } from '../world/people';
 import { SHOWCASE_CLOCK } from '../world/showcase-clock';

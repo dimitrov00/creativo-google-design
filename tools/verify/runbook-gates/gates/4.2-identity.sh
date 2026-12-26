@@ -6,8 +6,8 @@ IDENTITY=(':(glob)apps/functions/src/**/*otp*' ':(glob)apps/functions/src/**/*us
           ':(glob)libs/infrastructure/**/*otp*' ':(glob)libs/infrastructure/**/*impersonation*'
           ':(glob)libs/infrastructure/**/*profile*' ':(glob)libs/infrastructure/**/*user*'
           ':(glob)libs/infrastructure/**/*accounts*' ':(glob)libs/infrastructure/**/*governance*'
-          ':(glob)libs/ecs-core/src/pipelines/*otp*' ':(glob)libs/ecs-core/src/pipelines/*registration*'
-          ':(glob)libs/ecs-core/src/pipelines/*profile*' ':(glob)tools/seed/fixtures/users*')
+          ':(glob)libs/domains/src/*/pipelines/*otp*' ':(glob)libs/domains/src/*/pipelines/*registration*'
+          ':(glob)libs/domains/src/*/pipelines/*profile*' ':(glob)tools/seed/fixtures/users*')
 # 1. Flip 1's gates (§4.1), their flip-2 exclusions dropped, booking-core.spec.ts excluded (delta 10).
 gate 'flip 1 · removed fields' -wF "${W1[@]}" -- "${STORE[@]}" "${NOT_FS[@]}" \
   ':(exclude)apps/web/e2e/booking-core.spec.ts'
@@ -16,14 +16,14 @@ gate 'flip 1 · wire-only spellings' -wF "${WW[@]}" -- "${STORE[@]}" "${NOT_FS[@
   ':(exclude)apps/web/e2e/booking-core.spec.ts' \
   ':(exclude)apps/functions/src/wire/booking.wire.spec.ts' \
   ':(exclude)apps/functions/src/wire/waitlist.wire.spec.ts' \
-  ':(exclude)libs/ecs-core/src/pipelines/save-visit-edit.pipeline.spec.ts'   # 4a: each proves its flipped decoder reads no legacy `amountMinorUnits` / `dayKey`; pass F (OR-4): `dayKey` is the staff sheet's draft day (`StaffEditDraft`), never stored
+  ':(exclude)libs/domains/src/booking/pipelines/save-visit-edit.pipeline.spec.ts'   # 4a: each proves its flipped decoder reads no legacy `amountMinorUnits` / `dayKey`; pass F (OR-4): `dayKey` is the staff sheet's draft day (`StaffEditDraft`), never stored
 gate 'flip 1 · legacy mappers' -wF "${M1[@]}" -- "${STORE[@]}" "${NOT_FS[@]}"
 gate 'flip 1 · removed document keys' -F "${K1[@]}" -- "${STORE[@]}" "${NOT_FS[@]}" \
   ':(exclude)libs/infrastructure/firestore/src/lib/event-repository.adapter*'
 gate "flip 1 · coupons' enabled" -wF -e enabled -- \
   ':(glob)apps/functions/src/**/*coupon*' ':(glob)apps/functions/src/**/*grant*' \
   ':(glob)libs/infrastructure/**/*coupon*' ':(glob)libs/infrastructure/**/*grant*' \
-  libs/ecs-core/src/pipelines tools/seed/promotions.mjs tools/seed/fixtures \
+  libs/domains/src/*/pipelines tools/seed/promotions.mjs tools/seed/fixtures \
   apps/web/e2e/support/seed-firestore.ts \
   ':(exclude)tools/seed/fixtures/loyalty.fixtures.ts'   # flip 3: RewardCatalogItem.enabled is the reward's own field, no coupon's
 gate 'flip 1 · Law 6 money names' -wF "${L1[@]}" -- "${STORE[@]}" "${NOT_FS[@]}" "${WIRE_FILES[@]}"
@@ -58,14 +58,14 @@ index_gate 'flip 2 · indexes' users,otps,impersonationSessions,customers \
   '^(consumedAt|createdAt|expiresAt|startedAt|endedAt|registration|scope|destinationType|purpose)$'
 # 3. Law 9 (port composition).
 gate 'flip 2 · Law 9 no Pick/Omit of a *Ports type'   -E -e "$SLICE" -- "${CODE[@]}"
-gate 'flip 2 · Law 9 ports tier holds no Pick/Omit'   -E -e '(^|[^A-Za-z0-9_])(Pick|Omit)<' -- libs/ecs-core/src/ports
+gate 'flip 2 · Law 9 ports tier holds no Pick/Omit'   -E -e '(^|[^A-Za-z0-9_])(Pick|Omit)<' -- libs/domains/src/*/ports
 gate 'flip 2 · Law 9 no bundle record outside ports'  -E -e 'type [A-Za-z0-9_]*Ports(<[^>]*>)? = \{' \
-  -- "${CODE[@]}" ':(exclude)libs/ecs-core/src/ports/**'
+  -- "${CODE[@]}" ':(exclude)libs/domains/src/*/ports/**'
 gate 'flip 2 · Law 9 inline member in a *Ports intersection' -E \
   -e 'Ports(<[^>]*>)? = [^;]*&[[:space:]]*\{' -e 'Ports(<[^>]*>)? =[[:space:]]*$' \
-  -- "${CODE[@]}" ':(exclude)libs/ecs-core/src/ports/**'
+  -- "${CODE[@]}" ':(exclude)libs/domains/src/*/ports/**'
 gate 'flip 2 · Law 9 pipeline XPorts hold no record' -E -e 'export type [A-Za-z0-9_]+Ports = [^;]*\{' \
-  -- libs/ecs-core/src/pipelines
+  -- libs/domains/src/*/pipelines
 gate 'flip 2 · Law 9 adapters return bundles'         -E \
   -e '\): (Pick<|SendOtp([^A-Za-z0-9_]|$)|OtpCrypto([^A-Za-z0-9_]|$)|AuthClaimsPorts|CryptoPorts)' \
   -- apps/functions/src/adapters libs/infrastructure
@@ -75,12 +75,12 @@ gate 'flip 2 · Law 9 adapter factories return *Ports' -E \
   ':(exclude)apps/functions/src/adapters/firestore-tx.adapter.ts'
 gate 'flip 2 · Law 9 no port function type outside ports' -E \
   -e '^export type [A-Z][A-Za-z0-9_]* =[[:space:]]*(<[^>]*>)?\([^)]*\)[[:space:]]*=>' \
-  -- libs/ecs-core/src/pipelines apps/functions/src libs/infrastructure
+  -- libs/domains/src/*/pipelines apps/functions/src libs/infrastructure
 gate 'flip 2 · Law 9 retired bundles'                 -wF "${R9[@]}" -- "${CODE[@]}"
 gate 'flip 2 · Law 9 retired local record (functions)' -wF -e Primitives -- apps/functions/src
 review 'flip 2 · Law 9 *Ports aliases outside ports/pipelines (expect only intersections: FirestorePorts, EdgePorts, ServerPorts)' \
   -E -e 'type [A-Za-z0-9_]*Ports(<[^>]*>)? =' -- "${CODE[@]}" \
-  ':(exclude)libs/ecs-core/src/ports/**' ':(exclude)libs/ecs-core/src/pipelines/**'
+  ':(exclude)libs/domains/src/*/ports/**' ':(exclude)libs/domains/src/*/pipelines/**'
 review 'flip 2 · stores and components' -F -e '.status.kind' -e 'fullName()' -e '.firstName.value' \
   -e '.lastName.value' -e '.phone.value' -e '.email?.value' -e 'toISODate()' -e 'profileCompletion(' \
   -- "${REVIEW[@]}"

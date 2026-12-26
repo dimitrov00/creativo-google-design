@@ -1,6 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { Injectable, effect, inject, signal } from '@angular/core';
-import type { UiDensity, UiTheme } from '@creativo/ui/tokens';
+import type { UiDensity, UiTheme } from '@creativo/ui/foundations/tokens';
 
 const THEME_KEY = 'showcase-theme';
 const DENSITY_KEY = 'showcase-density';

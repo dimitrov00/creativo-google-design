@@ -47,7 +47,9 @@ describe('the app’s tab bar inset', () => {
   };
 
   test('is the bar’s height over the floor the shell stands it on', () => {
-    const bar = sheet('libs/ui/controls/src/lib/tab-bar/tab-bar.css');
+    const bar = sheet(
+      'libs/ui/components/navigation-and-search/tab-bars/tab-bar.css',
+    );
     const capsule = rule(bar, '.ui-tab-bar');
     const tab = declared(rule(bar, '.ui-tab-bar__tab'), 'min-block-size');
     const padding = declared(capsule, '--ui-tab-bar-inset');
@@ -55,9 +57,7 @@ describe('the app’s tab bar inset', () => {
     const hairline = /^(\d+px) solid /.exec(declared(capsule, 'border'))?.[1];
     expect(hairline).toBeDefined();
 
-    const host = sheet(
-      'libs/features/shared/shell/src/lib/tab-bar/tab-bar.css',
-    );
+    const host = sheet('libs/features/shell/src/lib/tab-bar/tab-bar.css');
     const floor = declared(rule(host, ':host'), 'inset-block-end');
 
     const app = sheet('apps/web/src/styles.css');

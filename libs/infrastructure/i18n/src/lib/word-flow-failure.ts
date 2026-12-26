@@ -2,8 +2,8 @@ import type { TranslocoService } from '@jsverse/transloco';
 import {
   IdentityErrorCode,
   type OnboardingFailure,
-  PipelineError,
-} from '@core/errors';
+} from '@creativo/domains/identity/errors';
+import { PipelineError } from '@creativo/domains/contracts/errors';
 import { translateCodedError } from './translate-coded-error';
 
 /**

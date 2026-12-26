@@ -5,10 +5,10 @@ import {
   inject,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { pathOfElement } from '@showcase/catalog/catalog';
-import { ElementDocs } from '@showcase/catalog/element-docs.service';
-import { ScPage } from '@showcase/shared/page';
-import { ScSection } from '@showcase/shared/section';
+import { pathOfElement } from '@creativo/showcase/catalog/navigation';
+import { ElementDocs } from '@creativo/showcase/catalog/element-docs.service';
+import { ScPage } from '@creativo/showcase/shared/page';
+import { ScSection } from '@creativo/showcase/shared/section';
 
 /** How many elements a row names before it says how many more there are. */
 const SHOWN = 6;

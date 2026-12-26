@@ -1,0 +1,900 @@
+/* ════════════════════════════════════════════════════════════════
+   libs/ui/foundations/styles/modifiers.css — [data-*] targets written by the ui*
+   modifier directives (§4). Zero styles live in TS; this file is the only
+   place these attributes are given meaning.
+   ════════════════════════════════════════════════════════════════ */
+@layer sys-components {
+  [data-font='display'] {
+    font: var(--sys-font-display);
+    letter-spacing: var(--sys-tracking-display);
+  }
+  [data-font='eyebrow'] {
+    font: var(--sys-font-eyebrow);
+    letter-spacing: var(--sys-tracking-eyebrow);
+    text-transform: uppercase;
+  }
+  [data-font='extraLargeTitle'] {
+    font: var(--sys-font-extraLargeTitle);
+    letter-spacing: var(--sys-tracking-largeTitle);
+  }
+  [data-font='largeTitle'] {
+    font: var(--sys-font-largeTitle);
+    letter-spacing: var(--sys-tracking-largeTitle);
+  }
+  [data-font='title'] {
+    font: var(--sys-font-title);
+    letter-spacing: var(--sys-tracking-title);
+  }
+  [data-font='title2'] {
+    font: var(--sys-font-title2);
+  }
+  [data-font='title3'] {
+    font: var(--sys-font-title3);
+  }
+  [data-font='headline'] {
+    font: var(--sys-font-headline);
+  }
+  [data-font='body'] {
+    font: var(--sys-font-body);
+  }
+  [data-font='callout'] {
+    font: var(--sys-font-callout);
+  }
+  [data-font='subheadline'] {
+    font: var(--sys-font-subheadline);
+  }
+  [data-font='footnote'] {
+    font: var(--sys-font-footnote);
+  }
+  /* A type role sets type and nothing else (≙ `.font(.caption)`, which
+     leaves the foreground alone): a caption that reads quiet says so with
+     `uiForegroundStyle="secondary"` beside it (owner ruling R9,
+     2026-12-16). */
+  [data-font='caption'] {
+    font: var(--sys-font-caption);
+    letter-spacing: var(--sys-tracking-caption);
+  }
+
+  /* uiWeight is an EXPLICIT override (≙ .fontWeight beating the font's
+     baked weight) — the doubled attribute lifts specificity above
+     single-class component recipes (e.g. .ui-list-row's baked 500), which
+     otherwise win on stylesheet order inside this shared layer. */
+  [data-weight='regular'][data-weight] {
+    font-weight: 400;
+  }
+  [data-weight='medium'][data-weight] {
+    font-weight: 500;
+  }
+  [data-weight='semibold'][data-weight] {
+    font-weight: 600;
+  }
+  [data-weight='bold'][data-weight] {
+    font-weight: 700;
+  }
+
+  /* Doubled attribute (the data-weight precedence pattern above): an
+     EXPLICIT .foregroundStyle modifier must out-rank a component's own
+     single-class base ink (e.g. `.ui-list-row { color: … }`) — SwiftUI
+     modifier precedence. */
+  /* PRIMARY, WHEN IT IS SAID (2026-09-29). Left unset the directive writes
+     nothing and the element inherits, as it always did. Said out loud
+     (`uiForegroundStyle="primary"`) it stamps the attribute and takes the
+     ink back: a fact inside a quiet line («Клиент от май 2025 г.» in a
+     secondary run) is ink, where it used to inherit the grey around it. */
+  [data-foreground-style='primary'][data-foreground-style] {
+    color: var(--sys-color-foreground);
+  }
+  /* A QUIET LINE ON A FILL. Where the element it stands in paints a fill
+     under it (a chosen row's wash, a segment on a menu's glass), that
+     element writes `--ui-quiet-ink`, the secondary ink made for a fill,
+     and the line reads it (list-row.css). Elsewhere it is unset and the
+     line reads the plain secondary ink. */
+  [data-foreground-style='secondary'][data-foreground-style] {
+    color: var(--ui-quiet-ink, var(--sys-color-secondary-label));
+  }
+  [data-foreground-style='tertiary'][data-foreground-style] {
+    color: var(--sys-color-tertiary-label);
+  }
+  /* THE ACCENT LAW (2026-09-29): one orange; colour is a shape, words are
+     ink. This style paints the MAIN accent, the same value in both themes,
+     so it belongs to a GLYPH (`ui-icon`) or to a DISPLAY FIGURE: 24px and
+     up, or 18.66px at weight 700 (`title2`, `title`, `largeTitle`,
+     `extraLargeTitle`; `title3` only in bold). On white or an elevated
+     card the accent reads 3.04:1 in light, the floor for a graphic and for
+     large type; in dark it clears 4.97:1 on every opaque surface. A small
+     word is never tinted: it stays ink and takes an orange THING beside it
+     (a glyph, a dot, a wash behind it, an underline under a link).
+     `accent-rule.spec.ts` in libs/ui/support/tokens reads every template and fails
+     one that stamps this style on small words. */
+  [data-foreground-style='accent'][data-foreground-style] {
+    color: var(--sys-color-accent);
+  }
+  /* Bad news in ink — an overlap under a frame, a code refused, a field's
+     error. The `-label` LIFT, not the tone itself: the fill's red reads
+     3.12:1 on the dark card (theme-dark.css), and a word about an error
+     must not be the least legible thing on the sheet. Fills, rings and
+     glyphs that stand alone keep `--sys-color-destructive`. */
+  [data-foreground-style='destructive'][data-foreground-style] {
+    color: var(--sys-color-destructive-label);
+  }
+  /* Good news in ink — a tip left, a booking confirmed. Never a fill. */
+  [data-foreground-style='success'][data-foreground-style] {
+    color: var(--sys-color-success-label);
+  }
+  /* A state that needs attention, in ink — a no-show's glyph beside its
+     word (the word keeps the primary ink). The same hue the status
+     indicator and the warning notice draw with. Ink only; never a fill. */
+  [data-foreground-style='warning'][data-foreground-style] {
+    color: var(--sys-color-warning-label);
+  }
+  /* Money taken OFF: the promo hue, which is the accent by alias. The same
+     law as `accent` above: a glyph or a display figure, never small words.
+     An applied discount's small figure is primary ink carried by weight,
+     led by a promo glyph where it has to be found. */
+  [data-foreground-style='promo'][data-foreground-style] {
+    color: var(--sys-color-promo);
+  }
+
+  /* ── Multiline text alignment (uiMultilineTextAlignment →
+     data-text-alignment) ──
+     ≙ SwiftUI .multilineTextAlignment(_:): where the ragged edge of a
+     WRAPPED run of text falls. Distinct from ui-stack's uiAlignment
+     (≙ VStack(alignment:)), which positions sibling boxes — see the
+     directive's docs. Logical values, so RTL flips with the writing mode.
+     Doubled attribute for the same reason as data-weight above: an
+     explicit modifier out-ranks a component's own single-class default. */
+  [data-text-alignment='leading'][data-text-alignment] {
+    text-align: start;
+  }
+  [data-text-alignment='center'][data-text-alignment] {
+    text-align: center;
+  }
+  [data-text-alignment='trailing'][data-text-alignment] {
+    text-align: end;
+  }
+
+  /* ── Line limit (uiLineLimit → data-line-limit, --ui-line-limit) ──
+     ≙ SwiftUI .lineLimit(_:): the text wraps up to that many lines and
+     the last one ends in an ellipsis; a word longer than the line breaks
+     inside itself rather than run out of the box. */
+  [data-line-limit] {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--ui-line-limit);
+    line-clamp: var(--ui-line-limit);
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    /* The limit says how it wraps, whatever the box around it says: a
+       list row's label keeps its words on one line (\`nowrap\`, inherited),
+       and a name limited to two lines inside one was held to one
+       («Класич…», the price list at 320, 2026-12-17). */
+    white-space: normal;
+  }
+  /* ONE line is cut at its tail, mid-word if it must (≙ `.lineLimit(1)`
+     with the default `.truncationMode(.tail)`): «Мария Иванова-Пет…»,
+     never «Мария Иванова-…» with room to spare. The clamp above breaks
+     at the last whole word that fits, which is right between lines and
+     wrong at the end of the only one; a line that never wraps and ends
+     in the ellipsis where the box ends is the tail. A box, as the clamp
+     is, so it sits where a clamped one sits. */
+  [data-line-limit='1'] {
+    display: block;
+    -webkit-line-clamp: none;
+    line-clamp: none;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  [data-padding='none'] {
+    padding: var(--sys-space-none);
+  }
+  [data-padding='tight'] {
+    padding: var(--sys-space-tight);
+  }
+  [data-padding='compact'] {
+    padding: var(--sys-space-compact);
+  }
+  [data-padding='regular'] {
+    padding: var(--sys-space-regular);
+  }
+  [data-padding='comfortable'] {
+    padding: var(--sys-space-comfortable);
+  }
+  [data-padding='loose'] {
+    padding: var(--sys-space-loose);
+  }
+  [data-padding='spacious'] {
+    padding: var(--sys-space-spacious);
+  }
+
+  /* Edge paddings (≙ .padding(.horizontal, _:) / .padding(.vertical, _:)) —
+     declared after the all-edges scale so a combined stamp composes the
+     SwiftUI way: the edge value wins on its axis. */
+  [data-padding-horizontal='none'] {
+    padding-inline: var(--sys-space-none);
+  }
+  [data-padding-horizontal='tight'] {
+    padding-inline: var(--sys-space-tight);
+  }
+  [data-padding-horizontal='compact'] {
+    padding-inline: var(--sys-space-compact);
+  }
+  [data-padding-horizontal='regular'] {
+    padding-inline: var(--sys-space-regular);
+  }
+  [data-padding-horizontal='comfortable'] {
+    padding-inline: var(--sys-space-comfortable);
+  }
+  [data-padding-horizontal='loose'] {
+    padding-inline: var(--sys-space-loose);
+  }
+  [data-padding-horizontal='spacious'] {
+    padding-inline: var(--sys-space-spacious);
+  }
+
+  [data-padding-vertical='none'] {
+    padding-block: var(--sys-space-none);
+  }
+  [data-padding-vertical='tight'] {
+    padding-block: var(--sys-space-tight);
+  }
+  [data-padding-vertical='compact'] {
+    padding-block: var(--sys-space-compact);
+  }
+  [data-padding-vertical='regular'] {
+    padding-block: var(--sys-space-regular);
+  }
+  [data-padding-vertical='comfortable'] {
+    padding-block: var(--sys-space-comfortable);
+  }
+  [data-padding-vertical='loose'] {
+    padding-block: var(--sys-space-loose);
+  }
+  [data-padding-vertical='spacious'] {
+    padding-block: var(--sys-space-spacious);
+  }
+
+  [data-radius='subtle'] {
+    border-radius: var(--control-radius-subtle);
+    corner-shape: var(--sys-corner-shape);
+  }
+  [data-radius='regular'] {
+    border-radius: var(--control-radius-regular);
+    corner-shape: var(--sys-corner-shape);
+  }
+  [data-radius='prominent'] {
+    border-radius: var(--control-radius-prominent);
+    corner-shape: var(--sys-corner-shape);
+  }
+  [data-radius='hero'] {
+    border-radius: var(--control-radius-hero);
+    corner-shape: var(--sys-corner-shape);
+  }
+  [data-radius='capsule'] {
+    border-radius: var(--control-radius-capsule);
+    corner-shape: round;
+  }
+
+  /* ── Interactive surface (uiInteractive → data-interactive) ──
+     ≙ SwiftUI .hoverEffect(.highlight): THE one hover/press grammar for
+     cards/rows/tiles — a state-layer overlay filling with currentColor at
+     the theme alpha ladder. Surfaces never invent their own hover
+     treatments; ui-button/ui-chip carry per-variant tiers instead. In light
+     a lifting card (ui-card `plain`, `elevated`) hovers by its lift alone
+     and keeps this wash for press (owner, 2026-12-02); in dark it carries
+     no shadow and this wash is its hover as well (owner, 2026-12-11; the
+     theme files decide, card.css). Rows, tiles and muted or accent cards
+     keep the wash in both themes. */
+  /* The press scale below eases on the fast tier, in and out, instead of
+     snapping (2026-12-02, review F2): rows scaled in one frame while the
+     card beside them eased. Zero specificity, so any element's own
+     `transition` still wins — one that does (ui-card, a list-group segment)
+     must list `transform` in it too. */
+  [data-interactive] {
+    position: relative;
+    cursor: pointer;
+  }
+  :where([data-interactive]) {
+    transition: transform var(--sys-motion-duration-instant)
+      var(--sys-motion-ease-standard);
+  }
+
+  /* On a native button or link the surface IS the face (≙ a Button with
+     .buttonStyle(.plain), which draws its label and no chrome): the
+     platform's padding, border, fill, link ink and underline go. Zero
+     specificity, so any element's own rule or a caller's class still wins;
+     no display, since layout is the caller's. */
+  :where(button[data-interactive], a[data-interactive]) {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: none;
+  }
+
+  [data-interactive]::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    corner-shape: inherit;
+    pointer-events: none;
+    background: transparent;
+    transition: background-color var(--sys-motion-duration-regular)
+      var(--sys-motion-ease-standard);
+  }
+
+  /* Every state below is gated on NOT being disabled.
+
+     It reads like belt-and-braces and is not: a disabled control is normally
+     dropped from hit-testing, so these never fired — but the disabled-cursor
+     recipe at the end of this file hands hit-testing BACK (that is the only
+     way a `cursor` on a disabled control can ever be seen), and without these
+     guards a dead row would light up and scale under the thumb while refusing
+     to do anything. Feedback is a promise; a disabled surface must not make
+     it. */
+  @media (hover: hover) {
+    [data-interactive]:not(
+        :disabled,
+        [aria-disabled='true'],
+        [data-disabled]
+      ):hover::after {
+      background: var(--sys-state-layer-hover);
+    }
+  }
+
+  /* Press fades in on the fast tier (--sys-motion-duration-instant, 150ms)
+     rather than the base 200ms — quick enough that a real tap sees it,
+     without the harsh, flashy pop a 0ms snap produces (owner tested a
+     literal 0ms entry on a real iPhone: felt abrupt and, combined with
+     iOS's own touch-vs-scroll disambiguation, buggy). Release still rides
+     the base rule's 200ms fade for a smooth exit. */
+  [data-interactive]:not(
+      :disabled,
+      [aria-disabled='true'],
+      [data-disabled]
+    ):active::after {
+    background: var(--sys-state-layer-press);
+    transition-duration: var(--sys-motion-duration-instant);
+  }
+
+  [data-interactive]:not(
+      :disabled,
+      [aria-disabled='true'],
+      [data-disabled]
+    ):active {
+    transform: scale(var(--sys-press-scale-surface));
+  }
+
+  /* The shared focus ring — the ONE ring recipe, on tokens
+     (--sys-focus-ring-*) so button/chip/interactive surfaces all resolve
+     the same source instead of hand-copying the literals. */
+  [data-interactive]:focus-visible {
+    outline: var(--sys-focus-ring-width) solid var(--sys-color-ring);
+    outline-offset: var(--sys-focus-ring-offset);
+  }
+
+  /* The press rule's OWN selector (2026-09-29): as `[data-interactive]:active`
+     this branch was (0,2,0) against the press rule's (0,3,0) in the same
+     layer, so it lost and the surface still scaled under reduced motion. */
+  @media (prefers-reduced-motion: reduce) {
+    [data-interactive]:not(
+        :disabled,
+        [aria-disabled='true'],
+        [data-disabled]
+      ):active {
+      transform: none;
+    }
+  }
+
+  /* THE INKS UNDER THE LAYER (2026-12-11; ≙ UIKit's
+     `highlightedTextColor`, the ink a label takes while its cell is
+     highlighted). The layer above is painted over the surface's words as
+     well as over its fill. On a dark ground that lifts the fill far more
+     than the ink, and a quiet word fell under the 4.5:1 Apple's
+     guidelines and WCAG ask of text: 3.80:1 on a hovered list segment,
+     3.70 on an elevated card, 3.43 pressed. So while a surface wears the
+     layer its three quiet inks take the value the THEME gives a
+     highlighted label: the next rung in dark, themselves in light, where
+     they hold the floor as they are (theme-dark.css, theme-light.css).
+
+     ONE RULE FOR EVERY SURFACE, here where the layer is painted (owner,
+     2026-12-11: a card first, then «Yes, rows and tiles»), on the layer's
+     own two selectors and behind its own gates, so the inks step when
+     the wash shows and not otherwise. No card, row or tile restates it.
+
+     Re-pointed as tokens, not as `color`, so everything the surface holds
+     reads the stepped ink through the token it already names: a row's
+     trailing detail and a medal's caption (the secondary ink), the
+     secondary and tertiary stamps, a chosen row's quiet line and a
+     choice tile's detail (the ink of a word on a fill). A token's value
+     is settled on <html>, so a surface inside another steps once, not
+     twice.
+
+     A STATUS CAPSULE STEPS WITH THEM (owner, 2026-12-11: «Yes, capsules
+     too»). A green, an amber and a red capsule mix their own ink from
+     the tone, so no ink token reaches them: a red one read 3.75:1 on a
+     hovered elevated card in dark. What the capsule reads instead is how
+     much of its tone the word keeps, `--sys-tone-ink-strength`, and that
+     is re-pointed here with the inks: less of the tone in dark, the same
+     in light. The capsule's wash is not touched.
+
+     A TONE WORD STEPS TOO (owner, 2026-12-11: «Yes, tone words too»). A
+     word drawn straight in a tone's ink reads one of the three `-label`
+     inks: a destructive row, the green, amber and red stamps above, a
+     status indicator. In dark a green one read 3.61:1 on a pressed
+     elevated card, and a destructive row 4.36 under a layer mixed from
+     its own red. The three inks are re-pointed here with the quiet ones,
+     each to the twin its theme names: the label with less of its tone in
+     dark, itself in light. A row that is itself in the destructive ink
+     takes the twin on its own element, so its layer is mixed from the
+     stepped ink as well.
+
+     ON A CHOSEN ROW THE TWIN IS THE ONE FOR A FILL (owner, 2026-12-11:
+     «Yes, tone words»). The selection wash is a fill, and a tone word on
+     it reads its tone's ink for a fill: the chosen row re-points each of
+     the three inks, and each highlighted twin, to the theme's ones for a
+     fill (list-row.css). Nothing changes here. This rule still does the
+     stepping, through the names it always read, and it outranks the
+     row's rule while the layer is painted: a state and its gate over a
+     class and an attribute.
+
+     A QUIET LINE ON A FILL steps the same way: the element that paints
+     the fill writes `--ui-quiet-ink` and its twin
+     `--ui-quiet-ink-highlighted` (list-row.css), and a hovered or pressed
+     surface takes the twin. Where no fill wrote them the twin is unset,
+     the channel goes unset with it, and the line reads the secondary ink
+     this rule steps.
+
+     highlighted-ink.spec.ts holds the numbers on every ground in both
+     themes. */
+  @media (hover: hover) {
+    [data-interactive]:not(
+        :disabled,
+        [aria-disabled='true'],
+        [data-disabled]
+      ):hover {
+      --sys-color-secondary-label: var(--sys-color-secondary-label-highlighted);
+      --sys-color-tertiary-label: var(--sys-color-tertiary-label-highlighted);
+      --sys-color-secondary-label-on-fill: var(
+        --sys-color-secondary-label-on-fill-highlighted
+      );
+      --ui-quiet-ink: var(--ui-quiet-ink-highlighted);
+      --sys-tone-ink-strength: var(--sys-tone-ink-strength-highlighted);
+      --sys-color-destructive-label: var(
+        --sys-color-destructive-label-highlighted
+      );
+      --sys-color-success-label: var(--sys-color-success-label-highlighted);
+      --sys-color-warning-label: var(--sys-color-warning-label-highlighted);
+    }
+  }
+  /* The same on :active, ungated: a tap never hovers. A second rule on
+     the press scale's selector, after it, and no property is shared. */
+  [data-interactive]:not(
+      :disabled,
+      [aria-disabled='true'],
+      [data-disabled]
+    ):active {
+    --sys-color-secondary-label: var(--sys-color-secondary-label-highlighted);
+    --sys-color-tertiary-label: var(--sys-color-tertiary-label-highlighted);
+    --sys-color-secondary-label-on-fill: var(
+      --sys-color-secondary-label-on-fill-highlighted
+    );
+    --ui-quiet-ink: var(--ui-quiet-ink-highlighted);
+    --sys-tone-ink-strength: var(--sys-tone-ink-strength-highlighted);
+    --sys-color-destructive-label: var(
+      --sys-color-destructive-label-highlighted
+    );
+    --sys-color-success-label: var(--sys-color-success-label-highlighted);
+    --sys-color-warning-label: var(--sys-color-warning-label-highlighted);
+  }
+
+  /* A SOLID TONE CAPSULE STANDS ABOVE THE LAYER (owner, 2026-12-11: «Yes,
+     solid capsules»). A green, an amber or a red capsule at
+     `uiProminence="increased"` is a saturated fill under an ink with
+     little to spare: 4.86:1 at the least, the light green. The layer is
+     painted over both and draws them together. In dark the red read
+     4.28:1 hovered and 4.04 pressed, and the green 4.23 pressed; in light
+     the green read 4.38 and 4.20, the amber 4.46 and 4.28. An ink cannot
+     win that back: on the dark red it is already white, and on the light
+     green and amber already black. So the capsule is not washed. It takes
+     one level over the layer (≙ UIKit, where a cell's highlight is drawn
+     behind its content) and reads as it does at rest, in every state.
+
+     THE CONTRACT IS AN ATTRIBUTE, `data-over-state-layer`, which any
+     element that must read unwashed may stamp on itself; the capsule does
+     (badge.ts: an `increased` success, warning or destructive tone). The
+     grammar below names no element.
+
+     THE LEVEL IS THE SURFACE'S OWN BUSINESS, as a count on a quick
+     action's disc is the disc's (quick-actions.css: «above the state
+     layer so a hover never tints it») and a focused row's is the list
+     group's (list-group.css): a surface that holds such a capsule is its
+     own stacking context, so `1` orders the capsule over the layer and
+     nowhere else. Without it the capsule would also stand level with
+     whatever on the page sits at 1. A pinned section heading does, and a
+     row scrolled under it would show its capsule through the band.
+
+     On no state and behind no gate: the layer fades out after the pointer
+     leaves, and a capsule that stepped back at once would be washed for
+     the length of the fade. Zero specificity on the capsule, so one that
+     something else has placed keeps its own `position` and takes only
+     the level.
+
+     TWO LIMITS. A wrapper between the capsule and its surface that is a
+     stacking context of its own keeps the capsule under the layer. And
+     where one pressable surface stands inside another, the capsule stands
+     over its own surface's layer; the outer surface's still crosses it.
+
+     The neutral and the accent capsule stay under the layer. Their solid
+     faces are the surface grey and the primary fill, the layer's own
+     family, and keep 6.71:1 and 11.14:1 under it at the least (the
+     neutral one's least is on a muted card, where its face is the control
+     fill; elsewhere 8.30). A neutral capsule lifted would stand out of
+     the ground it is meant to sit in. highlighted-ink.spec.ts holds the
+     numbers. */
+  [data-interactive]:has([data-over-state-layer]) {
+    isolation: isolate;
+  }
+  :where([data-interactive] [data-over-state-layer]) {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── Inline link (uiLink → data-link) ──
+     The classic underlined text link inside running copy (legal sentence's
+     Terms/Privacy, an inline Edit). Secondary ink at rest, primary on
+     hover with the ungated :active mirror (mobile press parity), shared
+     focus ring. Underline offset keeps the rule clear of descenders. */
+  [data-link] {
+    color: var(--sys-color-secondary-label);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    border-radius: var(--control-radius-subtle);
+    corner-shape: var(--sys-corner-shape);
+    cursor: pointer;
+    transition: color var(--sys-motion-duration-regular)
+      var(--sys-motion-ease-standard);
+  }
+
+  /* An inline button link reads as text — the reset keeps it riding the
+     surrounding sentence's font while staying a real button. */
+  button[data-link] {
+    background: none;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: inherit;
+  }
+
+  /* The link has its own contrast-tested ink. Keep the underline in both themes. */
+  [data-link][data-link-tint='accent'] {
+    color: var(--sys-color-link);
+    font-weight: 600;
+  }
+
+  @media (hover: hover) {
+    [data-link]:hover {
+      color: var(--sys-color-primary);
+    }
+  }
+
+  [data-link]:active {
+    color: var(--sys-color-primary);
+    transition-duration: var(--sys-motion-duration-instant);
+  }
+
+  [data-link]:focus-visible {
+    outline: var(--sys-focus-ring-width) solid var(--sys-color-ring);
+    outline-offset: var(--sys-focus-ring-offset);
+  }
+
+  /* ── Disabled (data-disabled) ──
+     ≙ SwiftUI .disabled(_:): dimmed, inert. Written by the DS controls'
+     own disabled inputs (ui-otp-field, ui-slider, ui-date-field,
+     ui-phone-field, ui-unit-field, ui-time-field, ui-text-editor) on
+     hosts that are not native form controls — native controls keep the
+     native `disabled` attribute and their own `:disabled` rules (same
+     recipe, same token).
+
+     The SUBTREE goes inert rather than the host, so the host itself stays
+     hit-testable and can show the disabled cursor below. A host that is
+     itself activatable (`<button>`, `<a>`) must use the native `disabled`
+     attribute instead — this attribute carries no semantics that would stop
+     a click. */
+  [data-disabled] {
+    opacity: var(--sys-opacity-disabled);
+  }
+
+  [data-disabled] * {
+    pointer-events: none;
+  }
+
+  /* ── The disabled cursor, once, for every form it takes ──────────────
+     `:disabled` (native controls), `aria-disabled` (surfaces that only claim
+     it) and `data-disabled` (the modifier above) all read the same.
+
+     THE ARROW (owner ruling R8, 2026-12-16): macOS keeps the plain arrow
+     over a disabled control (≙ `.disabled(true)` in SwiftUI on the Mac);
+     no system draws a «not allowed» sign over it. The dimmed control says
+     it is off; the pointer stays the pointer. A pressable surface's hand
+     (`cursor: pointer`) goes with it, so this rule still says the cursor.
+
+     `pointer-events: auto` is the load-bearing half. The UA stylesheet drops
+     disabled form controls out of hit-testing entirely, so the pointer never
+     lands ON the control — it lands on whatever is behind it, inherits THAT
+     element's cursor, and any `cursor` declared here is dead CSS. (Measured:
+     `elementFromPoint` over a disabled CTA returned the action bar behind
+     it, and the control read `cursor: pointer` the whole time.) Handing
+     hit-testing back cannot make the control activatable: `disabled` is what
+     refuses activation, not `pointer-events`. Every hover and press rule in
+     this system is gated against these same three states, so nothing lights
+     up in exchange. */
+  :is(button, input, select, textarea, fieldset, optgroup, option):disabled,
+  [aria-disabled='true'],
+  [data-disabled] {
+    pointer-events: auto;
+    cursor: default;
+  }
+
+  /* ── Material (uiMaterial → data-material) ──
+     ≙ SwiftUI .background(.thinMaterial/.regularMaterial/.thickMaterial):
+     the one glass recipe — tiered blur over the shared surface-alpha fill.
+     Replaces every hand-rolled backdrop-filter chrome recipe. */
+  [data-material] {
+    --ui-material-fill: var(--sys-material-fill);
+    background-color: var(--ui-material-fill);
+    -webkit-backdrop-filter: blur(var(--ui-material-blur))
+      saturate(var(--sys-material-saturation));
+    backdrop-filter: blur(var(--ui-material-blur))
+      saturate(var(--sys-material-saturation));
+  }
+
+  /* A button's glass is its own style, `uiButtonStyle="glass"` (≙
+     .buttonStyle(.glass)), never this modifier on it; in a bar, the bar
+     frosts its translucent controls (`--ui-control-backdrop`, which each
+     control reads in its own sheet; the contract is control-backdrop.ts in
+     @creativo/ui/foundations). */
+
+  [data-material='thin'] {
+    --ui-material-blur: var(--sys-material-thin-blur);
+  }
+
+  [data-material='regular'] {
+    --ui-material-blur: var(--sys-material-regular-blur);
+  }
+
+  [data-material='thick'] {
+    --ui-material-blur: var(--sys-material-thick-blur);
+    /* ≙ .thickMaterial: near-opaque (owner call 2026-07-23 — thick must
+       read SOLID over busy media/map surfaces; the shared 78% fill is the
+       thin/regular translucency). Same recipe family as the theme files'
+       --sys-material-fill, coverage raised to the thick tier's 92%. */
+    --ui-material-fill: color-mix(
+      in srgb,
+      var(--sys-color-surface) 92%,
+      transparent
+    );
+  }
+
+  /* ── Overlay (uiOverlay → data-overlay) ──
+     ≙ SwiftUI .overlay(_:): the absolute-inset layer scaffold. The parent
+     must be positioned (a ui-stack z-axis layer or position: relative
+     surface). Gradient stops live ONLY here — no literal rgb() scrims in
+     feature CSS. */
+  [data-overlay] {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    /* border-radius: inherit alone leaves a CURVATURE mismatch on squircle
+       surfaces (corner-shape is its own property and doesn't ride the
+       radius) — the overlay's circular corners peek against the parent's
+       squircle clip. Inherit the shape too; browsers without corner-shape
+       ignore this line. */
+    corner-shape: inherit;
+    pointer-events: none;
+  }
+
+  /* 1px inset hairline keeping media frames crisp against the page. */
+  [data-overlay='ring'] {
+    box-shadow: inset 0 0 0 1px var(--sys-color-separator);
+  }
+
+  /* Over media the hairline flips to the theme-independent white ramp. */
+  [data-on-media] [data-overlay='ring'],
+  [data-on-media][data-overlay='ring'] {
+    box-shadow: inset 0 0 0 1px
+      color-mix(in srgb, var(--sys-color-on-media) 12%, transparent);
+  }
+
+  /* Bottom-anchored legibility grade for captions/CTAs over media.
+     Smoothstep alpha ramp (3t²−2t³ sampled across the 0–78% extent) — the
+     house fade curve (owner ruling 2026-07-27, see ui-sheet-action-bar):
+     eased stops dissolve without the banding a two/three-stop linear
+     fade shows over photography. */
+  [data-overlay='scrim-media'] {
+    background: linear-gradient(
+      to top,
+      var(--sys-color-media-scrim) 0%,
+      color-mix(in srgb, var(--sys-color-media-scrim) 96%, transparent) 9.75%,
+      color-mix(in srgb, var(--sys-color-media-scrim) 84%, transparent) 19.5%,
+      color-mix(in srgb, var(--sys-color-media-scrim) 68%, transparent) 29.25%,
+      color-mix(in srgb, var(--sys-color-media-scrim) 50%, transparent) 39%,
+      color-mix(in srgb, var(--sys-color-media-scrim) 32%, transparent) 48.75%,
+      color-mix(in srgb, var(--sys-color-media-scrim) 16%, transparent) 58.5%,
+      color-mix(in srgb, var(--sys-color-media-scrim) 4%, transparent) 68.25%,
+      transparent 78%
+    );
+  }
+
+  /* Center radial grade grounding hero copy over ambient video. */
+  [data-overlay='vignette'] {
+    background: radial-gradient(
+      ellipse 120% 90% at 50% 55%,
+      color-mix(in srgb, var(--sys-color-media-scrim) 80%, transparent) 0%,
+      color-mix(in srgb, var(--sys-color-media-scrim) 65%, transparent) 45%,
+      color-mix(in srgb, var(--sys-color-media-scrim) 30%, transparent) 100%
+    );
+  }
+
+  /* ── Reveal (uiReveal → data-reveal) ──
+     Entrance-motion start state. The directive stamps
+     data-reveal-state="hidden" ONLY once it knows the WAAPI animation will
+     run (browser, no reduced-motion, WAAPI/IO available), so SSR/no-JS
+     renders stay visible; the attribute is removed as the animation starts
+     (fill: both holds the first keyframe through any delay). */
+  [data-reveal][data-reveal-state='hidden'] {
+    opacity: 0;
+  }
+
+  /* ── Identity tone (data-barber-tone) ─────────────────────────────
+     Resolves one of the five palette slots onto `--barber-tone`, which the
+     mark itself reads. A utility rather than a component rule because TWO
+     components draw it — the agenda card's rail and the calendar grid's —
+     and they must never drift apart: that they say "Ivan" in the same
+     colour is the whole point. Global for the same reason; one lives under
+     emulated encapsulation and the other does not.
+ */
+  [data-barber-tone='0'] {
+    --barber-tone: var(--sys-identity-0);
+  }
+  [data-barber-tone='1'] {
+    --barber-tone: var(--sys-identity-1);
+  }
+  [data-barber-tone='2'] {
+    --barber-tone: var(--sys-identity-2);
+  }
+  [data-barber-tone='3'] {
+    --barber-tone: var(--sys-identity-3);
+  }
+  [data-barber-tone='4'] {
+    --barber-tone: var(--sys-identity-4);
+  }
+
+  /* ── Reorder (uiReorderList / uiReorderHandle) ──
+     The handle is dragged, so the browser must not scroll or select under
+     the finger. While one item is dragged the OTHERS step aside on the
+     snappy spring; the dragged one follows the finger with no transition,
+     lifted above its neighbours on the overlay elevation. At rest nothing
+     here applies, so the owner's re-render lands in one frame. */
+  [data-reorder-handle] {
+    touch-action: none;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  [data-reorder-dragging] [data-reorder-handle] {
+    cursor: grabbing;
+  }
+
+  /* THE GLIDE. While an item is dragged its neighbours part on the snappy
+     spring; after ANY move (`data-reorder-settling`, set by the directive
+     once it has drawn each item back where it was) every item travels to
+     its place on the same spring. Corners and lift morph on the regular
+     tier beside it, so a row arriving at an end of a shaped list takes
+     that end's shape on the way, and what was in the air settles into its
+     slot. Stated with the list's own attribute AND the `:not()`, so it
+     out-ranks a list's own `transition` on its rows (`.ui-list-group >
+     .ui-list-row` is two classes; a bare `> *` lost to it and nothing
+     glided). */
+  [data-reorder-list][data-reorder-dragging] > :not([data-reorder-lifted]),
+  [data-reorder-list][data-reorder-settling] > :not([data-reorder-lifted]) {
+    transition:
+      translate var(--sys-motion-spring-snappy),
+      border-radius var(--sys-motion-duration-regular)
+        var(--sys-motion-ease-standard),
+      box-shadow var(--sys-motion-duration-regular)
+        var(--sys-motion-ease-standard);
+  }
+
+  /* In the hand: over its neighbours on the overlay elevation, following
+     the finger with no lag — only its corners and lift ease in. */
+  [data-reorder-list] > [data-reorder-lifted] {
+    position: relative;
+    z-index: 1;
+    box-shadow: var(--sys-elevation-overlay);
+    transition:
+      border-radius var(--sys-motion-duration-regular)
+        var(--sys-motion-ease-standard),
+      box-shadow var(--sys-motion-duration-regular)
+        var(--sys-motion-ease-standard);
+  }
+
+  /* Landing: still over its neighbours until it is at rest. */
+  [data-reorder-landing] {
+    position: relative;
+    z-index: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-reorder-list][data-reorder-dragging] > :not([data-reorder-lifted]),
+    [data-reorder-list][data-reorder-settling] > :not([data-reorder-lifted]),
+    [data-reorder-list] > [data-reorder-lifted] {
+      transition: none;
+    }
+  }
+
+  /* ── Visually hidden (uiVisuallyHidden → data-visually-hidden) ──
+     ≙ .accessibilityLabel on hidden Text: the SR-only clip recipe, kept in
+     the accessibility tree while rendering as a 1px clipped box.
+     Never on a <table>: a table treats its width as a minimum, so it would
+     grow to its unwrapped caption and widen the page's scroll area. Put the
+     recipe on a wrapping <div> and leave the table plain (the chart kit's
+     hidden data tables, 2026-11-09). */
+  [data-visually-hidden] {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* ── The ring over media ─────────────────────────────────────────────
+     The ring is ink, and media is dark in both themes: in the light theme
+     the ink ring was 1.06:1 on footage, so a keyboard user lost the hero's
+     own button. Anything standing on media rings in the on-media ink. */
+  [data-on-media] {
+    --sys-color-ring: var(--sys-color-on-media);
+  }
+
+  /* ── Reduced transparency, and no blur at all ────────────────────────
+     A material is a 78% fill over a blur. With the blur asked away, or not
+     drawn (no `backdrop-filter`), what is left is a see-through panel
+     whose words sit on whatever scrolls under it: the surface goes solid. */
+  @media (prefers-reduced-transparency: reduce) {
+    [data-material] {
+      --ui-material-fill: var(--sys-color-surface);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+  @supports not (
+    (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+  ) {
+    [data-material] {
+      --ui-material-fill: var(--sys-color-surface);
+    }
+  }
+
+  /* ── Forced colours (Windows High Contrast) ──────────────────────────
+     The system repaints backgrounds and drops shadows, so everything this
+     system draws with a fill or a glow is gone: a ring made of
+     `box-shadow`, a field whose focus is a border colour. Focus gets a
+     real outline in the system's own highlight, whatever the element says.
+     (A divider draws itself in the system's text colour: divider.css.) */
+  @media (forced-colors: active) {
+    :focus-visible {
+      outline: 2px solid Highlight !important;
+      outline-offset: 2px !important;
+    }
+  }
+}

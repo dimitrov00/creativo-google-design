@@ -4,9 +4,12 @@ import {
   computed,
   input,
 } from '@angular/core';
-import { UiBadge } from '@creativo/ui/button';
-import { UiTextDirective } from '@creativo/ui/modifiers';
-import { ApiKind, type UiElementApi } from '@showcase/catalog/ui-element-doc';
+import { UiBadge } from '@creativo/ui/status';
+import { UiTextDirective } from '@creativo/ui/foundations';
+import {
+  ApiKind,
+  type UiElementApi,
+} from '@creativo/showcase/catalog/ui-element-doc';
 import { ScInline } from './inline';
 
 /** The marks a line of code may end after: `Exclude<`, `A,`, `A |`, `A.`. */

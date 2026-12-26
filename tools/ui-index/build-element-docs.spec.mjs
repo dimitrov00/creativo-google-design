@@ -36,9 +36,9 @@ import {
 } from './build-ui-index.mjs';
 import { legacyNames } from './legacy-pages.mjs';
 
-const MENU_FILE = 'libs/ui/patterns/src/lib/menu/menu.ts';
-const DOCS_FILE = 'libs/ui/patterns/src/lib/menu/menu.docs.ts';
-const FOLDER = `${EXAMPLES}/patterns/menu`;
+const MENU_FILE = 'libs/ui/components/menus-and-actions/menus/menu.ts';
+const DOCS_FILE = 'libs/ui/components/menus-and-actions/menus/menu.docs.ts';
+const FOLDER = `${EXAMPLES}/menus-and-actions/menu`;
 
 const MENU = `
 import { Component, Directive, input } from '@angular/core';
@@ -84,13 +84,13 @@ const elements = () =>
     ...parseElements(MENU, MENU_FILE),
     ...parseElements(
       CHOICE,
-      'libs/ui/controls/src/lib/choice-menu/choice-menu.ts',
+      'libs/ui/components/selection-and-input/pickers/choice-menu/choice-menu.ts',
     ),
   ].map((element) => withReference(element));
 
 const EXAMPLE = (className, selector) => `
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { UiMenu } from '@creativo/ui/patterns';
+import { UiMenu } from '@creativo/ui/menus-and-actions';
 
 @Component({
   selector: '${selector}',
@@ -164,8 +164,8 @@ describe('build-element-docs: the names', () => {
     expect(exampleSelector('modal-sheet', 'inline-title')).toBe(
       'sc-ex-modal-sheet-inline-title',
     );
-    expect(libraryOf(MENU_FILE)).toBe('patterns');
-    expect(examplesFolder('patterns', 'menu')).toBe(FOLDER);
+    expect(libraryOf(MENU_FILE)).toBe('menus-and-actions');
+    expect(examplesFolder('menus-and-actions', 'menu')).toBe(FOLDER);
   });
 
   it('lists every example a page draws once, the diagram and the pair first', () => {
@@ -186,7 +186,10 @@ describe('build-element-docs: the names', () => {
 
   it('reads what an example file declares', () => {
     const { imports, components } = example('usage');
-    expect(imports).toEqual(['@angular/core', '@creativo/ui/patterns']);
+    expect(imports).toEqual([
+      '@angular/core',
+      '@creativo/ui/menus-and-actions',
+    ]);
     expect(components).toHaveLength(1);
     expect(components[0].className).toBe('MenuUsageExample');
     expect(components[0].selector).toBe('sc-ex-menu-usage');
@@ -246,7 +249,7 @@ describe('build-element-docs: validate', () => {
         world({
           pages: [
             {
-              file: 'libs/ui/patterns/src/lib/menu/popover.docs.ts',
+              file: 'libs/ui/components/menus-and-actions/menus/popover.docs.ts',
               docs: docs(),
               error: null,
             },
@@ -254,7 +257,7 @@ describe('build-element-docs: validate', () => {
         }),
       ),
     ).toContain(
-      'libs/ui/patterns/src/lib/menu/popover.docs.ts: its `path` ends in `menu`, so the file is named `menu.docs.ts`',
+      'libs/ui/components/menus-and-actions/menus/popover.docs.ts: its `path` ends in `menu`, so the file is named `menu.docs.ts`',
     );
   });
 
@@ -267,7 +270,7 @@ describe('build-element-docs: validate', () => {
     ).toContain(
       `${DOCS_FILE}: \`elements\` names \`uiMenuItem\`, a piece of \`ui-menu\`: it is documented under its parent and is not listed`,
     );
-    const second = 'libs/ui/patterns/src/lib/menu/other.docs.ts';
+    const second = 'libs/ui/components/menus-and-actions/menus/other.docs.ts';
     expect(
       validate(
         world({
@@ -285,13 +288,14 @@ describe('build-element-docs: validate', () => {
   });
 
   it('wants the docs file beside the element the page is first about', () => {
-    const elsewhere = 'libs/ui/controls/src/lib/button/menu.docs.ts';
+    const elsewhere =
+      'libs/ui/components/selection-and-input/buttons/menu.docs.ts';
     expect(
       validate(
         world({ pages: [{ file: elsewhere, docs: docs(), error: null }] }),
       ),
     ).toContain(
-      `${elsewhere}: the page is first about \`ui-menu\`, which lives in libs/ui/patterns/src/lib/menu: move the file beside it`,
+      `${elsewhere}: the page is first about \`ui-menu\`, which lives in libs/ui/components/menus-and-actions/menus: move the file beside it`,
     );
   });
 
@@ -323,10 +327,10 @@ describe('build-element-docs: validate', () => {
   });
 
   it("keeps the page's frame out of an example", () => {
-    const framed = `import { ScDemo } from '@showcase/shared/demo';\nimport { RouterLink } from '@angular/router';\n${EXAMPLE('MenuUsageExample', 'sc-ex-menu-usage')}`;
+    const framed = `import { ScDemo } from '@creativo/showcase/shared/demo';\nimport { RouterLink } from '@angular/router';\n${EXAMPLE('MenuUsageExample', 'sc-ex-menu-usage')}`;
     const problems = validate(world({ examples: [example('usage', framed)] }));
     expect(problems).toHaveLength(2);
-    expect(problems[0]).toContain('imports `@showcase/shared/demo`');
+    expect(problems[0]).toContain('imports `@creativo/showcase/shared/demo`');
     expect(problems[1]).toContain('imports `@angular/router`');
   });
 
@@ -462,7 +466,7 @@ describe('build-element-docs: every element has one home', () => {
   it('names the file to write for an element with neither a docs file nor a place on the list', () => {
     expect(validate(world({ legacy: { pages: {}, withoutPage: [] } }))).toEqual(
       [
-        'libs/ui/controls/src/lib/choice-menu/choice-menu.ts (UiChoiceMenu): `ui-choice-menu` has no documentation: write libs/ui/controls/src/lib/choice-menu/<slug>.docs.ts (`export const DOCS: ElementPageDocs`, from `@creativo/ui/docs`) with its examples under apps/showcase/src/app/examples/controls/<slug>/, or name it in the `elements` of the docs file whose page it belongs on',
+        'libs/ui/components/selection-and-input/pickers/choice-menu/choice-menu.ts (UiChoiceMenu): `ui-choice-menu` has no documentation: write libs/ui/components/selection-and-input/pickers/choice-menu/<slug>.docs.ts (`export const DOCS: ElementPageDocs`, from `@creativo/ui/docs`) with its examples under apps/showcase/src/app/examples/selection-and-input/<slug>/, or name it in the `elements` of the docs file whose page it belongs on',
       ],
     );
   });
@@ -486,7 +490,8 @@ describe('build-element-docs: every element has one home', () => {
   });
 
   it('refuses the hand-written page of a slug a docs file writes', () => {
-    const handPage = 'apps/showcase/src/app/pages/controls/menu/menu.page.ts';
+    const handPage =
+      'apps/showcase/src/app/pages/components/menus-and-actions/menu/menu.page.ts';
     expect(validate(world({ handPages: [handPage] }))).toEqual([
       `${handPage}: \`/controls/menu\` is generated from ${DOCS_FILE} now: delete the hand-written page and its route`,
     ]);
@@ -494,7 +499,7 @@ describe('build-element-docs: every element has one home', () => {
 
   it('keeps the list exact', () => {
     const handPage =
-      'apps/showcase/src/app/pages/controls/choice-menu/choice-menu.page.ts';
+      'apps/showcase/src/app/pages/components/selection-and-input/choice-menu/choice-menu.page.ts';
     const listed = {
       pages: { '/controls/choice-menu': ['ui-choice-menu'] },
       withoutPage: [],
@@ -519,7 +524,7 @@ describe('build-element-docs: every element has one home', () => {
           },
           handPages: [
             handPage,
-            'apps/showcase/src/app/pages/controls/second/second.page.ts',
+            'apps/showcase/src/app/pages/components/menus-and-actions/second/second.page.ts',
           ],
         }),
       ),
@@ -531,12 +536,13 @@ describe('build-element-docs: every element has one home', () => {
   });
 
   it('refuses a new hand-written component page, and leaves the chapter index alone', () => {
-    const fresh = 'apps/showcase/src/app/pages/controls/fresh/fresh.page.ts';
+    const fresh =
+      'apps/showcase/src/app/pages/components/menus-and-actions/fresh/fresh.page.ts';
     const problems = validate(
       world({
         handPages: [
           fresh,
-          'apps/showcase/src/app/pages/controls/controls.page.ts',
+          'apps/showcase/src/app/pages/components/components.page.ts',
           'apps/showcase/src/app/pages/foundations/color/color.page.ts',
         ],
       }),
@@ -593,7 +599,7 @@ describe('build-element-docs: what is written', () => {
       {
         slug: 'menu',
         folder: FOLDER,
-        importFrom: '@showcase/examples/patterns/menu',
+        importFrom: '@creativo/showcase/examples/menus-and-actions/menu',
         exampleIds: ['usage', 'dont-value'],
       },
     ]);
@@ -614,10 +620,10 @@ describe('build-element-docs: what is written', () => {
     );
     const page = files.get(`${PAGE_OUTPUTS}/menu.page.generated.ts`);
     expect(page).toContain(
-      "import { MenuUsageExample } from '@showcase/examples/patterns/menu/usage.example';",
+      "import { MenuUsageExample } from '@creativo/showcase/examples/menus-and-actions/menu/usage.example';",
     );
     expect(page).toContain(
-      "import { MenuDontValueExample } from '@showcase/examples/patterns/menu/dont-value.example';",
+      "import { MenuDontValueExample } from '@creativo/showcase/examples/menus-and-actions/menu/dont-value.example';",
     );
     expect(page).toContain('"dont-value": MenuDontValueExample,');
     expect(page).toContain('"rule": "Put a destructive command last."');
@@ -690,7 +696,7 @@ describe('build-element-docs: «In context»', () => {
 
   it('reads the one table a context file exports, and refuses a file that imports a value', () => {
     const source = `
-      import type { UiContext } from '@creativo/ui/environment';
+      import type { UiContext } from '@creativo/ui/foundations';
       type Look = { readonly menuStyle: string; readonly controlSize: string };
       const QUIET: Look = { menuStyle: 'plain', controlSize: 'small' };
       export const MENU_LOOKS = { content: { menuStyle: 'bordered', controlSize: 'regular' }, topBar: QUIET } satisfies Partial<Record<UiContext, Look>>;
@@ -762,9 +768,9 @@ describe('build-element-docs: «In context»', () => {
   it('prints the button’s table from its own files: every context, its look, its primary action and its size', () => {
     const table = contextTableOf(
       WORKSPACE_ROOT,
-      'libs/ui/button/src/lib/button/button.docs.ts',
+      'libs/ui/components/menus-and-actions/buttons/button.docs.ts',
       'button',
-      'libs/ui/button/src/lib/button/button.ts',
+      'libs/ui/components/menus-and-actions/buttons/button.ts',
     );
     expect(table.columns).toEqual([
       'Context',
@@ -774,7 +780,7 @@ describe('build-element-docs: «In context»', () => {
       'Context sheet',
     ]);
     const environment = readFileSync(
-      join(WORKSPACE_ROOT, 'libs/ui/environment/src/lib/environment.ts'),
+      join(WORKSPACE_ROOT, 'libs/ui/foundations/environment/environment.ts'),
       'utf8',
     );
     const contexts = [

@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   BarberId,
-  BookingStatus,
   LocalDate,
   MinuteOfDay,
   PriceCents,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
+import { BookingStatus } from '@creativo/domains/booking/primitives';
 import {
   decodeFields,
   fieldId,

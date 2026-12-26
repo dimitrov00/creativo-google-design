@@ -1,30 +1,30 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { BADGE_LOOKS, PROGRESS_VIEW_LOOKS } from '@creativo/ui/status';
+import { BUTTON_LOOKS, MENU_LOOKS } from '@creativo/ui/menus-and-actions';
+import { AVATAR_LOOKS } from '@creativo/ui/content';
 import {
-  BADGE_LOOKS,
-  BUTTON_LOOKS,
-  PROGRESS_VIEW_LOOKS,
-} from '@creativo/ui/button';
-import {
-  AVATAR_LOOKS,
   CHIP_LOOKS,
   CHOICE_MENU_INSTEAD,
   CHOICE_MENU_LOOKS,
   DATE_PILL_INSTEAD,
   DATE_PILL_LOOKS,
   DATE_ROW_INSTEAD,
-  SEARCH_FIELD_LOOKS,
   SEGMENTED_CONTROL_INSTEAD,
   SEGMENTED_CONTROL_LOOKS,
   SWITCH_INSTEAD,
   TEXT_FIELD_LOOKS,
   VALUE_FIELD_LOOKS,
-} from '@creativo/ui/controls';
-import { UI_CONTEXTS, type UiContext } from '@creativo/ui/environment';
-import { SECTION_HEADER_LOOKS } from '@creativo/ui/patterns';
-import { LABEL_LOOKS } from '@creativo/ui/icons';
-import { LIST_ROW_LOOKS, MENU_LOOKS } from '@creativo/ui/patterns';
+} from '@creativo/ui/selection-and-input';
+import { SEARCH_FIELD_LOOKS } from '@creativo/ui/navigation-and-search';
+import { UI_CONTEXTS, type UiContext } from '@creativo/ui/foundations';
+import {
+  SECTION_HEADER_LOOKS,
+  LABEL_LOOKS,
+  LIST_ROW_LOOKS,
+} from '@creativo/ui/layout-and-organization';
+
 import { ContextsPage } from './contexts.page';
 import { SC_CONTEXT_ELEMENTS, type ScContextElement } from './context-sample';
 

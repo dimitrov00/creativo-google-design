@@ -1,9 +1,13 @@
-import { InvitationId, Result, StoredFields } from '@core/primitives';
-import { EngagementError } from '@core/errors';
+import {
+  InvitationId,
+  Result,
+  StoredFields,
+} from '@creativo/domains/foundation/primitives';
+import { EngagementError } from '@creativo/domains/loyalty/errors';
 import type {
   CreateInvitationCommand,
   RedeemInvitationCommand,
-} from '@core/pipelines';
+} from '@creativo/domains/team/pipelines';
 import type { EdgeError } from '../edge';
 import { callerUserId } from '../lib/booking/caller-roles';
 import { payloadOf, type WireRequest } from './wire-read';
@@ -17,7 +21,7 @@ import { payloadOf, type WireRequest } from './wire-read';
  * (`{ invitationId }`), its referee the VERIFIED caller too, read FIRST (no
  * session → `ENGAGEMENT_INVITATION_UNAUTHENTICATED`). The answers are
  * `InvitationCall.Created` and `.Redeemed`, the pipelines' own, wired as
- * they are; a refusal is its ecs-core struct (`refusalOf`).
+ * they are; a refusal is its domains struct (`refusalOf`).
  */
 
 export function decodeCreateInvitation(

@@ -1,6 +1,6 @@
-import { RepositoryErrorCode } from '@core/errors';
-import type { ObjectEraserPorts } from '@core/ports';
-import { PRIVACY_SENTINELS } from '@core/testing';
+import { RepositoryErrorCode } from '@creativo/domains/contracts/errors';
+import type { ObjectEraserPorts } from '@creativo/domains/governance/ports';
+import { PRIVACY_SENTINELS } from '@creativo/domains/governance/testing';
 import type { AdminBucket } from '../lib/firebase-admin';
 import {
   storageObjectPorts,

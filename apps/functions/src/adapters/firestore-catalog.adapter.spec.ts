@@ -1,16 +1,24 @@
 import type { Firestore } from 'firebase-admin/firestore';
 import { vi } from 'vitest';
-import { BarberStatus, LocationStatus, ServiceStatus } from '@core/components';
-import { BarberId, LocationId, ServiceId } from '@core/primitives';
-import { RepositoryError } from '@core/errors';
-import { Collections } from '@core/entities';
+import { BarberStatus } from '@creativo/domains/team/components';
+import { LocationStatus } from '@creativo/domains/scheduling/components';
+import { ServiceStatus } from '@creativo/domains/catalog/components';
+import {
+  BarberId,
+  LocationId,
+  ServiceId,
+} from '@creativo/domains/foundation/primitives';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
+import { Collections } from '@creativo/domains/contracts/entities';
 import {
   barberFixture,
-  FIXTURE_IDS,
-  FIXTURE_NOW_UTC_MS,
   locationFixture,
   serviceFixture,
-} from '@core/testing';
+} from '@creativo/domains/booking/testing';
+import {
+  FIXTURE_IDS,
+  FIXTURE_NOW_UTC_MS,
+} from '@creativo/domains/contracts/testing';
 import { createProjectionFirestore } from '../test-support/fake-projection-firestore';
 import { firestoreCatalogPorts } from './firestore-catalog.adapter';
 import { bodyOf } from './store-answer';

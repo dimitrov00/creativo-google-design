@@ -1,7 +1,7 @@
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { AppCheckMode } from '@core/primitives';
+import { AppCheckMode } from '@creativo/domains/identity/primitives';
 import {
   APP_CHECK_MANIFEST_PATH,
   APP_CHECK_MODES,

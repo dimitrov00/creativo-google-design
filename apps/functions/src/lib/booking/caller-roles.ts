@@ -1,5 +1,6 @@
-import { StoredFields, UserId } from '@core/primitives';
-import { Actor, ReadAsClaims, type Role, Roles } from '@core/components';
+import { StoredFields, UserId } from '@creativo/domains/foundation/primitives';
+import { Actor, type Role, Roles } from '@creativo/domains/identity/components';
+import { ReadAsClaims } from '@creativo/domains/governance/components';
 
 /**
  * THE CALLER, off the VERIFIED ID token — the ONE home of every reading a

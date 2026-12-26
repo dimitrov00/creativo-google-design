@@ -1,6 +1,6 @@
 import type { Firestore } from 'firebase-admin/firestore';
-import { PositionId } from '@core/primitives';
-import { RepositoryErrorCode } from '@core/errors';
+import { PositionId } from '@creativo/domains/foundation/primitives';
+import { RepositoryErrorCode } from '@creativo/domains/contracts/errors';
 import { firestoreProgramBodiesPorts } from './firestore-program-bodies.adapter';
 
 const ID = PositionId.of('thing-1');

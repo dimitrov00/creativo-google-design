@@ -1,4 +1,4 @@
-import { Role, Roles } from '@core/components';
+import { Role, Roles } from '@creativo/domains/identity/components';
 import type { Step } from './steps';
 
 /**

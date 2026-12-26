@@ -1,60 +1,63 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { deleteApp, getApps, initializeApp } from 'firebase-admin/app';
 import { type Firestore, getFirestore } from 'firebase-admin/firestore';
+import { Actor, Role } from '@creativo/domains/identity/components';
 import {
-  Actor,
   Combinability,
   CouponExpiryRule,
   CouponStatus,
   CouponValue,
-  CustomerOrigin,
-  DiscountSource,
-  EditCommand,
-  ErasureLifecycle,
   GrantCapacity,
   GrantCapacityTerms,
   GrantExpiry,
   GrantExpiryTerms,
   GrantLifecycle,
-  Role,
+} from '@creativo/domains/loyalty/components';
+import { CustomerOrigin } from '@creativo/domains/customers/components';
+import {
+  DiscountSource,
+  EditCommand,
   type BookingCall,
-} from '@core/components';
+} from '@creativo/domains/booking/components';
+import { ErasureLifecycle } from '@creativo/domains/governance/components';
 import {
   AppointmentId,
-  BookingStatus,
-  BusyKey,
   CouponGrantId,
   CouponId,
-  GrantStatus,
   OperationId,
   SeatId,
-} from '@core/primitives';
-import { StaffEditErrorCode } from '@core/errors';
+} from '@creativo/domains/foundation/primitives';
+import { BookingStatus } from '@creativo/domains/booking/primitives';
+import { BusyKey } from '@creativo/domains/scheduling/primitives';
+import { GrantStatus } from '@creativo/domains/loyalty/primitives';
+import { StaffEditErrorCode } from '@creativo/domains/booking/errors';
+import type { Appointment } from '@creativo/domains/booking/entities';
+import type { Coupon, CouponGrant } from '@creativo/domains/loyalty/entities';
+import { Collections } from '@creativo/domains/contracts/entities';
+import { StoredDocumentSystem } from '@creativo/domains/contracts/systems';
 import {
-  type Appointment,
-  type Coupon,
-  type CouponGrant,
-  Collections,
-} from '@core/entities';
-import { StoredDocumentSystem } from '@core/systems';
-import { editAppointment, transitionAppointment } from '@core/pipelines';
+  editAppointment,
+  transitionAppointment,
+} from '@creativo/domains/booking/pipelines';
 import {
   appointmentFixture,
   at,
   barberFixture,
   barberScheduleFixture,
+  locationFixture,
+  seatFixture,
+  serviceFixture,
+} from '@creativo/domains/booking/testing';
+import {
   endMinute,
   FIXTURE_IDS,
   FIXTURE_NOW_UTC_MS,
   localDate,
-  locationFixture,
   pinnedNowUtcMs,
   recordingTelemetry,
-  seatFixture,
-  serviceFixture,
   unwrapOk,
   utcMs,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
 import { sha256Hex, walkInKeyPorts } from '../adapters/crypto.adapter';
 import { firestoreAccountPorts } from '../adapters/firestore-accounts.adapter';
 import { firestoreCouponPorts } from '../adapters/firestore-coupons.adapter';

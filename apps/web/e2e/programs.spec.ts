@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { Role } from '@core/components';
-import { LocalDate } from '@core/primitives';
+import { Role } from '@creativo/domains/identity/components';
+import { LocalDate } from '@creativo/domains/foundation/primitives';
 import { attemptKey } from './support/attempt-key';
 import { shopToday } from './support/shop-clock';
 import { signInAs } from './support/sign-in';

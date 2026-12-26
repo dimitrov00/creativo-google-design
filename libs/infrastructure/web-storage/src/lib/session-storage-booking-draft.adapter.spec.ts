@@ -7,7 +7,7 @@ import {
   BookingFlowState,
   BookingFlowStep,
   Party,
-} from '@core/components';
+} from '@creativo/domains/booking/components';
 import {
   AppointmentId,
   BarberId,
@@ -16,9 +16,9 @@ import {
   LocationId,
   MinuteOfDay,
   UserId,
-} from '@core/primitives';
-import { RepositoryErrorCode } from '@core/errors';
-import { unwrapErr, unwrapOk } from '@core/testing';
+} from '@creativo/domains/foundation/primitives';
+import { RepositoryErrorCode } from '@creativo/domains/contracts/errors';
+import { unwrapErr, unwrapOk } from '@creativo/domains/contracts/testing';
 import { sessionStorageBookingDraftPorts } from './session-storage-booking-draft.adapter';
 
 const KEY = 'creativo.booking-draft/v2';

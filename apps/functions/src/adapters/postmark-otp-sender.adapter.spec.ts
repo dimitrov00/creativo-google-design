@@ -1,8 +1,11 @@
-import { E164, Email, ParsedIdentifier } from '@core/components';
-import { DurationMinutes } from '@core/primitives';
-import { IdentityErrorCode, PipelineErrorCode } from '@core/errors';
-import type { Log, OtpDeliveryPorts } from '@core/ports';
-import { unwrapOk } from '@core/testing';
+import { E164, Email } from '@creativo/domains/foundation/components';
+import { ParsedIdentifier } from '@creativo/domains/identity/components';
+import { DurationMinutes } from '@creativo/domains/foundation/primitives';
+import { IdentityErrorCode } from '@creativo/domains/identity/errors';
+import { PipelineErrorCode } from '@creativo/domains/contracts/errors';
+import type { Log } from '@creativo/domains/contracts/ports';
+import type { OtpDeliveryPorts } from '@creativo/domains/identity/ports';
+import { unwrapOk } from '@creativo/domains/contracts/testing';
 import {
   postmarkOtpSender,
   type PostmarkOtpSenderConfig,

@@ -1,0 +1,8 @@
+{
+  "name": "routes",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/features/routes/src",
+  "prefix": "cr",
+  "projectType": "library",
+  "tags": ["scope:app", "type:feature"]
+}

@@ -1,7 +1,10 @@
 import type { Firestore } from 'firebase-admin/firestore';
-import { Result } from '@core/primitives';
-import { Collections, Subcollections } from '@core/entities';
-import type { RecentNotificationPorts } from '@core/ports';
+import { Result } from '@creativo/domains/foundation/primitives';
+import {
+  Collections,
+  Subcollections,
+} from '@creativo/domains/contracts/entities';
+import type { RecentNotificationPorts } from '@creativo/domains/notifications/ports';
 import { readFailed } from './store-answer';
 
 /**

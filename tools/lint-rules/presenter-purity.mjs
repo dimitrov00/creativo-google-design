@@ -1,14 +1,14 @@
 /**
  * `creativo/presenter-purity` — Law 10 (CLAUDE.md): a presenter
  * (`*.presenter.ts`), a display model (`*.vm.ts`) and their wording helpers
- * (`*.words.ts`, `*-words.ts`, `*.format.ts`) are PURE: ecs-core values and words in, a
+ * (`*.words.ts`, `*-words.ts`, `*.format.ts`) are PURE: domains values and words in, a
  * display struct out. In those files the rule reports
  *
  *  - a `class` (Law 1/§2: plain functions and records only);
  *  - Angular — an `@angular/*` import, `inject()`, signals (`signal`,
  *    `computed`, `effect`, `linkedSignal`, `resource`, `toSignal`): a
  *    store or component calls the presenter inside its `computed()`;
- *  - I/O and streams — `@core/ports`, `@core/pipelines`, `@core/testing`,
+ *  - I/O and streams — `@creativo/domains/<owner>/ports`, `@creativo/domains/<owner>/pipelines`, `@creativo/domains/<owner>/testing`,
  *    `@creativo/infrastructure/*` but `i18n`, Firebase, `rxjs`;
  *  - `async` / `await`;
  *  - the clock and randomness — `new Date(…)`, `Date.now()`,
@@ -18,7 +18,7 @@
  *    them live in a `*.presenter.ts`.
  *
  * "It decides nothing" (Law 10.2) is a review rule — no selector can tell a
- * domain decision from wording; the decisions belong to ecs-core systems.
+ * domain decision from wording; the decisions belong to domains systems.
  * The rule reads the file's physical name, so it holds from either base
  * path and needs no `files` glob.
  */
@@ -35,7 +35,7 @@ const ANGULAR_CALLS = new Set([
   'toSignal',
 ]);
 const IO_IMPORT =
-  /^(@core\/(ports|pipelines|testing)$|@creativo\/infrastructure\/(?!i18n$)|firebase(\/|$)|firebase-admin(\/|$)|rxjs(\/|$))/;
+  /^(@creativo\/domains\/[^/]+\/(ports|pipelines|zone|testing)$|@creativo\/infrastructure\/(?!i18n$)|firebase(\/|$)|firebase-admin(\/|$)|rxjs(\/|$))/;
 const CLOCKS = [
   ['Date', 'now'],
   ['Math', 'random'],
@@ -55,7 +55,7 @@ export const presenterPurity = {
         'Law 10: no `class` in a presenter, display model or wording helper — plain functions and readonly records only.',
       noAngular:
         'Law 10: a presenter is pure — no Angular (`{{what}}`). A store or component calls it inside its `computed()`.',
-      noIo: 'Law 10: a presenter does no I/O and holds no stream — `{{what}}` is not importable here. Its inputs arrive as ecs-core values.',
+      noIo: 'Law 10: a presenter does no I/O and holds no stream — `{{what}}` is not importable here. Its inputs arrive as domains values.',
       noAsync:
         'Law 10: a presenter is synchronous — no `async` / `await`. The store awaits; the presenter words the answer.',
       noClock:

@@ -6,7 +6,7 @@
  * apps/web/src/styles.css:
  *   cr-reset < cr-base < sys-reset < sys-tokens < sys-base < sys-components < sys-overrides
  */
-@import '../../../libs/ui/tokens/layers.css';
+@import '../../../libs/ui/support/tokens/layers.css';
 @import '@fontsource-variable/onest';
 @import '@fontsource/dm-sans/400.css';
 @import '@fontsource/dm-sans/500.css';
@@ -15,16 +15,16 @@
 @import '@fontsource/geist-mono/400.css';
 @import '@fontsource/geist-mono/700.css';
 
-@import '../../../libs/ui/tokens/reset.css';
-@import '../../../libs/ui/tokens/reduced-motion.css';
+@import '../../../libs/ui/support/tokens/reset.css';
+@import '../../../libs/ui/support/tokens/reduced-motion.css';
 
-@import '../../../libs/ui/tokens/tokens.css';
-@import '../../../libs/ui/tokens/theme-light.css';
-@import '../../../libs/ui/tokens/theme-dark.css';
+@import '../../../libs/ui/support/tokens/tokens.css';
+@import '../../../libs/ui/support/tokens/theme-light.css';
+@import '../../../libs/ui/support/tokens/theme-dark.css';
 /* How each context looks: the elements' `--ui-*` knobs by their own
    `data-ui-context`, after the scheme files they point into. */
-@import '../../../libs/ui/tokens/theme-contexts.css';
-@import '../../../libs/ui/modifiers/modifiers.css';
+@import '../../../libs/ui/support/tokens/theme-contexts.css';
+@import '../../../libs/ui/foundations/styles/modifiers.css';
 
 /* ⚠ AFTER THE LAST @import — a rule placed among them silently drops every
    import that follows (see the note at the top).

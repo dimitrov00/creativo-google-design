@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { SampleLanguage } from '@showcase/catalog/sample-language.service';
+import { SampleLanguage } from '@creativo/showcase/catalog/sample-language.service';
 import { TeamCompositionPage } from './team.page';
 
 /**

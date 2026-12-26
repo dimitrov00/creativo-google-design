@@ -1,5 +1,5 @@
-import { CancellationReason } from '@core/components';
-import { BookingStatus } from '@core/primitives';
+import { CancellationReason } from '@creativo/domains/booking/components';
+import { BookingStatus } from '@creativo/domains/booking/primitives';
 
 /*
  * The booking dictionaries' lowercase words (Phase 4a 4A-10, the flip-4

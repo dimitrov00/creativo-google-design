@@ -2,14 +2,14 @@ import { DOCUMENT } from '@angular/common';
 import { Injectable, effect, inject, signal } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { localeFor } from '@creativo/infrastructure/i18n';
-import { ThemeService } from '@creativo/ui/theme';
+import { ThemeService } from '@creativo/ui/foundations';
 import {
   DEFAULT_DENSITY,
   DENSITY_STORAGE_KEY,
   LANG_STORAGE_KEY,
   UI_DENSITIES,
   UiDensity,
-} from '@creativo/ui/tokens';
+} from '@creativo/ui/foundations/tokens';
 
 /**
  * Post-bootstrap counterpart to `index.html`'s pre-paint script (blueprint
@@ -21,8 +21,8 @@ import {
  * The theme is not stamped here: `ThemeService` is its one writer (OR-47)
  * and saves only an explicit choice. It is started at boot so its system
  * listener follows the appearance on every page, not only the pages whose
- * toggle happens to inject it — from `@creativo/ui/theme`, an entry of its
- * own: through the `@creativo/ui/controls` barrel it dragged 530 kB into
+ * toggle happens to inject it — from `@creativo/ui/foundations`, an entry of its
+ * own: through the `@creativo/ui/selection-and-input` barrel it dragged 530 kB into
  * the initial chunk.
  */
 @Injectable({ providedIn: 'root' })

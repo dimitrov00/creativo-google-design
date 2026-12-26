@@ -7,22 +7,22 @@ const tester = new RuleTester({
 });
 
 const PRESENTER =
-  '/repo/libs/features/staff/client-card/src/lib/wallet.presenter.ts';
-const VM = '/repo/libs/features/staff/client-card/src/lib/client-pages.vm.ts';
+  '/repo/libs/features/customer-record/src/lib/wallet.presenter.ts';
+const VM = '/repo/libs/features/customer-record/src/lib/client-pages.vm.ts';
 const WORDS =
-  '/repo/libs/features/staff/client-card/src/lib/client-card.words.ts';
+  '/repo/libs/features/customer-record/src/lib/client-card.words.ts';
 const FORMAT =
-  '/repo/libs/features/staff/client-card/src/lib/client-card.format.ts';
+  '/repo/libs/features/customer-record/src/lib/client-card.format.ts';
 
 tester.run('creativo/presenter-purity', presenterPurity, {
   valid: [
-    // The template: ecs-core values and words in, a display struct out.
+    // The template: domains values and words in, a display struct out.
     {
       code: [
-        "import type { LoyaltyAccount } from '@core/entities';",
-        "import { LoyaltyStandingSystem } from '@core/systems';",
+        "import type { LoyaltyAccount } from '@creativo/domains/booking/entities';",
+        "import { LoyaltyStandingSystem } from '@creativo/domains/booking/systems';",
         "import { relativeTime } from '@creativo/infrastructure/i18n';",
-        "import type { UiBadgeTone } from '@creativo/ui/controls';",
+        "import type { UiBadgeTone } from '@creativo/ui/selection-and-input';",
         "import type { PassVm } from './client-pages.vm';",
         'export function passVm(account: LoyaltyAccount, words: { unit: string }): PassVm {',
         '  const standing = LoyaltyStandingSystem.standingOf(account);',
@@ -52,20 +52,20 @@ tester.run('creativo/presenter-purity', presenterPurity, {
     {
       code: "import { inject } from '@angular/core';\nexport class Store { readonly x = inject(Object); async load() { await Promise.resolve(Date.now()); } }",
       filename:
-        '/repo/libs/features/staff/client-card/src/lib/client-card.store.ts',
+        '/repo/libs/features/customer-record/src/lib/client-card.store.ts',
     },
     // A spec of a presenter is not the presenter.
     {
       code: 'const now = Date.now();',
       filename:
-        '/repo/libs/features/staff/client-card/src/lib/wallet.presenter.spec.ts',
+        '/repo/libs/features/customer-record/src/lib/wallet.presenter.spec.ts',
     },
   ],
   invalid: [
     // A wording helper named with a hyphen is one too.
     {
       code: "import { inject } from '@angular/core';\nexport const x = 1;",
-      filename: '/repo/libs/features/client/booking/src/lib/booking-words.ts',
+      filename: '/repo/libs/features/customer-booking/src/lib/booking-words.ts',
       errors: [{ messageId: 'noAngular' }],
     },
     {
@@ -94,12 +94,12 @@ tester.run('creativo/presenter-purity', presenterPurity, {
       errors: [{ messageId: 'noAngular' }],
     },
     {
-      code: "import type { LoadPolicy } from '@core/ports';",
+      code: "import type { LoadPolicy } from '@creativo/domains/booking/ports';",
       filename: PRESENTER,
       errors: [{ messageId: 'noIo' }],
     },
     {
-      code: "import { bookAppointment } from '@core/pipelines';",
+      code: "import { bookAppointment } from '@creativo/domains/booking/pipelines';",
       filename: PRESENTER,
       errors: [{ messageId: 'noIo' }],
     },

@@ -47,6 +47,8 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import prettier from 'prettier';
+import { CATEGORIES, CONTEXT_MODIFIERS, uiProject } from './category-map.mjs';
+
 import ts from 'typescript';
 import {
   customPropertiesInMarkup,
@@ -84,15 +86,9 @@ export const CHANGELOG_OUTPUT =
 export const CHANGELOG_DEPTH = 8;
 
 /** The sub-libraries of `libs/ui` that export elements, in reading order. */
-export const LIBRARIES = [
-  'button',
-  'controls',
-  'layout',
-  'patterns',
-  'modifiers',
-  'charts',
-  'icons',
-];
+export const LIBRARIES = CATEGORIES.filter((item) => item.elements).map(
+  (item) => item.name,
+);
 
 const TAGS = ['uiPurpose', 'uiSwiftUI', 'uiAliases', 'uiNotThis', 'uiPartOf'];
 /** The tags an element writes once per thing it describes. */
@@ -101,7 +97,7 @@ const NO_COUNTERPART = 'none';
 
 /**
  * The files a sub-library's barrel exports from its own `lib/` folder. A
- * re-export of another package (`@creativo/ui/layout`) belongs to that
+ * re-export of another package (`@creativo/ui/layout-and-organization`) belongs to that
  * package's own row set and is skipped here.
  */
 export function exportedFiles(barrelText) {
@@ -828,39 +824,36 @@ export function readStylesheet(file, seen = new Set()) {
 /**
  * The specifier an entry of a sub-library is imported by: the barrel is
  * `@creativo/ui/<library>`, an entry of its own beside it adds its name
- * (`@creativo/ui/controls/text-editor`).
+ * (`@creativo/ui/selection-and-input/text-editor`).
  */
 export function importOf(library, entry) {
-  return entry === 'index.ts'
-    ? `@creativo/ui/${library}`
-    : `@creativo/ui/${library}/${entry.replace(/\.ts$/, '')}`;
+  const record = uiProject(library).entries.find((item) => item.file === entry);
+  if (!record)
+    throw new Error('Unregistered UI entry ' + library + '/' + entry);
+  return record.alias;
 }
 
 /** Reads `libs/ui` under `root` and returns its elements by sub-library. */
 export function collect(root = WORKSPACE_ROOT) {
   const namedInCode = customPropertiesInCode(root);
   const libraries = LIBRARIES.map((name) => {
-    const source = join(root, 'libs/ui', name, 'src');
-    // The barrel, and every entry of its own beside it (an element kept
-    // out of the barrel so only the screens that mount it load it —
-    // `text-editor.ts`).
-    const entries = readdirSync(source)
-      .filter(
-        (file) =>
-          file.endsWith('.ts') &&
-          !file.endsWith('.spec.ts') &&
-          file !== 'test-setup.ts',
+    const project = uiProject(name);
+    const source = join(root, project.root);
+    const specifiers = project.entries
+      .filter((entry) => !entry.testing)
+      .flatMap(({ file, alias }) => {
+        const barrel = join(source, file);
+        return exportedFiles(readFileSync(barrel, 'utf8')).map((specifier) => ({
+          file: join(dirname(barrel), specifier + '.ts'),
+          importFrom: alias,
+        }));
+      });
+    const elements = specifiers.flatMap(({ file, importFrom }) => {
+      if (
+        name === 'foundations' &&
+        relative(source, file) === CONTEXT_MODIFIERS
       )
-      .sort((a, b) =>
-        a === 'index.ts' ? -1 : b === 'index.ts' ? 1 : a.localeCompare(b),
-      );
-    const specifiers = entries.flatMap((entry) =>
-      exportedFiles(readFileSync(join(source, entry), 'utf8')).map(
-        (specifier) => ({ specifier, importFrom: importOf(name, entry) }),
-      ),
-    );
-    const elements = specifiers.flatMap(({ specifier, importFrom }) => {
-      const file = join(source, `${specifier}.ts`);
+        return [];
       if (!existsSync(file)) return [];
       const beside = (path) => resolve(dirname(file), path);
       return parseElements(

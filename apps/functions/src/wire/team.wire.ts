@@ -1,15 +1,17 @@
+import { AuthoredText } from '@creativo/domains/foundation/components';
 import {
-  AuthoredText,
   BarberEdit,
   type BarberEditRequest,
   BarberLifecycle,
-  type BarberOffering,
   OfferingsEdit,
   type OfferingsRequest,
-  type ServiceTermsInput,
-  type VariantTerms,
-} from '@core/components';
-import { TeamError } from '@core/errors';
+} from '@creativo/domains/team/components';
+import type {
+  BarberOffering,
+  ServiceTermsInput,
+  VariantTerms,
+} from '@creativo/domains/catalog/components';
+import { TeamError } from '@creativo/domains/team/errors';
 import {
   BarberId,
   LocalDate,
@@ -19,7 +21,7 @@ import {
   ServiceId,
   StoredFields,
   Tag,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import {
   type ActivateBarberCommand,
   type AddBarberCommand,
@@ -28,9 +30,9 @@ import {
   type SetBarberPhotoCommand,
   type EditBarberCommand,
   type ListTeamCommand,
-  type SetBarberOfferingsCommand,
   type TeamCaller,
-} from '@core/pipelines';
+} from '@creativo/domains/team/pipelines';
+import type { SetBarberOfferingsCommand } from '@creativo/domains/catalog/pipelines';
 import type { EdgeError } from '../edge';
 import { callerKnownRoles, callerUserId } from '../lib/booking/caller-roles';
 import {

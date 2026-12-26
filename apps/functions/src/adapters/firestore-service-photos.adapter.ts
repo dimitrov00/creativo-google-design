@@ -1,7 +1,8 @@
 import type { Firestore } from 'firebase-admin/firestore';
-import { Collections, type ServicePhoto } from '@core/entities';
-import type { ClientServicePhotoPorts } from '@core/ports';
-import { Result } from '@core/primitives';
+import { Collections } from '@creativo/domains/contracts/entities';
+import type { ServicePhoto } from '@creativo/domains/catalog/entities';
+import type { ClientServicePhotoPorts } from '@creativo/domains/catalog/ports';
+import { Result } from '@creativo/domains/foundation/primitives';
 import { readFailed } from './store-answer';
 
 /**

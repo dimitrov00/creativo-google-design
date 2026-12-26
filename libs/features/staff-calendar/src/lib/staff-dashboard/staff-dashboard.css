@@ -1,0 +1,889 @@
+@import '../shared/staff-event-tag.css';
+/* ══════════════════════════════════════════════════════════════════════
+   THE AGENDA
+   ══════════════════════════════════════════════════════════════════════
+
+   One clock-ordered run for the whole shop, grouped by start time. The
+   group heading carries the hour; the cards carry everything else. That
+   split is what lets a card stay legible while the reader turns fields on
+   and off — the one thing that can never move is the time, and the time
+   is not on the card.
+
+   A TRACK runs down the leading edge: the heading's time sits on it and
+   the cards hang off it, which is what makes a group read as "these
+   things happen together" rather than as an arbitrary run of rows. It is
+   the agenda's only structural line, and it earns its place — the old
+   list needed a repeated barber header every few rows to say the same
+   thing less clearly. */
+/* THE RUN IS A LIST.
+ *
+ * It had 16px between hour groups and 4px inside them — a rhythm built for a
+ * screen with a now-line running through it, where the bigger gap was where
+ * the clock could land. There is no now-line here any more, and the hour
+ * heading in the gutter already says where one group ends and the next
+ * begins. Two spacings for one kind of object just made the run look like
+ * several runs.
+ *
+ * One gap, everywhere: the same between two cards in the same hour and two
+ * cards three hours apart. Distance means nothing on this axis — that is
+ * precisely what makes it a list rather than a day.
+ *
+ * 8px, not 4. It was 4 while the cards were flat and neutral, where a tight
+ * rhythm read as one list. Now each card is a tinted pane with its own hue,
+ * and two adjacent panes 4px apart read as one striped object rather than two
+ * bookings. 8px is the platform's own step for separated elements and is what
+ * lets each block be a block. */
+.agenda {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sys-space-compact);
+}
+
+/* A GROUP IS NO LONGER A COLUMN LAYOUT.
+ *
+ * It was `3.25rem 1fr` — an hour gutter beside the cards — which is a time
+ * AXIS, and an axis belongs to the view where position on it carries the
+ * time. In a list it repeated, once per group, a fact that is already
+ * printed on every card inside that group, and it did so in 52px taken off
+ * the width the cards actually use.
+ *
+ * The section and its heading survive for structure and for screen readers;
+ * only the visual column goes. */
+.agenda-group {
+  container: agenda / inline-size;
+  min-inline-size: 0;
+}
+
+.agenda-group__items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sys-space-compact);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-inline-size: 0;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   THE VISIT CARD
+
+     HEADER  hstack:  when ················ spacer ················ status
+     BODY    hstack:  [client +N]   [vstack of facts]   [marks]  [barber]
+
+   EVERY FACT GETS ITS OWN LINE. Nothing is joined to anything — no middots,
+   no shared line, no race for a tail. A fact that has to win an argument
+   with another fact in order to be shown is a fact the card is not really
+   carrying, so each one is a row that is either rendered in full or not
+   rendered at all. Everything wraps except the note.
+   ═══════════════════════════════════════════════════════════════════════ */
+.agenda-card {
+  /* What the discs' cut-out rings are made of: the thing the card sits on. */
+  /* THE CARD'S GROUND — the chair's tone, TRANSLUCENT over the page.
+   *
+   * It was an opaque `color-mix(tone 18%, surface-secondary)`, and that was
+   * wrong twice over. It read as flat paint rather than a tinted pane, and —
+   * measured — it put the fact column at **3.95:1 on light and 2.95:1 on
+   * dark**, under the 4.5:1 floor. Mixing a hue into an already-grey surface
+   * darkens the ground twice.
+   *
+   * As an alpha straight over the page it is genuinely translucent, which is
+   * what Apple's event blocks are, and 14% is the most tint the secondary
+   * text can carry: name 14.75:1 / fact 4.52:1 on light, 14.34 / 4.99 on
+   * dark. At 18% the fact drops to 4.21 and at 22% to 3.91.
+   *
+   * `--agenda-tint` is the dial; anything above 14% costs legibility, so
+   * raise it only with the fact column's contrast in hand. */
+  --agenda-tint: 14%;
+  --agenda-ground: color-mix(
+    in srgb,
+    var(--barber-tone, var(--sys-color-foreground)) var(--agenda-tint),
+    transparent
+  );
+
+  /* The SAME colour, composited — for the disc rings, which have to hide
+     what is behind them rather than let a past card's stripes run through a
+     person's face. A translucent cut-out is not a cut-out. */
+  --agenda-cutout: color-mix(
+    in srgb,
+    var(--barber-tone, var(--sys-color-foreground)) var(--agenda-tint),
+    var(--sys-color-background)
+  );
+
+  display: grid;
+  grid-template-columns: 0.75rem minmax(0, 1fr);
+  grid-template-areas:
+    'rail body'
+    'rail foot'
+    'rail err';
+  column-gap: 0;
+  /* NO ROW GAP — the rows space THEMSELVES, below.
+     `grid-template-areas` declares three rows and a gap sits between each
+     pair whether or not anything occupies them. Both `foot` and `err` are
+     empty on an ordinary card, so the gap charged 8px of dead height to
+     every row on the screen for two rows that were not there. Hiding the
+     elements cannot fix that — measured, `display: none` on the foot changed
+     the card's height by exactly zero, because the TRACK is what carries the
+     gap. A margin on the rows that do render costs nothing when they do
+     not. */
+  row-gap: 0;
+  align-items: start;
+  padding: var(--sys-space-compact) var(--sys-space-regular)
+    var(--sys-space-compact) var(--sys-space-compact);
+  border-radius: var(--control-radius-regular);
+  corner-shape: var(--sys-corner-shape);
+  background-color: var(--agenda-ground);
+  min-inline-size: 0;
+}
+
+/* ── IDENTITY, CHANNEL ONE — THE RAIL ─────────────────────────────────
+   Constant x, full height: five chairs render as five interleaved stripes
+   in one column, which the eye samples as a pattern without reading a word.
+   Measured against the alternative — the barber's photograph at avatar size
+   has a mean pairwise RGB distance of 23 across the roster; this has 102. */
+.agenda-card__rail {
+  grid-area: rail;
+  justify-self: start;
+  align-self: stretch;
+  inline-size: 4px;
+  border-radius: var(--control-radius-capsule);
+  corner-shape: round;
+  /* NO GLOW. A halo was right for a neon palette and is wrong for this one:
+     Apple Calendar's marks are painted, not lit, and a bloom around a 4px bar
+     an inch from a client's name is exactly the kind of ornament this screen
+     keeps removing. */
+  background-color: var(--barber-tone, var(--sys-color-separator));
+}
+
+/* A HOLLOW RAIL — an hour that did not happen (owner, 2026-09-24: "so
+   it's instantly recognised"). The rail is the card's strongest glance
+   cue, so it carries the grid's own grammar: filled is a live booking,
+   UNFILLED is time that was lost. Still the barber's tone — identity, not
+   state, is what the hue says — drawn as an outline instead of a bar. */
+.agenda-card[data-status='cancelled'] .agenda-card__rail,
+.agenda-card[data-status='no_show'] .agenda-card__rail {
+  background-color: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--barber-tone, var(--sys-color-separator));
+}
+
+/* ── THE FOOT — its own row, the card's full width, hugging the end ──
+ *
+ * What the booking comes to, what became of it, what else is attached, and
+ * whose chair. It was crammed into the bottom of the aside, sharing a narrow
+ * column with the times — four marks and a photograph in a gutter sized for
+ * "16:00", so the card read as busier than it is.
+ *
+ * As a row it costs 24px of height and gives all of it back in air: the
+ * marks stop pressing on the times above them and on the fact column beside
+ * them, and they line up at the same x on every card in the run because the
+ * row is as wide as the card rather than as wide as whatever the aside
+ * happened to need. */
+.agenda-card__foot {
+  grid-area: foot;
+  /* The row's own spacing — see `row-gap: 0` on the card. */
+  margin-block-start: var(--sys-space-tight);
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  gap: var(--sys-space-compact);
+  min-inline-size: 0;
+  color: var(--sys-color-secondary-label);
+}
+
+/* WHAT IT COMES TO, at the foot beside the state.
+ *
+ * In the SAME voice as every other fact on the card — callout, 400, muted.
+ * It was semibold foreground, which made the one number on the card shout
+ * over the client's own name; a price is a detail like the service or the
+ * phone, not a headline, and this screen is turned around in front of the
+ * person paying it. No capsule either: a pill would add prominence, which is
+ * the opposite of what it needed. */
+.agenda-card__price {
+  flex: 0 0 auto;
+  margin-inline-end: var(--sys-space-tight);
+  /* Type and ink come from `uiText` on the element — see the template.
+     Feature CSS is UNLAYERED and therefore beats `@layer sys-components`
+     where the directives live, so declaring them here did not merely
+     duplicate the system, it silently overruled it. */
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ── BODY — the one horizontal row on the card ────────────────────────
+   The client's face, the facts, the times. (The face was tried between the
+   facts and the times on 2026-09-16 and put back the same day — "it
+   doesn't work": a disc in the middle split the card into two half-cards.)
+   Everything in it is top-aligned: a five-line fact stack must not push the
+   client's face to its vertical middle. */
+.agenda-card__body {
+  grid-area: body;
+  display: flex;
+  align-items: start;
+  gap: var(--sys-space-compact);
+  min-inline-size: 0;
+}
+
+/* THE HEAD — the name, every fact on its own line, the clock — is ONE
+   recipe with the frame's block now: `event-head/staff-event-head.css` in
+   `@creativo/features/visit-browser`, at `regular` density here. The card
+   keeps only what is the card's: its ground, its rail, the client's face,
+   the foot and its marks, and the state
+   rule below that strikes the title. The head takes the row's width after
+   the face and wraps inside it. */
+.agenda-card__head {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+/* A weekday can contain long client names and a phone number that must
+   stay readable. At enlarged text sizes give the facts their own line. */
+@container agenda (width < 17rem) {
+  .agenda-card {
+    padding-inline: var(--sys-space-tight);
+  }
+
+  .agenda-card__body,
+  .agenda-card__head {
+    flex-direction: column;
+  }
+
+  .agenda-card__head {
+    /* A stacked card has room for a full email and note, even at 200%. */
+    --staff-event-detail-wrap: normal;
+    align-self: stretch;
+  }
+}
+
+/* ── THE CLIENT'S DISC, and what rides it ─────────────────────────────
+   Two marks live on this face because both are facts ABOUT this person's
+   booking rather than separate columns: whether they are here, and how many
+   of them there are. Both sit proud of the rim so neither covers the
+   monogram — a badge overlaps its host at the edge, not across its face. */
+.agenda-card__face {
+  position: relative;
+  flex: 0 0 auto;
+  inline-size: var(--control-size-regular);
+  block-size: var(--control-size-regular);
+}
+
+.agenda-card__avatar {
+  flex: 0 0 auto;
+}
+
+/* `+N` — the party, on the client's own disc. The glyph beside it used to
+   say "people"; only the number was ever information.
+
+   THE ARRIVAL DOT THAT SAT OPPOSITE IT IS GONE. A green disc on a person's
+   face is not readable as "they have walked in" — it reads as a presence
+   light, which is a different product's idiom. Arrival is a word in the
+   status pill now, in the slot that already says what the booking is. */
+.agenda-card__guests {
+  position: absolute;
+  inset-block-end: -3px;
+  inset-inline-end: -5px;
+  min-inline-size: 1.125rem;
+  padding-inline: 0.1875rem;
+  border-radius: var(--control-radius-capsule);
+  corner-shape: round;
+  font: var(--sys-font-caption);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.125rem;
+  text-align: center;
+  color: var(--sys-color-background);
+  background: var(--sys-color-foreground);
+  box-shadow: 0 0 0 2px var(--agenda-cutout);
+}
+
+/* THE STATE ON THE FACE (owner, 2026-09-24: "so it's instantly
+   recognised") — a cancelled or missed hour's glyph at the disc's BOTTOM
+   LEADING corner: on the edge where a glance starts, level with the
+   party's «+N» opposite it and in its dress — foreground disc, background
+   ink, the card's own cut-out ring — so the two badges read as one family.
+   The top corner crowded the start of the struck name. A glyph, never a
+   coloured dot. */
+.agenda-card__state {
+  position: absolute;
+  inset-block-end: -3px;
+  inset-inline-start: -5px;
+  display: grid;
+  place-items: center;
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  border-radius: var(--control-radius-capsule);
+  corner-shape: round;
+  /* The glyph takes the badge's font size (icons inherit it). */
+  font-size: 0.75rem;
+  color: var(--sys-color-background);
+  background: var(--sys-color-foreground);
+  box-shadow: 0 0 0 2px var(--agenda-cutout);
+}
+
+/* The party share reads as a RATIO — "1 / 2" — and a ratio is figures, so it
+   lines up with the price beside it rather than drifting on proportional
+   digits. It also must not break across the slash. */
+.agenda-card__figures {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ── THE PARTY SHARE, IN THE FOOT ─────────────────────────────────────
+ *
+ * It was a line in the facts column and cost a full line of card height to
+ * say four characters. It is a MARK — a glyph and a count ABOUT the row —
+ * not a detail of the client like an email or a phone, so it belongs with
+ * the other marks, in the one row on this card that adds no height because
+ * the barber's disc already needs it. (owner ruling 2026-09-04)
+ *
+ * It keeps the fact column's glyph-then-value shape but hugs its content:
+ * in the foot's flex row a fact's `min-inline-size: 0` would let it collapse
+ * against the marks. The glyph takes the marks' step (`uiImageScale="small"`
+ * on both, in the template), so the trailing gutter reads as one row of
+ * marks rather than a small one and a large one, and the quiet ink of a
+ * mark (`uiForegroundStyle="tertiary"`). The COUNT is set at the tag's size — caption, «1/2» tight
+ * (owner, 2026-09-16: "match the size of the −/+ minutes, and vertically
+ * centred") — so the two figures of the foot are one line box, centred on
+ * the marks beside them.
+ */
+.agenda-card__party {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sys-space-tight);
+  margin-inline-end: var(--sys-space-tight);
+  white-space: nowrap;
+}
+
+/* ONE VOICE FOR EVERY FACT BUT THE NAME.
+ *
+ * The service was foreground, the chair was tinted with the barber's tone,
+ * the price was semibold foreground and the note was italic — four
+ * treatments down one column, each arguing it was the important one. A
+ * column of facts in five voices reads as a mess before it reads as
+ * anything, and the hierarchy this card actually has is exactly two rungs:
+ * WHO, and everything else about them.
+ *
+ * So `--fact` is the whole vocabulary and the modifiers below change only
+ * BEHAVIOUR, never appearance. */
+
+/* THE TAG — the frame's own mark, in the shared recipe; a figure among the
+   figures, ahead of the plain glyphs. */
+.agenda-card__tag {
+  flex: 0 0 auto;
+}
+
+/* ── IDENTITY, CHANNEL TWO — THE BARBER'S DISC ────────────────────────
+   In the trailing cluster beside the marks, and SMALL: it is a marginal
+   note about the row, not a second portrait competing with the client's.
+   The tone as a FILL with a monogram on it — hue alone resolves only three
+   chairs of five under deuteranopia, where letters resolve all five with no
+   legend. The rail says which stripe; this says who.
+
+   The tone and the monogram are the FALLBACK now — the photograph sits on
+   top of them when the barber has one, and shows through as their chair's
+   colour when they do not. The ink is one declaration correct in both
+   themes: a light background with dark tones resolves near-white, a dark
+   background with light tones resolves near-black.
+
+   All through the avatar's own knobs (≙ `.frame` and `.background` on one
+   view): its diameter, its fill in place of the film, its monogram's ink
+   and type. */
+.agenda-card__barber-face {
+  --ui-avatar-fit: 1.375rem; /* 22px — a mark, not a portrait */
+  --ui-avatar-fill: var(--barber-tone, var(--sys-color-secondary-label));
+  /* ONE declaration, correct in both themes — which is a property of this
+     palette, not a coincidence. A white monogram clears 4.50:1 on every
+     light fill and a black one 7.40:1 on every dark fill, and
+     `--sys-color-background` is white in light and black in dark. The neon
+     set needed a token per tone; this one does not. */
+  --ui-avatar-ink: var(--sys-color-background);
+  /* The monogram's type at a mark's size (≙ `.font(.system(size:weight:))`
+     on the monogram's `Text`): the fit keeps the small size's footnote,
+     which overfills a 22px disc. Nine pixels of letter on a coloured disc
+     need the 700 to read; the footnote's own 1.35 leading stays. */
+  --ui-avatar-monogram-font: 700 0.5625rem/1.35 var(--sys-font-family-text);
+  flex: 0 0 auto;
+}
+
+/* ── A FAILED WRITE, IN A ROW OF ITS OWN ──────────────────────────────
+   It used to carry the context line's class and land in the SAME grid cell
+   as it: two block paragraphs overlapping, invisible until a write failed. */
+.agenda-card__err {
+  /* The row's own spacing — see `row-gap: 0` on the card. This one renders
+     only inside an `@if`, so it needs no `:not(:empty)` guard. */
+  margin-block-start: var(--sys-space-tight);
+  grid-area: err;
+  margin: 0;
+  min-inline-size: 0;
+  /* Type and ink come from `uiText` on the element — see the template.
+     Feature CSS is UNLAYERED and therefore beats `@layer sys-components`
+     where the directives live, so declaring them here did not merely
+     duplicate the system, it silently overruled it. */
+  line-height: 1rem;
+  /* The ink STAYS: `uiForegroundStyle="destructive"` maps to
+     `--sys-color-destructive`, which is 3.12:1 on the dark card — the
+     `-label` cut is unreachable through the directive. */
+  color: var(--sys-color-destructive-label);
+  overflow-wrap: anywhere;
+}
+
+/* ── STATE IS THE CARD'S FORM ─────────────────────────────────────────
+ *
+ * The state used to be a WORD in the fact column, and that was the mistake:
+ * that column's premise is that every line is a fact of equal weight, so
+ * "Отказан" sat between a phone number and a service reading as one more
+ * field. A strike through the name was the only other mark, and a strike is
+ * a typographic detail — at arm's length, scanning a day, it is simply not
+ * visible. The state has to be legible from the CORNER OF THE EYE, before
+ * a single word is read.
+ *
+ * So the FILL carries it, which is Apple Calendar's own answer: a declined
+ * event there is drawn HOLLOW — the event's colour as an outline, nothing
+ * inside — while everything still happening is filled. Presence of a surface
+ * means "this occupies the chair"; its absence means "this hour is free".
+ * That is the operationally true statement, and it is readable as pure shape.
+ *
+ * Three forms, three states, no new colours:
+ *   filled tint      it is happening / it happened
+ *   hatched + faded  it is past (see below; cancelled is excluded there)
+ *   HOLLOW           it did not happen
+ *
+ * and one typographic mark separating the two hollow cases: cancelled is
+ * struck through, a no-show is not. Someone cancelled; someone else simply
+ * did not come. */
+
+/* GONE — A GHOST OF THE FILL, NOT AN OUTLINE (owner, 2026-09-10: "the ghost
+ * fill, no borders").
+ *
+ * A cancellation and a no-show keep the card's shape through the same ground
+ * every live card has, at HALF the wash; the strike and the glyph name which
+ * of the two it is. No stroke: the inset edge was a second grammar on one
+ * list — Google's hollow beside Apple's fill — and the only bordered card on
+ * the screen. Half rather than a third: measured against the page the live
+ * ground runs 1.20–1.27:1, and a third of that is no ground at all. The dial
+ * is `--agenda-tint`, so the disc rings' cut-outs follow the ghost too. */
+.agenda-card[data-status='cancelled'],
+.agenda-card[data-status='no_show'] {
+  --agenda-tint: 7%;
+}
+
+/* PENDING is not a third form but a qualifier on the first: the booking is
+   real and holds the chair, so it keeps its fill; it is merely not yet
+   agreed, so its edge is drawn provisionally. A dashed edge is the ordinary
+   calendar idiom for "tentative" and needs no legend. */
+.agenda-card[data-status='pending'] {
+  /* Same reasoning as the hollow edge above — a dashed line at full strength
+     was louder than the ground it encloses. */
+  outline: 1px dashed
+    color-mix(
+      in srgb,
+      var(--barber-tone, var(--sys-color-foreground))
+        calc(var(--agenda-tint) * 3),
+      transparent
+    );
+  outline-offset: -1px;
+}
+
+/* ── CANCELLED — AND THE LINE STAYS ───────────────────────────────────
+   `currentcolor` is load-bearing: the strike inherits the name's ink and
+   the name keeps its own. It was struck AND greyed, which is two marks for
+   one fact and reads as a row that is both cancelled and unimportant — and
+   a cancelled booking is often the most important row on the day, because
+   it is the hour that just came free. The strike is now the SECOND channel
+   rather than the only one: it is what separates a cancellation from a
+   no-show, both of which are hollow. */
+/* …and a no-show is struck the same way (owner, 2026-09-10: "the missed
+   event should also appear with strikethrough so it's recognisable"): both
+   are hours that did not happen, and the glyph in the foot still says which.
+
+   ⚠ THE STRIKE IS NOT DRAWN HERE. This stylesheet is view-scoped, and the
+   name lives in `lib-staff-event-head`'s own view: a rule written here
+   compiles to `.staff-event-head__title[_ngcontent-…]` and never matches
+   — which is exactly how the no-show lost its strike for a day
+   (2026-09-17). The card passes `[struck]` to the head, which stamps and
+   styles it (staff-event-head.css). */
+
+/* ── AND WHEN A HOLLOW ROW IS ALSO PAST ───────────────────────────────
+ *
+ * The hollow cards were excluded from the past treatment entirely, which was
+ * right for the reason but wrong at the edge. The reason: a cancellation is
+ * the hour that just came FREE, so it must not recede — it is often the most
+ * actionable row on the day. But that argument is about a cancellation still
+ * ahead of you. Once the hour is gone there is nothing left to sell, and a
+ * settled no-show sitting at full strength was louder on the screen than the
+ * live bookings above it.
+ *
+ * So they fade, and only they — no hatch. The hatch says "past" by taking the
+ * surface away, and these have no surface to take: it would draw stripes
+ * across an empty box. The outline already says "did not happen"; opacity is
+ * all that is needed to add "and it is behind us".
+ *
+ * The same 0.75 as the filled card (2026-10-06): at 0.55 no ink the head
+ * could wear cleared 4.5:1 for the struck title and lines — the axe sweep of
+ * the agenda failed on every cancelled row in dark. At 0.75 the head's
+ * `receded` lift (the facts back over the contrast floor) clears it, so the
+ * card now takes `[receded]` like every other past card. */
+.agenda-card[data-past][data-status='cancelled'],
+.agenda-card[data-past][data-status='no_show'] {
+  opacity: 0.75;
+}
+
+/* ── PAST — THE GROUND GOES, THE CONTENT STAYS ───────────────────────
+ *
+ * Applied to every past card EXCEPT a cancelled one: that is the only
+ * settled row still worth acting on — it is the hour that just came free —
+ * and recessing it would reintroduce the greying the owner corrected, four
+ * hours late.
+ *
+ * The first attempt put `opacity: 0.6` on the whole card. That is the wrong
+ * lever: opacity multiplies the CONTENT, so the client's name, their number
+ * and the barber's face all faded together, and a past row is exactly what
+ * a barber reads back ("who was the ten o'clock?"). It also forced every
+ * text colour to be lifted first just to survive the multiplication.
+ *
+ * So the ground recedes and nothing else does. A live card has a surface;
+ * a past card has only the hatch, with the page showing through between the
+ * stripes. Form, not opacity — and the text keeps its own colours, which
+ * means the name/fact hierarchy holds on a past card exactly as it does on
+ * a live one, and no contrast ratio moves at all.
+ *
+ * THE STRIPE IS THE CARD'S OWN SURFACE, not a grey painted over it. It was
+ * the foreground at 12%, which is a wash — a different material laid on top,
+ * darker than the card it belonged to. Painting the card's own
+ * `--sys-color-surface-secondary` instead makes a past card the same card
+ * with half of it missing: the page shows through between the stripes, and
+ * nothing new is introduced to the palette to say "past". */
+.agenda-card[data-past]:not([data-status='cancelled']):not(
+    [data-status='no_show']
+  ) {
+  background-color: transparent;
+  /* QUIETER, on two axes at once. It was the full 14% ground on a 6px pitch
+     and measured 1.27:1 stripe-to-gap — a pattern that competed with the
+     card's own content instead of sitting under it. Halving the tint takes it
+     to 1.14:1, about a hairline's weight in this system, and doubling the
+     pitch halves the number of edges over the same area, which is most of
+     what "prominent" actually meant here.
+
+     WORTH KNOWING: Apple Calendar marks past events not at all — a personal
+     calendar is a memory aid. This is an operational board where "that hour
+     is gone" is among the most-read facts on the screen, which is why the
+     treatment survives at all rather than being deleted outright. */
+  background-image: repeating-linear-gradient(
+    -45deg,
+    color-mix(
+        in srgb,
+        var(--barber-tone, var(--sys-color-foreground)) 8%,
+        transparent
+      )
+      0 8px,
+    transparent 8px 16px
+  );
+  /* AND IT FADES. 0.75 — chosen against the numbers below, not by eye.
+     Opacity multiplies everything under it, so this is the level at which
+     the quietest text on the card can still be compensated back over the
+     4.5:1 floor without overshooting the live card it has to stay behind. */
+  opacity: 0.75;
+}
+
+/* THE COMPENSATION, and the reason it is not simply "lift them to
+   foreground".
+ *
+ * A past card's ground is the PAGE showing through its stripes, so its text
+ * composites against the page. At 0.75 the facts' own
+ * `--sys-color-secondary-label` lands at 3.36:1 — under the floor, and a
+ * past row is exactly what a barber reads back ("who was the ten o'clock?").
+ * Lifting them all the way to the foreground instead overshoots: they would
+ * composite to 8.45:1 against a LIVE card's 5.74:1, so the finished rows
+ * would read louder than the ones still to come.
+ *
+ * Half way between is the answer: 5.17:1 light and 6.33:1 dark — over the
+ * floor, under the live card, and the name above still recedes from 18.73:1
+ * to 8.45:1. Everything on a past card is quieter than the same thing on a
+ * live one, and nothing has dropped out of range.
+ *
+ * Drawn by the head, not here (the same view-scoping trap as the strike
+ * above): the card passes `[receded]` — past, and not a hollow card. */
+
+/* The discs stop the hatch rather than letting it run across a face — the
+   cut-out is the card's own ground, so they read as sitting ON the card.
+   The client's face is a wrapper, and its avatar's see-through film shows
+   the cut-out under it. On the barber's disc the cut-out is the COLOUR
+   under the avatar's fill, which the avatar lays as an image: the chair's
+   tone (`--ui-avatar-fill`) covers it, so a past card keeps its chair's
+   disc and a monogram that reads (2026-12-16; before, the cut-out replaced
+   the tone and left a near-ground disc with a letter you could barely
+   see). */
+.agenda-card[data-past] :is(.agenda-card__face, .agenda-card__barber-face) {
+  border-radius: 50%;
+  corner-shape: round;
+  background-color: var(--agenda-cutout);
+}
+
+/* ── HOVER AND PRESS — `uiInteractive`, not a local invention ─────────
+ *
+ * This carried its own hover, press and focus rules, and they were wrong
+ * twice.
+ *
+ * They set `background-color`, which REPLACED the card's ground: hovering a
+ * booking threw away the chair's tint and left a flat grey, so the one
+ * interaction on this screen destroyed the thing the screen is colour-coded
+ * by. The fix for that was an inset shadow with a `100vmax` spread — which
+ * animates a repaint the size of the viewport on every frame, and is exactly
+ * the lag it felt like.
+ *
+ * Neither was necessary. `uiInteractive` is THE sanctioned grammar for a
+ * pressable surface and its own docs say surfaces must not invent their own:
+ * a `::after` state layer filling with `--sys-state-layer-hover`/`-press`,
+ * 200ms ease-standard in and 150ms on press, the sanctioned surface press
+ * scale, disabled guards, the shared focus ring, and a
+ * `prefers-reduced-motion` opt-out. All of it CSS, none of it JS, and it
+ * composites over the tint rather than replacing it — because the layer is a
+ * separate element, which is the whole reason the DS does it that way.
+ *
+ * The card contributes only the cursor-carrying `--visit` marker; every
+ * state below it belongs to the directive. */
+
+/* ── THE DAY IN ONE LINE ──────────────────────────────────────────────
+   In the items lane, on the run's own left edge, so it reads as a caption
+   to the run rather than a heading over it. */
+.agenda-summary {
+  margin: 0;
+  /* Type and ink come from `uiText` on the element — see the template.
+     Feature CSS is UNLAYERED and therefore beats `@layer sys-components`
+     where the directives live, so declaring them here did not merely
+     duplicate the system, it silently overruled it. */
+  font-variant-numeric: tabular-nums;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   THE HOLE — the visit's HEADER row and nothing else
+   ═══════════════════════════════════════════════════════════════════════
+   A hole has no ground: booked versus free is fill versus no fill, which is
+   the plainest distinction available once the card has a surface. It
+   borrows the row a booking uses for "when" and "what", and says "free" and
+   "how long" in the same two places. */
+.agenda-card--gap {
+  background-color: transparent;
+  background-image: none;
+}
+
+/* A HOLE (and a block) is the event's head (owner, 2026-11-05: "the same
+   range as the events"): the word and how long it runs on the left, start
+   over end on the right — the head lays itself out; the card only seats it. */
+.agenda-card__hole {
+  grid-area: body;
+  min-inline-size: 0;
+}
+
+/* A sellable hole is the trigger of its own «Нов час · Блокирай време»
+   menu, and the trigger IS the card: the list item and the menu host are
+   bare boxes around it, so `uiInteractive`'s state layer fills the card
+   edge to edge, as on a visit or a block. */
+.agenda-card__gap-menu {
+  display: block;
+  min-inline-size: 0;
+}
+
+.agenda-card__gap-press {
+  box-sizing: border-box;
+  inline-size: 100%;
+  margin: 0;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
+
+/* An ELAPSED hole is a line, not a card: one is a thing to fill and is
+   competing with the bookings on either side of it, the other already
+   happened. Form, not hue. */
+.agenda-card--idle {
+  padding-block: var(--sys-space-tight);
+}
+
+/* A HOLLOW rail. Filled means someone is in that chair; hollow means nobody
+   is. Declared AFTER the past rules on purpose: equal specificity, so
+   source order decides, and a hole that has elapsed must read as a hole
+   first. */
+.agenda-card--gap .agenda-card__rail {
+  background-color: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--barber-tone, var(--sys-color-separator));
+}
+
+/* THE RAIL IS ALWAYS SOLID.
+ *
+ * It used to hatch on a past card, so the run carried two different 45°
+ * textures at two different pitches — 3px on a 4px bar, 5px across the card
+ * — reading as two unrelated patterns rather than one idea. Texture is the
+ * BACKGROUND's job now and the rail's only job is identity, which it should
+ * state at full strength whatever o'clock it is. */
+
+/* An elapsed hole is hollow AND striped — both facts, neither borrowed. */
+.agenda-card--gap[data-past] .agenda-card__rail {
+  background-image: none;
+  box-shadow: inset 0 0 0 1.5px
+    color-mix(
+      in srgb,
+      var(--barber-tone, var(--sys-color-separator)) 55%,
+      transparent
+    );
+}
+
+/* ── The next chair ────────────────────────────────────────────────────
+   The accent RAIL is gone. It was colour alone carrying state — the exact
+   failure the hue ruling quotes HIG to forbid — and the leading edge now
+   belongs to identity. "Next" says so in a word instead, in the accent chip
+   it shares with "in the chair now"; the two are mutually exclusive, and
+   pinned first in the chip row so the eye finds them in a fixed place
+   however many other fields the reader turned on. */
+
+/* THE NOW HAIRLINE IS GONE FROM THE LIST.
+ *
+ * A rule across the run drawn at the current time is a DAY-VIEW mark: it is
+ * true on a continuous axis, where the distance between two rows is the
+ * minutes between them. Here two cards are 4px apart whether they are ten
+ * minutes or six hours apart, so a line through the run points at nothing.
+ * `lib-staff-time-grid` draws it, on the axis where it means something.
+ *
+ * What the mark was also doing — deciding where the run opens — survives as
+ * `[data-now-anchor]` on the group the line would have preceded. */
+
+/* A sheet's head in a body spaced `loose`: the fold takes THAT gap with it
+   (the DS default is the pages' `comfortable`). */
+.staff-sheet__headline {
+  --ui-sheet-headline-gap: var(--sys-space-loose);
+}
+
+/* The cancel sheet's body, on the sheet system's own gutters. */
+.staff-cancel__body {
+  padding-inline: var(--ui-sheet-inset, var(--sys-space-comfortable));
+  padding-block-end: var(
+    --ui-sheet-action-bar-clearance,
+    var(--sys-space-spacious)
+  );
+}
+
+/* ── THE DAY'S HEALTH (OR-2) ────────────────────────────────────────────
+ *
+ * A chair the sheet could not read in full is an all-day row built from the
+ * off row's parts (`.agenda-card--allday`, in the chrome sheet). It opens
+ * nothing, so the pointer says so — two classes, because the chrome sheet
+ * loads after this one and its `cursor: pointer` would otherwise win. */
+.agenda-card--allday.agenda-card--health {
+  cursor: default;
+}
+
+/* A partial read's meta is what to do («Презареди страницата»), a phrase
+   rather than a badge, and on a 330 phone it shares the row with the name
+   and the count under it: it may wrap at the trailing edge instead of
+   starving them. */
+.agenda-card--health .agenda-allday__meta {
+  flex: 0 1 auto;
+  text-align: end;
+}
+
+/* Above the calendar the band is a plain line of the column, not the
+   agenda's sticky band: the canvas below never scrolls the page, and the
+   agenda's pull towards the run would sink the rows into the grid's head.
+   The page's own gutter, since the canvas runs full bleed. */
+.staff-day[data-view-kind='grid'] > .staff-allday {
+  position: static;
+  flex: none;
+  margin: 0;
+  padding: var(--sys-space-compact) var(--sys-space-regular);
+  background-color: var(--sys-color-background);
+}
+
+.staff-day[data-view-kind='grid'] > .staff-allday::before {
+  content: none;
+}
+
+/* The page around the run — the write actions, the toolbar and the week
+   strip, the barber picker, the all-day band and the toast — continues in
+   `staff-dashboard.chrome.css`. */
+
+/* A GRID SLOT'S MENU (owner, 2026-11-06) — drawn inside the grid's dashed
+   draft block, which its trigger fills: the block IS the control, the
+   menu hangs off its edge. The time reads in ink (the accent law). */
+.staff-slot-menu {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.staff-slot-menu__trigger {
+  display: flex;
+  align-items: flex-start;
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  padding: 2px var(--sys-space-tight);
+  border: 0;
+  background: none;
+  color: var(--sys-color-foreground);
+  text-align: start;
+  cursor: pointer;
+}
+
+/*
+ * ── THE SPOTLIGHT (notifications design §6) ────────────────────────────
+ *
+ * A notice opened the agenda on one visit (`page-spotlight.ts`). Its card
+ * wears the accent ring — 2px, offset 2px, a soft halo — and rises; every
+ * other card, gap and carve-out fades back, so the eye lands on the one
+ * the notice was about. Opacity is the lever here, unlike a past card's
+ * ground: the fade lasts until the next tap or Escape, and a faded card is
+ * still read in full by anyone who looks. The hours, the chrome and the
+ * now-line stay as they are.
+ */
+.agenda-card {
+  transition: opacity var(--sys-motion-duration-deliberate)
+    var(--sys-motion-ease-standard);
+}
+
+:host([data-spotlight]) .agenda-card:not([data-spotlit]) {
+  opacity: 0.45;
+}
+
+.agenda-card[data-spotlit],
+.agenda-card[data-spotlit]:focus-visible {
+  position: relative;
+  z-index: 1;
+  outline: var(--sys-focus-ring-width) solid var(--sys-color-accent);
+  outline-offset: var(--sys-focus-ring-offset);
+  box-shadow:
+    0 0 0
+      calc(
+        var(--sys-focus-ring-offset) + var(--sys-focus-ring-width) +
+          var(--sys-focus-glow-width)
+      )
+      color-mix(
+        in srgb,
+        var(--sys-color-accent) var(--sys-focus-glow-alpha),
+        transparent
+      ),
+    var(--sys-elevation-overlay);
+  animation: agenda-spotlight-in var(--sys-motion-spring-smooth) both;
+}
+
+/* The ring closes in from a wider orbit as the card lifts. */
+@keyframes agenda-spotlight-in {
+  from {
+    outline-color: transparent;
+    outline-offset: calc(var(--sys-focus-ring-offset) * 4);
+    box-shadow:
+      0 0 0 0 transparent,
+      0 0 0 transparent;
+  }
+}
+
+/* Still motion: the ring is simply there, and the others dim at once. */
+@media (prefers-reduced-motion: reduce) {
+  .agenda-card {
+    transition: none;
+  }
+
+  .agenda-card[data-spotlit] {
+    animation: none;
+  }
+}

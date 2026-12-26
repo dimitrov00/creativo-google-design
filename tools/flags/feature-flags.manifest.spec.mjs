@@ -1,13 +1,13 @@
 /**
  * Parity between the one manifest and its two consumers (§12.1): the web
- * parses a map with ecs-core's `FeatureFlags` (`@core/components`, Phase 4a
+ * parses a map with the shared `FeatureFlags` (`@creativo/domains/contracts/components`, Phase 4a
  * re-point — the legacy domain-governance vocabulary is gone
  * from here), the functions read params named by `paramNameOf`. A key the
  * vocabulary does not know, a map missing a key, or a renamed param fails
  * here, not at bootstrap or in a deploy.
  */
 import { readFileSync } from 'node:fs';
-import { FeatureFlags } from '@core/components';
+import { FeatureFlags } from '@creativo/domains/contracts/components';
 import {
   ENVIRONMENTS,
   MANIFEST_PATH,

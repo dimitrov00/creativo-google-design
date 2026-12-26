@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { workspaceRoot } from '@nx/devkit';
 import { expect, test, type Page } from '@playwright/test';
-import { AuthClaims, Role } from '@core/components';
-import { LocalDate, TenantId } from '@core/primitives';
+import { AuthClaims, Role } from '@creativo/domains/identity/components';
+import { LocalDate, TenantId } from '@creativo/domains/foundation/primitives';
 import {
   expectNoAxeViolations,
   WEB_OVERLAY_WAIVERS,
@@ -201,7 +201,7 @@ const ROLES: Readonly<Record<As, readonly [Role, ...Role[]] | null>> = {
 function declaredPaths(): readonly string[] {
   // eslint-disable-next-line security/detect-non-literal-fs-filename -- a fixed path to the app's own route table.
   const source = readFileSync(
-    join(workspaceRoot, 'libs/features/app/routes/src/lib/app.routes.ts'),
+    join(workspaceRoot, 'libs/features/routes/src/lib/app.routes.ts'),
     'utf8',
   );
   return [...source.matchAll(/^\s*(?:\{ )?path: '([^']*)',/gm)].map(

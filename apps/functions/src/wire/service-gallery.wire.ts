@@ -1,18 +1,21 @@
 import {
   CustomerPhotoConsent,
-  ErasureLifecycle,
   PhotoConsent,
+} from '@creativo/domains/customers/components';
+import { ErasureLifecycle } from '@creativo/domains/governance/components';
+import {
   ServiceGalleryEdit,
   type ServiceGalleryCall,
-} from '@core/components';
-import { CatalogError, PrivacyError } from '@core/errors';
+} from '@creativo/domains/catalog/components';
+import { CatalogError } from '@creativo/domains/catalog/errors';
+import { PrivacyError } from '@creativo/domains/governance/errors';
 import {
   admitGalleryCaller,
   type CatalogCaller,
   type EditServiceGalleryCommand,
   type ServicePhotoConsentEvent,
-  type SetPhotoConsentCommand,
-} from '@core/pipelines';
+} from '@creativo/domains/catalog/pipelines';
+import type { SetPhotoConsentCommand } from '@creativo/domains/customers/pipelines';
 import {
   AppointmentPhotoId,
   CustomerId,
@@ -21,8 +24,11 @@ import {
   ServicePhotoId,
   StoredFields,
   Tag,
-} from '@core/primitives';
-import { type ConsentRecord, ServicePhotoSystem } from '@core/systems';
+} from '@creativo/domains/foundation/primitives';
+import {
+  type ConsentRecord,
+  ServicePhotoSystem,
+} from '@creativo/domains/catalog/systems';
 import type { EdgeError } from '../edge';
 import { callerKnownRoles, callerUserId } from '../lib/booking/caller-roles';
 import type { DocumentWriteEvent, StoredSnapshot } from './triggers.wire';

@@ -1,8 +1,12 @@
 import { expect, test, type Download, type Page } from '@playwright/test';
-import { ClientPrivacyCall, ErasureStatus, Role } from '@core/components';
-import { Collections } from '@core/entities';
+import {
+  ClientPrivacyCall,
+  ErasureStatus,
+} from '@creativo/domains/governance/components';
+import { Role } from '@creativo/domains/identity/components';
+import { Collections } from '@creativo/domains/contracts/entities';
 // Types only (erased): the bundle's shape, as the server's system builds it.
-import type { ClientExportBundle } from '@core/systems';
+import type { ClientExportBundle } from '@creativo/domains/governance/systems';
 import { attemptKey } from './support/attempt-key';
 import {
   readStoredBody,

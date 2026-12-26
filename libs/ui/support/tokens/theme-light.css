@@ -1,0 +1,318 @@
+/* ════════════════════════════════════════════════════════════════
+   libs/ui/support/tokens/theme-light.css — v2 palette, verbatim values
+   Black-and-white brand ONLY — v2's alternate blue-brand theme variant is
+   deliberately NOT ported. All color routes through --sys-color-*, so a
+   future brand is one override block, not a refactor.
+   ════════════════════════════════════════════════════════════════ */
+@layer sys-tokens {
+  :root {
+    color-scheme: light;
+    --sys-color-background: #ffffff;
+    --sys-color-foreground: #121212;
+    --sys-color-surface: #ffffff; /* v2 card */
+    --sys-color-surface-secondary: #f7f7f7; /* v2 secondary/muted */
+    /* Elevated surface — SwiftUI secondarySystemGroupedBackground parity:
+       in light mode the elevated card stays pure surface white (iOS
+       white-card-on-grey grouping) and the card's own elevation shadow
+       carries the lift; only dark themes lighten the fill. Consumed by
+       ui-card[data-tone='elevated'] (added 2026-07-23). */
+    --sys-color-surface-elevated: var(--sys-color-surface);
+    /* ≙ the RAISED thumb of a control — UISegmentedControl's selected
+       segment: white, its lift carried by the control's own shadow pair.
+       Consumed by ui-segmented-control (added 2026-09-18). */
+    --sys-color-surface-raised: #ffffff;
+    --sys-color-primary: #121212;
+    --sys-color-on-primary: #ffffff;
+    --sys-color-secondary-label: #666666; /* v2 muted-foreground */
+    /* ≙ .tertiary — one step quieter than secondary. It is the ink of
+       MARKS (an unticked ring, a quiet glyph), so it holds 3:1 on every
+       ground it lands on: 3.45 on white, 3.22 on the segment grey. At
+       #999999 it was 2.85 / 2.66 (2026-12-01). It is also the ink of the
+       words of a disabled or inert control, which WCAG 1.4.3 exempts
+       (owner, 2026-12-03); every other small word takes secondary. */
+    --sys-color-tertiary-label: #8a8a8a;
+    /* ONE ORANGE (the accent law, client card revision 3 §1; the owner
+       answered for the calendars on 2026-10-06). Colour is a shape; words
+       are ink. Everything SEEN as colour (a fill, a wash, a ring, a track,
+       a dot, a disc, a glyph, a display figure) is this token, and words
+       are --sys-color-foreground, or the secondary ink where they are
+       quiet. There is no darker cut for words: `--sys-color-accent-label`
+       (#b04100, the accent cut so that small words could wear it, which
+       the owner read as a second, reddish orange) is DELETED — the AA line
+       is a luminance line, a hue clears 4.5:1 on white only from about
+       OKLCH L 0.59 down against the accent's 0.684, and at that lightness
+       an orange is rust. A word that has to feel orange takes an orange
+       THING: a glyph or a dot before it, a wash behind it, an accent
+       underline under a link. As a DISPLAY FIGURE (24px, or 18.66px at
+       weight 700) the accent itself may be the ink: 3.04:1 on white and on
+       an elevated card, which is large text's bar — and 2.84:1 on the
+       grouped segment, where it may not. accent-rule.spec.ts holds the
+       law; accent-label.spec.ts holds the calendars' marks. */
+    --sys-color-accent: #f26b22;
+    /* Underlined actions within copy. The fill orange is too light for body text. */
+    --sys-color-link: #b5490b;
+
+    /* The same lift `-label` performs for the accent, for the destructive
+       tone: `--sys-color-destructive` is 3.12:1 on the dark card, so an
+       error rendered in it is less legible than the fact it is about.
+       Fills and icons keep --sys-color-destructive; this is for INK: the
+       `destructive` foreground style, a row's / a button's / a menu item's
+       role, an alert's action, a field's error (accent-label.spec.ts holds
+       every reader and the ratios). A step darker than the fill since
+       2026-10-06: the fill's #c62828 read 4.35:1 as the bordered destructive
+       button's label on its own 12 % wash over a grouped segment. This is
+       6.57:1 on white, 6.13:1 on the segment, 5.09:1 on that wash. */
+    --sys-color-destructive-label: #b71c1c;
+    /* The same lift for the other two tones, since 2026-11-26: as WORDS
+       the tones read 4.32:1 (success) and 4.24:1 (warning) on white —
+       under AA — on the landing page's «Отворено» line. Fills, dots'
+       rings and glyphs that stand alone keep the tone; a word reads
+       these. 5.7:1 and 6.3:1 on white. */
+    --sys-color-success-label: #1a7550;
+    --sys-color-warning-label: #8a5200;
+    /* ON THE SOLID ACCENT: MARKS AND DISPLAY FIGURES ONLY. White on
+       #f26b22 is 3.04:1, which carries a glyph, a check or a figure of
+       24px and over (18.66px in bold — a date picker's chosen day, 20px
+       at weight 700) and never small words. A small fact that belongs to
+       an orange object stands in ink on the object's white part (the
+       pass's foot, the ticket's body). Every rule that inks in this token
+       is recorded with its reason in accent-rule.spec.ts
+       (`ON_ACCENT_ALLOWED`, guard 7). */
+    --sys-color-on-accent: #ffffff;
+    /* THE ONE SMALL FIGURE ON THE SOLID ACCENT: the staff week strip's
+       chosen today (2026-10-06), a 13px numeral on the accent disc the
+       Calendar app's week header draws. It cannot grow without jumping
+       away from its six neighbours and white would read 3.04:1, so it
+       takes a NEAR-BLACK ink: 6.16:1 on the accent, in both themes (the
+       accent is one value in each, so this is too — the light theme's
+       foreground, which the dark theme's is not). Nothing else reads it;
+       accent-label.spec.ts holds its one reader and the ratio. */
+    --sys-color-on-accent-ink: #121212;
+    /* INK ON A TONE FILL. White on the destructive red clears AA; white on
+       the warning amber does not (2.9:1 dark, 4.2:1 light), so amber takes
+       dark ink — the way every yellow badge does. Anything painted in a
+       tone reads its words from these, never from `on-accent`. */
+    --sys-color-on-destructive: #ffffff;
+    --sys-color-on-warning: #000000; /* 4.9:1 on #b26a00 — white is 4.2 and fails */
+    --sys-color-on-success: #000000; /* 4.9:1 on #1f8a5f — white is 4.3 and fails */
+    --sys-color-destructive: #c62828;
+    --sys-color-success: #1f8a5f;
+    --sys-color-warning: #b26a00;
+    /* THE WARNING AS A SHAPE (owner, 2026-11-16, at the leftover-bookings
+       notice: "warning colour plus some black alpha"). `warning` above is
+       cut dark enough to be read as WORDS; washed into a grey fill it
+       turned to mud. `caution` is the sign's own amber, for what the
+       accent law calls a shape — a glyph, a wash — and never for words.
+       Yellower than the accent's orange, so the two are never confused. */
+    --sys-color-caution: #f59e0b;
+    /* THE PROMO HUE IS THE ACCENT (owner, 2026-09-16, at the discount
+       card: "what is that yellow — use our accent colour"). The semantic
+       name stays, so a discount's slider, a coupon's figure and a promo
+       glyph ask for the same thing, and the accent law binds it as it
+       binds the accent: a fill, a wash, a glyph or a display figure,
+       never small words. Money taken off a bill is primary ink carried
+       by its weight, beside a promo glyph.
+
+       ONE TOKEN, NO COMPANIONS (2026-09-29). Its ink cut
+       (`--sys-color-promo-label`, an alias of the label ink above) lost
+       its last reader to the law, and its on-colour
+       (`--sys-color-on-promo`) never had one. Both are deleted in both
+       themes; accent-rule.spec.ts (guard 1) keeps them unread. */
+    --sys-color-promo: var(--sys-color-accent);
+
+    /* ── Identity tones — WHOSE chair, never what state ────────────────
+       Five slots a schedule assigns to barbers so a mixed run can be read
+       without parsing a name: the chairs' colours (owner, 2026-11-09). A
+       tone is a shape — a mark, a rail, a chart series — never a word, a
+       state or "look here", which stay the accent's alone
+       (docs/styling-conventions.md, «The accent law», rule 1). Lightness is
+       deliberately NOT the separator: that channel carries "this hour has
+       gone". Non-text marks, so the rule relied on is SC 1.4.11 (3:1); the
+       measured ratios are below. */
+    /* ── IDENTITY — Apple's calendar palette ────────────────────────
+       System blue, green, purple, teal and pink: the colours Apple Calendar
+       actually assigns, not a neon set. Restraint is the point — these are
+       saturated enough to tell five chairs apart and quiet enough to sit
+       beside a client's name without shouting over it.
+
+       LIGHT uses Apple's ACCESSIBLE (increased-contrast) cut, which is their
+       own answer to exactly our problem: the standard systemGreen is ~1.8:1
+       on white and cannot carry a 4px mark. Green is darkened two points
+       further, to #24883c, so a white monogram on it clears 4.5:1 exactly.
+
+       No orange and no red-orange: the accent (~21 deg) has to stay the only
+       thing on this screen that means "look here".
+
+       Measured — rails 4.10-7.06:1 light and 5.47-10.52:1 dark against a 3:1
+       floor; the five sit a mean 171/184 apart in RGB. A white monogram
+       clears 4.50:1 on every light fill and a black one 7.40:1 on every dark
+       one, which is why there is no per-tone ink token: with this palette one
+       declaration is correct in both themes. */
+    --sys-identity-0: #0040dd; /* blue */
+    --sys-identity-1: #24883c; /* green */
+    --sys-identity-2: #8944ab; /* purple */
+    --sys-identity-3: #008299; /* teal */
+    --sys-identity-4: #d30f45; /* pink */
+    --sys-color-ring: #121212;
+    --sys-separator-strength: 4%; /* v2 --border-strength light */
+    /* TRANSLUCENT (2026-09-17) — iOS `separator` parity, the fill's own
+       rule: mixed with the page ground this was one opaque grey — right on
+       the ground and wrong everywhere else: invisible on the surface, and
+       a BLACK outline around a field on a raised card (the code field in
+       the action sheet; owner: "the border is black"). Foreground over
+       transparent is the same hairline on every surface it crosses. */
+    --sys-color-separator: color-mix(
+      in srgb,
+      var(--sys-color-foreground) var(--sys-separator-strength),
+      transparent
+    );
+    --sys-color-scrim: color-mix(in srgb, #000 45%, transparent);
+    --sys-color-media-scrim: color-mix(in srgb, #000 70%, transparent);
+    /* Material glass fill — surface-alpha under the --sys-material-*-blur
+       tiers (recipe family: locations sheet chrome, theme-aware glass). */
+    --sys-material-fill: color-mix(
+      in srgb,
+      var(--sys-color-surface) 78%,
+      transparent
+    );
+    /* v2 alpha foundations (light) */
+    --sys-alpha-fill: 4%;
+    --sys-alpha-fill-hover: 6.5%;
+    --sys-alpha-press: 9%;
+    --sys-alpha-interactive: 7%;
+    --sys-alpha-segment-selected: 14%;
+    /* THE MATCH WASH (2026-11-03: "highlight the matches as a background"):
+       what was typed, marked in every search — the accent at twice the
+       selection rung, so a picked (already washed) row still shows its
+       marks. A wash is a shape; the word on it stays ink. */
+    --sys-color-mark: color-mix(
+      in srgb,
+      var(--sys-color-accent) calc(var(--sys-alpha-segment-selected) * 2),
+      transparent
+    );
+    /* ── AN INTERACTIVE CARD'S LIFT — how a card that can be pressed
+       stands and how it answers is the THEME's to say (`ui-card` with
+       `uiInteractive`, the `plain` and `elevated` tones; card.css reads
+       all three and names no theme). In light it rests on the raised
+       shadow and lifts to the overlay one under the pointer or the
+       finger. The lift is its ONE hover signal, so its hover wash is
+       nothing, and the press keeps the shared wash (owner, 2026-12-02).
+       Dark gives the card no shadow and says hover and press with the
+       alpha ladder alone (theme-dark.css; owner, 2026-12-11). */
+    --sys-elevation-interactive: var(--sys-elevation-raised);
+    --sys-elevation-interactive-lifted: var(--sys-elevation-overlay);
+    --sys-state-layer-hover-lifted: transparent;
+    /* ── A QUIET INK UNDER THE STATE LAYER (2026-12-11; ≙ UIKit's
+       `highlightedTextColor`, the ink a label takes while its cell is
+       highlighted). The state layer is painted over a surface's words
+       as well as over its fill: a card's, a row's, a tile's. In light
+       that costs little. Pressed, a quiet word keeps 4.91:1 at the worst
+       (the accent card), a mark 3.04:1, and a quiet word on a fill or on
+       the selection wash 6.89:1, so the three quiet inks stay themselves
+       here. Dark steps each up a rung (theme-dark.css). The shared
+       grammar reads the three while a surface is hovered or pressed
+       (modifiers.css, «The inks under the layer»);
+       highlighted-ink.spec.ts holds both themes. */
+    --sys-color-secondary-label-highlighted: var(--sys-color-secondary-label);
+    --sys-color-tertiary-label-highlighted: var(--sys-color-tertiary-label);
+    --sys-color-secondary-label-on-fill-highlighted: var(
+      --sys-color-secondary-label-on-fill
+    );
+    /* ── A STATUS CAPSULE'S INK UNDER THE STATE LAYER (owner, 2026-12-11:
+       «Yes, capsules too»). A green, an amber and a red capsule mix their
+       own ink: the tone at `--sys-tone-ink-strength` and the rest the
+       primary ink, on a wash of that tone (badge.css). In light the layer
+       darkens the wash and the word together, and the word keeps 5.71:1
+       at the worst (an amber capsule on the accent card, pressed), so the
+       strength stays itself here. Dark lowers it (theme-dark.css). The
+       shared grammar reads this while a surface is hovered or pressed
+       (modifiers.css); highlighted-ink.spec.ts holds both themes. */
+    --sys-tone-ink-strength-highlighted: var(--sys-tone-ink-strength);
+    /* ── A TONE WORD UNDER THE STATE LAYER (owner, 2026-12-11: «Yes, tone
+       words too»). A word drawn straight in a tone's ink (a destructive
+       row, a green, an amber or a red status word) reads one of the three
+       `-label` inks. In light the layer darkens the ground and the word
+       together, and the word keeps 4.86:1 at the worst (a green word on
+       the accent card, pressed; a destructive row, whose layer is mixed
+       from its own red, 5.20 there), so each ink stays itself here. Dark
+       steps them (theme-dark.css). The shared grammar reads these while a
+       surface is hovered or pressed (modifiers.css);
+       highlighted-ink.spec.ts holds both themes. */
+    --sys-color-destructive-label-highlighted: var(
+      --sys-color-destructive-label
+    );
+    --sys-color-success-label-highlighted: var(--sys-color-success-label);
+    --sys-color-warning-label-highlighted: var(--sys-color-warning-label);
+    /* ── A TONE WORD ON A FILL (owner, 2026-12-11: «Yes, tone words»). The
+       three `-label` inks are cut for a bare ground, and a fill darkens
+       the ground under them. In light that costs the green its margin: on
+       the selection wash over a grouped segment it read 4.58:1 at rest,
+       under the house 4.6:1, and under the layer 4.38 hovered and 4.29
+       pressed, under the 4.5:1 Apple's guidelines and WCAG ask of text; a
+       destructive row on a fill, pressed under a layer mixed from its own
+       red, read 4.53. So each ink has a twin for a fill, as the secondary
+       ink has (--sys-color-secondary-label-on-fill, tokens.css): the label
+       at 95% and the rest the primary ink, the most of its tone a round
+       share lets all three keep at 4.6:1 on the fill, a value pill and the
+       selection wash over every ground (4.81 at the worst, the green on a
+       pill over the accent card; the label itself reads 4.51 there).
+
+       UNDER THE LAYER ON A FILL it steps to the label at 90%: the most
+       that holds 4.6:1 for all three on the same lifts (4.78 at the
+       worst, the green on a pill over the accent card, pressed; 95% reads
+       4.49 there), and for a destructive surface on them, whose layer is
+       mixed from its own ink (5.15 at the worst). One share for the
+       three, so they step together.
+
+       A chosen row re-points the three inks and their highlighted twins
+       to these (list-row.css). Dark: theme-dark.css.
+       highlighted-ink.spec.ts holds the numbers in both themes. */
+    --sys-color-destructive-label-on-fill: color-mix(
+      in srgb,
+      var(--sys-color-destructive-label) 95%,
+      var(--sys-color-foreground)
+    );
+    --sys-color-success-label-on-fill: color-mix(
+      in srgb,
+      var(--sys-color-success-label) 95%,
+      var(--sys-color-foreground)
+    );
+    --sys-color-warning-label-on-fill: color-mix(
+      in srgb,
+      var(--sys-color-warning-label) 95%,
+      var(--sys-color-foreground)
+    );
+    --sys-color-destructive-label-on-fill-highlighted: color-mix(
+      in srgb,
+      var(--sys-color-destructive-label) 90%,
+      var(--sys-color-foreground)
+    );
+    --sys-color-success-label-on-fill-highlighted: color-mix(
+      in srgb,
+      var(--sys-color-success-label) 90%,
+      var(--sys-color-foreground)
+    );
+    --sys-color-warning-label-on-fill-highlighted: color-mix(
+      in srgb,
+      var(--sys-color-warning-label) 90%,
+      var(--sys-color-foreground)
+    );
+  }
+}
+
+/* INCREASE CONTRAST (≙ the system's own setting, `prefers-contrast: more`):
+   the hairline and the fill are quiet by ruling, 1.08:1, which is the
+   right answer until someone says they cannot see it. Then the separator
+   becomes a boundary (3:1) and the quietest ink steps up to secondary.
+   46% is the least that holds 3:1 on every light ground (3.07 on the
+   segment grey). The dark half ends theme-dark.css: written here, it lost
+   to that theme's own declarations and changed nothing (2026-12-03).
+   increase-contrast.spec.ts holds both themes. */
+@layer sys-tokens {
+  @media (prefers-contrast: more) {
+    :root {
+      --sys-separator-strength: 46%;
+      --sys-color-tertiary-label: var(--sys-color-secondary-label);
+    }
+  }
+}

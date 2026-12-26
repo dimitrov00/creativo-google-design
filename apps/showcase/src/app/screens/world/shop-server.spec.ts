@@ -1,13 +1,15 @@
+import { BookingCart } from '@creativo/domains/booking/components';
 import {
-  BookingCart,
   CapacityEntry,
+  DayWindows,
+} from '@creativo/domains/scheduling/components';
+import {
   type CatalogCall,
   CatalogEdit,
-  DayWindows,
-  StaffPermissions,
-} from '@core/components';
-import type { CapacityMonth } from '@core/entities';
-import { Callables } from '@core/ports';
+} from '@creativo/domains/catalog/components';
+import { StaffPermissions } from '@creativo/domains/team/components';
+import type { CapacityMonth } from '@creativo/domains/scheduling/entities';
+import { Callables } from '@creativo/domains/contracts/ports';
 import {
   ClientOperationId,
   LocalDate,
@@ -15,14 +17,17 @@ import {
   SeatKeyText,
   ServiceId,
   ServiceVariantId,
-  WaitlistStatus,
-} from '@core/primitives';
-import { OfferingPriceSystem, ServiceScheduleSystem } from '@core/systems';
+} from '@creativo/domains/foundation/primitives';
+import { WaitlistStatus } from '@creativo/domains/waitlist/primitives';
+import {
+  OfferingPriceSystem,
+  ServiceScheduleSystem,
+} from '@creativo/domains/catalog/systems';
 import {
   ANALYTICS_FIXTURE_BARBERS,
   ANALYTICS_FIXTURE_SHOPS,
-  type MemoryStore,
-} from '@core/testing';
+} from '@creativo/domains/analytics/testing';
+import type { MemoryStore } from '@creativo/domains/contracts/testing';
 import { callerOf } from '../frame/frame-shop';
 import { DataState, Persona } from './frame-settings';
 import { storedUsers } from './people';

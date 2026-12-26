@@ -3,55 +3,58 @@ import { deleteApp, getApps, initializeApp } from 'firebase-admin/app';
 import { type Firestore, getFirestore } from 'firebase-admin/firestore';
 import {
   BookingPolicy,
-  Actor,
   BarberPreference,
   RequestedSubjectRole,
-  DayWindows,
-  MinuteRange,
-  NotificationTopic,
-  WaitlistLifecycle,
-} from '@core/components';
+} from '@creativo/domains/booking/components';
+import { Actor } from '@creativo/domains/identity/components';
+import { DayWindows } from '@creativo/domains/scheduling/components';
+import { MinuteRange } from '@creativo/domains/foundation/components';
+import { NotificationTopic } from '@creativo/domains/notifications/components';
+import { WaitlistLifecycle } from '@creativo/domains/waitlist/components';
 import {
   CartLineId,
   UserId,
-  BusyKey,
   AppointmentId,
   OperationId,
   Result,
   SeatKeyText,
   UtcEpochMs,
   WaitlistRequestId,
-  WaitlistStatus,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
+import { BusyKey } from '@creativo/domains/scheduling/primitives';
+import { WaitlistStatus } from '@creativo/domains/waitlist/primitives';
 import {
   Collections,
   Subcollections,
-  type WaitlistRequest,
-} from '@core/entities';
-import { StoredDocumentSystem, ZonedTimeSystem } from '@core/systems';
-import { WaitlistError } from '@core/errors';
+} from '@creativo/domains/contracts/entities';
+import type { WaitlistRequest } from '@creativo/domains/waitlist/entities';
+import { StoredDocumentSystem } from '@creativo/domains/contracts/systems';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
+import { WaitlistError } from '@creativo/domains/waitlist/errors';
 import {
   cancelWaitlist,
-  bookAppointment,
   expireWaitlistOffers,
   matchWaitlist,
   requestWaitlist,
-} from '@core/pipelines';
+} from '@creativo/domains/waitlist/pipelines';
+import { bookAppointment } from '@creativo/domains/booking/pipelines';
 import {
   barberFixture,
   barberScheduleFixture,
+  locationFixture,
+  serviceFixture,
+} from '@creativo/domains/booking/testing';
+import {
   endMinute,
   FIXTURE_IDS,
   FIXTURE_NOW_UTC_MS,
   FIXTURE_TIME_ZONE,
   localDate,
-  locationFixture,
   minute,
   pinnedNowUtcMs,
   recordingTelemetry,
-  serviceFixture,
   unwrapOk,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
 import { firestoreAccountPorts } from '../adapters/firestore-accounts.adapter';
 import { sha256Hex, walkInKeyPorts } from '../adapters/crypto.adapter';
 import { firestoreCatalogPorts } from '../adapters/firestore-catalog.adapter';

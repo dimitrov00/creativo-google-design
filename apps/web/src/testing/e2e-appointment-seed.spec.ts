@@ -1,5 +1,5 @@
 import fc from 'fast-check';
-import { BookingLifecycle } from '@core/components';
+import { BookingLifecycle } from '@creativo/domains/booking/components';
 import {
   CustomerId,
   LocalDate,
@@ -7,9 +7,10 @@ import {
   type TimeZone,
   UserId,
   UtcEpochMs,
-} from '@core/primitives';
-import { AppointmentIndexSystem, ZonedTimeSystem } from '@core/systems';
-import { fixtureHash, offsetIso } from '@core/testing';
+} from '@creativo/domains/foundation/primitives';
+import { AppointmentIndexSystem } from '@creativo/domains/booking/indexing';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
+import { fixtureHash, offsetIso } from '@creativo/domains/contracts/testing';
 import {
   type AppointmentBody,
   DEV_CHAIR,

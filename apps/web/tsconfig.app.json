@@ -11,82 +11,70 @@
   "exclude": ["src/**/*.spec.ts", "src/**/*.test.ts"],
   "references": [
     {
-      "path": "../../libs/ui/tokens/tsconfig.lib.json"
+      "path": "../../libs/features/shell/tsconfig.lib.json"
     },
     {
-      "path": "../../libs/ui/theme/tsconfig.lib.json"
+      "path": "../../libs/features/routes/tsconfig.lib.json"
     },
     {
-      "path": "../../libs/ui/modifiers/tsconfig.lib.json"
+      "path": "../../libs/features/program-management/tsconfig.lib.json"
     },
     {
-      "path": "../../libs/ui/controls/tsconfig.lib.json"
+      "path": "../../libs/features/service-management/tsconfig.lib.json"
     },
     {
-      "path": "../../libs/features/shared/shell/tsconfig.lib.json"
+      "path": "../../libs/features/team-management/tsconfig.lib.json"
     },
     {
-      "path": "../../libs/features/app/routes/tsconfig.lib.json"
+      "path": "../../libs/features/reports/tsconfig.lib.json"
     },
     {
-      "path": "../../libs/features/admin/programs/tsconfig.lib.json"
+      "path": "../../libs/features/customer-directory/tsconfig.lib.json"
     },
     {
-      "path": "../../libs/features/admin/services/tsconfig.lib.json"
+      "path": "../../libs/features/staff-calendar/tsconfig.lib.json"
     },
     {
-      "path": "../../libs/features/admin/team/tsconfig.lib.json"
+      "path": "../../libs/features/profile/tsconfig.lib.json"
     },
     {
-      "path": "../../libs/features/staff/analytics/tsconfig.lib.json"
+      "path": "../../libs/features/inbox/tsconfig.lib.json"
     },
     {
-      "path": "../../libs/features/staff/clients/tsconfig.lib.json"
+      "path": "../../libs/features/my-appointments/tsconfig.lib.json"
     },
     {
-      "path": "../../libs/features/staff/dashboard/tsconfig.lib.json"
+      "path": "../../libs/features/customer-home/tsconfig.lib.json"
     },
     {
-      "path": "../../libs/features/client/profile/tsconfig.lib.json"
+      "path": "../../libs/features/events/tsconfig.lib.json"
     },
     {
-      "path": "../../libs/features/client/notifications/tsconfig.lib.json"
+      "path": "../../libs/features/courses/tsconfig.lib.json"
     },
     {
-      "path": "../../libs/features/client/appointments/tsconfig.lib.json"
+      "path": "../../libs/features/careers/tsconfig.lib.json"
     },
     {
-      "path": "../../libs/features/client/account/tsconfig.lib.json"
+      "path": "../../libs/features/customer-booking/tsconfig.lib.json"
     },
     {
-      "path": "../../libs/features/marketing/events/tsconfig.lib.json"
+      "path": "../../libs/features/onboarding/tsconfig.lib.json"
     },
     {
-      "path": "../../libs/features/marketing/courses/tsconfig.lib.json"
+      "path": "../../libs/features/sign-in/tsconfig.lib.json"
     },
     {
-      "path": "../../libs/features/marketing/careers/tsconfig.lib.json"
+      "path": "../../libs/features/public-home/tsconfig.lib.json"
     },
     {
-      "path": "../../libs/features/client/booking/tsconfig.lib.json"
+      "path": "../../libs/features/legal/tsconfig.lib.json"
     },
     {
-      "path": "../../libs/features/client/onboarding/tsconfig.lib.json"
+      "path": "../../libs/features/loyalty-management/tsconfig.lib.json"
     },
     {
-      "path": "../../libs/features/client/auth/tsconfig.lib.json"
-    },
-    {
-      "path": "../../libs/features/marketing/landing/tsconfig.lib.json"
-    },
-    {
-      "path": "../../libs/features/marketing/legal/tsconfig.lib.json"
-    },
-    {
-      "path": "../../libs/features/admin/loyalty/tsconfig.lib.json"
-    },
-    {
-      "path": "../../libs/features/client/account-state/tsconfig.lib.json"
+      "path": "../../libs/features/session/tsconfig.lib.json"
     },
     {
       "path": "../../libs/infrastructure/clock/tsconfig.lib.json"
@@ -104,9 +92,6 @@
       "path": "../../libs/infrastructure/i18n/tsconfig.lib.json"
     },
     {
-      "path": "../../libs/ui/layout/tsconfig.lib.json"
-    },
-    {
       "path": "../../libs/infrastructure/storage/tsconfig.lib.json"
     },
     {
@@ -116,13 +101,22 @@
       "path": "../../libs/shared/axe-scan/tsconfig.lib.json"
     },
     {
-      "path": "../../libs/ecs-core/tsconfig.lib.json"
+      "path": "../../libs/domains/tsconfig.lib.json"
     },
     {
       "path": "../../libs/infrastructure/port-tokens/tsconfig.lib.json"
     },
     {
       "path": "../../libs/infrastructure/functions-client/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/ui/components/presentation/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/ui/foundations/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/ui/support/tokens/tsconfig.lib.json"
     }
   ]
 }

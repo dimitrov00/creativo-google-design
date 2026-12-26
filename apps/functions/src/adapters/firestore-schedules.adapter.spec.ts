@@ -1,24 +1,35 @@
 import type { Firestore } from 'firebase-admin/firestore';
 import { vi } from 'vitest';
-import { AppointmentId, BarberId, BusyKey } from '@core/primitives';
-import { RepositoryError, RepositoryErrorCode } from '@core/errors';
-import { Collections } from '@core/entities';
-import type { Log } from '@core/ports';
+import {
+  AppointmentId,
+  BarberId,
+} from '@creativo/domains/foundation/primitives';
+import { BusyKey } from '@creativo/domains/scheduling/primitives';
+import {
+  RepositoryError,
+  RepositoryErrorCode,
+} from '@creativo/domains/contracts/errors';
+import { Collections } from '@creativo/domains/contracts/entities';
+import type { Log } from '@creativo/domains/contracts/ports';
 import {
   appointmentFixture,
   barberBusyDayFixture,
   barberScheduleFixture,
+  scheduleExceptionFixture,
+} from '@creativo/domains/booking/testing';
+import {
   FIXTURE_IDS,
   FIXTURE_TIME_ZONE,
   FIXTURE_TODAY,
   recordingTelemetry,
-  scheduleExceptionFixture,
+  unguarded,
+} from '@creativo/domains/contracts/testing';
+import {
   type SchedulingBusyCase,
   schedulingPortsContract,
-  unguarded,
-} from '@core/testing';
+} from '@creativo/domains/scheduling/testing';
 import { createProjectionFirestore } from '../test-support/fake-projection-firestore';
-import { StoredDocumentSystem } from '@core/systems';
+import { StoredDocumentSystem } from '@creativo/domains/contracts/systems';
 import { firestoreSchedulePorts } from './firestore-schedules.adapter';
 import { bodyOf } from './store-answer';
 

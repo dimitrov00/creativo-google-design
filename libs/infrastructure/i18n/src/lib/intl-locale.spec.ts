@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Locale } from '@core/primitives';
+import { Locale } from '@creativo/domains/foundation/primitives';
 import { DEFAULT_LOCALE, intlLocaleOf, localeFor } from './intl-locale';
 
 describe('intlLocaleOf — the UI language as the Intl locale it formats in', () => {

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { FeatureFlags, FlagName } from '@core/components';
-import type { FlagsPorts } from '@core/ports';
+import { FeatureFlags, FlagName } from '@creativo/domains/contracts/components';
+import type { FlagsPorts } from '@creativo/domains/contracts/ports';
 import { FLAG_PARAMS } from '../lib/flags';
 import { paramFlagsPorts } from './flags.adapter';
 

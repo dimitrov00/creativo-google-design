@@ -1,8 +1,0 @@
-{
-  "name": "ui-theme",
-  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
-  "sourceRoot": "libs/ui/theme/src",
-  "prefix": "ui",
-  "projectType": "library",
-  "tags": ["scope:shared", "type:ui"]
-}

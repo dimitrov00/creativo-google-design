@@ -7,23 +7,25 @@ import {
   query,
   where,
 } from 'firebase/firestore';
-import { BarberStatus, LocationStatus, ServiceStatus } from '@core/components';
-import { Result } from '@core/primitives';
-import { HttpsStatus } from '@core/errors';
-import {
-  type Barber,
-  Collections,
-  type Service,
-  type ServiceCategory,
-  type ServiceDraftRecord,
-  type ShopLocation,
-} from '@core/entities';
+import { BarberStatus } from '@creativo/domains/team/components';
+import { LocationStatus } from '@creativo/domains/scheduling/components';
+import { ServiceStatus } from '@creativo/domains/catalog/components';
+import { Result } from '@creativo/domains/foundation/primitives';
+import { HttpsStatus } from '@creativo/domains/contracts/errors';
+import type { Barber } from '@creativo/domains/team/entities';
+import { Collections } from '@creativo/domains/contracts/entities';
+import type {
+  Service,
+  ServiceCategory,
+  ServiceDraftRecord,
+} from '@creativo/domains/catalog/entities';
+import type { ShopLocation } from '@creativo/domains/scheduling/entities';
 import type {
   CatalogEditorReadPorts,
   CatalogReadPorts,
   LocationLoadPorts,
   TeamBarberPorts,
-} from '@core/ports';
+} from '@creativo/domains/catalog/ports';
 import { observeQuery, readDoc } from './observe';
 
 /**

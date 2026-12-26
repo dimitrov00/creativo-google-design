@@ -1,5 +1,5 @@
-import { OtpCode } from '@core/components';
-import type { OtpCryptoPorts } from '@core/ports';
+import { OtpCode } from '@creativo/domains/identity/components';
+import type { OtpCryptoPorts } from '@creativo/domains/identity/ports';
 import {
   OTP_FIXED_CODE,
   fixedCodeOtpCryptoPorts,

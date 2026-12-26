@@ -1,14 +1,22 @@
-import { OpeningState } from '@core/components';
-import type { Appointment } from '@core/entities';
-import { type BarberId, BusyKey, LocalDate, Weekday } from '@core/primitives';
-import { RosterSystem, ZonedTimeSystem } from '@core/systems';
+import { OpeningState } from '@creativo/domains/scheduling/components';
+import type { Appointment } from '@creativo/domains/booking/entities';
+import {
+  type BarberId,
+  LocalDate,
+  Weekday,
+} from '@creativo/domains/foundation/primitives';
+import { BusyKey } from '@creativo/domains/scheduling/primitives';
+import { RosterSystem } from '@creativo/domains/scheduling/systems';
+import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import {
   ANALYTICS_FIXTURE_BARBERS,
   ANALYTICS_FIXTURE_SHOPS,
+} from '@creativo/domains/analytics/testing';
+import {
   FIXTURE_NOW_UTC_MS,
   FIXTURE_TIME_ZONE,
   utcMs,
-} from '@core/testing';
+} from '@creativo/domains/contracts/testing';
 import { DataState } from './frame-settings';
 import { type Shop, shopOf } from './shop';
 import { rotateWeekday, shiftInstant, shiftWorld } from './world-shift';

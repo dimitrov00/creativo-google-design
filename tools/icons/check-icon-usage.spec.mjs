@@ -66,7 +66,7 @@ describe('check-icon-usage', () => {
 
   it('exempts the registry boundary from bypass checks but still inventories it', () => {
     const inside = scanFile(
-      join(WORKSPACE_ROOT, 'libs/ui/icons/src/lib/icon/icon.ts'),
+      join(WORKSPACE_ROOT, 'libs/ui/foundations/icons/icon/icon.ts'),
       `const c = 'material-symbols-rounded'; const t = '<ui-icon uiName="sheet.close" />';`,
       known,
     );
@@ -91,12 +91,15 @@ describe('check-icon-usage', () => {
 
   it('proposes slice-scoped camelCase keys for raw glyphs', () => {
     expect(
-      proposeKey('person_add', 'libs/features/client/booking/src/lib/x.html'),
-    ).toBe('booking.personAdd');
+      proposeKey('person_add', 'libs/features/customer-booking/src/lib/x.html'),
+    ).toBe('customerBooking.personAdd');
     expect(proposeKey('close', 'apps/web/src/app/x.html')).toBe('web.close');
     expect(
       KEY_PATTERN.test(
-        proposeKey('person_add', 'libs/features/client/booking/src/lib/x.html'),
+        proposeKey(
+          'person_add',
+          'libs/features/customer-booking/src/lib/x.html',
+        ),
       ),
     ).toBe(true);
   });

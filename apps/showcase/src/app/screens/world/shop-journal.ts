@@ -1,10 +1,10 @@
-import type { AppointmentNote } from '@core/entities';
+import type { AppointmentNote } from '@creativo/domains/customers/entities';
 import type {
   AppointmentId,
   NotificationId,
   UserId,
   UtcEpochMs,
-} from '@core/primitives';
+} from '@creativo/domains/foundation/primitives';
 import type { ShopAct } from './shop-acts';
 import { DataState } from './frame-settings';
 

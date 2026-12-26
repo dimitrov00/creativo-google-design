@@ -1,5 +1,5 @@
-import { Result, type TenantId } from '@core/primitives';
-import type { TenantPorts } from '@core/ports';
+import { Result, type TenantId } from '@creativo/domains/foundation/primitives';
+import type { TenantPorts } from '@creativo/domains/identity/ports';
 
 /**
  * The tenant a new challenge and its tokens belong to (identity flip (2),
