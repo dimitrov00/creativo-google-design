@@ -4,7 +4,7 @@ paths:
   - '**/*.port.ts'
   - '**/*.pipeline.ts'
   - '**/*.adapter.ts'
-  - '**/ports.tokens.ts'
+  - 'libs/infrastructure/ports/src/tokens/*.tokens.ts'
   - 'apps/web/src/app/app.config.ts'
   - 'apps/functions/src/main.ts'
   - 'apps/functions/src/adapters/**'

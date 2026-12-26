@@ -3,7 +3,7 @@ import type {
   AppointmentPhotoId,
   ServiceId,
 } from '@creativo/domains/foundation/primitives';
-import type { CLOCK_PORTS } from '@creativo/infrastructure/port-tokens';
+import type { CLOCK_PORTS } from '@creativo/infrastructure/ports';
 import {
   type PhotoMomentVm,
   photoMomentOf,

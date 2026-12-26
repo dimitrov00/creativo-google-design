@@ -44,7 +44,7 @@ function metafile({
         ['apps/web/src/main.ts', 100],
         [AUTH, 600],
         [
-          'libs/infrastructure/firestore/src/lib/booking-gateway.adapter.ts',
+          'libs/infrastructure/firebase/firestore/src/booking-gateway.adapter.ts',
           300,
         ],
       ]),
@@ -62,8 +62,8 @@ function metafile({
       inputs: inputs([
         [FIRESTORE, 4000],
         [STORAGE, 500],
-        ['libs/infrastructure/firestore/src/lib/firestore.adapters.ts', 0],
-        ['libs/infrastructure/firestore/src/lib/profile.adapter.ts', 500],
+        ['libs/infrastructure/firebase/firestore/src/firestore.adapters.ts', 0],
+        ['libs/infrastructure/firebase/firestore/src/profile.adapter.ts', 500],
       ]),
     },
     'chunk-ROUTE.js': {
@@ -180,8 +180,8 @@ describe('ownerOf — who an input belongs to', () => {
 
   it('names workspace projects by their root', () => {
     assert.equal(
-      ownerOf('libs/infrastructure/firestore/src/lib/profile.adapter.ts'),
-      'libs/infrastructure/firestore',
+      ownerOf('libs/infrastructure/firebase/firestore/src/profile.adapter.ts'),
+      'libs/infrastructure/firebase/firestore',
     );
     assert.equal(
       ownerOf('libs/features/staff-calendar/src/index.ts'),

@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { UiButton, UiPageActionBar } from '@creativo/ui/menus-and-actions';
+import { UiButton, UiToolbar } from '@creativo/ui/menus-and-actions';
 import { UiChip } from '@creativo/ui/selection-and-input';
 import {
   UiSearchDropdown,
@@ -52,7 +52,7 @@ function token(
     UiButton,
     UiChip,
     UiLabel,
-    UiPageActionBar,
+    UiToolbar,
     UiScrollRow,
     UiSearchDropdown,
     UiSearchField,

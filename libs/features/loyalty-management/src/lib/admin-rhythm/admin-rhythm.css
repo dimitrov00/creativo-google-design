@@ -15,7 +15,7 @@ lib-admin-rhythm {
 }
 
 /* A COLUMN that fills the viewport, so the dock's own auto margin floors it
-   on a short page (page-action-bar.css says why); the content measure from
+   on a short page (toolbar.bottom-layout.css says why); the content measure from
    761 (§2.6.5), widened from 1024 by the aside's column. */
 .admin-rhythm {
   display: flex;

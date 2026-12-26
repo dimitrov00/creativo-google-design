@@ -12,8 +12,8 @@ import type { InvitedFriendId } from '@creativo/domains/foundation/primitives';
 import {
   loadedLanguage,
   translateCodedError,
-  wordPipelineError,
-} from '@creativo/infrastructure/i18n';
+} from '@creativo/infrastructure/i18n/angular';
+import { wordPipelineError } from '@creativo/features/wording';
 import { LoadSlice, LoadState } from '@creativo/shared/view-state';
 import { UiButton } from '@creativo/ui/menus-and-actions';
 import { UiAvatar } from '@creativo/ui/content';

@@ -34,14 +34,14 @@ import {
   principalFixture,
 } from '@creativo/domains/identity/testing';
 import { AccountStateService } from '@creativo/features/session';
-import { provideI18n } from '@creativo/infrastructure/i18n';
+import { provideI18n } from '@creativo/infrastructure/i18n/angular';
 import {
   COUPON_VOUCHER_PORTS,
   CUSTOMER_PORTS,
   FLAGS_PORTS,
   LOYALTY_ACCOUNT_READ_PORTS,
   LOYALTY_CATALOG_READ_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 import { ClientLoyalty } from './client-loyalty';
 
 const PRINCIPAL = principalFixture.client(UserId.of('user_1'));

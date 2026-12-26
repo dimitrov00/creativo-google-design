@@ -5,7 +5,7 @@ import { DOCUMENT } from '@angular/common';
 import { SwUpdate, type VersionEvent } from '@angular/service-worker';
 import { Subject } from 'rxjs';
 import type { UtcEpochMs } from '@creativo/domains/foundation/primitives';
-import { CLOCK_PORTS } from '@creativo/infrastructure/port-tokens';
+import { CLOCK_PORTS } from '@creativo/infrastructure/ports';
 import { AppUpdateService, isQuietMoment } from './app-update.service';
 
 @Component({ template: '' })

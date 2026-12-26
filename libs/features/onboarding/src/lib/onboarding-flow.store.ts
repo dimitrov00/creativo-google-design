@@ -42,7 +42,7 @@ import {
   GATEWAY_PORTS,
   OTP_CHALLENGE_PORTS,
   TIMER_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 
 /**
  * Wraps the onboarding flow machine (`OnboardingFlowSystem`, pure,

@@ -5,7 +5,7 @@
 // enforces a composite index, so a timeline query whose composite is
 // missing passes every emulator spec and fails in production with
 // FAILED_PRECONDITION: this file is where the five composites the web
-// adapter's timelines need (libs/infrastructure/firestore/src/lib/audit.adapter.ts)
+// adapter's timelines need (libs/infrastructure/firebase/firestore/src/governance/audit.adapter.ts)
 // are proven declared; the preflight's P3 proves them READY on a project.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

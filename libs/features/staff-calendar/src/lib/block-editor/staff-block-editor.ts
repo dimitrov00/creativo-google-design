@@ -41,7 +41,8 @@ import {
   RosterBreakSystem,
   VisitDraftSystem,
 } from '@creativo/domains/scheduling/systems';
-import { pluralForm, translateCodedError } from '@creativo/infrastructure/i18n';
+import { pluralForm } from '@creativo/infrastructure/i18n';
+import { translateCodedError } from '@creativo/infrastructure/i18n/angular';
 import {
   ClockClosing,
   formatClock,

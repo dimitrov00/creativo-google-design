@@ -6,8 +6,7 @@ import {
 
 /**
  * PagingSystem — the SAME-INSTANT BOUNDARY RULE of a newest-first history
- * (`libs/infrastructure/firestore/src/lib/client-history-reader.adapter.ts`,
- * protected by `client-history-reader.adapter.integration.spec.ts:156`),
+ * (`libs/infrastructure/firebase/firestore/src/scheduling/appointments.adapter.ts`),
  * moved out of the adapter. The cursor is the key (stored start) of a
  * page's oldest row, and a query resumes strictly BELOW it, so a page must
  * never end between two rows sharing one instant: the second could never be

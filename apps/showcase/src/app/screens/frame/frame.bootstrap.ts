@@ -1,5 +1,5 @@
 import { bootstrapApplication } from '@angular/platform-browser';
-import { browserIdPorts } from '@creativo/infrastructure/clock';
+import { browserIdPorts } from '@creativo/infrastructure/browser';
 import { FrameSettings } from '../world/frame-settings';
 import { actsNamed } from '../world/shop-acts';
 import { frameConfig } from './frame.config';

@@ -16,7 +16,7 @@ import {
   CLOCK_PORTS,
   DEFAULT_LOCATION_PORTS,
   LOCATION_LOAD_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 import type {
   CatalogReadPorts,
   LoadLocation,

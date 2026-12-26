@@ -23,7 +23,7 @@ import {
   PROGRAM_IMAGE_RESOLVE_PORTS,
   POSITION_READ_PORTS,
   PROFILE_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 import {
   PositionStatus,
   WorkplaceMode,

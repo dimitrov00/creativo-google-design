@@ -21,7 +21,7 @@ import { readFailed } from './store-answer';
  * `auditLog/*`, read on the server (audit-hardening Phase 3, WS-C): the
  * five WS-7 timelines (`AuditTimelinePorts`) over the Admin SDK — the
  * query shapes of the web's `auditReadPorts`
- * (`libs/infrastructure/firestore`), with the same pure `PagingSystem`.
+ * (`libs/infrastructure/firebase/firestore`), with the same pure `PagingSystem`.
  * The admin's privacy callables read the rows filed against one person
  * through it (`pageAuditByTargetCustomer`, `pageAuditByTargetUser`). The
  * notices read one operation's rows through a factory of its own

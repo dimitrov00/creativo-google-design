@@ -36,7 +36,7 @@ import {
   AUTH_SESSION_PORTS,
   FLAGS_PORTS,
   GATEWAY_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 import {
   SiteFooterComponent,
   SiteHeaderComponent,

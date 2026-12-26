@@ -14,8 +14,8 @@ import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import {
   AUTH_SESSION_PORTS,
   CLOCK_PORTS,
-  ShopZoneService,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
+import { ShopZoneService } from '@creativo/features/shop-time';
 import {
   UiIcon,
   UiForegroundStyleDirective,

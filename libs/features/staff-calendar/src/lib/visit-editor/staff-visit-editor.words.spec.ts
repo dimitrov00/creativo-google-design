@@ -20,7 +20,7 @@ import {
   memoryClockPorts,
   unwrapOk,
 } from '@creativo/domains/contracts/testing';
-import { CLOCK_PORTS } from '@creativo/infrastructure/port-tokens';
+import { CLOCK_PORTS } from '@creativo/infrastructure/ports';
 import { StaffVisitEditor, type VisitEditorVm } from './staff-visit-editor';
 import type { VisitEditorWords } from './visit-editor.vm';
 

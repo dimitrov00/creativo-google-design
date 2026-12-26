@@ -28,18 +28,15 @@ import type {
 import { Locale, Tag } from '@creativo/domains/foundation/primitives';
 import { ProgramsSystem } from '@creativo/domains/marketing/systems';
 import { CONTACT_ICON } from '@creativo/features/catalog-browser';
-import { AUTH_DEPLOYMENT_PORTS } from '@creativo/infrastructure/port-tokens';
-import {
-  DEFAULT_LOCALE,
-  loadedLanguage,
-  localeFor,
-} from '@creativo/infrastructure/i18n';
+import { AUTH_DEPLOYMENT_PORTS } from '@creativo/infrastructure/ports';
+import { DEFAULT_LOCALE, localeFor } from '@creativo/infrastructure/i18n';
+import { loadedLanguage } from '@creativo/infrastructure/i18n/angular';
 import {
   UiButton,
   UiMenu,
   UiMenuItem,
   UiMenuTrigger,
-  UiPageActionBar,
+  UiToolbar,
   UiSwipeAction,
   UiSwipeActions,
 } from '@creativo/ui/menus-and-actions';
@@ -136,7 +133,7 @@ import {
     UiModalSheet,
     UiNotice,
     UiPaddingDirective,
-    UiPageActionBar,
+    UiToolbar,
     UiReorderHandle,
     UiReorderList,
     UiSectionHeader,

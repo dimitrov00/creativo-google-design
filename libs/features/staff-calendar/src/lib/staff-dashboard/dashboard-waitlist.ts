@@ -22,7 +22,7 @@ import {
 import {
   CUSTOMER_PORTS,
   SCHEDULE_WAITLIST_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 
 /** The schedule owns this listener. Opening a visit on another day does not change it. */
 export function createDashboardWaitlist(

@@ -192,7 +192,11 @@
     <!-- The dock: hugged, trailing; present only while the ticks would be
          sent — the level page's own grammar. -->
     @if (store.canSave()) {
-    <ui-page-action-bar class="team-page__dock" data-testid="account-dock">
+    <ui-toolbar
+      uiPlacement="bottom"
+      class="team-page__dock"
+      data-testid="account-dock"
+    >
       <button
         type="button"
         uiButton
@@ -203,7 +207,7 @@
       >
         {{ t('admin.team.account.save') }}
       </button>
-    </ui-page-action-bar>
+    </ui-toolbar>
     } } @else if (missing()) {
     <p
       uiText

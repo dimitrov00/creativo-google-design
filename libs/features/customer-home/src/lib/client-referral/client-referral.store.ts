@@ -13,12 +13,12 @@ import { AccountStateService } from '@creativo/features/session';
 import {
   GATEWAY_PORTS,
   INVITED_FRIENDS_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 import {
   LinkHandoff,
   type SharedLink,
   shareOrCopyLink,
-} from '@creativo/infrastructure/web-storage';
+} from '@creativo/infrastructure/browser';
 import { LoadSlice } from '@creativo/shared/view-state';
 
 /** What the toast has to say of the last link somebody tried to send. */

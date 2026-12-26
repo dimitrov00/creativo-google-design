@@ -15,7 +15,7 @@ import {
   CUSTOMER_PORTS,
   ID_PORTS,
   PHOTO_CONSENT_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 import { LoadState } from '@creativo/shared/view-state';
 
 /**

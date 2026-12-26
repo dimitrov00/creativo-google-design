@@ -19,8 +19,8 @@ import {
   LOCATION_LOAD_PORTS,
   STREAK_DEFINITION_PORTS,
   STREAK_PUBLISH_PORTS,
-  provideFlags,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
+import { provideFlags } from '@creativo/infrastructure/ports/providers';
 import { LoadState } from '@creativo/shared/view-state';
 import { ClientStats } from '@creativo/domains/customers/components';
 import { PolicyPassStamp } from '@creativo/domains/governance/components';

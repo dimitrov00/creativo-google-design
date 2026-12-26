@@ -11,7 +11,7 @@ import { PhotoConsentSystem } from '@creativo/domains/customers/systems';
 import {
   type TranslateCode,
   wordPipelineError,
-} from '@creativo/infrastructure/i18n';
+} from '@creativo/features/wording';
 import type { ClientPhotoConsentWords } from './client-card.words';
 import {
   ClientConsentPhase,

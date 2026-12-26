@@ -320,7 +320,7 @@ export type Callable<In, Out> = (
  * (`PipelineError.fromWire`). The name is read from the `Callables`
  * registry (`ports/callables.ts`), never a free string at the call site.
  * The implementation is `callableClientPorts(functions, ids, issues,
- * appCheckReady)` in `libs/infrastructure/firebase-app`.
+ * appCheckReady)` in `libs/infrastructure/firebase/functions`.
  */
 export type CallableClient = <N extends CallableName>(
   name: N,
@@ -437,11 +437,11 @@ export type LoadPolicyLine = () => Promise<
 // ── Focused bundles (Law 9 — composed with `&`, never sliced) ─────────────
 //
 // Each bundle is a concrete record, 1:1 with a web `InjectionToken`
-// (`ports.tokens.ts`) or a functions adapter factory; a consumer that needs
+// (`libs/infrastructure/ports/src/tokens/*.tokens.ts`) or a functions adapter factory; a consumer that needs
 // several takes their intersection. A subset no bundle names is a missing
 // bundle — split it here, never `Pick` it at the use site.
 
-// The web's bundles (one `InjectionToken` each, `ports.tokens.ts`).
+// The web's bundles (one `InjectionToken` each, `libs/infrastructure/ports/src/tokens/*.tokens.ts`).
 
 /**
  * A shop day's raw streams — per barber the roster, the busy day and the

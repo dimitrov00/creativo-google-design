@@ -9,7 +9,7 @@ import {
   HomeLandingService,
   StaffAccessService,
 } from '@creativo/features/session';
-import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/port-tokens';
+import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/ports';
 import { firstValueFrom } from 'rxjs';
 import { gateAnswer } from './access';
 

@@ -82,10 +82,10 @@ import {
   OTP_CHALLENGE_PORTS,
   PROFILE_PORTS,
   TIMER_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 import { SessionIdentityService } from '@creativo/features/shell';
 import { CatalogContentService } from '@creativo/features/catalog-browser';
-import { translateCodedError } from '@creativo/infrastructure/i18n';
+import { translateCodedError } from '@creativo/infrastructure/i18n/angular';
 import { ClientOnboarding } from './client-onboarding';
 
 /** The `errors` lines the birthday pins read, as the app's catalogue ships them. */

@@ -4,7 +4,7 @@ import {
   computed,
   signal,
 } from '@angular/core';
-import { UiButton, UiPageActionBar } from '@creativo/ui/menus-and-actions';
+import { UiButton, UiToolbar } from '@creativo/ui/menus-and-actions';
 import { UiChip } from '@creativo/ui/selection-and-input';
 import {
   UiIcon,
@@ -79,7 +79,7 @@ const PERCENT = 100;
     UiIcon,
     UiListGroup,
     UiListRow,
-    UiPageActionBar,
+    UiToolbar,
     UiStack,
     UiTextDirective,
   ],

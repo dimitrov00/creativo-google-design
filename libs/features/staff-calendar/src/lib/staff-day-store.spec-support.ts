@@ -23,7 +23,7 @@ import {
   MEDIA_RESOLVE_PORTS,
   SCHEDULING_READ_PORTS,
   TEAM_BARBER_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 import {
   BarberId,
   LocationId,

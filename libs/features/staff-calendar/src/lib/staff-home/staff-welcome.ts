@@ -22,7 +22,7 @@ import {
   type BarberVm,
   TeamCatalogService,
 } from '@creativo/features/catalog-browser';
-import { UiButton, UiPageActionBar } from '@creativo/ui/menus-and-actions';
+import { UiButton, UiToolbar } from '@creativo/ui/menus-and-actions';
 import { UiAvatarOrbit } from '@creativo/ui/content';
 import { UiModalSheet } from '@creativo/ui/presentation';
 import { UiSpacer, UiStack } from '@creativo/ui/layout-and-organization';
@@ -84,7 +84,7 @@ function rememberSeen(userId: UserId | null): void {
     UiForegroundStyleDirective,
     UiModalSheet,
     UiPaddingDirective,
-    UiPageActionBar,
+    UiToolbar,
     UiRevealDirective,
     UiSpacer,
     UiStack,

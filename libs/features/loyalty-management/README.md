@@ -26,16 +26,13 @@ the lib.
 `@creativo/features/visit-browser` (the rule's words), the domains tiers
 (`@creativo/domains/<owner>/primitives`, `@creativo/domains/<owner>/components`, `@creativo/domains/<owner>/entities`, `@creativo/domains/<owner>/ports`,
 `@creativo/domains/<owner>/systems`; `@creativo/domains/<owner>/testing` from specs only),
-`@creativo/infrastructure/firebase-app` (the port tokens — the clock
-`CLOCK_PORTS`, the ids `ID_PORTS`, the flags `FLAGS_PORTS` — and
-`ShopZoneService`, where the shop's zone is read: the rule belongs to no
-location, so it is the default location's, Law 7.2) and
-`@creativo/infrastructure/i18n`. Each is a project reference in
-`tsconfig.lib.json` and `tsconfig.spec.json`; a new edge needs its reference
-there.
+`@creativo/infrastructure/ports` (including `CLOCK_PORTS`, `ID_PORTS` and
+`FLAGS_PORTS`), `@creativo/features/shop-time` for the shop’s zone and
+`@creativo/infrastructure/i18n` for formatting. The translation service lives in
+`@creativo/infrastructure/i18n/angular`. Keep `tsconfig.lib.json` references in
+sync with these imports.
 
-A feature never imports a domain lib: the rule is the flat domains
-`StreakRule` (the draft a `StreakRuleInput`), read through
+The feature reads a flat domain `StreakRule` (the draft a `StreakRuleInput`), read through
 `STREAK_DEFINITION_PORTS` and published as a `StreakPublishCall` through
 `STREAK_PUBLISH_PORTS` (flip 3); the math is the domains systems'
 (`RhythmDraftSystem`, `StreakPublishSystem`, `StreakRuleSystem`,

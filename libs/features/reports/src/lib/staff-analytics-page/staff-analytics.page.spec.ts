@@ -11,7 +11,7 @@ import {
   barberFixture,
   locationFixture,
 } from '@creativo/domains/booking/testing';
-import { shareOrDownloadFile } from '@creativo/infrastructure/web-storage';
+import { shareOrDownloadFile } from '@creativo/infrastructure/browser';
 import {
   byTestId,
   renderAnalyticsScreen,
@@ -22,8 +22,8 @@ import { StaffAnalyticsPage } from './staff-analytics.page';
 
 // The app's file hand-off is a browser act: the spec records what the page
 // hands it instead of opening a share sheet or clicking a link.
-vi.mock('@creativo/infrastructure/web-storage', async (original) => ({
-  ...(await original<typeof import('@creativo/infrastructure/web-storage')>()),
+vi.mock('@creativo/infrastructure/browser', async (original) => ({
+  ...(await original<typeof import('@creativo/infrastructure/browser')>()),
   shareOrDownloadFile: vi.fn(async () => 'DOWNLOADED'),
 }));
 

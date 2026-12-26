@@ -46,7 +46,7 @@ import {
   type VisitLookup,
   visitWordsOf,
 } from '@creativo/features/visit-browser';
-import { UiButton, UiPageActionBar } from '@creativo/ui/menus-and-actions';
+import { UiButton, UiToolbar } from '@creativo/ui/menus-and-actions';
 import { UiAvatar, UiAvatarGroup, UiMarkedText } from '@creativo/ui/content';
 import {
   UiPersonTile,
@@ -158,7 +158,7 @@ function deviceStorage(): Storage | null {
     UiMarkedText,
     UiModalSheet,
     UiMonthPicker,
-    UiPageActionBar,
+    UiToolbar,
     UiSearchDropdown,
     UiSearchField,
     UiSectionHeader,

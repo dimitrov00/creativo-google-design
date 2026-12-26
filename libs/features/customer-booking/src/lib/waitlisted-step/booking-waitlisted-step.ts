@@ -10,7 +10,7 @@ import { LocalDate } from '@creativo/domains/foundation/primitives';
 import { DayWindows } from '@creativo/domains/scheduling/components';
 import { CatalogWording } from '@creativo/features/catalog-browser';
 import { ClockClosing, formatClock } from '@creativo/ui/foundations/formatting';
-import { UiButton, UiPageActionBar } from '@creativo/ui/menus-and-actions';
+import { UiButton, UiToolbar } from '@creativo/ui/menus-and-actions';
 import {
   UiIcon,
   UiForegroundStyleDirective,
@@ -70,7 +70,7 @@ interface WatchedDayVm {
     UiDateTile,
     UiListGroup,
     UiListRow,
-    UiPageActionBar,
+    UiToolbar,
     UiRevealDirective,
     UiSpacer,
     UiStack,

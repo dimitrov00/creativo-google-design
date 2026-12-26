@@ -2,7 +2,7 @@ import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { SessionAccessSystem } from '@creativo/domains/identity/systems';
-import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/port-tokens';
+import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/ports';
 import { routeFor } from './access';
 import { RouteGate } from '@creativo/domains/identity/components';
 

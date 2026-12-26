@@ -18,7 +18,7 @@ import {
   viewChild,
   ViewEncapsulation,
 } from '@angular/core';
-import { UiButton, UiPageActionBar } from '@creativo/ui/menus-and-actions';
+import { UiButton, UiToolbar } from '@creativo/ui/menus-and-actions';
 import {
   provideUiEnvironment,
   provideUiEnvironmentModifier,
@@ -75,7 +75,7 @@ export type ModalSheetScrollEvent = UiSheetScrollEvent;
  * `.scrollEdgeEffectStyle(.hard, for: .top)`): the chrome's fade then
  * stays inside the bar, so the pinned head stays crisp. A bar that docks in
  * the body (`ui-sheet-action-bar` anchored to the scroll) registers through
- * `UI_SHEET_DOCK`, and a `ui-page-action-bar` projected as the sheet's own
+ * `UI_SHEET_DOCK`, and a floating `ui-toolbar` projected as the sheet's own
  * direct child docks too: the scroller becomes a column, so the bar floors
  * itself on a short page.
  *
@@ -162,10 +162,11 @@ export class UiModalSheet implements UiEnvironmentSource, UiSheetDock {
   /** Bars in the body that dock in the scroller (`UI_SHEET_DOCK`). */
   private readonly dockedBars = signal(0);
   /** A page's own bar, projected as the sheet's direct child. */
-  private readonly pageBars = contentChildren(UiPageActionBar);
+  private readonly toolbars = contentChildren(UiToolbar);
   /** The scroller is a column, so a docked bar floors itself. */
   protected readonly docksBar = computed(
-    () => this.dockedBars() > 0 || this.pageBars().length > 0,
+    () =>
+      this.dockedBars() > 0 || this.toolbars().some((bar) => bar.floating()),
   );
 
   /** A bar in the body docks in the scroller while it lives; the returned

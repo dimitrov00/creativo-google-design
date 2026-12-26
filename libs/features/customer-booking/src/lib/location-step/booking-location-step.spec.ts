@@ -8,7 +8,7 @@ import type { ShopLocation } from '@creativo/domains/scheduling/entities';
 import { LocationId } from '@creativo/domains/foundation/primitives';
 import { locationFixture } from '@creativo/domains/booking/testing';
 import { memoryCatalogReadPorts } from '@creativo/domains/catalog/testing';
-import { CATALOG_PORTS } from '@creativo/infrastructure/port-tokens';
+import { CATALOG_PORTS } from '@creativo/infrastructure/ports';
 import { UiMap, type UiMapPin } from '@creativo/ui/content';
 import {
   bookingPortProviders,

@@ -32,7 +32,7 @@
       "path": "../../domains/tsconfig.lib.json"
     },
     {
-      "path": "../../infrastructure/port-tokens/tsconfig.lib.json"
+      "path": "../../infrastructure/ports/tsconfig.lib.json"
     }
   ]
 }

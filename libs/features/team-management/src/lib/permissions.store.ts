@@ -11,7 +11,7 @@ import type {
 } from '@creativo/domains/team/primitives';
 import { StaffPermissionsEditSystem } from '@creativo/domains/team/systems';
 import { StaffAccessService } from '@creativo/features/session';
-import { TEAM_ADMIN_PORTS } from '@creativo/infrastructure/port-tokens';
+import { TEAM_ADMIN_PORTS } from '@creativo/infrastructure/ports';
 
 /** A save that landed, until the live cells say so themselves. */
 type Landed = {

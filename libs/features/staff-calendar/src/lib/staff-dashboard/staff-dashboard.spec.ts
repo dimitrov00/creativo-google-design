@@ -53,7 +53,7 @@ import {
   STAFF_PERMISSIONS_PORTS,
   USER_SEARCH_PORTS,
   CUSTOMER_SEARCH_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 import {
   AppliedOperation,
   BookingCall,
@@ -4556,7 +4556,9 @@ describe('StaffDashboard', () => {
     ).toBeNull();
     // The bar itself stays — "back to today" still lives in it, and so does
     // the ONE create door the page can honour today: the block editor.
-    expect(host().querySelector('ui-page-action-bar')).not.toBeNull();
+    expect(
+      host().querySelector('ui-toolbar[data-placement="bottom"]'),
+    ).not.toBeNull();
     (
       host().querySelector(
         '[data-testid="staff-add-trigger"]',
@@ -5918,7 +5920,7 @@ describe('StaffDashboard', () => {
       host().querySelector('[data-testid="staff-search-open"]'),
     ).not.toBeNull();
     const entry = host().querySelector(
-      'ui-page-action-bar [data-testid="staff-search-entry"]',
+      'ui-toolbar[data-placement="bottom"] [data-testid="staff-search-entry"]',
     ) as HTMLButtonElement;
     expect(entry.hasAttribute('uifill')).toBe(true);
     entry.click();
@@ -5931,7 +5933,7 @@ describe('StaffDashboard', () => {
     // The field rides the page's own bottom bar, at its rung.
     expect(
       input.closest(
-        'ui-page-action-bar[data-avoids-keyboard] > ui-search-field[data-control-size="large"]',
+        'ui-toolbar[data-placement="bottom"][data-avoids-keyboard] > ui-search-field[data-control-size="large"]',
       ),
     ).not.toBeNull();
     expect(

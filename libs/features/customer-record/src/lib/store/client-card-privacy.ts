@@ -30,7 +30,7 @@ import {
   type CustomerId,
 } from '@creativo/domains/foundation/primitives';
 import { ClientPrivacySystem } from '@creativo/domains/governance/systems';
-import type { TranslateCode } from '@creativo/infrastructure/i18n';
+import type { TranslateCode } from '@creativo/features/wording';
 
 /** No export asked (or the last one forgotten with its person). */
 const EXPORT_IDLE: ClientExportState = {

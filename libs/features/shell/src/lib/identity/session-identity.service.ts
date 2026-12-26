@@ -12,7 +12,7 @@ import {
   ANALYTICS_CACHE_PORTS,
   AUTH_SESSION_PORTS,
   AVATAR_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 import {
   AccountStateService,
   StaffAccessService,

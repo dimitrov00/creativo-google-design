@@ -2,11 +2,9 @@ import { type Signal, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoService } from '@jsverse/transloco';
 import { PipelineErrorCode } from '@creativo/domains/contracts/errors';
-import {
-  DEFAULT_LOCALE,
-  loadedLanguage,
-  wordPipelineError,
-} from '@creativo/infrastructure/i18n';
+import { DEFAULT_LOCALE } from '@creativo/infrastructure/i18n';
+import { loadedLanguage } from '@creativo/infrastructure/i18n/angular';
+import { wordPipelineError } from '@creativo/features/wording';
 import {
   CatalogContentService,
   TeamCatalogService,

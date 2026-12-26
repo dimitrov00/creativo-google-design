@@ -1,7 +1,7 @@
 import type { VisitGrain } from '@creativo/domains/customers/components';
 import { LocalDate } from '@creativo/domains/foundation/primitives';
 import { VisitListSystem } from '@creativo/domains/customers/records';
-import { visitGrainWords } from '@creativo/infrastructure/i18n';
+import { visitGrainWords } from './visit-list.words';
 import { formatWallClockParts } from '@creativo/ui/foundations/formatting';
 import type { VisitRowVm, VisitSectionVm } from './visit-row.vm';
 

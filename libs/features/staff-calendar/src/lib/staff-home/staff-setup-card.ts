@@ -24,7 +24,7 @@ import {
   StaffAccessService,
 } from '@creativo/features/session';
 import { TeamCatalogService } from '@creativo/features/catalog-browser';
-import { CLOCK_PORTS } from '@creativo/infrastructure/port-tokens';
+import { CLOCK_PORTS } from '@creativo/infrastructure/ports';
 import { UiButton } from '@creativo/ui/menus-and-actions';
 import { UiNotice } from '@creativo/ui/presentation';
 import type { SetupCardVm } from './staff-home.vm';

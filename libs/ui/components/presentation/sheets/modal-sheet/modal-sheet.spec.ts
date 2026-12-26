@@ -4,7 +4,7 @@ import { Component, Directive, inject, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { UI_SHEET_DOCK, UI_SHEET_STACKED_ATTRIBUTE } from '../sheet/sheet';
-import { UiPageActionBar } from '@creativo/ui/menus-and-actions';
+import { UiToolbar } from '@creativo/ui/menus-and-actions';
 import { UiSheetHeader } from '../sheet-header/sheet-header';
 import { UiModalSheet } from './modal-sheet';
 
@@ -41,7 +41,7 @@ class DockingBodyHost {
 }
 
 @Component({
-  imports: [UiModalSheet, UiPageActionBar],
+  imports: [UiModalSheet, UiToolbar],
   template: `<ui-modal-sheet
       sheetId="page-sheet"
       labelledBy="page-title"
@@ -49,7 +49,7 @@ class DockingBodyHost {
       [open]="true"
     >
       <div class="body"></div>
-      <ui-page-action-bar />
+      <ui-toolbar uiPlacement="bottom" />
     </ui-modal-sheet>
     <ui-modal-sheet
       sheetId="nested-sheet"
@@ -57,7 +57,9 @@ class DockingBodyHost {
       closeLabel="Close"
       [open]="true"
     >
-      <div class="body"><ui-page-action-bar /></div>
+      <ui-toolbar />
+      <ui-toolbar uiPlacement="bottom" uiToolbarBackground="solid" />
+      <div class="body"><ui-toolbar uiPlacement="bottom" /></div>
     </ui-modal-sheet>`,
 })
 class PageBarHost {}
@@ -247,7 +249,7 @@ describe('UiModalSheet', () => {
     expect(scroller?.hasAttribute('data-docks-bar')).toBe(false);
   });
 
-  it('docks a page’s own bar projected as its direct child, not one deeper in the body', async () => {
+  it('docks only a directly projected floating toolbar', async () => {
     await TestBed.configureTestingModule({
       imports: [PageBarHost],
     }).compileComponents();

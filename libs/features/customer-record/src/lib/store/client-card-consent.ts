@@ -17,7 +17,7 @@ import {
   type CustomerId,
   type UtcEpochMs,
 } from '@creativo/domains/foundation/primitives';
-import type { TranslateCode } from '@creativo/infrastructure/i18n';
+import type { TranslateCode } from '@creativo/features/wording';
 import {
   type ClientConsentState,
   clientPhotoConsentVm,

@@ -27,15 +27,15 @@ import { ProgramsSystem } from '@creativo/domains/marketing/systems';
 import {
   DEFAULT_LOCALE,
   intlLocaleOf,
-  loadedLanguage,
   localeFor,
 } from '@creativo/infrastructure/i18n';
+import { loadedLanguage } from '@creativo/infrastructure/i18n/angular';
 import {
   UiButton,
   UiMenu,
   UiMenuItem,
   UiMenuTrigger,
-  UiPageActionBar,
+  UiToolbar,
 } from '@creativo/ui/menus-and-actions';
 import {
   UiIcon,
@@ -159,7 +159,7 @@ function inOrder<T extends { readonly id: string }>(
     UiMenuTrigger,
     UiNotice,
     UiPaddingDirective,
-    UiPageActionBar,
+    UiToolbar,
     UiReorderHandle,
     UiReorderList,
     UiSectionHeader,

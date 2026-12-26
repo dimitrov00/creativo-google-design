@@ -38,8 +38,8 @@ import {
   MEDIA_RESOLVE_PORTS,
   PROFILE_PORTS,
   WAITLIST_READ_PORTS,
-} from '@creativo/infrastructure/port-tokens';
-import { sessionStorageBookingDraftPorts } from '@creativo/infrastructure/web-storage';
+} from '@creativo/infrastructure/ports';
+import { sessionStorageBookingDraftPorts } from '@creativo/infrastructure/browser';
 import { Principal } from '@creativo/domains/identity/components';
 import type { Appointment } from '@creativo/domains/booking/entities';
 import type { WaitlistRequest } from '@creativo/domains/waitlist/entities';

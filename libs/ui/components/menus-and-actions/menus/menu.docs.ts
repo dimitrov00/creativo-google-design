@@ -52,7 +52,7 @@ export const DOCS: ElementPageDocs = {
       id: 'clear-of-a-docked-bar',
       title: 'Clear of a docked bar',
       about:
-        'A sheet’s action bar floats over the body’s last rows, and the viewport knows nothing of it. A month opened from a pill low in the block sheet fitted "below" by the window’s measure and landed under «Запази», its last week showing through the material. On every measure the surface finds the docked bars of the sheet its trigger lives in (`ui-sheet-action-bar` while visible, or a page’s `ui-page-action-bar`) and raises the window’s floor to the highest one, so the room below is the room above the dock. A month that no longer fits there flips above its pill.',
+        'A sheet’s action bar floats over the body’s last rows, and the viewport knows nothing of it. A month opened from a pill low in the block sheet fitted "below" by the window’s measure and landed under «Запази», its last week showing through the material. On every measure the surface finds the docked bars of the sheet its trigger lives in (`ui-sheet-action-bar` while visible, or a page’s `ui-toolbar uiPlacement="bottom"`) and raises the window’s floor to the highest one, so the room below is the room above the dock. A month that no longer fits there flips above its pill.',
     },
   ],
   contexts: {

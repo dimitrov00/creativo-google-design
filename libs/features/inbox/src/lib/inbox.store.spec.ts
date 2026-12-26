@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { NEVER, type Observable, Subject, defer, of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
-import { CLOCK_PORTS, INBOX_PORTS } from '@creativo/infrastructure/port-tokens';
+import { CLOCK_PORTS, INBOX_PORTS } from '@creativo/infrastructure/ports';
 import { AccountStateService } from '@creativo/features/session';
 import { NotificationPayload } from '@creativo/domains/notifications/components';
 import type { Principal } from '@creativo/domains/identity/components';

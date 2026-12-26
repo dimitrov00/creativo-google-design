@@ -6,7 +6,7 @@ import {
   BOOKING_DRAFT_PORTS,
   GATEWAY_PORTS,
   ID_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 import { CatalogContentService } from '@creativo/features/catalog-browser';
 import type {
   AppointmentReadPorts,

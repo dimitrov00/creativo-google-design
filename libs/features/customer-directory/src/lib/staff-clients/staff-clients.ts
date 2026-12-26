@@ -14,10 +14,11 @@ import { Router, RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { FlagName } from '@creativo/domains/contracts/components';
 import type { Customer } from '@creativo/domains/customers/entities';
-import { intlLocaleOf, loadedLanguage } from '@creativo/infrastructure/i18n';
-import { FLAGS_PORTS } from '@creativo/infrastructure/port-tokens';
+import { intlLocaleOf } from '@creativo/infrastructure/i18n';
+import { loadedLanguage } from '@creativo/infrastructure/i18n/angular';
+import { FLAGS_PORTS } from '@creativo/infrastructure/ports';
 import { LoadSlice, LoadState, PagingState } from '@creativo/shared/view-state';
-import { UiButton, UiPageActionBar } from '@creativo/ui/menus-and-actions';
+import { UiButton, UiToolbar } from '@creativo/ui/menus-and-actions';
 import { UiAvatar, UiMarkedText } from '@creativo/ui/content';
 import { UiSearchField } from '@creativo/ui/navigation-and-search';
 import { UiSkeleton } from '@creativo/ui/status';
@@ -84,7 +85,7 @@ function oneOrNone(raw: unknown): string | null {
     UiMultilineTextAlignmentDirective,
     UiNotice,
     UiPaddingDirective,
-    UiPageActionBar,
+    UiToolbar,
     UiSearchField,
     UiSheetHeader,
     UiSheetHeadline,

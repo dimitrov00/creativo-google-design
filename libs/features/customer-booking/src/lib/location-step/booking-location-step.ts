@@ -10,13 +10,13 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { LocationId } from '@creativo/domains/foundation/primitives';
-import { loadedLanguage } from '@creativo/infrastructure/i18n';
+import { loadedLanguage } from '@creativo/infrastructure/i18n/angular';
 import {
   CatalogContentService,
   CatalogWording,
 } from '@creativo/features/catalog-browser';
 import { ThemeService } from '@creativo/features/shell';
-import { UiButton, UiPageActionBar } from '@creativo/ui/menus-and-actions';
+import { UiButton, UiToolbar } from '@creativo/ui/menus-and-actions';
 import { UiMap, type UiMapPin } from '@creativo/ui/content';
 import {
   UiIcon,
@@ -89,7 +89,7 @@ const ANY_SHOP_KEY = 'any';
     UiListRow,
     UiMap,
     UiNotice,
-    UiPageActionBar,
+    UiToolbar,
     UiStack,
     UiTextDirective,
   ],

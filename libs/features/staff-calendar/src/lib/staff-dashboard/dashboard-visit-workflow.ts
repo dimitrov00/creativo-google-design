@@ -45,7 +45,7 @@ import {
 import type { SideWrites } from '@creativo/domains/customers/records';
 import { VisitDraftSystem } from '@creativo/domains/scheduling/systems';
 import type { SaveVisitEditCommand } from '@creativo/domains/booking/pipelines';
-import type { CLOCK_PORTS } from '@creativo/infrastructure/port-tokens';
+import type { CLOCK_PORTS } from '@creativo/infrastructure/ports';
 import type {
   CatalogContentService,
   CatalogWording,

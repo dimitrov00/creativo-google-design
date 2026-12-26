@@ -27,10 +27,10 @@ import {
 import type { ServiceCategory } from '@creativo/domains/catalog/entities';
 import {
   loadedLanguage,
-  localeFor,
   translateCodedError,
-  wordServerRefusal,
-} from '@creativo/infrastructure/i18n';
+} from '@creativo/infrastructure/i18n/angular';
+import { localeFor } from '@creativo/infrastructure/i18n';
+import { wordServerRefusal } from '@creativo/features/wording';
 import { UiButton } from '@creativo/ui/menus-and-actions';
 import {
   UiModalSheet,

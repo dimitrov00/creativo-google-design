@@ -78,7 +78,7 @@ import {
   PROFILE_PORTS,
   SERVICE_GALLERY_EDIT_PORTS,
   USER_SEARCH_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 import { AccountStateService } from '@creativo/features/session';
 import { AGENDA_FIELDS, AgendaField, AgendaFields } from '../agenda-fields';
 import {
@@ -99,8 +99,8 @@ import {
   bookingStatusWords,
   cancellationReasonWords,
   operationReferenceWords,
-  translateCodedError,
-} from '@creativo/infrastructure/i18n';
+} from '@creativo/features/wording';
+import { translateCodedError } from '@creativo/infrastructure/i18n/angular';
 import {
   UiButton,
   UiToolbar,
@@ -108,7 +108,6 @@ import {
   UiMenu,
   UiMenuItem,
   UiMenuTrigger,
-  UiPageActionBar,
 } from '@creativo/ui/menus-and-actions';
 import {
   UiChoiceMenu,
@@ -320,7 +319,6 @@ const MIDNIGHT = MinuteOfDay.ofProven(0);
     UiSheetLeading,
     UiNotice,
     UiPaddingDirective,
-    UiPageActionBar,
     UiScrollRow,
     UiSheetActionBar,
     UiSheetHeadline,

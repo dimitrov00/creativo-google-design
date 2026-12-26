@@ -829,7 +829,8 @@
 
     <!-- MM · the dock: hugged, trailing; present only with a valid draft that differs. -->
     @if (store.canSave()) {
-    <ui-page-action-bar
+    <ui-toolbar
+      uiPlacement="bottom"
       class="admin-rhythm__dock"
       data-testid="admin-rhythm-dock"
     >
@@ -843,7 +844,7 @@
       >
         {{ t('admin.rhythm.save') }}
       </button>
-    </ui-page-action-bar>
+    </ui-toolbar>
     }
   </main>
 

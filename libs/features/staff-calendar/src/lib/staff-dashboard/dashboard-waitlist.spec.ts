@@ -32,7 +32,7 @@ import { visitLookupOf } from '@creativo/features/visit-browser';
 import {
   CUSTOMER_PORTS,
   SCHEDULE_WAITLIST_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 import { StaffDayStore } from '../staff-day.store';
 import { createDashboardWaitlist } from './dashboard-waitlist';
 

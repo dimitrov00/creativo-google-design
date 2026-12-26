@@ -190,7 +190,8 @@
     </ui-stack>
     <ui-spacer />
 
-    <ui-page-action-bar
+    <ui-toolbar
+      uiPlacement="bottom"
       uiReveal="fade"
       uiRevealTrigger="mount"
       [uiRevealDelay]="300"
@@ -206,7 +207,7 @@
       >
         {{ t('auth.identify.continue') }}
       </button>
-    </ui-page-action-bar>
+    </ui-toolbar>
   </ui-stack>
   } @case (AuthFlowStep.Blocked) {
   <ui-stack
@@ -478,7 +479,7 @@
          R13), and a spacer before it puts it on the thumb side
          (≙ `Spacer()` in the bar's HStack). -->
     @if (step.webmail; as webmail) {
-    <ui-page-action-bar uiReveal="fade" uiRevealTrigger="mount">
+    <ui-toolbar uiPlacement="bottom" uiReveal="fade" uiRevealTrigger="mount">
       <ui-spacer />
       <a
         uiButton
@@ -490,7 +491,7 @@
         <ui-icon uiName="auth.email" />
         {{ webmail.label }}
       </a>
-    </ui-page-action-bar>
+    </ui-toolbar>
     }
   </ui-stack>
   } } }

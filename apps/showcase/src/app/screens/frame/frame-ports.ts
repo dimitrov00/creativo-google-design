@@ -132,7 +132,6 @@ import {
   CATALOG_EDITOR_READ_PORTS,
   CATALOG_PORTS,
   CLIENT_ISSUE_PORTS,
-  CLIENT_ISSUE_REPORTER,
   CLIENT_JOURNAL_PORTS,
   CLIENT_PRIVACY_PORTS,
   CLIENT_STATS_READ_PORTS,
@@ -182,11 +181,12 @@ import {
   USER_SEARCH_PORTS,
   WAITLIST_READ_PORTS,
   SCHEDULE_WAITLIST_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
+import { CLIENT_ISSUE_REPORTER } from '@creativo/infrastructure/diagnostics';
 import {
   browserIdPorts,
   browserTimerPorts,
-} from '@creativo/infrastructure/clock';
+} from '@creativo/infrastructure/browser';
 import {
   clientPrivacyPorts,
   catalogEditPorts,
@@ -196,7 +196,7 @@ import {
   rolesAdminPorts,
   serviceGalleryEditPorts,
   teamAdminPorts,
-} from '@creativo/infrastructure/functions-client';
+} from '@creativo/infrastructure/callables';
 import { DataState, type FrameSettings } from '../world/frame-settings';
 import { livedInvitedFriends } from '../world/invited-friends';
 import { PEOPLE, permissionsOf, storedUsers } from '../world/people';

@@ -30,7 +30,7 @@ import {
   AUTH_DEPLOYMENT_PORTS,
   AUTH_SESSION_PORTS,
   OTP_CHALLENGE_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 import { UiOtpField } from '@creativo/ui/selection-and-input';
 import { ClientAuth } from './client-auth';
 
@@ -254,7 +254,7 @@ describe('ClientAuth', () => {
       // Verification is automatic (owner ruling 2026-07-25) — no Verify
       // button; and an address no webmail names gets no bottom bar at all.
       expect(query('auth-submit-code')).toBeNull();
-      expect(host().querySelector('.ui-page-action-bar')).toBeNull();
+      expect(host().querySelector('.ui-toolbar--floating')).toBeNull();
     });
 
     it('words the wait while the first code is still on its way — sending, never «sent» or «checking», and nothing to resend', async () => {
@@ -291,7 +291,7 @@ describe('ClientAuth', () => {
       expect(link?.getAttribute('href')).toBe('https://www.abv.bg/');
       expect(link?.getAttribute('target')).toBe('_blank');
       expect(link?.getAttribute('rel')).toBe('noopener noreferrer');
-      expect(link?.closest('.ui-page-action-bar')).not.toBeNull();
+      expect(link?.closest('.ui-toolbar--floating')).not.toBeNull();
       // A shortcut, not the step's action: the bar's glass, no primary, on
       // the thumb side behind a spacer (R13).
       expect(link?.getAttribute('data-button-style')).toBe('glass');

@@ -49,7 +49,7 @@ import {
   UiNotice,
 } from '@creativo/ui/presentation';
 import { UiCouponCard } from '@creativo/ui/loyalty';
-import { shareOrDownloadFile } from '@creativo/infrastructure/web-storage';
+import { shareOrDownloadFile } from '@creativo/infrastructure/browser';
 import { BirthdayCard } from '../birthday-card/birthday-card';
 import { ClientCardRegion, type WalletAnchor } from '../client-card.contracts';
 import { partedAtJoints } from '../client-card.format';

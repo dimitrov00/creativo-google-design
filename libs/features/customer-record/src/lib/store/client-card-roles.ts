@@ -29,7 +29,7 @@ import {
   type UserId,
 } from '@creativo/domains/foundation/primitives';
 import { RoleAssignmentSystem } from '@creativo/domains/team/systems';
-import type { TranslateCode } from '@creativo/infrastructure/i18n';
+import type { TranslateCode } from '@creativo/features/wording';
 
 /** No roles change on its way (or the last one's line forgotten). */
 const ROLES_IDLE: ClientRolesState = {

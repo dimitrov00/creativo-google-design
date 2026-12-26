@@ -33,15 +33,6 @@
       "path": "../shell/tsconfig.lib.json"
     },
     {
-      "path": "../../infrastructure/port-tokens/tsconfig.lib.json"
-    },
-    {
-      "path": "../../infrastructure/web-storage/tsconfig.lib.json"
-    },
-    {
-      "path": "../../infrastructure/i18n/tsconfig.lib.json"
-    },
-    {
       "path": "../catalog-browser/tsconfig.lib.json"
     },
     {
@@ -79,6 +70,21 @@
     },
     {
       "path": "../../ui/support/formatting/tsconfig.lib.json"
+    },
+    {
+      "path": "../shop-time/tsconfig.lib.json"
+    },
+    {
+      "path": "../wording/tsconfig.lib.json"
+    },
+    {
+      "path": "../../infrastructure/browser/tsconfig.lib.json"
+    },
+    {
+      "path": "../../infrastructure/i18n/tsconfig.lib.json"
+    },
+    {
+      "path": "../../infrastructure/ports/tsconfig.lib.json"
     }
   ]
 }

@@ -23,7 +23,7 @@ import { clientCardCatalogOf } from '@creativo/features/customer-record/catalog'
 import {
   AUTH_SESSION_PORTS,
   CATALOG_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 
 /**
  * A client of the list, opened: their card in its own sheet, with no visit

@@ -46,7 +46,7 @@ import {
 } from '@creativo/domains/loyalty/redemption';
 import { VisitSidesSystem } from '@creativo/domains/customers/records';
 import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
-import { downscaleImage } from '@creativo/infrastructure/storage';
+import { downscaleImage } from '@creativo/infrastructure/browser';
 import type {
   VisitEditorGrantOption,
   VisitEditorPromoOption,

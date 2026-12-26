@@ -232,7 +232,11 @@
 
     <!-- THE SEARCH AT THE THUMB: the field is the dock; a row is the act, so
          nothing sits beside it. -->
-    <ui-page-action-bar uiAvoidsKeyboard class="clients-page__dock">
+    <ui-toolbar
+      uiPlacement="bottom"
+      uiAvoidsKeyboard
+      class="clients-page__dock"
+    >
       <ui-search-field
         uiAutocapitalize="words"
         [uiValue]="store.query()"
@@ -244,7 +248,7 @@
         [uiClearLabel]="t('staff.clients.clear')"
         (uiInput)="store.search($event)"
       />
-    </ui-page-action-bar>
+    </ui-toolbar>
 
     <!-- THE CLIENT'S CARD over the list: its own chunk, fetched while the
          page is idle, mounted while a client is open. -->

@@ -10,9 +10,9 @@ import { PipelineError } from '@creativo/domains/contracts/errors';
 import {
   type OperationReferenceWords,
   operationReferenceWords,
-  translateCodedError,
   wordPipelineError,
-} from '@creativo/infrastructure/i18n';
+} from '@creativo/features/wording';
+import { translateCodedError } from '@creativo/infrastructure/i18n/angular';
 
 /**
  * What the review step says about a failed commit or move.

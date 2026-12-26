@@ -24,13 +24,12 @@ import {
   CatalogPricingSystem,
   ServiceScheduleSystem,
 } from '@creativo/domains/catalog/systems';
+import { DEFAULT_LOCALE, intlLocaleOf } from '@creativo/infrastructure/i18n';
 import {
-  DEFAULT_LOCALE,
-  intlLocaleOf,
   loadedLanguage,
   translateCodedError,
-  wordServerRefusal,
-} from '@creativo/infrastructure/i18n';
+} from '@creativo/infrastructure/i18n/angular';
+import { wordServerRefusal } from '@creativo/features/wording';
 import { UiButton } from '@creativo/ui/menus-and-actions';
 import { UiDateRow } from '@creativo/ui/selection-and-input';
 import {

@@ -35,7 +35,8 @@ import {
 } from '@creativo/domains/foundation/systems';
 import { VisitListSystem } from '@creativo/domains/customers/records';
 import { WaitlistSystem } from '@creativo/domains/waitlist/systems';
-import { daypartWords, pluralForm } from '@creativo/infrastructure/i18n';
+import { daypartWords } from '@creativo/features/wording';
+import { pluralForm } from '@creativo/infrastructure/i18n';
 import { DayRangeFace, dayRange } from './day-range';
 import type { StaffEventLine } from './event-head/staff-event-line';
 import { firstNameOf } from './first-name';

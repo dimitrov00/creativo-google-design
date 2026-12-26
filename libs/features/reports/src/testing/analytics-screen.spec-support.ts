@@ -46,8 +46,8 @@ import {
   ANALYTICS_CACHE_PORTS,
   ANALYTICS_CALL_PORTS,
   CLOCK_PORTS,
-  ShopZoneService,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
+import { ShopZoneService } from '@creativo/features/shop-time';
 import {
   AccountStateService,
   StaffAccessService,

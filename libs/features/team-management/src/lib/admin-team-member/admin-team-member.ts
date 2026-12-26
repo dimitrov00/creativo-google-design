@@ -30,10 +30,8 @@ import {
   HOURS_DESK,
   type HoursDesk,
 } from '@creativo/features/working-hours/desk';
-import {
-  CLOCK_PORTS,
-  ShopZoneService,
-} from '@creativo/infrastructure/port-tokens';
+import { CLOCK_PORTS } from '@creativo/infrastructure/ports';
+import { ShopZoneService } from '@creativo/features/shop-time';
 import { UiButton } from '@creativo/ui/menus-and-actions';
 import { UiAvatar } from '@creativo/ui/content';
 import { UiChoiceMenu, UiSwitch } from '@creativo/ui/selection-and-input';

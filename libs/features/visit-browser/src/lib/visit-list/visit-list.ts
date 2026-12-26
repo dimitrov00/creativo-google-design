@@ -7,7 +7,7 @@ import {
 } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { LoadState, PagingState } from '@creativo/shared/view-state';
-import { visitPerspectiveWords } from '@creativo/infrastructure/i18n';
+import { visitPerspectiveWords } from '../visit-list.words';
 import { UiButton } from '@creativo/ui/menus-and-actions';
 import { UiSkeleton } from '@creativo/ui/status';
 import { UiEmptyState } from '@creativo/ui/patterns';

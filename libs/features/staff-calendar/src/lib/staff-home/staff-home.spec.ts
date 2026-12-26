@@ -25,7 +25,7 @@ import {
   type BarberVm,
   TeamCatalogService,
 } from '@creativo/features/catalog-browser';
-import { CLOCK_PORTS } from '@creativo/infrastructure/port-tokens';
+import { CLOCK_PORTS } from '@creativo/infrastructure/ports';
 import { StaffDayStore } from '../staff-day.store';
 import type { WelcomeFaceVm } from './staff-home.vm';
 import { setupCardVm } from './staff-setup-card.presenter';

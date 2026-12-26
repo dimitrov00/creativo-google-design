@@ -20,8 +20,8 @@ import {
   CLOCK_PORTS,
   SCHEDULING_READ_PORTS,
   WAITLIST_READ_PORTS,
-  ShopZoneService,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
+import { ShopZoneService } from '@creativo/features/shop-time';
 import {
   type BarberId,
   LocalDate,

@@ -8,7 +8,7 @@ import {
   GATEWAY_PORTS,
   ID_PORTS,
   LOCATION_LOAD_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 import type {
   AccountAppointmentReadPorts,
   AppointmentReadPorts,

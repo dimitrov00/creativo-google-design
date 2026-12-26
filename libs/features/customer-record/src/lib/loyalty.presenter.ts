@@ -22,7 +22,7 @@ import {
   StreakSystem,
   type ValidLoyaltyCatalog,
 } from '@creativo/domains/loyalty/systems';
-import { streakPeriodReasonWords } from '@creativo/infrastructure/i18n';
+import { streakPeriodReasonWords } from '@creativo/features/wording';
 import type { ClientCardGrant } from './client-card.contracts';
 import { shopDayOf } from './client-card.format';
 import { type RewardReadyVm } from './client-pages.vm';

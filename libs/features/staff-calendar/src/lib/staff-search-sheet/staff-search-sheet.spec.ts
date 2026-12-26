@@ -167,7 +167,7 @@ describe('StaffSearchSheet', () => {
     // keyboard) at the bar's rung; the field draws no band of its own.
     expect(
       el(
-        'ui-page-action-bar[data-avoids-keyboard] > ui-search-field[data-control-size="large"]',
+        'ui-toolbar[data-placement="bottom"][data-avoids-keyboard] > ui-search-field[data-control-size="large"]',
       ),
     ).not.toBeNull();
     expect(el('ui-search-field[data-pinned]')).toBeNull();

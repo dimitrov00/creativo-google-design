@@ -6,10 +6,7 @@ import {
   PipelineErrorCode,
 } from '@creativo/domains/contracts/errors';
 import { ClientOperationId } from '@creativo/domains/foundation/primitives';
-import {
-  ID_PORTS,
-  ROLES_ADMIN_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+import { ID_PORTS, ROLES_ADMIN_PORTS } from '@creativo/infrastructure/ports';
 import { TeamStore } from './team.store';
 
 /**

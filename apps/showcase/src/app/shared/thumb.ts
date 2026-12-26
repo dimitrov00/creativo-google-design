@@ -221,7 +221,6 @@ const FITS: Readonly<Record<string, Fit>> = {
   'progress-ring': fit(1),
   'detail-sheet': fit(0.6, '16rem'),
   'detent-sheet': fit(1),
-  'page-action-bar': fit(0.7, '18rem'),
   'reward-moment': fit(0.8),
   'client-card': fit(0.8),
   team: fit(1),

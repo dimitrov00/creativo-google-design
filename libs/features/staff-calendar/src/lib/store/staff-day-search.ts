@@ -17,7 +17,7 @@ import type {
 import { ClientIssueSystem } from '@creativo/domains/customers/systems';
 import { SearchWindowSystem } from '@creativo/domains/booking/systems';
 import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
-import { routePatternOf } from '@creativo/infrastructure/port-tokens';
+import { routePatternOf } from '@creativo/infrastructure/diagnostics';
 import { runViewTransition } from '../shared/view-transition';
 import { UTC_ZONE } from './staff-day-geometry';
 

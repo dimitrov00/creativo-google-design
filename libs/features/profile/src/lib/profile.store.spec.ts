@@ -46,8 +46,8 @@ import {
   PROFILE_PORTS,
   STAGED_UPLOAD_PORTS,
   TEAM_ADMIN_PORTS,
-} from '@creativo/infrastructure/port-tokens';
-import { teamAdminPorts } from '@creativo/infrastructure/functions-client';
+} from '@creativo/infrastructure/ports';
+import { teamAdminPorts } from '@creativo/infrastructure/callables';
 import { ProfileStore } from './profile.store';
 
 const USER_ID = UserId.of('user_1');

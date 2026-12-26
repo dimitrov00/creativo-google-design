@@ -27,10 +27,7 @@ import {
   AccountStateService,
   StaffAccessService,
 } from '@creativo/features/session';
-import {
-  CLOCK_PORTS,
-  PROFILE_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+import { CLOCK_PORTS, PROFILE_PORTS } from '@creativo/infrastructure/ports';
 import {
   UiStack,
   UiListGroup,

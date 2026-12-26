@@ -25,8 +25,6 @@ import {
   ANALYTICS_CALL_PORTS,
   AUTH_DEPLOYMENT_PORTS,
   AUTH_SESSION_PORTS,
-  BOOKING_DRAFT_PORTS,
-  CLIENT_ISSUE_REPORTER,
   CLIENT_PRIVACY_PORTS,
   CATALOG_EDIT_PORTS,
   CLOCK_PORTS,
@@ -40,25 +38,35 @@ import {
   READ_AS_CALL_PORTS,
   READ_AS_SESSION_PORTS,
   ROLES_ADMIN_PORTS,
-  ReportingErrorHandler,
   SERVICE_GALLERY_EDIT_PORTS,
   TEAM_ADMIN_PORTS,
   TIMER_PORTS,
-  provideFlags,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
+import {
+  CLIENT_ISSUE_REPORTER,
+  ReportingErrorHandler,
+} from '@creativo/infrastructure/diagnostics';
+import { provideFlags } from '@creativo/infrastructure/ports/providers';
 import {
   FIREBASE_APP_CHECK,
-  FIREBASE_AUTH,
-  FIREBASE_FUNCTIONS,
   appCheckConfigOf,
   provideFirebaseApp,
   provideFirebaseAppCheck,
+} from '@creativo/infrastructure/firebase/app';
+import {
+  FIREBASE_AUTH,
   provideFirebaseAuth,
+  authSessionPorts,
+  otpChallengePorts,
+  readAsSessionPorts,
+} from '@creativo/infrastructure/firebase/auth';
+import {
+  FIREBASE_FUNCTIONS,
   provideFirebaseFunctions,
-} from '@creativo/infrastructure/firebase-app';
+  callableClientPorts,
+} from '@creativo/infrastructure/firebase/functions';
 import {
   analyticsCallPorts,
-  callableClientPorts,
   catalogEditPorts,
   clientPrivacyPorts,
   photoConsentPorts,
@@ -67,29 +75,22 @@ import {
   rolesAdminPorts,
   serviceGalleryEditPorts,
   teamAdminPorts,
-} from '@creativo/infrastructure/functions-client';
-import { provideI18n } from '@creativo/infrastructure/i18n';
+} from '@creativo/infrastructure/callables';
+import { provideI18n } from '@creativo/infrastructure/i18n/angular';
 import { provideShellUiWords } from '@creativo/features/shell/ui-words';
 import { appRoutes } from '@creativo/features/routes';
 import { AuthDeployment } from '@creativo/domains/identity/components';
 import { TenantConfig } from '@creativo/domains/contracts/components';
 import type { AuthDeploymentPorts } from '@creativo/domains/identity/ports';
 import type { DefaultLocationPorts } from '@creativo/domains/catalog/ports';
-import {
-  authSessionPorts,
-  otpChallengePorts,
-  readAsSessionPorts,
-} from '@creativo/infrastructure/firebase-auth';
+
 import {
   localStorageAnalyticsCachePorts,
-  sessionStorageBookingDraftPorts,
-} from '@creativo/infrastructure/web-storage';
-import {
   browserClockPorts,
   browserIdPorts,
   browserPushPorts,
   browserTimerPorts,
-} from '@creativo/infrastructure/clock';
+} from '@creativo/infrastructure/browser';
 
 import { ScheduleReuseStrategy } from './schedule-reuse.strategy';
 import { providePageScroll } from './shell/page-scroll';
@@ -256,10 +257,6 @@ export const appConfig: ApplicationConfig = {
     {
       provide: ANALYTICS_CALL_PORTS,
       useFactory: () => analyticsCallPorts(inject(GATEWAY_PORTS)),
-    },
-    {
-      provide: BOOKING_DRAFT_PORTS,
-      useFactory: sessionStorageBookingDraftPorts,
     },
     {
       provide: ANALYTICS_CACHE_PORTS,

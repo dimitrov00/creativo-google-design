@@ -40,6 +40,13 @@
       var(--sys-motion-ease-standard);
   }
 
+  /* A static title has no collapsing edge. Give enlarged type room for
+     ascenders above the line box, without changing its baseline or gap. */
+  .ui-sheet-headline:not([data-foldable], [data-media])
+    > .ui-sheet-headline__body {
+    overflow: visible;
+  }
+
   /* The title and its lines (two at the most) — the body's own recipe
      before the face arrived, moved one box in, so a head without media is
      the same pixels it always was. */

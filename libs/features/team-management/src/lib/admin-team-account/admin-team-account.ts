@@ -13,7 +13,7 @@ import { Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { UserId } from '@creativo/domains/foundation/primitives';
 import { StaffAccessService } from '@creativo/features/session';
-import { UiButton, UiPageActionBar } from '@creativo/ui/menus-and-actions';
+import { UiButton, UiToolbar } from '@creativo/ui/menus-and-actions';
 import { UiAvatar } from '@creativo/ui/content';
 import { UiSkeleton } from '@creativo/ui/status';
 import {
@@ -79,7 +79,7 @@ import { TeamStore } from '../team.store';
     UiListRow,
     UiNotice,
     UiPaddingDirective,
-    UiPageActionBar,
+    UiToolbar,
     UiSectionHeader,
     UiSheetHeader,
     UiSheetHeadline,

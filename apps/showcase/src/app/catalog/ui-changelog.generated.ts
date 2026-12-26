@@ -2262,49 +2262,46 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
         'feat(ui): the accent law and the client-card design language — one orange, words are ink',
     },
   ],
-  'libs/ui/components/menus-and-actions/toolbars/page-action-bar/page-action-bar.ts':
-    [
-      {
-        date: '2026-12-17',
-        subject:
-          "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
-      },
-      {
-        date: '2026-12-16',
-        subject:
-          'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-      },
-      {
-        date: '2026-12-16',
-        subject:
-          'refactor(ui): rows and cards read their context instead of ancestor selectors (#225)',
-      },
-      {
-        date: '2026-12-16',
-        subject:
-          'feat(ui): fields, toggles, pickers and menus take their context, and forms are a context (#222)',
-      },
-      {
-        date: '2026-12-15',
-        subject:
-          'feat(ui): a button takes its look from where it stands (#221)',
-      },
-      {
-        date: '2026-12-15',
-        subject:
-          'feat(ui): every container says where its content stands (#220)',
-      },
-      {
-        date: '2026-11-26',
-        subject:
-          'feat(ui): an element index says which design-system element to use (#138)',
-      },
-      {
-        date: '2026-11-17',
-        subject:
-          'feat(team): a newly linked barber is welcomed — their face at the centre of the team, orbiting — and their own profile opens for them (#100)',
-      },
-    ],
+  'libs/ui/components/menus-and-actions/toolbars/page-actions.ts': [
+    {
+      date: '2026-12-17',
+      subject:
+        "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'refactor(ui): rows and cards read their context instead of ancestor selectors (#225)',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): fields, toggles, pickers and menus take their context, and forms are a context (#222)',
+    },
+    {
+      date: '2026-12-15',
+      subject: 'feat(ui): a button takes its look from where it stands (#221)',
+    },
+    {
+      date: '2026-12-15',
+      subject: 'feat(ui): every container says where its content stands (#220)',
+    },
+    {
+      date: '2026-11-26',
+      subject:
+        'feat(ui): an element index says which design-system element to use (#138)',
+    },
+    {
+      date: '2026-11-17',
+      subject:
+        'feat(team): a newly linked barber is welcomed — their face at the centre of the team, orbiting — and their own profile opens for them (#100)',
+    },
+  ],
   'libs/ui/extensions/loyalty/pass-card/pass-card.ts': [
     {
       date: '2026-12-16',

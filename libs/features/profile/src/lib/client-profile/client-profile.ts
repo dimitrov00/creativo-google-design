@@ -32,8 +32,8 @@ import { PhoneSystem } from '@creativo/domains/foundation/systems';
 import { LoadState, loadStateWords } from '@creativo/shared/view-state';
 import { formatWallClock } from '@creativo/ui/foundations/formatting';
 import { SessionIdentityService } from '@creativo/features/shell';
-import { CLOCK_PORTS } from '@creativo/infrastructure/port-tokens';
-import { translateCodedError } from '@creativo/infrastructure/i18n';
+import { CLOCK_PORTS } from '@creativo/infrastructure/ports';
+import { translateCodedError } from '@creativo/infrastructure/i18n/angular';
 import {
   UiButton,
   UiMenu,

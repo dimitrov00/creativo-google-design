@@ -181,7 +181,7 @@
 
 /* ── the dock: hugged, trailing ──────────────────────────────────────── */
 
-/* A stand-in for `ui-page-action-bar` (which pins to the viewport, not to a
+/* A stand-in for `bottom toolbar` (which pins to the viewport, not to a
    screen drawn on a page): the same hugged trailing button, at the foot. */
 .team__dock {
   display: flex;

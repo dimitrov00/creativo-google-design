@@ -20,7 +20,7 @@ import { map, startWith, takeWhile, timer, of, switchMap } from 'rxjs';
 import {
   CLOCK_PORTS,
   SCHEDULING_READ_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 import { AccountStateService } from '@creativo/features/session';
 import { AppTabs } from '@creativo/features/shell';
 import { AppTab } from '@creativo/features/shell/tabs';
@@ -55,7 +55,6 @@ import {
   UiButton,
   UiToolbar,
   UiToolbarPrincipal,
-  UiPageActionBar,
   UiQuickAction,
   UiQuickActions,
 } from '@creativo/ui/menus-and-actions';
@@ -133,10 +132,12 @@ import { LoadState } from '@creativo/shared/view-state';
 import {
   bookingStatusWords,
   operationReferenceWords,
-  translateCodedError,
   wordPipelineError,
+} from '@creativo/features/wording';
+import {
+  translateCodedError,
   loadedLanguage,
-} from '@creativo/infrastructure/i18n';
+} from '@creativo/infrastructure/i18n/angular';
 import {
   AppointmentsStore,
   appointmentsStateWords,
@@ -145,7 +146,7 @@ import type { ClientVisitVm } from '../visit.vm';
 import { waitingRequestOf, offerClock } from '../waitlist.presenter';
 import { WaitlistAvailability } from './waitlist-availability';
 import { buildVisitIcs } from '../visit-ics';
-import { shareOrDownloadFile } from '@creativo/infrastructure/web-storage';
+import { shareOrDownloadFile } from '@creativo/infrastructure/browser';
 
 /**
  * The page's two readings: the list or the calendar. Values: external
@@ -287,7 +288,6 @@ interface VisitMonthVm {
     UiSectionFooter,
     UiModalSheet,
     UiNotice,
-    UiPageActionBar,
     UiPaddingDirective,
     UiQuickAction,
     UiQuickActions,

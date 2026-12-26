@@ -55,8 +55,8 @@ import {
   LOCATION_LOAD_PORTS,
   STREAK_DEFINITION_PORTS,
   STREAK_PUBLISH_PORTS,
-  provideFlags,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
+import { provideFlags } from '@creativo/infrastructure/ports/providers';
 import { AdminRhythmStore } from '../admin-rhythm.store';
 import { rhythmRecorder } from '../testing/rhythm-recorder';
 import {

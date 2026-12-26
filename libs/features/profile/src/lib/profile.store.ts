@@ -33,8 +33,8 @@ import {
   ID_PORTS,
   STAGED_UPLOAD_PORTS,
   TEAM_ADMIN_PORTS,
-} from '@creativo/infrastructure/port-tokens';
-import { downscaleImage } from '@creativo/infrastructure/storage';
+} from '@creativo/infrastructure/ports';
+import { downscaleImage } from '@creativo/infrastructure/browser';
 
 /**
  * The write half of `/account/profile` — one place where an edit becomes a

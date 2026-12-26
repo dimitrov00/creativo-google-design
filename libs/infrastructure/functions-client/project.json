@@ -1,8 +1,0 @@
-{
-  "name": "functions-client",
-  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
-  "sourceRoot": "libs/infrastructure/functions-client/src",
-  "prefix": "cr",
-  "projectType": "library",
-  "tags": ["scope:shared", "type:infrastructure"]
-}

@@ -96,7 +96,7 @@ import {
   AUTH_DEPLOYMENT_PORTS,
   CLOCK_PORTS,
   FLAGS_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 import {
   ServiceCoverGridComponent,
   ShowcaseGalleryComponent,

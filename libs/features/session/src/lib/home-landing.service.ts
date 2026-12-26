@@ -8,7 +8,7 @@ import {
 } from '@creativo/domains/identity/components';
 import { RedirectPath } from '@creativo/domains/identity/primitives';
 import { SessionAccessSystem } from '@creativo/domains/identity/systems';
-import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/port-tokens';
+import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/ports';
 import { StaffAccessService } from './staff-access.service';
 
 /** The route each home is — one per `HomeDestination`. */

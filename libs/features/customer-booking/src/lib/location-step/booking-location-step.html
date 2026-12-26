@@ -109,7 +109,7 @@
          the action is reachable at every detent, which is what put it in the
          sheet's header in the first place. -->
     @if (!catalog.locationsFailed()) {
-    <ui-page-action-bar uiAnchor="pane">
+    <ui-toolbar uiPlacement="bottom" uiAnchor="pane">
       <button
         type="button"
         uiButton
@@ -120,7 +120,7 @@
       >
         {{ continueLabel() }}
       </button>
-    </ui-page-action-bar>
+    </ui-toolbar>
     }
   </div>
 </ng-container>

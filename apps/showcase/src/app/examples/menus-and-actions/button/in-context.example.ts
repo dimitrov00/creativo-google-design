@@ -1,9 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import {
-  UiButton,
-  UiToolbar,
-  UiPageActionBar,
-} from '@creativo/ui/menus-and-actions';
+import { UiButton, UiToolbar } from '@creativo/ui/menus-and-actions';
 import { UiIcon } from '@creativo/ui/foundations';
 import {
   UiLabel,
@@ -42,7 +38,6 @@ import { ScFigure, ScFigures } from '@creativo/showcase/shared/figure';
     UiListGroup,
     UiListRow,
     UiNotice,
-    UiPageActionBar,
     UiSectionHeader,
     UiToolbar,
   ],
@@ -75,8 +70,11 @@ import { ScFigure, ScFigures } from '@creativo/showcase/shared/figure';
           </button>
         </ui-section-header>
       </sc-figure>
-      <sc-figure scCaption="Action bar" scCode="ui-page-action-bar">
-        <ui-page-action-bar>
+      <sc-figure
+        scCaption="Action bar"
+        scCode='ui-toolbar uiPlacement="bottom"'
+      >
+        <ui-toolbar uiPlacement="bottom">
           <button uiButton type="button">
             <ui-label uiLabelStyle="iconOnly"
               ><ui-icon uiLabelIcon uiName="action.add" />Добави</ui-label
@@ -87,7 +85,7 @@ import { ScFigure, ScFigures } from '@creativo/showcase/shared/figure';
               ><ui-icon uiLabelIcon uiName="list.checkmark" />Запази</ui-label
             >
           </button>
-        </ui-page-action-bar>
+        </ui-toolbar>
       </sc-figure>
       <sc-figure scCaption="List row" scCode="ui-list-row [uiTrailing]">
         <ui-list-group>

@@ -41,8 +41,8 @@ import {
 import { ShopOpening } from '@creativo/domains/scheduling/components';
 import { RosterSystem } from '@creativo/domains/scheduling/systems';
 import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
-import { CLOCK_PORTS } from '@creativo/infrastructure/port-tokens';
-import { loadedLanguage } from '@creativo/infrastructure/i18n';
+import { CLOCK_PORTS } from '@creativo/infrastructure/ports';
+import { loadedLanguage } from '@creativo/infrastructure/i18n/angular';
 import { ClockClosing, formatClock } from '@creativo/ui/foundations/formatting';
 import { ThemeService } from '@creativo/features/shell';
 import {

@@ -6,7 +6,7 @@ import {
   AUTH_SESSION_PORTS,
   AVATAR_PORTS,
   STAFF_PERMISSIONS_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 import { AccountStateService } from '@creativo/features/session';
 import {
   AuthClaims,

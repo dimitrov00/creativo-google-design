@@ -18,7 +18,7 @@ import { ProgramsSystem } from '@creativo/domains/marketing/systems';
 import {
   COURSE_BODY_READ_PORTS,
   COURSE_READ_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 import {
   SiteFooterComponent,
   SiteHeaderComponent,

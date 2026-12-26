@@ -16,9 +16,7 @@ import {
   CUSTOMER_PORTS,
   CUSTOMER_LIST_PORTS,
   CUSTOMER_SEARCH_PORTS,
-  type FactoryPicker,
   LOCATION_LOAD_PORTS,
-  LazyMethod,
   PROFILE_PORTS,
   SCHEDULING_READ_PORTS,
   STAFF_PERMISSIONS_PORTS,
@@ -29,36 +27,26 @@ import {
   USER_SEARCH_PORTS,
   WAITLIST_READ_PORTS,
   SCHEDULE_WAITLIST_PORTS,
-  errorHandlerLogPorts,
+} from '@creativo/infrastructure/ports';
+import {
+  LazyMethod,
   provideLazyPort,
-} from '@creativo/infrastructure/port-tokens';
-import { FIREBASE_FIRESTORE } from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/ports/providers';
+import { errorHandlerLogPorts } from '@creativo/infrastructure/diagnostics';
+import { FIREBASE_FIRESTORE } from '@creativo/infrastructure/firebase/firestore';
 import type {
   AppointmentPhotoPorts,
   AppointmentPhotoRecordPorts,
 } from '@creativo/domains/customers/ports';
 import type { PhotoUploadPorts } from '@creativo/domains/contracts/ports';
 import {
-  type FirebaseDataModule,
   dataUnavailable,
   firebaseData,
   photoBytesUnavailable,
 } from './firebase-data.scope';
 
-/**
- * The visit photos' ONE bundle, over both instances (Firestore documents +
- * Storage bytes). Bound as two halves over the single factory so each failure
- * vocabulary (`RepositoryError` vs `MediaError`) stays type-exact.
- */
-const appointmentPhotoBundle: FactoryPicker<
-  FirebaseDataModule,
-  AppointmentPhotoPorts
-> = (m) => (inj) =>
-  m.storage.appointmentPhotoPorts(
-    inj.get(FIREBASE_FIRESTORE),
-    inj.get(m.storage.FIREBASE_STORAGE),
-  );
-
+// Upload errors use MediaError. Record operations, including the coordinated
+// delete, keep RepositoryError even when a session's lazy load fails.
 const APPOINTMENT_PHOTO_DOCUMENTS =
   new InjectionToken<AppointmentPhotoRecordPorts>(
     'APPOINTMENT_PHOTO_PORTS · documents',
@@ -217,7 +205,15 @@ export function provideSchedulingAndOperationsPorts(): (
       onLoadError: dataUnavailable,
     }),
     provideLazyPort(APPOINTMENT_PHOTO_DOCUMENTS, firebaseData, {
-      factory: appointmentPhotoBundle,
+      factory: (m) => (inj) =>
+        m.photos.bindAppointmentPhotos(
+          m.firestore.appointmentPhotoDocumentPorts(
+            inj.get(FIREBASE_FIRESTORE),
+          ),
+          m.storage.appointmentPhotoObjectPorts(
+            inj.get(m.storage.FIREBASE_STORAGE),
+          ),
+        ),
       methods: {
         observeAppointmentPhotos: LazyMethod.Observable,
         saveAppointmentPhoto: LazyMethod.Promise,
@@ -228,7 +224,10 @@ export function provideSchedulingAndOperationsPorts(): (
       onLoadError: dataUnavailable,
     }),
     provideLazyPort(APPOINTMENT_PHOTO_BYTES, firebaseData, {
-      factory: appointmentPhotoBundle,
+      factory: (m) => (inj) =>
+        m.storage.appointmentPhotoObjectPorts(
+          inj.get(m.storage.FIREBASE_STORAGE),
+        ),
       methods: { uploadPhotoBytes: LazyMethod.Promise },
       onLoadError: photoBytesUnavailable,
     }),

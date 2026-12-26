@@ -329,38 +329,56 @@
       ],
       "@creativo/shared/axe-scan": ["./libs/shared/axe-scan/src/index.ts"],
       "@creativo/shared/view-state": ["./libs/shared/view-state/src/index.ts"],
-      "@creativo/infrastructure/firebase-app": [
-        "./libs/infrastructure/firebase-app/src/index.ts"
+      "@creativo/infrastructure/browser": [
+        "./libs/infrastructure/browser/src/index.ts"
       ],
-      "@creativo/infrastructure/firebase-app/csp-baseline": [
-        "./libs/infrastructure/firebase-app/src/csp-baseline.ts"
+      "@creativo/infrastructure/callables": [
+        "./libs/infrastructure/callables/src/index.ts"
       ],
-      "@creativo/infrastructure/port-tokens": [
-        "./libs/infrastructure/port-tokens/src/index.ts"
+      "@creativo/infrastructure/callables/loyalty": [
+        "./libs/infrastructure/callables/src/loyalty/index.ts"
       ],
-      "@creativo/infrastructure/port-tokens/csp-baseline": [
-        "./libs/infrastructure/port-tokens/src/csp-baseline.ts"
+      "@creativo/infrastructure/data-access": [
+        "./libs/infrastructure/data-access/src/index.ts"
       ],
-      "@creativo/infrastructure/functions-client": [
-        "./libs/infrastructure/functions-client/src/index.ts"
+      "@creativo/infrastructure/diagnostics": [
+        "./libs/infrastructure/diagnostics/src/index.ts"
+      ],
+      "@creativo/infrastructure/diagnostics/csp-baseline": [
+        "./libs/infrastructure/diagnostics/src/csp-baseline.ts"
+      ],
+      "@creativo/infrastructure/firebase/app": [
+        "./libs/infrastructure/firebase/app/src/index.ts"
+      ],
+      "@creativo/infrastructure/firebase/auth": [
+        "./libs/infrastructure/firebase/auth/src/index.ts"
+      ],
+      "@creativo/infrastructure/firebase/auth/emulator": [
+        "./libs/infrastructure/firebase/auth/src/emulator/index.ts"
+      ],
+      "@creativo/infrastructure/firebase/firestore": [
+        "./libs/infrastructure/firebase/firestore/src/index.ts"
+      ],
+      "@creativo/infrastructure/firebase/functions": [
+        "./libs/infrastructure/firebase/functions/src/index.ts"
+      ],
+      "@creativo/infrastructure/firebase/storage": [
+        "./libs/infrastructure/firebase/storage/src/index.ts"
       ],
       "@creativo/infrastructure/i18n": [
         "./libs/infrastructure/i18n/src/index.ts"
       ],
-      "@creativo/infrastructure/firestore": [
-        "./libs/infrastructure/firestore/src/index.ts"
+      "@creativo/infrastructure/i18n/angular": [
+        "./libs/infrastructure/i18n/src/angular/index.ts"
       ],
-      "@creativo/infrastructure/firebase-auth": [
-        "./libs/infrastructure/firebase-auth/src/index.ts"
+      "@creativo/infrastructure/i18n/testing": [
+        "./libs/infrastructure/i18n/src/testing/index.ts"
       ],
-      "@creativo/infrastructure/storage": [
-        "./libs/infrastructure/storage/src/index.ts"
+      "@creativo/infrastructure/ports": [
+        "./libs/infrastructure/ports/src/index.ts"
       ],
-      "@creativo/infrastructure/web-storage": [
-        "./libs/infrastructure/web-storage/src/index.ts"
-      ],
-      "@creativo/infrastructure/clock": [
-        "./libs/infrastructure/clock/src/index.ts"
+      "@creativo/infrastructure/ports/providers": [
+        "./libs/infrastructure/ports/src/providers/index.ts"
       ],
       "@creativo/config/feature-flags": ["./config/feature-flags.json"],
       "@creativo/features/careers": ["./libs/features/careers/src/index.ts"],
@@ -435,6 +453,9 @@
       "@creativo/features/shell/ui-words": [
         "./libs/features/shell/src/ui-words.ts"
       ],
+      "@creativo/features/shop-time": [
+        "./libs/features/shop-time/src/index.ts"
+      ],
       "@creativo/features/sign-in": ["./libs/features/sign-in/src/index.ts"],
       "@creativo/features/staff-calendar": [
         "./libs/features/staff-calendar/src/index.ts"
@@ -457,6 +478,7 @@
       "@creativo/features/visit-browser": [
         "./libs/features/visit-browser/src/index.ts"
       ],
+      "@creativo/features/wording": ["./libs/features/wording/src/index.ts"],
       "@creativo/features/working-hours/desk": [
         "./libs/features/working-hours/src/desk.ts"
       ],

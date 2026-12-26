@@ -15,7 +15,7 @@ import {
   CATALOG_PORTS,
   POSITION_BODY_READ_PORTS,
   POSITION_READ_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 import {
   SiteFooterComponent,
   SiteHeaderComponent,

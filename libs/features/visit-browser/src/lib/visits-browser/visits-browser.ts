@@ -11,7 +11,7 @@ import {
   linkedSignal,
   output,
 } from '@angular/core';
-import { visitPerspectiveWords } from '@creativo/infrastructure/i18n';
+import { visitPerspectiveWords } from '../visit-list.words';
 import { LoadState } from '@creativo/shared/view-state';
 import { nearestScroller } from '@creativo/ui/foundations';
 import type { AppointmentId } from '@creativo/domains/foundation/primitives';

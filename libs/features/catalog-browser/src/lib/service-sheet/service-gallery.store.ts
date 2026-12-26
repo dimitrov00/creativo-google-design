@@ -12,7 +12,7 @@ import type { MediaRef } from '@creativo/domains/contracts/components';
 import type { ServicePhoto } from '@creativo/domains/catalog/entities';
 import type { ServiceId } from '@creativo/domains/foundation/primitives';
 import { ServiceGallerySystem } from '@creativo/domains/catalog/systems';
-import { SERVICE_GALLERY_READ_PORTS } from '@creativo/infrastructure/port-tokens';
+import { SERVICE_GALLERY_READ_PORTS } from '@creativo/infrastructure/ports';
 import {
   CatalogContentService,
   servicePhotoRefOf,

@@ -6,7 +6,7 @@ import {
   defect,
 } from '@creativo/domains/foundation/primitives';
 import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
-import { browserClockPorts } from '@creativo/infrastructure/clock';
+import { browserClockPorts } from '@creativo/infrastructure/browser';
 import { shiftWorld } from './world-shift';
 
 /**

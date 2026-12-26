@@ -4,7 +4,7 @@ import {
   CATALOG_PORTS,
   MEDIA_RESOLVE_PORTS,
   TEAM_BARBER_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 import { BarberStatus } from '@creativo/domains/team/components';
 import type { Barber } from '@creativo/domains/team/entities';
 import {

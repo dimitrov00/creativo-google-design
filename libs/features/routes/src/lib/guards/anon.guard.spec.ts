@@ -7,7 +7,7 @@ import {
   memoryAuthSessionPorts,
   principalFixture,
 } from '@creativo/domains/identity/testing';
-import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/port-tokens';
+import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/ports';
 import { anonGuard } from './anon.guard';
 
 /** The guard over a scripted session that counts its token refreshes. */

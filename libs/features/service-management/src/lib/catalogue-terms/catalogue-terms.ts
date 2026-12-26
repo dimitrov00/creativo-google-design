@@ -10,11 +10,8 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import type { Currency } from '@creativo/domains/foundation/primitives';
-import {
-  DEFAULT_LOCALE,
-  intlLocaleOf,
-  loadedLanguage,
-} from '@creativo/infrastructure/i18n';
+import { DEFAULT_LOCALE, intlLocaleOf } from '@creativo/infrastructure/i18n';
+import { loadedLanguage } from '@creativo/infrastructure/i18n/angular';
 import {
   UiAmountField,
   UiUnitField,

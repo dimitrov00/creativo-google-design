@@ -692,11 +692,11 @@ Each stays on one line: `creativo/query-needs-limit` reads only the `//`
 line directly above the statement. Each currently reads "unbounded-ok:
 one barber's one shop day: as many visits as fit in a day".
 
-| File (about line)                                                             | New text                                                                                                   |
-| ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `libs/domains/src/scheduling/pipelines/rebuild-busy.pipeline.ts` (106)        | `// unbounded-ok: one barber's day at every shop, live statuses only: as many visits as fit in a day`      |
-| `libs/domains/src/booking/pipelines/transition-appointment.pipeline.ts` (176) | the same text                                                                                              |
-| `libs/infrastructure/firestore/src/lib/appointments.adapter.ts` (291)         | `// unbounded-ok: one barber's day at every shop, every status: the day's visits, cancelled ones included` |
+| File (about line)                                                                     | New text                                                                                                   |
+| ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `libs/domains/src/scheduling/pipelines/rebuild-busy.pipeline.ts` (106)                | `// unbounded-ok: one barber's day at every shop, live statuses only: as many visits as fit in a day`      |
+| `libs/domains/src/booking/pipelines/transition-appointment.pipeline.ts` (176)         | the same text                                                                                              |
+| `libs/infrastructure/firebase/firestore/src/scheduling/appointments.adapter.ts` (291) | `// unbounded-ok: one barber's day at every shop, every status: the day's visits, cancelled ones included` |
 
 #### Step 8. Modify the recurrence comments
 

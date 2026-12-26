@@ -1,6 +1,6 @@
 /*
  * Flex column host (matching Staff Schedule's `.staff-day`): the spacer pushes
- * the bottom `ui-page-action-bar` to the viewport floor even on short lists,
+ * the bottom toolbar to the viewport floor even on short lists,
  * and `position: relative` anchors the pane-pinned bar in calendar view.
  */
 :host {
@@ -120,6 +120,10 @@
  * the browser's scroll spy starts counting a heading as current.
  */
 .appointments__browser {
+  /* A focused visit must clear both the floating toolbar and the shell tabs. */
+  --visit-list-bottom-clearance: calc(
+    var(--cr-bar-floor) + var(--control-size-large) + var(--sys-space-compact)
+  );
   --visit-list-anchor-clearance: calc(
     var(--control-size-large) + var(--sys-space-comfortable)
   );

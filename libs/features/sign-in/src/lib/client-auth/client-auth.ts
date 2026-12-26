@@ -36,11 +36,7 @@ import {
   WebmailSystem,
 } from '@creativo/domains/identity/systems';
 import { PhoneSystem } from '@creativo/domains/foundation/systems';
-import {
-  UiButton,
-  UiToolbar,
-  UiPageActionBar,
-} from '@creativo/ui/menus-and-actions';
+import { UiButton, UiToolbar } from '@creativo/ui/menus-and-actions';
 import {
   UiOtpField,
   UiPhoneField,
@@ -67,12 +63,12 @@ import { UiLinkDirective } from '@creativo/ui/inputs';
 import {
   AUTH_DEPLOYMENT_PORTS,
   AUTH_SESSION_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 import {
   loadedLanguage,
   translateCodedError,
   wordFlowFailure,
-} from '@creativo/infrastructure/i18n';
+} from '@creativo/infrastructure/i18n/angular';
 import { HomeLandingService } from '@creativo/features/session';
 import { AuthFlowStore } from '../auth-flow.store';
 import { codeStepVm } from '../code-step.presenter';
@@ -158,7 +154,6 @@ interface LegalPart {
     UiLabel,
     UiLinkDirective,
     UiOtpField,
-    UiPageActionBar,
     UiPhoneField,
     UiProgressDisc,
     UiProgressRing,

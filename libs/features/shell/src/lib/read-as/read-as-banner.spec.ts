@@ -32,8 +32,8 @@ import {
   CLOCK_PORTS,
   READ_AS_CALL_PORTS,
   READ_AS_SESSION_PORTS,
-  ShopZoneService,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
+import { ShopZoneService } from '@creativo/features/shop-time';
 import { ReadAsBannerComponent } from './read-as-banner';
 
 /*

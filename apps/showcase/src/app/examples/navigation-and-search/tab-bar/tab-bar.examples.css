@@ -1,5 +1,5 @@
-/* A phone's width, so the capsule is drawn at the size it ships at. */
-.sc-tab-bar-phone {
+/* Use a narrow example to check that each label fits. */
+.sc-tab-bar-compact {
   inline-size: min(100%, 20rem);
 }
 

@@ -12,22 +12,22 @@ export const PAGE: ElementPageContent = {
     title: 'Tab bar',
     elements: ['uiTabBar'],
     overview:
-      'A floating capsule of the house glass holding the app’s top-level places. It is drawn in the segmented control’s grammar: a filled track, one white thumb under the current tab, and the same spring when the thumb glides to a new place. Each tab is a link, so the router, `aria-current` and the browser’s own link behaviour come for free.',
+      'The shell uses a tab bar for the app’s main destinations at every screen width. Tabs are links inside `nav[uiTabBar]`, so they participate in browser history and keyboard navigation.',
     practices: [
       {
-        rule: 'Hold places, never actions.',
+        rule: 'Use tabs for destinations.',
         reason:
-          'A tab takes the person somewhere and keeps them there. Booking is a button on the page, because a tab never performs an action (Apple HIG, Tab bars).',
+          'Visits opens the appointments section. Book starts a task and belongs in that page’s bottom toolbar.',
       },
       {
         rule: 'Keep to three or four tabs.',
         reason:
-          'The capsule shares a phone’s width between its tabs. Past four the words crowd, and a fifth place belongs on a page reached from one of them.',
+          'Check the labels at the narrowest width. Keep secondary destinations inside their parent section.',
       },
       {
-        rule: 'Say the current tab twice: uiSelected and aria-current.',
+        rule: 'Distinguish the active section from the current page.',
         reason:
-          '`uiSelected` moves the thumb and paints the glyph; it tells a screen reader nothing. Bind `aria-current="page"` from the same truth (the router’s `ariaCurrentWhenActive`).',
+          '`uiSelected` highlights the active section, including its child routes. Use `ariaCurrentWhenActive="page"` with an exact route match so a link announces the current page only when it is open.',
       },
       {
         rule: 'Put a count in the tab’s name too.',

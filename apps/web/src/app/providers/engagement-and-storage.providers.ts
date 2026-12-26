@@ -11,9 +11,7 @@ import {
   INBOX_PORTS,
   INVITED_FRIENDS_PORTS,
   LOYALTY_ACCOUNT_READ_PORTS,
-  LOYALTY_CATALOG_MEMO,
   LOYALTY_CATALOG_READ_PORTS,
-  LazyMethod,
   MEDIA_RESOLVE_PORTS,
   POSITION_BODY_READ_PORTS,
   POSITION_READ_PORTS,
@@ -25,9 +23,13 @@ import {
   STAGED_UPLOAD_PORTS,
   STREAK_DEFINITION_PORTS,
   STREAK_PUBLISH_PORTS,
+} from '@creativo/infrastructure/ports';
+import {
+  LOYALTY_CATALOG_MEMO,
+  LazyMethod,
   provideLazyPort,
-} from '@creativo/infrastructure/port-tokens';
-import { FIREBASE_FIRESTORE } from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/ports/providers';
+import { FIREBASE_FIRESTORE } from '@creativo/infrastructure/firebase/firestore';
 import {
   avatarsUnavailable,
   dataUnavailable,
@@ -95,7 +97,7 @@ export function provideEngagementAndStoragePorts(): (
         return m.firestore.loyaltyCatalogReadPorts(
           db,
           inj.get(LOYALTY_CATALOG_MEMO),
-          m.firestore.shopToday({
+          m.loyalty.shopToday({
             ...inj.get(CLOCK_PORTS),
             ...m.firestore.locationLoadPorts(db),
             ...inj.get(DEFAULT_LOCATION_PORTS),
@@ -122,7 +124,7 @@ export function provideEngagementAndStoragePorts(): (
     }),
     provideLazyPort(STREAK_PUBLISH_PORTS, firebaseData, {
       factory: (m) => (inj) =>
-        m.firestore.streakPublishPorts(
+        m.loyalty.streakPublishPorts(
           inj.get(GATEWAY_PORTS),
           inj.get(LOYALTY_CATALOG_MEMO),
         ),

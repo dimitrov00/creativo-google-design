@@ -595,13 +595,6 @@ export const appRoutes: Route[] = [
       ),
   },
   {
-    path: 'controls/page-action-bar',
-    loadComponent: () =>
-      import('./pages/components/menus-and-actions/page-action-bar/page-action-bar.page').then(
-        (m) => m.PageActionBarPage,
-      ),
-  },
-  {
     path: 'controls/reward-moment',
     loadComponent: () =>
       import('./pages/components/loyalty/reward-moment/reward-moment.page').then(

@@ -5,7 +5,7 @@ import {
   AUTH_SESSION_PORTS,
   PROFILE_PORTS,
   STAFF_PERMISSIONS_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 import {
   type Principal,
   Role,

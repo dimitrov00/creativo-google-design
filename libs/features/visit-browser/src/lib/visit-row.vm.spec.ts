@@ -6,7 +6,7 @@ import {
   MinuteOfDay,
   WaitlistRequestId,
 } from '@creativo/domains/foundation/primitives';
-import { visitFilterWords } from '@creativo/infrastructure/i18n';
+import { visitFilterWords } from './visit-list.words';
 import type { VisitLookup } from './visit-lookup.contracts';
 import {
   TrailingFactFace,

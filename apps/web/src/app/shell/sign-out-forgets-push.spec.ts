@@ -30,7 +30,7 @@ import {
   PUSH_BROWSER_PORTS,
   PUSH_DEVICE_PORTS,
   READ_AS_SESSION_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 import { signOutForgetsPush } from './sign-out-forgets-push';
 
 /*

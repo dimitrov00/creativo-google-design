@@ -59,11 +59,7 @@ import {
   type ServiceVm,
   formatServiceMeta,
 } from '@creativo/features/catalog-browser';
-import {
-  UiButton,
-  UiToolbar,
-  UiPageActionBar,
-} from '@creativo/ui/menus-and-actions';
+import { UiButton, UiToolbar } from '@creativo/ui/menus-and-actions';
 import { UiProgressView } from '@creativo/ui/status';
 import { UiAvatar } from '@creativo/ui/content';
 import {
@@ -103,13 +99,12 @@ import {
   ageDayOf,
   nameRefusalsOf,
 } from '@creativo/features/session';
-import { CLOCK_PORTS } from '@creativo/infrastructure/port-tokens';
+import { CLOCK_PORTS } from '@creativo/infrastructure/ports';
+import { intlLocaleOf, localeFor } from '@creativo/infrastructure/i18n';
 import {
-  intlLocaleOf,
-  localeFor,
   translateCodedError,
   wordFlowFailure,
-} from '@creativo/infrastructure/i18n';
+} from '@creativo/infrastructure/i18n/angular';
 import { OnboardingFlowStore } from '../onboarding-flow.store';
 import { ONBOARDING_SERVICES_CAP } from '../services-cap';
 
@@ -164,7 +159,6 @@ const ONBOARDING_STEP_WORDS = {
     UiFrameDirective,
     UiGrid,
     UiLabel,
-    UiPageActionBar,
     UiPhoneField,
     UiRevealDirective,
     UiSectionHeader,

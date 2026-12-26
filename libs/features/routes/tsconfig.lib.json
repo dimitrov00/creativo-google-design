@@ -95,9 +95,6 @@
       "path": "../staff-calendar/tsconfig.lib.json"
     },
     {
-      "path": "../../infrastructure/port-tokens/tsconfig.lib.json"
-    },
-    {
       "path": "../../ui/components/layout-and-organization/tsconfig.lib.json"
     },
     {
@@ -105,6 +102,9 @@
     },
     {
       "path": "../../ui/foundations/tsconfig.lib.json"
+    },
+    {
+      "path": "../../infrastructure/ports/tsconfig.lib.json"
     }
   ]
 }

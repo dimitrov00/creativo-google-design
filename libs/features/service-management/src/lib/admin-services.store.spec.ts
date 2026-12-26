@@ -48,9 +48,9 @@ import {
   MEDIA_RESOLVE_PORTS,
   SERVICE_GALLERY_EDIT_PORTS,
   SERVICE_GALLERY_STAFF_READ_PORTS,
-  ShopZoneService,
   STAGED_UPLOAD_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
+import { ShopZoneService } from '@creativo/features/shop-time';
 import { AdminServicesStore } from './admin-services.store';
 
 /*

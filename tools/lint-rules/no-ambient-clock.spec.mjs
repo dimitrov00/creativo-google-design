@@ -8,9 +8,11 @@ const tester = new RuleTester({
 
 // The options the root config passes (ui-residue-cleanup §3.2).
 const browserRuntime =
-  '/libs/infrastructure/clock/src/lib/browser-runtime.adapter.ts';
+  '/libs/infrastructure/browser/src/runtime/clock.adapter.ts';
+const browserId =
+  '/libs/infrastructure/browser/src/runtime/identifiers.adapter.ts';
 const authSession =
-  '/libs/infrastructure/firebase-auth/src/lib/auth-session.adapter.ts';
+  '/libs/infrastructure/firebase/auth/src/auth-session.adapter.ts';
 const mediaCache =
   '/libs/features/catalog-browser/src/lib/content/media-url-cache.ts';
 const confetti = '/libs/ui/patterns/feedback/confetti/confetti.ts';
@@ -24,7 +26,7 @@ const options = [
       '/apps/web/src/',
       '/apps/showcase/src/',
     ],
-    allowIn: [browserRuntime, authSession],
+    allowIn: [browserRuntime, browserId, authSession],
     allowRandomIn: [mediaCache, confetti],
   },
 ];
@@ -35,7 +37,7 @@ const uiLib = `${repo}/libs/ui/components/selection-and-input/date-pickers/month
 const shared = `${repo}/libs/shared/view-state/src/lib/load-state.data.ts`;
 const web = `${repo}/apps/web/src/app/app.config.ts`;
 const showcase = `${repo}/apps/showcase/src/app/pages/controls/menu/menu.page.ts`;
-const firestoreRead = `${repo}/libs/infrastructure/firestore/src/lib/read.ts`;
+const firestoreRead = `${repo}/libs/infrastructure/firebase/firestore/src/read.ts`;
 
 const one = (messageId) => [{ messageId }];
 
@@ -77,7 +79,12 @@ tester.run('creativo/no-ambient-clock', noAmbientClock, {
     },
     // `allowIn` skips the sanctioned adapters entirely — each of them.
     {
-      code: 'export const browserClock = { nowUtcMs: () => Date.now(), nextId: () => crypto.randomUUID() };',
+      code: 'export const browserId = { nextId: () => crypto.randomUUID() };',
+      filename: `${repo}${browserId}`,
+      options,
+    },
+    {
+      code: 'export const browserClock = { nowUtcMs: () => Date.now() };',
       filename: `${repo}${browserRuntime}`,
       options,
     },

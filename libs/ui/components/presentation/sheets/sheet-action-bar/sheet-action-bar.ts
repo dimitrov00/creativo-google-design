@@ -101,7 +101,7 @@ import { UI_SHEET_DOCK } from '../sheet/sheet';
  * `scroll` is for a bar that is rendered INSIDE the scrolling body — the
  * last child of a component the sheet projects — and cannot reach the
  * overlay slot. It pins with `position: sticky` at the scroller's bottom
- * edge instead, exactly as `ui-page-action-bar` pins to a page. ⚠ Never
+ * edge instead, exactly as `ui-toolbar uiPlacement="bottom"` pins to a page. ⚠ Never
  * leave such a bar on `overlay`: an absolutely positioned box inside an
  * overflow scroller, with its containing block outside it, is the one
  * arrangement iOS Safari is known to scroll along with the content on a
@@ -131,7 +131,7 @@ export type UiSheetActionBarAnchor = 'overlay' | 'scroll';
  *   primary action at the trailing edge, floating over the scrolling body.
  * @uiSwiftUI `.safeAreaInset(edge: .bottom) { HStack { … } }` on a sheet
  * @uiAliases sheet footer, bottom bar, action bar, cta bar, modal footer
- * @uiNotThis On a full-height page the bottom row is `ui-page-action-bar`.
+ * @uiNotThis On a full-height page the bottom row is `ui-toolbar uiPlacement="bottom"`.
  * @uiSlot default The actions, as plain controls: the primary one docks at the trailing edge and the rest cluster at the leading one, in the order written. Short of room, a primary whose words stand in a `ui-label` or a `span` gives way and they end in «…» on one line; words written straight in it wrap; an icon-only primary keeps its square. A child marked `uiTotal` is the sum of what the sheet holds; it leads, and keeps the primary docked at regular width too.
  * @uiCssVar --ui-sheet-action-bar-clearance The room a sheet's body leaves at its end so its last rows scroll clear of the docked bar: the body's `padding-block-end`.
  * @uiCssVar --ui-sheet-inset The inline gutter the bar's controls sit on. A sheet sets it for its body and its bars alike; without one the bar keeps the comfortable space.

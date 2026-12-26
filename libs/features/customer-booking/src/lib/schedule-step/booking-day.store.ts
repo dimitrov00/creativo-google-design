@@ -7,7 +7,7 @@ import {
   of,
   switchMap,
 } from 'rxjs';
-import { SCHEDULING_READ_PORTS } from '@creativo/infrastructure/port-tokens';
+import { SCHEDULING_READ_PORTS } from '@creativo/infrastructure/ports';
 import type { MonthKey, Result } from '@creativo/domains/foundation/primitives';
 import type { RepositoryError } from '@creativo/domains/contracts/errors';
 import type { CapacityEntry } from '@creativo/domains/scheduling/components';

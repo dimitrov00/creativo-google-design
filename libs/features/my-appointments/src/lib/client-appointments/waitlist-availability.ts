@@ -24,7 +24,7 @@ import {
   CatalogContentService,
   CatalogWording,
 } from '@creativo/features/catalog-browser';
-import { SCHEDULING_READ_PORTS } from '@creativo/infrastructure/port-tokens';
+import { SCHEDULING_READ_PORTS } from '@creativo/infrastructure/ports';
 import { UiProgressView } from '@creativo/ui/status';
 import { UiMap, UiDateTile } from '@creativo/ui/content';
 import {

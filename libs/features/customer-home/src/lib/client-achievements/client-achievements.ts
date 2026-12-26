@@ -13,7 +13,7 @@ import {
   FLAGS_PORTS,
   LOYALTY_ACCOUNT_READ_PORTS,
   LOYALTY_CATALOG_READ_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 import { FlagName } from '@creativo/domains/contracts/components';
 import { Principal } from '@creativo/domains/identity/components';
 import type {
@@ -23,7 +23,7 @@ import type {
 import type { UserId } from '@creativo/domains/foundation/primitives';
 import { AccountStateService } from '@creativo/features/session';
 import { LanguageService } from '@creativo/features/shell';
-import { loadedLanguage } from '@creativo/infrastructure/i18n';
+import { loadedLanguage } from '@creativo/infrastructure/i18n/angular';
 import { UiButton } from '@creativo/ui/menus-and-actions';
 import { UiSkeleton } from '@creativo/ui/status';
 import {

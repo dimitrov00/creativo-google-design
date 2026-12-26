@@ -12,6 +12,13 @@ import creativo, {
   uiRawPrimitiveBlock,
 } from './tools/lint-rules/index.mjs';
 
+export const FIREBASE_IMPORT_RESTRICTION = {
+  // Match SDK package roots only. Creativo's own service adapters live under a firebase/ directory.
+  regex: '^firebase(?:-admin)?(?:/|$)',
+  message:
+    'Import the Firebase SDK only in a Firebase adapter, backend code or end-to-end tests.',
+};
+
 /**
  * The layer half of `no-restricted-imports` (docs/architecture/module-boundaries.md,
  * "Import cages"): Firebase only in infrastructure and the functions;
@@ -25,11 +32,7 @@ import creativo, {
  */
 export const LAYER_IMPORT_RESTRICTIONS = {
   patterns: [
-    {
-      group: ['firebase', 'firebase/*', 'firebase-admin', 'firebase-admin/*'],
-      message:
-        'firebase/* and firebase-admin may only be imported from libs/infrastructure/** or apps/functions/** — go through a port instead.',
-    },
+    FIREBASE_IMPORT_RESTRICTION,
     {
       group: ['libphonenumber-js', 'libphonenumber-js/*'],
       message:
@@ -262,7 +265,7 @@ export default [
               // Goal 04): every Firebase-backed adapter lib (`firestore`,
               // `firebase-auth`, `storage`) takes the `FIREBASE_*` SDK
               // singleton tokens (and `provideLazyPort`) from
-              // `infrastructure/firebase-app`, whose providers resolve the
+              // `infrastructure/firebase/app`, whose providers resolve the
               // SDK once and bind the `@creativo/domains/<owner>/ports` bundles to their
               // adapters. That shared wiring is what the edge is for,
               // not a general license for one adapter concern to reach into
@@ -316,7 +319,7 @@ export default [
   // basePath is the workspace root. Directory lookup — an IDE, or `eslint`
   // run inside a project — finds that same nested config and uses the
   // PROJECT dir as basePath. A repo-root-relative pattern
-  // (`libs/infrastructure/firestore/**`) therefore matches under the
+  // (`libs/infrastructure/firebase/firestore/**`) therefore matches under the
   // executor and never under lookup (the prefix is already the base), and a
   // project-relative one (`src/systems/**`) the reverse — silently, either
   // way (libs/domains writes each of its `src/…` globs for both bases —
@@ -534,7 +537,7 @@ export default [
   // OR-33 (owner rulings 2026-10-26, DEP-F24) — the read guard is a required
   // parameter, and the registries that guard NOTHING are test support:
   // `unguarded` (@creativo/domains/<owner>/testing, libs/domains/src/contracts/testing/unguarded.ts) and
-  // the web's `UNGUARDED` (libs/infrastructure/firestore/src/testing/
+  // the web's `UNGUARDED` (libs/infrastructure/firebase/firestore/src/testing/
   // unguarded.ts). Neither name is declared, imported or referenced outside
   // specs, `testing/` and `test-support/`. A core rule no other config sets,
   // so no later block replaces its options; `**/` patterns hold under both
@@ -605,11 +608,12 @@ export default [
             // `browserClockPorts` / `browserIdPorts`: the one place the web
             // reads `Date.now()` and `crypto.randomUUID()`, behind
             // CLOCK_PORTS and ID_PORTS.
-            '/libs/infrastructure/clock/src/lib/browser-runtime.adapter.ts',
+            '/libs/infrastructure/browser/src/runtime/clock.adapter.ts',
+            '/libs/infrastructure/browser/src/runtime/identifiers.adapter.ts',
             // The Firebase session adapter stamps `iat`/`exp` (epoch
             // seconds) on the UNSIGNED custom token it mints for the Auth
             // emulator only — an SDK seam, not a UI read.
-            '/libs/infrastructure/firebase-auth/src/lib/auth-session.adapter.ts',
+            '/libs/infrastructure/firebase/auth/src/auth-session.adapter.ts',
           ],
           // Files where ONLY `Math.random` is lifted; every clock form stays
           // reported there (UR-10).

@@ -34,5 +34,5 @@
   opacity: var(--sys-opacity-disabled);
 }
 
-/* Completion CTAs ride ui-page-action-bar's stacked variant — the ONE
+/* Completion CTAs ride bottom toolbar's stacked variant — the ONE
    sticky bottom-bar pattern app-wide; no feature-local anatomy here. */

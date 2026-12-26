@@ -7,7 +7,7 @@ import {
 } from '@playwright/test';
 import { Role } from '@creativo/domains/identity/components';
 import { LocalDate } from '@creativo/domains/foundation/primitives';
-import { MAPLIBRE_REPORT_ONLY_SINKS } from '@creativo/infrastructure/firebase-app/csp-baseline';
+import { MAPLIBRE_REPORT_ONLY_SINKS } from '@creativo/infrastructure/diagnostics/csp-baseline';
 import { DEV_CHAIR } from '../support/appointment-seed-document';
 import { attemptKey } from '../support/attempt-key';
 import {

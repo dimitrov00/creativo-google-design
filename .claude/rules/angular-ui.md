@@ -60,7 +60,7 @@ injectables. That permission ends at the framework boundary.
   the ECS entity types straight from `snap.data()`.
 - Writes go through the callable pipelines only; the web app never writes an
   appointment document directly (rules forbid it anyway).
-- Firebase SDK imports stay inside `libs/infrastructure/**`; features and UI
+- Firebase SDK imports stay inside `libs/infrastructure/firebase/**`; features and UI
   consume ports.
 
 ## Choosing an element

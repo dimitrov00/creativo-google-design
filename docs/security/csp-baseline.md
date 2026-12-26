@@ -155,7 +155,7 @@ upgrade-insecure-requests
   sources on every page load. They are listed, unmeasured, in
   `RECAPTCHA_REPORT_ONLY_SINKS` (the `require-trusted-types-for` samples)
   and `RECAPTCHA_REPORT_ONLY_POLICIES` (the `trusted-types` samples, the
-  policy name) of `@creativo/infrastructure/firebase-app/csp-baseline`; the
+  policy name) of `@creativo/infrastructure/diagnostics/csp-baseline`; the
   smoke runs the emulator path and never loads reCAPTCHA, so the owner's
   staging smoke with a real key measures BOTH directives and corrects the
   lists before the production key. They are Deferred #3's second blocker.
@@ -290,7 +290,7 @@ before the app boots (OR-30). It drops reports a browser extension raised
 (`chrome-extension:`, `moz-extension:`, `safari-web-extension:`) and the
 measured MapLibre baseline — a report-only `require-trusted-types-for`
 violation whose sample is one of the three of `MAPLIBRE_REPORT_ONLY_SINKS`
-(`@creativo/infrastructure/firebase-app/csp-baseline`, the one list the
+(`@creativo/infrastructure/diagnostics/csp-baseline`, the one list the
 smoke tolerates them by): every map render trips them, and reported they
 would spend the callable's shared throttle and the `client_issue_count`
 alert on known noise at every landing and `/book` visit. With a site key

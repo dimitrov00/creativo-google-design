@@ -17,7 +17,7 @@ import { map } from 'rxjs/operators';
 import {
   CATALOG_PORTS,
   MEDIA_RESOLVE_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 import { CatalogContentService } from '@creativo/features/catalog-browser';
 import { LocalizedText } from '@creativo/domains/catalog/components';
 import {
@@ -42,18 +42,17 @@ import {
   StreakPublishSystem,
   StreakRuleSystem,
 } from '@creativo/domains/loyalty/systems';
+import { DEFAULT_LOCALE, localeFor } from '@creativo/infrastructure/i18n';
 import {
-  DEFAULT_LOCALE,
   loadedLanguage,
-  localeFor,
   translateCodedError,
-} from '@creativo/infrastructure/i18n';
+} from '@creativo/infrastructure/i18n/angular';
 import {
   type RhythmRuleUnits,
   rhythmRuleUnits,
 } from '@creativo/features/visit-browser';
 import { UiBadge, UiSkeleton, UiMetric } from '@creativo/ui/status';
-import { UiButton, UiPageActionBar } from '@creativo/ui/menus-and-actions';
+import { UiButton, UiToolbar } from '@creativo/ui/menus-and-actions';
 import {
   UiChoiceMenu,
   UiSlider,
@@ -218,7 +217,7 @@ let sequence = 0;
     UiMetric,
     UiNotice,
     UiPaddingDirective,
-    UiPageActionBar,
+    UiToolbar,
     UiSectionFooter,
     UiSectionHeader,
     UiSheetHeader,

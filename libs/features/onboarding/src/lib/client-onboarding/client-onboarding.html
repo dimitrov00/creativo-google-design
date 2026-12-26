@@ -193,7 +193,8 @@
     </ui-stack>
     <ui-spacer />
 
-    <ui-page-action-bar
+    <ui-toolbar
+      uiPlacement="bottom"
       uiReveal="fade"
       uiRevealTrigger="mount"
       [uiRevealDelay]="300"
@@ -209,7 +210,7 @@
       >
         {{ t('onboarding.about.continue') }}
       </button>
-    </ui-page-action-bar>
+    </ui-toolbar>
   </ui-stack>
   } @case (OnboardingFlowStep.Reward) {
   <!-- Expressive finale (owner ruling 2026-07-25): CENTERED celebratory
@@ -249,10 +250,11 @@
     <ui-spacer />
 
     <!-- Completion-screen CTA anatomy (Apple Setup Assistant / HIG): the
-         page-action-bar's STACKED variant — one filled primary with the
+         bottom toolbar's STACKED variant — one filled primary with the
          quiet "not now" link beneath, both centered, sticky in the thumb
          zone like every bottom bar in the app. -->
-    <ui-page-action-bar
+    <ui-toolbar
+      uiPlacement="bottom"
       [uiStacked]="true"
       uiReveal="fade"
       uiRevealTrigger="mount"
@@ -277,7 +279,7 @@
       >
         {{ t('onboarding.reward.enterApp') }}
       </button>
-    </ui-page-action-bar>
+    </ui-toolbar>
   </ui-stack>
   } @case (OnboardingFlowStep.Services) {
   <!-- Personalization phase, step 1 of 3 — the SAME quiet nav-stack
@@ -450,9 +452,10 @@
     }
 
     <!-- Setup-Assistant CTA anatomy (same as the reward finale): the
-         page-action-bar's stacked variant — sticky, so Continue/Skip stay
+         bottom toolbar's stacked variant — sticky, so Continue/Skip stay
          in the thumb zone while the grid scrolls beneath. -->
-    <ui-page-action-bar
+    <ui-toolbar
+      uiPlacement="bottom"
       [uiStacked]="true"
       uiReveal="fade"
       uiRevealTrigger="mount"
@@ -477,7 +480,7 @@
       >
         {{ t('onboarding.services.skip') }}
       </button>
-    </ui-page-action-bar>
+    </ui-toolbar>
   </ui-stack>
   } @case (OnboardingFlowStep.Birthday) {
   <!-- OPTIONAL birthday, its own skippable personalization step (moved off
@@ -602,7 +605,8 @@
     </ui-stack>
     <ui-spacer />
 
-    <ui-page-action-bar
+    <ui-toolbar
+      uiPlacement="bottom"
       [uiStacked]="true"
       uiReveal="fade"
       uiRevealTrigger="mount"
@@ -629,7 +633,7 @@
       >
         {{ t('onboarding.birthday.skip') }}
       </button>
-    </ui-page-action-bar>
+    </ui-toolbar>
   </ui-stack>
   } @case (OnboardingFlowStep.Avatar) {
   <!-- Personalization step 3 of 3 — same quiet nav-stack chrome. The big
@@ -773,7 +777,8 @@
     </ui-stack>
     <ui-spacer />
 
-    <ui-page-action-bar
+    <ui-toolbar
+      uiPlacement="bottom"
       [uiStacked]="true"
       uiReveal="fade"
       uiRevealTrigger="mount"
@@ -800,7 +805,7 @@
       >
         {{ t('onboarding.avatar.skip') }}
       </button>
-    </ui-page-action-bar>
+    </ui-toolbar>
   </ui-stack>
   } @case (OnboardingFlowStep.Entering) {
   <ui-stack

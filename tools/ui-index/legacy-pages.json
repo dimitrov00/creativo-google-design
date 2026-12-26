@@ -47,7 +47,6 @@
     "/controls/section-header": ["ui-section-header"],
     "/controls/quick-actions": ["ui-quick-actions"],
     "/controls/toolbar": ["ui-toolbar"],
-    "/controls/page-action-bar": ["ui-page-action-bar"],
     "/controls/swipe-actions": ["ui-swipe-actions"],
     "/controls/search-field": ["ui-search-field"],
     "/controls/sheet-headline": ["ui-sheet-headline"],

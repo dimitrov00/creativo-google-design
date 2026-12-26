@@ -15,7 +15,7 @@ import {
   INBOX_PORTS,
   PUSH_BROWSER_PORTS,
   PUSH_DEVICE_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 import { AccountStateService } from '@creativo/features/session';
 import {
   NotificationPayload,

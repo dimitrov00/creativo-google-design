@@ -16,7 +16,7 @@ import {
   LocationId,
   Tag,
 } from '@creativo/domains/foundation/primitives';
-import { shareOrDownloadFile } from '@creativo/infrastructure/web-storage';
+import { shareOrDownloadFile } from '@creativo/infrastructure/browser';
 import { UiSparkBars, UiAvatar } from '@creativo/ui/content';
 import { UiButton, UiMenuTrigger } from '@creativo/ui/menus-and-actions';
 import {

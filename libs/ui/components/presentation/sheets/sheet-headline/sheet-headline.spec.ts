@@ -48,10 +48,17 @@ describe('UiSheetHeadline', () => {
     const body = host.querySelector('.ui-sheet-headline__body');
     expect(body?.querySelector('h2')?.textContent).toBe('Добави услуга');
     expect(body?.querySelector('p')?.textContent).toBe('За Кирил Тодоров');
+    expect(host.hasAttribute('data-foldable')).toBe(true);
     expect(host.hasAttribute('data-folded')).toBe(false);
     fixture.componentInstance.folded.set(true);
     fixture.detectChanges();
     expect(host.hasAttribute('data-folded')).toBe(true);
+  });
+
+  it('lets static titles clear the line box without enabling the folding mask', () => {
+    const staticTitle = TestBed.createComponent(UiSheetHeadline);
+    staticTitle.detectChanges();
+    expect(staticTitle.nativeElement.hasAttribute('data-foldable')).toBe(false);
   });
 
   it('keeps a head without a face the one text column it always was', () => {

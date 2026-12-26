@@ -12,14 +12,14 @@ IDENTITY=(':(glob)apps/functions/src/**/*otp*' ':(glob)apps/functions/src/**/*us
 gate 'flip 1 · removed fields' -wF "${W1[@]}" -- "${STORE[@]}" "${NOT_FS[@]}" \
   ':(exclude)apps/web/e2e/booking-core.spec.ts'
 gate 'flip 1 · wire-only spellings' -wF "${WW[@]}" -- "${STORE[@]}" "${NOT_FS[@]}" "${WIRE_FILES[@]}" \
-  ':(exclude)libs/infrastructure/port-tokens/src/lib/lazy-port.forms.spec.ts' \
+  ':(exclude)libs/infrastructure/ports/src/providers/lazy-port.forms.spec.ts' \
   ':(exclude)apps/web/e2e/booking-core.spec.ts' \
   ':(exclude)apps/functions/src/wire/booking.wire.spec.ts' \
   ':(exclude)apps/functions/src/wire/waitlist.wire.spec.ts' \
   ':(exclude)libs/domains/src/booking/pipelines/save-visit-edit.pipeline.spec.ts'   # 4a: each proves its flipped decoder reads no legacy `amountMinorUnits` / `dayKey`; pass F (OR-4): `dayKey` is the staff sheet's draft day (`StaffEditDraft`), never stored
 gate 'flip 1 · legacy mappers' -wF "${M1[@]}" -- "${STORE[@]}" "${NOT_FS[@]}"
 gate 'flip 1 · removed document keys' -F "${K1[@]}" -- "${STORE[@]}" "${NOT_FS[@]}" \
-  ':(exclude)libs/infrastructure/firestore/src/lib/event-repository.adapter*'
+  ':(exclude)libs/infrastructure/firebase/firestore/src/event-repository.adapter*'
 gate "flip 1 · coupons' enabled" -wF -e enabled -- \
   ':(glob)apps/functions/src/**/*coupon*' ':(glob)apps/functions/src/**/*grant*' \
   ':(glob)libs/infrastructure/**/*coupon*' ':(glob)libs/infrastructure/**/*grant*' \
@@ -29,8 +29,8 @@ gate "flip 1 · coupons' enabled" -wF -e enabled -- \
 gate 'flip 1 · Law 6 money names' -wF "${L1[@]}" -- "${STORE[@]}" "${NOT_FS[@]}" "${WIRE_FILES[@]}"
 gate 'flip 1 · Law 6 status keys' -F -e "'status'" -e "['status']" \
   -- "${STORE[@]}" "${NOT_FS[@]}" "${WIRE_FILES[@]}" \
-  ':(exclude)libs/infrastructure/firestore/src/lib/position-repository.adapter*' \
-  ':(exclude)libs/infrastructure/firestore/src/lib/loyalty-activity-reader.adapter*' \
+  ':(exclude)libs/infrastructure/firebase/firestore/src/position-repository.adapter*' \
+  ':(exclude)libs/infrastructure/firebase/firestore/src/loyalty-activity-reader.adapter*' \
   ':(exclude)apps/web/e2e/booking-core.spec.ts' \
   ':(exclude)apps/functions/src/edge.spec.ts'   # 4a: its throw-site scanner's comment spells the HttpsError status argument `'status'`, no document key
 index_gate 'flip 1 · indexes' \

@@ -104,7 +104,7 @@ tester.run('creativo/presenter-purity', presenterPurity, {
       errors: [{ messageId: 'noIo' }],
     },
     {
-      code: "import { CLIENT_STATS_READ_PORTS } from '@creativo/infrastructure/firebase-app';",
+      code: "import { CLIENT_STATS_READ_PORTS } from '@creativo/infrastructure/firebase/app';",
       filename: PRESENTER,
       errors: [{ messageId: 'noIo' }],
     },

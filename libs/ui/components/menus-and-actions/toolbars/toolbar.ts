@@ -17,22 +17,28 @@ import {
   UI_CONTROL_BACKDROP_FROSTED,
   provideUiEnvironment,
   uiEnvironment,
+  uiControlBackdrop,
   type UiEnvironmentSource,
   nearestScroller,
 } from '@creativo/ui/foundations';
 
+import { trackKeyboardInset } from './internal/keyboard-inset';
+
+/** The floating toolbar sticks to its page or pins to a positioned, non-scrolling pane. */
+export type UiToolbarAnchor = 'page' | 'pane';
+
 /** SwiftUI parity: `ToolbarItemPlacement` top bar vs `.bottomBar`. */
 export type UiToolbarPlacement = 'top' | 'bottom';
-/** ≙ SwiftUI `.toolbarBackground(_:)` visibility — `automatic` chrome or `hidden`. */
 /**
  * ≙ SwiftUI `.toolbarBackground(_:for:)`.
  *
- * `automatic` is the solid bar with a hairline. `hidden` is transparent chrome
+ * `automatic` gives a top bar a surface and a bottom bar floating controls.
+ * Choose `solid` for a bottom row with a surface and a hairline. On top, `hidden` is transparent chrome
  * for bars over media (and, when sticky, plain page surface so scrolled
  * content never slides through the controls). `scrim` is the third: the bar
  * itself stays transparent and a fade ramps UP from its bottom edge, so
  * content dissolves as it passes underneath — the mirror of
- * `ui-page-action-bar`'s bottom ramp, and the right chrome for a bar floating
+ * the bottom toolbar's ramp, and the right chrome for a bar floating
  * over something that must stay visible behind it, like a map.
  * `pinnedHeader` is a scrim bar that carries a pinned header row (a month's
  * weekday key): a bar with a header in it is a header, and a header is
@@ -43,7 +49,7 @@ export type UiToolbarPlacement = 'top' | 'bottom';
  * iOS Calendar's month view).
  */
 export type UiToolbarBackground =
-  'automatic' | 'hidden' | 'scrim' | 'pinnedHeader';
+  'automatic' | 'solid' | 'hidden' | 'scrim' | 'pinnedHeader';
 
 /**
  * ≙ SwiftUI `.toolbarBackgroundVisibility(_:for:)`, for a `scrim` bar.
@@ -60,19 +66,19 @@ export type UiToolbarBackgroundVisibility = 'visible' | 'automatic';
 const LARGE_TITLE_SELECTOR = '[uisheetlargetitle]';
 
 /**
- * Horizontal bar — app header / action bar (top), or a bottom action bar.
+ * Actions for the current page. The default top placement supplies `topBar`.
+ * A sticky scrim and the floating bottom layout frost their controls.
  *
- * It says where its content stands (≙ SwiftUI's toolbar placement): a top
- * bar gives its items `topBar`, a bottom one `bottomBar`, and both stand
- * them on the bar's surface — except a `hidden` bar, which adds nothing, so
- * what is behind its items is what is behind the page. It stamps that
- * context as `data-ui-provides`. A sticky `scrim` bar, which content
- * scrolls under, frosts its translucent controls: it writes
- * `--ui-control-backdrop` (control-backdrop.ts in `@creativo/ui/foundations`;
- * ≙ iOS 26, where a toolbar's items are glass). Every other bar is opaque
- * where its controls stand, or still behind them, and writes nothing (the
- * cost rule). A transparent bar over media writes nothing either (today's
- * look; docs/designs/contextual-styling.md § 4).
+ * With `uiPlacement="bottom"` the toolbar supplies `floatingBar`. Put it last
+ * in a full-height column. Its automatic margin takes the free space, and it
+ * sticks to the bottom on longer pages. Use `uiAnchor="pane"` to pin it to
+ * a positioned pane instead. A search field can opt into `uiAvoidsKeyboard`.
+ *
+ * Put secondary controls first. `uiPrimaryAction` docks at the trailing edge.
+ * A `uiFill` field takes the space between. Use `uiPageActions` for custom
+ * groups, or `uiStacked` for a centered primary with a quiet link below it.
+ * A solid bottom row (`uiToolbarBackground="solid"`) supplies `bottomBar`
+ * and stays in the normal flow unless explicitly made sticky.
  *
  * Its principal item (`uiToolbarPrincipal`, ≙ `ToolbarItem(placement:
  * .principal)`) is centred on the bar whatever the items before and after
@@ -105,12 +111,11 @@ const LARGE_TITLE_SELECTOR = '[uisheetlargetitle]';
  * The title it watches is the page's: the first marked one beside or
  * under the bar that no dialog holds.
  *
- * @uiPurpose A horizontal bar for a page header or a bottom action bar that
- *   holds its title and actions.
- * @uiSwiftUI `.toolbar` with `ToolbarItem`
- * @uiAliases toolbar, app bar, header bar, navbar, action bar
- * @uiNotThis A sheet's own top bar is `ui-sheet-header`; a page's docked
- *   actions are `ui-page-action-bar`.
+ * @uiPurpose A page title and actions at the top, or floating actions at the bottom with `uiPlacement="bottom"`.
+ * @uiSwiftUI `.toolbar` with `ToolbarItem` and `ToolbarItemGroup`, including `.bottomBar`
+ * @uiAliases toolbar, app bar, header bar, navbar, action bar, bottom bar, sticky footer, dock
+ * @uiNotThis Use `uiTabBar` for destinations and `ui-sheet-action-bar` for sheet actions.
+ * @uiCssVar --ui-action-bar-scrim The surface a floating bottom toolbar fades into. Inherits from the sheet or defaults to the page background.
  * @uiCssVar --ui-toolbar-fade-clearance The depth of the fade a `scrim` or `pinnedHeader` bar hangs below its edge (3rem): what a page scrolls to under the bar adds it to the bar's height in its `scroll-margin-block-start`, so it lands past the ramp. Published on `:root`; the bar's own height is the caller's to measure.
  * @uiCssVar --ui-toolbar-large-title-inset Where a page's content starts under a one-row sticky bar when its large title leads it: where a navigation bar's edge would stand under the bar's button row (its 44 row's bottom plus `--sys-bar-edge-room`), so the head under it stands its title `--sys-large-title-gap` under the buttons, as under a `ui-sheet-header`. Published on `:root`.
  * @uiState data-landed An `automatic` bar's large title has passed under it (or, with none, the page has scrolled): its scrim is drawn.
@@ -118,7 +123,11 @@ const LARGE_TITLE_SELECTOR = '[uisheetlargetitle]';
 @Component({
   selector: 'ui-toolbar',
   template: `<ng-content />`,
-  styleUrl: './toolbar.css',
+  styleUrls: [
+    './toolbar.css',
+    './internal/toolbar.bottom-layout.css',
+    './page-actions.css',
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   // Unscoped: bare `.ui-*`/`[data-*]` selectors never match a component's
   // own HOST element under emulated encapsulation (see avatar.ts) — and
@@ -127,17 +136,26 @@ const LARGE_TITLE_SELECTOR = '[uisheetlargetitle]';
   providers: [provideUiEnvironment(UiToolbar)],
   host: {
     class: 'ui-toolbar',
+    '[class.ui-toolbar--floating]': 'floating()',
+    '[attr.data-layout]': "floating() && uiStacked() ? 'stacked' : null",
+    '[attr.data-anchor]': 'floating() ? uiAnchor() : null',
+    '[attr.data-avoids-keyboard]':
+      "floating() && uiAvoidsKeyboard() ? '' : null",
     '[attr.data-ui-provides]': 'environment().context',
-    '[attr.data-sticky]': "uiSticky() ? '' : null",
+    '[attr.data-sticky]': "!floating() && uiSticky() ? '' : null",
     '[attr.data-placement]': 'uiPlacement()',
-    '[attr.data-toolbar-background]': 'uiToolbarBackground()',
+    '[attr.data-toolbar-background]':
+      'floating() ? null : uiToolbarBackground()',
     '[attr.data-background-visibility]':
-      "uiBackgroundVisibility() === 'automatic' ? 'automatic' : null",
+      "uiPlacement() === 'top' && uiBackgroundVisibility() === 'automatic' ? 'automatic' : null",
     '[attr.data-landed]': "landed() ? '' : null",
     '[style.--ui-control-backdrop]': 'controlBackdrop()',
   },
 })
 export class UiToolbar implements UiEnvironmentSource {
+  readonly uiStacked = input(false, { transform: booleanAttribute });
+  readonly uiAnchor = input<UiToolbarAnchor>('page');
+  readonly uiAvoidsKeyboard = input(false, { transform: booleanAttribute });
   readonly uiSticky = input(false, { transform: booleanAttribute });
   readonly uiPlacement = input<UiToolbarPlacement>('top');
   readonly uiToolbarBackground = input<UiToolbarBackground>('automatic');
@@ -148,6 +166,11 @@ export class UiToolbar implements UiEnvironmentSource {
   readonly uiBackgroundVisibility =
     input<UiToolbarBackgroundVisibility>('visible');
 
+  readonly floating = computed(
+    () =>
+      this.uiPlacement() === 'bottom' && this.uiToolbarBackground() !== 'solid',
+  );
+
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
 
@@ -155,12 +178,19 @@ export class UiToolbar implements UiEnvironmentSource {
   protected readonly landed = signal(false);
 
   constructor() {
+    trackKeyboardInset(
+      this.host.nativeElement,
+      () => this.floating() && this.uiAvoidsKeyboard(),
+    );
     // Watched only where it is asked for (the cost rule): a bar whose fade
     // is always drawn reads no layout and observes nothing. One frame past
     // the first render, as the sheet header waits, so the page is laid out
     // when the bar measures itself and finds its title.
     effect((onCleanup) => {
-      if (this.uiBackgroundVisibility() !== 'automatic') {
+      if (
+        this.uiPlacement() !== 'top' ||
+        this.uiBackgroundVisibility() !== 'automatic'
+      ) {
         this.landed.set(false);
         return;
       }
@@ -184,17 +214,16 @@ export class UiToolbar implements UiEnvironmentSource {
     });
   }
 
-  /** The CSS channel beside the environment: a sticky scrim bar is the one
-   *  that content scrolls under, so its translucent controls frost. */
   protected readonly controlBackdrop = computed(() =>
-    this.uiSticky() && this.uiToolbarBackground() === 'scrim'
-      ? UI_CONTROL_BACKDROP_FROSTED
-      : null,
+    this.floating()
+      ? uiControlBackdrop(this.environment())
+      : this.uiSticky() && this.uiToolbarBackground() === 'scrim'
+        ? UI_CONTROL_BACKDROP_FROSTED
+        : null,
   );
 
-  /** What the bar gives its items: where they stand and what is behind
-   *  them, the bar's own fill (not raised) unless its background is hidden. */
   readonly environment = uiEnvironment(() => {
+    if (this.floating()) return { context: 'floatingBar' };
     const paints = this.uiToolbarBackground() !== 'hidden';
     return {
       context: this.uiPlacement() === 'bottom' ? 'bottomBar' : 'topBar',

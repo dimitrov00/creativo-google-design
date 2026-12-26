@@ -6,13 +6,13 @@ import {
 } from '@angular/core';
 import { UiSpacer, UiStack } from '@creativo/ui/layout-and-organization';
 import { UiFrameDirective, UiPaddingDirective } from '@creativo/ui/foundations';
-import { UiPageActionBar } from '@creativo/ui/menus-and-actions';
+import { UiToolbar } from '@creativo/ui/menus-and-actions';
 
 /**
  * The geometry every `/book` step shares: a centred, gutter-padded measure
  * column with the step's own action bar pinned in the thumb zone below it.
  *
- * It exists because `ui-page-action-bar` only pins correctly as the LAST
+ * It exists because the bottom toolbar only pins correctly as the LAST
  * child of the full-height column, after a `ui-spacer` — so the bar cannot
  * live inside a step's content column. `/auth` solves this by repeating the
  * whole wrapper in every `@switch` arm; five booking steps make that five
@@ -82,13 +82,7 @@ import { UiPageActionBar } from '@creativo/ui/menus-and-actions';
  */
 @Component({
   selector: 'lib-booking-step-layout',
-  imports: [
-    UiFrameDirective,
-    UiPaddingDirective,
-    UiPageActionBar,
-    UiSpacer,
-    UiStack,
-  ],
+  imports: [UiFrameDirective, UiPaddingDirective, UiToolbar, UiSpacer, UiStack],
   template: `
     <ui-stack
       uiAlignment="center"
@@ -124,13 +118,13 @@ import { UiPageActionBar } from '@creativo/ui/menus-and-actions';
          anchoring takes the bar out of flow onto this layout's own positioned
          box, the scroller reclaims the full height, and the calendar passes
          under the controls the way every other step's content does. -->
-    <ui-page-action-bar [uiAnchor]="uiFill() ? 'pane' : 'page'">
+    <ui-toolbar uiPlacement="bottom" [uiAnchor]="uiFill() ? 'pane' : 'page'">
       <ng-content select="[stepActions]" />
-    </ui-page-action-bar>
+    </ui-toolbar>
   `,
   styleUrl: './booking-step-layout.css',
   // Unscoped, like every DS-composed wrapper in this workspace: the host
-  // rule below must cooperate with `ui-page-action-bar`'s own global
+  // rule below must cooperate with the bottom toolbar's own global
   // `.ui-*` styling contract rather than sit behind an `_ngcontent` scope.
   encapsulation: ViewEncapsulation.None,
   host: {

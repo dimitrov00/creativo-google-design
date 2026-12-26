@@ -19,7 +19,7 @@ import type {
   CUSTOMER_SEARCH_PORTS,
   PROFILE_PORTS,
   USER_SEARCH_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 import type { CatalogWording } from '@creativo/features/catalog-browser';
 import type { BarberDayLane, StaffDayStore } from '../staff-day.store';
 import type {

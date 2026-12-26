@@ -44,9 +44,9 @@ import { ScFigure, ScFigures } from '@creativo/showcase/shared/figure';
       </sc-figure>
       <sc-figure
         scCaption="Bottom bar"
-        scCode='ui-toolbar uiPlacement="bottom"'
+        scCode='ui-toolbar uiPlacement="bottom" uiToolbarBackground="solid"'
       >
-        <ui-toolbar uiPlacement="bottom">
+        <ui-toolbar uiPlacement="bottom" uiToolbarBackground="solid">
           <button uiButton type="button">
             <ui-label uiIcon="action.add">Добави</ui-label>
           </button>

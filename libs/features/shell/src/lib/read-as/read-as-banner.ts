@@ -16,9 +16,10 @@ import {
   CLOCK_PORTS,
   READ_AS_CALL_PORTS,
   READ_AS_SESSION_PORTS,
-  ShopZoneService,
-} from '@creativo/infrastructure/port-tokens';
-import { intlLocaleOf, loadedLanguage } from '@creativo/infrastructure/i18n';
+} from '@creativo/infrastructure/ports';
+import { ShopZoneService } from '@creativo/features/shop-time';
+import { intlLocaleOf } from '@creativo/infrastructure/i18n';
+import { loadedLanguage } from '@creativo/infrastructure/i18n/angular';
 import { UiButton } from '@creativo/ui/menus-and-actions';
 import { readAsBannerVm } from './read-as-banner.presenter';
 import { readAsBannerWordsOf } from './read-as.words';

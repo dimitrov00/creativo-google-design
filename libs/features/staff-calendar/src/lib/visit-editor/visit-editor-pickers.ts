@@ -25,7 +25,7 @@ import { VisitDraftSystem } from '@creativo/domains/scheduling/systems';
 import type {
   AUTH_DEPLOYMENT_PORTS,
   CLOCK_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 import { coverRowsOf } from '@creativo/features/catalog-browser';
 import { rankClients } from './client-query';
 import {

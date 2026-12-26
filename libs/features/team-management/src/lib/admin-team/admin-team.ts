@@ -22,17 +22,15 @@ import {
 import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import { StaffAccessService } from '@creativo/features/session';
 import { TeamCatalogService } from '@creativo/features/catalog-browser';
-import {
-  CLOCK_PORTS,
-  ShopZoneService,
-} from '@creativo/infrastructure/port-tokens';
+import { CLOCK_PORTS } from '@creativo/infrastructure/ports';
+import { ShopZoneService } from '@creativo/features/shop-time';
 import { LoadState } from '@creativo/shared/view-state';
 import {
   UiButton,
   UiMenu,
   UiMenuItem,
   UiMenuTrigger,
-  UiPageActionBar,
+  UiToolbar,
 } from '@creativo/ui/menus-and-actions';
 import { UiAvatar } from '@creativo/ui/content';
 import { UiSkeleton } from '@creativo/ui/status';
@@ -109,7 +107,7 @@ import type { TeamAddOptionVm, TeamPageVm } from '../team.vm';
     UiMenuTrigger,
     UiNotice,
     UiPaddingDirective,
-    UiPageActionBar,
+    UiToolbar,
     UiSectionHeader,
     UiSheetHeader,
     UiSkeleton,

@@ -35,7 +35,7 @@ before editing:
   - `static create()`), class-based `Result`/`DomainError`,
     `reconstitute()`/`toDocument()` mappers, or `@Injectable` application
     use-case classes. A web `InjectionToken` typed against an `@creativo/domains/<owner>/ports`
-    bundle (Law 9.1, `ports.tokens.ts`) is the lawful Angular wiring.
+    bundle (Law 9.1, `libs/infrastructure/ports/src/tokens/*.tokens.ts`) is the lawful Angular wiring.
 
 ## 1. The ten laws
 
@@ -340,7 +340,7 @@ Tests mirror their subject: `x.system.spec.ts`, `x.pipeline.spec.ts`.
   `pnpm ui:index`; CI enforces `pnpm ui:index:check`).
 - **Boundaries:** enforced by `@nx/enforce-module-boundaries` in
   `eslint.config.mjs` (documented in `docs/architecture/module-boundaries.md`).
-  `ui` never sees `infrastructure`; only `libs/infrastructure/**`,
+  `ui` never sees `infrastructure`; only `libs/infrastructure/firebase/**`,
   `apps/functions/**` and `**/e2e/**/*.ts` may import `firebase*`;
   `libphonenumber-js` only inside `libs/domains/src/foundation/systems/phone.system.ts`;
   time uses native `Intl` inside `zoned-time.system.ts` (no Luxon); money uses

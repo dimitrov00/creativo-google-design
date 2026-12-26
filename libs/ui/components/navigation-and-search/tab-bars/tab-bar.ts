@@ -23,9 +23,8 @@ import { UiBadge } from '@creativo/ui/status';
  * from the bar (≙ the tab bar's `.symbolVariant(.fill)`): the intent's
  * filled variant, `<intent>.fill`, on the large step (`icon.context.ts`).
  *
- * `uiSelected` is PAINT ONLY, as on `uiListRow`: which tab is current is a
- * fact about the route, and the link says it — bind `aria-current="page"`
- * from the same truth (the router's `ariaCurrentWhenActive="page"`). The
+ * `uiSelected` highlights a section, including child routes. The link's
+ * `aria-current="page"` follows the exact route of this destination. The
  * count is drawn, not read: put it in the tab's name (`aria-label`), the
  * way the app says «Анализи, 3 чакат».
  *
@@ -70,8 +69,7 @@ export class UiTab {
 }
 
 /**
- * ≙ the iOS 26 tab bar (`TabView`): an app's top-level destinations at
- * the foot of a phone, in a floating capsule of the house glass. Each
+ * ≙ the iOS 26 tab bar (`TabView`): an app's top-level destinations across screen sizes, in a floating capsule of the house glass. Each
  * destination is a `uiTab` link; under the current one sits a raised
  * thumb, and when the place changes the thumb GLIDES to the new tab on the
  * segmented control's spring, as iOS slides its selection across the bar.
@@ -86,18 +84,15 @@ export class UiTab {
  * performs an action (Apple HIG, Tab bars).
  *
  * ### What the element does not decide
- * Where the bar sits and when it shows (a phone's floating bottom edge),
+ * Where the bar sits and when it shows,
  * which tabs a person gets, and the routes — the app's shell owns those and
  * gives the capsule its width. The element draws the capsule, the tabs and
  * the selection.
  *
- * @uiPurpose The app's top-level destinations on a phone: a floating glass
- *   capsule of tabs, each a glyph over a word, the current one raised.
- * @uiSwiftUI `TabView` with `.tabItem { Label(…) }`; `.badge(_:)` for a count
- * @uiAliases tab bar, tabs, bottom navigation, bottom nav, bottom bar, nav
- *   bar, app navigation, dock
- * @uiNotThis Switching views inside one page is `ui-segmented-control`; a
- *   page's own bottom buttons are `ui-page-action-bar`.
+ * @uiPurpose Links to the app's main sections in a floating capsule. The shell positions the bar on narrow and wide screens.
+ * @uiSwiftUI `TabView` with `Tab` and `.badge(_:)` for a count
+ * @uiAliases tab bar, tabs, bottom navigation, bottom nav, app navigation
+ * @uiNotThis Switch views inside a page with `ui-segmented-control`. Put page actions in `ui-toolbar`.
  * @uiSlot default Three or four `uiTab` links, in the order of the places.
  */
 @Component({

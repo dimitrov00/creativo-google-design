@@ -16,7 +16,7 @@ import {
   SessionIdentityService,
   menuRowsVm,
 } from '@creativo/features/shell';
-import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/port-tokens';
+import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/ports';
 import { UiBadge } from '@creativo/ui/status';
 import {
   UiHeaderProminenceDirective,

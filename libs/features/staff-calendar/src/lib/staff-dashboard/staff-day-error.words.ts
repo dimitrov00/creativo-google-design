@@ -5,7 +5,7 @@ import type { PipelineError } from '@creativo/domains/contracts/errors';
 import {
   bookingStatusWords,
   wordPipelineError,
-} from '@creativo/infrastructure/i18n';
+} from '@creativo/features/wording';
 import type { StaffTranslate } from './staff-day.vm';
 
 /**

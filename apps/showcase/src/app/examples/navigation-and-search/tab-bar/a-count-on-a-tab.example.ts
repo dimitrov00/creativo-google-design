@@ -21,7 +21,7 @@ const PLACES: readonly Place[] = [
   imports: [UiTab, UiTabBar],
   styleUrl: './tab-bar.examples.css',
   template: `
-    <div class="sc-tab-bar-phone">
+    <div class="sc-tab-bar-compact">
       <nav uiTabBar aria-label="Main navigation">
         @for (place of places; track place.id) {
           <a

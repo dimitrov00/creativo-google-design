@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { PrincipalKind } from '@creativo/domains/identity/components';
 import { PipelineErrorCode } from '@creativo/domains/contracts/errors';
 import { AccountStateService } from '@creativo/features/session';
-import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/port-tokens';
+import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/ports';
 
 const CHECK_INTERVAL_MS = 5 * 60 * 1000;
 

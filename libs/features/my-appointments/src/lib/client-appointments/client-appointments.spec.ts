@@ -22,7 +22,7 @@ import {
   MEDIA_RESOLVE_PORTS,
   SCHEDULING_READ_PORTS,
   WAITLIST_READ_PORTS,
-} from '@creativo/infrastructure/port-tokens';
+} from '@creativo/infrastructure/ports';
 import type {
   AppointmentReadPorts,
   WaitlistReadPorts,
@@ -1796,7 +1796,9 @@ describe('ClientAppointments', () => {
       const host = await render(await configure([]));
 
       const book = host.querySelector('[data-testid="appointments-book-cta"]');
-      expect(book?.closest('ui-page-action-bar')).not.toBeNull();
+      expect(
+        book?.closest('ui-toolbar[data-placement="bottom"]'),
+      ).not.toBeNull();
       expect(book?.hasAttribute('data-primary-action')).toBe(true);
       expect(book?.getAttribute('data-button-style')).toBe('borderedProminent');
       expect(book?.getAttribute('href')).toBe('/book');

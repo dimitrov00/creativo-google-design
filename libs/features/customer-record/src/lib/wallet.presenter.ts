@@ -72,10 +72,8 @@ import {
   type WalletVm,
 } from './client-pages.vm';
 import { LoadSlice, LoadState } from '@creativo/shared/view-state';
-import {
-  localeFor,
-  streakPeriodReasonWords,
-} from '@creativo/infrastructure/i18n';
+import { localeFor } from '@creativo/infrastructure/i18n';
+import { streakPeriodReasonWords } from '@creativo/features/wording';
 import {
   type ClientCardTranslate,
   type ClientCardWords,

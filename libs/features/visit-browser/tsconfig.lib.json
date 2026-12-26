@@ -33,9 +33,6 @@
       "path": "../../shared/view-state/tsconfig.lib.json"
     },
     {
-      "path": "../../infrastructure/i18n/tsconfig.lib.json"
-    },
-    {
       "path": "../../domains/tsconfig.lib.json"
     },
     {
@@ -70,6 +67,12 @@
     },
     {
       "path": "../../ui/support/formatting/tsconfig.lib.json"
+    },
+    {
+      "path": "../wording/tsconfig.lib.json"
+    },
+    {
+      "path": "../../infrastructure/i18n/tsconfig.lib.json"
     }
   ]
 }
