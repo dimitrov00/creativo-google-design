@@ -5,7 +5,7 @@ The implementation follows architecture proposal v2. Each checkpoint records the
 | Phase | Deliverable                                            | Status                                        |
 | ----- | ------------------------------------------------------ | --------------------------------------------- |
 | P00   | Establish the baseline on current main                 | Recorded with 26 existing screenshot failures |
-| P01   | Define ownership rules and rehearse the import rewrite | Planned                                       |
+| P01   | Define ownership rules and rehearse the import rewrite | Passed                                        |
 | P02   | Share session and working hours                        | Planned                                       |
 | P03   | Remove cross-domain coupling                           | Planned                                       |
 | P04   | Switch domain entries and their consumers              | Planned                                       |
@@ -24,3 +24,10 @@ The implementation follows architecture proposal v2. Each checkpoint records the
 - Passed Nx sync, layering, all 54 typechecks uncached, both Angular template checks, unit suites, lint, styles, coverage, UI and icon inventories, AI sync and harness tests. Some tasks used Nx cache. The exact-output verification test passed uncached after removing the conflicting terminal color setting.
 - Passed emulator integration, web end-to-end, CSP, App Check, bundle budgets (729,960 initial bytes), Functions and Showcase builds and the Firestore runbook. The P0 emulator suite passed in isolation. Keep build and test commands that write Functions outputs separate from emulator runs so they cannot remove the test secrets.
 - **Known baseline failure.** On macOS, Showcase passed 235 tests and failed 26 light and dark screenshot comparisons on avatar, badge, button, charts, chip, list row, menu, modal sheet, modifiers, segmented control, sheet, text field and toolbar. Saved the 26 actual captures outside the worktree for comparison. No snapshots were updated. Standalone ShellCheck was unavailable locally.
+
+## P01 · Ownership and rehearsal
+
+- Added the [decision](decisions/2026-12-26-workspace-ownership.md), [import conventions](imports.md) and [ownership rules](domain-boundaries.md). The live tier rules remain in force until P04.
+- Rehearsed the TypeScript rewrite against an isolated copy of `3591ae1e`. Of 3,443 source and support files scanned, 2,545 changed, zero on a second pass. No unresolved named imports or colliding destination files were reported. This covers the schedule step, both hours hosts, category sheet, UI elements, lazy routes and seed code. Keep the temporary transform and generated target map outside the live compiler configuration.
+- Review 38 strings separately. P04 owns the Functions mock, barrel smoke test, ESLint paths and seed alias loader. P07 owns UI context metadata and generated Showcase catalog entries. Each switch must cover Nx inputs, TypeScript outputs and references, CI, lint and runbook gates, generators and path-based tests.
+- Passed 565 verification tests including positive and negative domain fixtures, lint for verification tools, the existing layering check, lint-rule tests and harness checks. Runtime graph and name ownership checks remain active on the current tree. Wire them to the new entries with P04.
