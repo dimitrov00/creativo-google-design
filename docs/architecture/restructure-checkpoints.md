@@ -114,3 +114,8 @@ The implementation follows architecture proposal v2. Each checkpoint records the
 | P08   | `6364a793`      | Functions registration groups     |
 | P09a  | `d8a5bebc`      | Clean checkout findings and tests |
 | P09   | This checkpoint | Final evidence                    |
+
+## F01 · Dependency audit follow-up
+
+- At `c10b1d05` the full audit reported two low and nine moderate findings across UUID, OpenTelemetry Core, glob, minimatch and Hono. Scoped the fixes to the affected parents, removed the obsolete foreground-child override and retired both historical audit exclusions. All new versions passed the one-week age check. No top-level version changed.
+- Installed the frozen lockfile. Both `pnpm audit` and `pnpm audit --prod` reported zero findings without exclusions (1,876 full dependencies, 402 production). The CSP smoke run through the Hosting, Firestore, Auth, Functions and Storage emulators passed. Nx sync and the five-dependency Functions manifest passed. The optional Angular WebAssembly parser still reports its existing peer version warnings during lockfile resolution.

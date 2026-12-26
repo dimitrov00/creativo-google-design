@@ -1252,18 +1252,11 @@ from an earlier one —
 `docs/architecture/decisions/2026-12-10-ci-replays-typechecks.md`), and
 `test` the affected unit tests, a bin of projects per machine; `main` is
 the required check over those two and `build`; `build` runs format, the affected builds, the static CSP hash
-check, the icon checks, `pnpm audit` and gitleaks (the audit ignores TWO
-advisories through
-`pnpm.auditConfig` in `package.json`. `GHSA-fc5q-39xc-vjpf`, picomatch's
-ReDoS, since 2026-11-17: no fixed picomatch is published, and it reaches
-only the build tools, never the web bundle or the functions' runtime
-dependencies, so `pnpm audit --prod` is clean. Drop the entry when a fixed
-picomatch ships. `GHSA-ghv9-86vm-4v8m`, cross-spawn's command injection
-when spawning batch files on Windows, since 2026-12-01: it too reaches only
-the build tools (Nx, ESLint, Jest; `pnpm audit --prod` stays clean), CI
-runs on Linux, and the fixed cross-spawn 7.1 was published on 2026-11-28,
-younger than the week every dependency waits. From 2026-12-05, replace the
-entry with a scoped override to the newest week-old cross-spawn 7.1); `static` the sync check, the layering check, the
+check, the icon checks, `pnpm audit --audit-level=high` and gitleaks.
+The lockfile is audited without advisory exclusions. Review the scoped
+`pnpm.overrides` in `package.json` when updating their parent packages.
+Keep the one-week release age for new dependencies. Run `pnpm audit` locally
+to include lower severities. The `static` job runs the sync check, the layering check, the
 seed-tools typecheck, the lint-rules tests, the style lint, the
 initial-bundle guard and the functions build with its dependency check;
 `runbook-gates` the runbook's §4 grep gates; `coverage` the domains
