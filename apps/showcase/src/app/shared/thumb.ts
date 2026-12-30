@@ -102,6 +102,7 @@ import {
 } from '@creativo/ui/layout-and-organization';
 
 import {
+  UiCompanion,
   UiCouponCard,
   UiMedal,
   UiPassBadge,
@@ -222,6 +223,7 @@ const FITS: Readonly<Record<string, Fit>> = {
   'detail-sheet': fit(0.6, '16rem'),
   'detent-sheet': fit(1),
   'reward-moment': fit(0.8),
+  companion: fit(1),
   'client-card': fit(0.8),
   team: fit(1),
   referral: fit(1),
@@ -258,6 +260,7 @@ export function slugOf(path: string): string {
     UiChoiceMenu,
     UiChoiceTiles,
     UiCodeField,
+    UiCompanion,
     UiCountStepper,
     UiCouponCard,
     UiDateBadge,

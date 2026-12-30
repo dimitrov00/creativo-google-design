@@ -9,18 +9,14 @@
   },
   {
     "action": "wait",
-    "target": "[data-testid=\"companion-guide\"]"
-  },
-  {
-    "action": "wait",
     "value": "850"
   },
   {
-    "action": "press",
-    "value": "Escape"
+    "action": "click",
+    "target": "[data-testid=\"client-pass-companion\"]"
   },
   {
     "action": "wait",
-    "value": "800"
+    "value": "1300"
   }
 ]

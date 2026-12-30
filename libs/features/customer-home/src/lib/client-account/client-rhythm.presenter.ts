@@ -6,6 +6,7 @@ import {
   StreakPhase,
   StreakQualifier,
   StreakState,
+  StreakTrackMarkKind,
 } from '@creativo/domains/loyalty/components';
 import type { StreakDefinition } from '@creativo/domains/loyalty/entities';
 import {
@@ -24,6 +25,7 @@ import {
   formatCount,
   formatWallClock,
 } from '@creativo/ui/foundations/formatting';
+import type { UiStreakMark, UiStreakPeriod } from '@creativo/ui/loyalty';
 import { clientRhythmMark } from './client-rhythm-mark.presenter';
 import type { ClientRhythmVm, ClientRhythmWords } from './client-rhythm.vm';
 
@@ -33,6 +35,14 @@ const MARK_KEY = {
   [StreakPeriodMark.Repaired]: 'periodRepaired',
   [StreakPeriodMark.Missed]: 'periodMissed',
 } as const;
+
+const TRACK_MARK = {
+  [StreakTrackMarkKind.Kept]: 'kept',
+  [StreakTrackMarkKind.Protected]: 'protected',
+  [StreakTrackMarkKind.Repaired]: 'repaired',
+  [StreakTrackMarkKind.Missed]: 'missed',
+  [StreakTrackMarkKind.Current]: 'current',
+} as const satisfies Record<StreakTrackMarkKind, UiStreakMark>;
 
 const MAX_MARKS = 6;
 
@@ -55,6 +65,47 @@ export function rhythmSelection<Id extends ServiceId | ServiceCategoryId>(
     labels.push(LocalizedText.pick(name, lang));
   }
   return new Intl.ListFormat(lang, { type: 'disjunction' }).format(labels);
+}
+
+/** The visits' captions share one grain: the month while each has its own,
+ * the day once two share one. The open period names no day here, because the
+ * sentence under the track does. */
+function rhythmTrack(
+  streak: StreakState,
+  today: LocalDate | null,
+  lang: Locale,
+  { say, month }: ClientRhythmWords,
+  stateLine: string,
+): readonly UiStreakPeriod[] {
+  if (!today) return [];
+  const { marks, byMonth } = StreakSystem.track(streak, {
+    today,
+    inChairToday: false,
+    paused: false,
+    limit: MAX_MARKS,
+  });
+  return marks.map((mark, index) => ({
+    id: mark.open ? 'open' : `${mark.on}-${index}`,
+    mark: TRACK_MARK[mark.streakTrackMarkKind],
+    caption:
+      mark.visitDay === null
+        ? ''
+        : byMonth
+          ? month(Number(mark.visitDay.slice(5, 7)))
+          : formatWallClock(mark.visitDay, null, lang, {
+              day: 'numeric',
+              month: 'numeric',
+            }),
+    description:
+      mark.open || mark.streakTrackMarkKind === StreakTrackMarkKind.Current
+        ? stateLine
+        : `${say(MARK_KEY[mark.streakTrackMarkKind])} · ${formatWallClock(
+            mark.on,
+            null,
+            lang,
+            { dateStyle: 'medium' },
+          )}`,
+  }));
 }
 
 /** Never offer a repair unless the shop day confirms that it is still possible.
@@ -102,9 +153,10 @@ function nextVisit(
 export function clientRhythmVm(
   streak: StreakState,
   locale: string,
-  { say, days }: ClientRhythmWords,
+  words: ClientRhythmWords,
   { head, today = null }: RhythmContext = {},
 ): ClientRhythmVm {
+  const { say, days } = words;
   const lang = localeFor(locale);
   const date = (day: LocalDate) =>
     formatWallClock(day, null, lang, { day: 'numeric', month: 'long' });
@@ -118,7 +170,7 @@ export function clientRhythmVm(
           : null;
   const summary = rule && StreakRuleSystem.summary(rule);
   const inactive = summary?.enabled === false;
-  const mark = clientRhythmMark(streak, lang, { say, days }, inactive);
+  const mark = clientRhythmMark(streak, lang, words, inactive);
   const stateLine = inactive ? say('off') : nextVisit(streak, today, say, date);
   const best = StreakSystem.record(streak);
   // The headline already shows the next deadline. History only contains recorded events.
@@ -216,6 +268,7 @@ export function clientRhythmVm(
           }),
         })
       : null,
+    track: inactive ? [] : rhythmTrack(streak, today, lang, words, stateLine),
     periods,
     qualifier,
     detail,

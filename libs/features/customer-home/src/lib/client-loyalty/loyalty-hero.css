@@ -1,0 +1,74 @@
+:host {
+  display: block;
+}
+
+/* The panel starts where the row above it ends: Pip stands on that line. */
+.loyalty-hero__top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  column-gap: var(--sys-space-compact);
+}
+
+.loyalty-hero__balance {
+  min-inline-size: 0;
+  padding-block-end: var(--sys-space-regular);
+}
+
+.loyalty-hero__heading,
+.loyalty-hero__line p {
+  margin: 0;
+}
+
+.loyalty-hero__heading > * {
+  display: block;
+}
+
+.loyalty-hero__heading > .loyalty-hero__figure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--sys-space-tight);
+}
+
+.loyalty-hero__number {
+  font: var(--sys-font-extraLargeTitle);
+  font-variant-numeric: tabular-nums;
+}
+
+.loyalty-hero__pip {
+  --ui-companion-ledge: var(--sys-color-surface-elevated);
+
+  margin-inline: auto var(--sys-space-compact);
+}
+
+.loyalty-hero__lines {
+  display: grid;
+  align-items: center;
+}
+
+.loyalty-hero__line {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  opacity: 0;
+}
+
+.loyalty-hero__line--shown {
+  visibility: visible;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .loyalty-hero__line--shown {
+    transition:
+      opacity var(--sys-motion-duration-regular) var(--sys-motion-ease-standard),
+      translate var(--sys-motion-spring-snappy);
+  }
+
+  .loyalty-hero__line:not(.loyalty-hero__line--shown) {
+    translate: 0 var(--sys-space-tight);
+  }
+}

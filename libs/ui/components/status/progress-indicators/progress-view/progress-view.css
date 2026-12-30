@@ -25,7 +25,9 @@
   }
 
   /* Determinate (ProgressView(value:)) — the linear bar: capsule track on
-     the separator ink, accent fill scaled by the bound value. Fills the
+     the separator ink, accent fill scaled by the bound value. The track
+     clips it round at the outer ends; the fill's own end is straight, as
+     `ui-gauge`'s is (a radius on it would stretch with the scale). Fills the
      container's inline size; the 3px rail is the bar's own signature
      thickness (no space-scale rung at hairline scale). */
   .ui-progress-view[data-determinate] {
@@ -41,8 +43,6 @@
 
   .ui-progress-view__fill {
     block-size: 100%;
-    border-radius: inherit;
-    corner-shape: inherit;
     background: var(--ui-progress-view-tint, var(--sys-color-accent));
     transform: scaleX(var(--ui-progress-value, 0));
     transform-origin: 0 50%;

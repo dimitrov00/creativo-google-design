@@ -698,6 +698,9 @@ export default [
             // stroke on a dash offset, as the progress disc's check is.
             'libs/ui/components/selection-and-input/checklists/check-list.ts',
             'libs/ui/components/status/gauges/gauge.ts',
+            // Pip is a character, not an icon: his eyes, hair and face move
+            // apart from each other, so they are parts of one live drawing.
+            'libs/ui/extensions/loyalty/companion/companion.ts',
             'libs/ui/components/content/charts/bar-chart/bar-chart.html',
             'libs/ui/components/content/charts/line-chart/line-chart.html',
             'libs/ui/components/content/charts/radar/radar.html',

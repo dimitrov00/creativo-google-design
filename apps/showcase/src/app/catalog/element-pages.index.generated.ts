@@ -5,6 +5,7 @@ import type { ElementPageEntry } from './element-page';
 /** The pages written from a docs file, by slug, in name order. */
 export const ELEMENT_PAGE_SLUGS = [
   'button',
+  'companion',
   'disclosure-group',
   'form',
   'label',
@@ -26,6 +27,11 @@ export const ELEMENT_PAGE_INDEX: Readonly<
     path: '/controls/button',
     title: 'Button',
     elements: ['uiButton'],
+  },
+  companion: {
+    path: '/controls/companion',
+    title: 'Companion',
+    elements: ['uiCompanion'],
   },
   'disclosure-group': {
     path: '/controls/disclosure-group',

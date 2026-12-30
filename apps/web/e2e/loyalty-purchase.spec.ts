@@ -140,9 +140,10 @@ test('a worked visit funds one coupon across two signed-in devices', async ({
       await expect(
         devices[1]!.getByTestId('reward-buy-' + pilot.rewardId),
       ).toBeVisible({ timeout: 20_000 });
+      // It was the only coupon, so its section leaves with it.
       await expect(
         devices[1]!.getByTestId('client-loyalty-coupons'),
-      ).not.toContainText('Pilot trim');
+      ).toHaveCount(0);
       await expect(devices[1]!.getByTestId('reward-activity')).toContainText(
         /100 points returned|Върнати са 100 точки/,
       );

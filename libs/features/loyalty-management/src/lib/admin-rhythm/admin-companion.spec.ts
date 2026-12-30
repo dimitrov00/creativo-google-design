@@ -191,7 +191,7 @@ describe('AdminCompanion', () => {
     await choose(CompanionMode.Fixed);
     expect(
       document.querySelectorAll(
-        '[data-testid^="admin-pip-look-"] ui-pass-companion',
+        '[data-testid^="admin-pip-look-"] ui-companion',
       ),
     ).toHaveLength(5);
     await click('look-golden');

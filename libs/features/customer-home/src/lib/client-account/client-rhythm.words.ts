@@ -15,7 +15,8 @@ export function clientRhythmWords(translate: Translate) {
     translate(`rhythmRule.days.${pluralForm(count, lang)}`, {
       count: formatCount(count, lang),
     });
-  return { say, days };
+  const month = (count: number) => translate(`visits.tile.month.${count}`);
+  return { say, days, month };
 }
 
 export type ClientRhythmWords = ReturnType<typeof clientRhythmWords>;

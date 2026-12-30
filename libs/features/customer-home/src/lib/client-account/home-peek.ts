@@ -12,9 +12,8 @@ import {
 } from '@angular/core';
 import type { CustomerId } from '@creativo/domains/foundation/primitives';
 import type { LoyaltyAccount } from '@creativo/domains/loyalty/entities';
-import { UiPassCompanion } from '@creativo/ui/loyalty';
+import { UiCompanion } from '@creativo/ui/loyalty';
 import { companionLook } from '../client-loyalty/companion-look';
-import { CompanionMotionStore } from '../client-loyalty/companion-motion.store';
 
 /** One greeting per client and browser tab. Keep the memory fallback when
  * session storage is disabled. Neither the balance nor the look is stored. */
@@ -53,7 +52,7 @@ const ARRIVAL_WINDOW_MS = 8_000;
  * it exists. This decoration is outside navigation and never a fourth tab. */
 @Component({
   selector: 'lib-home-peek',
-  imports: [UiPassCompanion],
+  imports: [UiCompanion],
   template: `
     @if (look(); as current) {
       <span
@@ -62,7 +61,7 @@ const ARRIVAL_WINDOW_MS = 8_000;
         (animationend)="finish()"
         (animationcancel)="finish()"
       >
-        <ui-pass-companion [uiThumbnail]="true" [uiLook]="current" />
+        <ui-companion [uiThumbnail]="true" [uiLook]="current" />
       </span>
     }
   `,
@@ -78,7 +77,10 @@ const ARRIVAL_WINDOW_MS = 8_000;
 export class HomePeek {
   readonly account = input.required<LoyaltyAccount>();
 
-  private readonly motion = inject(CompanionMotionStore);
+  /** A greeting is only movement: with reduced motion there is none. */
+  private readonly still = inject(DOCUMENT).defaultView?.matchMedia?.(
+    '(prefers-reduced-motion: reduce)',
+  );
   private readonly session = inject(HomePeekSession);
   private readonly finished = signal(false);
   private readonly dockReady = signal(false);
@@ -86,7 +88,7 @@ export class HomePeek {
     const account = this.account();
     if (
       this.finished() ||
-      this.motion.paused() ||
+      this.still?.matches ||
       this.session.hasSeen(account.customerId)
     )
       return null;
@@ -95,7 +97,7 @@ export class HomePeek {
   protected readonly look = companionLook(() =>
     this.dockReady() ? this.eligible() : null,
   );
-  private readonly portrait = viewChild(UiPassCompanion);
+  private readonly portrait = viewChild(UiCompanion);
   protected readonly center = signal<number | null>(null);
 
   constructor() {
@@ -179,12 +181,11 @@ export class HomePeek {
         disposed = true;
         observer.disconnect();
       });
-      void Promise.all([portrait.ready(), doc.activeViewTransition?.finished])
-        .then(([decoded]) => {
+      void Promise.resolve(doc.activeViewTransition?.finished)
+        .then(() => {
           if (disposed) return;
           const tab = doc.querySelector(HOME)?.getBoundingClientRect();
           if (
-            !decoded ||
             !tab?.width ||
             doc.hidden ||
             view.scrollY ||

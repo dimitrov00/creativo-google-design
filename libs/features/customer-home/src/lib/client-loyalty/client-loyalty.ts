@@ -8,7 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { Location, NgTemplateOutlet } from '@angular/common';
+import { Location } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import {
@@ -24,6 +24,7 @@ import {
 import { FlagName } from '@creativo/domains/contracts/components';
 import { Principal } from '@creativo/domains/identity/components';
 import type {
+  BadgeProgress,
   Coupon,
   CouponGrant,
   LoyaltyAccount,
@@ -43,7 +44,11 @@ import {
   type RewardWalletCall,
 } from '@creativo/domains/loyalty/components';
 import { CouponGrantSystem } from '@creativo/domains/loyalty/redemption';
-import { RewardSettlementSystem } from '@creativo/domains/loyalty/systems';
+import {
+  CompanionCueSystem,
+  LoyaltyCatalogSystem,
+  RewardSettlementSystem,
+} from '@creativo/domains/loyalty/systems';
 import { GrantStatus } from '@creativo/domains/loyalty/primitives';
 import {
   formatInstant,
@@ -56,12 +61,9 @@ import {
 } from '@creativo/domains/foundation/primitives';
 import { LoadSlice, LoadState } from '@creativo/shared/view-state';
 import { AccountStateService } from '@creativo/features/session';
-import {
-  LanguageService,
-  SessionIdentityService,
-} from '@creativo/features/shell';
+import { LanguageService } from '@creativo/features/shell';
 import { loadedLanguage } from '@creativo/infrastructure/i18n/angular';
-import { UiBadge, UiGauge, UiSkeleton } from '@creativo/ui/status';
+import { UiGauge, UiSkeleton } from '@creativo/ui/status';
 import { UiButton } from '@creativo/ui/menus-and-actions';
 
 import {
@@ -75,7 +77,6 @@ import {
   SHEET_STAGED,
   climbStages,
   UiLabel,
-  UiGrid,
   UiListGroup,
   UiListRow,
   UiStack,
@@ -83,12 +84,7 @@ import {
   UiSectionHeader,
 } from '@creativo/ui/layout-and-organization';
 
-import {
-  UiCouponCard,
-  UiPassBadge,
-  UiPassCard,
-  UiPassCompanion,
-} from '@creativo/ui/loyalty';
+import { UiCouponCard } from '@creativo/ui/loyalty';
 import {
   UiAlert,
   UiNotice,
@@ -99,12 +95,15 @@ import {
 import { ClientRhythm } from '../client-account/client-rhythm';
 import { clientRhythmWords } from '../client-account/client-rhythm.words';
 import { companionLook } from './companion-look';
-import { CompanionGuide } from './companion-guide';
-import { CompanionMotionStore } from './companion-motion.store';
-import { LoyaltyHeading } from './loyalty-heading';
+import { companionLine } from './companion-cue.presenter';
 import { LoyaltyGuide } from './loyalty-guide';
+import { LoyaltyHero } from './loyalty-hero';
+import { LoyaltyMedals } from './loyalty-medals';
 import { clientLoyaltyVm, formatCouponValue } from './client-loyalty.presenter';
 import type { ClientLoyaltyVm } from './client-loyalty.vm';
+
+/** The medals that fit one row of a phone. */
+const MEDALS_SHOWN = 3;
 
 interface LoyaltySnapshot {
   readonly account: LoyaltyAccount;
@@ -114,12 +113,15 @@ interface LoyaltySnapshot {
   /** Null on a failed definition read. An empty list can be a valid catalogue. */
   readonly coupons: readonly Coupon[] | null;
   readonly tiers: TierRulesCall.Answer | null;
+  /** `null` when the medals' progress could not be read. */
+  readonly badges: readonly BadgeProgress[] | null;
   readonly wallet: RewardWalletCall.Answer | null;
 }
 
 /**
- * `/account/loyalty` — pushed client sub-page showing points balance, tier,
- * active visit rhythm track, and usable coupons. The client's own account is
+ * `/account/loyalty` — pushed client sub-page: the balance and what it means
+ * next, the coupons held, what the points buy, the rhythm and the nearest
+ * medals. How it all works waits at the end. The client's own account is
  * read only where `loyalty.selfView` is on; without it the page stands
  * empty. A balance that did not load says so, never that there is none.
  */
@@ -129,7 +131,6 @@ interface LoyaltySnapshot {
     RouterLink,
     TranslocoDirective,
     UiAlert,
-    UiBadge,
     UiButton,
     UiCard,
     UiCouponCard,
@@ -145,16 +146,11 @@ interface LoyaltySnapshot {
     UiSkeleton,
     UiStack,
     ClientRhythm,
-    CompanionGuide,
-    NgTemplateOutlet,
-    UiPassCompanion,
     LoyaltyGuide,
-    LoyaltyHeading,
-    UiGrid,
+    LoyaltyHero,
+    LoyaltyMedals,
     UiListGroup,
     UiListRow,
-    UiPassBadge,
-    UiPassCard,
     UiGauge,
     UiTextDirective,
   ],
@@ -166,7 +162,6 @@ interface LoyaltySnapshot {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ClientLoyalty {
-  protected readonly identity = inject(SessionIdentityService);
   protected readonly viaHome =
     (
       (inject(Router).currentNavigation()?.extras.state ??
@@ -197,8 +192,6 @@ export class ClientLoyalty {
   private readonly flags = inject(FLAGS_PORTS);
   protected readonly pointsEnabled =
     this.loyaltyShown && this.flags.flagOn(FlagName.LoyaltyPoints);
-  protected readonly showCompanion = signal(false);
-  protected readonly companionMotion = inject(CompanionMotionStore);
   private readonly exchangesOffered =
     this.pointsEnabled && this.flags.flagOn(FlagName.DiscountsGrants);
   // The global exchange guard says nothing about an individual account's standing.
@@ -240,24 +233,31 @@ export class ClientLoyalty {
       if (!customer.ok) return LoadSlice.failed;
       if (customer.value === null) return LoadSlice.empty;
       const customerId = customer.value.id;
-      const [accountRes, catalogRes, grantsRes, walletRes, tiersRes] =
-        await Promise.all([
-          this.loyaltyReads.loadLoyaltyAccount(customerId),
-          this.catalogReads?.loadLoyaltyCatalog() ?? Promise.resolve(null),
-          this.couponReads?.listUsableCouponGrants(customerId, params) ??
-            Promise.resolve(null),
-          this.shopping
-            ? this.gateway?.callableClient(Callables.LoadRewardWallet)({
-                customerId,
-              })
-            : null,
-          this.tiersEnabled
-            ? this.gateway?.callableClient(Callables.ManageTiers)({
-                tierAction: TierAction.Progress,
-                customerId,
-              })
-            : null,
-        ]);
+      const [
+        accountRes,
+        catalogRes,
+        grantsRes,
+        walletRes,
+        tiersRes,
+        badgesRes,
+      ] = await Promise.all([
+        this.loyaltyReads.loadLoyaltyAccount(customerId),
+        this.catalogReads?.loadLoyaltyCatalog() ?? Promise.resolve(null),
+        this.couponReads?.listUsableCouponGrants(customerId, params) ??
+          Promise.resolve(null),
+        this.shopping
+          ? this.gateway?.callableClient(Callables.LoadRewardWallet)({
+              customerId,
+            })
+          : null,
+        this.tiersEnabled
+          ? this.gateway?.callableClient(Callables.ManageTiers)({
+              tierAction: TierAction.Progress,
+              customerId,
+            })
+          : null,
+        this.loyaltyReads.listBadgeProgress(customerId),
+      ]);
       if (!accountRes.ok) return LoadSlice.failed;
       if (accountRes.value === null) return LoadSlice.empty;
       const catalog =
@@ -295,6 +295,7 @@ export class ClientLoyalty {
           walletRes?.ok && walletRes.value.seq === accountRes.value.seq
             ? walletRes.value
             : null,
+        badges: badgesRes.ok ? badgesRes.value : null,
         catalog,
         grants,
         coupons,
@@ -323,6 +324,19 @@ export class ClientLoyalty {
       this.snapshot.hasValue() &&
       this.snapshot.value().loadState === LoadState.Failed,
   );
+
+  /** The guide on screen. Its sheet loads apart, so the page opens without it. */
+  protected readonly guide = signal<'points' | 'coupons' | null>(null);
+  protected readonly guideClosing = signal(false);
+
+  protected present(topic: 'points' | 'coupons'): void {
+    this.guideClosing.set(false);
+    this.guide.set(topic);
+  }
+
+  protected finishGuide(): void {
+    if (this.guideClosing()) this.guide.set(null);
+  }
 
   protected retry(): void {
     this.snapshot.reload();
@@ -374,69 +388,109 @@ export class ClientLoyalty {
     });
   });
 
-  protected readonly rewards = computed(() => {
+  /** The shop's own moment, once its zone is known. */
+  private readonly moment = computed(() => {
     const zone = this.zone?.();
-    const snap = this.current();
-    const lang = this.language.activeLang();
-    if (
-      !this.clock ||
-      !zone ||
-      !snap?.catalog ||
-      !snap.coupons ||
-      !snap.grants ||
-      !snap.wallet ||
-      !this.loadedLang()
-    )
-      return null;
+    if (!this.clock || !zone) return null;
     const nowUtcMs = this.clock.nowUtcMs();
     const { localDate } = ZonedTimeSystem.shopNow(nowUtcMs, zone);
-    const { offers, goal } = RewardSettlementSystem.preview(
-      snap.account,
-      snap.catalog.rewards,
-      snap.coupons,
-      {
-        nowUtcMs,
-        localDate,
-      },
-      snap.wallet.purchases,
-    );
-    return {
-      goal: goal && {
-        title: LocalizedText.pick(goal.reward.name, lang),
-        cost: goal.reward.cost,
-        short: goal.short,
-        progress: goal.progress,
-      },
-      offers: offers.map(({ reward, coupon, terms }) => ({
-        title: LocalizedText.pick(reward.name, lang),
-        value:
-          formatCouponValue(coupon, lang) ??
-          this.transloco.translate('account.loyalty.freeService'),
-        expiry:
-          coupon.couponExpiry === CouponExpiry.Days
-            ? this.transloco.translate('account.loyalty.days', {
-                days: coupon.expiryDays,
-              })
-            : coupon.couponExpiry === CouponExpiry.FixedDate
-              ? this.transloco.translate('account.loyalty.until', {
-                  date: formatInstant(coupon.expiresAtUtcMs, zone, lang, {
-                    dateStyle: 'medium',
-                    timeStyle: 'short',
-                  }),
-                })
-              : this.transloco.translate('account.loyalty.noExpiry'),
-        order: {
-          customerId: snap.account.customerId,
-          beforeSeq: snap.account.seq,
-          rewardId: reward.id,
-          cost: reward.cost,
-          couponId: coupon.id,
-          terms,
-        },
-      })),
-    };
+    return { zone, nowUtcMs, localDate };
   });
-  protected readonly offers = computed(() => this.rewards()?.offers ?? []);
+
+  private readonly rewards = computed(() => {
+    const snap = this.current();
+    const moment = this.moment();
+    return moment && snap?.catalog && snap.coupons && snap.grants && snap.wallet
+      ? RewardSettlementSystem.preview(
+          snap.account,
+          snap.catalog.rewards,
+          snap.coupons,
+          moment,
+          snap.wallet.purchases,
+        )
+      : null;
+  });
+
+  protected readonly offers = computed(() => {
+    const snap = this.current();
+    const zone = this.moment()?.zone;
+    const lang = this.language.activeLang();
+    if (!snap || !zone || !this.loadedLang()) return [];
+    return (this.rewards()?.offers ?? []).map(({ reward, coupon, terms }) => ({
+      title: LocalizedText.pick(reward.name, lang),
+      value:
+        formatCouponValue(coupon, lang) ??
+        this.transloco.translate<string>('account.loyalty.freeService'),
+      expiry:
+        coupon.couponExpiry === CouponExpiry.Days
+          ? this.transloco.translate<string>('account.loyalty.days', {
+              days: coupon.expiryDays,
+            })
+          : coupon.couponExpiry === CouponExpiry.FixedDate
+            ? this.transloco.translate<string>('account.loyalty.until', {
+                date: formatInstant(coupon.expiresAtUtcMs, zone, lang, {
+                  dateStyle: 'medium',
+                  timeStyle: 'short',
+                }),
+              })
+            : this.transloco.translate<string>('account.loyalty.noExpiry'),
+      order: {
+        customerId: snap.account.customerId,
+        beforeSeq: snap.account.seq,
+        rewardId: reward.id,
+        cost: reward.cost,
+        couponId: coupon.id,
+        terms,
+      },
+    }));
+  });
+
+  /** The nearest medals, empty while their progress is unknown. */
+  protected readonly medals = computed(() => {
+    const snap = this.current();
+    const today = this.moment()?.localDate;
+    return snap?.catalog && snap.badges && today
+      ? LoyaltyCatalogSystem.nearestAchievements(
+          LoyaltyCatalogSystem.clientAchievements(
+            snap.catalog,
+            snap.badges,
+            today,
+          ),
+          MEDALS_SHOWN,
+        )
+      : [];
+  });
+  protected readonly lang = this.language.activeLang;
+
+  /** What there is to say now, most pressing first. */
+  protected readonly lines = computed(() => {
+    const snap = this.current();
+    const moment = this.moment();
+    const lang = this.language.activeLang();
+    if (!snap || !moment || !this.loadedLang()) return [];
+    const say = (key: string, params?: Readonly<Record<string, string>>) =>
+      this.transloco.translate<string>(`account.loyalty.${key}`, params, lang);
+    return CompanionCueSystem.cues({
+      account: snap.account,
+      today: moment.localDate,
+      nowUtcMs: moment.nowUtcMs,
+      pointsOn: this.pointsEnabled,
+      rhythms: snap.catalog?.streaks ?? [],
+      grants: snap.grants,
+      rewards: this.rewards(),
+      nearest: this.medals(),
+      pointsPerVisit: snap.wallet?.pointsPerVisit ?? null,
+    }).map((cue) =>
+      companionLine(cue, {
+        lang,
+        zone: moment.zone,
+        say: (key, params) => say(`cue.${key}`, params),
+        couponName: (id) =>
+          snap.coupons?.find((coupon) => coupon.id === id)?.name ??
+          say('coupon'),
+      }),
+    );
+  });
   protected readonly selected = computed(() => {
     const order = this.selecting();
     return (
@@ -488,16 +542,11 @@ export class ClientLoyalty {
     const snap = this.current();
     const streak = snap?.account.streaks[0];
     if (!snap || !streak || !lang) return null;
-    const zone = this.zone?.();
     return {
       streak,
       lang,
       head: snap.catalog?.streaks.find((head) => head.id === streak.streakId),
-      today:
-        snap.tiers?.today ??
-        (zone && this.clock
-          ? ZonedTimeSystem.shopNow(this.clock.nowUtcMs(), zone).localDate
-          : null),
+      today: snap.tiers?.today ?? this.moment()?.localDate ?? null,
       words: clientRhythmWords((key, params) =>
         this.transloco.translate(key, params, lang),
       ),

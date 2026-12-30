@@ -29,7 +29,7 @@ import {
   UiSectionHeader,
   UiStack,
 } from '@creativo/ui/layout-and-organization';
-import { type UiCompanionLook, UiPassCompanion } from '@creativo/ui/loyalty';
+import { UiCompanion, type UiCompanionLook } from '@creativo/ui/loyalty';
 import { UiButton } from '@creativo/ui/menus-and-actions';
 import {
   UiAlert,
@@ -68,7 +68,7 @@ type Threshold = (typeof thresholds)[number];
     UiListRow,
     UiModalSheet,
     UiNotice,
-    UiPassCompanion,
+    UiCompanion,
     UiSectionFooter,
     UiSectionHeader,
     UiSheetActionBar,

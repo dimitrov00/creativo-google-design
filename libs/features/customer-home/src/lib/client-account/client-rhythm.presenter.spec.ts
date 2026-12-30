@@ -63,6 +63,26 @@ describe('client rhythm', () => {
     expect(bg.periods).toEqual([]);
   });
 
+  it('draws the last periods and the open one, dated until each has a month of its own', () => {
+    const vm = clientRhythmVm(streak, 'bg', bulgarian, context);
+    expect(vm.track).toHaveLength(6);
+    expect(vm.track.at(-1)).toMatchObject({
+      id: 'open',
+      mark: 'current',
+      caption: '',
+      description: vm.stateLine,
+    });
+    for (const period of vm.track.slice(0, -1)) {
+      expect(period.mark).toBe('kept');
+      expect(period.caption).toMatch(/^\d{1,2}\.\d{1,2}$/);
+      expect(period.description).toMatch(/^Посещение · .*20\d\d/);
+    }
+    const inEnglish = clientRhythmVm(streak, 'en', english, context);
+    expect(inEnglish.track[0]?.description).toMatch(/^Visit · /);
+    // Nothing is drawn without a day to count from.
+    expect(clientRhythmVm(streak, 'bg', bulgarian, { head }).track).toEqual([]);
+  });
+
   it('explains the same dates, grace, gap, holds and protection balance in each language', () => {
     const active = clientRhythmVm(streak, 'en', english, context);
     expect(active.figure).toBe('24');

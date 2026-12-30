@@ -11955,15 +11955,6 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     partOf: null,
     api: [
       {
-        name: 'uiOverview',
-        apiKind: 'INPUT',
-        valueType: 'boolean',
-        values: '',
-        default: 'false',
-        required: false,
-        doc: 'In the client overview a centered [uiPassHeading] opens a guide. The balance carries the pass name so the heading can remain interactive.',
-      },
-      {
         name: 'uiFigure',
         apiKind: 'INPUT',
         valueType: 'string',
@@ -12047,14 +12038,6 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     ],
     slots: [
       {
-        select: '[uiPassCompanion]',
-        doc: 'Draws the pass companion. The eyes follow the pointer or scroll while visible. A thumbnail, paused scene or reduced motion stays still.',
-      },
-      {
-        select: '[uiPassHeading]',
-        doc: '',
-      },
-      {
         select: '[uiPassMark]',
         doc: '',
       },
@@ -12062,17 +12045,25 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         select: '[uiPassBadge]',
         doc: "Marks the one plate on a pass card's field, such as a client's tier, and draws it on-media.",
       },
-      {
-        select: '[uiPassCurrency]',
-        doc: '',
-      },
     ],
     cssVars: [
+      {
+        name: '--ui-pass-card-surface',
+        cssVarAccess: 'SET',
+        value: 'var(--sys-color-accent)',
+        doc: '',
+      },
       {
         name: '--ui-pass-card-motif',
         cssVarAccess: 'SET',
         value:
           'color-mix( in srgb, var(--ui-pass-card-ink, var(--sys-color-on-accent)) 10%, transparent )',
+        doc: '',
+      },
+      {
+        name: '--ui-pass-card-ink',
+        cssVarAccess: 'SET',
+        value: 'var(--sys-color-on-accent)',
         doc: '',
       },
       {
@@ -12083,12 +12074,6 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       },
     ],
     hostAttrs: [
-      {
-        name: 'data-overview',
-        values: '',
-        inputs: ['uiOverview'],
-        doc: '',
-      },
       {
         name: 'data-frozen',
         values: '',
@@ -12285,6 +12270,71 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     ],
   },
   {
+    name: 'uiCompanion',
+    names: ['uiCompanion', 'ui-companion'],
+    selector: 'button[uiCompanion], ui-companion',
+    library: 'loyalty',
+    importFrom: '@creativo/ui/loyalty',
+    className: 'UiCompanion',
+    file: 'libs/ui/extensions/loyalty/companion/companion.ts',
+    purpose:
+      'Draws Pip, the companion who looks over the edge of a panel and reacts to the pointer, the scroll and a tap.',
+    swiftUI: 'App pattern',
+    aliases: ['companion', 'mascot', 'character', 'buddy', 'pip'],
+    notThis:
+      "A person's picture is `ui-avatar`; an earned award is `ui-medal`.",
+    partOf: null,
+    api: [
+      {
+        name: 'uiLook',
+        apiKind: 'INPUT',
+        valueType: 'UiCompanionLook',
+        values: "'sleeping' | 'awake' | 'styled' | 'dapper' | 'golden'",
+        default: null,
+        required: true,
+        doc: 'How he is groomed, independent of what earned it.',
+      },
+      {
+        name: 'uiThumbnail',
+        apiKind: 'INPUT',
+        valueType: 'boolean',
+        values: '',
+        default: 'false',
+        required: false,
+        doc: 'A small, still bust for a list row.',
+      },
+    ],
+    slots: [],
+    cssVars: [
+      {
+        name: '--ui-companion-ledge',
+        cssVarAccess: 'SET',
+        value: 'var(--sys-color-surface)',
+        doc: 'The colour of the panel he looks over, in place of the page surface: the ring that cuts his hands out of it.',
+      },
+    ],
+    hostAttrs: [
+      {
+        name: 'data-look',
+        values: "'sleeping' | 'awake' | 'styled' | 'dapper' | 'golden'",
+        inputs: ['uiLook'],
+        doc: '',
+      },
+      {
+        name: 'data-thumbnail',
+        values: '',
+        inputs: ['uiThumbnail'],
+        doc: '',
+      },
+      {
+        name: 'data-hop',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+    ],
+  },
+  {
     name: 'uiCouponCard',
     names: ['uiCouponCard'],
     selector: 'button[uiCouponCard], article[uiCouponCard]',
@@ -12471,65 +12521,5 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     slots: [],
     cssVars: [],
     hostAttrs: [],
-  },
-  {
-    name: 'uiPassCompanion',
-    names: ['uiPassCompanion', 'ui-pass-companion'],
-    selector: 'button[uiPassCompanion], ui-pass-companion',
-    library: 'loyalty',
-    importFrom: '@creativo/ui/loyalty',
-    className: 'UiPassCompanion',
-    file: 'libs/ui/extensions/loyalty/pass-card/pass-companion.ts',
-    purpose:
-      'Draws the pass companion. The eyes follow the pointer or scroll while visible. A thumbnail, paused scene or reduced motion stays still.',
-    swiftUI: '',
-    aliases: [],
-    notThis: '',
-    partOf: 'ui-pass-card',
-    api: [
-      {
-        name: 'uiLook',
-        apiKind: 'INPUT',
-        valueType: 'UiCompanionLook',
-        values: "'sleeping' | 'awake' | 'styled' | 'dapper' | 'golden'",
-        default: null,
-        required: true,
-        doc: 'The appearance to draw, independent of any points policy.',
-      },
-      {
-        name: 'uiThumbnail',
-        apiKind: 'INPUT',
-        valueType: 'boolean',
-        values: '',
-        default: 'false',
-        required: false,
-        doc: 'Draw a small, still preview for a picker.',
-      },
-      {
-        name: 'uiPaused',
-        apiKind: 'INPUT',
-        valueType: 'boolean',
-        values: '',
-        default: 'false',
-        required: false,
-        doc: 'Stop all motion and input tracking, including behind a modal.',
-      },
-    ],
-    slots: [],
-    cssVars: [],
-    hostAttrs: [
-      {
-        name: 'data-look',
-        values: "'sleeping' | 'awake' | 'styled' | 'dapper' | 'golden'",
-        inputs: ['uiLook'],
-        doc: '',
-      },
-      {
-        name: 'data-thumbnail',
-        values: '',
-        inputs: ['uiThumbnail'],
-        doc: '',
-      },
-    ],
   },
 ];

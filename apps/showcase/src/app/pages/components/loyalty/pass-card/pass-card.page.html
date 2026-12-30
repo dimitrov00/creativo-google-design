@@ -2,9 +2,9 @@
   <ng-container scLede>
     The solid accent field of <code>ui-pass-card</code> carries the balance as
     its one display figure, over a white foot with the holder in ordinary ink,
-    inside one radius. Use one per page. The field presents the mark, optional
-    badge and balance as one image named by <code>uiLabel</code>. The optional
-    <code>button[uiPassCompanion]</code> has its own accessible name.
+    inside one radius. Use one per page: it is the page's one orange slab. It is
+    static: its field is one image with one name (<code>uiLabel</code>), and its
+    slots are <code>[uiPassMark]</code> and <code>[uiPassBadge]</code>.
   </ng-container>
 
   <sc-anatomy
@@ -36,9 +36,9 @@
         a grid cell. It is never sized by its own content, and a consumer with a
         wide column caps it.
       </sc-practice>
-      <sc-practice scLead="Name the pass once.">
-        Include the holder, balance and any tier in <code>uiLabel</code>. Give
-        the companion button a label that describes its action.
+      <sc-practice scLead="Give the whole card one accessible name.">
+        <code>uiLabel</code> is the one accessible name, in the consumer's
+        words. The field and the holder's lines are presentational inside it.
       </sc-practice>
       <sc-practice scLead="Pass a state line only when it says something.">
         <code>uiState</code> is for points that expire, a debt or a freeze. The
@@ -78,80 +78,13 @@
     </ui-stack>
   </sc-demo>
 
-  <sc-demo scTitle="Pip the companion">
-    <ng-container scAbout>
-      Choose Next balance to try longer amounts. Tap Pip here to try each mood.
-      In Loyalty, clients see only the current mood and their motion preference.
-      Pip follows your pointer and looks around as you scroll. Pause motion or
-      turn on Reduce Motion to try the looks while Pip stays still.
-    </ng-container>
-    <ui-stack uiSpacing="compact" uiAlignment="stretch">
-      <div class="pass-card__sheet" lang="bg">
-        <ui-pass-card
-          uiOverview
-          uiTestId="pass-overview"
-          [uiFigure]="sample().available"
-          uiHolder="Елена Кирова"
-          uiDetail="Спечелени общо · {{ sample().earned }} т."
-          uiLabel="Карта за лоялност на Елена Кирова. Налични {{ sample().available }} точки от общо {{ sample().earned }} спечелени."
-        >
-          <span
-            uiPassHeading
-            uiText
-            uiFont="headline"
-            class="pass-card__heading"
-          >
-            Налични точки
-          </span>
-          <ui-icon uiPassCurrency uiName="loyalty.points" />
-          <button
-            type="button"
-            uiPassCompanion
-            [uiLook]="look()"
-            [uiPaused]="paused()"
-            aria-label="Покажи следващата визия на Пип"
-            data-testid="pass-companion"
-            (click)="showNextLook()"
-          ></button>
-        </ui-pass-card>
-      </div>
-      <ui-flow uiSpacing="compact">
-        <button
-          type="button"
-          uiButton
-          uiButtonStyle="bordered"
-          uiTint="neutral"
-          uiControlSize="small"
-          data-testid="pass-next-balance"
-          (click)="showNextBalance()"
-        >
-          Next balance
-        </button>
-        <button
-          type="button"
-          uiButton
-          uiButtonStyle="bordered"
-          uiTint="neutral"
-          uiControlSize="small"
-          class="pass-card__motion"
-          (click)="paused.set(!paused())"
-        >
-          {{ paused() ? 'Resume motion' : 'Pause motion' }}
-        </button>
-      </ui-flow>
-      <p scCaption scLive>
-        {{ sample().available }} points · {{ look() }} @if (look() !==
-        sample().look) { · Previewing {{ look() }} }
-      </p>
-    </ui-stack>
-  </sc-demo>
-
   <sc-demo scTitle="With a state line">
     <ng-container scAbout>
       <code>uiState</code> trails on the holder's baseline, in primary ink at
       12/500, only when it says something: points that expire, a debt, a freeze.
-      A screen reader announces the state separately. The holder’s name
-      determines whether the two share a line. The quiet line runs under both.
+      It is the one part of the card a screen reader hears after the name,
+      because the name does not carry it. Only the holder decides whether the
+      two share a line: the quiet line runs under both, however long its month.
     </ng-container>
     <ui-stack uiSpacing="compact" uiAlignment="stretch">
       <div class="pass-card__sheet">

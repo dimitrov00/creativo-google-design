@@ -310,6 +310,25 @@ export const LoyaltyCatalogSystem = {
     return { earned, inProgress, archived };
   },
 
+  /**
+   * The medals to lead with: those that can still move, the closest to their
+   * next level first, then the rest as the catalogue orders them. Archived
+   * ones are never led with.
+   */
+  nearestAchievements(
+    shelves: {
+      readonly earned: readonly ClientAchievement[];
+      readonly inProgress: readonly ClientAchievement[];
+    },
+    limit: number,
+  ): readonly ClientAchievement[] {
+    const reach = ({ canMove, series, standing }: ClientAchievement) =>
+      canMove ? (BadgeSystem.ringFraction(series, standing) ?? -1) : -1;
+    return [...shelves.earned, ...shelves.inProgress]
+      .sort((a, b) => reach(b) - reach(a))
+      .slice(0, Math.max(0, limit));
+  },
+
   /** A family by id, or `null`. */
   series<S extends CatalogSeriesRef>(
     catalog: { readonly families: readonly S[] },

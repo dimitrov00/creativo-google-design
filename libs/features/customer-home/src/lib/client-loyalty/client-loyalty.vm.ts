@@ -9,6 +9,14 @@ export const companionLooks = {
   [CompanionStyle.Golden]: 'golden',
 } as const satisfies Record<CompanionStyle, UiCompanionLook>;
 
+/** One line of the companion's, with the share of the way it measures. */
+export interface CompanionLineVm {
+  readonly id: string;
+  readonly text: string;
+  /** `0 … 1`, or `null` for a line that measures nothing. */
+  readonly meter: number | null;
+}
+
 /** Display model for one active client coupon ticket (Law 10.3). */
 export interface ClientCouponVm {
   readonly id: string;
@@ -24,7 +32,6 @@ export interface ClientCouponVm {
 export interface ClientLoyaltyVm {
   readonly balance: string;
   readonly unitKey: 'account.loyalty.unit' | 'account.loyalty.unitOne';
-  readonly earned: string;
   readonly tier: {
     readonly name: string;
     readonly next: string | null;

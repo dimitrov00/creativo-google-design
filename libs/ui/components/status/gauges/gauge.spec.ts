@@ -919,19 +919,12 @@ describe('UiGauge', () => {
       // `inset()` and `translate` name their sides physically; the notch's
       // inset is logical. Without the twins the fill stood at the far end
       // from the thresholds it is measured against.
-      const cut = 'calc((1 - var(--ui-gauge-value, 0)) * 100%)';
-      const round = 'round var(--control-radius-capsule)';
       expect(ownRuleBody('.ui-gauge__fill')).toContain(
-        `clip-path: inset( 0 ${cut} 0 0 ${round} )`,
+        'clip-path: inset(0 var(--ui-gauge-cut) 0 0);',
       );
       expect(ownRuleBody('.ui-gauge__fill:dir(rtl)')).toContain(
-        `clip-path: inset( 0 0 0 ${cut} ${round} )`,
+        'clip-path: inset(0 0 0 var(--ui-gauge-cut));',
       );
-      // The floor of ringed track a bar that is not full keeps, mirrored too.
-      const floored = `max(${cut}, var(--sys-space-tight))`;
-      expect(
-        ownRuleBody('.ui-gauge:not([data-complete]) .ui-gauge__fill:dir(rtl)'),
-      ).toContain(`clip-path: inset( 0 0 0 ${floored} ${round} )`);
       expect(ownRuleBody('.ui-gauge__notch')).toContain('translate: -50% 0;');
       expect(ownRuleBody('.ui-gauge__notch:dir(rtl)')).toContain(
         'translate: 50% 0;',
@@ -960,10 +953,53 @@ describe('UiGauge', () => {
       },
     );
 
-    it('rings the track, the empty slot and a node not yet earned in that one ink', () => {
+    it.each(['light', 'dark'] as const)(
+      'draws the bar as one flat capsule whose far end shows without an outline — %s',
+      (theme) => {
+        const track = ruleBody('.ui-gauge__track');
+        expect(track).toContain('background: var(--ui-gauge-bar-track);');
+        expect(track).toContain('border-radius: var(--control-radius-capsule)');
+        const share = Number(
+          /--ui-gauge-bar-track: color-mix\(\s*in srgb,\s*var\(--sys-color-secondary-label\) (\d+)%/.exec(
+            css,
+          )?.[1],
+        );
+        const ink = themeHex(theme, '--sys-color-secondary-label');
+        for (const ground of [
+          '--sys-color-surface',
+          '--sys-color-surface-secondary',
+        ]) {
+          const under = themeHex(theme, ground);
+          const channel = (hex: string, i: number) =>
+            parseInt(hex.slice(i, i + 2), 16);
+          const drawn = `#${[1, 3, 5]
+            .map((i) =>
+              Math.round(
+                channel(ink, i) * (share / 100) +
+                  channel(under, i) * (1 - share / 100),
+              )
+                .toString(16)
+                .padStart(2, '0'),
+            )
+            .join('')}`;
+          // The control fill it replaced was 1.06–1.08:1 and vanished.
+          expect(contrast(drawn, under)).toBeGreaterThanOrEqual(1.25);
+        }
+      },
+    );
+
+    it('gives the bar its edge back for someone who asks for more contrast', () => {
+      const more = css
+        .replace(/\s+/g, ' ')
+        .split('@media (prefers-contrast: more) {')[1];
+      expect(more).toMatch(
+        /^ \.ui-gauge__track \{ box-shadow: inset 0 0 0 var\(--sys-stroke-mark\) var\(--ui-gauge-rim\); \}/,
+      );
+    });
+
+    it('rings the empty slot and a node not yet earned in that one ink', () => {
       const ring =
         'box-shadow: inset 0 0 0 var(--sys-stroke-mark) var(--ui-gauge-rim)';
-      expect(ruleBody('.ui-gauge__track')).toContain(ring);
       expect(
         ruleBody(
           ".ui-gauge__step:is([data-state='next'], [data-state='ahead']) .ui-gauge__node",
@@ -1223,21 +1259,27 @@ describe('UiGauge', () => {
       });
     });
 
-    it('never draws a meter full before it is: a tight rung of track stays while value < max', () => {
-      const notFull = ruleBody(
-        '.ui-gauge:not([data-complete]) .ui-gauge__fill',
+    it('rounds the bar at its two outer ends alone: the track clips the fill, and the fill ends straight', () => {
+      const track = ruleBody('.ui-gauge__track');
+      expect(track).toContain('border-radius: var(--control-radius-capsule);');
+      expect(track).toContain('overflow: clip;');
+      expect(ownRuleBody('.ui-gauge__fill')).not.toMatch(/\bround\b|radius/);
+      expect(ownRuleBody('.ui-gauge__fill:dir(rtl)')).not.toMatch(
+        /\bround\b|radius/,
       );
-      // Compared with the formatter's spacing inside parentheses folded
-      // away: prettier writes `max(calc(…), …)` on one line where it fits
-      // and wraps it where it does not. 98adfb3f pinned the wrapped
-      // spelling; `gauge.css`, from the same commit, holds the one-line one.
-      const tight = (text: string): string =>
-        text.replace(/\(\s+/g, '(').replace(/\s+\)/g, ')');
-      expect(tight(notFull)).toContain(
-        tight(
-          'max( calc((1 - var(--ui-gauge-value, 0)) * 100%), var(--sys-space-tight) )',
-        ),
+    });
+
+    it('shows the bar’s own thickness once begun and keeps as much track until it is full', () => {
+      const between = ruleBody(
+        '.ui-gauge:not([data-complete], [data-empty]) .ui-gauge__fill',
       );
+      expect(between).toContain(
+        '--ui-gauge-cut: clamp( var(--ui-gauge-bar), (1 - var(--ui-gauge-value, 0)) * 100%, 100% - var(--ui-gauge-bar) );',
+      );
+      // The least length follows the bar's thickness, at both sizes.
+      expect(
+        ownRuleBody(".ui-gauge[data-control-size='small'] .ui-gauge__track"),
+      ).toBe(' --ui-gauge-bar: calc(var(--sys-size-dot) / 2); ');
     });
 
     describe('the reward never drops its glyph (wave D r4: at 330 an ≈ 18 pt slot hid it)', () => {

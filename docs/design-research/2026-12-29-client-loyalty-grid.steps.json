@@ -9,19 +9,7 @@
   },
   {
     "action": "wait",
-    "target": "[data-testid=\"companion-guide\"]"
-  },
-  {
-    "action": "wait",
-    "value": "850"
-  },
-  {
-    "action": "press",
-    "value": "Escape"
-  },
-  {
-    "action": "wait",
-    "value": "800"
+    "value": "1300"
   },
   {
     "action": "wait",

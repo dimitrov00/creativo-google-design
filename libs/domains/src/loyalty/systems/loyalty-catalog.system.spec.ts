@@ -44,6 +44,7 @@ import {
   loyaltyAccountFixtures,
   loyaltyCatalogFixture,
 } from '@creativo/domains/loyalty/testing';
+import { BadgeSystem } from './badge.system';
 import {
   LoyaltyCatalogSystem,
   type ValidLoyaltyCatalog,
@@ -224,6 +225,48 @@ function codes(p: LoyaltyCatalogParts): string[] {
   const result = LoyaltyCatalogSystem.validate(p);
   return result.ok ? [] : result.error.map((e) => e.errorCode);
 }
+
+describe('LoyaltyCatalogSystem.nearestAchievements', () => {
+  const { clientAchievements, nearestAchievements } = LoyaltyCatalogSystem;
+  const shelves = deepFreeze(
+    clientAchievements(
+      loyaltyCatalogFixture(),
+      loyaltyAccountFixtures.georgi.badgeProgress,
+      FIXTURE_TODAY,
+    ),
+  );
+  const reachOf = (entry: (typeof shelves.earned)[number] | undefined) =>
+    entry ? BadgeSystem.ringFraction(entry.series, entry.standing) : null;
+
+  it('leads with the medals closest to a level and changes nothing it reads', () => {
+    const nearest = nearestAchievements(shelves, 3);
+    expect(nearest).toHaveLength(3);
+    expect(nearest.every((entry) => entry.canMove)).toBe(true);
+    expect(reachOf(nearest[0])).toBeGreaterThanOrEqual(
+      reachOf(nearest[1]) ?? 0,
+    );
+    expect(reachOf(nearest[1])).toBeGreaterThanOrEqual(
+      reachOf(nearest[2]) ?? 0,
+    );
+    expect(nearestAchievements(shelves, 3)).toEqual(nearest);
+  });
+
+  it('puts a medal that cannot move after every one with a level ahead', () => {
+    const [first, ...rest] = shelves.earned;
+    if (!first) throw new Error('Georgi has earned a medal');
+    const still = { ...first, canMove: false };
+    const all = nearestAchievements(
+      { earned: [still, ...rest], inProgress: shelves.inProgress },
+      Number.MAX_SAFE_INTEGER,
+    );
+    const after = all.slice(all.indexOf(still));
+    expect(
+      after.some((entry) => entry.canMove && reachOf(entry) !== null),
+    ).toBe(false);
+    expect(nearestAchievements({ earned: [], inProgress: [] }, 3)).toEqual([]);
+    expect(nearestAchievements(shelves, -1)).toEqual([]);
+  });
+});
 
 describe('LoyaltyCatalogSystem.clientAchievements', () => {
   const { clientAchievements } = LoyaltyCatalogSystem;

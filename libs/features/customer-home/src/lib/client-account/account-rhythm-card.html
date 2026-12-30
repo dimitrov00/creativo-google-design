@@ -1,42 +1,56 @@
 <ng-container *transloco="let t">
   @let r = rhythm();
-  <ui-card
-    uiPadding="regular"
-    uiTone="muted"
+  <section
+    class="account-rhythm"
+    aria-labelledby="client-rhythm-heading"
     data-testid="client-loyalty-rhythm"
   >
-    <lib-loyalty-heading
-      [compact]="true"
-      [title]="title()"
-      [help]="t('account.rhythm.help')"
-      testId="client-rhythm-help"
-      (showHelp)="present()"
-    />
-    <ui-stack
-      class="account-rhythm__figure"
-      uiAxis="horizontal"
-      uiAlignment="center"
-      uiSpacing="compact"
-    >
-      <lib-rhythm-symbol [symbol]="r.symbol" />
-      <ui-stack uiSpacing="none">
+    <ui-section-header uiHeaderProminence="increased">
+      <h2 uiTitle id="client-rhythm-heading">{{ title() }}</h2>
+      <button
+        uiSectionAction
+        uiButton
+        type="button"
+        aria-haspopup="dialog"
+        [attr.aria-label]="
+          t('account.rhythm.details') + ', ' + t('account.rhythm.help')
+        "
+        data-testid="client-rhythm-help"
+        (click)="present()"
+      >
+        {{ t('account.rhythm.details') }}
+        <ui-icon uiTrailing uiName="nav.disclosure" />
+      </button>
+    </ui-section-header>
+    <ui-card uiTone="elevated" uiPadding="regular">
+      <div class="account-rhythm__figure">
+        <lib-rhythm-symbol [symbol]="r.symbol" />
         <span uiText uiFont="title">{{ r.figure }}</span>
-        <span uiText uiFont="footnote" data-testid="rhythm-unit"
-          >{{ r.unit }}</span
+        <span uiText uiFont="body" data-testid="rhythm-unit">{{ r.unit }}</span>
+        @if (r.bestLabel; as best) {
+        <span
+          class="account-rhythm__best"
+          uiText
+          uiFont="footnote"
+          uiForegroundStyle="secondary"
+          >{{ best }}</span
         >
-      </ui-stack>
-    </ui-stack>
-    <ui-stack class="account-rhythm__summary" uiSpacing="tight">
-      <span uiText uiFont="footnote" uiForegroundStyle="secondary"
-        >{{ r.stateLine }}</span
-      >
-      @if (r.bestLabel; as best) {
-      <span uiText uiFont="footnote" uiForegroundStyle="secondary"
-        >{{ best }}</span
-      >
+        }
+      </div>
+      @if (r.track.length) {
+      <ui-streak-track
+        uiCountHidden
+        uiProtectedIcon="loyalty.freeze"
+        [uiPeriods]="r.track"
+        [uiCount]="r.count"
+        [uiCountLabel]="r.unit"
+        [uiFrozen]="r.frozen"
+        [uiLabel]="r.trackName"
+      />
       }
-    </ui-stack>
-  </ui-card>
+      <p uiText uiFont="subheadline">{{ r.stateLine }}</p>
+    </ui-card>
+  </section>
   @if (shown()) {
   <ui-modal-sheet
     libRhythmStages

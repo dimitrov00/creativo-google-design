@@ -1,21 +1,31 @@
 :host {
+  display: block;
+}
+
+.account-rhythm {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  block-size: 100%;
+  gap: var(--sys-space-compact);
 }
 
 .account-rhythm__figure {
-  --rhythm-symbol-size: var(--control-size-regular);
-  --rhythm-active-size: var(--control-size-regular);
+  --rhythm-symbol-size: var(--control-size-small);
+  --rhythm-active-size: var(--control-size-small);
 
+  display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--sys-space-tight);
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
 }
 
-.account-rhythm__summary {
-  margin-block-start: auto;
-  overflow-wrap: anywhere;
+.account-rhythm__best {
+  margin-inline-start: auto;
+}
+
+.account-rhythm p {
+  margin: 0;
 }
 
 .account-rhythm__details {

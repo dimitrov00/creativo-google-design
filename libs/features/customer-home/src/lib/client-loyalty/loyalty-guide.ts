@@ -4,7 +4,7 @@ import {
   computed,
   inject,
   input,
-  signal,
+  output,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
@@ -32,14 +32,14 @@ import {
   UiSheetGrabber,
   UiSheetHeadline,
 } from '@creativo/ui/presentation';
+import type { ClientLoyaltyVm } from './client-loyalty.vm';
 import { pointsSummary } from './loyalty-guide.presenter';
-import { LoyaltyHeading } from './loyalty-heading';
 
-/** An info action in a section header. The guide reads only the current page’s verified snapshot. */
+/** How points or coupons work, in a sheet that is up while its caller mounts it.
+ * The guide reads only the current page’s verified snapshot. */
 @Component({
   selector: 'lib-loyalty-guide',
   imports: [
-    LoyaltyHeading,
     TranslocoDirective,
     UiForegroundStyleDirective,
     UiListGroup,
@@ -55,12 +55,18 @@ import { LoyaltyHeading } from './loyalty-heading';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LoyaltyGuide {
-  readonly heading = input<string>();
   readonly topic = input.required<'points' | 'coupons'>();
   readonly account = input<LoyaltyAccount | null>(null);
   readonly exchangeEnabled = input(false);
   /** undefined means the wallet is unavailable. A verified null means no active rate. */
   readonly pointsPerVisit = input<Points | null | undefined>(undefined);
+
+  /** The tier rule in force, while the page can verify one. */
+  readonly tier = input<ClientLoyaltyVm['tier']>(null);
+
+  readonly closing = input(false);
+  readonly dismissed = output<void>();
+  readonly closeFinished = output<void>();
 
   private readonly flags = inject(FLAGS_PORTS);
   private readonly lang = toSignal(loadedLanguage(inject(TranslocoService)));
@@ -85,18 +91,4 @@ export class LoyaltyGuide {
       ? formatCount(points, lang)
       : null;
   });
-
-  protected readonly open = signal(false);
-  protected readonly closing = signal(false);
-
-  present(): void {
-    this.closing.set(false);
-    this.open.set(true);
-  }
-
-  protected dismiss(): void {
-    if (!this.open()) return;
-    this.open.set(false);
-    this.closing.set(true);
-  }
 }

@@ -1,0 +1,156 @@
+@layer sys-components {
+  .ui-companion {
+    position: relative;
+    display: block;
+    box-sizing: border-box;
+    flex: none;
+    /* A drawing, so it keeps its size when the text grows. */
+    inline-size: 104px;
+    aspect-ratio: 96 / 80;
+    color: var(--sys-color-accent);
+  }
+
+  .ui-companion[data-thumbnail] {
+    inline-size: 36px;
+  }
+
+  button.ui-companion {
+    appearance: none;
+    padding: 0;
+    border: 0;
+    border-radius: var(--control-radius-prominent);
+    corner-shape: var(--sys-corner-shape);
+    background: transparent;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  button.ui-companion:focus-visible {
+    outline: var(--sys-focus-ring-width) solid var(--sys-color-ring);
+    outline-offset: var(--sys-focus-ring-offset);
+  }
+
+  /* The window ends at the panel he looks over. Only that edge cuts him:
+     a hop or an ear may leave it on the other three sides. */
+  .ui-companion__window {
+    position: absolute;
+    inset: 0;
+    clip-path: inset(-60% -40% 0);
+    pointer-events: none;
+  }
+
+  .ui-companion__body,
+  .ui-companion__hands {
+    display: block;
+    inline-size: 100%;
+    overflow: visible;
+    fill: currentColor;
+  }
+
+  .ui-companion__body {
+    block-size: 100%;
+  }
+
+  .ui-companion__face,
+  .ui-companion__line {
+    fill: var(--sys-color-on-accent);
+  }
+
+  .ui-companion__line {
+    fill: none;
+    stroke: var(--sys-color-on-accent);
+    stroke-width: 3.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .ui-companion__hands {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: -11%;
+    pointer-events: none;
+    stroke: var(--ui-companion-ledge, var(--sys-color-surface));
+    stroke-width: 5;
+    paint-order: stroke;
+  }
+
+  .ui-companion__face {
+    translate: calc(var(--pip-x, 0) * 6px) calc(var(--pip-y, 0) * 4px);
+  }
+
+  .ui-companion__hair {
+    translate: calc(var(--pip-x, 0) * 2px) 0;
+  }
+
+  .ui-companion__eyes rect {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-companion__face,
+    .ui-companion__hair {
+      transition: translate var(--sys-motion-spring-smooth);
+    }
+
+    .ui-companion:not([data-thumbnail]) .ui-companion__body {
+      animation: ui-companion-rise var(--sys-motion-spring-smooth) backwards;
+    }
+
+    .ui-companion:not([data-thumbnail]) .ui-companion__hands {
+      animation: ui-companion-reach var(--sys-motion-spring-snappy) backwards;
+    }
+
+    /* Two blinks, over before five seconds are. */
+    .ui-companion:not([data-thumbnail]) .ui-companion__eyes rect {
+      animation: ui-companion-blink
+        calc(var(--sys-motion-duration-cinematic) * 2)
+        var(--sys-motion-ease-standard) var(--sys-motion-duration-slowest) 2;
+    }
+
+    .ui-companion[data-hop='odd'] .ui-companion__body {
+      animation: ui-companion-hop-odd var(--sys-motion-spring-smooth);
+    }
+
+    .ui-companion[data-hop='even'] .ui-companion__body {
+      animation: ui-companion-hop-even var(--sys-motion-spring-smooth);
+    }
+  }
+
+  @keyframes ui-companion-rise {
+    from {
+      transform: translateY(100%);
+    }
+  }
+
+  @keyframes ui-companion-reach {
+    from {
+      transform: scale(0.4);
+      opacity: 0;
+    }
+  }
+
+  @keyframes ui-companion-blink {
+    0%,
+    82%,
+    100% {
+      transform: none;
+    }
+    91% {
+      transform: scaleY(0.12);
+    }
+  }
+
+  @keyframes ui-companion-hop-odd {
+    35% {
+      transform: translateY(-14%) rotate(-3deg);
+    }
+  }
+
+  @keyframes ui-companion-hop-even {
+    35% {
+      transform: translateY(-14%) rotate(3deg);
+    }
+  }
+}

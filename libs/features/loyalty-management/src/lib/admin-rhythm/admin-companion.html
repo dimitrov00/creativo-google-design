@@ -10,7 +10,7 @@
       data-testid="admin-pip-open"
       (click)="inspect()"
     >
-      <ui-pass-companion
+      <ui-companion
         uiLeading
         uiLook="dapper"
         [uiThumbnail]="true"
@@ -119,7 +119,7 @@
             [attr.data-testid]="'admin-pip-look-' + look"
             (click)="change({ fixedStyle: styles[look] })"
           >
-            <ui-pass-companion
+            <ui-companion
               uiLeading
               [uiLook]="look"
               [uiThumbnail]="true"
@@ -147,7 +147,7 @@
         }
         <ul uiListGroup>
           <li uiListRow uiLabelWraps>
-            <ui-pass-companion
+            <ui-companion
               uiLeading
               uiLook="sleeping"
               [uiThumbnail]="true"
@@ -159,7 +159,7 @@
           @for (field of thresholds; track field) { @let name =
           t('account.loyalty.pip.' + field);
           <li uiListRow uiLabelWraps uiTrailingDrops>
-            <ui-pass-companion
+            <ui-companion
               uiLeading
               [uiLook]="field"
               [uiThumbnail]="true"

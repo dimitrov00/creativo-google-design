@@ -1,5 +1,6 @@
 import type { StreakQualifierRule } from '@creativo/domains/loyalty/components';
 import type { Locale } from '@creativo/domains/foundation/primitives';
+import type { UiStreakPeriod } from '@creativo/ui/loyalty';
 
 export type { ClientRhythmWords } from './client-rhythm.words';
 
@@ -19,6 +20,8 @@ export interface ClientRhythmVm extends ClientRhythmMarkVm {
   readonly bestLabel: string | null;
   readonly stateLine: string;
   readonly since: string | null;
+  /** The last periods and the open one, oldest first. */
+  readonly track: readonly UiStreakPeriod[];
   readonly periods: readonly {
     readonly id: string;
     readonly date: string;

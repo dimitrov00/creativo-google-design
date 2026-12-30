@@ -14,22 +14,18 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import {
-  CATALOG_PORTS,
   CLOCK_PORTS,
   CUSTOMER_PORTS,
   FLAGS_PORTS,
   LOYALTY_ACCOUNT_READ_PORTS,
   LOYALTY_CATALOG_READ_PORTS,
-  MEDIA_RESOLVE_PORTS,
 } from '@creativo/infrastructure/ports';
 import { FlagName } from '@creativo/domains/contracts/components';
-import { StoredMediaSystem } from '@creativo/domains/contracts/systems';
 import { Principal } from '@creativo/domains/identity/components';
 import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import { LoyaltyCatalogSystem } from '@creativo/domains/loyalty/systems';
 import type {
   BadgeSeriesId,
-  BarberId,
   UserId,
 } from '@creativo/domains/foundation/primitives';
 import { LoadSlice, LoadState } from '@creativo/shared/view-state';
@@ -67,8 +63,8 @@ import {
   UiPaddingDirective,
   UiTextDirective,
 } from '@creativo/ui/foundations';
+import { barberFaces } from './barber-faces';
 import {
-  barberMonogram,
   clientMedalDetailVm,
   clientMedalVm,
 } from './client-achievements.presenter';
@@ -319,51 +315,8 @@ export class ClientAchievements {
     this.closing.set(false);
   }
 
-  /** A barber's public portrait is the artwork inside the medal, never a second face. */
-  private readonly catalog = inject(CATALOG_PORTS, { optional: true });
-  private readonly media = inject(MEDIA_RESOLVE_PORTS, { optional: true });
-  private readonly roster =
-    this.loyaltyShown && this.catalog
-      ? toSignal(this.catalog.observeBarbers())
-      : null;
-  private readonly barbers = computed(() => {
-    const roster = this.roster?.();
-    const shelves = this.shelves();
-    if (!roster?.ok || !shelves) return [];
-    const ids = new Set<BarberId>();
-    for (const shelf of Object.values(shelves)) {
-      for (const { series } of shelf) {
-        if ('subjectBarberId' in series) ids.add(series.subjectBarberId);
-      }
-    }
-    return roster.value.filter((person) => ids.has(person.id));
-  });
-  private readonly portraits = resource({
-    params: () => (this.barbers().length ? this.barbers() : undefined),
-    loader: async ({ params }) => {
-      const result = new Map<BarberId, string>();
-      await Promise.all(
-        params.map(async (person) => {
-          const ref = StoredMediaSystem.avatarRefOf(person);
-          if (!ref) return;
-          const photo = await this.media?.resolveMedia(ref);
-          const url = photo?.ok ? photo.value[0]?.url : undefined;
-          if (url) result.set(person.id, url);
-        }),
-      );
-      return result;
-    },
-  });
-  protected readonly faces = computed(() => {
-    const photos = this.portraits.hasValue() ? this.portraits.value() : null;
-    return new Map(
-      this.barbers().map((person) => [
-        person.id,
-        {
-          src: photos?.get(person.id) ?? null,
-          monogram: barberMonogram(person.name, this.language.activeLang()),
-        },
-      ]),
-    );
-  });
+  protected readonly faces = barberFaces(
+    () => Object.values(this.shelves() ?? {}).flat(),
+    this.language.activeLang,
+  );
 }

@@ -67,6 +67,7 @@ styles a native control or builds its own; a new element is added to
 | brand mark              | `ui-logo`                                                          |
 | breadcrumbs of a flow   | `ui-stepper`                                                       |
 | bubble menu             | `ui-text-editor`                                                   |
+| buddy                   | `uiCompanion`                                                      |
 | burst                   | `ui-confetti`                                                      |
 | button                  | `uiButton`                                                         |
 | button group            | `ui-segmented-control`                                             |
@@ -86,6 +87,7 @@ styles a native control or builds its own; a new element is added to
 | celebration             | `ui-confetti`, `ui-occasion-band`, `ui-reward-moment`              |
 | cell                    | `ui-list-row`                                                      |
 | center text             | `uiMultilineTextAlignment`                                         |
+| character               | `uiCompanion`                                                      |
 | check circle            | `ui-selection-mark`                                                |
 | check tree              | `ui-check-list`                                                    |
 | checkbox                | `uiSwitch`                                                         |
@@ -109,6 +111,7 @@ styles a native control or builds its own; a new element is added to
 | columns                 | `ui-grid`                                                          |
 | combobox                | `ui-choice-menu`                                                   |
 | command menu            | `ui-text-editor`                                                   |
+| companion               | `uiCompanion`                                                      |
 | completion ring         | `ui-progress-ring`                                                 |
 | confetti                | `ui-confetti`                                                      |
 | confirm                 | `ui-alert`                                                         |
@@ -303,6 +306,7 @@ styles a native control or builds its own; a new element is added to
 | markdown editor         | `ui-text-editor`                                                   |
 | markers                 | `ui-map`                                                           |
 | marks                   | `ui-mark-scale`                                                    |
+| mascot                  | `uiCompanion`                                                      |
 | matched text            | `ui-marked-text`                                                   |
 | material                | `uiMaterial`                                                       |
 | material icon           | `ui-icon`                                                          |
@@ -381,6 +385,7 @@ styles a native control or builds its own; a new element is added to
 | pill                    | `uiChip`                                                           |
 | pin input               | `ui-otp-field`                                                     |
 | pins                    | `ui-map`                                                           |
+| pip                     | `uiCompanion`                                                      |
 | placeholder             | `ui-empty-state`, `ui-skeleton`                                    |
 | plus minus              | `ui-count-stepper`                                                 |
 | points card             | `ui-pass-card`                                                     |
@@ -853,10 +858,10 @@ Import from `@creativo/ui/loyalty`.
 | `ui-pass-card`                                | The client's loyalty card drawn as a wallet pass: the balance on an accent field, the holder and the state on the foot.         | App pattern | A plain surface that groups content is `ui-card`.                              |
 | `ui-reward-moment`                            | The success mark at the end of a flow: an accent disc with a check that draws itself and one burst of confetti.                 | App pattern | The particles alone, without the disc and the check, are `ui-confetti`.        |
 | `ui-streak-track`                             | Draws a streak: the count of periods kept in a row over the last few periods, with kept, protected, missed and open marks.      | App pattern | The steps of a flow are `ui-stepper`; a single share of a whole is `ui-gauge`. |
+| `button[uiCompanion], ui-companion`           | Draws Pip, the companion who looks over the edge of a panel and reacts to the pointer, the scroll and a tap.                    | App pattern | A person's picture is `ui-avatar`; an earned award is `ui-medal`.              |
 | `button[uiCouponCard], article[uiCouponCard]` | A ticket-shaped card for one offer: its value, name and code over a tear line, with its conditions and the call to use it.      | App pattern | A plain content surface is `ui-card`.                                          |
 
-| Part                                         | Belongs to         | What it is for                                                                                                                          |
-| -------------------------------------------- | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `[uiOccasionDetail]`                         | `ui-occasion-band` | Marks the one badge under an occasion band's title and draws it on-media.                                                               |
-| `[uiPassBadge]`                              | `ui-pass-card`     | Marks the one plate on a pass card's field, such as a client's tier, and draws it on-media.                                             |
-| `button[uiPassCompanion], ui-pass-companion` | `ui-pass-card`     | Draws the pass companion. The eyes follow the pointer or scroll while visible. A thumbnail, paused scene or reduced motion stays still. |
+| Part                 | Belongs to         | What it is for                                                                              |
+| -------------------- | ------------------ | ------------------------------------------------------------------------------------------- |
+| `[uiOccasionDetail]` | `ui-occasion-band` | Marks the one badge under an occasion band's title and draws it on-media.                   |
+| `[uiPassBadge]`      | `ui-pass-card`     | Marks the one plate on a pass card's field, such as a client's tier, and draws it on-media. |

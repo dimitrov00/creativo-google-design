@@ -36,41 +36,33 @@ async function checkSeparate(items: Locator, count: number) {
   }
 }
 
+/** The three ways into a guide: each takes a finger over 44 points, counting
+ * the slop a small header action adds round its face, inside the page. */
 async function checkGuideTargets(page: Page) {
-  const headings = page.locator('lib-loyalty-heading');
-  await expect(headings).toHaveCount(3);
-  const sizes = await headings.evaluateAll((nodes) =>
-    nodes.map((node) => {
-      const button = node.querySelector('h2 button');
-      const target = button?.getBoundingClientRect();
-      // Read the final line, including when a heading wraps at large text sizes.
-      const title = Array.from(
-        button
-          ?.querySelector('.loyalty-heading__label > span:first-child')
-          ?.getClientRects() ?? [],
-      ).at(-1);
-      const info = button
-        ?.querySelector('ui-icon svg path')
-        ?.getBoundingClientRect();
-      if (!target || !title || !info) return null;
-      return {
-        gap:
-          (info.left - title.right) /
-          parseFloat(getComputedStyle(node).fontSize),
-        sameLine: info.top < title.bottom && info.bottom > title.top,
-        width: target.width,
-        height: target.height,
-      };
-    }),
-  );
-  for (const size of sizes) {
-    expect(size?.width).toBeGreaterThanOrEqual(44);
-    expect(size?.height).toBeGreaterThanOrEqual(44);
-    // Measure the visible symbol against its label, independently of the hit area.
-    expect(size?.sameLine, JSON.stringify(sizes)).toBe(true);
-    expect(size?.gap, JSON.stringify(sizes)).toBeGreaterThan(0);
-    expect(size?.gap).toBeLessThanOrEqual(0.5);
+  for (const id of [
+    'client-rhythm-help',
+    'loyalty-guide-points',
+    'loyalty-guide-coupons',
+  ]) {
+    const target = await page.getByTestId(id).evaluate((node) => {
+      node.scrollIntoView({ block: 'center', behavior: 'instant' });
+      const { left, right, top, bottom } = node.getBoundingClientRect();
+      const middle = (left + right) / 2;
+      const takes = (y: number) =>
+        node.contains(document.elementFromPoint(middle, y));
+      let height = bottom - top;
+      for (let y = top - 1; takes(y) && height < 60; y--) height++;
+      for (let y = bottom + 0.5; takes(y) && height < 60; y++) height++;
+      return { left, right, width: right - left, height };
+    });
+    expect(target.width, id).toBeGreaterThanOrEqual(44);
+    expect(target.height, id).toBeGreaterThanOrEqual(44);
+    expect(target.left, id).toBeGreaterThanOrEqual(0);
+    expect(target.right, id).toBeLessThanOrEqual(
+      page.viewportSize()?.width ?? 0,
+    );
   }
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
 }
 
 function resizeButton(page: Page) {
@@ -149,7 +141,7 @@ async function reflow(page: Page, checkGuides = false) {
     .poll(() =>
       page
         .locator(
-          'html, ui-toolbar, lib-loyalty-heading, [data-testid="client-loyalty-rhythm"], [data-testid="account-rhythm"], [data-testid="account-book-else"], [data-testid="account-upcoming-section"], [data-testid="account-same-again-book"], [data-testid="client-rhythm-recent"], [data-testid="client-loyalty-summary"], [data-testid="companion-guide"], [data-testid="achievement-detail"], [data-testid="client-rhythm-details"]',
+          'html, ui-toolbar, [data-testid="client-loyalty-rhythm"] ui-card, [data-testid="account-rhythm"], [data-testid="account-book-else"], [data-testid="account-upcoming-section"], [data-testid="account-same-again-book"], [data-testid="client-rhythm-recent"], [data-testid="client-loyalty-summary"], [data-testid="companion-panel"], [data-testid="achievement-detail"], [data-testid="client-rhythm-details"]',
         )
         .evaluateAll((nodes) =>
           nodes
@@ -249,22 +241,15 @@ for (const [lang, theme, width, height, reducedMotion] of [
     await expect(sheets).toHaveCount(0);
     const help = byId('client-rhythm-help');
     await expect(help).toHaveAccessibleName(
-      lang === 'bg' ? 'Твоят ритъм' : 'Your rhythm',
-    );
-    await expect(help).toHaveAccessibleDescription(
-      lang === 'bg' ? 'Как работи ритъмът' : 'How rhythm works',
+      lang === 'bg'
+        ? 'Подробности, Как работи ритъмът'
+        : 'Details, How rhythm works',
     );
     await expect(byId('loyalty-guide-points')).toHaveAccessibleName(
-      lang === 'bg' ? 'Налични точки' : 'Points balance',
-    );
-    await expect(byId('loyalty-guide-points')).toHaveAccessibleDescription(
       lang === 'bg' ? 'Как работят точките' : 'How points work',
     );
     await expect(byId('loyalty-guide-coupons')).toHaveAccessibleName(
-      lang === 'bg' ? 'Активни купони' : 'Active coupons',
-    );
-    await expect(byId('loyalty-guide-coupons')).toHaveAccessibleDescription(
-      lang === 'bg' ? 'Как работят купоните' : 'How coupons work',
+      lang === 'bg' ? /^Как работят купоните/ : /^How coupons work/,
     );
     await expect(byId('client-loyalty-rhythm')).toContainText(
       lang === 'bg' ? 'Ела отново до' : 'Come back by',
@@ -386,7 +371,7 @@ for (const [width, height, lang, theme, reducedMotion] of [
   [320, 650, 'en', 'dark', 'reduce'],
   [768, 1024, 'en', 'dark', 'no-preference'],
 ] as const) {
-  test(`Pip shows only the current mood without changing the pass at ${width}px`, async ({
+  test(`Pip says the next thing on each tap and nothing moves at ${width}px`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height });
@@ -396,247 +381,135 @@ for (const [width, height, lang, theme, reducedMotion] of [
     );
     const byId = (id: string) => page.getByTestId(id);
     const pip = byId('client-pass-companion');
+    const panel = byId('companion-panel');
+    const said = panel.locator('[data-cue]');
+    const words = said.locator('p');
+    const spoken = byId('companion-spoken');
     await expect(pip).toHaveAccessibleName(
-      lang === 'bg' ? /Пип · Златни очила/ : /Pip · Gold frames/,
+      lang === 'bg' ? 'Още от Пип · С мустак' : 'More from Pip · Moustache',
     );
-    await expect(byId('client-pass-figure')).toHaveText('358');
     await expect(pip).toHaveAttribute('data-look', 'dapper');
-    await expect(byId('pip-meter')).toHaveCount(0);
-    await expect(
-      byId('client-loyalty-summary').locator(
-        'ui-icon[data-name="loyalty.points"]',
-      ),
-    ).toBeVisible();
-    await expect(
-      byId('loyalty-achievements').locator(
-        'ui-icon[data-name="loyalty.badge"]',
-      ),
-    ).toBeVisible();
-    await expect(page.locator('ui-icon[data-name="promo.coupon"]')).toHaveCount(
-      1,
-    );
-    await expect(pip.locator('.ui-pass-companion__head')).toHaveCSS(
-      'animation-name',
-      reducedMotion === 'reduce' ? 'none' : 'pip-breathe',
-    );
-    const portrait = pip.locator('.ui-pass-companion__pose');
-    await portrait.evaluate(async (node) => {
-      const image = new Image();
-      image.src = getComputedStyle(node).backgroundImage.split('"')[1];
-      await image.decode();
-      if (image.naturalWidth !== image.naturalHeight * 12)
-        throw new Error('Missing companion artwork');
-    });
-    const rhythm = byId('client-loyalty-rhythm');
-    const awards = byId('loyalty-achievements');
-    await expect(rhythm).toBeVisible();
-    await expect(byId('rhythm-unit')).toBeVisible();
-    await expect
-      .poll(async () => {
-        const [a, b] = await Promise.all([
-          rhythm.boundingBox(),
-          awards.boundingBox(),
-        ]);
-        return (
-          a &&
-          b &&
-          (width < 340
-            ? b.y >= a.y + a.height
-            : b.x >= a.x + a.width && b.y === a.y && b.height === a.height)
-        );
-      })
-      .toBe(true);
-    await capture(page, 'pip-pass');
-    await reflow(page, true);
-    await pip.press('Enter');
-    const guide = byId('companion-guide');
-    await expect(guide).toBeVisible();
-    await checkSheet(page);
-    await expect(byId('companion-preview')).toHaveAttribute(
-      'data-look',
-      'dapper',
-    );
-    await expect(guide).not.toContainText(/\d|new look|нова визия/);
-    await expect(guide.locator('[data-thumbnail], [aria-pressed]')).toHaveCount(
-      0,
-    );
-    await capture(page, 'pip-guide');
-    await reflow(page);
-    await page.keyboard.press('Escape');
-    await expect(guide).toHaveCount(0);
-    await expect(pip).toBeFocused();
-    await pip.tap();
-    await expect(byId('companion-preview')).toHaveAttribute(
-      'data-look',
-      'dapper',
-    );
     await expect(byId('client-pass-figure')).toHaveText('358');
-    await checkSheet(page);
-    await page.getByRole('button', { name: /^(Close|Затвори)$/ }).click();
-    await expect(guide).toHaveCount(0);
+    // The first line is the one worth most: what the points are for.
+    await expect(said).toHaveAttribute('data-cue', 'REWARD_NEAR');
+    await expect(said).toContainText('142');
+    await expect(said.getByRole('meter')).toBeVisible();
+    await expect(spoken).toBeEmpty();
+    await expect(byId('client-loyalty-rhythm')).toBeVisible();
+    await expect(page.locator('lib-loyalty-medals ui-medal')).toHaveCount(3);
+    await capture(page, 'pip');
+
+    // He stands on the panel: his box ends where it starts.
+    const [stand, edge] = await Promise.all([
+      pip.boundingBox(),
+      panel.boundingBox(),
+    ]);
+    if (!stand || !edge) throw new Error('Missing Pip or his panel');
+    expect(Math.abs(stand.y + stand.height - edge.y)).toBeLessThan(1);
+    expect(stand.x + stand.width).toBeLessThanOrEqual(edge.x + edge.width);
+
+    const first = (await words.innerText()).trim();
+    const seen = new Set([first]);
+    await pip.focus();
+    for (let tap = 0; tap < 8; tap++) {
+      const before = (await words.innerText()).trim();
+      if (tap % 2) await pip.press('Enter');
+      else await pip.tap();
+      await expect(words).not.toHaveText(before);
+      await expect(words).toBeVisible();
+      const line = (await words.innerText()).trim();
+      await expect(spoken).toHaveText(line);
+      await expect(said).toHaveCount(1);
+      expect(await panel.boundingBox()).toEqual(edge);
+      if (line === first) break;
+      seen.add(line);
+    }
+    expect(seen.size).toBeGreaterThan(1);
+    await expect(said).toHaveAttribute('data-cue', 'REWARD_NEAR');
+    await expect(pip).toBeFocused();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(byId('client-pass-figure')).toHaveText('358');
+    await reflow(page, true);
   });
 }
 
-test('Pip follows the pointer and scrolling, rests when hidden, and respects motion preferences', async ({
+test('Pip looks where the person does, and rests within five seconds', async ({
   page,
 }) => {
-  // A short viewport lets the pass leave the screen completely.
+  // A short viewport lets him leave the screen completely.
   await page.setViewportSize({ width: 389, height: 420 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto(
     '/frame?persona=client&permissions=default&data=lived-in&lang=en&theme=light&acts=#/account/loyalty',
   );
   const pip = page.getByTestId('client-pass-companion');
-  const preview = page.getByTestId('companion-preview');
-  const motion = page.getByTestId('companion-motion');
-  const animations = (host: Locator) =>
-    host.evaluate(
+  const animations = () =>
+    pip.evaluate(
       (node) =>
         node
           .getAnimations({ subtree: true })
           .filter((animation) => animation.playState === 'running').length,
     );
-  await expect(pip).toHaveAttribute('data-playing');
-  await expect.poll(() => animations(pip)).toBeGreaterThan(3);
   const direction = (axis: string) =>
     pip.evaluate(
       (node, property) =>
-        parseFloat(getComputedStyle(node).getPropertyValue(property)),
+        parseFloat(getComputedStyle(node).getPropertyValue(property) || '0'),
       '--pip-' + axis,
     );
+  await expect(pip).toBeVisible();
+  // Nothing about him loops, so nothing needs a pause control.
+  await expect.poll(animations, { timeout: 5_000 }).toBe(0);
+
   await page.mouse.move(12, 125);
   await expect.poll(() => direction('x')).toBeLessThan(0);
   await page.mouse.move(384, 325);
   await expect.poll(() => direction('x')).toBeGreaterThan(0);
-  await page.mouse.wheel(0, 90);
-  await expect.poll(() => direction('y')).toBeGreaterThan(0);
   await expect.poll(() => direction('x')).toBe(0);
-  await page.mouse.wheel(0, 900);
-  await expect(pip).not.toBeInViewport();
-  await expect.poll(() => animations(pip)).toBe(0);
-  await page.setViewportSize({ width: 389, height: 853 });
+  await page.mouse.wheel(0, 40);
+  await expect.poll(() => direction('y')).not.toBe(0);
+
   await pip.scrollIntoViewIfNeeded();
-  await expect(pip).toHaveAttribute('data-playing');
   await pip.tap();
-  await expect(preview).toHaveAttribute('data-playing');
-  await expect.poll(() => animations(pip)).toBe(0);
-  await expect(motion).toHaveAccessibleName('Animate Pip');
-  await expect(motion).toBeChecked();
-  await motion.click();
-  await expect(motion).not.toBeChecked();
-  await expect(preview).not.toHaveAttribute('data-playing');
-  await expect.poll(() => animations(preview)).toBe(0);
-  await capture(page, 'pip-paused');
-  await page.keyboard.press('Escape');
-  await expect(preview).toHaveCount(0);
-  await expect.poll(() => animations(pip)).toBe(0);
-  await page.reload();
-  await pip.tap();
-  await expect(motion).not.toBeChecked();
-  await motion.click();
-  await expect(preview).toHaveAttribute('data-playing');
+  await expect(pip).toHaveAttribute('data-hop', 'odd');
+  await expect.poll(animations).toBe(0);
+
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await expect(motion).toHaveCount(0);
-  await expect.poll(() => animations(preview)).toBe(0);
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await expect(motion).toBeChecked();
-  await expect(preview).toHaveAttribute('data-playing');
+  await page.reload();
+  await expect(pip).toBeVisible();
+  expect(await animations()).toBe(0);
+  await pip.tap();
+  await expect(pip.locator('.ui-companion__eyes')).toHaveCount(0);
+  expect(await animations()).toBe(0);
+  await expect(pip.locator('.ui-companion__eyes')).toHaveCount(1);
 });
 
-test('The Pass card demo cycles the looks and can pause independently of the preview', async ({
+test('The Companion page shows a tap, five looks and the list bust', async ({
   page,
 }) => {
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.goto('/controls/pass-card');
-  const pip = page.getByTestId('pass-companion');
-  await pip.scrollIntoViewIfNeeded();
-  await expect(pip).toHaveAttribute('data-playing');
-  await expect(pip).toHaveAttribute('data-look', 'dapper');
-  for (const look of ['golden', 'sleeping', 'awake', 'styled', 'dapper']) {
-    await pip.click();
-    await expect(pip).toHaveAttribute('data-look', look);
-    await expect(pip.locator('.ui-pass-companion__hand')).toHaveCount(
-      look === 'sleeping' ? 0 : 1,
-    );
-    await expect(pip.locator('.ui-pass-companion__gaze')).toHaveCount(
-      look === 'sleeping' ? 0 : 1,
-    );
-    await capture(page, 'pip-' + look);
+  await page.goto('/controls/companion');
+  const line = page.locator('#usage .sc-companion-usage__line');
+  const first = await line.innerText();
+  await page.getByRole('button', { name: 'Pip. Show the next line' }).click();
+  await expect(line).not.toHaveText(first);
+  const looks = page.getByRole('button', { name: 'Show the next look' });
+  const seen = new Set<string | null>();
+  for (let tap = 0; tap < 5; tap++) {
+    const look = await looks.getAttribute('data-look');
+    seen.add(look);
+    await looks.click();
+    await expect(looks).not.toHaveAttribute('data-look', look ?? '');
   }
-  await page.getByRole('button', { name: 'Pause motion' }).click();
-  await expect(pip).not.toHaveAttribute('data-playing');
-  await page.getByRole('button', { name: 'Resume motion' }).click();
-  await expect(pip).toHaveAttribute('data-playing');
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await expect(pip).not.toHaveAttribute('data-playing');
-  await expect(page.getByRole('button', { name: 'Pause motion' })).toBeHidden();
+  expect([...seen].sort()).toEqual([
+    'awake',
+    'dapper',
+    'golden',
+    'sleeping',
+    'styled',
+  ]);
+  await expect(
+    page.locator('li ui-companion[data-thumbnail] .ui-companion__hands'),
+  ).toHaveCount(0);
 });
-
-for (const [width, scale] of [
-  [389, 100],
-  [320, 100],
-  [320, 200],
-] as const) {
-  test(`Pip and the exact balance fit at ${width}px and ${scale}% text`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 850 });
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/controls/pass-card');
-    const next = page.getByTestId('pass-next-balance');
-    const amount = page.getByTestId('pass-overview-figure');
-    const pip = page.getByTestId('pass-companion');
-    await expect(amount).toBeVisible();
-    await page.addStyleTag({
-      content: `html { font-size: ${scale}% !important }`,
-    });
-    await page.evaluate(() => document.fonts.ready);
-    for (const digits of ['999', '1000', '12345', '1234567', '358']) {
-      await next.click();
-      await pip.evaluate((el) =>
-        el.scrollIntoView({ block: 'center', behavior: 'instant' }),
-      );
-      await expect
-        .poll(() => amount.evaluate((el) => el.textContent?.replace(/\D/g, '')))
-        .toBe(digits);
-      await capture(page, 'balance-' + digits);
-      const geometry = await amount.evaluate((el) => {
-        const range = document.createRange();
-        range.selectNodeContents(el);
-        const card = el.closest('ui-pass-card')!;
-        return {
-          lines: range.getClientRects().length,
-          number: el.getBoundingClientRect().toJSON(),
-          symbol: card
-            .querySelector('[uiPassCurrency]')!
-            .getBoundingClientRect()
-            .toJSON(),
-          portrait: card
-            .querySelector('[uiPassCompanion]')!
-            .getBoundingClientRect()
-            .toJSON(),
-          card: card.getBoundingClientRect().toJSON(),
-        };
-      });
-      const { lines, number, symbol, portrait, card } = geometry;
-      expect(lines, JSON.stringify(geometry)).toBe(1);
-      expect(number.left).toBeGreaterThanOrEqual(card.left);
-      expect(number.right).toBeLessThanOrEqual(card.right);
-      expect(symbol.right).toBeLessThanOrEqual(card.right);
-      expect(overlaps(number, portrait)).toBe(false);
-      expect(overlaps(symbol, portrait)).toBe(false);
-      expect(overlaps(symbol, number), JSON.stringify(geometry)).toBe(false);
-      expect(
-        Math.abs(symbol.top + symbol.bottom - number.top - number.bottom),
-        JSON.stringify(geometry),
-      ).toBeLessThan(2);
-      expect(
-        Math.abs(portrait.left + portrait.right - card.left - card.right),
-      ).toBeLessThan(2);
-      expect(portrait.bottom).toBeLessThanOrEqual(number.top);
-    }
-  });
-}
 
 test('The referral guide and a friend’s progress reopen at the same medium height', async ({
   page,

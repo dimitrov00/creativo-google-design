@@ -55,7 +55,7 @@ test('Pip peeks just above Home, leaves, and stays away on return and reload', a
   await expect
     .poll(() =>
       peek.evaluate((element) => {
-        const art = element.querySelector('ui-pass-companion');
+        const art = element.querySelector('ui-companion');
         return art
           ? element.getBoundingClientRect().bottom -
               art.getBoundingClientRect().top
@@ -94,7 +94,7 @@ test('the tab remains available during the greeting on a narrow phone', async ({
   await expect(page.getByTestId('pip-home-peek')).toHaveCount(0);
 });
 
-test('reduced motion and the device switch suppress greetings without spending the turn', async ({
+test('reduced motion suppresses the greeting without spending the turn', async ({
   page,
 }) => {
   await observeAppearances(page);
@@ -102,13 +102,9 @@ test('reduced motion and the device switch suppress greetings without spending t
   await page.goto(home);
   await expect(page.locator('lib-home-peek')).toHaveCount(1);
   await expect(page.getByTestId('pip-home-peek')).toHaveCount(0);
-  await page.evaluate(() => localStorage.setItem('client.pip.motion', 'off'));
-  await page.reload();
-  await expect(page.locator('lib-home-peek')).toHaveCount(1);
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
   await expect(page.getByTestId('account-rhythm')).toBeVisible();
   await expect(page.locator('html')).not.toHaveAttribute('data-greetings');
-  await page.evaluate(() => localStorage.removeItem('client.pip.motion'));
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.reload();
   await expect(page.getByTestId('pip-home-peek')).toBeVisible();
   await page.mouse.wheel(0, 160);

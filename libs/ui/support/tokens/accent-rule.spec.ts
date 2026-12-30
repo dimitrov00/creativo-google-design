@@ -565,6 +565,12 @@ const ACCENT_INK_ALLOWED: readonly Allowed[] = [
     selector: '.async-image__placeholder',
     reason: 'a showcase placeholder: it holds one glyph and no words',
   },
+  {
+    file: 'libs/ui/extensions/loyalty/companion/companion.css',
+    selector: '.ui-companion',
+    reason:
+      'Pip, a drawn character: the ink fills his shapes through `currentColor`, and the host holds no words',
+  },
 ];
 
 const ACCENT = /var\(\s*--sys-color-(?:accent|promo)\s*[,)]/;

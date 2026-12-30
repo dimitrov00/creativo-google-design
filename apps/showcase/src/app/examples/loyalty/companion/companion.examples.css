@@ -1,0 +1,23 @@
+/* A panel with Pip at its trailing end, as the Loyalty page seats him. */
+.sc-companion-usage {
+  display: grid;
+  justify-items: end;
+  inline-size: min(22rem, 100%);
+  margin-inline: auto;
+}
+
+.sc-companion-usage__panel {
+  inline-size: 100%;
+}
+
+.sc-companion-usage__pip {
+  --ui-companion-ledge: var(--sys-color-surface-elevated);
+
+  position: relative;
+  z-index: 1;
+  margin-inline: var(--sys-space-compact);
+}
+
+.sc-companion-usage__line {
+  margin: 0;
+}
