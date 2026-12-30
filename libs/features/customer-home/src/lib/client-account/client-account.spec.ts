@@ -1027,9 +1027,6 @@ describe('ClientAccount', () => {
         .querySelector('[data-testid="account-notifications"]')
         ?.getAttribute('href'),
     ).toBe('/account/notifications');
-    expect(
-      host.querySelector('[data-testid="account-achievements"]'),
-    ).toBeNull();
     expect(host.querySelector('cr-site-header')).toBeNull();
     // «Часове» and «Профил» are tabs, so no tile on the page opens them.
     expect(host.querySelector('[data-testid="account-tiles"]')).toBeNull();
@@ -1715,11 +1712,12 @@ describe('the Home rhythm shortcut (`loyalty.selfView`)', () => {
     const { georgi } = loyaltyAccountFixtures;
     const world = memoryLoyaltyWorld([georgi]);
     const { fixture, host, observeHead, listVersions } = await home(world);
+    // Achievements is a page inside Loyalty, which the streak already opens.
     expect(
-      host
-        .querySelector('[data-testid="account-achievements"]')
-        ?.getAttribute('href'),
-    ).toBe('/account/achievements');
+      [...host.querySelectorAll('[data-testid="account-bar"] a')].map((a) =>
+        a.getAttribute('href'),
+      ),
+    ).toEqual(['/account/loyalty', '/account/notifications']);
     expect(
       host
         .querySelector('[data-testid="account-loyalty"]')

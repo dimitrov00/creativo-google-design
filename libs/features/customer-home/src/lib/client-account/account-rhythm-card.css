@@ -10,7 +10,6 @@
 
 .account-rhythm__figure {
   --rhythm-symbol-size: var(--control-size-small);
-  --rhythm-active-size: var(--control-size-small);
 
   display: flex;
   flex-wrap: wrap;

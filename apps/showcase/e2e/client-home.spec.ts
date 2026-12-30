@@ -209,7 +209,16 @@ for (const [lang, theme, width, height, reducedMotion] of [
     );
     const razor = 'ui-icon[data-name="loyalty.rhythm.active"] svg';
     await expect(streak.locator(razor)).toBeVisible();
-    const symbol = streak.locator('lib-rhythm-symbol');
+    const symbol = streak.locator('ui-icon');
+    // The bar's symbols are one family: the same box and the same ink.
+    const look = (icon: Locator) =>
+      icon.evaluate((node) => {
+        const { width, height } = node.getBoundingClientRect();
+        return { width, height, ink: getComputedStyle(node).color };
+      });
+    expect(await look(symbol)).toEqual(
+      await look(byId('account-notifications').locator('ui-icon')),
+    );
     await expect(symbol).toHaveCSS('animation-name', 'none');
     await capture(page, 'home');
     await reflow(page);
@@ -358,8 +367,6 @@ for (const [lang, theme, width, height, reducedMotion] of [
     await byId('account-loyalty').click();
     await expect(byId('client-loyalty-summary')).toBeVisible();
     await byId('client-loyalty-back').click();
-    await byId('account-achievements').click();
-    await byId('client-achievements-back').click();
     await byId('account-notifications').click();
     await byId('notifications-back').click();
     await expect(byId('account-book-else')).toBeVisible();
@@ -682,7 +689,7 @@ test('Home actions stay separate at 320px with normal and enlarged text', async 
     for (const appointment of await appointments.locator('button').all()) {
       await checkSeparate(appointment.locator('ui-date-tile, ui-avatar'), 2);
     }
-    await checkSeparate(bar.locator('h1, button, a'), 4);
+    await checkSeparate(bar.locator('h1, button, a'), 3);
     await expect(streak).toBeInViewport({ ratio: 1 });
     await page
       .getByTestId('account-same-again-book')

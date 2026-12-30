@@ -108,7 +108,6 @@ import { loadedLanguage } from '@creativo/infrastructure/i18n/angular';
 import { pluralForm } from '@creativo/infrastructure/i18n';
 import { ClientReferral } from '../client-referral/client-referral';
 import { clientRhythmMark } from './client-rhythm-mark.presenter';
-import { RhythmSymbol } from './rhythm-symbol';
 import { AccountSameAgain } from './account-same-again';
 import { AccountUpcomingMore } from './account-upcoming-more';
 import { HomePeek } from './home-peek';
@@ -163,7 +162,6 @@ const SAME_AGAIN_HISTORY_LIMIT = 10;
 @Component({
   selector: 'lib-client-account',
   imports: [
-    RhythmSymbol,
     AccountSameAgain,
     AccountUpcomingMore,
     HomePeek,

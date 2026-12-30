@@ -428,7 +428,10 @@ describe('the client card vocabulary', () => {
       .map(([key]) => key);
     expect(padlockedMedals).toEqual([]);
     const razor = UI_ICON_VECTORS['loyalty.rhythm.active'];
-    expect(razor.paths).toHaveLength(2);
+    // One solid shape in the ink it stands in, on Material's 24-unit box.
+    expect(razor.viewBox).toBe('0 0 24 24');
+    expect(razor.paths).toHaveLength(1);
+    expect(Object.keys(razor.paths[0])).toEqual(['d']);
     expect(UI_BUNDLED_ICON_MANIFEST.icons['loyalty.rhythm.active']).toEqual(
       razor,
     );

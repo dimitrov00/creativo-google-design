@@ -7,8 +7,8 @@
     var(--sys-space-compact);
 }
 
-/* The wordmark stays leading. A wrapped action group stays trailing with
-   the streak above it when larger text needs a second row. */
+/* The wordmark stays leading. The streak and the bell stay trailing, on a
+   second row when larger text needs one. */
 .account-bar__line {
   display: flex;
   align-items: center;

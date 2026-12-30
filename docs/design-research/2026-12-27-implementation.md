@@ -44,7 +44,7 @@ Updated 28 December 2026 · [Delivery plan](2026-12-27-delivery-backlog.md) · [
 
 ## Client Home, Loyalty and Achievements · 28 December
 
-[Design and verification record](2026-12-28-client-home.md). Home groups up to four upcoming appointments with “View all.” The owner chose a filled “Book again” action and a “Book something else” row. The sticky bar keeps the streak, Achievements and Notifications beside the wordmark. The pass, rhythm guide, coupon sources and medal details explain the shop’s existing rules in both languages. The release decision, earning policy and production settings are unchanged.
+[Design and verification record](2026-12-28-client-home.md). Home groups up to four upcoming appointments with “View all.” The owner chose a filled “Book again” action and a “Book something else” row. The sticky bar keeps the streak and Notifications beside the wordmark. Achievements left it on 30 December. The pass, rhythm guide, coupon sources and medal details explain the shop’s existing rules in both languages. The release decision, earning policy and production settings are unchanged.
 
 The initial 23 local web journeys and three Showcase journeys passed, including both Home screenshot baselines, one redemption across two devices and the return paths for every sample medal. That revision’s Loyalty design check passed both sizes and themes with no waivers. Frame pacing still warned at 16.8 ms on both sizes under 4× CPU slowdown. R10 remains open across the wider product.
 

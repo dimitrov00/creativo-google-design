@@ -119,7 +119,7 @@ export class ClientAchievements {
   private readonly origin = (inject(Router).currentNavigation()?.extras.state ??
     inject(Location).getState()) as { from?: string; viaHome?: boolean } | null;
   protected readonly backTo =
-    this.origin?.from === '/account/loyalty' || this.origin?.from === '/account'
+    this.origin?.from === '/account/loyalty'
       ? this.origin.from
       : '/account/profile';
   protected readonly backState =

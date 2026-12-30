@@ -6,6 +6,5 @@
 }
 
 :host(.rhythm-active) {
-  --ui-icon-size: var(--rhythm-active-size, var(--ui-icon-large));
   --ui-icon-ink: var(--sys-color-accent);
 }

@@ -22,38 +22,22 @@
         [attr.aria-label]="mark.trackName"
         [attr.aria-description]="t('account.loyalty.title')"
       >
-        <ui-stack uiAxis="horizontal" uiSpacing="tight" uiAlignment="center">
-          <lib-rhythm-symbol [symbol]="mark.symbol" />
-          <span class="account-streak__count">{{ mark.figure }}</span>
-        </ui-stack>
+        <ui-icon [uiName]="mark.symbol" />
+        <span class="account-streak__count">{{ mark.figure }}</span>
       </a>
       }
-      <ui-stack uiAxis="horizontal" uiSpacing="compact" uiAlignment="center">
-        @if (loyaltyShown) {
-        <a
-          uiButton
-          routerLink="/account/achievements"
-          [state]="{ from: '/account' }"
-          data-testid="account-achievements"
-        >
-          <ui-label uiIcon="loyalty.badge"
-            >{{ t('landing.menu.achievements') }}</ui-label
-          >
-        </a>
-        }
-        <a
-          uiButton
-          routerLink="/account/notifications"
-          [state]="{ from: '/account' }"
-          [uiBadgeCount]="unread()"
-          data-testid="account-notifications"
-        >
-          <ui-label uiIcon="account.notifications">
-            {{ unread() ? t('account.notificationsCount', { count: unread() }) :
-            t('landing.menu.notifications') }}
-          </ui-label>
-        </a>
-      </ui-stack>
+      <a
+        uiButton
+        routerLink="/account/notifications"
+        [state]="{ from: '/account' }"
+        [uiBadgeCount]="unread()"
+        data-testid="account-notifications"
+      >
+        <ui-label uiIcon="account.notifications">
+          {{ unread() ? t('account.notificationsCount', { count: unread() }) :
+          t('landing.menu.notifications') }}
+        </ui-label>
+      </a>
     </div>
   </ui-toolbar>
   <ui-stack
