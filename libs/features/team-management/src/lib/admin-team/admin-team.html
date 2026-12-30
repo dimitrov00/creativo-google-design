@@ -206,6 +206,7 @@
             [attr.data-testid]="row.testId"
           >
             <ui-avatar
+              aria-hidden="true"
               uiLeading
               uiControlSize="small"
               [uiSrc]="row.avatarSrc"
@@ -231,6 +232,7 @@
             [attr.data-testid]="row.testId"
           >
             <ui-avatar
+              aria-hidden="true"
               uiLeading
               uiControlSize="small"
               [uiSrc]="row.avatarSrc"
@@ -272,6 +274,44 @@
               >{{ permissionsValue() }}</span
             >
           </a>
+          <button
+            type="button"
+            uiListRow
+            uiLabelWraps
+            uiSize="regular"
+            [uiInteractive]="true"
+            aria-haspopup="dialog"
+            data-testid="admin-team-policy"
+            (click)="policyOpen.set(true)"
+          >
+            {{ t('admin.team.policy.title') }}
+          </button>
+          @if (editsHours()) {
+          <button
+            type="button"
+            uiListRow
+            uiLabelWraps
+            uiSize="regular"
+            [uiInteractive]="true"
+            aria-haspopup="dialog"
+            data-testid="admin-team-hours"
+            (click)="hoursOpen.set(true)"
+          >
+            {{ t('admin.team.hours.title') }}
+          </button>
+          }
+          <button
+            type="button"
+            uiListRow
+            uiLabelWraps
+            uiSize="regular"
+            [uiInteractive]="true"
+            aria-haspopup="dialog"
+            data-testid="admin-team-invite"
+            (click)="inviteOpen.set(true)"
+          >
+            {{ t('staffInvite.title') }}
+          </button>
         </ui-list-group>
       </section>
       }
@@ -352,12 +392,21 @@
       (dismissed)="closeAccountStep()"
       (closeFinished)="finishAccountStep()"
     />
+    } } @defer (when hoursOpen()) { @if (editsHours() && hoursOpen()) {
+    <lib-location-hours-sheet (dismissed)="hoursOpen.set(false)" />
+    } } @if (editsPermissions() && policyOpen()) {
+    <lib-booking-policy-sheet (dismissed)="policyOpen.set(false)" />
+    } @defer (when inviteOpen(); prefetch on idle) { @if (editsPermissions() &&
+    inviteOpen()) {
+    <lib-staff-invite-sheet (dismissed)="inviteOpen.set(false)" />
     } }
 
     <!-- THE ADD SHEET: mounted while open, so each opening starts empty. -->
     @if (addOpen()) {
     <lib-team-add-sheet
       [uiToday]="today()"
+      [uiClockFailed]="missingClock()"
+      (uiRetryClock)="retryClock()"
       [uiAccount]="addAccount()"
       [uiCopyNone]="t('admin.team.add.copyNone')"
       [uiClosing]="addClosing()"

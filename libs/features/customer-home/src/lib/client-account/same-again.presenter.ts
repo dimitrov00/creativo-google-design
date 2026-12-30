@@ -32,6 +32,8 @@ import type {
 export interface SameAgainInput {
   /** The visit to book again (`SameAgainSystem.sourceOf`). */
   readonly source: Appointment;
+  readonly bookerName: string;
+  readonly bookerAvatarSrc: string | null;
   /** What today's catalogue can book of it (`SameAgainSystem.reachOf`). */
   readonly reach: SameAgain;
   /** Who books again with whom (`SameAgainSystem.layoutOf`). */
@@ -101,6 +103,13 @@ export function sameAgainVm(input: SameAgainInput): SameAgainVm | null {
     barber:
       once && first !== undefined ? barberVm(first.groupBarberId, input) : null,
     notes,
+    awayFaces:
+      away !== null && away.length === reach.awayBarberIds.length
+        ? reach.awayBarberIds.map((id) => ({
+            name: lookup.barberName(id) ?? '',
+            src: lookup.barberAvatarSrc(id),
+          }))
+        : [],
     notesTitle: words.notesTitle,
     book: words.book,
   };
@@ -117,6 +126,12 @@ function personVm(
     groups.push(groupVm(group, input));
   }
   return {
+    name:
+      person.rebookFor === RebookFor.Booker
+        ? input.bookerName
+        : person.rebookGuestLabel,
+    avatarSrc:
+      person.rebookFor === RebookFor.Booker ? input.bookerAvatarSrc : null,
     forWhom: !input.layout.sameAgainParty
       ? null
       : person.rebookFor === RebookFor.Booker

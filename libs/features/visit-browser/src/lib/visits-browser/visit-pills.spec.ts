@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { UiButton } from '@creativo/ui/menus-and-actions';
 import { UiLabel } from '@creativo/ui/layout-and-organization';
 import { appCatalogue } from '../testing/app-catalogue';
-import { cssAtRest, cssRule } from '../testing/css-rule';
+import { cssRule } from '../testing/css-rule';
 import { provideVisitsCatalogues } from '../testing/visit-fixtures';
 import type { VisitSectionVm } from '../visit-row.vm';
 import { visitSectionLabel } from '../visit-sections';
@@ -216,88 +216,34 @@ describe('VisitPills · the rail', () => {
   });
 });
 
-describe('VisitPills · a pill', () => {
-  it('stands at the content’s rung: 44 tall, `subheadline` at 600, on the control fill (a regular chip’s face)', () => {
-    // At rest: the same pill is ruled once more under reduced motion.
-    const pill = cssRule(cssAtRest(pillsCss()), '.visit-pills__pill');
-    expect(pill.get('min-block-size')).toBe('var(--control-size-regular)');
-    expect(pill.get('padding-inline')).toBe('var(--sys-space-regular)');
-    expect(pill.get('border-radius')).toBe('var(--control-radius-capsule)');
-    expect(pill.get('background')).toBe('var(--sys-color-fill)');
-    expect(pill.get('color')).toBe('var(--sys-color-foreground)');
-    expect(pill.get('font')).toBe('var(--sys-font-subheadline)');
-    expect(pill.get('font-weight')).toBe('600');
-    // The `font` shorthand resets the app's figures: said again after it.
+describe('VisitPills · a navigation chip', () => {
+  it('uses the regular chip with one current destination and no competing interaction layer', async () => {
+    const { all } = await mount(Host);
+    const chips = all('button.visit-pills__pill.ui-chip');
+    expect(chips).toHaveLength(4);
+    for (const chip of chips) {
+      expect(chip.getAttribute('data-control-size')).toBe('regular');
+      expect(chip.hasAttribute('data-interactive')).toBe(false);
+      expect(chip.hasAttribute('aria-pressed')).toBe(false);
+      expect(chip.hasAttribute('data-selected')).toBe(
+        chip.getAttribute('aria-current') === 'true',
+      );
+    }
+    expect(chips[0]?.hasAttribute('data-tint')).toBe(false);
+  });
+
+  it('keeps the rail wide enough for names and the shared focus ring', () => {
+    const pill = cssRule(pillsCss(), '.visit-pills__pill');
     expect(pill.get('font-variant-numeric')).toBe('tabular-nums');
     expect(pill.get('white-space')).toBe('nowrap');
     expect(pill.get('flex')).toBe('0 0 auto');
-  });
-
-  it('is its own 44 target: the paint is the target, with no slop round it', () => {
-    expect(pillsCss()).not.toContain('.visit-pills__pill::before');
-    // The rail's own air holds the focus ring: its scroll box never cuts it.
     expect(cssRule(pillsCss(), '.visit-pills__rail').get('padding-block')).toBe(
       'var(--sys-space-tight)',
     );
-  });
-
-  it('inverts the current one: the primary fill under its own ink', () => {
-    const current = cssRule(pillsCss(), '.visit-pills__pill[data-selected]');
-    expect(current.get('background')).toBe('var(--sys-color-primary)');
-    expect(current.get('color')).toBe('var(--sys-color-on-primary)');
-  });
-
-  it('wears the house state layer, which the original lacked: hover for a pointer, the press for a thumb', async () => {
-    const { all } = await mount(Host);
-    // The ONE hover and press grammar of the system, through its own
-    // modifier: every pill, the current one included.
-    expect(
-      all('.visit-pills__pill').every((pill) =>
-        pill.hasAttribute('data-interactive'),
-      ),
-    ).toBe(true);
-
-    // …and that grammar is what the spec asks of a pill. jsdom lays nothing
-    // out, so the DS's own stylesheet is the contract.
-    const grammar = readFileSync(
-      resolve(
-        __dirname,
-        '../../../../../ui',
-        'foundations/styles/modifiers.css',
-      ),
-      'utf8',
-    )
-      .replace(/\/\*[\s\S]*?\*\//g, '')
-      .replace(/\s+/g, ' ');
-    // The layer is a `::after` that starts clear…
-    expect(grammar).toMatch(
-      /\[data-interactive\]::after \{[^}]*background: transparent;/,
-    );
-    // …fills on hover only where a pointer can hover…
-    expect(grammar).toMatch(
-      /@media \(hover: hover\) \{ \[data-interactive\]:not\([^)]*\):hover::after \{ background: var\(--sys-state-layer-hover\); \} \}/,
-    );
-    // …and on a press everywhere: the ungated mirror a thumb sees.
-    const press =
-      /\[data-interactive\]:not\([^)]*\):active::after \{ background: var\(--sys-state-layer-press\);/;
-    expect(grammar).toMatch(press);
-    const gated = [...grammar.matchAll(/@media \(hover: hover\) \{(.*?\}) \}/g)]
-      .map(([, body]) => body)
-      .join(' ');
-    expect(gated).not.toMatch(press);
-
-    // The pill's own sheet invents no hover, no press and no ring.
-    const own = pillsCss().replace(/\/\*[\s\S]*?\*\//g, '');
-    expect(own).not.toMatch(/:hover|:active|:focus/);
-  });
-
-  it('stills its own transition for a person who asked for less motion', () => {
-    const css = pillsCss()
-      .replace(/\/\*[\s\S]*?\*\//g, '')
-      .replace(/\s+/g, ' ');
-    expect(css).toMatch(
-      /@media \(prefers-reduced-motion: reduce\) \{ \.visit-pills__pill \{ transition: none; \} \}/,
-    );
+    // The chip owns hover, press, current ink and reduced motion.
+    expect(pill.has('background')).toBe(false);
+    expect(pill.has('transition')).toBe(false);
+    expect(pillsCss()).not.toContain('.visit-pills__pill[');
   });
 });
 

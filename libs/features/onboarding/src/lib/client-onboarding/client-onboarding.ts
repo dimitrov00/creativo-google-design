@@ -591,7 +591,14 @@ export class ClientOnboarding {
       [RegistrationField.LastName]: this.needsLastName ? this.lastName() : null,
       [RegistrationField.BirthDate]: null,
     };
-    void this.store.submitAbout(fields);
+    void this.store.submitAbout(fields).then(async () => {
+      if (
+        this.redirect() === '/join' &&
+        this.store.state().onboardingFlowStep === OnboardingFlowStep.Reward
+      ) {
+        await this.enterAppNow();
+      }
+    });
   }
 
   /** Quiet inline copy for a failed birthday SAVE (a refused or failed `updateProfile` call, or a save re-judged outside the age window) — the flow state carries the refusal's struct, `flowError` words it with its params (DEP-17). */

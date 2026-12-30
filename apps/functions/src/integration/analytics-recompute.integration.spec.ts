@@ -312,6 +312,28 @@ describe('the analytics-days recompute (emulator)', () => {
     expect(await step(world)).toBe(PolicyStepOutcome.Idle);
   });
 
+  it('recomputes a misplaced current-version day and finishes with a healthy checkpoint', async () => {
+    const key = BusyKey.of(NIKO, SUNDAY);
+    await db.collection(Collections.AnalyticsDays).doc(key).update({
+      barberId: IVAN,
+      dayTakingsCents: 9999,
+    });
+    const world = ports();
+    unwrapOk(await startAnalyticsRecompute(world.ports)());
+    expect(await step(world)).toBe(PolicyStepOutcome.Advanced);
+    expect(await dayAt(key)).toMatchObject({
+      ...DayFigures.empty(NIKO, SUNDAY, NOW),
+    });
+    expect(await step(world)).toBe(PolicyStepOutcome.Finished);
+    expect(await jobOf()).toMatchObject({
+      jobDefinitionVersion: ANALYTICS_DEFINITION_VERSION,
+      jobFinishedAtUtcMs: NOW,
+      jobChecked: 8,
+      jobWritten: 4,
+      jobFailed: 0,
+    });
+  });
+
   it('a second sweep the same night finds a fresh pass and leaves it alone', async () => {
     const world = ports();
     await startAnalyticsRecompute(world.ports)();

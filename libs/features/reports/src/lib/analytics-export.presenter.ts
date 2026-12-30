@@ -95,7 +95,7 @@ function serviceFieldsOf(
   return [
     words.export.kindService,
     barber,
-    names.serviceName(row.serviceId) ?? words.unknownService,
+    catalogueText(names.serviceName(row.serviceId) ?? words.unknownService),
     String(row.workedSeatCount),
     formatCentsFigure(row.takingsCents, REPORT_CURRENCY, words.lang),
     String(row.serviceMinutes),
@@ -110,7 +110,12 @@ function barberNameOf(
   const { words, names } = input;
   return barberId === null
     ? words.export.everyone
-    : (names.barberName(barberId) ?? words.scope.barber);
+    : catalogueText(names.barberName(barberId) ?? words.scope.barber);
+}
+
+/** Spreadsheet apps may interpret a catalogue label as a formula, even in quotes. */
+function catalogueText(value: string): string {
+  return /^[=+@-]/.test(value.trimStart()) ? `'${value}` : value;
 }
 
 function lineOf(fields: readonly string[]): string {

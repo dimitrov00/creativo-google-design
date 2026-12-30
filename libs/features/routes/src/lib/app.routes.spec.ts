@@ -23,7 +23,11 @@ import {
   Result,
   UserId,
 } from '@creativo/domains/foundation/primitives';
-import { immediateTimerPorts } from '@creativo/domains/contracts/testing';
+import { FlagName } from '@creativo/domains/contracts/components';
+import {
+  immediateTimerPorts,
+  memoryFlagsPorts,
+} from '@creativo/domains/contracts/testing';
 import {
   memoryAuthSessionPorts,
   memoryProfilePorts,
@@ -34,6 +38,7 @@ import { memoryStaffPermissionsStreamPorts } from '@creativo/domains/scheduling/
 import { LANDING_NAVIGATION } from '@creativo/features/session';
 import {
   AUTH_SESSION_PORTS,
+  FLAGS_PORTS,
   PROFILE_PORTS,
   STAFF_PERMISSIONS_PORTS,
   TIMER_PORTS,
@@ -51,6 +56,7 @@ const BARBER = principalFixture.staff(UserId.of('barber-1'), [Role.Barber]);
  * (every default unless given).
  */
 type Stored = {
+  readonly flags?: readonly FlagName[];
   readonly accounts?: readonly User[];
   readonly permissions?: StaffPermissionsStreamPorts;
 };
@@ -71,6 +77,7 @@ function providersFor(
 ): (Provider | EnvironmentProviders)[] {
   return [
     provideRouter(appRoutes),
+    { provide: FLAGS_PORTS, useValue: memoryFlagsPorts(stored.flags ?? []) },
     {
       provide: AUTH_SESSION_PORTS,
       useValue: memoryAuthSessionPorts({
@@ -177,6 +184,47 @@ describe('appRoutes — where a person lands (owner rulings 2026-11-25)', () => 
   });
 });
 
+describe('appRoutes — customer loyalty links', () => {
+  afterEach(() => {
+    TestBed.resetTestingModule();
+  });
+
+  test('paid balances require sign-in and stay available with loyalty off', async () => {
+    const off = { flags: [FlagName.ClientProfile] };
+    const url = '/account/wallet';
+    expect(await landingOf(principalFixture.client(), url, off)).toBe(url);
+    expect(await landingOf(principalFixture.anonymous(), url, off)).toBe(
+      '/auth?redirect=' + encodeURIComponent(url),
+    );
+  });
+
+  for (const url of ['/account/loyalty', '/account/achievements']) {
+    test(`${url} falls back to the account before sign-in when switched off`, async () => {
+      const off = { flags: [FlagName.ClientProfile] };
+      expect(await landingOf(principalFixture.client(), url, off)).toBe(
+        '/account',
+      );
+      expect(await landingOf(principalFixture.anonymous(), url, off)).toBe(
+        '/auth?redirect=%2Faccount',
+      );
+    });
+
+    test(`${url} preserves the original destination when enabled`, async () => {
+      const on = { flags: [FlagName.LoyaltySelfView] };
+      expect(await landingOf(principalFixture.client(), url, on)).toBe(url);
+      expect(await landingOf(principalFixture.anonymous(), url, on)).toBe(
+        '/auth?redirect=' + encodeURIComponent(url),
+      );
+    });
+  }
+
+  test('the owner can prepare rules while self-view is off', async () => {
+    expect(await landingOf(ADMIN, '/admin/loyalty/rhythm')).toBe(
+      '/admin/loyalty/rhythm',
+    );
+  });
+});
+
 describe('appRoutes — /account/notifications (OR-19)', () => {
   afterEach(() => {
     TestBed.resetTestingModule();
@@ -187,6 +235,34 @@ describe('appRoutes — /account/notifications (OR-19)', () => {
       await landingOf(principalFixture.client(), '/account/notifications'),
     ).toBe('/account/notifications');
   });
+
+  test('an expired session retains the private offer across sign-in while public booking stays open', async () => {
+    const offer = '/book?waitlist=req-1&day=2026-12-29';
+    const enabled = { flags: [FlagName.WaitlistTimedOffers] };
+    const guest = routerFor(principalFixture.anonymous(), enabled);
+    for (const url of ['/book', '/book?service=trim', '/book?waitlist=..']) {
+      await guest.navigateByUrl(url);
+      expect(guest.url).toBe(url);
+    }
+    await guest.navigateByUrl(offer);
+    expect(guest.parseUrl(guest.url).queryParams['redirect']).toBe(offer);
+    expect(guest.url.startsWith('/auth?')).toBe(true);
+    expect(await landingOf(principalFixture.client(), offer, enabled)).toBe(
+      offer,
+    );
+  }, 30_000);
+
+  test('retired offers open Visits and manual availability links still open the schedule', async () => {
+    const offer = '/book?waitlist=req-1&day=2026-12-29';
+    const preview = offer + '&browse=1';
+    expect(await landingOf(principalFixture.client(), offer)).toBe(
+      '/account/appointments',
+    );
+    expect(await landingOf(principalFixture.anonymous(), offer)).toBe(
+      '/auth?redirect=%2Faccount%2Fappointments',
+    );
+    expect(await landingOf(principalFixture.client(), preview)).toBe(preview);
+  }, 30_000);
 
   test('is guarded like /account — a signed-out visitor signs in first', async () => {
     expect(
@@ -214,12 +290,7 @@ describe('appRoutes — the schedule, the programs and /support (2026-11-24)', (
    * read, so the day would open empty.
    */
   test('whoever works the book opens the schedule; a content manager and a client do not', async () => {
-    for (const role of [
-      Role.Barber,
-      Role.Receptionist,
-      Role.Admin,
-      Role.Sysadmin,
-    ]) {
+    for (const role of [Role.Barber, Role.Receptionist, Role.Admin]) {
       expect(await landingOf(staff(role), '/staff/schedule')).toBe(
         '/staff/schedule',
       );
@@ -233,8 +304,8 @@ describe('appRoutes — the schedule, the programs and /support (2026-11-24)', (
   });
 
   /** `Roles.CATALOG`, the rules' `isCatalogManager()`. */
-  test('a content manager and the admin pair open the programs; a barber and the front desk do not', async () => {
-    for (const role of [Role.ContentManager, Role.Admin, Role.Sysadmin]) {
+  test('shop Admin and content managers open the programs', async () => {
+    for (const role of [Role.ContentManager, Role.Admin]) {
       expect(await landingOf(staff(role), '/admin/programs')).toBe(
         '/admin/programs',
       );
@@ -249,6 +320,15 @@ describe('appRoutes — the schedule, the programs and /support (2026-11-24)', (
   /** `Roles.SUPPORT`: the vendor's sysadmin alone (owner ruling 2026-11-24). */
   test('the sysadmin opens support’s read-as page; the shop’s admin and everyone else do not', async () => {
     expect(await landingOf(staff(Role.Sysadmin), '/support')).toBe('/support');
+    for (const path of [
+      '/staff/schedule',
+      '/staff/clients',
+      '/admin/programs',
+      '/admin/services',
+      '/admin/loyalty/rhythm',
+    ]) {
+      expect(await landingOf(staff(Role.Sysadmin), path)).toBe('/forbidden');
+    }
     for (const role of [Role.Admin, Role.Barber, Role.Receptionist]) {
       expect(await landingOf(staff(role), '/support')).toBe('/forbidden');
     }
@@ -399,6 +479,7 @@ describe('appRoutes — /staff/analytics', () => {
   test('cells that cannot be read open it for the admin alone', async () => {
     const refused: Stored = {
       permissions: {
+        observeStaffDirectory: () => of(Result.ok(null)),
         observeStaffPermissions: () =>
           of(
             Result.err(
@@ -549,6 +630,7 @@ describe('appRoutes — /terms, /privacy and an address no route answers', () =>
       principalFixture.client(),
     ]) {
       expect(await landingOf(principal, '/invite/inv-1')).toBe('/invite/inv-1');
+      expect(await landingOf(principal, '/join')).toBe('/join');
     }
   }, 30_000);
 
@@ -584,6 +666,7 @@ describe('the tab bar', () => {
     expect(tabbed).toEqual([
       ['account', AppTab.Home],
       ['account/appointments', AppTab.Visits],
+      ['account/wallet', AppTab.Profile],
       ['account/loyalty', AppTab.Profile],
       ['account/achievements', AppTab.Profile],
       ['account/notifications', AppTab.Profile],

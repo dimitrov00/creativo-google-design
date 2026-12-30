@@ -273,9 +273,10 @@ describe('cancelAppointment — the client calling off their own visit', () => {
       cancelledAtUtcMs: FIXTURE_NOW_UTC_MS,
     });
     expect(store.get(PATH)).not.toHaveProperty('confirmedAtUtcMs');
-    // The read set: the visit (no live voucher lines, so nothing else).
+    // Releasing any shared equipment also reads the shop configuration.
     expect(tx.transactions[0]?.reads).toEqual([
       [Collections.Appointments, visit.id],
+      [Collections.Locations, visit.locationId],
     ]);
     expect(rows).toHaveLength(1);
     expect(rows[0]).toMatchObject({
@@ -438,6 +439,7 @@ describe('cancelAppointment — the client calling off their own visit', () => {
     expect(tx.transactions[0]?.reads).toEqual([
       [Collections.Appointments, visit.id],
       [Collections.GiftVouchers, VOUCHER],
+      [Collections.Locations, visit.locationId],
     ]);
     const plan = tx.plans[0] ?? [];
     // The visit, the voucher's restore and — last — the act's row (WS-1).
@@ -480,6 +482,7 @@ describe('cancelAppointment — the client calling off their own visit', () => {
       [Collections.Appointments, visit.id],
       [Collections.GiftVouchers, VOUCHER],
       [Collections.CouponGrants, GRANT],
+      [Collections.Locations, visit.locationId],
     ]);
     const plan = tx.plans[0] ?? [];
     expect(plan.map((op) => op.path.join('/'))).toEqual([
@@ -569,6 +572,28 @@ describe('cancelAppointment — the client calling off their own visit', () => {
     );
     expect(tx.plans).toEqual([]);
     expect(rows).toEqual([]);
+  });
+
+  it('honours the agreed zero notice after the shop has tightened the live policy', async () => {
+    const booked = appointmentFixture({
+      agreedCancellationWindowHours: hourCount(0),
+    });
+    const { store, run } = rig([booked]);
+    expect(
+      (
+        await run({
+          appointmentId: booked.id,
+          callerUserId: FIXTURE_IDS.client,
+          reason: CancellationReason.Unspecified,
+          operationId: OPERATION,
+          actor: CLIENT,
+        })
+      ).ok,
+    ).toBe(true);
+    expect(store.get(PATH)).toMatchObject({
+      agreedCancellationWindowHours: 0,
+      seats: [{ cancellationWindowHours: 0 }],
+    });
   });
 
   it('refuses inside the free-cancellation window (WINDOW_CLOSED, naming the hours)', async () => {

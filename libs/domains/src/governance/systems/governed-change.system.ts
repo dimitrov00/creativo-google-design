@@ -9,7 +9,9 @@ import {
 } from '@creativo/domains/governance/components';
 import {
   AuditResourceId,
+  BookingPolicySettingsId,
   type CustomerId,
+  type LocationId,
   OperationId,
   Result,
   StaffPermissionsSettingsId,
@@ -61,6 +63,9 @@ export type GovernedChange = {
 /** `settings/staffPermissions` as an audit row names it — the document `setStaffPermissions` audits itself. */
 const STAFF_PERMISSIONS_RESOURCE = AuditResourceId.forStaffPermissions(
   StaffPermissionsSettingsId.FIXED,
+);
+const BOOKING_POLICY_RESOURCE = AuditResourceId.forBookingPolicy(
+  BookingPolicySettingsId.FIXED,
 );
 
 /**
@@ -277,7 +282,8 @@ export const GovernedChangeSystem = {
    * never gets two rows. So is a stamped write of
    * `settings/staffPermissions`: `setStaffPermissions` wrote its
    * `TEAM_PERMISSIONS_CHANGED` row beside it (staff permissions P11);
-   * every other settings document stays the trigger's. A write that
+   * a booking policy edit also writes its own governed row. Every other
+   * settings document stays the trigger's. A write that
    * stamped nothing (the console, the seed, an Admin-SDK script, the
    * offerings a deleted draft leaves behind) is the trigger's to audit, as
    * is every deletion: a deleted document stamps nothing.
@@ -285,11 +291,65 @@ export const GovernedChangeSystem = {
   auditedByCallable(change: GovernedChange): boolean {
     if (change.writeOperationId === null) return false;
     return (
+      change.governedCollection === GovernedCollection.Locations ||
       change.governedCollection === GovernedCollection.Barbers ||
       change.governedCollection === GovernedCollection.Services ||
       (change.governedCollection === GovernedCollection.Settings &&
-        change.resourceId === STAFF_PERMISSIONS_RESOURCE)
+        (change.resourceId === STAFF_PERMISSIONS_RESOURCE ||
+          change.resourceId === BOOKING_POLICY_RESOURCE))
     );
+  },
+
+  /** A change to the weekly pattern or its holiday departures is one save. */
+  locationEdit(
+    locationId: LocationId,
+    fields: readonly string[],
+    actor: Actor,
+    nowUtcMs: UtcEpochMs,
+    operationId: OperationId,
+  ): AuditRowPlan {
+    const action = GovernedChangeSystem.action(true, true);
+    const resourceId = AuditResourceId.forLocation(locationId);
+    return {
+      row: {
+        recordedAtUtcMs: nowUtcMs,
+        resourceId,
+        auditOperationId: operationId,
+        ...actor,
+        ...AuditContext.governed(action, GovernedCollection.Locations, fields),
+        ...AuditTargetRef.none(),
+      },
+      idBasis: AuditSystem.rowBasis(action, resourceId, null, operationId),
+    };
+  },
+
+  /** Credit the verified owner in the transaction that commits the policy.
+   * The public settings document carries only the operation id.
+   */
+  policyEdit(
+    fields: readonly string[],
+    existed: boolean,
+    actor: Actor,
+    nowUtcMs: UtcEpochMs,
+    operationId: OperationId,
+  ): AuditRowPlan {
+    const action = GovernedChangeSystem.action(existed, true);
+    return {
+      row: {
+        recordedAtUtcMs: nowUtcMs,
+        resourceId: BOOKING_POLICY_RESOURCE,
+        auditOperationId: operationId,
+        ...actor,
+        ...AuditContext.governed(action, GovernedCollection.Settings, fields),
+        ...AuditTargetRef.none(),
+      },
+      idBasis: AuditSystem.rowBasis(
+        action,
+        BOOKING_POLICY_RESOURCE,
+        null,
+        operationId,
+      ),
+    };
   },
 
   /** Creation, update and deletion, named apart. */

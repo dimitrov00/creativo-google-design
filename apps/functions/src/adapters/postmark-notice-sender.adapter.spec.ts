@@ -110,8 +110,17 @@ describe('postmarkNoticeSender', () => {
     );
   });
 
-  it.each([{ token: 'off' }, { from: '' }, { origin: 'OFF' }])(
-    'is OFF, sending nothing, while a setting is unset (%o)',
+  it.each([
+    { token: 'off' },
+    { from: '' },
+    { origin: 'OFF' },
+    { origin: 'http://creativo.example' },
+    { origin: 'https://creativo.example/reset' },
+    { origin: 'https://creativo.example?continue=' },
+    { origin: 'https://account@creativo.example' },
+    { origin: 'https://creativo.example:99999' },
+  ])(
+    'is OFF, sending nothing, when a setting is unset or invalid (%o)',
     async (settings) => {
       const { ports, sent } = rig(json(200, { ErrorCode: 0 }), settings);
       expect(await ports.sendNoticeEmail(TO, reminder)).toBe(

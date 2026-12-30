@@ -1,17 +1,24 @@
 import { ApplicationRef, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@jsverse/transloco';
-import { of, Subject } from 'rxjs';
+import { BehaviorSubject, of, Subject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { BookingCart } from '@creativo/domains/booking/components';
 import { DayWindows } from '@creativo/domains/scheduling/components';
-import { type Principal, Role } from '@creativo/domains/identity/components';
+import {
+  ImpersonationScope,
+  type Principal,
+  Role,
+} from '@creativo/domains/identity/components';
+import type { ReadAsClaims } from '@creativo/domains/governance/components';
+import { Email } from '@creativo/domains/foundation/components';
 import { WaitlistLifecycle } from '@creativo/domains/waitlist/components';
 import type { WaitlistRequest } from '@creativo/domains/waitlist/entities';
 import { RepositoryError } from '@creativo/domains/contracts/errors';
 import type { ScheduleWaitlistPorts } from '@creativo/domains/scheduling/ports';
 import {
   LocalDate,
+  ImpersonationSessionId,
   Result,
   SeatKeyText,
   ServiceId,
@@ -31,6 +38,7 @@ import { CatalogWording } from '@creativo/features/catalog-browser';
 import { visitLookupOf } from '@creativo/features/visit-browser';
 import {
   CUSTOMER_PORTS,
+  READ_AS_SESSION_PORTS,
   SCHEDULE_WAITLIST_PORTS,
 } from '@creativo/infrastructure/ports';
 import { StaffDayStore } from '../staff-day.store';
@@ -65,6 +73,8 @@ const request: WaitlistRequest = {
 };
 
 function setup() {
+  const maySearch = signal(true);
+  const support = new BehaviorSubject<ReadAsClaims | null>(null);
   const principal = signal<Principal>(staff);
   const visibleDays = signal<readonly LocalDate[]>([
     LocalDate.addDays(today, -1),
@@ -106,6 +116,10 @@ function setup() {
       },
       { provide: CUSTOMER_PORTS, useValue: { loadCustomerForUser } },
       {
+        provide: READ_AS_SESSION_PORTS,
+        useValue: { observeReadAs: () => support },
+      },
+      {
         provide: SCHEDULE_WAITLIST_PORTS,
         useValue: { observeScheduleWaitlist },
       },
@@ -120,11 +134,13 @@ function setup() {
     }),
   );
   const waiting = TestBed.runInInjectionContext(() =>
-    createDashboardWaitlist(principal, lookup),
+    createDashboardWaitlist(principal, lookup, maySearch),
   );
   TestBed.tick();
   return {
     principal,
+    maySearch,
+    support,
     visibleDays,
     streams,
     waiting,
@@ -193,8 +209,60 @@ describe('the schedule waitlist', () => {
       'Petar',
     ]);
     expect(loadCustomerForUser).toHaveBeenCalledExactlyOnceWith(owner);
+    expect(waiting.timedOffers).toBe(false);
+    expect(waiting.days()[0]?.entries[0]?.phoneHref).toBe('tel:+359888123456');
     streams[0]?.next(Result.ok([]));
     expect(waiting.days()).toEqual([]);
     expect(waiting.count()).toBe(0);
+  });
+
+  it('lets reception contact an email-only client and removes contact actions during read-as', async () => {
+    const { streams, waiting, support, loadCustomerForUser } = setup();
+    loadCustomerForUser.mockResolvedValue(
+      Result.ok(
+        customerFixture({
+          userId: owner,
+          phone: null,
+          email: Email.of('petar+visit@example.test'),
+        }),
+      ),
+    );
+    streams[0]?.next(Result.ok([request]));
+    waiting.open.set(true);
+    TestBed.tick();
+    await TestBed.inject(ApplicationRef).whenStable();
+    expect(waiting.canContact()).toBe(true);
+    expect(waiting.days()[0]?.entries[0]).toMatchObject({
+      phoneHref: null,
+      emailHref: 'mailto:petar%2Bvisit@example.test',
+    });
+    support.next({
+      readAsSessionId: ImpersonationSessionId.of('imp-1'),
+      readAsByUserId: UserId.of('support'),
+      readAsScope: ImpersonationScope.Read,
+      readAsExpiresAtUtcMs: time,
+    });
+    expect(waiting.canContact()).toBe(false);
+    TestBed.tick();
+    await TestBed.inject(ApplicationRef).whenStable();
+    expect(waiting.days()[0]?.entries[0]?.emailHref).toBeNull();
+  });
+
+  it('requires client search and a shop desk role, including after a role change', async () => {
+    const { waiting, streams, principal, maySearch, loadCustomerForUser } =
+      setup();
+    maySearch.set(false);
+    streams[0]?.next(Result.ok([request]));
+    waiting.open.set(true);
+    TestBed.tick();
+    await TestBed.inject(ApplicationRef).whenStable();
+    expect(waiting.canContact()).toBe(false);
+    expect(loadCustomerForUser).not.toHaveBeenCalled();
+    maySearch.set(true);
+    expect(waiting.canContact()).toBe(true);
+    for (const roles of [[Role.Barber], [Role.Sysadmin, Role.Receptionist]]) {
+      principal.set(principalFixture.staff(UserId.of('desk'), roles));
+      expect(waiting.canContact()).toBe(false);
+    }
   });
 });

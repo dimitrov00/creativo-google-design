@@ -35,6 +35,7 @@ import {
   observeDoc,
   observeQuery,
   type ReadGuard,
+  readDoc,
   readRawQuery,
 } from '../internal/observe';
 import { readFailed } from '../internal/stored-entity';
@@ -277,6 +278,10 @@ export const appointmentReadPorts = (
   };
 
   return {
+    // The first listener emission may predate a callable update in another
+    // calendar window. A staff review must use a server-confirmed revision.
+    loadAppointment: (id) =>
+      readDoc<Appointment>(doc(db, path, id), guard, true),
     observeAppointment: (id) => observeDoc(doc(db, path, id), guard),
 
     /**

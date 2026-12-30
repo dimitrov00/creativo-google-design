@@ -47,9 +47,8 @@ export interface BarberVm {
    */
   readonly avatarSrc: string;
   /**
-   * Whether a portrait is stored: a disc with none draws the person
-   * placeholder, one whose stored portrait is still resolving (or retrying)
-   * keeps its media canvas until the photo lands.
+   * Whether a portrait is stored, even before its URL is available.
+   * The shared avatar uses initials while the image resolves.
    */
   readonly hasAvatar: boolean;
   /** v2 seeds every avatar with FocalPoint(0.5, 0.25) → object-position. */

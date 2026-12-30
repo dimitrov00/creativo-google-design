@@ -1,0 +1,13 @@
+[
+  {
+    "action": "click",
+    "target": "[data-testid=booking-location-row][data-location=loc-center]"
+  },
+  { "action": "click", "target": "[data-testid=booking-location-continue]" },
+  { "action": "click", "target": "[data-testid=service-card-svc-beard]" },
+  { "action": "click", "target": "[data-testid=booking-barber-menu]" },
+  { "action": "click", "target": "[data-testid=booking-barber-ivan]" },
+  { "action": "click", "target": "[data-testid=booking-add-to-bag]" },
+  { "action": "wait", "target": "[data-testid=booking-bag-count]" },
+  { "action": "wait", "value": "700" }
+]

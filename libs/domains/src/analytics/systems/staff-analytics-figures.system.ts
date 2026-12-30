@@ -14,6 +14,7 @@ import {
 import type {
   AnalyticsBarPart,
   AnalyticsComparison,
+  AnalyticsFirstSeen,
   AnalyticsGoal,
   AnalyticsPeriod,
   AnalyticsReport,
@@ -32,7 +33,6 @@ import type {
   ScheduleException,
   ShopLocation,
 } from '@creativo/domains/scheduling/entities';
-import type { ClientStatsRecord } from '@creativo/domains/customers/entities';
 import { AnalyticsRadarSystem } from './analytics-radar.system';
 import type { ChairDay } from '@creativo/domains/scheduling/systems';
 import { DayFiguresSystem } from './day-figures.system';
@@ -166,15 +166,6 @@ export type AnalyticsInput = {
    */
   readonly goal: AnalyticsGoal | null;
 };
-
-/** A client's first visit as the projection records it — a `ClientStatsRecord` satisfies it as is. */
-export type AnalyticsFirstSeen = Pick<
-  ClientStatsRecord,
-  | 'customerId'
-  | 'firstVisitLocalDate'
-  | 'firstVisitBarberIds'
-  | 'firstVisitLocationId'
->;
 
 /** A visit as a follow-up read answers it — an `Appointment` satisfies it as is. */
 export type FollowUpVisit = Pick<

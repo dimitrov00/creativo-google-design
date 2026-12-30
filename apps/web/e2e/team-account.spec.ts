@@ -77,6 +77,7 @@ test.describe('a staff account’s page', () => {
 
     // A SECOND ROLE: ticked, saved as the whole set, said once.
     await page.getByTestId('account-role-content_manager').click();
+    await expect(page.getByTestId('account-remove')).toHaveCount(0);
     await page.getByTestId('account-save').click();
     await expect(page.getByTestId('account-saved-toast')).toContainText(
       'Ролите са запазени',

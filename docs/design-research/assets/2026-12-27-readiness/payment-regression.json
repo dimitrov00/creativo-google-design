@@ -1,0 +1,186 @@
+{
+  "date": "2026-12-27",
+  "environment": "Local demo on main baseline ce892b0c with working tree changes",
+  "provider": "Local simulator and Stripe SDK fixtures only",
+  "pending": [
+    "Stripe sandbox",
+    "Owner-approved terms and real register comparison",
+    "Device agreement if replacing the register",
+    "Reconciled pay period and approved pay basis"
+  ],
+  "source": "Local Playwright report statistics and Nx task results. Selected file counts are included in totals.",
+  "web": {
+    "totals": {
+      "total": 306,
+      "expected": 306,
+      "unexpected": 0,
+      "flaky": 0,
+      "skipped": 0,
+      "ok": true
+    },
+    "files": {
+      "appointments-screenshots.spec.ts": {
+        "total": 4,
+        "expected": 4,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "booking-link.spec.ts": {
+        "total": 2,
+        "expected": 2,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "client-intake.spec.ts": {
+        "total": 1,
+        "expected": 1,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "day-review.spec.ts": {
+        "total": 1,
+        "expected": 1,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "deposit.spec.ts": {
+        "total": 3,
+        "expected": 3,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "prepaid-gift.spec.ts": {
+        "total": 1,
+        "expected": 1,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "prepaid.spec.ts": {
+        "total": 1,
+        "expected": 1,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "rebook-trial.spec.ts": {
+        "total": 1,
+        "expected": 1,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "staff-analytics.spec.ts": {
+        "total": 5,
+        "expected": 5,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "staff-queue-access.spec.ts": {
+        "total": 2,
+        "expected": 2,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "staff-repeat.spec.ts": {
+        "total": 1,
+        "expected": 1,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "staff-retail.spec.ts": {
+        "total": 1,
+        "expected": 1,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "staff-till-deposit.spec.ts": {
+        "total": 2,
+        "expected": 2,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "staff-walk-in-queue.spec.ts": {
+        "total": 1,
+        "expected": 1,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "till-month.spec.ts": {
+        "total": 2,
+        "expected": 2,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "visit-feedback.spec.ts": {
+        "total": 1,
+        "expected": 1,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      }
+    },
+    "unexpected": []
+  },
+  "showcase": {
+    "totals": {
+      "total": 262,
+      "expected": 262,
+      "unexpected": 0,
+      "flaky": 0,
+      "skipped": 0,
+      "ok": true
+    },
+    "files": {},
+    "unexpected": []
+  },
+  "checks": {
+    "workspaceTasks": 194,
+    "functionsIntegrationTests": 243,
+    "firestoreIntegrationTests": 485,
+    "stripeAdapterTests": 24,
+    "depositEmulatorTests": 5,
+    "layering": true,
+    "translations": true,
+    "bundle": true,
+    "releaseChecklist": true,
+    "p0": true,
+    "appCheckModes": ["ENFORCE", "MONITOR"],
+    "csp": {
+      "total": 14,
+      "expected": 14,
+      "unexpected": 0,
+      "flaky": 0,
+      "skipped": 0,
+      "ok": true
+    }
+  }
+}

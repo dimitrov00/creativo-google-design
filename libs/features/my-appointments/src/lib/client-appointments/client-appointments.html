@@ -114,7 +114,7 @@
       }
     </ui-sheet-headline>
 
-    @if (store.waitlistFailed()) {
+    @defer (on idle) { <lib-rebook-offer /> } @if (store.waitlistFailed()) {
     <ui-notice [uiLabel]="t('appointments.waitlist.failed')">
       <p>{{ t('appointments.waitlist.failed') }}</p>
       <button
@@ -142,6 +142,20 @@
           (click)="showWaitlist(request.id)"
         >
           <ui-icon uiLeading uiName="calendar.watching" />
+          <ui-avatar-group
+            uiTrailing
+            uiControlSize="small"
+            aria-hidden="true"
+            [uiOverflow]="request.faces.length > 2 ? request.faces.length - 2 : 0"
+          >
+            @for (face of request.faces.slice(0, 2); track face.id) {
+            <ui-avatar
+              aria-hidden="true"
+              [uiName]="face.name"
+              [uiSrc]="face.src"
+            />
+            }
+          </ui-avatar-group>
           <ui-stack uiSpacing="none">
             <span uiText uiFont="body">{{ request.title }}</span>
             <span uiText uiFont="footnote" uiForegroundStyle="secondary"
@@ -326,6 +340,7 @@
               aria-hidden="true"
             />} @if (day.visits[0]; as visit) {
             <ui-avatar
+              aria-hidden="true"
               [uiSrc]="visit.barberAvatarSrc"
               [uiName]="visit.barberMonogram"
               uiControlSize="small"
@@ -389,6 +404,7 @@
     [uiAnchor]="view() === AppointmentsView.Calendar ? 'pane' : 'page'"
     class="appointments__anchor"
   >
+    @defer (on immediate) {
     <lib-visit-filter
       alignment="leading"
       buttonStyle="automatic"
@@ -397,8 +413,14 @@
       [value]="filter()"
       (valueChange)="setFilter($event)"
     />
-    @if (view() === AppointmentsView.Calendar && store.upcoming().loadState ===
-    LoadState.Ready) {
+    } @placeholder {
+    <button type="button" uiButton uiTint="neutral" disabled>
+      <ui-label uiIcon="action.filter" uiLabelStyle="iconOnly"
+        >{{ t('visits.filter.label') }}</ui-label
+      >
+    </button>
+    } @if (view() === AppointmentsView.Calendar && store.upcoming().loadState
+    === LoadState.Ready) {
     <button
       type="button"
       uiButton
@@ -430,19 +452,22 @@
   <ui-modal-sheet
     sheetId="visits-day"
     labelledBy="visits-day-title"
+    [titleAlwaysVisible]="true"
     [closeLabel]="t('appointments.visit.close')"
     [open]="true"
     (dismissed)="dayDetails.set(null)"
   >
+    <ui-sheet-grabber [uiLabel]="t('shell.ui.resizeSheet')" />
+    <span sheet-title id="visits-day-title"
+      >{{ t('appointments.header.title') }}</span
+    >
     <ui-stack class="visit-sheet__body" uiSpacing="comfortable">
-      <h2 id="visits-day-title" uiText uiFont="title2">
-        {{t('appointments.header.title')}}
-      </h2>
       <ui-list-group>
         @for(visit of day.visits;track visit.id){
         <button
           type="button"
           uiListRow
+          uiLabelWraps
           [uiInteractive]="true"
           (click)="dayDetails.set(null);showVisit(visit.id)"
         >
@@ -452,6 +477,7 @@
         <button
           type="button"
           uiListRow
+          uiLabelWraps
           [uiInteractive]="true"
           data-testid="appointments-day-request"
           (click)="dayDetails.set(null);showWaitlist(wait.id)"
@@ -468,7 +494,6 @@
   } @if (openWaitlist(); as request) {
   <ui-modal-sheet
     sheetId="appointments-waitlist-sheet"
-    uiPresentationSizing="automatic"
     labelledBy="appointments-waitlist-title"
     [closeLabel]="t('appointments.visit.close')"
     [open]="true"
@@ -524,7 +549,7 @@
           {{ t('appointments.waitlist.remaining',{time:held.clock}) }}
         </span>
       </div>
-      } @if(!confirmLeave() && watchVerbCount()){
+      } @if(!confirmLeave() && watchVerbCount()){ @defer (on immediate) {
       <ui-quick-actions
         class="visit-sheet__verbs"
         [uiLabel]="t('appointments.visit.actions')"
@@ -552,13 +577,18 @@
         </a>
         }
       </ui-quick-actions>
-      }
+      } }
       <ui-stack uiSpacing="compact">
         @if(request.faces.length){
         <ui-list-group>
           @for(face of request.faces; track face.id) {
           <ui-list-row uiSize="large" uiLabelWraps>
-            <ui-avatar uiLeading [uiSrc]="face.src" [uiName]="face.name" />
+            <ui-avatar
+              aria-hidden="true"
+              uiLeading
+              [uiSrc]="face.src"
+              [uiName]="face.name"
+            />
             <ui-stack uiSpacing="none">
               <span uiText uiFont="body" uiWeight="semibold"
                 >{{face.name}}</span
@@ -580,7 +610,8 @@
           {{ t(confirmLeave() ? held ? 'appointments.waitlist.stopHold' :
           'appointments.waitlist.confirm' : held ?
           'appointments.waitlist.expires' : previouslyHeld ?
-          'appointments.waitlist.released' : 'booking.waitlisted.notHeld') }}
+          'appointments.waitlist.released' : timedOffers ?
+          'booking.waitlisted.notHeld' : 'booking.waitlisted.manualHint') }}
         </p>
       </ui-stack>
       @if (confirmLeave()) { @if (store.leaveFailedId() === request.id) {
@@ -671,18 +702,27 @@
        What a row opens: the facts, then the one thing there is to DO about
        them. Cancelling lives here rather than on the row, so a history reads
        as a record instead of a list of things to delete. -->
-  @if (openVisit(); as visit) {
+  <!-- Build the empty dialog and its controls alongside the rows. Only the
+       selected visit owns a body, so closing drops all the personal details
+       and cancels that visit's pending renders, including on a quick reopen. -->
+  @if (totalVisits() > 0 || openVisit()) {
   <ui-modal-sheet
     sheetId="appointment-visit-sheet"
     labelledBy="appointment-visit-title"
     [closeLabel]="t('appointments.visit.close')"
-    [open]="true"
+    [open]="openVisit() !== null"
     data-testid="appointment-visit-sheet"
     (dismissed)="dismissVisit()"
   >
-    <span sheet-title>{{ visit.title }}</span>
+    <span sheet-title>{{ openVisit()?.title }}</span>
+    @if (openVisit(); as visit) {
 
-    <ui-stack uiSpacing="comfortable" class="visit-sheet__body">
+    <ui-stack
+      uiSpacing="comfortable"
+      class="visit-sheet__body"
+      libVisitStages
+      #detail="libVisitStages"
+    >
       <!-- The sheet page's one head, then the status capsule just under it,
            in a leading stack (≙ VStack(alignment: .leading)): the capsule
            hugs its word rather than stretching into a banner. -->
@@ -705,6 +745,7 @@
         </span>
       </ui-stack>
 
+      @if (detail.stage() >= 1) {
       <!-- The verbs, as the DS's quick actions — the Maps place-card and
            Contacts-card run: round discs, each a glyph on its disc with its
            word under it, one column per verb this visit has (an absent verb
@@ -714,6 +755,7 @@
            a fact. ONE verb is promoted to the solid disc (R2-B, G1-1): the
            one the sheet leads with, which is the one a person reaches for
            first. -->
+      @defer (on immediate) {
       <ui-quick-actions
         class="visit-sheet__verbs"
         [uiLabel]="t('appointments.visit.actions')"
@@ -745,7 +787,8 @@
         >
           {{ t('appointments.visit.bookAgain') }}
         </a>
-        } @if (visit.upcoming && canMove(visit.appointment)) {
+        } @if (visit.upcoming && openVisitMove()?.clientMove ===
+        ClientMove.Movable) {
         <!-- A move is governed by the SAME window a cancellation is, and
              refused on the server by the same rules — so it appears exactly
              while it is possible: inside the window, and only for a visit
@@ -781,12 +824,14 @@
         </a>
         }
       </ui-quick-actions>
+      }
 
       <!-- Where «Премести» would be, for a visit only the shop can move (the
            client's own seat is gone; somebody the shop added is all that is
            left): the reason, pointing at the call verb above when there is
            one — never a verb that opens a move doomed to be refused. -->
-      @if (visit.upcoming && shopMovesOnly(visit.appointment)) {
+      @if (visit.upcoming && openVisitMove()?.clientMove ===
+      ClientMove.ShopOnly) {
       <p
         uiText
         uiFont="footnote"
@@ -796,13 +841,13 @@
         {{ t('appointments.visit.shopMoves', { reach: t(openVisitReachKey()) })
         }}
       </p>
-      }
-
+      } } @if (detail.stage() >= 2) {
       <!-- The facts, in the grouped-list register: who, where, what was
            asked for, what it comes to. -->
-      <ui-list-group>
+      <ui-list-group data-testid="appointment-facts">
         <ui-list-row uiSize="large">
           <ui-avatar
+            aria-hidden="true"
             uiLeading
             [uiSrc]="visit.barberAvatarSrc"
             [uiName]="visit.barberMonogram"
@@ -833,8 +878,7 @@
             </span>
           </ui-stack>
         </ui-list-row>
-        }
-
+        } @if (detail.stage() >= 3) {
         <!-- What the client asked the shop to know. Written at booking and,
              until now, never shown again — a note you cannot re-read is a
              note you cannot trust was received. -->
@@ -861,14 +905,23 @@
             uiName="visit.price"
             uiForegroundStyle="secondary"
           />
-          {{ t('appointments.visit.atTheShop') }}
+          {{ t(showDeposit() ? 'deposit.services' :
+          'appointments.visit.atTheShop') }}
           <span uiTrailing uiText uiFont="body" uiWeight="semibold">
             {{ total }}
           </span>
         </ui-list-row>
-        }
+        } }
       </ui-list-group>
-
+      } @if (detail.stage() >= 3) { @if (showDeposit()) { @defer (on immediate)
+      {
+      <lib-visit-deposit
+        [appointmentId]="visit.appointment.id"
+        [visitRevision]="visit.appointment.revision"
+        [bookingStatus]="visit.appointment.bookingStatus"
+      />
+      } } @if (!visit.upcoming) { @defer (on idle) {
+      <lib-visit-feedback [visit]="visit.appointment" /> } }
       <!-- Destructive LAST and on its own, per HIG: a destructive row in a
            group of its own (≙ Calendar's «Delete Event» row,
            `Section { Button(role: .destructive) } footer: { … }`), never a
@@ -876,7 +929,7 @@
            section's footer — and the honest reason once the row has gone: a
            control that silently disappears reads as a bug, not as a
            policy. -->
-      @if (canCancel(visit.appointment)) {
+      @if (canCancel()) {
       <ui-stack uiSpacing="compact">
         <ui-list-group>
           <button
@@ -894,10 +947,10 @@
         </ui-list-group>
         <p uiSectionFooter data-testid="appointment-cancel-deadline">
           {{ t('appointments.cancel.deadline', { deadline:
-          cancellationDeadline(visit.appointment) }) }}
+          cancellationDeadline() }) }}
         </p>
       </ui-stack>
-      } @else if (windowClosed(visit.appointment)) {
+      } @else if (openVisitMove()?.windowClosed) {
       <p
         uiText
         uiFont="footnote"
@@ -907,8 +960,9 @@
         {{ t('appointments.cancel.windowClosed', { reach: t(openVisitReachKey())
         }) }}
       </p>
-      }
+      } }
     </ui-stack>
+    }
   </ui-modal-sheet>
   }
 
@@ -966,14 +1020,16 @@
       <!-- The refused call's reference, copied on a tap, for the report the
            client may send (audit-hardening WS-4.5): a sibling of the
            sentence; no id, no line. -->
-      @if (cancelErrorReference(); as reference) {
+      @if (cancelErrorReference(); as reference) { @defer (on immediate) {
       <ui-reference
         [uiLabel]="reference.text"
         [uiValue]="reference.value"
         [uiCopiedText]="reference.copiedText"
         data-testid="appointment-cancel-reference"
       />
-      } }
+      } @error {
+      <p uiText uiFont="footnote">{{ reference.text }}</p>
+      } } }
     </ui-stack>
 
     <ui-sheet-action-bar sheet-overlay [uiVisible]="true">

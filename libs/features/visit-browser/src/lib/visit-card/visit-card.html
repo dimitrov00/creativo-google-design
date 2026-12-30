@@ -26,7 +26,18 @@
       >
       }
     </span>
-    @if (vm().barber; as barber) {
+    @if (vm().barberGroup; as group) {
+    <ui-avatar-group
+      class="visit-card__face"
+      uiControlSize="small"
+      aria-hidden="true"
+      [uiOverflow]="group.length > 2 ? group.length - 2 : 0"
+    >
+      @for (person of group.slice(0, 2); track $index) {
+      <ui-avatar [uiName]="person.name" [uiSrc]="person.avatarSrc" />
+      }
+    </ui-avatar-group>
+    } @else if (vm().barber; as barber) {
     <!-- Who cuts, in the top-trailing corner: a drawing, hidden from a
          reader, since the facts and the sentence name him (a photo's alt
          would say him twice in the button's name). -->

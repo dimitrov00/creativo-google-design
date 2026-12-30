@@ -42,4 +42,20 @@
 .booking-location__map {
   position: absolute;
   inset: 0;
+  /* Panning the canvas and moving its markers never size the list. */
+  contain: layout paint;
+}
+
+/* Keep the map instance for Back. The pane observer ignores zero sizes,
+   so its canvas and controls need no layout while Services is visible. */
+:host([inert]) {
+  display: none;
+}
+
+.booking-location__status {
+  position: absolute;
+  inset-inline: var(--sys-space-comfortable);
+  inset-block-start: 24%;
+  text-align: center;
+  transform: translateY(-50%);
 }

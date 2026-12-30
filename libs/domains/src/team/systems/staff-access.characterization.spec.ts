@@ -20,8 +20,8 @@ import { StaffAnalyticsSystem } from '@creativo/domains/analytics/systems';
 /*
  * THE CHARACTERIZATION TABLE (staff permissions stage A, exit test 1) —
  * what the fixed role lists answered BEFORE the owner's cells existed,
- * frozen, and the proof that the defaults answer the same: nothing changes
- * for anybody on the day stage A ships (O1).
+ * frozen for comparison. The owner later restricted direct support to
+ * read-only work. This test spells out those changed rows independently.
  *
  * How it was taken. Before any caller check was touched (main at
  * 18f04b47), a throwaway spec ran the systems that then judged the caller —
@@ -140,7 +140,7 @@ function after(roles: readonly Role[], linkedBarberId: BarberId | null) {
       admitted(StaffCapability.TimeOff, record),
       team,
       admitted(StaffCapability.TeamProfiles, record),
-      staff.ok ? 'A' : 'R',
+      StaffAccessSystem.shopStaffOf(caller, NOW).ok ? 'A' : 'R',
       analytics([]),
       analytics([TARGET]),
       analytics([TARGET, OTHER]),
@@ -152,10 +152,11 @@ function after(roles: readonly Role[], linkedBarberId: BarberId | null) {
   };
 }
 
-describe('StaffAccessSystem over the defaults — the same answers as the fixed role lists gave', () => {
+describe('StaffAccessSystem defaults and the direct support restriction', () => {
   it('holds every reachable role set and link: 64 sets, and both links for the 32 that hold barber', () => {
     expect(Object.keys(BEFORE)).toHaveLength(64 + 32 * 2);
-    const answered: Record<string, string> = {};
+    const answered = new Map<string, string>();
+    const expected = new Map(Object.entries(BEFORE));
     for (const roles of roleSets()) {
       const links = roles.includes(Role.Barber)
         ? ['NONE', 'OWN', 'OTHER']
@@ -163,11 +164,16 @@ describe('StaffAccessSystem over the defaults — the same answers as the fixed 
       for (const link of links) {
         const name = `${roles.join('+') || '-'}|${link}`;
         const row = after(roles, LINKS[link] ?? null);
-        answered[name] = row.cells;
+        // All nine operations are unavailable to direct support. Even
+        // a second staff role cannot authorize editing or shop analytics.
+        if (roles.includes(Role.Sysadmin) && !roles.includes(Role.Admin)) {
+          expected.set(name, 'R R R R R R R R R');
+        }
+        answered.set(name, row.cells);
         expect(row.offerings, `${name}: prices`).toBe(row.team);
       }
     }
-    expect(answered).toEqual(BEFORE);
+    expect(answered).toEqual(expected);
   });
 
   it('differs, on purpose, only where no call can write the state: a link with no barber role', () => {

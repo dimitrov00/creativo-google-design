@@ -1,0 +1,113 @@
+<ng-container *transloco="let t">
+  @let r = rhythm();
+  <ui-card
+    uiPadding="regular"
+    uiTone="muted"
+    data-testid="client-loyalty-rhythm"
+  >
+    <lib-loyalty-heading
+      [compact]="true"
+      [title]="title()"
+      [help]="t('account.rhythm.help')"
+      testId="client-rhythm-help"
+      (showHelp)="present()"
+    />
+    <ui-stack
+      class="account-rhythm__figure"
+      uiAxis="horizontal"
+      uiAlignment="center"
+      uiSpacing="compact"
+    >
+      <lib-rhythm-symbol [symbol]="r.symbol" />
+      <ui-stack uiSpacing="none">
+        <span uiText uiFont="title">{{ r.figure }}</span>
+        <span uiText uiFont="footnote" data-testid="rhythm-unit"
+          >{{ r.unit }}</span
+        >
+      </ui-stack>
+    </ui-stack>
+    <ui-stack class="account-rhythm__summary" uiSpacing="tight">
+      <span uiText uiFont="footnote" uiForegroundStyle="secondary"
+        >{{ r.stateLine }}</span
+      >
+      @if (r.bestLabel; as best) {
+      <span uiText uiFont="footnote" uiForegroundStyle="secondary"
+        >{{ best }}</span
+      >
+      }
+    </ui-stack>
+  </ui-card>
+  @if (shown()) {
+  <ui-modal-sheet
+    libRhythmStages
+    #details="libRhythmStages"
+    sheetId="client-rhythm"
+    labelledBy="client-rhythm-title"
+    [closeLabel]="t('shell.ui.close')"
+    [open]="open()"
+    [closing]="closing()"
+    (dismissed)="dismiss()"
+    (closeFinished)="finishClose()"
+  >
+    <ui-sheet-grabber [uiLabel]="t('shell.ui.resizeSheet')" />
+    <span sheet-title id="client-rhythm-title"
+      >{{ t('account.rhythm.help') }}</span
+    >
+    @if (details.stage() >= 1) {
+    <ui-stack
+      class="account-rhythm__details"
+      [attr.inert]="open() ? null : ''"
+      uiSpacing="comfortable"
+      data-testid="client-rhythm-details"
+    >
+      <ui-sheet-headline>
+        <h2 uiSheetLargeTitle uiText uiFont="largeTitle">
+          {{ t('account.rhythm.help') }}
+        </h2>
+        <p uiText uiFont="body">{{ r.stateLine }}</p>
+        @if (r.since; as since) {
+        <p uiText uiFont="subheadline" uiForegroundStyle="secondary">
+          {{ since }}
+        </p>
+        }
+      </ui-sheet-headline>
+      @for (line of r.detail; track line.title) {
+      <ui-stack uiSpacing="tight">
+        <h3 uiText uiFont="headline">{{ line.title }}</h3>
+        <p uiText uiFont="body" uiForegroundStyle="secondary">
+          {{ line.text }}
+        </p>
+      </ui-stack>
+      } @if (selected(); as rule) {
+      <ui-stack uiSpacing="tight">
+        <h3 uiText uiFont="headline">
+          {{ t(rule.streakQualifier === StreakQualifier.Services ?
+          'account.rhythm.eligibleServices' :
+          'account.rhythm.eligibleCategories') }}
+        </h3>
+        @if (names.isLoading()) {
+        <ui-skeleton />
+        } @else {
+        <p uiText uiFont="body" uiForegroundStyle="secondary">
+          {{ names.hasValue() && names.value() ||
+          t('account.rhythm.eligibleMissing') }}
+        </p>
+        }
+      </ui-stack>
+      } @if (r.periods.length && details.stage() >= 2) {
+      <ui-stack uiSpacing="compact" data-testid="client-rhythm-recent">
+        <h3 uiText uiFont="headline">{{ t('account.rhythm.recent') }}</h3>
+        <ul uiListGroup>
+          @for (period of r.periods; track period.id) {
+          <li uiListRow uiTrailingDrops>
+            {{ period.outcome }} <span uiTrailing>{{ period.date }}</span>
+          </li>
+          }
+        </ul>
+      </ui-stack>
+      }
+    </ui-stack>
+    }
+  </ui-modal-sheet>
+  }
+</ng-container>

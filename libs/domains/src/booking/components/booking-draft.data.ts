@@ -1,8 +1,12 @@
 import {
   AppointmentId,
+  BarberId,
+  ClientOperationId,
   LocalDate,
   type Result,
+  ServiceId,
   StoredFields,
+  UtcEpochMs,
   UserId,
 } from '@creativo/domains/foundation/primitives';
 import { BookingContact } from './booking-contact.data';
@@ -21,6 +25,7 @@ import { MoveRider } from './move-rider.data';
  */
 export const BookingDraftOrigin = {
   Fresh: 'FRESH',
+  Linked: 'LINKED',
   BookedFrom: 'BOOKED_FROM',
   Reschedule: 'RESCHEDULE',
 } as const;
@@ -80,6 +85,27 @@ function contactOk(fields: object): boolean {
  */
 function originOf(fields: object): BookingDraft.Origin | null {
   switch (StoredFields.field(fields, 'bookingDraftOrigin')) {
+    case BookingDraftOrigin.Linked: {
+      const linkAttemptId = StoredFields.field(fields, 'linkAttemptId');
+      const linkServiceId = StoredFields.field(fields, 'linkServiceId');
+      const linkBarberId = StoredFields.field(fields, 'linkBarberId');
+      const linkOpenedAtUtcMs = StoredFields.field(fields, 'linkOpenedAtUtcMs');
+      if (
+        !ClientOperationId.is(linkAttemptId) ||
+        !UtcEpochMs.is(linkOpenedAtUtcMs) ||
+        (linkServiceId !== null && !ServiceId.is(linkServiceId)) ||
+        (linkBarberId !== null && !BarberId.is(linkBarberId)) ||
+        (linkServiceId === null && linkBarberId === null)
+      )
+        return FRESH;
+      return {
+        bookingDraftOrigin: BookingDraftOrigin.Linked,
+        linkAttemptId,
+        linkServiceId,
+        linkBarberId,
+        linkOpenedAtUtcMs,
+      };
+    }
     case BookingDraftOrigin.BookedFrom: {
       const appointmentId = idOf(
         StoredFields.field(fields, 'bookedFromAppointmentId'),
@@ -208,6 +234,7 @@ export const BookingDraft = {
     draftLocalDate: LocalDate | null,
     moving: BookingDraft.Moving | null,
     source: BookingDraft.Source | null,
+    linked: BookingDraft.Linked | null = null,
   ): BookingDraft {
     if (moving !== null && moving.readerUserId !== null) {
       return BookingDraft.reschedule(
@@ -234,6 +261,7 @@ export const BookingDraft = {
         ),
       );
     }
+    if (linked) return { ...state, ...contact, ...linked, draftLocalDate };
     return BookingDraft.fresh(state, contact, draftLocalDate);
   },
 
@@ -356,10 +384,17 @@ function stateOnly(value: BookingFlowState): BookingFlowState {
 }
 
 export namespace BookingDraft {
-  /** Where the draft came from — one of three flat variants. */
-  export type Origin = Fresh | BookedFrom | Reschedule;
+  /** Where the draft came from. A public link carries no URL or identity. */
+  export type Origin = Fresh | Linked | BookedFrom | Reschedule;
   export type Fresh = {
     readonly bookingDraftOrigin: typeof BookingDraftOrigin.Fresh;
+  };
+  export type Linked = {
+    readonly bookingDraftOrigin: typeof BookingDraftOrigin.Linked;
+    readonly linkAttemptId: ClientOperationId;
+    readonly linkServiceId: ServiceId | null;
+    readonly linkBarberId: BarberId | null;
+    readonly linkOpenedAtUtcMs: UtcEpochMs;
   };
   export type BookedFrom = {
     readonly bookingDraftOrigin: typeof BookingDraftOrigin.BookedFrom;

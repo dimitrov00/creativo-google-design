@@ -17,6 +17,7 @@ import {
 import { StaffLink } from '@creativo/domains/team/components';
 import { IdentifierChannel } from '@creativo/domains/identity/primitives';
 import {
+  type OtpId,
   Result,
   type TenantId,
   type UserId,
@@ -188,16 +189,20 @@ export const RegistrationSystem = {
     registrationState: RegistrationState,
     storedRoles: readonly Role[],
     tenantId: TenantId,
+    sessionRevision: OtpId | null = null,
   ): AuthClaims {
     if (!Registration.isRegistered({ registrationState })) {
-      return AuthClaims.onboarding(tenantId);
+      return AuthClaims.onboarding(tenantId, sessionRevision);
     }
     const active = AuthClaims.active(
       tenantId,
       RegistrationSystem.grantedRoles(storedRoles),
+      sessionRevision,
     );
     // `grantedRoles` is never empty, so `active` never refuses.
-    return active.ok ? active.value : AuthClaims.onboarding(tenantId);
+    return active.ok
+      ? active.value
+      : AuthClaims.onboarding(tenantId, sessionRevision);
   },
 
   /**
@@ -218,10 +223,40 @@ export const RegistrationSystem = {
       email: isPhone ? null : Email.of(parsed.identifier),
       birthDate: null,
       profileEditedAtUtcMs: null,
+      sessionRevision: null,
       searchName: null,
       searchPrefixes: [],
       ...StaffLink.NONE,
     };
+  },
+
+  /** Recheck a sign-in destination against the current account snapshot. */
+  holdsDestination(stored: User, parsed: ParsedIdentifier): boolean {
+    if (AccountLifecycle.isErased(stored)) return false;
+    const held =
+      parsed.identifierChannel === IdentifierChannel.Phone
+        ? stored.phone
+        : stored.email;
+    return sameText(held, parsed.identifier);
+  },
+
+  /** The session row may commit only for the same sole owner, access and contact proof as the mint. */
+  mayIssueSession(
+    signed: User,
+    owners: readonly User[],
+    parsed: ParsedIdentifier,
+  ): boolean {
+    const owner = owners[0];
+    return (
+      owners.length === 1 &&
+      owner !== undefined &&
+      owner.id === signed.id &&
+      RegistrationSystem.holdsDestination(owner, parsed) &&
+      owner.registrationState === signed.registrationState &&
+      (owner.sessionRevision ?? null) === (signed.sessionRevision ?? null) &&
+      owner.roles.length === signed.roles.length &&
+      owner.roles.every((role, index) => signed.roles.at(index) === role)
+    );
   },
 
   /**
@@ -244,7 +279,15 @@ export const RegistrationSystem = {
     stored: User | null,
     uid: UserId,
     parsed: ParsedIdentifier,
+    owners: readonly User[],
   ): Result<StubAdoption, IdentityError> {
+    if (
+      owners.length > 1 ||
+      (owners.length === 1 && owners[0]?.id !== uid) ||
+      (stored !== null && stored.id !== uid)
+    ) {
+      return Result.err(IdentityError.otpAccountConflict());
+    }
     if (stored === null) {
       return Result.ok({
         user: RegistrationSystem.provision(uid, parsed),
@@ -254,11 +297,7 @@ export const RegistrationSystem = {
     if (Registration.isRegistered(stored)) {
       return Result.err(IdentityError.otpAccountConflict());
     }
-    const held =
-      parsed.identifierChannel === IdentifierChannel.Phone
-        ? stored.phone
-        : stored.email;
-    return sameText(held, parsed.identifier)
+    return RegistrationSystem.holdsDestination(stored, parsed)
       ? Result.ok({ user: stored, createStub: false })
       : Result.err(IdentityError.otpAccountConflict());
   },

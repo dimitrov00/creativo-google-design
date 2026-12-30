@@ -14,6 +14,7 @@ import {
   CustomerPhotoConsent,
 } from '@creativo/domains/customers/components';
 import { E164 } from '@creativo/domains/foundation/components';
+import { Principal } from '@creativo/domains/identity/components';
 import {
   ErasureLifecycle,
   PolicyPassStamp,
@@ -40,6 +41,7 @@ import {
 } from '@creativo/domains/catalog/testing';
 import {
   AUTH_DEPLOYMENT_PORTS,
+  AUTH_SESSION_PORTS,
   CLIENT_STATS_READ_PORTS,
   CLOCK_PORTS,
   CUSTOMER_LIST_PORTS,
@@ -47,6 +49,7 @@ import {
   CUSTOMER_SEARCH_PORTS,
   DEFAULT_LOCATION_PORTS,
   LOCATION_LOAD_PORTS,
+  READ_AS_SESSION_PORTS,
 } from '@creativo/infrastructure/ports';
 import { provideFlags } from '@creativo/infrastructure/ports/providers';
 import { catalogueOf } from './catalogue.spec-support';
@@ -141,6 +144,14 @@ export function clientListBed(options: ClientListBedOptions = {}) {
 
   const providers: (Provider | EnvironmentProviders)[] = [
     provideFlags({ 'client.profile': options.card ?? true }),
+    {
+      provide: AUTH_SESSION_PORTS,
+      useValue: { observePrincipal: () => of(Principal.anonymous()) },
+    },
+    {
+      provide: READ_AS_SESSION_PORTS,
+      useValue: { observeReadAs: () => of(null) },
+    },
     ...provideTransloco({
       config: {
         availableLangs: ['bg', 'en'],

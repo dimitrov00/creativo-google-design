@@ -281,6 +281,22 @@ describe('A new visit — the invariants of its seats', () => {
   });
 });
 
+describe('the desk review of elapsed services', () => {
+  it('only asks for a decision on an unresolved seat of an ended confirmed visit', () => {
+    const seat = SeatOutcome.scheduled();
+    const before = { ...seat };
+    const due = AppointmentLifecycleSystem.needsOutcome;
+    for (const status of Object.values(BookingStatus)) {
+      expect(due(status, false, seat)).toBe(false);
+      expect(due(status, true, seat)).toBe(status === BookingStatus.Confirmed);
+      expect(due(status, true, SeatOutcome.worked(RESOLVED_AT))).toBe(false);
+      expect(due(status, true, SeatOutcome.noShow(RESOLVED_AT))).toBe(false);
+    }
+    expect(due(BookingStatus.Confirmed, true, seat)).toBe(true);
+    expect(seat).toEqual(before);
+  });
+});
+
 describe('AppointmentLifecycleSystem — the arrangements a party may take', () => {
   const IVAN = BarberId.of('ivan');
   const NIKO = BarberId.of('niko');

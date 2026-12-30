@@ -89,6 +89,7 @@ const COLD: BookingCall = {
   ],
   attemptId: brand(ClientOperationId.parse('attempt-0123456789abcdef')),
   contact: null,
+  ...BookingCall.single,
   bookedFromAppointmentId: null,
   waitlistRequestId: null,
   offerExpiresAtUtcMs: null,
@@ -684,7 +685,7 @@ describe('callableClientPorts — a transport failure, reported to the issue sin
   });
 });
 
-// Security hardening S-WS-A (S-L-3, S-L-5, S-RU-31): the six LIMITED_USE
+// Security hardening S-WS-A (S-L-3, S-L-5, S-RU-31): the LIMITED_USE
 // callables ask a limited-use App Check token, every other call is dialled
 // exactly as before; no call leaves before the page's App Check decision;
 // a token App Check could not mint is retried once as a standard call.
@@ -701,10 +702,14 @@ describe('callableClientPorts — App Check', () => {
     Callables.PreviewClientErasure,
     Callables.EraseClient,
     Callables.SetRoles,
+    Callables.SetLocationHours,
+    Callables.SetBookingPolicy,
+    Callables.ImportClients,
+    Callables.StaffInvite,
     Callables.SetStaffPermissions,
   ];
 
-  it('the table names exactly the six limited-use callables', () => {
+  it('the table names exactly the limited-use callables', () => {
     const limited = Object.entries(CALLABLE_APP_CHECK_TOKEN)
       .filter(([, use]) => use === AppCheckTokenUse.LimitedUse)
       .map(([name]) => name);

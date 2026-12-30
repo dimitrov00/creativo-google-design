@@ -5,3 +5,6 @@ export * from './customer-records.pipeline';
 export * from './project-client-stats.pipeline';
 export * from './report-client-issues.pipeline';
 export * from './set-photo-consent.pipeline';
+export * from './import-clients.pipeline';
+export * from './review-client-import.pipeline';
+export * from './visit-feedback.pipeline';

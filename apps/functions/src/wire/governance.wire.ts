@@ -16,7 +16,11 @@ import {
   BarberLinkChange,
   BarberLinkRequest,
   type PermissionChange,
+  LocationHoursCall,
+  BookingPolicyCall,
   PermissionsCall,
+  RolesCall,
+  StaffPolicy,
 } from '@creativo/domains/team/components';
 import { ImpersonationLifecycle } from '@creativo/domains/governance/components';
 import { Roles } from '@creativo/domains/identity/components';
@@ -29,12 +33,15 @@ import {
   admitPermissionsCaller,
   admitRolesCaller,
   type SetRolesCommand,
+  type SetLocationHoursCommand,
+  type SetBookingPolicyCommand,
   type SetStaffPermissionsCommand,
 } from '@creativo/domains/team/pipelines';
 import type { EdgeError } from '../edge';
 import {
   callerKnownRoles,
   callerReadAs,
+  callerRevision,
   callerUserId,
 } from '../lib/booking/caller-roles';
 import { operationIdOf, payloadOf, type WireRequest } from './wire-read';
@@ -115,6 +122,7 @@ export function decodeStartImpersonation(
   return Result.ok({
     adminUserId: callerUserId(request),
     adminRoles: callerKnownRoles(request),
+    ...callerRevision(request),
     targetUserId: target.value,
     impersonationScope: scope.value,
     reason: sentText(payload, 'reason'),
@@ -192,12 +200,15 @@ export function decodeSetRoles(
   }
   const link = linkRequestOf(payload);
   if (!link.ok) return link;
+  const guard = RolesCall.readGuard(payload);
+  if (guard === null) return Result.err(GovernanceError.rolesInvalid());
   return Result.ok({
     adminUserId: admitted.value,
     adminRoles: callerKnownRoles(request),
     targetUserId: target.value,
     roles,
     ...link.value,
+    ...guard,
     // The transport id, OPTIONAL (RU-21): absent or malformed is none.
     operationId: operationIdOf(payload, 'operationId'),
   });
@@ -249,10 +260,65 @@ export function decodeSetStaffPermissions(
   }
   const operationId = operationIdOf(payload, 'operationId');
   if (operationId === null) return invalid('operationId');
+  const policy = StoredFields.field(payload, 'staffPolicy');
+  if (policy !== undefined) {
+    const staffPolicy = StaffPolicy.read(policy);
+    if (!staffPolicy || changes.length || callerReadAs(request).claimed)
+      return invalid('staffPolicy');
+    return Result.ok({
+      adminUserId: admitted.value,
+      adminRoles,
+      changes,
+      operationId,
+      staffPolicy,
+    });
+  }
   return Result.ok({
     adminUserId: admitted.value,
     adminRoles,
     changes,
+    operationId,
+  });
+}
+
+/** Owner gate precedes decoding. Uneditable fields never enter the command. */
+export function decodeSetLocationHours(
+  request: WireRequest,
+): Result<SetLocationHoursCommand, EdgeError> {
+  const adminRoles = callerKnownRoles(request);
+  const admitted = admitPermissionsCaller(callerUserId(request), adminRoles);
+  if (!admitted.ok) return admitted;
+  const payload = payloadOf(request);
+  const edit = LocationHoursCall.read(payload);
+  const operationId = operationIdOf(payload, 'operationId');
+  if (edit === null || operationId === null) {
+    return Result.err(GovernanceError.permissionsInvalid('locationHours'));
+  }
+  return Result.ok({
+    ...edit,
+    adminUserId: admitted.value,
+    adminRoles,
+    operationId,
+  });
+}
+
+/** Owner gate precedes decoding. Uneditable fields never enter the command. */
+export function decodeSetBookingPolicy(
+  request: WireRequest,
+): Result<SetBookingPolicyCommand, EdgeError> {
+  const adminRoles = callerKnownRoles(request);
+  const admitted = admitPermissionsCaller(callerUserId(request), adminRoles);
+  if (!admitted.ok) return admitted;
+  const payload = payloadOf(request);
+  const edit = BookingPolicyCall.read(payload);
+  const operationId = operationIdOf(payload, 'operationId');
+  if (edit === null || operationId === null) {
+    return Result.err(GovernanceError.permissionsInvalid('bookingPolicy'));
+  }
+  return Result.ok({
+    ...edit,
+    adminUserId: admitted.value,
+    adminRoles,
     operationId,
   });
 }

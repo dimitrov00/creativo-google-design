@@ -25,17 +25,9 @@ import { Tag } from '@creativo/domains/foundation/primitives';
  * group heading, not a field, and a card that could hide it would be a card
  * that could not be placed.
  *
- * The BARBER has no photo field here at all. Their identity is the rail's
- * hue, and their name is one toggle away — which is exactly Apple's model
- * (colour on the row, the name off it). A face was tried twice: perched on
- * the rail it read as a lollipop nobody could name, and inline in the context
- * line it fought the design system's own avatar, which sizes itself and
- * refuses to be laid out as text. Two failures in one place is the design
- * telling you the element does not belong.
- *
- * `avatar` is the CLIENT's, and there is no client PHOTO anywhere in this
- * product, so it is their initials — still the fastest way to pick a name out
- * of a run.
+ * A named client always has a portrait. The `avatar` setting opts in to
+ * showing available client photos and the full-size status badge. A shared
+ * desk can instead show compact initials, keeping status in the footer.
  *
  * `barber` was here and is not a field any more. The card carries the
  * barber's own face in the trailing cluster and their chair's colour down

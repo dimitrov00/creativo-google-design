@@ -138,4 +138,17 @@
   </g>
   }
 </svg>
+<!-- Keep HTML portraits outside the SVG, including on WebKit. Their
+     labels and interaction targets stay on the corresponding SVG row. -->
+@if (uiOrientation() === 'horizontal') { @for (mark of marks(); track
+mark.index) { @if (mark.person; as person) {
+<ui-avatar
+  class="ui-bar-chart__portrait"
+  aria-hidden="true"
+  [uiName]="person.name"
+  [uiSrc]="person.src"
+  [style.top.px]="person.top"
+  [style.--ui-bar-chart-face]="faceSize + 'px'"
+/>
+} } }
 <div class="ui-bar-chart__legend"><ng-content select="[uiChartLegend]" /></div>

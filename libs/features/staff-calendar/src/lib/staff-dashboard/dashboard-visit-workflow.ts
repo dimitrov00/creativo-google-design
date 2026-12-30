@@ -19,11 +19,15 @@ import {
   type UtcEpochMs,
 } from '@creativo/domains/foundation/primitives';
 import { BookingStatus } from '@creativo/domains/booking/primitives';
-import type { AppointmentPhoto } from '@creativo/domains/customers/entities';
+import type {
+  AppointmentPhoto,
+  Customer,
+} from '@creativo/domains/customers/entities';
 import type { PipelineError } from '@creativo/domains/contracts/errors';
 import {
   BookingCall,
   CancellationReason,
+  EditCommand,
   StaffVerb,
   VisitEditWrite,
   VisitEditWriteOutcome,
@@ -70,6 +74,7 @@ import type {
   VisitEditorVm,
 } from '../visit-editor/staff-visit-editor';
 import * as VisitSeed from '../visit-editor/visit-seed';
+import { recordOption } from '../visit-editor/client-search';
 import type { RowVerb } from '../row-verb';
 import {
   BUSY_SETTLE_MS,
@@ -88,9 +93,11 @@ import {
   createDashboardVisitGallery,
   type DashboardVisitGalleryPorts,
 } from './dashboard-visit-gallery';
+import { createVisitAccess } from './dashboard-visit-access';
 import { editorVmOf } from './editor-vm';
 import { rowOf } from './lane-vm';
 import type { ScheduleAccess } from './schedule-access';
+import { bindDirectoryBooking } from './directory-booking';
 import {
   discardActionsOf,
   serviceOptionsOf,
@@ -151,6 +158,7 @@ type ClockPort =
 
 export interface DashboardVisitWorkflowDeps {
   readonly store: StaffDayStore;
+  readonly resolved: (appointmentId: AppointmentId, cancelled: boolean) => void;
   readonly transloco: TranslocoService;
   readonly catalog: CatalogContentService;
   readonly content: CatalogWording;
@@ -206,19 +214,14 @@ export interface DashboardVisitWorkflowDeps {
 }
 
 export function createDashboardVisitWorkflow(deps: DashboardVisitWorkflowDeps) {
-  /** A visit photo's way into a service's gallery (`dashboard-visit-gallery.ts`). */
+  const access = createVisitAccess(deps.store, deps.gates);
+  const editChairs = computed(() =>
+    deps.barberOptions().filter(deps.gates.editChair),
+  );
   const gallery = createDashboardVisitGallery({
     ports: deps.gallery,
     visitPhotos: deps.store.visitPhotos,
-    visitOf: (appointmentId) => {
-      for (const cell of deps.store.dayCells()) {
-        for (const lane of cell.lanes) {
-          const visit = lane.appointments.find((a) => a.id === appointmentId);
-          if (visit !== undefined) return visit;
-        }
-      }
-      return null;
-    },
+    visitOf: (appointmentId) => access.find(appointmentId) ?? null,
     services: deps.catalog.allServices,
     text: (localized) => deps.content.text(localized),
     translate: (key, params) => deps.transloco.translate(key, params),
@@ -233,6 +236,7 @@ export function createDashboardVisitWorkflow(deps: DashboardVisitWorkflowDeps) {
 
   const visitDraftDay = signal<LocalDate | null>(null);
   const visitDraftChair = signal<BarberId | null>(null);
+  const repeatRequest = signal<Omit<BookingCall, 'attemptId'> | null>(null);
   const createDraftDay = signal<LocalDate | null>(null);
   const createDraftChair = signal<BarberId | null>(null);
 
@@ -276,6 +280,21 @@ export function createDashboardVisitWorkflow(deps: DashboardVisitWorkflowDeps) {
   const cancelSeatIds = signal<readonly SeatId[]>([]);
   const cancelReasonCode = signal<CancellationReason | null>(null);
   const cancelNote = signal('');
+  const mayConfirmCancel = computed(() => {
+    const block = blockAfterCancel();
+    return (
+      access.cancel(cancelId(), cancelSeatIds()) &&
+      (!block || deps.gates.blocks(block.chair))
+    );
+  });
+  const canAddCancelNote = computed(() => {
+    const key = cancelRow();
+    return (
+      key !== null &&
+      access.edit(cancelId()) &&
+      visitRowOf(key)?.attachmentsClosed === false
+    );
+  });
   const cancelNoteFiled = signal(false);
 
   /** The last create's nonce — counted, never read off the clock. */
@@ -289,6 +308,7 @@ export function createDashboardVisitWorkflow(deps: DashboardVisitWorkflowDeps) {
     readonly nonce: number;
     readonly legs?: readonly VisitEditorLeg[];
     readonly leftOffServices?: readonly VisitEditorLeg[];
+    readonly customer?: Customer;
     readonly client?: {
       readonly id: UserId | null;
       readonly label: string;
@@ -376,27 +396,47 @@ export function createDashboardVisitWorkflow(deps: DashboardVisitWorkflowDeps) {
   }
 
   function editorVmOfRow(row: DayRowVm): VisitEditorVm | null {
-    return editorVmOf(row, {
-      dayKey: row.localDate,
-      lanes: deps.lanesOn(row.localDate),
-      storeLanes: deps.store.cellFor(row.localDate)?.lanes ?? [],
-      zoneAt: deps.store.zoneAt(),
-      dayWords: deps.dayWords(),
-      lang: deps.transloco.getActiveLang(),
-      teamNote: deps.store.teamNote(),
-      photos: deps.store.visitPhotos().map((photo) => toEditorPhoto(photo)),
-      photoBusy: deps.store.photoBusy(),
-      now: deps.store.shopNow(),
-      stampWall,
-      acting:
-        deps.store.isPending(row.appointmentId) ||
-        savingVisitId() === row.appointmentId,
-    });
+    // Only offer verbs the current session can perform on the entire booking.
+    const allowed = (to: RowVerb) => access.act(row, to);
+    return editorVmOf(
+      {
+        ...row,
+        primary:
+          row.primary !== null && allowed(row.primary) ? row.primary : null,
+        overflow: row.overflow.filter(allowed),
+      },
+      {
+        dayKey: row.localDate,
+        lanes: deps.lanesOn(row.localDate),
+        storeLanes: deps.store.cellFor(row.localDate)?.lanes ?? [],
+        zoneAt: deps.store.zoneAt(),
+        dayWords: deps.dayWords(),
+        lang: deps.transloco.getActiveLang(),
+        teamNote: deps.store.teamNote(),
+        photos: deps.store.visitPhotos().map((photo) => toEditorPhoto(photo)),
+        photoBusy: deps.store.photoBusy(),
+        now: deps.store.shopNow(),
+        stampWall,
+        acting:
+          deps.store.isPending(row.appointmentId) ||
+          savingVisitId() === row.appointmentId,
+      },
+    );
   }
 
   const visitSheetRow = computed<DayRowVm | null>(() => {
     const key = sheetRow();
     return key === null ? null : (visitRowOf(key) ?? null);
+  });
+
+  function mayRemoveSeats(ids: readonly SeatId[]): boolean {
+    const visit = access.find(visitSheetRow()?.appointmentId ?? null);
+    return visit !== undefined && deps.gates.removeSeats(visit, ids);
+  }
+
+  const mayCancelRow = computed(() => {
+    const row = visitSheetRow();
+    return row !== null && access.act(row, BookingStatus.Cancelled);
   });
 
   const visitEditorVm = computed<VisitEditorVm | null>(() => {
@@ -503,8 +543,10 @@ export function createDashboardVisitWorkflow(deps: DashboardVisitWorkflowDeps) {
       .scopeOptions()
       .find((option) => option.id === create.barberId);
     const locationId = deps.shopOfChair(create.barberId);
+    const customer = create.customer;
     return {
       ...NEW_VISIT_BLANKS,
+      ...(customer ? { people: [recordOption(customer)] } : {}),
       rowId: `new-${create.nonce}`,
       locationId,
       timeZone: deps.store.zoneAt()(locationId),
@@ -517,10 +559,11 @@ export function createDashboardVisitWorkflow(deps: DashboardVisitWorkflowDeps) {
       ),
       legs: create.legs ?? [],
       leftOffServices: create.leftOffServices ?? [],
-      clientLabel: create.client?.label ?? '',
-      clientUserId: create.client?.id ?? null,
-      phone: create.client?.phone ?? null,
-      phoneHref: create.client?.phone ?? null,
+      clientLabel: customer?.displayName ?? create.client?.label ?? '',
+      clientUserId: customer?.userId ?? create.client?.id ?? null,
+      clientCustomerId: customer?.id ?? null,
+      phone: customer?.phone ?? create.client?.phone ?? null,
+      phoneHref: customer?.phone ?? create.client?.phone ?? null,
       statusLabel: deps.dayWords().newVisitTitle,
       chairId: create.barberId,
       chairName: chair?.name ?? deps.barberNameOf(create.barberId),
@@ -627,6 +670,7 @@ export function createDashboardVisitWorkflow(deps: DashboardVisitWorkflowDeps) {
   }
 
   function closeCreateSheet(): void {
+    repeatRequest.set(null);
     createVisit.set(null);
     createDraftDay.set(null);
     createDraftChair.set(null);
@@ -666,7 +710,9 @@ export function createDashboardVisitWorkflow(deps: DashboardVisitWorkflowDeps) {
   }
 
   async function resolveCodeFromEditor(code: string): Promise<void> {
+    const id = visitSheetRow()?.appointmentId ?? null;
     const coupon = await deps.store.resolveCode(code);
+    if ((visitSheetRow()?.appointmentId ?? null) !== id) return;
     if (coupon !== null) {
       visitCodeResult.set({
         code,
@@ -680,7 +726,8 @@ export function createDashboardVisitWorkflow(deps: DashboardVisitWorkflowDeps) {
       });
       return;
     }
-    const found = await deps.store.resolveVoucher(code);
+    const found = await deps.store.resolveVoucher(code, id);
+    if ((visitSheetRow()?.appointmentId ?? null) !== id) return;
     visitCodeResult.set({
       code,
       promo: null,
@@ -697,6 +744,7 @@ export function createDashboardVisitWorkflow(deps: DashboardVisitWorkflowDeps) {
   }
 
   async function actFromSheet(row: DayRowVm, to: RowVerb): Promise<void> {
+    if (!access.act(row, to)) return;
     if (StaffVerb.didNotHappen(to)) sheetRow.set(null);
     await deps.act(row, to);
   }
@@ -725,15 +773,8 @@ export function createDashboardVisitWorkflow(deps: DashboardVisitWorkflowDeps) {
   }
 
   function visitGuestLabels(appointmentId: AppointmentId): readonly string[] {
-    for (const cell of deps.store.dayCells()) {
-      for (const lane of cell.lanes) {
-        const appointment = lane.appointments.find(
-          (entry) => entry.id === appointmentId,
-        );
-        if (appointment !== undefined) return guestLabelsOf(appointment.seats);
-      }
-    }
-    return [];
+    const visit = access.find(appointmentId);
+    return visit ? guestLabelsOf(visit.seats) : [];
   }
 
   function commandsFor(
@@ -819,24 +860,38 @@ export function createDashboardVisitWorkflow(deps: DashboardVisitWorkflowDeps) {
             (row) => row === null || rowShape(row) !== shape,
           );
         }
-        const write = () =>
-          deps.store.saveVisit(
-            saveCommandOf(
-              appointmentId,
-              before,
-              find() ?? rowBefore,
-              wrote,
-              null,
-              writes,
-            ),
+        const write = () => {
+          const command = saveCommandOf(
+            appointmentId,
+            before,
+            find() ?? rowBefore,
+            wrote,
+            null,
+            writes,
           );
+          // Re-evaluate the inverse too. Undoing an added seat removes it.
+          const visit = access.find(appointmentId);
+          if (
+            !visit ||
+            !deps.gates.saveVisit(
+              visit,
+              StaffEditPlanSystem.savePlan(command).commands,
+            )
+          ) {
+            deps.refuse(null, 'staff.visit.readOnly');
+            return null;
+          }
+          return deps.store.saveVisit(command);
+        };
         let landed = await write();
+        if (landed === null) return false;
         if (
           landed.visitEditWriteOutcome === VisitEditWriteOutcome.BatchRefused &&
           isOverlapOffer(deps.store.errorFor(appointmentId))
         ) {
           await new Promise((resolve) => setTimeout(resolve, BUSY_SETTLE_MS));
           landed = await write();
+          if (landed === null) return false;
         }
         if (!VisitEditWrite.landed(landed)) {
           const error =
@@ -884,9 +939,26 @@ export function createDashboardVisitWorkflow(deps: DashboardVisitWorkflowDeps) {
       null,
     );
     const plan = StaffEditPlanSystem.savePlan(command);
+    const visit = access.find(appointmentId);
+    if (
+      !visit ||
+      !deps.gates.saveVisit(visit, plan.commands) ||
+      (plan.writes.note && !access.edit(appointmentId))
+    ) {
+      deps.refuse(null, 'staff.visit.readOnly');
+      return false;
+    }
     const landed = await deps.store.saveVisit(command);
     if (VisitEditWrite.batchLanded(landed)) {
       visitSavedMark.update((mark) => mark + 1);
+      if (
+        plan.commands.some(
+          (command) =>
+            command.editCommand === EditCommand.Move ||
+            command.editCommand === EditCommand.Restaff,
+        )
+      )
+        deps.resolved(appointmentId, false);
     }
     if (!VisitEditWrite.landed(landed)) {
       const error =
@@ -899,7 +971,11 @@ export function createDashboardVisitWorkflow(deps: DashboardVisitWorkflowDeps) {
       }
       return false;
     }
-    if (before !== null && row !== null && plan.reversible) {
+    const mayUndo =
+      !plan.commands.some(
+        (command) => command.editCommand === EditCommand.AddSeat,
+      ) || access.cancel(appointmentId);
+    if (before !== null && row !== null && plan.reversible && mayUndo) {
       deps.setNotice(null);
       offerSaveUndo(
         appointmentId,
@@ -921,6 +997,7 @@ export function createDashboardVisitWorkflow(deps: DashboardVisitWorkflowDeps) {
     image: VisitEditorLibraryImage,
   ): Promise<void> {
     if (vm.appointmentId === null || vm.chairId === null) return;
+    if (vm.attachmentsClosed || !access.edit(vm.appointmentId)) return;
     const done = await deps.store.adoptPhoto({
       appointmentId: vm.appointmentId,
       barberId: vm.chairId,
@@ -938,6 +1015,7 @@ export function createDashboardVisitWorkflow(deps: DashboardVisitWorkflowDeps) {
     file: File,
   ): Promise<void> {
     if (vm.appointmentId === null || vm.chairId === null) return;
+    if (vm.attachmentsClosed || !access.edit(vm.appointmentId)) return;
     const done = await deps.store.attachPhoto({
       appointmentId: vm.appointmentId,
       barberId: vm.chairId,
@@ -954,7 +1032,7 @@ export function createDashboardVisitWorkflow(deps: DashboardVisitWorkflowDeps) {
     const photo = deps.store
       .visitPhotos()
       .find((entry) => entry.id === photoId);
-    if (photo === undefined) return;
+    if (!photo || !access.edit(photo.appointmentId)) return;
     if (!(await deps.store.removePhoto(photo))) {
       deps.refuse(null, 'staff.visit.photoRemoveFailed');
     }
@@ -987,6 +1065,7 @@ export function createDashboardVisitWorkflow(deps: DashboardVisitWorkflowDeps) {
   }
 
   function startCancelSheet(row: DayRowVm): void {
+    if (!access.act(row, BookingStatus.Cancelled)) return;
     cancelRow.set(row.id);
     cancelId.set(row.appointmentId);
     cancelSeatIds.set(
@@ -999,10 +1078,10 @@ export function createDashboardVisitWorkflow(deps: DashboardVisitWorkflowDeps) {
 
   async function confirmCancel(): Promise<void> {
     const appointmentId = cancelId();
-    if (appointmentId === null) return;
+    if (appointmentId === null || !mayConfirmCancel()) return;
     const rowId = cancelRow();
     const seatIds = cancelSeatIds();
-    const note = cancelNote().trim();
+    const note = canAddCancelNote() ? cancelNote().trim() : '';
     const reasonCode = BookingCall.staffCancelReason(cancelReasonCode(), note);
     const cancel = (seatId: SeatId | null): Promise<boolean> =>
       deps.store.transition(
@@ -1022,7 +1101,8 @@ export function createDashboardVisitWorkflow(deps: DashboardVisitWorkflowDeps) {
     } else {
       const refused: SeatId[] = [];
       for (const seatId of seatIds) {
-        if (!(await cancel(seatId))) refused.push(seatId);
+        if (!access.cancel(appointmentId, [seatId]) || !(await cancel(seatId)))
+          refused.push(seatId);
       }
       done = refused.length === 0;
       landed = refused.length < seatIds.length;
@@ -1033,6 +1113,7 @@ export function createDashboardVisitWorkflow(deps: DashboardVisitWorkflowDeps) {
 
     const stillOpen = cancelId() === appointmentId;
     if (done) {
+      deps.resolved(appointmentId, true);
       if (stillOpen) cancelId.set(null);
       const row = rowId === null ? undefined : visitRowOf(rowId);
       const inverse = AppointmentLifecycleSystem.inverseOf(
@@ -1045,14 +1126,17 @@ export function createDashboardVisitWorkflow(deps: DashboardVisitWorkflowDeps) {
       const blocked = blockAfterCancel();
       if (blocked?.appointmentId === appointmentId) {
         blockAfterCancel.set(null);
-        deps.openBlockSheet(blocked.chair, blocked);
-        if (blocked.day !== deps.store.dayKey())
-          deps.setBlockDayAndProbe(blocked.day);
+        if (deps.gates.blocks(blocked.chair)) {
+          deps.openBlockSheet(blocked.chair, blocked);
+          if (blocked.day !== deps.store.dayKey())
+            deps.setBlockDayAndProbe(blocked.day);
+        }
       }
     }
 
     if (
       reasonCode === CancellationReason.Other &&
+      access.edit(appointmentId) &&
       landed &&
       !(stillOpen && cancelNoteFiled())
     ) {
@@ -1105,6 +1189,22 @@ export function createDashboardVisitWorkflow(deps: DashboardVisitWorkflowDeps) {
       nonce: ++createSeq,
     });
     if (otherDay) onCreateDayChanged(dayKey);
+  }
+
+  bindDirectoryBooking(
+    () => deps.store.ready() && deps.store.settled(),
+    startForCustomer,
+    (key) => deps.setNotice(deps.transloco.translate(key)),
+  );
+
+  /** Seed the ordinary new-visit sheet, without a previous appointment. */
+  function startForCustomer(customer: Customer): boolean {
+    if (createVisit() !== null || sheetRow() !== null) return false;
+    const chair = createChair();
+    if (chair === null || deps.shopOfChair(chair) === null) return false;
+    openCreate(CreateIntent.Booking);
+    createVisit.update((draft) => draft && { ...draft, customer });
+    return createVisit() !== null;
   }
 
   function pickSlot(pick: GridSlotPick): void {
@@ -1183,9 +1283,14 @@ export function createDashboardVisitWorkflow(deps: DashboardVisitWorkflowDeps) {
     const row = visitSheetRow();
     if (row === null || row.appointmentId !== vm.appointmentId) return;
     const chair = vm.legs[0]?.barberId ?? visitDraftChair() ?? null;
+    if (
+      chair === null ||
+      !deps.gates.blocks(chair) ||
+      !access.act(row, BookingStatus.Cancelled)
+    )
+      return;
     await actFromSheet(row, BookingStatus.Cancelled);
     closeVisitSheet();
-    if (chair === null) return;
     blockAfterCancel.set({
       appointmentId: row.appointmentId,
       day: row.localDate,
@@ -1195,7 +1300,10 @@ export function createDashboardVisitWorkflow(deps: DashboardVisitWorkflowDeps) {
     });
   }
 
-  async function createFromEditor(commit: VisitEditorCommit): Promise<void> {
+  async function createFromEditor(
+    commit: VisitEditorCommit,
+    repeat = false,
+  ): Promise<void> {
     const create = createVisit();
     if (create === null) return;
     const clientUserId = create.client?.id ?? null;
@@ -1214,12 +1322,19 @@ export function createDashboardVisitWorkflow(deps: DashboardVisitWorkflowDeps) {
       deps.refuse(request.error, 'staff.visit.createFailed');
       return;
     }
-    const done = await deps.store.createBooking(request.value);
+    if (repeat) return repeatRequest.set(request.value);
+    const done = await deps.store.createBooking(request.value, create);
+    if (createVisit()?.nonce !== create.nonce) return;
     if (done) closeCreateSheet();
     else deps.refuse(deps.store.createError(), 'staff.visit.createFailed');
   }
 
   return {
+    access,
+    editChairs,
+    mayConfirmCancel,
+    mayCancelRow,
+    mayRemoveSeats,
     sheetRow,
     visitTrail,
     visitDraftDay,
@@ -1237,6 +1352,7 @@ export function createDashboardVisitWorkflow(deps: DashboardVisitWorkflowDeps) {
     cancelSeatIds,
     cancelReasonCode,
     cancelNote,
+    canAddCancelNote,
     createVisit,
     createMenu,
     gapMenu,
@@ -1286,6 +1402,7 @@ export function createDashboardVisitWorkflow(deps: DashboardVisitWorkflowDeps) {
     rebookFromEditor,
     draftVisitOn,
     blockInsteadFromEditor,
+    repeatRequest,
     createFromEditor,
   };
 }

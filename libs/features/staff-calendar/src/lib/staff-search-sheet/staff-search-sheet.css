@@ -4,6 +4,8 @@
    screen on a wide display it keeps a drawer-wide column, centred: the rows
    were drawn at a phone's width. */
 .staff-search-sheet__body {
+  /* The matching part can be the end of one long name or address. */
+  --staff-event-detail-wrap: normal;
   flex: 1 0 auto;
   box-sizing: border-box;
   inline-size: 100%;
@@ -17,6 +19,33 @@
 .staff-search-sheet__bar {
   max-inline-size: var(--sys-container-drawer);
   margin-inline: auto;
+}
+
+/* The live field grows from the active bar entry. Only transform and
+   opacity animate, so typing can take over without a document snapshot. */
+@media (prefers-reduced-motion: no-preference) {
+  .staff-search-sheet__field[data-growing] {
+    transform-origin: top left;
+    animation: staff-search-grow var(--sys-motion-duration-deliberate)
+      var(--sys-motion-ease-emphasized);
+  }
+
+  .staff-search-sheet__body {
+    animation: staff-search-appear var(--sys-motion-duration-regular)
+      var(--sys-motion-ease-standard);
+  }
+}
+
+@keyframes staff-search-grow {
+  from {
+    transform: var(--staff-search-origin);
+  }
+}
+
+@keyframes staff-search-appear {
+  from {
+    opacity: 0;
+  }
 }
 
 /* A chosen filter: the DS chip's tinted selection (the accent wash, the

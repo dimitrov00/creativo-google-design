@@ -67,13 +67,13 @@ export const StaffAccessSystem = {
     staffCapability: StaffCapability,
     roles: readonly string[],
   ): AccessScope {
+    if (Roles.isSupportOnly(roles))
+      return StaffPermissions.SYSADMIN[staffCapability];
     let scope: AccessScope = AccessScope.None;
     for (let i = 0; i < roles.length; i++) {
       const role = roles[i];
       if (role === Role.Admin) return AccessScope.All;
-      if (role === Role.Sysadmin) {
-        scope = wider(scope, StaffPermissions.SYSADMIN[staffCapability]);
-      } else if (StaffPermissions.isLevel(role)) {
+      if (StaffPermissions.isLevel(role)) {
         scope = wider(
           scope,
           StaffPermissions.scopeOf(permissions, role, staffCapability),
@@ -86,8 +86,7 @@ export const StaffAccessSystem = {
   /**
    * The stored account, when it is a staff member's as of `nowUtcMs` —
    * else `ACCESS_NOT_STAFF`: no account document, a blocked or erased
-   * account, or a role set that holds no staff role. The fixed staff tier
-   * (`activateBarber`) asks only this.
+   * account, or a role set that holds no staff role. Shop-wide writes also check the support restriction.
    */
   staffOf(
     caller: User | null,
@@ -98,6 +97,17 @@ export const StaffAccessSystem = {
       !AccountLifecycle.isBlockedAt(caller, nowUtcMs)
       ? Result.ok(caller)
       : Result.err(AccessError.notStaff());
+  },
+
+  /** Staff-wide shop actions require shop authority even if a separate
+   * support role grants access to the staff directory. */
+  shopStaffOf(
+    caller: User | null,
+    nowUtcMs: UtcEpochMs,
+  ): Result<User, AccessError> {
+    return caller !== null && Roles.isSupportOnly(caller.roles)
+      ? Result.err(AccessError.notStaff())
+      : StaffAccessSystem.staffOf(caller, nowUtcMs);
   },
 
   /**

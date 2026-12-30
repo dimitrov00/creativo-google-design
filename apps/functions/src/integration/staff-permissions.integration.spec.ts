@@ -6,10 +6,17 @@ import {
   AuditAction,
   GovernedCollection,
 } from '@creativo/domains/governance/components';
-import { StaffPermissions } from '@creativo/domains/team/components';
+import {
+  StaffPermissions,
+  type StaffPolicy,
+} from '@creativo/domains/team/components';
+import {
+  AccessScope,
+  StaffCapability,
+} from '@creativo/domains/team/primitives';
 import {
   BarberId,
-  type Result,
+  Result,
   UserId,
 } from '@creativo/domains/foundation/primitives';
 import {
@@ -19,6 +26,7 @@ import {
 import { auditDocumentChange } from '@creativo/domains/governance/pipelines';
 import {
   listTeam,
+  readStaffCaller,
   setStaffPermissions,
 } from '@creativo/domains/team/pipelines';
 import {
@@ -297,6 +305,318 @@ describe('staff permissions, through the callable edge (emulator)', () => {
   const denied = (staffCapability: string) => ({
     status: 'permission-denied',
     details: { errorCode: 'ACCESS_DENIED', staffCapability },
+  });
+
+  it('saves an unassigned role, validates every assignment and restores access when everyone leaves', async () => {
+    const directory = db.doc(
+      `${PERMISSIONS}/${Collections.StaffPolicy}/current`,
+    );
+    const projections = db.collection(
+      `${PERMISSIONS}/${Collections.MemberScopes}`,
+    );
+    const vacant = {
+      groupName: 'No schedule changes',
+      memberUserIds: [],
+      grants: [
+        {
+          staffCapability: StaffCapability.Hours,
+          accessScope: AccessScope.None,
+        },
+      ],
+    };
+    const assigned = { ...vacant, memberUserIds: [IVAN_USER.id, DESK.id] };
+    const saveRole = (
+      policyRevision: string | null,
+      role: StaffPolicy.Entry,
+      operationId = operation(),
+    ) =>
+      through(
+        decodeSetStaffPermissions,
+        setStaffPermissions(ports()),
+        {
+          operationId,
+          changes: [],
+          staffPolicy: { policyRevision, policies: [role] },
+        },
+        OWNER_TOKEN,
+      );
+    const saved = { answer: { changes: [] } };
+    const first = operation();
+    expect(await saveRole(null, { ...vacant, groupName: null })).toMatchObject({
+      status: 'invalid-argument',
+    });
+    expect(await saveRole(null, vacant, first)).toEqual(saved);
+    expect(await saveRole(null, vacant, first)).toEqual(saved);
+    expect(await auditRows()).toEqual([
+      expect.objectContaining({ auditOperationId: first, policyMembers: 0 }),
+    ]);
+    // Own hours are valid for the barber but cannot be granted to the front desk.
+    expect(
+      await saveRole(first, {
+        ...assigned,
+        grants: [
+          {
+            staffCapability: StaffCapability.Hours,
+            accessScope: AccessScope.Own,
+          },
+        ],
+      }),
+    ).toMatchObject({
+      status: 'invalid-argument',
+      details: { field: 'memberUserIds' },
+    });
+    expect((await directory.get()).data()).toEqual({
+      policyRevision: first,
+      policies: [vacant],
+    });
+    expect((await projections.get()).empty).toBe(true);
+
+    const second = operation();
+    expect(await saveRole(first, assigned, second)).toEqual(saved);
+    expect((await projections.get()).size).toBe(2);
+    expect(await week(DESK_TOKEN)).toEqual(denied(StaffCapability.Hours));
+    expect(await week({ uid: IVAN_USER.id, roles: [Role.Barber] })).toEqual(
+      denied(StaffCapability.Hours),
+    );
+    const last = operation();
+    expect(await saveRole(second, vacant, last)).toEqual(saved);
+    expect((await directory.get()).data()).toEqual({
+      policyRevision: last,
+      policies: [vacant],
+    });
+    expect((await projections.get()).empty).toBe(true);
+    expect(await week(DESK_TOKEN)).toEqual({ answer: { barberId: IVAN } });
+  });
+
+  it('checks a restored group directory against every private grant before letting the desk reopen', async () => {
+    const directory = db.doc(
+      `${PERMISSIONS}/${Collections.StaffPolicy}/current`,
+    );
+    const projections = db.collection(
+      `${PERMISSIONS}/${Collections.MemberScopes}`,
+    );
+    const staff = [IVAN_USER.id, DESK.id];
+    const revision = operation();
+    const restrictions = [
+      StaffCapability.AppointmentCancel,
+      StaffCapability.Inventory,
+      StaffCapability.Refunds,
+    ];
+    const policies = [
+      {
+        groupName: 'Restricted desk',
+        memberUserIds: staff,
+        grants: restrictions.map((staffCapability) => ({
+          staffCapability,
+          accessScope: AccessScope.None,
+        })),
+      },
+    ];
+    await db
+      .doc(PERMISSIONS)
+      .set({ ...StaffPermissions.UNSET, barberHoursScope: AccessScope.None });
+    expect(
+      await through(
+        decodeSetStaffPermissions,
+        setStaffPermissions(ports()),
+        {
+          operationId: revision,
+          changes: [],
+          staffPolicy: { policyRevision: null, policies },
+        },
+        OWNER_TOKEN,
+      ),
+    ).toEqual({ answer: { changes: [] } });
+    // The test project is isolated. Compare the copy with a known complete
+    // snapshot before testing permissions or handing it to the shop Admin.
+    const snapshot = async () => {
+      const [base, group, members] = await Promise.all([
+        db.doc(PERMISSIONS).get(),
+        directory.get(),
+        projections.get(),
+      ]);
+      return {
+        settings: base.data(),
+        group: group.data(),
+        members: members.docs.map((doc) => ({
+          id: doc.id,
+          permissions: doc.data(),
+        })),
+      };
+    };
+    const source = await snapshot();
+    expect(source.members).toHaveLength(2);
+    expect(source.group).toEqual({ policyRevision: revision, policies });
+    const restore = async () => {
+      const batch = db.batch();
+      for (const row of source.members)
+        batch.set(projections.doc(row.id), row.permissions);
+      await batch.commit();
+    };
+    // Parent settings and the directory alone never prove a complete copy.
+    await projections.doc(DESK.id).delete();
+    expect(await snapshot()).not.toEqual(source);
+    await restore();
+    await projections
+      .doc(DESK.id)
+      .update({ receptionistRefundsScope: AccessScope.All });
+    expect(await snapshot()).not.toEqual(source);
+    await restore();
+    expect(await snapshot()).toEqual(source);
+    for (const id of staff) {
+      const result = await ports().commit(
+        (tx) => readStaffCaller(tx, id),
+        (facts) => Result.ok({ permissions: facts.permissions, writes: [] }),
+      );
+      if (!result.ok) throw new Error(JSON.stringify(result.error));
+      const level = id === DESK.id ? Role.Receptionist : Role.Barber;
+      expect(
+        StaffPermissions.scopeOf(
+          result.value.permissions,
+          level,
+          StaffCapability.AppointmentEdit,
+        ),
+      ).toBe(level === Role.Barber ? AccessScope.Own : AccessScope.All);
+      for (const staffCapability of restrictions) {
+        expect(
+          StaffPermissions.scopeOf(
+            result.value.permissions,
+            level,
+            staffCapability,
+          ),
+        ).toBe(AccessScope.None);
+      }
+    }
+    expect(await auditRows()).toHaveLength(1);
+  });
+
+  it('applies a group and an individual restriction atomically, rejects stale or invalid replacements, and restores the base on removal', async () => {
+    const directory = db.doc(
+      `${PERMISSIONS}/${Collections.StaffPolicy}/current`,
+    );
+    const projections = db.collection(
+      `${PERMISSIONS}/${Collections.MemberScopes}`,
+    );
+    const member = projections.doc(IVAN_USER.id);
+    const token = { uid: IVAN_USER.id, roles: [Role.Barber] };
+    const base = {
+      ...StaffPermissions.UNSET,
+      barberAnalyticsScope: AccessScope.None,
+      barberHoursScope: AccessScope.None,
+    };
+    await db.doc(PERMISSIONS).set(base);
+    const readScopes = async (id: UserId) => {
+      const read = await ports().commit(
+        (tx) => readStaffCaller(tx, id),
+        (facts) => Result.ok({ permissions: facts.permissions, writes: [] }),
+      );
+      if (!read.ok) throw new Error(JSON.stringify(read.error));
+      return read.value.permissions;
+    };
+    const senior = {
+      groupName: 'Senior',
+      memberUserIds: [IVAN_USER.id],
+      grants: [
+        {
+          staffCapability: StaffCapability.Analytics,
+          accessScope: AccessScope.All,
+        },
+      ],
+    };
+    const personal = {
+      groupName: null,
+      memberUserIds: [IVAN_USER.id],
+      grants: [
+        {
+          staffCapability: StaffCapability.ClientSearch,
+          accessScope: AccessScope.None,
+        },
+      ],
+    };
+    const policies = [senior, personal];
+    const savePolicy = (
+      policyRevision: string | null,
+      entries: typeof policies,
+      operationId = operation(),
+      caller = OWNER_TOKEN,
+    ) =>
+      through(
+        decodeSetStaffPermissions,
+        setStaffPermissions(ports()),
+        {
+          operationId,
+          changes: [],
+          staffPolicy: { policyRevision, policies: entries },
+        },
+        caller,
+      );
+    const saved = { answer: { changes: [] } };
+    const invalid = (field: string) => ({
+      status: 'invalid-argument',
+      details: { errorCode: 'GOVERNANCE_PERMISSIONS_INVALID', field },
+    });
+
+    expect(await report(token, [])).toEqual(denied(StaffCapability.Analytics));
+    const revision = operation();
+    expect(await savePolicy(null, policies, revision)).toEqual(saved);
+    expect(await savePolicy(null, policies, revision)).toEqual(saved);
+    const stored = { policyRevision: revision, policies };
+    expect((await directory.get()).data()).toEqual(stored);
+    const overlay = {
+      ...StaffPermissions.UNSET,
+      barberAnalyticsScope: AccessScope.All,
+      barberClientSearchScope: AccessScope.None,
+      receptionistAnalyticsScope: AccessScope.None,
+      receptionistClientSearchScope: AccessScope.None,
+      contentManagerAnalyticsScope: AccessScope.None,
+      contentManagerClientSearchScope: AccessScope.None,
+    };
+    expect((await member.get()).data()).toEqual(overlay);
+    expect(await readScopes(IVAN_USER.id)).toEqual({
+      ...overlay,
+      barberHoursScope: AccessScope.None,
+    });
+    expect(await readScopes(DESK.id)).toEqual(base);
+    expect(await report(token, [])).toMatchObject({
+      answer: { reportScopeBarberId: null },
+    });
+
+    expect(await savePolicy(null, [])).toEqual(invalid('policyRevision'));
+    expect(await savePolicy(revision, [], revision)).toEqual(
+      invalid('policyRevision'),
+    );
+    expect(
+      await savePolicy(revision, [], operation(), DESK_TOKEN),
+    ).toMatchObject({ status: 'permission-denied' });
+    for (const id of [OWNER.id, UserId.of('u-missing')]) {
+      expect(
+        await savePolicy(revision, [
+          { ...senior, memberUserIds: [IVAN_USER.id, id] },
+        ]),
+      ).toEqual(invalid('memberUserIds'));
+    }
+    expect((await directory.get()).data()).toEqual(stored);
+    expect((await member.get()).data()).toEqual(overlay);
+    expect((await projections.get()).size).toBe(1);
+    expect(await auditRows()).toEqual([
+      expect.objectContaining({
+        auditAction: AuditAction.TeamPermissionsChanged,
+        auditOperationId: revision,
+        policyMembers: 1,
+      }),
+    ]);
+
+    const removal = operation();
+    expect(await savePolicy(revision, [], removal)).toEqual(saved);
+    expect((await directory.get()).data()).toEqual({
+      policyRevision: removal,
+      policies: [],
+    });
+    expect((await member.get()).exists).toBe(false);
+    expect(await readScopes(IVAN_USER.id)).toEqual(base);
+    expect((await db.doc(PERMISSIONS).get()).data()).toEqual(base);
+    expect(await report(token, [])).toEqual(denied(StaffCapability.Analytics));
+    expect(await auditRows()).toHaveLength(2);
   });
 
   it('a content editor’s token, given the team, gets the whole Team list — and before that, the barber records only', async () => {

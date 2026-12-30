@@ -28,7 +28,7 @@ const CELLS = LEVELS.flatMap((level) =>
 );
 
 describe('StaffPermissions — the grid', () => {
-  it('has three editable levels and the seven shipped capabilities: twenty-one cells', () => {
+  it('has three editable levels and eleven capabilities and thirty-three cells', () => {
     expect(LEVELS).toEqual([Barber, Receptionist, ContentManager]);
     expect(CAPABILITIES).toEqual([
       'TIME_OFF',
@@ -38,8 +38,12 @@ describe('StaffPermissions — the grid', () => {
       'TEAM_PROFILES',
       'TEAM_OFFERINGS',
       'TEAM_MANAGE',
+      'APPOINTMENT_EDIT',
+      'APPOINTMENT_CANCEL',
+      'INVENTORY',
+      'REFUNDS',
     ]);
-    expect(CELLS).toHaveLength(21);
+    expect(CELLS).toHaveLength(33);
   });
 
   it('names each cell <level><Capability>Scope, once — the struct’s keys are exactly the table’s', () => {
@@ -115,6 +119,10 @@ describe('StaffPermissions.DEFAULT — today’s behaviour, per level (P2, O1)',
         TEAM_PROFILES: Own,
         TEAM_OFFERINGS: None,
         TEAM_MANAGE: None,
+        APPOINTMENT_EDIT: Own,
+        APPOINTMENT_CANCEL: Own,
+        INVENTORY: All,
+        REFUNDS: None,
       },
       receptionist: {
         TIME_OFF: All,
@@ -124,6 +132,10 @@ describe('StaffPermissions.DEFAULT — today’s behaviour, per level (P2, O1)',
         TEAM_PROFILES: None,
         TEAM_OFFERINGS: None,
         TEAM_MANAGE: None,
+        APPOINTMENT_EDIT: All,
+        APPOINTMENT_CANCEL: All,
+        INVENTORY: All,
+        REFUNDS: All,
       },
       content_manager: {
         TIME_OFF: None,
@@ -133,6 +145,10 @@ describe('StaffPermissions.DEFAULT — today’s behaviour, per level (P2, O1)',
         TEAM_PROFILES: All,
         TEAM_OFFERINGS: None,
         TEAM_MANAGE: None,
+        APPOINTMENT_EDIT: None,
+        APPOINTMENT_CANCEL: None,
+        INVENTORY: None,
+        REFUNDS: None,
       },
     });
   });
@@ -163,18 +179,22 @@ describe('StaffPermissions.DEFAULT — today’s behaviour, per level (P2, O1)',
 });
 
 describe('StaffPermissions.offers — which scopes a cell can hold', () => {
-  it('offers nobody on every cell, and everyone on each but the one its level cannot need', () => {
+  it('restricts visit and stock permissions to book staff and refunds to reception', () => {
     for (const [level, capability] of CELLS) {
       expect(StaffPermissions.offers(level, capability, None)).toBe(true);
-      // The clientele takes working the book; the content editors do not.
+      const bookOnly: readonly StaffCapability[] = [
+        StaffCapability.ClientSearch,
+        StaffCapability.AppointmentEdit,
+        StaffCapability.AppointmentCancel,
+        StaffCapability.Inventory,
+      ];
       expect(
         StaffPermissions.offers(level, capability, All),
         `${level} ${capability}`,
       ).toBe(
-        !(
-          level === ContentManager &&
-          capability === StaffCapability.ClientSearch
-        ),
+        capability === StaffCapability.Refunds
+          ? level === Receptionist
+          : level !== ContentManager || !bookOnly.includes(capability),
       );
     }
   });
@@ -183,6 +203,8 @@ describe('StaffPermissions.offers — which scopes a cell can hold', () => {
     const switches: readonly StaffCapability[] = [
       StaffCapability.TeamManage,
       StaffCapability.ClientSearch,
+      StaffCapability.Refunds,
+      StaffCapability.Inventory,
     ];
     for (const [level, capability] of CELLS) {
       expect(
@@ -201,17 +223,33 @@ describe('StaffPermissions — what an editor reads off the grid (P10)', () => {
     expect(grouped).toEqual(CAPABILITIES);
     expect(
       StaffPermissions.GROUPS.map((group) => group.capabilityGroup),
-    ).toEqual(['SCHEDULE', 'CLIENTS', 'ANALYTICS', 'TEAM']);
+    ).toEqual([
+      'SCHEDULE',
+      'CLIENTS',
+      'ANALYTICS',
+      'TEAM',
+      'APPOINTMENTS',
+      'COUNTER',
+    ]);
   });
 
   it('groupsOf: the groups with something to choose on that level — no «Клиенти» for the content editors', () => {
-    expect(StaffPermissions.groupsOf(Barber)).toEqual(StaffPermissions.GROUPS);
+    expect(StaffPermissions.groupsOf(Barber)).toEqual([
+      ...StaffPermissions.GROUPS.slice(0, -1),
+      {
+        capabilityGroup: 'COUNTER',
+        staffCapabilities: [StaffCapability.Inventory],
+      },
+    ]);
     expect(StaffPermissions.groupsOf(Receptionist)).toEqual(
       StaffPermissions.GROUPS,
     );
     expect(StaffPermissions.groupsOf(ContentManager)).toEqual(
       StaffPermissions.GROUPS.filter(
-        (group) => group.capabilityGroup !== 'CLIENTS',
+        (group) =>
+          !['CLIENTS', 'APPOINTMENTS', 'COUNTER'].includes(
+            group.capabilityGroup,
+          ),
       ),
     );
   });

@@ -54,6 +54,7 @@
     >
     }
     <ui-avatar
+      aria-hidden="true"
       uiHeadlineMedia
       uiDisplaySize="extraLarge"
       [uiSrc]="hero().avatarSrc"
@@ -220,10 +221,10 @@
 <!-- D · HOW TO REACH THEM — round discs with their word under them: the
      phone's own apps, and «Повтори», the one promoted verb of the row. A
      verb this person cannot use is absent, and the run closes up. -->
-@if (overview().actions; as actions) { @if (actions.length > 0) {
+@if (overview().actions; as actions) { @if (actions.length > 0 || canBook()) {
 <ui-quick-actions
   [uiLabel]="w.actions.label"
-  [uiColumns]="actions.length"
+  [uiColumns]="actions.length + (canBook() ? 1 : 0)"
   data-testid="client-quick-actions"
 >
   @for (action of actions; track action.id) { @if (action.id ===
@@ -248,7 +249,18 @@
     [attr.data-testid]="'client-quick-' + action.id"
     >{{ action.label }}</a
   >
-  } }
+  } } @if (canBook()) {
+  <button
+    type="button"
+    uiQuickAction
+    uiIcon="appointment.book"
+    uiProminence="accent"
+    data-testid="client-quick-book"
+    (click)="book.emit()"
+  >
+    {{ w.actions.book }}
+  </button>
+  }
 </ui-quick-actions>
 } }
 
@@ -552,7 +564,9 @@
   </ui-grid>
   } }
 </ui-stack>
-}
+} @if (prepaidTarget?.(); as target) { @for (entry of [target]; track
+entry.customer) { @defer (on idle) {
+<lib-prepaid-desk [customer]="entry.customer" [admin]="entry.admin" /> } } }
 
 <!-- J · СНИМКИ ОТ ПОСЕЩЕНИЯТА — whether the shop may show photos of the
      client's visits in a service's gallery: the answer as the record holds
@@ -768,34 +782,16 @@
      appears: the roles saved, or why not. -->
 @if (roles(); as block) {
 <ui-stack uiSpacing="compact" [attr.data-testid]="block.testId">
-  <ul uiListGroup [attr.aria-label]="block.groupLabel">
-    @for (toggle of block.toggles; track toggle.role) {
-    <li>
-      <button
-        uiListRow
-        uiSize="large"
-        type="button"
-        role="checkbox"
-        [uiInteractive]="true"
-        [uiSelected]="toggle.checked"
-        [attr.aria-checked]="toggle.checked"
-        [attr.data-testid]="toggle.testId"
-        (click)="toggleRole(toggle.role)"
-      >
-        {{ toggle.label }}
-        <span uiTrailing>
-          @if (toggle.checked) {
-          <ui-icon
-            uiName="list.checkmark"
-            uiForegroundStyle="accent"
-            aria-hidden="true"
-          />
-          }
-        </span>
-      </button>
-    </li>
-    }
-  </ul>
+  <ui-section-header>
+    <h3 uiTitle>{{ block.groupLabel }}</h3>
+  </ui-section-header>
+  <ui-check-list
+    [uiLabel]="block.groupLabel"
+    [uiOptions]="block.options"
+    [uiSelectedIds]="block.selectedIds"
+    [uiDisabled]="block.saving"
+    (uiToggled)="toggleRole($event)"
+  />
   <!-- «Кой бръснар е» (staff analytics, "Which barber the caller is"):
        while the set Save would send holds «Бръснар», the shop's barber
        records as faces — a group of people offered as a choice is the
@@ -818,6 +814,7 @@
         [uiSrc]="tile.src"
         [uiName]="tile.name"
         [uiSelected]="tile.selected"
+        [disabled]="block.saving"
         [attr.data-testid]="tile.testId"
         (click)="toggleBarber(tile.barberId)"
       >
@@ -843,6 +840,7 @@
     uiTint="neutral"
     type="button"
     [disabled]="!block.saveEnabled"
+    [uiLoading]="block.saving"
     data-testid="client-roles-save"
     (click)="saveRoles()"
   >

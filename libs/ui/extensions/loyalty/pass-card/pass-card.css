@@ -217,6 +217,13 @@
     max-inline-size: 100%;
   }
 
+  .ui-pass-card__identity {
+    display: flex;
+    align-items: center;
+    gap: var(--sys-space-compact);
+    min-inline-size: 0;
+  }
+
   /* `callout` 14 at 600, primary. A long name wraps; it is never cut. */
   .ui-pass-card__holder {
     font: var(--sys-font-callout);

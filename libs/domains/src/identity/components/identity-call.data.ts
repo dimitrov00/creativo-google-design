@@ -1,3 +1,4 @@
+import type { Email } from '@creativo/domains/foundation/components';
 import type { IdentifierChannel } from '@creativo/domains/identity/primitives';
 import {
   OtpId,
@@ -67,6 +68,22 @@ export const IdentityCall = {
       : Result.ok({ customToken });
   },
 
+  decodeContactChallenges(
+    raw: unknown,
+  ): Result<IdentityCall.ContactChallenges, PipelineError> {
+    const answer = CallAnswer.read(raw);
+    if (answer === null) return CallAnswer.unusable();
+    const currentId = CallAnswer.parsed(answer, 'currentId', OtpId.parse);
+    const replacementId = CallAnswer.parsed(
+      answer,
+      'replacementId',
+      OtpId.parse,
+    );
+    return currentId && replacementId && currentId !== replacementId
+      ? Result.ok({ currentId, replacementId })
+      : CallAnswer.unusable();
+  },
+
   decodeUpdateProfileAnswer(
     raw: unknown,
   ): Result<IdentityCall.UpdateProfileAnswer, PipelineError> {
@@ -97,6 +114,17 @@ export namespace IdentityCall {
     readonly fields: RegistrationFields;
   };
   export type CompleteRegistrationAnswer = { readonly customToken: string };
+  export type RequestContactChange = {
+    readonly replacementEmail: Email;
+  };
+  export type ContactChallenges = {
+    readonly currentId: OtpId;
+    readonly replacementId: OtpId;
+  };
+  export type ConfirmContactChange = ContactChallenges & {
+    readonly currentCode: OtpCode;
+    readonly replacementCode: OtpCode;
+  };
   export type UpdateProfile = ProfileEdits;
   export type UpdateProfileAnswer = {
     /** `false` for an edit equal to the stored values — nothing written. */

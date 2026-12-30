@@ -8,6 +8,7 @@ import {
 } from '@creativo/domains/governance/components';
 import {
   AuditResourceId,
+  BookingPolicySettingsId,
   CustomerId,
   OperationId,
   Tag,
@@ -31,6 +32,22 @@ import {
 const AT = utcMs('2026-09-25T08:00:00.000Z');
 const EVENT_AT = utcMs('2026-09-25T07:59:59.500Z');
 const WRITER = Actor.user(UserId.of('u-ana'));
+
+it('audits a booking policy edit once, while unstamped writes still reach the trigger', () => {
+  const changed = changeOf(GovernedCollection.Settings, {
+    resourceId: AuditResourceId.forBookingPolicy(BookingPolicySettingsId.FIXED),
+    fields: ['horizonMonths'],
+  });
+  const stamped = {
+    ...changed,
+    writeOperationId: OperationId.of('policy-save'),
+  };
+  expect(unwrapOk(GovernedChangeSystem.plan(stamped, AT))).toBeNull();
+  expect(unwrapOk(GovernedChangeSystem.plan(changed, AT))?.row).toMatchObject({
+    resourceId: 'settings/bookingPolicy',
+    governedFields: ['horizonMonths'],
+  });
+});
 
 /**
  * One field each collection's documents really hold — the browser-written

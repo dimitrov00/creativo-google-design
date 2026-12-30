@@ -14,7 +14,7 @@ import {
 import {
   BookingPolicy,
   SeatSubject,
-  type BookingCall,
+  BookingCall,
   RequestedSubjectRole,
   type Seat,
 } from '@creativo/domains/booking/components';
@@ -35,6 +35,7 @@ import { ServiceSchedule } from '@creativo/domains/catalog/components';
 import {
   AppointmentId,
   BarberBusyDayId,
+  LocationClosureId,
   CustomerId,
   type LocalDate,
   OperationId,
@@ -81,6 +82,7 @@ import {
   fixtureHash,
   fixtureWalkInHash,
   localDate,
+  hourCount,
   memoryCommitPlan,
   type MemoryReadTx,
   memoryStore,
@@ -104,6 +106,7 @@ import {
 import {
   type BookAppointmentCommand,
   bookAppointment,
+  previewStaffBooking,
   frameWallClock,
 } from './book-appointment.pipeline';
 
@@ -162,6 +165,7 @@ function command(
     operationId: OperationId.of(ATTEMPT),
     waitlistRequestId: null,
     offerExpiresAtUtcMs: null,
+    ...BookingCall.single,
     bookedFromAppointmentId: null,
     contact: null,
     ownerUserId: FIXTURE_IDS.client,
@@ -195,7 +199,7 @@ function rig(
   const recorded = recordingCommit(
     options.commit === undefined ? tx.commit : options.commit(tx.commit),
   );
-  const pipeline = bookAppointment({
+  const ports: Parameters<typeof bookAppointment>[0] = {
     ...tx,
     commit: recorded.commit,
     walkInHash: fixtureWalkInHash,
@@ -207,14 +211,101 @@ function rig(
         options.contacts ?? Result.ok(new Map([[FIXTURE_IDS.client, MARIA]]))
       );
     },
-  });
+  };
+  const pipeline = bookAppointment(ports);
   const run: typeof pipeline = async (cmd) => {
     const answer = await pipeline(cmd);
     rows.splice(0, rows.length, ...auditRowsOf(recorded.applied));
     return answer;
   };
-  return { store, tx, rows, telemetry, contactsAsked, run };
+  return {
+    store,
+    tx,
+    rows,
+    telemetry,
+    contactsAsked,
+    run,
+    preview: previewStaffBooking(ports),
+  };
 }
+
+describe('previewing repeat visits at the desk', () => {
+  const desk = Actor.staff(UserId.of('u-staff'), []);
+  const request = command({ staffPlacement: true, actor: desk });
+
+  it('binds only the planned client and dates to the first successful reservation', async () => {
+    const { run, store } = rig(catalogue());
+    const next = AppointmentId.of('attempt-next-week-12345');
+    const day = localDate('2026-10-06');
+    const repeatSlots = [
+      { appointmentId: ATTEMPT, localDate: TOMORROW },
+      { appointmentId: next, localDate: day },
+    ];
+    const anchor = {
+      ...request,
+      repeatSeriesId: ATTEMPT,
+      repeatEveryWeeks: 1,
+      repeatSlots,
+    };
+    const child = {
+      ...request,
+      localDate: day,
+      repeatSeriesId: ATTEMPT,
+      attemptId: next,
+      operationId: OperationId.of(next),
+    };
+    expect((await run(child)).ok).toBe(false);
+    expect((await run({ ...anchor, repeatEveryWeeks: 2 })).ok).toBe(false);
+    expect((await run({ ...anchor, staffPlacement: false })).ok).toBe(false);
+    expect((await run(anchor)).ok).toBe(true);
+    expect((await run({ ...child, localDate: '2026-10-13' })).ok).toBe(false);
+    expect(
+      (await run({ ...child, ownerUserId: UserId.of('unrelated') })).ok,
+    ).toBe(false);
+    expect((await run(child)).ok).toBe(true);
+    expect(store.get(Collections.Appointments + '/' + next)).toMatchObject({
+      repeatSeriesId: ATTEMPT,
+    });
+    expect(store.get(Collections.Appointments + '/' + next)).toHaveProperty(
+      'repeatSlots',
+      null,
+    );
+    expect(await run(child)).toMatchObject({
+      ok: true,
+      value: { replayed: true },
+    });
+  });
+
+  it('refuses personal bookings and never writes a preview, even on replay', async () => {
+    const { preview, run, store, tx } = rig(catalogue());
+    const before = [...store];
+    expect(await preview(command())).toEqual(
+      Result.err(BookingError.bare(BookingErrorCode.CommitForbidden)),
+    );
+    expect(await preview(request)).toEqual(Result.ok({ available: true }));
+    expect(tx.plans).toEqual([[]]);
+    expect([...store]).toEqual(before);
+    expect((await run(request)).ok).toBe(true);
+    expect(await preview(request)).toEqual(Result.ok({ available: false }));
+    expect(tx.plans.at(-1)).toEqual([]);
+  });
+
+  it('refuses a chair taken after preview and keeps the original visit', async () => {
+    const { preview, run, store } = rig(catalogue());
+    const other = {
+      ...request,
+      attemptId: AppointmentId.of('attempt-0123456789abcdef2'),
+      operationId: OperationId.of('attempt-0123456789abcdef2'),
+    };
+    expect((await preview(request)).ok).toBe(true);
+    expect((await run(other)).ok).toBe(true);
+    const after = [...store];
+    const check = await preview(request);
+    expect(check.ok).toBe(false);
+    expect(await run(request)).toEqual(check);
+    expect([...store]).toEqual(after);
+  });
+});
 
 /** The row a commit of {@link ATTEMPT} files for the client's record (`attempt:<attemptId>`). */
 const BOOK_ROW = fixtureHash(
@@ -240,6 +331,7 @@ const BOOKING_BATCH: readonly string[] = [
   `${Collections.BarberSchedules}/${FIXTURE_IDS.barber}`,
   `${Collections.Barbers}/${FIXTURE_IDS.barber}`,
   CUSTOMER_PATH,
+  `${Collections.LocationClosures}/${LocationClosureId.forDay(FIXTURE_IDS.location, TOMORROW)}`,
   `${Collections.BarberBusy}/${BUSY_KEY}`,
   `${Collections.ScheduleExceptions}/${BUSY_KEY}`,
 ];
@@ -263,6 +355,72 @@ function batchesOf(
 }
 
 describe('bookAppointment', () => {
+  it('agrees the server policy at creation, including zero notice', async () => {
+    const { store, run } = rig(catalogue(), {
+      policy: Result.ok({
+        ...BookingPolicy.DEFAULT,
+        cancellationWindowHours: hourCount(0),
+      }),
+    });
+    expect((await run(command())).ok).toBe(true);
+    expect(store.get(`${Collections.Appointments}/${ATTEMPT}`)).toMatchObject({
+      agreedCancellationWindowHours: 0,
+      reminderDueUtcMs: utcMs('2026-09-28T09:00:00.000+03:00'),
+    });
+  });
+
+  it('refuses a stale public offer on a holiday even while the barber is working', async () => {
+    const { tx, run } = rig([
+      ...catalogue(),
+      {
+        path: [
+          Collections.LocationClosures,
+          LocationClosureId.forDay(FIXTURE_IDS.location, TOMORROW),
+        ],
+        body: {
+          locationId: FIXTURE_IDS.location,
+          localDate: TOMORROW,
+          utcEpochMs: TEN,
+          writeOperationId: null,
+        },
+      },
+    ]);
+    const result = await run(command());
+    expect(!result.ok && result.error.errorCode).toBe(
+      BookingErrorCode.BarberNotRostered,
+    );
+    expect(batchesOf(tx.transactions[0])).toEqual([BOOKING_BATCH]);
+    expect(tx.plans).toEqual([]);
+  });
+
+  it('refuses a new staff visit during a dated pause, even with the staff hours exception', async () => {
+    const { tx, run } = rig([
+      ...catalogue(),
+      {
+        path: [
+          Collections.LocationClosures,
+          LocationClosureId.forDay(FIXTURE_IDS.location, TOMORROW),
+        ],
+        body: {
+          locationId: FIXTURE_IDS.location,
+          localDate: TOMORROW,
+          utcEpochMs: TEN,
+          writeOperationId: null,
+        },
+      },
+    ]);
+    const result = await run(
+      command({
+        staffPlacement: true,
+        actor: Actor.staff(UserId.of('desk'), []),
+      }),
+    );
+    expect(!result.ok && result.error.errorCode).toBe(
+      BookingErrorCode.BarberNotRostered,
+    );
+    expect(tx.plans).toEqual([]);
+  });
+
   it('commits ONE plan — the appointment Create, the busy Set, the FIRST_BOOKING customer Create and, last, the act’s row (WS-1)', async () => {
     const { store, tx, rows, contactsAsked, run } = rig(catalogue());
     const answer = await run(command());
@@ -301,6 +459,7 @@ describe('bookAppointment', () => {
       bookingStatus: 'CONFIRMED',
       confirmedAtUtcMs: FIXTURE_NOW_UTC_MS,
       bookedAtUtcMs: FIXTURE_NOW_UTC_MS,
+      agreedCancellationWindowHours: 24,
       ownerUserId: FIXTURE_IDS.client,
       ownerCustomerId: FIXTURE_IDS.customer,
       subjectCustomerIds: [FIXTURE_IDS.customer],
@@ -868,6 +1027,7 @@ describe('bookAppointment', () => {
     expect(batchesOf(tx.transactions[0])).toEqual([
       [
         ...BOOKING_BATCH.slice(0, 6),
+        `${Collections.LocationClosures}/${LocationClosureId.forDay(FIXTURE_IDS.location, localDate('2027-03-28'))}`,
         `${Collections.BarberBusy}/${gapKey}`,
         `${Collections.ScheduleExceptions}/${gapKey}`,
       ],

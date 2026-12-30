@@ -1,0 +1,199 @@
+<ng-container *transloco="let t; prefix: 'articles'">
+  <ui-disclosure-group [uiLabel]="t('title')" uiTestId="articles-admin">
+    <ui-stack uiSpacing="regular">
+      <h2 tabindex="-1" #heading uiText uiFont="headline">
+        {{ t(reviewing() ? 'review' : 'editor') }}
+      </h2>
+      @if (load() === undefined) {
+      <p uiText uiFont="body" role="status">{{ t('loading') }}</p>
+      } @else if (!page()) {
+      <ui-notice uiTone="destructive" uiAnnounce="assertive"
+        >{{ t('failed') }}
+        <button type="button" uiNoticeActions uiButton (click)="refresh()">
+          {{ t('refresh') }}
+        </button>
+      </ui-notice>
+      } @else if (editing()) { @if (saved(); as answer) {
+      <p uiText uiFont="body" role="status" data-testid="article-saved">
+        {{ t('saved.' + answer) }}
+      </p>
+      } @if (pending()) {
+      <p uiText uiFont="body" role="status">{{ t('saving') }}</p>
+      } @else if (stale()) {
+      <ui-notice
+        uiTone="destructive"
+        uiAnnounce="assertive"
+        data-testid="article-stale"
+        >{{ t('stale') }}</ui-notice
+      >
+      } @else if (failed()) {
+      <ui-notice uiTone="destructive" uiAnnounce="assertive"
+        >{{ t('saveFailed') }}</ui-notice
+      >
+      } @if (reviewing() || live()) { @for (locale of languages; track locale) {
+      @let words = language(copy(), locale);
+      <ui-card>
+        <article
+          [attr.lang]="locale"
+          [attr.data-testid]="'article-preview-' + locale"
+        >
+          <ui-stack uiSpacing="compact">
+            <h3 uiText uiFont="headline" class="article-text">
+              {{ words.title }}
+            </h3>
+            <p uiText uiFont="body" class="article-text">{{ words.body }}</p>
+          </ui-stack>
+        </article>
+      </ui-card>
+      } @if (reviewing()) {
+      <p uiText uiFont="body">{{ t(live() ? 'takeDown' : 'makePublic') }}</p>
+      <button
+        type="button"
+        uiButton
+        uiPrimaryAction
+        [uiRole]="live() ? 'destructive' : undefined"
+        [disabled]="pending() || stale()"
+        data-testid="article-confirm"
+        (click)="commit(live() ? action.Withdraw : action.Publish)"
+      >
+        {{ t(live() ? 'withdraw' : 'publish') }}
+      </button>
+      <button
+        type="button"
+        uiButton
+        uiButtonStyle="plain"
+        [disabled]="pending()"
+        (click)="preview(false)"
+      >
+        {{ t('cancel') }}
+      </button>
+      } @else {
+      <button
+        type="button"
+        uiButton
+        uiRole="destructive"
+        uiButtonStyle="bordered"
+        data-testid="article-withdraw"
+        [disabled]="pending() || stale()"
+        (click)="preview(true)"
+      >
+        {{ t('withdraw') }}
+      </button>
+      } } @else {
+      <p uiText uiFont="footnote" uiForegroundStyle="secondary">
+        {{ t('help') }}
+      </p>
+      @for (locale of languages; track locale) { @let words = language(copy(),
+      locale);
+      <label>
+        <span uiText uiFont="subheadline">{{ t('headline.' + locale) }}</span>
+        <input
+          uiTextField
+          type="text"
+          [attr.lang]="locale"
+          [maxLength]="titleLimit"
+          [attr.data-testid]="'article-title-' + locale"
+          [readOnly]="pending()"
+          [value]="words.title"
+          (input)="change(locale, true, $event)"
+        />
+      </label>
+      <label>
+        <span uiText uiFont="subheadline">{{ t('body.' + locale) }}</span>
+        <textarea
+          uiTextField
+          rows="4"
+          [attr.lang]="locale"
+          [maxLength]="bodyLimit"
+          [attr.data-testid]="'article-body-' + locale"
+          [readOnly]="pending()"
+          [value]="words.body"
+          (input)="change(locale, false, $event)"
+        ></textarea>
+      </label>
+      }
+      <button
+        type="button"
+        uiButton
+        [uiButtonStyle]="changed() ? 'automatic' : 'bordered'"
+        data-testid="article-save"
+        (click)="commit(action.Save)"
+        [disabled]="pending() || stale() || !valid() || !changed()"
+      >
+        {{ t('save') }}
+      </button>
+      <button
+        type="button"
+        uiButton
+        [uiButtonStyle]="!changed() && complete() ? 'automatic' : 'bordered'"
+        data-testid="article-review"
+        (click)="preview(true)"
+        [disabled]="pending() || stale() || changed() || !complete()"
+      >
+        {{ t('review') }}
+      </button>
+      }
+      <button
+        type="button"
+        uiButton
+        uiButtonStyle="plain"
+        [uiRole]="changed() ? 'destructive' : undefined"
+        data-testid="article-back"
+        [disabled]="pending()"
+        (click)="changed() ? discarding.set(true) : back()"
+      >
+        {{ t(changed() ? 'discard' : 'back') }}
+      </button>
+      <ui-alert
+        [uiPresented]="discarding()"
+        [uiTitle]="t('discard')"
+        [uiActions]="[
+            { id: 'keep', role: 'cancel', label: t('cancel') },
+            { id: 'discard', role: 'destructive', label: t('discard'), testId: 'article-confirm-discard' }
+          ]"
+        (uiPicked)="answerDiscard($event)"
+        (uiDismissed)="discarding.set(false)"
+      />
+      } @else if (page(); as list) {
+      <button
+        type="button"
+        uiButton
+        uiButtonStyle="bordered"
+        data-testid="article-new"
+        (click)="open(null)"
+      >
+        {{ t('new') }}
+      </button>
+      @if (!list.rows.length) {
+      <p uiText uiFont="body">{{ t('empty') }}</p>
+      } @else {
+      <ui-list-group>
+        @for (row of list.rows; track row.id) {
+        <button
+          type="button"
+          uiListRow
+          [uiInteractive]="true"
+          uiLabelWraps
+          data-testid="article-row"
+          (click)="open(row)"
+        >
+          <span class="article-text">{{ label(row) }}</span>
+          <span uiSubtitle
+            >{{ t(row.articleState === published ? 'live' : 'private') }}</span
+          >
+        </button>
+        }
+      </ui-list-group>
+      @if (list.more) {
+      <button
+        type="button"
+        uiButton
+        uiButtonStyle="bordered"
+        (click)="refresh(true)"
+      >
+        {{ t('more') }}
+      </button>
+      } } }
+    </ui-stack>
+  </ui-disclosure-group>
+</ng-container>

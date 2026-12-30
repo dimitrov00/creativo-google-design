@@ -4,7 +4,10 @@ import {
   OpeningState,
 } from '@creativo/domains/scheduling/components';
 import type { ShopLocation } from '@creativo/domains/scheduling/entities';
-import { ShopReachSystem } from '@creativo/domains/scheduling/systems';
+import {
+  ShopReachSystem,
+  type ShopHoursSource,
+} from '@creativo/domains/scheduling/systems';
 import { ClockClosing, formatClock } from '@creativo/ui/foundations/formatting';
 import type { ShopHoursLine, ShopVm, ShopWeekLines } from './locations.vm';
 
@@ -15,7 +18,7 @@ import type { ShopHoursLine, ShopVm, ShopWeekLines } from './locations.vm';
  * the address, the number, the hours and the pin are the shop's own.
  */
 export function shopVm(
-  location: ShopLocation,
+  location: ShopLocation & ShopHoursSource,
   gallery: readonly string[],
 ): ShopVm {
   return {
@@ -26,6 +29,7 @@ export function shopVm(
     callHref: ShopReachSystem.callHref(location),
     directionsHref: ShopReachSystem.mapHref(location),
     timeZone: location.timeZone,
+    ...('closedDates' in location ? { closedDates: location.closedDates } : {}),
     week: location.openingHours,
     schedule: weekLines(location.openingHours),
     gallery,

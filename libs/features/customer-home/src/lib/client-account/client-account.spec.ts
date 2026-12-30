@@ -24,6 +24,7 @@ import {
   LOCATION_LOAD_PORTS,
   LOYALTY_ACCOUNT_READ_PORTS,
   MEDIA_RESOLVE_PORTS,
+  STREAK_DEFINITION_PORTS,
   TEAM_BARBER_PORTS,
 } from '@creativo/infrastructure/ports';
 import { ShopZoneService } from '@creativo/features/shop-time';
@@ -85,6 +86,8 @@ import {
   memoryInvitedFriendsPorts,
   memoryLoyaltyAccountReadPorts,
   memoryLoyaltyWorld,
+  memoryStreakDefinitionPorts,
+  memoryStreakWorld,
 } from '@creativo/domains/loyalty/testing';
 import {
   customerFixture,
@@ -176,15 +179,19 @@ class TestTranslationLoader implements TranslocoLoader {
   getTranslation(): Observable<Translation> {
     // The status word the dashboard borrows from the appointments screen,
     // the card's own heading, the two sentences the shared card is named
-    // by, and the app's own error words; every other key renders as itself.
+    // by, the Loyalty links and the app's own error words.
+    const catalogue = bgCatalogue();
+    const account = catalogue['account'] as Translation;
     return of({
-      errors: bgCatalogue()['errors'],
+      errors: catalogue['errors'],
       account: {
         upcoming: {
           title: 'Предстоящ час',
           failed: 'Предстоящият час не се зареди.',
         },
-        sameAgain: (bgCatalogue()['account'] as Translation)['sameAgain'],
+        sameAgain: account['sameAgain'],
+        loyalty: account['loyalty'],
+        rhythm: account['rhythm'],
       },
       appointments: { status: { confirmed: 'Потвърден' } },
       visits: {
@@ -309,6 +316,12 @@ async function configure(
               provide: LOYALTY_ACCOUNT_READ_PORTS,
               useValue: memoryLoyaltyAccountReadPorts(options.loyalty),
             },
+            {
+              provide: STREAK_DEFINITION_PORTS,
+              useValue: memoryStreakDefinitionPorts(
+                memoryStreakWorld({ heads: loyaltyCatalogFixture().streaks }),
+              ),
+            },
           ]),
       { provide: AccountStateService, useValue: accountState },
       {
@@ -403,6 +416,7 @@ describe('ClientAccount', () => {
       host.querySelector('[data-testid="account-skeleton"]'),
     ).not.toBeNull();
     expect(host.querySelector('[data-testid="account-tiles"]')).toBeNull();
+    expectBookNow(host);
   });
 
   it('renders the honest empty state when there is no upcoming appointment', async () => {
@@ -420,7 +434,7 @@ describe('ClientAccount', () => {
     const upcoming = host.querySelector('[data-testid="account-upcoming"]');
     expect(upcoming?.getAttribute('data-state')).toBe('empty');
     expect(host.getAttribute('data-upcoming')).toBe('empty');
-    // Nothing to book again: «Запази час» is the empty card's primary
+    // Nothing to book again: «Запази час» is the page's primary
     // action, and the only way to book on screen.
     expectBookNow(host);
   });
@@ -575,6 +589,7 @@ describe('ClientAccount', () => {
     expect(
       host.querySelector('[data-testid="account-upcoming-skeleton"]'),
     ).not.toBeNull();
+    expectBookNow(host);
     // Telling a client with a booking "no upcoming appointments" while the
     // query attaches is the one thing this card must never do.
     expect(
@@ -608,12 +623,7 @@ describe('ClientAccount', () => {
     expect(
       host.querySelector('[data-testid="account-upcoming"] ui-empty-state'),
     ).toBeNull();
-    // Booking never waits on the read that failed: «Запази час» stays,
-    // the primary action, under the notice.
-    const book = upcoming?.querySelector('[data-testid="account-book"]');
-    expect(book?.hasAttribute('uiPrimaryAction')).toBe(true);
-    expect(book?.getAttribute('href')).toBe('/book');
-    expect(host.querySelector('[data-testid="account-book-else"]')).toBeNull();
+    expectBookNow(host);
   });
 
   it('reads the next visit again on «Опитай пак» — a fresh listener, not the failed one', async () => {
@@ -797,7 +807,7 @@ describe('ClientAccount', () => {
     const host: HTMLElement = fixture.nativeElement;
     expect(host.getAttribute('data-upcoming')).toBe('empty');
     expect(host.querySelector('lib-visit-card')).toBeNull();
-    // Nothing to book again: «Запази час» is the empty card's primary
+    // Nothing to book again: «Запази час» is the page's primary
     // action, and the only way to book on screen.
     expectBookNow(host);
   });
@@ -1000,7 +1010,7 @@ describe('ClientAccount', () => {
     ).toBeNull();
   });
 
-  it('heads the page with the Home tab’s large title at every width, under no logo bar, and no tile repeats a tab (2026-12-21)', async () => {
+  it('keeps the brand and inbox in a sticky toolbar without repeating the tab destinations', async () => {
     const fixture = await configure(
       accountStateStub({ accountLoading: false, account: user() }),
       [],
@@ -1008,12 +1018,18 @@ describe('ClientAccount', () => {
     await settle(fixture);
 
     const host: HTMLElement = fixture.nativeElement;
-    // The tab root's title stands where «Часове» and the inbox draw
-    // theirs: the large title, in the headline that heads a tab's page.
     expect(host.querySelectorAll('h1')).toHaveLength(1);
-    const title = host.querySelector('ui-sheet-headline h1');
-    expect(title?.getAttribute('data-font')).toBe('largeTitle');
-    expect(title?.textContent?.trim()).toBeTruthy();
+    expect(
+      host.querySelector('ui-toolbar[data-sticky] h1 ui-logo'),
+    ).not.toBeNull();
+    expect(
+      host
+        .querySelector('[data-testid="account-notifications"]')
+        ?.getAttribute('href'),
+    ).toBe('/account/notifications');
+    expect(
+      host.querySelector('[data-testid="account-achievements"]'),
+    ).toBeNull();
     expect(host.querySelector('cr-site-header')).toBeNull();
     // «Часове» and «Профил» are tabs, so no tile on the page opens them.
     expect(host.querySelector('[data-testid="account-tiles"]')).toBeNull();
@@ -1123,52 +1139,41 @@ function pastVisit(
   });
 }
 
-/** The trimmed texts of the elements under `root` with the test id, in order. */
-/**
- * With nothing to book again, booking is the call to action: «Запази час»,
- * the empty card's primary button, and no other way to book on screen.
- */
+/** Without a visit or a repeat, the client can book even while reads settle. */
 function expectBookNow(host: HTMLElement): void {
-  const books = host.querySelectorAll<HTMLAnchorElement>(
-    '[data-testid="account-upcoming"] a, [data-testid="account-upcoming"] button',
-  );
-  expect(books).toHaveLength(1);
-  const book = books.item(0);
+  const links = host.querySelectorAll<HTMLAnchorElement>('a[href="/book"]');
+  expect(links).toHaveLength(1);
+  const book = links.item(0);
   expect(book.dataset['testid']).toBe('account-book');
-  expect(book.parentElement?.tagName.toLowerCase()).toBe('ui-empty-state');
-  expect(book.hasAttribute('uiActions')).toBe(true);
   expect(book.hasAttribute('uiButton')).toBe(true);
   expect(book.hasAttribute('uiPrimaryAction')).toBe(true);
-  expect(book.getAttribute('href')).toBe('/book');
+  expect(book.getAttribute('data-button-style')).toBe('borderedProminent');
   expect(host.querySelector('[data-testid="account-book-else"]')).toBeNull();
   expect(
     host.querySelector('[data-testid="account-same-again-book"]'),
   ).toBeNull();
 }
 
-/**
- * Beside a visit to book again or one booked, a fresh booking is the quiet
- * row right under the cards: «Запази нещо друго», never a second primary
- * button.
- */
+/** A fresh booking is a single list row after the visit and repeat cards. */
 function expectBookElse(host: HTMLElement): void {
-  const row = host.querySelector<HTMLAnchorElement>(
-    '[data-testid="account-book-else"]',
-  );
-  expect(row?.getAttribute('href')).toBe('/book');
-  expect(row?.hasAttribute('uiPrimaryAction')).toBe(false);
-  // The page's own words, by key (this harness reads them untranslated).
-  expect(row?.textContent).toContain('account.book.else');
-  expect(row?.textContent).toContain('account.book.elseHint');
+  const links = host.querySelectorAll<HTMLAnchorElement>('a[href="/book"]');
+  expect(links).toHaveLength(1);
+  const row = links.item(0);
+  expect(row.dataset['testid']).toBe('account-book-else');
+  expect(row.hasAttribute('uiListRow')).toBe(true);
+  expect(row.hasAttribute('uiPrimaryAction')).toBe(false);
+  expect(row.textContent).toContain('account.book.else');
+  expect(row.textContent).toContain('account.book.elseHint');
   expect(host.querySelector('[data-testid="account-book"]')).toBeNull();
-  const above = host.querySelector(
-    '[data-testid="account-same-again"], [data-testid="account-upcoming-section"]',
+  const cards = host.querySelectorAll(
+    '[data-testid="account-upcoming-section"], [data-testid="account-same-again"]',
   );
-  expect(
-    above && row
-      ? above.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING
-      : 0,
-  ).toBeTruthy();
+  expect(cards.length).toBeGreaterThan(0);
+  for (const card of cards) {
+    expect(
+      card.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  }
 }
 
 function textsOf(root: Element | null | undefined, testId: string): string[] {
@@ -1222,14 +1227,14 @@ describe('ClientAccount — «Запази пак», the last visit offered agai
       card?.querySelector('[data-testid="account-same-again-cover"]'),
     ).not.toBeNull();
     expect(card?.querySelector('img')).toBeNull();
-    // The button is the card's ONE control — a link, its primary action —
-    // and the card itself is no link around it.
+    // The repeat button is the card's primary action.
     const book = card?.querySelector<HTMLAnchorElement>(
       '[data-testid="account-same-again-book"]',
     );
     expect(book?.tagName.toLowerCase()).toBe('a');
     expect(book?.hasAttribute('uiButton')).toBe(true);
     expect(book?.hasAttribute('uiPrimaryAction')).toBe(true);
+    expect(book?.getAttribute('data-button-style')).toBe('borderedProminent');
     expect(book?.textContent?.trim()).toBe('Запази пак');
     expect(book?.getAttribute('href')).toBe('/book?repeat=appt_past');
     expect(card?.closest('a')).toBeNull();
@@ -1239,7 +1244,6 @@ describe('ClientAccount — «Запази пак», the last visit offered agai
     ).toBeNull();
     // The waiting card has gone: the slot is filled once.
     expect(host.querySelector('[data-testid="account-upcoming"]')).toBeNull();
-    // Something else is the quiet row under the card.
     expectBookElse(host);
   });
 
@@ -1400,6 +1404,11 @@ describe('ClientAccount — «Запази пак», the last visit offered agai
     const card = fixture.nativeElement.querySelector(
       '[data-testid="account-same-again"]',
     );
+    expect(
+      card.querySelectorAll(
+        '[data-testid="account-same-again-person"] ui-avatar[aria-hidden="true"]',
+      ),
+    ).toHaveLength(2);
     expect(textsOf(card, 'account-same-again-for')).toEqual([
       'За теб',
       'За Мартин',
@@ -1465,10 +1474,19 @@ describe('ClientAccount — «Запази пак», the last visit offered agai
         ?.querySelector('[data-testid="account-same-again-book"]')
         ?.getAttribute('href'),
     ).toBe('/book?repeat=appt_ahead');
+    expect(card?.tagName).toBe('UI-CARD');
+    expect(
+      card?.closest('[data-testid="account-upcoming-section"]'),
+    ).toBeNull();
+    expect(
+      card
+        ?.querySelector('[data-testid="account-same-again-book"]')
+        ?.getAttribute('data-button-style'),
+    ).toBe('borderedProminent');
     expectBookElse(fixture.nativeElement);
   });
 
-  it('beside a visit booked and nothing to copy, a fresh booking is still the quiet row', async () => {
+  it('offers the fresh booking row below an upcoming visit even when there is nothing to copy', async () => {
     const fixture = await configure(ready(), [
       appointment('Europe/Sofia', { id: 'appt_next', startMinute: 600 }),
     ]);
@@ -1520,7 +1538,7 @@ describe('ClientAccount — «Запази пак», the last visit offered agai
         .querySelector('[data-testid="account-upcoming"]')
         ?.getAttribute('data-state'),
     ).toBe('empty');
-    // Nothing to book again: «Запази час» is the empty card's primary
+    // Nothing to book again: «Запази час» is the page's primary
     // action, and the only way to book on screen.
     expectBookNow(host);
   });
@@ -1533,7 +1551,7 @@ describe('ClientAccount — «Запази пак», the last visit offered agai
     const waiting = host.querySelector('[data-testid="account-upcoming"]');
     expect(waiting?.getAttribute('data-state')).toBe('empty');
     expect(waiting?.textContent).toContain('account.upcoming.none');
-    // Nothing to book again: «Запази час» is the empty card's primary
+    // Nothing to book again: «Запази час» is the page's primary
     // action, and the only way to book on screen.
     expectBookNow(host);
   });
@@ -1546,6 +1564,7 @@ describe('ClientAccount — «Запази пак», the last visit offered agai
 
     const host: HTMLElement = fixture.nativeElement;
     expect(host.getAttribute('data-lead')).toBe('loading');
+    expectBookNow(host);
     expect(
       host.querySelector('[data-testid="account-upcoming-skeleton"]'),
     ).not.toBeNull();
@@ -1573,9 +1592,17 @@ describe('ClientAccount — «Запази пак», the last visit offered agai
     expect(
       host.querySelector('[data-testid="account-upcoming-all"]'),
     ).not.toBeNull();
+    const cards = host.querySelectorAll(
+      'ui-card[data-testid="account-upcoming-section"], ui-card[data-testid="account-same-again"]',
+    );
+    expect([...cards].map((card) => card.getAttribute('data-testid'))).toEqual([
+      'account-upcoming-section',
+      'account-same-again',
+    ]);
     expect(
-      host.querySelector('[data-testid="account-same-again"]'),
-    ).not.toBeNull();
+      cards.item(1).querySelector('a[uiPrimaryAction]')?.getAttribute('href'),
+    ).toBe('/book?repeat=appt_past');
+    expectBookElse(host);
     expect(asked).toEqual([10]);
   });
 
@@ -1596,73 +1623,165 @@ describe('ClientAccount — «Запази пак», the last visit offered agai
     ).toBe(true);
   });
 
-  it('renders up to three follow-up upcoming visits as list rows beneath the featured lead card', async () => {
-    const v1 = appointment('Europe/Sofia', {
-      id: 'appt_1',
-      startMinute: 600,
-      localDate: '2030-01-01',
+  it('groups the closest visit and three ordered follow-ups, each with a photo and a way to open it', async () => {
+    const visit = (day: number) =>
+      appointment('Europe/Sofia', {
+        id: `appt_${day}`,
+        startMinute: 600,
+        localDate: `2030-01-0${day}`,
+      });
+    const fixture = await configure(ready(), [3, 1, 5, 2, 4].map(visit), {
+      catalog: {
+        services: [serviceFixture()],
+        barbers: [
+          barberFixture({
+            avatarMediaId: MediaRefId.of('face-ivan'),
+            avatarMediaPath: 'barbers/ivan.jpg',
+            avatarMediaWidth: 400,
+            avatarMediaHeight: 400,
+          }),
+        ],
+        locations: [locationFixture()],
+      },
     });
-    const v2 = appointment('Europe/Sofia', {
-      id: 'appt_2',
-      startMinute: 600,
-      localDate: '2030-01-02',
-    });
-    const v3 = appointment('Europe/Sofia', {
-      id: 'appt_3',
-      startMinute: 600,
-      localDate: '2030-01-03',
-    });
-    const v4 = appointment('Europe/Sofia', {
-      id: 'appt_4',
-      startMinute: 600,
-      localDate: '2030-01-04',
-    });
-    const v5 = appointment('Europe/Sofia', {
-      id: 'appt_5',
-      startMinute: 600,
-      localDate: '2030-01-05',
-    });
-    const fixture = await configure(ready(), [v3, v1, v5, v2, v4]);
     await settle(fixture);
 
     const host: HTMLElement = fixture.nativeElement;
-    const more = host.querySelectorAll(
-      '[data-testid="account-upcoming-more"] lib-visit-row',
+    const group = host.querySelector(
+      'ui-card[data-testid="account-upcoming-section"]',
     );
-    expect(more.length).toBe(3);
+    expect(group?.querySelectorAll('lib-visit-card')).toHaveLength(1);
+    expect(
+      group
+        ?.querySelector('[data-testid="account-upcoming-all"]')
+        ?.getAttribute('href'),
+    ).toBe('/account/appointments');
+    expectBookElse(host);
+
+    const followups = () =>
+      group?.querySelectorAll<HTMLButtonElement>(
+        '[data-testid="account-upcoming-more"] lib-visit-row button[data-appointment-id]',
+      ) ?? [];
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(followups()).toHaveLength(3);
+    });
+    const rows = [...followups()];
+    expect(rows.map((row) => row.dataset['appointmentId'])).toEqual([
+      'appt_2',
+      'appt_3',
+      'appt_4',
+    ]);
+    const navigate = vi
+      .spyOn(TestBed.inject(Router), 'navigate')
+      .mockResolvedValue(true);
+    const lead = group?.querySelector<HTMLButtonElement>(
+      '[data-testid="account-upcoming"]',
+    );
+    for (const [index, control] of [lead, ...rows].entries()) {
+      expect(control?.querySelectorAll('ui-avatar')).toHaveLength(1);
+      expect(control?.querySelector('ui-avatar img')?.getAttribute('src')).toBe(
+        'https://media.test/barbers/ivan.jpg',
+      );
+      control?.click();
+      expect(navigate).toHaveBeenNthCalledWith(
+        index + 1,
+        ['/account/appointments'],
+        {
+          queryParams: { visit: `appt_${index + 1}` },
+        },
+      );
+    }
+    expect(navigate).toHaveBeenCalledTimes(4);
   });
 });
 
-describe('the rhythm card (`loyalty.selfView`)', () => {
-  const ready = () =>
-    accountStateStub({ accountLoading: false, account: user() });
-
-  it('draws the client’s own rhythm where the flag is on', async () => {
-    const world = memoryLoyaltyWorld([loyaltyAccountFixtures.georgi]);
-    const fixture = await configure(ready(), [], {
-      loyalty: world,
-      flags: [FlagName.LoyaltySelfView],
+describe('the Home rhythm shortcut (`loyalty.selfView`)', () => {
+  async function home(loyalty: LoyaltyWorld, enabled = true) {
+    const state = accountStateStub({ accountLoading: false, account: user() });
+    const fixture = await configure(state, [], {
+      loyalty,
+      flags: enabled ? [FlagName.LoyaltySelfView] : [],
     });
+    const definitions = TestBed.inject(STREAK_DEFINITION_PORTS);
+    const observeHead = vi.spyOn(definitions, 'observeStreakDefinitionHead');
+    const listVersions = vi.spyOn(definitions, 'listStreakDefinitionVersions');
     await settle(fixture);
-    // The card is a deferred chunk of its own.
-    await vi.waitFor(() => {
-      fixture.detectChanges();
-      expect(
-        (fixture.nativeElement as HTMLElement).querySelector(
-          '[data-testid="account-rhythm"]',
-        ),
-      ).not.toBeNull();
-    });
+    const host: HTMLElement = fixture.nativeElement;
+    return { fixture, host, observeHead, listVersions };
+  }
 
+  it('shows the saved count once and labels the shortcut with its Loyalty destination', async () => {
+    const { georgi } = loyaltyAccountFixtures;
+    const world = memoryLoyaltyWorld([georgi]);
+    const { fixture, host, observeHead, listVersions } = await home(world);
+    expect(
+      host
+        .querySelector('[data-testid="account-achievements"]')
+        ?.getAttribute('href'),
+    ).toBe('/account/achievements');
+    expect(
+      host
+        .querySelector('[data-testid="account-loyalty"]')
+        ?.getAttribute('href'),
+    ).toBe('/account/loyalty');
+    const shortcut = host.querySelector<HTMLAnchorElement>(
+      '[data-testid="account-bar"] a[data-testid="account-rhythm"]',
+    );
+    expect(
+      host.querySelectorAll('[data-testid="account-rhythm"]'),
+    ).toHaveLength(1);
+    expect(shortcut?.textContent?.trim()).toBe('24');
+    expect(shortcut?.getAttribute('href')).toBe('/account/loyalty');
+    expect(shortcut?.getAttribute('aria-label')).toBe(
+      'Твоят ритъм · 24 посещения',
+    );
+    expect(shortcut?.getAttribute('aria-description')).toBe('Лоялност');
+    expect(shortcut?.hasAttribute('aria-haspopup')).toBe(false);
+    expect(await fixture.getDeferBlocks()).toHaveLength(0);
+    expect(observeHead).not.toHaveBeenCalled();
+    expect(listVersions).not.toHaveBeenCalled();
     expect(world.calls).toEqual([
-      {
-        port: 'loadLoyaltyAccount',
-        customerId: loyaltyAccountFixtures.georgi.customerId,
-      },
+      { port: 'loadLoyaltyAccount', customerId: georgi.customerId },
     ]);
   });
 
-  it('draws no card for a client whose only points came from a referral', async () => {
+  it('opens Loyalty with Home as the return destination without loading a guide on Home', async () => {
+    const world = memoryLoyaltyWorld([loyaltyAccountFixtures.georgi]);
+    const { fixture, host, observeHead, listVersions } = await home(world);
+    const router = TestBed.inject(Router);
+    const navigate = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
+
+    host
+      .querySelector<HTMLAnchorElement>('[data-testid="account-rhythm"]')
+      ?.click();
+    await settle(fixture);
+
+    expect(navigate).toHaveBeenCalledOnce();
+    expect(navigate.mock.calls[0]?.[0].toString()).toBe('/account/loyalty');
+    expect(navigate.mock.calls[0]?.[1]?.state).toEqual({ from: '/account' });
+    expect(
+      document.querySelector('[data-testid="client-rhythm-details"]'),
+    ).toBeNull();
+    expect(world.calls).toHaveLength(1);
+    expect(observeHead).not.toHaveBeenCalled();
+    expect(listVersions).not.toHaveBeenCalled();
+  });
+
+  it('keeps the Loyalty entry without a shortcut when the client has no loyalty account', async () => {
+    const world = memoryLoyaltyWorld();
+    const { host, observeHead } = await home(world);
+    expect(world.calls).toHaveLength(1);
+    expect(
+      host
+        .querySelector('[data-testid="account-loyalty"]')
+        ?.getAttribute('href'),
+    ).toBe('/account/loyalty');
+    expect(host.querySelector('[data-testid="account-rhythm"]')).toBeNull();
+    expect(observeHead).not.toHaveBeenCalled();
+  });
+
+  it('skips the shortcut and guide for a client with referral points alone', async () => {
     const { georgi } = loyaltyAccountFixtures;
     // As `trackReferrals` opens it: a balance, and no visit behind it.
     const account = {
@@ -1675,31 +1794,24 @@ describe('the rhythm card (`loyalty.selfView`)', () => {
       lifetimeEarned: 30,
     };
     const world = memoryLoyaltyWorld([{ ...georgi, account }]);
-    const fixture = await configure(ready(), [], {
-      loyalty: world,
-      flags: [FlagName.LoyaltySelfView],
-    });
-    await settle(fixture);
-
-    const host = fixture.nativeElement as HTMLElement;
+    const { fixture, host, observeHead } = await home(world);
     expect(world.calls).toHaveLength(1);
     expect(host.getAttribute('data-state')).toBe('ready');
-    // Not even asked for: the card's own chunk is the page's one deferred block here.
+    expect(
+      host.querySelector('[data-testid="account-loyalty"]'),
+    ).not.toBeNull();
+    expect(host.querySelector('[data-testid="account-rhythm"]')).toBeNull();
+    expect(observeHead).not.toHaveBeenCalled();
     expect(await fixture.getDeferBlocks()).toHaveLength(0);
   });
 
   it('reads nothing and draws nothing where it is off', async () => {
     const world = memoryLoyaltyWorld([loyaltyAccountFixtures.georgi]);
-    const fixture = await configure(ready(), [], {
-      loyalty: world,
-    });
-    await settle(fixture);
-
+    const { host, observeHead, listVersions } = await home(world, false);
     expect(world.calls).toEqual([]);
-    expect(
-      (fixture.nativeElement as HTMLElement).querySelector(
-        '[data-testid="account-rhythm"]',
-      ),
-    ).toBeNull();
+    expect(observeHead).not.toHaveBeenCalled();
+    expect(listVersions).not.toHaveBeenCalled();
+    expect(host.querySelector('[data-testid="account-rhythm"]')).toBeNull();
+    expect(host.querySelector('[data-testid="account-loyalty"]')).toBeNull();
   });
 });

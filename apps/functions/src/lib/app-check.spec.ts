@@ -187,7 +187,7 @@ describe('replayProtectedOptions — the limited-use callables consume their tok
     },
   );
 
-  it('names exactly the six sensitive callables', () => {
+  it('names exactly the sensitive callables', () => {
     expect(
       Object.values(Callables)
         .filter(
@@ -200,6 +200,10 @@ describe('replayProtectedOptions — the limited-use callables consume their tok
         Callables.ExportClientData,
         Callables.PreviewClientErasure,
         Callables.SetRoles,
+        Callables.SetLocationHours,
+        Callables.SetBookingPolicy,
+        Callables.ImportClients,
+        Callables.StaffInvite,
         Callables.SetStaffPermissions,
         Callables.StartImpersonation,
       ].sort(),

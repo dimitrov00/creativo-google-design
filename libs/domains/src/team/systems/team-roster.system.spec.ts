@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   AccountStanding,
+  BarberLinkRequest,
   BarberStatus,
   RecordClaim,
   type StaffLevel,
@@ -23,6 +24,7 @@ import {
   localDate,
 } from '@creativo/domains/contracts/testing';
 import { userFixture } from '@creativo/domains/identity/testing';
+import { RoleAssignmentSystem } from './role-assignment.system';
 import { type RecordViewer, TeamRosterSystem } from './team-roster.system';
 
 const IVAN = FIXTURE_IDS.barber;
@@ -65,6 +67,76 @@ const facts = (
   services: [serviceFixture()],
   schedules: [barberScheduleFixture()],
   ...extra,
+});
+
+describe('base role membership', () => {
+  const owner = UserId.of('owner');
+  const dual = UserId.of('dual');
+  const members = deepFreeze(
+    TeamRosterSystem.membersOf(
+      facts({
+        accounts: [
+          account(owner, [Role.Admin]),
+          account(dual, [Role.Barber, Role.Receptionist], NIKO),
+          account('editor', [Role.ContentManager]),
+        ],
+      }),
+    ),
+  );
+
+  it('keeps fixed viewers apart from members and only offers open chairs', () => {
+    const view = TeamRosterSystem.membershipOf(members, Role.Barber, owner);
+    expect(view).toEqual(
+      TeamRosterSystem.membershipOf(members, Role.Barber, owner),
+    );
+    expect(view.holders.map((row) => row.memberUserId)).toEqual([dual]);
+    expect(view.fixed.map((row) => row.memberUserId)).toEqual([owner]);
+    expect(view.available.map((row) => row.barberId)).toEqual([IVAN]);
+    expect(
+      TeamRosterSystem.membershipOf(members, Role.Receptionist, owner)
+        .available,
+    ).toEqual([]);
+  });
+
+  it('withdraws just the selected role and only unlinks a chair on barber removal', () => {
+    const row = members.find((member) => member.memberUserId === dual);
+    const editor = members.find((member) => member.memberUserId === 'editor');
+    if (!row || !editor) throw new Error('Missing fixture');
+    const remove = (role: StaffLevel) =>
+      RoleAssignmentSystem.removalOf(row, role, owner);
+    const expected = {
+      expectedRoles: row.memberRoles,
+      expectedLinkedBarberId: NIKO,
+    };
+    expect(remove(Role.Barber)).toEqual({
+      targetUserId: dual,
+      roles: [Role.Receptionist],
+      ...BarberLinkRequest.CLEAR,
+      ...expected,
+    });
+    expect(remove(Role.Barber)).toEqual(remove(Role.Barber));
+    expect(remove(Role.Receptionist)).toEqual({
+      targetUserId: dual,
+      roles: [Role.Barber],
+      ...BarberLinkRequest.KEEP,
+      ...expected,
+    });
+    expect(
+      RoleAssignmentSystem.removalOf(editor, Role.ContentManager, owner)?.roles,
+    ).toEqual([Role.Client]);
+    expect(remove(Role.ContentManager)).toBeNull();
+    expect(RoleAssignmentSystem.removalOf(row, Role.Barber, dual)).toBeNull();
+    expect(RoleAssignmentSystem.removalOf(row, Role.Barber, null)).toBeNull();
+    for (const role of [Role.Admin, Role.Sysadmin]) {
+      expect(
+        RoleAssignmentSystem.removalOf(
+          { ...row, memberRoles: [Role.Barber, role] },
+          Role.Barber,
+          owner,
+        ),
+      ).toBeNull();
+    }
+  });
 });
 
 describe('TeamRosterSystem.membersOf — the Team page’s rows', () => {

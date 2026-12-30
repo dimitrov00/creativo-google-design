@@ -1,0 +1,11 @@
+:host {
+  display: inline-flex;
+  flex: none;
+  --ui-icon-size: var(--rhythm-symbol-size, var(--ui-icon-large));
+  --ui-icon-ink: var(--sys-color-secondary-label);
+}
+
+:host(.rhythm-active) {
+  --ui-icon-size: var(--rhythm-active-size, var(--ui-icon-large));
+  --ui-icon-ink: var(--sys-color-accent);
+}

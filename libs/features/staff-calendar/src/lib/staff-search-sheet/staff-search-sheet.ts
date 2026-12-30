@@ -3,12 +3,14 @@ import {
   Component,
   DestroyRef,
   ElementRef,
-  afterNextRender,
+  afterRenderEffect,
   computed,
+  effect,
   inject,
   input,
   output,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -36,12 +38,11 @@ import {
 import {
   SearchFilterSystem,
   SearchIndexSystem,
+  SearchQuerySystem,
   type SearchLabels,
 } from '@creativo/domains/booking/systems';
 import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import {
-  VisitList,
-  VisitListStyle,
   VisitPerspective,
   type VisitLookup,
   visitWordsOf,
@@ -80,7 +81,15 @@ import {
 } from '@creativo/features/catalog-browser';
 
 import { guestLabelOf } from '../staff-dashboard/staff-day-guest.words';
-import { type SearchServiceArt, searchSheetVm } from './staff-search.presenter';
+import {
+  type SearchServiceArt,
+  type SearchMatchInput,
+  type SearchSheetInput,
+  searchMatches,
+  searchSuggestions,
+  searchSheetVm,
+} from './staff-search.presenter';
+import { StaffSearchResults } from './staff-search-results';
 import {
   CalendarMode,
   SuggestAction,
@@ -140,6 +149,10 @@ function deviceStorage(): Storage | null {
  */
 @Component({
   selector: 'lib-staff-search-sheet',
+  host: {
+    '[hidden]': '!open()',
+    '[attr.inert]': "open() ? null : ''",
+  },
   imports: [
     UiAvatar,
     UiAvatarGroup,
@@ -165,13 +178,15 @@ function deviceStorage(): Storage | null {
     UiSheetHeadline,
     UiStack,
     UiTextDirective,
-    VisitList,
+    StaffSearchResults,
   ],
   templateUrl: './staff-search-sheet.html',
   styleUrl: './staff-search-sheet.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StaffSearchSheet {
+  /** The shell can be mounted at idle. Only an opening owns a query. */
+  readonly open = input(true);
   /** The catalogue as the visit rows read it (services, barbers, shops). */
   readonly catalog = input.required<VisitLookup>();
   /** A companion's own name, by account, once their profile is read. */
@@ -191,12 +206,10 @@ export class StaffSearchSheet {
   private readonly transloco = inject(TranslocoService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly storage = deviceStorage();
+  private storage: Storage | null = null;
 
   protected readonly SearchSheetState = SearchSheetState;
   protected readonly CalendarMode = CalendarMode;
-  protected readonly VisitPerspective = VisitPerspective;
-  protected readonly VisitListStyle = VisitListStyle;
 
   // ── The query ─────────────────────────────────────────────────────────
 
@@ -204,21 +217,9 @@ export class StaffSearchSheet {
   protected readonly typed = signal('');
   /** The text the window is scanned for: `typed` after the debounce. */
   private readonly committed = signal('');
-  /**
-   * The search a link asked for (`?searchBarber=&searchFrom=`, «Виж
-   * записите» on the Team page), taken once as the sheet opens.
-   */
-  private readonly seed = this.store.takeSearchSeed();
+  protected readonly focusOnOpen = signal(false);
   /** The filters (a query with no text). */
-  private readonly filters = signal<SearchQuery>(
-    this.seed === null
-      ? SearchQuery.empty()
-      : SearchQuery.bookingsAhead(
-          this.seed.barberId,
-          this.seed.fromLocalDate,
-          this.seed.toLocalDate,
-        ),
-  );
+  private readonly filters = signal<SearchQuery>(SearchQuery.empty());
   private timer: ReturnType<typeof setTimeout> | null = null;
 
   /** The key whose values are listed — being picked, or a chosen filter pressed. */
@@ -233,20 +234,23 @@ export class StaffSearchSheet {
   private readonly calendarMode = signal<CalendarMode | null>(null);
   private readonly rangeStart = signal<LocalDate | null>(null);
 
-  protected readonly query = computed(() =>
-    SearchQuery.withText(
-      this.filters(),
-      [...this.committedTexts(), this.heldText() ?? this.committed()]
-        .filter((text) => text.trim() !== '')
-        .join(' '),
-    ),
+  // Parking the same text while editing a filter keeps the query identity.
+  private readonly scanText = computed(() =>
+    [...this.committedTexts(), this.heldText() ?? this.committed()]
+      .filter((text) => text.trim() !== '')
+      .join(' '),
+  );
+  private readonly query = computed(() =>
+    SearchQuery.withText(this.filters(), this.scanText()),
   );
 
   private readonly field = viewChild(UiSearchField);
+  private readonly fieldElement = viewChild<
+    UiSearchField,
+    ElementRef<HTMLElement>
+  >(UiSearchField, { read: ElementRef });
 
-  protected readonly recents = signal<readonly SearchQuery[]>(
-    loadRecents(this.storage),
-  );
+  protected readonly recents = signal<readonly SearchQuery[]>([]);
 
   // ── What it is worded from ────────────────────────────────────────────
 
@@ -318,9 +322,17 @@ export class StaffSearchSheet {
   });
 
   /** The window folded once, whenever it is replaced — never per keystroke. */
-  private readonly index = computed(() =>
-    SearchIndexSystem.build(this.store.pool(), this.labels()),
-  );
+  private readonly index = computed(() => {
+    const labels = this.labels();
+    // The same service and barber can occur hundreds of times in a window.
+    // Keep the catalogue reads in this computation so a name or language
+    // change invalidates both the folded index and its temporary cache.
+    return SearchIndexSystem.build(this.store.pool(), {
+      clientNames: labels.clientNames,
+      serviceName: oncePerId(labels.serviceName),
+      barberName: oncePerId(labels.barberName),
+    });
+  });
 
   private readonly shopNow = computed<ShopNow>(
     () =>
@@ -331,19 +343,27 @@ export class StaffSearchSheet {
     () => this.store.zone() ?? UTC_ZONE,
   );
 
-  protected readonly vm = computed(() => {
+  private readonly windowInput = computed<Omit<SearchMatchInput, 'query'>>(
+    () => {
+      const shopNowAt = this.store.shopNowAt();
+      return {
+        pool: this.store.pool(),
+        index: this.index(),
+        shopNow: this.shopNow(),
+        shopNowAt: (visit) => shopNowAt(visit.locationId),
+        callingCode: this.callingCode(),
+      };
+    },
+  );
+
+  private readonly baseInput = computed<SearchSheetInput>(() => {
     const labels = this.labels();
-    const shopNowAt = this.store.shopNowAt();
-    return searchSheetVm({
-      query: this.query(),
-      pool: this.store.pool(),
-      index: this.index(),
+    return {
+      ...this.windowInput(),
+      query: this.filters(),
       recents: this.recents(),
-      shopNow: this.shopNow(),
       timeZone: this.zone(),
-      shopNowAt: (visit) => shopNowAt(visit.locationId),
       locale: this.locale(),
-      callingCode: this.callingCode(),
       lookup: this.catalog(),
       serviceArt: this.serviceArt(),
       rowWords: this.rowWords(),
@@ -353,20 +373,65 @@ export class StaffSearchSheet {
       capped: this.store.searchCapped(),
       stale: this.store.searchStale(),
       openField: this.openField(),
-      typedText: this.typed(),
+      typedText: '',
       draft: this.draft(),
       committedTexts: this.committedTexts(),
       calendarMode: this.calendarMode(),
       rangeStart: this.rangeStart(),
-    });
+    };
   });
+
+  // A suggested value takes the typed text with it. Its choices therefore
+  // depend on the held filters, not on successive letters of the text.
+  // Opening a key restores the parked search as the basis for its choices.
+  private readonly suggestionText = computed(() =>
+    this.openField() === null && this.typed().trim() !== ''
+      ? ''
+      : this.query().searchText,
+  );
+  private readonly offered = computed(() =>
+    SearchFilterSystem.suggestions(
+      this.index(),
+      SearchQuerySystem.read(this.suggestionText(), this.callingCode()),
+      this.filters().searchFilters,
+      this.shopNow(),
+    ),
+  );
+  private readonly suggestions = computed(() =>
+    searchSuggestions(
+      {
+        ...this.baseInput(),
+        query: SearchQuery.withText(this.filters(), this.suggestionText()),
+        typedText: this.typed(),
+      },
+      this.offered(),
+    ),
+  );
+  protected readonly searchInput = computed<SearchSheetInput>(() => ({
+    ...this.baseInput(),
+    query: this.query(),
+  }));
+  protected readonly matches = computed(() =>
+    searchMatches({ ...this.windowInput(), query: this.query() }),
+  );
+  protected readonly vm = computed(() =>
+    searchSheetVm(
+      { ...this.searchInput(), typedText: this.typed() },
+      this.matches(),
+      [],
+      this.suggestions(),
+    ),
+  );
 
   /** The field has the focus — the card of keys shows only then (Photos). */
   private readonly focused = signal(false);
   /** Escape put the card away; typing or a new focus brings it back. */
   private readonly cardDismissed = signal(false);
+  protected readonly bodyReady = signal(false);
   protected readonly cardOpen = computed(
     () =>
+      this.open() &&
+      this.bodyReady() &&
       this.focused() &&
       !this.cardDismissed() &&
       this.vm().suggestions.keys.length > 0,
@@ -377,18 +442,124 @@ export class StaffSearchSheet {
     () => this.calendarMode() !== null || this.openField() !== null,
   );
 
+  // Paint and focus the field before building the starter groups. An open
+  // filter or typed match must never wait for the remaining starters.
+  private readonly starterCount = signal(0);
+  protected readonly sections = computed(() => {
+    const groups = this.vm().suggestions.sections;
+    return this.typed() || this.openField() || !this.focusOnOpen()
+      ? groups
+      : groups.slice(0, this.starterCount());
+  });
+
   constructor() {
-    this.destroyRef.onDestroy(() => {
-      if (this.timer !== null) clearTimeout(this.timer);
+    effect((onCleanup) => {
+      if (!this.open()) return;
+      // Take a team deep link exactly once, never on a background prewarm.
+      const seed = untracked(() => this.store.takeSearchSeed());
+      this.focusOnOpen.set(seed === null);
+      this.bodyReady.set(seed !== null);
+      this.filters.set(
+        seed === null
+          ? SearchQuery.empty()
+          : SearchQuery.bookingsAhead(
+              seed.barberId,
+              seed.fromLocalDate,
+              seed.toLocalDate,
+            ),
+      );
+      this.storage = deviceStorage();
+      this.recents.set(loadRecents(this.storage));
+      onCleanup(() => {
+        if (this.timer !== null) clearTimeout(this.timer);
+        this.timer = null;
+        this.storage = null;
+        this.recents.set([]);
+        this.typed.set('');
+        this.committed.set('');
+        this.committedTexts.set([]);
+        this.filters.set(SearchQuery.empty());
+        this.openField.set(null);
+        this.draft.set(null);
+        this.heldText.set(null);
+        this.calendarMode.set(null);
+        this.rangeStart.set(null);
+        this.focused.set(false);
+        this.bodyReady.set(false);
+        this.focusOnOpen.set(false);
+        this.cardDismissed.set(false);
+        this.starterCount.set(0);
+      });
     });
-    // Spotlight's grammar: the sheet opens on the caret, the keys over it.
-    // One frame on: the sheet hands its surface the focus in the frame after
-    // it opens (`UiSheetBehavior`), and the field must come after that. A
-    // search a link asked for opens on its RESULTS instead: the caret would
-    // raise the keys over them, and a phone's keyboard under them.
-    if (this.seed === null) {
-      afterNextRender(() => requestAnimationFrame(() => this.field()?.focus()));
-    }
+    afterRenderEffect((onCleanup) => {
+      if (!this.open() || !this.focusOnOpen()) return;
+      const field = this.fieldElement()?.nativeElement;
+      const observer = field ? this.animateEntry(field) : null;
+      // The first paint needs just the title, field and close action. Leave
+      // the catalogue, filter keys and result scan out of the focus frame.
+      const frame = requestAnimationFrame(() => this.bodyReady.set(true));
+      onCleanup(() => {
+        cancelAnimationFrame(frame);
+        observer?.disconnect();
+        field?.removeAttribute('data-growing');
+        field?.style.removeProperty('--staff-search-origin');
+      });
+    });
+    afterRenderEffect((onCleanup) => {
+      if (!this.open() || !this.focusOnOpen()) return;
+      // On a cold read an empty pool is temporary. Do not mark the starters
+      // complete until the window arrives or they all mount in one frame.
+      if (this.store.searchLoading() && !this.store.pool().length) return;
+      const append = () => {
+        if (!this.open()) return;
+        if (
+          !this.typed() &&
+          !this.openField() &&
+          this.starterCount() + 1 < this.vm().suggestions.sections.length
+        ) {
+          this.starterCount.update((n) => n + 1);
+          frame = requestAnimationFrame(append);
+        } else this.starterCount.set(Number.MAX_SAFE_INTEGER);
+      };
+      let frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(append);
+      });
+      onCleanup(() => cancelAnimationFrame(frame));
+    });
+  }
+
+  /** The sheet shares the agenda's two responsive entry buttons. Read the
+   * visible one's geometry once, after layout, before the first paint. */
+  private animateEntry(field: HTMLElement): ResizeObserver | null {
+    if (
+      typeof ResizeObserver !== 'function' ||
+      field.ownerDocument.defaultView?.matchMedia?.(
+        '(prefers-reduced-motion: reduce)',
+      ).matches
+    )
+      return null;
+    const entries = field.closest('main')?.querySelectorAll('[data-searching]');
+    if (!entries?.length) return null;
+    const layout = new ResizeObserver(() => {
+      layout.disconnect();
+      if (this.destroyRef.destroyed || !this.open() || this.typed()) return;
+      for (const entry of entries) {
+        const from = entry.getBoundingClientRect();
+        if (!from.width || !from.height) continue;
+        const to = field.getBoundingClientRect();
+        if (!to.width || !to.height) return;
+        const x = from.left - to.left;
+        const y = from.top - to.top;
+        field.style.setProperty(
+          '--staff-search-origin',
+          `translate(${x}px, ${y}px) scale(${from.width / to.width}, ${from.height / to.height})`,
+        );
+        field.setAttribute('data-growing', '');
+        return;
+      }
+    });
+    layout.observe(field);
+    return layout;
   }
 
   // ── The field ─────────────────────────────────────────────────────────
@@ -399,6 +570,8 @@ export class StaffSearchSheet {
   }
 
   protected typeText(text: string): void {
+    this.fieldElement()?.nativeElement.removeAttribute('data-growing');
+    this.bodyReady.set(true);
     this.typed.set(text);
     this.cardDismissed.set(false);
     // With a key open the text narrows its values, at once; the search is parked.
@@ -631,6 +804,13 @@ export class StaffSearchSheet {
     first.focus();
   }
 
+  /** Reverse the field's ArrowDown shortcut without changing Tab order.
+   * The sheet traps Tab from the bottom bar back to this first action. */
+  protected returnToSearch(event: Event): void {
+    event.preventDefault();
+    this.field()?.focus();
+  }
+
   // ── The cards ─────────────────────────────────────────────────────────
 
   /**
@@ -654,6 +834,17 @@ export class StaffSearchSheet {
     this.closeKey();
     this.store.closeSearch();
   }
+}
+
+function oncePerId<Id>(lookup: (id: Id) => string | null) {
+  const names = new Map<Id, string | null>();
+  return (id: Id) => {
+    const known = names.get(id);
+    if (known !== undefined) return known;
+    const name = lookup(id);
+    names.set(id, name);
+    return name;
+  };
 }
 
 /** Every name a visit is findable by as a client: the contact, each guest, each read companion. */

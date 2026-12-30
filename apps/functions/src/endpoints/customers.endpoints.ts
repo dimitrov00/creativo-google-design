@@ -1,13 +1,24 @@
 import { onCall } from 'firebase-functions/v2/https';
 import { Callables } from '@creativo/domains/contracts/ports';
 import {
+  visitFeedback as visitFeedbackPipeline,
+  readServiceRatings as readServiceRatingsPipeline,
+  importClients as importClientsPipeline,
   reportClientIssues as reportClientIssuesPipeline,
   setPhotoConsent as setPhotoConsentPipeline,
 } from '@creativo/domains/customers/pipelines';
 import { Result } from '@creativo/domains/foundation/primitives';
-import { throttledCallable } from '../edge';
+import {
+  decodeVisitFeedback,
+  decodeReadServiceRatings,
+} from '../wire/feedback.wire';
+import { throttledCallable, tokenBucket } from '../edge';
+import { replayProtectedOptions } from '../lib/app-check';
+import { decodeImportClients } from '../wire/import-clients.wire';
 import {
   LOG_DIGEST_SECRETS,
+  WALK_IN_SECRETS,
+  nowUtcMs,
   issueThrottle,
   plain,
   root,
@@ -22,6 +33,40 @@ import type { WireAnswer } from '../wire/wire-answer';
 import { refusalOf } from '../wire/wire-read';
 
 export function createCustomersEndpoints() {
+  const visitFeedback = onCall(
+    LOG_DIGEST_SECRETS,
+    wiredCallable(
+      plain(Callables.VisitFeedback, null),
+      root.ports,
+      decodeVisitFeedback,
+      (ports, cmd) => visitFeedbackPipeline(ports)(cmd),
+      refusalOf,
+    ),
+  );
+  const readServiceRatings = onCall(
+    { ...LOG_DIGEST_SECRETS, maxInstances: 2 },
+    throttledCallable(
+      tokenBucket({ capacity: 20, refillMsPerCall: 500 }, nowUtcMs),
+      wiredCallable(
+        plain(Callables.ReadServiceRatings, null),
+        root.ports,
+        decodeReadServiceRatings,
+        (ports, cmd) => readServiceRatingsPipeline(ports)(cmd),
+        refusalOf,
+      ),
+    ),
+  );
+  const importClients = onCall(
+    { ...WALK_IN_SECRETS, ...replayProtectedOptions(Callables.ImportClients) },
+    wiredCallable(
+      plain(Callables.ImportClients, null),
+      root.walkIns,
+      decodeImportClients,
+      (ports, cmd) => importClientsPipeline(ports)(cmd),
+      refusalOf,
+    ),
+  );
+
   /**
    * A client's answer on their own record, or staff's on a client's
    * («Agreed in person»): the record's consent fields and its
@@ -77,5 +122,11 @@ export function createCustomersEndpoints() {
     ),
   );
 
-  return { setPhotoConsent, reportClientIssues };
+  return {
+    visitFeedback,
+    readServiceRatings,
+    importClients,
+    setPhotoConsent,
+    reportClientIssues,
+  };
 }

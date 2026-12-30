@@ -102,6 +102,8 @@ export class ClientCardSheet {
   readonly uiContext = input.required<ClientCardContext>();
   /** The host plays the sheet's exit, and unmounts it on {@link closeFinished}. */
   readonly uiClosing = input(false);
+  readonly uiCanBook = input(false);
+  readonly book = output<void>();
 
   /** The ✕, the scrim, Escape or a drag down. */
   readonly dismissed = output<void>();

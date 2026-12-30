@@ -102,23 +102,27 @@
            listed — the accent as a SHAPE (a washed band), its words ink.
            Only under a list: with no roles the empty state carries the
            page's one Instagram action (≙ ContentUnavailableView). -->
-      <aside class="cr-careers__closer" data-testid="careers-closer">
-        <h2 uiText uiFont="title3" class="cr-careers__closer-title">
-          {{ t('programs.careers.closer.title') }}
-        </h2>
-        <p class="cr-careers__closer-body">
-          {{ t('programs.careers.closer.body') }}
-        </p>
-        <a
-          uiButton
-          uiTint="neutral"
-          [href]="instagramUrl"
-          target="_blank"
-          rel="noopener"
-        >
-          {{ t('programs.careers.closer.cta') }}
-          <ui-icon uiTrailing uiName="link.external" />
-        </a>
+      <aside data-testid="careers-closer">
+        <ui-card uiTone="accent">
+          <ui-stack uiSpacing="compact" uiAlignment="leading">
+            <h2 uiText uiFont="title3" class="cr-careers__closer-title">
+              {{ t('programs.careers.closer.title') }}
+            </h2>
+            <p uiText uiFont="body" class="cr-careers__closer-body">
+              {{ t('programs.careers.closer.body') }}
+            </p>
+            <a
+              uiButton
+              uiTint="neutral"
+              [href]="instagramUrl"
+              target="_blank"
+              rel="noopener"
+            >
+              {{ t('programs.careers.closer.cta') }}
+              <ui-icon uiTrailing uiName="link.external" />
+            </a>
+          </ui-stack>
+        </ui-card>
       </aside>
       } } } }
     </main>

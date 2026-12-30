@@ -14,6 +14,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { elementWidth } from '@creativo/ui/foundations';
+import { UiAvatar } from '../../avatars/avatar/avatar';
 import type { UiChartPart, UiChartTick } from '../chart-part';
 import { linearScale, px, zeroExtent } from '../geometry/linear-scale';
 import { stackOffsets, stackTotal } from '../geometry/stack-offsets';
@@ -40,6 +41,8 @@ export type UiChartBarPart = {
  */
 export type UiChartBar = {
   readonly label: string;
+  /** A horizontal person row. Null draws initials, omitted reserves no space. */
+  readonly avatarSrc?: string | null;
   /**
    * What the bar is called where it is read and not drawn — the start of
    * its accessible name, before its figure: the whole date («понеделник,
@@ -95,6 +98,9 @@ const LABEL_INSET = 3;
  * round at both ends, the words above carrying the reading.
  */
 const ROW_TEXT = 18;
+const FACE_SIZE = 24;
+const FACE_INSET = FACE_SIZE + 8;
+const FACE_ROW_TEXT = FACE_SIZE + 4;
 const ROW_BAR = 8;
 const ROW_GAP = 12;
 /**
@@ -233,6 +239,11 @@ type BarMark = {
   /** The segments' fixed cross-axis placement. */
   readonly across: number;
   readonly thickness: number;
+  readonly person: {
+    readonly src: string | null;
+    readonly name: string;
+    readonly top: number;
+  } | null;
   readonly labelX: number;
   readonly labelY: number;
   readonly segments: readonly BarSegment[];
@@ -282,6 +293,7 @@ type BarMark = {
  */
 @Component({
   selector: 'ui-bar-chart',
+  imports: [UiAvatar],
   templateUrl: './bar-chart.html',
   styleUrl: './bar-chart.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -446,11 +458,18 @@ export class UiBarChart {
    * figure (a one-bar split whose legend names its parts) — the bar then
    * starts at the top instead of under an empty line (2026-11-10).
    */
-  private readonly rowText = computed(() =>
-    this.hasLabels() || this.uiValueText().some((text) => text !== '')
+  protected readonly faceSize = FACE_SIZE;
+  private readonly rowText = computed(() => {
+    if (
+      !this.vertical() &&
+      this.uiBars().some((bar) => bar.avatarSrc !== undefined)
+    ) {
+      return FACE_ROW_TEXT;
+    }
+    return this.hasLabels() || this.uiValueText().some((text) => text !== '')
       ? ROW_TEXT
-      : 0,
-  );
+      : 0;
+  });
   /**
    * From one row's top to the next: the words, the bar and the gap — the
    * gap opened to the tap target where the rows can be picked.
@@ -536,8 +555,13 @@ export class UiBarChart {
       const valueText = texts.at(index) ?? '';
       const detail = horizontal ? (bar.detail ?? '') : '';
       const row = position * pitch;
+      const person =
+        horizontal && bar.avatarSrc !== undefined
+          ? { src: bar.avatarSrc, name: bar.name ?? bar.label, top: row }
+          : null;
+      const inset = person ? FACE_INSET : 0;
       const words = horizontal
-        ? fitRow(bar.label, valueText, width, detail, measure)
+        ? fitRow(bar.label, valueText, width - inset, detail, measure)
         : { label: bar.label, detail };
       const mark: BarMark = {
         index,
@@ -561,8 +585,11 @@ export class UiBarChart {
           ? row + rowText
           : px(position * band + (band - thickness) / 2),
         thickness,
-        labelX: horizontal ? 0 : px(position * band + LABEL_INSET),
-        labelY: horizontal ? row + rowText - 5 : PLOT_HEIGHT + LABEL_BAND - 6,
+        person,
+        labelX: horizontal ? inset : px(position * band + LABEL_INSET),
+        labelY: horizontal
+          ? row + (rowText === FACE_ROW_TEXT ? FACE_SIZE / 2 + 4 : rowText - 5)
+          : PLOT_HEIGHT + LABEL_BAND - 6,
         segments,
       };
       return [mark];

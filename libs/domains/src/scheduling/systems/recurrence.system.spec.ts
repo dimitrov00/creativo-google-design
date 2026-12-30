@@ -57,6 +57,44 @@ function days(start: string, of: RecurrenceRule): readonly string[] | string {
 // October 2026 has FIVE Thursdays (1, 8, 15, 22, 29) — so its fourth and its
 // last are different days, which is what the monthly cases lean on.
 
+describe('RecurrenceSystem.window', () => {
+  it('preserves the original cadence, cutoff and count when the viewing window advances', () => {
+    const start = day('2024-01-31');
+    for (const pattern of [
+      DAILY,
+      RecurrencePattern.weekly([Weekday.Mon, Weekday.Wed]),
+      RecurrencePattern.monthlyByDate(31),
+      RecurrencePattern.yearly(1, 31),
+    ]) {
+      const value = deepFreeze(rule(pattern, until('2026-03-15'), 3));
+      const first = day('2025-11-02');
+      const last = day('2026-04-04');
+      const dates = RecurrenceSystem.occurrences(value, start, last).filter(
+        (d) => d >= first,
+      );
+      const read = () => RecurrenceSystem.window(value, start, first, last);
+      expect(read()).toEqual(dates);
+      expect(read()).toEqual(dates);
+    }
+    expect(
+      RecurrenceSystem.window(
+        rule(DAILY, times(4)),
+        start,
+        day('2024-02-02'),
+        day('2024-02-12'),
+      ),
+    ).toEqual(['2024-02-02', '2024-02-03']);
+    expect(
+      RecurrenceSystem.window(
+        rule(DAILY, until('2026-12-31')),
+        day('1900-01-01'),
+        day('2026-11-30'),
+        day('2026-12-01'),
+      ),
+    ).toEqual(['2026-11-30', '2026-12-01']);
+  });
+});
+
 describe('RecurrenceRule — what a rule may say', () => {
   it('refuses an interval outside 1…99 and a count outside 1…366', () => {
     for (const interval of [0, 100, 1.5]) {

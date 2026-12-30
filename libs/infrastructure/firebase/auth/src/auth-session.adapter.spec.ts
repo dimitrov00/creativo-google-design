@@ -107,6 +107,7 @@ describe('authSessionPorts', () => {
 
       expect(seen[0]).toEqual({
         principalKind: PrincipalKind.Client,
+        sessionRevision: null,
         userId: 'user-1',
         roles: [Role.Client],
         tenantId: FIXTURE_TENANT_ID,

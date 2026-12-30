@@ -108,18 +108,21 @@
   white-space: nowrap;
 }
 
-/* THE WORDS BEFORE THE DISC (≙ `ViewThatFits { disc + label; label }`,
-   2026-12-17): on a row too short for both pills whole — a 320 phone's
-   288 — the scope's disc steps aside and its pill keeps the room for its
-   words, so «Всички салони» reads whole instead of «Всички сал…». The
-   words name the scope either way; a long one still yields with an
-   ellipsis (above). */
+/* The same two compact discs fit the trigger and the menu's 44pt rail.
+   When there are more people, the second disc gives the remaining count. */
+.staff-analytics__scope-group {
+  --ui-avatar-fit: 1.5rem;
+  --ui-avatar-monogram-font: var(--sys-font-caption);
+}
+
+/* Only the shop glyph yields space on a narrow phone. A person's
+   portrait stays visible even when the words need an ellipsis. */
 @container staff-analytics-menus (max-width: 300px) {
-  .staff-analytics__scope-disc {
+  .staff-analytics__scope-shop {
     display: none;
   }
 
-  .staff-analytics__scope-trigger {
+  .staff-analytics__scope-trigger:has(.staff-analytics__scope-shop) {
     padding-inline-start: var(--sys-space-regular);
   }
 }

@@ -27,6 +27,7 @@ export function readAsBannerVm(
   if (readAs === null) return null;
   const name = input.name?.trim() ?? '';
   return {
+    name,
     title: input.words.actingAs(name === '' ? input.words.someone : name),
     until:
       input.zone === null

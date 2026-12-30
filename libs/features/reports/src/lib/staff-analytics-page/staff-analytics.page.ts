@@ -1,3 +1,6 @@
+import { FeedbackInbox } from './feedback-inbox';
+import { TillMonth } from './till-month';
+import { RebookReport } from './rebook-report';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -11,15 +14,18 @@ import { RouterLink } from '@angular/router';
 import { AppTabs } from '@creativo/features/shell';
 import { AppTab } from '@creativo/features/shell/tabs';
 import { AnalyticsSpan } from '@creativo/domains/analytics/components';
+import { FlagName } from '@creativo/domains/contracts/components';
+import { FLAGS_PORTS } from '@creativo/infrastructure/ports';
 import {
   BarberId,
   LocationId,
   Tag,
 } from '@creativo/domains/foundation/primitives';
 import { shareOrDownloadFile } from '@creativo/infrastructure/browser';
-import { UiSparkBars, UiAvatar } from '@creativo/ui/content';
+import { UiSparkBars, UiAvatar, UiAvatarGroup } from '@creativo/ui/content';
 import { UiButton, UiMenuTrigger } from '@creativo/ui/menus-and-actions';
 import {
+  UiChoiceLeading,
   UiChoiceMenu,
   type UiChoiceToggle,
 } from '@creativo/ui/selection-and-input';
@@ -38,6 +44,7 @@ import {
   UiStack,
   UiCard,
   UiListGroup,
+  UiDisclosureGroup,
   UiListRow,
   UiSectionHeader,
 } from '@creativo/ui/layout-and-organization';
@@ -60,6 +67,7 @@ import { AnalyticsReminders } from '../analytics-reminders/analytics-reminders';
 import { StaffAnalyticsStore } from '../staff-analytics.store';
 import { AnalyticsCarousel } from './analytics-carousel';
 import { AnalyticsGoalSheet } from './analytics-goal-sheet';
+import { BookingLinkReport } from './booking-link-report';
 import { injectAnalyticsScreen } from './analytics-screen-context';
 import { bindAnalyticsRouteInputs } from './route-inputs';
 
@@ -81,12 +89,18 @@ const INFO_CLOSE = 'close';
   imports: [
     AnalyticsCarousel,
     AnalyticsGoalSheet,
+    RebookReport,
+    FeedbackInbox,
+    TillMonth,
+    BookingLinkReport,
     AnalyticsReminders,
     RouterLink,
     UiAlert,
     UiAvatar,
+    UiAvatarGroup,
     UiButton,
     UiCard,
+    UiChoiceLeading,
     UiChoiceMenu,
     UiForegroundStyleDirective,
     UiFrameDirective,
@@ -96,6 +110,7 @@ const INFO_CLOSE = 'close';
     UiLabel,
     UiInteractiveDirective,
     UiListGroup,
+    UiDisclosureGroup,
     UiListRow,
     UiMenuTrigger,
     UiNotice,
@@ -113,8 +128,12 @@ const INFO_CLOSE = 'close';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StaffAnalyticsPage {
+  protected readonly timedOffers = inject(FLAGS_PORTS).flagOn(
+    FlagName.WaitlistTimedOffers,
+  );
   protected readonly store = inject(StaffAnalyticsStore);
   private readonly screen = injectAnalyticsScreen(this.store);
+  protected readonly reportWords = this.screen.words;
   private readonly appTabs = inject(AppTabs);
 
   /**
@@ -173,6 +192,8 @@ export class StaffAnalyticsPage {
 
   /** The two menus of the top row. */
   protected readonly scopeMenu = signal(false);
+  protected readonly scopeOptions = AnalyticsScopeOption;
+  protected readonly comparing = signal(false);
   protected readonly periodMenu = signal(false);
 
   constructor() {

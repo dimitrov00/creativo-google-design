@@ -1,0 +1,77 @@
+/* A stage clipped at the top of the floating capsule. The shared inset
+   already accounts for the safe area, text scale and bar's own floor. */
+:host {
+  position: fixed;
+  inset-block-end: var(--cr-tab-bar-inset, 0px);
+  z-index: var(--sys-layer-shell);
+  translate: -50% 0;
+  padding: var(--sys-space-compact) var(--sys-space-compact) 0;
+  overflow: clip;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.home-peek__gesture {
+  display: block;
+  transform-origin: 50% 80%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :host(.showing) {
+    visibility: visible;
+  }
+
+  /* Three beats. The sleepy one nods, the curious one tilts, the styled
+     one hops, the dapper one swivels and the crowned one takes a bow. */
+  :host(.showing) .home-peek__gesture {
+    animation: home-greeting calc(3 * var(--sys-motion-spring-snappy-duration))
+      var(--sys-motion-spring-snappy-easing) both;
+  }
+
+  :host(.showing) [data-gesture='sleeping'] {
+    --arrival: translateY(28%) rotate(-5deg);
+    --greeting: translateY(39%) rotate(9deg);
+    --departure: translateY(100%) rotate(8deg);
+
+    animation-timing-function: var(--sys-motion-spring-smooth-easing);
+  }
+
+  [data-gesture='awake'] {
+    --arrival: translateY(22%) rotate(-15deg);
+    --greeting: translateY(12%) rotate(9deg);
+    --departure: translateY(100%) rotate(-6deg);
+  }
+
+  [data-gesture='styled'] {
+    --arrival: translateY(32%);
+    --greeting: translateY(-10%);
+    --departure: translateY(100%);
+  }
+
+  [data-gesture='dapper'] {
+    --arrival: translate(-8%, 20%) rotate(-8deg) rotateY(-26deg);
+    --greeting: translate(8%, 14%) rotate(8deg) rotateY(26deg);
+    --departure: translate(10%, 100%) rotate(8deg) rotateY(0deg);
+  }
+
+  [data-gesture='golden'] {
+    --arrival: translateY(-5%) rotate(9deg);
+    --greeting: translateY(24%) rotate(-12deg);
+    --departure: translateY(100%) rotate(-8deg);
+  }
+}
+
+@keyframes home-greeting {
+  from {
+    transform: translateY(100%);
+  }
+  33% {
+    transform: var(--arrival);
+  }
+  66% {
+    transform: var(--greeting);
+  }
+  to {
+    transform: var(--departure);
+  }
+}

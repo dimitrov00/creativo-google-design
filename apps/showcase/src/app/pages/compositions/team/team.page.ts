@@ -18,7 +18,7 @@ import {
 } from '@creativo/domains/team/primitives';
 import { LocalDate } from '@creativo/domains/foundation/primitives';
 import { UiButton } from '@creativo/ui/menus-and-actions';
-import { UiAvatar, UiAvatarGroup } from '@creativo/ui/content';
+import { UiAvatar } from '@creativo/ui/content';
 import {
   UiChoiceMenu,
   UiChoiceTiles,
@@ -138,11 +138,11 @@ const LEVEL_WORDS: ReadonlyMap<StaffLevel, string> = new Map([
   [Role.ContentManager, 'Съдържание'],
 ]);
 
-/** Who holds each level in the sample shop. */
+/** Member totals in the sample shop. */
 const LEVEL_HOLDERS: ReadonlyMap<StaffLevel, string> = new Map([
-  [Role.Barber, 'Иван, Георги, Мартин и още 1'],
-  [Role.Receptionist, 'Елена'],
-  [Role.ContentManager, 'Мария'],
+  [Role.Barber, '3 души'],
+  [Role.Receptionist, '1 човек'],
+  [Role.ContentManager, '1 човек'],
 ]);
 
 /** The three answers of a value row (P10). */
@@ -236,7 +236,6 @@ const OWNER: Member = {
     RouterLink,
     ScPage,
     UiAvatar,
-    UiAvatarGroup,
     UiButton,
     UiChoiceMenu,
     UiChoiceTiles,
@@ -300,7 +299,11 @@ export class TeamCompositionPage {
     { id: 'maria', name: 'Мария Ангелова', src: null, line: 'Съдържание' },
   ];
 
-  /** Who holds «Рецепция»: the level page's faces. */
+  /** Nikolay has no sign-in account in this example. */
+  protected readonly linkedBarbers = this.barbers.filter(
+    (member) => member.id !== 'nikolay',
+  );
+
   protected readonly reception: readonly Member[] = this.others.filter(
     (member) => member.id === 'elena',
   );

@@ -2,7 +2,11 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { NEVER, type Observable, Subject, defer, of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
-import { CLOCK_PORTS, INBOX_PORTS } from '@creativo/infrastructure/ports';
+import {
+  CLOCK_PORTS,
+  FLAGS_PORTS,
+  INBOX_PORTS,
+} from '@creativo/infrastructure/ports';
 import { AccountStateService } from '@creativo/features/session';
 import { NotificationPayload } from '@creativo/domains/notifications/components';
 import type { Principal } from '@creativo/domains/identity/components';
@@ -62,6 +66,7 @@ const READ = note('n2', '2026-09-27T11:00:00+03:00', NOW);
 const UNREAD_NEW = note('n3', '2026-09-28T11:00:00+03:00');
 
 function setup(options: {
+  readonly timedOffers?: boolean;
   readonly inbox?: InboxNotification[];
   readonly principal?: Principal;
   readonly now?: UtcEpochMs;
@@ -86,6 +91,10 @@ function setup(options: {
   TestBed.configureTestingModule({
     providers: [
       { provide: INBOX_PORTS, useValue: ports },
+      {
+        provide: FLAGS_PORTS,
+        useValue: { flagOn: () => options.timedOffers ?? true },
+      },
       { provide: CLOCK_PORTS, useValue: memoryClockPorts(options.now ?? NOW) },
       {
         provide: AccountStateService,
@@ -104,6 +113,18 @@ function setup(options: {
 }
 
 describe('InboxStore — the one inbox listener', () => {
+  it('omits retired offers from the inbox, unread badge and read receipts', () => {
+    const { store, receipts } = setup({
+      timedOffers: false,
+      inbox: [UNREAD_OLD],
+    });
+    expect(store.notifications()).toEqual([]);
+    expect(store.state()).toBe(LoadState.Empty);
+    expect(store.unreadCount()).toBe(0);
+    expect(store.receipt()).toEqual([]);
+    expect(receipts).not.toHaveBeenCalled();
+  });
+
   it('reads the active account’s inbox and counts its unread', () => {
     const { store, listeners } = setup({
       inbox: [UNREAD_OLD, READ, UNREAD_NEW],

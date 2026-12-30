@@ -83,14 +83,26 @@ export async function readStaffCaller(
   tx: ReadTx,
   callerUserId: UserId,
 ): Promise<StaffCallerFacts> {
-  const [caller, stored] = await Promise.all([
+  const [caller, stored, member] = await Promise.all([
     tx.get<User>([Collections.Users, callerUserId]),
     tx.get<StaffPermissionsSettings>([
       Collections.Settings,
       STAFF_PERMISSIONS_DOC,
     ]),
+    tx.get<StaffPermissions>([
+      Collections.Settings,
+      STAFF_PERMISSIONS_DOC,
+      Collections.MemberScopes,
+      callerUserId,
+    ]),
   ]);
-  return { caller, permissions: StaffPermissions.read(stored) };
+  return {
+    caller,
+    permissions: StaffPermissions.forMember(
+      StaffPermissions.read(stored),
+      member,
+    ),
+  };
 }
 
 /**
@@ -104,7 +116,7 @@ export async function loadStaffCaller(
 ): Promise<Result<StaffCallerFacts, RepositoryError>> {
   const [profile, permissions] = await Promise.all([
     ports.loadProfile(callerUserId),
-    ports.loadStaffPermissions(),
+    ports.loadStaffPermissions(callerUserId),
   ]);
   if (!profile.ok) return profile;
   if (!permissions.ok) return permissions;

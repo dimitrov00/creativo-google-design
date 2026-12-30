@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Injector } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import {
   type Route,
@@ -14,6 +14,10 @@ import {
 } from '@jsverse/transloco';
 import { firstValueFrom, of } from 'rxjs';
 import {
+  AnalyticsComparison,
+  AnalyticsSpan,
+} from '@creativo/domains/analytics/components';
+import {
   BookingLifecycle,
   CancellationReason,
 } from '@creativo/domains/booking/components';
@@ -21,7 +25,25 @@ import {
   NotificationPayload,
   NotificationTopic,
 } from '@creativo/domains/notifications/components';
+import {
+  CompanionAction,
+  CompanionMode,
+  CompanionStyle,
+} from '@creativo/domains/loyalty/components';
+import { CompanionSystem } from '@creativo/domains/loyalty/systems';
 import { Callables } from '@creativo/domains/contracts/ports';
+import { AccessErrorCode } from '@creativo/domains/identity/errors';
+import { StaffPolicy } from '@creativo/domains/team/components';
+import {
+  AccessScope,
+  StaffCapability,
+} from '@creativo/domains/team/primitives';
+import { StaffPolicySystem } from '@creativo/domains/team/systems';
+import {
+  ANALYTICS_CALL_PORTS,
+  STAFF_PERMISSIONS_PORTS,
+  TEAM_ADMIN_PORTS,
+} from '@creativo/infrastructure/ports';
 import {
   AuditResourceId,
   ClientOperationId,
@@ -37,6 +59,7 @@ import { appRoutes } from '@creativo/features/routes';
 import { CATALOG } from '@creativo/showcase/catalog/navigation';
 import { appRoutes as showcaseRoutes } from '../app.routes';
 import { frameWorld } from './frame/frame.config';
+import { framePorts } from './frame/frame-ports';
 import {
   type FrameShop,
   callerOf,
@@ -51,7 +74,7 @@ import { SCREENS, screenOf, screenPath } from './screens';
 import { DataState, FrameSettings, Persona } from './world/frame-settings';
 import { SHOP_ACTS, type ShopAct, actsNamed } from './world/shop-acts';
 import { SHOP_SERVER, expireOffers } from './world/shop-server';
-import { tablesOf } from './world/shop-store';
+import { loyaltyOf, tablesOf } from './world/shop-store';
 
 /**
  * EVERY PAGE OF THE APP HAS ITS SCREEN — the app's pages held to the
@@ -375,6 +398,179 @@ describe('the shop keeps what the app saves', () => {
       ShopJournal.clear(sessionStorage);
     });
 
+    const phone = async (persona: Persona) => {
+      const settings = { ...FrameSettings.DEFAULT, data, persona };
+      const providers = framePorts(settings, await open(persona));
+      const injector = Injector.create({ providers });
+      return {
+        team: injector.get(TEAM_ADMIN_PORTS),
+        access: injector.get(STAFF_PERMISSIONS_PORTS),
+        analytics: injector.get(ANALYTICS_CALL_PORTS),
+      };
+    };
+
+    it('replays the owner’s companion choice for clients without sharing the settings', async () => {
+      const client = await open(Persona.Client);
+      const owner = await open(Persona.Owner);
+      const holder = loyaltyOf(client.base);
+      if (!holder) throw new Error('Missing showcase loyalty holder');
+      const current = (frame: FrameShop) =>
+        frame.call(Callables.ManageCompanion, {
+          companionAction: CompanionAction.Current,
+          customerId: holder.customerId,
+        });
+      const publish = {
+        ...CompanionSystem.initial,
+        companionAction: CompanionAction.Publish,
+        companionMode: CompanionMode.Fixed,
+        fixedStyle: CompanionStyle.Sleeping,
+      } as const;
+      expect(await current(client)).toEqual({
+        ok: true,
+        value: {
+          companionAction: CompanionAction.Current,
+          companionStyle: CompanionStyle.Dapper,
+        },
+      });
+      expect((await client.call(Callables.ManageCompanion, publish)).ok).toBe(
+        false,
+      );
+      expect(
+        await owner.call(Callables.ManageCompanion, publish),
+      ).toMatchObject({
+        ok: true,
+        value: { version: 1 },
+      });
+      for (const screen of [client, await open(Persona.Client)]) {
+        expect(await current(screen)).toEqual({
+          ok: true,
+          value: {
+            companionAction: CompanionAction.Current,
+            companionStyle: CompanionStyle.Sleeping,
+          },
+        });
+      }
+      expect(ShopJournal.read(sessionStorage, data)).toHaveLength(1);
+    });
+
+    it('saves an unassigned role, assigns two staff and replays private access on their phones', async () => {
+      const barberId = callerOf(Persona.Barber).userId;
+      const deskId = callerOf(Persona.Receptionist).userId;
+      if (!barberId || !deskId) throw new Error('Missing shop accounts');
+      const { team, access } = await phone(Persona.Owner);
+      const roster = await team.listTeam({});
+      if (!roster.ok) throw new Error(roster.error.errorCode);
+      const eligible = roster.value.members
+        .filter((member) => StaffPolicySystem.editable(member.memberRoles))
+        .map((member) => member.memberUserId);
+      expect(eligible).toEqual(expect.arrayContaining([barberId, deskId]));
+
+      const directory = access.observeStaffDirectory();
+      const revisions: (StaffPolicy | null)[] = [];
+      const subscription = directory.subscribe((result) => {
+        if (result.ok) revisions.push(result.value);
+      });
+      const save = (staffPolicy: StaffPolicy) =>
+        team.setStaffPermissions({ changes: [], staffPolicy });
+      const role: StaffPolicy.Entry = {
+        groupName: 'No stock edits',
+        memberUserIds: [],
+        grants: [
+          {
+            staffCapability: StaffCapability.Inventory,
+            accessScope: AccessScope.None,
+          },
+        ],
+      };
+      const unassigned = { ...StaffPolicy.empty, policies: [role] };
+      expect((await save(unassigned)).ok).toBe(true);
+      const saved = revisions[1];
+      if (!saved?.policyRevision) throw new Error('Role was not published');
+      expect(saved.policies).toEqual([role]);
+
+      const assigned = { ...role, memberUserIds: [barberId, deskId] };
+      expect((await save({ ...saved, policies: [assigned] })).ok).toBe(true);
+      expect((await save(unassigned)).ok).toBe(false);
+      subscription.unsubscribe();
+      expect(revisions).toMatchObject([
+        null,
+        { policies: [role] },
+        { policies: [assigned] },
+      ]);
+      expect(
+        await firstValueFrom(access.observeStaffPermissions(null)),
+      ).toMatchObject({
+        ok: true,
+        value: { barberInventoryScope: null, receptionistInventoryScope: null },
+      });
+
+      const barber = await phone(Persona.Barber);
+      expect(
+        await firstValueFrom(barber.access.observeStaffDirectory()),
+      ).toMatchObject({ ok: false });
+      const scopes = barber.access.observeStaffPermissions;
+      expect(await firstValueFrom(scopes(barberId))).toMatchObject({
+        ok: true,
+        value: { barberInventoryScope: AccessScope.None },
+      });
+      expect(await firstValueFrom(scopes(deskId))).toMatchObject({ ok: false });
+      const desk = await phone(Persona.Receptionist);
+      expect(
+        await firstValueFrom(desk.access.observeStaffPermissions(deskId)),
+      ).toMatchObject({
+        ok: true,
+        value: { receptionistInventoryScope: AccessScope.None },
+      });
+      expect(
+        (
+          await desk.team.setStaffPermissions({
+            changes: [],
+            staffPolicy: saved,
+          })
+        ).ok,
+      ).toBe(false);
+    });
+
+    it('enforces a personal exception on reports and restores inherited access when removed', async () => {
+      const barberId = callerOf(Persona.Barber).userId;
+      if (!barberId) throw new Error('Missing barber account');
+      const { team, access } = await phone(Persona.Owner);
+      const report = async () => {
+        const barber = await phone(Persona.Barber);
+        return barber.analytics.requestReport({
+          scopeBarberIds: [],
+          scopeLocationIds: [],
+          fromLocalDate: SHOWCASE_CLOCK.today,
+          toLocalDate: null,
+          analyticsSpan: AnalyticsSpan.Day,
+          analyticsComparison: AnalyticsComparison.Previous,
+        });
+      };
+      const personal: StaffPolicy.Entry = {
+        groupName: null,
+        memberUserIds: [barberId],
+        grants: [
+          {
+            staffCapability: StaffCapability.Analytics,
+            accessScope: AccessScope.None,
+          },
+        ],
+      };
+      const save = (staffPolicy: StaffPolicy) =>
+        team.setStaffPermissions({ changes: [], staffPolicy });
+      expect(
+        (await save({ ...StaffPolicy.empty, policies: [personal] })).ok,
+      ).toBe(true);
+      expect(await report()).toMatchObject({
+        ok: false,
+        error: { serverErrorCode: AccessErrorCode.Denied },
+      });
+      const saved = await firstValueFrom(access.observeStaffDirectory());
+      if (!saved.ok || !saved.value) throw new Error('Missing exception');
+      expect((await save({ ...saved.value, policies: [] })).ok).toBe(true);
+      expect((await report()).ok).toBe(true);
+    });
+
     it('delivers real book, move and cancel notices to the other person, keeping read receipts across reloads', async () => {
       const clientId = callerOf(Persona.Client).userId;
       const barberId = callerOf(Persona.Barber).userId;
@@ -452,6 +648,8 @@ describe('the shop keeps what the app saves', () => {
         },
       ]);
       const cancelled = await reopened.call(Callables.TransitionAppointment, {
+        repeatSeriesId: null,
+        expectedVersion: null,
         appointmentId,
         operationId: cancel.input.operationId,
         toBookingStatus: BookingStatus.Cancelled,

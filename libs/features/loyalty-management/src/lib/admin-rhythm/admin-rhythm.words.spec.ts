@@ -551,6 +551,7 @@ describe('historyRow', () => {
       title: 'От 1.03.2025 г.\u00a0· първо правило',
       // Published on its own day: the title says the day, the by-line does not.
       by: 'системата',
+      humanPublisher: false,
       withdrawn: false,
     });
   });
@@ -561,6 +562,7 @@ describe('historyRow', () => {
       versionOf(revised({ interval: StreakIntervalRule.fixed(42) })),
     );
     expect(one.title).toBe('От 1.09\u00a0· интервал 6 седмици');
+    expect(one.humanPublisher).toBe(true);
     expect(one.by).toBe('dev-staff-ivan · 28.08');
 
     // A rule scheduled and published on one day says that day once.

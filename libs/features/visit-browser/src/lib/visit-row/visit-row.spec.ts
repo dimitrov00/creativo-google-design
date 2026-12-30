@@ -843,6 +843,26 @@ describe('VisitRow · «Моите часове»', () => {
     );
   });
 
+  it('groups known barbers and announces them once in the row text', async () => {
+    const vm: VisitRowVm = {
+      ...staffRow('appt-aug'),
+      trailing: {
+        avatarSrc: null,
+        name: STAFF_WORDS.severalBarbers(3),
+        several: true,
+      },
+      barberGroup: ['Иван', 'Петър', 'Нико'].map((name) => ({
+        name,
+        avatarSrc: null,
+      })),
+    };
+    const { q } = await mount(vm, VisitPerspective.Staff, null, false);
+    const group = q('ui-avatar-group');
+    expect(group?.getAttribute('aria-hidden')).toBe('true');
+    expect(group?.querySelectorAll('ui-avatar')).toHaveLength(2);
+    expect(group?.textContent).toContain('+1');
+  });
+
   it('gives a party cut by several the “anyone” glyph on the same disc', async () => {
     const vm: VisitRowVm = {
       ...clientRow('appt-oct'),

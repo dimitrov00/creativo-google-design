@@ -9,6 +9,7 @@ import {
   SearchQuery,
 } from '@creativo/domains/booking/components';
 import type { Appointment } from '@creativo/domains/booking/entities';
+import { SearchFilterSystem } from '@creativo/domains/booking/systems';
 import {
   BarberId,
   LocalDate,
@@ -87,15 +88,21 @@ function fakeStore(seed: SearchLink | null = null) {
 
 @Component({
   imports: [StaffSearchSheet],
-  template: `<lib-staff-search-sheet
-    [catalog]="catalog"
-    [unnamedClient]="'Клиент без име'"
-    [callingCode]="'359'"
-    [locale]="'bg-BG'"
-  />`,
+  template: `<main>
+    <button data-searching hidden>Hidden entry</button>
+    <button data-searching>Search</button>
+    <lib-staff-search-sheet
+      [open]="open()"
+      [catalog]="catalog"
+      [unnamedClient]="'Клиент без име'"
+      [callingCode]="'359'"
+      [locale]="'bg-BG'"
+    />
+  </main>`,
 })
 class Host {
   readonly catalog = LOOKUP;
+  readonly open = signal(true);
 }
 
 describe('StaffSearchSheet', () => {
@@ -108,7 +115,10 @@ describe('StaffSearchSheet', () => {
       fixture.nativeElement.querySelectorAll(selector),
     ) as HTMLElement[];
 
-  async function mount(seed: SearchLink | null = null): Promise<void> {
+  async function mount(
+    seed: SearchLink | null = null,
+    open = true,
+  ): Promise<void> {
     store = fakeStore(seed);
     TestBed.configureTestingModule({
       imports: [Host],
@@ -129,10 +139,11 @@ describe('StaffSearchSheet', () => {
       ],
     });
     fixture = TestBed.createComponent(Host);
+    fixture.componentInstance.open.set(open);
     fixture.detectChanges();
     await fixture.whenStable();
-    // The frame the sheet focuses its surface in, and the field's after it.
-    vi.advanceTimersByTime(40);
+    // The frame the sheet focuses its designated field in.
+    vi.advanceTimersByTime(80);
     fixture.detectChanges();
   }
 
@@ -155,6 +166,7 @@ describe('StaffSearchSheet', () => {
     vi.useFakeTimers();
   });
   afterEach(() => {
+    vi.unstubAllGlobals();
     vi.useRealTimers();
     TestBed.resetTestingModule();
     localStorage.clear();
@@ -219,6 +231,85 @@ describe('StaffSearchSheet', () => {
     ).toBe('staff-search-field');
   });
 
+  it.each([false, true])(
+    'grows only from a visible button until typing, reduced motion %s',
+    async (reduced) => {
+      let measureField: (() => void) | null = null;
+      vi.stubGlobal('matchMedia', (media: string) => ({
+        matches: media.includes('prefers-reduced-motion') && reduced,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      }));
+      vi.stubGlobal(
+        'ResizeObserver',
+        class {
+          constructor(private readonly callback: () => void) {}
+          observe(target: HTMLElement) {
+            if (target.matches('ui-search-field')) measureField = this.callback;
+          }
+          disconnect = vi.fn();
+        },
+      );
+      await mount();
+      const inputBar = el<HTMLElement>('ui-search-field') as HTMLElement;
+      const visible = el<HTMLElement>(
+        '[data-searching]:not([hidden])',
+      ) as HTMLElement;
+      const origin = vi
+        .spyOn(visible, 'getBoundingClientRect')
+        .mockReturnValue(new DOMRect(80, 60, 44, 44));
+      vi.spyOn(inputBar, 'getBoundingClientRect').mockReturnValue(
+        new DOMRect(20, 600, 220, 44),
+      );
+      expect(origin).not.toHaveBeenCalled();
+      if (reduced) expect(measureField).toBeNull();
+      else {
+        (measureField as (() => void) | null)?.();
+        expect(inputBar.style.getPropertyValue('--staff-search-origin')).toBe(
+          'translate(60px, -540px) scale(0.2, 1)',
+        );
+      }
+      expect(inputBar.hasAttribute('data-growing')).toBe(!reduced);
+      type('Иван');
+      expect(inputBar.hasAttribute('data-growing')).toBe(false);
+      expect(document.activeElement).toBe(field());
+      after(85);
+      expect(cards()).toHaveLength(2);
+    },
+  );
+
+  it('appends a broad search without replacing the first match and abandons it on a new query', async () => {
+    await mount();
+    store.pool.set([
+      ...Array.from({ length: 10 }, (_, n) => visit(`result-${n}`, 'Иван')),
+      visit('other', 'Мария', NIKO),
+    ]);
+    type('Иван');
+    after(85);
+    expect(cards()).toHaveLength(0);
+    after(20);
+    const first = cards()[0];
+    expect(cards()).toHaveLength(1);
+    expect(el('lib-visit-list[aria-busy="true"]')).not.toBeNull();
+    for (let count = 2; count <= 10; count++) {
+      after(20);
+      expect(cards()).toHaveLength(count);
+      expect(cards()[0]).toBe(first);
+    }
+    expect(el('lib-visit-list[aria-busy]')).toBeNull();
+
+    type('Ива');
+    after(85);
+    expect(cards()).toHaveLength(0);
+    after(20);
+    expect(cards()).toHaveLength(1);
+    type('Мария');
+    after(85);
+    after(100);
+    expect(cards()).toHaveLength(1);
+    expect(cards()[0]?.textContent).toContain('Мария');
+  });
+
   it('adds a starter as a filter, and the starters leave', async () => {
     await mount();
     press('[data-suggestion="BARBER:b-niko"]');
@@ -245,6 +336,42 @@ describe('StaffSearchSheet', () => {
     expect(cards()).toHaveLength(2);
   });
 
+  it('keeps the same barber button, filters and caret through typing and the results scan', async () => {
+    const offers = vi.spyOn(SearchFilterSystem, 'suggestions');
+    const keep = vi.spyOn(SearchFilterSystem, 'keep');
+    try {
+      await mount();
+      const barber = () => el('[data-suggestion="BARBER:b-ivan"]');
+      const starter = barber();
+      expect(starter).not.toBeNull();
+      for (const text of ['И', 'Ив', 'Иван']) {
+        type(text);
+        after(20);
+        expect(barber()).toBe(starter);
+        expect(document.activeElement).toBe(field());
+      }
+      expect(keep).not.toHaveBeenCalled();
+      after(65);
+      expect(keep).toHaveBeenCalledTimes(1);
+      expect(offers).toHaveBeenCalledTimes(1);
+      expect(barber()).toBe(starter);
+      expect(document.activeElement).toBe(field());
+      expect(cards()).toHaveLength(2);
+      expect(el('[data-testid="staff-search-line-client"]')).not.toBeNull();
+      expect(
+        el('lib-visit-row lib-staff-event-head[data-truncate-lines]'),
+      ).toBeNull();
+      store.pool.set([visit('later', 'Иван', NIKO)]);
+      fixture.detectChanges();
+      expect(offers).toHaveBeenCalledTimes(2);
+      expect(barber()).toBeNull();
+      expect(cards()).toHaveLength(1);
+    } finally {
+      offers.mockRestore();
+      keep.mockRestore();
+    }
+  });
+
   const press = (selector: string) => {
     (el<HTMLButtonElement>(selector) as HTMLButtonElement).click();
     fixture.detectChanges();
@@ -263,8 +390,133 @@ describe('StaffSearchSheet', () => {
       c.getAttribute('data-filter'),
     );
 
+  it('prepares an inert shell without reading the window, consuming a seed or moving focus', async () => {
+    const suggestions = vi.spyOn(SearchFilterSystem, 'suggestions');
+    const stored = vi.spyOn(Storage.prototype, 'getItem');
+    try {
+      await mount(null, false);
+      const shell = el<HTMLElement>('lib-staff-search-sheet');
+      const input = field();
+      expect(shell?.hidden).toBe(true);
+      expect(shell?.hasAttribute('inert')).toBe(true);
+      expect(input.closest('[data-sheet-autofocus]')).toBeNull();
+      expect(document.activeElement).not.toBe(input);
+      expect(suggestions).not.toHaveBeenCalled();
+      expect(stored).not.toHaveBeenCalledWith(SEARCH_RECENTS_KEY);
+      expect(store.takeSearchSeed).not.toHaveBeenCalled();
+      expect(cards()).toHaveLength(0);
+      store.takeSearchSeed.mockReturnValueOnce({
+        barberId: NIKO,
+        fromLocalDate: FIXTURE_TODAY,
+        toLocalDate: LocalDate.addDays(FIXTURE_TODAY, 60),
+      });
+      fixture.componentInstance.open.set(true);
+      fixture.detectChanges();
+      after(80);
+      expect(field()).toBe(input);
+      expect(shell?.hidden).toBe(false);
+      expect(shell?.hasAttribute('inert')).toBe(false);
+      expect(store.takeSearchSeed).toHaveBeenCalledTimes(1);
+      expect(cards()).toHaveLength(2);
+      expect(document.activeElement).not.toBe(input);
+    } finally {
+      suggestions.mockRestore();
+      stored.mockRestore();
+    }
+  });
+
+  it('cancels the pending scan, restores keyboard focus and reopens without the previous query', async () => {
+    await mount(null, false);
+    const entry = el<HTMLButtonElement>('[data-searching]:not([hidden])');
+    entry?.focus();
+    const show = (open: boolean) => {
+      fixture.componentInstance.open.set(open);
+      fixture.detectChanges();
+      after(80);
+    };
+    show(true);
+    expect(document.activeElement).toBe(field());
+    type('Иван');
+    show(false);
+    expect(document.activeElement).toBe(entry);
+    expect(field().value).toBe('');
+    expect(el('.ui-search-field__dropdown')).toBeNull();
+    expect(el('[data-testid="staff-search-commit-row"]')).toBeNull();
+    expect(cards()).toHaveLength(0);
+    show(true);
+    expect(store.takeSearchSeed).toHaveBeenCalledTimes(2);
+    expect(document.activeElement).toBe(field());
+    expect(field().value).toBe('');
+    expect(el('[data-testid="staff-search-filter"]')).toBeNull();
+    expect(cards()).toHaveLength(0);
+  });
+
+  it('can dismiss the field before the first paint without scanning the visit window', async () => {
+    await mount(null, false);
+    const offers = vi.spyOn(SearchFilterSystem, 'suggestions');
+    try {
+      fixture.componentInstance.open.set(true);
+      fixture.detectChanges();
+      expect(field().closest('[data-sheet-autofocus]')).not.toBeNull();
+      expect(el('[data-testid="staff-search-input-dismiss"]')).not.toBeNull();
+      fixture.componentInstance.open.set(false);
+      fixture.detectChanges();
+      after(100);
+      expect(offers).not.toHaveBeenCalled();
+      fixture.componentInstance.open.set(true);
+      fixture.detectChanges();
+      type('Мария');
+      expect(el('[data-testid="staff-search-commit-row"]')).not.toBeNull();
+      after(100);
+      expect(field().value).toBe('Мария');
+      expect(offers).toHaveBeenCalledTimes(1);
+    } finally {
+      offers.mockRestore();
+    }
+  });
+
+  it('waits for the first window before reporting a search as empty', async () => {
+    await mount(null, false);
+    store.searchLoading.set(true);
+    store.pool.set([]);
+    fixture.componentInstance.open.set(true);
+    fixture.detectChanges();
+    type('Иван');
+    after(100);
+    expect(el('[data-testid="staff-search-loading"]')).not.toBeNull();
+    expect(el('[data-testid="staff-search-empty"]')).toBeNull();
+    store.pool.set(POOL);
+    store.searchLoading.set(false);
+    fixture.detectChanges();
+    expect(cards()).toHaveLength(2);
+    expect(el('[data-testid="staff-search-loading"]')).toBeNull();
+    type('Мария');
+    after(100);
+    expect(el('[data-testid="staff-search-empty"]')).not.toBeNull();
+  });
+
+  it('looks up each service once per index and refreshes it with the window', async () => {
+    await mount(null, false);
+    const service = vi.spyOn(LOOKUP, 'serviceName');
+    try {
+      store.pool.set(
+        Array.from({ length: 60 }, (_, i) => visit('a-' + i, 'Иван')),
+      );
+      fixture.componentInstance.open.set(true);
+      fixture.detectChanges();
+      after(100);
+      expect(service).toHaveBeenCalledTimes(1);
+      store.pool.set([visit('later', 'Иван', IVAN, FADE)]);
+      fixture.detectChanges();
+      expect(service.mock.calls).toEqual([[CUT], [FADE]]);
+    } finally {
+      service.mockRestore();
+    }
+  });
+
   it('opens on the caret, the ✕ beside the field and the keys in a card over it', async () => {
     await mount();
+    expect(field().closest('[data-sheet-autofocus]')).not.toBeNull();
     expect(document.activeElement).toBe(field());
     expect(
       field()
@@ -277,6 +529,29 @@ describe('StaffSearchSheet', () => {
         '[data-testid="staff-search-keys"] [data-testid="staff-search-suggestion"]',
       ).map((row) => row.getAttribute('data-suggestion')),
     ).toEqual(['FIELD:WHEN', 'FIELD:BARBER', 'FIELD:SERVICE', 'FIELD:STATUS']);
+  });
+
+  it('lets the typed suggestion wrap and returns to the caret with ArrowUp', async () => {
+    await mount();
+    type('Иван');
+    after(85);
+    const first = el<HTMLButtonElement>(
+      '[data-testid="staff-search-commit-row"]',
+    );
+    if (!first) throw new Error('Missing commit row');
+    expect(first.hasAttribute('data-label-wraps')).toBe(true);
+    field().dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }),
+    );
+    fixture.detectChanges();
+    expect(document.activeElement).toBe(first);
+    first.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }),
+    );
+    fixture.detectChanges();
+    expect(document.activeElement).toBe(field());
+    expect(field().value).toBe('Иван');
+    expect(all('[data-testid="staff-search-text"]')).toHaveLength(0);
   });
 
   it('opens on the RESULTS of a search a link asked for («Виж записите»): the barber, the span and the live statuses stand, the cards are there, the field keeps no caret', async () => {
@@ -304,6 +579,25 @@ describe('StaffSearchSheet', () => {
 
   /** «Приложи» in the bar: the set being picked is applied. */
   const applySet = () => press('[data-testid="staff-search-apply"]');
+
+  it('scans on Apply without rescanning the parked query for each draft change', async () => {
+    await mount();
+    const keep = vi.spyOn(SearchFilterSystem, 'keep');
+    try {
+      press('[data-suggestion="BARBER:b-niko"]');
+      expect(cards()).toHaveLength(2);
+      expect(keep).toHaveBeenCalledTimes(1);
+      press('[data-testid="staff-search-filter"][data-filter="BARBER"]');
+      press('[data-suggestion="BARBER:b-ivan"]');
+      press('[data-suggestion="BARBER:b-niko"]');
+      expect(keep).toHaveBeenCalledTimes(1);
+      applySet();
+      expect(keep).toHaveBeenCalledTimes(2);
+      expect(cards()).toHaveLength(1);
+    } finally {
+      keep.mockRestore();
+    }
+  });
 
   it('picks a key, ticks a value, applies: the key stands as a chip until «Приложи» replaces its word', async () => {
     await mount();
@@ -435,6 +729,11 @@ describe('StaffSearchSheet', () => {
       el('[data-suggestion="BARBER:b-ivan"]')?.getAttribute('aria-pressed'),
     ).toBe('false');
 
+    expect(chip('BARBER')?.querySelector('ui-avatar')).toBeNull();
+    expect(chip('BARBER')?.textContent).not.toContain('Нико');
+    expect(
+      el('[data-suggestion="BARBER:b-niko"]')?.querySelectorAll('ui-avatar'),
+    ).toHaveLength(1);
     // A second tick joins the set; the values stay until it is applied, and
     // then the chip says both with a group of faces.
     press('[data-suggestion="BARBER:b-ivan"]');

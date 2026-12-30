@@ -15,6 +15,7 @@ const NAME =
       [uiFigure]="figure()"
       [uiUnit]="unit()"
       [uiHolder]="holder()"
+      [uiHolderAvatarSrc]="photo()"
       [uiDetail]="detail()"
       [uiState]="state()"
       [uiFrozen]="frozen()"
@@ -34,6 +35,7 @@ const NAME =
 class Host {
   readonly figure = signal('371');
   readonly unit = signal<string | null>('точки');
+  readonly photo = signal<string | null>(null);
   readonly holder = signal<string | null>('Георги Петров');
   readonly detail = signal<string | null>('Клиент от март 2025 г.');
   readonly state = signal<string | null>(null);
@@ -175,7 +177,7 @@ describe('UiPassCard', () => {
       [...(part('.ui-pass-card__lines')?.children ?? [])].map(
         (child) => child.className,
       ),
-    ).toEqual(['ui-pass-card__holder', 'ui-pass-card__detail']);
+    ).toEqual(['ui-pass-card__identity', 'ui-pass-card__detail']);
     expect(text('.ui-pass-card__holder')).toBe('Георги Петров');
     expect(text('.ui-pass-card__detail')).toBe('Клиент от март 2025 г.');
     // The quiet line's words stand in a line of their own, and alone.
@@ -194,6 +196,20 @@ describe('UiPassCard', () => {
       ['ui-pass-card__lines', 'ui-pass-card__state'],
     );
     expect(text('.ui-pass-card__state')).toBe('40 т. изтичат на 31.12');
+  });
+
+  it('keeps the holder name on the field and the portrait decorative', async () => {
+    const { fixture, host, part } = await render();
+    const avatar = part('.ui-pass-card__identity ui-avatar');
+    expect(avatar?.getAttribute('aria-hidden')).toBe('true');
+    expect(avatar?.textContent?.trim()).toBe('ГП');
+    host.photo.set('/holder.jpg');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(part('ui-avatar img')?.getAttribute('src')).toBe('/holder.jpg');
+    host.holder.set(null);
+    fixture.detectChanges();
+    expect(part('ui-avatar')).toBeNull();
   });
 
   it('keeps the foot when it has nothing to print: the card keeps its form', async () => {

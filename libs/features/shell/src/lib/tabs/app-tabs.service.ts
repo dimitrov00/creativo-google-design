@@ -1,6 +1,5 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import {
-  Principal,
   RouteCapabilities,
   Roles,
 } from '@creativo/domains/identity/components';
@@ -8,6 +7,7 @@ import {
   AccountStateService,
   StaffAccessService,
 } from '@creativo/features/session';
+import { SessionAccessSystem } from '@creativo/domains/identity/systems';
 import { AppTab, tabsOf } from './app-tab';
 
 /**
@@ -29,7 +29,7 @@ export class AppTabs {
   /** The person's tabs, in the bar's order (`tabsOf`). */
   readonly tabs = computed(() =>
     tabsOf({
-      worksTheBook: Principal.hasAnyRole(
+      worksTheBook: SessionAccessSystem.opensRoleRoute(
         this.accountState.principal(),
         Roles.BOOK,
       ),

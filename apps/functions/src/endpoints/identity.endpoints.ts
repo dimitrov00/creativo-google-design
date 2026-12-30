@@ -5,6 +5,8 @@ import { IdentityErrorCode } from '@creativo/domains/identity/errors';
 import {
   completeRegistration as completeRegistrationPipeline,
   requestOtp,
+  requestContactChange as requestContact,
+  confirmContactChange as confirmContact,
   updateProfile as updateProfilePipeline,
   verifyOtp,
 } from '@creativo/domains/identity/pipelines';
@@ -28,6 +30,10 @@ import {
   requestOtpRefusal,
   verifyOtpRefusal,
 } from '../wire/identity.wire';
+import {
+  decodeContactRequest,
+  decodeContactConfirmation,
+} from '../wire/contact-change.wire';
 import { refusalOf } from '../wire/wire-read';
 
 export function createIdentityEndpoints() {
@@ -64,7 +70,7 @@ export function createIdentityEndpoints() {
       plain(Callables.VerifyOtpChallenge, IdentityErrorCode.RepositoryFailure),
       root.identity,
       decodeVerifyOtp,
-      (ports, cmd) => verifyOtp(ports)(cmd),
+      (ports, cmd) => verifyOtp(ports, root.contacts())(cmd),
       verifyOtpRefusal,
     ),
   );
@@ -99,7 +105,41 @@ export function createIdentityEndpoints() {
     ),
   );
 
+  // Both entry points require the verified caller. The shared request
+  // bucket applies before the two destination budgets and any dispatch.
+  const requestContactChange = onCall(
+    LOG_DIGEST_SECRETS,
+    throttledCallable(
+      otpRequestThrottle,
+      wiredCallable(
+        plain(
+          Callables.RequestContactChange,
+          IdentityErrorCode.RepositoryFailure,
+        ),
+        root.contacts,
+        decodeContactRequest,
+        (ports, cmd) => requestContact(ports)(cmd),
+        requestOtpRefusal,
+      ),
+    ),
+  );
+  const confirmContactChange = onCall(
+    LOG_DIGEST_SECRETS,
+    wiredCallable(
+      plain(
+        Callables.ConfirmContactChange,
+        IdentityErrorCode.RepositoryFailure,
+      ),
+      root.contacts,
+      decodeContactConfirmation,
+      (ports, cmd) => confirmContact(ports)(cmd),
+      verifyOtpRefusal,
+    ),
+  );
+
   return {
+    requestContactChange,
+    confirmContactChange,
     requestOtpChallenge,
     verifyOtpChallenge,
     completeRegistration,

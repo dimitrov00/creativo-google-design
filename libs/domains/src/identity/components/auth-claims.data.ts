@@ -1,4 +1,8 @@
-import { Result, TenantId } from '@creativo/domains/foundation/primitives';
+import {
+  OtpId,
+  Result,
+  TenantId,
+} from '@creativo/domains/foundation/primitives';
 import { IdentityError } from '@creativo/domains/identity/errors';
 import type { Role } from './role.data';
 import { Roles } from './roles.data';
@@ -45,6 +49,8 @@ export type AuthClaims = {
   readonly tenantId: TenantId | null;
   readonly authStage: AuthStage;
   readonly roles: readonly Role[];
+  /** Server-side proof id at mint, absent on the wire until the first contact transfer. */
+  readonly sessionRevision: OtpId | null;
 };
 
 /** The claim key the stage is stored under on the token (the rules read it). */
@@ -59,14 +65,23 @@ function hasEntry(values: readonly unknown[], value: unknown): boolean {
 }
 
 export const AuthClaims = {
-  onboarding(tenantId: TenantId): AuthClaims {
-    return { tenantId, authStage: AuthStage.Onboarding, roles: [] };
+  onboarding(
+    tenantId: TenantId,
+    sessionRevision: OtpId | null = null,
+  ): AuthClaims {
+    return {
+      tenantId,
+      authStage: AuthStage.Onboarding,
+      roles: [],
+      sessionRevision,
+    };
   },
 
   /** The only way to build active claims: refuses an empty role set (`IDENTITY_AUTH_CLAIMS_EMPTY_ROLES`). */
   active(
     tenantId: TenantId,
     roles: readonly Role[],
+    sessionRevision: OtpId | null = null,
   ): Result<AuthClaims, IdentityError> {
     if (roles.length === 0) {
       return Result.err(IdentityError.authClaimsEmptyRoles());
@@ -75,6 +90,7 @@ export const AuthClaims = {
       tenantId,
       authStage: AuthStage.Active,
       roles: [...roles],
+      sessionRevision,
     });
   },
 
@@ -92,13 +108,26 @@ export const AuthClaims = {
     const tenantId =
       parsedTenant !== null && parsedTenant.ok ? parsedTenant.value : null;
     const rawRoles = raw['roles'];
+    const revision = raw['sessionRevision'];
+    const parsed = typeof revision === 'string' ? OtpId.parse(revision) : null;
+    const sessionRevision = parsed?.ok ? parsed.value : null;
     if (raw[STAGE_CLAIM] === AuthStage.Active && Array.isArray(rawRoles)) {
       const roles = Roles.known(rawRoles);
       if (roles.length > 0) {
-        return { tenantId, authStage: AuthStage.Active, roles };
+        return {
+          tenantId,
+          authStage: AuthStage.Active,
+          roles,
+          sessionRevision,
+        };
       }
     }
-    return { tenantId, authStage: AuthStage.Onboarding, roles: [] };
+    return {
+      tenantId,
+      authStage: AuthStage.Onboarding,
+      roles: [],
+      sessionRevision,
+    };
   },
 
   /**
@@ -111,8 +140,12 @@ export const AuthClaims = {
    * `firestore.rules` read every token minted through it as they always have.
    */
   toToken(claims: AuthClaims): { readonly [claim: string]: unknown } {
-    const tenant =
-      claims.tenantId === null ? {} : { tenantId: claims.tenantId };
+    const tenant = {
+      ...(claims.tenantId === null ? {} : { tenantId: claims.tenantId }),
+      ...(claims.sessionRevision === null
+        ? {}
+        : { sessionRevision: claims.sessionRevision }),
+    };
     return claims.authStage === AuthStage.Active
       ? { ...tenant, [STAGE_CLAIM]: claims.authStage, roles: [...claims.roles] }
       : { ...tenant, [STAGE_CLAIM]: claims.authStage };

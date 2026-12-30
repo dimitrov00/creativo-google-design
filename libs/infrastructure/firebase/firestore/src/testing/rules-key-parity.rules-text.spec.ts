@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import type {
   AppointmentNote,
   AppointmentPhoto,
+  AppointmentPhotoUpload,
 } from '@creativo/domains/customers/entities';
 import type { PushDevice } from '@creativo/domains/notifications/entities';
 import {
@@ -20,7 +21,7 @@ import {
  * added to, renamed in or dropped from `AppointmentNote` or
  * `AppointmentPhoto` fails here instead of in production (a list that lags
  * the entity refuses the app's own write). It also pins the id proofs the
- * emulator suite exercises: one `exists(` in the notes and in the photos
+ * emulator suite exercises: one visit `get(` in the notes and in the photos
  * block, and the photo id's UUID pattern once — and that
  * `scheduleExceptions`, once the third, has no client writer at all (team
  * onboarding O4: the `setDayExceptions` callable is its one door). Like
@@ -52,6 +53,14 @@ const NOTE_KEYS: KeyTable<AppointmentNote> = {
   authorUserId: true,
   text: true,
   writtenAtUtcMs: true,
+};
+
+const UPLOAD_KEYS: KeyTable<AppointmentPhotoUpload> = {
+  appointmentId: true,
+  clientCustomerId: true,
+  sessionRevision: true,
+  takenAtUtcMs: true,
+  takenByUserId: true,
 };
 
 const PHOTO_KEYS: KeyTable<AppointmentPhoto> = {
@@ -88,6 +97,7 @@ describe('firestore.rules — the book’s key lists match the entities (S-DEP-5
   it.each([
     ['/appointmentNotes/{appointmentId}', NOTE_KEYS],
     ['/appointmentPhotos/{photoId}', PHOTO_KEYS],
+    ['/appointmentPhotoUploads/{photoId}', UPLOAD_KEYS],
     ['/pushDevices/{deviceId}', PUSH_DEVICE_KEYS],
   ] as const)(
     '%s lists exactly its entity’s stored keys, once',
@@ -96,26 +106,23 @@ describe('firestore.rules — the book’s key lists match the entities (S-DEP-5
     },
   );
 
-  it('ties a note and a photo to an existing appointment with one exists( each', () => {
+  it('requires a visit open to attachments with a single get per write (PF-2)', () => {
     expect(
-      occurrences(
-        blockOf(CODE, '/appointmentNotes/{appointmentId}'),
-        'exists(',
-      ),
+      occurrences(blockOf(CODE, '/appointmentNotes/{appointmentId}'), 'get('),
     ).toBe(1);
     expect(
       occurrences(
         blockOf(CODE, '/appointmentNotes/{appointmentId}'),
-        'exists(/databases/$(database)/documents/appointments/$(appointmentId))',
+        'get(/databases/$(database)/documents/appointments/$(appointmentId)).data.attachmentsClosed == false',
       ),
     ).toBe(1);
     expect(
-      occurrences(blockOf(CODE, '/appointmentPhotos/{photoId}'), 'exists('),
+      occurrences(blockOf(CODE, '/appointmentPhotos/{photoId}'), 'get('),
     ).toBe(1);
     expect(
       occurrences(
         blockOf(CODE, '/appointmentPhotos/{photoId}'),
-        'exists(/databases/$(database)/documents/appointments/$(request.resource.data.appointmentId))',
+        'get(/databases/$(database)/documents/appointments/$(request.resource.data.appointmentId)).data.attachmentsClosed == false',
       ),
     ).toBe(1);
   });
@@ -132,8 +139,11 @@ describe('firestore.rules — the book’s key lists match the entities (S-DEP-5
     expect(occurrences(CODE, 'mayEditRoster')).toBe(0);
   });
 
-  it('holds the photo id’s UUID pattern once, inside the photos block', () => {
-    expect(occurrences(CODE, PHOTO_ID_PATTERN)).toBe(1);
+  it('requires the same UUID key for a reservation and a final photo', () => {
+    expect(occurrences(CODE, PHOTO_ID_PATTERN)).toBe(2);
+    expect(blockOf(CODE, '/appointmentPhotoUploads/{photoId}')).toContain(
+      PHOTO_ID_PATTERN,
+    );
     expect(blockOf(CODE, '/appointmentPhotos/{photoId}')).toContain(
       PHOTO_ID_PATTERN,
     );

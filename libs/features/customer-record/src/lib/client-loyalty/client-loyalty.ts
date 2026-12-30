@@ -167,7 +167,7 @@ export class ClientLoyaltyPage {
   /** «История» and «Всички ›»: the sheet pushes the ledger page «Движение». */
   readonly openLedger = output<void>();
 
-  private readonly store = inject(ClientCardStore);
+  protected readonly store = inject(ClientCardStore);
   protected readonly words = this.store.words;
   /** Where each section's read stands, for the template's switches. */
   protected readonly LoadState = LoadState;

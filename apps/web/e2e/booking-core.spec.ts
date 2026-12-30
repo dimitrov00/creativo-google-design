@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { Collections } from '@creativo/domains/contracts/entities';
 import { Role } from '@creativo/domains/identity/components';
 import { expectNoAxeViolations } from '@creativo/shared/axe-scan';
 import {
@@ -10,12 +11,19 @@ import {
 import { WaitlistStatus } from '@creativo/domains/waitlist/primitives';
 import { DEV_CHAIR } from './support/appointment-seed-document';
 import { attemptKey } from './support/attempt-key';
-import { bookableDays, bookingLane } from './support/booking-days';
+import {
+  bookableDays,
+  bookingLane,
+  bookUpToSchedule,
+  centerWeekdayFrom,
+  minutesOf,
+} from './support/booking-days';
 import {
   lockBarberLink,
   readAppointmentsOwnedBy,
   readBarberBusyDay,
   readScheduleException,
+  readStoredBody,
   readWaitlistStatuses,
   removeAppointment,
   seedCustomerRecord,
@@ -26,6 +34,26 @@ import {
 } from './support/seed-firestore';
 import { shopDayOf, shopToday, sure } from './support/shop-clock';
 import { signInAs } from './support/sign-in';
+
+const manualWaitlist = process.env['CREATIVO_E2E_MANUAL_WAITLIST'] === '1';
+
+/** With reception handling availability, a retired offer must return to
+ * Visits. Only the browse link can enter the calendar. */
+async function checkRetiredOffer(
+  page: Page,
+  uid: string,
+  check: Locator,
+  request: Locator,
+) {
+  if (!manualWaitlist) return;
+  const offer = new URL((await check.getAttribute('href')) ?? '', page.url());
+  expect(offer.searchParams.get('browse')).toBe('1');
+  offer.searchParams.delete('browse');
+  await page.goto(offer.href);
+  await expect(page).toHaveURL(/\/account\/appointments$/);
+  await request.click();
+  expect(await readAppointmentsOwnedBy(uid)).toEqual([]);
+}
 
 /**
  * FLIP 1 (the booking core), LIVE: the paths the read-only smoke of
@@ -41,47 +69,6 @@ import { signInAs } from './support/sign-in';
  * `support/global-setup.ts` writes once per run; every person and document
  * a case asserts on is its own attempt's (`attemptKey`).
  */
-
-/** `HH:mm` → minutes after the shop's midnight. */
-function minutesOf(label: string): number {
-  const match = /(\d{1,2}):(\d{2})/.exec(label);
-  if (!match) throw new Error(`no time in «${label}»`);
-  return Number(match[1]) * 60 + Number(match[2]);
-}
-
-/**
- * From an empty `/book` to WHEN: the Center, Ivan's beard trim (the dev
- * catalogue's chair, `DEV_CHAIR`), and on to the calendar — waiting until
- * the calendar has at least `days` bookable days after today.
- */
-async function bookUpToSchedule(page: Page, days: number): Promise<void> {
-  await page.goto('/book', { waitUntil: 'commit' });
-  const machine = page.getByTestId('booking-machine');
-  await expect(machine).toHaveAttribute('data-state', 'location', {
-    timeout: 20_000,
-  });
-  await page
-    .locator(
-      `[data-testid="booking-location-row"][data-location="${DEV_CHAIR.locationId}"]`,
-    )
-    .click();
-  await page.getByTestId('booking-location-continue').click();
-
-  await expect(machine).toHaveAttribute('data-state', 'services');
-  await page.getByTestId(`service-card-${DEV_CHAIR.serviceId}`).click();
-  await page.getByTestId('booking-barber-menu').click();
-  await page.getByTestId(`booking-barber-${DEV_CHAIR.barberId}`).click();
-  await page.getByTestId('booking-add-to-bag').click();
-  await expect(page.getByTestId('booking-bag-count')).toHaveText('1');
-  await page.getByTestId('booking-services-continue').click();
-
-  await expect(machine).toHaveAttribute('data-state', 'schedule');
-  // Rosters become bookable days once the capacity trigger has built the
-  // month's `entries[]`: no day turns on before it has.
-  await expect(bookableDays(page).nth(days - 1)).toBeVisible({
-    timeout: 60_000,
-  });
-}
 
 // Staff actions check the stored account as well as the token. The dev
 // catalogue seeds the chair but does not create its sign-in account.
@@ -222,7 +209,11 @@ test.describe('booking core (flip 1) — live', () => {
   }) => {
     test.setTimeout(120_000);
     const uid = `e2e-watch-${attemptKey(test.info())}`;
-    await seedUserProfile(uid, { firstName: 'Ada', lastName: 'Waiting' });
+    await seedUserProfile(uid, {
+      firstName: 'Ada',
+      lastName: 'Waiting',
+      phone: '+359881112246',
+    });
     await seedCustomerRecord(uid);
     await signInAs(page, uid, ['client']);
     await bookUpToSchedule(page, 1);
@@ -250,7 +241,9 @@ test.describe('booking core (flip 1) — live', () => {
       { timeout: 20_000 },
     );
     await expect(page.getByTestId('booking-waitlisted-days')).toBeVisible();
-    await expect(page.getByTestId('booking-waitlisted-hold')).toBeVisible();
+    await expect(page.getByTestId('booking-waitlisted-hold')).toContainText(
+      manualWaitlist ? /рецепцията|reception/i : /5 минути|5 minutes/i,
+    );
     expect(await readWaitlistStatuses(uid)).toEqual([WaitlistStatus.Open]);
     await page.getByTestId('booking-waitlisted-appointments').click();
     const request = page.getByTestId('appointments-waitlist-row');
@@ -267,6 +260,7 @@ test.describe('booking core (flip 1) — live', () => {
       '1',
     );
     await expectNoAxeViolations(page);
+    await checkRetiredOffer(page, uid, check, request);
     await check.click();
     await expect(
       page.locator(`[data-testid="booking-day"][data-day-key="${day}"]`),
@@ -352,6 +346,10 @@ test.describe('booking core (flip 1) — live', () => {
         );
         await expect(group.getByTestId('staff-waitlist-request')).toContainText(
           /10:00.*13:00.*15:00.*19:00/,
+        );
+        await expect(group.getByTestId('staff-waitlist-call')).toHaveAttribute(
+          'href',
+          'tel:+359881112246',
         );
         if (view === 'week') {
           await staff.keyboard.press('Escape');
@@ -793,12 +791,9 @@ test.describe('booking core (flip 1) — live', () => {
     ]);
   });
 
-  test('a party of four sees the afternoon and books it: one appointment, four seats', async ({
-    page,
-  }) => {
-    test.setTimeout(180_000);
+  async function partyAtSchedule(page: Page, barber: 'any' | 'stefan') {
     const run = attemptKey(test.info());
-    const uid = `e2e-party-${run}`;
+    const uid = `e2e-party-${barber}-${run}`;
     await seedUserProfile(uid, {
       firstName: 'Петър',
       lastName: 'Иванов',
@@ -820,13 +815,11 @@ test.describe('booking core (flip 1) — live', () => {
     await page.getByTestId('booking-location-continue').click();
     await expect(machine).toHaveAttribute('data-state', 'services');
 
-    // Two people with two services each, any barber: the party whose search
-    // once spent its whole budget before the first seat left the morning.
     const addTwoServices = async (): Promise<void> => {
       for (const serviceId of ['svc-beard', 'svc-finish']) {
         await page.getByTestId(`service-card-${serviceId}`).click();
         await page.getByTestId('booking-barber-menu').click();
-        await page.getByTestId('booking-barber-any').click();
+        await page.getByTestId(`booking-barber-${barber}`).click();
         await page.getByTestId('booking-add-to-bag').click();
       }
     };
@@ -836,14 +829,50 @@ test.describe('booking core (flip 1) — live', () => {
     await expect(page.getByTestId('booking-bag-count')).toHaveText('4');
     await page.getByTestId('booking-services-continue').click();
     await expect(machine).toHaveAttribute('data-state', 'schedule');
+    return { uid, machine };
+  }
 
-    const workers = Math.max(1, test.info().config.workers);
-    await expect(bookableDays(page).nth(workers - 1)).toBeVisible({
-      timeout: 60_000,
-    });
-    const days = bookableDays(page);
-    const day = days.nth(bookingLane(test.info(), await days.count()));
-    const dayKey = await day.getAttribute('data-day-key');
+  test('a missing specialist offers the waitlist and preserves all four seats', async ({
+    page,
+  }) => {
+    test.setTimeout(120_000);
+    const { uid, machine } = await partyAtSchedule(page, 'stefan');
+    // Centre is open, but Stefan never works on Wednesday. No fixture
+    // writes to shared rosters, even if a different worker books that day.
+    let key = LocalDate.addDays(shopToday(), 8);
+    while (LocalDate.weekday(key) !== Weekday.Wed)
+      key = LocalDate.addDays(key, 1);
+    const day = page.locator(
+      `[data-testid="booking-day"][data-day-key="${key}"]`,
+    );
+    await expect(day).toHaveAttribute('data-waitlist', '', { timeout: 60_000 });
+    await day.click();
+    await expect(page.getByTestId('booking-no-times')).toBeVisible();
+    await expect(page.getByTestId('booking-watch-entry')).toHaveCount(1);
+    await expect(page.getByTestId('booking-time')).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await page.getByTestId('booking-back').click();
+    await expect(machine).toHaveAttribute('data-state', 'services');
+    await expect(page.getByTestId('booking-bag-count')).toHaveText('4');
+    expect(await readAppointmentsOwnedBy(uid)).toEqual([]);
+    expect(await readWaitlistStatuses(uid)).toEqual([]);
+  });
+
+  test('two people with two services each book one four-seat afternoon visit', async ({
+    page,
+  }) => {
+    test.setTimeout(180_000);
+    const { uid, machine } = await partyAtSchedule(page, 'any');
+    // Beyond the first 21 seeded busy days, between the offer and drag
+    // scenarios. Both trim specialists have afternoon shifts at Centre.
+    let dayKey = centerWeekdayFrom(28);
+    if (LocalDate.weekday(dayKey) === Weekday.Wed)
+      dayKey = LocalDate.addDays(dayKey, 1);
+    const day = page.locator(
+      `[data-testid="booking-day"][data-day-key="${dayKey}"]`,
+    );
+    await expect(day).toBeEnabled({ timeout: 60_000 });
+    await expect(day).not.toHaveAttribute('data-waitlist', '');
     await day.click();
     await page.getByTestId('booking-time-pick').click();
     const times = page.getByTestId('booking-time');
@@ -949,15 +978,30 @@ test.describe('booking core (flip 1) — live', () => {
       await page.keyboard.press('Escape');
       await expect(editor).toBeHidden();
       const drag = async (direction: 1 | -1) => {
-        await card.evaluate((el) =>
-          el.scrollIntoView({ block: 'center', behavior: 'instant' }),
-        );
+        // Move only the hour grid. Centering every scrollable ancestor
+        // also pans the page under its pinned date strip. Its snap back
+        // after Undo can move the card away from the mouse mid-gesture.
+        await card.evaluate((el) => {
+          const grid = el.closest<HTMLElement>('.staff-grid__frame');
+          if (!grid) throw new Error('Missing schedule grid');
+          const frame = grid.getBoundingClientRect();
+          const item = el.getBoundingClientRect();
+          grid.scrollTop +=
+            item.top + item.height / 2 - frame.top - frame.height / 2;
+        });
         await card.hover();
         const box = await card.boundingBox();
         if (!box) throw new Error('Missing scheduled appointment');
         const x = box.x + box.width / 2;
         const y = box.y + box.height / 2;
         await page.mouse.move(x, y);
+        expect(
+          await card.evaluate(
+            (el, point) =>
+              el.contains(document.elementFromPoint(point.x, point.y)),
+            { x, y },
+          ),
+        ).toBe(true);
         await page.mouse.down();
         await page.mouse.move(x, y + direction * box.height, { steps: 10 });
         await page.mouse.up();
@@ -1016,14 +1060,18 @@ test.describe('booking core (flip 1) — live', () => {
       await expect(teamNote).toBeFocused();
       await editor.getByTestId('staff-visit-save').click();
       await expect(editor).toBeHidden({ timeout: 15_000 });
+      const storedNote = () => readStoredBody(Collections.AppointmentNotes, id);
+      await expect.poll(storedNote).toMatchObject({ text: 'Scissors only' });
       await page.reload({ waitUntil: 'commit' });
       await card.click({ timeout: 25_000 });
-      await expect(teamNote).toHaveValue('Scissors only');
+      // The note is a separate, staff-only subscription opened with the sheet.
+      await expect(teamNote).toHaveValue('Scissors only', { timeout: 15_000 });
       await teamNote.fill('');
       await expect(editor.getByTestId('staff-visit-save')).toBeVisible();
       await expect(teamNote).toBeFocused();
       await editor.getByTestId('staff-visit-save').click();
       await expect(editor).toBeHidden({ timeout: 15_000 });
+      await expect.poll(storedNote).toBeNull();
       expect((await stored())?.['contactNote']).toBe(originalNote);
     } finally {
       await removeAppointment(adjacent);
@@ -1236,20 +1284,6 @@ test.describe('booking core (flip 1) — live', () => {
     });
   });
 });
-
-/**
- * The first Monday–Thursday at least `offset` days after the shop's today
- * — calendar arithmetic on the shop day alone (`LocalDate`, so no zone can
- * move it).
- */
-function centerWeekdayFrom(offset: number): LocalDate {
-  let day = LocalDate.addDays(shopToday(), offset);
-  // ISO Monday 1 … Sunday 7; Ivan works the Center Monday to Thursday.
-  while (LocalDate.weekday(day) > Weekday.Thu) {
-    day = LocalDate.addDays(day, 1);
-  }
-  return day;
-}
 
 async function setSplitHours(page: Page) {
   const pane = page.getByTestId('booking-time-sheet');

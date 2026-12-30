@@ -1,5 +1,5 @@
 import {
-  type BookingCall,
+  BookingCall,
   BookingContact,
   RequestedSubjectRole,
   BookingLifecycle,
@@ -138,6 +138,8 @@ export type DecisionException = Pick<
  * entry has no roster. No zone (Law 7.2): the shop day is the request's.
  */
 export type BookingSnapshot = {
+  /** A dated shop pause also applies to staff who can work outside the weekly hours. */
+  readonly bookingPaused: boolean;
   readonly shopHours: readonly DayHours[];
   readonly services: readonly Service[];
   /**
@@ -260,6 +262,40 @@ function isPlaced(
     );
   }
   return true;
+}
+
+/**
+ * The busy projection may still include the previous slot while a move's
+ * trigger is pruning it. Its turnaround cannot block a different chair's
+ * edit. Only the exact existing service and occupied minutes stay put.
+ * New bookings and client reschedules never supply a staff edit.
+ */
+function keptChair(
+  stored: Appointment | null,
+  locationId: LocationId,
+  localDate: LocalDate,
+  seat: Seat,
+): boolean {
+  if (
+    !stored ||
+    stored.locationId !== locationId ||
+    stored.localDate !== localDate
+  ) {
+    return false;
+  }
+  for (const before of stored.seats) {
+    if (before.seatId !== seat.seatId) continue;
+    return (
+      before.barberId === seat.barberId &&
+      before.serviceId === seat.serviceId &&
+      before.variantId === seat.variantId &&
+      before.startMinutes === seat.startMinutes &&
+      before.durationMinutes === seat.durationMinutes &&
+      before.setupMinutes === seat.setupMinutes &&
+      before.cleanupMinutes === seat.cleanupMinutes
+    );
+  }
+  return false;
 }
 
 function isBlank(raw: string): boolean {
@@ -559,6 +595,7 @@ export const BookingDecisionSystem = {
     placement: PlacementPolicy,
     release: readonly ChairTime[],
     context: DecideBookingContext,
+    staffEditOf: Appointment | null = null,
   ): Result<BookingDecision, BookingError> {
     // A blank id — or one that is no document id at all — names no shop:
     // the one "no usable shop" answer. Foreign input is parsed (Law 7.4).
@@ -663,6 +700,9 @@ export const BookingDecisionSystem = {
       }
       const localDate = day.value;
       const startMinutes = start.value;
+      if (snapshot.bookingPaused) {
+        return Result.err(BookingError.barberNotRostered(barberId, localDate));
+      }
 
       // WHO MAY BE BOOKED (team onboarding D3): a seat being PLACED — new,
       // or moved to another chair, day or start — must land on a barber
@@ -804,7 +844,7 @@ export const BookingDecisionSystem = {
         memo.set(key, facts);
       }
 
-      if (!placement.allowOutsideWindow) {
+      if (!placement.allowOutsideWindow || placement.requireOpenShift) {
         if (schedule === null || facts.windows === null) {
           return Result.err(
             BookingError.barberNotRostered(barberId, localDate),
@@ -834,6 +874,12 @@ export const BookingDecisionSystem = {
       if (!placement.allowOverlap) {
         for (let t = 0; t < facts.taken.length; t++) {
           if (MinuteRange.overlaps(facts.taken[t] as MinuteRange, occupied)) {
+            if (
+              placement.allowOutsideWindow &&
+              staffEditOf?.id === request.attemptId &&
+              keptChair(staffEditOf, locationId, localDate, seat)
+            )
+              break;
             return Result.err(
               BookingError.slotUnavailable(
                 barberId,
@@ -936,6 +982,8 @@ export const BookingDecisionSystem = {
       barberIds: [],
       busyKeys: [],
       seats,
+      attachmentsClosed: false,
+      ...BookingCall.single,
       bookedFromAppointmentId: bookedFrom,
       discounts: [],
       voucherRedemptions: [],
@@ -948,6 +996,11 @@ export const BookingDecisionSystem = {
       ...lifecycle,
       ...contact,
       bookedAtUtcMs: now.utcEpochMs,
+      agreedCancellationWindowHours: policy.cancellationWindowHours,
+      reminderDueUtcMs: BookingPolicy.reminderDueUtcMs(
+        policy.cancellationWindowHours,
+        context.startUtcMs,
+      ),
       arrivedAtUtcMs: null,
       stoodSeatPairsRevision: null,
       stoodSeatPairs: [],
@@ -981,7 +1034,10 @@ function placementFacts(
   placement: PlacementPolicy,
 ): PlacementFacts {
   let windows: readonly MinuteRange[] | null = null;
-  if (schedule !== null && !placement.allowOutsideWindow) {
+  if (
+    schedule !== null &&
+    (!placement.allowOutsideWindow || placement.requireOpenShift)
+  ) {
     const exception = findException(snapshot.exceptions, barberId, localDate);
     const rostered = RosterSystem.windowsAt(
       RosterSystem.buildDayWindows({

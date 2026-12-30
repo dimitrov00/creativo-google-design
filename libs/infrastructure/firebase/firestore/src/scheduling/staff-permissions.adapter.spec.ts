@@ -30,7 +30,7 @@ describe('staffPermissionsStreamPorts.observeStaffPermissions — the cells, liv
     const fake = new FakeFirestore();
 
     const cells = recorded(
-      staffPermissionsStreamPorts(asDb(fake)).observeStaffPermissions(),
+      staffPermissionsStreamPorts(asDb(fake)).observeStaffPermissions(null),
     );
 
     expect(cells.seen).toEqual([Result.ok(StaffPermissions.UNSET)]);
@@ -48,7 +48,7 @@ describe('staffPermissionsStreamPorts.observeStaffPermissions — the cells, liv
     });
 
     const cells = recorded(
-      staffPermissionsStreamPorts(asDb(fake)).observeStaffPermissions(),
+      staffPermissionsStreamPorts(asDb(fake)).observeStaffPermissions(null),
     );
 
     expect(cells.seen).toEqual([
@@ -66,7 +66,7 @@ describe('staffPermissionsStreamPorts.observeStaffPermissions — the cells, liv
     });
 
     const cells = recorded(
-      staffPermissionsStreamPorts(asDb(fake)).observeStaffPermissions(),
+      staffPermissionsStreamPorts(asDb(fake)).observeStaffPermissions(null),
     );
 
     expect(cells.seen).toEqual([
@@ -81,7 +81,7 @@ describe('staffPermissionsStreamPorts.observeStaffPermissions — the cells, liv
   it('follows the owner’s save while the listener is open', () => {
     const fake = new FakeFirestore();
     const cells = recorded(
-      staffPermissionsStreamPorts(asDb(fake)).observeStaffPermissions(),
+      staffPermissionsStreamPorts(asDb(fake)).observeStaffPermissions(null),
     );
 
     fake.set(PATH, { receptionistHoursScope: AccessScope.None });
@@ -99,7 +99,7 @@ describe('staffPermissionsStreamPorts.observeStaffPermissions — the cells, liv
     const fake = new FakeFirestore().failWith({ code: 'permission-denied' });
 
     const cells = recorded(
-      staffPermissionsStreamPorts(asDb(fake)).observeStaffPermissions(),
+      staffPermissionsStreamPorts(asDb(fake)).observeStaffPermissions(null),
     );
 
     expect(cells.seen).toEqual([

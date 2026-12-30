@@ -103,6 +103,24 @@ function groupOf(path: DocPath): string | null {
  */
 function anchorOf(path: DocPath, body: DocBody): RetentionAnchor | null {
   switch (groupOf(path)) {
+    case Collections.BookingLinkDays: {
+      const day = localDateOf(StoredFields.field(body, 'localDate'));
+      return day === null ? null : RetentionAnchor.bookingLinkDays(day);
+    }
+    case Collections.WalkInQueues: {
+      const day = localDateOf(StoredFields.field(body, 'localDate'));
+      return day === null ? null : RetentionAnchor.walkInQueues(day);
+    }
+    case Collections.BookingLinkAttempts:
+    case Collections.BookingLinkCredits: {
+      const field =
+        groupOf(path) === Collections.BookingLinkCredits
+          ? 'creditedAtUtcMs'
+          : 'openedAtUtcMs';
+      const when = instantOf(StoredFields.field(body, field));
+      return when === null ? null : RetentionAnchor.bookingLinkMarks(when);
+    }
+    case Collections.ResourceDays:
     case Collections.BarberBusy: {
       const day = localDateOf(StoredFields.field(body, 'localDate'));
       return day === null ? null : RetentionAnchor.barberBusy(day);
@@ -111,6 +129,7 @@ function anchorOf(path: DocPath, body: DocBody): RetentionAnchor | null {
       const first = monthFirstDayOf(StoredFields.field(body, 'month'));
       return first === null ? null : RetentionAnchor.capacity(first);
     }
+    case Collections.WaitlistOutcomes:
     case Collections.WaitlistRequests:
       return RetentionAnchor.waitlistRequests(
         localDatesOf(StoredFields.field(body, 'localDates')),
@@ -118,6 +137,13 @@ function anchorOf(path: DocPath, body: DocBody): RetentionAnchor | null {
     case Subcollections.Notifications: {
       const sent = instantOf(StoredFields.field(body, 'sentAtUtcMs'));
       return sent === null ? null : RetentionAnchor.notifications(sent);
+    }
+    case Collections.StaffInvites: {
+      const end =
+        instantOf(StoredFields.field(body, 'acceptedAtUtcMs')) ??
+        instantOf(StoredFields.field(body, 'revokedAtUtcMs')) ??
+        instantOf(StoredFields.field(body, 'expiresAtUtcMs'));
+      return end === null ? null : RetentionAnchor.staffInvites(end);
     }
     case Subcollections.InvitedFriends: {
       const joined = instantOf(StoredFields.field(body, 'friendJoinedAtUtcMs'));

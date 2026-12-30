@@ -7,6 +7,9 @@ import {
   query,
   where,
 } from 'firebase/firestore';
+import type { ClockPorts } from '@creativo/domains/contracts/ports';
+import { combineLatest, map } from 'rxjs';
+import { LocationClosuresSystem } from '@creativo/domains/scheduling/systems';
 import { BarberStatus } from '@creativo/domains/team/components';
 import { LocationStatus } from '@creativo/domains/scheduling/components';
 import { ServiceStatus } from '@creativo/domains/catalog/components';
@@ -19,14 +22,17 @@ import type {
   ServiceCategory,
   ServiceDraftRecord,
 } from '@creativo/domains/catalog/entities';
-import type { ShopLocation } from '@creativo/domains/scheduling/entities';
+import type {
+  LocationClosure,
+  ShopLocation,
+} from '@creativo/domains/scheduling/entities';
 import type {
   CatalogEditorReadPorts,
   CatalogReadPorts,
   LocationLoadPorts,
   TeamBarberPorts,
 } from '@creativo/domains/catalog/ports';
-import { observeQuery, readDoc } from '../internal/observe';
+import { observeQuery, readDoc, type ReadGuard } from '../internal/observe';
 
 /**
  * The catalogue, live (flip 1, plan §3.4) — the successor of
@@ -41,7 +47,11 @@ import { observeQuery, readDoc } from '../internal/observe';
  * `PUBLIC` — a draft, a staff-only and a departed barber are not), and
  * every stream lists the whole active catalogue.
  */
-export const catalogReadPorts = (db: Firestore): CatalogReadPorts => {
+export const catalogReadPorts = (
+  db: Firestore,
+  clock: ClockPorts,
+  guard: ReadGuard,
+): CatalogReadPorts => {
   const ordered = (path: string, ...constraints: readonly QueryConstraint[]) =>
     // unbounded-ok: the shop's own catalogue, which staff write by hand
     query(collection(db, path), ...constraints, orderBy('sortOrder'));
@@ -72,12 +82,35 @@ export const catalogReadPorts = (db: Firestore): CatalogReadPorts => {
       ),
 
     observeLocations: () =>
-      observeQuery<ShopLocation>(
-        ordered(
+      combineLatest([
+        observeQuery<ShopLocation>(
+          ordered(
+            Collections.Locations,
+            where('locationStatus', '==', LocationStatus.Active),
+          ),
           Collections.Locations,
-          where('locationStatus', '==', LocationStatus.Active),
+          guard,
         ),
-        Collections.Locations,
+        observeQuery<LocationClosure>(
+          // unbounded-ok: the owner's upcoming exceptions, at most 366 per shop
+          query(
+            collection(db, Collections.LocationClosures),
+            where(
+              'utcEpochMs',
+              '>=',
+              LocationClosuresSystem.readFrom(clock.nowUtcMs()),
+            ),
+          ),
+          Collections.LocationClosures,
+        ),
+      ]).pipe(
+        map(([shops, closures]) => {
+          if (!shops.ok) return shops;
+          if (!closures.ok) return closures;
+          return Result.ok(
+            LocationClosuresSystem.withDates(shops.value, closures.value),
+          );
+        }),
       ),
   };
 };
@@ -151,7 +184,10 @@ export const teamBarberPorts = (db: Firestore): TeamBarberPorts => ({
  * its `locationStatus` (a hidden shop still has a clock). The body as
  * stored, beside its id.
  */
-export const locationLoadPorts = (db: Firestore): LocationLoadPorts => ({
+export const locationLoadPorts = (
+  db: Firestore,
+  guard: ReadGuard,
+): LocationLoadPorts => ({
   loadLocation: (id) =>
-    readDoc<ShopLocation>(doc(db, Collections.Locations, id)),
+    readDoc<ShopLocation>(doc(db, Collections.Locations, id), guard),
 });

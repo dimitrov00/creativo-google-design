@@ -21,6 +21,18 @@ describe('isRole', () => {
   });
 });
 
+describe('direct support and shop authority', () => {
+  it('keeps support read-only even with a second non-owner role', () => {
+    expect(Roles.isSupportOnly([Role.Sysadmin])).toBe(true);
+    expect(Roles.isSupportOnly([Role.Receptionist, Role.Sysadmin])).toBe(true);
+    expect(Roles.isSupportOnly([Role.Admin, Role.Sysadmin])).toBe(false);
+    expect(Roles.isSupportOnly([Role.Receptionist])).toBe(false);
+    expect(Roles.mayReconcile([Role.Receptionist, Role.Sysadmin])).toBe(false);
+    expect(Roles.mayReconcile([Role.Receptionist])).toBe(true);
+    expect(Roles.mayReconcile([Role.Barber])).toBe(false);
+  });
+});
+
 describe('isStaffRole', () => {
   it('covers barber / receptionist / content_manager / admin / sysadmin', () => {
     const staffRoles: Role[] = [

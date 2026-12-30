@@ -26,14 +26,12 @@ import {
   UiSheetActionBar,
   UiSheetHeadline,
 } from '@creativo/ui/presentation';
-import { UiSwitch } from '@creativo/ui/selection-and-input';
+import { UiCheckList, UiSwitch } from '@creativo/ui/selection-and-input';
 import {
-  UiIcon,
   UiForegroundStyleDirective,
   UiTextDirective,
 } from '@creativo/ui/foundations';
 import {
-  UiStack,
   UiListGroup,
   UiListRow,
   UiSectionFooter,
@@ -62,7 +60,6 @@ import { TeamWording } from '../team-wording.service';
     TranslocoDirective,
     UiButton,
     UiForegroundStyleDirective,
-    UiIcon,
     UiListGroup,
     UiSectionFooter,
     UiListRow,
@@ -70,7 +67,7 @@ import { TeamWording } from '../team-wording.service';
     UiNotice,
     UiSheetActionBar,
     UiSheetHeadline,
-    UiStack,
+    UiCheckList,
     UiSwitch,
     UiTextDirective,
   ],
@@ -101,7 +98,7 @@ export class MemberShopsSheet implements OnInit {
   /** «Всички салони», as drafted. */
   protected readonly everyShop = signal(true);
   /** The shops ticked, as drafted — read while «Всички салони» is off. */
-  private readonly picked = signal<readonly LocationId[]>([]);
+  protected readonly picked = signal<readonly LocationId[]>([]);
 
   /** The shops the roster still has hours at: their ticks are held. */
   private readonly rostered = computed<readonly LocationId[]>(() => {
@@ -180,9 +177,20 @@ export class MemberShopsSheet implements OnInit {
     );
   }
 
+  protected choices(held: string) {
+    return this.rows().map((row) => ({
+      id: row.locationId,
+      label: row.name,
+      testId: row.testId,
+      disabled: row.held,
+      description: row.held ? held : '',
+    }));
+  }
+
   /** A shop's tick, turned — unless the roster's hours hold it. */
-  protected toggle(row: ShopRowVm): void {
-    if (row.held || this.store.pending()) return;
+  protected toggle(id: string): void {
+    const row = this.rows().find((row) => row.locationId === id);
+    if (!row || row.held || this.store.pending()) return;
     this.picked.update((picked) =>
       picked.includes(row.locationId)
         ? picked.filter((locationId) => locationId !== row.locationId)

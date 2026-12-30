@@ -111,6 +111,7 @@ export const ORIGIN_PART_HOOKS = {
 
 /** One bar of the kit's `ui-bar-chart`: its label and its parts, each a chart part and a value. */
 export type AnalyticsChartBarVm = {
+  readonly avatarSrc?: string | null;
   readonly label: string;
   readonly parts: readonly {
     readonly part: UiChartPart;

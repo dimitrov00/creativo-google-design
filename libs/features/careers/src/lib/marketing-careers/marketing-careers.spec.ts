@@ -509,6 +509,7 @@ describe('MarketingCareers', () => {
     const host = await render(await configure([positionOf('pos_1')]));
 
     const closer = host.querySelector('[data-testid="careers-closer"]');
+    expect(closer?.querySelector('ui-card[data-tone="accent"]')).toBeTruthy();
     expect(closer?.querySelector('h2')?.textContent?.trim()).toBe(
       "Don't see your role?",
     );

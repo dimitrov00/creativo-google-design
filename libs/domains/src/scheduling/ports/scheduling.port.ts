@@ -1,17 +1,23 @@
 import type { Observable } from 'rxjs';
 import type { BookingPolicy } from '@creativo/domains/booking/components';
 import type { LivePolicyLine } from '@creativo/domains/customers/components';
-import type { StaffPermissions } from '@creativo/domains/team/components';
+import type {
+  StaffPermissions,
+  StaffPolicy,
+} from '@creativo/domains/team/components';
 import type {
   AppointmentId,
   BarberId,
   CustomerId,
   LocalDate,
+  LocationClosureId,
+  ResourceDayId,
   LocationId,
   MonthKey,
   Result,
   UserId,
   UtcEpochMs,
+  WaitlistRequestId,
 } from '@creativo/domains/foundation/primitives';
 import type { BusyKey } from '@creativo/domains/scheduling/primitives';
 import type {
@@ -27,6 +33,8 @@ import type {
   BarberBusyDay,
   BarberSchedule,
   CapacityMonth,
+  LocationClosure,
+  ResourceDay,
   ScheduleException,
   ShopLocation,
 } from '@creativo/domains/scheduling/entities';
@@ -84,6 +92,15 @@ export type ObserveExceptions = (
 export type ObserveSchedule = (
   barberId: BarberId,
 ) => Observable<Result<BarberSchedule | null, RepositoryError>>;
+
+/** The public departure from one shop's week, including a move's unlisted shop. */
+export type ObserveResourceDay = (
+  id: ResourceDayId,
+) => Observable<Result<ResourceDay | null, RepositoryError>>;
+
+export type ObserveLocationClosure = (
+  id: LocationClosureId,
+) => Observable<Result<LocationClosure | null, RepositoryError>>;
 
 /** One shop — `locations/{locationId}`; `null` when it is gone. */
 export type ObserveLocation = (
@@ -220,6 +237,12 @@ export type ObserveMyWaitlistRequests = (
   ownerUserId: UserId,
 ) => Observable<Result<readonly WaitlistRequest[], RepositoryError>>;
 
+/** A deep link must decide on the server's current hold, never a cached
+ * OPEN or MATCHED snapshot from before the app was closed. */
+export type LoadWaitlistRequest = (
+  requestId: WaitlistRequestId,
+) => Promise<Result<WaitlistRequest | null, RepositoryError>>;
+
 /** Staff schedule only. The visible shop days, from one to seven (index #14). */
 export type ObserveScheduleWaitlist = (
   days: readonly LocalDate[],
@@ -342,9 +365,9 @@ export type LoadPolicy = () => Promise<Result<BookingPolicy, RepositoryError>>;
  * absent document, an absent field and a hand-edited value are the
  * guard's (`StaffPermissions.read`), never a failure.
  */
-export type LoadStaffPermissions = () => Promise<
-  Result<StaffPermissions, RepositoryError>
->;
+export type LoadStaffPermissions = (
+  member: UserId | null,
+) => Promise<Result<StaffPermissions, RepositoryError>>;
 
 /**
  * `settings/staffPermissions` as cells, LIVE — the web's copy (staff
@@ -353,9 +376,9 @@ export type LoadStaffPermissions = () => Promise<
  * refused read is the port's `RepositoryError`; the reader then knows
  * nothing about the cells and grants nothing by them.
  */
-export type ObserveStaffPermissions = () => Observable<
-  Result<StaffPermissions, RepositoryError>
->;
+export type ObserveStaffPermissions = (
+  member: UserId | null,
+) => Observable<Result<StaffPermissions, RepositoryError>>;
 
 /** `barberBusy/{BusyKey}` — `null` when the day holds nothing. */
 export type LoadBusyDay = (
@@ -452,6 +475,8 @@ export type ShopDayStreamPorts = {
   readonly observeExceptions: ObserveExceptions;
   readonly observeSchedule: ObserveSchedule;
   readonly observeLocation: ObserveLocation;
+  readonly observeResourceDay: ObserveResourceDay;
+  readonly observeLocationClosure: ObserveLocationClosure;
 };
 
 /** The booking policy, live. */
@@ -472,6 +497,9 @@ export type CapacityStreamPorts = {
  */
 export type StaffPermissionsStreamPorts = {
   readonly observeStaffPermissions: ObserveStaffPermissions;
+  readonly observeStaffDirectory: () => Observable<
+    Result<StaffPolicy | null, RepositoryError>
+  >;
 };
 
 /**
@@ -558,12 +586,14 @@ export type ClientHistoryReadPorts = {
 };
 
 /** The appointment readers — `APPOINTMENT_READ_PORTS`. */
-export type AppointmentReadPorts = StaffAppointmentReadPorts &
+export type AppointmentReadPorts = AppointmentLoadPorts &
+  StaffAppointmentReadPorts &
   AccountAppointmentReadPorts &
   ClientHistoryReadPorts;
 
 /** An account's own waitlist requests — `WAITLIST_READ_PORTS`. */
 export type WaitlistReadPorts = {
+  readonly loadWaitlistRequest: LoadWaitlistRequest;
   readonly observeMyWaitlistRequests: ObserveMyWaitlistRequests;
 };
 
@@ -616,7 +646,7 @@ export type ShopDayReadPorts = {
   readonly loadSchedule: LoadSchedule;
 };
 
-/** One visit by id, guarded — `firestoreSchedulePorts` (functions), beside the shop day's singles. */
+/** One visit by id, guarded. Staff series review requires a current server read. */
 export type AppointmentLoadPorts = {
   readonly loadAppointment: LoadAppointment;
 };

@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   ViewEncapsulation,
+  booleanAttribute,
   computed,
   input,
 } from '@angular/core';
@@ -93,13 +94,20 @@ import {
     <ui-async-image
       class="ui-avatar__media"
       [uiSrc]="uiSrc()"
-      [uiAlt]="uiName()"
+      [uiAlt]="uiDecorative() ? '' : uiName()"
     >
       <span uiPlaceholder class="ui-avatar__fallback" aria-hidden="true">
         @if (uiIcon(); as glyph) {
           <ui-icon [uiName]="glyph" />
         } @else if (initial(); as monogram) {
-          {{ monogram }}
+          @if (uiDecorative()) {
+            <span
+              class="ui-avatar__mark"
+              [attr.data-monogram]="monogram"
+            ></span>
+          } @else {
+            {{ monogram }}
+          }
         } @else {
           <ui-icon uiName="account.anonymous" />
         }
@@ -126,6 +134,10 @@ import {
 export class UiAvatar {
   readonly uiSrc = input<string | null>(null);
   readonly uiName = input('');
+  /** Beside a control's complete person label, the portrait is decoration.
+   *  Keep initials visible as a graphic and leave the photo's alt empty,
+   *  so neither contributes a second label to the control. */
+  readonly uiDecorative = input(false, { transform: booleanAttribute });
   /** `.controlSize(_:)` — the disc on the control scale (36 / 44 / 52).
    *  Unset, the size where it stands asks for (`regular` in plain content). */
   readonly uiControlSize = input<UiControlSize | undefined>(undefined);

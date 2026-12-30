@@ -24,5 +24,12 @@ export function transitionOf(
   cancellationReason: CancellationReason | null,
   seatId: SeatId | null,
 ): BookingCall.TransitionIntent {
-  return { appointmentId, toBookingStatus, cancellationReason, seatId };
+  return {
+    appointmentId,
+    toBookingStatus,
+    cancellationReason,
+    seatId,
+    repeatSeriesId: null,
+    expectedVersion: null,
+  };
 }

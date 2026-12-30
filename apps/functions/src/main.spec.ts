@@ -24,7 +24,15 @@ import { ClientIssueSystem } from '@creativo/domains/customers/systems';
 import { GovernedChangeSystem } from '@creativo/domains/governance/audit';
 import { LogDigestSystem } from '@creativo/domains/contracts/systems';
 import { TriggerAttemptSystem } from '@creativo/domains/governance/systems';
-import { appointmentFixture } from '@creativo/domains/booking/testing';
+import {
+  BookingLifecycle,
+  SeatOutcome,
+} from '@creativo/domains/booking/components';
+import { FIXTURE_NOW_UTC_MS } from '@creativo/domains/contracts/testing';
+import {
+  appointmentFixture,
+  seatFixture,
+} from '@creativo/domains/booking/testing';
 import { FIXTURE_IDS, localDate } from '@creativo/domains/contracts/testing';
 import { hmacSha256Hex } from './adapters/crypto.adapter';
 import { FUNCTIONS_REGION } from './lib/region';
@@ -43,6 +51,8 @@ const seam = vi.hoisted(() => {
     'amendRosterBreaks',
     'auditDocumentChange',
     'bookAppointment',
+    'previewStaffBooking',
+    'manageWalkInQueue',
     'cancelAppointment',
     'cancelWaitlist',
     'closeEndedPeriods',
@@ -52,6 +62,7 @@ const seam = vi.hoisted(() => {
     'createInvitation',
     'deleteDraftBarber',
     'deliverNotice',
+    'previewStaffEdit',
     'editAppointment',
     'editBarber',
     'editCatalog',
@@ -60,7 +71,11 @@ const seam = vi.hoisted(() => {
     'eraseClient',
     'exportClientData',
     'foldServiceChanges',
+    'importClients',
     'listTeam',
+    'manageCompanion',
+    'manageTiers',
+    'loadRewardWallet',
     'markArrival',
     'matchWaitlist',
     'expireWaitlistOffers',
@@ -68,9 +83,15 @@ const seam = vi.hoisted(() => {
     'previewClientErasure',
     'projectClientStats',
     'publishStreakDefinition',
+    'reverseReward',
+    'settleReward',
     'rebuildBusy',
     'rebuildCapacity',
     'recordSeatTip',
+    'reconcileVisitPoints',
+    'reviewTill',
+    'manageRetail',
+    'checkVisitNotice',
     'redeemInvitation',
     'reportClientIssues',
     'requestOtp',
@@ -84,19 +105,33 @@ const seam = vi.hoisted(() => {
     'setDayExceptions',
     'setPhotoConsent',
     'setRoles',
+    'staffInvite',
     'setRosterWeek',
+    'setLocationHours',
+    'setBookingPolicy',
     'setStaffPermissions',
     'staffAnalytics',
+    'rebookReminder',
+    'readRebookReport',
+    'managePrepaid',
+    'visitFeedback',
+    'readServiceRatings',
+    'trackBookingLink',
+    'readBookingLinkReport',
+    'readTillMonth',
     'startImpersonation',
     'startAnalyticsRecompute',
     'startPolicyRecompute',
     'sweepOrphanProgramImages',
+    'sweepRewardExpiry',
     'sweepPolicyRecompute',
     'sweepProgramImages',
     'sweepReminders',
     'syncServicePhotoConsent',
     'trackReferrals',
     'transitionAppointment',
+    'requestContactChange',
+    'confirmContactChange',
     'updateProfile',
     'verifyOtp',
     'withdrawStreakDefinition',
@@ -121,7 +156,12 @@ const seam = vi.hoisted(() => {
     ok: true,
     value: undefined,
   }));
-  const BUNDLE = { sentinel: 'firestore ports', commit, writeTriggerFailure };
+  const BUNDLE = {
+    sentinel: 'firestore ports',
+    commit,
+    writeTriggerFailure,
+    loadProfile: async () => ({ ok: true, value: null }),
+  };
   /** Every `firestorePorts(...)` call's arguments — never cleared, the cold-start-once proof. */
   const built: (readonly unknown[])[] = [];
   const pipelines = Object.fromEntries(
@@ -396,6 +436,8 @@ const ENDPOINTS = {
   },
   verifyOtpChallenge: tracedCallable,
   completeRegistration: tracedCallable,
+  requestContactChange: tracedCallable,
+  confirmContactChange: tracedCallable,
   updateProfile: tracedCallable,
   auditProfileChanges: audited('users/{docId}'),
   auditSettingsChanges: audited('settings/{docId}'),
@@ -412,6 +454,8 @@ const ENDPOINTS = {
   auditAppointmentNotesChanges: audited('appointmentNotes/{docId}'),
   auditAppointmentPhotosChanges: audited('appointmentPhotos/{docId}'),
   commitBooking: walkInCallable,
+  previewStaffBooking: walkInCallable,
+  manageWalkInQueue: walkInCallable,
   cancelAppointment: tracedCallable,
   rescheduleAppointment: tracedCallable,
   transitionAppointment: tracedCallable,
@@ -420,6 +464,14 @@ const ENDPOINTS = {
   setRosterWeek: tracedCallable,
   setDayExceptions: tracedCallable,
   staffAnalytics: { ...tracedCallable, availableMemoryMb: 512 },
+  rebookReminder: tracedCallable,
+  readRebookReport: tracedCallable,
+  managePrepaid: tracedCallable,
+  visitFeedback: tracedCallable,
+  readServiceRatings: { ...tracedCallable, maxInstances: 2 },
+  trackBookingLink: { ...tracedCallable, maxInstances: 2 },
+  readBookingLinkReport: tracedCallable,
+  readTillMonth: tracedCallable,
   setAnalyticsGoal: tracedCallable,
   listTeam: tracedCallable,
   addBarber: tracedCallable,
@@ -430,6 +482,7 @@ const ENDPOINTS = {
   editCatalog: tracedCallable,
   editServiceGallery: tracedCallable,
   setPhotoConsent: tracedCallable,
+  importClients: walkInCallable,
   syncServicePhotoConsentOnCustomerWrite: written(
     'customers/{customerId}',
     true,
@@ -441,6 +494,10 @@ const ENDPOINTS = {
   deleteDraftBarber: tracedCallable,
   clearArrival: tracedCallable,
   recordSeatTip: tracedCallable,
+  reviewTill: tracedCallable,
+  manageRetail: tracedCallable,
+  checkVisitNotice: tracedCallable,
+  previewStaffEdit: walkInCallable,
   staffEditAppointment: walkInCallable,
   rebuildBusyOnAppointmentChange: written('appointments/{appointmentId}', true),
   rebuildCapacityOnBusyChange: written('barberBusy/{docId}', true),
@@ -453,6 +510,7 @@ const ENDPOINTS = {
   foldServiceChangesDaily: daily('every day 00:05'),
   sampleBarberLeadTimeDaily: daily('every day 04:00'),
   sweepProgramImagesDaily: daily('every day 05:00'),
+  sweepRewardExpiry: daily('every 15 minutes'),
   requestWaitlist: tracedCallable,
   cancelWaitlist: tracedCallable,
   sweepWaitlistOffers: daily('every 1 minutes'),
@@ -515,11 +573,29 @@ const ENDPOINTS = {
     timeoutSeconds: 540,
   },
   publishStreakDefinition: tracedCallable,
+  manageCompanion: tracedCallable,
+  manageTiers: tracedCallable,
+  loadRewardWallet: tracedCallable,
+  reverseReward: tracedCallable,
+  redeemReward: tracedCallable,
   startImpersonation: tracedCallable,
   endImpersonation: tracedCallable,
   createInvitation: tracedCallable,
   redeemInvitation: tracedCallable,
   setRoles: tracedCallable,
+  staffInvite: {
+    ...callable,
+    maxInstances: 2,
+    secretEnvironmentVariables: [
+      { key: 'STAFF_INVITE_ID_KEY' },
+      { key: 'OTP_POSTMARK_TOKEN' },
+      { key: 'OTP_EMAIL_FROM' },
+      { key: 'APP_ORIGIN' },
+      { key: 'LOG_DIGEST_KEY' },
+    ],
+  },
+  setLocationHours: tracedCallable,
+  setBookingPolicy: tracedCallable,
   setStaffPermissions: tracedCallable,
   exportClientData: { ...walkInCallable, availableMemoryMb: 512 },
   previewClientErasure: walkInCallable,
@@ -588,6 +664,19 @@ const STAFF = { uid: 'u-staff', roles: ['barber'] } as const;
 const SYSADMIN = { uid: 'u-admin', roles: ['sysadmin'] } as const;
 const OWNER = { uid: 'u-owner', roles: ['barber', 'admin'] } as const;
 /** The shop's admin alone — the one role `Roles.PRIVACY` admits (P3-RU-13). */
+const HOURS_EDIT = {
+  sharedResources: [],
+  expectedResourceRevision: 0,
+  locationId: 'shop',
+  openingHours: Array.from({ length: 7 }, () => ({ openingState: 'CLOSED' })),
+  expectedOpeningHours: Array.from({ length: 7 }, () => ({
+    openingState: 'CLOSED',
+  })),
+  closedDates: ['2027-12-25'],
+  expectedClosedDates: [],
+  reviewDigest: null,
+  operationId: 'operation-0123456789ab',
+};
 const PRIVACY_ADMIN = { uid: 'u-owner', roles: ['admin'] } as const;
 /** A staff account with every role but the admin's. */
 const OWNER_WITHOUT_ADMIN = {
@@ -842,11 +931,140 @@ const FLIPPED: { readonly [name: string]: Case } = {
       callerUserId: 'u-client',
       identifierChannel: 'PHONE',
       rawIdentifier: '+359888123456',
+      callerSessionRevision: null,
     },
     answer: ok({ customToken: 'token-2' }),
     expected: { customToken: 'token-2' },
   },
   // ── flip 3: loyalty ──
+  reverseReward: {
+    pipeline: 'reverseReward',
+    input: request(
+      {
+        operationId: 'reverse-0123456789ab',
+        customerId: 'cus-me',
+        grantId: 'reward-1',
+        receiptId: 'cus-me_000006',
+      },
+      OWNER,
+    ),
+    command: {
+      operationId: 'reverse-0123456789ab',
+      customerId: 'cus-me',
+      grantId: 'reward-1',
+      receiptId: 'cus-me_000006',
+      callerUserId: 'u-owner',
+      callerRoles: ['barber', 'admin'],
+    },
+    answer: ok({
+      grantId: 'reward-1',
+      grantStatus: 'REVOKED',
+      balance: 100,
+      replay: false,
+    }),
+    expected: {
+      grantId: 'reward-1',
+      grantStatus: 'REVOKED',
+      balance: 100,
+      replay: false,
+    },
+  },
+  redeemReward: {
+    pipeline: 'settleReward',
+    input: request(
+      {
+        operationId: 'purchase-0123456789ab',
+        beforeSeq: 4,
+        customerId: 'cus-me',
+        cost: 100,
+        couponId: 'coupon-1',
+        rewardId: 'cut',
+        terms: 'displayed-terms',
+      },
+      CLIENT,
+    ),
+    command: {
+      callerUserId: 'u-client',
+      redemptionOp: 'REDEEMED',
+      redemptionId: 'purchase-0123456789ab',
+      beforeSeq: 4,
+      customerId: 'cus-me',
+      cost: 100,
+      couponId: 'coupon-1',
+      rewardId: 'cut',
+      terms: 'displayed-terms',
+    },
+    answer: ok({
+      grantId: 'reward-1',
+      grantStatus: 'ACTIVE',
+      balance: 0,
+      replay: false,
+    }),
+    expected: {
+      grantId: 'reward-1',
+      grantStatus: 'ACTIVE',
+      balance: 0,
+      replay: false,
+    },
+  },
+  manageCompanion: {
+    pipeline: 'manageCompanion',
+    input: request(
+      { companionAction: 'CURRENT', customerId: 'cus-me' },
+      CLIENT,
+    ),
+    command: {
+      callerUserId: 'u-client',
+      callerRoles: [],
+      companionAction: 'CURRENT',
+      customerId: 'cus-me',
+    },
+    answer: ok({ companionAction: 'CURRENT', companionStyle: 'DAPPER' }),
+    expected: { companionAction: 'CURRENT', companionStyle: 'DAPPER' },
+  },
+  manageTiers: {
+    pipeline: 'manageTiers',
+    input: request({ tierAction: 'PROGRESS', customerId: 'cus-me' }, CLIENT),
+    command: {
+      callerUserId: 'u-client',
+      callerRoles: [],
+      tierAction: 'PROGRESS',
+      customerId: 'cus-me',
+    },
+    answer: ok({
+      today: '2026-03-20',
+      visits: 4,
+      rules: [
+        {
+          version: 1,
+          silver: 6,
+          gold: 12,
+          platinum: 20,
+          effectiveFromLocalDate: '2025-03-01',
+        },
+      ],
+    }),
+    expected: {
+      today: '2026-03-20',
+      visits: 4,
+      rules: [
+        {
+          version: 1,
+          silver: 6,
+          gold: 12,
+          platinum: 20,
+          effectiveFromLocalDate: '2025-03-01',
+        },
+      ],
+    },
+  },
+  loadRewardWallet: {
+    pipeline: 'loadRewardWallet',
+    input: request({ customerId: 'cus-me' }, CLIENT),
+    command: { callerUserId: 'u-client', customerId: 'cus-me' },
+    answer: ok({ seq: 4, purchases: [], activity: [] }),
+    expected: { seq: 4, purchases: [], activity: [] },
+  },
   publishStreakDefinition: {
     pipeline: 'publishStreakDefinition',
     input: request(STREAK_PUBLISH, OWNER),
@@ -873,6 +1091,39 @@ const FLIPPED: { readonly [name: string]: Case } = {
       streakRuleDirection: 'LOOSER',
     },
   },
+  requestContactChange: {
+    pipeline: 'requestContactChange',
+    input: request({ replacementEmail: 'New@example.com' }, CLIENT),
+    command: {
+      userId: 'u-client',
+      sessionRevision: null,
+      replacementEmail: 'new@example.com',
+    },
+    answer: ok({ currentId: 'otp-a', replacementId: 'otp-b' }),
+    expected: { currentId: 'otp-a', replacementId: 'otp-b' },
+  },
+  confirmContactChange: {
+    pipeline: 'confirmContactChange',
+    input: request(
+      {
+        currentId: 'otp-a',
+        replacementId: 'otp-b',
+        currentCode: '123456',
+        replacementCode: '456789',
+      },
+      CLIENT,
+    ),
+    command: {
+      userId: 'u-client',
+      sessionRevision: null,
+      currentId: 'otp-a',
+      replacementId: 'otp-b',
+      currentCode: '123456',
+      replacementCode: '456789',
+    },
+    answer: ok({ changed: true }),
+    expected: { changed: true },
+  },
   updateProfile: {
     pipeline: 'updateProfile',
     input: request({ firstName: 'Ada' }, CLIENT),
@@ -884,6 +1135,62 @@ const FLIPPED: { readonly [name: string]: Case } = {
     expected: { changed: true },
   },
   // ── flip 1: booking core ──
+  manageWalkInQueue: {
+    pipeline: 'manageWalkInQueue',
+    input: request(
+      {
+        queueAction: 'READ',
+        locationId: 'loc-1',
+        operationId: 'operation-0123456789ab',
+      },
+      STAFF,
+    ),
+    command: {
+      callerUserId: 'u-staff',
+      callerRoles: ['barber'],
+      input: {
+        queueAction: 'READ',
+        locationId: 'loc-1',
+        operationId: 'operation-0123456789ab',
+      },
+    },
+    answer: ok({
+      locationId: 'loc-1',
+      localDate: '2026-10-12',
+      tickets: [],
+      affectedNumber: null,
+      available: null,
+    }),
+    expected: {
+      locationId: 'loc-1',
+      localDate: '2026-10-12',
+      tickets: [],
+      affectedNumber: null,
+      available: null,
+    },
+  },
+  previewStaffBooking: {
+    pipeline: 'previewStaffBooking',
+    input: request(
+      {
+        locationId: 'loc-1',
+        localDate: '2026-10-12',
+        seats: [],
+        attemptId: 'attempt-0123456789abcdef',
+        placement: 'STAFF',
+        onBehalfOfUserId: 'u-client',
+      },
+      STAFF,
+    ),
+    command: {
+      locationId: 'loc-1',
+      localDate: '2026-10-12',
+      ownerUserId: 'u-client',
+      staffPlacement: true,
+    },
+    answer: ok({ available: true }),
+    expected: { available: true },
+  },
   commitBooking: {
     pipeline: 'bookAppointment',
     input: request(
@@ -1066,6 +1373,133 @@ const FLIPPED: { readonly [name: string]: Case } = {
     },
     answer: ok({ barberIds: ['b-1'] }),
     expected: { barberIds: ['b-1'] },
+  },
+  rebookReminder: {
+    pipeline: 'rebookReminder',
+    input: request({ rebookAction: 'READ', revision: 0 }, OWNER),
+    command: { callerUserId: 'u-owner', rebookAction: 'READ', revision: 0 },
+    answer: ok({
+      reminderEnabled: false,
+      revision: 0,
+      offer: false,
+      finished: false,
+    }),
+    expected: {
+      reminderEnabled: false,
+      revision: 0,
+      offer: false,
+      finished: false,
+    },
+  },
+  readRebookReport: {
+    pipeline: 'readRebookReport',
+    input: request({}, OWNER),
+    command: { callerUserId: 'u-owner' },
+    answer: ok({ pending: 0 }),
+    expected: { pending: 0 },
+  },
+  managePrepaid: {
+    pipeline: 'managePrepaid',
+    input: request(
+      {
+        prepaidAction: 'WALLET',
+        customerId: null,
+        afterId: null,
+        afterStamp: null,
+        operationId: 'operation-0123456789ab',
+      },
+      OWNER,
+    ),
+    command: {
+      callerUserId: 'u-owner',
+      callerRoles: ['barber', 'admin'],
+      input: {
+        prepaidAction: 'WALLET',
+        customerId: null,
+        afterId: null,
+        afterStamp: null,
+        operationId: 'operation-0123456789ab',
+      },
+    },
+    answer: ok({ items: [], more: false }),
+    expected: { items: [], more: false },
+  },
+  visitFeedback: {
+    pipeline: 'visitFeedback',
+    input: request({ feedbackAction: 'VIEW', appointmentId: 'a-1' }, OWNER),
+    command: {
+      feedbackAction: 'VIEW',
+      appointmentId: 'a-1',
+      callerUserId: 'u-owner',
+      callerRoles: ['barber', 'admin'],
+    },
+    answer: ok({
+      rows: [],
+      more: false,
+      assigned: false,
+      recipient: null,
+      leadName: null,
+    }),
+    expected: {
+      rows: [],
+      more: false,
+      assigned: false,
+      recipient: null,
+      leadName: null,
+    },
+  },
+  readServiceRatings: {
+    pipeline: 'readServiceRatings',
+    input: request({ serviceId: 'cut', barberId: null }, null),
+    command: { serviceId: 'cut', barberId: null },
+    answer: ok({ buckets: [0, 0, 0, 0, 0], latest: null }),
+    expected: { buckets: [0, 0, 0, 0, 0], latest: null },
+  },
+  trackBookingLink: {
+    pipeline: 'trackBookingLink',
+    input: request(
+      { event: 'OPEN', attemptId: 'attempt-0123456789ab', serviceId: 'cut' },
+      null,
+    ),
+    command: {
+      event: 'OPEN',
+      attemptId: 'attempt-0123456789ab',
+      serviceId: 'cut',
+      barberId: null,
+      appointmentId: null,
+      callerUserId: null,
+    },
+    answer: ok({ accepted: true }),
+    expected: { accepted: true },
+  },
+  readTillMonth: {
+    pipeline: 'readTillMonth',
+    input: request(
+      { locationId: 'loc-center', monthStart: '2026-11-01' },
+      OWNER,
+    ),
+    command: {
+      callerUserId: 'u-owner',
+      locationId: 'loc-center',
+      monthStart: '2026-11-01',
+    },
+    answer: ok({
+      locationId: 'loc-center',
+      monthStart: '2026-11-01',
+      days: [],
+    }),
+    expected: { locationId: 'loc-center', monthStart: '2026-11-01', days: [] },
+  },
+  readBookingLinkReport: {
+    pipeline: 'readBookingLinkReport',
+    input: request({ startDate: '2026-11-01', endDate: '2026-11-02' }, OWNER),
+    command: {
+      callerUserId: 'u-owner',
+      startDate: '2026-11-01',
+      endDate: '2026-11-02',
+    },
+    answer: ok({ channels: [] }),
+    expected: { channels: [] },
   },
   staffAnalytics: {
     pipeline: 'staffAnalytics',
@@ -1362,6 +1796,26 @@ const FLIPPED: { readonly [name: string]: Case } = {
     }),
     expected: { serviceGalleryEdit: 'REMOVE_PHOTO', servicePhotoStatus: null },
   },
+  importClients: {
+    pipeline: 'importClients',
+    input: request(
+      {
+        source: 'Ana,,ana@example.test',
+        approvals: [],
+        operationId: 'operation-0123456789ab',
+      },
+      PRIVACY_ADMIN,
+    ),
+    command: {
+      callerUserId: 'u-owner',
+      callerRoles: ['admin'],
+      source: 'Ana,,ana@example.test',
+      approvals: [],
+      operationId: 'operation-0123456789ab',
+    },
+    answer: ok({ outcomes: ['CREATE'] }),
+    expected: { outcomes: ['CREATE'] },
+  },
   setPhotoConsent: {
     pipeline: 'setPhotoConsent',
     input: request(
@@ -1406,6 +1860,13 @@ const FLIPPED: { readonly [name: string]: Case } = {
     answer: ok({ removed: 0 }),
     expected: undefined,
   },
+  sweepRewardExpiry: {
+    pipeline: 'sweepRewardExpiry',
+    input: tick,
+    command: undefined,
+    answer: ok({ examined: 0, expired: 0, deferred: 0 }),
+    expected: undefined,
+  },
   sweepProgramImagesDaily: {
     pipeline: 'sweepOrphanProgramImages',
     input: tick,
@@ -1447,6 +1908,90 @@ const FLIPPED: { readonly [name: string]: Case } = {
     answer: ok({ appointmentId: 'a-1', unchanged: true }),
     expected: { appointmentId: 'a-1', alreadyClear: true },
   },
+  checkVisitNotice: {
+    pipeline: 'checkVisitNotice',
+    input: request(
+      {
+        appointmentId: 'a-1',
+        revision: 2,
+        cancelled: false,
+        operationId: 'operation-0123456789ab',
+      },
+      PRIVACY_ADMIN,
+    ),
+    command: {
+      callerUserId: 'u-owner',
+      callerRoles: ['admin'],
+      input: {
+        appointmentId: 'a-1',
+        revision: 2,
+        cancelled: false,
+        operationId: 'operation-0123456789ab',
+      },
+    },
+    answer: ok({ recorded: true }),
+    expected: { recorded: true },
+  },
+  manageRetail: {
+    pipeline: 'manageRetail',
+    input: request(
+      {
+        retailAction: 'INSPECT',
+        locationId: 'loc-1',
+        currency: 'EUR',
+        operationId: 'operation-0123456789ab',
+        saleId: null,
+      },
+      PRIVACY_ADMIN,
+    ),
+    command: {
+      callerUserId: 'u-owner',
+      callerRoles: ['admin'],
+      input: {
+        retailAction: 'INSPECT',
+        locationId: 'loc-1',
+        currency: 'EUR',
+        operationId: 'operation-0123456789ab',
+        saleId: null,
+      },
+    },
+    answer: ok({
+      locationId: 'loc-1',
+      currency: 'EUR',
+      stockRevision: 0,
+      products: [],
+      movements: [],
+    }),
+    expected: {
+      locationId: 'loc-1',
+      currency: 'EUR',
+      stockRevision: 0,
+      products: [],
+      movements: [],
+    },
+  },
+  reviewTill: {
+    pipeline: 'reviewTill',
+    input: request(
+      {
+        tillAction: 'CHECK',
+        appointmentIds: ['a-1'],
+        operationId: 'operation-0123456789ab',
+      },
+      PRIVACY_ADMIN,
+    ),
+    command: {
+      callerUserId: 'u-owner',
+      callerRoles: ['admin'],
+      input: {
+        tillAction: 'CHECK',
+        appointmentIds: ['a-1'],
+        operationId: 'operation-0123456789ab',
+      },
+    },
+    answer: ok({ entries: [] }),
+    expected: { entries: [] },
+  },
   recordSeatTip: {
     pipeline: 'recordSeatTip',
     input: request(
@@ -1462,6 +2007,35 @@ const FLIPPED: { readonly [name: string]: Case } = {
     answer: ok({ appointmentId: 'a-1', seatId: 's-1', unchanged: false }),
     expected: { appointmentId: 'a-1', seatId: 's-1', unchanged: false },
   },
+  previewStaffEdit: {
+    pipeline: 'previewStaffEdit',
+    input: request(
+      {
+        appointmentId: 'a-1',
+        commands: [
+          {
+            editCommand: 'MOVE',
+            localDate: '2026-10-12',
+            startMinutes: 600,
+            seatIds: null,
+          },
+        ],
+        repeatSeriesId: null,
+        acknowledgedOverlap: false,
+        expectedVersion: null,
+        operationId: 'operation-0123456789ab',
+      },
+      STAFF,
+    ),
+    command: {
+      appointmentId: 'a-1',
+      actorRoles: ['barber'],
+      repeatSeriesId: null,
+      acknowledgedOverlap: false,
+    },
+    answer: ok({ available: true }),
+    expected: { available: true },
+  },
   staffEditAppointment: {
     pipeline: 'editAppointment',
     input: request(
@@ -1475,6 +2049,7 @@ const FLIPPED: { readonly [name: string]: Case } = {
             seatIds: null,
           },
         ],
+        repeatSeriesId: null,
         acknowledgedOverlap: false,
         expectedVersion: null,
         operationId: 'operation-0123456789ab',
@@ -1484,6 +2059,7 @@ const FLIPPED: { readonly [name: string]: Case } = {
     command: {
       appointmentId: 'a-1',
       actorRoles: ['barber'],
+      repeatSeriesId: null,
       acknowledgedOverlap: false,
     },
     answer: ok({ appointmentId: 'a-1', revision: 3, replayed: false }),
@@ -1810,6 +2386,7 @@ const FLIPPED: { readonly [name: string]: Case } = {
     ),
     command: {
       adminUserId: 'u-admin',
+      callerSessionRevision: null,
       adminRoles: ['sysadmin'],
       targetUserId: 'u-client',
       impersonationScope: 'READ',
@@ -1859,6 +2436,28 @@ const FLIPPED: { readonly [name: string]: Case } = {
     },
   },
   // ── security hardening: the admin's roles change (S-DEP-6) ──
+  staffInvite: {
+    pipeline: 'staffInvite',
+    input: request(
+      {
+        staffInviteAction: 'CHECK',
+        inviteeEmail: 'NEW@EXAMPLE.TEST',
+        operationId: 'operation-0123456789ab',
+      },
+      PRIVACY_ADMIN,
+    ),
+    command: {
+      staffInviteAction: 'CHECK',
+      callerUserId: 'u-owner',
+      callerRoles: ['admin'],
+      verifiedEmail: null,
+      callerSessionRevision: null,
+      inviteeEmail: 'new@example.test',
+      operationId: 'operation-0123456789ab',
+    },
+    answer: ok({ staffInviteAnswer: 'NONE' }),
+    expected: { staffInviteAnswer: 'NONE' },
+  },
   setRoles: {
     pipeline: 'setRoles',
     input: request(
@@ -1888,6 +2487,45 @@ const FLIPPED: { readonly [name: string]: Case } = {
     },
   },
   // ── staff permissions: the owner's save of what a level may do (P6) ──
+  setLocationHours: {
+    pipeline: 'setLocationHours',
+    input: request(HOURS_EDIT, PRIVACY_ADMIN),
+    command: { ...HOURS_EDIT, adminUserId: 'u-owner', adminRoles: ['admin'] },
+    answer: ok({ stale: false, reviewDigest: 'digest', affected: [] }),
+    expected: { stale: false, reviewDigest: 'digest', affected: [] },
+  },
+  setBookingPolicy: {
+    pipeline: 'setBookingPolicy',
+    input: request(
+      {
+        maxPartySize: 4,
+        minLeadMinutes: 45,
+        horizonMonths: 3,
+        expectedMaxPartySize: 5,
+        expectedMinLeadMinutes: 120,
+        expectedHorizonMonths: 2,
+        cancellationWindowHours: 6,
+        expectedCancellationWindowHours: 24,
+        operationId: 'operation-0123456789ab',
+      },
+      PRIVACY_ADMIN,
+    ),
+    command: {
+      adminUserId: 'u-owner',
+      adminRoles: ['admin'],
+      maxPartySize: 4,
+      minLeadMinutes: 45,
+      horizonMonths: 3,
+      expectedMaxPartySize: 5,
+      expectedMinLeadMinutes: 120,
+      expectedHorizonMonths: 2,
+      cancellationWindowHours: 6,
+      expectedCancellationWindowHours: 24,
+      operationId: 'operation-0123456789ab',
+    },
+    answer: ok({ stale: false }),
+    expected: { stale: false },
+  },
   setStaffPermissions: {
     pipeline: 'setStaffPermissions',
     input: request(
@@ -2009,12 +2647,17 @@ async function rejection(promise: Promise<unknown>): Promise<HttpsError> {
 /** The log digest key the spec runs under — a fixed, public test value. */
 const SPEC_LOG_DIGEST_KEY = 'spec-log-digest-key';
 const LOG_DIGEST_KEY_BEFORE = process.env['LOG_DIGEST_KEY'];
+const TIMED_OFFERS_BEFORE = process.env['WAITLIST_TIMED_OFFERS'];
 
 beforeAll(() => {
+  process.env['WAITLIST_TIMED_OFFERS'] = 'true';
   process.env['LOG_DIGEST_KEY'] = SPEC_LOG_DIGEST_KEY;
 });
 
 afterAll(() => {
+  if (TIMED_OFFERS_BEFORE === undefined)
+    delete process.env['WAITLIST_TIMED_OFFERS'];
+  else process.env['WAITLIST_TIMED_OFFERS'] = TIMED_OFFERS_BEFORE;
   if (LOG_DIGEST_KEY_BEFORE === undefined) delete process.env['LOG_DIGEST_KEY'];
   else process.env['LOG_DIGEST_KEY'] = LOG_DIGEST_KEY_BEFORE;
 });
@@ -2041,8 +2684,68 @@ describe('main.ts — the composition root', () => {
     }
   });
 
-  it('exports exactly the 83 functions including the waitlist expiry sweep', () => {
+  it('exports exactly the registered functions including the waitlist expiry sweep', () => {
     expect([...exported.keys()].sort()).toEqual([...EXPORTS]);
+  });
+
+  it('disables automatic matching, pending offer delivery and claims while keeping reception requests available', async () => {
+    vi.stubEnv('WAITLIST_TIMED_OFFERS', 'false');
+    try {
+      await run(
+        'matchWaitlistOnBusyChange',
+        caseOf('matchWaitlistOnBusyChange').input,
+      );
+      await run('deliverNotice', {
+        id: 'notice-1',
+        time: '2026-10-11T07:00:00.000000Z',
+        params: { userId: 'u-client', notificationId: 'n-match' },
+        data: {
+          exists: true,
+          data: () => ({
+            sentAtUtcMs: Date.UTC(2026, 9, 11, 7),
+            readAtUtcMs: null,
+            notificationTopic: 'WAITLIST_MATCH',
+            waitlistRequestId: 'w-1',
+            localDate: '2026-10-12',
+            startMinutes: 600,
+          }),
+        },
+      });
+      const error = await rejection(
+        run(
+          'commitBooking',
+          request(
+            {
+              locationId: 'loc-1',
+              localDate: '2026-10-12',
+              seats: [],
+              attemptId: 'attempt-0123456789abcdef',
+              placement: 'SELF',
+              waitlistRequestId: 'w-1',
+              offerExpiresAtUtcMs: Date.UTC(2026, 9, 11, 7, 5),
+            },
+            CLIENT,
+          ),
+        ),
+      );
+      expect(error.code).toBe('invalid-argument');
+      expect(seam.pipelines['matchWaitlist']).not.toHaveBeenCalled();
+      expect(seam.pipelines['deliverNotice']).not.toHaveBeenCalled();
+      expect(seam.pipelines['bookAppointment']).not.toHaveBeenCalled();
+      for (const name of [
+        'requestWaitlist',
+        'cancelWaitlist',
+        'sweepWaitlistOffers',
+        'commitBooking',
+      ] as const) {
+        const fixture = caseOf(name);
+        seam.answers.set(fixture.pipeline, fixture.answer);
+        await run(name, fixture.input);
+        expect(seam.pipelines[fixture.pipeline]).toHaveBeenCalledOnce();
+      }
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it('audits every governed collection — USERS included — through exactly one export on its Collections path, and nothing else through the auth-context event (RU-40)', () => {
@@ -2078,16 +2781,33 @@ describe('main.ts — the composition root', () => {
     },
   );
 
-  it('exports every callable the web dials through the Callables registry, and no other callable', () => {
+  it('keeps test payments exclusively in the emulator and covers the whole callable registry', async () => {
     const callables = EXPORTS.filter(
       (name) => 'callableTrigger' in ENDPOINTS[name],
     );
-    expect([...callables].sort()).toEqual(Object.values(Callables).sort());
+    const local = await import('./emulator/main');
+    expect(
+      Object.keys(local)
+        .filter((key) => !exported.has(key))
+        .sort(),
+    ).toEqual([
+      Callables.ManageDeposit,
+      'reconcileDepositOnAppointmentChange',
+      'stripeTestWebhook',
+    ]);
+    expect(endpointOf(local.manageDeposit)).toHaveProperty('callableTrigger');
+    expect(endpointOf(local.stripeTestWebhook)).toHaveProperty('httpsTrigger');
+    expect(
+      endpointOf(local.reconcileDepositOnAppointmentChange),
+    ).toHaveProperty('eventTrigger.retry', true);
+    expect([...callables, Callables.ManageDeposit].sort()).toEqual(
+      Object.values(Callables).sort(),
+    );
   });
 
   it('covers every export with a pipeline case — no export runs a Phase 3a handler', () => {
     expect(FLIPPED_EXPORTS).toEqual([...EXPORTS]);
-    expect(FLIPPED_EXPORTS).toHaveLength(83);
+    expect(FLIPPED_EXPORTS).toHaveLength(109);
   });
 
   describe('flips 1–3, Phase 4a and pass F — every export runs exactly its own pipeline', () => {
@@ -2478,6 +3198,7 @@ describe('main.ts — the composition root', () => {
         'listClientVisits',
         'listAccountSessions',
         'listOtpsByDestination',
+        'listContactOtps',
         'loadAuthRoles',
       ]) {
         expect(typeof Reflect.get(ports, member), member).toBe('function');
@@ -2506,12 +3227,14 @@ describe('main.ts — the composition root', () => {
         'listAccountNotifications',
         'listAccountPushDevices',
         'listAccountWaitlist',
+        'listAccountWaitlistOutcomes',
         'listAccountInvitations',
         'listAccountInvitedFriends',
         'loadClientReferral',
         'loadInvitedFriend',
         'listAccountSessions',
         'listOtpsByDestination',
+        'listContactOtps',
         'loadAuthRoles',
         'deleteAuthUser',
         'deleteStoredObject',
@@ -2920,6 +3643,35 @@ describe('main.ts — the composition root', () => {
           { path: `appointments/${visit.id}`, field: 'seats[0].startMinutes' },
         ]);
         expect(attemptLines()).toEqual([]);
+      });
+
+      it('sends only the appointment ID to the points reconciler on completion and removal', async () => {
+        const completed = appointmentFixture({
+          lifecycle: BookingLifecycle.complete(FIXTURE_NOW_UTC_MS),
+          seats: [
+            seatFixture({ outcome: SeatOutcome.worked(FIXTURE_NOW_UTC_MS) }),
+          ],
+        });
+        for (const name of ['projectClientStats', 'trackReferrals']) {
+          seam.answers.set(
+            name,
+            ok({ written: 0, failures: [], attemptFailure: null }),
+          );
+        }
+        seam.answers.set('reconcileVisitPoints', ok({ written: 1 }));
+        for (const event of [
+          appointmentWrite(null, bodyOf(completed)),
+          appointmentWrite(bodyOf(completed), null),
+        ]) {
+          await expect(
+            run('dispatchClientProjections', event),
+          ).resolves.toBeUndefined();
+        }
+        expect(
+          seam.calls
+            .filter((c) => c.pipeline === 'reconcileVisitPoints')
+            .map((c) => c.args),
+        ).toEqual([[visit.id], [visit.id]]);
       });
 
       it('dispatchClientProjections: a refused side naming nobody resolves — the refusal line and the PERMANENT attempt line, no projection', async () => {
@@ -3600,7 +4352,7 @@ describe('main.ts — the composition root', () => {
       }
     });
 
-    it('exactly the six LIMITED_USE exports carry consumeAppCheckToken (S-DEP-11); none carries enforceAppCheck (S-RU-17)', () => {
+    it('only the LIMITED_USE exports carry consumeAppCheckToken (S-DEP-11); none carries enforceAppCheck (S-RU-17)', () => {
       const consuming = EXPORTS.filter((name) =>
         appCheckOptionsOf(name).includes('consumeAppCheckToken'),
       );
@@ -3608,8 +4360,12 @@ describe('main.ts — the composition root', () => {
         [
           'eraseClient',
           'exportClientData',
+          'importClients',
           'previewClientErasure',
           'setRoles',
+          'staffInvite',
+          'setLocationHours',
+          'setBookingPolicy',
           'setStaffPermissions',
           'startImpersonation',
         ].sort(),

@@ -8,6 +8,15 @@ import en from '../assets/i18n/en.json';
  * and nothing else catches it before a user does.
  */
 
+it('directs a signed-out client back to the original inbox after repeated sends', () => {
+  const english = en.auth.code.escalation.email;
+  const bulgarian = bg.auth.code.escalation.email;
+  expect(english).toMatch(
+    /recover your original inbox.*separate account.*never share/iu,
+  );
+  expect(bulgarian).toMatch(/възстанови.*отделен профил.*не споделяй/iu);
+});
+
 type Lang = 'bg' | 'en';
 
 interface Catalogue {

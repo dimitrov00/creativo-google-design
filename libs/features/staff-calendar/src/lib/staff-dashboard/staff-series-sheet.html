@@ -1,0 +1,260 @@
+<ng-container *transloco="let t">
+  <ui-modal-sheet
+    sheetId="staff-series-sheet"
+    data-testid="staff-series-sheet"
+    labelledBy="staff-series-title"
+    [closeLabel]="t('staff.day.cancelDismiss')"
+    [titleAlwaysVisible]="true"
+    [closeControl]="!busy()"
+    [open]="true"
+    (dismissed)="dismiss()"
+  >
+    <span sheet-title id="staff-series-title"
+      >{{ t('staff.repeat.manage') }}</span
+    >
+    <ui-stack uiSpacing="loose" class="staff-repeat">
+      @if (loading()) {
+      <p uiText uiFont="body" role="status">{{ t('staff.repeat.loading') }}</p>
+      } @else if (failed()) {
+      <p #stage tabindex="-1" uiText uiFont="body" role="alert">
+        {{ t('staff.repeat.failed') }}
+      </p>
+      <button uiButton type="button" (click)="load()">
+        {{ t('staff.repeat.reload') }}
+      </button>
+      } @else if (!rows().length) {
+      <ui-stack uiSpacing="tight">
+        <h3 #stage tabindex="-1" uiText uiFont="headline">
+          {{ t('staff.repeat.future', { count: future().length }) }}
+        </h3>
+        <p uiText uiFont="subheadline" uiForegroundStyle="secondary">
+          {{ t('staff.repeat.scope') }}
+        </p>
+      </ui-stack>
+      @if (restricted()) {
+      <p uiText uiFont="footnote" uiForegroundStyle="secondary" role="status">
+        {{ t('staff.repeat.permission') }}
+      </p>
+      } @if (mayMove()) {
+      <ul uiListGroup>
+        <li uiListRow uiSize="regular" uiTrailingDrops>
+          {{ t('staff.repeat.shift') }}
+          <ui-choice-menu
+            uiTrailing
+            uiTestId="series-offset"
+            [uiOptions]="choices()"
+            [uiSelectedId]="offset()"
+            [uiLabel]="t('staff.repeat.shift')"
+            [(uiPresented)]="picking"
+            (uiPicked)="offset.set($event)"
+          />
+        </li>
+        <li uiListRow uiSize="regular">
+          <label for="series-time">{{ t('staff.visit.start') }}</label>
+          <ui-time-field
+            uiTrailing
+            uiId="series-time"
+            uiTestId="series-time"
+            [uiValue]="time()"
+            (uiValueChange)="time.set($event)"
+          />
+        </li>
+      </ul>
+      @if (invalid()) {
+      <p uiText uiFont="body" role="alert">{{ t('staff.repeat.noChange') }}</p>
+      } } @if (mayCancel()) {
+      <ul uiListGroup>
+        <li uiListRow uiSize="regular" uiTrailingDrops>
+          {{ t('staff.day.cancelReason') }}
+          <ui-choice-menu
+            uiTrailing
+            uiTestId="series-reason"
+            [uiOptions]="reasons()"
+            [uiSelectedId]="reason()"
+            [uiLabel]="t('staff.day.cancelReason')"
+            [(uiPresented)]="pickingReason"
+            (uiPicked)="chooseReason($event)"
+          />
+        </li>
+        <li>
+          <button
+            type="button"
+            uiListRow
+            [uiInteractive]="true"
+            uiRole="destructive"
+            data-testid="series-cancel"
+            (click)="preview(true)"
+          >
+            {{ t('staff.repeat.reviewCancel') }}
+          </button>
+        </li>
+      </ul>
+      } @if (continuation()) {
+      <ui-stack uiSpacing="tight">
+        <button
+          type="button"
+          uiButton
+          uiButtonStyle="bordered"
+          data-testid="series-continue"
+          (click)="extending.set(true)"
+        >
+          {{ t('staff.repeat.continue') }}
+        </button>
+        <p uiText uiFont="footnote" uiForegroundStyle="secondary">
+          {{ t('staff.repeat.nextHint') }}
+        </p>
+      </ui-stack>
+      } } @else {
+      <ui-stack uiSpacing="tight">
+        <p
+          #stage
+          tabindex="-1"
+          role="status"
+          uiText
+          uiFont="headline"
+          data-testid="series-summary"
+        >
+          @if (busy()) { {{ t(cancelling() ? 'staff.repeat.cancelling' :
+          submitted() ? 'staff.repeat.moving' : 'staff.repeat.checking') }} }
+          @else { {{ t(submitted() ? (cancelling() ? 'staff.repeat.cancelResult'
+          : 'staff.repeat.moveResult') : 'staff.repeat.review', summary()) }} }
+        </p>
+        @if (!submitted()) {
+        <p uiText uiFont="subheadline" uiForegroundStyle="secondary">
+          {{ t(cancelling() ? 'staff.repeat.skipCancel' :
+          'staff.repeat.skipMove') }}
+        </p>
+        } @if (summary().retry) {
+        <p uiText uiFont="body" role="alert">
+          {{ t(cancelling() ? 'staff.repeat.retryCancel' :
+          'staff.repeat.retryMove') }}
+        </p>
+        }
+      </ui-stack>
+      <ul uiListGroup>
+        @for (day of days(); track day.row.request.appointmentId) {
+        <li
+          [attr.data-state]="day.row.repeatState"
+          [attr.data-testid]="'series-day-' + day.row.original.localDate"
+        >
+          <ng-template #details>
+            <ui-stack uiSpacing="tight">
+              @if (cancelling()) {
+              <span uiText uiFont="body">{{ day.from }}</span>
+              } @else {
+              <span uiText uiFont="footnote" uiForegroundStyle="secondary"
+                >{{ day.from }}</span
+              >
+              <span uiText uiFont="body">{{ day.to }}</span> }
+              <span uiText uiFont="footnote" uiForegroundStyle="secondary"
+                >{{ t(day.word) }}</span
+              >
+            </ui-stack>
+          </ng-template>
+          @if (day.row.repeatState === state.Available && !submitted()) {
+          <button
+            type="button"
+            uiListRow
+            uiLabelWraps
+            uiSize="large"
+            role="checkbox"
+            [uiInteractive]="true"
+            [uiSelected]="day.row.included"
+            [attr.aria-checked]="day.row.included"
+            [disabled]="busy()"
+            (click)="include(day.row, !day.row.included)"
+          >
+            <ng-container [ngTemplateOutlet]="details" />
+            <ui-icon
+              uiTrailing
+              aria-hidden="true"
+              [uiName]="day.row.included ? 'checklist.complete' : 'checklist.pending'"
+              [uiForegroundStyle]="day.row.included ? 'accent' : 'tertiary'"
+            />
+          </button>
+          } @else {
+          <ui-list-row uiLabelWraps uiSize="large">
+            <ng-container [ngTemplateOutlet]="details" />
+          </ui-list-row>
+          }
+        </li>
+        }
+      </ul>
+      }
+    </ui-stack>
+    <ui-sheet-action-bar sheet-overlay [uiVisible]="true">
+      @if (!rows().length) { @if (!failed() && mayMove()) {
+      <button
+        type="button"
+        uiButton
+        uiPrimaryAction
+        data-testid="series-preview"
+        (click)="preview()"
+      >
+        {{ t('staff.repeat.preview') }}
+      </button>
+      } } @else { @if (!submitted()) {
+      <button type="button" uiButton [disabled]="busy()" (click)="reset()">
+        {{ t('staff.repeat.change') }}
+      </button>
+      } @else if (!busy()) {
+      <button
+        type="button"
+        uiButton
+        data-testid="series-done"
+        (click)="dismiss()"
+      >
+        {{ t('staff.repeat.done') }}
+      </button>
+      } @if (cancelling() && !submitted()) {
+      <button
+        type="button"
+        uiButton
+        uiPrimaryAction
+        uiRole="destructive"
+        [disabled]="!summary().selected"
+        data-testid="series-cancel-save"
+        (click)="verifyCancel.set(true)"
+      >
+        {{ t('staff.repeat.cancelCount', summary()) }}
+      </button>
+      } @else if (!submitted() || summary().retry || busy()) {
+      <button
+        type="button"
+        uiButton
+        uiPrimaryAction
+        [disabled]="busy() || !summary().selected"
+        data-testid="series-save"
+        (click)="save()"
+      >
+        {{ t(submitted() ? 'staff.repeat.retry' : 'staff.repeat.move',
+        summary()) }}
+      </button>
+      } }
+    </ui-sheet-action-bar>
+    <ui-alert
+      [uiPresented]="verifyCancel() && summary().selected > 0"
+      [uiTitle]="t('staff.repeat.cancelTitle', summary())"
+      [uiMessage]="t('staff.repeat.cancelMessage')"
+      data-testid="series-cancel-alert"
+      [uiActions]="cancelActions()"
+      (uiPicked)="confirmCancellation($event)"
+      (uiDismissed)="verifyCancel.set(false)"
+    />
+    <ui-alert
+      [uiPresented]="confirming()"
+      [uiTitle]="t('staff.repeat.exitTitle')"
+      [uiMessage]="t(cancelling() ? 'staff.repeat.retryCancel' : 'staff.repeat.retryMove')"
+      [uiActions]="exitActions()"
+      (uiPicked)="exit($event)"
+      (uiDismissed)="exit('stay')"
+    />
+  </ui-modal-sheet>
+  @if (extending()) { @if (continuation(); as request) {
+  <lib-staff-repeat-sheet
+    [request]="request"
+    [initialWeeks]="members()[0]?.repeatEveryWeeks ?? 1"
+    (closed)="$event ? closed.emit(true) : extending.set(false)"
+  />
+  } }
+</ng-container>

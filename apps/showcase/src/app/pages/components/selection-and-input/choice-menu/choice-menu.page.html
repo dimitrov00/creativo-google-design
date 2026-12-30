@@ -23,6 +23,16 @@
         button), projected with <code>uiMenuTrigger</code>. Open the menu from
         the trigger's click through <code>uiPresented</code>. A pick closes it.
       </sc-practice>
+      <sc-practice scLead="Keep large forms responsive.">
+        Use <code>uiLazyOptions</code> to build the rows when someone first
+        opens the picker. The trigger shows the current value immediately.
+        Projected actions can follow <code>optionsMounted()</code>.
+      </sc-practice>
+      <sc-practice scLead="Keep the prompt out of the choices.">
+        Set <code>uiPlaceholder</code> on a row with no selection. Give clearing
+        an optional answer its own action. A required answer has no clear
+        action.
+      </sc-practice>
       <sc-practice scLead="Name what the choice is of.">
         <code>uiLabel</code> is the menu's accessible name: the thing being
         chosen, not the value chosen.
@@ -77,6 +87,8 @@
           <ui-choice-menu
             uiTrailing
             uiLabel="Counts"
+            uiLazyOptions
+            uiPlaceholder="Choose"
             [uiOptions]="counts"
             [uiSelectedId]="count()"
             [(uiPresented)]="countOpen"

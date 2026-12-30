@@ -3,6 +3,7 @@ import {
   Component,
   type Signal,
   ViewEncapsulation,
+  viewChild,
   computed,
   effect,
   inject,
@@ -16,8 +17,15 @@ import { combineLatest, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import {
   CATALOG_PORTS,
+  FLAGS_PORTS,
   MEDIA_RESOLVE_PORTS,
+  READ_AS_SESSION_PORTS,
 } from '@creativo/infrastructure/ports';
+import { AdminCompanion } from './admin-companion';
+import { AdminTiers } from './admin-tiers';
+import { AccountStateService } from '@creativo/features/session';
+import { Principal, Role } from '@creativo/domains/identity/components';
+import { FlagName } from '@creativo/domains/contracts/components';
 import { CatalogContentService } from '@creativo/features/catalog-browser';
 import { LocalizedText } from '@creativo/domains/catalog/components';
 import {
@@ -51,6 +59,7 @@ import {
   type RhythmRuleUnits,
   rhythmRuleUnits,
 } from '@creativo/features/visit-browser';
+import { UiAvatar } from '@creativo/ui/content';
 import { UiBadge, UiSkeleton, UiMetric } from '@creativo/ui/status';
 import { UiButton, UiToolbar } from '@creativo/ui/menus-and-actions';
 import {
@@ -200,7 +209,10 @@ let sequence = 0;
     RouterLink,
     TranslocoDirective,
     AdminRhythmSheet,
+    AdminCompanion,
+    AdminTiers,
     UiAlert,
+    UiAvatar,
     UiBadge,
     UiButton,
     UiCard,
@@ -245,6 +257,37 @@ let sequence = 0;
 })
 export class AdminRhythm implements AdminRhythmLeaving {
   protected readonly store = inject(AdminRhythmStore);
+  private readonly flags = inject(FLAGS_PORTS, { optional: true });
+  private readonly tiersEnabled = this.flags?.flagOn(FlagName.LoyaltyTiers);
+  private readonly pointsEnabled = this.flags?.flagOn(FlagName.LoyaltyPoints);
+  private readonly session =
+    this.tiersEnabled || this.pointsEnabled
+      ? inject(AccountStateService)
+      : null;
+  private readonly readAsPorts = this.pointsEnabled
+    ? inject(READ_AS_SESSION_PORTS, { optional: true })
+    : null;
+  private readonly readAs = this.readAsPorts
+    ? toSignal(this.readAsPorts.observeReadAs())
+    : null;
+  protected readonly canManageTiers = computed(() => {
+    const principal = this.session?.principal();
+    return (
+      this.tiersEnabled && principal && Principal.hasRole(principal, Role.Admin)
+    );
+  });
+  protected readonly canManageCompanion = computed(() => {
+    const principal = this.session?.principal();
+    return (
+      this.pointsEnabled &&
+      this.readAs?.() === null &&
+      principal &&
+      Principal.hasRole(principal, Role.Admin) &&
+      !Principal.hasRole(principal, Role.Sysadmin)
+    );
+  });
+  private readonly tiers = viewChild<AdminTiers>('tierEditor');
+  private readonly companion = viewChild<AdminCompanion>('companionEditor');
   /** Where each read stands, for the template's switches. */
   protected readonly LoadState = LoadState;
   /** What the preview can say, for the template. */
@@ -693,7 +736,14 @@ export class AdminRhythm implements AdminRhythmLeaving {
    * answers `true` at once.
    */
   confirmLeave(): Promise<boolean> {
-    if (!this.store.dirty()) return Promise.resolve(true);
+    if (this.tiers()?.pending() || this.companion()?.pending())
+      return Promise.resolve(false);
+    if (
+      !this.store.dirty() &&
+      !this.tiers()?.dirty() &&
+      !this.companion()?.dirty()
+    )
+      return Promise.resolve(true);
     return new Promise((resolve) => {
       this.leaving?.(false);
       this.leaving = resolve;
@@ -938,7 +988,11 @@ export class AdminRhythm implements AdminRhythmLeaving {
     this.confirm.set(null);
     if (confirm === RhythmConfirmation.Discard) {
       const answer = id === RhythmAlertAnswer.Discard;
-      if (answer) this.store.discard();
+      if (answer) {
+        this.store.discard();
+        this.tiers()?.discard();
+        this.companion()?.discard();
+      }
       this.leaving?.(answer);
       this.leaving = null;
       return;

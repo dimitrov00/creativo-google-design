@@ -275,6 +275,8 @@ export function locationFixture(
     coverMediaFocalX: null,
     coverMediaFocalY: null,
     photos: [],
+    sharedResources: [],
+    resourceRevision: 0,
     openingHours: [
       weekday,
       weekday,

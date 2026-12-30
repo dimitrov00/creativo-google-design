@@ -13,6 +13,12 @@
 
     <div class="team-page__form">
       <ui-sheet-headline>
+        <ui-avatar
+          uiHeadlineMedia
+          aria-hidden="true"
+          [uiName]="barberName()"
+          [uiSrc]="portraits().get(uiBarber().id) ?? null"
+        />
         <h2
           id="member-return-sheet-title"
           uiSheetLargeTitle
@@ -59,6 +65,12 @@
              first, A9): on by default; off, the record returns with none. -->
         @if (previous() !== null) {
         <ui-list-row uiSize="regular" data-testid="member-return-relink-row">
+          <ui-avatar
+            uiLeading
+            aria-hidden="true"
+            [uiName]="previousName()"
+            [uiSrc]="null"
+          />
           <ui-stack uiSpacing="none" class="team-page__identity">
             <span>{{ t('admin.team.return.relink') }}</span>
             <span

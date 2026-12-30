@@ -168,6 +168,11 @@ function toQuery(db: Firestore, spec: QuerySpec): Query {
   for (const order of spec.orderBy) {
     query = query.orderBy(order.field, order.descending ? 'desc' : 'asc');
   }
+  if ('startAfter' in spec) {
+    query = query
+      .orderBy(FieldPath.documentId(), 'asc')
+      .startAfter(...spec.startAfter);
+  }
   return spec.limit === null ? query : query.limit(spec.limit);
 }
 

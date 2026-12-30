@@ -119,7 +119,14 @@
         [attr.aria-live]="head.scrubbing ? 'off' : 'polite'"
         data-testid="analytics-card-subline"
       >
-        {{ head.subline }}
+        @if (scrubbedAvatar() !== undefined) {
+        <ui-avatar
+          class="analytics-card__scrubbed-avatar"
+          aria-hidden="true"
+          [uiName]="head.subline"
+          [uiSrc]="scrubbedAvatar() ?? null"
+        />
+        } {{ head.subline }}
       </p>
       }
     </header>
@@ -548,8 +555,8 @@
     </section>
     } }
 
-    <!-- «ЕКИПЪТ»: a row per barber opening their figures; the radars. -->
-    @if (vm.team; as team) { @if (team.length > 0) {
+    <!-- A single roster. Short periods have no radars and use a compact list. -->
+    @if (vm.team; as team) { @if (team.length > 0 && !teamRadars().size) {
     <section
       class="analytics-card__module"
       aria-labelledby="analytics-team-title"
@@ -564,11 +571,18 @@
           <a
             uiListRow
             uiSize="regular"
+            uiLabelWraps
             [uiInteractive]="true"
             routerLink="/staff/analytics"
             [queryParams]="{ barber: row.barberId }"
             [attr.data-testid]="'analytics-team-' + row.barberId"
           >
+            <ui-avatar
+              uiLeading
+              aria-hidden="true"
+              [uiName]="row.name"
+              [uiSrc]="row.avatarSrc"
+            />
             <span>{{ row.name }}</span>
             <span uiTrailing class="analytics-card__team-value"
               >{{ row.value }}</span
@@ -578,7 +592,7 @@
         }
       </ul>
     </section>
-    } } @if (vm.radars; as radars) { @if (radars.radars.length > 0) {
+    } @if (vm.radars; as radars) { @if (teamRadars().size) {
     <section
       class="analytics-card__module"
       aria-labelledby="analytics-radars-title"
@@ -595,14 +609,35 @@
       >
         {{ radars.subtitle }}
       </p>
-      @for (radar of radars.radars; track radar.barberId) {
+      @for (row of team; track row.barberId) { @let radar =
+      teamRadars().get(row.barberId);
       <ui-card
         uiTone="muted"
         uiPadding="regular"
-        [attr.data-testid]="radar.testId"
+        [attr.data-testid]="radar?.testId"
       >
         <ui-stack uiSpacing="tight">
-          <span uiText uiFont="callout">{{ radar.name }}</span>
+          <a
+            uiListRow
+            uiLabelWraps
+            uiTrailingDrops
+            [uiInteractive]="true"
+            routerLink="/staff/analytics"
+            [queryParams]="{ barber: row.barberId }"
+            [attr.data-testid]="'analytics-team-' + row.barberId"
+          >
+            <ui-avatar
+              uiLeading
+              aria-hidden="true"
+              [uiName]="row.name"
+              [uiSrc]="row.avatarSrc"
+            />
+            {{ row.name }}
+            <span uiTrailing class="analytics-card__team-value"
+              >{{ row.value }}</span
+            >
+          </a>
+          @if (radar) {
           <ui-radar
             [uiAxes]="radar.axes"
             [uiValueText]="radar.valueText"
@@ -612,6 +647,7 @@
             [uiTone]="radar.tone"
             [uiLabel]="radar.label"
           />
+          }
         </ui-stack>
       </ui-card>
       } @if (radars.comparisonLegend; as legend) {
@@ -627,7 +663,7 @@
       </ui-label>
       }
     </section>
-    } } @if (rows(); as rows) {
+    } } } @if (rows(); as rows) {
     <!-- THE ROWS BEHIND THE FIGURE (owner, 2026-11-09, Revolut's
          transactions under the graph): the visits by day, the days or the
          barbers — a page at a time as the end comes within reach. -->
@@ -651,7 +687,8 @@
 
   <!-- THE CUSTOM PERIOD: «От» and «До» as date rows whose capsules pop
        the month, «Приложи» in the sheet's action row. -->
-  @if (rangeVm(); as range) {
+  @defer (when store.rangeOpen(); prefetch on idle) { @if (rangeVm(); as range)
+  {
   <lib-analytics-range-sheet
     [vm]="range"
     [open]="store.rangeOpen()"
@@ -662,7 +699,7 @@
     (applied)="store.applyRange()"
     (closed)="store.closeRange()"
   />
-  } } @else if (zoneFailure(); as failure) {
+  } } } @else if (zoneFailure(); as failure) {
   <!-- NO CLOCK, NO PERIOD: as on the home, the failure and its retry. -->
   <div class="analytics-card__modules">
     <ui-notice

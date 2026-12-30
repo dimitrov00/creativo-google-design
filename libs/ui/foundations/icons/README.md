@@ -72,6 +72,11 @@ record):
 - **Brand marks Material does not carry are vector entries**
   (`social.instagram`): the same inert path-data shape a remote override
   uses.
+- **Home and Loyalty share `loyalty.rhythm.active`.** The bundled razor
+  has separate blade and handle paths. Both inherit the same ink. Keep this
+  static symbol as the fallback for any future motion variant. A custom
+  override can use different geometry, so screens must never select paths by
+  position or animate them directly.
 
 ## The manifest
 

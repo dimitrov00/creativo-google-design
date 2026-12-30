@@ -1,0 +1,119 @@
+<ng-container *transloco="let t; prefix: 'tillMonth'">
+  <ui-stack uiSpacing="regular">
+    <p uiText uiFont="body">{{ t('dailyGuide') }}</p>
+    <ui-list-group>
+      <ui-list-row uiTrailingDrops>
+        {{ t('visitDate') }}
+        <ui-choice-menu
+          uiTrailing
+          uiTestId="register-date"
+          [uiLabel]="t('visitDate')"
+          [uiOptions]="options()"
+          [uiSelectedId]="selected()"
+          [(uiPresented)]="menu"
+          (uiPicked)="pick($event)"
+        />
+      </ui-list-row>
+    </ui-list-group>
+    @if (active(); as day) { @if (day.marks; as row) {
+    <p uiText uiFont="body" data-testid="register-expected">
+      {{ t('day', { value: money(row.expectedCents), cash: money(row.cashCents),
+      card: money(row.cardCents) }) }}
+    </p>
+    } @else {
+    <p uiText uiFont="footnote" data-testid="register-only">
+      {{ t('registerOnly') }}
+    </p>
+    }
+    <label>
+      <ui-stack uiSpacing="tight">
+        <span uiText uiFont="footnote"
+          >{{ t('cash') }} · {{ date(selected()) }}</span
+        >
+        <input
+          #cashField
+          uiTextField
+          autocomplete="off"
+          data-testid="register-cash"
+          [value]="draft()?.cash ?? ''"
+          (input)="change($any($event.target).value, draft()?.card ?? '')"
+        />
+      </ui-stack>
+    </label>
+    <label>
+      <ui-stack uiSpacing="tight">
+        <span uiText uiFont="footnote"
+          >{{ t('card') }} · {{ date(selected()) }}</span
+        >
+        <input
+          uiTextField
+          autocomplete="off"
+          data-testid="register-card"
+          [value]="draft()?.card ?? ''"
+          (input)="change(draft()?.cash ?? '', $any($event.target).value)"
+        />
+      </ui-stack>
+    </label>
+    @if (day.started && day.incomplete) {
+    <p uiText uiFont="body" role="status" data-testid="register-invalid">
+      {{ t('invalid') }}
+    </p>
+    } @if (next(); as nextDay) {
+    <button
+      type="button"
+      uiButton
+      (click)="edit(nextDay)"
+      data-testid="register-next"
+    >
+      {{ t('next', { day: date(nextDay) }) }}
+    </button>
+    } } @if (state().incomplete) {
+    <p uiText uiFont="body" role="status" data-testid="register-missing">
+      {{ t('missingDays', { count: state().incomplete }) }}
+    </p>
+    } @else if (state().unused) {
+    <ui-check-list
+      [uiLabel]="t('byDay')"
+      [uiOptions]="[{ id: 'confirm', label: t('zeroDays', { count: state().unused }), testId: 'register-confirm' }]"
+      [uiSelectedIds]="confirmed() ? ['confirm'] : []"
+      (uiToggled)="confirm(!confirmed())"
+    />
+    } @if (state().invalid) {
+    <ui-notice uiTone="destructive" uiAnnounce="assertive"
+      >{{ t('invalidSum') }}</ui-notice
+    >
+    } @if (state().differences.length) {
+    <p uiText uiFont="headline">{{ t('dailyDifferences') }}</p>
+    @for (day of state().differences; track day.localDate) { @if
+    (day.comparison; as diff) {
+    <ui-stack
+      uiSpacing="tight"
+      [attr.data-testid]="'register-diff-' + day.localDate"
+    >
+      <button
+        type="button"
+        uiButton
+        uiButtonStyle="bordered"
+        (click)="edit(day.localDate)"
+      >
+        {{ t('inspect', { day: date(day.localDate) }) }}
+      </button>
+      <p uiText uiFont="body">
+        {{ t('difference', { total: money(diff.actual), delta:
+        money(diff.difference) }) }}
+      </p>
+      <p uiText uiFont="footnote" uiForegroundStyle="secondary">
+        {{ t('byTender', { cash: money(diff.cashDifference), card:
+        money(diff.cardDifference) }) }}
+      </p>
+      @if (diff.explain) {
+      <p uiText uiFont="body" data-testid="register-explain">
+        {{ t('explain') }}
+      </p>
+      }
+    </ui-stack>
+    } } } @if (state().comparison) {
+    <p uiText uiFont="headline">{{ t('monthTotal') }}</p>
+    }
+  </ui-stack>
+</ng-container>

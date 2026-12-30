@@ -1,6 +1,9 @@
 import type { InvitationCall } from '@creativo/domains/team/components';
 import { ReferralProgress } from '@creativo/domains/loyalty/components';
-import { Registration } from '@creativo/domains/identity/components';
+import {
+  AccountLifecycle,
+  Registration,
+} from '@creativo/domains/identity/components';
 import { WriteOp } from '@creativo/domains/contracts/components';
 import {
   CustomerId,
@@ -73,6 +76,7 @@ type Snapshot = {
   readonly referral: Referral | null;
   readonly history: readonly Appointment[];
   readonly inviterRecord: Customer | null;
+  readonly friendRecord: Customer | null;
 };
 
 /** Where the inviter's own copy of a referral lives. */
@@ -106,20 +110,23 @@ export const redeemInvitation =
     const referralAt = [Collections.Referrals, customerId];
     const committed = await ports.commit(
       async (tx): Promise<Snapshot> => {
-        const [[invitation, user, referral], history] = await Promise.all([
-          tx.getAll<Invitation | User | Referral>([
-            invitationAt,
-            [Collections.Users, friend],
-            referralAt,
-          ]),
-          tx.query<Appointment>(clientHistory(customerId)),
-        ]);
+        const [[invitation, user, referral, friendRecord], history] =
+          await Promise.all([
+            tx.getAll<Invitation | User | Referral | Customer>([
+              invitationAt,
+              [Collections.Users, friend],
+              referralAt,
+              [Collections.Customers, customerId],
+            ]),
+            tx.query<Appointment>(clientHistory(customerId)),
+          ]);
         const held = (invitation ?? null) as Invitation | null;
         return {
           invitation: held,
           user: (user ?? null) as User | null,
           referral: (referral ?? null) as Referral | null,
           history,
+          friendRecord: (friendRecord ?? null) as Customer | null,
           inviterRecord:
             held === null
               ? null
@@ -145,7 +152,9 @@ export const redeemInvitation =
         }
         if (
           snapshot.user === null ||
-          !Registration.isRegistered(snapshot.user)
+          !Registration.isRegistered(snapshot.user) ||
+          AccountLifecycle.isBlockedAt(snapshot.user, nowUtcMs) ||
+          ReferralSystem.isErased(snapshot.friendRecord)
         ) {
           return Result.err(EngagementError.invitationRegistrationRequired());
         }

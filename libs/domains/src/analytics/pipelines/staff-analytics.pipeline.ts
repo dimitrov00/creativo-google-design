@@ -8,6 +8,7 @@ import {
   UtcEpochMs,
 } from '@creativo/domains/foundation/primitives';
 import { BusyKey } from '@creativo/domains/scheduling/primitives';
+import type { DateRange } from '@creativo/domains/foundation/components';
 import { LogEvent } from '@creativo/domains/contracts/primitives';
 import { StaffCapability } from '@creativo/domains/team/primitives';
 import type { AccessError } from '@creativo/domains/identity/errors';
@@ -17,6 +18,7 @@ import { RepositoryError } from '@creativo/domains/contracts/errors';
 import {
   AnalyticsPeriod,
   AnalyticsSpan,
+  type AnalyticsFirstSeen,
   type AnalyticsCall,
   type AnalyticsReport,
 } from '@creativo/domains/analytics/components';
@@ -56,6 +58,7 @@ import {
   type AnalyticsFollowUp,
   type ShopNowAt,
   StaffAnalyticsSystem,
+  WaitlistReportSystem,
 } from '@creativo/domains/analytics/systems';
 import { StaffAccessSystem } from '@creativo/domains/team/systems';
 import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
@@ -117,8 +120,8 @@ import { loadStaffCaller } from '@creativo/domains/team/pipelines';
  * 6. **The follow-ups** — only when a past day was computed live (a stored
  *    day's rebooking figures are final; a live day is never in the base):
  *    one barber's by the visits in their rebooking base
- *    (`bookedFromAppointmentId in`), the shop's by one `bookedAtUtcMs` range
- *    (the period's first instant to the end of the day after its last);
+ *    (`bookedFromAppointmentId in`), the shop's by `bookedAtUtcMs` ranges
+ *    (up to a month plus one day, disjoint for longer periods);
  *    each one's booking day converted once, on its shop's clock. **On a
  *    `DAY` nothing beyond the day, its counterpart and the next 7 days is
  *    read** (design, step 5): no follow-ups, so a `DAY` computed live
@@ -177,6 +180,43 @@ function allOk<T>(
     values.push(result.value);
   }
   return Result.ok(values);
+}
+
+/** A failed client range fails the entire report rather than losing part of its year. */
+async function firstVisits(
+  ports: AnalyticsReadPorts,
+  from: LocalDate,
+  to: LocalDate,
+): Promise<Result<readonly AnalyticsFirstSeen[], RepositoryError>> {
+  const ranges = S.firstSeenRangesOf(from, to);
+  const reads = await Promise.all(
+    ranges.map((range) =>
+      ports.loadClientsFirstSeenIn(range.fromLocalDate, range.toLocalDate),
+    ),
+  );
+  const answer = allOk(reads);
+  return answer.ok ? Result.ok(answer.value.flat()) : answer;
+}
+
+/** The next local midnight bounds each query, including on a DST change. */
+async function shopFollowUps(
+  ports: AnalyticsReadPorts,
+  ranges: readonly DateRange[],
+  timeZone: TimeZone,
+): Promise<Result<readonly Appointment[], RepositoryError>> {
+  const reads = await Promise.all(
+    ranges.map(({ fromLocalDate, toLocalDate }) =>
+      ports.loadFollowUpsBookedIn(
+        ZonedTimeSystem.startOfLocalDay(fromLocalDate, timeZone),
+        ZonedTimeSystem.startOfLocalDay(
+          LocalDate.addDays(toLocalDate, 1),
+          timeZone,
+        ),
+      ),
+    ),
+  );
+  const answer = allOk(reads);
+  return answer.ok ? Result.ok(answer.value.flat()) : answer;
 }
 
 /** The zone a shop's wall clock reads in, or the report's own for a shop not read. */
@@ -295,6 +335,13 @@ export const staffAnalytics =
     const previousDays = AnalyticsPeriod.days(previous);
     const aheadDays = S.aheadDaysOf(now.localDate);
     const aheadTo = aheadDays[aheadDays.length - 1] ?? now.localDate;
+    const offerDays = WaitlistReportSystem.days(
+      staff.value.roles,
+      scope.value,
+      period.value,
+      now.localDate,
+      nowUtcMs,
+    );
     const [
       rosters,
       departures,
@@ -304,6 +351,7 @@ export const staffAnalytics =
       previousDocs,
       goal,
       firstSeen,
+      outcomes,
     ] = await Promise.all([
       Promise.all(barberIds.map((id) => ports.loadSchedule(id))),
       Promise.all(
@@ -347,12 +395,14 @@ export const staffAnalytics =
           )
         : Promise.resolve(NO_GOAL),
       // The clients first seen in the period, shop-wide — the report
-      // counts the scope's own (one range on the projection); from the
+      // counts the scope's own from bounded ranges on the projection, from the
       // comparison period's start when the report draws the radar.
-      ports.loadClientsFirstSeenIn(
+      firstVisits(
+        ports,
         S.firstSeenFromOf(period.value, now.localDate, scope.value),
         period.value.toLocalDate,
       ),
+      offerDays.length ? ports.loadWaitlistOutcomes(offerDays) : Result.ok([]),
     ]);
     const rosterRead = allOk<BarberSchedule | null>(rosters);
     if (!rosterRead.ok) return rosterRead;
@@ -366,6 +416,7 @@ export const staffAnalytics =
     if (!previousDocs.ok) return previousDocs;
     if (!goal.ok) return goal;
     if (!firstSeen.ok) return firstSeen;
+    if (!outcomes.ok) return outcomes;
     const pastDays = S.storedAt(
       S.currentStoredOf(periodDocs.value),
       locationIds,
@@ -421,6 +472,16 @@ export const staffAnalytics =
     if (!previousRows.ok) return previousRows;
     if (!aheadRows.ok) return aheadRows;
     const visits = S.visitsAt(S.mergeVisits(periodRows.value), locationIds);
+    const missing = WaitlistReportSystem.missing(
+      outcomes.value,
+      offerDays,
+      locationIds,
+      visits,
+    );
+    const claimed = missing.length
+      ? await ports.loadWaitlistClaims(missing)
+      : NO_VISITS;
+    if (!claimed.ok) return claimed;
 
     // 7a. The period's barber-days, cut on each shop's clock — and to the
     //     location, when the scope names one.
@@ -446,23 +507,12 @@ export const staffAnalytics =
     // 6. The follow-ups, each booking day read once on its shop's clock —
     //    none on a DAY, none when every past day came from its document.
     const live = new Set<BusyKey>(liveKeys);
-    const missing = days.some(
-      (day) => day.pastDay && live.has(BusyKey.of(day.barberId, day.localDate)),
-    );
+    const ranges = S.followUpRangesOf(period.value, days, live);
     const followUpRead =
-      period.value.analyticsSpan === AnalyticsSpan.Day || !missing
+      ranges.length === 0
         ? NO_VISITS
         : sole === null
-          ? await ports.loadFollowUpsBookedIn(
-              ZonedTimeSystem.startOfLocalDay(
-                period.value.fromLocalDate,
-                clock.timeZone,
-              ),
-              ZonedTimeSystem.startOfLocalDay(
-                LocalDate.addDays(period.value.toLocalDate, 2),
-                clock.timeZone,
-              ),
-            )
+          ? await shopFollowUps(ports, ranges, clock.timeZone)
           : await ports.loadFollowUpsOf(
               S.followUpSourcesOf(
                 liveVisitsOf(visits, liveKeys),
@@ -585,5 +635,14 @@ export const staffAnalytics =
       openMinutes: report.reportOpenMinutes,
       closedDayMinutes: report.reportClosedDayMinutes,
     });
-    return Result.ok(report);
+    return Result.ok({
+      ...report,
+      ...WaitlistReportSystem.figures(
+        outcomes.value,
+        offerDays,
+        locationIds,
+        claimed.value.length ? [...visits, ...claimed.value] : visits,
+        nowUtcMs,
+      ),
+    });
   };

@@ -64,6 +64,8 @@ export interface GridEvent {
    * day view, where the column header already says it.
    */
   readonly attribution: string | null;
+  readonly attributionSrc?: string | null;
+  readonly clientSrc?: string | null;
   /**
    * The booking's stored tag — `null` on a gap, a carve-out, and a visit not
    * booked yet. Printed as `data-status` through `gridStatusWord`.
@@ -86,6 +88,8 @@ export interface GridEvent {
   readonly accessibleName: string;
   /** Glyph doubling the terminal state, or `null` while it is still live. */
   readonly statusIcon: UiIconName | null;
+  /** Membership stays in the accessible name even when the marks are hidden. */
+  readonly repeatMember?: boolean;
   /**
    * THIS CHAIR'S SHARE of a party — "1 / 2" — or `null` when the booking is
    * one person's.
@@ -102,6 +106,8 @@ export interface AllDayEntry {
   readonly label: string;
   readonly shortLabel: string;
   readonly initial: string;
+  readonly avatarName?: string;
+  readonly avatarSrc?: string | null;
   /** The chair's identity tone, or `null` for a fact about no one («+2»). */
   readonly tone: number | null;
   readonly accessibleName: string;

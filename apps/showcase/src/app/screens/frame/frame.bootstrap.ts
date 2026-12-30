@@ -1,5 +1,6 @@
 import { bootstrapApplication } from '@angular/platform-browser';
 import { browserIdPorts } from '@creativo/infrastructure/browser';
+import { SHOWCASE_THEME_KEY } from '../../design-system-preferences.service';
 import { FrameSettings } from '../world/frame-settings';
 import { actsNamed } from '../world/shop-acts';
 import { frameConfig } from './frame.config';
@@ -32,9 +33,25 @@ function savesOf(settings: FrameSettings): FrameSaves {
  * the phone replayed over it — so the screen's first paint is its shop's.
  */
 export async function bootstrapFrame(): Promise<void> {
-  const settings = FrameSettings.fromQuery(
-    new URLSearchParams(window.location.search),
-  );
+  // Gallery frames carry an explicit theme. Direct screen links inherit
+  // the reader's showcase appearance when no theme was requested.
+  const query = new URLSearchParams(window.location.search);
+  if (!query.has('theme')) {
+    let choice: string | null = null;
+    try {
+      choice = window.localStorage.getItem(SHOWCASE_THEME_KEY);
+    } catch {
+      // Storage can be unavailable in private browsing.
+    }
+    query.set(
+      'theme',
+      choice ??
+        (window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark'
+          : 'light'),
+    );
+  }
+  const settings = FrameSettings.fromQuery(query);
   const root = document.documentElement;
   root.setAttribute('data-theme', settings.theme);
   root.lang = settings.language;

@@ -5,22 +5,53 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { TRANSLOCO_LOADER, type Translation } from '@jsverse/transloco';
 import { of } from 'rxjs';
+import { Callables } from '@creativo/domains/contracts/ports';
 import { FlagName } from '@creativo/domains/contracts/components';
-import type { LoyaltyAccount } from '@creativo/domains/loyalty/entities';
+import type {
+  Coupon,
+  CouponGrant,
+  LoyaltyAccount,
+} from '@creativo/domains/loyalty/entities';
 import { RepositoryError } from '@creativo/domains/contracts/errors';
 import type {
   CouponVoucherPorts,
   LoyaltyAccountReadPorts,
+  LoyaltyCatalogReadPorts,
 } from '@creativo/domains/loyalty/ports';
 import type { CustomerReadPorts } from '@creativo/domains/identity/ports';
-import { Result, UserId } from '@creativo/domains/foundation/primitives';
+import {
+  CouponGrantId,
+  CouponId,
+  Result,
+  RewardId,
+  UserId,
+} from '@creativo/domains/foundation/primitives';
+import {
+  Combinability,
+  CouponExpiryRule,
+  CouponStatus,
+  DiscountMethod,
+  GrantCapacityTerms,
+  GrantExpiryTerms,
+  GrantLifecycle,
+  CompanionAction,
+  CompanionStyle,
+  Points,
+  RedemptionOp,
+  type RewardWalletCall,
+} from '@creativo/domains/loyalty/components';
+import { SessionIdentityService } from '@creativo/features/shell';
+import { ShopZoneService } from '@creativo/features/shop-time';
 import { PointsAwardSystem } from '@creativo/domains/loyalty/systems';
 import {
   FIXTURE_NOW_UTC_MS,
+  FIXTURE_TIME_ZONE,
+  FIXTURE_TODAY,
   memoryFlagsPorts,
 } from '@creativo/domains/contracts/testing';
 import {
   type LoyaltyWorld,
+  couponRewardFixture,
   loyaltyAccountFixtures,
   loyaltyCatalogFixture,
   memoryCouponVoucherPorts,
@@ -37,11 +68,15 @@ import { AccountStateService } from '@creativo/features/session';
 import { provideI18n } from '@creativo/infrastructure/i18n/angular';
 import {
   COUPON_VOUCHER_PORTS,
+  CLOCK_PORTS,
+  GATEWAY_PORTS,
+  ID_PORTS,
   CUSTOMER_PORTS,
   FLAGS_PORTS,
   LOYALTY_ACCOUNT_READ_PORTS,
   LOYALTY_CATALOG_READ_PORTS,
 } from '@creativo/infrastructure/ports';
+import { SHEET_STAGED } from '@creativo/ui/layout-and-organization';
 import { ClientLoyalty } from './client-loyalty';
 
 const PRINCIPAL = principalFixture.client(UserId.of('user_1'));
@@ -59,10 +94,16 @@ const BG = JSON.parse(
 ) as Translation;
 
 interface Rig {
+  readonly pip?: CompanionStyle | null | 'ERROR';
+  readonly requests?: unknown[];
+  readonly staged?: boolean;
+  readonly visits?: number | null;
+  readonly wallet?: RewardWalletCall.Answer;
   readonly flags?: readonly FlagName[];
   readonly world?: LoyaltyWorld;
   readonly customers?: Partial<CustomerReadPorts>;
   readonly loyalty?: Partial<LoyaltyAccountReadPorts>;
+  readonly catalog?: LoyaltyCatalogReadPorts;
   readonly coupons?: Partial<CouponVoucherPorts>;
 }
 
@@ -72,6 +113,52 @@ async function page(rig: Rig = {}): Promise<ComponentFixture<ClientLoyalty>> {
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
+      { provide: SHEET_STAGED, useValue: rig.staged ?? false },
+      {
+        provide: SessionIdentityService,
+        useValue: { displayName: signal('Георги'), avatarUrl: signal(null) },
+      },
+      {
+        provide: ShopZoneService,
+        useValue: { defaultZone: () => signal(FIXTURE_TIME_ZONE) },
+      },
+      {
+        provide: CLOCK_PORTS,
+        useValue: { nowUtcMs: () => FIXTURE_NOW_UTC_MS },
+      },
+      { provide: ID_PORTS, useValue: { nextId: () => 'reward-001122334455' } },
+      {
+        provide: GATEWAY_PORTS,
+        useValue: {
+          callableClient: (call: string) => async (request: unknown) => {
+            if (call === Callables.ManageCompanion) {
+              rig.requests?.push(request);
+              return rig.pip === 'ERROR'
+                ? Result.err(RepositoryError.unavailable())
+                : Result.ok({
+                    companionAction: CompanionAction.Current,
+                    companionStyle:
+                      rig.pip === undefined ? CompanionStyle.Dapper : rig.pip,
+                  });
+            }
+            return call === Callables.ManageTiers
+              ? Result.ok({
+                  today: FIXTURE_TODAY,
+                  visits: rig.visits === undefined ? 14 : rig.visits,
+                  rules: [
+                    {
+                      version: 1,
+                      silver: 6,
+                      gold: 12,
+                      platinum: 20,
+                      effectiveFromLocalDate: FIXTURE_TODAY,
+                    },
+                  ],
+                })
+              : Result.ok(rig.wallet);
+          },
+        },
+      },
       // The app's own i18n: its transpiler hands a `{{best}}` template back
       // as it is, where Transloco's default would never end.
       ...provideI18n(),
@@ -88,7 +175,9 @@ async function page(rig: Rig = {}): Promise<ComponentFixture<ClientLoyalty>> {
       },
       {
         provide: FLAGS_PORTS,
-        useValue: memoryFlagsPorts(rig.flags ?? [FlagName.LoyaltySelfView]),
+        useValue: memoryFlagsPorts(
+          rig.flags ?? [FlagName.LoyaltySelfView, FlagName.LoyaltyTiers],
+        ),
       },
       {
         provide: CUSTOMER_PORTS,
@@ -108,7 +197,7 @@ async function page(rig: Rig = {}): Promise<ComponentFixture<ClientLoyalty>> {
       },
       {
         provide: LOYALTY_CATALOG_READ_PORTS,
-        useValue: memoryLoyaltyCatalogReadPorts(),
+        useValue: rig.catalog ?? memoryLoyaltyCatalogReadPorts(),
       },
       {
         provide: COUPON_VOUCHER_PORTS,
@@ -136,13 +225,309 @@ const words = (element: HTMLElement | null) =>
   element?.textContent?.replace(/\s+/g, ' ').trim();
 
 describe('ClientLoyalty', () => {
+  const exchanges = [
+    FlagName.LoyaltySelfView,
+    FlagName.LoyaltyPoints,
+    FlagName.DiscountsGrants,
+  ];
+  const coupon: Coupon = {
+    id: CouponId.of('cut'),
+    name: 'Подстригване',
+    code: null,
+    couponOccasion: null,
+    usageLimit: 1,
+    couponStatus: CouponStatus.Enabled,
+    combinability: Combinability.Stackable,
+    discountMethod: DiscountMethod.PercentOff,
+    discountPercent: 10,
+    ...CouponExpiryRule.never(),
+  };
+  const catalog = {
+    ...loyaltyCatalogFixture(),
+    rewards: [couponRewardFixture(coupon.id)],
+  };
+  const wallet = {
+    seq: GEORGI.account.seq,
+    pointsPerVisit: null,
+    purchases: [],
+    activity: [
+      {
+        rewardId: RewardId.of('cut'),
+        localDate: FIXTURE_TODAY,
+        cost: Points.of(30),
+        redemptionOp: RedemptionOp.Reversed,
+        balanceAfter: GEORGI.account.balance,
+      },
+    ],
+  };
+
+  it('paints navigation before a cached pass without fetching the account twice', async () => {
+    const world = memoryLoyaltyWorld([GEORGI]);
+    const loadLoyaltyAccount = vi.fn(
+      memoryLoyaltyAccountReadPorts(world).loadLoyaltyAccount,
+    );
+    const fixture = await page({
+      staged: true,
+      loyalty: { loadLoyaltyAccount },
+    });
+    expect(part(fixture, 'back')).not.toBeNull();
+    expect(part(fixture, 'skeleton')).not.toBeNull();
+    expect(part(fixture, 'summary')).toBeNull();
+    expect(loadLoyaltyAccount).toHaveBeenCalledOnce();
+    const frame = () =>
+      new Promise<void>((done) => requestAnimationFrame(() => done()));
+    await frame();
+    await frame();
+    await settle(fixture);
+    expect(part(fixture, 'skeleton')).toBeNull();
+    expect(words(part(fixture, 'summary'))).toContain('358');
+    expect(loadLoyaltyAccount).toHaveBeenCalledOnce();
+  });
+
+  it('pauses exchanges without freezing the pass or implying a personal restriction', async () => {
+    const fixture = await page({ flags: [...exchanges, FlagName.ClientPause] });
+    const summary = part(fixture, 'summary');
+    expect(words(summary)).toContain('Обменът е спрян');
+    expect(summary?.hasAttribute('data-frozen')).toBe(false);
+    expect(words(summary)).toContain('358');
+    expect(part(fixture, 'rewards-failed')).toBeNull();
+  });
+
+  it.each(['catalog', 'definitions'])(
+    'recovers the %s with one retry and keeps verified exchanges',
+    async (failure) => {
+      let failed = true;
+      const fixture = await page({
+        flags: [...exchanges, FlagName.LoyaltyTiers],
+        wallet,
+        catalog: {
+          loadLoyaltyCatalog: async () =>
+            failed && failure === 'catalog'
+              ? Result.err(RepositoryError.unavailable())
+              : Result.ok(catalog),
+        },
+        coupons: {
+          loadCoupons: async () =>
+            failed && failure === 'definitions'
+              ? Result.err(RepositoryError.unavailable())
+              : Result.ok([coupon]),
+        },
+      });
+      const offer = () =>
+        fixture.nativeElement.querySelector(
+          '[data-testid="reward-buy-reward-cut"]',
+        );
+      expect(offer()).toBeNull();
+      expect(words(part(fixture, 'summary'))).toContain('358');
+      expect(words(part(fixture, 'rewards-failed'))).toContain(
+        'наличните награди',
+      );
+      expect(
+        fixture.nativeElement.querySelectorAll('ui-notice button'),
+      ).toHaveLength(1);
+      expect(
+        words(
+          fixture.nativeElement.querySelector(
+            '[data-testid="reward-activity"]',
+          ),
+        ),
+      ).toContain('Върнати са 30 точки');
+      failed = false;
+      part(fixture, 'rewards-failed')?.querySelector('button')?.click();
+      await settle(fixture);
+      expect(part(fixture, 'rewards-failed')).toBeNull();
+      expect(words(part(fixture, 'tier'))).toBe('Злато');
+      expect(words(offer())).toContain('Подстригване');
+    },
+  );
+
+  it('retains the grant value while its name is unavailable outside the exchange flow', async () => {
+    const grant: CouponGrant = {
+      id: CouponGrantId.of('issued'),
+      couponId: coupon.id,
+      customerId: GEORGI.customerId,
+      holderUserId: PRINCIPAL.userId,
+      grantedAtUtcMs: FIXTURE_NOW_UTC_MS,
+      discountMethod: DiscountMethod.PercentOff,
+      discountPercent: 15,
+      ...GrantLifecycle.active(
+        GrantCapacityTerms.singleUse(),
+        GrantExpiryTerms.none(),
+      ),
+    };
+    let failed = true;
+    const fixture = await page({
+      coupons: {
+        listUsableCouponGrants: async () => Result.ok([grant]),
+        loadCoupons: async () =>
+          failed
+            ? Result.err(RepositoryError.unavailable())
+            : Result.ok([coupon]),
+      },
+    });
+    expect(words(part(fixture, 'coupons'))).toContain('15%');
+    expect(part(fixture, 'details-failed')).not.toBeNull();
+    failed = false;
+    part(fixture, 'details-failed')?.querySelector('button')?.click();
+    await settle(fixture);
+    expect(part(fixture, 'details-failed')).toBeNull();
+    expect(words(part(fixture, 'coupons'))).toContain('Подстригване');
+  });
+
+  it('explains a refund and an expiry without disclosing journal identifiers', async () => {
+    const receipt = {
+      rewardId: RewardId.of('delisted-reward'),
+      localDate: FIXTURE_TODAY,
+      cost: Points.of(30),
+      balanceAfter: GEORGI.account.balance,
+    };
+    const fixture = await page({
+      flags: [
+        FlagName.LoyaltySelfView,
+        FlagName.LoyaltyPoints,
+        FlagName.DiscountsGrants,
+      ],
+      wallet: {
+        seq: GEORGI.account.seq,
+        pointsPerVisit: null,
+        purchases: [],
+        activity: [
+          { ...receipt, redemptionOp: RedemptionOp.Reversed },
+          { ...receipt, redemptionOp: RedemptionOp.Expired },
+        ],
+      },
+    });
+    const activity = words(
+      (fixture.nativeElement as HTMLElement).querySelector(
+        '[data-testid="reward-activity"]',
+      ),
+    );
+    expect(activity).toContain('Върнати са 30 точки');
+    expect(activity).toContain('Срокът на купона изтече');
+    expect(activity).not.toContain('delisted-reward');
+  });
+
+  it('keeps the artwork out of the pass image and hides it when points are off', async () => {
+    const requests: unknown[] = [];
+    const off = await page({ requests });
+    expect(requests).toEqual([]);
+    expect(part(off, 'summary')?.querySelector('[uiPassCompanion]')).toBeNull();
+    TestBed.resetTestingModule();
+    const on = await page({
+      flags: [
+        FlagName.LoyaltySelfView,
+        FlagName.LoyaltyPoints,
+        FlagName.LoyaltyTiers,
+      ],
+    });
+    const pass = part(on, 'summary');
+    expect(part(on, 'tier')).not.toBeNull();
+    expect(pass?.querySelector('[role="img"] [uiPassCompanion]')).toBeNull();
+    expect(
+      pass?.querySelector('[uiPassCurrency]')?.getAttribute('data-name'),
+    ).toBe('loyalty.points');
+    expect(
+      pass
+        ?.querySelector('button[uiPassCompanion]')
+        ?.getAttribute('aria-haspopup'),
+    ).toBe('dialog');
+  });
+
+  it.each([
+    [CompanionStyle.Sleeping, 'sleeping'],
+    [CompanionStyle.Awake, 'awake'],
+    [CompanionStyle.Styled, 'styled'],
+    [CompanionStyle.Dapper, 'dapper'],
+    [CompanionStyle.Golden, 'golden'],
+  ] as const)(
+    'shows only the current %s mood with an unchanged balance',
+    async (pip, look) => {
+      const requests: unknown[] = [];
+      const fixture = await page({
+        flags: [FlagName.LoyaltySelfView, FlagName.LoyaltyPoints],
+        pip,
+        requests,
+      });
+      expect(requests).toEqual([
+        {
+          companionAction: CompanionAction.Current,
+          customerId: GEORGI.customerId,
+        },
+      ]);
+      const root = fixture.nativeElement as HTMLElement;
+      const trigger =
+        root.querySelector<HTMLButtonElement>('[uiPassCompanion]');
+      expect(trigger?.dataset['look']).toBe(look);
+      expect(root.querySelector('[data-testid="pip-meter"]')).toBeNull();
+      expect(words(part(fixture, 'summary'))).toContain('358');
+      expect(root.querySelector('ui-modal-sheet')).toBeNull();
+      trigger?.click();
+      await settle(fixture);
+      expect(
+        root
+          .querySelector('[data-testid="companion-preview"]')
+          ?.getAttribute('data-look'),
+      ).toBe(look);
+      expect(root.querySelectorAll('[data-thumbnail]')).toHaveLength(0);
+      expect(
+        words(root.querySelector('[data-testid="companion-guide"]')),
+      ).not.toMatch(/\d|нова визия/);
+      expect(requests).toHaveLength(1);
+    },
+  );
+
+  it.each([null, 'ERROR'] as const)(
+    'keeps the points guide and balance when Pip is %s',
+    async (pip) => {
+      const fixture = await page({
+        flags: [FlagName.LoyaltySelfView, FlagName.LoyaltyPoints],
+        pip,
+      });
+      const pass = part(fixture, 'summary');
+      expect(pass?.querySelector('[uiPassCompanion]')).toBeNull();
+      expect(
+        pass?.querySelector('[data-testid="loyalty-guide-points"]'),
+      ).not.toBeNull();
+      expect(words(pass)).toContain('358');
+    },
+  );
+
   it('shows the client their own balance and tier', async () => {
     const fixture = await page();
 
     expect(words(part(fixture, 'summary'))).toContain('358');
     expect(words(part(fixture, 'tier'))).toBe('Злато');
+    expect(words(part(fixture, 'progress'))).toContain('14');
+    expect(words(part(fixture, 'progress'))).toContain('Платина');
+    expect(words(part(fixture, 'progress'))).toContain('се брои веднъж');
+    expect(
+      part(fixture, 'progress')?.querySelector('ui-disclosure-group'),
+    ).toBeNull();
     expect(part(fixture, 'rhythm')).not.toBeNull();
     expect(part(fixture, 'empty')).toBeNull();
+  });
+
+  it('hides the stored tier when tier reads are disabled or progress cannot be verified', async () => {
+    for (const rig of [
+      { flags: [FlagName.LoyaltySelfView] },
+      { visits: null },
+    ]) {
+      const fixture = await page(rig);
+      expect(part(fixture, 'tier')).toBeNull();
+      expect(part(fixture, 'progress')).toBeNull();
+      expect(words(part(fixture, 'summary'))).toContain('358');
+      TestBed.resetTestingModule();
+    }
+  });
+
+  it('uses the singular unit for one point', async () => {
+    const fixture = await page({
+      loyalty: {
+        loadLoyaltyAccount: async () =>
+          Result.ok({ ...GEORGI.account, balance: 1 }),
+      },
+    });
+    expect(words(part(fixture, 'summary'))).toMatch(/1\s*точка/);
   });
 
   it('shows a balance of nothing as a fact, and an owed one as it is', async () => {
@@ -153,7 +538,7 @@ describe('ClientLoyalty', () => {
       });
       const shown = words(
         part(fixture, 'summary')?.querySelector<HTMLElement>(
-          '.client-loyalty__count',
+          '[data-testid="client-pass-figure"]',
         ) ?? null,
       );
       TestBed.resetTestingModule();
@@ -177,6 +562,7 @@ describe('ClientLoyalty', () => {
       lifetimeEarned: 30,
     };
     const fixture = await page({
+      visits: 0,
       world: memoryLoyaltyWorld([
         { ...GEORGI, account, badgeProgress: [], seasonProgress: [] },
       ]),
@@ -243,7 +629,7 @@ describe('ClientLoyalty', () => {
     expect(part(fixture, 'empty')).toBeNull();
   });
 
-  it('keeps the balance and says nothing of coupons it could not read', async () => {
+  it('keeps the balance and offers a retry for an unavailable coupon list', async () => {
     const fixture = await page({
       coupons: {
         listUsableCouponGrants: async () =>
@@ -253,6 +639,11 @@ describe('ClientLoyalty', () => {
 
     expect(words(part(fixture, 'summary'))).toContain('358');
     expect(part(fixture, 'coupons')).toBeNull();
+    expect(
+      fixture.nativeElement.querySelector(
+        '[data-testid="coupons-failed"] button',
+      ),
+    ).not.toBeNull();
   });
 
   it('says there are no coupons when the read found none', async () => {

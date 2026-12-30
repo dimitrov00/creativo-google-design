@@ -29,6 +29,9 @@
   ],
   "references": [
     {
+      "path": "../../components/content/tsconfig.lib.json"
+    },
+    {
       "path": "../../components/status/tsconfig.lib.json"
     },
     {

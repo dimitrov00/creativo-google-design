@@ -1659,6 +1659,37 @@ describe('StaffAnalyticsSystem — what the pipeline reads and builds', () => {
     expect(S.mergeVisits([a, b, b, a])).toEqual([a, b]);
   });
 
+  it('covers both booking days once across the 32-day boundary, skipping stored and open dates', () => {
+    const start = localDate('2026-01-01');
+    const edge = LocalDate.addDays(start, 31);
+    const far = localDate('2026-08-15');
+    const days = deepFreeze([
+      dayOf(ivan, edge),
+      dayOf(ivan, TODAY),
+      dayOf(niko, edge),
+      dayOf(niko, start),
+      dayOf(niko, far),
+      dayOf(ivan, localDate('2026-04-15')),
+    ]);
+    const live = new Set([
+      BusyKey.of(ivan, edge),
+      BusyKey.of(niko, edge),
+      BusyKey.of(ivan, TODAY),
+      BusyKey.of(niko, start),
+      BusyKey.of(niko, far),
+    ]);
+    const year = AnalyticsPeriod.yearOf(start);
+    const expected = [
+      { fromLocalDate: start, toLocalDate: edge },
+      { fromLocalDate: '2026-02-02', toLocalDate: '2026-02-02' },
+      { fromLocalDate: far, toLocalDate: '2026-08-16' },
+    ];
+    expect(S.followUpRangesOf(year, days, live)).toEqual(expected);
+    expect(S.followUpRangesOf(year, days, live)).toEqual(expected);
+    expect(live.size).toBe(5);
+    expect(S.followUpRangesOf(year, days, new Set())).toEqual([]);
+  });
+
   it('reads follow-ups only for the visits in the rebooking base', () => {
     const ended = visit('ended', day(-2), [seat(ivan, 1000)]);
     const open = visit('open', day(-1), [seat(ivan, 1000)]);
@@ -2816,6 +2847,21 @@ describe('StaffAnalyticsSystem — the month goal (v2 PR 6)', () => {
 });
 
 describe('StaffAnalyticsSystem.newClientCountOf — the period’s new clients', () => {
+  it('covers leap years and range boundaries exactly once in bounded first-visit reads', () => {
+    const start = localDate('2024-01-01');
+    for (const days of [1, 62, 93, 94, 365, 366]) {
+      const end = LocalDate.addDays(start, days - 1);
+      const reads = S.firstSeenRangesOf(start, end);
+      expect(reads).toEqual(S.firstSeenRangesOf(start, end));
+      expect(reads).toHaveLength(Math.ceil(days / 93));
+      expect(
+        reads.flatMap((range) =>
+          LocalDate.range(range.fromLocalDate, range.toLocalDate),
+        ),
+      ).toEqual(LocalDate.range(start, end));
+    }
+  });
+
   const centre = LocationId.of('loc-centre');
   const mladost = LocationId.of('loc-mladost');
   const seen = (

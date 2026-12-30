@@ -16,6 +16,10 @@ const PATTERN = /^[A-Za-z0-9_-]+$/;
 export type VoucherCode = Brand<string, 'VoucherCode'>;
 
 export const VoucherCode = {
+  prepaid(raw: unknown): raw is VoucherCode {
+    return typeof raw === 'string' && /^PP-[A-F0-9]{20}$/.test(raw);
+  },
+
   /** The only cast site. Validate untrusted text with `parse` / `parseTyped` first. */
   of(raw: string): VoucherCode {
     return raw as VoucherCode;

@@ -107,6 +107,12 @@ export const RetentionSystem = {
    */
   purgeAtUtcMs(anchor: RetentionAnchor): UtcEpochMs | null {
     switch (anchor.retentionGroup) {
+      case RetentionGroup.WalkInQueues:
+        return daysAfter(anchor.localDate, 2);
+      case RetentionGroup.BookingLinkDays:
+        return daysAfter(anchor.localDate, 35);
+      case RetentionGroup.BookingLinkMarks:
+        return UtcEpochMs.plusHours(anchor.markedAtUtcMs, 48);
       case RetentionGroup.BarberBusy:
         return daysAfter(anchor.localDate, BARBER_BUSY_KEEP_DAYS);
       case RetentionGroup.Capacity:
@@ -130,6 +136,8 @@ export const RetentionSystem = {
       }
       case RetentionGroup.AnalyticsDays:
         return daysAfter(anchor.localDate, ANALYTICS_DAYS_KEEP_DAYS);
+      case RetentionGroup.StaffInvites:
+        return UtcEpochMs.plusDays(anchor.inviteClosedAtUtcMs, 30);
       case RetentionGroup.InvitedFriends:
         return UtcEpochMs.plusDays(
           anchor.friendJoinedAtUtcMs,

@@ -5,6 +5,7 @@ import {
   effect,
   inject,
   input,
+  linkedSignal,
   signal,
   untracked,
 } from '@angular/core';
@@ -55,6 +56,7 @@ import { UiStepper } from '@creativo/ui/navigation-and-search';
 import { AccountStateService } from '@creativo/features/session';
 import { CatalogContentService } from '@creativo/features/catalog-browser';
 import { BookingFlowStore } from '../booking-flow.store';
+import { BookingLink } from '../booking-link';
 import { BookingDayStore } from '../schedule-step/booking-day.store';
 import {
   BOOKING_STEP_WORDS,
@@ -136,6 +138,7 @@ import { BookingStepLayout } from '../step-layout/booking-step-layout';
       useFactory: sessionStorageBookingDraftPorts,
     },
     BookingFlowStore,
+    BookingLink,
     BookingDayStore,
     BookingChromeService,
   ],
@@ -154,10 +157,19 @@ export class ClientBooking {
   private readonly accountState = inject(AccountStateService);
 
   protected readonly store = inject(BookingFlowStore);
+  private readonly link = inject(BookingLink);
   protected readonly chrome = inject(BookingChromeService);
 
   /** The wizard's steps, as the template switches on them. */
   protected readonly Step = BookingFlowStep;
+
+  /** Keep one map for this booking after the first visit to Where. Returning
+   * to the list preserves the pan and zoom. A deep link never creates it. */
+  protected readonly locationVisited = linkedSignal<BookingFlowStep, boolean>({
+    source: this.store.step,
+    computation: (step, previous) =>
+      step === BookingFlowStep.Location || previous?.value === true,
+  });
 
   /** The refusal panel's i18n keys and `data-reason`, one word per reason. */
   protected readonly refusalWords = MOVE_REFUSAL_WORDS;
@@ -221,11 +233,11 @@ export class ClientBooking {
     requestId: WaitlistRequestId,
     owner: UserId,
   ): Promise<void> {
-    // The caller's OWN requests (`ownerUserId ==`, owner-readable), first
-    // answer — a foreign id is simply not among them.
-    const mine = await firstValueFrom(
-      this.waitlistReads.observeMyWaitlistRequests(owner).pipe(take(1)),
-    );
+    // The list stream can first replay an OPEN request from before the
+    // push, or a MATCHED request someone already claimed in another tab.
+    // Resolve only this request at the server. Staff can read other
+    // clients' requests, so check the owner as well as the live session.
+    const mine = await this.waitlistReads.loadWaitlistRequest(requestId);
     const principal = this.accountState.principal();
     if (
       !mine.ok ||
@@ -233,8 +245,13 @@ export class ClientBooking {
       principal.userId !== owner
     )
       return;
-    const found = mine.value.find((request) => request.id === requestId);
-    if (!found || !WaitlistLifecycle.isWatching(found)) return;
+    const found = mine.value;
+    if (
+      !found ||
+      found.ownerUserId !== owner ||
+      !WaitlistLifecycle.isWatching(found)
+    )
+      return;
     // The day is a shop day as it stands; the zone it is judged in is the
     // schedule step's (the location's, Law 7.2).
     this.store.restoreFromWaitlist(
@@ -459,11 +476,38 @@ export class ClientBooking {
     // Without a step, `?repeat=` / `?reschedule=` is a FRESH arrival that
     // starts a new, prefilled flow — the draft it replaces must go, or the
     // prefill lands on top of it.
-    if (params.has('step')) {
+    if (this.link.requested) {
+      // Reuse a regular bag without silently editing any line, moving an
+      // appointment or treating a new visit as a previous rebooking.
+      const owner = this.accountState.principal();
+      this.restoredDraft = this.store.restore(
+        'public-link',
+        Principal.isActive(owner) ? owner.userId : null,
+      );
+      if (this.store.step() === BookingFlowStep.Location) this.store.next();
+      else this.store.rewindTo(BookingFlowStep.Services);
+    } else if (params.has('step')) {
       this.restoredDraft = this.store.restore();
     } else {
       this.store.clearDraft();
     }
+    if (
+      !this.restoredDraft ||
+      this.link.requested ||
+      ['repeat', 'reschedule', 'waitlist'].some((key) => params.has(key))
+    ) {
+      this.store.rememberLink(null);
+    }
+    effect(() => {
+      const receipt = this.store.confirmation();
+      if (receipt) {
+        this.link.confirm(
+          receipt.appointmentId,
+          receipt.cart,
+          receipt.selection.assignments,
+        );
+      }
+    });
 
     // A move link binds the flow to THAT move before anything is read:
     // until the visit lands (or is refused), Confirm cannot quietly become a
@@ -556,16 +600,25 @@ export class ClientBooking {
 
     // State → URL. Depends on the machine ONLY. `replaceUrl` stays false so
     // each step is its own history entry and Back walks the wizard.
+    let leavingMap = false;
     effect(() => {
       if (this.landingInFlight() > 0) return;
       const word = this.stepWord();
+      const step = this.store.step();
+      // Keep the public target in the address until a usable catalogue
+      // has arrived. A reload before then must still land the original link.
+      if (step === BookingFlowStep.Services && this.link.pending()) return;
       untracked(() => {
         this.writeStepParam(word);
         // A new step starts at ITS top. Same-route query navigation keeps
         // the scroll where the last step left it, so a step advanced from
         // halfway down arrived halfway down — with the sticky action bar
         // hanging mid-air over a page shorter than the leftover offset.
-        window.scrollTo(0, 0);
+        // The map fills the viewport. Only its list can scroll, so leaving
+        // it does not need a forced document layout to reset that offset.
+        if (!leavingMap || step !== BookingFlowStep.Services)
+          window.scrollTo(0, 0);
+        leavingMap = step === BookingFlowStep.Location;
       });
     });
 
@@ -609,6 +662,18 @@ export class ClientBooking {
       if (Principal.isActive(principal)) {
         this.store.claim(principal.userId);
       }
+      if (this.restoredDraft && !this.link.requested) {
+        untracked(() => {
+          // A claimed draft waits for the account before any replay. A
+          // different principal above has already released its attribution.
+          if (
+            Principal.isActive(principal) ||
+            this.store.party()?.ownerUserId === null
+          ) {
+            this.link.resume();
+          }
+        });
+      }
     });
   }
 
@@ -617,12 +682,15 @@ export class ClientBooking {
     if (step === this.route.snapshot.queryParamMap.get('step')) return;
     void this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: { step },
+      queryParams: this.link.requested
+        ? { step, service: null, barber: null }
+        : { step },
       queryParamsHandling: 'merge',
       // The landing and its initial step are one history entry. Back
       // should return to Visits without passing through the same day twice.
       replaceUrl:
-        this.waitlistLanded && !this.route.snapshot.queryParamMap.has('step'),
+        (this.link.requested || this.waitlistLanded) &&
+        !this.route.snapshot.queryParamMap.has('step'),
     });
   }
 

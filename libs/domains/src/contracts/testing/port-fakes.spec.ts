@@ -2107,6 +2107,7 @@ describe('scriptedVisitEditWritePorts — the visit sheet’s three writes', () 
   const intent = {
     appointmentId: FIXTURE_IDS.appointment,
     commands: [],
+    repeatSeriesId: null,
     acknowledgedOverlap: false,
     expectedVersion: 3,
   };

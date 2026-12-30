@@ -1,0 +1,236 @@
+<ng-container *transloco="let t">
+  <ui-modal-sheet
+    sheetId="client-import"
+    labelledBy="client-import-title"
+    [closeLabel]="t('staff.day.cancelDismiss')"
+    [open]="!closing()"
+    [closing]="closing()"
+    data-testid="client-import"
+    (dismissed)="!busy() && closing.set(true)"
+    (closeFinished)="closed.emit()"
+  >
+    <span sheet-title>{{ t('staff.clients.import.title') }}</span>
+    <ui-stack
+      uiSpacing="comfortable"
+      uiPaddingHorizontal="regular"
+      uiPaddingVertical="regular"
+    >
+      <ui-sheet-headline>
+        <h2
+          id="client-import-title"
+          uiSheetLargeTitle
+          uiText
+          uiFont="largeTitle"
+        >
+          {{ t('staff.clients.import.title') }}
+        </h2>
+      </ui-sheet-headline>
+      @if (report(); as result) {
+      <p
+        uiText
+        uiFont="subheadline"
+        role="status"
+        #previewSummary
+        tabindex="-1"
+        data-testid="client-import-summary"
+      >
+        @if (finished()) { {{ t('staff.clients.import.saved',
+        call.totals(result)) }} } @else { {{ t('staff.clients.import.review', {
+        total: rows().length }) }} }
+      </p>
+      <ul uiListGroup>
+        @for (item of result.outcomes; track $index; let i = $index) { @let row
+        = rows().at(i); @let checked = approved().at(i) === item;
+        <li>
+          @if (!finished() && selectable(item, i)) {
+          <button
+            uiListRow
+            uiSize="large"
+            uiLabelWraps
+            type="button"
+            role="checkbox"
+            [uiInteractive]="true"
+            [uiSelected]="checked"
+            [attr.aria-checked]="checked"
+            [disabled]="busy() || checking() !== null"
+            [attr.data-testid]="'client-import-select-' + i"
+            (click)="select(i, !checked)"
+          >
+            <ui-avatar
+              uiLeading
+              aria-hidden="true"
+              [uiName]="row?.contact?.label ?? ''"
+            />
+            <ui-stack uiSpacing="tight" class="client-import__source">
+              <span>{{ row?.source }}</span>
+              <span uiText uiFont="footnote" uiForegroundStyle="secondary">
+                {{ t('staff.clients.import.outcome.' + item) }}
+              </span>
+            </ui-stack>
+            <span uiTrailing>
+              @if (checked) {
+              <ui-icon
+                uiName="list.checkmark"
+                uiForegroundStyle="accent"
+                aria-hidden="true"
+              />
+              }
+            </span>
+          </button>
+          } @else {
+          <ui-list-row uiSize="large" uiLabelWraps>
+            <ui-avatar
+              uiLeading
+              aria-hidden="true"
+              [uiName]="row?.contact?.label ?? ''"
+            />
+            <ui-stack uiSpacing="tight" class="client-import__source">
+              <span>{{ row?.source }}</span>
+              <span uiText uiFont="footnote" uiForegroundStyle="secondary">
+                {{ t('staff.clients.import.outcome.' + item) }}
+              </span>
+            </ui-stack>
+          </ui-list-row>
+          } @if (!finished() && reviewable(item)) {
+          <ui-list-row uiLabelWraps>
+            <ui-stack uiSpacing="regular" class="client-import__source">
+              <button
+                type="button"
+                uiButton
+                uiButtonStyle="bordered"
+                [uiMultiline]="true"
+                [uiLoading]="checking() === i"
+                [disabled]="busy() || checking() !== null || !!approved().at(i)"
+                [attr.data-testid]="'client-import-review-' + i"
+                [attr.aria-label]="t('staff.clients.import.compare') + ' ' + rows().at(i)?.source"
+                (click)="review(i)"
+              >
+                {{ t('staff.clients.import.compare') }}
+              </button>
+              @if (reviews().get(i); as review) {
+              <ui-stack
+                uiSpacing="regular"
+                role="status"
+                [attr.data-testid]="'client-import-matches-' + i"
+              >
+                @for (record of review.records; track $index) {
+                <ui-stack uiSpacing="tight">
+                  <ui-stack
+                    uiAxis="horizontal"
+                    uiAlignment="center"
+                    uiSpacing="compact"
+                  >
+                    <ui-avatar
+                      aria-hidden="true"
+                      uiControlSize="small"
+                      [uiName]="record.name"
+                    />
+                    <span uiText uiFont="body">{{ record.name }}</span>
+                  </ui-stack>
+                  <span uiText uiFont="footnote" uiForegroundStyle="secondary">
+                    {{ t(record.linked ? 'staff.clients.import.linked' :
+                    'staff.clients.import.unlinked') }}
+                  </span>
+                  @if (record.phone) {
+                  <span uiText uiFont="subheadline">{{ record.phone }}</span>
+                  } @if (record.email) {
+                  <span uiText uiFont="subheadline">{{ record.email }}</span>
+                  }
+                  <span uiText uiFont="footnote">
+                    {{ t('staff.clients.import.visits', { count: record.visits
+                    }) }}
+                  </span>
+                  @if (record.lastVisit) {
+                  <span uiText uiFont="footnote">
+                    {{ t('staff.clients.import.last', { day:
+                    day(record.lastVisit, lang()) }) }}
+                  </span>
+                  }
+                  <span uiText uiFont="footnote">
+                    {{ t('staff.clients.import.consent.' + record.consent) }}
+                  </span>
+                </ui-stack>
+                } @empty {
+                <span uiText uiFont="footnote"
+                  >{{ t('staff.clients.import.noMatch') }}</span
+                >
+                }
+                <span uiText uiFont="subheadline">
+                  {{ t(review.canAddEmail ? 'staff.clients.import.confirm' :
+                  'staff.clients.import.separate') }}
+                </span>
+              </ui-stack>
+              } @else if (reviews().has(i)) {
+              <span
+                uiText
+                uiFont="footnote"
+                uiForegroundStyle="destructive"
+                role="alert"
+              >
+                {{ t('staff.clients.import.reviewFailed') }}
+              </span>
+              }
+            </ui-stack>
+          </ui-list-row>
+          }
+        </li>
+        }
+      </ul>
+      <button
+        type="button"
+        uiButton
+        uiButtonStyle="plain"
+        [disabled]="busy() || checking() !== null"
+        (click)="edit(source())"
+        data-testid="client-import-edit"
+      >
+        {{ t('staff.clients.import.edit') }}
+      </button>
+      } @else {
+      <p
+        id="client-import-help"
+        uiText
+        uiFont="subheadline"
+        uiForegroundStyle="secondary"
+      >
+        {{ t('staff.clients.import.help', { limit: call.MAX_ROWS }) }}
+      </p>
+      <textarea
+        uiTextField
+        rows="6"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        aria-describedby="client-import-help"
+        [attr.aria-label]="t('staff.clients.import.label')"
+        [placeholder]="t('staff.clients.import.placeholder')"
+        [readOnly]="busy()"
+        [value]="source()"
+        data-testid="client-import-source"
+        (input)="typeSource($event)"
+      ></textarea>
+      @if (source().trim() && rows().length === 0) {
+      <p uiText uiFont="footnote" uiForegroundStyle="destructive" role="alert">
+        {{ t('staff.clients.import.limit', { limit: call.MAX_ROWS }) }}
+      </p>
+      } } @if (failed()) {
+      <p uiText uiFont="footnote" uiForegroundStyle="destructive" role="alert">
+        {{ t('staff.clients.import.failed') }}
+      </p>
+      } @if (!finished()) {
+      <button
+        type="button"
+        uiButton
+        [uiMultiline]="true"
+        [uiLoading]="busy()"
+        [disabled]="busy() || checking() !== null || !rows().length || (report() !== null && !marked())"
+        data-testid="client-import-submit"
+        (click)="submit()"
+      >
+        {{ report() ? t('staff.clients.import.apply', { count: marked() }) :
+        t('staff.clients.import.preview') }}
+      </button>
+      }
+    </ui-stack>
+  </ui-modal-sheet>
+</ng-container>

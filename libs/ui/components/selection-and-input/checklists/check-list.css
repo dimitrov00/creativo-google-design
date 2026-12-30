@@ -124,7 +124,7 @@
     box-sizing: border-box;
     inline-size: 100%;
     min-block-size: var(--control-size-regular);
-    padding-block: 0;
+    padding-block: var(--sys-space-tight);
     padding-inline: var(--sys-space-regular);
     border: 0;
     background: transparent;
@@ -151,9 +151,15 @@
   .ui-check-list__label {
     flex: 1 1 auto;
     min-inline-size: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .ui-check-list__description {
+    display: block;
+    margin-block-start: var(--sys-space-tight);
+    color: var(--sys-color-secondary-label);
+    font: var(--sys-font-footnote);
   }
 
   /* The head speaks for the rest, a weight heavier. Each row under it is
@@ -162,28 +168,41 @@
     font-weight: 600;
   }
 
-  .ui-check-list__item {
+  .ui-check-list__branch {
     --ui-check-inset: calc(var(--ui-check-size) + var(--sys-space-compact));
     padding-inline-start: calc(
       var(--sys-space-regular) + var(--ui-check-inset)
     );
   }
 
-  /* THE TRACE: a hairline dropping from under the head's mark and turning
-     into each row with a rounded elbow. ONE pseudo-element per row (the
-     row's ::after is the shared state layer's): it reaches back up to the
-     middle of the row above, so the line runs unbroken from row to row —
-     the rows are one height, which is what lets a percentage of this row
-     stand for the one above. Under the head it starts just below the
-     head's mark instead. */
-  .ui-check-list__item::before {
-    content: '';
-    position: absolute;
-    inset-inline-start: calc(
+  /* Each row draws its own half of the trace so different heights join
+     even when a name or explanation wraps. The state layer owns ::after. */
+  .ui-check-list__head,
+  .ui-check-list__branch {
+    --ui-check-axis: calc(
       var(--sys-space-regular) + var(--ui-check-size) / 2 - 0.75px
     );
-    inset-block-start: -50%;
-    block-size: 100%;
+  }
+
+  .ui-check-list__head,
+  .ui-check-list__branch:not(:last-child) {
+    --ui-check-drop: 0px;
+    background-image: linear-gradient(var(--ui-check-trace) 0 0);
+    background-size: 1.5px calc(50% - var(--ui-check-drop));
+    background-position: left var(--ui-check-axis) bottom;
+    background-repeat: no-repeat;
+  }
+
+  .ui-check-list__head {
+    --ui-check-drop: calc(var(--ui-check-size) / 2 + 3px);
+  }
+
+  .ui-check-list__branch::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: var(--ui-check-axis);
+    inset-block-start: 0;
+    block-size: 50%;
     inline-size: calc(var(--ui-check-inset) - var(--ui-check-size) / 2 - 4px);
     border-inline-start: 1.5px solid var(--ui-check-trace);
     border-block-end: 1.5px solid var(--ui-check-trace);
@@ -191,14 +210,11 @@
     pointer-events: none;
   }
 
-  .ui-check-list__head + .ui-check-list__item::before {
-    --ui-check-drop: calc(var(--ui-check-size) / 2 + 3px);
-    inset-block-start: calc(-50% + var(--ui-check-drop));
-    block-size: calc(100% - var(--ui-check-drop));
-  }
-
   .ui-check-list__detail {
-    flex: none;
+    flex: 0 1 auto;
+    min-inline-size: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
     color: var(--sys-color-secondary-label);
     font: var(--sys-font-callout);
   }

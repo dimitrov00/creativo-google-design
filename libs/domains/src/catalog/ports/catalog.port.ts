@@ -4,6 +4,7 @@ import type {
   BarberId,
   Result,
   LocationId,
+  LocalDate,
   ServiceId,
 } from '@creativo/domains/foundation/primitives';
 import type { RepositoryError } from '@creativo/domains/contracts/errors';
@@ -130,9 +131,9 @@ export type ListedCatalog = {
   readonly locations: readonly ShopLocation[];
   readonly barbers: readonly Barber[];
 };
-export type LoadListedCatalog = () => Promise<
-  Result<ListedCatalog, RepositoryError>
->;
+export type LoadListedCatalog = (
+  day: LocalDate,
+) => Promise<Result<ListedCatalog, RepositoryError>>;
 
 /**
  * The ids of every LIVE barber record — `STAFF_ONLY` or `PUBLIC`, never a

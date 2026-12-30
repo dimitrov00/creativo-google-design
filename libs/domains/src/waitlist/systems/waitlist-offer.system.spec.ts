@@ -24,7 +24,12 @@ import {
   localDate,
   minute,
 } from '@creativo/domains/contracts/testing';
-import { serviceFixture } from '@creativo/domains/booking/testing';
+import { SharedResourceSystem } from '@creativo/domains/scheduling/systems';
+import {
+  locationFixture,
+  appointmentFixture,
+  serviceFixture,
+} from '@creativo/domains/booking/testing';
 import { WaitlistOfferSystem } from './waitlist-offer.system';
 import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 
@@ -211,4 +216,45 @@ describe('exclusive waitlist offers', () => {
     ]);
     expect(request.localDates).toEqual([date]);
   });
+});
+
+it('protects the last shared room until its exact offer is claimed or surrendered', () => {
+  const shop = locationFixture({
+    sharedResources: [
+      { label: 'Room', units: 1, serviceIds: [FIXTURE_IDS.service] },
+    ],
+  });
+  const day = deepFreeze({ shop, localDate: date, visits: [], offers: [held] });
+  const visit = appointmentFixture({ localDate: date });
+  const reserve = (offers: readonly WaitlistRequest[]) =>
+    WaitlistOfferSystem.reserve(
+      request,
+      match,
+      [serviceFixture()],
+      [],
+      now,
+      utcEpochMs,
+      [{ ...day, offers }],
+    );
+  expect(reserve([])?.[0]).toMatchObject({
+    body: { blocks: [{ resourceIndex: 0, ...time }], localDate: date },
+  });
+  expect(reserve([held])).toBeNull();
+  expect(SharedResourceSystem.plan([day], visit).ok).toBe(false);
+  expect(SharedResourceSystem.plan([day], visit, held.id)).toMatchObject({
+    ok: true,
+    value: [{ body: { blocks: [{ resourceIndex: 0, ...time }] } }],
+  });
+  expect(
+    WaitlistOfferSystem.surrender(held, [], now, WaitlistStatus.Cancelled, [
+      day,
+    ]),
+  ).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        writeAction: 'DELETE',
+        path: [Collections.ResourceDays, expect.any(String)],
+      }),
+    ]),
+  );
 });

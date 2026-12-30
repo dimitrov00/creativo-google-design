@@ -70,8 +70,8 @@
                alone; the brand lives in the surrounding product chrome. -->
           <h1 uiTitle>{{ t('auth.identify.title') }}</h1>
           <p uiLede>
-            {{ t(hasRedirect() ? 'auth.identify.ledeBooking' :
-            'auth.identify.lede') }}
+            {{ t(joiningTeam() ? 'staffInvite.signInNote' : hasRedirect() ?
+            'auth.identify.ledeBooking' : 'auth.identify.lede') }}
           </p>
         </ui-section-header>
 

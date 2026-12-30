@@ -43,10 +43,13 @@ describe('TeamShowcaseComponent', () => {
     expect(cards[0]?.querySelector('img')?.getAttribute('src')).toBe(
       'https://example.test/barbers/ivan.jpg',
     );
-    // A barber with a photo draws it; the person placeholder is only for a
-    // disc with no picture.
-    expect(host.querySelector('.team-card__media--empty')).toBeNull();
-    expect(host.querySelector('.team-card__placeholder')).toBeNull();
+    expect(
+      host.querySelectorAll('.team-card ui-avatar[aria-hidden="true"]'),
+    ).toHaveLength(3);
+    const photo = cards[0]?.querySelector<HTMLElement>('ui-avatar');
+    expect(
+      photo?.style.getPropertyValue('--ui-async-image-position'),
+    ).toBeTruthy();
     // No rating, anywhere: the catalogue has no reviews.
     expect(host.querySelector('ui-rating')).toBeNull();
     // Native buttons now — Enter/Space and focus semantics come free.
@@ -88,7 +91,7 @@ describe('TeamShowcaseComponent', () => {
     // stack — and is named by the words it prints, with no aria-label.
     expect(host.querySelector('.barber-sheet__profile a[uibutton]')).toBeNull();
     const book = host.querySelector<HTMLElement>(
-      'ui-sheet-action-bar a[uibutton][href="/client"]',
+      'ui-sheet-action-bar a[uibutton][href="/book?barber=ivan"]',
     );
     expect(book).not.toBeNull();
     expect(book?.hasAttribute('aria-label')).toBe(false);
@@ -115,7 +118,7 @@ describe('TeamShowcaseComponent', () => {
     ).toBe(6);
   });
 
-  it('draws the person placeholder only for a barber with no portrait stored', async () => {
+  it('uses a shared monogram for a barber without a portrait', async () => {
     await TestBed.configureTestingModule({
       imports: [TeamShowcaseComponent],
       providers: [
@@ -137,25 +140,17 @@ describe('TeamShowcaseComponent', () => {
       'Нико Димов',
     );
 
-    const niko = cards[1]?.querySelector('.team-card__media');
-    expect(niko?.classList).toContain('team-card__media--empty');
-    expect(
-      niko?.querySelector(
-        'ui-icon.team-card__placeholder[data-name="contact.person"]',
-      ),
-    ).not.toBeNull();
+    const niko = cards[1]?.querySelector('ui-avatar');
+    expect(niko?.getAttribute('aria-hidden')).toBe('true');
+    expect(niko?.textContent?.trim()).toBe('НД');
     expect(niko?.querySelector('img')).toBeNull();
 
-    // The barbers with a portrait draw it, on no placeholder.
     for (const card of [cards[0], cards[2]]) {
-      const media = card?.querySelector('.team-card__media');
-      expect(media?.classList).not.toContain('team-card__media--empty');
-      expect(media?.querySelector('.team-card__placeholder')).toBeNull();
-      expect(media?.querySelector('img')).not.toBeNull();
+      expect(card?.querySelector('ui-avatar img')).not.toBeNull();
     }
   });
 
-  it('keeps a stored portrait’s disc on its media canvas while the photo resolves', async () => {
+  it('keeps the identity visible while the photo resolves', async () => {
     await TestBed.configureTestingModule({
       imports: [TeamShowcaseComponent],
       providers: [
@@ -176,12 +171,12 @@ describe('TeamShowcaseComponent', () => {
     await fixture.whenStable();
     const host: HTMLElement = fixture.nativeElement;
 
-    // Every barber has a portrait on its way: no photo yet, and no disc
-    // claims there is none.
     expect(host.querySelectorAll('.team-card').length).toBe(3);
     expect(host.querySelector('.team-card__media img')).toBeNull();
-    expect(host.querySelector('.team-card__media--empty')).toBeNull();
-    expect(host.querySelector('.team-card__placeholder')).toBeNull();
+    expect(host.querySelectorAll('.team-card ui-avatar')).toHaveLength(3);
+    expect(
+      host.querySelector('.team-card ui-avatar')?.textContent?.trim(),
+    ).toBe('ИК');
   });
 
   it('draws no specialty and no gallery for a barber without art direction', async () => {

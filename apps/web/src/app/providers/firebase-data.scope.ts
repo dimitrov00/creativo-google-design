@@ -21,7 +21,7 @@ import { environment } from '../../environments/environment';
  * The Firestore and Storage SDKs, their two instances and every adapter over
  * them load alongside the loyalty and photo bindings on the first call of any port bound
  * to this scope; both instances live in ONE environment injector under the
- * root. Auth and Functions stay eager because the session needs them at boot.
+ * root. Auth stays eager. Functions loads independently on its first call.
  */
 export const firebaseData = lazyAdapterScope('firebase-data', async () => {
   const [firestore, storage, loyalty, photos] = await Promise.all([

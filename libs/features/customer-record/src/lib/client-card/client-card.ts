@@ -1,3 +1,4 @@
+import { PrepaidDesk } from '../prepaid/prepaid';
 import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -8,7 +9,6 @@ import {
   output,
 } from '@angular/core';
 import type { ClientPrivacyCall } from '@creativo/domains/governance/components';
-import type { Role } from '@creativo/domains/identity/components';
 import type { VisitLeg } from '@creativo/domains/customers/components';
 import type {
   BarberId,
@@ -23,7 +23,7 @@ import {
   UiQuickActions,
 } from '@creativo/ui/menus-and-actions';
 import { UiAvatar, UiMediaCard } from '@creativo/ui/content';
-import { UiPersonTile } from '@creativo/ui/selection-and-input';
+import { UiCheckList, UiPersonTile } from '@creativo/ui/selection-and-input';
 import {
   UiFlow,
   UiGrid,
@@ -51,6 +51,7 @@ import {
 import { UiCouponCard } from '@creativo/ui/loyalty';
 import { shareOrDownloadFile } from '@creativo/infrastructure/browser';
 import { BirthdayCard } from '../birthday-card/birthday-card';
+import { GATEWAY_PORTS } from '@creativo/infrastructure/ports';
 import { ClientCardRegion, type WalletAnchor } from '../client-card.contracts';
 import { partedAtJoints } from '../client-card.format';
 import { ClientCardStore } from '../client-card.store';
@@ -144,6 +145,7 @@ const PLACEHOLDER = {
 @Component({
   selector: 'lib-client-card',
   imports: [
+    PrepaidDesk,
     BirthdayCard,
     LoyaltyGlance,
     MedalsGlance,
@@ -158,6 +160,7 @@ const PLACEHOLDER = {
     UiForegroundStyleDirective,
     UiFrameDirective,
     UiGrid,
+    UiCheckList,
     UiPersonTile,
     UiIcon,
     UiInteractiveDirective,
@@ -189,6 +192,9 @@ const PLACEHOLDER = {
 export class ClientCard {
   /** The `h2`'s id: the sheet's page container is labelled by it. */
   readonly titleId = input.required<string>();
+  /** Only a host without a visit can start a new one for this person. */
+  readonly canBook = input(false);
+  readonly book = output<void>();
 
   /** Where each module's read stands, for the template's switches. */
   protected readonly LoadState = LoadState;
@@ -219,6 +225,9 @@ export class ClientCard {
   readonly removeClient = output<void>();
 
   private readonly store = inject(ClientCardStore);
+  protected readonly prepaidTarget = inject(GATEWAY_PORTS, { optional: true })
+    ? this.store.prepaidTarget
+    : null;
   protected readonly words = this.store.words;
   protected readonly hero = this.store.hero;
   protected readonly overview = this.store.overview;
@@ -397,8 +406,9 @@ export class ClientCard {
   }
 
   /** «Роли» a role's row: on ⇄ off in the set Save would send. */
-  protected toggleRole(role: Role): void {
-    this.store.toggleRole(role);
+  protected toggleRole(id: string): void {
+    const option = this.roles()?.options.find((item) => item.id === id);
+    if (option) this.store.toggleRole(option.id);
   }
 
   /** «Кой бръснар е» a barber record's tile: tick it, or untick the ticked one. */

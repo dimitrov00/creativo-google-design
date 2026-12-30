@@ -1,0 +1,26 @@
+[
+  {
+    "action": "wait",
+    "target": "[data-testid=\"client-pass-companion\"]"
+  },
+  {
+    "action": "click",
+    "target": "[data-testid=\"client-pass-companion\"]"
+  },
+  {
+    "action": "wait",
+    "target": "[data-testid=\"companion-guide\"]"
+  },
+  {
+    "action": "wait",
+    "value": "850"
+  },
+  {
+    "action": "press",
+    "value": "Escape"
+  },
+  {
+    "action": "wait",
+    "value": "800"
+  }
+]

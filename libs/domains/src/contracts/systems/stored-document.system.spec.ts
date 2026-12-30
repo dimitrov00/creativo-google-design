@@ -7,13 +7,23 @@ import {
   ErasureLifecycle,
   ErasureStatus,
 } from '@creativo/domains/governance/components';
-import { PrivacyMarker } from '@creativo/domains/customers/components';
+import {
+  Conversation,
+  HairFinish,
+  PrivacyMarker,
+  SideCut,
+} from '@creativo/domains/customers/components';
+import {
+  CompanionMode,
+  CompanionStyle,
+} from '@creativo/domains/loyalty/components';
 import { SeatLabel, SeatOccupant } from '@creativo/domains/booking/components';
 import { RepositoryErrorCode } from '@creativo/domains/contracts/errors';
 import type { AppointmentNote } from '@creativo/domains/customers/entities';
 import { Collections } from '@creativo/domains/contracts/entities';
 import {
   AppointmentId,
+  CompanionRevisionId,
   CustomerId,
   OperationId,
   UserId,
@@ -67,6 +77,53 @@ function noteFixture(
 }
 
 const NOTE_PATH = 'appointmentNotes/appointment-1';
+
+describe('StoredDocumentSystem — private receipts kept for export and erasure', () => {
+  const receipt = deepFreeze({
+    id: customerFixture().id,
+    writeOperationId: OperationId.of('customer-intake-0001'),
+    formVersion: 1,
+    intakeRevision: 1,
+    sideCut: SideCut.Scissors,
+    hairFinish: HairFinish.Natural,
+    conversation: Conversation.Chat,
+    consentedAtUtcMs: utcMs('2026-08-05T08:00:00.000+03:00'),
+    withdrawnAtUtcMs: null,
+  });
+  const withdrawn = deepFreeze({
+    ...receipt,
+    intakeRevision: 2,
+    sideCut: null,
+    hairFinish: null,
+    conversation: null,
+    withdrawnAtUtcMs: utcMs('2026-08-06T08:00:00.000+03:00'),
+  });
+  const guard = StoredDocumentSystem.guardOf(Collections.ClientIntakes);
+
+  it('admits complete and withdrawn receipts without altering either', () => {
+    for (const doc of [receipt, withdrawn]) {
+      const result = guard?.(doc);
+      expect(result?.ok && result.value).toBe(doc);
+    }
+  });
+
+  it('rejects invalid receipts, extra fields and answers left after withdrawal', () => {
+    for (const doc of [
+      { ...receipt, intakeRevision: 0 },
+      { ...receipt, formVersion: 2 },
+      { ...receipt, sideCut: 'OTHER' },
+      { ...receipt, conversation: null },
+      { ...receipt, consentedAtUtcMs: null },
+      { ...receipt, note: 'hidden' },
+      { ...withdrawn, hairFinish: HairFinish.Natural },
+      {
+        ...withdrawn,
+        withdrawnAtUtcMs: utcMs('2026-08-04T08:00:00.000+03:00'),
+      },
+    ])
+      expect(guard?.(doc).ok).toBe(false);
+  });
+});
 
 describe('StoredDocumentSystem.appointment — appointments/{id} as read', () => {
   it('admits a well-formed document as THE SAME OBJECT — zero mapping (Law 5)', () => {
@@ -123,7 +180,14 @@ describe('StoredDocumentSystem.appointment — appointments/{id} as read', () =>
     ['revision', undefined, 'revision'],
     ['bookedFromAppointmentId', '', 'bookedFromAppointmentId'],
     ['bookedAtUtcMs', 'yesterday', 'bookedAtUtcMs'],
+    ['reminderDueUtcMs', null, 'reminderDueUtcMs'],
+    ['reminderDueUtcMs', 'today', 'reminderDueUtcMs'],
+    ['agreedCancellationWindowHours', null, 'agreedCancellationWindowHours'],
+    ['agreedCancellationWindowHours', -1, 'agreedCancellationWindowHours'],
+    ['agreedCancellationWindowHours', 0.5, 'agreedCancellationWindowHours'],
     ['arrivedAtUtcMs', 1.5, 'arrivedAtUtcMs'],
+    ['attachmentsClosed', null, 'attachmentsClosed'],
+    ['attachmentsClosed', 'false', 'attachmentsClosed'],
     ['contactName', 3, 'contactName'],
     ['contactPhone', 359, 'contactPhone'],
     ['contactEmail', {}, 'contactEmail'],
@@ -559,7 +623,62 @@ describe('StoredDocumentSystem.salvage — what a trigger may read off a side', 
 });
 
 describe('StoredDocumentSystem.guardOf — the registry', () => {
-  it('answers a guard for the four collections, null for every other', () => {
+  it('admits only a companion head or the matching audited revision', () => {
+    const guard = StoredDocumentSystem.guardOf(Collections.LoyaltyPolicies);
+    const saved = {
+      id: CompanionRevisionId.HEAD,
+      version: 1,
+      companionMode: CompanionMode.Automatic,
+      fixedStyle: CompanionStyle.Awake,
+      awake: 5,
+      styled: 7,
+      dapper: 9,
+      golden: 11,
+      publishedBy: UserId.of('owner'),
+      publishedAtUtcMs: utcMs('2026-08-05T08:00:00.000+03:00'),
+    };
+    for (const id of [saved.id, CompanionRevisionId.revision(1)]) {
+      const row = { ...saved, id };
+      expect(guard?.(row)).toEqual({ ok: true, value: row });
+      for (const change of [
+        { id: CompanionRevisionId.revision(2) },
+        { version: 0 },
+        { publishedBy: '' },
+        { publishedAtUtcMs: null },
+        { dapper: 7 },
+        { golden: 1_000_001 },
+        { companionMode: 'UNKNOWN' },
+      ])
+        expect(guard?.({ ...row, ...change }).ok).toBe(false);
+    }
+  });
+
+  it('rejects malformed, ambiguous or incomplete private contact locks', () => {
+    const check = StoredDocumentSystem.guardOf(Collections.ContactTransfers);
+    const lock = {
+      id: 'alice',
+      currentId: 'pair',
+      previousRevision: null,
+      currentDigest: 'a'.repeat(64),
+      replacementDigest: 'b'.repeat(64),
+      reservedAtUtcMs: utcMs('2026-08-05T08:00:00.000+03:00'),
+      recoveryAtUtcMs: null,
+    };
+    expect(check?.(lock)).toEqual({ ok: true, value: lock });
+    for (const change of [
+      { currentDigest: '' },
+      { currentId: '' },
+      { previousRevision: lock.currentId },
+      { replacementDigest: lock.currentDigest },
+      { recoveryAtUtcMs: lock.reservedAtUtcMs },
+    ]) {
+      expect(check?.({ ...lock, ...change })).toEqual(
+        refused('contactTransfers/alice', 'contactLock'),
+      );
+    }
+  });
+
+  it('answers a guard for protected collections and null for unguarded collections', () => {
     expect(StoredDocumentSystem.guardOf(Collections.Appointments)).toBe(
       StoredDocumentSystem.appointment,
     );

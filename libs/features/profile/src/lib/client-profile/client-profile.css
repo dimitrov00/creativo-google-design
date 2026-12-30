@@ -21,6 +21,19 @@
   );
 }
 
+.profile-edit__value {
+  min-inline-size: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: end;
+}
+
+.profile-edit__email,
+.profile-edit__address {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
 /* The modal-sheet scroller is full-bleed (it cancels the surface padding),
    so sheet content owns its gutter; the bottom inset comes from the action
    bar's published clearance, never a hardcoded rem. Nothing above the

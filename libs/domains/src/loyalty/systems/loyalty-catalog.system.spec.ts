@@ -40,7 +40,10 @@ import {
   unwrapOk,
   utcMs,
 } from '@creativo/domains/contracts/testing';
-import { loyaltyCatalogFixture } from '@creativo/domains/loyalty/testing';
+import {
+  loyaltyAccountFixtures,
+  loyaltyCatalogFixture,
+} from '@creativo/domains/loyalty/testing';
 import {
   LoyaltyCatalogSystem,
   type ValidLoyaltyCatalog,
@@ -221,6 +224,78 @@ function codes(p: LoyaltyCatalogParts): string[] {
   const result = LoyaltyCatalogSystem.validate(p);
   return result.ok ? [] : result.error.map((e) => e.errorCode);
 }
+
+describe('LoyaltyCatalogSystem.clientAchievements', () => {
+  const { clientAchievements } = LoyaltyCatalogSystem;
+  const visit = series('visit', { seasonId: 'winter' }, 1);
+  const winter = season(
+    'winter',
+    {
+      from: '2026-02-01',
+      until: '2026-02-28',
+    },
+    { track: null, rest: [visit.id] },
+  );
+  const parts = deepFreeze({
+    categories: [],
+    series: [visit],
+    seasons: [winter],
+  });
+
+  it('distinguishes announcement, first day, inclusive last day and archive', () => {
+    const read = (day: string) => clientAchievements(parts, [], localDate(day));
+    expect(read('2025-12-31').inProgress).toHaveLength(0);
+    expect(read('2026-01-01').inProgress[0]?.canMove).toBe(false);
+    expect(read('2026-02-01').inProgress[0]?.canMove).toBe(true);
+    expect(read('2026-02-28').inProgress[0]?.canMove).toBe(true);
+    expect(read('2026-03-01')).toEqual({
+      earned: [],
+      inProgress: [],
+      archived: [],
+    });
+    const progress = [{ id: visit.id, value: 0, earned: [] }];
+    expect(
+      clientAchievements(parts, progress, FIXTURE_TODAY).archived[0],
+    ).toMatchObject({ canMove: false, seasonPhase: SeasonPhase.Ended });
+  });
+
+  it('keeps only started, retired families and never advertises a missing season', () => {
+    const retired = {
+      ...visit,
+      seasonId: null,
+      retiredAtUtcMs: winter.announcedAtUtcMs,
+      retiredLocalDate: winter.announcedLocalDate,
+    };
+    const progress = [{ id: visit.id, value: 0, earned: [] }];
+    const catalog = { ...parts, series: [retired] };
+    expect(
+      clientAchievements(catalog, [], FIXTURE_TODAY).archived,
+    ).toHaveLength(0);
+    expect(
+      clientAchievements(catalog, progress, FIXTURE_TODAY).archived[0]?.canMove,
+    ).toBe(false);
+    expect(
+      clientAchievements({ ...parts, seasons: [] }, progress, FIXTURE_TODAY),
+    ).toEqual({ earned: [], inProgress: [], archived: [] });
+  });
+
+  it('is pure over the frozen catalogue and keeps a partly earned family on a single shelf', () => {
+    const catalog = loyaltyCatalogFixture();
+    const progress = loyaltyAccountFixtures.georgi.badgeProgress;
+    const first = clientAchievements(catalog, progress, FIXTURE_TODAY);
+    expect(clientAchievements(catalog, progress, FIXTURE_TODAY)).toEqual(first);
+    expect(first.earned[0]).toMatchObject({
+      series: { id: 'series-visits' },
+      standing: { value: 24, target: 25 },
+      canMove: true,
+    });
+    expect(
+      first.inProgress.some(
+        (item) => item.series.id === first.earned[0]?.series.id,
+      ),
+    ).toBe(false);
+  });
+});
 
 describe('LoyaltyCatalogSystem.validate', () => {
   const catalog = must(parts());

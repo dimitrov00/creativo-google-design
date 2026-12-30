@@ -36,6 +36,7 @@ import type { ServiceVm } from '../content/catalog.vm';
  */
 @Component({
   selector: 'cr-service-row',
+  host: { role: 'listitem' },
   imports: [
     TranslocoDirective,
     UiAsyncImage,
@@ -50,17 +51,29 @@ import type { ServiceVm } from '../content/catalog.vm';
   ],
   template: `
     <ng-container *transloco="let t">
+      @let name = content.text(service().name);
+      @let duration =
+        minutes()
+          ? minutes() + ' ' + t('landing.services.durationLabel')
+          : null;
+      @let bundle =
+        service().compositionKind === CompositionKind.Bundle
+          ? t('landing.services.bundle')
+          : null;
+      <!-- Keep the spoken action, then the same words the row shows, in
+           reading order. Both prices and durations vary by barber. -->
       <button
         uiListRow
         type="button"
-        role="listitem"
         [uiInteractive]="true"
         class="service-row"
         [attr.data-testid]="'service-row-' + service().id"
         [attr.aria-label]="
-          t('landing.services.openService', {
-            service: content.text(service().name),
-          })
+          t('landing.services.openService', { service: name }) +
+          (duration ? ', ' + duration : '') +
+          (bundle ? ', ' + bundle : '') +
+          ', ' +
+          price()
         "
         (click)="pressed.emit()"
       >
@@ -87,7 +100,7 @@ import type { ServiceVm } from '../content/catalog.vm';
             uiFont="headline"
             uiLineLimit="2"
             class="service-row__name"
-            >{{ content.text(service().name) }}</span
+            >{{ name }}</span
           >
           <!-- ONE metadata subtitle, dot-separated (the performer-row
                grammar). A bundle is called out HERE rather than with a
@@ -114,13 +127,11 @@ import type { ServiceVm } from '../content/catalog.vm';
             uiForegroundStyle="secondary"
             class="service-row__meta"
           >
-            @if (minutes(); as duration) {
-              <span
-                >{{ duration }} {{ t('landing.services.durationLabel') }}</span
-              >
+            @if (duration) {
+              <span>{{ duration }}</span>
             }
-            @if (service().compositionKind === CompositionKind.Bundle) {
-              @if (minutes() !== undefined) {
+            @if (bundle) {
+              @if (duration) {
                 <span aria-hidden="true">·</span>
               }
               <span
@@ -129,7 +140,7 @@ import type { ServiceVm } from '../content/catalog.vm';
                 data-testid="service-row-bundle"
               >
                 <ui-icon uiName="service.bundle" uiForegroundStyle="accent" />
-                {{ t('landing.services.bundle') }}
+                {{ bundle }}
               </span>
             }
           </ui-stack>

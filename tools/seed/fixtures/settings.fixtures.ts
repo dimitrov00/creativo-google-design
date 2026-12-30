@@ -52,5 +52,6 @@ export const BOOKING_POLICY: Seeded<
     maxFlexibleDays: 7,
     // Owner ruling 2026-08-07: an online booking lands CONFIRMED.
     autoConfirm: true,
+    writeOperationId: null,
   } satisfies Body<BookingPolicySettings>,
 };

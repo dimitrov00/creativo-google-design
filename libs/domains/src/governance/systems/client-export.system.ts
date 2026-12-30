@@ -1,3 +1,5 @@
+import type { VisitFeedback } from '@creativo/domains/customers/entities';
+import type { RebookTrialRecord } from '@creativo/domains/analytics/entities';
 import type { Actor } from '@creativo/domains/identity/components';
 import {
   AuditAction,
@@ -10,8 +12,12 @@ import {
   BookingContact,
   type Seat,
   SeatSubject,
+  type TillCall,
 } from '@creativo/domains/booking/components';
-import { PrivacyMarker } from '@creativo/domains/customers/components';
+import {
+  ClientIntakeReceipt,
+  PrivacyMarker,
+} from '@creativo/domains/customers/components';
 import type { VoucherRedemption } from '@creativo/domains/loyalty/components';
 import { PrivacyError } from '@creativo/domains/governance/errors';
 import {
@@ -24,10 +30,15 @@ import {
   type UserId,
   UtcEpochMs,
 } from '@creativo/domains/foundation/primitives';
-import type { Appointment } from '@creativo/domains/booking/entities';
+import type {
+  Appointment,
+  DepositRecord,
+} from '@creativo/domains/booking/entities';
 import type {
   AppointmentNote,
   AppointmentPhoto,
+  AppointmentPhotoUpload,
+  ClientIntake,
   ClientMoneyRecord,
   ClientStatsRecord,
   Customer,
@@ -47,10 +58,13 @@ import type {
   InboxNotification,
   PushDevice,
 } from '@creativo/domains/notifications/entities';
-import type { Invitation } from '@creativo/domains/team/entities';
+import type { Invitation, StaffInvite } from '@creativo/domains/team/entities';
 import type { ServicePhoto } from '@creativo/domains/catalog/entities';
 import type { User } from '@creativo/domains/identity/entities';
-import type { WaitlistRequest } from '@creativo/domains/waitlist/entities';
+import type {
+  WaitlistOutcome,
+  WaitlistRequest,
+} from '@creativo/domains/waitlist/entities';
 import { type AuditRowPlan, AuditSystem } from './audit.system';
 import { CanonicalJsonSystem } from '@creativo/domains/foundation/systems';
 import {
@@ -97,6 +111,9 @@ export type ClientFootprint = {
   readonly visits: readonly Appointment[];
   readonly notes: readonly AppointmentNote[];
   readonly photos: readonly AppointmentPhoto[];
+  readonly uploads: readonly AppointmentPhotoUpload[];
+  readonly tillChanges: readonly TillCall.Entry[];
+  readonly deposits: readonly DepositRecord[];
   /** The service gallery photos showing the record (`subjectCustomerId`). */
   readonly servicePhotos: readonly ServicePhoto[];
   readonly couponGrants: readonly CouponGrant[];
@@ -110,11 +127,16 @@ export type ClientFootprint = {
   readonly notifications: readonly InboxNotification[];
   readonly pushDevices: readonly PushDevice[];
   readonly waitlistRequests: readonly WaitlistRequest[];
+  readonly waitlistOutcomes: readonly WaitlistOutcome[];
   readonly invitations: readonly Invitation[];
+  readonly visitFeedback: readonly VisitFeedback[];
+  readonly staffInvites: readonly StaffInvite[];
   /** The friends the account invited, as its owner reads them. */
   readonly invitedFriends: readonly InvitedFriend[];
   /** The referral that brought the person in. */
   readonly referral: Referral | null;
+  readonly rebookTrial: RebookTrialRecord | null;
+  readonly clientIntake: ClientIntake | null;
   readonly auditRows: readonly AuditEntry[];
 };
 
@@ -165,14 +187,33 @@ export type ClientExportBundle = {
   readonly exportedUserId: UserId | null;
   /** `[record]`. */
   readonly customers: readonly Customer[];
-  /** `[]` or `[account]`. */
-  readonly users: readonly User[];
+  /** The linked account, without its server-side session proof. */
+  readonly users: readonly Without<User, 'sessionRevision'>[];
   /** Newest `utcEpochMs` first, a tie by id (code units); redacted. */
   readonly appointments: readonly ExportedAppointment[];
   /** The notes of the visits only the person sat (a party note may hold a companion's words — P3-RU-33); by id. */
   readonly appointmentNotes: readonly AppointmentNote[];
   /** The person's photos, by id; no `url`. */
   readonly appointmentPhotos: readonly ExportedPhoto[];
+  /** Camera attempts may have no bytes. Never include a staff id or download key. */
+  readonly appointmentPhotoUploads: readonly Pick<
+    AppointmentPhotoUpload,
+    'appointmentId' | 'takenAtUtcMs'
+  >[];
+  /** Only visits the client sat alone. No drawer, operator or operation references. */
+  readonly tillChanges: readonly (TillCall.Amounts &
+    Pick<TillCall.Entry, 'tillAction' | 'utcEpochMs'>)[];
+  /** One balance per deposit, without provider, session or operator references. */
+  readonly deposits: readonly (Pick<
+    DepositRecord,
+    | 'amountCents'
+    | 'currency'
+    | 'paidCents'
+    | 'refundedCents'
+    | 'depositState'
+    | 'paidAtUtcMs'
+    | 'updatedAtUtcMs'
+  > & { readonly appointmentId: AppointmentId | null })[];
   /** The service gallery photos showing the person — published or waiting for their yes — by id. */
   readonly servicePhotos: readonly ServicePhoto[];
   /** By id; no `code`. */
@@ -189,11 +230,20 @@ export type ClientExportBundle = {
   /** The account's push devices, by id; no `pushEndpoint`, no `pushAuth`. */
   readonly pushDevices: readonly ExportedPushDevice[];
   readonly waitlistRequests: readonly WaitlistRequest[];
+  readonly waitlistOutcomes: readonly WaitlistOutcome[];
   readonly invitations: readonly Invitation[];
+  /** Excludes both names, recipient email, private keys and account ids. */
+  readonly visitFeedback: readonly Omit<VisitFeedback, 'leadUserId'>[];
+  readonly staffInvites: readonly Pick<
+    StaffInvite,
+    'createdAtUtcMs' | 'expiresAtUtcMs' | 'staffInviteStatus' | 'grantedRoles'
+  >[];
   /** The friends the person invited, by id; no `friendFirstName`. */
   readonly invitedFriends: readonly ExportedInvitedFriend[];
   /** `[]` or the referral that brought the person in. */
   readonly referrals: readonly Referral[];
+  readonly rebookTrials: readonly RebookTrialRecord[];
+  readonly clientIntakes: readonly ClientIntakeReceipt[];
   /**
    * The rows filed AGAINST the person (`targetCustomerId` = the record,
    * `targetUserId` = the account), in `AuditSystem.chronological` order —
@@ -229,6 +279,9 @@ type Sections = {
   readonly soleSubjectVisitIds: ReadonlySet<AppointmentId>;
   readonly notes: readonly AppointmentNote[];
   readonly photos: readonly AppointmentPhoto[];
+  readonly uploads: readonly AppointmentPhotoUpload[];
+  readonly tillChanges: readonly TillCall.Entry[];
+  readonly deposits: readonly DepositRecord[];
   readonly servicePhotos: readonly ServicePhoto[];
   readonly giftVouchers: readonly GiftVoucher[];
   readonly couponGrants: readonly CouponGrant[];
@@ -238,7 +291,10 @@ type Sections = {
   readonly notifications: readonly InboxNotification[];
   readonly pushDevices: readonly PushDevice[];
   readonly waitlistRequests: readonly WaitlistRequest[];
+  readonly waitlistOutcomes: readonly WaitlistOutcome[];
   readonly invitations: readonly Invitation[];
+  readonly visitFeedback: readonly VisitFeedback[];
+  readonly staffInvites: readonly StaffInvite[];
   readonly invitedFriends: readonly InvitedFriend[];
   readonly auditRows: readonly AuditEntry[];
 };
@@ -288,6 +344,7 @@ function sectionsOf(
   };
   const visits: Appointment[] = [];
   const soleSubjectVisitIds = new Set<AppointmentId>();
+  const soloRevisions = new Map<AppointmentId, number>();
   const read = ClientPrivacySystem.distinct(footprint.visits);
   for (let i = 0; i < read.length; i++) {
     const visit = read[i] as Appointment;
@@ -302,6 +359,7 @@ function sectionsOf(
     visits.push(visit);
     if (ClientPrivacySystem.isSoleSubject(visit, customerId)) {
       soleSubjectVisitIds.add(visit.id);
+      soloRevisions.set(visit.id, visit.revision);
     }
   }
   visits.sort(
@@ -320,6 +378,28 @@ function sectionsOf(
       photos.push(photo);
     }
   }
+  const uploads = ClientPrivacySystem.distinct(footprint.uploads).filter(
+    (upload) =>
+      ClientPrivacySystem.photoIsPersons(
+        upload,
+        soleSubjectVisitIds,
+        customerId,
+      ),
+  );
+  const tillChanges = footprint.tillChanges
+    // A later edit can turn a group into an individual bill, or replace its
+    // subject altogether. Earlier bills cannot be attributed from current seats.
+    .filter(
+      (entry) =>
+        soleSubjectVisitIds.has(entry.appointmentId) &&
+        soloRevisions.get(entry.appointmentId) === entry.visitRevision,
+    )
+    .sort(
+      (a, b) =>
+        UtcEpochMs.compare(a.utcEpochMs, b.utcEpochMs) ||
+        byText(a.appointmentId, b.appointmentId) ||
+        byText(a.operationId, b.operationId),
+    );
   const servicePhotos: ServicePhoto[] = [];
   for (const photo of ClientPrivacySystem.distinct(footprint.servicePhotos)) {
     if (photo.subjectCustomerId === customerId) servicePhotos.push(photo);
@@ -335,6 +415,15 @@ function sectionsOf(
     soleSubjectVisitIds,
     notes: byId(notes),
     photos: byId(photos),
+    uploads: byId(uploads),
+    tillChanges,
+    deposits: byId(
+      ClientPrivacySystem.distinct(
+        footprint.deposits.filter(
+          (deposit) => deposit.holderCustomerId === customerId,
+        ),
+      ),
+    ),
     servicePhotos: byId(servicePhotos),
     giftVouchers: byId(ClientPrivacySystem.distinct(footprint.giftVouchers)),
     couponGrants: byId(ClientPrivacySystem.distinct(footprint.couponGrants)),
@@ -345,10 +434,21 @@ function sectionsOf(
     journal: byId(ClientPrivacySystem.distinct(footprint.journal)),
     notifications: byId(ClientPrivacySystem.distinct(footprint.notifications)),
     pushDevices: byId(ClientPrivacySystem.distinct(footprint.pushDevices)),
+    waitlistOutcomes: byId(
+      ClientPrivacySystem.distinct(footprint.waitlistOutcomes),
+    ),
     waitlistRequests: byId(
       ClientPrivacySystem.distinct(footprint.waitlistRequests),
     ),
     invitations: byId(ClientPrivacySystem.distinct(footprint.invitations)),
+    visitFeedback: byId(
+      ClientPrivacySystem.distinct(footprint.visitFeedback).filter(
+        (entry) =>
+          entry.subjectCustomerId === customerId &&
+          entry.subjectUserId === userId,
+      ),
+    ),
+    staffInvites: byId(ClientPrivacySystem.distinct(footprint.staffInvites)),
     invitedFriends: byId(
       ClientPrivacySystem.distinct(footprint.invitedFriends),
     ),
@@ -363,6 +463,9 @@ function countOf(footprint: ClientFootprint, sections: Sections): number {
     sections.visits.length +
     sections.notes.length +
     sections.photos.length +
+    sections.uploads.length +
+    sections.tillChanges.length +
+    sections.deposits.length +
     sections.servicePhotos.length +
     sections.giftVouchers.length +
     sections.couponGrants.length +
@@ -375,9 +478,14 @@ function countOf(footprint: ClientFootprint, sections: Sections): number {
     sections.notifications.length +
     sections.pushDevices.length +
     sections.waitlistRequests.length +
+    sections.waitlistOutcomes.length +
     sections.invitations.length +
+    sections.visitFeedback.length +
+    sections.staffInvites.length +
     sections.invitedFriends.length +
     (footprint.referral === null ? 0 : 1) +
+    (footprint.rebookTrial?.id === footprint.record.id ? 1 : 0) +
+    (footprint.clientIntake?.id === footprint.record.id ? 1 : 0) +
     sections.auditRows.length
   );
 }
@@ -507,10 +615,45 @@ function bundleFrom(
     exportedCustomerId: footprint.record.id,
     exportedUserId: sections.userId,
     customers: [footprint.record],
-    users: listOf(footprint.account),
+    users: listOf(footprint.account).map((account) =>
+      withoutKey(account, 'sessionRevision'),
+    ),
     appointments,
     appointmentNotes: sections.notes,
     appointmentPhotos: photos,
+    appointmentPhotoUploads: sections.uploads.map(
+      ({ appointmentId, takenAtUtcMs }) => ({
+        appointmentId,
+        takenAtUtcMs,
+      }),
+    ),
+    tillChanges: sections.tillChanges.map((entry) => ({
+      appointmentId: entry.appointmentId,
+      localDate: entry.localDate,
+      locationId: entry.locationId,
+      currency: entry.currency,
+      balanceDueCents: entry.balanceDueCents,
+      tipsCents: entry.tipsCents,
+      redeemedCents: entry.redeemedCents,
+      depositCents: entry.depositCents,
+      discountCents: entry.discountCents,
+      tillAction: entry.tillAction,
+      utcEpochMs: entry.utcEpochMs,
+    })),
+    deposits: sections.deposits.map((deposit) => ({
+      // The payment remains the original holder's. A visit reassigned to
+      // another client must not disclose a reference to their appointment.
+      appointmentId: sections.soleSubjectVisitIds.has(deposit.id)
+        ? deposit.id
+        : null,
+      currency: deposit.currency,
+      amountCents: deposit.amountCents,
+      paidCents: deposit.paidCents,
+      refundedCents: deposit.refundedCents,
+      depositState: deposit.depositState,
+      paidAtUtcMs: deposit.paidAtUtcMs,
+      updatedAtUtcMs: deposit.updatedAtUtcMs,
+    })),
     servicePhotos: sections.servicePhotos,
     giftVouchers: vouchers,
     couponGrants: sections.couponGrants,
@@ -523,9 +666,27 @@ function bundleFrom(
     notifications: sections.notifications,
     pushDevices: devices,
     waitlistRequests: sections.waitlistRequests,
+    waitlistOutcomes: sections.waitlistOutcomes,
     invitations: sections.invitations,
+    visitFeedback: sections.visitFeedback.map(
+      ({ leadUserId: _lead, ...own }) => own,
+    ),
+    staffInvites: sections.staffInvites.map((invite) => ({
+      createdAtUtcMs: invite.createdAtUtcMs,
+      expiresAtUtcMs: invite.expiresAtUtcMs,
+      staffInviteStatus: invite.staffInviteStatus,
+      grantedRoles: invite.grantedRoles,
+    })),
     invitedFriends: friends,
     referrals: listOf(footprint.referral),
+    rebookTrials:
+      footprint.rebookTrial?.id === footprint.record.id
+        ? [footprint.rebookTrial]
+        : [],
+    clientIntakes:
+      footprint.clientIntake?.id === footprint.record.id
+        ? [ClientIntakeReceipt.forExport(footprint.clientIntake)]
+        : [],
     auditLog: sections.auditRows,
   };
 }

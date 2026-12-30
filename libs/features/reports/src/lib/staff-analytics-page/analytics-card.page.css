@@ -49,6 +49,12 @@
   visibility: hidden;
 }
 
+.analytics-card__scrubbed-avatar {
+  --ui-avatar-fit: 1.375rem;
+  --ui-avatar-monogram-font: var(--sys-font-caption);
+  vertical-align: middle;
+}
+
 .analytics-card__modules {
   display: flex;
   flex-direction: column;
@@ -90,11 +96,6 @@
 .analytics-card__figure-button {
   display: block;
   margin: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
   text-align: start;
   border-radius: var(--control-radius-regular);
   corner-shape: var(--sys-corner-shape);

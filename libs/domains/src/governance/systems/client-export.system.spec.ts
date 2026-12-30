@@ -5,21 +5,35 @@ import {
   AuditTargetRef,
   ClientPrivacyCall,
 } from '@creativo/domains/governance/components';
-import { BookingContact } from '@creativo/domains/booking/components';
-import { PrivacyMarker } from '@creativo/domains/customers/components';
+import {
+  BookingContact,
+  PrepaidProduct,
+  TillAction,
+} from '@creativo/domains/booking/components';
+import {
+  Conversation,
+  HairFinish,
+  PrivacyMarker,
+  SideCut,
+} from '@creativo/domains/customers/components';
 import {
   RedemptionCount,
   ReferralReward,
+  VoucherCode,
 } from '@creativo/domains/loyalty/components';
 import { ServicePhotoLifecycle } from '@creativo/domains/catalog/components';
 import { PrivacyErrorCode } from '@creativo/domains/governance/errors';
 import {
   AppointmentId,
+  AppointmentPhotoId,
+  ClientOperationId,
   AuditEntryId,
   AuditResourceId,
   CustomerId,
+  GiftVoucherId,
   InvitationId,
   OperationId,
+  OtpId,
   ServicePhotoId,
   UserId,
   UtcEpochMs,
@@ -37,6 +51,8 @@ import {
 } from '@creativo/domains/contracts/testing';
 import {
   OTHER_SENTINELS,
+  privacyTillEntry,
+  privacyDeposit,
   PRIVACY_SENTINELS,
   privacyWorld,
   WALK_IN_SENTINELS,
@@ -81,6 +97,78 @@ function exportOf(footprint: ClientFootprint) {
 function bundleOf(footprint: ClientFootprint): ClientExportBundle {
   return JSON.parse(exportOf(footprint).json) as ClientExportBundle;
 }
+
+it('exports only the matching reminder trial and the withdrawal receipt', () => {
+  const world = privacyWorld();
+  const base = world.personFootprint;
+  const rebookTrial = {
+    id: base.record.id,
+    reminderEnabled: false,
+    revision: 2,
+    optedInAtUtcMs: NOW,
+    withdrawnAtUtcMs: NOW,
+    enrolledAtUtcMs: null,
+    sourceAppointmentId: null,
+    delayed: false,
+    offeredAtUtcMs: null,
+  };
+  const included = { ...base, rebookTrial };
+  expect(bundleOf(included).rebookTrials).toEqual([rebookTrial]);
+  expect(exportOf(included).documentCount).toBe(
+    exportOf(base).documentCount + 1,
+  );
+  expect(
+    exportOf({
+      ...base,
+      rebookTrial: { ...rebookTrial, id: world.other.customerId },
+    }),
+  ).toEqual(exportOf(base));
+});
+
+it('exports the requested intake and receipt only, without its internal operation or another client’s choices', () => {
+  const world = privacyWorld();
+  const base = world.personFootprint;
+  const view = {
+    sideCut: SideCut.Fade,
+    hairFinish: HairFinish.Natural,
+    conversation: Conversation.Quiet,
+    formVersion: 1,
+    intakeRevision: 1,
+    consentedAtUtcMs: NOW,
+    withdrawnAtUtcMs: null,
+  };
+  const clientIntake = {
+    ...view,
+    id: base.record.id,
+    writeOperationId: OperationId.of('private-intake-operation'),
+  };
+  const included = { ...base, clientIntake };
+  expect(bundleOf(included).clientIntakes).toEqual([view]);
+  expect(exportOf(included).documentCount).toBe(
+    exportOf(base).documentCount + 1,
+  );
+  expect(exportOf(included).json).not.toContain('private-intake-operation');
+  const withdrawn = {
+    ...view,
+    sideCut: null,
+    hairFinish: null,
+    conversation: null,
+    intakeRevision: 2,
+    withdrawnAtUtcMs: NOW,
+  };
+  expect(
+    bundleOf({
+      ...base,
+      clientIntake: { ...clientIntake, ...withdrawn },
+    }).clientIntakes,
+  ).toEqual([withdrawn]);
+  expect(
+    exportOf({
+      ...base,
+      clientIntake: { ...clientIntake, id: world.other.customerId },
+    }),
+  ).toEqual(exportOf(base));
+});
 
 /** P's footprint, as the pipeline reads it, plus documents a careless read might add. */
 function noisyFootprint(): ClientFootprint {
@@ -128,9 +216,12 @@ function walkInFootprint(): ClientFootprint {
     notifications: [],
     pushDevices: [],
     waitlistRequests: [],
+    waitlistOutcomes: [],
     invitations: [],
     invitedFriends: [],
     referral: null,
+    rebookTrial: null,
+    clientIntake: null,
     auditRows: [],
   };
 }
@@ -153,6 +244,104 @@ function sizedFootprint(count: number): ClientFootprint {
 }
 
 describe('ClientExportSystem.bundleOf — the sections', () => {
+  it('includes balances only for their original holder and omits shared visit and checkout references', () => {
+    const world = privacyWorld();
+    const solo = privacyDeposit(world.visits.solo);
+    const base = noisyFootprint();
+    const changed = { ...solo, id: world.visits.party.id };
+    const foreign = { ...solo, holderCustomerId: world.other.customerId };
+    const footprint = deepFreeze({
+      ...base,
+      deposits: [foreign, changed, solo, solo],
+    });
+    const expected = {
+      amountCents: solo.amountCents,
+      currency: solo.currency,
+      depositState: solo.depositState,
+      paidCents: solo.paidCents,
+      refundedCents: solo.refundedCents,
+      paidAtUtcMs: NOW,
+      updatedAtUtcMs: NOW,
+    };
+    expect(bundleOf(footprint).deposits).toEqual(
+      expect.arrayContaining([
+        { ...expected, appointmentId: solo.id },
+        { ...expected, appointmentId: null },
+      ]),
+    );
+    const result = exportOf(footprint);
+    expect(result.documentCount).toBe(exportOf(base).documentCount + 2);
+    expect(result.json).not.toContain('private-deposit-');
+    expect(
+      exportOf({ ...footprint, deposits: [solo, foreign, changed] }),
+    ).toEqual(result);
+    expect(bundleOf({ ...base, deposits: [foreign] }).deposits).toEqual([]);
+  });
+
+  it('exports only individual bills, their corrections and attributable camera attempts', () => {
+    const world = privacyWorld();
+    const { solo, party } = world.visits;
+    const mark = privacyTillEntry(solo);
+    const correction = {
+      ...mark,
+      tillAction: TillAction.WrongTender,
+      previousId: mark.operationId,
+      operationId: unwrapOk(
+        ClientOperationId.parse('private-till-operation-002'),
+      ),
+      utcEpochMs: UtcEpochMs.plusMs(NOW, 1000),
+      drawerRevision: 18,
+      extra: 'private-till-note',
+    };
+    const attempt = {
+      id: AppointmentPhotoId.of('private-upload-key'),
+      appointmentId: solo.id,
+      clientCustomerId: null,
+      takenByUserId: mark.recordedBy,
+      sessionRevision: null,
+      takenAtUtcMs: NOW,
+    };
+    const base = noisyFootprint();
+    const footprint = {
+      ...base,
+      tillChanges: [
+        correction,
+        privacyTillEntry(party),
+        mark,
+        // A bill on another revision may have served a different client.
+        { ...mark, visitRevision: mark.visitRevision + 1 },
+      ],
+      uploads: [
+        attempt,
+        attempt,
+        {
+          ...attempt,
+          id: AppointmentPhotoId.of('guest-upload'),
+          appointmentId: party.id,
+        },
+      ],
+    };
+    const answer = exportOf(footprint);
+    const bundle = bundleOf(footprint);
+    expect(bundle.tillChanges.map((entry) => entry.tillAction)).toEqual([
+      TillAction.Cash,
+      TillAction.WrongTender,
+    ]);
+    expect(bundle.appointmentPhotoUploads).toEqual([
+      { appointmentId: solo.id, takenAtUtcMs: NOW },
+    ]);
+    expect(answer.documentCount).toBe(exportOf(base).documentCount + 3);
+    expect(answer.json).not.toMatch(
+      /private-till|private-upload|drawerRevision|visitWriteOperationId|visitRevision/,
+    );
+    expect(
+      exportOf({
+        ...footprint,
+        tillChanges: [...footprint.tillChanges].reverse(),
+      }),
+    ).toEqual(answer);
+  });
+
   it('holds every section, each with exactly P’s documents, for a footprint holding one of each', () => {
     const world = privacyWorld();
     const bundle = bundleOf(noisyFootprint());
@@ -160,10 +349,15 @@ describe('ClientExportSystem.bundleOf — the sections', () => {
       [
         'appointmentNotes',
         'appointmentPhotos',
+        'appointmentPhotoUploads',
+        'tillChanges',
+        'deposits',
         'appointments',
         'auditLog',
         'badgeProgress',
         'clientExportVersion',
+        'clientIntakes',
+        'rebookTrials',
         'clientJournal',
         'clientMoney',
         'clientStats',
@@ -181,8 +375,11 @@ describe('ClientExportSystem.bundleOf — the sections', () => {
         'referrals',
         'seasonProgress',
         'servicePhotos',
+        'visitFeedback',
+        'staffInvites',
         'users',
         'waitlistRequests',
+        'waitlistOutcomes',
       ].sort(),
     );
     expect(bundle.clientExportVersion).toBe(ClientPrivacyCall.EXPORT_VERSION);
@@ -244,9 +441,20 @@ describe('ClientExportSystem.bundleOf — the sections', () => {
 
   it('keeps the person’s own documents as stored — the record, the account, the solo visit’s contact and note', () => {
     const world = privacyWorld();
-    const bundle = bundleOf(world.personFootprint);
+    const account = world.personFootprint.account;
+    if (!account) throw new Error('fixture requires a linked account');
+    const { sessionRevision, ...personal } = account;
+    expect(sessionRevision).toBeNull();
+    const bundle = bundleOf({
+      ...world.personFootprint,
+      account: {
+        ...account,
+        sessionRevision: OtpId.of('private-session-proof'),
+      },
+    });
     expect(bundle.customers).toEqual([world.personFootprint.record]);
-    expect(bundle.users).toEqual([world.personFootprint.account]);
+    expect(bundle.users).toEqual([personal]);
+    expect(JSON.stringify(bundle)).not.toContain('private-session-proof');
     const solo = bundle.appointments.find(
       (entry) => entry.id === world.visits.solo.id,
     );
@@ -394,6 +602,23 @@ describe('ClientExportSystem — nothing of another person', () => {
 });
 
 describe('ClientExportSystem — no bearer capability', () => {
+  it('discloses remaining prepaid value to the holder without a reusable code', () => {
+    const source = noisyFootprint();
+    const gift = {
+      ...source.giftVouchers[0]!,
+      id: GiftVoucherId.of('pp_' + fixtureHash('external-sale')),
+      code: VoucherCode.of('PP-12345678901234567890'),
+      prepaidProduct: PrepaidProduct.Gift,
+    };
+    const bundle = bundleOf({ ...source, giftVouchers: [gift] });
+    expect(bundle.giftVouchers[0]).toMatchObject({
+      id: gift.id,
+      balanceCents: gift.balanceCents,
+      prepaidProduct: PrepaidProduct.Gift,
+    });
+    expect(JSON.stringify(bundle)).not.toContain(gift.code);
+  });
+
   it('no voucher code anywhere: P’s own vouchers, P’s lines and Q’s line on the party', () => {
     const { json } = exportOf(noisyFootprint());
     expect(json).not.toContain(PRIVACY_SENTINELS.voucherCode);

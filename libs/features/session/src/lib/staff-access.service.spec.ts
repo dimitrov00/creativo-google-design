@@ -1,6 +1,6 @@
 import { effect } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { BehaviorSubject, Observable, Subject } from 'rxjs';
+import { BehaviorSubject, Observable, of, Subject } from 'rxjs';
 import {
   AUTH_SESSION_PORTS,
   PROFILE_PORTS,
@@ -118,6 +118,7 @@ function harness(initial: Principal) {
         provide: STAFF_PERMISSIONS_PORTS,
         useValue: {
           observeStaffPermissions,
+          observeStaffDirectory: () => of(Result.ok(null)),
         } satisfies StaffPermissionsStreamPorts,
       },
     ],
@@ -349,6 +350,22 @@ describe('StaffAccessService — the stored roles decide', () => {
     expect(service.mayFor(Hours, NIKO)).toBe(false);
     expect(service.mayFor(Hours, IVAN)).toBe(true);
   });
+
+  it('withdrawing an invited receptionist’s only staff role closes access on the live session', () => {
+    const { service, stored, permissions } = harness(
+      staff(Role.Client, Role.Receptionist),
+    );
+    stored(account([Role.Client, Role.Receptionist]));
+    permissions(cellsOf({}));
+    expect(service.mayFor(Hours, IVAN)).toBe(true);
+    expect(service.mayFor(TimeOff, NIKO)).toBe(true);
+
+    // The existing ID token still carries the old desk role.
+    stored(account([Role.Client]));
+    expect(service.storedRoles()).toEqual([Role.Client]);
+    expect(service.mayFor(Hours, IVAN)).toBe(false);
+    expect(service.mayFor(TimeOff, NIKO)).toBe(false);
+  });
 });
 
 describe('StaffAccessService — cells nobody could read grant nothing', () => {
@@ -407,7 +424,7 @@ describe('StaffAccessService — cells nobody could read grant nothing', () => {
 
     permissions(REFUSED);
 
-    expect(service.scopeOf(Hours)).toBe(All);
+    expect(service.scopeOf(Hours)).toBe(None);
     expect(service.scopeOf(Analytics)).toBe(None);
   });
 
@@ -445,6 +462,22 @@ describe('StaffAccessService — who reads the cells', () => {
 
     signIn(staff(Role.Barber));
     expect(observeStaffPermissions).toHaveBeenCalledTimes(1);
+  });
+
+  it('reads the base matrix when a member becomes an owner and restores the private stream on demotion', () => {
+    const { service, stored, permissions, observeStaffPermissions } = harness(
+      staff(Role.Barber),
+    );
+    stored(account([Role.Barber], IVAN));
+    permissions(cellsOf({ barberHoursScope: None }));
+    expect(service.permissions().barberHoursScope).toBe(None);
+    stored(account([Role.Admin, Role.Barber], IVAN));
+    expect(observeStaffPermissions).toHaveBeenLastCalledWith(null);
+    permissions(cellsOf({}));
+    expect(service.permissions().barberHoursScope).toBeNull();
+    stored(account([Role.Barber], IVAN));
+    expect(observeStaffPermissions).toHaveBeenLastCalledWith(UID);
+    expect(service.settled()).toBe(false);
   });
 
   it('keeps one listener across a token refresh, and closes it on sign-out', () => {

@@ -12,10 +12,14 @@ import {
   PipelineError,
   PipelineErrorCode,
 } from '@creativo/domains/contracts/errors';
-import type { ParsedIdentifier } from '@creativo/domains/identity/components';
+import {
+  OtpPurpose,
+  type ParsedIdentifier,
+} from '@creativo/domains/identity/components';
 import type { Log } from '@creativo/domains/contracts/ports';
 import type { OtpDeliveryPorts } from '@creativo/domains/identity/ports';
 import { otpEmailOf } from './otp-email.words';
+import { isOff } from './delivery-settings';
 
 /**
  * The `OtpDeliveryPorts` bundle of `identity.port.ts` over Postmark's Email
@@ -61,7 +65,12 @@ const POSTMARK_EMAIL_URL = 'https://api.postmarkapp.com/email';
 const MESSAGE_STREAM = 'outbound';
 
 /** Postmark's tag for these messages, so its activity view can filter them. */
-const MESSAGE_TAG = 'sign-in-code';
+const MESSAGE_TAG = {
+  [OtpPurpose.Login]: 'sign-in-code',
+  [OtpPurpose.Signup]: 'sign-in-code',
+  [OtpPurpose.ContactCurrent]: 'contact-current-code',
+  [OtpPurpose.ContactReplacement]: 'contact-replacement-code',
+} as const;
 
 /**
  * How long a send may take before it is answered as unavailable — well
@@ -171,13 +180,14 @@ export const postmarkOtpSender = (
   sendOtp: async (
     destination: ParsedIdentifier,
     code: string,
+    purpose: OtpPurpose = OtpPurpose.Login,
   ): Promise<Result<void, SendRefusal>> => {
     if (destination.identifierChannel !== IdentifierChannel.Email) {
       return Result.err(IdentityError.otpSendUnavailable());
     }
     const token = config.serverToken().trim();
     const from = config.fromAddress().trim();
-    if (token === '' || from === '') {
+    if (isOff(token) || isOff(from)) {
       config.log('error', LogEvent.OtpProviderRefused, {
         reason: RefusalReason.NotConfigured,
         httpStatus: null,
@@ -186,7 +196,7 @@ export const postmarkOtpSender = (
       return Result.err(IdentityError.otpSendUnavailable());
     }
 
-    const email = otpEmailOf(code, config.ttlMinutes);
+    const email = otpEmailOf(code, config.ttlMinutes, purpose);
     let response: Response;
     try {
       response = await config.post(POSTMARK_EMAIL_URL, {
@@ -202,7 +212,7 @@ export const postmarkOtpSender = (
           Subject: email.subject,
           TextBody: email.textBody,
           HtmlBody: email.htmlBody,
-          Tag: MESSAGE_TAG,
+          Tag: MESSAGE_TAG[purpose],
           MessageStream: MESSAGE_STREAM,
           TrackOpens: false,
           TrackLinks: 'None',

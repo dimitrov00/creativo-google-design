@@ -372,10 +372,8 @@ function lapsedDraft(entry: JournalEntry, input: ActivityInput): RowDraft {
     verb: ledger.verb(LedgerVerbWord.Expired),
     named: reward,
     spoken: reward,
-    after:
-      reward === null
-        ? null
-        : runningCase(ledger.verb(LedgerVerbWord.Expired), words.lang),
+    after: ledger.rewardExpired,
+    said: ledger.rewardExpired,
   };
 }
 

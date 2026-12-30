@@ -464,10 +464,12 @@ function chartOf(
     part: UiChartPart = 'worked',
     orientation: 'vertical' | 'horizontal' = 'vertical',
     tones: readonly number[] = [],
+    portraits?: readonly (string | null)[],
   ): AnalyticsCardChartVm => ({
     chartView: AnalyticsChartView.Bars,
     bars: values.map((value, i): AnalyticsChartBarVm => ({
       label: barLabels.at(i) ?? '',
+      ...(portraits ? { avatarSrc: portraits.at(i) ?? null } : {}),
       parts: [{ part, value }],
       tone: tones.at(i) ?? null,
     })),
@@ -499,6 +501,9 @@ function chartOf(
       'horizontal',
       // Each barber in their own colour — the team card's and the radars'.
       report.reportBarbers.map((_, i) => i % IDENTITY_TONES),
+      report.reportBarbers.map((row) =>
+        input.names.barberAvatarSrc(row.barberId),
+      ),
     );
 
   switch (card) {
@@ -750,6 +755,7 @@ function chartOf(
           part: null,
           tone: i % IDENTITY_TONES,
           label: input.names.barberName(row.barberId) ?? words.scope.barber,
+          avatarSrc: input.names.barberAvatarSrc(row.barberId),
           valueText: money(row.takingsCents, lang),
         })),
       );

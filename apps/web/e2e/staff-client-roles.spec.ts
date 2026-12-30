@@ -139,7 +139,11 @@ test.describe('client card — the roles (security hardening S-WS-E)', () => {
       // «Роли»: five rows, the stored «Клиент» ticked, Save not offered yet.
       const block = card.getByTestId('client-roles');
       await expect(block).toBeVisible({ timeout: 20_000 });
+      await expect(
+        block.getByRole('heading', { name: /Роли|Roles/ }),
+      ).toBeVisible();
       await expect(block.getByRole('checkbox')).toHaveCount(5);
+      await expect(block.getByRole('switch')).toHaveCount(0);
       const client = block.getByTestId('client-roles-client');
       const barber = block.getByTestId('client-roles-barber');
       await expect(client).toHaveAttribute('aria-checked', 'true');
@@ -151,7 +155,10 @@ test.describe('client card — the roles (security hardening S-WS-E)', () => {
 
       // Tick «Бръснар»: the card asks which barber the account is, and Save
       // waits for the pick.
-      await barber.click();
+      await barber.press('Space');
+      await expect(barber).toBeFocused();
+      await expect(client).toBeChecked();
+      await expect(block.getByTestId('client-roles-admin')).not.toBeChecked();
       await expect(barber).toHaveAttribute('aria-checked', 'true');
       await expect(block.getByTestId('client-roles-barber-hint')).toBeVisible();
       await expect(save).toBeDisabled();

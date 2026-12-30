@@ -1,0 +1,110 @@
+<ng-container *transloco="let t">
+  <ui-card uiPadding="comfortable">
+    <ui-stack uiSpacing="regular">
+      <h2 uiText uiFont="headline">{{ t('admin.tiers.title') }}</h2>
+      <p uiText uiFont="callout" uiForegroundStyle="secondary">
+        {{ t('admin.tiers.help') }}
+      </p>
+      @if (failed()) {
+      <ui-notice
+        uiTone="destructive"
+        uiAnnounce="assertive"
+        data-testid="tier-failed"
+        >{{ t('admin.tiers.failed') }}</ui-notice
+      >
+      } @if (result(); as rules) { @if (rules.rules[0]; as active) {
+      <p uiText uiFont="body" data-testid="tier-active">
+        {{ t('admin.tiers.active', active) }}
+      </p>
+      } @if (rules.rules[1]; as planned) {
+      <p uiText uiFont="body" data-testid="tier-planned" role="status">
+        {{ t('admin.tiers.planned', planned) }}
+      </p>
+      } @else if (draft(); as values) {
+      <ui-list-group>
+        @for (field of fields; track field) {
+        <ui-list-row uiLabelWraps uiTrailingDrops>
+          {{ t('admin.tiers.' + field) }}
+          <ui-unit-field
+            uiTrailing
+            uiType="number"
+            uiInputMode="numeric"
+            uiMin="1"
+            uiStep="1"
+            [uiDisabled]="pending()"
+            [uiTestId]="'tier-' + field"
+            [uiLabel]="t('admin.tiers.' + field)"
+            [uiValue]="entry(values[field])"
+            (uiInput)="change(field, figure($event))"
+          />
+        </ui-list-row>
+        }
+      </ui-list-group>
+      @if (offer(); as input) {
+      <ui-list-group>
+        <ui-list-row uiLabelWraps uiTrailingDrops>
+          {{ t('admin.tiers.sample') }}
+          <ui-unit-field
+            uiTrailing
+            uiType="number"
+            uiInputMode="numeric"
+            uiMin="0"
+            uiStep="1"
+            [uiDisabled]="pending()"
+            uiTestId="tier-sample"
+            [uiLabel]="t('admin.tiers.sample')"
+            [uiValue]="entry(sample())"
+            (uiInput)="sample.set(figure($event))"
+          />
+        </ui-list-row>
+      </ui-list-group>
+      @if (preview(); as example) {
+      <p uiText uiFont="body" data-testid="tier-preview" aria-live="polite">
+        {{ t('admin.tiers.preview', { visits: sample(), date:
+        input.effectiveFromLocalDate, current: t('admin.tiers.' +
+        example.current), proposed: t('admin.tiers.' + example.proposed) }) }}
+      </p>
+      <button
+        type="button"
+        uiButton
+        uiPrimaryAction
+        data-testid="tier-schedule"
+        [uiLoading]="pending()"
+        (click)="submit(input)"
+      >
+        {{ t('admin.tiers.schedule') }}
+      </button>
+      } @else {
+      <p uiText uiFont="footnote" role="status">
+        {{ t('admin.tiers.sampleRange') }}
+      </p>
+      } } @else if (dirty()) {
+      <p uiText uiFont="footnote" role="status" data-testid="tier-invalid">
+        {{ t('admin.tiers.invalid') }}
+      </p>
+      } @if (dirty()) {
+      <button
+        type="button"
+        uiButton
+        uiButtonStyle="plain"
+        [disabled]="pending()"
+        data-testid="tier-discard"
+        (click)="discard()"
+      >
+        {{ t('admin.tiers.discard') }}
+      </button>
+      } } } @if (!result() || failed()) {
+      <button
+        type="button"
+        uiButton
+        uiButtonStyle="bordered"
+        data-testid="tier-open"
+        [uiLoading]="pending()"
+        (click)="submit()"
+      >
+        {{ t(failed() ? 'admin.tiers.reload' : 'admin.tiers.open') }}
+      </button>
+      }
+    </ui-stack>
+  </ui-card>
+</ng-container>

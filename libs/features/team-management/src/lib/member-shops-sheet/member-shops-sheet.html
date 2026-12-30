@@ -59,46 +59,15 @@
            the roster still has hours at keeps its tick, and says why. -->
       @if (!everyShop()) {
       <section class="team-page__module">
-        <ul
-          uiListGroup
-          [attr.aria-label]="t('admin.team.shops.title')"
+        <ui-check-list
           data-testid="member-shops-list"
-        >
-          @for (row of rows(); track row.locationId) {
-          <li>
-            <button
-              uiListRow
-              uiSize="large"
-              type="button"
-              role="checkbox"
-              [uiInteractive]="!row.held"
-              [uiSelected]="row.picked"
-              [attr.aria-checked]="row.picked"
-              [attr.aria-disabled]="row.held ? 'true' : null"
-              [attr.data-testid]="row.testId"
-              (click)="toggle(row)"
-            >
-              <ui-stack uiSpacing="tight" class="team-page__identity">
-                <span>{{ row.name }}</span>
-                @if (row.held) {
-                <span uiText uiFont="footnote" uiForegroundStyle="secondary"
-                  >{{ t('admin.team.shops.held') }}</span
-                >
-                }
-              </ui-stack>
-              <span uiTrailing>
-                @if (row.picked) {
-                <ui-icon
-                  uiName="list.checkmark"
-                  [uiForegroundStyle]="row.held ? 'secondary' : 'accent'"
-                  aria-hidden="true"
-                />
-                }
-              </span>
-            </button>
-          </li>
-          }
-        </ul>
+          [uiLabel]="t('admin.team.shops.title')"
+          [uiOptions]="choices(t('admin.team.shops.held'))"
+          [uiSelectedIds]="picked()"
+          [uiDisabled]="store.pending()"
+          [uiInvalid]="noneTicked()"
+          (uiToggled)="toggle($event)"
+        />
         @if (noneTicked()) {
         <p uiSectionFooter data-testid="member-shops-pick-one">
           {{ t('admin.team.shops.pickOne') }}

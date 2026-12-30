@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+import { LocalDate } from '@creativo/domains/foundation/primitives';
 import { expectNoAxeViolations } from '@creativo/shared/axe-scan';
 import {
   readBookingStatus,
@@ -15,6 +16,36 @@ import { farVisitDay, pinBrowserClock, suiteDay } from './support/suite-clock';
  *  the device. */
 function shopMonthKey(): string {
   return suiteDay().slice(0, 7);
+}
+
+/** Read the platform's names without bringing any row back into view.
+ * The DOM can retain a service label even when Chromium drops the name
+ * of a button that has scrolled several screens away. */
+async function appointmentButtonNames(page: Page): Promise<string[]> {
+  const session = await page.context().newCDPSession(page);
+  try {
+    await session.send('DOM.enable');
+    await session.send('Accessibility.enable');
+    const { root } = await session.send('DOM.getDocument');
+    const { nodeIds } = await session.send('DOM.querySelectorAll', {
+      nodeId: root.nodeId,
+      selector: 'button[data-testid="appointment-row"]',
+    });
+    const names: string[] = [];
+    for (const nodeId of nodeIds) {
+      const { nodes } = await session.send('Accessibility.getPartialAXTree', {
+        nodeId,
+        fetchRelatives: false,
+      });
+      const button = nodes.find(
+        (node) => !node.ignored && node.role?.value === 'button',
+      );
+      names.push(String(button?.name?.value ?? ''));
+    }
+    return names;
+  } finally {
+    await session.detach();
+  }
 }
 
 /**
@@ -51,6 +82,51 @@ test.describe('account appointments', () => {
     await expect(page.getByTestId('appointment-row')).toHaveCount(0);
   });
 
+  test('long lists retain every button name and keyboard stop on phone and desktop', async ({
+    page,
+  }) => {
+    const uid = `e2e-appts-long-${test.info().testId}`;
+    const count = 38;
+    await seedUserProfile(uid);
+    // Outside the staff window and the other specs' far-day appointments.
+    const start = LocalDate.addDays(farVisitDay(), 60);
+    for (let index = 0; index < count; index++) {
+      const date = LocalDate.addDays(start, index);
+      await seedUpcomingAppointment(`${uid}-${index}`, uid, `${date}T10:00:00`);
+    }
+    await signInAs(page, uid, ['client']);
+    for (const viewport of [
+      { width: 390, height: 844 },
+      { width: 1280, height: 800 },
+    ]) {
+      await page.setViewportSize(viewport);
+      await page.goto('/account/appointments');
+      const rows = page.getByTestId('appointment-row');
+      await expect(rows).toHaveCount(count);
+      await expect(rows.first()).toHaveAccessibleName(
+        /Оформяне на брада|Beard trim/,
+      );
+      await rows.first().focus();
+      await expect(rows.last()).not.toBeInViewport();
+      for (let index = 1; index < count; index++) {
+        await page.keyboard.press('Tab');
+        await expect(rows.nth(index)).toBeFocused();
+      }
+      await expect(rows.last()).toBeInViewport();
+      await expect(rows.first()).not.toBeInViewport();
+      const names = await appointmentButtonNames(page);
+      expect(names).toHaveLength(count);
+      for (const name of names) {
+        expect(name).toMatch(/Оформяне на брада|Beard trim/);
+        expect(name).toContain('10:00');
+      }
+      await expect(rows.first()).not.toBeInViewport();
+      await expect(rows.last()).toBeFocused();
+      await page.keyboard.press('Shift+Tab');
+      await expect(rows.nth(count - 2)).toBeFocused();
+    }
+  });
+
   test('lists a live upcoming appointment and shows it on the calendar', async ({
     page,
   }) => {
@@ -81,6 +157,29 @@ test.describe('account appointments', () => {
     await expect(row).toContainText(/Оформяне на брада|Beard trim/);
     await expect(row).toContainText('10:00');
     await expect(row).not.toContainText('21:00');
+    // Opening a second visit reuses the dialog, never the first visit's
+    // controls. Escape must return the keyboard to the initiating row.
+    const dialog = page.locator('#appointment-visit-sheet');
+    await row.press('Enter');
+    await expect(dialog).toHaveAccessibleName(/Оформяне на брада|Beard trim/);
+    await expect(
+      dialog.getByTestId('appointment-add-to-calendar'),
+    ).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(row).toBeFocused();
+    await expect(dialog.locator('#appointment-visit-title')).toHaveCount(0);
+    const past = page.locator(
+      `[data-appointment-id="${appointmentId}-past"][data-testid="appointment-row"]`,
+    );
+    await past.press('Enter');
+    await expect(dialog.getByTestId('appointment-book-again')).toBeVisible();
+    await expect(dialog.getByTestId('appointment-add-to-calendar')).toHaveCount(
+      0,
+    );
+    await page.keyboard.press('Escape');
+    await expect(past).toBeFocused();
+    await expect(dialog).toBeHidden();
+
     // The jump pills start on the content column, where the rows do — not
     // at the screen's edge, as they did on a wide screen.
     const pillBox = await page

@@ -1,0 +1,216 @@
+<ng-container *transloco="let t">
+  <ui-section-header
+    ><h2 uiTitle id="feedback-inbox-title">
+      {{t('feedback.inbox')}}
+    </h2></ui-section-header
+  >
+  <ui-stack uiSpacing="regular" data-testid="feedback-inbox">
+    @if (panel();as info) {
+    <button
+      type="button"
+      uiButton
+      uiButtonStyle="plain"
+      [disabled]="busy()"
+      (click)="close()"
+    >
+      {{t('feedback.close')}}
+    </button>
+    @if (info.leadName) {
+    <ui-stack
+      uiAxis="horizontal"
+      uiAlignment="center"
+      uiSpacing="compact"
+      role="status"
+      data-testid="feedback-lead"
+    >
+      <ui-avatar aria-hidden="true" [uiName]="info.leadName" />
+      <span uiText uiFont="body"
+        >{{ t('feedback.lead', { lead: info.leadName }) }}</span
+      >
+    </ui-stack>
+    } @else {
+    <p uiText uiFont="body">{{t('feedback.claimNotice')}}</p>
+    <button
+      type="button"
+      uiButton
+      [disabled]="busy()"
+      data-testid="feedback-claim"
+      (click)="assign(action.Claim)"
+    >
+      {{t('feedback.claim')}}
+    </button>
+    } @if (info.assigned) {
+    <button
+      type="button"
+      uiButton
+      uiButtonStyle="bordered"
+      data-testid="feedback-refresh"
+      [disabled]="busy()"
+      (click)="load()"
+    >
+      {{t('feedback.refresh')}}
+    </button>
+    @for (row of rows();track row.id) {
+    <ui-card uiTone="muted" uiPadding="regular">
+      <ui-stack uiSpacing="compact" data-testid="feedback-thread">
+        <ui-stack uiAxis="horizontal" uiAlignment="center" uiSpacing="compact">
+          <ui-avatar
+            aria-hidden="true"
+            [uiName]="row.barber ?? ''"
+            [uiSrc]="row.avatarSrc"
+          />
+          <ui-stack uiSpacing="tight">
+            <span uiText uiFont="headline"
+              >{{ row.service || t('feedback.service') }}</span
+            >
+            <span uiText uiFont="subheadline" uiForegroundStyle="secondary">
+              {{ row.barber || t('feedback.barber') }}
+            </span>
+          </ui-stack>
+        </ui-stack>
+        <span uiText uiFont="subheadline" data-testid="thread-status"
+          >{{t('feedback.score',{score:row.rating})}} ·
+          {{t(row.current?'feedback.state.'+row.feedbackStatus:'feedback.corrected')}}</span
+        >
+        @if (row.message) {
+        <p uiText uiFont="body">{{row.message}}</p>
+        } @if (row.reason) {
+        <p uiText uiFont="footnote" uiForegroundStyle="secondary">
+          {{t('feedback.reason',{text:row.reason})}}
+        </p>
+        } @if (row.reply) {
+        <p uiText uiFont="footnote" uiForegroundStyle="secondary">
+          {{t('feedback.lastReply',{text:row.reply})}}
+        </p>
+        } @if (focused()===row.id) { @if (row.current &&
+        row.feedbackStatus===status.Pending) {
+        <p uiText uiFont="footnote" uiForegroundStyle="secondary">
+          {{t('feedback.approvalNotice')}}
+        </p>
+        <button
+          type="button"
+          uiButton
+          data-testid="feedback-approve"
+          [disabled]="busy()"
+          (click)="review(row,decision.Approve)"
+        >
+          {{t('feedback.approve')}}
+        </button>
+        }
+        <label
+          ><span uiText uiFont="subheadline">{{t('feedback.response')}}</span>
+          <textarea
+            uiTextField
+            rows="3"
+            maxlength="500"
+            data-testid="feedback-response"
+            [readonly]="busy()"
+            [value]="message()"
+            (input)="type($event)"
+          ></textarea>
+        </label>
+        <button
+          type="button"
+          uiButton
+          uiButtonStyle="bordered"
+          data-testid="feedback-reply"
+          [disabled]="busy()||!message().trim()"
+          (click)="review(row,decision.Reply)"
+        >
+          {{t('feedback.reply')}}
+        </button>
+        @if (row.feedbackStatus===status.Published ||
+        row.feedbackStatus===status.Pending) {
+        <button
+          type="button"
+          uiButton
+          uiButtonStyle="bordered"
+          uiRole="destructive"
+          data-testid="feedback-decline"
+          [disabled]="busy()||!message().trim()"
+          (click)="review(row,row.feedbackStatus===status.Pending?decision.Reject:decision.Remove)"
+        >
+          {{t(row.feedbackStatus===status.Pending?'feedback.reject':'feedback.remove')}}
+        </button>
+        }
+        <button
+          type="button"
+          uiButton
+          uiButtonStyle="plain"
+          [disabled]="busy()"
+          (click)="focused.set(null)"
+        >
+          {{t('feedback.cancel')}}
+        </button>
+        } @else {
+        <button
+          type="button"
+          uiButton
+          uiButtonStyle="bordered"
+          data-testid="feedback-review"
+          [disabled]="busy()"
+          (click)="focused.set(row.id)"
+        >
+          {{t('feedback.review')}}
+        </button>
+        }
+      </ui-stack>
+    </ui-card>
+    } @empty {
+    <p uiText uiFont="body">{{t('feedback.emptyInbox')}}</p>
+    } @if (info.more) {
+    <button
+      type="button"
+      uiButton
+      uiButtonStyle="bordered"
+      [disabled]="busy()"
+      (click)="load(true)"
+    >
+      {{t('feedback.older')}}
+    </button>
+    }
+    <button
+      type="button"
+      uiButton
+      uiButtonStyle="plain"
+      uiRole="destructive"
+      data-testid="feedback-release"
+      [disabled]="busy()"
+      (click)="release.set(true)"
+    >
+      {{ t('feedback.release') }}
+    </button>
+    <ui-alert
+      [uiPresented]="release()"
+      [uiTitle]="t('feedback.release')"
+      [uiMessage]="t('feedback.releaseNotice')"
+      [uiActions]="[
+          { id: 'keep', role: 'cancel', label: t('feedback.cancel') },
+          { id: 'release', role: 'destructive', label: t('feedback.releaseConfirm'), testId: 'feedback-release-confirm' }
+        ]"
+      (uiPicked)="confirmRelease($event)"
+      (uiDismissed)="release.set(false)"
+    />
+    } } @else {
+    <p uiText uiFont="footnote" uiForegroundStyle="secondary">
+      {{t('feedback.access')}}
+    </p>
+    <button
+      type="button"
+      uiButton
+      uiButtonStyle="bordered"
+      data-testid="feedback-inbox-open"
+      [disabled]="busy()"
+      (click)="load()"
+    >
+      {{t('feedback.openInbox')}}
+    </button>
+    } @if (failed()) {
+    <ui-notice uiTone="destructive" uiAnnounce="assertive"
+      >{{t('feedback.failed')}}</ui-notice
+    >
+    } @if (busy()) {
+    <p uiText uiFont="footnote" role="status">{{t('feedback.loading')}}</p>
+    }
+  </ui-stack>
+</ng-container>

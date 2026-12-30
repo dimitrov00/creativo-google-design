@@ -79,7 +79,7 @@ export namespace BarberLinkRequest {
  * transport operation id rides the payload (`OPERATION_ID_FIELD`), the
  * impersonation calls' idiom.
  */
-export type RolesCall = RolesCallMeta & BarberLinkRequest;
+export type RolesCall = RolesCallMeta & BarberLinkRequest & RolesCall.WireGuard;
 
 /** The account and its whole new role set. */
 export type RolesCallMeta = {
@@ -88,6 +88,24 @@ export type RolesCallMeta = {
 };
 
 export const RolesCall = {
+  /** A snapshot is either absent or complete. Explicit null means unlinked. */
+  readGuard(raw: unknown): RolesCall.WireGuard | null {
+    const expected = StoredFields.field(raw, 'expectedRoles');
+    const linked = StoredFields.field(raw, 'expectedLinkedBarberId');
+    const retry = StoredFields.field(raw, 'requireUnchanged');
+    if (retry !== undefined && retry !== true) return null;
+    const guard: RolesCall.WireGuard = retry ? { requireUnchanged: true } : {};
+    if (expected === undefined && linked === undefined) return guard;
+    const expectedRoles = rolesOf(expected);
+    const link = linkOf(linked);
+    if (expectedRoles === null || link === null) return null;
+    return {
+      ...guard,
+      expectedRoles,
+      expectedLinkedBarberId: link.linkedBarberId,
+    };
+  },
+
   /**
    * `setRoles`' answer, read through `CallAnswer` like every answer: the
    * account, its stored set after the call — each entry a known role, else
@@ -143,6 +161,13 @@ function linkOf(raw: unknown): StaffLink | null {
 }
 
 export namespace RolesCall {
+  /** Only the wire may omit these fields. readGuard rejects half a snapshot. */
+  export type WireGuard = Partial<{
+    readonly expectedRoles: readonly Role[];
+    readonly expectedLinkedBarberId: BarberId | null;
+    readonly requireUnchanged: true;
+  }>;
+
   /** `setRoles`' answer. */
   export type Changed = {
     readonly targetUserId: UserId;

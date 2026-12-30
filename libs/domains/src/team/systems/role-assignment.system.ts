@@ -7,11 +7,18 @@ import {
 import {
   BarberLinkChange,
   BarberLinkRequest,
+  type RolesCall,
+  type StaffLevel,
+  type TeamMember,
+  TeamMemberStatus,
   StaffLink,
+  StaffPolicy,
 } from '@creativo/domains/team/components';
 import { type DocPath, WriteOp } from '@creativo/domains/contracts/components';
 import {
   type BarberId,
+  type OperationId,
+  type OtpId,
   Result,
   type UserId,
   type UtcEpochMs,
@@ -20,10 +27,12 @@ import { GovernanceError } from '@creativo/domains/governance/errors';
 import {
   BARBER_LINK_DOC,
   Collections,
+  STAFF_PERMISSIONS_DOC,
   Subcollections,
 } from '@creativo/domains/contracts/entities';
 import type { BarberLink } from '@creativo/domains/team/entities';
-import type { User } from '@creativo/domains/identity/entities';
+import type { ContactLock, User } from '@creativo/domains/identity/entities';
+import { StaffPolicySystem } from './staff-policy.system';
 
 /**
  * An admitted roles change (security hardening S-WS-E): the target's
@@ -195,6 +204,87 @@ function admitTarget(
  * the admin, this invariant becomes a coded refusal in `decide`.
  */
 export const RoleAssignmentSystem = {
+  policyPath: [
+    Collections.Settings,
+    STAFF_PERMISSIONS_DOC,
+    Collections.StaffPolicy,
+    'current',
+  ] as const,
+
+  scopesPath(id: UserId): DocPath {
+    return [
+      Collections.Settings,
+      STAFF_PERMISSIONS_DOC,
+      Collections.MemberScopes,
+      id,
+    ];
+  },
+
+  /** Keep restrictions across partial withdrawals. Admins have no configurable
+   * levels, so promotion also ends their membership in staff policies. */
+  leavesPolicy(target: User | null, requested: readonly Role[]): boolean {
+    return (
+      target !== null &&
+      ((Roles.isStaff(target.roles) && !Roles.isStaff(requested)) ||
+        (!Roles.assignsRoles(target.roles) && Roles.assignsRoles(requested)))
+    );
+  },
+
+  /** Remove a departing or newly privileged account from every group
+   * and personal entry. Never restore an old grant on a later rehire.
+   * Advance the directory revision to invalidate any pending owner edit. */
+  clearPolicy(
+    id: UserId,
+    directory: StaffPolicy | null,
+    hasMemberScopes: boolean,
+    revision: OperationId,
+  ): readonly WriteOp[] {
+    const writes: WriteOp[] = [];
+    if (hasMemberScopes)
+      writes.push(WriteOp.remove(RoleAssignmentSystem.scopesPath(id)));
+    const current = StaffPolicy.read(directory);
+    if (
+      !current ||
+      !current.policies.some((entry) => entry.memberUserIds.includes(id))
+    )
+      return writes;
+    const { policies } = StaffPolicySystem.withoutMembers(current, [id]);
+    writes.push(
+      WriteOp.set(RoleAssignmentSystem.policyPath, {
+        policies,
+        policyRevision: revision,
+      }),
+    );
+    return writes;
+  },
+
+  /** A removed staff claim must stop working immediately, even when the
+   * person's remaining roles still include staff. The owner keeps the
+   * existing self-edit exception (P9). */
+  withdrawsStaffAccess(
+    caller: UserId,
+    target: User | null,
+    requested: readonly Role[],
+  ): boolean {
+    return (
+      target !== null &&
+      caller !== target.id &&
+      target.roles.some(
+        (role) => Roles.isStaffRole(role) && !requested.includes(role),
+      )
+    );
+  },
+
+  /** Never give a stale contact transfer rollback rights over a newer account. */
+  transferMatches(account: User | null, transfer: ContactLock | null): boolean {
+    return (
+      account !== null &&
+      transfer !== null &&
+      transfer.id === account.id &&
+      transfer.previousRevision === (account.sessionRevision ?? null)
+    );
+  },
+
   /**
    * The roles change one admin may make: the caller's STORED roles hold
    * `Roles.ASSIGN` and the caller is not blocked at `nowUtcMs` (an erased
@@ -213,16 +303,19 @@ export const RoleAssignmentSystem = {
    * string dropped) — `users` has no read guard, so a console-written array
    * is read raw, and the audit row's closed `Role[]` tags must not carry it.
    */
-  decide(input: {
-    readonly callerUserId: UserId;
-    readonly caller: User | null;
-    readonly target: User | null;
-    readonly targetUserId: UserId;
-    readonly requestedRoles: readonly Role[];
-    readonly linkRequest: BarberLinkRequest;
-    readonly linkFacts: BarberLinkFacts;
-    readonly nowUtcMs: UtcEpochMs;
-  }): Result<RoleAssignment, GovernanceError> {
+  decide(
+    input: {
+      readonly callerUserId: UserId;
+      readonly caller: User | null;
+      readonly target: User | null;
+      readonly targetUserId: UserId;
+      readonly requestedRoles: readonly Role[];
+      readonly linkRequest: BarberLinkRequest;
+      readonly linkFacts: BarberLinkFacts;
+      readonly nowUtcMs: UtcEpochMs;
+    },
+    guard: RolesCall.WireGuard = {},
+  ): Result<RoleAssignment, GovernanceError> {
     const caller = input.caller;
     if (
       caller === null ||
@@ -233,6 +326,17 @@ export const RoleAssignmentSystem = {
     }
     const target = admitTarget(input.target, input.targetUserId);
     if (!target.ok) return target;
+    // Compare the reviewed account inside every transaction attempt. A
+    // missing half of the snapshot cannot turn a guarded edit into a blind one.
+    const { expectedRoles, expectedLinkedBarberId } = guard;
+    if (expectedRoles !== undefined || expectedLinkedBarberId !== undefined) {
+      if (
+        expectedRoles === undefined ||
+        expectedLinkedBarberId !== StaffLink.of(target.value).linkedBarberId ||
+        !sameSet(normalised(expectedRoles), normalised(target.value.roles))
+      )
+        return Result.err(GovernanceError.rolesInvalid());
+    }
     const requested = input.requestedRoles;
     if (requested.length === 0) {
       return Result.err(GovernanceError.rolesInvalid());
@@ -259,6 +363,12 @@ export const RoleAssignmentSystem = {
       facts: input.linkFacts,
     });
     if (!link.ok) return link;
+    if (
+      guard.requireUnchanged &&
+      (change.rolesChanged || link.value.linkChanged)
+    ) {
+      return Result.err(GovernanceError.rolesInvalid());
+    }
     return Result.ok({
       rolesFrom: Roles.known(target.value.roles),
       rolesTo: change.rolesTo,
@@ -374,6 +484,8 @@ export const RoleAssignmentSystem = {
     targetUserId: UserId,
     assignment: RoleAssignment,
     nowUtcMs: UtcEpochMs,
+    sessionRevision: OtpId | null = null,
+    transferRevisionMatches = false,
   ): readonly WriteOp[] {
     const out: WriteOp[] = [];
     if (assignment.rolesChanged || assignment.linkChanged) {
@@ -381,10 +493,20 @@ export const RoleAssignmentSystem = {
         profileEditedAtUtcMs: nowUtcMs,
       };
       if (assignment.rolesChanged) fields['roles'] = assignment.rolesTo;
+      if (sessionRevision !== null) fields['sessionRevision'] = sessionRevision;
       if (assignment.linkChanged) {
         fields['linkedBarberId'] = assignment.linkedBarberIdTo;
       }
       out.push(WriteOp.update([Collections.Users, targetUserId], fields));
+      // Invalidate an in-flight proof while retaining the ability to
+      // roll back a provider write when its exclusive lease expires.
+      if (sessionRevision !== null && transferRevisionMatches) {
+        out.push(
+          WriteOp.update([Collections.ContactTransfers, targetUserId], {
+            previousRevision: sessionRevision,
+          }),
+        );
+      }
     }
     if (assignment.lockReleased !== null) {
       out.push(
@@ -470,6 +592,64 @@ export const RoleAssignmentSystem = {
     return {
       roles: left.length === 0 ? [Role.Client] : left,
       link: BarberLinkRequest.CLEAR,
+    };
+  },
+
+  /** Remove one membership only. A chair is unlinked, never closed.
+   * A final staff role returns the account to client access. */
+  removalOf(
+    member: TeamMember,
+    level: StaffLevel,
+    viewer: UserId | null,
+  ): RolesCall | null {
+    const targetUserId = member.memberUserId;
+    const stored = member.memberRoles;
+    if (
+      !viewer ||
+      !targetUserId ||
+      targetUserId === viewer ||
+      !member.memberAccountName ||
+      member.teamMemberStatus === TeamMemberStatus.Departed ||
+      !stored.includes(level) ||
+      !StaffPolicySystem.editable(stored)
+    )
+      return null;
+    const snapshot = {
+      targetUserId,
+      expectedRoles: stored,
+      expectedLinkedBarberId:
+        member.teamMemberStatus === TeamMemberStatus.RoleOnly
+          ? null
+          : member.barberId,
+    };
+    if (level === Role.Barber) {
+      const change = RoleAssignmentSystem.recordLinkOf(stored, null);
+      return { ...snapshot, roles: change.roles, ...change.link };
+    }
+    const kept = normalised(stored.filter((role) => role !== level));
+    return {
+      ...snapshot,
+      roles: kept.length ? kept : [Role.Client],
+      ...BarberLinkRequest.KEEP,
+    };
+  },
+
+  /** A revoke failed after commit. Expect the resulting set and chair,
+   * never the original snapshot. A KEEP from a caller without a snapshot
+   * can still retry safely because the server refuses any write. */
+  sessionRetryOf(call: RolesCall): RolesCall {
+    const expectedLinkedBarberId =
+      call.barberLinkChange === BarberLinkChange.Keep &&
+      call.roles.includes(Role.Barber)
+        ? call.expectedLinkedBarberId
+        : call.linkedBarberId;
+    if (expectedLinkedBarberId === undefined)
+      return { ...call, requireUnchanged: true };
+    return {
+      ...call,
+      expectedRoles: call.roles,
+      expectedLinkedBarberId,
+      requireUnchanged: true,
     };
   },
 

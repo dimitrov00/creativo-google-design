@@ -4,8 +4,10 @@ import {
   Directive,
   ViewEncapsulation,
   booleanAttribute,
+  computed,
   input,
 } from '@angular/core';
+import { UiAvatar } from '@creativo/ui/content';
 import {
   provideUiEnvironmentModifier,
   type UiEnvironmentModifier,
@@ -63,7 +65,8 @@ export class UiPassBadge implements UiEnvironmentModifier {
  * disc and its contrast is the solid's. A balance that cannot fit there
  * puts its unit on a line of its own.
  *
- * Static: no `button` form, no motion, the figure never counts up.
+ * An overview stacks a centered companion above the available balance.
+ * The separate `button[uiPassCompanion]` opens its details.
  * `uiLabel` is the ONE accessible name, in the consumer's words («Карта
  * за лоялност: Георги Петров, Злато, 371 точки за размяна, клиент от март
  * 2025 г.»), and THE FIELD IS THE IMAGE that carries it (`role="img"`, as
@@ -76,7 +79,10 @@ export class UiPassBadge implements UiEnvironmentModifier {
  * content, and a card without a state line had none: it was never said.
  *
  * Slots (projected, so this pattern imports no control):
- * `[uiPassMark]`, top-leading, the shop's `ui-logo` (drawn 20 tall, in
+ * `[uiPassCurrency]` is the optional symbol beside the overview figure.
+ * Include the spoken unit in `uiLabel` even when using a symbol.
+ * `[uiPassHeading]` replaces the mark in the overview. The button and its
+ * heading stay outside the named image. Otherwise, `[uiPassMark]`, top-leading, the shop's `ui-logo` (drawn 20 tall, in
  * the field's ink); `[uiPassBadge]`, top-trailing, ONE plate, a
  * `span[uiBadge]` (the tier): the slot gives it the media behind it, so
  * it is white, its ink near-black, with nothing more written.
@@ -103,19 +109,36 @@ export class UiPassBadge implements UiEnvironmentModifier {
  */
 @Component({
   selector: 'ui-pass-card',
+  imports: [UiAvatar],
   template: `
-    <span class="ui-pass-card__field" role="img" [attr.aria-label]="uiLabel()">
-      <span class="ui-pass-card__motif" data-disc="major"></span>
-      <span class="ui-pass-card__motif" data-disc="minor"></span>
-      <span class="ui-pass-card__top">
+    <ng-content select="[uiPassCompanion]" />
+    <div
+      class="ui-pass-card__field"
+      [attr.role]="uiOverview() ? null : 'img'"
+      [attr.aria-label]="uiOverview() ? null : uiLabel()"
+    >
+      @if (!uiOverview()) {
+        <span class="ui-pass-card__motif" data-disc="major"></span>
+        <span class="ui-pass-card__motif" data-disc="minor"></span>
+      }
+      <div class="ui-pass-card__top">
+        <ng-content select="[uiPassHeading]" />
         <span class="ui-pass-card__mark"
           ><ng-content select="[uiPassMark]"
         /></span>
-        <span class="ui-pass-card__badge"
+        <span
+          class="ui-pass-card__badge"
+          [attr.aria-hidden]="uiOverview() ? 'true' : null"
           ><ng-content select="[uiPassBadge]"
         /></span>
-      </span>
-      <span class="ui-pass-card__balance">
+      </div>
+      <span
+        class="ui-pass-card__balance"
+        [attr.data-figure-size]="figureSize()"
+        [attr.role]="uiOverview() ? 'img' : null"
+        [attr.aria-label]="uiOverview() ? uiLabel() : null"
+      >
+        <ng-content select="[uiPassCurrency]" />
         <span
           class="ui-pass-card__figure"
           [attr.data-testid]="testIdOf('figure')"
@@ -125,16 +148,24 @@ export class UiPassBadge implements UiEnvironmentModifier {
           <span class="ui-pass-card__unit">{{ unit }}</span>
         }
       </span>
-    </span>
+    </div>
     <span class="ui-pass-card__foot">
       @if (uiHolder() || uiDetail()) {
         <span class="ui-pass-card__lines" aria-hidden="true">
           @if (uiHolder(); as holder) {
-            <span
-              class="ui-pass-card__holder"
-              [attr.data-testid]="testIdOf('holder')"
-              >{{ holder }}</span
-            >
+            <span class="ui-pass-card__identity">
+              <ui-avatar
+                aria-hidden="true"
+                uiControlSize="small"
+                [uiName]="holder"
+                [uiSrc]="uiHolderAvatarSrc()"
+              />
+              <span
+                class="ui-pass-card__holder"
+                [attr.data-testid]="testIdOf('holder')"
+                >{{ holder }}</span
+              >
+            </span>
           }
           @if (uiDetail(); as detail) {
             <span
@@ -154,22 +185,28 @@ export class UiPassBadge implements UiEnvironmentModifier {
       }
     </span>
   `,
-  styleUrl: './pass-card.css',
+  styleUrls: ['./pass-card.css', './pass-card.overview.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   // Unscoped like every pattern: `.ui-pass-card__*` is the styling contract.
   encapsulation: ViewEncapsulation.None,
   host: {
     class: 'ui-pass-card',
+    '[attr.data-overview]': "uiOverview() ? '' : null",
     '[attr.data-frozen]': "uiFrozen() ? '' : null",
   },
 })
 export class UiPassCard {
+  /** In the client overview a centered [uiPassHeading] opens a guide. The
+   * balance carries the pass name so the heading can remain interactive. */
+  readonly uiOverview = input(false, { transform: booleanAttribute });
   /** The balance, pre-formatted: «371», «1 250», «−40». The DS formats no number. */
   readonly uiFigure = input.required<string>();
   /** «точки» — on the figure's baseline, a step smaller. */
   readonly uiUnit = input<string | null>(null);
   /** Whose card it is: «Георги Петров». A second line grows the foot, never shrinks the field. */
   readonly uiHolder = input<string | null>(null);
+  /** A photo the viewer can already see. The shared avatar supplies initials otherwise. */
+  readonly uiHolderAvatarSrc = input<string | null>(null);
   /** The quiet line under the holder: «Клиент от март 2025 г.». */
   readonly uiDetail = input<string | null>(null);
   /** The state line, on the holder's line, trailing; only when it says something («40 т. изтичат на 31.12»). */
@@ -180,6 +217,15 @@ export class UiPassCard {
   readonly uiLabel = input.required<string>();
   /** Stamps `<id>-figure`, `<id>-holder`, `<id>-detail` and `<id>-state` on the parts, for a test. */
   readonly uiTestId = input<string | null>(null);
+
+  /** Reserve space for all digits including locale-specific separators. */
+  protected readonly figureSize = computed(() => {
+    if (!this.uiOverview()) return null;
+    const length = this.uiFigure().length;
+    if (length <= 3) return null;
+    if (length <= 5) return 'medium';
+    return length <= 7 ? 'regular' : 'long';
+  });
 
   protected testIdOf(part: UiPassCardPart): string | null {
     const id = this.uiTestId();

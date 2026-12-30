@@ -1,4 +1,5 @@
-import { Actor } from '@creativo/domains/identity/components';
+import { registeredUserFixture } from '@creativo/domains/identity/testing';
+import { Actor, Role } from '@creativo/domains/identity/components';
 import {
   type AppliedDiscount,
   BookingLifecycle,
@@ -7,6 +8,7 @@ import {
   CancellationReasonSet,
   CancelledBy,
   DiscountProvenance,
+  Placement,
   RequestedSubjectRole,
   SeatOccupant,
   SeatLabel,
@@ -48,12 +50,8 @@ import {
 import { BookingStatus } from '@creativo/domains/booking/primitives';
 import { BusyKey } from '@creativo/domains/scheduling/primitives';
 import { GrantStatus } from '@creativo/domains/loyalty/primitives';
-import { LogEvent } from '@creativo/domains/contracts/primitives';
 import { BookingErrorCode } from '@creativo/domains/booking/errors';
-import {
-  RepositoryError,
-  RepositoryErrorCode,
-} from '@creativo/domains/contracts/errors';
+import { RepositoryErrorCode } from '@creativo/domains/contracts/errors';
 import { SchedulingErrorCode } from '@creativo/domains/scheduling/errors';
 import type { Appointment } from '@creativo/domains/booking/entities';
 import type { AuditEntry } from '@creativo/domains/governance/entities';
@@ -65,7 +63,12 @@ import type {
   CouponGrant,
   GiftVoucher,
 } from '@creativo/domains/loyalty/entities';
-import { Collections, QueryOp } from '@creativo/domains/contracts/entities';
+import { AccessScope } from '@creativo/domains/team/primitives';
+import {
+  Collections,
+  STAFF_PERMISSIONS_DOC,
+  QueryOp,
+} from '@creativo/domains/contracts/entities';
 import { AppointmentLifecycleSystem } from '@creativo/domains/booking/systems';
 import { AuditSystem } from '@creativo/domains/governance/audit';
 import { CouponGrantSystem } from '@creativo/domains/loyalty/redemption';
@@ -111,7 +114,7 @@ import {
 import { rebuildBusy } from '@creativo/domains/scheduling/pipelines';
 import { transitionAppointment } from './transition-appointment.pipeline';
 
-const STAFF = Actor.staff(UserId.of('u-staff'), []);
+const STAFF = Actor.staff(UserId.of('u-staff'), [Role.Receptionist]);
 const GUEST_SEAT = SeatId.of('seat-2');
 const VOUCHER = GiftVoucherId.of('v-1');
 
@@ -137,7 +140,6 @@ function rig(
   options: {
     readonly vouchers?: readonly GiftVoucher[];
     readonly grants?: readonly CouponGrant[];
-    readonly policy?: Result<BookingPolicy, RepositoryError>;
     /** The visit's shop — the fixture shop unless given; `null`: none stored. */
     readonly location?: ShopLocation | null;
     readonly busy?: readonly BarberBusyDay[];
@@ -171,20 +173,24 @@ function rig(
       body: bodyOf(day),
     })),
   ]);
+  store.set(
+    `${Collections.Users}/${STAFF.actorUserId}`,
+    bodyOf(
+      registeredUserFixture({
+        id: STAFF.actorUserId,
+        roles: STAFF.actorRoles,
+      }),
+    ),
+  );
   const tx = memoryTxPorts(store);
   // The rows the committed plans created (WS-1: inside the act's commit).
   const rows: AuditEntry[] = [];
   const telemetry = recordingTelemetry();
-  let policyReads = 0;
   const contended = contendedCommit(tx.commit);
   const pipeline = transitionAppointment({
     ...tx,
     commit: contended.commit,
     ...telemetry,
-    loadPolicy: async () => {
-      policyReads++;
-      return options.policy ?? Result.ok(BookingPolicy.DEFAULT);
-    },
   });
   const run: typeof pipeline = async (cmd) => {
     const answer = await pipeline(cmd);
@@ -197,7 +203,6 @@ function rig(
     rows,
     telemetry,
     run,
-    policyReads: () => policyReads,
     decisions: contended.decisions,
   };
 }
@@ -219,6 +224,8 @@ function command(
 ) {
   return {
     appointmentId: FIXTURE_IDS.appointment,
+    repeatSeriesId: null,
+    expectedVersion: null,
     to,
     seatId: extra.seatId ?? null,
     reason: extra.reason ?? null,
@@ -249,6 +256,106 @@ function rowId(
 }
 
 describe('transitionAppointment — the shop’s lifecycle pen', () => {
+  describe('cancelling a reviewed occurrence', () => {
+    const repeatSeriesId = AppointmentId.of('series-a');
+    const member = { repeatSeriesId, placement: Placement.Staff };
+    const visit = appointmentFixture(member);
+    const base = command(BookingStatus.Cancelled, {
+      reason: CancellationReason.ClientUnwell,
+    });
+    const cancel = { ...base, repeatSeriesId, expectedVersion: visit.revision };
+
+    it('acknowledges a lost response once, without repeating the audit or accepting changed intent', async () => {
+      const { run, tx, store, rows } = rig([visit]);
+      const first = await run(cancel);
+      expect(first.ok).toBe(true);
+      expect(store.get(PATH)).toMatchObject({
+        repeatSeriesId,
+        bookingStatus: BookingStatus.Cancelled,
+        writeOperationId: cancel.operationId,
+      });
+      expect(await run(cancel)).toEqual(first);
+      expect(tx.plans[1]).toEqual([]);
+      for (const change of [
+        { operationId: OperationId.of('other-act') },
+        { reason: CancellationReason.Other },
+        { repeatSeriesId: AppointmentId.of('other-series') },
+        { expectedVersion: visit.revision + 1 },
+      ]) {
+        expect((await run({ ...cancel, ...change })).ok).toBe(false);
+      }
+      expect(rows).toHaveLength(1);
+      expect(tx.plans).toHaveLength(2);
+    });
+
+    it('checks personal cancellation access before a reviewed occurrence or its exact replay', async () => {
+      const { run, tx, store, rows } = rig([visit]);
+      const path = `${Collections.Settings}/${STAFF_PERMISSIONS_DOC}/${Collections.MemberScopes}/${STAFF.actorUserId}`;
+      const forbidden = {
+        ok: false,
+        error: { errorCode: BookingErrorCode.TransitionForbidden },
+      };
+      store.set(path, { receptionistAppointmentCancelScope: AccessScope.None });
+      expect(await run(cancel)).toEqual(forbidden);
+      expect(tx.plans).toHaveLength(0);
+      store.set(path, { receptionistAppointmentEditScope: AccessScope.None });
+      expect((await run(cancel)).ok).toBe(true);
+      store.set(path, { receptionistAppointmentCancelScope: AccessScope.None });
+      expect(await run(cancel)).toEqual(forbidden);
+      expect(rows).toHaveLength(1);
+    });
+
+    it('refuses partial guards, a different verb and single-seat cancellation', async () => {
+      const { run, tx } = rig([visit]);
+      for (const invalid of [
+        { ...base, repeatSeriesId },
+        { ...base, expectedVersion: visit.revision },
+        { ...cancel, seatId: FIXTURE_IDS.seat },
+        { ...cancel, reason: null },
+        { ...cancel, to: BookingStatus.Completed },
+      ]) {
+        expect(await run(invalid)).toMatchObject({
+          ok: false,
+          error: { errorCode: BookingErrorCode.InvalidInput },
+        });
+      }
+      expect(tx.plans).toEqual([]);
+    });
+
+    it('skips visits outside the series, edited, started, checked in or closed since review', async () => {
+      for (const current of [
+        appointmentFixture(),
+        appointmentFixture({
+          ...member,
+          repeatSeriesId: AppointmentId.of('b'),
+        }),
+        appointmentFixture({ ...member, revision: visit.revision + 1 }),
+        appointmentFixture({ ...member, arrivedAtUtcMs: FIXTURE_NOW_UTC_MS }),
+        appointmentFixture({ ...member, utcEpochMs: FIXTURE_NOW_UTC_MS }),
+        appointmentFixture({ ...member, attachmentsClosed: true }),
+      ]) {
+        const { run, tx } = rig([current]);
+        expect(await run(cancel)).toMatchObject({
+          ok: false,
+          error: { errorCode: BookingErrorCode.InvalidInput },
+        });
+        expect(tx.plans).toEqual([]);
+      }
+    });
+
+    it('rechecks the start boundary after reading the visit', async () => {
+      const { tx, telemetry } = rig([visit]);
+      let reads = 0;
+      const run = transitionAppointment({
+        ...tx,
+        ...telemetry,
+        nowUtcMs: () => (reads++ === 0 ? FIXTURE_NOW_UTC_MS : visit.utcEpochMs),
+      });
+      expect((await run(cancel)).ok).toBe(false);
+      expect(tx.plans).toEqual([]);
+    });
+  });
+
   it('confirms a pending booking: one transition, the pending stamp deleted, audited as the staff verb', async () => {
     const pendingAt = utcMs('2026-09-27T09:00:00.000+03:00');
     const pending = appointmentFixture({
@@ -375,28 +482,20 @@ describe('transitionAppointment — the shop’s lifecycle pen', () => {
     expect(store.get(PATH)?.['writeOperationId']).toBe(partyAct.operationId);
   });
 
-  it('commits the move without a row when no verified actor is known, and logs it loudly', async () => {
-    const { store, tx, rows, telemetry, run } = rig([appointmentFixture()]);
+  it('refuses an unauthenticated staff mutation before any writes', async () => {
+    const { store, tx, rows, run } = rig([appointmentFixture()]);
+    const before = store.get(PATH);
     const answer = await run({
       ...command(BookingStatus.Completed),
       actor: null,
     });
-    expect(answer.ok).toBe(true);
-    expect(store.get(PATH)?.['bookingStatus']).toBe('COMPLETED');
-    expect(tx.plans[0]?.map((op) => op.path[0])).toEqual([
-      Collections.Appointments,
-    ]);
+    expect(answer).toEqual({
+      ok: false,
+      error: { errorCode: BookingErrorCode.TransitionForbidden },
+    });
+    expect(store.get(PATH)).toEqual(before);
+    expect(tx.plans).toEqual([]);
     expect(rows).toEqual([]);
-    expect(telemetry.lines).toEqual([
-      {
-        level: 'error',
-        msg: LogEvent.AuditActorMissing,
-        fields: {
-          action: AuditAction.BookingStaffCompleted,
-          resourceId: FIXTURE_IDS.appointment,
-        },
-      },
-    ]);
   });
 
   it('a Create of a row already there refuses the WHOLE move as REPOSITORY_ALREADY_EXISTS — nothing applied', async () => {
@@ -421,8 +520,8 @@ describe('transitionAppointment — the shop’s lifecycle pen', () => {
     expect(decisions[1]).toEqual(decisions[0]);
   });
 
-  it('completes the party: every open seat worked; the read set is the visit and its shop', async () => {
-    const { store, tx, run, policyReads } = rig([party()]);
+  it('completes the party: every open seat worked; reads access, the visit and its shop', async () => {
+    const { store, tx, run } = rig([party()]);
     await run(command(BookingStatus.Completed));
     expect(store.get(PATH)?.['bookingStatus']).toBe('COMPLETED');
     const seats = store.get(PATH)?.['seats'] as readonly {
@@ -433,11 +532,18 @@ describe('transitionAppointment — the shop’s lifecycle pen', () => {
       'WORKED',
     ]);
     // A verb that is not a cancel reads no policy and stamps no window.
-    expect(policyReads()).toBe(0);
     for (const seat of seats)
       expect(seat).not.toHaveProperty('cancellationWindowHours');
     expect(tx.transactions[0]?.reads).toEqual([
       [Collections.Appointments, FIXTURE_IDS.appointment],
+      [Collections.Users, STAFF.actorUserId],
+      [Collections.Settings, STAFF_PERMISSIONS_DOC],
+      [
+        Collections.Settings,
+        STAFF_PERMISSIONS_DOC,
+        Collections.MemberScopes,
+        STAFF.actorUserId,
+      ],
       [Collections.Locations, FIXTURE_IDS.location],
     ]);
   });
@@ -530,12 +636,10 @@ describe('transitionAppointment — the shop’s lifecycle pen', () => {
     });
   });
 
-  it('an unreadable policy stamps the window UNKNOWN and logs a warning — the cancel still lands', async () => {
-    const { store, telemetry, run } = rig([appointmentFixture()], {
-      policy: Result.err(
-        RepositoryError.readFailed('settings/bookingPolicy', 'down'),
-      ),
-    });
+  it('stamps the agreed terms even without access to the current settings', async () => {
+    const { store, run } = rig([
+      appointmentFixture({ agreedCancellationWindowHours: hourCount(6) }),
+    ]);
     const answer = await run(
       command(BookingStatus.Cancelled, {
         reason: CancellationReason.Unspecified,
@@ -546,10 +650,8 @@ describe('transitionAppointment — the shop’s lifecycle pen', () => {
       string,
       unknown
     >[];
-    expect(seats[0]?.['cancellationWindowHours']).toBeNull();
-    expect(telemetry.lines.map((line) => line.msg)).toContain(
-      'cancellation window unread; stamped unknown',
-    );
+    expect(seats[0]?.['cancellationWindowHours']).toBe(6);
+    expect(store.get(PATH)?.['agreedCancellationWindowHours']).toBe(6);
   });
 
   it('a cancel gives back what vouchers paid, in the same plan', async () => {
@@ -924,6 +1026,14 @@ describe('transitionAppointment — what the client holds goes back only when th
       expect(answer.ok).toBe(true);
       expect(tx.transactions[0]?.reads).toEqual([
         [Collections.Appointments, FIXTURE_IDS.appointment],
+        [Collections.Users, STAFF.actorUserId],
+        [Collections.Settings, STAFF_PERMISSIONS_DOC],
+        [
+          Collections.Settings,
+          STAFF_PERMISSIONS_DOC,
+          Collections.MemberScopes,
+          STAFF.actorUserId,
+        ],
         [Collections.Locations, FIXTURE_IDS.location],
         [Collections.GiftVouchers, VOUCHER],
         [Collections.CouponGrants, GRANT],
@@ -971,6 +1081,14 @@ describe('transitionAppointment — what the client holds goes back only when th
     expect((await run(command(BookingStatus.Completed))).ok).toBe(true);
     expect(tx.transactions[0]?.reads).toEqual([
       [Collections.Appointments, FIXTURE_IDS.appointment],
+      [Collections.Users, STAFF.actorUserId],
+      [Collections.Settings, STAFF_PERMISSIONS_DOC],
+      [
+        Collections.Settings,
+        STAFF_PERMISSIONS_DOC,
+        Collections.MemberScopes,
+        STAFF.actorUserId,
+      ],
       [Collections.Locations, FIXTURE_IDS.location],
     ]);
     expect(rows).toHaveLength(1);
@@ -1153,6 +1271,14 @@ describe('transitionAppointment — a reopen holds its chair in barberBusy at on
       // The busy day and its exceptions are read in the transaction, absent ones too.
       expect(tx.transactions[0]?.reads).toEqual([
         [Collections.Appointments, FIXTURE_IDS.appointment],
+        [Collections.Users, STAFF.actorUserId],
+        [Collections.Settings, STAFF_PERMISSIONS_DOC],
+        [
+          Collections.Settings,
+          STAFF_PERMISSIONS_DOC,
+          Collections.MemberScopes,
+          STAFF.actorUserId,
+        ],
         [Collections.Locations, FIXTURE_IDS.location],
         [Collections.BarberBusy, BUSY_KEY],
         [Collections.ScheduleExceptions, BUSY_KEY],
@@ -1210,6 +1336,14 @@ describe('transitionAppointment — a reopen holds its chair in barberBusy at on
       ]);
       expect(tx.transactions[0]?.reads).toEqual([
         [Collections.Appointments, FIXTURE_IDS.appointment],
+        [Collections.Users, STAFF.actorUserId],
+        [Collections.Settings, STAFF_PERMISSIONS_DOC],
+        [
+          Collections.Settings,
+          STAFF_PERMISSIONS_DOC,
+          Collections.MemberScopes,
+          STAFF.actorUserId,
+        ],
         [Collections.Locations, FIXTURE_IDS.location],
       ]);
     }
@@ -1263,6 +1397,9 @@ const WALK_IN: BookAppointmentCommand = {
   operationId: OperationId.of('walk-in-attempt-0123456789'),
   waitlistRequestId: null,
   offerExpiresAtUtcMs: null,
+  repeatSeriesId: null,
+  repeatEveryWeeks: null,
+  repeatSlots: null,
   bookedFromAppointmentId: null,
   contact: null,
   ownerUserId: null,
@@ -1299,13 +1436,21 @@ function windowRig() {
       body: bodyOf(barberBusyDayFixture()),
     },
   ]);
+  store.set(
+    `${Collections.Users}/${STAFF.actorUserId}`,
+    bodyOf(
+      registeredUserFixture({
+        id: STAFF.actorUserId,
+        roles: STAFF.actorRoles,
+      }),
+    ),
+  );
   const tx = memoryTxPorts(store);
   const telemetry = recordingTelemetry();
   const policy = async () => Result.ok(BookingPolicy.DEFAULT);
   const transition = transitionAppointment({
     ...tx,
     ...telemetry,
-    loadPolicy: policy,
   });
   const rebuild = rebuildBusy({
     ...tx,

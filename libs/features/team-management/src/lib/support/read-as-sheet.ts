@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import type { UserId } from '@creativo/domains/foundation/primitives';
+import { UiAvatar } from '@creativo/ui/content';
 import { UiButton } from '@creativo/ui/menus-and-actions';
 import {
   UiModalSheet,
@@ -35,6 +36,7 @@ import { ReadAsStartStore } from './read-as-start.store';
 @Component({
   selector: 'lib-read-as-sheet',
   imports: [
+    UiAvatar,
     UiSheetHeadline,
     TranslocoDirective,
     UiButton,

@@ -1,4 +1,5 @@
 import { DayWindows } from '@creativo/domains/scheduling/components';
+import type { E164, Email } from '@creativo/domains/foundation/components';
 import type {
   UserId,
   UtcEpochMs,
@@ -17,13 +18,19 @@ import {
 } from '@creativo/ui/foundations/formatting';
 import type { StaffTranslate } from './staff-day.vm';
 
+export type WaitlistContact = {
+  readonly displayName: string;
+  readonly phone: E164 | null;
+  readonly email: Email | null;
+};
+
 /** One heading per visible date. The time windows belong to that date alone. */
 export function scheduleWaitlistRows(
   waitlist: ScheduleWaitlist,
-  names: ReadonlyMap<UserId, string> | undefined,
+  contacts: ReadonlyMap<UserId, WaitlistContact> | undefined,
   lookup: VisitLookup,
   locale: string,
-  now: UtcEpochMs,
+  now: UtcEpochMs | null,
   say: StaffTranslate,
 ) {
   return waitlist.days.map(({ localDate, entries }) => {
@@ -37,9 +44,10 @@ export function scheduleWaitlistRows(
       date,
       entries: entries.map(({ request, day }) => {
         const { barberIds } = BookingCartSystem.partyServicesOf(request, []);
-        const barbers = [...new Set(barberIds)]
-          .map((id) => lookup.barberName(id))
-          .filter(Boolean);
+        const barbers = [...new Set(barberIds)].flatMap((id) => {
+          const name = lookup.barberName(id);
+          return name ? [{ name, src: lookup.barberAvatarSrc(id) }] : [];
+        });
         const services = request.cartSeats.flatMap((seat) =>
           seat.lines.map(
             (line) =>
@@ -64,6 +72,7 @@ export function scheduleWaitlistRows(
               .join(' · ');
         const heldSeat = request.offerSeats?.[0];
         const offer =
+          now !== null &&
           heldSeat &&
           request.offerLocalDate === localDate &&
           WaitlistOfferSystem.live(request, now)
@@ -71,14 +80,21 @@ export function scheduleWaitlistRows(
                 time: formatMinute(heldSeat.startMinutes, locale),
               })
             : '';
+        const contact = contacts?.get(request.ownerUserId);
         return {
           id: request.id,
-          name: names?.get(request.ownerUserId) || say('staff.waitlist.client'),
+          name: contact?.displayName || say('staff.waitlist.client'),
+          people: [{ name: contact?.displayName ?? '', src: null }, ...barbers],
+          phoneHref: contact?.phone ? 'tel:' + contact.phone : null,
+          emailHref: contact?.email
+            ? 'mailto:' + encodeURIComponent(contact.email).replace('%40', '@')
+            : null,
           title: services.join(' · '),
           preference: [
             shop,
             barberIds.length
-              ? barbers.join(', ') || say('staff.waitlist.unknownBarber')
+              ? barbers.map((barber) => barber.name).join(', ') ||
+                say('staff.waitlist.unknownBarber')
               : say('staff.waitlist.anyBarber'),
             time,
             ...(offer ? [offer] : []),

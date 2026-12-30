@@ -691,12 +691,11 @@ function radarsOf(
           ? ''
           : formatCount(Math.round(axis.comparison), lang),
       ),
-      label: words.charts.named(
-        name,
-        words.charts.list(
-          axes.map((axis, a) =>
-            words.charts.reading(axis.label, valueText.at(a) ?? ''),
-          ),
+      // The card's account link names the barber. Both the chart and its
+      // accessible table describe only the readings below that link.
+      label: words.charts.list(
+        axes.map((axis, a) =>
+          words.charts.reading(axis.label, valueText.at(a) ?? ''),
         ),
       ),
       accessibleName: words.radars.open(name),

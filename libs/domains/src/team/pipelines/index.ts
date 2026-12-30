@@ -12,5 +12,9 @@ export * from './reconcile-barber-photo.pipeline';
 export * from './redeem-invitation.pipeline';
 export * from './set-barber-photo.pipeline';
 export * from './set-roles.pipeline';
+export * from './staff-invite.pipeline';
 export * from './set-staff-permissions.pipeline';
 export * from './team-caller.pipeline';
+
+export * from './set-booking-policy.pipeline';
+export * from './set-location-hours.pipeline';

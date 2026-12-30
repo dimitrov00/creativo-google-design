@@ -1,0 +1,293 @@
+<ng-container *transloco="let t">
+  <ui-modal-sheet
+    sheetId="location-hours-sheet"
+    [closeControl]="!pending()"
+    labelledBy="location-hours-title"
+    [closeLabel]="t('admin.team.add.close')"
+    [open]="true"
+    data-testid="location-hours-sheet"
+    (dismissed)="dismissed.emit()"
+  >
+    <span sheet-title>{{ t('admin.team.hours.title') }}</span>
+    <div class="team-page__form">
+      <ui-sheet-headline>
+        <h2
+          id="location-hours-title"
+          uiSheetLargeTitle
+          uiText
+          uiFont="largeTitle"
+        >
+          {{ t('admin.team.hours.title') }}
+        </h2>
+      </ui-sheet-headline>
+      @if (saved()) {
+      <p uiText uiFont="body" role="status" data-testid="location-hours-saved">
+        {{ t('admin.team.hours.saved') }}
+      </p>
+      @if (affected().length) {
+      <h3 uiText uiFont="headline">{{ t('admin.team.hours.attention') }}</h3>
+      <ui-list-group>
+        @for (row of affected(); track row.id) {
+        <a
+          uiListRow
+          uiLabelWraps
+          uiSize="regular"
+          [uiInteractive]="true"
+          routerLink="/staff/schedule"
+          [queryParams]="{day: row.localDate, view: 'agenda', visit: row.id}"
+          data-testid="hours-attention"
+        >
+          {{ visit(row) }}
+        </a>
+        }
+      </ui-list-group>
+      } } @else if (selected(); as shop) {
+      <p uiText uiFont="subheadline" uiForegroundStyle="secondary">
+        {{ t('admin.team.hours.scope', {shop: name(shop)}) }}
+      </p>
+      <h3 uiText uiFont="headline">{{ t('admin.team.hours.week') }}</h3>
+      @for (row of rows(); track $index; let i = $index) {
+      <div class="team-page__field">
+        <ui-list-row uiSize="regular">
+          {{ weekdays()[i] }}
+          <button
+            type="button"
+            uiSwitch
+            uiTrailing
+            [uiOn]="row.open"
+            [uiDisabled]="pending()"
+            [attr.data-testid]="'hours-toggle-' + i"
+            [attr.aria-label]="t('admin.team.hours.open', { day: weekdays()[i] })"
+            (uiOnChange)="changed(i, {open: $event})"
+          ></button>
+        </ui-list-row>
+        @if (row.open) {
+        <div class="team-page__hours-pair">
+          <label class="team-page__field">
+            <span uiText uiFont="footnote" uiForegroundStyle="secondary"
+              >{{ t('admin.team.hours.start') }}</span
+            >
+            <input
+              uiTextField
+              autocomplete="off"
+              maxlength="5"
+              [attr.aria-label]="weekdays()[i] + ' ' + t('admin.team.hours.start')"
+              [attr.data-testid]="'hours-from-' + i"
+              [readonly]="pending()"
+              [value]="row.from"
+              (input)="edit(i, 'from', $event)"
+            />
+          </label>
+          <label class="team-page__field">
+            <span uiText uiFont="footnote" uiForegroundStyle="secondary"
+              >{{ t('admin.team.hours.end') }}</span
+            >
+            <input
+              uiTextField
+              autocomplete="off"
+              maxlength="5"
+              [attr.aria-label]="weekdays()[i] + ' ' + t('admin.team.hours.end')"
+              [attr.data-testid]="'hours-until-' + i"
+              [readonly]="pending()"
+              [value]="row.until"
+              (input)="edit(i, 'until', $event)"
+            />
+          </label>
+        </div>
+        }
+      </div>
+      }
+      <h3 uiText uiFont="headline">{{ t('admin.team.hours.holiday') }}</h3>
+      <p
+        uiText
+        uiFont="subheadline"
+        uiForegroundStyle="secondary"
+        data-testid="hours-pause-scope"
+      >
+        {{ t('admin.team.hours.pause', {shop: name(shop)}) }}
+      </p>
+      <ui-list-group>
+        <ui-date-row
+          uiTestId="hours-date"
+          [uiLabel]="t('admin.team.hours.date')"
+          [uiSelected]="day()"
+          [uiToday]="today()"
+          [uiMin]="today()"
+          [uiLocale]="locale()"
+          [uiPreviousLabel]="t('admin.team.period.previousMonth')"
+          [uiNextLabel]="t('admin.team.period.nextMonth')"
+          [uiDisabled]="pending()"
+          (uiPicked)="day.set($event)"
+        />
+        <button
+          type="button"
+          uiListRow
+          uiLabelWraps
+          uiSize="regular"
+          [uiInteractive]="true"
+          [disabled]="pending()"
+          data-testid="hours-add"
+          (click)="closeDay()"
+        >
+          {{ t('admin.team.hours.add') }}
+        </button>
+        @for (holiday of holidays(); track holiday) {
+        <button
+          type="button"
+          uiListRow
+          uiLabelWraps
+          uiSize="regular"
+          [uiInteractive]="true"
+          [disabled]="pending()"
+          [attr.data-testid]="'hours-remove-' + holiday"
+          (click)="reopen(holiday)"
+        >
+          {{ t('admin.team.hours.remove', {date: date(holiday)}) }}
+        </button>
+        }
+      </ui-list-group>
+      <h3 uiText uiFont="headline">{{ t('admin.team.hours.resources') }}</h3>
+      <p uiText uiFont="subheadline" uiForegroundStyle="secondary">
+        {{ t('admin.team.hours.resourceHelp') }}
+      </p>
+      @for (group of resources(); track $index; let i = $index) {
+      <div class="team-page__field">
+        <label class="team-page__field">
+          <span uiText uiFont="footnote" uiForegroundStyle="secondary"
+            >{{ t('admin.team.hours.resourceName') }}</span
+          >
+          <input
+            uiTextField
+            #resourceName
+            autocomplete="off"
+            maxlength="50"
+            [attr.data-testid]="'resource-name-' + i"
+            [readonly]="pending()"
+            [value]="group.label"
+            (input)="editResource(i,$event)"
+          />
+        </label>
+        <label class="team-page__field">
+          <span uiText uiFont="footnote" uiForegroundStyle="secondary"
+            >{{ t('admin.team.hours.units') }}</span
+          >
+          <input
+            uiTextField
+            type="number"
+            min="1"
+            max="100"
+            step="1"
+            inputmode="numeric"
+            [attr.data-testid]="'resource-units-' + i"
+            [readonly]="pending()"
+            [value]="group.units"
+            (input)="editResource(i,$event)"
+          />
+        </label>
+        <ui-check-list
+          [uiLabel]="group.label || t('admin.team.hours.resources')"
+          [uiOptions]="services()[i] ?? []"
+          [uiDisabled]="pending()"
+          [uiSelectedIds]="group.serviceIds"
+          (uiToggled)="assign(i, $event)"
+        />
+        <button
+          type="button"
+          uiButton
+          uiButtonStyle="plain"
+          uiRole="destructive"
+          [disabled]="pending()"
+          [attr.data-testid]="'resource-remove-' + i"
+          (click)="removeResource(i)"
+        >
+          {{ t('admin.team.hours.resourceRemove') }}
+        </button>
+      </div>
+      }
+      <button
+        type="button"
+        uiButton
+        uiButtonStyle="plain"
+        #addResourceButton
+        [disabled]="pending() || !eligible().length || resources().length >= maxGroups"
+        data-testid="resource-add"
+        (click)="addResource()"
+      >
+        {{ t('admin.team.hours.resourceAdd') }}
+      </button>
+      @if (message(); as key) {
+      <p uiText uiFont="body" role="alert" data-testid="hours-message">
+        {{ t(key) }}
+      </p>
+      } @if (!review() && affected().length) {
+      <ui-list-group>
+        @for (row of affected(); track row.id) {
+        <ui-list-row uiSize="regular">{{ visit(row) }}</ui-list-row>
+        }
+      </ui-list-group>
+      } @if (review()) {
+      <p
+        uiText
+        uiFont="headline"
+        role="status"
+        #previewSummary
+        tabindex="-1"
+        data-testid="hours-preview"
+      >
+        {{ t('admin.team.hours.summary', {shop: name(shop), count:
+        affected().length}) }}
+      </p>
+      @for (group of review()?.sharedResources; track group.label) {
+      <p uiText uiFont="subheadline">{{ group.label }} × {{ group.units }}</p>
+      } @if (affected().length) {
+      <p uiText uiFont="subheadline">{{ t('admin.team.hours.protected') }}</p>
+      <ui-list-group>
+        @for (row of affected(); track row.id) {
+        <ui-list-row uiSize="regular">{{ visit(row) }}</ui-list-row>
+        }
+      </ui-list-group>
+      } }
+      <button
+        type="button"
+        uiButton
+        uiPrimaryAction
+        [uiLoading]="pending()"
+        [disabled]="pending()"
+        [attr.data-testid]="review() ? 'hours-save' : 'hours-review'"
+        (click)="submit()"
+      >
+        {{ t(review() ? 'admin.team.hours.save' : 'admin.team.hours.review') }}
+      </button>
+      } @else if (catalog.locationsFailed()) {
+      <p uiText uiFont="body" role="alert">
+        {{ t('admin.team.hours.failedRead') }}
+      </p>
+      } @else if (catalog.locationsKnown()) { @if (catalog.locations().length) {
+      <p uiText uiFont="headline">{{ t('admin.team.hours.choose') }}</p>
+      <ui-list-group>
+        @for (shop of catalog.locations(); track shop.id) {
+        <button
+          type="button"
+          uiListRow
+          uiLabelWraps
+          uiSize="regular"
+          [uiInteractive]="true"
+          [attr.data-testid]="'hours-location-' + shop.id"
+          (click)="choose(shop)"
+        >
+          {{ name(shop) }}
+        </button>
+        }
+      </ui-list-group>
+      } @else {
+      <p uiText uiFont="body" role="status">
+        {{ t('admin.team.hours.empty') }}
+      </p>
+      } } @else {
+      <p uiText uiFont="body" role="status">
+        {{ t('admin.team.hours.loading') }}
+      </p>
+      }
+    </div>
+  </ui-modal-sheet>
+</ng-container>

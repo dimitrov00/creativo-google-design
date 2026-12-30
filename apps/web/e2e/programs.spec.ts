@@ -131,6 +131,11 @@ test.describe('programs — a content manager publishes, the public pages show i
       await form.getByTestId('admin-position-workplace-REMOTE').click();
       // Answered by e-mail: the one way becomes the careers row's own link.
       await form.getByTestId('admin-contact-add').click();
+      await page.getByTestId('admin-contact-add-INSTAGRAM').click();
+      const remove = form.getByTestId('admin-contact-remove-INSTAGRAM');
+      await remove.press('Enter');
+      await expect(form.getByTestId('admin-contact-add')).toBeFocused();
+      await form.getByTestId('admin-contact-add').click();
       await page.getByTestId('admin-contact-add-EMAIL').click();
       await form
         .getByTestId('admin-contact-value-EMAIL')

@@ -318,7 +318,8 @@ export class UiDetentSheet {
 
     const offset = this.dragOffset();
     this.dragOffset.set(null);
-    if (!wasClaimed || offset === null) return;
+    if (!wasClaimed || offset === null || event.type === 'pointercancel')
+      return;
 
     // A drag that ended on a row must not also SELECT that row.
     this.suppressNextClick = true;

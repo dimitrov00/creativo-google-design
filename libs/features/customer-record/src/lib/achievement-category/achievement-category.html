@@ -25,15 +25,25 @@
     {{ title() }}
   </h2>
   @if (subline(); as subline) {
-  <p
-    uiText
-    uiFont="callout"
-    uiForegroundStyle="secondary"
-    class="achievement-category__subline"
-    data-testid="achievements-scope-subline"
-  >
-    {{ subline }}
-  </p>
+  <ui-stack uiAxis="horizontal" uiAlignment="center" uiSpacing="compact">
+    @if (subline === store.displayName()) {
+    <ui-avatar
+      aria-hidden="true"
+      uiControlSize="small"
+      [uiName]="subline"
+      [uiSrc]="store.avatarSrc()"
+    />
+    }
+    <p
+      uiText
+      uiFont="callout"
+      uiForegroundStyle="secondary"
+      class="achievement-category__subline"
+      data-testid="achievements-scope-subline"
+    >
+      {{ subline }}
+    </p>
+  </ui-stack>
   }
 </ui-sheet-headline>
 

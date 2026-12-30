@@ -35,6 +35,7 @@ const visit = (partial: Partial<VisitEditorVm> = {}): VisitEditorVm => ({
   clientMeta: null,
   note: null,
   teamNote: null,
+  attachmentsClosed: false,
   priceLabel: null,
   priceCents: PriceCents.ZERO,
   currency: Currency.EUR,

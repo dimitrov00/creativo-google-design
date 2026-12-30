@@ -65,6 +65,17 @@ injectables. That permission ends at the framework boundary.
 
 ## Choosing an element
 
+- **User identities always include an avatar.** Whenever a screen identifies a
+  person, pair their name with `ui-avatar` or the design system's avatar slot.
+  Use `ui-avatar-group` for several people. This includes rows, pickers,
+  selections, summaries and review steps. Use an authorized photo when
+  available and the shared initials or anonymous fallback otherwise. Keep
+  the name accessible once and hide redundant portraits from assistive tech.
+  Give each person one identity per screen or task. When a roster already
+  identifies people, use counts in headings and group summaries. Put related
+  details under the person's row. Avoid repeating names and portraits in
+  each setting, including hidden text. A separate picker, review or
+  confirmation should identify its subjects once within that context.
 - **Look it up first.** `docs/ui-elements.md` lists every element `libs/ui`
   exports: what it is for, its SwiftUI counterpart, and the words people
   search by (select, dropdown, toggle, modal, tabs …). Before writing any

@@ -245,10 +245,8 @@
    elements hang off the document root, and a scoped sheet's selectors are
    prefixed with the component's attribute and never match them. */
 
-/* The lanes are the column's growing middle. Without this they keep flex's
-   default `shrink: 1` and a long day compresses against the 100svh floor
-   instead of scrolling the page. */
-.staff-day > .staff-lanes {
+/* Keep the day content from shrinking against the 100svh floor on long days. */
+.staff-day > .staff-day-content {
   flex: 0 0 auto;
 }
 
@@ -481,20 +479,6 @@
   content: none;
 }
 
-/* Hover is its own disc BEHIND the numeral, so it never fights the marker
-   sliding over the same column. */
-@media (hover: hover) {
-  .staff-weeks__day:not([data-selected]):hover .staff-weeks__number::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: var(--control-radius-capsule);
-    corner-shape: round;
-    background: var(--sys-state-layer-hover);
-  }
-}
-
 .staff-weeks__day:focus-visible {
   outline: var(--sys-focus-ring-width) solid var(--sys-color-ring);
   outline-offset: calc(var(--sys-focus-ring-offset) * -1);
@@ -598,7 +582,7 @@
   z-index: calc(var(--sys-layer-header) - 1);
   display: grid;
   gap: var(--sys-space-tight);
-  /* KEEP THE EXACT TOP GAP WHEN PINNED: `.staff-lanes` starts with
+  /* KEEP THE EXACT TOP GAP WHEN PINNED: `.staff-day-content` starts with
      `--sys-space-regular` (16px) above the run. Pulling the sticky band up by
      the same 16px and giving it 16px of `padding-block-start` means the gap
      between the top bar and the first all-day capsule is identical (16px)
@@ -686,45 +670,6 @@
   min-inline-size: 0;
 }
 
-/* THE DISC — the chair's colour, in the avatar's shape and the avatar's slot.
- *
- * A TINT, not the rail's full strength, and the glyph follows the text.
- *
- * It was the rail's own colour at 100% with the glyph in
- * `--sys-color-background` — black on a bright disc in dark, white on a deep
- * one in light. That passes contrast (4.50:1 at worst) but it makes the disc
- * the loudest object on the screen and the one icon on the page that does not
- * share the ink of everything around it: every other glyph here — the mail
- * and phone marks, the state marks, the toolbar — is foreground or secondary.
- * An inverted glyph reads as a SELECTED state rather than a mark.
- *
- * Foreground ink is impossible on a saturated fill in both themes at once:
- * the dark palette's identity tones are LIGHT colours (`#5de6ff`), so a
- * near-white glyph on one disappears. Taking the disc down to a tint solves
- * both at once — the glyph can be foreground like its neighbours, and the
- * disc stops shouting. At 36% over the card's own 14% ground it measures
- * 8.07:1 light and 5.46:1 dark against the 3:1 floor for a graphical object,
- * and it still reads as a distinct object on the card because it is roughly
- * two and a half times the ground it sits on. */
-.agenda-allday__disc {
-  display: inline-grid;
-  place-items: center;
-  inline-size: 2rem;
-  block-size: 2rem;
-  flex: none;
-  border-radius: var(--control-radius-capsule);
-  corner-shape: round;
-  background-color: color-mix(
-    in srgb,
-    var(--barber-tone, var(--sys-color-separator)) 36%,
-    transparent
-  );
-  color: var(--sys-color-foreground);
-  /* Icons inherit their font size in this system, so the glyph is sized here
-     rather than on the icon. */
-  font-size: 1rem;
-}
-
 .agenda-allday__name {
   min-inline-size: 0;
   overflow-wrap: anywhere;
@@ -743,7 +688,7 @@
  * lot of empty page between the week strip and the first thing on the day.
  * The BOTTOM keeps it — the action bar floats over the end of the run and
  * needs the clearance. */
-.staff-lanes {
+.staff-day-content {
   padding-block-start: var(--sys-space-regular);
 }
 

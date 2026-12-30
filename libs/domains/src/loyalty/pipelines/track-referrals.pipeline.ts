@@ -164,6 +164,10 @@ async function readMoved(
 ): Promise<Moved | null> {
   const referral = await tx.get<Referral>([Collections.Referrals, customerId]);
   if (referral === null || ReferralProgress.isCompleted(referral)) return null;
+  // An erased client keeps a pseudonymous referral for accounting. A late
+  // appointment event must not reopen that relationship or pay either party.
+  const friend = await tx.get<Customer>([Collections.Customers, customerId]);
+  if (ReferralSystem.isErased(friend)) return null;
   const history = await tx.query<Appointment>(clientHistory(customerId));
   const step = ReferralSystem.stepOf(customerId, history);
   if (step === referral.referralStep) return null;

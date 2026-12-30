@@ -377,6 +377,42 @@ describe('booking.wire — the flipped callable wire (Phase 4a 4A-4)', () => {
       ]);
     });
 
+    it('admits only staff-created, bounded repeat metadata with typed dates and ids', () => {
+      const repeatSlots = [
+        { appointmentId: ATTEMPT, localDate: payload.localDate },
+        { appointmentId: 'repeat-second-attempt-01', localDate: '2026-10-06' },
+      ];
+      const root = {
+        ...payload,
+        repeatSeriesId: ATTEMPT,
+        repeatEveryWeeks: 1,
+        repeatSlots,
+      };
+      expect(
+        decodeCommitBooking({ ...signedIn('u-client'), data: root }).ok,
+      ).toBe(false);
+      const data = { ...root, placement: Placement.Staff };
+      expect(decodeCommitBooking({ ...staff, data })).toMatchObject({
+        ok: true,
+        value: { repeatSeriesId: ATTEMPT, repeatEveryWeeks: 1, repeatSlots },
+      });
+      for (const malformed of [
+        { repeatSeriesId: 'a/b' },
+        { repeatSlots: [null, null] },
+        {
+          repeatSlots: [
+            repeatSlots[0],
+            { appointmentId: 'a', localDate: '2026-02-31' },
+          ],
+        },
+        { repeatSlots: Array(13).fill(repeatSlots[0]) },
+        { repeatSeriesId: 'other-parent' },
+      ])
+        expect(
+          decodeCommitBooking({ ...staff, data: { ...data, ...malformed } }).ok,
+        ).toBe(false);
+    });
+
     it('a staff placement says so — or names its client — and needs a role that works the book', () => {
       expect(
         wire(
@@ -764,6 +800,57 @@ describe('booking.wire — the flipped callable wire (Phase 4a 4A-4)', () => {
   });
 
   describe('transitionAppointment', () => {
+    it('requires both occurrence guards and only allows whole cancellations with them', () => {
+      const cancel = {
+        appointmentId: 'visit',
+        toBookingStatus: BookingStatus.Cancelled,
+        cancellationReason: CancellationReason.ClientUnwell,
+        operationId: OP,
+        seatId: null,
+      };
+      const guards = { repeatSeriesId: 'anchor', expectedVersion: 0 };
+      const cmd = valueOf(
+        decodeTransitionAppointment({
+          ...staff,
+          data: { ...cancel, ...guards },
+        }),
+      );
+      expect(cmd).toMatchObject(guards);
+      const single = { repeatSeriesId: null, expectedVersion: null };
+      for (const data of [cancel, { ...cancel, ...single }]) {
+        expect(
+          valueOf(decodeTransitionAppointment({ ...staff, data })),
+        ).toMatchObject(single);
+      }
+      const refusal = {
+        code: 'invalid-argument',
+        details: { errorCode: 'BOOKING_TRANSITION_INVALID_INPUT' },
+      };
+      for (const fields of [
+        { expectedVersion: 0 },
+        { repeatSeriesId: 'anchor' },
+        { ...guards, repeatSeriesId: null },
+        { ...guards, repeatSeriesId: 'invalid/id' },
+        { ...guards, expectedVersion: -1 },
+        { ...guards, expectedVersion: 0.1 },
+        { ...guards, expectedVersion: null },
+        { ...guards, toBookingStatus: BookingStatus.Completed },
+        { ...guards, seatId: 'seat-a' },
+      ]) {
+        const data = { ...cancel, ...fields };
+        expect(
+          wire(errorOf(decodeTransitionAppointment({ ...staff, data }))),
+        ).toEqual(refusal);
+      }
+      for (const field of ['repeatSeriesId', 'expectedVersion']) {
+        expect(
+          wire(
+            transitionAppointmentRefusal(BookingError.invalidInput(field), cmd),
+          ),
+        ).toEqual(refusal);
+      }
+    });
+
     it('refuses anonymous and role-less callers, and a request that is no transition', () => {
       expect(wire(errorOf(decodeTransitionAppointment({ data: {} })))).toEqual({
         code: 'unauthenticated',
@@ -883,8 +970,10 @@ describe('booking.wire — the flipped callable wire (Phase 4a 4A-4)', () => {
         expect(Object.keys(command).sort()).toEqual([
           'actor',
           'appointmentId',
+          'expectedVersion',
           'operationId',
           'reason',
+          'repeatSeriesId',
           'seatId',
           'to',
         ]);
@@ -907,6 +996,8 @@ describe('booking.wire — the flipped callable wire (Phase 4a 4A-4)', () => {
 
     it('speaks the lifecycle’s refusals in the callable’s own codes, the states SCREAMING', () => {
       const party = {
+        repeatSeriesId: null,
+        expectedVersion: null,
         appointmentId: A1,
         to: BookingStatus.Completed,
         seatId: null,
@@ -1262,6 +1353,8 @@ describe('booking.wire — the flipped callable wire (Phase 4a 4A-4)', () => {
       };
       for (const [data, fieldName] of [
         [{}, 'appointmentId'],
+        [{ ...one(move), repeatSeriesId: 'bad/path' }, 'repeatSeriesId'],
+        [{ ...one(move), repeatSeriesId: 7 }, 'repeatSeriesId'],
         [{ ...one(move), operationId: 'short' }, 'operationId'],
         [{ ...one(move), operationId: 7 }, 'operationId'],
         [{ ...one(move), expectedVersion: -1 }, 'expectedVersion'],
@@ -1396,6 +1489,27 @@ describe('booking.wire — the flipped callable wire (Phase 4a 4A-4)', () => {
           },
         });
       }
+    });
+
+    it('decodes staff moves with explicit series metadata, including normal single visits', () => {
+      const move = one({
+        editCommand: EditCommand.Move,
+        localDate: '2026-10-01',
+        startMinutes: 660,
+        seatIds: null,
+      });
+      expect(valueOf(edit(move))).toMatchObject({
+        repeatSeriesId: null,
+        expectedVersion: null,
+      });
+      expect(valueOf(edit({ ...move, repeatSeriesId: null }))).toMatchObject({
+        repeatSeriesId: null,
+      });
+      expect(
+        valueOf(
+          edit({ ...move, repeatSeriesId: 'series-a', expectedVersion: 0 }),
+        ),
+      ).toMatchObject({ repeatSeriesId: 'series-a', expectedVersion: 0 });
     });
 
     it('decodes a batch on the wall clock: a move, a resize’s handle, the discounts and the normalised voucher codes', () => {
@@ -1892,6 +2006,8 @@ describe('booking.wire — the flipped callable wire (Phase 4a 4A-4)', () => {
       const down = RepositoryError.writeFailed('appointments/a1', 'aborted');
       const party = {
         appointmentId: A1,
+        repeatSeriesId: null,
+        expectedVersion: null,
         to: BookingStatus.Cancelled,
         seatId: null,
         reason: CancellationReason.ClientUnwell,

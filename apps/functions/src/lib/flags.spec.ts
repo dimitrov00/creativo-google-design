@@ -5,6 +5,7 @@ import { FLAG_PARAMS, flagOn } from './flags';
 // The §12.1 table, spelled out: the env writer (tools/flags) pins the same
 // names, so a rename on either side fails a spec instead of a deploy.
 const PARAM_NAMES = {
+  'waitlist.timedOffers': 'WAITLIST_TIMED_OFFERS',
   'client.profile': 'CLIENT_PROFILE',
   'client.pause': 'CLIENT_PAUSE',
   'loyalty.points': 'LOYALTY_POINTS',

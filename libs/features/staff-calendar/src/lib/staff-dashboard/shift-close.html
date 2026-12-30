@@ -1,0 +1,225 @@
+<ng-container *transloco="let t; prefix: 'staff.day.till.shift'">
+  <ui-stack uiSpacing="compact">
+    <button
+      uiButton
+      uiButtonStyle="bordered"
+      [uiMultiline]="true"
+      type="button"
+      [disabled]="pending()"
+      data-testid="staff-shift-read"
+      [attr.data-shop]="scope().locationId"
+      (click)="check()"
+    >
+      {{ t(pending() ? 'loading' : 'read', { shop: shopName(), currency:
+      scope().currency }) }}
+    </button>
+    @if (failed()) {
+    <p uiText uiFont="body" role="alert" data-testid="staff-shift-failed">
+      {{ t('failed') }}
+    </p>
+    } @if (retry(); as cmd) {
+    <p uiText uiFont="footnote">
+      {{ shopName() }} · {{ t(cmd.cashReason) }} · {{ money(cmd.amountCents) }}
+    </p>
+    <button
+      uiButton
+      uiButtonStyle="bordered"
+      [uiMultiline]="true"
+      type="button"
+      data-testid="staff-move-retry"
+      [disabled]="pending()"
+      (click)="send(cmd)"
+    >
+      {{ t('retryCash') }}
+    </button>
+    } @if (snapshot(); as answer) { @if (!retry() && scope().currency === euro)
+    { @if (cashOptions().length) {
+    <label>
+      <ui-stack uiSpacing="tight">
+        <span uiText uiFont="footnote"
+          >{{ t('amount', {currency:scope().currency}) }}</span
+        >
+        <input
+          uiTextField
+          autocomplete="off"
+          inputmode="decimal"
+          [disabled]="pending()"
+          data-testid="staff-move-amount"
+          [value]="amount()"
+          (input)="amount.set($any($event.target).value); invalidMove.set(false)"
+        />
+      </ui-stack>
+    </label>
+    @if (invalidMove()) {
+    <p uiText uiFont="footnote" role="alert" data-testid="staff-move-invalid">
+      {{ t('invalidCash') }}
+    </p>
+    }
+    <ui-list-group>
+      @for (option of cashOptions(); track option) {
+      <button
+        type="button"
+        uiListRow
+        [uiInteractive]="true"
+        [disabled]="pending() || !amount()"
+        [attr.data-testid]="'staff-move-' + option"
+        (click)="ask(option)"
+      >
+        {{ t(option) }}
+      </button>
+      }
+    </ui-list-group>
+    @if (question(); as cmd) {
+    <ui-alert
+      [uiPresented]="true"
+      [uiTitle]="t(cmd.cashReason)"
+      [uiMessage]="t('confirmCash', {shop:shopName(), amount:money(cmd.amountCents)})"
+      [uiActions]="[
+                { id:'record', label:t('recordCash'), testId:'staff-move-record' },
+                { id:'dismiss', role:'cancel', label:t('cancel') }
+              ]"
+      (uiPicked)="confirm($event)"
+      (uiDismissed)="question.set(null)"
+    />
+    } } @else {
+    <p uiText uiFont="footnote">{{ t('cashLimit') }}</p>
+    } } @if (answer.shift; as shift) { @if (shift.changes) {
+    <p uiText uiFont="footnote" uiForegroundStyle="secondary">
+      {{ t('scope', { time: when(shift.openedAtUtcMs), count: shift.changes })
+      }}
+    </p>
+    <p uiText uiFont="headline" data-testid="staff-shift-expected">
+      {{ t('expected', { cash: money(expected(shift)), card:
+      money(shift.cardCents) }) }}
+    </p>
+    <p uiText uiFont="footnote">
+      {{ t('breakdown', { tips: money(shift.tipsCents), discounts:
+      money(shift.discountCents), vouchers: money(shift.redeemedCents) }) }}
+    </p>
+    @if (shift.cashMovements.length) {
+    <p uiText uiFont="footnote">
+      {{ t('netSales', {amount:money(shift.cashCents)}) }}
+    </p>
+    @for (entry of shift.cashMovements; track entry.operationId) {
+    <p uiText uiFont="footnote" data-testid="staff-move-entry">
+      {{ when(entry.recordedAtUtcMs) }} · {{ t(entry.cashReason) }} · {{
+      money(entry.amountCents) }}
+    </p>
+    } } @if (registerFull(shift)) {
+    <p uiText uiFont="body" role="alert">{{ t('registerFull') }}</p>
+    } @if (hasEntries(shift)) {
+    <lib-register-statement [shift]="shift" />
+    }
+    <p uiText uiFont="footnote">
+      {{ t(shift.cashMovements.length ? 'physical' : 'hint') }}
+    </p>
+    <label>
+      <ui-stack uiSpacing="tight">
+        <span uiText uiFont="footnote"
+          >{{ t('cash', { currency: shift.currency }) }}</span
+        >
+        <input
+          uiTextField
+          autocomplete="off"
+          inputmode="decimal"
+          [disabled]="pending()"
+          data-testid="staff-shift-cash"
+          [value]="cash()"
+          (input)="cash.set($any($event.target).value)"
+        />
+      </ui-stack>
+    </label>
+    <label>
+      <ui-stack uiSpacing="tight">
+        <span uiText uiFont="footnote"
+          >{{ t('card', { currency: shift.currency }) }}</span
+        >
+        <input
+          uiTextField
+          autocomplete="off"
+          inputmode="decimal"
+          [disabled]="pending()"
+          data-testid="staff-shift-card"
+          [value]="card()"
+          (input)="card.set($any($event.target).value)"
+        />
+      </ui-stack>
+    </label>
+    @if (comparison(); as diff) {
+    <p uiText uiFont="body" role="status" data-testid="staff-shift-diff">
+      {{ t(diff.balanced ? 'match' : 'difference', { cash:
+      money(diff.cashDifferenceCents), card: money(diff.cardDifferenceCents) })
+      }}
+    </p>
+    <button
+      type="button"
+      uiButton
+      uiPrimaryAction
+      data-testid="staff-shift-close"
+      [disabled]="pending() || !!retry()"
+      (click)="confirming.set(true)"
+    >
+      {{ t('close') }}
+    </button>
+    @if (confirming()) {
+    <ui-alert
+      [uiPresented]="true"
+      [uiTitle]="t('confirm', { shop: shopName() })"
+      [uiMessage]="t('counted', { cash: money(diff.countedCashCents),
+                  card: money(diff.countedCardCents) }) + ' ' + t(diff.balanced ? 'match' : 'explain')"
+      [uiActions]="diff.balanced ? [
+                  { id: reason.Matched, label: t('close'), testId: 'staff-shift-confirm' },
+                  { id: 'dismiss', role: 'cancel', label: t('cancel') }
+                ] : [
+                  { id: reason.MissingRecord, label: t('MISSING_RECORD') },
+                  { id: reason.Counting, label: t('COUNTING') },
+                  { id: reason.Review, label: t('REVIEW'), testId: 'staff-shift-review' },
+                  { id: 'dismiss', role: 'cancel', label: t('cancel') }
+                ]"
+      (uiPicked)="check($event)"
+      (uiDismissed)="confirming.set(false)"
+    />
+    } } @else if (cash() && card()) {
+    <p uiText uiFont="body" role="status">{{ t('invalid') }}</p>
+    } } @else {
+    <p uiText uiFont="body" role="status">{{ t('empty') }}</p>
+    } } @else {
+    <p uiText uiFont="body" role="status">{{ t('empty') }}</p>
+    } @if (answer.closed; as closed) {
+    <ui-stack uiSpacing="tight" data-testid="staff-shift-receipt" role="status">
+      <span uiText uiFont="headline"
+        >{{ t('record', { time: when(closed.closedAtUtcMs) }) }}</span
+      >
+      <span uiText uiFont="body"
+        >{{ t('expected', { cash: money(expected(closed)), card:
+        money(closed.cardCents) }) }}</span
+      >
+      <span uiText uiFont="body"
+        >{{ t('counted', { cash: money(closed.countedCashCents), card:
+        money(closed.countedCardCents) }) }}</span
+      >
+      <span uiText uiFont="body"
+        >{{ t('difference', { cash: money(closed.cashDifferenceCents), card:
+        money(closed.cardDifferenceCents) }) }}</span
+      >
+      @if (closed.cashMovements.length) {
+      <span uiText uiFont="footnote"
+        >{{ t('netSales', {amount:money(closed.cashCents)}) }}</span
+      >
+      @for (entry of closed.cashMovements; track entry.operationId) {
+      <span uiText uiFont="footnote" data-testid="staff-move-closed">
+        {{ when(entry.recordedAtUtcMs) }} · {{ t(entry.cashReason) }} · {{
+        money(entry.amountCents) }}
+      </span>
+      } }
+      <span uiText uiFont="body">{{ t(closed.shiftReason) }}</span>
+      @if (hasEntries(closed)) {
+      <lib-register-statement [shift]="closed" />
+      }
+      <span uiText uiFont="footnote" uiForegroundStyle="secondary"
+        >{{ t('reference', { ref: closed.operationId }) }}</span
+      >
+    </ui-stack>
+    } }
+  </ui-stack>
+</ng-container>

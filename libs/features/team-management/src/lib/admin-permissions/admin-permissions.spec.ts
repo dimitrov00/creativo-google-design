@@ -39,6 +39,7 @@ async function render(options: TeamBedOptions = {}) {
     const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
     const out: string[] = [];
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (node.parentElement?.closest('[aria-hidden="true"]')) continue;
       const run = (node.textContent ?? '').replace(/\s+/g, ' ').trim();
       if (run) out.push(run);
     }
@@ -57,7 +58,7 @@ async function render(options: TeamBedOptions = {}) {
 }
 
 describe('AdminPermissions — «Права»', () => {
-  it('lists the three levels, each leading to its page, with who holds it and how it stands', async () => {
+  it('lists the three levels, each leading to its page, with its member count and how it stands', async () => {
     const { piece, text, lines } = await render({
       stored: {
         barberTimeOffScope: AccessScope.All,
@@ -68,17 +69,16 @@ describe('AdminPermissions — «Права»', () => {
     expect(text(piece('admin-permissions-title'))).toBe('Права');
     const barber = piece('permissions-level-barber');
     expect(barber?.getAttribute('href')).toBe('/admin/team/permissions/barber');
-    // The name, who holds it, how it stands: three runs of one row.
-    expect(lines(barber)).toEqual([
-      'Бръснар',
-      'Иван, Георги, Мартин',
-      '2 промени',
-    ]);
+    // The name, its member count, how it stands: three runs of one row.
+    expect(lines(barber)).toEqual(['Бръснар', '3 души', '2 промени']);
     expect(lines(piece('permissions-level-receptionist'))).toEqual([
       'Рецепция',
-      'Елена',
+      '1 човек',
       'Стандартни',
     ]);
+    expect(
+      piece('admin-permissions-levels')?.querySelector('ui-avatar'),
+    ).toBeNull();
     expect(
       piece('permissions-level-content_manager')?.getAttribute('href'),
     ).toBe('/admin/team/permissions/content_manager');
@@ -124,7 +124,7 @@ describe('AdminPermissions — «Права»', () => {
     expect(lines(level)).toEqual([
       'Незапазено.',
       'Рецепция',
-      'Елена',
+      '1 човек',
       '1 промяна',
     ]);
     expect(
@@ -176,7 +176,7 @@ describe('AdminPermissions — «Права»', () => {
     expect(piece('admin-permissions-save')).not.toBeNull();
   });
 
-  it('names the holders once the team has loaded, and says nothing of them when it cannot', async () => {
+  it('counts the holders once the team has loaded, and says nothing of them when it cannot', async () => {
     const { piece, lines } = await render({
       listRefusal: PipelineError.fromWire('functions/unavailable', {}),
     });
@@ -184,5 +184,8 @@ describe('AdminPermissions — «Права»', () => {
       'Бръснар',
       'Стандартни',
     ]);
+    expect(
+      piece('permissions-level-barber')?.querySelector('ui-avatar'),
+    ).toBeNull();
   });
 });

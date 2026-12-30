@@ -1057,7 +1057,10 @@ describe('AdminPrograms', () => {
       ).toBe('true');
 
       click(host, 'admin-contact-remove-INSTAGRAM');
-      fixture.detectChanges();
+      await settle(fixture);
+      expect(document.activeElement).toBe(
+        host.querySelector('[data-testid="admin-contact-add"]'),
+      );
       click(host, 'admin-save');
       await settle(fixture);
 
@@ -1090,6 +1093,14 @@ describe('AdminPrograms', () => {
       expect(
         host.querySelector('[data-testid="admin-contact-add"]'),
       ).toBeNull();
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      for (const removed of ['EMAIL', 'LINK']) {
+        click(host, 'admin-contact-remove-' + removed);
+        await settle(fixture);
+        expect(document.activeElement).toBe(
+          host.querySelector('[data-testid="admin-contact-value-INSTAGRAM"]'),
+        );
+      }
     });
 
     it('says inside the «Active» row what switching it off means', async () => {

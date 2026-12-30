@@ -628,6 +628,7 @@ export interface AdminRhythmHistoryRow {
   readonly title: string;
   /** «Иван · 28.08» · «системата» (the day said once: see `historyRow`). */
   readonly by: string;
+  readonly humanPublisher: boolean;
   /** Called off, or replaced, before its day: drawn quiet. */
   readonly withdrawn: boolean;
 }
@@ -660,7 +661,8 @@ export function historyRow(
             count: words.length - 1,
           })
         : first;
-  const name: string = StreakPublishSystem.isSystemPublisher(version)
+  const systemPublisher = StreakPublishSystem.isSystemPublisher(version);
+  const name: string = systemPublisher
     ? t('admin.rhythm.history.system')
     : version.publishedByUserId;
   const publishedOn = ZonedTimeSystem.toLocal(
@@ -675,6 +677,7 @@ export function historyRow(
         change,
       }),
     ),
+    humanPublisher: !systemPublisher,
     by:
       publishedOn === version.effectiveFromLocalDate
         ? name

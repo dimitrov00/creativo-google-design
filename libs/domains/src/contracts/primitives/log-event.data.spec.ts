@@ -34,6 +34,7 @@ describe('LogEvent', () => {
       CancelWindowUnread: 'cancellation window unread; stamped unknown',
       CapacitySpanTruncated: 'capacity span truncated at 500 days',
       CapacitySweepFailed: 'capacity sweep failed for barber',
+      RewardExpiryDeferred: 'loyalty.reward_expiry_deferred',
       CatalogCoverCleanupFailed: 'catalog.cover_cleanup_failed',
       CatalogGalleryCleanupFailed: 'catalog.gallery_cleanup_failed',
       CatalogGalleryConsentSynced: 'catalog.gallery_consent_synced',

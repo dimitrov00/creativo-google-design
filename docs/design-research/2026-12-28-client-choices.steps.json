@@ -1,0 +1,25 @@
+[
+  { "action": "wait", "target": "[data-testid=\"profile-intake\"]" },
+  { "action": "click", "target": "[data-testid=\"profile-intake\"]" },
+  { "action": "wait", "target": "[data-testid=\"intake-sideCut\"]" },
+  { "action": "click", "target": "[data-testid=\"intake-sideCut\"]" },
+  { "action": "wait", "target": "[data-testid=\"intake-sideCut-FADE\"]" },
+  { "action": "click", "target": "[data-testid=\"intake-sideCut-FADE\"]" },
+  { "action": "wait", "target": "[data-testid=\"intake-hairFinish\"]" },
+  { "action": "click", "target": "[data-testid=\"intake-hairFinish\"]" },
+  { "action": "wait", "target": "[data-testid=\"intake-hairFinish-NATURAL\"]" },
+  {
+    "action": "click",
+    "target": "[data-testid=\"intake-hairFinish-NATURAL\"]"
+  },
+  { "action": "wait", "target": "[data-testid=\"intake-conversation\"]" },
+  { "action": "click", "target": "[data-testid=\"intake-conversation\"]" },
+  { "action": "wait", "target": "[data-testid=\"intake-conversation-QUIET\"]" },
+  {
+    "action": "click",
+    "target": "[data-testid=\"intake-conversation-QUIET\"]"
+  },
+  { "action": "wait", "target": "[data-testid=\"intake-agree\"]" },
+  { "action": "click", "target": "[data-testid=\"intake-agree\"]" },
+  { "action": "wait", "value": "700" }
+]

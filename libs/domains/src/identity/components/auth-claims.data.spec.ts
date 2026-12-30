@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { AuthClaims, AuthStage } from './auth-claims.data';
-import { TenantId } from '@creativo/domains/foundation/primitives';
+import { OtpId, TenantId } from '@creativo/domains/foundation/primitives';
 import { IdentityErrorCode } from '@creativo/domains/identity/errors';
 import { Role } from './role.data';
 
@@ -18,7 +18,12 @@ describe('AuthClaims.active', () => {
   it('accepts a non-empty role set', () => {
     expect(AuthClaims.active(TENANT, [Role.Admin])).toEqual({
       ok: true,
-      value: { tenantId: 'creativo', authStage: 'active', roles: ['admin'] },
+      value: {
+        tenantId: 'creativo',
+        authStage: 'active',
+        sessionRevision: null,
+        roles: ['admin'],
+      },
     });
   });
 
@@ -42,6 +47,7 @@ describe('AuthClaims.onboarding', () => {
     expect(AuthClaims.onboarding(TENANT)).toEqual({
       tenantId: 'creativo',
       authStage: AuthStage.Onboarding,
+      sessionRevision: null,
       roles: [],
     });
   });
@@ -55,7 +61,12 @@ describe('AuthClaims.fromToken', () => {
         stage: 'active',
         roles: ['client'],
       }),
-    ).toEqual({ tenantId: 'creativo', authStage: 'active', roles: ['client'] });
+    ).toEqual({
+      tenantId: 'creativo',
+      authStage: 'active',
+      sessionRevision: null,
+      roles: ['client'],
+    });
   });
 
   it('degrades to onboarding when stage is missing', () => {
@@ -118,6 +129,15 @@ describe('AuthClaims.isActive / hasRole', () => {
 });
 
 describe('AuthClaims.toToken', () => {
+  it('pins a transfer revision through token mint and restoration, even on a delayed exchange', () => {
+    const revision = OtpId.of('transfer-proof');
+    const claims = { ...active(), sessionRevision: revision };
+    const token = AuthClaims.toToken(claims);
+    expect(token['sessionRevision']).toBe(revision);
+    expect(AuthClaims.fromToken(token)).toEqual(claims);
+    expect(AuthClaims.toToken(active())).not.toHaveProperty('sessionRevision');
+  });
+
   const active = (): AuthClaims => {
     const claims = AuthClaims.active(TENANT, [Role.Barber, Role.Admin]);
     if (!claims.ok) throw new Error('fixture');
@@ -142,6 +162,7 @@ describe('AuthClaims.toToken', () => {
     const token = AuthClaims.toToken({
       tenantId: null,
       authStage: AuthStage.Onboarding,
+      sessionRevision: null,
       roles: [],
     });
     expect(token).toEqual({ stage: 'onboarding' });

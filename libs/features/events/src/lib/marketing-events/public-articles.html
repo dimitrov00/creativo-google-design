@@ -1,0 +1,37 @@
+<ng-container *transloco="let t; prefix: 'articles'">
+  @if (page(); as list) {
+  <section aria-labelledby="studio-articles" data-testid="public-articles">
+    <ui-stack uiSpacing="regular">
+      <h2 uiText uiFont="title2" id="studio-articles">{{ t('title') }}</h2>
+      @for (article of list.rows; track article.id) { @let words =
+      language(article, locale());
+      <article [attr.lang]="locale()" data-testid="public-article">
+        <ui-disclosure-group [uiLabel]="words.title">
+          <p uiText uiFont="body" class="article-text">{{ words.body }}</p>
+        </ui-disclosure-group>
+      </article>
+      } @empty {
+      <p uiText uiFont="body">{{ t('none') }}</p>
+      } @if (list.more) {
+      <button
+        type="button"
+        uiButton
+        uiButtonStyle="bordered"
+        (click)="refresh(true)"
+      >
+        {{ t('more') }}
+      </button>
+      }
+    </ui-stack>
+  </section>
+  } @else if (load()) {
+  <ui-notice uiTone="destructive" uiAnnounce="assertive"
+    >{{ t('failed') }}
+    <button type="button" uiNoticeActions uiButton (click)="refresh()">
+      {{ t('refresh') }}
+    </button>
+  </ui-notice>
+  } @else {
+  <p uiText uiFont="body" role="status">{{ t('loading') }}</p>
+  }
+</ng-container>

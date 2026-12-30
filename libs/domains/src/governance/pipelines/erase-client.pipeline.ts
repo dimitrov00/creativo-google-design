@@ -1,4 +1,9 @@
-import { Actor, type Role, Roles } from '@creativo/domains/identity/components';
+import {
+  Actor,
+  type Identifier,
+  type Role,
+  Roles,
+} from '@creativo/domains/identity/components';
 import {
   type ClientPrivacyCall,
   type ErasureCensus,
@@ -26,6 +31,7 @@ import type {
   Customer,
 } from '@creativo/domains/customers/entities';
 import type { BarberBusyDay } from '@creativo/domains/scheduling/entities';
+import { readOfferedDays } from '@creativo/domains/booking/pipelines';
 import type { WaitlistRequest } from '@creativo/domains/waitlist/entities';
 import { Collections } from '@creativo/domains/contracts/entities';
 import type { ImpersonationSession } from '@creativo/domains/governance/entities';
@@ -283,11 +289,16 @@ async function readFootprint(
     notes,
     photosOfClient,
     visitPhotos,
+    uploadsOfClient,
+    visitUploads,
     galleryPhotos,
     journal,
     notifications,
     pushDevices,
     waitlistRequests,
+    waitlistOutcomes,
+    visitFeedback,
+    staffInvites,
     invitations,
     sessions,
     invitedFriends,
@@ -298,6 +309,10 @@ async function readFootprint(
     soleSubjectVisitIds.size === 0
       ? none<never>()
       : ports.listVisitPhotos([...soleSubjectVisitIds], LIST_LIMIT),
+    ports.listPhotoUploadsOfClient(customerId, LIST_LIMIT),
+    soleSubjectVisitIds.size === 0
+      ? none<never>()
+      : ports.listVisitPhotoUploads([...soleSubjectVisitIds], LIST_LIMIT),
     ports.listServicePhotosOfClient(customerId, LIST_LIMIT),
     ports.listClientJournal(customerId, LIST_LIMIT),
     userId === null
@@ -309,6 +324,17 @@ async function readFootprint(
     userId === null
       ? none<never>()
       : ports.listAccountWaitlist(userId, LIST_LIMIT),
+    userId === null
+      ? none<never>()
+      : ports.listAccountWaitlistOutcomes(userId, LIST_LIMIT),
+    ports.listVisitFeedback(customerId, LIST_LIMIT),
+    userId === null
+      ? none<never>()
+      : ports.listStaffInvites(
+          userId,
+          person.account?.email ?? null,
+          LIST_LIMIT,
+        ),
     userId === null
       ? none<never>()
       : ports.listAccountInvitations(userId, LIST_LIMIT),
@@ -325,6 +351,10 @@ async function readFootprint(
   if (!ofClient.ok) return ofClient;
   const ofVisits = capped(visitPhotos);
   if (!ofVisits.ok) return ofVisits;
+  const pending = capped(uploadsOfClient);
+  if (!pending.ok) return pending;
+  const pendingVisits = capped(visitUploads);
+  if (!pendingVisits.ok) return pendingVisits;
   const gallery = capped(galleryPhotos);
   if (!gallery.ok) return gallery;
   const journalRows = capped(journal);
@@ -335,7 +365,13 @@ async function readFootprint(
   if (!devices.ok) return devices;
   const requests = capped(waitlistRequests);
   if (!requests.ok) return requests;
+  const outcomes = capped(waitlistOutcomes);
+  if (!outcomes.ok) return outcomes;
   const sent = capped(invitations);
+  const feedback = capped(visitFeedback);
+  if (!feedback.ok) return feedback;
+  const staff = capped(staffInvites);
+  if (!staff.ok) return staff;
   if (!sent.ok) return sent;
   const targeted = capped(sessions);
   if (!targeted.ok) return targeted;
@@ -356,14 +392,18 @@ async function readFootprint(
     visits: visits.value,
     notes: notes.value,
     photos: [...ofClient.value, ...ofVisits.value],
+    uploads: [...pending.value, ...pendingVisits.value],
     servicePhotos: gallery.value,
     notifications: inbox.value,
     pushDevices: devices.value,
     waitlistRequests: requests.value,
+    waitlistOutcomes: outcomes.value,
     invitedFriends: friends.value,
     referral: referral.value,
     referralCopy: referralCopy.value,
     invitations: sent.value,
+    visitFeedback: feedback.value,
+    staffInvites: staff.value,
     sessions: targeted.value,
     journalCount: journalRows.value.length,
   };
@@ -434,6 +474,39 @@ export const previewClientErasure =
 /** One unit of step 5 — a commit (or, for photos, the objects and then a commit); `false` when it left work behind. */
 type Unit = () => Promise<Result<boolean, RepositoryError | PrivacyError>>;
 
+/** A proposed address may never have been stored on either record. Dedup
+ * the current-address half found by both lookups before chunking. */
+async function sweepChallenges(
+  ports: EraseClientPorts,
+  userId: UserId | null,
+  destinations: readonly Identifier[],
+): Promise<Result<void, RepositoryError | PrivacyError>> {
+  const listed = await Promise.all([
+    userId === null ? none<Otp>() : ports.listContactOtps(userId, LIST_LIMIT),
+    ...destinations.map((destination) =>
+      ports.listOtpsByDestination(destination, LIST_LIMIT),
+    ),
+  ]);
+  const otps: Otp[] = [];
+  for (const list of listed) {
+    const checked = capped(list);
+    if (!checked.ok) return checked;
+    otps.push(...checked.value);
+  }
+  for (const chunk of chunksOf(
+    ClientErasureSystem.otpWrites(otps),
+    ERASURE_CHUNK_SIZE,
+  )) {
+    const swept = await ports.commit(
+      async () => null,
+      (): Result<{ readonly writes: readonly WriteOp[] }, never> =>
+        Result.ok({ writes: chunk }),
+    );
+    if (!swept.ok) return swept;
+  }
+  return Result.ok(undefined);
+}
+
 /**
  * `eraseClient` — ONE resumable call of the erasure (see the module's
  * comment for its eight steps). `budget` is the call's allowance of new
@@ -458,38 +531,20 @@ export const eraseClient =
     const read = await readFootprint(ports, person, userId);
     if (!read.ok) return read;
     const before = read.value.census;
-    let otps: readonly Otp[] = [];
-    if (record.erasureStatus === ErasureStatus.None) {
-      const listed = await Promise.all(
-        ClientPrivacySystem.contactValuesOf(person).map((destination) =>
-          ports.listOtpsByDestination(destination, LIST_LIMIT),
-        ),
-      );
-      const found: Otp[] = [];
-      for (const list of listed) {
-        const checked = capped(list);
-        if (!checked.ok) return checked;
-        found.push(...checked.value);
-      }
-      otps = found;
-    }
     const nowUtcMs: UtcEpochMs = ports.nowUtcMs();
 
     // 3. The sweeps, before the stamp clears the values they are found by:
     //    the challenges, then every contact carrying one of those values, the
     //    act's SWEPT row in the first chunk that lands (the budget looked at
     //    between chunks — spent, nothing stamped).
-    for (const chunk of chunksOf(
-      ClientErasureSystem.otpWrites(otps),
-      ERASURE_CHUNK_SIZE,
-    )) {
-      const swept = await ports.commit(
-        async () => null,
-        (): Result<{ readonly writes: readonly WriteOp[] }, never> =>
-          Result.ok({ writes: chunk }),
-      );
-      if (!swept.ok) return swept;
-    }
+    const challenges = await sweepChallenges(
+      ports,
+      userId,
+      record.erasureStatus === ErasureStatus.None
+        ? ClientPrivacySystem.contactValuesOf(person)
+        : [],
+    );
+    if (!challenges.ok) return challenges;
     let handled = 0;
     let spent = false;
     if (record.erasureStatus === ErasureStatus.None) {
@@ -555,6 +610,13 @@ export const eraseClient =
       );
       if (!stamped.ok) return stamped;
       erasureStatus = stamped.value.erasureStatus;
+      // Issuance reads the account and card in its transaction. A pair
+      // committed after the first sweep but before this stamp is now
+      // discoverable by uid alone. On interruption the next call repeats it.
+      if (userId !== null) {
+        const late = await sweepChallenges(ports, userId, []);
+        if (!late.ok) return late;
+      }
     }
 
     // 5. The units — only what is dirty on the outside read, the budget
@@ -623,6 +685,11 @@ export const eraseClient =
     const after = await readFootprint(ports, now.value, userId);
     if (!after.ok) return after;
     const residue = after.value.census;
+    if (
+      !ClientErasureSystem.visitsClosed(after.value.footprint.visits, record.id)
+    ) {
+      leftWork = true;
+    }
     erasureStatus = now.value.record.erasureStatus;
     let completed = false;
     if (
@@ -770,6 +837,32 @@ function unitsOf(
     });
   }
 
+  // The visits are sealed first. Keep each reservation until every byte in
+  // its chunk is gone, including after a canceled upload or partial failure.
+  for (const chunk of chunksOf(
+    ClientPrivacySystem.distinct(footprint.uploads),
+    ERASURE_CHUNK_SIZE,
+  )) {
+    const plan = ClientErasureSystem.uploadPlan(
+      chunk,
+      soleSubjectVisitIds,
+      person.record.id,
+    );
+    if (plan.writes.length === 0) continue;
+    units.push(async () => {
+      for (const path of plan.objectPaths) {
+        const deleted = await ports.deleteStoredObject(path);
+        if (!deleted.ok) return Result.ok(false);
+      }
+      const committed = await ports.commit(
+        async () => null,
+        (): Result<{ readonly writes: readonly WriteOp[] }, never> =>
+          Result.ok({ writes: plan.writes }),
+      );
+      return committed.ok ? Result.ok(true) : committed;
+    });
+  }
+
   // The photos: every SHOT object of a chunk deleted and every LIBRARY
   // object's label cleared FIRST; the documents only once all of them are
   // done (a failure keeps the paths for a resume).
@@ -840,10 +933,13 @@ function unitsOf(
     notifications: [],
     pushDevices: [],
     waitlistRequests: [],
+    waitlistOutcomes: [],
     invitedFriends: [],
     referral: null,
     referralCopy: null,
     invitations: [],
+    visitFeedback: [],
+    staffInvites: [],
     sessions: [],
   };
   const removals = ClientErasureSystem.looseWrites({
@@ -851,7 +947,10 @@ function unitsOf(
     notifications: footprint.notifications,
     pushDevices: footprint.pushDevices,
     waitlistRequests: footprint.waitlistRequests,
+    waitlistOutcomes: footprint.waitlistOutcomes,
     invitedFriends: footprint.invitedFriends,
+    visitFeedback: footprint.visitFeedback,
+    staffInvites: footprint.staffInvites,
     referral: footprint.referral,
     referralCopy: footprint.referralCopy,
   });
@@ -879,15 +978,20 @@ function unitsOf(
                 keys.map((key) => [Collections.BarberBusy, key]),
               )
             : [];
-          return { requests, days };
+          return {
+            requests,
+            days,
+            resources: await readOfferedDays(tx, requests),
+          };
         },
         ({
           requests,
           days,
+          resources,
         }): Result<{ readonly writes: readonly WriteOp[] }, never> =>
           Result.ok({
             writes: [
-              ...WaitlistOfferSystem.releaseRemoved(requests, days),
+              ...WaitlistOfferSystem.releaseRemoved(requests, days, resources),
               ...chunk,
             ],
           }),

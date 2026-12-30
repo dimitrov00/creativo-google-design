@@ -26,7 +26,7 @@
         }
       },
       "configurations": {
-        "development": {},
+        "development": { "main": "apps/functions/src/emulator/main.ts" },
         "production": {
           "esbuildOptions": {
             "sourcemap": false,

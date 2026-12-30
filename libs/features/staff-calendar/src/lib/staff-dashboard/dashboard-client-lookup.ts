@@ -257,6 +257,7 @@ export function createDashboardClientLookup(deps: DashboardClientLookupDeps) {
     visitClientBook,
     visitClientSearching,
     companionNames,
+    avatarUrls: avatarUrls.asReadonly(),
     visitClientOptionsWithFaces,
     visitClientSectionsWithFaces,
     visitClientBookWithFaces,

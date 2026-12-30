@@ -443,8 +443,8 @@ test.describe('a team member’s page', () => {
     });
     added = memberIdOf(page);
 
-    // «САЛОНИ»: a new record works everywhere. «Всички салони» off, one
-    // tick taken away, and the record is the centre shop's alone.
+    // «САЛОНИ»: a new record works everywhere, including any temporary
+    // shops other workers had in the catalogue when the sheet opened.
     const shops = page.getByTestId('member-setup-SHOPS');
     await expect(shops).toContainText('Всички', { timeout: 30_000 });
     await shops.click();
@@ -454,6 +454,25 @@ test.describe('a team member’s page', () => {
     await expect(mladost).toHaveAttribute('aria-checked', 'true');
     await mladost.click();
     await expect(mladost).toHaveAttribute('aria-checked', 'false');
+    const centre = `member-shop-${DEV_CHAIR.locationId}`;
+    const selected = page
+      .getByTestId('member-shops-list')
+      .getByRole('checkbox', { checked: true });
+    const others = selected.and(
+      page.locator(`[data-testid]:not([data-testid="${centre}"])`),
+    );
+    // Each change must render before resolving the next checkbox. A live
+    // catalogue update can also remove a temporary location between clicks.
+    const extra = await others.count();
+    for (let i = 0; i < extra && (await others.count()); i++) {
+      const row = await others.first().getAttribute('data-testid');
+      if (!row)
+        throw new Error('Expected the checked shop to have a stable id');
+      await page.getByTestId(row).press('Space');
+      await expect(others.and(page.getByTestId(row))).toHaveCount(0);
+    }
+    await expect(selected).toHaveCount(1);
+    await expect(selected).toHaveAttribute('data-testid', centre);
     await page.getByTestId('member-shops-save').click();
     await expect(page.getByTestId('member-shops-sheet')).toHaveCount(0, {
       timeout: 30_000,
@@ -885,11 +904,15 @@ test.describe('a team member’s page', () => {
       Role.Admin,
     ]);
 
-    // THE LEAVER, on a token that still says «barber»: a staff page the
-    // stored account decides is refused.
+    // Departure rotates the session revision. A stale barber token is
+    // signed out before it can read a staff report.
+    expect(account?.['sessionRevision']).toEqual(expect.any(String));
     await signInAs(page, leaverUid, ['client', 'barber']);
     await page.goto('/staff/analytics', { waitUntil: 'commit' });
-    await expect(page).toHaveURL(/\/forbidden$/, { timeout: 30_000 });
+    await expect(page).toHaveURL((url) => url.pathname === '/auth', {
+      timeout: 30_000,
+    });
+    await expect(page.getByTestId('auth-identifier-input')).toBeVisible();
 
     // «ВЪРНИ В ЕКИПА»: the owner brings the same record back. The sheet
     // opens on the earliest day a return may start — today, the day after

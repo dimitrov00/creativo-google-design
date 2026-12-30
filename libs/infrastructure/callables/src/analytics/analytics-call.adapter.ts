@@ -1,4 +1,8 @@
-import type { AnalyticsCallPorts } from '@creativo/domains/analytics/ports';
+import type {
+  AnalyticsCallPorts,
+  RebookTrialCallPorts,
+  BookingLinkCallPorts,
+} from '@creativo/domains/analytics/ports';
 import { Callables } from '@creativo/domains/contracts/ports';
 import type { GatewayPorts } from '@creativo/domains/scheduling/ports';
 
@@ -19,4 +23,20 @@ export const analyticsCallPorts = (
 ): AnalyticsCallPorts => ({
   requestReport: gateway.callableClient(Callables.StaffAnalytics),
   setAnalyticsGoal: gateway.callableClient(Callables.SetAnalyticsGoal),
+});
+
+export const bookingLinkCallPorts = (
+  gateway: GatewayPorts,
+): BookingLinkCallPorts => ({
+  trackBookingLink: gateway.callableClient(Callables.TrackBookingLink),
+  readBookingLinkReport: gateway.callableClient(
+    Callables.ReadBookingLinkReport,
+  ),
+});
+
+export const rebookTrialCallPorts = (
+  gateway: GatewayPorts,
+): RebookTrialCallPorts => ({
+  rebookReminder: gateway.callableClient(Callables.RebookReminder),
+  readRebookReport: gateway.callableClient(Callables.ReadRebookReport),
 });

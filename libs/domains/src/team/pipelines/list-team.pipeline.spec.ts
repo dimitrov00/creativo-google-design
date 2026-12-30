@@ -222,6 +222,12 @@ describe('listTeam', () => {
     expect(tx.transactions[0]?.reads).toEqual([
       [Collections.Users, ADMIN],
       PERMISSIONS,
+      [
+        Collections.Settings,
+        STAFF_PERMISSIONS_DOC,
+        Collections.MemberScopes,
+        ADMIN,
+      ],
     ]);
     expect(tx.transactions[0]?.queries).toEqual([
       TEAM_BARBERS,
@@ -293,10 +299,16 @@ describe('listTeam', () => {
       ]) {
         const { tx, run } = rig(asStored(roles));
         expect(unwrapErr(await run(token(roles)))).toEqual(DENIED);
-        // Refused after two document reads — no collection was queried.
+        // Refused after three document reads — no collection was queried.
         expect(tx.transactions[0]?.reads).toEqual([
           [Collections.Users, ADMIN],
           PERMISSIONS,
+          [
+            Collections.Settings,
+            STAFF_PERMISSIONS_DOC,
+            Collections.MemberScopes,
+            ADMIN,
+          ],
         ]);
         expect(tx.transactions[0]?.queries).toEqual([]);
       }

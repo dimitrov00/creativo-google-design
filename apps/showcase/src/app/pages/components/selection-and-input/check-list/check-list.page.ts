@@ -47,6 +47,7 @@ const SHOP_COUNT = 3;
   styleUrl: './check-list.page.css',
 })
 export class CheckListPage {
+  protected readonly assigned = signal<readonly string[]>(['center']);
   /** The element's pieces, found on the live element by selector. */
   protected readonly anatomyParts: readonly ScAnatomyPart[] = [
     {
@@ -98,6 +99,7 @@ export class CheckListPage {
   protected readonly picked = signal<readonly string[]>(['center']);
 
   /** The summary sample: «2 of 3» while only some shops are chosen. */
+  protected readonly people = signal<readonly string[]>([]);
   protected readonly staffed = signal<readonly string[]>(['center', 'mladost']);
   protected readonly staffedSummary = computed((): string | null => {
     const count = this.staffed().length;

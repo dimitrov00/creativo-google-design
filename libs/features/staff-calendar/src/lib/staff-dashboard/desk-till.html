@@ -1,0 +1,244 @@
+<ng-container *transloco="let t">
+  @if (available()) {
+  <ui-disclosure-group
+    [uiLabel]="t('staff.day.till.title')"
+    uiTestId="staff-till"
+    [(uiExpanded)]="comparing"
+  >
+    <ui-stack uiSpacing="compact">
+      <p uiText uiFont="footnote" uiForegroundStyle="secondary">
+        {{ t('staff.day.till.scope') }}
+      </p>
+      @if (failed()) {
+      <p uiText uiFont="body" role="alert" data-testid="staff-till-failed">
+        {{ t('staff.day.till.failed') }}
+      </p>
+      } @if (rows(); as lines) {
+      <ui-list-group>
+        @for (row of lines; track row.appointmentId) {
+        <button
+          type="button"
+          uiListRow
+          uiLabelWraps
+          uiSize="large"
+          [uiInteractive]="true"
+          [disabled]="pending() || !row.canAct"
+          data-testid="staff-till-item"
+          [attr.data-appointment-id]="row.appointmentId"
+          [attr.data-paid]="row.paid"
+          (click)="selected.set(row.appointmentId)"
+        >
+          @if (row.people.length) {
+          <lib-staff-visit-faces uiLeading [people]="row.people" />
+          }
+          <ui-stack uiSpacing="tight">
+            <span uiText uiFont="body"
+              >{{ row.partial ? t('staff.day.till.partial') : row.client
+              }}</span
+            >
+            <span uiText uiFont="subheadline">
+              @if (row.partial) { {{ t('staff.day.till.allChairs') }} } @else if
+              (row.paid && row.entry) { {{ t('staff.day.till.' +
+              row.entry.tillAction) }} · {{ row.amount }} } @else if
+              (row.canAct) { {{ t('staff.day.till.unpaid') }} · {{ row.amount }}
+              } @else if (!row.depositReview && (row.bill || !row.entry)) { {{
+              t(row.bill ? 'staff.day.till.zero' : 'staff.day.till.manual') }} }
+            </span>
+            @if (!row.partial && row.depositReview) {
+            <span
+              uiText
+              uiFont="footnote"
+              uiForegroundStyle="destructive"
+              data-testid="staff-till-deposit-review"
+            >
+              {{ t('staff.day.till.deposit.review') }}
+            </span>
+            } @if (!row.partial && row.bill?.depositCents && row.bill; as bill)
+            {
+            <span uiText uiFont="footnote" data-testid="staff-till-deposit">
+              {{ t('staff.day.till.deposit.credit', { value:
+              money(bill.depositCents, bill.currency) }) }}
+            </span>
+            } @if (!row.partial && row.entry && !row.paid) {
+            <span uiText uiFont="footnote" uiForegroundStyle="secondary">
+              {{ t('staff.day.till.' + row.entry.tillAction) }} · {{
+              receiptTime(row.entry) }}
+            </span>
+            } @if (row.changed) {
+            <span uiText uiFont="footnote" uiForegroundStyle="destructive">
+              {{ t('staff.day.till.changed') }}
+            </span>
+            }
+          </ui-stack>
+        </button>
+        @if (!row.partial && row.entry; as mark) {
+        <button
+          type="button"
+          uiListRow
+          uiLabelWraps
+          [uiInteractive]="true"
+          [disabled]="pending()"
+          [attr.data-appointment-id]="row.appointmentId"
+          [attr.aria-expanded]="history()?.appointmentId === row.appointmentId"
+          data-testid="staff-till-history"
+          (click)="inspect(mark)"
+        >
+          {{ t('staff.day.till.history') }} · {{ receiptTime(mark) }}
+        </button>
+        @if (history(); as trail) { @if (trail.appointmentId ===
+        row.appointmentId) {
+        <ui-stack
+          uiSpacing="regular"
+          role="status"
+          data-testid="staff-till-receipts"
+        >
+          <p uiText uiFont="footnote">{{ t('staff.day.till.internalOnly') }}</p>
+          <button
+            type="button"
+            uiListRow
+            [uiInteractive]="true"
+            [disabled]="pending() || exporting()"
+            data-testid="staff-till-save-history"
+            (click)="exportHistory()"
+          >
+            {{ t('staff.day.till.saveHistory') }}
+          </button>
+          @if (exportFailed()) {
+          <p uiText uiFont="footnote" role="alert">
+            {{ t('staff.day.till.exportFailed') }}
+          </p>
+          } @for (event of trail.entries; track event.operationId) {
+          <ui-stack uiSpacing="tight" data-testid="staff-till-receipt">
+            <span uiText uiFont="body" uiWeight="semibold">
+              {{ t('staff.day.till.' + event.tillAction) }} · {{
+              money(movement(event), event.currency) }}
+            </span>
+            <span uiText uiFont="footnote">{{ receiptTime(event) }}</span>
+            @if (event.depositCents) {
+            <span uiText uiFont="footnote">
+              {{ t('staff.day.till.deposit.receipt', { value:
+              money(event.depositCents, event.currency) }) }}
+            </span>
+            }
+            <span uiText uiFont="footnote">
+              {{ t('staff.day.till.shift.breakdown', { tips:
+              money(event.tipsCents, event.currency), discounts:
+              money(event.discountCents, event.currency), vouchers:
+              money(event.redeemedCents, event.currency) }) }}
+            </span>
+            <span
+              uiText
+              uiFont="footnote"
+              uiForegroundStyle="secondary"
+              class="till-reference"
+            >
+              {{ t('staff.day.till.shift.reference', { ref: event.operationId })
+              }}
+            </span>
+          </ui-stack>
+          }
+        </ui-stack>
+        } } } } @empty {
+        <p uiText uiFont="body">{{ t('staff.day.till.empty') }}</p>
+        }
+      </ui-list-group>
+      @for (sum of totals(); track sum.currency) {
+      <p
+        uiText
+        uiFont="body"
+        uiWeight="semibold"
+        data-testid="staff-till-total"
+      >
+        {{ t('staff.day.till.totals', { cash: money(sum.cashCents,
+        sum.currency), card: money(sum.cardCents, sum.currency) }) }}
+      </p>
+      @if (sum.depositCents) {
+      <p uiText uiFont="footnote" uiForegroundStyle="secondary">
+        {{ t('staff.day.till.deposit.total', { value: money(sum.depositCents,
+        sum.currency) }) }}
+      </p>
+      }
+      <p uiText uiFont="footnote" uiForegroundStyle="secondary">
+        {{ t('staff.day.till.breakdown', { tips: money(sum.tipsCents,
+        sum.currency), discounts: money(sum.discountCents, sum.currency),
+        vouchers: money(sum.redeemedCents, sum.currency) }) }}
+      </p>
+      } }
+      <button
+        type="button"
+        uiButton
+        uiButtonStyle="bordered"
+        [disabled]="pending()"
+        data-testid="staff-till-refresh"
+        (click)="refresh()"
+      >
+        {{ t(pending() ? 'staff.day.till.checking' : 'staff.day.till.refresh')
+        }}
+      </button>
+    </ui-stack>
+  </ui-disclosure-group>
+  } @if (locations().length && (inventory() || reconcile())) {
+  <ui-disclosure-group
+    [uiLabel]="t('staff.retail.title')"
+    uiTestId="staff-retail"
+    (uiExpandedChange)="retailOpen.set($event)"
+  >
+    @defer (when retailOpen()) { @if (retailOpen()) {
+    <lib-retail-stock
+      [operator]="operator()"
+      [registers]="registers()"
+      [visits]="retailVisits()"
+      [sales]="reconcile()"
+      [inventory]="inventory()"
+      [refunds]="refunds()"
+      (changed)="invalidateDrawer($event)"
+    />
+    } }
+  </ui-disclosure-group>
+  @if (reconcile()) {
+  <ui-disclosure-group
+    [uiLabel]="t('staff.day.till.shift.title')"
+    uiTestId="staff-shift"
+    (uiExpandedChange)="shiftOpen.set($event)"
+  >
+    @defer (when shiftOpen()) { @if (shiftOpen()) {
+    <ui-stack uiSpacing="regular">
+      @for (register of registers(); track register.key) {
+      <lib-shift-close
+        [operator]="operator()"
+        [scope]="register.scope"
+        [zone]="register.shop.timeZone"
+        [shopName]="wording.text(register.shop.name)"
+      />
+      }
+    </ui-stack>
+    } }
+  </ui-disclosure-group>
+  } } @if (question(); as row) { @if (row.bill; as bill) {
+  <ui-alert
+    [uiPresented]="true"
+    [uiTitle]="t(row.paid ? 'staff.day.till.correct' : 'staff.day.till.record')"
+    [uiMessage]="t(bill.depositCents ? 'staff.day.till.deposit.confirm' : 'staff.day.till.receipt', {
+      client: row.client, amount: row.amount,
+      deposit: money(bill.depositCents, bill.currency),
+      tips: money(bill.tipsCents, bill.currency),
+      discounts: money(bill.discountCents, bill.currency),
+      vouchers: money(bill.redeemedCents, bill.currency)
+    })"
+    [uiActions]="row.paid ? [
+      { id: action.WrongTender, label: t('staff.day.till.wrongTender'), testId: 'staff-till-undo' },
+      { id: action.WrongVisit, label: t('staff.day.till.wrongVisit') },
+      { id: action.Refunded, label: t('staff.day.till.refunded') },
+      { id: 'dismiss', role: 'cancel', label: t('staff.day.till.cancel') }
+    ] : [
+      { id: action.Cash, label: t('staff.day.till.CASH'), testId: 'staff-till-cash' },
+      { id: action.Card, label: t('staff.day.till.EXTERNAL_CARD'), testId: 'staff-till-card' },
+      { id: 'dismiss', role: 'cancel', label: t('staff.day.till.cancel') }
+    ]"
+    (uiPicked)="save($event)"
+    (uiDismissed)="selected.set(null)"
+  >
+    <lib-staff-visit-faces uiAlertIdentity [people]="row.people" />
+  </ui-alert>
+  } }
+</ng-container>

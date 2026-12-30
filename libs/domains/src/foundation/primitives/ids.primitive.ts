@@ -1,4 +1,5 @@
 import { Result } from './result.data';
+import type { LocalDate } from './local-date.primitive';
 import type { Brand } from './brand';
 import { PrimitiveError, PrimitiveErrorCode } from './primitive.error';
 import { StoredFields } from './stored-fields.data';
@@ -197,6 +198,33 @@ export const BarberBusyDayId = idCompanion('BarberBusyDayId');
 export type BarberLeadTimeSampleId = Brand<string, 'BarberLeadTimeSampleId'>;
 export const BarberLeadTimeSampleId = idCompanion('BarberLeadTimeSampleId');
 
+/** A tier policy head or immutable numbered revision under loyaltyPolicies. */
+export type TierRevisionId = Brand<string, 'TierRevisionId'>;
+export const TierRevisionId = {
+  ...idCompanion('TierRevisionId'),
+  HEAD: 'tierHead' as TierRevisionId,
+  revision(version: number): TierRevisionId {
+    return `tier-v${version}` as TierRevisionId;
+  },
+} as const;
+
+/** Published cosmetic policy or the pointer to the most recent revision. */
+export type CompanionRevisionId = Brand<string, 'CompanionRevisionId'>;
+export const CompanionRevisionId = {
+  ...idCompanion('CompanionRevisionId'),
+  HEAD: 'companionHead' as CompanionRevisionId,
+  revision(version: number): CompanionRevisionId {
+    return `companion-v${version}` as CompanionRevisionId;
+  },
+} as const;
+
+/** Version and effective shop day for the earn policy. */
+export type VisitPointsSettingsId = Brand<string, 'VisitPointsSettingsId'>;
+export const VisitPointsSettingsId = {
+  ...idCompanion('VisitPointsSettingsId'),
+  FIXED: 'visitPoints' as VisitPointsSettingsId,
+} as const;
+
 /** The booking-policy settings document (`settings/bookingPolicy`). */
 export type BookingPolicySettingsId = Brand<string, 'BookingPolicySettingsId'>;
 export const BookingPolicySettingsId = {
@@ -300,6 +328,22 @@ export const AnalyticsGoalKey = {
 } as const;
 
 /** A barber's schedule exception (`scheduleExceptions/{id}`) — its raw text is a `BusyKey`. */
+export type ResourceDayId = Brand<string, 'ResourceDayId'>;
+export const ResourceDayId = {
+  ...idCompanion('ResourceDayId'),
+  forDay(id: LocationId, date: LocalDate): ResourceDayId {
+    return ResourceDayId.of(`${id}__${date}`);
+  },
+} as const;
+
+export type LocationClosureId = Brand<string, 'LocationClosureId'>;
+export const LocationClosureId = {
+  ...idCompanion('LocationClosureId'),
+  forDay(id: LocationId, date: LocalDate): LocationClosureId {
+    return LocationClosureId.of(`${id}__${date}`);
+  },
+} as const;
+
 export type ScheduleExceptionId = Brand<string, 'ScheduleExceptionId'>;
 export const ScheduleExceptionId = idCompanion('ScheduleExceptionId');
 
@@ -324,6 +368,10 @@ export const GuestId = idCompanion('GuestId');
 /** A discount applied to a visit (today `AppliedDiscount.id`). */
 export type AppliedDiscountId = Brand<string, 'AppliedDiscountId'>;
 export const AppliedDiscountId = idCompanion('AppliedDiscountId');
+
+/** A product's stock code within one shop and currency. */
+export type RetailCode = Brand<string, 'RetailCode'>;
+export const RetailCode = idCompanion('RetailCode');
 
 /** A staff edit operation applied to a visit (today `AppliedOperation.id`). */
 export type OperationId = Brand<string, 'OperationId'>;
@@ -467,6 +515,18 @@ export const OtpId = idCompanion('OtpId');
 export type ImpersonationSessionId = Brand<string, 'ImpersonationSessionId'>;
 export const ImpersonationSessionId = idCompanion('ImpersonationSessionId');
 
+/** A staff invitation's document key, never the address or a referral code. */
+export type StaffInviteId = Brand<string, 'StaffInviteId'>;
+export const StaffInviteId = {
+  ...idCompanion('StaffInviteId'),
+  forEmail(
+    canonicalEmail: string,
+    keyedDigest: (input: string) => string,
+  ): StaffInviteId {
+    return StaffInviteId.of(keyedDigest(`staffInvite/v1:${canonicalEmail}`));
+  },
+} as const;
+
 /** An invitation (`invitations/{id}`). */
 export type InvitationId = Brand<string, 'InvitationId'>;
 export const InvitationId = {
@@ -602,6 +662,10 @@ export const CouponGrantId = idCompanion('CouponGrantId');
 export type GiftVoucherId = Brand<string, 'GiftVoucherId'>;
 export const GiftVoucherId = idCompanion('GiftVoucherId');
 
+/** A bilingual studio article (`articles/{id}`), retained on withdrawal. */
+export type ArticleId = Brand<string, 'ArticleId'>;
+export const ArticleId = idCompanion('ArticleId');
+
 /** A course (`courses/{id}`). */
 export type CourseId = Brand<string, 'CourseId'>;
 export const CourseId = idCompanion('CourseId');
@@ -725,6 +789,7 @@ const CUSTOMERS = 'customers';
 const ANALYTICS_GOALS = 'analyticsGoals';
 
 /** `Collections.Barbers` — restated likewise (spec-checked). */
+const LOCATIONS = 'locations';
 const BARBERS = 'barbers';
 
 /** `Collections.Settings` — restated likewise (spec-checked). */
@@ -796,6 +861,10 @@ export const AuditResourceId = {
     return `${ANALYTICS_GOALS}/${key}` as AuditResourceId;
   },
   /** A team row names the barber record, `barbers/{id}` (team onboarding D12) — the governed trigger's spelling of the same document. */
+  forLocation(id: LocationId): AuditResourceId {
+    return `${LOCATIONS}/${id}` as AuditResourceId;
+  },
+
   forBarber(id: BarberId): AuditResourceId {
     return `${BARBERS}/${id}` as AuditResourceId;
   },
@@ -817,6 +886,9 @@ export const AuditResourceId = {
   },
   /** A permissions row names the settings document, `settings/staffPermissions` (staff permissions P11) — the governed trigger's spelling of the same document. */
   forStaffPermissions(id: StaffPermissionsSettingsId): AuditResourceId {
+    return `${SETTINGS}/${id}` as AuditResourceId;
+  },
+  forBookingPolicy(id: BookingPolicySettingsId): AuditResourceId {
     return `${SETTINGS}/${id}` as AuditResourceId;
   },
 } as const;
@@ -934,5 +1006,41 @@ export const DraftPersonKey = {
     }
     const account = UserId.parse(key);
     return account.ok ? account.value : null;
+  },
+} as const;
+
+/** Opaque digest for an attribution retry or a redeemed booking. */
+export type BookingLinkKey = Brand<string, 'BookingLinkKey'>;
+export const BookingLinkKey = idCompanion('BookingLinkKey');
+
+/** One shop day and public link channel. */
+export type BookingLinkDayId = Brand<string, 'BookingLinkDayId'>;
+export const BookingLinkDayId = idCompanion('BookingLinkDayId');
+
+/** One authenticated recipient's feedback per appointment. Also the opaque recipient of a private draft. */
+export type FeedbackId = Brand<string, 'FeedbackId'>;
+export const FeedbackId = idCompanion('FeedbackId');
+
+/** Shop receipt reference, normalized for duplicate detection. Never card data. */
+export type PrepaidReceiptId = Brand<string, 'PrepaidReceiptId'>;
+export const PrepaidReceiptId = {
+  is(raw: unknown): raw is PrepaidReceiptId {
+    return (
+      typeof raw === 'string' &&
+      /^[A-Z0-9][A-Z0-9_-]{3,47}$/.test(raw) &&
+      !/\d{13}/.test(raw)
+    );
+  },
+  parse(raw: string): Result<PrepaidReceiptId, PrimitiveError> {
+    const text = raw.trim().toUpperCase();
+    return PrepaidReceiptId.is(text)
+      ? Result.ok(text)
+      : Result.err(
+          PrimitiveError.of(
+            PrimitiveErrorCode.IdReserved,
+            raw,
+            'PrepaidReceiptId',
+          ),
+        );
   },
 } as const;

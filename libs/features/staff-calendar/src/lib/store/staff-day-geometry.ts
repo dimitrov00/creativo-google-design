@@ -18,6 +18,7 @@ import type {
   MinuteRange,
 } from '@creativo/domains/foundation/components';
 import type { Appointment } from '@creativo/domains/booking/entities';
+import type { RosterWindow } from '@creativo/domains/scheduling/components';
 import type {
   BarberBusyDay,
   BarberSchedule,
@@ -159,11 +160,54 @@ export type StaffLaneGap = LaneGap & {
 };
 
 /** One string for one subscription — the days and the chairs it answers. */
-export function laneKeyOf(
+function laneKeyOf(
   days: readonly LocalDate[],
   barbers: readonly BarberId[],
 ): string {
-  return `${days.join('|')}#${barbers.join('|')}`;
+  // A slash cannot occur in a Firestore document id. A pipe can.
+  return `${days.join('/')}#${barbers.join('/')}`;
+}
+
+/**
+ * The visible days always lead. A sheet can add one day to the end of
+ * both streams without changing the order of the cells on screen.
+ */
+export function laneInputsOf(
+  visible: readonly LocalDate[],
+  probe: LocalDate | null,
+  barbers: readonly BarberId[],
+) {
+  const days =
+    probe === null || visible.includes(probe) ? visible : [...visible, probe];
+  const key = laneKeyOf(days, barbers);
+  return {
+    key,
+    visibleKey: days === visible ? key : laneKeyOf(visible, barbers),
+    days,
+    barbers,
+  };
+}
+
+/**
+ * Keep an open editor mounted while a different chair joins or leaves.
+ * Only the same day and barber can reuse a previous visit. Positions are
+ * interchangeable only for an unchanged visible prefix. Never keep a
+ * previous probe after the sheet has changed its day.
+ */
+export function matchingLanesOf(
+  previous: ReturnType<typeof laneInputsOf>,
+  current: ReturnType<typeof laneInputsOf>,
+  visible: readonly LocalDate[],
+) {
+  const aligned = previous.visibleKey === current.visibleKey;
+  const barbers = aligned
+    ? current.barbers
+    : current.barbers.filter((id) => previous.barbers.includes(id));
+  const days =
+    previous === current
+      ? current.days
+      : visible.filter((day) => previous.days.includes(day));
+  return { aligned, barbers, days };
 }
 
 /**
@@ -251,11 +295,11 @@ export function occupiedOn(
 /** One chair's day as the roster, the exceptions and the busy projection draw it. */
 export interface LaneGeometry {
   /** The BOOKABLE windows — roster ∩ shop hours − blocks, at the shops the day offers. */
-  readonly rostered: readonly MinuteRange[];
+  readonly rostered: readonly RosterWindow[];
   /** The carve-outs — an admin hour, a one-off — clipped to worked time. */
-  readonly blocks: readonly MinuteRange[];
+  readonly blocks: readonly RosterWindow[];
   /** The day's breaks as drawn — the roster's lunch, or the day's own — clipped to worked time. */
-  readonly breaks: readonly MinuteRange[];
+  readonly breaks: readonly RosterWindow[];
   /**
    * The day's breaks as the day KEEPS them, unclipped: its own
    * (`dayBreakRanges`) when it says them, else the roster's for the weekday
@@ -303,9 +347,8 @@ export const NO_GEOMETRY: LaneGeometry = {
  *   take (`GridLayoutSystem.bookableFrom`). Busy is location-agnostic on
  *   purpose: a barber booked at the other shop is not free here either.
  *
- * A barber with no schedule, or no window that day, has no geometry at all
- * — not rostered, and nothing of theirs to draw. Exported for its spec
- * (`lane-geometry.spec.ts`).
+ * A carve-out may consume every offered minute. Retain its shop and
+ * interval even when there is no sellable time left to draw.
  */
 export function laneGeometryOf(
   barberId: BarberId,
@@ -324,12 +367,14 @@ export function laneGeometryOf(
     shopHours: RosterSystem.shopHoursOn(locations, localDate),
   };
   const rostered = RosterSystem.offeredWindows(input);
-  if (rostered.length === 0) return NO_GEOMETRY;
+  const blocks = RosterSystem.offeredCarveOuts(input);
+  const breaks = RosterSystem.offeredBreaks(input);
+  if (!rostered.length && !blocks.length && !breaks.length) return NO_GEOMETRY;
   const own = exception?.dayBreakRanges ?? null;
   return {
     rostered,
-    blocks: RosterSystem.offeredCarveOuts(input),
-    breaks: RosterSystem.offeredBreaks(input),
+    blocks,
+    breaks,
     dayBreaks: own ?? RosterSystem.rosterBreaksOn(schedule.versions, localDate),
     breaksOwn: own !== null,
     busy: busyDay === null ? [] : busyDay.blocks,
@@ -354,7 +399,7 @@ export interface BarberDayLane {
    * minutes as the roster states them (Law 7.3 — zero inbound mapping).
    * Empty means NOT ROSTERED.
    */
-  readonly rostered: readonly MinuteRange[];
+  readonly rostered: readonly RosterWindow[];
   /**
    * Time BLOCKED OUT of the worked day — a break, an admin hour.
    *
@@ -365,13 +410,13 @@ export interface BarberDayLane {
    * why time you blocked yourself came back as anonymous grey shading.
    * Wall-clock minutes, like `rostered`.
    */
-  readonly blocks: readonly MinuteRange[];
+  readonly blocks: readonly RosterWindow[];
   /**
    * The chair's BREAKS that day — its lunch — drawn apart from the blocks
    * because they are the roster's: an edit of one asks how far it reaches
    * («Само този ден · Този и следващите»). Wall-clock minutes.
    */
-  readonly breaks: readonly MinuteRange[];
+  readonly breaks: readonly RosterWindow[];
   /** The day's breaks as kept, unclipped ({@link LaneGeometry.dayBreaks}). */
   readonly dayBreaks: readonly MinuteRange[];
   /** The day says its own breaks ({@link LaneGeometry.breaksOwn}). */

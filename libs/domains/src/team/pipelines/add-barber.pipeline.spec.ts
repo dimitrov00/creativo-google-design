@@ -179,6 +179,12 @@ describe('addBarber', () => {
     expect(tx.transactions[0]?.reads).toEqual([
       [Collections.Users, ADMIN],
       PERMISSIONS,
+      [
+        Collections.Settings,
+        STAFF_PERMISSIONS_DOC,
+        Collections.MemberScopes,
+        ADMIN,
+      ],
       [Collections.Barbers, NEW],
     ]);
     expect(tx.transactions[0]?.queries).toEqual([TEAM_LOCATIONS, TEAM_BARBERS]);

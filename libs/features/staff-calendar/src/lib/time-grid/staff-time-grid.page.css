@@ -137,16 +137,6 @@
   cursor: pointer;
 }
 
-@media (hover: hover) {
-  .staff-grid__head-day:hover {
-    background: var(--sys-state-layer-hover);
-  }
-}
-
-.staff-grid__head-day:active {
-  background: var(--sys-state-layer-press);
-}
-
 .staff-grid__head-day:focus-visible {
   outline: var(--sys-focus-ring-width) solid var(--sys-color-ring);
   outline-offset: calc(-1 * var(--sys-focus-ring-width));
@@ -255,50 +245,17 @@
     background: none;
   }
 
-  /* The agenda disc's measured recipe: the tone at 36% clears the 3:1
-     graphic floor in both themes, and the initial says WHOSE. */
-  .staff-grid__allday-disc {
-    display: inline-grid;
-    place-items: center;
-    inline-size: calc(var(--sys-space-unit) * 5);
-    block-size: calc(var(--sys-space-unit) * 5);
-    border-radius: var(--control-radius-capsule);
-    corner-shape: round;
-    background: color-mix(
-      in srgb,
-      var(--barber-tone, var(--sys-color-separator)) 36%,
-      transparent
-    );
-    color: var(--sys-color-foreground);
+  .staff-grid__allday-more {
+    display: inline;
   }
 }
 
-/*
- * BACK TO THE BLOCK — a chip at the edge the edited block went past, in the
- * handles' own material (surface, hairline, capsule, the overlay's lift),
- * on the host rather than in the scroller so it never scrolls with the
- * picture. Centred across, a compact step in from the edge it names.
- */
+/* Keep the return control at the corresponding edge of the viewport. */
 .staff-grid__recenter {
   position: absolute;
   inset-inline-start: 50%;
   translate: -50% 0;
   z-index: 3;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sys-space-tight);
-  min-block-size: var(--control-size-small);
-  padding: 0 var(--sys-space-compact);
-  border: 1px solid var(--sys-color-separator);
-  border-radius: var(--control-radius-capsule);
-  corner-shape: round;
-  background: var(--sys-color-surface);
-  color: var(--sys-color-foreground);
-  box-shadow: var(--sys-elevation-overlay);
-  font: var(--sys-font-caption);
-  font-variant-numeric: tabular-nums; /* the shorthand resets the app's tabular figures */
-  font-weight: 600;
-  cursor: pointer;
 }
 
 .staff-grid__recenter[data-edge='before'] {
@@ -342,7 +299,7 @@
 }
 
 @container staff-column (width < 4rem) {
-  .staff-grid__event > .staff-event-head {
+  .staff-grid__event > .staff-grid__event-content {
     display: none;
   }
 

@@ -1,4 +1,5 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
+import { ageFirstEmailChallenge } from './support/seed-firestore';
 import { attemptKey } from './support/attempt-key';
 
 declare global {
@@ -162,6 +163,32 @@ test.describe('auth + onboarding (email OTP)', () => {
     await page.getByTestId('auth-identifier-input').blur();
     await expect(page.getByTestId('auth-identifier-error')).toBeVisible();
     await expect(page.getByTestId('auth-submit-identifier')).toBeDisabled();
+  });
+
+  test('an expired code keeps the email and a fresh challenge signs in', async ({
+    page,
+  }) => {
+    test.slow();
+    const email = fakeEmail(test.info(), 'expired');
+    await page.clock.install();
+    await page.goto('/auth');
+    await identifyWithEmail(page, email);
+    const original = await readDevOtpCode(page);
+    await ageFirstEmailChallenge(email);
+    await enterOtpCode(page, original);
+    await expect(page.getByTestId('auth-verify-error')).toContainText(
+      /изтекъл|expired/i,
+    );
+    await page.clock.runFor(61_000);
+    await page.evaluate(() => {
+      delete window.__e2eLastOtpCode;
+    });
+    await page.getByTestId('auth-resend').click();
+    const replacement = await readDevOtpCode(page);
+    await enterOtpCode(page, replacement);
+    await expect(page.getByTestId('onboarding-about')).toBeVisible({
+      timeout: 15_000,
+    });
   });
 
   test('an incorrect OTP code shows an inline domain error', async ({

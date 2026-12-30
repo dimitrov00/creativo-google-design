@@ -174,7 +174,9 @@ export class VisitList {
   protected readonly drawsFaces = computed(() =>
     this.sections().some((section) =>
       section.rows.some(
-        (row) => row.trailing !== null && !row.trailing.several,
+        (row) =>
+          row.trailing !== null &&
+          (!row.trailing.several || !!row.barberGroup?.length),
       ),
     ),
   );

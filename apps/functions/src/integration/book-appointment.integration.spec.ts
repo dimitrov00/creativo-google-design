@@ -1,16 +1,28 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { deleteApp, getApps, initializeApp } from 'firebase-admin/app';
 import { type Firestore, getFirestore } from 'firebase-admin/firestore';
-import { Actor } from '@creativo/domains/identity/components';
+import { Actor, Role } from '@creativo/domains/identity/components';
+import { registeredUserFixture } from '@creativo/domains/identity/testing';
+import {
+  DayExceptionsEdit,
+  type DayExceptionsRequest,
+} from '@creativo/domains/scheduling/components';
+import { setDayExceptions } from '@creativo/domains/scheduling/pipelines';
+import { firestoreCatalogPorts } from '../adapters/firestore-catalog.adapter';
 import {
   BarberPreference,
+  CancellationReason,
   RequestedSubjectRole,
 } from '@creativo/domains/booking/components';
 import { ErasureStatus } from '@creativo/domains/governance/components';
 import {
   AppointmentId,
+  BarberId,
+  ClientOperationId,
+  ResourceDayId,
   CustomerId,
   OperationId,
+  UserId,
   UtcEpochMs,
 } from '@creativo/domains/foundation/primitives';
 import { BusyKey } from '@creativo/domains/scheduling/primitives';
@@ -19,18 +31,24 @@ import { StoredDocumentSystem } from '@creativo/domains/contracts/systems';
 import {
   type BookAppointmentCommand,
   bookAppointment,
+  cancelAppointment,
+  rescheduleAppointment,
 } from '@creativo/domains/booking/pipelines';
 import {
   barberFixture,
+  FIXTURE_TERMS,
   barberScheduleFixture,
   locationFixture,
   serviceFixture,
 } from '@creativo/domains/booking/testing';
 import {
   FIXTURE_IDS,
+  endMinute,
+  minute,
   localDate,
   pinnedNowUtcMs,
   recordingTelemetry,
+  unwrapOk,
   utcMs,
 } from '@creativo/domains/contracts/testing';
 import { sha256Hex, walkInKeyPorts } from '../adapters/crypto.adapter';
@@ -86,6 +104,9 @@ function booking(
     operationId: OperationId.of(attemptId),
     waitlistRequestId: null,
     offerExpiresAtUtcMs: null,
+    repeatSeriesId: null,
+    repeatEveryWeeks: null,
+    repeatSlots: null,
     bookedFromAppointmentId: null,
     contact: null,
     ownerUserId: FIXTURE_IDS.client,
@@ -164,6 +185,128 @@ describe('bookAppointment (emulator)', () => {
   const ids = async (collection: string): Promise<readonly string[]> =>
     (await db.collection(collection).get()).docs.map((doc) => doc.id).sort();
 
+  it('serializes the last shared room across different barbers, releases on a move and cancel, and refuses a conflicting move', async () => {
+    const second = BarberId.of('second-barber');
+    const customer = UserId.of('second-user');
+    const service = serviceFixture();
+    await Promise.all([
+      db.doc(`${Collections.Locations}/${FIXTURE_IDS.location}`).update({
+        sharedResources: [
+          { label: 'Treatment room', units: 1, serviceIds: [service.id] },
+        ],
+        resourceRevision: 1,
+      }),
+      db
+        .doc(`${Collections.Barbers}/${second}`)
+        .set(bodyOf(barberFixture({ id: second }))),
+      db
+        .doc(`${Collections.BarberSchedules}/${second}`)
+        .set(bodyOf(barberScheduleFixture({ id: second }))),
+      db.doc(`${Collections.Services}/${service.id}`).update({
+        offerings: [
+          ...service.offerings,
+          { barberId: second, overrides: [], ...FIXTURE_TERMS },
+        ],
+      }),
+      db.doc(`${Collections.Users}/${customer}`).set({
+        firstName: 'Another',
+        lastName: 'Client',
+        phone: '+359888123457',
+        email: null,
+      }),
+    ]);
+    const first = booking(ATTEMPT, 600);
+    const other = booking(AppointmentId.of('attempt-234567890abcdef1'), 600);
+    const commands = [
+      first,
+      {
+        ...other,
+        ownerUserId: customer,
+        actor: Actor.user(customer),
+        seats: other.seats.map((seat) => ({ ...seat, barberId: second })),
+      },
+    ];
+    const results = await Promise.all(commands.map(run));
+    expect(results.filter((result) => result.ok)).toHaveLength(1);
+    expect(results.find((result) => !result.ok)).toMatchObject({
+      ok: false,
+      error: { errorCode: 'BOOKING_SLOT_UNAVAILABLE' },
+    });
+    const winner = commands[results.findIndex((result) => result.ok)]!;
+    const loser = commands[results.findIndex((result) => !result.ok)]!;
+    expect(await ids(Collections.Appointments)).toEqual([winner.attemptId]);
+    const friday = localDate('2026-10-02');
+    const room = (date: typeof friday) =>
+      db
+        .collection(Collections.ResourceDays)
+        .doc(ResourceDayId.forDay(FIXTURE_IDS.location, date))
+        .get();
+    const snapshot = (await room(THURSDAY)).data();
+    expect(snapshot?.['blocks']).toEqual([
+      { resourceIndex: 0, startMinutes: 600, endMinutes: 630 },
+    ]);
+    expect(snapshot?.['purgeAt']).toBeDefined();
+    expect(Object.keys(snapshot ?? {}).sort()).toEqual([
+      'blocks',
+      'localDate',
+      'locationId',
+      'purgeAt',
+      'resourceRevision',
+      'utcEpochMs',
+    ]);
+    const telemetry = recordingTelemetry();
+    const ports = {
+      commit: firestoreCommitPlan(
+        db,
+        StoredDocumentSystem.guardOf,
+        telemetry.log,
+      ),
+      nowUtcMs: pinnedNowUtcMs(),
+      hash: sha256Hex,
+      nextId: () => 'moved-id',
+      ...firestoreSettingsPorts(db),
+      ...telemetry,
+    };
+    const move = async (command: BookAppointmentCommand, name: string) => {
+      const attemptId = unwrapOk(ClientOperationId.parse(name));
+      return rescheduleAppointment(ports)({
+        contact: null,
+        appointmentId: command.attemptId,
+        callerUserId: command.ownerUserId,
+        locationId: FIXTURE_IDS.location,
+        localDate: friday,
+        seats: command.seats,
+        attemptId,
+        operationId: OperationId.of(attemptId),
+        actor: command.actor,
+      });
+    };
+    expect(await move(winner, 'move-0123456789abcdef')).toMatchObject({
+      ok: true,
+    });
+    expect((await room(THURSDAY)).exists).toBe(false);
+    expect((await room(friday)).exists).toBe(true);
+    expect(await run(loser)).toMatchObject({ ok: true });
+    expect(await move(loser, 'move-1123456789abcdef')).toMatchObject({
+      ok: false,
+      error: { errorCode: 'BOOKING_SLOT_UNAVAILABLE' },
+    });
+    expect((await room(THURSDAY)).exists).toBe(true);
+    expect(
+      await cancelAppointment(ports)({
+        appointmentId: winner.attemptId,
+        callerUserId: winner.ownerUserId!,
+        operationId: OperationId.of('cancel-1123456789abcdef'),
+        actor: winner.actor,
+        reason: CancellationReason.Unspecified,
+      }),
+    ).toMatchObject({ ok: true });
+    expect((await room(friday)).exists).toBe(false);
+    expect(await move(loser, 'move-2123456789abcdef')).toMatchObject({
+      ok: true,
+    });
+  }, 60_000);
+
   it('books once, and answers a retried attempt with the original id, writing nothing more', async () => {
     const first = await run(booking(ATTEMPT, 600));
     expect(first).toEqual({
@@ -238,5 +381,76 @@ describe('bookAppointment (emulator)', () => {
         ],
       ).toBe(CUSTOMER);
     }
+  });
+  it('reserves one real chair, reopens it after removal and refuses a calendar over an existing booking', async () => {
+    const callerUserId = UserId.of('calendar-desk');
+    await db.doc(Collections.Users + '/' + callerUserId).set(
+      bodyOf(
+        registeredUserFixture({
+          id: callerUserId,
+          roles: [Role.Receptionist],
+        }),
+      ),
+    );
+    const change = setDayExceptions({
+      commit: firestoreCommitPlan(
+        db,
+        StoredDocumentSystem.guardOf,
+        recordingTelemetry().log,
+      ),
+      nowUtcMs: pinnedNowUtcMs(),
+      hash: sha256Hex,
+      loadLocation: firestoreCatalogPorts(db).loadLocation,
+    });
+    const rows = [
+      {
+        localDate: THURSDAY,
+        startMinutes: minute(600),
+        endMinutes: endMinute(660),
+      },
+    ];
+    const calendar: DayExceptionsRequest.Calendar = {
+      dayExceptionsEdit: DayExceptionsEdit.Calendar,
+      barberId: FIXTURE_IDS.barber,
+      locationId: FIXTURE_IDS.location,
+      calendarRanges: rows,
+      previousRanges: [],
+    };
+    expect(
+      await change({
+        ...calendar,
+        callerUserId,
+        operationId: OperationId.of('calendar-save-001'),
+      }),
+    ).toMatchObject({ ok: true });
+    expect(await run(booking(ATTEMPT, 600))).toMatchObject({ ok: false });
+    expect(await ids(Collections.Appointments)).toEqual([]);
+    expect(
+      await change({
+        ...calendar,
+        callerUserId,
+        operationId: OperationId.of('calendar-undo-002'),
+        previousRanges: rows,
+        calendarRanges: [],
+      }),
+    ).toMatchObject({ ok: true });
+    expect(await run(booking(ATTEMPT, 600))).toMatchObject({ ok: true });
+    expect(
+      await change({
+        ...calendar,
+        callerUserId,
+        operationId: OperationId.of('calendar-check-003'),
+        previousRanges: null,
+      }),
+    ).toMatchObject({ ok: true, value: { conflictDays: [THURSDAY] } });
+    expect(
+      await change({
+        ...calendar,
+        callerUserId,
+        operationId: OperationId.of('calendar-race-004'),
+      }),
+    ).toMatchObject({ ok: false });
+    expect(await ids(Collections.ScheduleExceptions)).toEqual([]);
+    expect(await ids(Collections.Appointments)).toEqual([ATTEMPT]);
   });
 });

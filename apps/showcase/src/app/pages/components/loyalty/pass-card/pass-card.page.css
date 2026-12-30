@@ -2,6 +2,18 @@
   display: block;
 }
 
+.pass-card__heading {
+  color: var(--ui-pass-heading-ink);
+  font-weight: 700;
+}
+
+/* The system preference keeps Pip still, so there is no motion to resume. */
+@media (prefers-reduced-motion: reduce) {
+  .pass-card__motion {
+    display: none;
+  }
+}
+
 /* A stand-in for the sheet the pass sits on: the sheet's own surface, a
    390 pt phone wide, the page's gutter at its sides (the column is 356). */
 .pass-card__sheet {

@@ -47,27 +47,21 @@
           <a
             [routerLink]="['/admin/team/permissions', row.level]"
             uiListRow
+            uiLabelWraps
             uiSize="large"
             [uiInteractive]="true"
             [attr.data-unsaved]="row.unsaved ? '' : null"
             [attr.data-testid]="row.testId"
           >
-            <ui-stack uiSpacing="tight" class="team-page__identity">
-              <span>
-                @if (row.unsaved) {
-                <span class="team-page__dot" aria-hidden="true"></span>
-                <span uiVisuallyHidden
-                  >{{ t('admin.permissions.unsaved') }}.
-                </span>
-                }{{ row.name }}
-              </span>
+            @if (row.unsaved) {
+            <span class="team-page__dot" aria-hidden="true"></span>
+            <span uiVisuallyHidden>{{ t('admin.permissions.unsaved') }}. </span>
+            }{{ row.name }}
+            <span uiSubtitle>
               @if (row.holders) {
-              <span uiText uiFont="footnote" uiForegroundStyle="secondary"
-                >{{ row.holders }}</span
-              >
-              }
-            </ui-stack>
-            <span uiTrailing>{{ row.value }}</span>
+              <span>{{ row.holders }} </span><span aria-hidden="true">· </span>
+              } {{ row.value }}
+            </span>
           </a>
           }
         </ui-list-group>
@@ -86,7 +80,7 @@
         </ui-list-group>
         <p uiSectionFooter>{{ t('admin.permissions.footnote') }}</p>
       </section>
-      }
+      @defer (on idle) { <lib-staff-policy-editor /> } }
     </div>
 
     <!-- The dock: hugged, trailing; present only while the draft differs. -->

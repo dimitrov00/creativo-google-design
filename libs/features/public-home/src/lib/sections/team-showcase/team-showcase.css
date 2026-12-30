@@ -17,58 +17,16 @@
    metrics and the lede's measure come from ui-section-header, as in the
    services section. */
 
-/* Native <button> card — Enter/Space + focus semantics come free; the
-   chrome is entirely card-authored, so the UA button box is reset here.
-   Hover/press/focus feedback = the shared [data-interactive] grammar
-   (uiInteractive); radius = uiRadius="prominent". The media morph is this
-   card's one signature embellishment. */
+/* Let the shared card own the button surface and interaction. A portrait
+   always fills its grid column, including on narrow screens. */
 .team-card {
-  display: flex;
-  flex-direction: column;
   min-inline-size: 0;
-  appearance: none;
-  border: 0;
-  padding: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: start;
 }
 
-/* Base morph recipe lives in landing-shared.css (.media-morph /
-   .morph-card) — only this card's clip endpoints (circle at rest → the
-   DS prominent radius on hover, the .media-morph fallback) and backing
-   surface remain here. */
 .team-card__media {
-  --media-morph-clip-rest: 50%;
-  --media-morph-rotate: -0.7deg;
-  background: var(--sys-color-media-canvas);
-}
-
-/* No portrait stored: the person placeholder on the theme's quiet fill,
-   its glyph a secondary mark sized by the disc (the card runs ~9–18rem
-   wide), so the disc reads as a person waiting for a portrait in both
-   themes. A stored portrait still resolving keeps the media canvas. */
-.team-card__media--empty {
-  display: grid;
-  place-items: center;
-  container-type: inline-size;
-  background: var(--sys-color-surface-secondary);
-  --ui-icon-ink: var(--sys-color-secondary-label);
-}
-
-.team-card__placeholder {
-  --ui-icon-size: 45cqi;
-}
-
-/* Static film grade — the hover filter shift was a second hover treatment
-   on a data-interactive surface (one-embellishment rule); the morph alone
-   carries the invitation. */
-.team-card__media img {
-  /* KEPT: art-directed film grade (the section's signature embellishment,
-     like the work gallery's hover zoom) — no DS token expresses a media
-     color grade. */
-  filter: saturate(1.02) contrast(1.02);
+  inline-size: 100%;
+  aspect-ratio: 1;
+  --ui-avatar-display-fit: 100%;
 }
 
 /* Cards run ~290px wide inside the column, so the stacked (former mobile)
@@ -79,7 +37,6 @@
    names). */
 .team-card__copy {
   flex: 1 1 auto;
-  padding-block-start: var(--sys-space-compact);
 }
 
 .team-card__copy p,

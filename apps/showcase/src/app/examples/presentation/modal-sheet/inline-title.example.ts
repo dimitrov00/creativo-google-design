@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { UiButton } from '@creativo/ui/menus-and-actions';
 import { UiAvatar } from '@creativo/ui/content';
-import { UiModalSheet } from '@creativo/ui/presentation';
+import { UiModalSheet, UiSheetGrabber } from '@creativo/ui/presentation';
 import { UiIcon } from '@creativo/ui/foundations';
 import {
   UiStack,
@@ -21,6 +21,7 @@ import { ScCaption } from '@creativo/showcase/shared/caption';
     UiListGroup,
     UiListRow,
     UiModalSheet,
+    UiSheetGrabber,
     UiStack,
   ],
   template: `
@@ -41,12 +42,11 @@ import { ScCaption } from '@creativo/showcase/shared/caption';
       sheetId="sc-modal-sheet-picker"
       labelledBy="sc-modal-sheet-picker-title"
       closeLabel="Close"
-      uiPresentationSizing="automatic"
-      [fitted]="true"
       [titleAlwaysVisible]="true"
       [open]="pickerOpen()"
       (dismissed)="pickerOpen.set(false)"
     >
+      <ui-sheet-grabber uiLabel="Resize sheet" />
       <span sheet-title id="sc-modal-sheet-picker-title">Barber</span>
       <div class="modal-sheet-page__body modal-sheet-page__body--plain">
         <ui-list-group>

@@ -116,6 +116,39 @@ export function sheetTabTarget(
   return active === last || !lastIsAfter ? first : null;
 }
 
+// A route can open the next sheet before the previous sheet finishes its
+// exit. Restore the original inline styles once, regardless of close order.
+const bodyLocks = new WeakMap<
+  HTMLElement,
+  {
+    count: number;
+    readonly overflow: string;
+    readonly paddingRight: string;
+  }
+>();
+
+function lockBody(body: HTMLElement, scrollbarWidth: number): void {
+  const lock = bodyLocks.get(body);
+  if (lock) {
+    lock.count++;
+    return;
+  }
+  const { overflow, paddingRight } = body.style;
+  bodyLocks.set(body, { count: 1, overflow, paddingRight });
+  // Use the premeasured gutter to avoid forcing layout during the render.
+  if (scrollbarWidth > 0)
+    body.style.paddingRight = String(scrollbarWidth) + 'px';
+  body.style.overflow = 'hidden';
+}
+
+function unlockBody(body: HTMLElement): void {
+  const lock = bodyLocks.get(body);
+  if (!lock || --lock.count > 0) return;
+  bodyLocks.delete(body);
+  body.style.overflow = lock.overflow;
+  body.style.paddingRight = lock.paddingRight;
+}
+
 /**
  * The modal-sheet behavior contract, extracted from the landing's
  * `cr-modal-sheet` so every sheet surface shares one implementation:
@@ -150,8 +183,6 @@ export class UiSheetBehavior {
   private readonly scrollbar = inject(UiScrollbarWidth);
 
   private readonly options = signal<UiSheetBehaviorOptions | null>(null);
-  private previousBodyOverflow = '';
-  private previousBodyPaddingRight = '';
   private scrollLocked = false;
   private inertedElements: HTMLElement[] = [];
   private previousFocus: HTMLElement | null = null;
@@ -171,7 +202,7 @@ export class UiSheetBehavior {
   readonly dragging = this.draggingState.asReadonly();
 
   constructor() {
-    effect(() => {
+    effect((onCleanup) => {
       const options = this.options();
       if (!options) return;
       const open = options.open();
@@ -180,7 +211,27 @@ export class UiSheetBehavior {
 
       if (active && !this.environmentActive) this.activateEnvironment(options);
       if (open && !this.wasOpen) {
+        // A fast Escape can arrive after the dialog is drawn but before
+        // focus leaves the opener. Cover only that first frame. Once focus
+        // is in the sheet, the dialog or its open menu owns the key.
+        const earlyEscape = (event: KeyboardEvent) => {
+          if (
+            event.key !== 'Escape' ||
+            event.defaultPrevented ||
+            (event.target !== this.document.body &&
+              event.target !== this.previousFocus)
+          )
+            return;
+          event.preventDefault();
+          this.requestDismiss();
+        };
+        const release = () =>
+          this.document.removeEventListener('keydown', earlyEscape);
+        this.document.addEventListener('keydown', earlyEscape);
+        onCleanup(release);
         requestAnimationFrame(() => {
+          release();
+          if (!this.wasOpen || this.destroyRef.destroyed) return;
           const host = this.elementRef.nativeElement;
           if (options.scrollerSelector) {
             const scroller = host.querySelector<HTMLElement>(
@@ -191,12 +242,20 @@ export class UiSheetBehavior {
           // A field the content marks `data-sheet-autofocus` takes the
           // first focus (a new thing starts at its name, as Reminders and
           // Calendar do); otherwise the sheet's own target does.
-          const wanted =
-            host.querySelector<HTMLElement>(AUTOFOCUS_SELECTOR) ??
-            (options.initialFocusSelector
-              ? host.querySelector<HTMLElement>(options.initialFocusSelector)
-              : null);
-          wanted?.focus();
+          const marked = host.querySelector<HTMLElement>(AUTOFOCUS_SELECTOR);
+          // A compound field marks its host. Focus its actual editor in
+          // this pass, without first focusing the surface and scrolling twice.
+          const editor = marked?.matches(FOCUSABLE_SELECTOR)
+            ? marked
+            : marked?.querySelector<HTMLElement>(
+                'input:not([disabled]):not([type="hidden"]), textarea:not([disabled])',
+              );
+          if (editor) editor.focus();
+          else if (options.initialFocusSelector) {
+            host
+              .querySelector<HTMLElement>(options.initialFocusSelector)
+              ?.focus({ preventScroll: true });
+          }
         });
       }
       if (!active && this.environmentActive) this.deactivateEnvironment();
@@ -342,7 +401,13 @@ export class UiSheetBehavior {
     // displaced for as long as the answer took (found in review,
     // 2026-09-23). An accepted dismissal plays its own exit from rest.
     this.dialogElement()?.style.setProperty(this.dragVar(), '0px');
-    if (this.dragOffset > 110 || velocity > 0.65) this.requestDismiss();
+    // System interruptions must leave the task and any draft in place.
+    if (
+      event.type === 'pointerup' &&
+      (this.dragOffset > 110 || velocity > 0.65)
+    ) {
+      this.requestDismiss();
+    }
   }
 
   private dragVar(): string {
@@ -364,18 +429,7 @@ export class UiSheetBehavior {
         : (options.lockScroll ?? true);
     if (lockScroll) {
       this.scrollLocked = true;
-      this.previousBodyOverflow = this.document.body.style.overflow;
-      // Compensate the vanished scrollbar so the page doesn't shift sideways
-      // while locked (scrollbar-gutter can't help here: the lock removes the
-      // scroll container's scrollbar entirely). Its width is known before
-      // the open (`UiScrollbarWidth`): measuring it here forced a layout in
-      // the middle of the render.
-      const scrollbarWidth = this.scrollbar.width();
-      this.previousBodyPaddingRight = this.document.body.style.paddingRight;
-      if (scrollbarWidth > 0) {
-        this.document.body.style.paddingRight = `${scrollbarWidth}px`;
-      }
-      this.document.body.style.overflow = 'hidden';
+      lockBody(this.document.body, this.scrollbar.width());
     }
     // Inert each target — but NEVER a subtree that contains the sheet
     // itself (a sheet rendered INSIDE the targeted shell would otherwise
@@ -416,8 +470,7 @@ export class UiSheetBehavior {
     this.environmentActive = false;
     if (this.scrollLocked) {
       this.scrollLocked = false;
-      this.document.body.style.overflow = this.previousBodyOverflow;
-      this.document.body.style.paddingRight = this.previousBodyPaddingRight;
+      unlockBody(this.document.body);
     }
     for (const element of this.inertedElements) {
       element.removeAttribute('inert');

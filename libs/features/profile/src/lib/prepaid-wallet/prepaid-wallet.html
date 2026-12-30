@@ -1,0 +1,116 @@
+<ng-container *transloco="let t">
+  <ui-sheet-header uiPage>
+    <a
+      uiLeading
+      uiButton
+      routerLink="/account/profile"
+      data-testid="wallet-back"
+    >
+      <ui-label uiIcon="nav.back">{{ t('landing.nav.back') }}</ui-label>
+    </a>
+    <span uiTitle>{{ t('landing.menu.wallet') }}</span>
+  </ui-sheet-header>
+
+  <ui-stack
+    class="wallet"
+    uiSpacing="comfortable"
+    uiFrame
+    [uiFrameMaxWidth]="'var(--sys-container-content)'"
+    uiPaddingHorizontal="regular"
+  >
+    <ui-sheet-headline>
+      <h1
+        uiSheetLargeTitle
+        uiText
+        uiFont="largeTitle"
+        data-testid="wallet-title"
+      >
+        {{ t('landing.menu.wallet') }}
+      </h1>
+    </ui-sheet-headline>
+
+    @if (readingAs() === undefined) {
+    <p uiText uiFont="body" role="status">{{ t('prepaid.loading') }}</p>
+    } @else if (!viewer()) {
+    <ui-notice data-testid="wallet-private"
+      >{{ t('prepaid.private') }}</ui-notice
+    >
+    } @else { @if (busy()) {
+    <p uiText uiFont="body" role="status">{{ t('prepaid.loading') }}</p>
+    } @else if (failed()) {
+    <ui-notice uiAnnounce="polite" data-testid="wallet-failed">
+      {{ t('prepaid.walletFailed') }}
+    </ui-notice>
+    } @else if (panel(); as info) { @for (row of info.items; track row.id) {
+    <ui-card uiPadding="regular" data-testid="wallet-entry">
+      <ui-stack uiSpacing="compact">
+        <h2 uiText uiFont="headline">
+          {{ t('prepaid.product.' + row.prepaidProduct) }} · {{
+          t('prepaid.state.' + row.prepaidState) }}
+        </h2>
+        <p uiText uiFont="body" data-testid="wallet-balance">
+          {{ t('prepaid.balance', { amount: money(row.balanceCents), original:
+          money(row.initialValueCents) }) }}
+        </p>
+        @if (row.remainingVisits !== null) {
+        <p uiText uiFont="body" data-testid="wallet-visits">
+          {{ serviceName(row) || t('prepaid.service') }} · {{ locationName(row)
+          || t('prepaid.shop') }} · {{ t('prepaid.visits', { count:
+          row.remainingVisits }) }}
+        </p>
+        <p uiText uiFont="footnote" uiForegroundStyle="secondary">
+          {{ t('prepaid.packageNotice') }}
+        </p>
+        }
+        <p uiText uiFont="footnote" uiForegroundStyle="secondary">
+          {{ row.expiresLocalDate ? t('prepaid.until', { date:
+          row.expiresLocalDate }) : t('prepaid.never') }}
+        </p>
+        @if (row.code) {
+        <strong
+          class="wallet__code"
+          uiText
+          uiFont="subheadline"
+          data-testid="wallet-code"
+          >{{ row.code }}</strong
+        >
+        <p uiText uiFont="footnote" uiForegroundStyle="secondary">
+          {{ t('prepaid.show') }}
+        </p>
+        }
+      </ui-stack>
+    </ui-card>
+    } @empty {
+    <ui-empty-state data-testid="wallet-empty">
+      <p uiText uiFont="body" uiForegroundStyle="secondary">
+        {{ t('prepaid.empty') }}
+      </p>
+    </ui-empty-state>
+    } @if (info.more) {
+    <button
+      type="button"
+      uiButton
+      uiButtonStyle="bordered"
+      data-testid="wallet-older"
+      (click)="load(true)"
+    >
+      {{ t('prepaid.older') }}
+    </button>
+    } } @else {
+    <p uiText uiFont="body" uiForegroundStyle="secondary" role="status">
+      {{ t('prepaid.hidden') }}
+    </p>
+    }
+    <button
+      type="button"
+      uiButton
+      uiButtonStyle="bordered"
+      data-testid="wallet-refresh"
+      [disabled]="busy()"
+      (click)="load()"
+    >
+      {{ t('prepaid.refresh') }}
+    </button>
+    }
+  </ui-stack>
+</ng-container>

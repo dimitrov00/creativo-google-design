@@ -5,6 +5,7 @@ import {
   NotificationId,
   PushDeviceId,
   WaitlistRequestId,
+  UtcEpochMs,
 } from '@creativo/domains/foundation/primitives';
 import {
   NotificationPayload,
@@ -76,7 +77,7 @@ function rig(answer: () => Promise<Response>, privateKey = VAPID_PRIVATE) {
   const ports = webPushSender({
     vapidPrivateKey: () => privateKey,
     subject: () => 'https://creativo.example',
-    nowSeconds: () => 1_800_000_000,
+    nowUtcMs: () => FIXTURE_NOW_UTC_MS,
     post: async (url, init) => {
       sent.push({ url: String(url), init: init ?? {} });
       return answer();
@@ -164,6 +165,28 @@ describe('webPushSender', () => {
       TTL: '300',
       Urgency: 'high',
     });
+  });
+
+  it('shortens a delayed offer and skips a stale one without calling the provider', async () => {
+    const { ports, sent } = rig(status(201));
+    const offer = (age: number): InboxNotification => ({
+      id: notice.id,
+      sentAtUtcMs: UtcEpochMs.plusMs(FIXTURE_NOW_UTC_MS, -age),
+      readAtUtcMs: null,
+      ...NotificationPayload.waitlistMatch(
+        WaitlistRequestId.of('wl-late'),
+        FIXTURE_TODAY,
+        minute(600),
+      ),
+    });
+    expect(await ports.sendPush(device, offer(200_000))).toBe(
+      PushOutcome.Delivered,
+    );
+    expect(sent[0]?.init.headers).toMatchObject({ TTL: '100' });
+    expect(await ports.sendPush(device, offer(300_000))).toBe(
+      PushOutcome.Expired,
+    );
+    expect(sent).toHaveLength(1);
   });
 
   it('answers GONE for a subscription the push service forgot', async () => {

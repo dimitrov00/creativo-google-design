@@ -1,0 +1,74 @@
+[
+  {
+    "action": "wait",
+    "target": "[data-testid=\"client-rhythm-help\"]"
+  },
+  {
+    "action": "click",
+    "target": "[data-testid=\"client-rhythm-help\"]"
+  },
+  {
+    "action": "wait",
+    "target": "[data-testid=\"client-rhythm-details\"]"
+  },
+  {
+    "action": "wait",
+    "value": "700"
+  },
+  {
+    "action": "press",
+    "value": "Escape"
+  },
+  {
+    "action": "wait",
+    "value": "800"
+  },
+  {
+    "action": "wait",
+    "target": "[data-testid=\"loyalty-guide-points\"]"
+  },
+  {
+    "action": "click",
+    "target": "[data-testid=\"loyalty-guide-points\"]"
+  },
+  {
+    "action": "wait",
+    "target": "[data-testid=\"loyalty-guide-points-body\"]"
+  },
+  {
+    "action": "wait",
+    "value": "700"
+  },
+  {
+    "action": "press",
+    "value": "Escape"
+  },
+  {
+    "action": "wait",
+    "value": "800"
+  },
+  {
+    "action": "wait",
+    "target": "[data-testid=\"loyalty-guide-coupons\"]"
+  },
+  {
+    "action": "click",
+    "target": "[data-testid=\"loyalty-guide-coupons\"]"
+  },
+  {
+    "action": "wait",
+    "target": "[data-testid=\"loyalty-guide-coupons-body\"]"
+  },
+  {
+    "action": "wait",
+    "value": "700"
+  },
+  {
+    "action": "press",
+    "value": "Escape"
+  },
+  {
+    "action": "wait",
+    "value": "800"
+  }
+]

@@ -128,6 +128,8 @@ export async function buildStaffDayStore(
     readonly schedules?: readonly BarberSchedule[];
     /** The catalogue's barbers — Ivan at the centre by default. */
     readonly barbers?: readonly Barber[];
+    /** Simulate a delayed, failed, or recovered staff-only roster. */
+    readonly observeTeamBarbers?: TeamBarberPorts['observeTeamBarbers'];
     /** The days' exceptions as the scheduling stream answers them — none by default. */
     readonly exceptions?: readonly ScheduleException[];
     /** The busy projection's days — none by default. */
@@ -199,6 +201,7 @@ export async function buildStaffDayStore(
       {
         provide: APPOINTMENT_READ_PORTS,
         useValue: {
+          loadAppointment: async () => Result.ok(null),
           observeAppointment: () => of(Result.ok(null)),
           observeBarberDay:
             options.barberDay ??
@@ -260,7 +263,8 @@ export async function buildStaffDayStore(
         // draft's too, which the public catalogue never lists.
         provide: TEAM_BARBER_PORTS,
         useValue: {
-          observeTeamBarbers: () => of(Result.ok(barbers)),
+          observeTeamBarbers:
+            options.observeTeamBarbers ?? (() => of(Result.ok(barbers))),
           loadBarbers: async (ids) =>
             Result.ok(barbers.filter((barber) => ids.includes(barber.id))),
         } satisfies TeamBarberPorts,

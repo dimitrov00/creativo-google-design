@@ -95,7 +95,8 @@ import {
   StaffView,
   dayOfRoute,
   laneGeometryOf,
-  laneKeyOf,
+  laneInputsOf,
+  matchingLanesOf,
   occupiedOn,
   parseView,
   readStoredView,
@@ -282,10 +283,17 @@ export class StaffDayStore {
     notes: this.notes,
     photos: this.photos,
     couponsVouchers: this.couponsVouchers,
+    gateway: this.gateway,
     clock: this.clock,
     ids: this.ids,
     zone: this.zone,
     currentUserId: () => this.currentUserId(),
+    sessionRevision: () => {
+      const principal = untracked(this.principal);
+      return principal && Principal.isActive(principal)
+        ? principal.sessionRevision
+        : null;
+    },
     readNow: () => this.readNow(),
   });
 
@@ -866,11 +874,14 @@ export class StaffDayStore {
     return this.visitSides.resolveCode(code);
   }
 
-  resolveVoucher(code: string): Promise<{
-    readonly voucher: GiftVoucher;
+  resolveVoucher(
+    code: string,
+    appointmentId: AppointmentId | null = null,
+  ): Promise<{
+    readonly voucher: Pick<GiftVoucher, 'id' | 'code' | 'balanceCents'>;
     readonly refusal: VoucherRefusal | null;
   } | null> {
-    return this.visitSides.resolveVoucher(code);
+    return this.visitSides.resolveVoucher(code, appointmentId);
   }
 
   saveTeamNote(
@@ -899,26 +910,19 @@ export class StaffDayStore {
     this._probeDay.set(day);
   }
 
-  /**
-   * Every day with a live listener — what is on screen, plus the probe.
-   *
-   * `dayCells` and `geometryResult` both pair against THIS list, in this
-   * order, which is what keeps the index arithmetic honest when a probe is
-   * appended.
-   */
-  private readonly subscribedDays = computed<readonly LocalDate[]>(() => {
-    const visible = this.visibleDays();
-    const probe = this._probeDay();
-    return probe === null || visible.includes(probe)
-      ? visible
-      : [...visible, probe];
-  });
-
-  private readonly laneInputs = computed(() => ({
-    dayKey: this.dayKey(),
-    days: this.subscribedDays(),
-    barbers: this.scopedBarbers().map((barber) => barber.id),
-  }));
+  /** The public list can arrive before the full team. Keep both live
+   * streams when the ordered chair and day keys are unchanged, including
+   * after a barber's name or avatar changes. The rows still see those
+   * details through scopedBarbers. */
+  private readonly laneInputs = computed(
+    () =>
+      laneInputsOf(
+        this.visibleDays(),
+        this._probeDay(),
+        this.scopedBarbers().map((barber) => barber.id),
+      ),
+    { equal: (a, b) => a.key === b.key },
+  );
 
   /**
    * The appointments of one chair on one shop day — `busyKeys
@@ -933,15 +937,17 @@ export class StaffDayStore {
 
   private readonly lanesResult = toSignal(
     toObservable(this.laneInputs).pipe(
-      switchMap(({ days, barbers }) =>
-        (barbers.length === 0
+      switchMap((inputs) =>
+        (inputs.barbers.length === 0 || inputs.days.length === 0
           ? of([])
           : combineLatest(
-              days.flatMap((dayKey) =>
-                barbers.map((barberId) => this.barberDay(barberId, dayKey)),
+              inputs.days.flatMap((dayKey) =>
+                inputs.barbers.map((barberId) =>
+                  this.barberDay(barberId, dayKey),
+                ),
               ),
             )
-        ).pipe(map((lanes) => ({ key: laneKeyOf(days, barbers), lanes }))),
+        ).pipe(map((lanes) => ({ inputs, lanes }))),
       ),
     ),
     { initialValue: undefined },
@@ -949,10 +955,10 @@ export class StaffDayStore {
 
   private readonly geometryResult = toSignal(
     toObservable(this.laneInputs).pipe(
-      switchMap(({ days, barbers }) => {
-        const key = laneKeyOf(days, barbers);
-        if (barbers.length === 0) {
-          return of({ key, schedules: [], days: undefined });
+      switchMap((inputs) => {
+        const { days, barbers } = inputs;
+        if (barbers.length === 0 || days.length === 0) {
+          return of({ inputs, schedules: [], days: undefined });
         }
         const schedules = combineLatest(
           barbers.map((barberId) => this.scheduling.observeSchedule(barberId)),
@@ -972,7 +978,7 @@ export class StaffDayStore {
         );
         return combineLatest([schedules, perDay]).pipe(
           map(([schedules, perDayAnswers]) => ({
-            key,
+            inputs,
             schedules,
             days: perDayAnswers,
           })),
@@ -982,31 +988,35 @@ export class StaffDayStore {
     { initialValue: undefined },
   );
 
-  /**
-   * The lanes have not answered — or there is no day to read them on yet:
-   * while the shop's zone resolves ({@link ready}) the page's existing
-   * loading state covers the wait, never "nobody is on shift" (4A-11, R13).
-   */
-  readonly loading = computed(
-    () => this.zone() === null || this.lanesResult() === undefined,
-  );
+  readonly rosterFailed = this.team.teamFailed;
+
+  /** A cold listener first emits zero lanes while the team is unknown.
+   * A previous day's answer also cannot establish an empty schedule. */
+  readonly loading = computed(() => {
+    if (
+      this.zone() === null ||
+      (!this.team.teamKnown() && !this.rosterFailed())
+    ) {
+      return true;
+    }
+    const inputs = this.laneInputs();
+    return (
+      this.lanesResult()?.inputs !== inputs ||
+      this.geometryResult()?.inputs !== inputs
+    );
+  });
 
   /**
    * Do the lanes and the geometry on hand answer the days and chairs on
    * screen? `false` for the moment between a change of day and the
-   * repository's first word on it, while the previous answer still shows.
+   * repository's first word on it.
    */
-  readonly settled = computed(() => {
-    const { days, barbers } = this.laneInputs();
-    const key = laneKeyOf(days, barbers);
-    return (
-      this.lanesResult()?.key === key &&
-      this.geometryResult()?.key === key &&
-      // The shops' hours clamp every window: a roster read before them
-      // would draw the day unclamped, so the day is not yet answered.
-      this.catalog.locationsKnown()
-    );
-  });
+  // The shops' hours clamp every window. A public fallback alone cannot
+  // resolve a deep link to an appointment held by a staff-only barber.
+  readonly settled = computed(
+    () =>
+      !this.loading() && !this.rosterFailed() && this.catalog.locationsKnown(),
+  );
 
   /**
    * THE ROW FOLD — every visible day's lanes with their HOLES, and no clock
@@ -1014,19 +1024,32 @@ export class StaffDayStore {
    * minute tick. `dayCells` splits the holes at now.
    */
   private readonly dayGeometry = computed<readonly DayGeometryCell[]>(() => {
-    const results = this.lanesResult()?.lanes;
-    const barbers = this.scopedBarbers();
-    const days = this.subscribedDays();
-    if (!results) return [];
-
-    const geometry = this.geometryResult();
+    const inputs = this.laneInputs();
+    const snapshot = this.lanesResult();
+    if (!snapshot) return [];
+    const previous = snapshot.inputs;
+    const { aligned, barbers, days } = matchingLanesOf(
+      previous,
+      inputs,
+      this.visibleDays(),
+    );
+    if (!aligned && barbers.length === 0) return [];
+    // No sellable gaps until both streams describe the visible roster.
+    const latest = this.geometryResult();
+    const geometry =
+      aligned && latest?.inputs.visibleKey === inputs.visibleKey
+        ? latest
+        : undefined;
     const schedules = geometry?.schedules ?? [];
     const locations = this.catalog.locations();
     // No zone, no wall clock to draw a lane on (the page is still loading).
     if (this.zone() === null) return [];
 
     return days.map((dayKey, dayIndex) => {
-      const answers = geometry?.days?.[dayIndex] ?? null;
+      const answers =
+        geometry?.inputs.days[dayIndex] === dayKey
+          ? (geometry.days?.[dayIndex] ?? null)
+          : null;
       // One chair's read failing is the whole day's geometry failing.
       const dayFailed =
         answers === null ||
@@ -1034,8 +1057,14 @@ export class StaffDayStore {
         schedules.some((result) => !result.ok) ||
         answers.some(([busy, exception]) => !busy.ok || !exception.ok);
 
-      const lanes = barbers.map((barber, barberIndex) => {
-        const result = results[dayIndex * barbers.length + barberIndex];
+      const offset =
+        (aligned ? dayIndex : previous.days.indexOf(dayKey)) *
+        previous.barbers.length;
+      const lanes = barbers.map((barberId, barberIndex) => {
+        const index = aligned
+          ? barberIndex
+          : previous.barbers.indexOf(barberId);
+        const result = snapshot.lanes[offset + index];
         const appointments = result?.ok ? result.value.appointments : [];
         const failed = result !== undefined && !result.ok;
         const answer = answers?.[barberIndex];
@@ -1045,7 +1074,7 @@ export class StaffDayStore {
         const geo = !rosterRead
           ? NO_GEOMETRY
           : laneGeometryOf(
-              barber.id,
+              barberId,
               dayKey,
               schedule.ok ? schedule.value : null,
               answer[0].ok ? answer[0].value : null,
@@ -1053,9 +1082,9 @@ export class StaffDayStore {
               locations,
             );
 
-        const occupied = occupiedOn(dayKey, appointments, barber.id, geo.busy);
+        const occupied = occupiedOn(dayKey, appointments, barberId, geo.busy);
         return {
-          barberId: barber.id,
+          barberId,
           appointments,
           rostered: geo.rostered,
           blocks: geo.blocks,
@@ -1238,8 +1267,11 @@ export class StaffDayStore {
   readonly creating = this.pen.creating;
   readonly createError = this.pen.createError;
 
-  createBooking(request: Omit<BookingCall, 'attemptId'>): Promise<boolean> {
-    return this.pen.createBooking(request);
+  createBooking(
+    request: Omit<BookingCall, 'attemptId'>,
+    draft: object,
+  ): Promise<boolean> {
+    return this.pen.createBooking(request, draft);
   }
 
   markArrived(appointmentId: AppointmentId): Promise<boolean> {

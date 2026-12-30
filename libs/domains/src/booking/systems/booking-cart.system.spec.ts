@@ -765,6 +765,7 @@ function optionsFor(input: {
   readonly riders?: readonly CartRider[];
 }) {
   return BookingCartSystem.optionsForDay({
+    resources: [],
     cart: input.cart,
     services: input.services,
     riders: input.riders ?? [],
@@ -2421,6 +2422,7 @@ describe('BookingCartSystem — one shop day’s grid from its raw documents', (
         },
       ],
       namedLocation: day.namedLocation ?? null,
+      resourceDays: [],
     };
   }
 
@@ -2644,6 +2646,106 @@ describe('BookingCartSystem — one shop day’s grid from its raw documents', (
       expect(BookingCartSystem.barberDays(q, d)).toEqual(
         BookingCartSystem.barberDays(q, d),
       );
+    });
+  });
+});
+
+it('removes starts blocked by a shared room even when the chosen barber is free, including cleanup', () => {
+  const shop = locationFixture({
+    id: CENTER,
+    sharedResources: [
+      { label: 'Room', units: 1, serviceIds: [svc('svc-fade')] },
+    ],
+  });
+  const starts = (units: number) =>
+    BookingCartSystem.optionsForDay({
+      cart: cartWithFade('niko'),
+      services: [fadeService()],
+      riders: [],
+      barbers: [barberDay('niko', [mins(9), mins(13)])],
+      localDate: DAY,
+      policy: policyWithLead(0),
+      notBefore: at(9),
+      within: null,
+      budget: AvailabilitySystem.DEFAULT_BUDGET,
+      resources: [
+        {
+          shop: {
+            ...shop,
+            sharedResources: shop.sharedResources.map((group) => ({
+              ...group,
+              units,
+            })),
+          },
+          blocks: [
+            {
+              resourceIndex: 0,
+              startMinutes: at(10),
+              endMinutes: endMinute(mins(11)),
+            },
+          ],
+        },
+      ],
+    }).map((entry) => entry.option.startMinutes);
+  expect(starts(1)).toContain(at(9));
+  expect(starts(1)).not.toContain(at(10));
+  expect(starts(1)).not.toContain(at(9, 15));
+  expect(starts(1)).toContain(at(11));
+  expect(starts(2)).toContain(at(10));
+});
+
+describe('BookingCartSystem.partyAssignments', () => {
+  const cart = added(
+    added(added(BookingCart.empty(), SELF, CUT), SELF, BEARD),
+    GUEST,
+    CUT,
+  );
+  const placed = cart.cartSeats
+    .flatMap((seat) => seat.lines)
+    .map(({ lineId }, index) => ({
+      lineId,
+      barberId: barber('ivan'),
+      startMinutes: minute(600 + index * 30),
+      endMinutes: endMinute(630 + index * 30),
+    }));
+
+  it('identifies a shared barber once and preserves every service time without changing inputs', () => {
+    const before = structuredClone({ cart, placed });
+    const result = BookingCartSystem.partyAssignments(cart, placed);
+    expect(result.sharedBarberId).toBe(barber('ivan'));
+    expect(result.groups.map((group) => group.seatKey)).toEqual([SELF, GUEST]);
+    expect(
+      result.groups.flatMap((group) =>
+        group.services.map((s) => [
+          s.startMinutes,
+          s.startsChair,
+          s.firstForBarber,
+        ]),
+      ),
+    ).toEqual([
+      [600, true, true],
+      [630, false, false],
+      [660, true, false],
+    ]);
+    expect(BookingCartSystem.partyAssignments(cart, placed)).toEqual(result);
+    expect({ cart, placed }).toEqual(before);
+  });
+
+  it('keeps each change of chair and attributes no unknown lines to the booker', () => {
+    const result = BookingCartSystem.partyAssignments(
+      cart,
+      placed.map((s, i) => ({
+        ...s,
+        barberId: i === 1 ? barber('niko') : s.barberId,
+        lineId: i === 2 ? CartLineId.of('unknown') : s.lineId,
+      })),
+    );
+    expect(result.sharedBarberId).toBeNull();
+    expect(result.groups.map((group) => group.seatKey)).toEqual([SELF, null]);
+    expect(result.groups[0]?.services.every((s) => s.startsChair)).toBe(true);
+    expect(BookingCartSystem.partyAssignments(cart, [])).toEqual({
+      sharedBarberId: null,
+      groups: [],
     });
   });
 });

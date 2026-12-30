@@ -9,6 +9,7 @@
 import type { TimeCoordinate } from '@creativo/domains/foundation/components';
 import {
   BookingContact,
+  BookingPolicy,
   BookingLifecycle,
   Placement,
   type StoodSeatPairs,
@@ -116,6 +117,10 @@ export function appointmentFixture(
     barberIds: [seat.barberId],
     busyKeys: [BusyKey.of(seat.barberId, FIXTURE_TODAY)],
     seats: [seat],
+    attachmentsClosed: false,
+    repeatSeriesId: null,
+    repeatSlots: null,
+    repeatEveryWeeks: null,
     bookedFromAppointmentId: null,
     discounts: [],
     voucherRedemptions: [],
@@ -135,6 +140,8 @@ export function appointmentFixture(
     utcEpochMs: instant.value,
     ...BookingContact.NONE,
     bookedAtUtcMs: dayBefore,
+    agreedCancellationWindowHours:
+      BookingPolicy.DEFAULT.cancellationWindowHours,
     arrivedAtUtcMs: null,
     stoodSeatPairsRevision: null,
     stoodSeatPairs: [],
@@ -143,6 +150,12 @@ export function appointmentFixture(
   };
   return {
     ...merged,
+    reminderDueUtcMs:
+      fields.reminderDueUtcMs ??
+      BookingPolicy.reminderDueUtcMs(
+        merged.agreedCancellationWindowHours,
+        merged.utcEpochMs,
+      ),
     ...BookingLifecycle.sliceOf(
       lifecycle ?? BookingLifecycle.confirm(dayBefore),
     ),

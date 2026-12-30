@@ -8,10 +8,15 @@ import {
   signal,
 } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { LocalizedText } from '@creativo/domains/catalog/components';
+import { injectTeamPortraits } from '../admin-permissions/team-portraits';
 import type { Role } from '@creativo/domains/identity/components';
 import type { Barber } from '@creativo/domains/team/entities';
 import type { UserId } from '@creativo/domains/foundation/primitives';
-import { RoleAssignmentSystem } from '@creativo/domains/team/systems';
+import {
+  RoleAssignmentSystem,
+  TeamRosterSystem,
+} from '@creativo/domains/team/systems';
 import {
   AccountStateService,
   StaffAccessService,
@@ -27,7 +32,8 @@ import {
   type LinkRowVm,
   type LinkVm,
 } from '../link.vm';
-import { TeamMemberStore } from '../team-member.store';
+import { TeamRolesStore } from '../team-roles.store';
+import { TeamStore } from '../team.store';
 import { TeamWording } from '../team-wording.service';
 
 /** The account picked, held while its question is up. */
@@ -60,7 +66,14 @@ type PickedAccount = {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MemberLinkSheet {
-  protected readonly store = inject(TeamMemberStore);
+  protected readonly store = inject(TeamRolesStore);
+  private readonly team = inject(TeamStore);
+  private readonly unlinked = computed(() =>
+    TeamRosterSystem.unlinkedOf(
+      this.team.members() ?? [],
+      this.account.userId(),
+    ),
+  );
   protected readonly lookup = inject(AccountLookupStore);
   private readonly wording = inject(TeamWording);
   private readonly access = inject(StaffAccessService);
@@ -70,6 +83,11 @@ export class MemberLinkSheet {
 
   /** The record an account is linked to. */
   readonly uiBarber = input.required<Barber>();
+  private readonly portraits = injectTeamPortraits();
+  protected readonly subject = computed(() => ({
+    name: LocalizedText.pick(this.uiBarber().name, this.wording.locale()),
+    src: this.portraits().get(this.uiBarber().id) ?? null,
+  }));
   /** The sheet is leaving: its close animation runs. */
   readonly uiClosing = input(false);
   /** ✕, Escape, the scrim — or a link that landed. */
@@ -102,7 +120,7 @@ export class MemberLinkSheet {
       ? null
       : linkVm({
           barber: this.uiBarber(),
-          unlinked: this.store.unlinked(),
+          unlinked: this.unlinked(),
           found: this.found(),
           asked: this.lookup.asked(),
           searching: this.lookup.searching(),
@@ -146,7 +164,19 @@ export class MemberLinkSheet {
     const picked = this.picked();
     this.questionOpen.set(false);
     if (picked === null || linkAnswer !== LinkAnswer.Confirm) return;
-    if (await this.store.linkAccount(picked.userId, picked.storedRoles)) {
+    const change = RoleAssignmentSystem.recordLinkOf(
+      picked.storedRoles,
+      this.uiBarber().id,
+    );
+    if (
+      await this.store.send({
+        targetUserId: picked.userId,
+        roles: change.roles,
+        ...change.link,
+        expectedRoles: picked.storedRoles,
+        expectedLinkedBarberId: null,
+      })
+    ) {
       this.dismissed.emit();
     }
   }
@@ -156,7 +186,7 @@ export class MemberLinkSheet {
     for (const account of this.found()) {
       if (account.id === userId) return account.roles;
     }
-    for (const member of this.store.unlinked()) {
+    for (const member of this.unlinked()) {
       if (member.memberUserId === userId) return member.memberRoles;
     }
     return null;

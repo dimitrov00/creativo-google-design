@@ -94,6 +94,7 @@ export interface ClientCardLedgerDeps {
 export interface ClientCardLedger {
   readonly activity: Signal<LoadSlice<readonly JournalEntry[]> | null>;
   readonly ledger: Signal<LedgerPageVm>;
+  readonly entries: Signal<readonly JournalEntry[]>;
   readonly reset: (enabled: boolean) => void;
   readonly loadInitial: (generation: number, uid: UserId) => void;
   readonly retry: (generation: number, uid: UserId) => void;
@@ -342,6 +343,7 @@ export function createClientCardLedger(
 
   return {
     activity: _activity.asReadonly(),
+    entries: computed(() => _ledgerPage()?.entries ?? []),
     ledger,
     reset: (enabled) => {
       _activity.set(enabled ? LOADING : null);

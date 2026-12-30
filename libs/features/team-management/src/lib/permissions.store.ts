@@ -151,6 +151,7 @@ export class PermissionsStore {
 
   /** Replaces the wanted scope of each named cell; every other touched cell stays. */
   private touch(cells: readonly PermissionChange[]): void {
+    if (this._saving()) return;
     this._receipt.set(false);
     this._refusal.set(null);
     this.wanted.update((wanted) => [

@@ -8,6 +8,7 @@ import {
 } from '@creativo/domains/foundation/primitives';
 import {
   BookingError,
+  BookingErrorCode,
   type MarkArrivalError,
 } from '@creativo/domains/booking/errors';
 import type { SchedulingError } from '@creativo/domains/scheduling/errors';
@@ -23,7 +24,10 @@ import {
   AppointmentLifecycleSystem,
   type LifecycleStep,
 } from '@creativo/domains/booking/systems';
-import { logUnaudited, readAppointment } from './booking-read-set.pipeline';
+import {
+  logUnaudited,
+  readStaffAppointment,
+} from './booking-read-set.pipeline';
 
 /**
  * `markArrived` / `clearArrival` — ONE pipeline, the verb a tag of the
@@ -31,7 +35,7 @@ import { logUnaudited, readAppointment } from './booking-read-set.pipeline';
  * back. The decision is `AppointmentLifecycleSystem.markArrived` /
  * `clearArrival` — first stamp wins (a second tap writes nothing and audits
  * nothing), clearing what was never set is a no-op, a settled visit
- * refuses either. One read (the appointment), one commit: the root update
+ * refuses either. One transaction for access and the visit: the root update
  * and the act's rows (`arrived:<operationId>` / `unarrived:<operationId>`),
  * `Create`d in the SAME plan (WS-1) — an unchanged tap plans neither, so a
  * replay never meets its own row.
@@ -43,7 +47,7 @@ export type MarkArrivalCommand = {
   readonly appointmentId: AppointmentId;
   /** The act's operation id — the client-minted name of this ONE act, REQUIRED (WS-4.1). */
   readonly operationId: OperationId;
-  /** The verified caller the row names; `null` logs loudly and writes no row. */
+  /** The verified caller the row names. A missing actor cannot write. */
   readonly actor: Actor | null;
 };
 
@@ -73,10 +77,15 @@ export const markArrival =
     // derives the same plan, row ids included.
     const nowUtcMs = ports.nowUtcMs();
     const committed = await ports.commit(
-      (tx) => readAppointment(tx, cmd.appointmentId),
-      (appointment): Result<Decided, MarkArrivalError> => {
+      (tx) => readStaffAppointment(tx, cmd, nowUtcMs),
+      ({ appointment, staff }): Result<Decided, MarkArrivalError> => {
         if (appointment === null) {
           return Result.err(BookingError.invalidInput('appointmentId'));
+        }
+        if (staff === null) {
+          return Result.err(
+            BookingError.bare(BookingErrorCode.ArrivedForbidden),
+          );
         }
         const step: Result<LifecycleStep, SchedulingError> =
           cmd.markArrivalAction === MarkArrivalAction.Arrive

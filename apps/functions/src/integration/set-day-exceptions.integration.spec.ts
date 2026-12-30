@@ -333,4 +333,92 @@ describe('setDayExceptions (emulator)', () => {
     ]);
     expect(rows[1]).toMatchObject(Actor.forCaller(DESK, [Role.Receptionist]));
   });
+  it('reviews, replaces and removes imported blocks without revealing a source or overwriting manual work', async () => {
+    const from = [{ localDate: D1, ...LUNCH }];
+    const to = [{ localDate: D2, ...LATER }];
+    const preview: DayExceptionsRequest.Calendar = {
+      dayExceptionsEdit: DayExceptionsEdit.Calendar,
+      barberId: IVAN,
+      locationId: CENTER,
+      calendarRanges: from,
+      previousRanges: null,
+    };
+    const source = db.doc(Collections.CalendarImports + '/' + IVAN);
+    const apply: DayExceptionsRequest.Calendar = {
+      ...preview,
+      previousRanges: [],
+    };
+    expect(
+      await run(
+        { ...preview, barberId: NIKO },
+        IVAN_ACCOUNT,
+        'calendar-denied-0001',
+      ),
+    ).toMatchObject({ ok: false });
+    expect(await run(preview, IVAN_ACCOUNT, 'calendar-review-0002')).toEqual({
+      ok: true,
+      value: { barberIds: [IVAN], currentRanges: [], conflictDays: [] },
+    });
+    expect((await day(IVAN, D1).get()).exists).toBe(false);
+    expect((await source.get()).exists).toBe(false);
+    expect(
+      await run(apply, IVAN_ACCOUNT, 'calendar-commit-0003'),
+    ).toMatchObject({ ok: true });
+    expect(
+      await run(apply, IVAN_ACCOUNT, 'calendar-replay-0004'),
+    ).toMatchObject({ ok: true });
+    expect(await auditRows()).toHaveLength(1);
+    expect((await day(IVAN, D1).get()).data()).toEqual({
+      barberId: IVAN,
+      locationId: CENTER,
+      localDate: D1,
+      utcEpochMs: expect.any(Number),
+      exceptionEffect: ExceptionEffect.Blocked,
+      exceptionRanges: [LUNCH],
+      dayBreakRanges: null,
+    });
+    expect((await source.get()).data()).toEqual({ calendarRanges: from });
+    expect(
+      await run({ ...apply, calendarRanges: to }, DESK, 'calendar-stale-0005'),
+    ).toMatchObject({ ok: false });
+    expect((await day(IVAN, D2).get()).exists).toBe(false);
+    expect(
+      await run(
+        {
+          dayExceptionsEdit: DayExceptionsEdit.Block,
+          barberId: IVAN,
+          locationId: CENTER,
+          ranges: [LATER],
+          localDates: [D1],
+        },
+        DESK,
+        'calendar-manual-0006',
+      ),
+    ).toMatchObject({ ok: true });
+    expect(
+      await run(
+        { ...preview, calendarRanges: to, previousRanges: from },
+        DESK,
+        'calendar-refresh-0007',
+      ),
+    ).toMatchObject({ ok: true });
+    expect((await day(IVAN, D1).get()).data()?.['exceptionRanges']).toEqual([
+      LATER,
+    ]);
+    expect((await day(IVAN, D2).get()).data()?.['exceptionRanges']).toEqual([
+      LATER,
+    ]);
+    expect(
+      await run(
+        { ...preview, calendarRanges: [], previousRanges: to },
+        DESK,
+        'calendar-remove-0008',
+      ),
+    ).toMatchObject({ ok: true });
+    expect((await day(IVAN, D2).get()).exists).toBe(false);
+    expect((await source.get()).exists).toBe(false);
+    expect((await day(IVAN, D1).get()).data()?.['exceptionRanges']).toEqual([
+      LATER,
+    ]);
+  });
 });

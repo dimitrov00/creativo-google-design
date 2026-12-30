@@ -79,6 +79,12 @@
     (serviceSelected)="catalog.open($event)"
     (barberSelected)="catalog.openBarber($event.id)"
     (closed)="catalog.close()"
-  />
+  >
+    <ng-container sheet-link>
+      @if (!service.upsellOnly) {
+      <cr-share-booking-link [serviceId]="service.id" />
+      }
+    </ng-container>
+  </cr-service-detail-sheet>
   }
 </div>

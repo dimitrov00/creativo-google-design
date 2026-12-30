@@ -12,6 +12,7 @@ import {
 } from '@creativo/domains/foundation/primitives';
 import {
   BookingError,
+  BookingErrorCode,
   type RecordSeatTipError,
 } from '@creativo/domains/booking/errors';
 import type {
@@ -29,7 +30,7 @@ import {
 import {
   appointmentPath,
   logUnaudited,
-  readAppointment,
+  readStaffAppointment,
 } from './booking-read-set.pipeline';
 
 /**
@@ -74,10 +75,13 @@ export const recordSeatTip =
     // the same plan, row ids included.
     const recordedAtUtcMs = ports.nowUtcMs();
     const committed = await ports.commit(
-      (tx) => readAppointment(tx, cmd.appointmentId),
-      (appointment): Result<Decided, RecordSeatTipError> => {
+      (tx) => readStaffAppointment(tx, cmd, recordedAtUtcMs),
+      ({ appointment, staff }): Result<Decided, RecordSeatTipError> => {
         if (appointment === null) {
           return Result.err(BookingError.invalidInput('appointmentId'));
+        }
+        if (staff === null) {
+          return Result.err(BookingError.bare(BookingErrorCode.TipForbidden));
         }
         const tip = BillingSystem.recordTip(
           appointment,

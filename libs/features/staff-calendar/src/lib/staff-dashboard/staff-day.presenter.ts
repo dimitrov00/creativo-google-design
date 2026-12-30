@@ -40,7 +40,10 @@ import {
   UtcEpochMs,
   defect,
 } from '@creativo/domains/foundation/primitives';
-import { BookingStatus } from '@creativo/domains/booking/primitives';
+import {
+  AttendanceState,
+  BookingStatus,
+} from '@creativo/domains/booking/primitives';
 import {
   AppointmentLifecycleSystem,
   BillingSystem,
@@ -133,6 +136,7 @@ export function staffDayWordsOf(
       ),
     verb: (key) => translate(key),
     partyOf: (count) => translate('staff.day.partyOf', { count }),
+    repeatMember: translate('staff.repeat.member'),
     blocked: translate('staff.day.blockedLabel'),
     breakLabel: translate('staff.day.breakLabel'),
     span: spanCopyOf(translate),
@@ -192,6 +196,8 @@ export interface DayRowContext {
   readonly lang: string;
   /** Companions by account, as their own profiles name them (`resolveCompanionNames`). */
   readonly companionNames: Readonly<Record<string, string>>;
+  /** Only portraits already available to this viewer from an authorized lookup. */
+  readonly avatarUrls?: Readonly<Record<string, string | null>>;
   readonly words: StaffDayWords;
   readonly names: DayRowNames;
 }
@@ -559,7 +565,9 @@ export function dayRowVm(
     const key = VisitStorySystem.personKeyOf(seat);
     if (peopleSeen.has(key)) continue;
     peopleSeen.add(key);
-    people.push(personOf(seat));
+    const person = personOf(seat);
+    const avatarSrc = context.avatarUrls?.[person.id];
+    people.push(avatarSrc ? { ...person, avatarSrc } : person);
   }
 
   /*
@@ -673,8 +681,10 @@ export function dayRowVm(
     phoneHref: contactPhone,
     email: appointment.contactEmail,
     rebooked: appointment.bookedFromAppointmentId !== null,
+    repeatMember: appointment.repeatSeriesId != null,
     // The note's EXISTENCE is a row signal; its prose belongs in the sheet.
     hasNote: note !== null,
+    attachmentsClosed: appointment.attachmentsClosed,
     note,
     partyLabel,
     ...seatsTip(seats, context.lang),
@@ -685,11 +695,23 @@ export function dayRowVm(
     legs: seats.map((seat) => {
       const service = names.findService(seat.serviceId);
       const seatBarberId = seat.barberId;
+      const person = personOf(seat);
       return {
+        workedClient:
+          seat.attendanceState === AttendanceState.Worked
+            ? person.label
+            : undefined,
+        reviewClient: AppointmentLifecycleSystem.needsOutcome(
+          appointment.bookingStatus,
+          ended,
+          seat,
+        )
+          ? person.label
+          : undefined,
         seatId: seat.seatId,
         serviceId: seat.serviceId,
         variantId: seat.variantId,
-        clientId: personOf(seat).id,
+        clientId: person.id,
         serviceLabel: service ? names.text(service.name) : seat.serviceId,
         durationMinutes: seat.durationMinutes,
         // The same resolver the card's tag reads, so the frame agrees.
@@ -925,7 +947,8 @@ export function exceptionWord(
 export function rowName(entry: DayRowVm, words: StaffDayWords): string {
   const base = words.rowMenu(entry.clientLabel, entry.startLabel);
   const note = rowStateNote(entry, words);
-  return note === null ? base : `${base}, ${note}`;
+  const name = note === null ? base : `${base}, ${note}`;
+  return entry.repeatMember ? `${name}, ${words.repeatMember}` : name;
 }
 
 /**
@@ -952,9 +975,9 @@ export function rowStateNote(
  * made the foot row texture rather than signal; it is a word now, and only
  * for the states worth interrupting a glance for — see `rowStateNote`.
  *
- * Both survivors are facts the model actually holds: a note is
- * `contact.note`, a repeat is `Appointment.bookedFrom` (persisted and
- * round-tripped). There is no blocker glyph HERE because a block is not a
+ * A repeat can be a rebooking or a visit in a planned series. Both
+ * facts can hold at once, so they share a single mark.
+ * There is no blocker glyph HERE because a block is not a
  * visit — it is its own object, and `staff-time-grid` draws it on the axis
  * where it has an extent. And no paid glyph, because payment is not
  * modelled anywhere in this codebase; an icon that can never appear is a
@@ -980,7 +1003,7 @@ export function rowMarks(
   // scanning starts: the foot keeps them only when faces are switched off.
   const state = stateIcon(entry);
   if (state !== null && !flags.avatar) icons.push(state);
-  if (entry.rebooked) icons.push('visit.repeat');
+  if (entry.rebooked || entry.repeatMember) icons.push('visit.repeat');
   // The note is a MARK, not a row. Its text was a clamped line in the fact
   // column — the one fact there that could not be read in full, sitting in
   // a column whose whole premise is that everything gets its place. A mark
@@ -1129,6 +1152,7 @@ export function blockName(
     // drops it entirely — neither reaches a screen reader, and "this is one
     // of two seats" is exactly the fact that changes what a move means.
     ...(row.partySize > 1 ? [words.partyOf(row.partySize)] : []),
+    ...(row.repeatMember ? [words.repeatMember] : []),
   ].join(', ');
 }
 
@@ -1150,6 +1174,9 @@ export function gridVisitEvent(
     // service matters less than that it did not happen (2026-09-24).
     detail: stateLabel(row, words) ?? row.serviceLabel,
     attribution: attribute ? row.barberName : null,
+    attributionSrc: attribute ? row.barberAvatarSrc : null,
+    clientSrc:
+      row.people.length === 1 ? (row.people[0]?.avatarSrc ?? null) : null,
     // The stored tag; the grid prints its lowercase DOM word.
     bookingStatus: row.bookingStatus,
     terminal: row.terminal,
@@ -1166,6 +1193,7 @@ export function gridVisitEvent(
       ? 'visit.arrived'
       : (STATUS_ICONS[row.bookingStatus] ?? null),
     partyLabel: row.partyLabel,
+    repeatMember: row.repeatMember,
   };
 }
 
@@ -1203,6 +1231,7 @@ export function gridLaneEvents(
 
 /** Whose carve-out a block is, and on which day. */
 export interface GridBlockFacts {
+  readonly barberAvatarSrc?: string | null;
   readonly barberId: BarberId;
   readonly barberName: string;
   readonly localDate: LocalDate;
@@ -1241,6 +1270,7 @@ export function gridBlockEvent(
     // business, and the rail stays neutral (the grid's own ruling).
     barberTone: null,
     attribution: facts.attribute ? facts.barberName : null,
+    attributionSrc: facts.attribute ? (facts.barberAvatarSrc ?? null) : null,
     bookingStatus: null,
     terminal: false,
     past:
@@ -1340,6 +1370,7 @@ export interface AllDayInput {
   }[];
   readonly shownDay: LocalDate | null;
   readonly nameOf: (barberId: BarberId) => string;
+  readonly avatarOf?: (barberId: BarberId) => string | null;
   readonly toneOf: (barberId: BarberId) => number;
   readonly words: StaffDayWords;
 }
@@ -1363,24 +1394,29 @@ export function allDayEntriesOf(
   input: AllDayInput,
 ): Record<string, readonly AllDayEntry[]> {
   const { nameOf, toneOf, words } = input;
+  const entryOf = (id: BarberId) => {
+    const name = nameOf(id);
+    const describe = input.dayView ? offChairEntry : offDateEntry;
+    return {
+      ...describe(id, name, toneOf(id), words),
+      avatarName: name,
+      avatarSrc: input.avatarOf?.(id) ?? null,
+    };
+  };
   const out = new Map<string, readonly AllDayEntry[]>();
   if (input.dayView) {
     const cell = input.cells.find((entry) => entry.dayKey === input.shownDay);
     for (const lane of cell?.lanes ?? []) {
       if (!RosterSystem.offAllDay(lane)) continue;
       const { barberId } = lane;
-      out.set(barberId, [
-        offChairEntry(barberId, nameOf(barberId), toneOf(barberId), words),
-      ]);
+      out.set(barberId, [entryOf(barberId)]);
     }
     return Object.fromEntries(out);
   }
   for (const cell of input.cells) {
     const off = cell.lanes
       .filter((lane) => RosterSystem.offAllDay(lane))
-      .map(({ barberId }) =>
-        offDateEntry(barberId, nameOf(barberId), toneOf(barberId), words),
-      );
+      .map(({ barberId }) => entryOf(barberId));
     if (off.length === 0) continue;
     out.set(
       cell.dayKey,
@@ -1548,6 +1584,9 @@ export function peerRowOf(entry: DayRowVm) {
     rowId: entry.id,
     clientLabel: entry.clientLabel,
     chairName: entry.barberName,
+    chairAvatarSrc: entry.barberAvatarSrc,
+    clientAvatarSrc:
+      entry.people.length === 1 ? (entry.people[0]?.avatarSrc ?? null) : null,
     chairTone: entry.barberTone,
     timeLabel: `${entry.startLabel} – ${entry.endLabel}`,
   };

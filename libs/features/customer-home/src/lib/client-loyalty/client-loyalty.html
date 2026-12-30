@@ -3,7 +3,7 @@
     <a
       uiLeading
       uiButton
-      routerLink="/account/profile"
+      [routerLink]="viaHome ? '/account' : '/account/profile'"
       data-testid="client-loyalty-back"
     >
       <ui-label uiIcon="nav.back">{{ t('landing.nav.back') }}</ui-label>
@@ -12,7 +12,7 @@
   </ui-sheet-header>
 
   <ui-stack
-    uiSpacing="comfortable"
+    uiSpacing="regular"
     uiFrame
     [uiFrameMaxWidth]="'var(--sys-container-content)'"
     uiPaddingHorizontal="regular"
@@ -29,109 +29,299 @@
       </h1>
     </ui-sheet-headline>
 
-    @if (loading()) {
+    @if (feedback(); as message) {
+    <p uiText uiFont="body" role="status" data-testid="reward-feedback">
+      {{ t(message) }}
+    </p>
+    } @if (loading()) {
     <ui-stack uiSpacing="comfortable" data-testid="client-loyalty-skeleton">
-      <ui-skeleton uiFrame uiFrameHeight="6rem" />
+      <ui-skeleton uiFrame uiFrameHeight="13rem" />
       <ui-skeleton uiFrame uiFrameHeight="8rem" />
     </ui-stack>
     } @else if (vm(); as data) {
-    <ui-stack uiSpacing="comfortable">
-      <ui-card uiPadding="comfortable" data-testid="client-loyalty-summary">
-        <div class="client-loyalty__summary">
-          <div class="client-loyalty__balance">
-            <span uiText uiFont="footnote" uiForegroundStyle="secondary">
-              {{ t('account.loyalty.balanceLabel') }}
-            </span>
-            <p class="client-loyalty__figure">
-              <span uiText uiFont="largeTitle" class="client-loyalty__count">
-                {{ data.balance }}
-              </span>
-              <span uiText uiFont="callout" uiForegroundStyle="secondary">
-                {{ t('account.loyalty.points') }}
-              </span>
-            </p>
-          </div>
-          @if (data.tierName; as tier) {
-          <span uiBadge uiTone="accent" data-testid="client-loyalty-tier">
-            {{ tier }}
-          </span>
-          }
-        </div>
-      </ui-card>
+    <ui-stack uiSpacing="compact">
+      <lib-loyalty-guide
+        #pointsGuide
+        topic="points"
+        [account]="current()?.account ?? null"
+        [exchangeEnabled]="walletEnabled"
+        [pointsPerVisit]="current()?.wallet?.pointsPerVisit"
+      />
+      @let holder = identity.displayName(); @let earned =
+      t('account.loyalty.earnedTotal', { count: data.earned }); @let unit =
+      t(data.unitKey); @let look = pip();
+      <ui-pass-card
+        uiOverview
+        data-testid="client-loyalty-summary"
+        uiTestId="client-pass"
+        [uiFigure]="data.balance"
+        [uiUnit]="pointsEnabled ? null : unit"
+        [uiHolder]="holder"
+        [uiHolderAvatarSrc]="identity.avatarUrl()"
+        [uiDetail]="earned"
+        [uiState]="exchangesPaused ? t('account.loyalty.exchangesPaused') : null"
+        [uiLabel]="t('account.loyalty.pass', {
+            holder, tier: data.tier?.name ?? '', balance: data.balance, unit, earned
+          })"
+      >
+        <lib-loyalty-heading
+          uiPassHeading
+          [compact]="true"
+          [title]="t('account.loyalty.balanceLabel')"
+          [help]="t('account.loyalty.guide.points')"
+          testId="loyalty-guide-points"
+          (showHelp)="pointsGuide.present()"
+        />
+        @if (data.tier; as tier) {
+        <span uiPassBadge uiBadge data-testid="client-loyalty-tier"
+          >{{ tier.name }}</span
+        >
+        } @if (pointsEnabled) {
+        <ui-icon uiPassCurrency uiName="loyalty.points" />
+        } @if (look) {
+        <button
+          type="button"
+          uiPassCompanion
+          [uiLook]="look"
+          [uiPaused]="companionMotion.paused() || showCompanion()"
+          aria-haspopup="dialog"
+          data-testid="client-pass-companion"
+          [attr.aria-label]="t('account.loyalty.pip.open', { look: t('account.loyalty.pip.' + look) })"
+          (click)="showCompanion.set(true)"
+        ></button>
+        }
+      </ui-pass-card>
+      @if (look && showCompanion()) {
+      <lib-companion-guide [look]="look" (closed)="showCompanion.set(false)" />
+      } @if (data.tier; as tier) {
+      <ui-stack uiSpacing="compact" data-testid="client-loyalty-progress">
+        <p uiText uiFont="headline">
+          @if (tier.overridden) { {{ t('account.loyalty.tierOverride') }} }
+          @else if (tier.next) { {{ t('account.loyalty.nextTier', tier) }} }
+          @else { {{ t('account.loyalty.topTier') }} }
+        </p>
+        @if (tier.target && !tier.overridden) { @defer (on immediate) {
+        <ui-gauge
+          [uiValue]="tier.visits"
+          [uiMax]="tier.target"
+          [uiLabel]="t('account.loyalty.nextTier', tier)"
+          [uiValueText]="t('account.loyalty.tierVisits', tier)"
+        />
+        } }
+        <ui-stack uiSpacing="tight" data-testid="tier-rules">
+          <p uiText uiFont="subheadline">
+            {{ t('account.loyalty.tierVisits', tier) }}
+          </p>
+          <p uiText uiFont="footnote" uiForegroundStyle="secondary">
+            {{ t('account.loyalty.tierBasis', tier) }}
+          </p>
+        </ui-stack>
+        @if (tier.pendingDate) {
+        <p uiText uiFont="footnote">
+          {{ t('account.loyalty.tierChange', tier) }}
+        </p>
+        }
+      </ui-stack>
+      } @else if (tiersEnabled && !rewardsIssue()) {
+      <ui-notice uiAnnounce="polite">
+        {{ t('account.loyalty.tierFailed') }}
+        <button uiNoticeActions type="button" uiButton (click)="retry()">
+          {{ t('visits.retry') }}
+        </button>
+      </ui-notice>
+      }
+    </ui-stack>
 
-      @if (data.rhythm; as rhythm) {
-      <ui-card uiPadding="comfortable" data-testid="client-loyalty-rhythm">
-        <ui-stack uiSpacing="regular">
-          <div class="client-loyalty__rhythm-head">
-            <span uiText uiFont="subheadline" uiForegroundStyle="secondary">
-              {{ t('account.rhythm.title') }}
-            </span>
-            <p class="client-loyalty__figure">
-              <span uiText uiFont="title2" class="client-loyalty__count">
-                {{ rhythm.count }}
-              </span>
-              <span uiText uiFont="callout" uiForegroundStyle="secondary">
-                {{ rhythm.unit }}
-              </span>
-            </p>
-          </div>
-          <ui-streak-track
-            uiControlSize="regular"
-            uiCountHidden
-            uiProtectedIcon="loyalty.freeze"
-            [uiPeriods]="rhythm.periods"
-            [uiCount]="rhythm.count"
-            [uiCountLabel]="rhythm.unit"
-            [uiLabel]="rhythm.trackName"
-            [uiFrozen]="rhythm.frozen"
-          />
-          <div class="client-loyalty__rhythm-foot">
-            <span uiText uiFont="footnote" uiForegroundStyle="secondary">
-              {{ rhythm.stateLine }}
-            </span>
-            @if (rhythm.bestLabel; as best) {
-            <span uiText uiFont="footnote" uiForegroundStyle="secondary">
-              {{ best }}
-            </span>
-            }
-          </div>
-        </ui-stack>
-      </ui-card>
-      } @if (data.coupons; as coupons) {
-      <ui-stack uiSpacing="compact" data-testid="client-loyalty-coupons">
-        <ui-section-header>
-          <h2 uiText uiFont="headline">
-            {{ t('account.loyalty.couponsTitle') }}
-          </h2>
-        </ui-section-header>
-        @if (coupons.length > 0) {
-        <ui-stack uiSpacing="regular">
-          @for (coupon of coupons; track coupon.id) {
-          <article
-            uiCouponCard
-            [uiTitle]="coupon.title"
-            [uiValue]="coupon.value"
-            [uiCode]="coupon.code"
-            [uiDetail]="coupon.detail"
+    <ui-grid
+      uiAdaptiveMinimum="9.25rem"
+      uiSpacing="regular"
+      data-testid="loyalty-highlights"
+    >
+      @if (rhythmSource(); as rhythm) { @defer (on immediate) {
+      <lib-client-rhythm [source]="rhythm" />
+      } @placeholder {
+      <ui-skeleton uiFrame uiFrameHeight="10rem" />
+      } }
+      <a
+        uiCard
+        uiTone="muted"
+        uiPadding="regular"
+        class="loyalty-medals"
+        routerLink="/account/achievements"
+        [state]="{ from: '/account/loyalty', viaHome }"
+        data-testid="loyalty-achievements"
+      >
+        <span class="loyalty-medals__heading" uiText uiFont="headline">
+          {{ t('account.achievements.title') }}
+          <ui-icon uiName="nav.disclosure" uiForegroundStyle="secondary" />
+        </span>
+        <span class="loyalty-medals__art" aria-hidden="true">
+          <ui-icon uiName="loyalty.badge" />
+        </span>
+        <span
+          class="loyalty-medals__caption"
+          uiText
+          uiFont="footnote"
+          uiForegroundStyle="secondary"
+        >
+          {{ t('account.loyalty.medals') }}
+        </span>
+      </a>
+    </ui-grid>
+
+    @if (rewardsIssue(); as issue) {
+    <ui-notice uiAnnounce="polite" data-testid="client-loyalty-rewards-failed">
+      {{ t(issue) }}
+      <button uiNoticeActions type="button" uiButton (click)="retry()">
+        {{ t('visits.retry') }}
+      </button>
+    </ui-notice>
+    } @if (rewards()?.goal; as goal) {
+    <ui-card uiPadding="regular" data-testid="reward-goal">
+      <ui-stack uiSpacing="compact">
+        <p uiText uiFont="headline">{{ t('account.loyalty.goal', goal) }}</p>
+        @defer (on immediate) {
+        <ui-gauge
+          [uiValue]="goal.progress"
+          [uiLabel]="goal.title"
+          [uiValueText]="t('account.loyalty.goal', goal)"
+        />
+        }
+        <p uiText uiFont="footnote" uiForegroundStyle="secondary">
+          {{ t('account.loyalty.goalCost', goal) }}
+        </p>
+      </ui-stack>
+    </ui-card>
+    } @if (offers().length) {
+    <ui-stack uiSpacing="compact">
+      <ui-section-header uiHeaderProminence="increased">
+        <h2 uiTitle>{{ t('account.loyalty.spend') }}</h2>
+      </ui-section-header>
+      <ui-list-group>
+        @for (offer of offers(); track offer.order.rewardId) {
+        <button
+          type="button"
+          uiListRow
+          uiLabelWraps
+          [uiInteractive]="true"
+          [attr.data-testid]="'reward-buy-' + offer.order.rewardId"
+          [disabled]="submitting()"
+          (click)="selecting.set(offer.order)"
+        >
+          <ui-icon uiLeading uiName="loyalty.reward" />
+          {{ t('account.loyalty.purchase', { title: offer.title, cost:
+          offer.order.cost }) }}
+          <span uiSubtitle>{{ offer.value }} · {{ offer.expiry }}</span>
+        </button>
+        }
+      </ui-list-group>
+      @if (selected(); as offer) {
+      <ui-alert
+        [uiPresented]="true"
+        [uiTitle]="t('account.loyalty.confirm', { cost: offer.order.cost })"
+        [uiMessage]="t('account.loyalty.terms', { title: offer.title, value: offer.value, expiry: offer.expiry })"
+        [uiActions]="[
+                { id: 'buy', label: t('account.loyalty.exchange'), testId: 'reward-confirm' },
+                { id: 'dismiss', role: 'cancel', label: t('account.loyalty.back'), testId: 'reward-dismiss' }
+              ]"
+        (uiPicked)="redeem($event)"
+        (uiDismissed)="selecting.set(null)"
+      />
+      }
+    </ui-stack>
+    }
+    <ui-stack uiSpacing="compact">
+      @let empty = data.coupons?.length === 0;
+      <ng-template #couponHeading>
+        <lib-loyalty-guide
+          [heading]="t('account.loyalty.couponsTitle')"
+          topic="coupons"
+          [exchangeEnabled]="walletEnabled"
+        />
+      </ng-template>
+      @if (!empty) {
+      <ng-container [ngTemplateOutlet]="couponHeading" />
+      } @if (data.coupons; as coupons) { @if (!walletEnabled &&
+      current()?.coupons === null) {
+      <ui-notice
+        uiAnnounce="polite"
+        data-testid="client-loyalty-details-failed"
+      >
+        {{ t('account.loyalty.couponDetailsFailed') }}
+        <button uiNoticeActions type="button" uiButton (click)="retry()">
+          {{ t('visits.retry') }}
+        </button>
+      </ui-notice>
+      }
+      <ui-stack uiSpacing="regular" data-testid="client-loyalty-coupons">
+        @for (coupon of coupons; track coupon.id) { @let expiry = coupon.expiry
+        ? t('account.loyalty.until', { date: coupon.expiry }) :
+        t(coupon.hasExpiry ? 'account.loyalty.checkExpiry' :
+        'account.loyalty.noExpiry');
+        <article
+          uiCouponCard
+          [uiTitle]="coupon.title ?? t('account.loyalty.coupon')"
+          [uiValue]="coupon.value ?? t('account.loyalty.freeService')"
+          [uiCode]="coupon.code"
+          [uiDetail]="t(coupon.originKey) + ' · ' + expiry"
+        >
+          <ui-icon uiCouponGlyph uiName="promo.coupon" />
+        </article>
+        } @empty {
+        <ui-card uiTone="muted" uiPadding="none" class="loyalty-coupons">
+          <ui-stack
+            class="loyalty-coupons__body"
+            uiAxis="horizontal"
+            uiAlignment="center"
+            uiSpacing="regular"
           >
-            <ui-icon uiCouponGlyph uiName="account.rewards" />
-          </article>
-          }
-        </ui-stack>
-        } @else {
-        <ui-card uiPadding="comfortable">
-          <ui-empty-state>
-            <p uiText uiFont="body" uiForegroundStyle="secondary">
-              {{ t('account.loyalty.couponsEmpty') }}
-            </p>
-          </ui-empty-state>
+            <ui-stack uiSpacing="tight">
+              <ng-container [ngTemplateOutlet]="couponHeading" />
+              <span uiText uiFont="footnote" uiForegroundStyle="secondary"
+                >{{ t('account.loyalty.couponsEmpty') }}</span
+              >
+            </ui-stack>
+            <span class="loyalty-coupons__ticket" aria-hidden="true">
+              <ui-icon uiName="promo.coupon" />
+            </span>
+          </ui-stack>
         </ui-card>
         }
       </ui-stack>
+      } @else {
+      <ui-notice uiAnnounce="polite" data-testid="coupons-failed">
+        {{ t('account.loyalty.couponsFailed') }}
+        <button uiNoticeActions type="button" uiButton (click)="retry()">
+          {{ t('visits.retry') }}
+        </button>
+      </ui-notice>
       }
     </ui-stack>
-    } @else if (failed()) {
-    <!-- A balance that did not load is said as that, never as «no card yet». -->
+    @if (activity(); as entries) { @if (entries.length) {
+    <ui-stack uiSpacing="compact" data-testid="reward-activity">
+      <ui-section-header uiHeaderProminence="increased">
+        <h2 uiTitle>{{ t('account.loyalty.activity') }}</h2>
+      </ui-section-header>
+      <ul uiListGroup>
+        @for (entry of entries; track $index) {
+        <li uiListRow uiLabelWraps>
+          {{ entry.title }} · {{ entry.date }}
+          <span uiSubtitle>{{ entry.detail }}</span>
+        </li>
+        }
+      </ul>
+    </ui-stack>
+    } } @else if (walletEnabled) {
+    <ui-notice
+      uiAnnounce="polite"
+      [uiLabel]="t('account.loyalty.walletFailed')"
+    >
+      {{ t('account.loyalty.walletFailed') }}
+      <button uiNoticeActions type="button" uiButton (click)="retry()">
+        {{ t('visits.retry') }}
+      </button>
+    </ui-notice>
+    } } @else if (failed()) {
     <ui-notice
       uiAnnounce="polite"
       [uiLabel]="t('account.loyalty.failed')"
@@ -149,13 +339,21 @@
       </button>
     </ui-notice>
     } @else {
-    <ui-card uiPadding="comfortable" data-testid="client-loyalty-empty">
-      <ui-empty-state>
-        <p uiText uiFont="body" uiForegroundStyle="secondary">
-          {{ t('account.loyalty.empty') }}
-        </p>
-      </ui-empty-state>
-    </ui-card>
+    <ui-stack uiSpacing="regular" data-testid="client-loyalty-empty">
+      <p uiText uiFont="body" uiForegroundStyle="secondary">
+        {{ t('account.loyalty.empty') }}
+      </p>
+      @if (loyaltyShown) {
+      <lib-loyalty-guide
+        [heading]="t('account.loyalty.start')"
+        topic="points"
+        [exchangeEnabled]="walletEnabled"
+      />
+      <a uiButton uiPrimaryAction routerLink="/book"
+        >{{ t('account.book.now') }}</a
+      >
+      }
+    </ui-stack>
     }
   </ui-stack>
 </ng-container>

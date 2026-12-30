@@ -27,7 +27,10 @@ import { ServicesSectionComponent } from '../../sections/services/services-secti
 import { WorkGalleryComponent } from '../../sections/work-gallery/work-gallery';
 import { LandingContentService } from '../../content/landing-content.service';
 import { CatalogNavigationService } from '../../shared/catalog-navigation.service';
-import { ServiceDetailSheetComponent } from '@creativo/features/catalog-browser';
+import {
+  ServiceDetailSheetComponent,
+  ShareBookingLink,
+} from '@creativo/features/catalog-browser';
 import { shopVm } from './locations/locations.presenter';
 import type { ShopVm } from './locations/locations.vm';
 
@@ -47,6 +50,7 @@ import type { ShopVm } from './locations/locations.vm';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ServiceDetailSheetComponent,
+    ShareBookingLink,
     TeamShowcaseComponent,
     CoursesSectionComponent,
     HiringSectionComponent,

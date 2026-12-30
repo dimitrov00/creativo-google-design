@@ -7,12 +7,12 @@ import type {
   ProfileLoadPorts,
   UserLookupPorts,
 } from '@creativo/domains/identity/ports';
-import { readFailed } from './store-answer';
+import { overBound, readFailed } from './store-answer';
 
 /**
  * The account holding a sign-in destination (identity flip (2), blueprint
  * §4.1 `verifyOtp`, `completeRegistration`) — the single-field users query
- * `where('phone' | 'email', '==', identifier).limit(1)`, the field picked
+ * `where('phone' | 'email', '==', identifier).limit(2)`, the field picked
  * by the parsed destination's `identifierChannel` (no composite index). The
  * body is spread as stored — the flat `User` minus `id`, a `PROVISIONED`
  * stub included: what the account's registration state means is the
@@ -52,8 +52,10 @@ export const firestoreUserPorts = (
           '==',
           destination.identifier,
         )
-        .limit(1)
+        .limit(2)
         .get();
+      // One holder at most. Never resolve a shared contact by document order.
+      if (snap.docs.length > 1) return Result.err(overBound(Collections.Users));
       const doc = snap.docs[0];
       return Result.ok(
         doc === undefined ? null : ({ id: doc.id, ...doc.data() } as User),

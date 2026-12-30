@@ -1,8 +1,23 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 import { deleteApp, getApps, initializeApp } from 'firebase-admin/app';
-import { type Firestore, getFirestore } from 'firebase-admin/firestore';
+import {
+  type Firestore,
+  Query,
+  Timestamp,
+  getFirestore,
+} from 'firebase-admin/firestore';
 import {
   ANALYTICS_DEFINITION_VERSION,
+  AnalyticsComparison,
+  AnalyticsSpan,
   DayFigures,
 } from '@creativo/domains/analytics/components';
 import {
@@ -20,13 +35,18 @@ import {
   DiscountMethod,
 } from '@creativo/domains/loyalty/components';
 import { ExceptionEffectRule } from '@creativo/domains/scheduling/components';
+import { FlagName } from '@creativo/domains/contracts/components';
+import { ClientStats } from '@creativo/domains/customers/components';
 import { MinuteRange } from '@creativo/domains/foundation/components';
+import { Role } from '@creativo/domains/identity/components';
 import {
   AppliedDiscountId,
   AppointmentId,
   BarberId,
   Currency,
+  CustomerId,
   type LocalDate,
+  LocationId,
   ScheduleExceptionId,
   SeatId,
   UtcEpochMs,
@@ -38,6 +58,7 @@ import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import {
   AnalyticsDaySource,
   type WriteAnalyticsDayCommand,
+  staffAnalytics,
   writeAnalyticsDay,
 } from '@creativo/domains/analytics/pipelines';
 import {
@@ -47,11 +68,13 @@ import {
   endMinute,
   fixtureHash,
   localDate,
+  memoryFlagsPorts,
   minute,
   pinnedNowUtcMs,
   recordingTelemetry,
   sequentialIds,
   unwrapOk,
+  utcMs,
 } from '@creativo/domains/contracts/testing';
 import {
   appointmentFixture,
@@ -62,6 +85,7 @@ import {
   seatFixture,
   termsFixture,
 } from '@creativo/domains/booking/testing';
+import { registeredUserFixture } from '@creativo/domains/identity/testing';
 import { firestorePorts } from '../adapters/firestore-ports';
 import { bodyOf } from '../adapters/store-answer';
 import {
@@ -263,9 +287,9 @@ describe('writeAnalyticsDay (emulator)', () => {
     ]);
   });
 
-  function writer(nowUtcMs = NOW) {
+  function portsAt(nowUtcMs: UtcEpochMs) {
     const telemetry = recordingTelemetry();
-    return writeAnalyticsDay({
+    return {
       ...firestorePorts(
         db,
         {
@@ -277,7 +301,11 @@ describe('writeAnalyticsDay (emulator)', () => {
       ),
       ...telemetry,
       defaultLocationId: CENTRE,
-    });
+    };
+  }
+
+  function writer(nowUtcMs = NOW) {
+    return writeAnalyticsDay(portsAt(nowUtcMs));
   }
 
   async function dayAt(key: BusyKey) {
@@ -285,6 +313,30 @@ describe('writeAnalyticsDay (emulator)', () => {
       await db.collection(Collections.AnalyticsDays).doc(key).get()
     ).data();
   }
+
+  it('reads only first-visit fields for a new client, keeping the rest of the history out of the report read', async () => {
+    const customerId = CustomerId.of('c-report');
+    const first = {
+      customerId,
+      firstVisitLocalDate: SEPT_14,
+      firstVisitBarberIds: [IVAN],
+      firstVisitLocationId: CENTRE,
+    };
+    await db
+      .collection(Collections.ClientStats)
+      .doc(customerId)
+      .set({
+        ...ClientStats.empty(),
+        ...first,
+        firstVisitStartMinutes: minute(600),
+        lifetimeVisitsCompleted: 3,
+        preferredBarberId: IVAN,
+      });
+    const ports = portsAt(NOW);
+    expect(
+      unwrapOk(await ports.loadClientsFirstSeenIn(SEPT_14, SEPT_17)),
+    ).toEqual([{ id: customerId, ...first }]);
+  });
 
   it('the appointment trigger writes a past day’s document — the fold, the version, the stamp, the TTL — and skips a live day', async () => {
     const answer = await writer()(appointmentCommand(null, DISCOUNTED));
@@ -309,7 +361,9 @@ describe('writeAnalyticsDay (emulator)', () => {
       dayDefinitionVersion: ANALYTICS_DEFINITION_VERSION,
       dayComputedAtUtcMs: NOW,
     });
-    expect(day?.['purgeAt']).toBeDefined();
+    expect(day?.['purgeAt']).toEqual(
+      Timestamp.fromMillis(utcMs('2027-10-19T00:00:00.000Z')),
+    );
     const { purgeAt: _purgeAt, ...body } = day as Record<string, unknown>;
     expect(DayFigures.is(body)).toBe(true);
 
@@ -319,6 +373,154 @@ describe('writeAnalyticsDay (emulator)', () => {
       value: { writtenKeys: [], skippedKeys: [BusyKey.of(IVAN, TODAY)] },
     });
     expect(await dayAt(BusyKey.of(IVAN, TODAY))).toBeUndefined();
+  });
+
+  it('recomputes both barbers after a late move and no-show, matching live yearly totals for each shop', async () => {
+    const east = LocationId.of('loc-east');
+    const admin = registeredUserFixture({ roles: [Role.Admin] });
+    const other = visitOn(
+      'v-east',
+      SEPT_14,
+      [seatOf(NIKO, 1200, SeatOutcome.worked(NOW), 14)],
+      { locationId: east },
+    );
+    const visits = db.collection(Collections.Appointments);
+    await Promise.all([
+      db
+        .collection(Collections.Locations)
+        .doc(east)
+        .set(bodyOf(locationFixture({ id: east }))),
+      db.collection(Collections.Users).doc(admin.id).set(bodyOf(admin)),
+      visits.doc(other.id).set(bodyOf(other)),
+    ]);
+    const newKey = BusyKey.of(NIKO, SEPT_14);
+    for (const visit of [DISCOUNTED, other]) {
+      unwrapOk(await writer()(appointmentCommand(null, visit)));
+    }
+    expect(await dayAt(SOLO_KEY)).toMatchObject({ dayTakingsCents: 1500 });
+    expect(await dayAt(newKey)).toMatchObject({ dayTakingsCents: 1200 });
+
+    const later = UtcEpochMs.plusMs(NOW, MINUTE);
+    const moved = visitOn(
+      DISCOUNTED.id,
+      SEPT_14,
+      [seatOf(NIKO, 2000, SeatOutcome.noShow(later))],
+      { discounts: [FIVE_OFF], ...BookingLifecycle.noShow(later) },
+    );
+    await visits.doc(moved.id).set(bodyOf(moved));
+    const result = unwrapOk(
+      await writer(later)(appointmentCommand(DISCOUNTED, moved)),
+    );
+    expect(result.failures).toEqual([]);
+    expect([...result.writtenKeys].sort()).toEqual([SOLO_KEY, newKey].sort());
+    expect(await dayAt(SOLO_KEY)).toMatchObject({
+      dayComputedAtUtcMs: later,
+      dayTakingsCents: 0,
+      dayRebookedCount: 0,
+      dayWorkedSeatCount: 0,
+    });
+    expect(await dayAt(newKey)).toMatchObject({
+      dayComputedAtUtcMs: later,
+      dayTakingsCents: 1200,
+      dayNoShowCount: 1,
+      dayWorkedSeatCount: 1,
+    });
+
+    const report = async (
+      scopeLocationIds: readonly LocationId[],
+      flags: readonly FlagName[],
+    ) =>
+      unwrapOk(
+        await staffAnalytics({
+          ...portsAt(later),
+          ...memoryFlagsPorts(flags),
+        })({
+          callerUserId: admin.id,
+          scopeBarberIds: [],
+          scopeLocationIds,
+          fromLocalDate: localDate('2026-01-01'),
+          toLocalDate: null,
+          analyticsSpan: AnalyticsSpan.Year,
+          analyticsComparison: AnalyticsComparison.Previous,
+        }),
+      );
+    // Count real SDK reads in the fixture, including empty queries. This is
+    // a regression check for accidental fan-out, not a billing estimate.
+    const measure = async (flags: readonly FlagName[]) => {
+      const queries = vi.spyOn(Query.prototype, 'get');
+      const lookups = vi.spyOn(db, 'getAll');
+      try {
+        await report([], flags);
+        const results = await Promise.all(
+          queries.mock.results.map((call) => call.value),
+        );
+        return {
+          queries: results.length,
+          rows: results.reduce((sum, page) => sum + page.size, 0),
+          empty: results.filter((page) => !page.size).length,
+          lookups: lookups.mock.calls.reduce(
+            (sum, refs) => sum + refs.length,
+            0,
+          ),
+        };
+      } finally {
+        queries.mockRestore();
+        lookups.mockRestore();
+      }
+    };
+    for (const [locations, cents, missed] of [
+      [[], 1200, 1],
+      [[CENTRE], 0, 1],
+      [[east], 1200, 0],
+    ] as const) {
+      const live = await report(locations, []);
+      const stored = await report(locations, [FlagName.AnalyticsStoredDays]);
+      expect(stored.reportTakingsCents).toBe(cents);
+      expect(stored.reportNoShowCount).toBe(missed);
+      expect(stored.reportMissingDays).toBe(live.reportMissingDays - 2);
+      expect(stored).toEqual({
+        ...live,
+        reportMissingDays: stored.reportMissingDays,
+        reportComputedAtUtcMs: stored.reportComputedAtUtcMs,
+      });
+    }
+
+    expect({
+      live: await measure([]),
+      stored: await measure([FlagName.AnalyticsStoredDays]),
+    }).toEqual({
+      // Both paths read the caller's private permission overrides before returning a report.
+      live: { queries: 46, rows: 14, empty: 39, lookups: 6 },
+      stored: { queries: 47, rows: 14, empty: 39, lookups: 6 },
+    });
+
+    // Missing after TTL and a malformed split must both fall back to live.
+    // The emulator never runs managed TTL, so remove one stamped projection.
+    const days = db.collection(Collections.AnalyticsDays);
+    const persisted = await dayAt(newKey);
+    expect(persisted?.['purgeAt']).toEqual(
+      Timestamp.fromMillis(utcMs('2027-10-19T00:00:00.000Z')),
+    );
+    if (!DayFigures.is(persisted) || persisted.dayLocations.length !== 2)
+      throw new Error('Expected the reassigned day at both shops');
+    await Promise.all([
+      days.doc(SOLO_KEY).delete(),
+      days.doc(newKey).update({
+        dayLocations: persisted.dayLocations.map((share) => ({
+          ...share,
+          barberId: IVAN,
+          dayTakingsCents: 9999,
+        })),
+      }),
+    ]);
+    const fallback = await report([east], [FlagName.AnalyticsStoredDays]);
+    const eastLive = await report([east], []);
+    expect(fallback).toEqual({
+      ...eastLive,
+      reportComputedAtUtcMs: fallback.reportComputedAtUtcMs,
+    });
+    expect(fallback.reportTakingsCents).toBe(1200);
+    expect(fallback.reportNoShowCount).toBe(0);
   });
 
   it('the departure trigger rewrites its day — the block’s minutes land on the stored day', async () => {

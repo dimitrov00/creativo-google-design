@@ -56,6 +56,7 @@ describe('analyticsRemindersVm', () => {
         ending('georgi', 'Георги Иванов', '2026-11-16'),
         ending('martin', 'Мартин Колев', '2026-11-20'),
       ],
+      avatar: (id) => (id === 'georgi' ? 'georgi.jpg' : null),
       today: TODAY,
       locale: Locale.Bg,
       words: WORDS,
@@ -65,12 +66,16 @@ describe('analyticsRemindersVm', () => {
     ).toEqual([
       {
         barberId: 'georgi',
+        name: 'Георги Иванов',
+        avatarSrc: 'georgi.jpg',
         line: 'Днес е последният ден на Георги',
         action: 'Удължи',
         testId: 'analytics-reminder-georgi',
       },
       {
         barberId: 'martin',
+        name: 'Мартин Колев',
+        avatarSrc: null,
         line: 'Последният ден на Мартин е пт, 20.11',
         action: 'Удължи',
         testId: 'analytics-reminder-martin',
@@ -115,6 +120,7 @@ describe('AnalyticsReminders', () => {
           provide: TeamCatalogService,
           useValue: {
             teamKnown: signal(true),
+            findTeamBarberVm: () => undefined,
             teamBarbers: signal(options.barbers),
           },
         },
@@ -156,6 +162,11 @@ describe('AnalyticsReminders', () => {
     });
     const notices = host.querySelectorAll('ui-notice');
     expect(notices).toHaveLength(1);
+    expect(
+      notices[0]
+        ?.querySelector('ui-avatar[aria-hidden="true"]')
+        ?.textContent?.trim(),
+    ).toBe('ГИ');
     expect(notices[0]?.getAttribute('data-testid')).toBe(
       'analytics-reminder-georgi',
     );

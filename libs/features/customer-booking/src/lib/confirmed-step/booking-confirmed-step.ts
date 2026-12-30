@@ -5,24 +5,16 @@ import {
   inject,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { TranslocoDirective } from '@jsverse/transloco';
 import { Party } from '@creativo/domains/booking/components';
-import type {
-  BarberId,
-  CartLineId,
-  SeatKeyText,
-} from '@creativo/domains/foundation/primitives';
+import { BookingCartSystem } from '@creativo/domains/booking/systems';
+import { BookingPartyTimes } from '../booking-party-times';
 import {
   CatalogContentService,
   CatalogWording,
 } from '@creativo/features/catalog-browser';
 import { UiButton, UiToolbar } from '@creativo/ui/menus-and-actions';
-import {
-  UiSpacer,
-  UiStack,
-  UiListGroup,
-  UiListRow,
-} from '@creativo/ui/layout-and-organization';
+import { UiSpacer, UiStack } from '@creativo/ui/layout-and-organization';
 import {
   UiForegroundStyleDirective,
   UiFrameDirective,
@@ -30,21 +22,8 @@ import {
   UiTextDirective,
 } from '@creativo/ui/foundations';
 import { UiRewardMoment } from '@creativo/ui/loyalty';
-import { SessionIdentityService } from '@creativo/features/shell';
 import { BookingFlowStore } from '../booking-flow.store';
-import {
-  barberNameOf,
-  bookerLabelOf,
-  personLabelOf,
-} from '../booking-people.words';
 import { formatBookingDay, formatBookingTime } from '../booking-wall-clock';
-
-interface ConfirmedLineVm {
-  readonly key: string;
-  readonly personLabel: string;
-  readonly barberName: string;
-  readonly timeLabel: string;
-}
 
 /**
  * The terminal step — it worked.
@@ -67,11 +46,10 @@ interface ConfirmedLineVm {
   imports: [
     RouterLink,
     TranslocoDirective,
+    BookingPartyTimes,
     UiButton,
     UiForegroundStyleDirective,
     UiFrameDirective,
-    UiListGroup,
-    UiListRow,
     UiToolbar,
     UiRevealDirective,
     UiRewardMoment,
@@ -85,9 +63,6 @@ interface ConfirmedLineVm {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BookingConfirmedStep {
-  private readonly transloco = inject(TranslocoService);
-  private readonly identity = inject(SessionIdentityService);
-
   protected readonly catalog = inject(CatalogContentService);
   protected readonly content = inject(CatalogWording);
   protected readonly store = inject(BookingFlowStore);
@@ -116,49 +91,18 @@ export class BookingConfirmedStep {
       : confirmation.selection.locationId;
   });
 
-  /** Who is with whom, and when — only for a party; one person is the line above. */
-  protected readonly lines = computed<readonly ConfirmedLineVm[]>(() => {
+  protected readonly partyTimes = computed(() => {
     const confirmation = this.store.confirmation();
-    if (!confirmation || Party.guests(confirmation.party).length === 0) {
-      return [];
-    }
-
-    const seatByLineId = new Map<CartLineId, SeatKeyText>();
-    for (const seat of confirmation.cart.cartSeats) {
-      for (const line of seat.lines) {
-        seatByLineId.set(line.lineId, seat.seatKey);
-      }
-    }
-
-    const { localDate } = confirmation.selection;
-    const locale = this.content.locale();
-    // The party the server accepted — the confirmation's own, not the flow's.
+    if (!confirmation) return null;
     const guests = Party.guests(confirmation.party);
-    const booker = bookerLabelOf(
-      this.identity.displayName(),
-      this.transloco.translate('booking.party.you'),
-    );
-    return confirmation.selection.assignments.map((assignment) => {
-      const seatKey = seatByLineId.get(assignment.lineId);
-      return {
-        key: assignment.lineId,
-        // A line the cart no longer holds names nobody.
-        personLabel:
-          seatKey === undefined ? '' : personLabelOf(seatKey, guests, booker),
-        barberName: this.barberName(assignment.barberId),
-        timeLabel: formatBookingTime(
-          localDate,
-          assignment.startMinutes,
-          locale,
-        ),
-      };
-    });
+    if (!guests.length) return null;
+    return {
+      guests,
+      day: confirmation.selection.localDate,
+      layout: BookingCartSystem.partyAssignments(
+        confirmation.cart,
+        confirmation.selection.assignments,
+      ),
+    };
   });
-
-  /** A barber as the steps name them (`barberNameOf`, the one copy). */
-  private barberName(barberId: BarberId): string {
-    return barberNameOf(this.catalog.barbers(), barberId, (name) =>
-      this.content.text(name),
-    );
-  }
 }

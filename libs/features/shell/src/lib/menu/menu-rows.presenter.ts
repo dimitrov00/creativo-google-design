@@ -11,6 +11,8 @@ export type MenuRowsInput = {
   readonly isAdmin: boolean;
   readonly managesCatalog: boolean;
   readonly runsReadAs: boolean;
+  /** The build's customer-facing loyalty switch, independent of owner tools. */
+  readonly loyaltyShown: boolean;
   /**
    * Which landing sections are drawn, for a surface that links them; `null`
    * on the Profile tab, which links none (owner, 2026-12-21): in the
@@ -44,9 +46,10 @@ export function menuRowsVm(input: MenuRowsInput): MenuRowsVm {
     book: tab(AppTab.Home) ? null : MENU_ROWS.book,
     account: offered([
       [!tab(AppTab.Visits), MENU_ROWS.bookings],
-      [!tab(AppTab.Home), MENU_ROWS.rewards],
-      [true, MENU_ROWS.clientLoyalty],
-      [true, MENU_ROWS.clientAchievements],
+      [!tab(AppTab.Home), MENU_ROWS.account],
+      [tab(AppTab.Profile), MENU_ROWS.clientWallet],
+      [input.loyaltyShown, MENU_ROWS.clientLoyalty],
+      [input.loyaltyShown, MENU_ROWS.clientAchievements],
       [true, MENU_ROWS.notifications],
     ]),
     manage: offered([

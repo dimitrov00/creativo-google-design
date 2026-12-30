@@ -6,7 +6,7 @@ import {
   ElementRef,
   PLATFORM_ID,
   ViewEncapsulation,
-  afterNextRender,
+  afterRenderEffect,
   computed,
   effect,
   inject,
@@ -171,6 +171,9 @@ export class UiMap {
   private readonly mapLibre = inject(MapLibreLoader);
 
   readonly uiPins = input<readonly UiMapPin[]>([]);
+  /** A retained, hidden step has no camera to animate. Its owner still
+   * keeps the map and its tiles for the return trip. */
+  readonly uiActive = input(true);
   /**
    * The chosen pin: filled, and the camera sits on it. In a map whose pins
    * are pictures (`uiSelectable` false) it is the place the map is of.
@@ -256,6 +259,9 @@ export class UiMap {
     { element: HTMLElement; arrow: SVGSVGElement | null }
   >();
   private destroyed = false;
+  private starting = false;
+  private resizePending = false;
+  private interrupted = false;
   /** The map exists and its style has loaded — markers may be attached. */
   private readonly ready = signal(false);
   private readonly initialError = signal(false);
@@ -284,7 +290,23 @@ export class UiMap {
       if (map) setTimeout(() => map.remove(), 0);
     });
 
-    afterNextRender(() => void this.initialise());
+    afterRenderEffect(() => {
+      if (!this.uiActive() || this.map || this.starting || this.initialError())
+        return;
+      this.starting = true;
+      void this.initialise().finally(() => {
+        this.starting = false;
+      });
+    });
+
+    effect(() => {
+      if (!this.uiActive()) {
+        this.interruptFlight();
+      } else if (this.resizePending && this.map) {
+        this.resizePending = false;
+        this.map.resize();
+      }
+    });
 
     /**
      * Markers follow the pin set, not the constructor.
@@ -297,7 +319,7 @@ export class UiMap {
     effect(() => {
       const pins = this.uiPins();
       const selectable = this.uiSelectable();
-      if (!this.ready()) return;
+      if (!this.ready() || !this.uiActive()) return;
       untracked(() => this.syncPins(pins, selectable));
     });
 
@@ -315,11 +337,12 @@ export class UiMap {
      */
     effect(() => {
       const selectedId = this.uiSelectedPinId();
-      if (!this.ready()) return;
+      if (!this.ready() || !this.uiActive()) return;
       untracked(() => {
         this.paintSelection(selectedId);
-        if (this.fitted && selectedId !== this.cameraOn) {
-          this.moveTo(selectedId, flightMs());
+        if (this.fitted && (this.interrupted || selectedId !== this.cameraOn)) {
+          this.moveTo(selectedId, this.interrupted ? 0 : flightMs());
+          this.interrupted = false;
         }
       });
     });
@@ -344,7 +367,7 @@ export class UiMap {
      */
     effect(() => {
       const fraction = this.uiBottomInsetFraction();
-      if (!this.ready()) return;
+      if (!this.ready() || !this.uiActive()) return;
       untracked(() => {
         void fraction;
         // Only the "all of them" framing depends on the coverage; a selected
@@ -354,6 +377,15 @@ export class UiMap {
         this.indicatorUpdate?.();
       });
     });
+  }
+
+  /** Cancel a flight when leaving this map. A queued camera tick can run
+   * before the host's next render updates uiActive. Preserve a settled pan
+   * and finish an interrupted selection without a second flight on return. */
+  interruptFlight(): void {
+    if (!this.map?.isMoving()) return;
+    this.interrupted = true;
+    this.map.stop();
   }
 
   /**
@@ -369,7 +401,7 @@ export class UiMap {
    */
   reveal(pinId: string): void {
     const pin = pinOf(this.uiPins(), pinId);
-    if (!pin || !this.ready()) return;
+    if (!pin || !this.ready() || !this.uiActive()) return;
     this.showPin(pin, flightMs());
   }
 
@@ -387,7 +419,7 @@ export class UiMap {
       // `MapLibreLoader`. Inside the try: chunks that cannot be fetched
       // (offline, a deploy that replaced them) fail as soft as no WebGL.
       const maplibregl = await this.mapLibre.load();
-      if (this.destroyed) return;
+      if (this.destroyed || !this.uiActive()) return;
       this.maplibre = maplibregl;
 
       const pins = this.uiPins();
@@ -440,6 +472,10 @@ export class UiMap {
         if (this.destroyed || !container.isConnected) return;
         if (entry && (!entry.contentRect.width || !entry.contentRect.height))
           return;
+        if (!this.uiActive()) {
+          this.resizePending = true;
+          return;
+        }
         map.resize();
       });
       resizeObserver.observe(container);
@@ -831,6 +867,7 @@ export class UiMap {
   }
 
   private positionIndicators(map: MapLibreMap): void {
+    if (!this.uiActive()) return;
     const container = this.hostRef.nativeElement.querySelector<HTMLElement>(
       '[data-ui-map-indicators]',
     );

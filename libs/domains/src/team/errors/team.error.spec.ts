@@ -24,6 +24,10 @@ describe('TeamError', () => {
       'TEAM_NOT_DRAFT',
       'TEAM_PHOTO_MISSING',
       'TEAM_PHOTO_INVALID',
+      'TEAM_INVITE_PENDING',
+      'TEAM_INVITE_UNAVAILABLE',
+      'TEAM_INVITE_SEND_FAILED',
+      'TEAM_INVITE_LINKED',
     ]);
     for (const code of Object.values(TeamErrorCode)) {
       expect(code).toMatch(/^TEAM_[A-Z_]+$/);

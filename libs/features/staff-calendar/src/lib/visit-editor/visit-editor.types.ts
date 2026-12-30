@@ -108,12 +108,15 @@ export interface VisitEditorPeer {
   /** Who is in that chair. On a party this is usually NOT this sheet's client. */
   readonly clientLabel: string;
   readonly chairName: string;
+  readonly chairAvatarSrc?: string | null;
+  readonly clientAvatarSrc?: string | null;
   readonly chairTone: number;
   /** `16:00 – 16:30`, already localized. */
   readonly timeLabel: string;
 }
 
 export interface VisitEditorVm {
+  readonly repeatSeriesId?: AppointmentId;
   readonly appointmentId: AppointmentId | null;
   readonly revision?: number | null;
   readonly rowId: string;
@@ -136,6 +139,7 @@ export interface VisitEditorVm {
   readonly clientMeta: string | null;
   readonly note: string | null;
   readonly teamNote: string | null;
+  readonly attachmentsClosed: boolean;
   readonly photos?: readonly VisitEditorPhoto[];
   readonly photoBusy?: boolean;
   readonly priceLabel: string | null;

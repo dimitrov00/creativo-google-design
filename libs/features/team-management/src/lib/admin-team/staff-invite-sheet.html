@@ -1,0 +1,183 @@
+<ng-container *transloco="let t">
+  <ui-modal-sheet
+    sheetId="staff-invite-sheet"
+    labelledBy="staff-invite-title"
+    [closeLabel]="t('admin.team.add.close')"
+    [open]="true"
+    data-testid="staff-invite-sheet"
+    (dismissed)="dismissed.emit()"
+  >
+    <span sheet-title>{{ t('staffInvite.title') }}</span>
+    <div class="team-page__form">
+      <ui-sheet-headline>
+        <h2
+          id="staff-invite-title"
+          uiSheetLargeTitle
+          uiText
+          uiFont="largeTitle"
+        >
+          {{ t('staffInvite.title') }}
+        </h2>
+      </ui-sheet-headline>
+      <p uiText uiFont="subheadline" uiForegroundStyle="secondary">
+        {{ t('staffInvite.ownerNote') }}
+      </p>
+      <label class="team-page__field">
+        <span uiText uiFont="footnote" uiForegroundStyle="secondary"
+          >{{ t('staffInvite.email') }}</span
+        >
+        <input
+          uiTextField
+          type="email"
+          autocomplete="off"
+          maxlength="254"
+          data-testid="staff-invite-email"
+          [readonly]="busy()"
+          [value]="address()"
+          (input)="editAddress($event)"
+        />
+      </label>
+      @if (message(); as key) {
+      <p uiText uiFont="body" role="status" data-testid="staff-invite-message">
+        {{ t(key) }}
+      </p>
+      } @if (issue(); as key) {
+      <p uiText uiFont="body" role="alert">{{ t(key) }}</p>
+      } @if (!checked()) {
+      <button
+        type="button"
+        uiButton
+        uiPrimaryAction
+        [uiLoading]="busy()"
+        [disabled]="busy()"
+        data-testid="staff-invite-check"
+        (click)="check()"
+      >
+        {{ t('staffInvite.check') }}
+      </button>
+      } @else if (offer(); as current) {
+      <ui-list-group>
+        <ui-list-row
+          uiSize="large"
+          uiLabelWraps
+          data-testid="staff-invite-summary"
+        >
+          <ui-avatar
+            uiLeading
+            aria-hidden="true"
+            uiControlSize="small"
+            [uiName]="current.inviteeFirstName"
+            [uiSrc]="null"
+          />
+          {{ current.inviteeFirstName }} @for (access of current.grantedRoles;
+          track access) { · {{ t('clientCard.roles.role.' + access) }} }
+        </ui-list-row>
+      </ui-list-group>
+      <p uiText uiFont="subheadline" uiForegroundStyle="secondary">
+        {{ t(current.staffInviteDelivery === sent ? 'staffInvite.pending' :
+        'staffInvite.unsent') }}
+      </p>
+      <p uiText uiFont="subheadline">
+        {{ t('staffInvite.expiry', { date: expiry() }) }}
+      </p>
+      <button
+        type="button"
+        uiButton
+        uiButtonStyle="plain"
+        [disabled]="busy()"
+        data-testid="staff-invite-resend"
+        (click)="modify(false)"
+      >
+        {{ t('staffInvite.resend') }}
+      </button>
+      <button
+        type="button"
+        uiButton
+        uiButtonStyle="plain"
+        uiRole="destructive"
+        [disabled]="busy()"
+        data-testid="staff-invite-revoke"
+        (click)="confirmRevoke.set(true)"
+      >
+        {{ t('staffInvite.revoke') }}
+      </button>
+      <ui-alert
+        [uiPresented]="confirmRevoke()"
+        [uiTitle]="t('staffInvite.withdrawQuestion', { name: current.inviteeFirstName })"
+        [uiMessage]="address()"
+        [uiActions]="[
+            { id: 'withdraw', role: 'destructive', label: t('staffInvite.confirm'), testId: 'staff-invite-withdraw' },
+            { id: 'cancel', role: 'cancel', defaultAction: true, label: t('staffInvite.keep'), testId: 'staff-invite-keep' }
+          ]"
+        (uiPicked)="withdraw($event)"
+        (uiDismissed)="confirmRevoke.set(false)"
+      >
+        <ui-avatar
+          uiAlertIdentity
+          aria-hidden="true"
+          [uiName]="current.inviteeFirstName"
+          [uiSrc]="null"
+        />
+      </ui-alert>
+      } @else {
+      <label class="team-page__field">
+        <span uiText uiFont="footnote" uiForegroundStyle="secondary"
+          >{{ t('staffInvite.name') }}</span
+        >
+        <input
+          uiTextField
+          autocomplete="off"
+          maxlength="60"
+          data-testid="staff-invite-name"
+          [readonly]="busy()"
+          [value]="name()"
+          (input)="editName($event)"
+        />
+      </label>
+      <ui-list-group>
+        <ui-list-row uiSize="regular" uiTrailingDrops>
+          {{ t('staffInvite.access') }}
+          <ui-choice-menu
+            uiTrailing
+            uiTestId="staff-invite-role"
+            [uiLabel]="t('staffInvite.access')"
+            [uiPlaceholder]="t('common.choose')"
+            [uiOptions]="roleOptions()"
+            [uiSelectedId]="role()"
+            [uiDisabled]="busy()"
+            (uiPicked)="chooseRole($event)"
+          />
+        </ui-list-row>
+        @if (role() === Role.Barber) { @if (chairOptions().length) {
+        <ui-list-row uiSize="regular" uiTrailingDrops>
+          {{ t('staffInvite.chair') }}
+          <ui-choice-menu
+            uiTrailing
+            uiTestId="staff-invite-chair"
+            [uiLabel]="t('staffInvite.chair')"
+            [uiPlaceholder]="t('common.choose')"
+            [uiOptions]="chairOptions()"
+            [uiSelectedId]="barberId()"
+            [uiDisabled]="busy()"
+            (uiPicked)="chooseChair($event)"
+          />
+        </ui-list-row>
+        } @else {
+        <ui-list-row uiLabelWraps>{{ t('staffInvite.noChair') }}</ui-list-row>
+        } }
+      </ui-list-group>
+      <button
+        type="button"
+        uiButton
+        uiPrimaryAction
+        [uiLoading]="busy()"
+        [disabled]="busy()"
+        data-testid="staff-invite-send"
+        (click)="create()"
+      >
+        {{ t('staffInvite.send') }}
+      </button>
+      }
+    </div>
+  </ui-modal-sheet>
+</ng-container>

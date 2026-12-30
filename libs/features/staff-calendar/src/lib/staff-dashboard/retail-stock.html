@@ -1,0 +1,369 @@
+<ng-container *transloco="let t">
+  <ui-stack uiSpacing="regular">
+    @if (sales()) {
+    <p uiText uiFont="footnote" uiForegroundStyle="secondary">
+      {{ t('staff.retail.hint') }}
+    </p>
+    }
+    <ul uiListGroup>
+      <li uiListRow uiTrailingDrops>
+        {{ t('staff.retail.register') }}
+        <ui-choice-menu
+          uiTrailing
+          uiTestId="retail-register"
+          [uiOptions]="choices()"
+          [uiSelectedId]="selected()?.id ?? null"
+          [uiDisabled]="busy() || !!retry()"
+          [uiLabel]="t('staff.retail.register')"
+          [(uiPresented)]="openRegister"
+          (uiPicked)="pick($event)"
+        />
+      </li>
+    </ul>
+    <p uiText uiFont="subheadline" role="status" data-testid="retail-status">
+      @if (busy()) { {{ t('staff.retail.busy') }} } @else if (retry()) { {{
+      t('staff.retail.uncertain') }} } @else if (notice()) { {{
+      t('staff.retail.' + notice()) }} }
+    </p>
+    @if (retry(); as request) { @if (request.retailAction === action.Transfer) {
+    <p uiText uiFont="footnote">
+      {{ t('staff.retail.reviewText.TRANSFER_STOCK', { location:
+      selected()?.label, detail: shopLabel(request.destinationId), code:
+      request.code, units: request.units }) }}
+    </p>
+    } @if (permitted(request.retailAction)) {
+    <button
+      type="button"
+      uiButton
+      uiPrimaryAction
+      data-testid="retail-retry"
+      [disabled]="busy()"
+      (click)="send(request)"
+    >
+      {{ t('staff.retail.retry') }}
+    </button>
+    } }
+    <button
+      type="button"
+      uiButton
+      uiButtonStyle="bordered"
+      data-testid="retail-refresh"
+      [disabled]="busy()"
+      (click)="refresh()"
+    >
+      {{ t('staff.retail.refresh') }}
+    </button>
+    @if (board(); as snapshot) { @if (!retry()) { @if (snapshot.products.length)
+    { @if (inventory() && restock().length) {
+    <button
+      type="button"
+      uiButton
+      uiButtonStyle="bordered"
+      data-testid="retail-export"
+      [disabled]="busy() || exporting()"
+      (click)="exportList()"
+    >
+      {{ t('staff.retail.export') }}
+    </button>
+    }
+    <ul uiListGroup>
+      @for (product of snapshot.products; track product.code) {
+      <li>
+        <button
+          type="button"
+          uiListRow
+          [uiInteractive]="true"
+          [disabled]="busy() || mode()===action.Return"
+          [attr.data-testid]="'retail-product-' + product.code"
+          (click)="choose(product)"
+        >
+          <ui-stack uiSpacing="tight">
+            <span uiText uiFont="body" uiWeight="semibold"
+              >{{ product.code }}</span
+            >
+            <span uiText uiFont="footnote"
+              >{{ t('staff.retail.stock',
+              {units:product.onHand,price:money(product.unitCents)}) }}</span
+            >
+            @if (product.targetUnits) {
+            <span uiText uiFont="footnote"
+              >{{ t('staff.retail.levels', {low:product.reorderAt,
+              target:product.targetUnits}) }}</span
+            >
+            } @if (product.onOrder) {
+            <span uiText uiFont="footnote"
+              >{{ t('staff.retail.outstanding', {units:product.onOrder}) }} · {{
+              product.orderId }}</span
+            >
+            } @else if (suggested(product); as count) {
+            <span uiText uiFont="footnote" uiWeight="semibold"
+              >{{ t('staff.retail.suggested', {units:count}) }}</span
+            >
+            }
+          </ui-stack>
+        </button>
+      </li>
+      }
+    </ul>
+    } @else {
+    <p uiText uiFont="body" data-testid="retail-empty">
+      {{ t('staff.retail.empty') }}
+    </p>
+    }
+    <ul uiListGroup>
+      <li uiListRow uiTrailingDrops>
+        {{ t('staff.retail.mode') }}
+        <ui-choice-menu
+          uiTrailing
+          uiTestId="retail-mode"
+          [uiOptions]="filterModes([
+               {id:action.Receive,label:t('staff.retail.RECEIVE'),testId:'retail-receive'},
+               {id:action.Sell,label:t('staff.retail.SELL'),testId:'retail-sell'},
+               {id:action.Return,label:t('staff.retail.RETURN'),testId:'retail-return'},
+               {id:action.Adjust,label:t('staff.retail.ADJUST'),testId:'retail-adjust'},
+               {id:action.Count,label:t('staff.retail.COUNT'),testId:'retail-count'},
+               {id:action.Levels,label:t('staff.retail.STOCK_LEVELS'),testId:'retail-levels'},
+               {id:action.Order,label:t('staff.retail.ORDER_STOCK'),testId:'retail-order'},
+               {id:action.Deliver,label:t('staff.retail.RECEIVE_ORDER'),testId:'retail-deliver'},
+               {id:action.CancelOrder,label:t('staff.retail.CANCEL_ORDER'),testId:'retail-cancel-order'},
+               {id:action.Transfer,label:t('staff.retail.TRANSFER_STOCK'),testId:'retail-transfer'}
+              ])"
+          [uiSelectedId]="mode()"
+          [uiDisabled]="busy()"
+          [uiLabel]="t('staff.retail.mode')"
+          [(uiPresented)]="openMode"
+          (uiPicked)="switchMode($event)"
+        />
+      </li>
+      @if (mode()===action.Transfer) {
+      <li uiListRow uiTrailingDrops>
+        {{ t('staff.retail.destination') }}
+        <ui-choice-menu
+          uiTrailing
+          uiTestId="retail-destination"
+          [uiPlaceholder]="t('common.choose')"
+          [uiOptions]="destinations()"
+          [uiSelectedId]="destinationId() || null"
+          [uiDisabled]="busy() || !destinations().length"
+          [uiLabel]="t('staff.retail.destination')"
+          [(uiPresented)]="openDestination"
+          (uiPicked)="destinationId.set($event)"
+        />
+      </li>
+      } @if (mode()===action.Adjust) {
+      <li uiListRow uiTrailingDrops>
+        {{ t('staff.retail.reason') }}
+        <ui-choice-menu
+          uiTrailing
+          uiTestId="retail-reason"
+          [uiOptions]="[
+                 {id:reason.Correction,label:t('staff.retail.CORRECTION'),testId:'retail-correction'},
+                 {id:reason.Loss,label:t('staff.retail.LOSS'),testId:'retail-loss'},
+                 {id:reason.Damage,label:t('staff.retail.DAMAGE'),testId:'retail-damage'}
+                ]"
+          [uiSelectedId]="adjustment()"
+          [uiDisabled]="busy()"
+          [uiLabel]="t('staff.retail.reason')"
+          [(uiPresented)]="openReason"
+          (uiPicked)="setReason($event)"
+        />
+      </li>
+      } @if (mode()===action.Sell && visitChoices().length) {
+      <li uiListRow uiTrailingDrops>
+        @if (visit(); as chosen) {
+        <lib-staff-visit-faces uiLeading [people]="chosen.people" />
+        } {{ t('staff.retail.visit') }}
+        <ui-choice-menu
+          uiTrailing
+          uiTestId="retail-visit"
+          [uiPlaceholder]="t('common.choose')"
+          [uiOptions]="visitChoices()"
+          [uiSelectedId]="visitId() || null"
+          [uiDisabled]="busy()"
+          [uiLabel]="t('staff.retail.visit')"
+          [(uiPresented)]="openVisit"
+          (uiPicked)="visitId.set($event)"
+        >
+          <ng-template uiChoiceLeading let-option>
+            <lib-staff-visit-faces [people]="option.people" />
+          </ng-template>
+        </ui-choice-menu>
+      </li>
+      }
+    </ul>
+    @if (mode()===action.Transfer && !destinations().length) {
+    <p uiText uiFont="body">{{ t('staff.retail.noDestination') }}</p>
+    } @else if (mode()===action.Sell && !visitChoices().length) {
+    <p uiText uiFont="body">{{ t('staff.retail.noVisits') }}</p>
+    } @else { @if (mode()===action.Return) {
+    <label>
+      <ui-stack uiSpacing="tight">
+        <span uiText uiFont="footnote">{{ t('staff.retail.saleId') }}</span>
+        <input
+          uiTextField
+          autocomplete="off"
+          [disabled]="busy()"
+          data-testid="retail-sale-id"
+          [value]="saleId()"
+          (input)="saleId.set($any($event.target).value)"
+        />
+      </ui-stack>
+    </label>
+    @if (sale(); as original) {
+    <p uiText uiFont="body" data-testid="retail-original">
+      {{ original.code }} · {{ when(original) }} · {{ money(original.unitCents)
+      }} · {{ t('staff.day.till.' + original.retailTender) }}
+    </p>
+    } @else {
+    <button
+      type="button"
+      uiButton
+      uiButtonStyle="bordered"
+      [disabled]="busy()"
+      data-testid="retail-lookup"
+      (click)="refresh(true)"
+    >
+      {{ t('staff.retail.lookup') }}
+    </button>
+    } } @else {
+    <label>
+      <ui-stack uiSpacing="tight">
+        <span uiText uiFont="footnote">{{ t('staff.retail.code') }}</span>
+        <input
+          uiTextField
+          autocomplete="off"
+          [disabled]="busy()"
+          data-testid="retail-code"
+          maxlength="32"
+          [value]="code()"
+          (input)="code.set($any($event.target).value)"
+        />
+      </ui-stack>
+    </label>
+    } @if (mode()===action.Levels) {
+    <label>
+      <ui-stack uiSpacing="tight">
+        <span uiText uiFont="footnote">{{ t('staff.retail.low') }}</span>
+        <input
+          uiTextField
+          autocomplete="off"
+          [disabled]="busy()"
+          data-testid="retail-low"
+          inputmode="numeric"
+          [value]="low()"
+          (input)="low.set($any($event.target).value)"
+        />
+      </ui-stack>
+    </label>
+    } @if (mode()===action.Receive) {
+    <label>
+      <ui-stack uiSpacing="tight">
+        <span uiText uiFont="footnote"
+          >{{ t('staff.retail.price',{currency:snapshot.currency}) }}</span
+        >
+        <input
+          uiTextField
+          autocomplete="off"
+          [disabled]="busy()"
+          data-testid="retail-price"
+          inputmode="decimal"
+          [value]="price()"
+          (input)="price.set($any($event.target).value)"
+        />
+      </ui-stack>
+    </label>
+    } @if (mode()!==action.Return || sale()) {
+    <label>
+      <ui-stack uiSpacing="tight">
+        <span uiText uiFont="footnote"
+          >{{ t('staff.retail.units.' + mode()) }}</span
+        >
+        <input
+          uiTextField
+          autocomplete="off"
+          [disabled]="busy()"
+          data-testid="retail-units"
+          [attr.inputmode]="mode()===action.Adjust ? 'text':'numeric'"
+          [value]="units()"
+          (input)="units.set($any($event.target).value)"
+        />
+      </ui-stack>
+    </label>
+    <button
+      type="button"
+      uiButton
+      uiPrimaryAction
+      [disabled]="busy()"
+      data-testid="retail-review"
+      (click)="ask()"
+    >
+      {{ t('staff.retail.review') }}
+    </button>
+    } } @if (snapshot.movements.length) {
+    <h3 uiText uiFont="headline">{{ t('staff.retail.history') }}</h3>
+    <ul uiListGroup>
+      @for (move of snapshot.movements;track move.operationId) {
+      <li uiListRow [attr.data-testid]="'retail-history-'+move.stockRevision">
+        <ui-stack uiSpacing="tight">
+          <span uiText uiFont="subheadline"
+            >{{ move.code }} · {{ t('staff.retail.'+move.stockReason) }} ·
+            {{move.before}} → {{move.after}}</span
+          >
+          <span uiText uiFont="footnote" uiForegroundStyle="secondary">
+            {{ when(move) }} @if (move.otherLocationId) { · {{
+            shopLabel(move.otherLocationId) }} · {{ move.operationId }} } @if
+            (move.orderId) { · {{
+            t('staff.retail.outstanding',{units:move.onOrder}) }} · {{
+            move.orderId }} } @if (move.retailAction===action.Levels) { · {{
+            t('staff.retail.levels',{low:move.reorderAt,target:move.targetUnits})
+            }} } @if (move.retailTender) { · {{ money(amount(move)) }} · {{
+            t('staff.day.till.' + move.retailTender) }} }
+          </span>
+          @if (move.retailAction===action.Sell || move.saleId) {
+          <span uiText uiFont="caption" data-testid="retail-reference"
+            >{{ move.saleId ?? move.operationId }}</span
+          >
+          } @if (move.retailAction===action.Sell && permitted(action.Return)) {
+          <button
+            type="button"
+            uiButton
+            uiButtonStyle="bordered"
+            [disabled]="busy()"
+            data-testid="retail-refund"
+            (click)="useSale(move.operationId)"
+          >
+            {{ t('staff.retail.RETURN') }}
+          </button>
+          }
+        </ui-stack>
+      </li>
+      }
+    </ul>
+    } } }
+  </ui-stack>
+  @if (question(); as row) {
+  <ui-alert
+    [uiPresented]="true"
+    [uiTitle]="t('staff.retail.' + row.command.retailAction)"
+    [uiMessage]="t('staff.retail.reviewText.' + row.command.retailAction,{
+        location:selected()?.label,code:row.command.code,units:row.command.units,amount:row.amount,detail:row.detail
+      })"
+    [uiActions]="row.command.retailAction===action.Sell ? [
+       {id:tender.Cash,label:t('staff.day.till.CASH'),testId:'retail-cash'},
+       {id:tender.Card,label:t('staff.day.till.EXTERNAL_CARD'),testId:'retail-card'},
+       {id:'dismiss',role:'cancel',label:t('staff.day.till.cancel')}
+      ] : [
+       {id:'apply',label:t('staff.retail.confirm'),testId:'retail-confirm'},
+       {id:'dismiss',role:'cancel',label:t('staff.day.till.cancel')}
+      ]"
+    (uiPicked)="confirm($event)"
+    (uiDismissed)="dismiss()"
+  >
+    <ng-container uiAlertIdentity>
+      @if (row.command.retailAction === action.Sell && visit(); as chosen) {
+      <lib-staff-visit-faces [people]="chosen.people" />
+      }
+    </ng-container>
+  </ui-alert>
+  }
+</ng-container>

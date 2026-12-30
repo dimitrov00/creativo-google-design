@@ -1161,6 +1161,7 @@ describe('MoveSystem.plan → BookingDecisionSystem.decide', () => {
         placement: null,
       },
       {
+        bookingPaused: false,
         shopHours: [],
         services: [servedBoth(CUT, 45), servedBoth(BEARD, 30)],
         barbers: [barberFixture({ id: IVAN }), barberFixture({ id: PETAR })],

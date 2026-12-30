@@ -146,7 +146,7 @@ export class ChoiceMenuPage {
     { id: 'any', label: 'Any completed visit' },
     { id: 'services', label: 'A visit with chosen services' },
   ];
-  protected readonly count = signal('any');
+  protected readonly count = signal<string | null>(null);
   protected readonly countOpen = signal(false);
   protected readonly rowRepeat = signal('weekly');
   protected readonly rowRepeatOpen = signal(false);

@@ -242,6 +242,8 @@ function shopFromVm(vm: AuthoredShop, index: number): ShopLocation {
         }),
       ),
     ),
+    sharedResources: [],
+    resourceRevision: 0,
     openingHours: sure(DayHours.parseWeek(vm.week)),
     timeZone: sure(ZonedTimeSystem.checkZone('Europe/Sofia')),
     locationStatus: LocationStatus.Active,

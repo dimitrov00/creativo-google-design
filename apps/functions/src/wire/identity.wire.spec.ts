@@ -449,6 +449,7 @@ describe('identity wire', () => {
           callerUserId: 'uid_1',
           identifierChannel: IdentifierChannel.Email,
           rawIdentifier: ' Ada@Example.com ',
+          callerSessionRevision: null,
           fields: {
             [RegistrationField.Phone]: null,
             [RegistrationField.Email]: null,
@@ -652,6 +653,26 @@ describe('identity wire', () => {
   });
 
   describe('updateProfile', () => {
+    it('refuses contact changes and removals even beside a valid ordinary edit', () => {
+      for (const change of [
+        { phone: '+14155552671' },
+        { email: 'new@example.test' },
+        { phone: null },
+        { email: null },
+      ]) {
+        expect(
+          errorOf(
+            decodeUpdateProfile(
+              request({ firstName: 'Ada', ...change }, 'uid_1'),
+            ),
+          ),
+        ).toEqual({
+          status: 'invalid-argument',
+          details: { errorCode: 'ACCOUNTS_UPDATE_PROFILE_VALIDATION_FAILED' },
+        });
+      }
+    });
+
     it('refuses an unauthenticated caller with its own code', () => {
       expect(errorOf(decodeUpdateProfile(request({})))).toEqual({
         status: 'unauthenticated',

@@ -1,8 +1,14 @@
+import {
+  type ResourceSnapshot,
+  SharedResourceSystem,
+} from '@creativo/domains/scheduling/systems';
+import { readResourceDays } from './resource-read.pipeline';
 import type { Actor } from '@creativo/domains/identity/components';
 import {
   type BookingCall,
   BookingLifecycle,
   type CancellationReason,
+  CancellationReasonSet,
   type Seat,
 } from '@creativo/domains/booking/components';
 import type { ShopNow } from '@creativo/domains/foundation/components';
@@ -10,17 +16,17 @@ import type { WriteOp } from '@creativo/domains/contracts/components';
 import { BookingStatus } from '@creativo/domains/booking/primitives';
 import type { BusyKey } from '@creativo/domains/scheduling/primitives';
 import {
-  type HourCount,
   type OperationId,
   Result,
   type AppointmentId,
   type SeatId,
+  StoredFields,
   TimeZone,
   type UtcEpochMs,
 } from '@creativo/domains/foundation/primitives';
-import { LogEvent } from '@creativo/domains/contracts/primitives';
 import {
   BookingError,
+  BookingErrorCode,
   type TransitionAppointmentError,
 } from '@creativo/domains/booking/errors';
 import { SchedulingError } from '@creativo/domains/scheduling/errors';
@@ -31,7 +37,6 @@ import type {
 } from '@creativo/domains/loyalty/entities';
 import type { ShopLocation } from '@creativo/domains/scheduling/entities';
 import { Collections, QueryOp } from '@creativo/domains/contracts/entities';
-import type { PolicyReadPorts } from '@creativo/domains/scheduling/ports';
 import type {
   ReadTx,
   TelemetryPorts,
@@ -45,7 +50,7 @@ import {
   AppointmentLifecycleSystem,
   BillingSystem,
   type BusyWrite,
-  CancellationPolicySystem,
+  RepeatVisitSystem,
 } from '@creativo/domains/booking/systems';
 import { WaitlistOfferSystem } from '@creativo/domains/waitlist/systems';
 import { BusySystem } from '@creativo/domains/scheduling/systems';
@@ -55,7 +60,7 @@ import {
   grantReleaseWrites,
   logUnaudited,
   type PlacementSet,
-  readAppointment,
+  readStaffAppointment,
   readDiscountGrants,
   readPlacementSet,
   readRedemptionVouchers,
@@ -72,9 +77,8 @@ import {
  * `AppointmentLifecycleSystem.transition`, never re-encoded.
  *
  * - **No cancellation window here** — the shop may always clear its own
- *   book. The window is still READ for a cancel (outside the transaction),
- *   because it is STAMPED on the seats it closes; a failed read stamps
- *   UNKNOWN (`null`) and logs a warning — it never refuses the shop's cancel.
+ *   book. Stamp cancelled seats with the visit's own agreed hours, even
+ *   when a policy change or a settings outage coincides with the cancel.
  * - **Read set:** the visit, its location (the shop's "today" for the
  *   same-day edge, `ShopNow` from its zone), for a move that may release
  *   the visit's holdings (`BillingSystem.releasesHoldings` on the status it
@@ -120,11 +124,12 @@ import {
  * - **Audit:** the system's facts, `Create`d LAST in the SAME plan (WS-1 —
  *   they land with the move or not at all), keyed by the act's operation id
  *   (`transition:<operationId>` for the party, `…:<seatId>` for one seat).
- *   No version CAS — the status graph refuses a transition already applied
- *   (§4.1), so a replay never reaches its own row (RU-4).
+ *   The status graph refuses an ordinary transition already applied (§4.1).
+ *   A reviewed series cancellation also pins the occurrence and revision.
+ *   An exact retry acknowledges the previous act without a second write.
  */
 
-export type TransitionAppointmentCommand = {
+export type TransitionAppointmentCommand = BookingCall.SeriesReview & {
   readonly appointmentId: AppointmentId;
   /** One of CONFIRMED, COMPLETED, NO_SHOW, CANCELLED — the edge refuses the rest. */
   readonly to: BookingStatus;
@@ -137,12 +142,13 @@ export type TransitionAppointmentCommand = {
   readonly actor: Actor | null;
 };
 
-export type TransitionAppointmentPorts = TxPorts &
-  PolicyReadPorts &
-  TelemetryPorts;
+export type TransitionAppointmentPorts = TxPorts & TelemetryPorts;
 
 type Snapshot = {
+  readonly admitted: boolean;
+  readonly nowUtcMs: UtcEpochMs;
   readonly appointment: Appointment | null;
+  readonly resources: readonly ResourceSnapshot[];
   readonly location: ShopLocation | null;
   readonly vouchers: readonly GiftVoucher[];
   readonly grants: readonly CouponGrant[];
@@ -231,29 +237,23 @@ export const transitionAppointment =
   async (
     cmd: TransitionAppointmentCommand,
   ): Promise<Result<BookingCall.Transitioned, TransitionAppointmentError>> => {
-    let windowHours: HourCount | null = null;
-    if (cmd.to === BookingStatus.Cancelled) {
-      const policy = await ports.loadPolicy();
-      if (policy.ok) {
-        windowHours = CancellationPolicySystem.stampOf(policy.value);
-      } else {
-        ports.log('warn', LogEvent.CancelWindowUnread, {
-          resourceId: cmd.appointmentId,
-          error: policy.error.reason,
-        });
-      }
-    }
-    // ONE instant per request, read before the transaction: the seats and
-    // the rows are stamped with it — a contention re-run of `decide` derives
-    // the same plan, row ids included.
-    const nowUtcMs = ports.nowUtcMs();
+    // Keep the ordinary transition's request stamp. For reviewed cancellations
+    // recheck the start boundary after the reads of each transaction attempt.
+    const requestedAt = ports.nowUtcMs();
     const committed = await ports.commit(
       async (tx): Promise<Snapshot> => {
-        const appointment = await readAppointment(tx, cmd.appointmentId);
-        if (appointment === null) {
+        const { appointment, staff } = await readStaffAppointment(
+          tx,
+          cmd,
+          requestedAt,
+        );
+        if (appointment === null || staff === null) {
           return {
+            admitted: false,
+            nowUtcMs: requestedAt,
             appointment,
             location: null,
+            resources: [],
             vouchers: [],
             grants: [],
             others: [],
@@ -288,8 +288,16 @@ export const transitionAppointment =
           ? await readPlacementSet(tx, busyKeysOf(appointment))
           : null;
         return {
+          admitted: true,
+          nowUtcMs:
+            cmd.repeatSeriesId === null ? requestedAt : ports.nowUtcMs(),
           appointment,
           location,
+          resources: await readResourceDays(
+            tx,
+            location,
+            appointment.localDate,
+          ),
           vouchers,
           grants,
           others,
@@ -301,11 +309,54 @@ export const transitionAppointment =
         if (appointment === null) {
           return Result.err(BookingError.invalidInput('appointmentId'));
         }
+        if (!snapshot.admitted) {
+          return Result.err(
+            BookingError.bare(BookingErrorCode.TransitionForbidden),
+          );
+        }
+        const { nowUtcMs } = snapshot;
+        if (cmd.repeatSeriesId !== null || cmd.expectedVersion !== null) {
+          if (
+            !cmd.repeatSeriesId ||
+            appointment.repeatSeriesId !== cmd.repeatSeriesId ||
+            cmd.to !== BookingStatus.Cancelled ||
+            cmd.seatId !== null ||
+            cmd.reason === null
+          ) {
+            return Result.err(BookingError.invalidInput('repeatSeriesId'));
+          }
+          if (
+            !StoredFields.isCount(cmd.expectedVersion) ||
+            cmd.expectedVersion !== appointment.revision
+          ) {
+            return Result.err(BookingError.invalidInput('expectedVersion'));
+          }
+          if (
+            appointment.bookingStatus === BookingStatus.Cancelled &&
+            appointment.writeOperationId === cmd.operationId &&
+            appointment.cancellationReason ===
+              CancellationReasonSet.of([cmd.reason])
+          ) {
+            return Result.ok({ unaudited: [], writes: [] });
+          }
+          if (
+            !RepeatVisitSystem.editable(
+              appointment,
+              cmd.repeatSeriesId,
+              nowUtcMs,
+            )
+          ) {
+            return Result.err(BookingError.invalidInput('repeatSeriesId'));
+          }
+        }
         const request = {
           to: cmd.to,
           seatId: cmd.seatId,
           reason: cmd.reason,
-          windowHours,
+          windowHours:
+            cmd.to === BookingStatus.Cancelled
+              ? appointment.agreedCancellationWindowHours
+              : null,
           operationId: cmd.operationId,
         };
         const zone = zoneOfShop(snapshot.location);
@@ -336,6 +387,7 @@ export const transitionAppointment =
           appointment,
           after,
         );
+        const resources = SharedResourceSystem.plan(snapshot.resources, after);
         const taken = endsLive
           ? (AppointmentLifecycleSystem.seatTakenSince(
               after,
@@ -346,15 +398,16 @@ export const transitionAppointment =
               snapshot.placement?.busy ?? [],
             ))
           : null;
-        if (taken !== null) {
-          const seat = after.seats[taken] as Seat;
+        if (taken !== null || !resources.ok) {
+          const index = taken ?? 0;
+          const seat = after.seats[index] as Seat;
           return Result.err(
             SchedulingError.appointmentReopenSlotTaken(
               appointment.bookingStatus,
               seat.barberId,
               after.localDate,
               seat.startMinutes,
-              taken,
+              index,
             ),
           );
         }
@@ -368,6 +421,7 @@ export const transitionAppointment =
               ),
               appointment.discounts,
               snapshot.grants,
+              appointment.id,
             )
           : step.value.writes;
         const audit = AuditSystem.commitWrites(
@@ -382,6 +436,7 @@ export const transitionAppointment =
             endsLive && snapshot.placement !== null && zone !== null
               ? [
                   ...writes,
+                  ...resources.value,
                   ...busyMergeWrites(
                     snapshot.placement,
                     restoredBusyWrites(after),
@@ -389,7 +444,7 @@ export const transitionAppointment =
                   ),
                   ...audit.writes,
                 ]
-              : [...writes, ...audit.writes],
+              : [...writes, ...resources.value, ...audit.writes],
         });
       },
     );

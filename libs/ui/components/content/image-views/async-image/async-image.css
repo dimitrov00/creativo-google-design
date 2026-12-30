@@ -42,6 +42,7 @@
     inline-size: 100%;
     block-size: 100%;
     object-fit: cover;
+    object-position: var(--ui-async-image-position, center);
     opacity: 0;
     transition:
       opacity var(--sys-motion-duration-regular) var(--sys-motion-ease-standard),

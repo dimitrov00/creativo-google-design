@@ -6,3 +6,4 @@
  * the others, never all of them: together they sat at the route's ceiling.
  */
 export * from './lib/admin-team/admin-team';
+export * from './lib/staff-join';

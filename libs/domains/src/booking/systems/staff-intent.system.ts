@@ -67,6 +67,7 @@ export const StaffIntentSystem = {
       intent.commands,
       intent.acknowledgedOverlap,
       intent.expectedVersion,
+      ...(intent.repeatSeriesId === null ? [] : [intent.repeatSeriesId]),
     ]);
   },
 

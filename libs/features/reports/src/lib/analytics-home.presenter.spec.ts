@@ -96,6 +96,86 @@ function inputOf(
 }
 
 describe('analyticsHomeVm — the Revolut home (staff-analytics-v3)', () => {
+  const waitlistScope = StaffAnalyticsSystem.scopeMenuOf(
+    [IVAN, NIKO],
+    null,
+    [],
+  );
+  const interval = {
+    reportWaitlistFromLocalDate: localDate('2026-09-04'),
+    reportWaitlistToLocalDate: localDate('2026-09-10'),
+  };
+
+  it('words the clipped waitlist range and each outcome, preserving zero-second claims', () => {
+    const report = deepFreeze(
+      shopReportFixture({
+        ...interval,
+        reportWaitlistOpenings: 3,
+        reportWaitlistEligible: 9,
+        reportWaitlistOffers: 8,
+        reportWaitlistClaims: 2,
+        reportWaitlistWorked: 1,
+        reportWaitlistExpired: 3,
+        reportWaitlistWithdrawn: 2,
+        reportWaitlistPending: 1,
+        reportWaitlistPushFailed: 2,
+        reportWaitlistPushUnknown: 4,
+        reportWaitlistClaimSeconds: 0,
+      }),
+    );
+    const options = {
+      report,
+      scopeMenu: waitlistScope,
+      scopeLocationIds: [LocationId.of('shop')],
+    };
+    const bg = analyticsHomeVm(inputOf('bg', options)).waitlist;
+    expect(bg?.dates).toContain('4.09');
+    expect(bg?.dates).toContain('10.09');
+    expect(bg?.summary).toBe('Приети 2 от 8');
+    const en = analyticsHomeVm(inputOf('en', options)).waitlist;
+    expect(en?.summary).toBe('2 accepted out of 8');
+    expect(en?.rows.map(({ value }) => value)).toEqual([
+      '3',
+      '9',
+      '1',
+      '0',
+      '1',
+      '3',
+      '2',
+      '2',
+      '4',
+    ]);
+    expect(en?.rows.at(-2)?.label).toBe('Failed push notifications');
+    expect(en?.rows.at(-1)?.label).toBe('Delivery unconfirmed');
+    expect(analyticsHomeVm(inputOf('en', options)).waitlist).toEqual(en);
+  });
+
+  it('distinguishes no offers on a covered day from a personal, denied, cached or uncovered report', () => {
+    const report = shopReportFixture({
+      ...interval,
+      reportWaitlistToLocalDate: interval.reportWaitlistFromLocalDate,
+    });
+    const current = { report, scopeMenu: waitlistScope };
+    const empty = analyticsHomeVm(inputOf('en', current)).waitlist;
+    expect(empty?.summary).toBe('No offers for these dates.');
+    expect(empty?.dates).not.toContain('–');
+    expect(
+      empty?.rows.some(({ label }) => label.includes('time to accept')),
+    ).toBe(false);
+    for (const override of [
+      { scopeMenu: null },
+      { scopeBarberIds: [IVAN] },
+      { analyticsLoad: AnalyticsLoad.Refused },
+      { analyticsLoad: AnalyticsLoad.Refreshing },
+      { analyticsLoad: AnalyticsLoad.Failed },
+      { report: shopReportFixture() },
+    ]) {
+      expect(
+        analyticsHomeVm(inputOf('en', { ...current, ...override })).waitlist,
+      ).toBeNull();
+    }
+  });
+
   it('words the period button by how far back the page sits, the rest by name', () => {
     const input = inputOf('bg');
     expect(pageLabelOf(SEPTEMBER, input)).toBe('Този месец');
@@ -191,16 +271,22 @@ describe('analyticsHomeVm — the Revolut home (staff-analytics-v3)', () => {
     const row = ivan.scope?.options[0];
     expect(row?.label).toBe('Екип');
     expect(row?.description).toBe('Иван Колев');
+    expect(row?.avatarName).toBe('Иван Колев');
+    expect(row?.icon).toBeUndefined();
     expect(row?.children?.map((o) => o.checked)).toEqual([false, false, true]);
     expect(ivan.pages.at(-1)?.query.barber).toBe('ivan');
 
-    // Two ticked: a count, no face, and no goal to set.
+    // Two ticked: a count, their portraits, and no goal to set.
     const pair = analyticsHomeVm(
       inputOf('bg', { scopeMenu: menu, scopeBarberIds: [IVAN, NIKO] }),
     );
     expect(pair.scope?.label).toBe(held('2 бръснари'));
     // The row's value names them, in the menu's order.
     expect(pair.scope?.options[0]?.description).toBe('Аз, Иван Колев');
+    expect(pair.scope?.people?.map((row) => row.name)).toEqual([
+      'Нико Петров',
+      'Иван Колев',
+    ]);
     expect(pair.scope?.leading?.icon).toBe('location.shop');
     expect(pair.pages.at(-1)?.query.barber).toBe('ivan,niko');
     expect(pair.tools.map((tool) => tool.tool)).not.toContain(

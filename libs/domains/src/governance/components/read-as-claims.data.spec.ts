@@ -49,6 +49,7 @@ describe('ReadAsClaims', () => {
       ...AuthClaims.toToken({
         tenantId: null,
         authStage: AuthStage.Active,
+        sessionRevision: null,
         roles: [Role.Admin],
       }),
       ...ReadAsClaims.toToken(CLAIMS),

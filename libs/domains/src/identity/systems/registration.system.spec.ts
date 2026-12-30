@@ -222,6 +222,7 @@ describe('RegistrationSystem — complete-registration.use-case.spec.ts', () => 
     ).toEqual({
       tenantId: TENANT,
       authStage: AuthStage.Active,
+      sessionRevision: null,
       roles: [Role.Client],
     });
   });
@@ -287,6 +288,7 @@ describe('RegistrationSystem — complete-registration.use-case.spec.ts', () => 
       firstName: 'Ada',
       lastName: 'Lovelace',
       profileEditedAtUtcMs: null,
+      sessionRevision: null,
       linkedBarberId: null,
       ...lifecycle,
       searchName: 'ada lovelace',
@@ -338,6 +340,7 @@ describe('RegistrationSystem — complete-registration.use-case.spec.ts', () => 
       ).toEqual({
         tenantId: TENANT,
         authStage: AuthStage.Active,
+        sessionRevision: null,
         roles: [Role.Barber, Role.Receptionist],
       });
     });
@@ -453,7 +456,12 @@ describe('RegistrationSystem — the sign-in claims and the stub (verify-otp.use
         provisioned.roles,
         TENANT,
       ),
-    ).toEqual({ tenantId: TENANT, authStage: AuthStage.Onboarding, roles: [] });
+    ).toEqual({
+      tenantId: TENANT,
+      authStage: AuthStage.Onboarding,
+      sessionRevision: null,
+      roles: [],
+    });
   });
 
   it('mints the STORED roles for a staff account — the out-of-band grant finally reaches the token', () => {
@@ -472,6 +480,7 @@ describe('RegistrationSystem — the sign-in claims and the stub (verify-otp.use
     ).toEqual({
       tenantId: TENANT,
       authStage: AuthStage.Active,
+      sessionRevision: null,
       roles: [Role.Client],
     });
   });
@@ -495,6 +504,7 @@ describe('RegistrationSystem.provision (firestore-user-repository.spec.ts)', () 
       email: null,
       birthDate: null,
       profileEditedAtUtcMs: null,
+      sessionRevision: null,
       searchName: null,
       searchPrefixes: [],
       linkedBarberId: null,
@@ -560,8 +570,48 @@ describe('RegistrationSystem.adoptStub — verifyOtp’s tx-2 decision (F2-9)', 
   const PHONE = ParsedIdentifier.phone(E164.of('+359888123456'));
   const EMAIL = ParsedIdentifier.email(Email.of('client@example.com'));
 
+  it('requires the same sole owner for adoption and session release without changing the snapshots', () => {
+    const owner = deepFreeze(RegistrationSystem.provision(UID, EMAIL));
+    const other = deepFreeze(
+      RegistrationSystem.provision(UserId.of('other'), EMAIL),
+    );
+    for (const owners of [[], [other], [owner, other]]) {
+      expect(RegistrationSystem.mayIssueSession(owner, owners, EMAIL)).toBe(
+        false,
+      );
+    }
+    expect(RegistrationSystem.mayIssueSession(owner, [owner], EMAIL)).toBe(
+      true,
+    );
+    expect(RegistrationSystem.mayIssueSession(owner, [owner], EMAIL)).toBe(
+      true,
+    );
+    expect(RegistrationSystem.adoptStub(null, UID, EMAIL, [other]).ok).toBe(
+      false,
+    );
+    expect(RegistrationSystem.adoptStub(other, UID, EMAIL, [other]).ok).toBe(
+      false,
+    );
+    expect(
+      RegistrationSystem.adoptStub(owner, UID, EMAIL, [owner, other]).ok,
+    ).toBe(false);
+    expect(owner).toEqual(RegistrationSystem.provision(UID, EMAIL));
+  });
+
+  it('refuses an erased holder even if a stale contact remains, without mutating it', () => {
+    const erased = Object.freeze({
+      ...RegistrationSystem.provision(UID, EMAIL),
+      ...AccountLifecycle.erase(utcMs('2026-07-20T10:00:00Z')),
+    });
+    expect(RegistrationSystem.holdsDestination(erased, EMAIL)).toBe(false);
+    expect(RegistrationSystem.holdsDestination(erased, EMAIL)).toBe(false);
+    expect(RegistrationSystem.adoptStub(erased, UID, EMAIL, [erased]).ok).toBe(
+      false,
+    );
+  });
+
   it('absent → the stub of the login channel, to create', () => {
-    expect(RegistrationSystem.adoptStub(null, UID, PHONE)).toEqual({
+    expect(RegistrationSystem.adoptStub(null, UID, PHONE, [])).toEqual({
       ok: true,
       value: {
         user: RegistrationSystem.provision(UID, PHONE),
@@ -572,13 +622,15 @@ describe('RegistrationSystem.adoptStub — verifyOtp’s tx-2 decision (F2-9)', 
 
   it('a PROVISIONED stub of THIS destination → adopted as read, nothing to write (the race’s winner, or an orphan Auth user’s stub)', () => {
     const phoneStub = RegistrationSystem.provision(UID, PHONE);
-    expect(RegistrationSystem.adoptStub(phoneStub, UID, PHONE)).toEqual({
+    expect(
+      RegistrationSystem.adoptStub(phoneStub, UID, PHONE, [phoneStub]),
+    ).toEqual({
       ok: true,
       value: { user: phoneStub, createStub: false },
     });
     const emailStub = RegistrationSystem.provision(UID, EMAIL);
     const adopted = unwrapOk(
-      RegistrationSystem.adoptStub(emailStub, UID, EMAIL),
+      RegistrationSystem.adoptStub(emailStub, UID, EMAIL, [emailStub]),
     );
     expect(adopted.user).toBe(emailStub);
     expect(adopted.createStub).toBe(false);
@@ -592,7 +644,11 @@ describe('RegistrationSystem.adoptStub — verifyOtp’s tx-2 decision (F2-9)', 
       lastName: 'Lovelace',
       roles: [Role.Client],
     };
-    expect(RegistrationSystem.adoptStub(registeredUser, UID, PHONE)).toEqual({
+    expect(
+      RegistrationSystem.adoptStub(registeredUser, UID, PHONE, [
+        registeredUser,
+      ]),
+    ).toEqual({
       ok: false,
       error: { errorCode: 'IDENTITY_OTP_ACCOUNT_CONFLICT' },
     });
@@ -603,12 +659,16 @@ describe('RegistrationSystem.adoptStub — verifyOtp’s tx-2 decision (F2-9)', 
       UID,
       ParsedIdentifier.phone(E164.of('+359888000000')),
     );
-    expect(RegistrationSystem.adoptStub(otherPhone, UID, PHONE)).toEqual({
+    expect(
+      RegistrationSystem.adoptStub(otherPhone, UID, PHONE, [otherPhone]),
+    ).toEqual({
       ok: false,
       error: { errorCode: 'IDENTITY_OTP_ACCOUNT_CONFLICT' },
     });
     const emailOnly = RegistrationSystem.provision(UID, EMAIL);
-    expect(RegistrationSystem.adoptStub(emailOnly, UID, PHONE).ok).toBe(false);
+    expect(
+      RegistrationSystem.adoptStub(emailOnly, UID, PHONE, [emailOnly]).ok,
+    ).toBe(false);
   });
 
   it('an ERASED account is never signed into — registered or a cleared stub, the existing paths refuse it (P3-RU-17)', () => {
@@ -636,7 +696,9 @@ describe('RegistrationSystem.adoptStub — verifyOtp’s tx-2 decision (F2-9)', 
     for (const stored of [erasedRegistered, erasedStub]) {
       expect(stored.accountStatus).toBe(AccountStatus.Erased);
       for (const parsed of [PHONE, EMAIL]) {
-        expect(RegistrationSystem.adoptStub(stored, UID, parsed)).toEqual({
+        expect(
+          RegistrationSystem.adoptStub(stored, UID, parsed, [stored]),
+        ).toEqual({
           ok: false,
           error: { errorCode: 'IDENTITY_OTP_ACCOUNT_CONFLICT' },
         });
@@ -647,10 +709,12 @@ describe('RegistrationSystem.adoptStub — verifyOtp’s tx-2 decision (F2-9)', 
   it('is pure: same input → same output, inputs untouched', () => {
     const stub = deepFreeze(RegistrationSystem.provision(UID, PHONE));
     const parsed = deepFreeze({ ...PHONE });
-    const once = RegistrationSystem.adoptStub(stub, UID, parsed);
-    expect(RegistrationSystem.adoptStub(stub, UID, parsed)).toEqual(once);
-    expect(RegistrationSystem.adoptStub(null, UID, parsed)).toEqual(
-      RegistrationSystem.adoptStub(null, UID, parsed),
+    const once = RegistrationSystem.adoptStub(stub, UID, parsed, [stub]);
+    expect(RegistrationSystem.adoptStub(stub, UID, parsed, [stub])).toEqual(
+      once,
+    );
+    expect(RegistrationSystem.adoptStub(null, UID, parsed, [])).toEqual(
+      RegistrationSystem.adoptStub(null, UID, parsed, []),
     );
     expect(stub).toEqual(RegistrationSystem.provision(UID, PHONE));
   });

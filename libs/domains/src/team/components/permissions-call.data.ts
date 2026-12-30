@@ -9,6 +9,7 @@ import {
 } from '@creativo/domains/foundation/primitives';
 import type { PipelineError } from '@creativo/domains/contracts/errors';
 import { CallAnswer } from '@creativo/domains/contracts/components';
+import type { StaffPolicy } from './staff-policy.data';
 import { Role } from '@creativo/domains/identity/components';
 import { StaffPermissions, type StaffLevel } from './staff-permissions.data';
 
@@ -31,9 +32,14 @@ export type PermissionChange = {
  * rides the payload (`OPERATION_ID_FIELD`) and is REQUIRED — it stamps the
  * document and keys the audit row.
  */
-export type PermissionsCall = {
-  readonly changes: readonly PermissionChange[];
-};
+export type PermissionsCall =
+  | {
+      readonly changes: readonly PermissionChange[];
+    }
+  | {
+      readonly changes: readonly PermissionChange[];
+      readonly staffPolicy: StaffPolicy;
+    };
 
 /** A changed cell as the answer carries it — `null` when any field is not what the wire promises. */
 function cellChangeOf(raw: unknown): PermissionsCall.CellChange | null {

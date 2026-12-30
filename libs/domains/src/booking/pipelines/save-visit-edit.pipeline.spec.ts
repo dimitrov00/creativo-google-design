@@ -178,6 +178,7 @@ describe('saveVisitEdit — the batch first, then the note, then the tip (round 
             BookingCall.editMove(DAY, minute(660), [CUT_SEAT]),
             BookingCall.editResizeEnd(DAY, endMinute(690), [CUT_SEAT]),
           ],
+          repeatSeriesId: null,
           acknowledgedOverlap: false,
           expectedVersion: 3,
         },

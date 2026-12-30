@@ -4,6 +4,7 @@ import {
 } from '@creativo/domains/booking/components';
 import {
   type DayExceptionsCall,
+  DayExceptionsEdit,
   DayExceptionsRequest,
 } from '@creativo/domains/scheduling/components';
 import { PageStep } from '@creativo/domains/foundation/components';
@@ -27,6 +28,8 @@ import type {
   BarberBusyDay,
   BarberSchedule,
   CapacityMonth,
+  LocationClosure,
+  ResourceDay,
   ScheduleException,
   ShopLocation,
 } from '@creativo/domains/scheduling/entities';
@@ -71,6 +74,8 @@ export type SchedulingReadState = {
   readonly exceptions: readonly ScheduleException[];
   readonly schedules: readonly BarberSchedule[];
   readonly locations: readonly ShopLocation[];
+  readonly resourceDays: readonly ResourceDay[];
+  readonly closures: readonly LocationClosure[];
   readonly policy: BookingPolicy;
   readonly capacityMonths: readonly CapacityMonth[];
 };
@@ -100,6 +105,12 @@ export function memorySchedulingReadPorts(
           (state.schedules ?? []).find((entry) => entry.id === barberId) ??
           null,
       ),
+    observeResourceDay: (id) =>
+      stream(
+        () => state.resourceDays?.find((entry) => entry.id === id) ?? null,
+      ),
+    observeLocationClosure: (id) =>
+      stream(() => state.closures?.find((entry) => entry.id === id) ?? null),
     observeLocation: (locationId) =>
       stream(
         () =>
@@ -124,7 +135,10 @@ export function memorySchedulingReadPorts(
 export function memoryStaffPermissionsStreamPorts(
   permissions: StaffPermissions = StaffPermissions.UNSET,
 ): StaffPermissionsStreamPorts {
-  return { observeStaffPermissions: () => stream(() => permissions) };
+  return {
+    observeStaffPermissions: () => stream(() => permissions),
+    observeStaffDirectory: () => stream(() => null),
+  };
 }
 
 /**
@@ -203,6 +217,11 @@ export function memoryDayExceptionsCallable(
   input: DayExceptionsCall,
 ) => Promise<Result<DayExceptionsCall.Saved, PipelineError>> {
   return async (input) => {
+    // Calendar replacement needs the ownership and busy documents, only available
+    // to the full memoryTxPorts fake used by setDayExceptions and the showcase.
+    if (input.dayExceptionsEdit === DayExceptionsEdit.Calendar) {
+      return Result.err(PipelineError.bare(PipelineErrorCode.Unavailable));
+    }
     const written = await applyDayExceptions(ports)(input, () => zone);
     if (written.ok) {
       return Result.ok({ barberIds: DayExceptionsRequest.barberIds(input) });
@@ -250,6 +269,8 @@ export function memoryAppointmentReadPorts(
   script: Partial<AppointmentReadScript> = {},
 ): AppointmentReadPorts {
   return {
+    loadAppointment: async (id) =>
+      Result.ok(appointments.find((entry) => entry.id === id) ?? null),
     observeAppointment: (id) =>
       stream(() => appointments.find((entry) => entry.id === id) ?? null),
     observeBarberDay: (key) =>
@@ -355,6 +376,8 @@ export function memoryWaitlistReadPorts(
   requests: readonly WaitlistRequest[],
 ): WaitlistReadPorts {
   return {
+    loadWaitlistRequest: async (id) =>
+      Result.ok(requests.find((entry) => entry.id === id) ?? null),
     observeMyWaitlistRequests: (ownerUserId) =>
       stream(() =>
         requests

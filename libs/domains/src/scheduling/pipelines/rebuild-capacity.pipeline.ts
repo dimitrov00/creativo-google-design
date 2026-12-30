@@ -20,6 +20,7 @@ import type {
   CapacityMonth,
   ScheduleException,
   ShopLocation,
+  LocationClosure,
 } from '@creativo/domains/scheduling/entities';
 import { Collections, QueryOp } from '@creativo/domains/contracts/entities';
 import type {
@@ -37,7 +38,10 @@ import type {
   DefaultLocationPorts,
   LocationLoadPorts,
 } from '@creativo/domains/catalog/ports';
-import { CapacitySystem } from '@creativo/domains/scheduling/systems';
+import {
+  CapacitySystem,
+  LocationClosuresSystem,
+} from '@creativo/domains/scheduling/systems';
 import { PartyAdmissionSystem } from '@creativo/domains/booking/systems';
 import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import { readShopZone } from './shop-zone-read.pipeline';
@@ -99,6 +103,7 @@ export type RebuildCapacityPorts = CommitPorts &
 /** What one barber's rebuild reads inside its transaction. */
 type CapacitySnapshot = {
   readonly locations: readonly ShopLocation[];
+  readonly closures: readonly LocationClosure[];
   readonly schedule: BarberSchedule | null;
   readonly busy: readonly BarberBusyDay[];
   readonly exceptions: readonly ScheduleException[];
@@ -151,20 +156,31 @@ async function readCapacitySnapshot(
   to: LocalDate,
   months: readonly MonthKey[],
 ): Promise<CapacitySnapshot> {
-  const [locations, schedule, busy, exceptions, monthDocs] = await Promise.all([
-    tx.query<ShopLocation>(ACTIVE_LOCATIONS),
-    tx.get<BarberSchedule>([Collections.BarberSchedules, barberId]),
-    tx.query<BarberBusyDay>(
-      dayRange(Collections.BarberBusy, barberId, from, to),
-    ),
-    tx.query<ScheduleException>(
-      dayRange(Collections.ScheduleExceptions, barberId, from, to),
-    ),
-    tx.getAll<CapacityMonth>(
-      months.map((month) => [Collections.Capacity, month]),
-    ),
-  ]);
-  return { locations, schedule, busy, exceptions, monthDocs };
+  const [locations, schedule, busy, exceptions, monthDocs, closures] =
+    await Promise.all([
+      tx.query<ShopLocation>(ACTIVE_LOCATIONS),
+      tx.get<BarberSchedule>([Collections.BarberSchedules, barberId]),
+      tx.query<BarberBusyDay>(
+        dayRange(Collections.BarberBusy, barberId, from, to),
+      ),
+      tx.query<ScheduleException>(
+        dayRange(Collections.ScheduleExceptions, barberId, from, to),
+      ),
+      tx.getAll<CapacityMonth>(
+        months.map((month) => [Collections.Capacity, month]),
+      ),
+      tx.query<LocationClosure>({
+        collection: [Collections.LocationClosures],
+        where: [
+          { field: 'localDate', op: QueryOp.Gte, value: from },
+          { field: 'localDate', op: QueryOp.Lte, value: to },
+        ],
+        orderBy: [],
+        // unbounded-ok: one document per location and date within this horizon
+        limit: null,
+      }),
+    ]);
+  return { locations, schedule, busy, exceptions, monthDocs, closures };
 }
 
 /**
@@ -185,7 +201,9 @@ function capacityWrites(
   // (`shopListed`) — the query only narrows what is billed — sorted by id,
   // so adding a shop cannot reorder the walk between two runs.
   const shops: ShopLocation[] = [];
-  const listed = [...snapshot.locations].sort(byId);
+  const listed = [
+    ...LocationClosuresSystem.withDates(snapshot.locations, snapshot.closures),
+  ].sort(byId);
   for (const location of listed) {
     if (PartyAdmissionSystem.shopListed(location)) shops.push(location);
   }

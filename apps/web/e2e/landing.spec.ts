@@ -88,7 +88,12 @@ test.describe('marketing landing', () => {
     // The «Visit» section lists the seed's two shops, each with its own
     // number.
     const shops = page.getByTestId('landing-locations');
-    await expect(shops.locator('.location-card h3')).toHaveText([
+    // Concurrent till and queue tests provision temporary locations in
+    // this emulator. Keep the exact ordered catalogue assertion for the seed.
+    const headings = shops.locator('.location-card h3').filter({
+      hasNotText: /^\s*Тестова (?:каса|опашка)\s*$/,
+    });
+    await expect(headings).toHaveText([
       'Креативо · Център',
       'Креативо · Младост',
     ]);

@@ -20,11 +20,9 @@ import { CLOCK_PORTS } from '@creativo/infrastructure/ports';
 import { type DaypartWord, daypartWords } from '@creativo/features/wording';
 import {
   LocalDate,
-  type BarberId,
   type CartLineId,
   type LocationId,
   type MinuteOfDay,
-  type SeatKeyText,
   type TimeZone,
   type UtcEpochMs,
 } from '@creativo/domains/foundation/primitives';
@@ -92,15 +90,10 @@ import {
 
 import { UiInteractiveDirective, UiLinkDirective } from '@creativo/ui/inputs';
 
-import { SessionIdentityService } from '@creativo/features/shell';
 import { BookingFlowStore } from '../../booking-flow.store';
 import { bookingErrorMessage } from '../../review-step/booking-error-message';
 import { BookingDayStore } from '../booking-day.store';
-import {
-  barberNameOf,
-  bookerLabelOf,
-  personLabelOf,
-} from '../../booking-people.words';
+import { BookingPartyTimes } from '../../booking-party-times';
 import {
   bookingWatchWeek,
   formatBookingDay,
@@ -140,13 +133,6 @@ interface StartVm {
   readonly shopName: string | null;
 }
 
-/** One line of the "who, and when" explanation under the chosen time. */
-interface ArrangementLineVm {
-  readonly barberName: string;
-  readonly personLabel: string;
-  readonly timeLabel: string;
-}
-
 /**
  * The times available on ONE chosen day.
  *
@@ -181,6 +167,7 @@ interface ArrangementLineVm {
     RouterLink,
     TranslocoDirective,
     UiAsyncImage,
+    BookingPartyTimes,
     UiHeadlineMedia,
     UiFrameDirective,
     UiButton,
@@ -214,7 +201,6 @@ interface ArrangementLineVm {
 })
 export class BookingTimeSheet {
   private readonly transloco = inject(TranslocoService);
-  private readonly identity = inject(SessionIdentityService);
   private readonly clock = inject(CLOCK_PORTS);
   // The policy arrives as an INPUT now: the step already observes it for the
   // horizon its calendar runs to, and a sheet re-subscribing to the same port
@@ -757,42 +743,12 @@ export class BookingTimeSheet {
    * Who serves whom, and when — rendered only for a party, since one person
    * being served by one barber at the time they just tapped explains itself.
    */
-  protected readonly arrangement = computed<readonly ArrangementLineVm[]>(
-    () => {
-      const option = this.selectedOption();
-      if (!option || this.store.partySize() < 2) return [];
-
-      const cart = this.store.cart();
-      if (!cart) return [];
-
-      const seatByLineId = new Map<CartLineId, SeatKeyText>();
-      for (const seat of cart.cartSeats) {
-        for (const line of seat.lines) {
-          seatByLineId.set(line.lineId, seat.seatKey);
-        }
-      }
-
-      const guests = this.store.guests();
-      const booker = bookerLabelOf(
-        this.identity.displayName(),
-        this.transloco.translate('booking.party.you'),
-      );
-      return this.partySeats().map((assignment) => {
-        const seatKey = seatByLineId.get(assignment.lineId);
-        return {
-          barberName: this.barberName(assignment.barberId),
-          // A line the cart no longer holds names nobody.
-          personLabel:
-            seatKey === undefined ? '' : personLabelOf(seatKey, guests, booker),
-          timeLabel: formatBookingTime(
-            this.day(),
-            assignment.startMinutes,
-            this.content.locale(),
-          ),
-        };
-      });
-    },
-  );
+  protected readonly arrangement = computed(() => {
+    const cart = this.store.cart();
+    const seats = this.partySeats();
+    if (!cart || this.store.partySize() < 2 || !seats.length) return null;
+    return BookingCartSystem.partyAssignments(cart, seats);
+  });
 
   /**
    * Are the party's seats all at once, or one after another
@@ -844,13 +800,6 @@ export class BookingTimeSheet {
       .locations()
       .find((candidate) => candidate.id === locationId);
     return location ? this.content.text(location.name) : locationId;
-  }
-
-  /** A barber as the steps name them (`barberNameOf`, the one copy). */
-  private barberName(barberId: BarberId): string {
-    return barberNameOf(this.catalog.barbers(), barberId, (name) =>
-      this.content.text(name),
-    );
   }
 }
 

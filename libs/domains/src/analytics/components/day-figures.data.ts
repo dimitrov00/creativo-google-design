@@ -183,6 +183,19 @@ function isSortedOnce(ids: readonly LocationId[]): boolean {
   return true;
 }
 
+/** A location's share cannot be taken from another barber or date. */
+function sharesOfDay(day: DayBody, shares: readonly DayBody[]): boolean {
+  for (const share of shares) {
+    if (
+      share.barberId !== day.barberId ||
+      share.localDate !== day.localDate ||
+      share.currency !== day.currency
+    )
+      return false;
+  }
+  return true;
+}
+
 /** The fields of a day that are minute counts — checked and summed alike. */
 const MINUTE_FIELDS = [
   'dayRosteredMinutes',
@@ -298,6 +311,7 @@ export const DayFigures = {
       isSortedOnce(ids) &&
       StoredFields.isArrayOf(shares, isBody) &&
       shares.length === (ids.length > 1 ? ids.length : 0) &&
+      sharesOfDay(raw, shares) &&
       StoredFields.isCount(version) &&
       UtcEpochMs.is(computedAt)
     );

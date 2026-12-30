@@ -42,6 +42,24 @@ lib-admin-rhythm {
   padding-block-end: var(--cr-tab-bar-inset, 0px);
 }
 
+/* Tab and Shift+Tab must reveal a whole control between the sticky title
+   and the tabs. Only a savable draft adds the floating toolbar. A sheet
+   within a module scrolls under its own header and action bar. */
+.admin-rhythm:not(.admin-rhythm--undocked) {
+  --admin-rhythm-dock-clearance: calc(
+    var(--control-size-large) + var(--sys-space-compact) +
+      var(--ui-toolbar-fade-clearance)
+  );
+}
+
+.admin-rhythm__modules :focus-visible {
+  scroll-margin-block: var(
+    --modal-sheet-origin-margin,
+    var(--ui-sheet-header-clearance)
+      calc(var(--cr-bar-floor, 0px) + var(--admin-rhythm-dock-clearance, 0px))
+  );
+}
+
 .admin-rhythm__bar {
   margin-inline: calc(-1 * var(--sys-space-regular));
 }

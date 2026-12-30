@@ -10,6 +10,7 @@ import {
 import { UiBadge } from '@creativo/ui/status';
 import {
   UiAvatar,
+  UiAvatarGroup,
   UiMediaCard,
   UiDateTile,
   type UiDateTileTone,
@@ -119,6 +120,7 @@ function hung(text: string): string {
   imports: [
     NgTemplateOutlet,
     UiAvatar,
+    UiAvatarGroup,
     UiBadge,
     UiCard,
     UiDateTile,

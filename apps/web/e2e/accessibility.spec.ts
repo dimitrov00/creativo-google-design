@@ -95,6 +95,11 @@ const ROUTES: Readonly<Record<string, Scan>> = {
   careers: { as: As.Public, visit: '/careers' },
   courses: { as: As.Public, visit: '/courses' },
   events: { as: As.Public, visit: '/events' },
+  join: {
+    as: As.Public,
+    visit: '/join',
+    ready: '[data-testid="staff-join-sign-in"]',
+  },
   'invite/:invitationId': { as: As.Public, visit: '/invite/inv-e2e' },
   terms: { as: As.Public, visit: '/terms' },
   privacy: { as: As.Public, visit: '/privacy' },
@@ -107,6 +112,11 @@ const ROUTES: Readonly<Record<string, Scan>> = {
   'account/profile/personal': {
     as: As.Client,
     visit: '/account/profile/personal',
+  },
+  'account/wallet': {
+    as: As.Client,
+    visit: '/account/wallet',
+    ready: '[data-testid="wallet-empty"]',
   },
   'staff/schedule': {
     as: As.Owner,

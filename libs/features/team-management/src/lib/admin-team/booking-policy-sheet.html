@@ -1,0 +1,157 @@
+<ng-container *transloco="let t">
+  <ui-modal-sheet
+    sheetId="booking-policy-sheet"
+    [closeControl]="!pending()"
+    labelledBy="booking-policy-title"
+    [closeLabel]="t('admin.team.add.close')"
+    [open]="true"
+    data-testid="booking-policy-sheet"
+    (dismissed)="dismissed.emit()"
+  >
+    <span sheet-title>{{ t('admin.team.policy.title') }}</span>
+    <div class="team-page__form">
+      <ui-sheet-headline>
+        <h2
+          id="booking-policy-title"
+          uiSheetLargeTitle
+          uiText
+          uiFont="largeTitle"
+        >
+          {{ t('admin.team.policy.title') }}
+        </h2>
+      </ui-sheet-headline>
+      @if (saved()) {
+      <p uiText uiFont="body" role="status" data-testid="booking-policy-saved">
+        {{ t('admin.team.policy.saved') }}
+      </p>
+      } @else if (policy(); as read) { @if (read.ok) {
+      <p uiText uiFont="subheadline" uiForegroundStyle="secondary">
+        {{ t('admin.team.policy.scope') }}
+      </p>
+      <label class="team-page__field">
+        <span uiText uiFont="footnote" uiForegroundStyle="secondary">
+          {{ t('admin.team.policy.party', { max: limits.maxPartySize }) }}
+        </span>
+        <input
+          uiTextField
+          type="number"
+          inputmode="numeric"
+          min="1"
+          [max]="limits.maxPartySize"
+          required
+          data-testid="booking-policy-party"
+          [readonly]="pending()"
+          [value]="read.value.maxPartySize"
+          (input)="changed('maxPartySize', $event)"
+        />
+      </label>
+      <label class="team-page__field">
+        <span uiText uiFont="footnote" uiForegroundStyle="secondary">
+          {{ t('admin.team.policy.lead', { max: limits.minLeadMinutes }) }}
+        </span>
+        <input
+          uiTextField
+          type="number"
+          inputmode="numeric"
+          min="0"
+          [max]="limits.minLeadMinutes"
+          required
+          data-testid="booking-policy-lead"
+          [readonly]="pending()"
+          [value]="read.value.minLeadMinutes"
+          (input)="changed('minLeadMinutes', $event)"
+        />
+      </label>
+      <label class="team-page__field">
+        <span uiText uiFont="footnote" uiForegroundStyle="secondary">
+          {{ t('admin.team.policy.horizon', { max: limits.horizonMonths }) }}
+        </span>
+        <input
+          uiTextField
+          type="number"
+          inputmode="numeric"
+          min="1"
+          [max]="limits.horizonMonths"
+          required
+          data-testid="booking-policy-horizon"
+          [readonly]="pending()"
+          [value]="read.value.horizonMonths"
+          (input)="changed('horizonMonths', $event)"
+        />
+      </label>
+      <label class="team-page__field">
+        <span uiText uiFont="footnote" uiForegroundStyle="secondary">
+          {{ t('admin.team.policy.window', { max: limits.cancellationWindowHours
+          }) }}
+        </span>
+        <input
+          uiTextField
+          type="number"
+          inputmode="numeric"
+          min="0"
+          [max]="limits.cancellationWindowHours"
+          required
+          data-testid="booking-policy-window"
+          [readonly]="pending()"
+          [value]="read.value.cancellationWindowHours"
+          (input)="changed('cancellationWindowHours', $event)"
+        />
+      </label>
+      @if (message(); as key) {
+      <ui-notice
+        uiTone="destructive"
+        uiAnnounce="assertive"
+        data-testid="booking-policy-message"
+      >
+        {{ t(key) }}
+      </ui-notice>
+      } @if (preview(); as draft) {
+      <p
+        uiText
+        uiFont="body"
+        role="status"
+        #previewSummary
+        tabindex="-1"
+        data-testid="booking-policy-preview"
+      >
+        {{ t('admin.team.policy.preview', draft) }}
+      </p>
+      } } @else {
+      <ui-notice uiTone="destructive" uiAnnounce="assertive"
+        >{{ t('admin.team.policy.loadFailed') }}</ui-notice
+      >
+      } } @else {
+      <p uiText uiFont="body" role="status">
+        {{ t('admin.team.policy.loading') }}
+      </p>
+      }
+    </div>
+    @if (policy(); as read) { @if (read.ok && !saved()) {
+    <ui-sheet-action-bar sheet-overlay [uiVisible]="true">
+      @if (preview()) {
+      <button
+        type="button"
+        uiButton
+        uiPrimaryAction
+        [uiLoading]="pending()"
+        [disabled]="pending()"
+        data-testid="booking-policy-save"
+        (click)="save()"
+      >
+        {{ t('admin.team.policy.save') }}
+      </button>
+      } @else {
+      <button
+        type="button"
+        uiButton
+        uiPrimaryAction
+        data-testid="booking-policy-review"
+        (click)="review(read.value)"
+      >
+        {{ t('admin.team.policy.review') }}
+      </button>
+      }
+    </ui-sheet-action-bar>
+    } }
+  </ui-modal-sheet>
+</ng-container>

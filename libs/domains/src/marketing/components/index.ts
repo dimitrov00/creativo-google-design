@@ -1,3 +1,4 @@
+export * from './article-copy.data';
 export type * from './course-input.data';
 export * from './enrollment-status.data';
 export type * from './position-input.data';

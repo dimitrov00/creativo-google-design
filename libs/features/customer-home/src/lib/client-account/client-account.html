@@ -1,4 +1,61 @@
 <ng-container *transloco="let t">
+  <ui-toolbar
+    uiSticky
+    uiToolbarBackground="hidden"
+    uiFrame
+    [uiFrameMaxWidth]="'var(--sys-container-content)'"
+    class="account-bar"
+    data-testid="account-bar"
+  >
+    <div class="account-bar__line">
+      <h1 class="account-brand" data-testid="account-title">
+        <ui-logo />
+        <span uiVisuallyHidden>Creativo · {{ t('tabs.home') }}</span>
+      </h1>
+      @if (rhythmMark(); as mark) {
+      <a
+        uiButton
+        class="account-streak"
+        data-testid="account-rhythm"
+        routerLink="/account/loyalty"
+        [state]="{ from: '/account' }"
+        [attr.aria-label]="mark.trackName"
+        [attr.aria-description]="t('account.loyalty.title')"
+      >
+        <ui-stack uiAxis="horizontal" uiSpacing="tight" uiAlignment="center">
+          <lib-rhythm-symbol [symbol]="mark.symbol" />
+          <span class="account-streak__count">{{ mark.figure }}</span>
+        </ui-stack>
+      </a>
+      }
+      <ui-stack uiAxis="horizontal" uiSpacing="compact" uiAlignment="center">
+        @if (loyaltyShown) {
+        <a
+          uiButton
+          routerLink="/account/achievements"
+          [state]="{ from: '/account' }"
+          data-testid="account-achievements"
+        >
+          <ui-label uiIcon="loyalty.badge"
+            >{{ t('landing.menu.achievements') }}</ui-label
+          >
+        </a>
+        }
+        <a
+          uiButton
+          routerLink="/account/notifications"
+          [state]="{ from: '/account' }"
+          [uiBadgeCount]="unread()"
+          data-testid="account-notifications"
+        >
+          <ui-label uiIcon="account.notifications">
+            {{ unread() ? t('account.notificationsCount', { count: unread() }) :
+            t('landing.menu.notifications') }}
+          </ui-label>
+        </a>
+      </ui-stack>
+    </div>
+  </ui-toolbar>
   <ui-stack
     uiSpacing="comfortable"
     uiFrame
@@ -6,191 +63,140 @@
     uiPaddingHorizontal="regular"
     class="account-main"
   >
-    <!-- The Home tab (owner, 2026-12-21: no logo bar on a signed-in page;
-         the tab bar is the way around, at every width): the tab's large
-         title heads the page, as «Часове» and the inbox head theirs. -->
-    <ui-sheet-headline>
-      <h1 uiText uiFont="largeTitle" data-testid="account-title">
-        {{ t('tabs.home') }}
-      </h1>
-    </ui-sheet-headline>
+    <ng-template #bookNow>
+      <a
+        uiActions
+        uiButton
+        uiPrimaryAction
+        routerLink="/book"
+        class="account-book"
+        data-testid="account-book"
+      >
+        <ui-icon uiName="appointment.book" />{{ t('account.book.now') }}
+      </a>
+    </ng-template>
 
     @if (accountState.accountLoading()) {
     <ui-stack uiSpacing="comfortable" data-testid="account-skeleton">
-      <ui-skeleton uiFrame uiFrameHeight="4.5rem" />
       <ui-skeleton uiFrame uiFrameHeight="6rem" />
-      <ui-skeleton uiFrame uiFrameHeight="8rem" />
+      <ng-container [ngTemplateOutlet]="bookNow" />
     </ui-stack>
-    } @else {
-    <ui-stack uiSpacing="comfortable">
-      <!-- UPCOMING VISITS CARD — one compact-padded grouped card: featured
-           closest visit with large 52px date tile, followed by up to 3
-           follow-up upcoming visits as grouped `<lib-visit-row>` rows, and a
-           muted plain-text «Виж всички» button at the foot. -->
-      @if (upcomingCard(); as card) {
-      <ui-card
-        uiPadding="compact"
-        class="account-upcoming-card"
-        data-testid="account-upcoming-section"
-      >
-        <ui-stack uiSpacing="compact">
-          <lib-visit-card
-            headerProminence="increased"
-            tone="muted"
-            padding="regular"
-            interactive
-            [vm]="card"
-            [dateTile]="upcomingDateTile()"
-            (open)="openUpcoming(card.id)"
-          />
-          @if (moreUpcomingRows().length > 0) { @defer (on immediate) {
-          <lib-account-upcoming-more
-            [rows]="moreUpcomingRows()"
-            (openRow)="openUpcoming($event)"
-          />
-          } }
-          <div class="account-upcoming__foot">
-            <a
-              uiButton
-              uiButtonStyle="plain"
-              uiTint="neutral"
-              uiControlSize="small"
-              routerLink="/account/appointments"
-              class="account-upcoming__all"
-              data-testid="account-upcoming-all"
-            >
-              {{ t('account.upcoming.seeAll') }}
-            </a>
-          </div>
-        </ui-stack>
-      </ui-card>
-      } @else if (sameAgain() === null) {
-      <!-- Before a card: loading, an error, or the honest empty. Loading
-           is its own state, never the empty one: a client with a booking
-           must not be told "no upcoming appointments" while the live query
-           attaches, nor while the card's words, the history or the
-           catalogue load. -->
-      <ui-card
-        uiPadding="comfortable"
-        data-testid="account-upcoming"
-        [attr.data-state]="leadWord()"
-      >
-        <p uiText uiFont="headline">{{ t('account.upcoming.title') }}</p>
-        @switch (leadState()) { @case (LoadState.Loading) {
-        <ui-skeleton
-          uiFrame
-          uiFrameHeight="2.75rem"
-          data-testid="account-upcoming-skeleton"
+    } @else { @let again = sameAgain(); @let card = upcomingCard(); @if (card) {
+    <ui-card uiPadding="compact" data-testid="account-upcoming-section">
+      <ui-stack uiSpacing="compact" class="account-upcoming__content">
+        <lib-visit-card
+          class="account-upcoming__visit"
+          headerProminence="increased"
+          tone="muted"
+          padding="regular"
+          interactive
+          [vm]="card"
+          [dateTile]="upcomingDateTile()"
+          (open)="openUpcoming(card.id)"
         />
-        } @case (LoadState.Failed) {
-        <!-- A read that failed, said the stack's one way (`ui-notice`): a
-             fact, neutral, its «Опитай пак» beside it — never a red line
-             that tells the reader to retry with nothing to press. -->
-        <ui-notice
-          uiAnnounce="polite"
-          [uiLabel]="t('account.upcoming.failed')"
-          data-testid="account-upcoming-failed"
-        >
-          {{ t('account.upcoming.failed') }}
-          <button
-            uiNoticeActions
-            type="button"
-            uiButton
-            data-testid="account-upcoming-retry"
-            (click)="retry()"
-          >
-            {{ t('visits.retry') }}
-          </button>
-        </ui-notice>
-        <!-- Booking never waits on the read that failed. -->
-        <ng-container [ngTemplateOutlet]="bookNow" />
-        } @default {
-        <!-- Nothing to book again — never booked, or nothing of it is
-             offered any more: booking IS the call to action (owner,
-             2026-12-21), the primary button on the copy's leading edge,
-             hugging its label (≙ a ContentUnavailableView with a
-             `.borderedProminent` action). Still one place for one thing
-             (R1): no other way to book is on screen in this state. -->
-        <ui-empty-state>
-          <p uiText uiFont="body" uiForegroundStyle="secondary">
-            {{ t(emptyKey()) }}
-          </p>
-          <ng-container
-            ngProjectAs="[uiActions]"
-            [ngTemplateOutlet]="bookNow"
-          />
-        </ui-empty-state>
+        @if (moreUpcomingRows().length) { @defer (on immediate) {
+        <lib-account-upcoming-more
+          class="account-upcoming__visit"
+          [rows]="moreUpcomingRows()"
+          (openRow)="openUpcoming($event)"
+        />
         } }
-      </ui-card>
-      }
-
-      <ng-template #bookNow>
-        <a
-          uiActions
-          uiButton
-          uiPrimaryAction
-          routerLink="/book"
-          class="account-book"
-          data-testid="account-book"
-          ><ui-icon uiName="appointment.book" />{{ t('account.book.now') }}</a
-        >
-      </ng-template>
-
-      <!-- QUICK REPEAT («Запази пак», round 10's «P, for every booking»,
-           2026-12-21): which booking it copies and when that is — the
-           last visit, or one still ahead, to line several up — each
-           service with its own picture and its variant, the barber by a
-           small face (once when the visit had one), what changed as a
-           warning notice, and the card's primary button, which books it
-           again (`/book?repeat=<id>`: the basket pre-filled, landing on
-           schedule selection). Offered whenever there is a booking to
-           copy, right under the lead — even beside a visit already
-           booked. -->
-      @if (sameAgain(); as again) {
-      <lib-account-same-again [vm]="again" />
-      }
-
-      <!-- BOOK SOMETHING ELSE — beside a visit to book again or one
-           already booked, a fresh booking is the quiet second way (owner,
-           2026-12-21): a row under the card, never a second primary
-           button. With neither, the empty card above carries «Запази час»
-           as the primary action instead. -->
-      @if (upcomingCard() !== null || sameAgain() !== null) {
-      <ui-list-group>
-        <a
-          uiListRow
-          uiLabelWraps
-          [uiInteractive]="true"
-          routerLink="/book"
-          data-testid="account-book-else"
-        >
-          <ui-icon uiLeading uiName="appointment.book" />
-          {{ t('account.book.else') }}
-          <span uiSubtitle>{{ t('account.book.elseHint') }}</span>
-        </a>
-      </ui-list-group>
-      }
-
-      <!-- RHYTHM / STREAK — tappable summary card with `<ui-streak-track>`,
-           opening the Client Loyalty view (`/account/loyalty`). -->
-      @if (rhythmVm(); as rhythm) { @defer (on immediate) {
-      <lib-account-rhythm-card
-        [rhythm]="rhythm"
-        [title]="t('account.rhythm.title')"
+        <div class="account-upcoming__foot">
+          <a
+            uiButton
+            uiButtonStyle="plain"
+            uiTint="neutral"
+            uiControlSize="small"
+            routerLink="/account/appointments"
+            data-testid="account-upcoming-all"
+          >
+            {{ t('account.upcoming.seeAll') }}
+          </a>
+        </div>
+      </ui-stack>
+    </ui-card>
+    } @else if (!again || leadState() === LoadState.Failed) {
+    <ui-card
+      uiPadding="comfortable"
+      data-testid="account-upcoming"
+      [attr.data-state]="leadWord()"
+    >
+      <p uiText uiFont="headline">{{ t('account.upcoming.title') }}</p>
+      @switch (leadState()) { @case (LoadState.Loading) {
+      <ui-skeleton
+        uiFrame
+        uiFrameHeight="2.75rem"
+        data-testid="account-upcoming-skeleton"
       />
+      <ng-container [ngTemplateOutlet]="bookNow" />
+      } @case (LoadState.Failed) {
+      <ui-notice
+        uiAnnounce="polite"
+        [uiLabel]="t('account.upcoming.failed')"
+        data-testid="account-upcoming-failed"
+      >
+        {{ t('account.upcoming.failed') }}
+        <button
+          uiNoticeActions
+          type="button"
+          uiButton
+          data-testid="account-upcoming-retry"
+          (click)="retry()"
+        >
+          {{ t('visits.retry') }}
+        </button>
+      </ui-notice>
+      @if (!again) {
+      <ng-container [ngTemplateOutlet]="bookNow" />
+      } } @default {
+      <ui-empty-state>
+        <p uiText uiFont="body" uiForegroundStyle="secondary">
+          {{ t(emptyKey()) }}
+        </p>
+        <ng-container ngProjectAs="[uiActions]" [ngTemplateOutlet]="bookNow" />
+      </ui-empty-state>
       } }
-
-      <!-- REFER A FRIEND — the invitation and the friends on the way, only
-           where the shop offers it; fetched on demand. -->
-      @if (referralsOffered) { @defer (on immediate) {
-      <lib-client-referral />
-      } }
-
-      <!-- FINISH YOUR PROFILE — the page's last row (owner, 2026-12-22),
-           the same one the Profile tab shows. A finished profile shows
-           nothing. -->
-      <cr-finish-profile-row />
-    </ui-stack>
+    </ui-card>
+    } @if (again) {
+    <lib-account-same-again [vm]="again" />
+    } @if (card || again) {
+    <ui-list-group>
+      <a
+        uiListRow
+        uiLabelWraps
+        [uiInteractive]="true"
+        routerLink="/book"
+        data-testid="account-book-else"
+      >
+        <ui-icon uiLeading uiName="appointment.book" />
+        {{ t('account.book.else') }}
+        <span uiSubtitle>{{ t('account.book.elseHint') }}</span>
+      </a>
+    </ui-list-group>
+    } @if (loyaltyShown) {
+    <ui-list-group>
+      <a
+        uiListRow
+        uiLabelWraps
+        [uiInteractive]="true"
+        routerLink="/account/loyalty"
+        [state]="{from: '/account'}"
+        data-testid="account-loyalty"
+      >
+        <ui-icon uiLeading uiName="loyalty.program" />
+        {{ t('account.loyalty.title') }}
+        <span uiSubtitle>{{ t('account.loyalty.explore') }}</span>
+      </a>
+    </ui-list-group>
+    } @if (referralsOffered) {
+    <!-- Let the visit cards and booking controls paint first on return. -->
+    @defer (on idle) {
+    <lib-client-referral />
+    } }
+    <cr-finish-profile-row />
     }
   </ui-stack>
+  @if (peekAccount(); as account) { @defer (on idle) {
+  <lib-home-peek [account]="account" />
+  } }
 </ng-container>

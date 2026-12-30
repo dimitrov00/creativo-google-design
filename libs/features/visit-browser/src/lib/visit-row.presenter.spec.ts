@@ -707,8 +707,11 @@ describe('visitRowOf · the staff card', () => {
     ]);
     // Both seats are his: the figure is the bill.
     expect(row.trailingFact).toMatchObject({ text: EURO('39,50 €') });
-    // Cut by several: no one face, the group by its count. The row draws
-    // none and keeps the face's column (revision 3 §2.5).
+    expect(row.barberGroup?.map((face) => face.name)).toEqual([
+      'Иван',
+      'Петър',
+    ]);
+    // The short label still gives the number, and the group carries the faces.
     expect(row.trailing).toEqual({
       avatarSrc: null,
       name: '2 бръснари',
@@ -892,6 +895,7 @@ describe('visitRowOf · what a search found (options.matched)', () => {
       visitRowOf(LAST_VISIT, staffOptions({ matched: undefined }), LOOKUP),
     ).toEqual(plain);
     expect(plain.titleParts).toBeUndefined();
+    expect(plain.wrapMatchDetails).toBeUndefined();
   });
 
   it('appends the matched lines after the usual ones, each with its marked runs', () => {
@@ -919,6 +923,7 @@ describe('visitRowOf · what a search found (options.matched)', () => {
       expect.objectContaining({ text: '+359 88 777 8899' }),
     ]);
     expect(row.titleParts).toBeUndefined();
+    expect(row.wrapMatchDetails).toBe(true);
     expect(row.title).toBe(plain.title);
   });
 

@@ -222,6 +222,39 @@ describe('decodeSetDayExceptions', () => {
     field,
   });
 
+  it('admits only bounded sorted busy geometry with no personal event fields', () => {
+    const row = { ...LUNCH, localDate: '2026-12-24' };
+    const sent = {
+      dayExceptionsEdit: 'CALENDAR',
+      barberId: 'b-ivan',
+      locationId: 'loc-center',
+      calendarRanges: [row],
+      previousRanges: null,
+      operationId: OP,
+    };
+    expect(decodeSetDayExceptions(callable(sent))).toEqual({
+      ok: true,
+      value: { ...sent, ...CALLER },
+    });
+    for (const bad of [
+      [{ ...row, summary: 'Private' }],
+      [row, row],
+      [{ ...row, localDate: '2026-02-31' }],
+      [{ ...row, endMinutes: 0 }],
+      Array(181).fill(row),
+    ]) {
+      expect(refusal({ ...sent, calendarRanges: bad })).toEqual(
+        INVALID('calendarRanges'),
+      );
+      expect(refusal({ ...sent, previousRanges: bad })).toEqual(
+        INVALID('previousRanges'),
+      );
+    }
+    expect(refusal({ ...sent, previousRanges: undefined })).toEqual(
+      INVALID('previousRanges'),
+    );
+  });
+
   it('reads each pen whole, beside the verified caller and the act’s name', () => {
     for (const sent of [block, clear, move, dayBreaks]) {
       // The command is the request with the verified caller beside it.

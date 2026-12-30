@@ -461,6 +461,7 @@ describe('writeFunctionsEnv', () => {
       'OTP_EMAIL_FROM',
       'OTP_POSTMARK_TOKEN',
       'PUSH_VAPID_PRIVATE_KEY',
+      'STAFF_INVITE_ID_KEY',
       'WALKIN_ID_KEY',
     ]);
   });

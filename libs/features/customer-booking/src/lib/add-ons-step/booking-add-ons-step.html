@@ -19,6 +19,7 @@
         @if (multiPerson()) {
         <ui-stack uiAxis="horizontal" uiAlignment="center" uiSpacing="compact">
           <ui-avatar
+            aria-hidden="true"
             [uiSrc]="person.avatarSrc"
             [uiName]="person.monogramName"
             uiControlSize="small"

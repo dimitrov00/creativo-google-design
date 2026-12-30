@@ -32,6 +32,7 @@ export function memoryAppointmentPhotoPorts(
           .filter((entry) => entry.appointmentId === appointmentId)
           .sort((a, b) => UtcEpochMs.compare(a.takenAtUtcMs, b.takenAtUtcMs)),
       ),
+    beginPhotoUpload: async () => Result.ok(undefined),
     saveAppointmentPhoto: async (photo) => {
       const at = photos.findIndex((entry) => entry.id === photo.id);
       if (at >= 0) photos.splice(at, 1, photo);

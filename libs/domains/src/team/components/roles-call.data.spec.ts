@@ -30,6 +30,22 @@ const ANSWER = deepFreeze({
 });
 
 describe('RolesCall — the setRoles call', () => {
+  it('distinguishes no snapshot, an explicitly unlinked account and an incomplete snapshot', () => {
+    expect(RolesCall.readGuard({})).toEqual({});
+    expect(RolesCall.readGuard({ requireUnchanged: true })).toEqual({
+      requireUnchanged: true,
+    });
+    const guard = deepFreeze({
+      expectedRoles: [Role.Client],
+      expectedLinkedBarberId: null,
+    });
+    expect(RolesCall.readGuard(guard)).toEqual(guard);
+    expect(RolesCall.readGuard({ expectedRoles: [Role.Client] })).toBeNull();
+    expect(
+      RolesCall.readGuard({ ...guard, expectedLinkedBarberId: false }),
+    ).toBeNull();
+  });
+
   it('carries the account and the whole new set — the server adds the caller', () => {
     const call: RolesCall = {
       targetUserId: UserId.of('u-target'),

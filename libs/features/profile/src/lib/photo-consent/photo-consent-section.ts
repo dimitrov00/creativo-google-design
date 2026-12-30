@@ -31,8 +31,8 @@ import type { PhotoConsentVm } from './photo-consent.vm';
  * The profile's «Снимки» section — the client's own answer to «may the
  * shop show photos of my visits?» as ONE switch (≙ a Toggle in a Form
  * section), its footnote saying what a yes does and that a no takes the
- * photos down, or what went wrong. A yes publishes the visit photos that
- * waited for it in their service's gallery; a no takes every one down.
+ * photos down, or what went wrong. Consent is requested in person. The
+ * client can withdraw it here, but cannot publish from this screen.
  *
  * Not behind the privacy flag: this is the client's own say over their
  * pictures, wherever a photo of them could be shown. Not drawn for an
@@ -61,6 +61,14 @@ export class PhotoConsentSection {
   private readonly lang = toSignal(loadedLanguage(this.transloco), {
     initialValue: null,
   });
+
+  protected readonly receipt = computed(() =>
+    this.store.withdrawn() && this.lang()
+      ? this.transloco.translate<string>(
+          'account.profile.photoConsent.withdrawn',
+        )
+      : null,
+  );
 
   /** The section — `null` where it is not drawn (`photoConsentVm`). */
   protected readonly section = computed<PhotoConsentVm | null>(() => {

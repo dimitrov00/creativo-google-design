@@ -30,6 +30,7 @@ import {
   ScheduleExceptionId,
   SeatId,
   UserId,
+  UtcEpochMs,
 } from '@creativo/domains/foundation/primitives';
 import { BusyKey } from '@creativo/domains/scheduling/primitives';
 import { StaffCapability } from '@creativo/domains/team/primitives';
@@ -289,6 +290,83 @@ describe('staffAnalytics (emulator)', () => {
     expect(own.reportSeatRows.map((row) => row.appointmentId).sort()).toEqual(
       [DISCOUNTED.id, PARTY.id].sort(),
     );
+  });
+
+  it('reconciles an offered chair with its worked visit, even with stored days, for the admin alone', async () => {
+    const localDate = LocalDate.addDays(SEPTEMBER, 23);
+    const ownerUserId = UserId.of('waitlist-private-person');
+    const visit = visitOn(
+      'waitlist-private-visit',
+      localDate,
+      [seatOf(IVAN, 2500)],
+      { ownerUserId },
+    );
+    const at = UtcEpochMs.plusDays(stamp, -5);
+    const slot = { localDate, locationId: CENTRE };
+    const evidence = {
+      ...slot,
+      chairs: [
+        {
+          barberId: IVAN,
+          startMinutes: minute(600),
+          endMinutes: endMinute(630),
+        },
+      ],
+      offeredAtUtcMs: at,
+      expiresAtUtcMs: UtcEpochMs.plusMs(at, 300_000),
+      closedAtUtcMs: UtcEpochMs.plusMs(at, 44_000),
+      appointmentId: visit.id,
+      pushAccepted: false,
+    };
+    await Promise.all([
+      db.collection(Collections.Appointments).doc(visit.id).set(bodyOf(visit)),
+      db
+        .collection(Collections.WaitlistOutcomes)
+        .doc('private-round')
+        .set({
+          ownerUserId,
+          localDates: [localDate],
+          eligibleDays: [slot],
+          rounds: [evidence],
+        }),
+    ]);
+    const admin = ask(ADMIN.id, null);
+    const expected = {
+      reportWaitlistOpenings: 1,
+      reportWaitlistOffers: 1,
+      reportWaitlistClaims: 1,
+      reportWaitlistEligible: 1,
+      reportWaitlistWorked: 1,
+      reportWaitlistClaimSeconds: 44,
+      reportWaitlistPushFailed: 1,
+      reportWaitlistPushUnknown: 0,
+    };
+    const shop = unwrapOk(await report(admin));
+    expect(shop).toMatchObject(expected);
+    expect(JSON.stringify(shop)).not.toContain('waitlist-private');
+    expect(
+      unwrapOk(await report(ask(IVAN_USER.id, null)))
+        .reportWaitlistFromLocalDate,
+    ).toBeNull();
+    expect(
+      unwrapOk(await report(ask(ADMIN.id, IVAN))).reportWaitlistFromLocalDate,
+    ).toBeNull();
+    await db
+      .collection(Collections.AnalyticsDays)
+      .doc(BusyKey.of(IVAN, localDate))
+      .set(DayFigures.empty(IVAN, localDate, stamp));
+    const stored = [FlagName.AnalyticsStoredDays];
+    expect(
+      unwrapOk(await report({ ...admin, scopeLocationIds: [CENTRE] }, stored)),
+    ).toMatchObject(expected);
+    await db
+      .collection(Collections.Appointments)
+      .doc(visit.id)
+      .update({ seats: [seatOf(IVAN, 2500, SeatOutcome.noShow(stamp))] });
+    expect(unwrapOk(await report(admin, stored))).toMatchObject({
+      ...expected,
+      reportWaitlistWorked: 0,
+    });
   });
 
   it('refuses the barber a colleague’s report', async () => {

@@ -7,6 +7,7 @@ import {
   LocalDate,
   MinuteCount,
   PriceCents,
+  type AppointmentId,
   type BarberId,
   type LocationId,
   type ServiceId,
@@ -17,9 +18,10 @@ import {
   AnalyticsSpan,
   type DayFigures,
 } from '@creativo/domains/analytics/components';
-import type {
-  MinuteRange,
-  ShopNow,
+import {
+  DateRange,
+  type MinuteRange,
+  type ShopNow,
 } from '@creativo/domains/foundation/components';
 import type { RosterWindow } from '@creativo/domains/scheduling/components';
 import { Seat } from '@creativo/domains/booking/components';
@@ -408,6 +410,100 @@ export function goalDaysOf(
   let soFar = 0;
   for (const date of dates) if (date <= today) soFar++;
   return { daysWorkedSoFar: soFar, daysRosteredInMonth: dates.size };
+}
+
+/**
+ * The visits a barber's follow-ups are read by: those in the rebooking
+ * base — a `WORKED` seat of the barber, the window (its shop day and the
+ * next) ended before `today` — the only ones a follow-up can count for.
+ */
+export function followUpSourcesOf(
+  visits: readonly AnalyticsVisit[],
+  barberId: BarberId,
+  today: LocalDate,
+): readonly AppointmentId[] {
+  const ids: AppointmentId[] = [];
+  for (let v = 0; v < visits.length; v++) {
+    const visit = visits[v] as AnalyticsVisit;
+    if (!(LocalDate.addDays(visit.localDate, 1) < today)) continue;
+    for (let s = 0; s < visit.seats.length; s++) {
+      const seat = visit.seats[s] as Seat;
+      if (
+        seat.barberId === barberId &&
+        seat.attendanceState === AttendanceState.Worked
+      ) {
+        ids.push(visit.id);
+        break;
+      }
+    }
+  }
+  return ids;
+}
+
+/**
+ * The shop reads bookings made on a missing past day or the following day.
+ * Keep a single range for a month or less. A year can exceed the adapter's
+ * 20,000-visit limit, so partition its required dates into disjoint windows
+ * of at most 32 shop days. A lone gap needs only two dates. The same day
+ * shared by barbers is read once, including at a window boundary.
+ */
+export function followUpRangesOf(
+  period: AnalyticsPeriod,
+  days: readonly AnalyticsDay[],
+  live: ReadonlySet<BusyKey>,
+): readonly DateRange[] {
+  if (period.analyticsSpan === AnalyticsSpan.Day) return [];
+  const short =
+    LocalDate.daysBetween(period.fromLocalDate, period.toLocalDate) < 31;
+  const needed = new Set<LocalDate>();
+  for (const day of days) {
+    if (!day.pastDay || !live.has(BusyKey.of(day.barberId, day.localDate))) {
+      continue;
+    }
+    if (short) {
+      return [
+        DateRange.of(
+          period.fromLocalDate,
+          LocalDate.addDays(period.toLocalDate, 1),
+        ),
+      ];
+    }
+    needed.add(day.localDate);
+    needed.add(LocalDate.addDays(day.localDate, 1));
+  }
+  const ranges: DateRange[] = [];
+  let from: LocalDate | undefined;
+  let to = period.fromLocalDate;
+  for (const date of [...needed].sort()) {
+    if (from === undefined) {
+      from = date;
+    } else if (LocalDate.daysBetween(from, date) >= 32) {
+      ranges.push(DateRange.of(from, to));
+      from = date;
+    }
+    to = date;
+  }
+  if (from !== undefined) ranges.push(DateRange.of(from, to));
+  return ranges;
+}
+
+/**
+ * A shop year can contain 50,000 new visitors. At most 93 local dates per
+ * first-visit query keeps an opening quarter under the adapter's 20,000
+ * document cap, and a month with its comparison still needs one range.
+ */
+export function firstSeenRangesOf(
+  from: LocalDate,
+  to: LocalDate,
+): readonly DateRange[] {
+  const ranges: DateRange[] = [];
+  let start = from;
+  while (LocalDate.daysBetween(start, to) >= 93) {
+    ranges.push(DateRange.of(start, LocalDate.addDays(start, 92)));
+    start = LocalDate.addDays(start, 93);
+  }
+  if (start <= to) ranges.push(DateRange.of(start, to));
+  return ranges;
 }
 
 /** The past barber-days in scope computed live — no current document held them. */

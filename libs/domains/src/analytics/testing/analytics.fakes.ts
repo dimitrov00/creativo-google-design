@@ -22,6 +22,7 @@ import type {
   StoredAnalyticsGoal,
 } from '@creativo/domains/analytics/entities';
 import type { Appointment } from '@creativo/domains/booking/entities';
+import type { WaitlistOutcome } from '@creativo/domains/waitlist/entities';
 import type { ClientStatsRecord } from '@creativo/domains/customers/entities';
 import { Collections } from '@creativo/domains/contracts/entities';
 import type {
@@ -35,7 +36,10 @@ import type {
   AnalyticsReadPorts,
   AnalyticsRecomputeJobPorts,
 } from '@creativo/domains/analytics/ports';
-import { AnalyticsRecomputeJobSystem } from '@creativo/domains/analytics/systems';
+import {
+  AnalyticsRecomputeJobSystem,
+  WaitlistReportSystem,
+} from '@creativo/domains/analytics/systems';
 import { BackfillPlanSystem } from '@creativo/domains/governance/systems';
 /** Firestore's most values an `in` / `array-contains-any` query takes — the adapter's chunk. */
 const IN_CHUNK = 30;
@@ -125,6 +129,7 @@ export function memoryAnalyticsDayPorts(state: AnalyticsDayState = {}): {
 
 /** What `memoryAnalyticsReadPorts` reads; every collection empty when omitted. */
 export type AnalyticsReadState = {
+  readonly outcomes?: readonly WaitlistOutcome[];
   readonly visits?: readonly Appointment[];
   readonly departures?: readonly ScheduleException[];
   readonly barberIds?: readonly BarberId[];
@@ -165,6 +170,21 @@ export function memoryAnalyticsReadPorts(state: AnalyticsReadState = {}): {
     departureQueries: [],
   };
   const ports: AnalyticsReadPorts = {
+    loadWaitlistOutcomes: async (days) => {
+      const rows = (state.outcomes ?? []).filter((row) =>
+        row.localDates.some((day) => days.includes(day)),
+      );
+      return rows.length > WaitlistReportSystem.MAX_REQUESTS
+        ? Result.err(
+            RepositoryError.readFailed(
+              Collections.WaitlistOutcomes,
+              RESOURCE_EXHAUSTED,
+            ),
+          )
+        : Result.ok(rows);
+    },
+    loadWaitlistClaims: async (ids) =>
+      Result.ok(visits.filter((visit) => ids.includes(visit.id))),
     loadVisitsByBusyKeys: async (keys) => {
       const rows: Appointment[] = [];
       for (const chunk of BackfillPlanSystem.chunk(keys, IN_CHUNK)) {

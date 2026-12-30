@@ -14,9 +14,13 @@ import { ErasureStatus } from './erasure-lifecycle.data';
  * The export bundle's format version — bumped by any change of a section's
  * shape or order (2: the service gallery photos showing the person,
  * `servicePhotos`, and the record's photo consent, 2026-12-17; 3: the friends
- * the person invited and the referral that brought them in, 2026-12-22).
+ * the person invited and the referral that brought them in, 2026-12-22,
+ * 4: pending camera uploads and individual visit till history,
+ * 5: private waitlist offer history,
+ * 6: client intake, feedback and rebooking trial records,
+ * 7: holder-only deposit balances).
  */
-const EXPORT_VERSION = 3;
+const EXPORT_VERSION = 7;
 
 /**
  * THE PRIVACY WIRE (audit-hardening Phase 3, WS-C / WS-D) — what the web

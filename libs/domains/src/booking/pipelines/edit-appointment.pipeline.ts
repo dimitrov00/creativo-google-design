@@ -1,8 +1,14 @@
+import {
+  type ResourceSnapshot,
+  SharedResourceSystem,
+} from '@creativo/domains/scheduling/systems';
+import { readResourceDays } from './resource-read.pipeline';
+import type { Customer } from '@creativo/domains/customers/entities';
 import type { Actor } from '@creativo/domains/identity/components';
 import { AuditContext } from '@creativo/domains/governance/components';
 import {
   BillPending,
-  type BookingPolicy,
+  BookingPolicy,
   BookingReadSnapshot,
   DiscountSource,
   EditCallOutcome,
@@ -33,6 +39,7 @@ import {
   type BarberId,
   CouponGrantId,
   CouponId,
+  LocationClosureId,
   LocationId,
   MinuteDelta,
   type OperationId,
@@ -54,9 +61,12 @@ import {
   type StaffEditInvalidCommand,
 } from '@creativo/domains/booking/errors';
 import type { TimeError } from '@creativo/domains/foundation/errors';
-import type { AccountContact } from '@creativo/domains/identity/entities';
+import type { AccountContact, User } from '@creativo/domains/identity/entities';
 import type { Appointment } from '@creativo/domains/booking/entities';
-import type { BarberBusyDay } from '@creativo/domains/scheduling/entities';
+import type {
+  BarberBusyDay,
+  LocationClosure,
+} from '@creativo/domains/scheduling/entities';
 import { Collections, QueryOp } from '@creativo/domains/contracts/entities';
 import type {
   Coupon,
@@ -78,9 +88,12 @@ import {
   ZonedTimeSystem,
 } from '@creativo/domains/foundation/systems';
 import {
+  AppointmentAccessSystem,
   AppointmentEditSystem,
+  RepeatVisitSystem,
   AuditDeltaSystem,
   BillingSystem,
+  PrepaidSystem,
   BookingDecisionSystem,
   type DecideBookingInput,
   DecisionInputSystem,
@@ -117,7 +130,7 @@ import {
   type PlacementSet,
   placementFields,
   placementKeysOf,
-  readAppointment,
+  readStaffAppointment,
   readBookingSet,
   readPlacementSet,
   readRedemptionVouchers,
@@ -204,15 +217,13 @@ import {
  * handle lands on, an `ADD_SEAT`'s day and start — the pipeline places them
  * on the target shop's zone, Law 7.3) & the verified roles and actor.
  */
-export type EditAppointmentCommand = {
+export type EditAppointmentCommand = BookingCall.SeriesReview & {
   readonly appointmentId: AppointmentId;
   /** The VERIFIED token's roles — a seat's new price or a new manual discount needs one that handles money. */
   readonly actorRoles: readonly string[];
   readonly commands: readonly BookingCall.EditCommand[];
   /** «Запази въпреки застъпването» — the ONLY thing that turns the collision check off. */
   readonly acknowledgedOverlap: boolean;
-  /** The revision the intent was drawn on; `null` makes no claim. */
-  readonly expectedVersion: number | null;
   /** The client's name for this ONE intent — REQUIRED (WS-4.1; the web always minted it). */
   readonly operationId: OperationId;
   readonly actor: Actor | null;
@@ -241,6 +252,7 @@ type Loaded = {
   readonly bookingReadSnapshot: typeof BookingReadSnapshot.Loaded;
   readonly stored: Appointment;
   readonly zone: TimeZone;
+  readonly resources: readonly ResourceSnapshot[];
   readonly set: BookingReadSet;
   readonly placement: PlacementSet;
   readonly draft: EditDraft;
@@ -255,7 +267,10 @@ type Loaded = {
   /** The walk-ins the batch adds (OR-26) — their records read in phase one, `set.customers`. */
   readonly addedWalkIns: readonly WalkInGuest[];
   readonly grants: readonly CouponGrant[];
+  readonly staff: User;
   readonly coupons: ReadonlyMap<CouponId, Coupon | null>;
+  readonly prepaidCustomer: Customer | null;
+  readonly prepaidHolder: User | null;
   readonly vouchers: readonly GiftVoucher[];
 };
 
@@ -281,8 +296,17 @@ type Decided = {
   readonly writes: readonly WriteOp[];
 };
 
-export const editAppointment =
-  (ports: EditAppointmentPorts) =>
+export const editAppointment = (ports: EditAppointmentPorts) =>
+  evaluateEdit(ports, false);
+
+export const previewStaffEdit =
+  (ports: EditAppointmentPorts) => async (cmd: EditAppointmentCommand) =>
+    Result.map(await evaluateEdit(ports, true)(cmd), (answer) => ({
+      available: !answer.replayed,
+    }));
+
+const evaluateEdit =
+  (ports: EditAppointmentPorts, preview: boolean) =>
   async (
     cmd: EditAppointmentCommand,
   ): Promise<Result<EditAppointmentAnswer, EditAppointmentError>> => {
@@ -302,7 +326,7 @@ export const editAppointment =
     const operation: Operation = {
       id: cmd.operationId,
       digest: AppointmentEditSystem.digestOf(
-        ports.hash(AppointmentEditSystem.digestBasis(cmd.commands)),
+        ports.hash(AppointmentEditSystem.digestBasis(cmd.commands, cmd)),
       ),
     };
     // Read before the transaction: a contention re-run of `decide` derives
@@ -317,24 +341,37 @@ export const editAppointment =
         ports.commit(
           (tx) => {
             lastRead = null;
-            return readEdit(tx, cmd, operation, {
+            return readEdit(tx, cmd, operation, nowUtcMs, {
               hash: ports.hash,
               walkInHash: ports.walkInHash,
             }).then((snapshot) => {
               lastRead = snapshot;
-              return snapshot;
+              // A series may straddle a start time during contention.
+              return {
+                ...snapshot,
+                at:
+                  cmd.repeatSeriesId ||
+                  (snapshot.bookingReadSnapshot ===
+                    BookingReadSnapshot.Loaded &&
+                    snapshot.prepaidCustomer)
+                    ? ports.nowUtcMs()
+                    : nowUtcMs,
+              };
             });
           },
-          (snapshot) =>
-            decideEdit(snapshot, {
+          (snapshot) => {
+            const decision = decideEdit(snapshot, {
               cmd,
               operation,
               policy: policy.value,
               couponsByCode,
               contacts,
-              nowUtcMs,
+              nowUtcMs: snapshot.at,
               hash: ports.hash,
-            }),
+            });
+            if (!preview || !decision.ok) return decision;
+            return Result.ok({ ...decision.value, writes: [] });
+          },
         ),
       );
     let committed = await run(new Map());
@@ -363,7 +400,7 @@ export const editAppointment =
       return committed;
     }
     const { editCallOutcome, revision, unaudited } = committed.value;
-    logUnaudited(ports, unaudited);
+    if (!preview) logUnaudited(ports, unaudited);
     return Result.ok({
       appointmentId: cmd.appointmentId,
       revision,
@@ -526,16 +563,27 @@ async function readEdit(
   tx: ReadTx,
   cmd: EditAppointmentCommand,
   operation: Operation,
+  nowUtcMs: UtcEpochMs,
   { hash, walkInHash }: HashPorts & WalkInKeyPorts,
 ): Promise<Snapshot> {
-  const stored = await readAppointment(tx, cmd.appointmentId);
+  const { appointment: stored, staff } = await readStaffAppointment(
+    tx,
+    cmd,
+    nowUtcMs,
+  );
   if (stored === null) {
     return {
       bookingReadSnapshot: BookingReadSnapshot.Refused,
       error: BookingError.invalidInput('appointmentId'),
     };
   }
-  // A RE-SENT INTENT IS ANSWERED, NOT APPLIED — and before anything else.
+  if (staff === null) {
+    return {
+      bookingReadSnapshot: BookingReadSnapshot.Refused,
+      error: StaffEditError.forbidden(),
+    };
+  }
+  // An authorised replay acknowledges its original revision without applying the act twice.
   const verdict = AppointmentEditSystem.ledgerVerdict(
     stored.appliedOperations,
     operation.id,
@@ -623,16 +671,45 @@ async function readEdit(
           .map((line) => line.code);
   for (const raw of codes) {
     const code = VoucherCode.normalize(raw);
-    if (vouchers.some((voucher) => voucher.code === code)) continue;
+    if (
+      vouchers.some(
+        (voucher) =>
+          voucher.code === code ||
+          (PrepaidSystem.paidId(voucher.id) &&
+            PrepaidSystem.alias(voucher.id) === code),
+      )
+    )
+      continue;
+    const prepaid = VoucherCode.prepaid(code);
     const hits = await tx.query<GiftVoucher>({
-      collection: [Collections.GiftVouchers],
+      collection: [
+        prepaid ? Collections.PrepaidVouchers : Collections.GiftVouchers,
+      ],
       where: [{ field: 'code', op: QueryOp.Eq, value: code }],
       orderBy: [],
-      limit: 1,
+      limit: prepaid ? 2 : 1,
     });
     const hit = hits[0];
-    if (hit !== undefined) vouchers.push(hit);
+    if (
+      hit !== undefined &&
+      hits.length === 1 &&
+      prepaid === PrepaidSystem.paidId(hit.id)
+    )
+      vouchers.push(hit);
   }
+  // A holder-only draw needs its own live role and account snapshot. One
+  // account per bill, even if a customer combines several gift balances.
+  const paid = vouchers.find((v) => PrepaidSystem.paidId(v.id));
+  const [prepaidCustomer, prepaidHolder] = paid
+    ? await Promise.all([
+        paid.issuedToCustomerId
+          ? tx.get<Customer>([Collections.Customers, paid.issuedToCustomerId])
+          : null,
+        paid.holderUserId
+          ? tx.get<User>([Collections.Users, paid.holderUserId])
+          : null,
+      ])
+    : [null, null];
   // The target shop and its clock.
   const targetLocationId =
     AppointmentEditSystem.relocatedTo(cmd.commands) ?? stored.locationId;
@@ -655,6 +732,7 @@ async function readEdit(
   const set = LocationId.is(targetLocationId)
     ? await readBookingSet(tx, {
         locationId: targetLocationId,
+        closureDate: null, // The target day is known only after folding the batch.
         serviceIds,
         barberIds,
         customerIds: addedWalkIns.map((walkIn) => walkIn.customerId),
@@ -702,6 +780,18 @@ async function readEdit(
     localDate: folded.value.localDate,
     seats: folded.value.seats,
   };
+  // Keep the existing visit editable. Bringing a visit into a paused
+  // location/day or adding a new seat there consumes new capacity.
+  const entering =
+    draft.localDate !== stored.localDate ||
+    targetLocationId !== stored.locationId ||
+    folded.value.freshSeatIds.length > 0;
+  const closure = entering
+    ? await tx.get<LocationClosure>([
+        Collections.LocationClosures,
+        LocationClosureId.forDay(targetLocationId, draft.localDate),
+      ])
+    : null;
   const framed = frameWallClock(
     draft.localDate,
     draft.seats.map((seat) => seat.startMinutes),
@@ -740,7 +830,13 @@ async function readEdit(
     bookingReadSnapshot: BookingReadSnapshot.Loaded,
     stored,
     zone,
-    set,
+    set: { ...set, closure },
+    resources: await readResourceDays(
+      tx,
+      set.location,
+      draft.localDate,
+      stored,
+    ),
     placement,
     draft,
     startUtcMs,
@@ -751,6 +847,9 @@ async function readEdit(
     addedAccounts,
     addedWalkIns,
     grants,
+    staff,
+    prepaidCustomer,
+    prepaidHolder,
     coupons,
     vouchers,
   };
@@ -815,14 +914,29 @@ function decideEdit(
   const { stored, draft, zone } = loaded;
   const cmd = context.cmd;
   const nowUtcMs = context.nowUtcMs;
+  if (
+    cmd.repeatSeriesId &&
+    (!RepeatVisitSystem.editable(stored, cmd.repeatSeriesId, nowUtcMs) ||
+      cmd.expectedVersion === null ||
+      cmd.acknowledgedOverlap ||
+      cmd.commands.length !== 1 ||
+      cmd.commands[0]?.editCommand !== EditCommand.Move ||
+      cmd.commands[0].seatIds !== null ||
+      UtcEpochMs.compare(loaded.startUtcMs, nowUtcMs) <= 0)
+  )
+    return Result.err(StaffEditError.invalidCommand('repeatSeriesId'));
   const first = stored.seats[0] as Seat;
 
   // 0. THE SHOP'S MONEY, before anything is settled: a seat's new price
   //    needs a role that handles money, as a new manual figure does below.
+  const moneyRoles = AppointmentAccessSystem.moneyRoles(
+    cmd.actorRoles,
+    loaded.staff,
+  );
   const repriceRefusal = BillingSystem.repriceRefusal(
     cmd.commands,
     stored.seats,
-    cmd.actorRoles,
+    moneyRoles,
   );
   if (repriceRefusal !== null) return Result.err(repriceRefusal);
 
@@ -852,12 +966,24 @@ function decideEdit(
     ),
     stored.discounts,
     stored.ownerCustomerId,
-    cmd.actorRoles,
+    moneyRoles,
     first.currency,
     nowUtcMs,
   );
   if (!settledDiscounts.ok) return settledDiscounts;
   const discounts = settledDiscounts.value;
+  if (
+    !BillingSystem.canMovePurchases(
+      loaded.grants,
+      stored.discounts,
+      discounts,
+      cmd.actor,
+      cmd.actorRoles,
+      loaded.staff,
+      nowUtcMs,
+    )
+  )
+    return Result.err(StaffEditError.forbidden());
   // …and the grants they name, burned or restored by the bill's delta. A
   // burn the grant refuses is the same answer as the settle's: it no longer
   // applies.
@@ -989,6 +1115,7 @@ function decideEdit(
         ...loaded.addedWalkIns,
       ],
     },
+    stored,
   );
   if (!decided.ok) {
     if (decided.error.errorCode !== BookingErrorCode.SlotUnavailable)
@@ -1001,22 +1128,63 @@ function decideEdit(
   }
 
   // 5. The decided seats with the stored outcomes and tips carried back.
-  const seats = AppointmentEditSystem.carryBack(
-    decided.value.appointment.seats,
-    draft.seats,
+  const { seats, keepSharedDraw } = AppointmentAccessSystem.preservePeers(
+    stored,
+    cmd,
+    AppointmentEditSystem.carryBack(
+      decided.value.appointment.seats,
+      draft.seats,
+    ),
   );
 
   // 6. The vouchers, settled LAST against the bill as the batch leaves it.
   const subtotal = BillingSystem.subtotalOf(seats);
   if (!subtotal.ok) return Result.err(StaffEditError.invalidCommand('seats'));
-  const paid = BillingSystem.settleVouchers(
-    AppointmentEditSystem.pendingVouchers(cmd.commands),
-    stored.voucherRedemptions,
-    BillingSystem.totalOf(subtotal.value, discounts),
+  if (!BillingSystem.grantLinesContribute(subtotal.value, discounts))
+    return Result.err(StaffEditError.invalidCommand('grant'));
+  const billVouchers = PrepaidSystem.forBill(
     loaded.vouchers,
-    nowUtcMs,
+    stored.voucherRedemptions,
   );
+  const paid = keepSharedDraw
+    ? Result.ok({ voucherRedemptions: stored.voucherRedemptions, touched: [] })
+    : BillingSystem.settleVouchers(
+        AppointmentEditSystem.pendingVouchers(cmd.commands),
+        stored.voucherRedemptions,
+        BillingSystem.totalOf(subtotal.value, discounts),
+        billVouchers,
+        nowUtcMs,
+      );
   if (!paid.ok) return paid;
+  for (const updated of paid.value.touched) {
+    if (!PrepaidSystem.paidId(updated.id)) continue;
+    const before = loaded.vouchers.find((v) => v.id === updated.id);
+    if (
+      !before ||
+      (updated.balanceCents !== before.balanceCents &&
+        !PrepaidSystem.recheck(
+          before,
+          stored.seats,
+          cmd.actorRoles,
+          loaded.staff,
+          loaded.prepaidCustomer,
+          loaded.prepaidHolder,
+          nowUtcMs,
+          updated.balanceCents > before.balanceCents,
+        ))
+    )
+      return Result.err(StaffEditError.invalidCommand('vouchers'));
+  }
+  if (
+    !PrepaidSystem.applies(
+      billVouchers,
+      paid.value.voucherRedemptions,
+      seats,
+      loaded.targetLocationId,
+      discounts.length > 0,
+    )
+  )
+    return Result.err(StaffEditError.invalidCommand('vouchers'));
 
   // 7. The client records of added accounts: a missing one needs its
   //    contact snapshot first (read outside, then the edit runs again).
@@ -1043,9 +1211,13 @@ function decideEdit(
     localDate: draft.localDate,
     // The envelope's instant, read ONCE by the fold on the target shop's zone.
     utcEpochMs: loaded.startUtcMs,
+    reminderDueUtcMs: BookingPolicy.reminderDueUtcMs(
+      stored.agreedCancellationWindowHours,
+      loaded.startUtcMs,
+    ),
     seats,
     discounts,
-    voucherRedemptions: paid.value.voucherRedemptions,
+    voucherRedemptions: PrepaidSystem.mask(paid.value.voucherRedemptions),
     revision,
     appliedOperations: AppointmentEditSystem.record(
       stored.appliedOperations,
@@ -1073,6 +1245,9 @@ function decideEdit(
       ),
     ),
   });
+  // The desk can consent to a barber overlap, never to a missing room.
+  const resources = SharedResourceSystem.plan(loaded.resources, after);
+  if (!resources.ok) return resources;
   const voucherWrites: WriteOp[] = [];
   for (const settled of paid.value.touched) {
     const was = loaded.vouchers.find((voucher) => voucher.id === settled.id);
@@ -1118,6 +1293,7 @@ function decideEdit(
         stoodSeatPairs: after.stoodSeatPairs,
       }),
       ...busyMergeWrites(loaded.placement, decided.value.busyWrites, zone),
+      ...resources.value,
       ...voucherWrites,
       ...grantWrites.value,
       ...CustomerRecordSystem.createsFor(

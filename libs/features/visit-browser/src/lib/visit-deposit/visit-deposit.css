@@ -1,0 +1,9 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+:host(:empty) {
+  display: none;
+}

@@ -1320,6 +1320,12 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         value: 'none',
         doc: "How far the picture is scaled inside its frame on hover, in place of none, set on the ui-async-image itself under the caller's own `:hover` (a gallery tile's hover zoom: the frame, its ring and its corners stay put). Hover only: it moves the picture only where a pointer can hover, and never answers a press. It does not inherit, so an image nested deeper never zooms with it.",
       },
+      {
+        name: '--ui-async-image-position',
+        cssVarAccess: 'SET',
+        value: 'center',
+        doc: 'The focal point of a cropped picture, inherited from its frame or avatar. Defaults to center.',
+      },
     ],
     hostAttrs: [
       {
@@ -1376,6 +1382,15 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         default: "''",
         required: false,
         doc: '',
+      },
+      {
+        name: 'uiDecorative',
+        apiKind: 'INPUT',
+        valueType: 'boolean',
+        values: '',
+        default: 'false',
+        required: false,
+        doc: "Beside a control's complete person label, the portrait is decoration. Keep initials visible as a graphic and leave the photo's alt empty, so neither contributes a second label to the control.",
       },
       {
         name: 'uiControlSize',
@@ -2128,6 +2143,15 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         default: '[]',
         required: false,
         doc: '',
+      },
+      {
+        name: 'uiActive',
+        apiKind: 'INPUT',
+        valueType: 'boolean',
+        values: '',
+        default: 'true',
+        required: false,
+        doc: 'A retained, hidden step has no camera to animate. Its owner still keeps the map and its tiles for the return trip.',
       },
       {
         name: 'uiSelectedPinId',
@@ -5650,7 +5674,12 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: 'Escape or the scrim — the `cancel` answer without a press.',
       },
     ],
-    slots: [],
+    slots: [
+      {
+        select: '[uiAlertIdentity]',
+        doc: '',
+      },
+    ],
     cssVars: [],
     hostAttrs: [
       {
@@ -5862,11 +5891,12 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     className: 'UiModalSheet',
     file: 'libs/ui/components/presentation/sheets/modal-sheet/modal-sheet.ts',
     purpose:
-      'The modal sheet shell: a surface that rises over the page with a grabber, a collapsing title and a close control, around content the consumer projects.',
-    swiftUI: '`.sheet` with `.presentationSizing(_:)`',
+      'A large modal for focused work. Project a grabber for a medium preview that can expand, or fit a brief, stable message.',
+    swiftUI:
+      '`.sheet` with `.presentationDetents(_:)` and `.presentationSizing(_:)`',
     aliases: ['modal', 'dialog', 'bottom sheet', 'drawer', 'popup', 'overlay'],
     notThis:
-      'A yes/no question is `ui-alert`; the fixed read-and-act layout is `ui-detail-sheet`; a sheet that rests at heights is `ui-detent-sheet`.',
+      'A yes/no question is `ui-alert`; the fixed read-and-act layout is `ui-detail-sheet`; a nonmodal map panel uses `ui-detent-sheet`.',
     partOf: null,
     api: [
       {
@@ -5939,7 +5969,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: '',
         default: 'false',
         required: false,
-        doc: 'Strip the header bar to its grabber — no title, no close control; where the sheet has no grabber (wider than a phone, or full screen), no bar. The bar is right for a sheet whose content needs naming. It is dead weight on one that names itself in its first row: two stacked rows of chrome before any content, where the second already says who and when. Consumers that set this MUST carry their own dismiss affordance in `[sheet-accessory]` — the grabber, the scrim and Escape all still dismiss, but a visible control is not optional (HIG: a sheet always offers a way out that does not require a gesture). The header ELEMENT stays: it owns the grabber and the drag-to-dismiss pointer handlers, and removing it would take both.',
+        doc: 'Hide the toolbar when the first row already names the sheet. Include a visible dismiss control in `[sheet-accessory]`. The optional resize button is independent of the toolbar.',
       },
       {
         name: 'closeControl',
@@ -5957,16 +5987,16 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: '',
         default: 'false',
         required: false,
-        doc: 'Size the sheet to its CONTENT rather than to the viewport. The default height is unconditional, so a two-line confirmation drew the same 90svh box as a full booking form — a sentence, then six hundred pixels of nothing, with the action bar stranded at the bottom of an empty screen. Fitted turns that height into a cap: short content hugs, long content scrolls at exactly the same ceiling. For confirmations and short notices. A sheet whose content arrives asynchronously should stay unfitted, or its height jumps as it loads.',
+        doc: 'Cap the height of a short message whose content is known at open. Keep asynchronous and editable content at a stable height.',
       },
       {
         name: 'uiPresentationSizing',
         apiKind: 'INPUT',
         valueType: "Exclude<UiSheetPresentationSizing, 'fitted'>",
         values: '',
-        default: "'page'",
+        default: "'automatic'",
         required: false,
-        doc: 'How wide the surface may grow on regular widths (≙ `.presentationSizing`). `page` is the set-piece default this shell was promoted for — galleries and location detail trade the drawer measure for the wide container. A FORM ladder wants `automatic`: its rows were designed at a phone\'s width, and at `page` a 1280px viewport put a label at the far left and its value 1,600px away (staff visit sheet, reviewed 2026-09-08). Not `fitted`: this shell\'s scroller is a full-bleed, height-capped box, not content a surface could hug. A lightbox that hugs its picture is a bare `ui-sheet` with `uiPresentationSizing="fitted"`.',
+        doc: 'How wide the surface may grow on regular widths (≙ `.presentationSizing`). Forms and reading tasks keep the default drawer measure. Galleries and location details can request the wider `page` measure. Not `fitted`: this shell\'s scroller is a full-bleed, height-capped box, not content a surface could hug. A lightbox that hugs its picture is a bare `ui-sheet` with `uiPresentationSizing="fitted"`.',
       },
       {
         name: 'fullScreen',
@@ -6015,6 +6045,10 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       },
     ],
     slots: [
+      {
+        select: 'ui-sheet-grabber',
+        doc: 'Adds medium and large stops to a contextual preview. Supply its localized resize label.',
+      },
       {
         select: '[sheet-leading]',
         doc: "A control at the bar's leading edge, opposite the close control: a back button. Not drawn with `bareHeader`.",
@@ -6726,6 +6760,35 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: '',
       },
     ],
+  },
+  {
+    name: 'ui-sheet-grabber',
+    names: ['ui-sheet-grabber'],
+    selector: 'ui-sheet-grabber',
+    library: 'presentation',
+    importFrom: '@creativo/ui/presentation',
+    className: 'UiSheetGrabber',
+    file: 'libs/ui/components/presentation/sheets/modal-sheet/sheet-grabber.ts',
+    purpose:
+      'Offers a localized button and drag target for switching between medium and large.',
+    swiftUI: '',
+    aliases: [],
+    notThis: '',
+    partOf: 'ui-modal-sheet',
+    api: [
+      {
+        name: 'uiLabel',
+        apiKind: 'INPUT',
+        valueType: 'string',
+        values: '',
+        default: null,
+        required: true,
+        doc: 'Localized accessible name of the button that changes sheet height.',
+      },
+    ],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [],
   },
   {
     name: 'ui-sheet-header',
@@ -7579,7 +7642,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     className: 'UiCheckList',
     file: 'libs/ui/components/selection-and-input/checklists/check-list.ts',
     purpose:
-      'Choosing several things from a short list, with one head row that stands for all of them and shows when only some are chosen.',
+      'Choosing several things from a short list, with an optional select-all row that shows when only some are chosen.',
     swiftUI: '`Toggle(sources:isOn:)` heading a `List` of `Toggle`s',
     aliases: [
       'checklist',
@@ -7617,10 +7680,10 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       {
         name: 'uiAllLabel',
         apiKind: 'INPUT',
-        valueType: 'string',
+        valueType: 'string | null',
         values: '',
-        default: null,
-        required: true,
+        default: 'null',
+        required: false,
         doc: "The head row's words — «Всички салони».",
       },
       {
@@ -7677,6 +7740,15 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         required: false,
         doc: "The chosen ids, in the options' order.",
       },
+      {
+        name: 'uiToggled',
+        apiKind: 'OUTPUT',
+        valueType: 'string',
+        values: '',
+        default: null,
+        required: false,
+        doc: 'A direct row change. Owners handling a bulk action use uiSelectedIdsChange.',
+      },
     ],
     slots: [],
     cssVars: [],
@@ -7731,6 +7803,15 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: '',
       },
       {
+        name: 'uiPlaceholder',
+        apiKind: 'INPUT',
+        valueType: 'string',
+        values: '',
+        default: "''",
+        required: false,
+        doc: 'Prompt for a row with no matching choice. Never a selectable option.',
+      },
+      {
         name: 'uiLabel',
         apiKind: 'INPUT',
         valueType: 'string',
@@ -7776,6 +7857,15 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: "The picker IS its row's label (≙ a menu `Picker` with `.labelsHidden()` as a row's label): it draws its trigger in the label's place — the label's ink, the ⌃⌄ quiet, the words on the other rows' labels' edge — and its menu hangs from its leading edge. Said by the caller: our row gives its label no place of its own to read.",
       },
       {
+        name: 'uiLazyOptions',
+        apiKind: 'INPUT',
+        valueType: 'boolean',
+        values: '',
+        default: 'false',
+        required: false,
+        doc: 'On forms with many pickers, build option rows on first presentation. The trigger and its accessible value are always available. Keep the rows through dismissal so the menu can animate out and restore focus.',
+      },
+      {
         name: 'uiPresented',
         apiKind: 'MODEL',
         valueType: 'boolean',
@@ -7818,6 +7908,12 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         name: '--ui-list-row-accessory-padding',
         cssVarAccess: 'SET',
         value: '0px',
+        doc: '',
+      },
+      {
+        name: '--ui-list-row-value-space',
+        cssVarAccess: 'SET',
+        value: 'nowrap',
         doc: '',
       },
     ],
@@ -11859,6 +11955,15 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     partOf: null,
     api: [
       {
+        name: 'uiOverview',
+        apiKind: 'INPUT',
+        valueType: 'boolean',
+        values: '',
+        default: 'false',
+        required: false,
+        doc: 'In the client overview a centered [uiPassHeading] opens a guide. The balance carries the pass name so the heading can remain interactive.',
+      },
+      {
         name: 'uiFigure',
         apiKind: 'INPUT',
         valueType: 'string',
@@ -11884,6 +11989,15 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         default: 'null',
         required: false,
         doc: 'Whose card it is: «Георги Петров». A second line grows the foot, never shrinks the field.',
+      },
+      {
+        name: 'uiHolderAvatarSrc',
+        apiKind: 'INPUT',
+        valueType: 'string | null',
+        values: '',
+        default: 'null',
+        required: false,
+        doc: 'A photo the viewer can already see. The shared avatar supplies initials otherwise.',
       },
       {
         name: 'uiDetail',
@@ -11933,6 +12047,14 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     ],
     slots: [
       {
+        select: '[uiPassCompanion]',
+        doc: 'Draws the pass companion. The eyes follow the pointer or scroll while visible. A thumbnail, paused scene or reduced motion stays still.',
+      },
+      {
+        select: '[uiPassHeading]',
+        doc: '',
+      },
+      {
         select: '[uiPassMark]',
         doc: '',
       },
@@ -11940,25 +12062,17 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         select: '[uiPassBadge]',
         doc: "Marks the one plate on a pass card's field, such as a client's tier, and draws it on-media.",
       },
-    ],
-    cssVars: [
       {
-        name: '--ui-pass-card-surface',
-        cssVarAccess: 'SET',
-        value: 'var(--sys-color-accent)',
+        select: '[uiPassCurrency]',
         doc: '',
       },
+    ],
+    cssVars: [
       {
         name: '--ui-pass-card-motif',
         cssVarAccess: 'SET',
         value:
           'color-mix( in srgb, var(--ui-pass-card-ink, var(--sys-color-on-accent)) 10%, transparent )',
-        doc: '',
-      },
-      {
-        name: '--ui-pass-card-ink',
-        cssVarAccess: 'SET',
-        value: 'var(--sys-color-on-accent)',
         doc: '',
       },
       {
@@ -11969,6 +12083,12 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       },
     ],
     hostAttrs: [
+      {
+        name: 'data-overview',
+        values: '',
+        inputs: ['uiOverview'],
+        doc: '',
+      },
       {
         name: 'data-frozen',
         values: '',
@@ -12351,5 +12471,65 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     slots: [],
     cssVars: [],
     hostAttrs: [],
+  },
+  {
+    name: 'uiPassCompanion',
+    names: ['uiPassCompanion', 'ui-pass-companion'],
+    selector: 'button[uiPassCompanion], ui-pass-companion',
+    library: 'loyalty',
+    importFrom: '@creativo/ui/loyalty',
+    className: 'UiPassCompanion',
+    file: 'libs/ui/extensions/loyalty/pass-card/pass-companion.ts',
+    purpose:
+      'Draws the pass companion. The eyes follow the pointer or scroll while visible. A thumbnail, paused scene or reduced motion stays still.',
+    swiftUI: '',
+    aliases: [],
+    notThis: '',
+    partOf: 'ui-pass-card',
+    api: [
+      {
+        name: 'uiLook',
+        apiKind: 'INPUT',
+        valueType: 'UiCompanionLook',
+        values: "'sleeping' | 'awake' | 'styled' | 'dapper' | 'golden'",
+        default: null,
+        required: true,
+        doc: 'The appearance to draw, independent of any points policy.',
+      },
+      {
+        name: 'uiThumbnail',
+        apiKind: 'INPUT',
+        valueType: 'boolean',
+        values: '',
+        default: 'false',
+        required: false,
+        doc: 'Draw a small, still preview for a picker.',
+      },
+      {
+        name: 'uiPaused',
+        apiKind: 'INPUT',
+        valueType: 'boolean',
+        values: '',
+        default: 'false',
+        required: false,
+        doc: 'Stop all motion and input tracking, including behind a modal.',
+      },
+    ],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-look',
+        values: "'sleeping' | 'awake' | 'styled' | 'dapper' | 'golden'",
+        inputs: ['uiLook'],
+        doc: '',
+      },
+      {
+        name: 'data-thumbnail',
+        values: '',
+        inputs: ['uiThumbnail'],
+        doc: '',
+      },
+    ],
   },
 ];

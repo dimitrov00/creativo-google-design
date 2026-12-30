@@ -232,6 +232,10 @@ async function readFootprint(
     notes,
     photosOfClient,
     visitPhotos,
+    uploadsOfClient,
+    visitUploads,
+    tillChanges,
+    deposits,
     servicePhotos,
     couponGrants,
     giftVouchers,
@@ -244,9 +248,14 @@ async function readFootprint(
     notifications,
     pushDevices,
     waitlistRequests,
+    waitlistOutcomes,
+    visitFeedback,
+    staffInvites,
     invitations,
     invitedFriends,
     referral,
+    rebookTrial,
+    clientIntake,
   ] = await Promise.all([
     soleSubjectVisitIds.length === 0
       ? none<never>()
@@ -255,6 +264,14 @@ async function readFootprint(
     soleSubjectVisitIds.length === 0
       ? none<never>()
       : ports.listVisitPhotos(soleSubjectVisitIds, LIST_LIMIT),
+    ports.listPhotoUploadsOfClient(customerId, LIST_LIMIT),
+    soleSubjectVisitIds.length === 0
+      ? none<never>()
+      : ports.listVisitPhotoUploads(soleSubjectVisitIds, LIST_LIMIT),
+    soleSubjectVisitIds.length === 0
+      ? none<never>()
+      : ports.listVisitTillChanges(soleSubjectVisitIds, LIST_LIMIT),
+    ports.listClientDeposits(customerId, LIST_LIMIT),
     ports.listServicePhotosOfClient(customerId, LIST_LIMIT),
     ports.listClientGrants(customerId, LIST_LIMIT),
     ports.listClientVouchers(customerId, LIST_LIMIT),
@@ -275,15 +292,32 @@ async function readFootprint(
       : ports.listAccountWaitlist(userId, LIST_LIMIT),
     userId === null
       ? none<never>()
+      : ports.listAccountWaitlistOutcomes(userId, LIST_LIMIT),
+    ports.listVisitFeedback(customerId, LIST_LIMIT),
+    userId === null
+      ? none<never>()
+      : ports.listStaffInvites(
+          userId,
+          account.value?.email ?? null,
+          LIST_LIMIT,
+        ),
+    userId === null
+      ? none<never>()
       : ports.listAccountInvitations(userId, LIST_LIMIT),
     userId === null
       ? none<never>()
       : ports.listAccountInvitedFriends(userId, LIST_LIMIT),
     ports.loadClientReferral(customerId),
+    ports.loadRebookTrial(customerId),
+    ports.loadClientIntake(customerId),
   ]);
   if (!notes.ok) return notes;
   if (!photosOfClient.ok) return photosOfClient;
   if (!visitPhotos.ok) return visitPhotos;
+  if (!uploadsOfClient.ok) return uploadsOfClient;
+  if (!visitUploads.ok) return visitUploads;
+  if (!tillChanges.ok) return tillChanges;
+  if (!deposits.ok) return deposits;
   if (!servicePhotos.ok) return servicePhotos;
   if (!couponGrants.ok) return couponGrants;
   if (!giftVouchers.ok) return giftVouchers;
@@ -296,9 +330,14 @@ async function readFootprint(
   if (!notifications.ok) return notifications;
   if (!pushDevices.ok) return pushDevices;
   if (!waitlistRequests.ok) return waitlistRequests;
+  if (!waitlistOutcomes.ok) return waitlistOutcomes;
   if (!invitations.ok) return invitations;
+  if (!visitFeedback.ok) return visitFeedback;
+  if (!staffInvites.ok) return staffInvites;
   if (!invitedFriends.ok) return invitedFriends;
   if (!referral.ok) return referral;
+  if (!rebookTrial.ok) return rebookTrial;
+  if (!clientIntake.ok) return clientIntake;
 
   const base: ClientFootprint = {
     record,
@@ -306,6 +345,9 @@ async function readFootprint(
     visits,
     notes: notes.value,
     photos: [...photosOfClient.value, ...visitPhotos.value],
+    uploads: [...uploadsOfClient.value, ...visitUploads.value],
+    tillChanges: tillChanges.value,
+    deposits: deposits.value,
     servicePhotos: servicePhotos.value,
     couponGrants: couponGrants.value,
     giftVouchers: giftVouchers.value,
@@ -318,9 +360,14 @@ async function readFootprint(
     notifications: notifications.value,
     pushDevices: pushDevices.value,
     waitlistRequests: waitlistRequests.value,
+    waitlistOutcomes: waitlistOutcomes.value,
     invitations: invitations.value,
+    visitFeedback: visitFeedback.value,
+    staffInvites: staffInvites.value,
     invitedFriends: invitedFriends.value,
     referral: referral.value,
+    rebookTrial: rebookTrial.value,
+    clientIntake: clientIntake.value,
     auditRows: [],
   };
   const auditRows = await readAuditRows(ports, base, ownRowId);

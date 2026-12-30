@@ -221,6 +221,12 @@ describe('activateBarber', () => {
     expect(tx.transactions[0]?.reads).toEqual([
       [Collections.Users, CALLER],
       [Collections.Settings, STAFF_PERMISSIONS_DOC],
+      [
+        Collections.Settings,
+        STAFF_PERMISSIONS_DOC,
+        Collections.MemberScopes,
+        CALLER,
+      ],
       [Collections.Barbers, IVAN],
       [Collections.BarberSchedules, IVAN],
     ]);
@@ -280,6 +286,11 @@ describe('activateBarber', () => {
 
     for (const caller of [
       registeredUserFixture({ id: CALLER, roles: [Role.Client] }),
+      registeredUserFixture({ id: CALLER, roles: [Role.Sysadmin] }),
+      registeredUserFixture({
+        id: CALLER,
+        roles: [Role.Barber, Role.Sysadmin],
+      }),
       null,
     ]) {
       const stored = rig({ caller });

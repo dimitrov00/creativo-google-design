@@ -1,5 +1,10 @@
 import type { DocBody } from '@creativo/domains/contracts/components';
-import { StaffPermissions } from '@creativo/domains/team/components';
+import {
+  StaffPermissions,
+  StaffPolicy,
+} from '@creativo/domains/team/components';
+import { Result, type UserId } from '@creativo/domains/foundation/primitives';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
 import type { Appointment } from '@creativo/domains/booking/entities';
 import type {
   AppointmentPhoto,
@@ -34,8 +39,12 @@ import type { WaitlistRequest } from '@creativo/domains/waitlist/entities';
 import {
   type MemoryStore,
   bodyOf,
+  customerOf,
   memoryStore,
 } from '@creativo/domains/contracts/testing';
+import { loyaltyAccountFixtures } from '@creativo/domains/loyalty/testing';
+import { PEOPLE } from './people';
+import { onShowcaseDay } from './showcase-clock';
 import type { Shop } from './shop';
 
 /**
@@ -100,6 +109,24 @@ const TABLE_COLLECTIONS: Readonly<Record<keyof ShopTables, string>> = {
 
 const TABLES = Object.keys(TABLE_COLLECTIONS) as (keyof ShopTables)[];
 
+/** The page and the server share one account for the signed-in client. */
+export function loyaltyOf(shop: Shop) {
+  const client = PEOPLE.client.user;
+  if (!client) return null;
+  const customerId = customerOf(client.id);
+  if (
+    !shop.customers.some((c) => c.id === customerId && c.userId === client.id)
+  )
+    return null;
+  const template = loyaltyAccountFixtures.georgi;
+  return onShowcaseDay({
+    ...template,
+    uid: client.id,
+    customerId,
+    account: { ...template.account, id: customerId, customerId },
+  });
+}
+
 /**
  * The store the shop starts from: its entities, the people's accounts, and
  * the owner's permission cells — none when every cell is at its default,
@@ -124,6 +151,12 @@ export function storeOf(
       body: bodyOf(entity),
     })),
   );
+  const holder = loyaltyOf(shop);
+  if (holder)
+    documents.push({
+      path: [Collections.LoyaltyAccounts, holder.customerId],
+      body: bodyOf(holder.account),
+    });
   for (const user of users) {
     if (user.linkedBarberId)
       documents.push({
@@ -185,8 +218,32 @@ export function refillTables(tables: ShopTables, store: MemoryStore): void {
   }
 }
 
-/** The owner's cells as the store holds them: every cell at its default when there is no document. */
-export function permissionsIn(store: MemoryStore): StaffPermissions {
-  const body = store.get(`${Collections.Settings}/${STAFF_PERMISSIONS_DOC}`);
-  return StaffPermissions.read(body ?? null);
+const PERMISSIONS_PATH = `${Collections.Settings}/${STAFF_PERMISSIONS_DOC}`;
+const DIRECTORY_PATH = `${PERMISSIONS_PATH}/${Collections.StaffPolicy}/current`;
+
+/** Level settings alone for the editor, or the effective settings for one account. */
+export function permissionsIn(
+  store: MemoryStore,
+  member: UserId | null,
+): StaffPermissions {
+  const base = StaffPermissions.read(store.get(PERMISSIONS_PATH));
+  if (member === null) return base;
+  const overlay = store.get(
+    `${PERMISSIONS_PATH}/${Collections.MemberScopes}/${member}`,
+  );
+  return StaffPermissions.forMember(base, overlay);
+}
+
+/** A malformed directory must never look like an empty one to the editor. */
+export function directoryIn(
+  store: MemoryStore,
+): Result<StaffPolicy | null, RepositoryError> {
+  const body = store.get(DIRECTORY_PATH);
+  if (body === undefined) return Result.ok(null);
+  const directory = StaffPolicy.read(body);
+  return directory === null
+    ? Result.err(
+        RepositoryError.readFailed(DIRECTORY_PATH, 'invalid-directory'),
+      )
+    : Result.ok(directory);
 }

@@ -27,6 +27,7 @@ import type {
   ScheduleExceptionMeta,
 } from '@creativo/domains/scheduling/entities';
 import type {
+  WaitlistOutcome,
   WaitlistRequest,
   WaitlistRequestMeta,
 } from '@creativo/domains/waitlist/entities';
@@ -70,6 +71,8 @@ export const noZone: unknown = exception.zone;
 
 /* ── WaitlistRequest = Meta & BookingCart & FlexibleWhen & WaitlistLifecycle ── */
 
+export const waitlistOutcomeNotNever: IsNever<WaitlistOutcome> = false;
+export const waitlistOutcomeFlat: EveryVariantFlat<WaitlistOutcome> = true;
 export const waitlistRequestNotNever: IsNever<WaitlistRequest> = false;
 export const waitlistRequestFlat: EveryVariantFlat<WaitlistRequest> = true;
 export const waitlistRequestDisjoint: [

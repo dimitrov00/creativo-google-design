@@ -107,16 +107,17 @@
             uiFrame
             uiFrameWidth="2.75rem"
           >
-            <ui-avatar uiControlSize="small" [uiName]="friend.name" />
+            <ui-avatar
+              aria-hidden="true"
+              uiControlSize="small"
+              [uiName]="friend.name"
+            />
           </ui-progress-ring>
           {{ friend.name }}
-          <span uiSubtitle>{{ friend.line }}</span>
-          <span uiTrailing class="client-referral__value">
-            @if (friend.reward; as reward) {
-            <span>{{ reward }}</span>
-            }
-            <ui-icon uiName="nav.disclosure" />
-          </span>
+          <span uiSubtitle
+            >{{ friend.line }}@if (friend.reward; as reward) { · {{ reward }}
+            }</span
+          >
         </button>
         }
       </ui-list-group>
@@ -153,13 +154,12 @@
     sheetId="client-referral"
     labelledBy="client-referral-title"
     [closeLabel]="t('account.referral.sheet.close')"
-    uiPresentationSizing="automatic"
-    [fitted]="true"
     [open]="sheetOpen()"
     [closing]="sheetClosing()"
     (dismissed)="requestClose()"
     (closeFinished)="finishClose()"
   >
+    <ui-sheet-grabber [uiLabel]="t('shell.ui.resizeSheet')" />
     <span sheet-title>{{ sheet()?.title }}</span>
     @if (sheet(); as steps) {
     <div
@@ -176,7 +176,11 @@
           uiFrame
           uiFrameWidth="4.5rem"
         >
-          <ui-avatar uiControlSize="large" [uiName]="friend.name" />
+          <ui-avatar
+            aria-hidden="true"
+            uiControlSize="large"
+            [uiName]="friend.name"
+          />
         </ui-progress-ring>
         }
         <ui-sheet-headline>

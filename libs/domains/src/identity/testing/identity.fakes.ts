@@ -1,5 +1,6 @@
 import {
   type AuthClaims,
+  type OtpPurpose,
   ParsedIdentifier,
 } from '@creativo/domains/identity/components';
 import type { ReadAsClaims } from '@creativo/domains/governance/components';
@@ -13,6 +14,7 @@ import {
 import {
   PipelineError,
   PipelineErrorCode,
+  RepositoryError,
 } from '@creativo/domains/contracts/errors';
 import { Collections } from '@creativo/domains/contracts/entities';
 import type { Customer } from '@creativo/domains/customers/entities';
@@ -148,21 +150,26 @@ function sameText(held: string | null, identifier: string): boolean {
 /**
  * The account holding a destination, over the world's `users` — the field
  * by the parsed destination's `identifierChannel` (`phone` / `email`),
- * `limit 1` (the lowest id), as stored (a stub included), `null` when none.
+ * refusing multiple holders, as stored (a stub included), `null` when none.
  */
 export function memoryUserLookupPorts(world: IdentityWorld): UserLookupPorts {
   return {
-    findUserByDestination: async (destination) =>
-      Result.ok(
-        entitiesOf<User>(world.store, Collections.Users).find((user) =>
+    findUserByDestination: async (destination) => {
+      const users = entitiesOf<User>(world.store, Collections.Users).filter(
+        (user) =>
           sameText(
             destination.identifierChannel === IdentifierChannel.Phone
               ? user.phone
               : user.email,
             destination.identifier,
           ),
-        ) ?? null,
-      ),
+      );
+      return users.length > 1
+        ? Result.err(
+            RepositoryError.readFailed(Collections.Users, 'resource-exhausted'),
+          )
+        : Result.ok(users[0] ?? null);
+    },
   };
 }
 
@@ -240,6 +247,7 @@ export function recordingSessionRevokePorts(
 export type SentOtp = {
   readonly destination: ParsedIdentifier;
   readonly code: string;
+  readonly purpose?: OtpPurpose;
 };
 
 /**
@@ -254,8 +262,10 @@ export function recordingOtpDeliveryPorts(
   return {
     sent,
     ports: {
-      sendOtp: async (destination, code) => {
-        sent.push({ destination, code });
+      sendOtp: async (destination, code, purpose) => {
+        sent.push(
+          purpose ? { destination, code, purpose } : { destination, code },
+        );
         return options.failing === true
           ? Result.err(PipelineError.bare(PipelineErrorCode.Unavailable))
           : Result.ok(undefined);

@@ -97,6 +97,7 @@ function command(
     callerUserId,
     identifierChannel: IdentifierChannel.Phone,
     rawIdentifier: PHONE,
+    callerSessionRevision: null,
     fields: { ...Registration.emptyFields(), ...submitted },
     // The optional transport id (RU-21): none sent.
     operationId: null,

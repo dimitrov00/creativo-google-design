@@ -419,7 +419,7 @@ describe('the client card vocabulary', () => {
     expect(registry.get('contact.sms')).not.toBe(registry.get('contact.viber'));
   });
 
-  it('never reaches for a banned mark: no padlock on a medal, no flame, no crown', () => {
+  it('reserves the folding razor for the live streak, with no padlocked medals or crowns', () => {
     const loyalty = [...registry].filter(([key]) => key.startsWith('loyalty.'));
     const padlockedMedals = loyalty
       .filter(
@@ -427,6 +427,17 @@ describe('the client card vocabulary', () => {
       )
       .map(([key]) => key);
     expect(padlockedMedals).toEqual([]);
+    const razor = UI_ICON_VECTORS['loyalty.rhythm.active'];
+    expect(razor.paths).toHaveLength(2);
+    expect(UI_BUNDLED_ICON_MANIFEST.icons['loyalty.rhythm.active']).toEqual(
+      razor,
+    );
+    for (const [name, artwork] of Object.entries(
+      UI_BUNDLED_ICON_MANIFEST.icons,
+    )) {
+      if (name.startsWith('loyalty.badge.'))
+        expect(artwork, name).not.toEqual(razor);
+    }
     const banned = new Set(['local_fire_department', 'crown', 'auto_awesome']);
     expect(loyalty.filter(([, glyph]) => banned.has(glyph))).toEqual([]);
   });

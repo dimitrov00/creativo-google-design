@@ -4,6 +4,9 @@ import {
 } from 'firebase-functions/v2/firestore';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import type { RepositoryError } from '@creativo/domains/contracts/errors';
+import { recordWaitlistDelivery } from '@creativo/domains/waitlist/pipelines';
+import { NotificationTopic } from '@creativo/domains/notifications/components';
+import { WAITLIST_TIMED_OFFERS } from '../lib/flags';
 import {
   deliverNotice,
   noticeAppointmentWrite,
@@ -89,7 +92,24 @@ export function createNotificationsEndpoints() {
       ) => {
         const cmd = decodeDeliverNoticeEvent(event);
         if (cmd === null) return;
-        failOnRefusal(await deliverNotice(root.delivery())(cmd));
+        if (
+          cmd.notification.notificationTopic ===
+            NotificationTopic.WaitlistMatch &&
+          !WAITLIST_TIMED_OFFERS.value()
+        )
+          return;
+        const ports = root.delivery();
+        const delivery = await deliverNotice(ports)(cmd);
+        failOnRefusal(delivery);
+        if (delivery.ok) {
+          failOnRefusal(
+            await recordWaitlistDelivery(ports)(
+              cmd.userId,
+              cmd.notification,
+              delivery.value,
+            ),
+          );
+        }
       },
     ),
   );

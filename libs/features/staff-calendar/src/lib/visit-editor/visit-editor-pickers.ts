@@ -94,6 +94,10 @@ export interface VisitEditorPickersDeps {
   readonly gone: Signal<boolean>;
   readonly words: Signal<VisitEditorWords>;
   readonly storedSeats: Signal<ReadonlySet<SeatId>>;
+  readonly canRemove: Signal<boolean>;
+  readonly uiMayRemoveSeats: Signal<
+    ((ids: readonly SeatId[]) => boolean) | null
+  >;
   readonly pinnedPerson: Signal<DraftPersonKey | null>;
   readonly uiServices: Signal<readonly VisitEditorServiceOption[]>;
   readonly uiClients: Signal<readonly VisitEditorClientOption[]>;
@@ -147,7 +151,32 @@ export function createVisitEditorPickers(deps: VisitEditorPickersDeps) {
       picksOf(deps.draft().legs, servicePerson()),
   );
 
-  const serviceOptions = computed(() => deps.uiServices());
+  /** Include the seats already removed from this draft. Dropping the last
+   * account seat or changing a shared bill widens the target to the party. */
+  function mayRemoveSeats(ids: readonly SeatId[]): boolean {
+    const removed: SeatId[] = [];
+    for (const seat of deps.storedSeats()) {
+      if (
+        ids.includes(seat) ||
+        !deps.draft().legs.some((leg) => leg.seatId === seat)
+      )
+        removed.push(seat);
+    }
+    return (
+      removed.length === 0 ||
+      (deps.canRemove() && (deps.uiMayRemoveSeats()?.(removed) ?? true))
+    );
+  }
+
+  const protectedPicks = computed(() =>
+    picksOf(
+      deps.draft().legs.filter((leg) => !mayRemoveSeats([leg.seatId])),
+      servicePerson(),
+    ),
+  );
+  const serviceOptions = computed(() =>
+    deps.uiServices().filter((option) => !protectedPicks().has(option.id)),
+  );
 
   /*
    * THE ADD-ONS OF THE PERSON'S SEATS, above the catalogue: each seat's
@@ -272,6 +301,7 @@ export function createVisitEditorPickers(deps: VisitEditorPickersDeps) {
   }
 
   function countService(option: VisitEditorServiceOption, count: number): void {
+    if (protectedPicks().has(option.id)) return;
     const next = new Map(currentPicks());
     if (count <= 0) next.delete(option.id);
     else next.set(option.id, count);
@@ -326,6 +356,7 @@ export function createVisitEditorPickers(deps: VisitEditorPickersDeps) {
   }
 
   function applyServices(): void {
+    if (deps.gone()) return;
     const options = new Map(
       serviceOptions().map((option) => [option.id, option] as const),
     );
@@ -466,7 +497,7 @@ export function createVisitEditorPickers(deps: VisitEditorPickersDeps) {
       parsed,
       chosen,
       exact,
-      pinned: deps.pinnedPerson(),
+      pinned: mayRemoveClient(client.id) ? deps.pinnedPerson() : client.id,
       callingCode: callingCode(),
       words: deps.words(),
     });
@@ -555,7 +586,17 @@ export function createVisitEditorPickers(deps: VisitEditorPickersDeps) {
     deps.focusLater('[data-testid="staff-visit-new-name"]');
   }
 
+  function mayRemoveClient(clientId: DraftPersonKey): boolean {
+    return mayRemoveSeats(
+      deps
+        .draft()
+        .legs.filter((leg) => leg.clientId === clientId)
+        .map((leg) => leg.seatId),
+    );
+  }
+
   function toggleClient(option: VisitEditorClientOption): void {
+    if (deps.gone() || !mayRemoveClient(option.id)) return;
     deps.draft.update((draft) => {
       const existing = draft.clients.find((client) => client.id === option.id);
       if (existing) {
@@ -639,6 +680,15 @@ export function createVisitEditorPickers(deps: VisitEditorPickersDeps) {
     });
   });
 
+  const legClientOptions = computed(() =>
+    pickedClients().map((client) => ({
+      id: client.id,
+      avatarSrc: client.avatarSrc ?? null,
+      label: client.label,
+      testId: 'staff-visit-leg-client-' + client.id,
+    })),
+  );
+
   const pickedRows = computed<readonly ClientRowVm[]>(() => {
     const chosen = new Set(deps.draft().clients.map((client) => client.id));
     const nothing = ClientQuerySystem.parse('');
@@ -648,6 +698,7 @@ export function createVisitEditorPickers(deps: VisitEditorPickersDeps) {
   });
 
   function removeClient(clientId: DraftPersonKey): void {
+    if (deps.gone() || !mayRemoveClient(clientId)) return;
     deps.draft.update((draft) =>
       VisitDraftSystem.withoutClient(draft, clientId, deps.storedSeats()),
     );
@@ -732,10 +783,13 @@ export function createVisitEditorPickers(deps: VisitEditorPickersDeps) {
     focusFirstResult,
     leaveSearch,
     pickedClients,
+    legClientOptions,
     pickedRows,
     toggleClient,
     removeClient,
     clientsRemovable,
+    mayRemoveClient,
+    mayRemoveSeats,
     newClient,
     newClientCountry,
     newClientMailInvalid,

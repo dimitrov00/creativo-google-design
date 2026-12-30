@@ -3,10 +3,13 @@ import {
   EndMinute,
   StoredFields,
   LocalDate,
-  MinuteDelta,
   UtcEpochMs,
   type UserId,
 } from '@creativo/domains/foundation/primitives';
+import {
+  SharedResourceSystem,
+  type ResourceSnapshot,
+} from '@creativo/domains/scheduling/systems';
 import { BusyKey } from '@creativo/domains/scheduling/primitives';
 import { WaitlistStatus } from '@creativo/domains/waitlist/primitives';
 import {
@@ -97,6 +100,9 @@ export const WaitlistOfferSystem = {
   live,
   release,
   close,
+  deadline(now: UtcEpochMs): UtcEpochMs {
+    return UtcEpochMs.plusMs(now, 5 * 60_000);
+  },
   /** A booking, a new hold, or a hold becoming a booking frees nothing. */
   freed(
     key: BusyKey,
@@ -192,11 +198,10 @@ export const WaitlistOfferSystem = {
     days: readonly (BarberBusyDay | null)[],
     now: UtcEpochMs,
     dayStart: UtcEpochMs,
+    resources: readonly ResourceSnapshot[] = [],
   ): readonly WriteOp[] | null {
-    const duration = MinuteDelta.of(5);
-    if (!duration.ok || request.waitlistStatus !== WaitlistStatus.Open)
-      return null;
-    const expiresAtUtcMs = UtcEpochMs.plusMinutes(now, duration.value);
+    if (request.waitlistStatus !== WaitlistStatus.Open) return null;
+    const expiresAtUtcMs = WaitlistOfferSystem.deadline(now);
     const lines = request.cartSeats.flatMap((seat) => seat.lines);
     const offerSeats: NonNullable<WaitlistRequest['offerSeats']>[number][] = [];
     for (const assignment of match.assignments) {
@@ -225,6 +230,18 @@ export const WaitlistOfferSystem = {
     }
     if (!offerSeats.length || offerSeats.length !== lines.length) return null;
     const writes: WriteOp[] = [];
+    for (const day of resources) {
+      const blocks = [
+        ...SharedResourceSystem.blocksOf(day, null),
+        ...SharedResourceSystem.offerBlocks(day.shop, {
+          cartSeats: request.cartSeats,
+          offerSeats,
+        }),
+      ];
+      if (!SharedResourceSystem.fits(day.shop.sharedResources, blocks))
+        return null;
+      writes.push(SharedResourceSystem.write(day, blocks));
+    }
     for (const barberId of new Set(match.barberIds)) {
       const day = days.find(
         (d) => d?.barberId === barberId && d.localDate === match.localDate,
@@ -276,8 +293,21 @@ export const WaitlistOfferSystem = {
   releaseRemoved(
     requests: readonly WaitlistRequest[],
     days: readonly (BarberBusyDay | null)[],
+    resources: readonly ResourceSnapshot[] = [],
   ): readonly WriteOp[] {
     const writes: WriteOp[] = [];
+    for (const day of resources) {
+      writes.push(
+        SharedResourceSystem.write(
+          day,
+          SharedResourceSystem.blocksOf(
+            day,
+            null,
+            requests.map((request) => request.id),
+          ),
+        ),
+      );
+    }
     for (const day of days) {
       if (!day) continue;
       let remaining = day;
@@ -297,6 +327,7 @@ export const WaitlistOfferSystem = {
     days: readonly (BarberBusyDay | null)[],
     now: UtcEpochMs,
     to: typeof WaitlistStatus.Cancelled | typeof WaitlistStatus.Open,
+    resources: readonly ResourceSnapshot[] = [],
   ): readonly WriteOp[] {
     if (
       request.waitlistStatus !== WaitlistStatus.Matched ||
@@ -305,7 +336,7 @@ export const WaitlistOfferSystem = {
       return [];
     return [
       close(request, to, now),
-      ...WaitlistOfferSystem.releaseRemoved([request], days),
+      ...WaitlistOfferSystem.releaseRemoved([request], days, resources),
     ];
   },
 

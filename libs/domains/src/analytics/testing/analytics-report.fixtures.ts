@@ -2,6 +2,7 @@ import {
   AnalyticsComparison,
   AnalyticsSpan,
   ANALYTICS_DEFINITION_VERSION,
+  WaitlistFigures,
   type AnalyticsReport,
   BookingOrigin,
   type DayRow,
@@ -242,6 +243,7 @@ export function analyticsReportFixture(
     reportRebookedRate: null,
     reportNoShowCount: 1,
     reportNoShowBase: 3,
+    ...WaitlistFigures.EMPTY,
     reportNewClientCount: 1,
     reportNoShowRate: null,
     reportLateCancellationCount: 1,
@@ -498,6 +500,7 @@ export function memoryAnalyticsCachePorts(
       state.writes.push({ key, report });
       state.entries.set(analyticsCacheKeyOf(key), {
         ...report,
+        ...WaitlistFigures.EMPTY,
         reportSeatRows: [],
       });
       return Result.ok(undefined);

@@ -26,7 +26,6 @@ import type {
   LogPorts,
   QuerySpec,
 } from '@creativo/domains/contracts/ports';
-import type { PolicyReadPorts } from '@creativo/domains/scheduling/ports';
 import {
   ReminderSystem,
   type ReminderWindow,
@@ -45,7 +44,6 @@ export type SweepRemindersAnswer = {
 export type SweepRemindersPorts = CommitPorts &
   HashPorts &
   ClockPorts &
-  PolicyReadPorts &
   LogPorts;
 
 /** The deterministic id of a visit's reminder — a moved visit is reminded again at its new start. */
@@ -58,12 +56,12 @@ export function reminderNotificationId(
 }
 
 /**
- * The visits one run reads: `CONFIRMED`, starting inside the window,
+ * The visits one run reads: `CONFIRMED`, reminder due inside the window,
  * earliest first, one page — on the `appointments (bookingStatus ASC,
- * utcEpochMs ASC)` composite of `firestore.indexes.json`.
+ * reminderDueUtcMs ASC)` composite of `firestore.indexes.json`.
  */
 export function reminderQuery(window: ReminderWindow): QuerySpec {
-  return {
+  const query: QuerySpec = {
     collection: [Collections.Appointments],
     where: [
       {
@@ -71,12 +69,23 @@ export function reminderQuery(window: ReminderWindow): QuerySpec {
         op: QueryOp.Eq,
         value: BookingStatus.Confirmed,
       },
-      { field: 'utcEpochMs', op: QueryOp.Gt, value: window.afterUtcMs },
-      { field: 'utcEpochMs', op: QueryOp.Lte, value: window.throughUtcMs },
+      {
+        field: 'reminderDueUtcMs',
+        op: window.afterAppointmentId === null ? QueryOp.Gt : QueryOp.Gte,
+        value: window.afterUtcMs,
+      },
+      {
+        field: 'reminderDueUtcMs',
+        op: QueryOp.Lte,
+        value: window.throughUtcMs,
+      },
     ],
-    orderBy: [{ field: 'utcEpochMs', descending: false }],
+    orderBy: [{ field: 'reminderDueUtcMs', descending: false }],
     limit: ReminderSystem.PAGE_SIZE,
   };
+  return window.afterAppointmentId === null
+    ? query
+    : { ...query, startAfter: [window.afterUtcMs, window.afterAppointmentId] };
 }
 
 const SWEEP_PATH = [Collections.BackfillJobs, REMINDER_SWEEP_DOC];
@@ -92,19 +101,16 @@ type SweepRead = {
  * `sweepReminders` — the client's day-before reminder
  * (`docs/designs/notifications.md` §3, the rule is `ReminderSystem`). Every
  * 15 minutes, in ONE transaction: read the cursor
- * (`backfillJobs/appointmentReminders`), every `CONFIRMED` visit starting
- * after it through `now + lead` (the `bookingStatus` + `utcEpochMs`
- * composite, at most a page) and the reminder each would get under its
- * deterministic id; write the reminders not yet there and move the cursor.
+ * (`backfillJobs/appointmentReminders`), one page of confirmed visits
+ * whose reminders fell due since the cursor through now, and the reminder
+ * each would get under its deterministic id. Write the reminders still
+ * missing and move the cursor.
  * Two runs never remind one window twice: the second reads the first's
  * cursor. The delivery rides each reminder's creation (`deliverNotice`).
  */
 export const sweepReminders =
   (ports: SweepRemindersPorts) =>
   async (): Promise<Result<SweepRemindersAnswer, RepositoryError>> => {
-    const policy = await ports.loadPolicy();
-    if (!policy.ok) return policy;
-    const leadMs = ReminderSystem.leadMs(policy.value);
     const nowUtcMs = ports.nowUtcMs();
 
     const committed = await ports.commit(
@@ -113,7 +119,6 @@ export const sweepReminders =
         const window = ReminderSystem.window(
           sweep,
           nowUtcMs,
-          leadMs,
           REMINDER_SWEEP_STEP_MS,
         );
         if (window === null) {
@@ -183,6 +188,7 @@ export const sweepReminders =
         writes.push(
           WriteOp.set(SWEEP_PATH, {
             remindedThroughUtcMs: run.remindedThroughUtcMs,
+            remindedThroughAppointmentId: run.remindedThroughAppointmentId,
             updatedAtUtcMs: nowUtcMs,
           }),
         );

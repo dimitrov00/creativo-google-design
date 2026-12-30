@@ -20,6 +20,7 @@ import type { UiAvatarSize } from './avatar.context';
     [uiSrc]="src()"
     [uiName]="name()"
     [uiIcon]="icon()"
+    [uiDecorative]="decorative()"
     [uiControlSize]="'large'"
   />`,
 })
@@ -27,6 +28,7 @@ class HostComponent {
   readonly src = signal<string | null>(null);
   readonly name = signal('Ada Lovelace');
   readonly icon = signal<UiIconName | null>(null);
+  readonly decorative = signal(false);
 }
 
 describe('UiAvatar', () => {
@@ -70,6 +72,29 @@ describe('UiAvatar', () => {
     expect(
       fixture.nativeElement.querySelector('.ui-avatar__fallback'),
     ).not.toBeNull();
+  });
+
+  it('keeps decorative initials and a portrait out of a named control’s label', () => {
+    const host = fixture.componentInstance;
+    host.decorative.set(true);
+    host.name.set('Петър Иванов');
+    fixture.detectChanges();
+    const avatar: HTMLElement =
+      fixture.nativeElement.querySelector('ui-avatar');
+    expect(
+      avatar.querySelector('[data-monogram]')?.getAttribute('data-monogram'),
+    ).toBe('ПИ');
+    expect(avatar.textContent?.trim()).toBe('');
+    host.src.set('/portrait.jpg');
+    fixture.detectChanges();
+    expect(avatar.querySelector('img')?.getAttribute('alt')).toBe('');
+    host.decorative.set(false);
+    fixture.detectChanges();
+    expect(avatar.querySelector('[data-monogram]')).toBeNull();
+    expect(avatar.textContent?.trim()).toBe('ПИ');
+    expect(avatar.querySelector('img')?.getAttribute('alt')).toBe(
+      'Петър Иванов',
+    );
   });
 
   /* A disc that stands for something other than a person — "anyone", a team,

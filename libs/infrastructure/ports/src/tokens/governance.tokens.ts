@@ -3,6 +3,7 @@ import type {
   AuditReadPorts,
   ClientPrivacyGatewayPorts,
   RolesAdminPorts,
+  StaffInviteCallPorts,
   ReadAsCallPorts,
   TeamAdminPorts,
 } from '@creativo/domains/governance/ports';
@@ -31,6 +32,10 @@ export const CLIENT_PRIVACY_PORTS =
  * security hardening S-WS-E, S-RU-13): `setRoles`, the «Роли» block's one
  * callable. The card injects it optionally — unbound, the block is absent.
  */
+export const STAFF_INVITE_PORTS = new InjectionToken<StaffInviteCallPorts>(
+  'STAFF_INVITE_PORTS',
+);
+
 export const ROLES_ADMIN_PORTS = new InjectionToken<RolesAdminPorts>(
   'ROLES_ADMIN_PORTS',
 );

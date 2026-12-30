@@ -135,6 +135,36 @@
   margin-block-start: var(--visit-card-capsule-gap);
 }
 
+/* When the date and face would squeeze the title, share a line above
+   the words. Keep the date, portrait and status in the same button. */
+@container upcoming (inline-size < 17rem) {
+  .visit-card__row {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--sys-space-compact) var(--sys-space-tight);
+  }
+
+  .visit-card__row
+    :is(.visit-card__main, .visit-card__words, .visit-card__head) {
+    display: contents;
+  }
+
+  .visit-card__row .visit-card__tile {
+    order: -2;
+  }
+
+  .visit-card__row .visit-card__face {
+    order: -1;
+  }
+
+  .visit-card__row
+    :is(.visit-card__titles, .visit-card__facts, .visit-card__quote) {
+    flex-basis: 100%;
+    margin-block-start: 0;
+  }
+}
+
 /* ── THE THUMBS ────────────────────────────────────────────────────────
    At most three squares on one line. They give way before they wrap: in
    a narrow column (the dialog's 2-up) three share the line a little

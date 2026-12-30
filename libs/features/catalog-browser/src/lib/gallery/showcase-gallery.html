@@ -41,6 +41,7 @@
         @if (selectable()) {
         <button
           type="button"
+          uiInteractive
           class="showcase-gallery__pick"
           role="checkbox"
           [attr.aria-checked]="selected().includes(image)"
@@ -81,6 +82,7 @@
         @if (selectable()) {
         <button
           type="button"
+          uiInteractive
           class="showcase-gallery__pick"
           role="checkbox"
           [attr.aria-checked]="selected().includes(image)"

@@ -350,7 +350,13 @@ describe('disclosure-group.css', () => {
     );
     expect(content).toContain('translate var(--sys-motion-spring-snappy)');
     expect(content).toContain('min-block-size: 0');
-    expect(content).toContain('overflow: hidden');
+    expect(content).toContain('min-inline-size: 0');
+    expect(content).toContain('overflow: clip');
+    expect(
+      rule(
+        '.ui-disclosure-group[data-expanded] > .ui-disclosure-group__fold > .ui-disclosure-group__content',
+      ),
+    ).toContain('translate: none');
     // The padding sits inside the clipped box, so a shut fold is 0 tall.
     expect(content).not.toContain('padding');
     expect(rule('.ui-disclosure-group__body')).toContain(

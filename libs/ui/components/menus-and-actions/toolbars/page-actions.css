@@ -3,6 +3,12 @@
   .ui-page-actions > :is([uiprimaryaction], [data-primary-action]) {
     margin-inline-start: auto;
     flex-shrink: 0;
+  }
+
+  /* Honour a button's explicit uiMultiline when one label alone needs
+     more than the available width. */
+  .ui-page-actions
+    > :is([uiprimaryaction], [data-primary-action]):not([data-multiline]) {
     white-space: nowrap;
   }
 }

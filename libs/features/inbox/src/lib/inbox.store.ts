@@ -1,14 +1,20 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { map, of, shareReplay, startWith, switchMap } from 'rxjs';
-import { CLOCK_PORTS, INBOX_PORTS } from '@creativo/infrastructure/ports';
+import {
+  CLOCK_PORTS,
+  FLAGS_PORTS,
+  INBOX_PORTS,
+} from '@creativo/infrastructure/ports';
+import { FlagName } from '@creativo/domains/contracts/components';
+import { NotificationTopic } from '@creativo/domains/notifications/components';
 import { AccountStateService } from '@creativo/features/session';
 import { Principal } from '@creativo/domains/identity/components';
 import type { InboxNotification } from '@creativo/domains/notifications/entities';
-import type {
-  NotificationId,
+import {
+  type NotificationId,
   Result,
-  UserId,
+  type UserId,
 } from '@creativo/domains/foundation/primitives';
 import type { RepositoryError } from '@creativo/domains/contracts/errors';
 import { NotificationSystem } from '@creativo/domains/notifications/systems';
@@ -35,6 +41,9 @@ type InboxAnswer = {
 @Injectable({ providedIn: 'root' })
 export class InboxStore {
   private readonly ports = inject(INBOX_PORTS);
+  private readonly timedOffers = inject(FLAGS_PORTS).flagOn(
+    FlagName.WaitlistTimedOffers,
+  );
   private readonly clock = inject(CLOCK_PORTS);
   private readonly principal = inject(AccountStateService).principal;
 
@@ -68,7 +77,20 @@ export class InboxStore {
       owner === null
         ? of(null)
         : this.ports.observeInbox(owner).pipe(
-            map((result): InboxAnswer => ({ owner, result })),
+            // A disabled or stale offer must not surface a badge, a claim
+            // link or a read receipt. Keep staff request notices visible.
+            map((result): InboxAnswer => ({
+              owner,
+              result: this.timedOffers
+                ? result
+                : Result.map(result, (items) =>
+                    items.filter(
+                      (item) =>
+                        item.notificationTopic !==
+                        NotificationTopic.WaitlistMatch,
+                    ),
+                  ),
+            })),
             // Loading again until the fresh listener answers: a retry that
             // kept showing the failure it retries would look dead.
             startWith(undefined),

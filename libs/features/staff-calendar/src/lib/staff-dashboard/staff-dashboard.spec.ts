@@ -20,8 +20,10 @@ import {
   NEVER,
   Observable,
   ReplaySubject,
+  Subject,
   map,
   of,
+  switchMap,
 } from 'rxjs';
 import {
   afterEach,
@@ -159,6 +161,7 @@ import type {
 import type {
   AppointmentReadPorts,
   BarberAheadPorts,
+  ObserveExceptions,
   ScheduleExceptionMerge,
   SchedulingReadPorts,
 } from '@creativo/domains/scheduling/ports';
@@ -779,6 +782,8 @@ describe('StaffDashboard', () => {
    */
   async function build(
     nowIso = '2026-08-05T09:00:00.000+03:00',
+    observeExceptions?: ObserveExceptions,
+    roster?: Observable<PortResult<readonly Barber[], RepositoryError>>,
   ): Promise<void> {
     // `AgendaFields` persists to localStorage, which jsdom shares across
     // every test in the file — one `toggle` leaked into all of them and
@@ -849,6 +854,7 @@ describe('StaffDashboard', () => {
         {
           provide: APPOINTMENT_READ_PORTS,
           useValue: {
+            loadAppointment: async () => PortResult.ok(null),
             observeAppointment: () => of(PortResult.ok(null)),
             // `busyKeys array-contains`: the chair's day, handed in split —
             // and the visits its read could not show (OR-2, `unreadableBy`).
@@ -901,6 +907,7 @@ describe('StaffDashboard', () => {
           provide: CATALOG_PORTS,
           useValue: ((ports) => ({
             ...ports,
+            ...(roster ? { observeBarbers: () => roster } : {}),
             ...(catalogShops === null
               ? {}
               : { observeLocations: () => catalogShops ?? of() }),
@@ -929,6 +936,7 @@ describe('StaffDashboard', () => {
             }),
             observeSchedule,
             observeBusyDay,
+            ...(observeExceptions ? { observeExceptions } : {}),
           } satisfies SchedulingReadPorts,
         },
         {
@@ -1307,11 +1315,9 @@ describe('StaffDashboard', () => {
     expect(off?.classList.contains('agenda-card')).toBe(true);
     expect(off?.getAttribute('data-barber-tone')).not.toBeNull();
 
-    // NO RAIL. The rail is a straight bar down a leading edge and this row is
-    // a capsule; the chair's colour moved into a disc instead — the same
-    // shape and slot the client's avatar occupies on every card below.
+    // The row already names the barber. Its portrait is decorative.
     expect(off?.querySelector('.agenda-card__rail')).toBeNull();
-    expect(off?.querySelector('.agenda-allday__disc')).not.toBeNull();
+    expect(off?.querySelector('ui-avatar[aria-hidden="true"]')).not.toBeNull();
 
     // PRESSABLE, and a real button rather than a div with a handler — it
     // opens the block sheet, which is where days off are actually edited.
@@ -1422,7 +1428,9 @@ describe('StaffDashboard', () => {
         expect(card?.classList.contains('agenda-card')).toBe(true);
         expect(card?.classList.contains('agenda-card--allday')).toBe(true);
         expect(card?.getAttribute('data-barber-tone')).not.toBeNull();
-        expect(card?.querySelector('.agenda-allday__disc')).not.toBeNull();
+        expect(
+          card?.querySelector('ui-avatar[aria-hidden="true"]'),
+        ).not.toBeNull();
         // …but NOT a button — there is nothing to open — and announced.
         expect(card?.tagName.toLowerCase()).toBe('span');
         expect(row?.querySelector('button')).toBeNull();
@@ -1923,6 +1931,12 @@ describe('StaffDashboard', () => {
       component.fields.toggle('barberAvatar');
     }
     expect(component.faceWidth()).toBe('0px');
+    fixture.detectChanges();
+    const card = host().querySelector('[data-testid="staff-visit-row"]');
+    expect(
+      card?.querySelector('[data-testid="staff-visit-initials"]'),
+    ).not.toBeNull();
+    expect(card?.querySelector('ui-avatar img')).toBeNull();
   });
 
   it('says a STATE with a dot and a COUNT with a numeral, both labelled', () => {
@@ -2562,6 +2576,8 @@ describe('StaffDashboard', () => {
     const label = sheet?.querySelector('#staff-visit-title');
     expect(label).not.toBeNull();
     expect(label?.hasAttribute('sheet-title')).toBe(true);
+    expect(label?.textContent?.trim().length).toBeGreaterThan(0);
+    expect(label?.querySelector('ui-avatar')).toBeNull();
   });
 
   it('keeps the drafted day live, and releases it on close', async () => {
@@ -2750,11 +2766,10 @@ describe('StaffDashboard', () => {
 
       // With faces switched off, the foot carries the glyph again.
       const cards = fixture.componentInstance as unknown as {
-        fields: { isOn: (id: string) => boolean };
+        fields: { toggle: (id: string) => void };
         rowIcons: (entry: unknown) => readonly string[];
       };
-      const isOn = cards.fields.isOn.bind(cards.fields);
-      cards.fields.isOn = (id: string) => (id === 'avatar' ? false : isOn(id));
+      cards.fields.toggle('avatar');
       expect(
         cards.rowIcons({
           bookingStatus: BookingStatus.Cancelled,
@@ -2762,7 +2777,7 @@ describe('StaffDashboard', () => {
           hasNote: false,
         }),
       ).toContain('visit.cancelled');
-      cards.fields.isOn = isOn;
+      cards.fields.toggle('avatar');
       expect(
         cards.rowIcons({
           bookingStatus: BookingStatus.Cancelled,
@@ -4053,6 +4068,201 @@ describe('StaffDashboard', () => {
     expect(written).not.toHaveProperty('exceptionRanges');
   });
 
+  it('offers the two visits as soon as the live closure arrives, with no reload or agenda filter change', async () => {
+    const previous = observeBarberDay.getMockImplementation();
+    const closure = new BehaviorSubject<
+      PortResult<ScheduleException | null, RepositoryError>
+    >(PortResult.ok(null));
+    const clients = [
+      appointment('first', '2026-08-05T10:00:00', {
+        name: 'Мартин Илиев',
+        phone: '+359881234567',
+      }),
+      appointment('second', '2026-08-05T11:00:00', {
+        name: 'Стефан Стоянов',
+        phone: '+359881234568',
+      }),
+    ];
+    const review = () =>
+      host().querySelector<HTMLButtonElement>(
+        '[data-testid="staff-disruption-review"]',
+      );
+    observeBarberDay.mockImplementation((barber) =>
+      of(PortResult.ok(barber === 'ivan' ? clients : [])),
+    );
+    try {
+      TestBed.resetTestingModule();
+      await build(undefined, (key) =>
+        BusyKey.split(key).barberId === 'ivan'
+          ? closure
+          : of(PortResult.ok(null)),
+      );
+      expect(
+        host().querySelectorAll('[data-testid="staff-visit-row"]'),
+      ).toHaveLength(2);
+      const filter = TestBed.inject(ScheduleStatusFilter);
+      filter.toggle(BookingStatus.Pending);
+      fixture.detectChanges();
+      expect(
+        host().querySelectorAll('[data-testid="staff-visit-row"]'),
+      ).toHaveLength(0);
+      openBlockDoor();
+      for (const id of ['staff-block-all-day', 'staff-block-save']) {
+        const button = host().querySelector<HTMLButtonElement>(
+          `[data-testid="${id}"]`,
+        );
+        if (!button) throw new Error(`Missing ${id}`);
+        button.click();
+        fixture.detectChanges();
+      }
+      await fixture.whenStable();
+      const written = exceptions[0];
+      if (!written) throw new Error('No closure was saved');
+      expect(written.exceptionEffect).toBe(ExceptionEffect.Closed);
+      // The write response alone cannot establish what the stream contains.
+      expect(review()).toBeNull();
+      closure.next(PortResult.ok(written));
+      fixture.detectChanges();
+      expect(review()).not.toBeNull();
+      review()?.click();
+      fixture.detectChanges();
+      const rows = host().querySelectorAll(
+        '[data-testid="staff-disruption-visit"]',
+      );
+      expect(
+        Array.from(rows, (row) => row.getAttribute('data-appointment-id')),
+      ).toEqual(['first', 'second']);
+      for (const row of rows) {
+        expect(row.querySelectorAll('ui-avatar-group ui-avatar')).toHaveLength(
+          2,
+        );
+        expect(
+          row
+            .querySelector('lib-staff-visit-faces')
+            ?.getAttribute('aria-hidden'),
+        ).toBe('true');
+      }
+      expect(filter.hidden()).toContain(BookingStatus.Pending);
+    } finally {
+      TestBed.inject(ScheduleStatusFilter).showAll();
+      if (previous) observeBarberDay.mockImplementation(previous);
+    }
+  });
+
+  it('reviews a closed day, cancels with the shop reason and keeps the remaining client visible', async () => {
+    const previous = observeBarberDay.getMockImplementation();
+    const pick = (testId: string) => {
+      const button = host().querySelector<HTMLButtonElement>(
+        `[data-testid="${testId}"]`,
+      );
+      if (!button) throw new Error(`Missing ${testId}`);
+      button.click();
+      fixture.detectChanges();
+    };
+    expect(
+      host().querySelector('[data-testid="staff-disruption-review"]'),
+    ).toBeNull();
+    openBlockDoor();
+    pick('staff-block-all-day');
+    pick('staff-block-save');
+    await fixture.whenStable();
+    expect(exceptions[0]?.exceptionEffect).toBe(ExceptionEffect.Closed);
+
+    // The memory schedule port reads on subscription. Reopen this day on
+    // the saved exception, and let the live appointment stream keep moving.
+    seededExceptions = [...exceptions];
+    const first = appointment('first', '2026-08-05T10:00:00', {
+      name: 'Мартин Илиев',
+      phone: '+359881234567',
+    });
+    const next = appointment('next', '2026-08-05T13:00:00', {
+      name: 'Стефан Стоянов',
+      phone: '+359881234568',
+    });
+    const visits = new BehaviorSubject(PortResult.ok([next, first]));
+    observeBarberDay.mockImplementation((barber) =>
+      barber === 'ivan' ? visits : of(PortResult.ok([])),
+    );
+    try {
+      TestBed.resetTestingModule();
+      await build();
+      const filter = TestBed.inject(ScheduleStatusFilter);
+      filter.toggle(BookingStatus.Pending);
+      fixture.detectChanges();
+      expect(
+        host().querySelector('[data-testid="staff-visit-row"]'),
+      ).toBeNull();
+      pick('staff-disruption-review');
+      const rows = () => [
+        ...host().querySelectorAll('[data-testid="staff-disruption-visit"]'),
+      ];
+      expect(rows()).toHaveLength(2);
+      expect(rows()[0]?.textContent).toContain('Мартин Илиев');
+      pick('staff-disruption-visit');
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(
+        host().querySelector('[data-testid="staff-disruption-sheet"]'),
+      ).toBeNull();
+      pick('staff-visit-cancel');
+      pick('staff-cancel-reason-staff_shop_closure');
+      pick('staff-cancel-confirm');
+      await fixture.whenStable();
+      expect(transition).toHaveBeenCalledTimes(1);
+      expect(transition.mock.calls[0]?.[0]).toMatchObject({
+        appointmentId: first.id,
+        toBookingStatus: BookingStatus.Cancelled,
+        cancellationReason: CancellationReason.StaffShopClosure,
+      });
+      const attempts: string[] = [];
+      gateway[Callables.CheckVisitNotice] = async (input) => {
+        expect(input).toMatchObject({
+          appointmentId: first.id,
+          revision: first.revision,
+          cancelled: true,
+        });
+        attempts.push(input.operationId);
+        return attempts.length === 1
+          ? PortResult.err(PipelineError.bare(PipelineErrorCode.Unknown))
+          : PortResult.ok({ recorded: true as const });
+      };
+      visits.next(PortResult.ok([next]));
+      fixture.detectChanges();
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(
+          host().querySelector('[data-testid="staff-disruption-follow-up"]')
+            ?.textContent,
+        ).toContain('staff.day.disruption.explain');
+      });
+      pick('staff-disruption-check');
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(host().textContent).toContain('staff.day.disruption.retry');
+      pick('staff-disruption-check');
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(host().textContent).toContain('staff.day.disruption.recorded');
+      expect(attempts).toHaveLength(2);
+      expect(transition).toHaveBeenCalledTimes(1);
+      expect(filter.hidden()).toContain(BookingStatus.Pending);
+      pick('staff-disruption-review');
+      expect(rows()).toHaveLength(1);
+      expect(rows()[0]?.textContent).toContain('Стефан Стоянов');
+      visits.next(PortResult.ok([]));
+      fixture.detectChanges();
+      expect(rows()).toHaveLength(0);
+      expect(
+        host().querySelector('[data-testid="staff-disruption-review"]'),
+      ).toBeNull();
+      expect(transition).toHaveBeenCalledTimes(1);
+    } finally {
+      TestBed.inject(ScheduleStatusFilter).showAll();
+      seededExceptions = [];
+      if (previous) observeBarberDay.mockImplementation(previous);
+    }
+  });
+
   /** The view options live in a pull-down now, so the trigger opens first. */
   function chooseView(view: string): void {
     (
@@ -4439,6 +4649,11 @@ describe('StaffDashboard', () => {
     // Scoped to one barber, the trigger becomes their portrait.
     expect(store.scope()).toBe('ivan');
     expect(trigger.querySelector('ui-avatar')).not.toBeNull();
+    const chip = host().querySelector(
+      '[data-testid="staff-active-filter-barbers"]',
+    );
+    expect(chip).not.toBeNull();
+    expect(chip?.querySelector('ui-avatar')).toBeNull();
   });
 
   /*
@@ -4468,6 +4683,12 @@ describe('StaffDashboard', () => {
     ).click();
     fixture.detectChanges();
     await fixture.whenStable();
+    fixture.detectChanges();
+    // The field is live first. Angular stability does not include the frame
+    // that prepares the filter keys and window notices after the sheet opens.
+    await new Promise<void>((resolve) =>
+      requestAnimationFrame(() => resolve()),
+    );
     fixture.detectChanges();
     return host().querySelector(
       '[data-testid="staff-search-input"]',
@@ -4895,6 +5116,7 @@ describe('StaffDashboard', () => {
       return {
         appointmentId: AppointmentId.of('appointment-1'),
         commands: [command],
+        repeatSeriesId: null,
         acknowledgedOverlap: false,
         expectedVersion: null,
         ...extra,
@@ -5875,19 +6097,8 @@ describe('StaffDashboard', () => {
       searchWindowFails = false;
     });
 
-    const openSheet = async (): Promise<void> => {
-      (
-        host().querySelector(
-          '[data-testid="staff-search-open"]',
-        ) as HTMLButtonElement
-      ).click();
-      fixture.detectChanges();
-      await fixture.whenStable();
-      fixture.detectChanges();
-    };
-
     it('says nothing while the window is whole and fresh', async () => {
-      await openSheet();
+      await openSearchSheet();
       expect(
         host().querySelector('[data-testid="staff-search-footnote"]'),
       ).toBeNull();
@@ -5895,7 +6106,7 @@ describe('StaffDashboard', () => {
 
     it('says it shows the nearest visits when the window stopped at its cap', async () => {
       searchCapped = true;
-      await openSheet();
+      await openSearchSheet();
       expect(
         host().querySelector('[data-testid="staff-search-footnote"]')
           ?.textContent,
@@ -5904,7 +6115,7 @@ describe('StaffDashboard', () => {
 
     it('says the results may be out of date when the window could not be read', async () => {
       searchWindowFails = true;
-      await openSheet();
+      await openSearchSheet();
       expect(
         host().querySelector('[data-testid="staff-search-footnote"]')
           ?.textContent,
@@ -6194,6 +6405,37 @@ describe('StaffDashboard', () => {
       await fixture.whenStable();
       fixture.detectChanges();
     }
+
+    it('keeps an unsaved move on screen while another chair joins and leaves', async () => {
+      const regular = [barber('ivan', 'Иван'), barber('niko', 'Нико')];
+      const roster = new BehaviorSubject(PortResult.ok(regular));
+      TestBed.resetTestingModule();
+      await build(undefined, undefined, roster);
+      const editor = openAndDrag();
+      const read = observeBarberDay.getMockImplementation();
+      if (!read) throw new Error('no lanes to delay');
+      const refresh = new Subject<void>();
+      observeBarberDay.mockImplementation((id, day) =>
+        refresh.pipe(switchMap(() => read(id, day))),
+      );
+      const expectDraft = () => {
+        fixture.detectChanges();
+        const sheet = fixture.debugElement.query(
+          By.directive(StaffVisitEditor),
+        );
+        expect(sheet?.componentInstance).toBe(editor);
+        expect(editor.dirty()).toBe(true);
+      };
+      for (const team of [[barber('stefan', 'Стефан'), ...regular], regular]) {
+        roster.next(PortResult.ok(team));
+        await fixture.whenStable();
+        expectDraft();
+        expect(refresh.observed).toBe(true);
+        refresh.next();
+        await fixture.whenStable();
+        expectDraft();
+      }
+    });
 
     it('sends «Запази» and its undo claiming the drawn revision', async () => {
       const component = fixture.componentInstance as unknown as {
@@ -7125,7 +7367,7 @@ describe('StaffDashboard', () => {
     type RebookHarness = {
       openCreate: (createIntent: CreateIntent) => void;
       rebookFromEditor: (vm: unknown) => void;
-      createFromEditor: (commit: unknown) => Promise<void>;
+      createFromEditor: (commit: unknown, repeat?: boolean) => Promise<void>;
       visitEditorVm: () => {
         clientUserId: string | null;
         clientLabel: string;
@@ -7318,6 +7560,30 @@ describe('StaffDashboard', () => {
           30,
         );
       });
+    });
+
+    it('opens the repeat sheet inside the create sheet before committing any visit', async () => {
+      const requests = capture();
+      const component = fixture.componentInstance as unknown as RebookHarness;
+      const { clientUserId, clientLabel } = rebookTheFinishedVisit(component);
+
+      await component.createFromEditor(
+        saveFor(clientUserId, clientLabel),
+        true,
+      );
+      fixture.detectChanges();
+      // The repeat dialog is deferred inside the already open create sheet.
+      for (const block of await fixture.getDeferBlocks()) {
+        for (const child of await block.getDeferBlocks()) {
+          await child.render(DeferBlockState.Complete);
+        }
+      }
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(
+        host().querySelector('[data-testid="staff-repeat-sheet"]'),
+      ).not.toBeNull();
+      expect(requests).toEqual([]);
     });
 
     it('books the new visit FROM the finished one, for the same client', async () => {
@@ -7765,6 +8031,53 @@ describe('StaffDashboard', () => {
         [],
       );
     });
+  });
+
+  it('retries the same Save after a lost response and gives a revised visit a new attempt', async () => {
+    const requests: BookingCall[] = [];
+    gateway[Callables.CommitBooking] = async (request) => {
+      requests.push(request);
+      return requests.length < 3
+        ? PortResult.err(PipelineError.bare(PipelineErrorCode.Unavailable))
+        : PortResult.ok({ appointmentId: AppointmentId.of('apt-retry') });
+    };
+    const component = fixture.componentInstance as unknown as {
+      openCreate: (createIntent: CreateIntent) => void;
+      createFromEditor: (commit: unknown) => Promise<void>;
+      createVisit: () => unknown;
+    };
+    component.openCreate(CreateIntent.Booking);
+    fixture.detectChanges();
+    const commit = {
+      dayKey: '2026-09-03',
+      startMinute: 600,
+      endMinute: 630,
+      note: null,
+      clients: [],
+      legs: [
+        {
+          seatId: 'draft-cut',
+          serviceId: 'cut',
+          variantId: null,
+          durationMinutes: 30,
+          priceLabel: null,
+          barberId: 'ivan',
+          clientId: 'primary',
+        },
+      ],
+    };
+    await component.createFromEditor(commit);
+    await component.createFromEditor(structuredClone(commit));
+    expect(component.createVisit()).not.toBeNull();
+    await component.createFromEditor({
+      ...commit,
+      startMinute: 660,
+      endMinute: 690,
+    });
+    expect(requests).toHaveLength(3);
+    expect(requests[1]?.attemptId).toBe(requests[0]?.attemptId);
+    expect(requests[2]?.attemptId).not.toBe(requests[0]?.attemptId);
+    expect(component.createVisit()).toBeNull();
   });
 
   it('places a party as one booking: the account holder owns it, the rest ride as guests', async () => {
@@ -10652,6 +10965,7 @@ describe('StaffDashboard', () => {
         async function atTheBook(
           roles: readonly Role[],
           linked: string | null,
+          byChair: ReadonlyMap<string, readonly Appointment[]> = new Map(),
         ): Promise<void> {
           profiles.set(
             STAFF,
@@ -10666,7 +10980,7 @@ describe('StaffDashboard', () => {
           ivanBreaks = [
             RosterBreak.of(Weekday.Wed, MinuteRange.of(wallAt(13), until(14))),
           ];
-          await buildWith(new Map(), '2026-08-05T09:00:00.000+03:00');
+          await buildWith(byChair, '2026-08-05T09:00:00.000+03:00');
         }
 
         afterEach(() => {
@@ -10676,6 +10990,81 @@ describe('StaffDashboard', () => {
           principal$.next(
             principalFixture.staff(STAFF, [Role.Barber, Role.Admin]),
           );
+        });
+
+        it('keeps one chair editable in a shared party and rechecks an open cancellation', async () => {
+          const start = '2026-08-05T10:00:00';
+          const split = visitOf('appointment-party', [
+            seatAt({
+              chair: 'ivan',
+              startsAt: start,
+              occupant: accountOf(freshId('user'), SubjectRelationship.Self),
+            }),
+            seatAt({
+              chair: 'niko',
+              startsAt: start,
+              occupant: accountOf(
+                freshId('user'),
+                SubjectRelationship.Companion,
+              ),
+            }),
+          ]);
+          await atTheBook(
+            [Role.Barber],
+            'ivan',
+            new Map([
+              ['ivan', [split]],
+              ['niko', [split]],
+            ]),
+          );
+          const control = (id: string) =>
+            host().querySelector<HTMLButtonElement>(`[data-testid="${id}"]`);
+          await openRow('appointment-party#ivan');
+          expect(control('staff-visit-start')).not.toBeNull();
+          expect(control('staff-visit-add-note')).toBeNull();
+          expect(
+            host().querySelector('[data-testid^="staff-visit-remove-leg-"]'),
+          ).toBeNull();
+          expect(control('staff-visit-add-photo')).toBeNull();
+          expect(control('staff-visit-add-service')).toBeNull();
+          expect(control('staff-visit-discount-row')).toBeNull();
+          expect(control('staff-visit-cancel')).not.toBeNull();
+
+          saved({ barberAppointmentCancelScope: AccessScope.None });
+          expect(control('staff-visit-cancel')).toBeNull();
+          expect(control('staff-visit-start')).not.toBeNull();
+          saved({ barberAppointmentEditScope: AccessScope.None });
+          expect(control('staff-visit-read-only')).not.toBeNull();
+          expect(control('staff-visit-start')).toBeNull();
+          control('staff-visit-cancel')?.click();
+          fixture.detectChanges();
+          expect(control('staff-cancel-confirm')?.disabled).toBe(false);
+          expect(control('staff-cancel-reason-other')).toBeNull();
+          saved({ barberAppointmentCancelScope: AccessScope.None });
+          expect(control('staff-cancel-confirm')?.disabled).toBe(true);
+          const calls = transition.mock.calls.length;
+          control('staff-cancel-confirm')?.click();
+          expect(transition.mock.calls.length).toBe(calls);
+        });
+
+        it('keeps a colleague’s visit readable and makes drags follow live role changes', async () => {
+          const visit = ivanVisit('appointment-ivan', '2026-08-05T10:00:00');
+          await atTheBook([Role.Barber], 'niko', new Map([['ivan', [visit]]]));
+          const id = 'appointment-ivan#ivan';
+          await openRow(id);
+          expect(
+            host().querySelector('[data-testid="staff-visit-read-only"]'),
+          ).not.toBeNull();
+          expect(
+            host().querySelector('[data-testid="staff-visit-cancel"]'),
+          ).toBeNull();
+          gatePage().store.setView(StaffView.Day);
+          fixture.detectChanges();
+          expect(gatePage().movableIds().has(id)).toBe(false);
+          saved({ barberAppointmentEditScope: AccessScope.All });
+          expect(gatePage().movableIds().has(id)).toBe(true);
+          saved({});
+          expect(gatePage().movableIds().has(id)).toBe(false);
         });
 
         it('the sheet’s client search asks the two indexes only while the owner leaves the level the clientele', async () => {
@@ -10716,6 +11105,7 @@ describe('StaffDashboard', () => {
           expect(ids(gatePage().blockChairs())).toEqual(['ivan']);
           expect(ids(gatePage().hoursChairs())).toEqual(['ivan']);
           expect(addRow('staff-add-block')).not.toBeNull();
+          expect(addRow('staff-add-calendar')).not.toBeNull();
           expect(addRow('staff-add-hours')).not.toBeNull();
 
           // The list's row is a button, and a press opens the editor.
@@ -10815,6 +11205,7 @@ describe('StaffDashboard', () => {
 
           expect(gatePage().blockChairs()).toEqual([]);
           expect(addRow('staff-add-block')).toBeNull();
+          expect(addRow('staff-add-calendar')).toBeNull();
           expect(addRow('staff-add-hours')).not.toBeNull();
           expect(blockRow()?.tagName).toBe('DIV');
           gatePage().openBlockSheet(BarberId.of('ivan'));

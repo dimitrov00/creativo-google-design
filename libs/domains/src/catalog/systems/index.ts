@@ -1,5 +1,6 @@
 export * from './add-on.system';
 export * from './catalog-edit.system';
+export type { Placed } from './catalog-order.system';
 export * from './catalog-listing.system';
 export * from './catalog-pricing.system';
 export * from './catalog.system';

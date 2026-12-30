@@ -7,13 +7,17 @@ import {
   computed,
   effect,
   inject,
+  linkedSignal,
   signal,
   untracked,
 } from '@angular/core';
 import { LocalDate } from '@creativo/domains/foundation/primitives';
 import { CatalogWording } from '@creativo/features/catalog-browser';
 import { StaffDayStore } from '../staff-day.store';
-import { weekCalendarOf } from './staff-day-chrome.presenter';
+import {
+  type WeekStripWeekVm,
+  weekCalendarOf,
+} from './staff-day-chrome.presenter';
 
 /** Frames a cold load is given to lay the strip out before a settle gives up. */
 const SETTLE_FRAMES = 24;
@@ -54,7 +58,7 @@ export function settleStripOnWeek(
 
 /**
  * THE WEEK STRIP'S STATE, for the dashboard that provides it: thirteen weeks
- * anchored to TODAY (4 back for looking up what happened, 8 forward for the
+ * normally anchored to TODAY (4 back for looking up what happened, 8 forward for the
  * booking horizon) — anchoring to the selection would re-key every week on
  * every tap, and `@for` would rebuild the strip under the user's thumb —
  * and the strip kept on the shown day's week.
@@ -80,13 +84,29 @@ export class StaffWeekStrip {
    * to move: two frames of dead air that no easing curve can hide, because
    * the transition cannot begin until change detection lets go.
    *
-   * Split out, the skeleton recomputes only when the DATE or the LOCALE
-   * turns over, and the two faces come from the shared, cached formatters
-   * (`formatWallClock`) instead of two built per cell.
+   * Keep the same cells until today or the locale changes, or a date
+   * picker or link requests a week that isn't present in the strip.
    */
-  private readonly calendar = computed(() =>
-    weekCalendarOf(this.store.todayKey(), this.content.locale()),
-  );
+  private readonly calendar = linkedSignal({
+    source: () => ({
+      today: this.store.todayKey(),
+      locale: this.content.locale(),
+      week: this.selectedWeek(),
+    }),
+    computation: (
+      { today, locale, week },
+      previous,
+    ): readonly WeekStripWeekVm[] => {
+      if (
+        previous?.source.today === today &&
+        previous.source.locale === locale &&
+        previous.value.some((entry) => entry.key === week)
+      ) {
+        return previous.value;
+      }
+      return weekCalendarOf(today, locale, week);
+    },
+  });
 
   /**
    * The strip, with the selection laid over it.

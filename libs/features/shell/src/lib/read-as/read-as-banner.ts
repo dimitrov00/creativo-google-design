@@ -20,6 +20,12 @@ import {
 import { ShopZoneService } from '@creativo/features/shop-time';
 import { intlLocaleOf } from '@creativo/infrastructure/i18n';
 import { loadedLanguage } from '@creativo/infrastructure/i18n/angular';
+import { UiAvatar } from '@creativo/ui/content';
+import {
+  UiForegroundStyleDirective,
+  UiTextDirective,
+  UiWeightDirective,
+} from '@creativo/ui/foundations';
 import { UiButton } from '@creativo/ui/menus-and-actions';
 import { readAsBannerVm } from './read-as-banner.presenter';
 import { readAsBannerWordsOf } from './read-as.words';
@@ -38,7 +44,13 @@ import { readAsBannerWordsOf } from './read-as.words';
  */
 @Component({
   selector: 'cr-read-as-banner',
-  imports: [UiButton],
+  imports: [
+    UiAvatar,
+    UiButton,
+    UiForegroundStyleDirective,
+    UiTextDirective,
+    UiWeightDirective,
+  ],
   template: `
     @if (vm(); as v) {
       <div
@@ -47,15 +59,24 @@ import { readAsBannerWordsOf } from './read-as.words';
         [attr.aria-label]="v.label"
         data-testid="read-as-banner"
       >
-        <span class="cr-read-as__dot" aria-hidden="true"></span>
+        <ui-avatar aria-hidden="true" uiControlSize="small" [uiName]="v.name" />
         <span class="cr-read-as__text">
-          <span class="cr-read-as__title" data-testid="read-as-title">{{
-            v.title
-          }}</span>
+          <span
+            uiText
+            uiFont="footnote"
+            uiWeight="semibold"
+            class="cr-read-as__title"
+            data-testid="read-as-title"
+            >{{ v.title }}</span
+          >
           @if (v.until) {
-            <span class="cr-read-as__until" data-testid="read-as-until">{{
-              v.until
-            }}</span>
+            <span
+              uiText
+              uiFont="footnote"
+              uiForegroundStyle="secondary"
+              data-testid="read-as-until"
+              >{{ v.until }}</span
+            >
           }
         </span>
         <button

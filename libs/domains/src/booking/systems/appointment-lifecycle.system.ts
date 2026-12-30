@@ -244,7 +244,11 @@ function withLifecycle(
     barberIds: appointment.barberIds,
     busyKeys: appointment.busyKeys,
     seats,
+    attachmentsClosed: appointment.attachmentsClosed,
     bookedFromAppointmentId: appointment.bookedFromAppointmentId,
+    repeatSeriesId: appointment.repeatSeriesId,
+    repeatSlots: appointment.repeatSlots,
+    repeatEveryWeeks: appointment.repeatEveryWeeks,
     discounts: appointment.discounts,
     voucherRedemptions: appointment.voucherRedemptions,
     revision: appointment.revision,
@@ -258,6 +262,8 @@ function withLifecycle(
     contactEmail: appointment.contactEmail,
     contactNote: appointment.contactNote,
     bookedAtUtcMs: appointment.bookedAtUtcMs,
+    agreedCancellationWindowHours: appointment.agreedCancellationWindowHours,
+    reminderDueUtcMs: appointment.reminderDueUtcMs,
     arrivedAtUtcMs,
     stoodSeatPairsRevision: appointment.stoodSeatPairsRevision,
     stoodSeatPairs: appointment.stoodSeatPairs,
@@ -689,6 +695,20 @@ function reopenSettledAt(
  * one (§4.1).
  */
 export const AppointmentLifecycleSystem = {
+  /** The desk may review an elapsed, still undecided service. Elapsed
+   * time alone never earns a reward or turns the service into revenue. */
+  needsOutcome(
+    bookingStatus: BookingStatus,
+    ended: boolean,
+    seat: SeatOutcome,
+  ): boolean {
+    return (
+      ended &&
+      bookingStatus === BookingStatus.Confirmed &&
+      !SeatOutcome.isResolved(seat)
+    );
+  },
+
   /**
    * The client's own cancel (`cancel-appointment.ts:180-219`): every open
    * seat cancelled BY THE CLIENT under the window it was allowed under, the

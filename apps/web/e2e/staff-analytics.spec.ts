@@ -306,6 +306,7 @@ test.describe('«Анализи» — staff analytics', () => {
     // barber, and the current page's five cards — no team (the shop's).
     await expect(page.getByTestId('analytics-period')).toHaveText('Този месец');
     await expect(page.getByTestId('analytics-scope-menu')).toHaveCount(0);
+    await expect(page.getByTestId('analytics-waitlist')).toHaveCount(0);
     const cards = currentPage(page).locator('[data-testid^="analytics-card-"]');
     await expect(cards).toHaveCount(5);
     await expect(
@@ -454,6 +455,22 @@ test.describe('«Анализи» — staff analytics', () => {
       currentPage(page).getByTestId('analytics-card-team'),
     ).toBeVisible();
 
+    // The current month includes the available waitlist days, even if the
+    // other scenarios have made no offers on those days.
+    const offers = page.getByTestId('analytics-waitlist');
+    await expect(offers).toBeVisible();
+    await expect(offers).toContainText('Часове за');
+    const details = page.getByTestId('analytics-waitlist-details');
+    await details.click();
+    await expect(details).toHaveAttribute('aria-expanded', 'true');
+    await expect(
+      offers.getByText('Подходящи заявки', { exact: true }),
+    ).toBeVisible();
+    await expect(
+      offers.getByText('Неуспешни известия', { exact: true }),
+    ).toBeVisible();
+    await details.click();
+
     // The shop's goal (CUJ 6), shown as the goal card's ring.
     await setGoalThroughSheet(page, '9000', '12000');
     const shopRing = page.getByTestId('analytics-goal-ring');
@@ -483,6 +500,7 @@ test.describe('«Анализи» — staff analytics', () => {
     await expect(page.getByTestId('analytics-scope-menu')).toContainText(
       'Младост',
     );
+    await expect(offers).toBeVisible();
     await expect(page.getByTestId('analytics-tool-goal')).toHaveCount(0);
     await expect(
       currentPage(page).getByTestId('analytics-card-team'),
@@ -507,6 +525,7 @@ test.describe('«Анализи» — staff analytics', () => {
       .poll(() => new URL(page.url()).searchParams.get('location'))
       .toBeNull();
     expect(new URL(page.url()).searchParams.get('barber')).toBe('niko');
+    await expect(offers).toHaveCount(0);
     // A colleague's scope shows no goal of the shop's, and the admin is
     // offered none to set there: a barber's goal is the barber's alone.
     await expect(page.getByTestId('analytics-goal-ring')).toHaveCount(0);
@@ -583,7 +602,9 @@ test.describe('«Анализи» — staff analytics', () => {
       `${suiteDay()}T10:00:00.000+02:00`,
       CATALOGUE_BARBERS.map((barber) => barber.id),
     );
-    await waitForAnalyticsRecompute();
+    // The full-year job writes over a thousand barber-days in twelve
+    // emulator steps. Keep the existing 240 s scenario deadline.
+    await waitForAnalyticsRecompute(180_000);
     await signInAs(page, adminUid, [Role.Admin]);
 
     const day = suiteDay();
@@ -615,6 +636,7 @@ test.describe('«Анализи» — staff analytics', () => {
     await openCard(page, 'team');
     const radars = page.getByTestId('analytics-radars');
     await expect(radars).toBeVisible();
+    await expect(page.getByTestId('analytics-team')).toHaveCount(0);
     await expect(radars.getByTestId('analytics-radars-base')).toHaveText(
       'спрямо най-добрия в салона',
     );
@@ -624,6 +646,12 @@ test.describe('«Анализи» — staff analytics', () => {
     for (const { id, name } of CATALOGUE_BARBERS) {
       const card = radars.getByTestId(`analytics-radar-${id}`);
       await expect(card).toContainText(name);
+      expect((await card.textContent())?.split(name)).toHaveLength(2);
+      await expect(card.locator('ui-avatar')).toHaveCount(1);
+      await expect(card.getByTestId(`analytics-team-${id}`)).toHaveAttribute(
+        'href',
+        '/staff/analytics?barber=' + id,
+      );
       await expect(card.locator('ui-radar')).toHaveCount(1);
     }
     // And one per barber of the shop: the radars are the team's rows, the

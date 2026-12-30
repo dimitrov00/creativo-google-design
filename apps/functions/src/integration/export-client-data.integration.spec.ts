@@ -57,6 +57,12 @@ import {
 import { StoredDocumentSystem } from '@creativo/domains/contracts/systems';
 import { bookAppointment } from '@creativo/domains/booking/pipelines';
 import {
+  type ClientIntakeReceipt,
+  Conversation,
+  HairFinish,
+  SideCut,
+} from '@creativo/domains/customers/components';
+import {
   type ExportClientDataPorts,
   exportClientData,
 } from '@creativo/domains/governance/pipelines';
@@ -78,6 +84,8 @@ import {
   OTHER_SENTINELS,
   PRIVACY_SENTINELS,
   privacyWorld,
+  privacyTillEntry,
+  privacyDeposit,
   WALK_IN_SENTINELS,
 } from '@creativo/domains/governance/testing';
 import { consoleTelemetry } from '../adapters/console-telemetry.adapter';
@@ -339,6 +347,7 @@ function walkInPartyCall(): BookingCall {
     },
     waitlistRequestId: null,
     offerExpiresAtUtcMs: null,
+    ...BookingCall.single,
     bookedFromAppointmentId: null,
     placement: Placement.Staff,
     onBehalfOfUserId: null,
@@ -562,6 +571,113 @@ describe('exportClientData (emulator)', () => {
     AuditEntryId.of(
       fixtureHash(ClientExportSystem.rowIdBasis(customerId, operationId)),
     );
+
+  it('exports only the requested client’s archived receipt, including after withdrawal', async () => {
+    const own = world.person.customerId;
+    const receipts = db.collection(Collections.ClientIntakes);
+    const view: ClientIntakeReceipt = {
+      sideCut: SideCut.Fade,
+      hairFinish: HairFinish.Sleek,
+      conversation: Conversation.Quiet,
+      formVersion: 1,
+      intakeRevision: 1,
+      consentedAtUtcMs: FIXTURE_NOW_UTC_MS,
+      withdrawnAtUtcMs: null,
+    };
+    await receipts.doc(own).set({
+      ...view,
+      writeOperationId: OperationId.of('intake-operation-original'),
+    });
+    await receipts.doc(world.other.customerId).set({
+      ...view,
+      sideCut: SideCut.Clippers,
+      writeOperationId: OperationId.of('intake-operation-other'),
+    });
+    const before = await exported(own, OP_ONE);
+    expect(bundleOf(before)['clientIntakes']).toEqual([view]);
+    expect(before.exportJson).not.toContain('intake-operation');
+
+    const withdrawn: ClientIntakeReceipt = {
+      ...view,
+      sideCut: null,
+      hairFinish: null,
+      conversation: null,
+      intakeRevision: 2,
+      withdrawnAtUtcMs: FIXTURE_NOW_UTC_MS,
+    };
+    await receipts.doc(own).set({
+      ...withdrawn,
+      writeOperationId: OperationId.of('intake-operation-withdraw'),
+    });
+    const after = await exported(own, OP_TWO);
+    expect(bundleOf(after)['clientIntakes']).toEqual([withdrawn]);
+    expect(after.exportJson).not.toContain('intake-operation');
+  }, 60_000);
+
+  it('exports a refunded deposit to its holder without operational references or checkout credentials', async () => {
+    const { id, ...record } = privacyDeposit(world.visits.solo);
+    await db.collection(Collections.Deposits).doc(id).set(record);
+    await db
+      .collection(Collections.Deposits)
+      .doc('other-holder')
+      .set({
+        ...record,
+        holderCustomerId: world.other.customerId,
+      });
+    const result = await exported(world.person.customerId, OP_ONE);
+    expect(bundleOf(result)['deposits']).toEqual([
+      {
+        appointmentId: id,
+        amountCents: record.amountCents,
+        currency: record.currency,
+        depositState: record.depositState,
+        paidCents: record.paidCents,
+        refundedCents: record.refundedCents,
+        paidAtUtcMs: record.paidAtUtcMs,
+        updatedAtUtcMs: record.updatedAtUtcMs,
+      },
+    ]);
+    expect(result.exportJson).not.toContain('private-deposit-');
+  });
+
+  it('exports the individual mark once and omits the party, operator and drawer details', async () => {
+    for (const visit of [world.visits.solo, world.visits.party]) {
+      const mark = privacyTillEntry(visit);
+      const path = `${Collections.TillRecords}/${visit.id}`;
+      await db.doc(path).set(mark);
+      await db
+        .doc(`${path}/${Subcollections.TillChanges}/${mark.operationId}`)
+        .set({ ...mark, drawerRevision: 7 });
+    }
+    const answer = await exported(world.person.customerId, OP_ONE);
+    const {
+      operationId,
+      previousId,
+      recordedBy,
+      visitRevision,
+      visitWriteOperationId,
+      ...visible
+    } = privacyTillEntry(world.visits.solo);
+    expect(bundleOf(answer)['tillChanges']).toEqual([visible]);
+    expect(answer.exportJson).not.toContain(operationId);
+    expect(answer.exportJson).not.toContain(recordedBy);
+    expect(answer.exportJson).not.toContain('drawerRevision');
+    expect(visitRevision).toBe(world.visits.solo.revision);
+    expect(visitWriteOperationId).toBe(world.visits.solo.writeOperationId);
+    expect(answer.exportJson).not.toContain('visitWriteOperationId');
+    expect(answer.exportJson).not.toContain('visitRevision');
+    expect(previousId).toBeNull();
+  });
+
+  it('fails closed if a queried till event is filed under another visit', async () => {
+    const mark = privacyTillEntry(world.visits.solo);
+    await db
+      .doc(
+        `${Collections.TillRecords}/${world.visits.party.id}/${Subcollections.TillChanges}/${mark.operationId}`,
+      )
+      .set(mark);
+    expect((await exportOf(world.person.customerId, OP_ONE)).ok).toBe(false);
+  });
 
   it('(1) holds every section with exactly P’s documents — the library photo on Q’s party included, no url', async () => {
     const p = world.person.customerId;
@@ -944,6 +1060,7 @@ describe('exportClientData (emulator)', () => {
       listAccountNotifications: vi.fn(real.listAccountNotifications),
       listAccountPushDevices: vi.fn(real.listAccountPushDevices),
       listAccountWaitlist: vi.fn(real.listAccountWaitlist),
+      listAccountWaitlistOutcomes: vi.fn(real.listAccountWaitlistOutcomes),
       listAccountInvitations: vi.fn(real.listAccountInvitations),
       listAccountInvitedFriends: vi.fn(real.listAccountInvitedFriends),
       pageAuditByTargetUser: vi.fn(real.pageAuditByTargetUser),
@@ -977,6 +1094,17 @@ describe('exportClientData (emulator)', () => {
     const requestPath = `${Collections.WaitlistRequests}/${request.id}`;
     expect((await db.doc(notificationPath).get()).get('purgeAt')).toBeDefined();
     expect((await db.doc(requestPath).get()).get('purgeAt')).toBeDefined();
+    const { localDate, locationId } = world.visits.solo;
+    const history = {
+      localDates: [localDate],
+      eligibleDays: [{ localDate, locationId }],
+      rounds: [],
+    };
+    const outcomes = db.collection(Collections.WaitlistOutcomes);
+    await outcomes.doc(request.id).set({ ...history, ownerUserId: u });
+    await outcomes
+      .doc('another-private-round')
+      .set({ ...history, ownerUserId: world.other.userId });
 
     const answer = await exported(world.person.customerId, OP_ONE);
     expect(answer.exportJson).not.toContain('purgeAt');
@@ -988,5 +1116,6 @@ describe('exportClientData (emulator)', () => {
     expect(Reflect.get(bundle, 'waitlistRequests')).toEqual([
       JSON.parse(JSON.stringify(request)),
     ]);
+    expect(sectionIds(bundle, 'waitlistOutcomes')).toEqual([request.id]);
   });
 });

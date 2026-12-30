@@ -174,6 +174,12 @@ describe('setRosterWeek', () => {
     expect(tx.transactions[0]?.reads).toEqual([
       [Collections.Users, CALLER],
       PERMISSIONS,
+      [
+        Collections.Settings,
+        STAFF_PERMISSIONS_DOC,
+        Collections.MemberScopes,
+        CALLER,
+      ],
       [Collections.Barbers, IVAN],
       ROSTER,
       SHOP,

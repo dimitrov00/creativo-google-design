@@ -1,9 +1,17 @@
+import type { VisitFeedback } from '@creativo/domains/customers/entities';
+import type { RebookTrialRecord } from '@creativo/domains/analytics/entities';
 import type { Identifier, Role } from '@creativo/domains/identity/components';
 import { Result, type UserId } from '@creativo/domains/foundation/primitives';
-import type { Appointment } from '@creativo/domains/booking/entities';
+import type {
+  Appointment,
+  DepositRecord,
+} from '@creativo/domains/booking/entities';
+import type { TillCall } from '@creativo/domains/booking/components';
 import type {
   AppointmentNote,
   AppointmentPhoto,
+  AppointmentPhotoUpload,
+  ClientIntake,
   Customer,
 } from '@creativo/domains/customers/entities';
 import {
@@ -22,9 +30,12 @@ import type {
   InboxNotification,
   PushDevice,
 } from '@creativo/domains/notifications/entities';
-import type { Invitation } from '@creativo/domains/team/entities';
+import type { Invitation, StaffInvite } from '@creativo/domains/team/entities';
 import type { Otp, User } from '@creativo/domains/identity/entities';
-import type { WaitlistRequest } from '@creativo/domains/waitlist/entities';
+import type {
+  WaitlistOutcome,
+  WaitlistRequest,
+} from '@creativo/domains/waitlist/entities';
 import {
   PipelineError,
   PipelineErrorCode,
@@ -57,6 +68,9 @@ export type ClientFootprintState = {
   readonly visits: readonly Appointment[];
   readonly notes: readonly AppointmentNote[];
   readonly photos: readonly AppointmentPhoto[];
+  readonly uploads: readonly AppointmentPhotoUpload[];
+  readonly tillChanges: readonly TillCall.Entry[];
+  readonly deposits: readonly DepositRecord[];
   readonly grants: readonly CouponGrant[];
   readonly vouchers: readonly GiftVoucher[];
   readonly journal: readonly JournalEntry[];
@@ -65,10 +79,15 @@ export type ClientFootprintState = {
   /** Each account's push devices by its uid — the path names the owner, the body none. */
   readonly pushDevices: ReadonlyMap<UserId, readonly PushDevice[]>;
   readonly waitlist: readonly WaitlistRequest[];
+  readonly waitlistOutcomes: readonly WaitlistOutcome[];
   readonly invitations: readonly Invitation[];
+  readonly visitFeedback: readonly VisitFeedback[];
+  readonly staffInvites: readonly StaffInvite[];
   /** Each account's invited friends by its uid — the path names the inviter, the body none. */
   readonly invitedFriends: ReadonlyMap<UserId, readonly InvitedFriend[]>;
   readonly referrals: readonly Referral[];
+  readonly rebookTrials: readonly RebookTrialRecord[];
+  readonly clientIntakes: readonly ClientIntake[];
   /** Impersonation sessions — the erasure pseudonymises their target's `reason` (P3-RU-24). */
   readonly sessions: readonly ImpersonationSession[];
   /** Sign-in challenges — the erasure deletes those stored under the person's contact (P3-RU-21). */
@@ -108,6 +127,30 @@ export function memoryClientFootprintPorts(
       ),
     loadVisitNotes: async (appointmentIds) =>
       Result.ok(notes.filter((note) => appointmentIds.includes(note.id))),
+    listPhotoUploadsOfClient: async (customerId, limit) =>
+      Result.ok(
+        (state.uploads ?? [])
+          .filter((upload) => upload.clientCustomerId === customerId)
+          .slice(0, limit),
+      ),
+    listVisitPhotoUploads: async (appointmentIds, limit) =>
+      Result.ok(
+        (state.uploads ?? [])
+          .filter((upload) => appointmentIds.includes(upload.appointmentId))
+          .slice(0, limit),
+      ),
+    listVisitTillChanges: async (appointmentIds, limit) =>
+      Result.ok(
+        (state.tillChanges ?? [])
+          .filter((entry) => appointmentIds.includes(entry.appointmentId))
+          .slice(0, limit),
+      ),
+    listClientDeposits: async (customerId, limit) =>
+      Result.ok(
+        (state.deposits ?? [])
+          .filter((item) => item.holderCustomerId === customerId)
+          .slice(0, limit),
+      ),
     listPhotosOfClient: async (clientCustomerId, limit) =>
       Result.ok(
         photos
@@ -142,10 +185,31 @@ export function memoryClientFootprintPorts(
       Result.ok((state.notifications?.get(userId) ?? []).slice(0, limit)),
     listAccountPushDevices: async (userId, limit) =>
       Result.ok((state.pushDevices?.get(userId) ?? []).slice(0, limit)),
+    listAccountWaitlistOutcomes: async (userId, limit) =>
+      Result.ok(
+        (state.waitlistOutcomes ?? [])
+          .filter((row) => row.ownerUserId === userId)
+          .slice(0, limit),
+      ),
     listAccountWaitlist: async (userId, limit) =>
       Result.ok(
         (state.waitlist ?? [])
           .filter((request) => request.ownerUserId === userId)
+          .slice(0, limit),
+      ),
+    listVisitFeedback: async (customerId, limit) =>
+      Result.ok(
+        (state.visitFeedback ?? [])
+          .filter((f) => f.subjectCustomerId === customerId)
+          .slice(0, limit),
+      ),
+    listStaffInvites: async (userId, email, limit) =>
+      Result.ok(
+        (state.staffInvites ?? [])
+          .filter(
+            (invite) =>
+              invite.inviterUserId === userId || invite.inviteeEmail === email,
+          )
           .slice(0, limit),
       ),
     listAccountInvitations: async (userId, limit) =>
@@ -156,6 +220,12 @@ export function memoryClientFootprintPorts(
       ),
     listAccountInvitedFriends: async (userId, limit) =>
       Result.ok((state.invitedFriends?.get(userId) ?? []).slice(0, limit)),
+    loadRebookTrial: async (id) =>
+      Result.ok(state.rebookTrials?.find((row) => row.id === id) ?? null),
+    loadClientIntake: async (customerId) =>
+      Result.ok(
+        state.clientIntakes?.find((row) => row.id === customerId) ?? null,
+      ),
     loadClientReferral: async (customerId) =>
       Result.ok(
         (state.referrals ?? []).find(
@@ -178,6 +248,14 @@ export function memoryClientFootprintPorts(
       Result.ok(
         (state.otps ?? [])
           .filter((otp) => otp.destination === destination)
+          .slice(0, limit),
+      ),
+    listContactOtps: async (userId, limit) =>
+      Result.ok(
+        (state.otps ?? [])
+          .filter(
+            (otp) => 'contactUserId' in otp && otp.contactUserId === userId,
+          )
           .slice(0, limit),
       ),
   };
@@ -257,6 +335,35 @@ export function storeClientFootprintPorts(
       }
       return Result.ok(notes);
     },
+    listPhotoUploadsOfClient: (customerId, limit) =>
+      listed<AppointmentPhotoUpload>(
+        Collections.AppointmentPhotoUploads,
+        (upload) => upload.clientCustomerId === customerId,
+        limit,
+      ),
+    listVisitPhotoUploads: (appointmentIds, limit) =>
+      listed<AppointmentPhotoUpload>(
+        Collections.AppointmentPhotoUploads,
+        (upload) => appointmentIds.includes(upload.appointmentId),
+        limit,
+      ),
+    listVisitTillChanges: async (appointmentIds, limit) =>
+      Result.ok(
+        appointmentIds
+          .flatMap((id) =>
+            storedIn<TillCall.Entry>(
+              store,
+              `${Collections.TillRecords}/${id}/${Subcollections.TillChanges}`,
+            ),
+          )
+          .slice(0, limit),
+      ),
+    listClientDeposits: (customerId, limit) =>
+      listed<DepositRecord>(
+        Collections.Deposits,
+        (item) => item.holderCustomerId === customerId,
+        limit,
+      ),
     listPhotosOfClient: (clientCustomerId, limit) =>
       listed<AppointmentPhoto>(
         Collections.AppointmentPhotos,
@@ -299,10 +406,29 @@ export function storeClientFootprintPorts(
         () => true,
         limit,
       ),
+    listAccountWaitlistOutcomes: (userId, limit) =>
+      listed<WaitlistOutcome>(
+        Collections.WaitlistOutcomes,
+        (row) => row.ownerUserId === userId,
+        limit,
+      ),
     listAccountWaitlist: (userId, limit) =>
       listed<WaitlistRequest>(
         Collections.WaitlistRequests,
         (request) => request.ownerUserId === userId,
+        limit,
+      ),
+    listVisitFeedback: (customerId, limit) =>
+      listed<VisitFeedback>(
+        Collections.VisitFeedback,
+        (f) => f.subjectCustomerId === customerId,
+        limit,
+      ),
+    listStaffInvites: (userId, email, limit) =>
+      listed<StaffInvite>(
+        Collections.StaffInvites,
+        (invite) =>
+          invite.inviterUserId === userId || invite.inviteeEmail === email,
         limit,
       ),
     listAccountInvitations: (userId, limit) =>
@@ -319,6 +445,14 @@ export function storeClientFootprintPorts(
       ),
     loadClientReferral: async (customerId) =>
       Result.ok(storedAt<Referral>(store, Collections.Referrals, customerId)),
+    loadRebookTrial: async (id) =>
+      Result.ok(
+        storedAt<RebookTrialRecord>(store, Collections.RebookTrials, id),
+      ),
+    loadClientIntake: async (customerId) =>
+      Result.ok(
+        storedAt<ClientIntake>(store, Collections.ClientIntakes, customerId),
+      ),
     loadInvitedFriend: async (inviterUserId, invitedFriendId) =>
       Result.ok(
         storedAt<InvitedFriend>(
@@ -337,6 +471,12 @@ export function storeClientFootprintPorts(
       listed<Otp>(
         Collections.Otps,
         (otp) => otp.destination === destination,
+        limit,
+      ),
+    listContactOtps: (userId, limit) =>
+      listed<Otp>(
+        Collections.Otps,
+        (otp) => 'contactUserId' in otp && otp.contactUserId === userId,
         limit,
       ),
   };
@@ -367,6 +507,14 @@ export function footprintStoreOf(
   put(Collections.Appointments, state.visits);
   put(Collections.AppointmentNotes, state.notes);
   put(Collections.AppointmentPhotos, state.photos);
+  put(Collections.AppointmentPhotoUploads, state.uploads);
+  put(Collections.Deposits, state.deposits);
+  for (const entry of state.tillChanges ?? []) {
+    store.set(
+      `${Collections.TillRecords}/${entry.appointmentId}/${Subcollections.TillChanges}/${entry.operationId}`,
+      entry,
+    );
+  }
   put(Collections.CouponGrants, state.grants);
   put(Collections.GiftVouchers, state.vouchers);
   put(Collections.ClientJournal, state.journal);
@@ -383,7 +531,12 @@ export function footprintStoreOf(
     );
   }
   put(Collections.WaitlistRequests, state.waitlist);
+  put(Collections.WaitlistOutcomes, state.waitlistOutcomes);
+  put(Collections.RebookTrials, state.rebookTrials);
+  put(Collections.ClientIntakes, state.clientIntakes);
   put(Collections.Invitations, state.invitations);
+  put(Collections.VisitFeedback, state.visitFeedback);
+  put(Collections.StaffInvites, state.staffInvites);
   for (const [userId, friends] of state.invitedFriends ?? []) {
     put(
       `${Collections.Users}/${userId}/${Subcollections.InvitedFriends}`,

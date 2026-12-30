@@ -71,8 +71,12 @@ export const Roles = {
    */
   MONEY: [Role.Receptionist, Role.Admin, Role.Sysadmin],
 
+  /** Shop operators who reconcile external receipts. A support role alone
+   * grants neither access to the register nor authority to reverse a mark. */
+  TILL: [Role.Receptionist, Role.Admin],
+
   /**
-   * Roles that grant the ADMIN area and its writes — `firestore.rules`'
+   * Roles for ADMIN reads (shop writes separately exclude support) — `firestore.rules`'
    * `isAdmin()` (an admin or the sysadmin). ONE home: the admin routes, the
    * shell's admin entry and the impersonation callables' caller gate read it
    * (Phase 4a §3.2).
@@ -138,6 +142,9 @@ export const Roles = {
     Role.Admin,
   ],
 
+  /** An email invitation can add these staff roles, never an owner or operator. */
+  INVITABLE: [Role.Barber, Role.Receptionist, Role.ContentManager],
+
   /** The edge guard for an untrusted value — a stored array entry, a token claim. */
   isRole(value: unknown): value is Role {
     return Tag.has(Role, value);
@@ -157,6 +164,12 @@ export const Roles = {
     return out;
   },
 
+  /** Direct support can inspect via an audited session. Only an independently
+   * held shop Admin role can authorize shop work outside such a session. */
+  isSupportOnly(roles: readonly string[]): boolean {
+    return roles.includes(Role.Sysadmin) && !roles.includes(Role.Admin);
+  },
+
   /** Whether a single role is a staff-tier role. */
   isStaffRole(role: Role): boolean {
     return grants(Roles.STAFF, role);
@@ -168,7 +181,7 @@ export const Roles = {
   },
 
   /**
-   * Whether a role set may read and write the shop's book (`worksTheBook`).
+   * Whether a role set can read the shop's book (`worksTheBook`).
    * Takes `readonly string[]` because callers hold unvalidated claims off an ID
    * token: an unrecognised string is simply not in `BOOK`.
    */
@@ -179,6 +192,19 @@ export const Roles = {
   /** Whether a role set may reprice a seat or invent a discount (`handlesMoney`). Claims-tolerant like `mayBook`. */
   seesMoney(roles: readonly string[]): boolean {
     return anyIn(Roles.MONEY, roles);
+  },
+
+  /** Barbers without register access can work with stock subject to Inventory. */
+  stockOnly(roles: readonly string[]): boolean {
+    return (
+      roles.includes(Role.Barber) &&
+      !Roles.isSupportOnly(roles) &&
+      !Roles.mayReconcile(roles)
+    );
+  },
+
+  mayReconcile(roles: readonly string[]): boolean {
+    return !Roles.isSupportOnly(roles) && anyIn(Roles.TILL, roles);
   },
 
   /**

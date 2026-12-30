@@ -48,10 +48,28 @@ export const firestoreSettingsPorts = (
       return Result.err(readFailed(POLICY_PATH, error));
     }
   },
-  loadStaffPermissions: async () => {
+  loadStaffPermissions: async (member) => {
     try {
-      const snap = await db.doc(PERMISSIONS_PATH).get();
-      return Result.ok(StaffPermissions.read(snap.exists ? snap.data() : null));
+      const [snap, personal] = await Promise.all([
+        db.doc(PERMISSIONS_PATH).get(),
+        member
+          ? db
+              .doc(
+                PERMISSIONS_PATH +
+                  '/' +
+                  Collections.MemberScopes +
+                  '/' +
+                  member,
+              )
+              .get()
+          : null,
+      ]);
+      return Result.ok(
+        StaffPermissions.forMember(
+          StaffPermissions.read(snap.exists ? snap.data() : null),
+          personal?.exists ? personal.data() : null,
+        ),
+      );
     } catch (error) {
       return Result.err(readFailed(PERMISSIONS_PATH, error));
     }

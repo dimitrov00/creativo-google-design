@@ -9,6 +9,7 @@ import {
   CouponGrantId,
   CouponId,
   CustomerId,
+  UserId,
 } from '@creativo/domains/foundation/primitives';
 import {
   createEmulatorTestEnv,
@@ -152,6 +153,19 @@ describe('couponVoucherPorts (emulator)', () => {
         ['g-active', 'ACTIVE'],
         ['g-used', 'USED'],
       ]);
+    });
+
+    it('pins the signed-in holder in the wallet query and refuses a forged holder', async () => {
+      const own = portsFor(georgi());
+      const result = await own.listUsableCouponGrants(
+        GEORGI,
+        UserId.of('u-georgi'),
+      );
+      expect(result.ok && result.value.map((g) => g.id)).toEqual(['g-active']);
+      expect(
+        (await own.listUsableCouponGrants(GEORGI, UserId.of('other'))).ok,
+      ).toBe(false);
+      expect((await own.listUsableCouponGrants(GEORGI)).ok).toBe(false);
     });
 
     it('RULES: a client may read their own grant, never another’s', async () => {

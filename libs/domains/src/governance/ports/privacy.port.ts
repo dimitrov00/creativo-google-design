@@ -1,13 +1,21 @@
+import type { VisitFeedback } from '@creativo/domains/customers/entities';
+import type { RebookTrialRecord } from '@creativo/domains/analytics/entities';
 import type { ClientPrivacyCall } from '@creativo/domains/governance/components';
 import type { Identifier, Role } from '@creativo/domains/identity/components';
 import type {
   PipelineError,
   RepositoryError,
 } from '@creativo/domains/contracts/errors';
-import type { Appointment } from '@creativo/domains/booking/entities';
+import type {
+  Appointment,
+  DepositRecord,
+} from '@creativo/domains/booking/entities';
+import type { TillCall } from '@creativo/domains/booking/components';
 import type {
   AppointmentNote,
   AppointmentPhoto,
+  AppointmentPhotoUpload,
+  ClientIntake,
   Customer,
 } from '@creativo/domains/customers/entities';
 import type {
@@ -22,9 +30,13 @@ import type {
   InboxNotification,
   PushDevice,
 } from '@creativo/domains/notifications/entities';
-import type { Invitation } from '@creativo/domains/team/entities';
+import type { Invitation, StaffInvite } from '@creativo/domains/team/entities';
+import type { Email } from '@creativo/domains/foundation/components';
 import type { Otp } from '@creativo/domains/identity/entities';
-import type { WaitlistRequest } from '@creativo/domains/waitlist/entities';
+import type {
+  WaitlistOutcome,
+  WaitlistRequest,
+} from '@creativo/domains/waitlist/entities';
 import type {
   AppointmentId,
   CustomerId,
@@ -124,6 +136,29 @@ export type ListVisitPhotos = (
   limit: number,
 ) => Promise<Result<readonly AppointmentPhoto[], RepositoryError>>;
 
+/** Unfinished camera uploads can still have bytes even without a photo document. */
+export type ListPhotoUploadsOfClient = (
+  customerId: CustomerId,
+  limit: number,
+) => Promise<Result<readonly AppointmentPhotoUpload[], RepositoryError>>;
+
+export type ListVisitPhotoUploads = (
+  appointmentIds: readonly AppointmentId[],
+  limit: number,
+) => Promise<Result<readonly AppointmentPhotoUpload[], RepositoryError>>;
+
+/** Immutable changes only. The latest head repeats one of these events. */
+export type ListVisitTillChanges = (
+  appointmentIds: readonly AppointmentId[],
+  limit: number,
+) => Promise<Result<readonly TillCall.Entry[], RepositoryError>>;
+
+/** The original holder's payment records, independent of later visit edits. */
+export type ListClientDeposits = (
+  customerId: CustomerId,
+  limit: number,
+) => Promise<Result<readonly DepositRecord[], RepositoryError>>;
+
 // ── Money and the journal ─────────────────────────────────────────────────
 
 /** The record's coupon grants — `couponGrants where customerId ==`, at most `limit`. */
@@ -173,6 +208,31 @@ export type ListAccountWaitlist = (
   limit: number,
 ) => Promise<Result<readonly WaitlistRequest[], RepositoryError>>;
 
+/** Independent of the request. TTL may remove either record first. */
+export type ListAccountWaitlistOutcomes = (
+  userId: UserId,
+  limit: number,
+) => Promise<Result<readonly WaitlistOutcome[], RepositoryError>>;
+
+/** One private receipt or no answers ever recorded. */
+export type LoadRebookTrial = (
+  id: CustomerId,
+) => Promise<Result<RebookTrialRecord | null, RepositoryError>>;
+export type LoadClientIntake = (
+  customerId: CustomerId,
+) => Promise<Result<ClientIntake | null, RepositoryError>>;
+
+/** Private staff offers an account sent or received at its recorded address. */
+export type ListVisitFeedback = (
+  customerId: CustomerId,
+  limit: number,
+) => Promise<Result<readonly VisitFeedback[], RepositoryError>>;
+export type ListStaffInvites = (
+  userId: UserId,
+  email: Email | null,
+  limit: number,
+) => Promise<Result<readonly StaffInvite[], RepositoryError>>;
+
 /** The invitations the account sent — `invitations where inviterUserId ==`, at most `limit`. */
 export type ListAccountInvitations = (
   userId: UserId,
@@ -220,6 +280,13 @@ export type ListAccountSessions = (
  */
 export type ListOtpsByDestination = (
   destination: Identifier,
+  limit: number,
+) => Promise<Result<readonly Otp[], RepositoryError>>;
+
+/** Both halves of a contact change, including a proposed address that
+ * was never confirmed or an old address no longer on the account. */
+export type ListContactOtps = (
+  userId: UserId,
   limit: number,
 ) => Promise<Result<readonly Otp[], RepositoryError>>;
 
@@ -315,18 +382,28 @@ export type FootprintRecordPorts = {
   readonly loadVisitNotes: LoadVisitNotes;
   readonly listPhotosOfClient: ListPhotosOfClient;
   readonly listVisitPhotos: ListVisitPhotos;
+  readonly listPhotoUploadsOfClient: ListPhotoUploadsOfClient;
+  readonly listVisitPhotoUploads: ListVisitPhotoUploads;
+  readonly listVisitTillChanges: ListVisitTillChanges;
+  readonly listClientDeposits: ListClientDeposits;
   readonly listClientGrants: ListClientGrants;
   readonly listClientVouchers: ListClientVouchers;
   readonly listClientJournal: ListClientJournal;
   readonly listAccountNotifications: ListAccountNotifications;
   readonly listAccountPushDevices: ListAccountPushDevices;
   readonly listAccountWaitlist: ListAccountWaitlist;
+  readonly listAccountWaitlistOutcomes: ListAccountWaitlistOutcomes;
+  readonly loadRebookTrial: LoadRebookTrial;
+  readonly loadClientIntake: LoadClientIntake;
   readonly listAccountInvitations: ListAccountInvitations;
+  readonly listVisitFeedback: ListVisitFeedback;
+  readonly listStaffInvites: ListStaffInvites;
   readonly listAccountInvitedFriends: ListAccountInvitedFriends;
   readonly loadClientReferral: LoadClientReferral;
   readonly loadInvitedFriend: LoadInvitedFriend;
   readonly listAccountSessions: ListAccountSessions;
   readonly listOtpsByDestination: ListOtpsByDestination;
+  readonly listContactOtps: ListContactOtps;
 };
 
 /**

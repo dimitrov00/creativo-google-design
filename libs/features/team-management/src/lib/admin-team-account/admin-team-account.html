@@ -20,7 +20,10 @@
     </ui-sheet-header>
 
     @if (vm(); as page) {
-    <div class="team-page__modules" uiHeaderProminence="increased">
+    <div
+      class="team-page__modules team-page__account"
+      uiHeaderProminence="increased"
+    >
       <!-- THE HEAD: who it is and what they are on the team. -->
       <ui-sheet-headline uiHeadlineStyle="hero">
         <h1 uiSheetLargeTitle uiText uiFont="title" data-testid="account-name">
@@ -37,6 +40,7 @@
         </p>
         }
         <ui-avatar
+          aria-hidden="true"
           uiHeadlineMedia
           uiDisplaySize="extraLarge"
           [uiSrc]="null"
@@ -87,39 +91,14 @@
           </h2>
         </ui-section-header>
         @if (page.editable) {
-        <ul
-          uiListGroup
-          [attr.aria-label]="t('admin.team.account.rolesTitle')"
+        <ui-check-list
           data-testid="account-roles"
-        >
-          @for (tick of page.ticks; track tick.role) {
-          <li>
-            <button
-              uiListRow
-              uiSize="regular"
-              type="button"
-              role="checkbox"
-              [uiInteractive]="true"
-              [uiSelected]="tick.checked"
-              [attr.aria-checked]="tick.checked"
-              [disabled]="store.pending()"
-              [attr.data-testid]="tick.testId"
-              (click)="store.toggle(tick.role)"
-            >
-              {{ tick.label }}
-              <span uiTrailing>
-                @if (tick.checked) {
-                <ui-icon
-                  uiName="list.checkmark"
-                  uiForegroundStyle="accent"
-                  aria-hidden="true"
-                />
-                }
-              </span>
-            </button>
-          </li>
-          }
-        </ul>
+          [uiLabel]="t('admin.team.account.rolesTitle')"
+          [uiOptions]="roleChoices()"
+          [uiSelectedIds]="store.ticked()"
+          [uiDisabled]="store.pending()"
+          (uiToggled)="toggleRole($event)"
+        />
         } @else if (page.ticks.length > 0) {
         <ui-list-group data-testid="account-roles">
           @for (tick of page.ticks; track tick.role) {
@@ -147,6 +126,8 @@
             [routerLink]="['/admin/team/permissions', link.level]"
             uiListRow
             uiSize="regular"
+            uiLabelWraps
+            uiTrailingDrops
             [uiInteractive]="true"
             [attr.data-testid]="link.testId"
           >
@@ -159,12 +140,15 @@
       }
 
       <!-- «Махни от екипа»: the account stays, as a client. -->
-      @if (page.remove !== null) {
+      <!-- A valid draft has one next step. Clearing the last tick still
+           exposes the separate, confirmed removal flow. -->
+      @if (page.remove !== null && !store.canSave()) {
       <ui-list-group>
         <button
           type="button"
           uiListRow
           uiSize="regular"
+          uiLabelWraps
           uiRole="destructive"
           [uiInteractive]="true"
           [disabled]="store.pending()"
@@ -186,7 +170,14 @@
       data-testid="account-remove-question"
       (uiPicked)="onRemovePick($event)"
       (uiDismissed)="removeOpen.set(false)"
-    />
+    >
+      <ui-avatar
+        uiAlertIdentity
+        aria-hidden="true"
+        [uiName]="page.name"
+        [uiSrc]="null"
+      />
+    </ui-alert>
     }
 
     <!-- The dock: hugged, trailing; present only while the ticks would be

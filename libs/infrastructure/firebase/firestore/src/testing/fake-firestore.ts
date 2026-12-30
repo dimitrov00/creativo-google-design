@@ -347,6 +347,8 @@ export function fakeFirestoreModule(): Record<string, unknown> {
       }
       return { kind: 'limit', count };
     },
+    getDocFromServer: async (ref: DocumentRef): Promise<DocumentSnapshot> =>
+      ref.db.read(ref),
     getDoc: async (ref: DocumentRef): Promise<DocumentSnapshot> =>
       ref.db.read(ref),
     getDocs: async (ref: CollectionRef): Promise<QuerySnapshot> =>

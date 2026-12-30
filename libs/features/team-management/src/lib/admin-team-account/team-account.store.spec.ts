@@ -118,6 +118,8 @@ describe('TeamAccountStore — «Запази»', () => {
     expect(calls.roles).toEqual([
       expect.objectContaining({
         targetUserId: 'u-elena',
+        expectedRoles: ELENA.memberRoles,
+        expectedLinkedBarberId: null,
         roles: [Role.Receptionist, Role.ContentManager],
         barberLinkChange: BarberLinkChange.Keep,
         linkedBarberId: null,
@@ -157,6 +159,9 @@ describe('TeamAccountStore — «Запази»', () => {
     expect(calls.roles).toHaveLength(2);
     expect(calls.roles[1]).toMatchObject({
       targetUserId: 'u-elena',
+      expectedRoles: [Role.Receptionist, Role.Admin],
+      expectedLinkedBarberId: null,
+      requireUnchanged: true,
       roles: [Role.Receptionist, Role.Admin],
     });
     expect(store.sessionsPending()).toBe(false);
@@ -183,6 +188,8 @@ describe('TeamAccountStore — «Махни от екипа»', () => {
     expect(calls.roles).toEqual([
       expect.objectContaining({
         targetUserId: 'u-elena',
+        expectedRoles: ELENA.memberRoles,
+        expectedLinkedBarberId: null,
         roles: [Role.Client],
         barberLinkChange: BarberLinkChange.Keep,
       }),

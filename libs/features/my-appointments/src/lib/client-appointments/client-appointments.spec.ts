@@ -9,14 +9,18 @@ import {
   TranslocoLoader,
   provideTransloco,
 } from '@jsverse/transloco';
+import { SHEET_STAGED } from '@creativo/ui/layout-and-organization';
 import { NEVER, Observable, Subject, of } from 'rxjs';
 import {
   APPOINTMENT_READ_PORTS,
   CATALOG_PORTS,
   CLOCK_PORTS,
+  FLAGS_PORTS,
   DEFAULT_LOCATION_PORTS,
   GATEWAY_PORTS,
   ID_PORTS,
+  REBOOK_TRIAL_CALL_PORTS,
+  FEEDBACK_CALL_PORTS,
   INBOX_PORTS,
   LOCATION_LOAD_PORTS,
   MEDIA_RESOLVE_PORTS,
@@ -29,6 +33,7 @@ import type {
 } from '@creativo/domains/scheduling/ports';
 import { Callables } from '@creativo/domains/contracts/ports';
 import type { Appointment } from '@creativo/domains/booking/entities';
+import { MoveSystem } from '@creativo/domains/booking/systems';
 import type { Barber } from '@creativo/domains/team/entities';
 import type { Service } from '@creativo/domains/catalog/entities';
 import type { ShopLocation } from '@creativo/domains/scheduling/entities';
@@ -76,6 +81,7 @@ import {
   FIXTURE_TIME_ZONE,
   minute,
   endMinute,
+  hourCount,
   localDate,
   memoryIdPorts,
   memoryMediaResolvePorts,
@@ -339,6 +345,8 @@ function ivan(): Barber {
 }
 
 interface ConfigureExtras {
+  readonly timedOffers?: boolean;
+  readonly staged?: boolean;
   readonly waitlist?: WaitlistReadPorts;
   readonly leave?: (
     input: WaitlistCall.Cancel,
@@ -377,6 +385,20 @@ async function configure(
     errorOnUnknownElements: true,
     errorOnUnknownProperties: true,
     providers: [
+      {
+        provide: FEEDBACK_CALL_PORTS,
+        useValue: {
+          visitFeedback: async () =>
+            Result.ok({
+              rows: [],
+              recipient: null,
+              leadName: null,
+              assigned: false,
+              more: false,
+            }),
+        },
+      },
+      { provide: SHEET_STAGED, useValue: extras.staged ?? false },
       provideRouter([]),
       ...provideTestI18n(),
       {
@@ -391,6 +413,18 @@ async function configure(
       },
       {
         // The shell menu's notifications row reads the inbox.
+        provide: REBOOK_TRIAL_CALL_PORTS,
+        useValue: {
+          rebookReminder: async () =>
+            Result.ok({
+              reminderEnabled: false,
+              revision: 0,
+              offer: false,
+              finished: false,
+            }),
+        },
+      },
+      {
         provide: INBOX_PORTS,
         useValue: memoryInboxPorts(new Map()),
       },
@@ -414,6 +448,10 @@ async function configure(
         }),
       },
       { provide: MEDIA_RESOLVE_PORTS, useValue: memoryMediaResolvePorts() },
+      {
+        provide: FLAGS_PORTS,
+        useValue: { flagOn: () => extras.timedOffers ?? true },
+      },
       {
         provide: WAITLIST_READ_PORTS,
         useValue: extras.waitlist ?? memoryWaitlistReadPorts([]),
@@ -524,78 +562,126 @@ describe('ClientAppointments', () => {
       ...WaitlistLifecycle.open(createdAtUtcMs),
     };
 
-    it('retries only the failed waitlist, shows each watched date and leaves the visit alone', async () => {
-      const read = memoryWaitlistReadPorts([
-        {
-          ...request,
-          waitlistStatus: WaitlistStatus.Matched,
-          offerLocationId: centerShop().id,
-          offerLocalDate: tomorrow,
-          offerExpiresAtUtcMs: utcMs('2026-09-28T09:05:00.000+03:00'),
-          offerSeats: [
-            {
-              lineId: CartLineId.of('line-0'),
-              barberId: ivan().id,
-              startMinutes: minute(600),
-              endMinutes: endMinute(630),
-              chairStartMinutes: minute(600),
-              chairEndMinutes: endMinute(630),
-            },
-          ],
-        },
-      ]);
-      let failed = true;
+    it('opens a resizable day chooser and replaces it with the selected request', async () => {
       const fixture = await configure(
-        [appointment('appt_1', SOON)],
+        [appointment('appt_1', '2026-09-29T11:00:00')],
         cancelled,
         [],
         [centerShop()],
         {
           services: [fadeService()],
           barbers: [ivan()],
-          waitlist: {
-            observeMyWaitlistRequests: (owner) =>
-              failed ? of(DENIED) : read.observeMyWaitlistRequests(owner),
-          },
+          waitlist: memoryWaitlistReadPorts([request]),
         },
       );
       const host = await render(fixture);
-      expect(
-        host.querySelector('[data-testid="appointment-row"]'),
-      ).toBeTruthy();
-      expect(
-        host.querySelector('[data-testid="appointments-waitlist-retry"]'),
-      ).toBeTruthy();
-      failed = false;
-      click(host, 'appointments-waitlist-retry');
+      click(host, 'appointments-view-calendar');
       await render(fixture);
-      const row = host.querySelector(
-        '[data-testid="appointments-waitlist-row"]',
+      const day = host.querySelector<HTMLButtonElement>(
+        '[data-testid="appointments-calendar-day"][data-day-key="2026-09-29"]',
       );
-      expect(row?.textContent).toContain('appointments.waitlist.matched');
-      click(host, 'appointments-waitlist-row');
+      expect(day).not.toBeNull();
+      day?.click();
       await render(fixture);
-      const links = host.querySelectorAll(
-        '[data-testid="appointments-waitlist-check"]',
-      );
-      expect(links).toHaveLength(2);
-      expect(links[0]?.getAttribute('href')).toContain(
-        'waitlist=wl-1&day=2026-09-29',
-      );
-      expect(links[1]?.getAttribute('href')).toContain(
-        'waitlist=wl-1&day=2026-10-02',
-      );
-      click(host, 'appointments-waitlist-leave');
+      const chooser = host.querySelector('#visits-day');
+      expect(chooser?.querySelector('ui-sheet-grabber')).toBeTruthy();
+      expect(chooser?.querySelectorAll('button[uiListRow]')).toHaveLength(2);
+      click(host, 'appointments-day-request');
       await render(fixture);
-      click(host, 'appointments-waitlist-keep');
-      await render(fixture);
+      expect(host.querySelector('#visits-day')).toBeNull();
       expect(
-        host.querySelectorAll('[data-testid="appointments-waitlist-check"]'),
-      ).toHaveLength(2);
-      expect(
-        host.querySelector('[data-testid="appointment-row"]'),
-      ).toBeTruthy();
+        host.querySelector('[data-testid="appointments-waitlist-sheet"]'),
+      ).not.toBeNull();
     });
+
+    it.each([true, false])(
+      'keeps availability and withdrawal when timed offers are %s',
+      async (timedOffers) => {
+        const read = memoryWaitlistReadPorts([
+          {
+            ...request,
+            waitlistStatus: WaitlistStatus.Matched,
+            offerLocationId: centerShop().id,
+            offerLocalDate: tomorrow,
+            offerExpiresAtUtcMs: utcMs('2026-09-28T09:05:00.000+03:00'),
+            offerSeats: [
+              {
+                lineId: CartLineId.of('line-0'),
+                barberId: ivan().id,
+                startMinutes: minute(600),
+                endMinutes: endMinute(630),
+                chairStartMinutes: minute(600),
+                chairEndMinutes: endMinute(630),
+              },
+            ],
+          },
+        ]);
+        let failed = true;
+        const fixture = await configure(
+          [appointment('appt_1', SOON)],
+          cancelled,
+          [],
+          [centerShop()],
+          {
+            services: [fadeService()],
+            barbers: [ivan()],
+            timedOffers,
+            waitlist: {
+              ...read,
+              observeMyWaitlistRequests: (owner) =>
+                failed ? of(DENIED) : read.observeMyWaitlistRequests(owner),
+            },
+          },
+        );
+        const host = await render(fixture);
+        expect(
+          host.querySelector('[data-testid="appointment-row"]'),
+        ).toBeTruthy();
+        expect(
+          host.querySelector('[data-testid="appointments-waitlist-retry"]'),
+        ).toBeTruthy();
+        failed = false;
+        click(host, 'appointments-waitlist-retry');
+        await render(fixture);
+        const row = host.querySelector(
+          '[data-testid="appointments-waitlist-row"]',
+        );
+        expect(
+          row?.textContent?.includes('appointments.waitlist.matched'),
+        ).toBe(timedOffers);
+        click(host, 'appointments-waitlist-row');
+        await render(fixture);
+        if (!timedOffers) {
+          expect(
+            host.querySelector('[data-testid="appointments-offer"]'),
+          ).toBeNull();
+          expect(
+            host.querySelector('a[href*="waitlist="]:not([href*="browse=1"])'),
+          ).toBeNull();
+          expect(host.textContent).toContain('booking.waitlisted.manualHint');
+        }
+        const links = host.querySelectorAll(
+          '[data-testid="appointments-waitlist-check"]',
+        );
+        expect(links).toHaveLength(2);
+        expect(links[0]?.getAttribute('href')).toContain(
+          'waitlist=wl-1&day=2026-09-29',
+        );
+        expect(links[1]?.getAttribute('href')).toContain(
+          'waitlist=wl-1&day=2026-10-02',
+        );
+        click(host, 'appointments-waitlist-leave');
+        await render(fixture);
+        click(host, 'appointments-waitlist-keep');
+        await render(fixture);
+        expect(
+          host.querySelectorAll('[data-testid="appointments-waitlist-check"]'),
+        ).toHaveLength(2);
+        expect(
+          host.querySelector('[data-testid="appointment-row"]'),
+        ).toBeTruthy();
+      },
+    );
 
     it('guards repeated confirmations, offers a retry and only removes the chosen request', async () => {
       const calls: WaitlistCall.Cancel[] = [];
@@ -670,6 +756,73 @@ describe('ClientAppointments', () => {
     await fixture.whenStable();
     fixture.detectChanges();
   }
+
+  it('opens the heading, actions, facts and cancellation in successive renders', async () => {
+    const fixture = await configure(
+      [appointment('appt_1', '2030-06-01T10:00:00')],
+      undefined,
+      [],
+      [],
+      {
+        staged: true,
+      },
+    );
+    const host = await render(fixture);
+    const frame = () =>
+      new Promise<void>((done) => requestAnimationFrame(() => done()));
+    const advance = async () => {
+      await frame();
+      await frame();
+      await fixture.whenStable();
+      fixture.detectChanges();
+    };
+    click(host, 'appointment-row');
+    fixture.detectChanges();
+    expect(host.querySelector('#appointment-visit-title')).not.toBeNull();
+    expect(
+      host.querySelector('[data-testid="appointment-actions"]'),
+    ).toBeNull();
+    await advance();
+    expect(
+      host.querySelector('[data-testid="appointment-actions"]'),
+    ).not.toBeNull();
+    expect(host.querySelector('[data-testid="appointment-facts"]')).toBeNull();
+    await advance();
+    expect(
+      host.querySelector('[data-testid="appointment-facts"]'),
+    ).not.toBeNull();
+    expect(
+      host.querySelector('[data-testid="appointment-cancel-trigger"]'),
+    ).toBeNull();
+    await advance();
+    expect(
+      host.querySelector('[data-testid="appointment-cancel-trigger"]'),
+    ).not.toBeNull();
+  });
+
+  it('shares one move decision across the action count, button and explanation', async () => {
+    const fixture = await configure([
+      appointment('appt_1', '2030-06-01T10:00:00'),
+    ]);
+    const host = await render(fixture);
+    const move = vi.spyOn(MoveSystem, 'clientMove');
+    try {
+      await openFirstVisit(fixture, host);
+      expect(
+        host.querySelector('[data-testid="appointment-reschedule"]'),
+      ).not.toBeNull();
+      expect(
+        host.querySelector('[data-testid="appointment-shop-moves"]'),
+      ).toBeNull();
+      expect(
+        host.querySelector('[data-testid="appointment-cancel-trigger"]'),
+      ).not.toBeNull();
+      fixture.detectChanges();
+      expect(move).toHaveBeenCalledTimes(1);
+    } finally {
+      move.mockRestore();
+    }
+  });
 
   describe('the way back (the tab bar, at every width since 2026-12-21)', () => {
     const back = (host: HTMLElement) =>
@@ -1203,8 +1356,17 @@ describe('ClientAppointments', () => {
     await fixture.whenStable();
     fixture.detectChanges();
     expect(
-      host.querySelector('[data-testid="appointment-visit-sheet"]'),
+      sheet?.querySelector('[role="dialog"]')?.getAttribute('aria-hidden'),
+    ).toBe('true');
+    expect(sheet?.querySelector('#appointment-visit-title')).toBeNull();
+    expect(
+      sheet?.querySelector('[data-testid="appointment-cancel-trigger"]'),
     ).toBeNull();
+    await openFirstVisit(fixture, host);
+    expect(host.querySelector('[data-testid="appointment-visit-sheet"]')).toBe(
+      sheet,
+    );
+    expect(sheet?.querySelector('#appointment-visit-title')).not.toBeNull();
     expect(
       host.querySelectorAll('[data-testid="appointment-row"]').length,
     ).toBe(1);
@@ -1217,10 +1379,28 @@ describe('ClientAppointments', () => {
     fixture.componentRef.setInput('visit', 'appt_gone');
     const host = await render(fixture);
 
-    expect(
-      host.querySelector('[data-testid="appointment-visit-sheet"]'),
-    ).toBeNull();
+    expect(host.querySelector('#appointment-visit-title')).toBeNull();
+    expect(host.querySelector('[aria-modal="true"]')).toBeNull();
     expect(host.getAttribute('data-state')).toBe('ready');
+  });
+
+  it('keeps the original shorter notice on Visits even after the shop tightens the policy', async () => {
+    const booked = {
+      ...appointment('appt_agreed', SOON),
+      agreedCancellationWindowHours: hourCount(1),
+    };
+    const fixture = await configure([booked]);
+    const host = await render(fixture);
+    await openFirstVisit(fixture, host);
+    expect(
+      host.querySelector('[data-testid="appointment-cancel-trigger"]'),
+    ).not.toBeNull();
+    expect(
+      host.querySelector('[data-testid="appointment-cancel-deadline"]'),
+    ).not.toBeNull();
+    expect(
+      host.querySelector('[data-testid="appointment-cancel-window-closed"]'),
+    ).toBeNull();
   });
 
   it('hides the cancel button inside the window and explains why', async () => {

@@ -26,10 +26,20 @@ const bg: Translation = {
   },
 };
 
+const en: Translation = {
+  landing: {
+    services: {
+      openService: 'Open {{service}}',
+      durationLabel: 'min',
+      bundle: 'Bundle',
+    },
+  },
+};
+
 @Injectable()
 class Loader implements TranslocoLoader {
-  getTranslation(): Observable<Translation> {
-    return of(bg);
+  getTranslation(lang: string): Observable<Translation> {
+    return of(lang === 'en' ? en : bg);
   }
 }
 
@@ -71,7 +81,7 @@ const BUNDLE: ServiceVm = {
     <div role="list">
       <cr-service-row
         [service]="service()"
-        [price]="'от 21,50 €'"
+        [price]="price()"
         [minutes]="minutes()"
         (pressed)="pressed.set(pressed() + 1)"
       />
@@ -81,17 +91,18 @@ const BUNDLE: ServiceVm = {
 class Host {
   readonly service = signal<ServiceVm>(BUNDLE);
   readonly minutes = signal<number | undefined>(55);
+  readonly price = signal('от 21,50 €');
   readonly pressed = signal(0);
 }
 
-async function render() {
+async function render(lang: 'bg' | 'en' = 'bg') {
   await TestBed.configureTestingModule({
     imports: [Host],
     providers: [
       ...provideTransloco({
         config: {
           availableLangs: ['bg', 'en'],
-          defaultLang: 'bg',
+          defaultLang: lang,
           fallbackLang: 'bg',
           missingHandler: { logMissingKey: false },
         },
@@ -114,7 +125,13 @@ describe('ServiceRowComponent', () => {
     const { row, host } = await render();
     const button = row('svc-full-care');
     expect(button?.tagName).toBe('BUTTON');
-    expect(button?.getAttribute('aria-label')).toBe('Отвори Пълна грижа');
+    expect(button?.hasAttribute('role')).toBe(false);
+    expect(button?.closest('[role="listitem"]')?.localName).toBe(
+      'cr-service-row',
+    );
+    expect(button?.getAttribute('aria-label')).toBe(
+      'Отвори Пълна грижа, 55 мин, Пакет, от 21,50 €',
+    );
     expect(button?.hasAttribute('data-interactive')).toBe(true);
     expect(
       button?.querySelector('.service-row__name')?.textContent?.trim(),
@@ -124,6 +141,39 @@ describe('ServiceRowComponent', () => {
     ).toBe('от 21,50 €');
     button?.click();
     expect(host.pressed()).toBe(1);
+  });
+
+  it('keeps the name, minutes and barber price in the spoken action as terms change', async () => {
+    const { row, host, fixture } = await render();
+    host.service.set(CUT);
+    host.minutes.set(35);
+    host.price.set('14,50 €');
+    fixture.detectChanges();
+    const button = row('svc-classic-cut');
+    expect(button?.getAttribute('aria-label')).toBe(
+      'Отвори Класическа подстрижка, 35 мин, 14,50 €',
+    );
+    host.minutes.set(undefined);
+    host.price.set('от 13,00 €');
+    fixture.detectChanges();
+    expect(button?.getAttribute('aria-label')).toBe(
+      'Отвори Класическа подстрижка, от 13,00 €',
+    );
+  });
+
+  it('reads the English bundle marker and price even without a duration', async () => {
+    const { row, host, fixture } = await render('en');
+    host.price.set('from €21.50');
+    fixture.detectChanges();
+    const button = row('svc-full-care');
+    expect(button?.getAttribute('aria-label')).toBe(
+      'Open Full care, 55 min, Bundle, from €21.50',
+    );
+    host.minutes.set(undefined);
+    fixture.detectChanges();
+    expect(button?.getAttribute('aria-label')).toBe(
+      'Open Full care, Bundle, from €21.50',
+    );
   });
 
   it('marks a bundle with the glyph in the accent and the word in ink (the accent law)', async () => {

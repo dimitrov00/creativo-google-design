@@ -1,5 +1,5 @@
 import { FieldPath, FieldValue } from 'firebase-admin/firestore';
-import { Result } from '@creativo/domains/foundation/primitives';
+import { AppointmentId, Result } from '@creativo/domains/foundation/primitives';
 import { BookingErrorCode } from '@creativo/domains/booking/errors';
 import { RepositoryError } from '@creativo/domains/contracts/errors';
 import { WriteOp } from '@creativo/domains/contracts/components';
@@ -40,6 +40,28 @@ describe('FakeProjectionFirestore', () => {
           limit: null,
         },
       ]);
+    });
+
+    it('resumes ordered values with an ascending id tie breaker before applying the limit', async () => {
+      const fake = createProjectionFirestore({
+        'appointments/z': { due: 1 },
+        'appointments/b': { due: 2 },
+        'appointments/d': { due: 2 },
+        'appointments/a': { due: 3 },
+        'appointments/e': { due: 4 },
+      });
+      const result = await fake.commit(
+        (tx) =>
+          tx.query<{ id: string }>({
+            collection: ['appointments'],
+            where: [],
+            orderBy: [{ field: 'due', descending: false }],
+            startAfter: [2, AppointmentId.of('c')],
+            limit: 2,
+          }),
+        (rows) => Result.ok({ ids: rows.map((row) => row.id), writes: [] }),
+      );
+      expect(result).toEqual(Result.ok({ ids: ['d', 'a'] }));
     });
 
     it('records every APPLIED plan — a refusal or a conflict adds none', async () => {

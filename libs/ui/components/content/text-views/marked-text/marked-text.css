@@ -5,7 +5,9 @@
      keeps the corner and the padding on both ends of a run that wraps. */
   .ui-marked-text__hit {
     background: var(--sys-color-mark);
-    color: inherit;
+    /* A secondary line loses contrast on the wash, especially in dark mode.
+       Keep the surrounding line quiet and lift only the matching letters. */
+    color: var(--sys-color-foreground);
     border-radius: 3px;
     padding-inline: 1px;
     margin-inline: -1px;

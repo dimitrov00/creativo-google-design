@@ -13,7 +13,10 @@ import {
   Role,
   Roles,
 } from '@creativo/domains/identity/components';
-import { BarberLinkRequest } from '@creativo/domains/team/components';
+import {
+  BarberLinkRequest,
+  TeamMemberStatus,
+} from '@creativo/domains/team/components';
 import { WriteOp } from '@creativo/domains/contracts/components';
 import {
   BARBER_LINK_DOC,
@@ -59,6 +62,26 @@ const targetUser = (overrides: Partial<User> = {}): User =>
 const IVAN = BarberId.of('ivan');
 const NIKO = BarberId.of('niko');
 const OTHER_ID = UserId.of('u-other');
+
+describe('staff role withdrawal', () => {
+  it('only invalidates another person losing an existing staff role and leaves inputs untouched', () => {
+    const target = deepFreeze(
+      targetUser({ roles: [Role.Admin, Role.Barber, Role.Client] }),
+    );
+    const keeps = deepFreeze([Role.Barber, Role.Client]);
+    const withdraws = RoleAssignmentSystem.withdrawsStaffAccess;
+    expect(withdraws(ADMIN_ID, target, keeps)).toBe(true);
+    expect(withdraws(ADMIN_ID, target, keeps)).toBe(true);
+    expect(withdraws(TARGET_ID, target, keeps)).toBe(false);
+    expect(withdraws(ADMIN_ID, target, [Role.Admin, Role.Barber])).toBe(false);
+    expect(
+      withdraws(ADMIN_ID, targetUser(), [Role.Client, Role.Receptionist]),
+    ).toBe(false);
+    expect(withdraws(ADMIN_ID, null, [])).toBe(false);
+    expect(target.roles).toEqual([Role.Admin, Role.Barber, Role.Client]);
+    expect(keeps).toEqual([Role.Barber, Role.Client]);
+  });
+});
 
 /** A lock naming `linkedUserId` — `barbers/{id}/restricted/link`. */
 const lockOf = (linkedUserId: UserId): BarberLink => ({
@@ -121,6 +144,106 @@ const input = (overrides: Partial<DecideInput> = {}): DecideInput => {
 };
 const codeOf = (overrides: Partial<DecideInput>): string =>
   unwrapErr(RoleAssignmentSystem.decide(input(overrides))).errorCode;
+
+describe('reviewed assignments and session retries', () => {
+  it('checks for an explicitly unlinked account when removing a role-only member', () => {
+    const member = deepFreeze({
+      teamMemberStatus: TeamMemberStatus.RoleOnly,
+      memberAccountName: 'Alex',
+      memberUserId: TARGET_ID,
+      memberRoles: [Role.Receptionist],
+    } as const);
+    const remove = RoleAssignmentSystem.removalOf(
+      member,
+      Role.Receptionist,
+      ADMIN_ID,
+    );
+    expect(remove).toEqual({
+      targetUserId: TARGET_ID,
+      roles: [Role.Client],
+      expectedRoles: member.memberRoles,
+      expectedLinkedBarberId: null,
+      ...BarberLinkRequest.KEEP,
+    });
+  });
+
+  it('compares whole role sets independently of order and checks both halves of the snapshot', () => {
+    const target = targetUser({
+      roles: [Role.Barber, Role.Client],
+      linkedBarberId: IVAN,
+    });
+    const expectedRoles = [Role.Client, Role.Barber];
+    const request = deepFreeze(
+      input({ target, requestedRoles: [Role.Client] }),
+    );
+    const reviewed = deepFreeze({
+      expectedRoles,
+      expectedLinkedBarberId: IVAN,
+    });
+    const first = RoleAssignmentSystem.decide(request, reviewed);
+    expect(first.ok).toBe(true);
+    expect(RoleAssignmentSystem.decide(request, reviewed)).toEqual(first);
+    for (const guard of [
+      { expectedRoles },
+      { expectedLinkedBarberId: IVAN },
+      { expectedRoles, expectedLinkedBarberId: null },
+      { expectedRoles, expectedLinkedBarberId: NIKO },
+      { expectedRoles: [Role.Barber], expectedLinkedBarberId: IVAN },
+    ]) {
+      expect(
+        unwrapErr(RoleAssignmentSystem.decide(request, guard)).errorCode,
+      ).toBe(GovernanceErrorCode.RolesInvalid);
+    }
+  });
+
+  it('a retry can neither change a role nor move a chair, even when no snapshot was available', () => {
+    const target = targetUser({ roles: [Role.Barber], linkedBarberId: IVAN });
+    const retry = deepFreeze({ requireUnchanged: true } as const);
+    const decide = (overrides: Partial<DecideInput>) =>
+      RoleAssignmentSystem.decide(input({ target, ...overrides }), retry);
+    expect(unwrapErr(decide({})).errorCode).toBe(
+      GovernanceErrorCode.RolesInvalid,
+    );
+    expect(
+      unwrapErr(
+        decide({
+          requestedRoles: [Role.Barber],
+          linkRequest: BarberLinkRequest.set(NIKO),
+        }),
+      ).errorCode,
+    ).toBe(GovernanceErrorCode.RolesInvalid);
+    expect(decide({ requestedRoles: [Role.Barber] }).ok).toBe(true);
+  });
+
+  it('a KEEP retry tracks a known chair, treats a lost barber role as unlinked and never guesses a chair', () => {
+    const call = deepFreeze({
+      targetUserId: TARGET_ID,
+      roles: [Role.Barber],
+      ...BarberLinkRequest.KEEP,
+    });
+    const guarded = {
+      ...call,
+      expectedRoles: [Role.Barber, Role.Client],
+      expectedLinkedBarberId: IVAN,
+    };
+    expect(RoleAssignmentSystem.sessionRetryOf(call)).toEqual({
+      ...call,
+      requireUnchanged: true,
+    });
+    expect(RoleAssignmentSystem.sessionRetryOf(guarded)).toEqual({
+      ...guarded,
+      expectedRoles: call.roles,
+      requireUnchanged: true,
+    });
+    expect(
+      RoleAssignmentSystem.sessionRetryOf({ ...guarded, roles: [Role.Client] }),
+    ).toMatchObject({
+      expectedRoles: [Role.Client],
+      expectedLinkedBarberId: null,
+      requireUnchanged: true,
+    });
+  });
+});
 
 describe('RoleAssignmentSystem.decide — admitted changes', () => {
   it('promotes a client to barber: the stored set before, the normalised set after, changed', () => {

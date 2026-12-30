@@ -1,5 +1,13 @@
+import {
+  type ResourceSnapshot,
+  SharedResourceSystem,
+} from '@creativo/domains/scheduling/systems';
+import { readResourceDays } from './resource-read.pipeline';
 import { Collections } from '@creativo/domains/contracts/entities';
-import type { WaitlistRequest } from '@creativo/domains/waitlist/entities';
+import type {
+  WaitlistOutcome,
+  WaitlistRequest,
+} from '@creativo/domains/waitlist/entities';
 import type { Actor } from '@creativo/domains/identity/components';
 import {
   AuditContext,
@@ -12,6 +20,7 @@ import {
   BookingReadSnapshot,
   Placement,
   PlacementPolicy,
+  WalkInCall,
 } from '@creativo/domains/booking/components';
 import { CustomerOrigin } from '@creativo/domains/customers/components';
 import { WriteOp } from '@creativo/domains/contracts/components';
@@ -44,8 +53,11 @@ import {
   StaffEditErrorCode,
 } from '@creativo/domains/booking/errors';
 import type { TimeError } from '@creativo/domains/foundation/errors';
-import type { AccountContact } from '@creativo/domains/identity/entities';
-import type { Appointment } from '@creativo/domains/booking/entities';
+import type { AccountContact, User } from '@creativo/domains/identity/entities';
+import type {
+  Appointment,
+  WalkInQueue,
+} from '@creativo/domains/booking/entities';
 import type { BarberBusyDay } from '@creativo/domains/scheduling/entities';
 import type { AccountContactPorts } from '@creativo/domains/identity/ports';
 import type { PolicyReadPorts } from '@creativo/domains/scheduling/ports';
@@ -65,12 +77,17 @@ import {
 } from '@creativo/domains/governance/audit';
 import {
   BookingDecisionSystem,
+  WalkInQueueSystem,
+  RepeatVisitSystem,
   type DecideBookingInput,
   DecisionInputSystem,
   PartyAdmissionSystem,
   type SlotRefusal,
 } from '@creativo/domains/booking/systems';
-import { WaitlistOfferSystem } from '@creativo/domains/waitlist/systems';
+import {
+  WaitlistOfferSystem,
+  WaitlistOutcomeSystem,
+} from '@creativo/domains/waitlist/systems';
 import { ClientErasureSystem } from '@creativo/domains/governance/systems';
 import {
   CustomerRecordSystem,
@@ -160,7 +177,7 @@ import {
  * in the decision's order) & the fields the server derives (the verified
  * owner, the placement, the actor).
  */
-export type BookAppointmentCommand = {
+export type BookAppointmentCommand = BookingCall.Series & {
   /**
    * The shop as SENT — parsed by the decision (an id that names no
    * document is refused as a shop that is not there), so a replayed attempt
@@ -216,6 +233,7 @@ type Snapshot =
     }
   | {
       readonly bookingReadSnapshot: typeof BookingReadSnapshot.Loaded;
+      readonly resources: readonly ResourceSnapshot[];
       readonly set: BookingReadSet;
       readonly placement: PlacementSet;
       readonly frame: ShopDayFrame;
@@ -346,8 +364,18 @@ function parsedIds<T>(
   return out;
 }
 
-export const bookAppointment =
-  (ports: BookAppointmentPorts) =>
+/** The operation is selected by the endpoint, never by the client payload. */
+type QueuePlacement = {
+  readonly input: WalkInCall.Place;
+  readonly digest: string;
+  readonly callerUserId: UserId;
+};
+const evaluateBooking =
+  (
+    ports: BookAppointmentPorts,
+    preview: boolean,
+    queued: QueuePlacement | null = null,
+  ) =>
   async (
     cmd: BookAppointmentCommand,
   ): Promise<Result<BookAppointmentAnswer, BookAppointmentError>> => {
@@ -390,25 +418,84 @@ export const bookAppointment =
             ...walkIns.map((walkIn) => walkIn.customerId),
           ]).then(async (snapshot) => {
             lastRead = snapshot;
-            const offer =
+            const [offer, history] =
               cmd.waitlistRequestId &&
               snapshot.bookingReadSnapshot === BookingReadSnapshot.Loaded
-                ? await tx.get<WaitlistRequest>([
-                    Collections.WaitlistRequests,
-                    cmd.waitlistRequestId,
+                ? await Promise.all([
+                    tx.get<WaitlistRequest>([
+                      Collections.WaitlistRequests,
+                      cmd.waitlistRequestId,
+                    ]),
+                    tx.get<WaitlistOutcome>(
+                      WaitlistOutcomeSystem.path(cmd.waitlistRequestId),
+                    ),
                   ])
-                : null;
+                : [null, null];
             return {
               ...snapshot,
+              queue: queued
+                ? await Promise.all([
+                    tx.get<User>([Collections.Users, queued.callerUserId]),
+                    tx.get<WalkInQueue>([
+                      Collections.WalkInQueues,
+                      queued.input.locationId,
+                    ]),
+                  ])
+                : null,
+              anchor:
+                cmd.repeatSeriesId &&
+                cmd.repeatSeriesId !== cmd.attemptId &&
+                snapshot.bookingReadSnapshot === BookingReadSnapshot.Loaded
+                  ? await readAppointment(tx, cmd.repeatSeriesId)
+                  : null,
               offer,
-              at: cmd.waitlistRequestId ? ports.nowUtcMs() : nowUtcMs,
+              history,
+              at: cmd.waitlistRequestId || queued ? ports.nowUtcMs() : nowUtcMs,
             };
           });
         },
-        (snapshot) =>
-          decideBooking(
+        (snapshot) => {
+          let queueWrites: readonly WriteOp[] = [];
+          if (queued) {
+            const { input, digest } = queued;
+            const invalid = Result.err(BookingError.invalidInput('queue'));
+            if (
+              !cmd.staffPlacement ||
+              !snapshot.queue ||
+              !WalkInQueueSystem.authorized(snapshot.queue[0], snapshot.at) ||
+              (input.queueAction === WalkInCall.action.Check) !== preview
+            )
+              return invalid;
+            const zone =
+              snapshot.bookingReadSnapshot === BookingReadSnapshot.Loaded &&
+              snapshot.set.location
+                ? zoneOf(snapshot.set.location)
+                : null;
+            const today = zone
+              ? ZonedTimeSystem.shopNow(snapshot.at, zone).localDate
+              : input.localDate;
+            const plan = WalkInQueueSystem.decide(
+              snapshot.queue[1],
+              today,
+              input,
+              digest,
+              snapshot.at,
+            );
+            if (!plan.ok) return plan;
+            queueWrites = plan.value.writes;
+            // A reused appointment id only succeeds if this exact queue intent
+            // has already committed. A fresh request never consumes a ticket
+            // on the strength of someone else's booking.
+            const replay =
+              snapshot.bookingReadSnapshot === BookingReadSnapshot.Replay;
+            if (preview ? replay : replay !== (queueWrites.length === 0))
+              return invalid;
+          }
+          const decision = decideBooking(
             snapshot,
+            snapshot.anchor,
             snapshot.offer,
+            snapshot.history,
             cmd,
             policy.value,
             customerIds,
@@ -417,7 +504,20 @@ export const bookAppointment =
             snapshot.at,
             ports.nextId,
             ports.hash,
-          ),
+            queued !== null,
+          );
+          // Check every production invariant in the same transaction. A
+          // preview reserves nothing, creates no walk-in and emits no audit.
+          if (!decision.ok) return decision;
+          if (!preview)
+            return queueWrites.length
+              ? Result.ok({
+                  ...decision.value,
+                  writes: [...decision.value.writes, ...queueWrites],
+                })
+              : decision;
+          return Result.ok({ ...decision.value, writes: [] });
+        },
       ),
     );
     if (!committed.ok) {
@@ -434,8 +534,41 @@ export const bookAppointment =
       return committed;
     }
     const { appointment, replayed, unaudited } = committed.value;
-    logUnaudited(ports, unaudited);
+    if (!preview) logUnaudited(ports, unaudited);
     return Result.ok({ appointmentId: appointment.id, replayed });
+  };
+
+/** Only the staff queue pipeline can supply the ticket guard. A client
+ * cannot add queue metadata to a regular booking request. */
+export const placeWalkInTicket = (
+  ports: BookAppointmentPorts,
+  queue: QueuePlacement,
+) =>
+  evaluateBooking(
+    ports,
+    queue.input.queueAction === WalkInCall.action.Check,
+    queue,
+  );
+
+export const bookAppointment = (ports: BookAppointmentPorts) =>
+  evaluateBooking(ports, false);
+
+export const previewStaffBooking =
+  (ports: BookAppointmentPorts) =>
+  async (
+    cmd: BookAppointmentCommand,
+  ): Promise<
+    Result<
+      BookingCall.Preview,
+      | BookAppointmentError
+      | BookingError.BareCall<typeof BookingErrorCode.CommitForbidden>
+    >
+  > => {
+    if (!cmd.staffPlacement) {
+      return Result.err(BookingError.bare(BookingErrorCode.CommitForbidden));
+    }
+    const checked = await evaluateBooking(ports, true)(cmd);
+    return Result.map(checked, ({ replayed }) => ({ available: !replayed }));
   };
 
 /**
@@ -473,6 +606,7 @@ async function readBooking(
     cmd.attemptId,
     {
       locationId: locationId.value,
+      closureDate: wall.localDate,
       serviceIds: parsedIds(
         cmd.seats.map((seat) => seat.serviceId),
         ServiceId.parse,
@@ -511,6 +645,7 @@ async function readBooking(
     return {
       bookingReadSnapshot: BookingReadSnapshot.Loaded,
       set,
+      resources: [],
       placement: NO_PLACEMENT,
       frame: {
         localDate: null,
@@ -530,6 +665,7 @@ async function readBooking(
     bookingReadSnapshot: BookingReadSnapshot.Loaded,
     set,
     placement,
+    resources: await readResourceDays(tx, set.location, framed.value.localDate),
     frame: framed.value,
   };
 }
@@ -537,7 +673,9 @@ async function readBooking(
 /** The pure half — the decision and its one write plan. */
 function decideBooking(
   snapshot: Snapshot,
+  anchor: Appointment | null,
   offer: WaitlistRequest | null,
+  history: WaitlistOutcome | null,
   cmd: BookAppointmentCommand,
   policy: BookingPolicy,
   customerIds: ReadonlyMap<UserId, CustomerId>,
@@ -546,6 +684,7 @@ function decideBooking(
   nowUtcMs: UtcEpochMs,
   nextId: () => string,
   hash: (input: string) => string,
+  queued: boolean,
 ): Result<Decided, BookingError | TimeError> {
   if (snapshot.bookingReadSnapshot === BookingReadSnapshot.Replay) {
     // A replay plans NO row: its rows landed with the first commit.
@@ -597,8 +736,12 @@ function decideBooking(
       ),
     );
   }
-  // A NEW booking arrives at its shop: a client's only at a listed one.
-  if (!cmd.staffPlacement && !PartyAdmissionSystem.shopListed(location)) {
+  // The desk can record ordinary staff visits at a hidden shop. A walk-in
+  // queue must still have a listed location when the chair is claimed.
+  if (
+    (!cmd.staffPlacement || queued) &&
+    !PartyAdmissionSystem.shopListed(location)
+  ) {
     return Result.err(
       BookingError.shopUnavailable(
         cmd.locationId,
@@ -632,9 +775,11 @@ function decideBooking(
     bookingSnapshotOf(set, placement),
     policy,
     // The shop placing its own book, or a client booking online.
-    cmd.staffPlacement
-      ? PlacementPolicy.staffPlacement()
-      : PlacementPolicy.clientDefault(),
+    queued
+      ? PlacementPolicy.queuePlacement()
+      : cmd.staffPlacement
+        ? PlacementPolicy.staffPlacement()
+        : PlacementPolicy.clientDefault(),
     [],
     {
       now: ZonedTimeSystem.shopNow(nowUtcMs, zone),
@@ -654,10 +799,24 @@ function decideBooking(
   // (WS-4.3) — a fact of the call, not of the decision.
   const appointment: Appointment = {
     ...decided.value.appointment,
+    arrivedAtUtcMs: queued
+      ? nowUtcMs
+      : decided.value.appointment.arrivedAtUtcMs,
+    repeatSeriesId: cmd.repeatSeriesId,
+    repeatSlots: cmd.repeatSlots,
+    repeatEveryWeeks: cmd.repeatEveryWeeks,
     writeOperationId: cmd.operationId,
   };
+  if (!RepeatVisitSystem.validMember(appointment, anchor))
+    return Result.err(BookingError.invalidInput('repeatSeriesId'));
   if (offer && !WaitlistOfferSystem.fits(offer, appointment))
     return Result.err(BookingError.invalidInput('waitlistRequestId'));
+  const resources = SharedResourceSystem.plan(
+    snapshot.resources,
+    appointment,
+    offer?.id ?? null,
+  );
+  if (!resources.ok) return resources;
   const { id, ...body } = appointment;
   const audit = AuditSystem.commitWrites(
     [
@@ -684,8 +843,12 @@ function decideBooking(
     unaudited: audit.unaudited,
     writes: [
       WriteOp.create(appointmentPath(id), body),
+      ...resources.value,
       ...(offer
-        ? [WaitlistOfferSystem.close(offer, WaitlistStatus.Booked, nowUtcMs)]
+        ? [
+            WaitlistOfferSystem.close(offer, WaitlistStatus.Booked, nowUtcMs),
+            ...WaitlistOutcomeSystem.close(history, offer, nowUtcMs, id),
+          ]
         : []),
       ...busyMergeWrites(placement, decided.value.busyWrites, zone),
       ...CustomerRecordSystem.createsFor(

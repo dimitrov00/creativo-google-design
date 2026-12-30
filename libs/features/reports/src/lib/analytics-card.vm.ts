@@ -42,6 +42,7 @@ export type AnalyticsChartView =
 
 /** One segment of the ring: its share, its paint and its words. */
 export type AnalyticsRingSegmentVm = {
+  readonly avatarSrc?: string | null;
   readonly value: number;
   readonly part: UiChartPart | null;
   readonly tone: number | null;

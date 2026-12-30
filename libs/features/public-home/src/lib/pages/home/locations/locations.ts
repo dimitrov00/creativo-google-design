@@ -275,6 +275,7 @@ export class LocationsComponent {
       location.week,
       localDate,
       minute,
+      location.closedDates,
     );
     return {
       isOpen:

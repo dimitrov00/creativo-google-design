@@ -67,6 +67,14 @@ import { ClientBooking } from '../client-booking/client-booking';
 const COPY: Translation = {
   errors: { BOOKING_WAITLIST_ALREADY_WATCHING: 'Already watching this day' },
   booking: {
+    waitlisted: {
+      manualHint: 'Reception can contact you',
+      manualLede: 'Check available times in Visits',
+      manualStatus: 'No time is reserved',
+      hint: 'Exclusive offer',
+      lede: 'Check Visits for offers',
+      notHeld: 'Five minute hold',
+    },
     schedule: {
       dayFree: 'FREE:{{date}}',
       dayFull: 'FULL:{{date}}',
@@ -631,6 +639,25 @@ describe('BookingScheduleStep — a shop that cannot serve the visit', () => {
     ).toBe(false);
   });
 
+  it('disables a named holiday immediately, before the capacity projection catches up', async () => {
+    const centre = {
+      ...shop('loc-center', 'Center'),
+      closedDates: [localDate('2026-08-04')],
+    };
+    const fixture = await toSchedule({
+      services: CENTER_ONLY,
+      barbers: BARBERS,
+      locations: [centre],
+      capacity: roomEveryDay,
+      shopId: 'loc-center',
+    });
+    const holiday = days(fixture).find(
+      (cell) => cell.dataset['dayKey'] === '2026-08-04',
+    );
+    expect(holiday?.disabled).toBe(true);
+    expect(holiday?.hasAttribute('data-waitlist')).toBe(false);
+  });
+
   it('asks the projection about the ONE shop that can serve the visit under “any shop”', async () => {
     const fixture = await toSchedule({
       services: CENTER_ONLY,
@@ -797,7 +824,7 @@ describe('BookingScheduleStep — a visit that asks for its barber', () => {
     expect(enabled[2]?.disabled).toBe(false);
   });
 
-  it('opens the exact day, shows a refusal and lets the client retry the same request', async () => {
+  it('keeps launch requests retryable and explains manual contact without promising a hold', async () => {
     let attempts = 0;
     const fixture = await toSchedule({
       barbers: BARBERS,
@@ -828,6 +855,8 @@ describe('BookingScheduleStep — a visit that asks for its barber', () => {
       host(fixture).querySelector('[data-testid="booking-watch-entry"]'),
     ).not.toBeNull();
     expect(attempts).toBe(0);
+    expect(host(fixture).textContent).toContain('Reception can contact you');
+    expect(host(fixture).textContent).not.toContain('Exclusive offer');
     click(fixture, 'booking-watch-confirm');
     await settle(fixture);
     expect(
@@ -838,6 +867,17 @@ describe('BookingScheduleStep — a visit that asks for its barber', () => {
     await settle(fixture);
     expect(attempts).toBe(2);
     expect(host(fixture).getAttribute('data-state')).toBe('waitlisted');
+    expect(host(fixture).textContent).toContain(
+      'Check available times in Visits',
+    );
+    expect(host(fixture).textContent).toContain('No time is reserved');
+    expect(host(fixture).textContent).not.toContain('Check Visits for offers');
+    expect(host(fixture).textContent).not.toContain('Five minute hold');
+    expect(
+      host(fixture)
+        .querySelector('[data-testid="booking-waitlisted-appointments"]')
+        ?.getAttribute('href'),
+    ).toBe('/account/appointments');
   });
 
   it('distinguishes a failed month read from waitlist availability', async () => {

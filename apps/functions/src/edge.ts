@@ -1,5 +1,7 @@
 import { type CallableRequest, HttpsError } from 'firebase-functions/v2/https';
 import type { AppCheckOutcome } from '@creativo/domains/identity/primitives';
+import { Roles } from '@creativo/domains/identity/components';
+import { AccessError } from '@creativo/domains/identity/errors';
 import {
   ClientOperationId,
   OperationId,
@@ -11,13 +13,24 @@ import {
 } from '@creativo/domains/foundation/primitives';
 import { LogEvent } from '@creativo/domains/contracts/primitives';
 import { StaffCapability } from '@creativo/domains/team/primitives';
-import { GovernanceError } from '@creativo/domains/governance/errors';
-import { HttpsStatus as S } from '@creativo/domains/contracts/errors';
+import {
+  GovernanceError,
+  PrivacyError,
+} from '@creativo/domains/governance/errors';
+import {
+  HttpsStatus as S,
+  PipelineError,
+  PipelineErrorCode,
+} from '@creativo/domains/contracts/errors';
 import { AttemptOutcome } from '@creativo/domains/contracts/components';
 import { ReadAsClaims } from '@creativo/domains/governance/components';
-import type { AppCheckModePorts } from '@creativo/domains/identity/ports';
+import type {
+  AppCheckModePorts,
+  ProfileLoadPorts,
+} from '@creativo/domains/identity/ports';
 import {
   CALLABLE_APP_CHECK_TOKEN,
+  Callables,
   type CallableName,
   type ClockPorts,
   type LogContext,
@@ -37,7 +50,11 @@ import {
 } from '@creativo/domains/governance/systems';
 import { WorkBudgetSystem } from '@creativo/domains/contracts/systems';
 import { appCheckFactsOf } from './lib/app-check';
-import { CALLABLE_READ_AS_ACCESS, ReadAsAccess } from './lib/read-as-access';
+import {
+  CALLABLE_READ_AS_ACCESS,
+  directSupportAllows,
+  ReadAsAccess,
+} from './lib/read-as-access';
 import {
   callerKnownRoles,
   callerReadAs,
@@ -224,6 +241,7 @@ export type EdgePorts = TelemetryPorts & ClockPorts;
 export type CallableEdgePorts = EdgePorts &
   LogContextPorts &
   LogDigestPorts &
+  ProfileLoadPorts &
   AppCheckModePorts;
 
 /**
@@ -387,6 +405,70 @@ export function readAsRefusal(
 }
 
 /**
+ * A fresh ID token may still originate from a custom token minted before
+ * the transfer. Compare its signed revision to the live account. Read-as
+ * sessions belong to both the target and the support operator.
+ */
+async function sessionRefusal(
+  ports: ProfileLoadPorts,
+  request: CallableRequest<unknown>,
+  callable: CallableName,
+): Promise<EdgeError | null> {
+  if (
+    !request.auth ||
+    callable === Callables.RequestOtpChallenge ||
+    callable === Callables.VerifyOtpChallenge ||
+    callable === Callables.ReportClientIssues
+  )
+    return null;
+  const uid = callerUserId(request);
+  if (uid === null)
+    return PipelineError.bare(PipelineErrorCode.Unauthenticated);
+  const support = callerReadAs(request).claims;
+  const checks = [{ uid, field: 'sessionRevision' }];
+  if (support !== null)
+    checks.push({ uid: support.readAsByUserId, field: 'impByRevision' });
+  for (const check of checks) {
+    const stored = await ports.loadProfile(check.uid);
+    if (!stored.ok) return PipelineError.bare(PipelineErrorCode.Unavailable);
+    const signed = StoredFields.field(request.auth.token, check.field);
+    if ((signed ?? null) !== (stored.value?.sessionRevision ?? null)) {
+      return PipelineError.bare(PipelineErrorCode.Unauthenticated);
+    }
+    // A read-as already passed the stricter table above. A direct operator
+    // only has shop authority when BOTH token and live account are Admin.
+    // Neither a stale Admin claim nor an additional staff role unlocks writes.
+    if (support === null) {
+      const claims = callerKnownRoles(request);
+      const roles = Array.isArray(stored.value?.roles)
+        ? Roles.known(stored.value.roles)
+        : [];
+      const restricted =
+        Roles.isSupportOnly(claims) ||
+        Roles.isSupportOnly(roles) ||
+        (Roles.runsReadAs(claims) && !Roles.assignsRoles(roles)) ||
+        (Roles.runsReadAs(roles) && !Roles.assignsRoles(claims));
+      if (restricted && !directSupportAllows(callable, request.data)) {
+        // Keep the existing owner-only refusal codes on their public wires.
+        switch (callable) {
+          case Callables.SetRoles:
+            return GovernanceError.rolesForbidden(uid);
+          case Callables.SetStaffPermissions:
+            return GovernanceError.permissionsForbidden(uid);
+          case Callables.ExportClientData:
+          case Callables.PreviewClientErasure:
+          case Callables.EraseClient:
+            return PrivacyError.forbidden();
+          default:
+            return AccessError.notStaff();
+        }
+      }
+    }
+  }
+  return null;
+}
+
+/**
  * A pipeline as a callable handler: `Result.ok` is the answer, every
  * `Result.err` is thrown as the table says, and an infrastructure throw is
  * tracked and answered as {@link unexpected} says. A callable that answers
@@ -472,7 +554,14 @@ export const callableEdge =
       ? async (): Promise<Result<Out, EdgeError>> => verdict
       : readAs !== null
         ? async (): Promise<Result<Out, EdgeError>> => Result.err(readAs)
-        : handle;
+        : async (
+            req: CallableRequest<In>,
+            work: WorkBudget,
+            trace: CallTrace,
+          ): Promise<Result<Out, EdgeError>> => {
+            const refused = await sessionRefusal(ports, req, spec.callable);
+            return refused ? Result.err(refused) : handle(req, work, trace);
+          };
     return ports.bindLogContext(context, async () => {
       let inputDigest: string | null = null;
       const trace: CallTrace = {

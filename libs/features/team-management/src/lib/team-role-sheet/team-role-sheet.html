@@ -1,6 +1,7 @@
 <ng-container *transloco="let t">
   <lib-account-pick-sheet
     uiSheetId="team-role"
+    [uiPortraits]="faces()"
     [uiTitle]="t('admin.team.roleAdd.title')"
     [uiVm]="vm()"
     [uiQuestion]="question()"

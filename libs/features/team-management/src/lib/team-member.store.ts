@@ -626,6 +626,9 @@ export class TeamMemberStore {
     this._refusal.set(null);
     const call: RolesCall = {
       targetUserId,
+      expectedRoles: storedRoles,
+      // Claiming starts unlinked. Releasing must still point at this chair.
+      expectedLinkedBarberId: linked ? null : barberId,
       roles: change.roles,
       ...change.link,
     };

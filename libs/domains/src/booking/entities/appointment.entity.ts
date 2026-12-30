@@ -1,6 +1,7 @@
 import type {
   AppliedDiscount,
   AppliedOperation,
+  BookingCall,
   BookingContact,
   BookingLifecycle,
   Placement,
@@ -15,6 +16,7 @@ import type {
   AppointmentId,
   BarberId,
   CustomerId,
+  HourCount,
   LocationId,
   UserId,
   UtcEpochMs,
@@ -33,7 +35,9 @@ import type {
  * or `lineage` is stored: the party is derived, the lineage is
  * `bookedFromAppointmentId`.
  */
-export type AppointmentMeta = {
+/** Only the first reserved visit holds the bounded pattern.
+ * Each occurrence keeps its identity through moves and cancellations. */
+export type AppointmentMeta = BookingCall.Series & {
   readonly id: AppointmentId;
   readonly locationId: LocationId;
   /**
@@ -57,6 +61,8 @@ export type AppointmentMeta = {
   /** Each one the `barberBusy` AND the `scheduleExceptions` doc id of the visit's day. */
   readonly busyKeys: readonly BusyKey[];
   readonly seats: readonly Seat[];
+  /** Permanent visit-wide seal for team notes and photos after a subject's erasure (PF-2). */
+  readonly attachmentsClosed: boolean;
   /** The rebooking edge — the one fact nothing reconstructs later. */
   readonly bookedFromAppointmentId: AppointmentId | null;
   readonly discounts: readonly AppliedDiscount[];
@@ -96,6 +102,10 @@ export type AppointmentClientRefs = {
  * "on time".
  */
 export type AppointmentStamps = {
+  /** Agreed once at creation, retained through every move and staff edit. */
+  readonly agreedCancellationWindowHours: HourCount;
+  /** Indexed due instant, recomputed from the agreed window on every move. */
+  readonly reminderDueUtcMs: UtcEpochMs;
   readonly bookedAtUtcMs: UtcEpochMs | null;
   readonly arrivedAtUtcMs: UtcEpochMs | null;
 };

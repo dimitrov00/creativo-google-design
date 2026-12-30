@@ -184,7 +184,11 @@ describe('StaffStatusFilterSheet', () => {
 
     it('disables Apply when zero barbers are checked mid-selection', async () => {
       await mount();
+      expect(el('staff-scope-all')?.textContent?.trim()).toBe(
+        'staff.day.deselectAll',
+      );
       press('staff-scope-all');
+      expect(el('staff-scope-all')?.textContent?.trim()).toBe(EVERYONE.label);
       expect(el('staff-scope-all')?.getAttribute('data-all-selected')).toBe(
         'false',
       );

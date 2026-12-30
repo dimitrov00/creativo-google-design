@@ -15,6 +15,8 @@ import { BehaviorSubject, type Observable, map, of } from 'rxjs';
 import {
   BarberActivation,
   BarberLifecycle,
+  type BookingPolicyCall,
+  type LocationHoursCall,
   type PermissionsCall,
   type RolesCall,
   StaffPermissions,
@@ -27,6 +29,7 @@ import type {
   RouteCapability,
 } from '@creativo/domains/identity/components';
 import type { Appointment } from '@creativo/domains/booking/entities';
+import { BookingPolicy } from '@creativo/domains/booking/components';
 import type { Barber } from '@creativo/domains/team/entities';
 import type {
   BarberSchedule,
@@ -66,6 +69,7 @@ import { BusyKey } from '@creativo/domains/scheduling/primitives';
 import { SessionAccessSystem } from '@creativo/domains/identity/systems';
 import { StaffAccessSystem } from '@creativo/domains/team/systems';
 import {
+  FIXTURE_IDS,
   FIXTURE_NOW_UTC_MS,
   FIXTURE_TIME_ZONE,
 } from '@creativo/domains/contracts/testing';
@@ -80,9 +84,11 @@ import {
 } from '@creativo/features/catalog-browser';
 import {
   AUTH_DEPLOYMENT_PORTS,
+  READ_AS_SESSION_PORTS,
   BARBER_AHEAD_PORTS,
   CLOCK_PORTS,
   GATEWAY_PORTS,
+  DEFAULT_LOCATION_PORTS,
   ID_PORTS,
   PROFILE_PORTS,
   ROLES_ADMIN_PORTS,
@@ -111,6 +117,7 @@ class CatalogueLoader implements TranslocoLoader {
 
 /** What a spec's session is: who is looking, and what the shop holds. */
 export type TeamBedOptions = {
+  readonly failedClockReads?: number;
   /** The stored roles of whoever is looking; the owner's unless told. */
   readonly roles?: readonly Role[];
   /** Their account; the owner's unless told. */
@@ -132,6 +139,7 @@ export type TeamBedOptions = {
   readonly schedules?: readonly BarberSchedule[];
   /** The catalogue's shops. */
   readonly locations?: readonly ShopLocation[];
+  readonly hoursAffected?: readonly LocationHoursCall.Affected[];
   /** What the accounts' index answers a lookup, whatever is asked. */
   readonly accounts?: readonly User[];
   /** The stored accounts one read by id answers (`loadProfile`); none by default. */
@@ -204,6 +212,7 @@ export function teamBed(options: TeamBedOptions = {}) {
   const barbers = signal<readonly Barber[]>(options.barbers ?? []);
   const services = signal<readonly Service[]>(options.services ?? []);
   const locations = signal<readonly ShopLocation[]>(options.locations ?? []);
+  const clockFailures = signal(options.failedClockReads ?? 0);
   const schedules = new BehaviorSubject<readonly BarberSchedule[]>(
     options.schedules ?? [],
   );
@@ -227,6 +236,8 @@ export function teamBed(options: TeamBedOptions = {}) {
       ? Result.ok({ members: options.members ?? [] })
       : Result.err(options.listRefusal);
   let saveRefusal = options.saveRefusal ?? null;
+  const hoursWrites: LocationHoursCall[] = [];
+  const policyWrites: BookingPolicyCall[] = [];
   /** What a record's write refuses with, by its port's name; none unless told. */
   const refusals = new Map<keyof TeamAdminPorts, PipelineError>();
   let activation: BarberActivation = BarberActivation.Unchanged;
@@ -246,6 +257,22 @@ export function teamBed(options: TeamBedOptions = {}) {
     listTeam: async (request) => {
       listed.push(request);
       return listAnswer();
+    },
+    setLocationHours: async (call) => {
+      hoursWrites.push(call);
+      return saveRefusal === null
+        ? Result.ok({
+            stale: false,
+            reviewDigest: call.reviewDigest ? null : 'digest',
+            affected: options.hoursAffected ?? [],
+          })
+        : Result.err(saveRefusal);
+    },
+    setBookingPolicy: async (call) => {
+      policyWrites.push(call);
+      return saveRefusal === null
+        ? Result.ok({ stale: false })
+        : Result.err(saveRefusal);
     },
     setStaffPermissions: async (call) => {
       saves.push(call);
@@ -350,6 +377,7 @@ export function teamBed(options: TeamBedOptions = {}) {
     StaffAccessSystem.scopeOf(permissions(), staffCapability, roles());
 
   const scheduling = {
+    observePolicy: () => of(Result.ok(BookingPolicy.DEFAULT)),
     observeSchedule: (barberId: BarberId) =>
       schedules.pipe(
         map((all) =>
@@ -422,6 +450,10 @@ export function teamBed(options: TeamBedOptions = {}) {
     { provide: BARBER_AHEAD_PORTS, useValue: ahead },
     { provide: STAGED_UPLOAD_PORTS, useValue: staging },
     {
+      provide: READ_AS_SESSION_PORTS,
+      useValue: { observeReadAs: () => of(null) },
+    },
+    {
       provide: AUTH_DEPLOYMENT_PORTS,
       useValue: { authDeployment: { defaultCountry: 'BG' } },
     },
@@ -477,13 +509,23 @@ export function teamBed(options: TeamBedOptions = {}) {
         findAnyService: (serviceId: string) =>
           services().find((service) => service.id === serviceId),
         locations,
+        locationsKnown: signal(true),
+        locationsFailed: signal(false),
         servicesKnown: signal(true),
       },
     },
     { provide: CLOCK_PORTS, useValue: { nowUtcMs: () => FIXTURE_NOW_UTC_MS } },
     {
+      provide: DEFAULT_LOCATION_PORTS,
+      useValue: { defaultLocationId: FIXTURE_IDS.location },
+    },
+    {
       provide: ShopZoneService,
-      useValue: { defaultZone: () => signal(FIXTURE_TIME_ZONE) },
+      useValue: {
+        defaultZone: () => () => (clockFailures() ? null : FIXTURE_TIME_ZONE),
+        defaultZoneFailed: () => () => clockFailures() > 0,
+        retryDefaultZone: () => clockFailures.update((n) => Math.max(n - 1, 0)),
+      },
     },
   ];
 
@@ -493,6 +535,8 @@ export function teamBed(options: TeamBedOptions = {}) {
     listed,
     /** Every `setStaffPermissions` call, in order. */
     saves,
+    policyWrites,
+    hoursWrites,
     /** Every call a barber record's write made, by its port. */
     calls,
     /** The live cells move, as the listener would say after a save. */

@@ -31,12 +31,14 @@ import { AccountStateService } from './account-state.service';
 
 /** Who reads the cells: the signed-in person, and whether their token holds a staff role. */
 type CellsReader = {
+  readonly baseOnly: boolean;
   readonly userId: UserId | null;
   readonly staff: boolean;
 };
 
 /** The cells as they answered for one person; `null`: none to read, or unreadable. */
 type CellsAnswer = {
+  readonly baseOnly: boolean;
   readonly userId: UserId | null;
   readonly permissions: StaffPermissions | null;
 };
@@ -126,23 +128,32 @@ export class StaffAccessService {
   private readonly reader = computed<CellsReader>(
     () => ({
       userId: this.accountState.userId(),
+      // A promotion must never display the member overlay as shop defaults.
+      baseOnly:
+        this.accountState.account()?.roles.includes(Role.Admin) ?? false,
       staff: Principal.hasAnyRole(this.accountState.principal(), Roles.STAFF),
     }),
-    { equal: (a, b) => a.userId === b.userId && a.staff === b.staff },
+    {
+      equal: (a, b) =>
+        a.userId === b.userId &&
+        a.staff === b.staff &&
+        a.baseOnly === b.baseOnly,
+    },
   );
 
   /** The last answer of the cells, and whose it was; `undefined` before the first. */
   private readonly answer = toSignal(
     toObservable(this.reader).pipe(
-      switchMap(({ userId, staff }) =>
+      switchMap(({ userId, staff, baseOnly }) =>
         staff && this.ports !== null
-          ? this.ports.observeStaffPermissions().pipe(
+          ? this.ports.observeStaffPermissions(baseOnly ? null : userId).pipe(
               map((result): CellsAnswer => ({
                 userId,
+                baseOnly,
                 permissions: result.ok ? result.value : null,
               })),
             )
-          : of<CellsAnswer>({ userId, permissions: null }),
+          : of<CellsAnswer>({ userId, baseOnly, permissions: null }),
       ),
     ),
     { initialValue: undefined },
@@ -155,7 +166,9 @@ export class StaffAccessService {
    */
   private readonly cells = computed<StaffPermissions | null | undefined>(() => {
     const answer = this.answer();
-    return answer !== undefined && answer.userId === this.accountState.userId()
+    return answer !== undefined &&
+      answer.userId === this.accountState.userId() &&
+      answer.baseOnly === this.reader().baseOnly
       ? answer.permissions
       : undefined;
   });

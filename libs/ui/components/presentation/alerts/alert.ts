@@ -127,6 +127,9 @@ let sequence = 0;
           autofocus
         >
           <div class="ui-alert__text">
+            <div class="ui-alert__identity" aria-hidden="true">
+              <ng-content select="[uiAlertIdentity]" />
+            </div>
             <h2 class="ui-alert__title" [id]="titleId">{{ uiTitle() }}</h2>
             @if (uiMessage()) {
               <p class="ui-alert__message" [id]="messageId">

@@ -37,6 +37,32 @@ button.visit-row {
   align-items: center;
 }
 
+/* In the narrow Home preview the date and face share the first line.
+   The list row wraps the service and facts together below them. */
+@container upcoming (inline-size < 17rem) {
+  .visit-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--sys-space-compact);
+  }
+
+  .visit-row__lead {
+    grid-area: 1 / 1;
+    justify-self: start;
+  }
+
+  .visit-row__trailing {
+    grid-area: 1 / 1;
+    justify-self: end;
+  }
+}
+
+@container upcoming (inline-size < 11rem) {
+  .visit-row__trailing--group {
+    grid-area: auto;
+  }
+}
+
 /* ── THE TRAILING EDGE ─────────────────────────────────────────────────
    One thing, and the marks under it, flush to the edge. */
 .visit-row__trailing {
@@ -62,6 +88,10 @@ button.visit-row {
   margin-inline-start: calc(-1 * var(--sys-space-tight));
   align-items: center;
   justify-content: center;
+}
+
+.visit-row__face[data-group] {
+  inline-size: auto;
 }
 
 .visit-row__marks {

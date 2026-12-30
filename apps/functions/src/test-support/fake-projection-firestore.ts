@@ -81,7 +81,7 @@ interface QueryState {
   readonly filters: readonly ((id: string, data: Data) => boolean)[];
   readonly orders: readonly Ordering[];
   readonly limit: number | null;
-  readonly after: string | null;
+  readonly after: readonly unknown[] | null;
   /** The `array-contains` value, when there is one — a subject's history. */
   readonly contains: string | null;
 }
@@ -92,7 +92,7 @@ interface Query {
   where(field: unknown, op: string, value: unknown): Query;
   orderBy(field: unknown, direction?: 'asc' | 'desc'): Query;
   limit(n: number): Query;
-  startAfter(id: string): Query;
+  startAfter(...values: readonly unknown[]): Query;
   select(): Query;
   get(): Promise<{ docs: Snapshot[]; size: number; empty: boolean }>;
 }
@@ -377,7 +377,20 @@ export function createProjectionFirestore(seed: Record<string, Data> = {}) {
       });
     }
     const after = state.after;
-    if (after !== null) ids = ids.filter((id) => id > after);
+    if (after !== null) {
+      ids = ids.filter((id) => {
+        if (state.orders.length === 0) return compare(id, after[0]) > 0;
+        const data = docs.get(state.path + '/' + id) ?? {};
+        for (const [index, order] of state.orders.entries()) {
+          const value = isDocumentId(order.field)
+            ? id
+            : valueAt(data, order.field);
+          const c = compare(value, after[index]);
+          if (c !== 0) return order.descending ? c < 0 : c > 0;
+        }
+        return false;
+      });
+    }
     if (state.limit !== null) ids = ids.slice(0, state.limit);
     const found = ids.map((id) => snapshot(`${state.path}/${id}`));
     return { docs: found, size: found.length, empty: found.length === 0 };
@@ -411,7 +424,7 @@ export function createProjectionFirestore(seed: Record<string, Data> = {}) {
           ],
         }),
       limit: (n) => query({ ...state, limit: n }),
-      startAfter: (id) => query({ ...state, after: id }),
+      startAfter: (...after) => query({ ...state, after }),
       select: () => query(state),
       get: async () => run(state),
     };

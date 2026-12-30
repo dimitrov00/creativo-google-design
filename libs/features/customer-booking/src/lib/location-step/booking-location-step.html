@@ -4,9 +4,16 @@
        a pinned action bar, and this step's action lives in the sheet, above the
        list it applies to (the Maps idiom). -->
   <div class="booking-location" data-testid="booking-location-pane">
+    <!-- The map creates its own canvas, markers and credit links. None is
+         reachable while loading or behind the expanded list. Keep the
+         handle outside the inert subtree so it can always reveal the map. -->
     <ui-map
       #shopsMap
+      [uiActive]="active()"
+      [style.visibility]="shopsMap.uiReady() ? null : 'hidden'"
+      [attr.inert]="!shopsMap.uiReady() || detent() === 'large' ? '' : null"
       class="booking-location__map"
+      [style.inset-block-end.%]="mapCropPercent"
       [uiPins]="pins()"
       [uiSelectedPinId]="selectedPinId()"
       [uiColorScheme]="colorScheme()"
@@ -18,6 +25,23 @@
       data-testid="booking-location-map"
     />
 
+    @if (active()) { @if (!shopsMap.uiReady()) {
+    <ui-stack
+      role="status"
+      class="booking-location__status"
+      uiSpacing="compact"
+      uiAlignment="center"
+      data-testid="booking-map-status"
+    >
+      @if (!shopsMap.uiLoadFailed()) {
+      <ui-progress-view aria-hidden="true" />
+      }
+      <p uiText uiFont="subheadline" uiForegroundStyle="secondary">
+        {{ t(shopsMap.uiLoadFailed() ? 'booking.location.mapError' :
+        'booking.location.mapLoading') }}
+      </p>
+    </ui-stack>
+    }
     <ui-detent-sheet
       [(uiDetent)]="detent"
       [uiDetents]="detents"
@@ -58,7 +82,8 @@
         </ui-notice>
         } @else {
         <ui-list-group [attr.aria-label]="t('booking.location.title')">
-          @for (row of rows(); track row.key) {
+          @for (row of rows(); track row.key) { @let selected = selectedPinId()
+          === row.id;
           <!-- `leading`: the glyph belongs to the shop's NAME, so it lines
                  up with it rather than floating between the two lines
                  (owner ruling 2026-07-31). -->
@@ -68,18 +93,18 @@
             uiSize="regular"
             uiAlignment="leading"
             [uiInteractive]="true"
-            [uiSelected]="row.selected"
+            [uiSelected]="selected"
             uiLabelWraps
             data-testid="booking-location-row"
             [attr.data-location]="row.key"
-            [attr.aria-pressed]="row.selected"
+            [attr.aria-pressed]="selected"
             (focus)="revealForKeyboard($event.currentTarget)"
             (click)="select(row, $event.detail === 0)"
           >
             <ui-icon
               uiLeading
               [uiName]="row.id === null ? 'location.any' : 'location.pin'"
-              [uiForegroundStyle]="row.selected ? 'accent' : 'secondary'"
+              [uiForegroundStyle]="selected ? 'accent' : 'secondary'"
             />
             <ui-stack uiSpacing="none">
               <span uiText uiFont="body">{{ row.name }}</span>
@@ -87,13 +112,14 @@
                 {{ row.detail }}
               </span>
             </ui-stack>
-            @if (row.selected) {
+            <!-- Keep the mark's column mounted so selection never
+                 changes the width of the address or shifts the rows. -->
             <ui-icon
               uiTrailing
               uiName="list.checkmark"
               uiForegroundStyle="accent"
+              [style.visibility]="selected ? null : 'hidden'"
             />
-            }
           </button>
           }
         </ui-list-group>
@@ -116,11 +142,11 @@
         uiPrimaryAction
         #forward
         data-testid="booking-location-continue"
-        (click)="store.next()"
+        (click)="advance()"
       >
         {{ continueLabel() }}
       </button>
     </ui-toolbar>
-    }
+    } }
   </div>
 </ng-container>

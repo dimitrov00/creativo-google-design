@@ -11,6 +11,9 @@ import type { BusyKey } from '@creativo/domains/scheduling/primitives';
 import type { RepositoryError } from '@creativo/domains/contracts/errors';
 import type {
   AnalyticsCall,
+  BookingLinkCall,
+  RebookTrial,
+  AnalyticsFirstSeen,
   AnalyticsReport,
   SetAnalyticsGoalCall,
 } from '@creativo/domains/analytics/components';
@@ -20,7 +23,7 @@ import type {
   StoredAnalyticsGoal,
 } from '@creativo/domains/analytics/entities';
 import type { Appointment } from '@creativo/domains/booking/entities';
-import type { ClientStatsRecord } from '@creativo/domains/customers/entities';
+import type { WaitlistOutcome } from '@creativo/domains/waitlist/entities';
 import type {
   ScheduleException,
   ShopLocation,
@@ -157,14 +160,24 @@ export type LoadAnalyticsGoal = (
  * The clients whose FIRST worked visit at the shop fell in `[fromLocalDate,
  * toLocalDate]` — `clientStats where firstVisitLocalDate >= … and <= …`,
  * one range on the projection (its single-field index): the period's new
- * clients, whom and where they first came to on each record.
+ * clients, whom and where they first came to on each record. Fetch only
+ * these fields, omitting histories and future appointments.
  */
 export type LoadClientsFirstSeenIn = (
   fromLocalDate: LocalDate,
   toLocalDate: LocalDate,
-) => Promise<Result<readonly ClientStatsRecord[], RepositoryError>>;
+) => Promise<Result<readonly AnalyticsFirstSeen[], RepositoryError>>;
+
+export type LoadWaitlistOutcomes = (
+  days: readonly LocalDate[],
+) => Promise<Result<readonly WaitlistOutcome[], RepositoryError>>;
+export type LoadWaitlistClaims = (
+  ids: readonly AppointmentId[],
+) => Promise<Result<readonly Appointment[], RepositoryError>>;
 
 export type AnalyticsReadPorts = {
+  readonly loadWaitlistOutcomes: LoadWaitlistOutcomes;
+  readonly loadWaitlistClaims: LoadWaitlistClaims;
   readonly loadVisitsByBusyKeys: LoadVisitsByBusyKeys;
   readonly loadClientsFirstSeenIn: LoadClientsFirstSeenIn;
   readonly loadFollowUpsOf: LoadFollowUpsOf;
@@ -263,4 +276,20 @@ export type AnalyticsCachePorts = {
   readonly readCachedReport: ReadCachedReport;
   readonly writeCachedReport: WriteCachedReport;
   readonly clearCachedReports: ClearCachedReports;
+};
+
+export type BookingLinkCallPorts = {
+  readonly trackBookingLink: Callable<BookingLinkCall, BookingLinkCall.Tracked>;
+  readonly readBookingLinkReport: Callable<
+    BookingLinkCall.Period,
+    BookingLinkCall.Report
+  >;
+};
+
+export type RebookTrialCallPorts = {
+  readonly rebookReminder: Callable<RebookTrial.Request, RebookTrial.State>;
+  readonly readRebookReport: Callable<
+    Record<string, never>,
+    RebookTrial.Report
+  >;
 };

@@ -15,6 +15,7 @@ import { StaffAccessService } from './staff-access.service';
 export const HOME_PATH = {
   [HomeDestination.Schedule]: '/staff/schedule',
   [HomeDestination.Programs]: '/admin/programs',
+  [HomeDestination.Support]: '/support',
   [HomeDestination.Account]: '/account',
 } as const satisfies Record<HomeDestination, string>;
 

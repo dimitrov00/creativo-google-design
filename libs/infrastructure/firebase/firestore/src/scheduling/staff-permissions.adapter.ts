@@ -1,6 +1,9 @@
 import { type Firestore, doc } from 'firebase/firestore';
-import { map } from 'rxjs';
-import { StaffPermissions } from '@creativo/domains/team/components';
+import { combineLatest, map, of } from 'rxjs';
+import {
+  StaffPermissions,
+  type StaffPolicy,
+} from '@creativo/domains/team/components';
 import { Result } from '@creativo/domains/foundation/primitives';
 import {
   Collections,
@@ -26,12 +29,42 @@ import { observeDoc } from '../internal/observe';
 export const staffPermissionsStreamPorts = (
   db: Firestore,
 ): StaffPermissionsStreamPorts => ({
-  observeStaffPermissions: () =>
-    observeDoc<StaffPermissionsSettings>(
-      doc(db, Collections.Settings, STAFF_PERMISSIONS_DOC),
-    ).pipe(
-      map((answer) =>
-        answer.ok ? Result.ok(StaffPermissions.read(answer.value)) : answer,
+  observeStaffDirectory: () =>
+    observeDoc<StaffPolicy>(
+      doc(
+        db,
+        Collections.Settings,
+        STAFF_PERMISSIONS_DOC,
+        Collections.StaffPolicy,
+        'current',
       ),
+    ),
+  observeStaffPermissions: (member) =>
+    combineLatest([
+      observeDoc<StaffPermissionsSettings>(
+        doc(db, Collections.Settings, STAFF_PERMISSIONS_DOC),
+      ),
+      member
+        ? observeDoc<StaffPermissions>(
+            doc(
+              db,
+              Collections.Settings,
+              STAFF_PERMISSIONS_DOC,
+              Collections.MemberScopes,
+              member,
+            ),
+          )
+        : of(Result.ok(null)),
+    ]).pipe(
+      map(([base, personal]) => {
+        if (!base.ok) return base;
+        if (!personal.ok) return personal;
+        return Result.ok(
+          StaffPermissions.forMember(
+            StaffPermissions.read(base.value),
+            personal.value,
+          ),
+        );
+      }),
     ),
 });

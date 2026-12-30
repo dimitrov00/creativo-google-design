@@ -30,6 +30,12 @@
   ],
   "references": [
     {
+      "path": "../session/tsconfig.lib.json"
+    },
+    {
+      "path": "../../infrastructure/ports/tsconfig.lib.json"
+    },
+    {
       "path": "../../shared/view-state/tsconfig.lib.json"
     },
     {

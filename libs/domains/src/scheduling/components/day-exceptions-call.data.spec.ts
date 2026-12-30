@@ -61,6 +61,7 @@ describe('DayExceptionsEdit — the staff schedule’s four pens', () => {
       Clear: 'CLEAR',
       Move: 'MOVE',
       DayBreaks: 'DAY_BREAKS',
+      Calendar: 'CALENDAR',
     });
   });
 });
@@ -118,6 +119,27 @@ describe('DayExceptionsCall.decodeSaved — the barbers an act named', () => {
         unwrapErr(DayExceptionsCall.decodeSaved(raw)).errorCode,
         JSON.stringify(raw),
       ).toBe(PipelineErrorCode.Unknown);
+    }
+  });
+});
+
+describe('Calendar review wire', () => {
+  it('accepts a canonical preview but refuses partial previews and metadata on a busy range', () => {
+    const currentRanges = [{ localDate: DAY, ...LUNCH }];
+    const review = { barberIds: [IVAN], currentRanges, conflictDays: [DAY] };
+    expect(unwrapOk(DayExceptionsCall.decodeSaved(review))).toEqual(review);
+    for (const bad of [
+      { ...review, conflictDays: undefined },
+      { ...review, conflictDays: ['bad'] },
+      {
+        ...review,
+        currentRanges: [{ localDate: DAY, ...LUNCH, uid: 'private' }],
+      },
+      { ...review, currentRanges: [...currentRanges, ...currentRanges] },
+    ]) {
+      expect(unwrapErr(DayExceptionsCall.decodeSaved(bad)).errorCode).toBe(
+        PipelineErrorCode.Unknown,
+      );
     }
   });
 });

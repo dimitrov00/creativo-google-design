@@ -1,17 +1,22 @@
-import type { Firestore, Query } from 'firebase-admin/firestore';
+import {
+  FieldPath,
+  type Firestore,
+  type Query,
+} from 'firebase-admin/firestore';
 import {
   BarberId,
   LocalDate,
   Result,
 } from '@creativo/domains/foundation/primitives';
-import type { BusyKey } from '@creativo/domains/scheduling/primitives';
+import { BusyKey } from '@creativo/domains/scheduling/primitives';
 import { RepositoryError } from '@creativo/domains/contracts/errors';
 import {
+  AnalyticsFirstSeen,
   AnalyticsGoal,
   DayFigures,
 } from '@creativo/domains/analytics/components';
 import type { Appointment } from '@creativo/domains/booking/entities';
-import type { ClientStatsRecord } from '@creativo/domains/customers/entities';
+import type { WaitlistOutcome } from '@creativo/domains/waitlist/entities';
 import type {
   BarberAnalyticsDay,
   StoredAnalyticsGoal,
@@ -30,6 +35,7 @@ import type { Log } from '@creativo/domains/contracts/ports';
 import {
   AnalyticsRecomputeJobSystem,
   StaffAnalyticsSystem,
+  WaitlistReportSystem,
 } from '@creativo/domains/analytics/systems';
 import { BackfillPlanSystem } from '@creativo/domains/governance/systems';
 import type { StoredGuardOf } from '@creativo/domains/contracts/systems';
@@ -90,9 +96,8 @@ const DAYS_PER_BARBER = 366;
 const BOOKED_IN_RANGE = 20_000;
 
 /**
- * The most clients first seen in one range (the reach, 366 days): the
- * ceiling's ~4,000 visits a shop-month are mostly regulars, so even a year
- * of every visit a first one stays under it.
+ * Up to 93 days at ~4,000 shop visits/month, including an opening quarter
+ * in which every single visitor is new. Long reports use disjoint ranges.
  */
 const FIRST_SEEN_IN_RANGE = 20_000;
 
@@ -136,7 +141,7 @@ export const firestoreAnalyticsPorts = (
 
   /** `appointments where field op chunk`, chunk by chunk, every chunk's rows in order. */
   const chunked = async (
-    field: string,
+    field: string | FieldPath,
     op: typeof QueryOp.ArrayContainsAny | typeof QueryOp.In,
     values: readonly string[],
     perValue: number,
@@ -163,6 +168,17 @@ export const firestoreAnalyticsPorts = (
   };
 
   return {
+    loadWaitlistOutcomes: (dates) =>
+      bounded<WaitlistOutcome>(
+        Collections.WaitlistOutcomes,
+        () =>
+          db
+            .collection(Collections.WaitlistOutcomes)
+            .where('localDates', QueryOp.ArrayContainsAny, [...dates]),
+        WaitlistReportSystem.MAX_REQUESTS,
+      ),
+    loadWaitlistClaims: (ids) =>
+      chunked(FieldPath.documentId(), QueryOp.In, ids, 1),
     loadVisitsByBusyKeys: (keys) =>
       chunked(
         'busyKeys',
@@ -179,16 +195,30 @@ export const firestoreAnalyticsPorts = (
         FOLLOW_UPS_PER_VISIT,
       ),
 
-    loadClientsFirstSeenIn: (fromLocalDate, toLocalDate) =>
-      bounded<ClientStatsRecord>(
+    loadClientsFirstSeenIn: async (fromLocalDate, toLocalDate) => {
+      const read = await bounded<AnalyticsFirstSeen & { readonly id: string }>(
         Collections.ClientStats,
         () =>
           db
             .collection(Collections.ClientStats)
             .where('firstVisitLocalDate', QueryOp.Gte, fromLocalDate)
-            .where('firstVisitLocalDate', QueryOp.Lte, toLocalDate),
+            .where('firstVisitLocalDate', QueryOp.Lte, toLocalDate)
+            .select(...AnalyticsFirstSeen.fields),
         FIRST_SEEN_IN_RANGE,
-      ),
+      );
+      if (!read.ok) return read;
+      for (const row of read.value) {
+        if (!AnalyticsFirstSeen.isStoredRow(row) || row.customerId !== row.id) {
+          const error = RepositoryError.malformed(
+            `${Collections.ClientStats}/${row.id}`,
+            'firstVisit',
+          );
+          logRefusal(log, error);
+          return Result.err(error);
+        }
+      }
+      return read;
+    },
 
     loadFollowUpsBookedIn: (fromUtcMs, toUtcMs) =>
       bounded<Appointment>(
@@ -268,7 +298,11 @@ export const firestoreAnalyticsDayPorts = (
 ): AnalyticsDayReadPorts => {
   /** The entity, or `null` for a body that is no day's figures — logged. */
   const admitted = (id: string, data: unknown): BarberAnalyticsDay | null => {
-    if (DayFigures.is(data)) {
+    if (
+      DayFigures.is(data) &&
+      id === BusyKey.of(data.barberId, data.localDate) &&
+      !Object.hasOwn(data, 'id')
+    ) {
       return { id, ...data } as BarberAnalyticsDay;
     }
     logRefusal(

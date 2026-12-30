@@ -7,7 +7,9 @@ import {
   provideTransloco,
 } from '@jsverse/transloco';
 import { Observable, of } from 'rxjs';
-import { CATALOG_PORTS } from '@creativo/infrastructure/ports';
+import { CATALOG_PORTS, FLAGS_PORTS } from '@creativo/infrastructure/ports';
+import { FlagName } from '@creativo/domains/contracts/components';
+import { memoryFlagsPorts } from '@creativo/domains/contracts/testing';
 import type { CatalogReadPorts } from '@creativo/domains/catalog/ports';
 import {
   barberFixture,
@@ -24,10 +26,9 @@ import { provideShellUiWords } from '../ui-words/ui-words.provider';
 const bg: Translation = {
   shell: { ui: { close: 'Затвори', confirm: 'Готово' } },
   landing: {
-    nav: { primary: 'Навигация', close: 'Затвори' },
+    nav: { primary: 'Навигация', close: 'Затвори', account: 'Моят акаунт' },
     menu: {
       bookings: 'Моите резервации',
-      rewards: 'Моите награди',
       openPositions: 'Отворени позиции',
     },
     hero: { cta: 'Запази час' },
@@ -69,6 +70,7 @@ function provideTestI18n(): EnvironmentProviders[] {
 describe('SiteMenuComponent', () => {
   async function render(inputs: {
     open: boolean;
+    flags?: readonly FlagName[];
     /** The stored catalogue the site anchors follow — a fresh project's unless given. */
     catalog?: CatalogReadPorts;
   }) {
@@ -76,6 +78,12 @@ describe('SiteMenuComponent', () => {
       imports: [SiteMenuComponent],
       providers: [
         provideRouter([]),
+        {
+          provide: FLAGS_PORTS,
+          useValue: memoryFlagsPorts(
+            inputs.flags ?? [FlagName.LoyaltySelfView],
+          ),
+        },
         ...provideTestI18n(),
         // The design system's words, as the app's root hands them over.
         provideShellUiWords(),
@@ -121,6 +129,23 @@ describe('SiteMenuComponent', () => {
     const fixture = await render({ open: false });
     expect(
       fixture.nativeElement.querySelector('[data-testid="site-menu"]'),
+    ).toBeNull();
+  });
+
+  it('offers sign-in for the account but no unavailable destinations', async () => {
+    const fixture = await render({
+      open: true,
+      flags: [FlagName.ClientProfile],
+    });
+    const host: HTMLElement = fixture.nativeElement;
+    const account = host.querySelector('[data-testid="menu-account"]');
+    expect(account?.textContent).toContain('Моят акаунт');
+    expect(account?.getAttribute('href')).toBe('/auth?redirect=%2Faccount');
+    expect(
+      host.querySelector('[data-testid="menu-client-loyalty"]'),
+    ).toBeNull();
+    expect(
+      host.querySelector('[data-testid="menu-client-achievements"]'),
     ).toBeNull();
   });
 
@@ -178,7 +203,7 @@ describe('SiteMenuComponent', () => {
     const trails = host.querySelectorAll(
       '.ui-list-row ui-icon[uitrailing][data-name="auth.locked"]',
     );
-    // Bookings, rewards, loyalty, achievements, notifications — every account
+    // Bookings, account, loyalty, achievements, notifications — every account
     // row is guest-locked, so a signed-out menu shows five locks.
     expect(trails.length).toBe(5);
     for (const icon of Array.from(trails)) {

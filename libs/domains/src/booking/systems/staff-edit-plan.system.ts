@@ -877,6 +877,7 @@ export const StaffEditPlanSystem = {
       // An empty id is no edge (the sheet's truthiness rule, kept).
       waitlistRequestId: null,
       offerExpiresAtUtcMs: null,
+      ...BookingCall.single,
       bookedFromAppointmentId:
         bookedFrom === null || bookedFrom.length === 0 ? null : bookedFrom,
     });

@@ -380,6 +380,9 @@ function bookingOf(
     operationId: OperationId.of(attemptId),
     waitlistRequestId: null,
     offerExpiresAtUtcMs: null,
+    repeatSeriesId: null,
+    repeatEveryWeeks: null,
+    repeatSlots: null,
     bookedFromAppointmentId: null,
     contact: null,
     ownerUserId: owner,
@@ -870,6 +873,7 @@ const PLACEMENT_FIELDS: readonly string[] = [
   'startMinutes',
   'endMinutes',
   'utcEpochMs',
+  'reminderDueUtcMs',
   'ownerUserId',
   'subjectUserIds',
   'ownerCustomerId',
@@ -1406,6 +1410,10 @@ function simulation(tally: Tally) {
     });
     // The visit keeps its identity and its history: only the placement moved.
     expect(besidePlacement(moved)).toStrictEqual(besidePlacement(stored));
+    // The reminder shifts by exactly the same elapsed time as the visit.
+    expect(UtcEpochMs.elapsedMs(moved.reminderDueUtcMs, moved.utcEpochMs)).toBe(
+      UtcEpochMs.elapsedMs(stored.reminderDueUtcMs, stored.utcEpochMs),
+    );
     // The owner follows the cart's SELF seat — a cart without one leaves
     // the visit with no owner.
     const ownerUserId = hasSelfSeat(cmd.seats) ? known.ownerUserId : null;

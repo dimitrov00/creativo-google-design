@@ -1,0 +1,52 @@
+<ng-container *transloco="let t">
+  @let title = t('account.loyalty.pip.title');
+  <ui-modal-sheet
+    sheetId="client-companion-sheet"
+    labelledBy="client-companion-title"
+    [closeLabel]="t('shell.ui.close')"
+    [open]="!closing()"
+    [closing]="closing()"
+    (dismissed)="closing.set(true)"
+    (closeFinished)="closed.emit()"
+  >
+    <ui-sheet-grabber [uiLabel]="t('shell.ui.resizeSheet')" />
+    <span sheet-title>{{ title }}</span>
+    <ui-stack
+      class="companion"
+      uiSpacing="regular"
+      data-testid="companion-guide"
+    >
+      <ui-sheet-headline uiHeadlineStyle="hero" uiMediaStage>
+        <h2 id="client-companion-title" uiSheetLargeTitle uiText uiFont="title">
+          {{ title }}
+        </h2>
+        <ui-pass-companion
+          uiHeadlineMedia
+          [uiLook]="look()"
+          [uiPaused]="motion.paused()"
+          data-testid="companion-preview"
+        />
+        <p uiText uiFont="callout" uiForegroundStyle="secondary">
+          {{ t('account.loyalty.pip.how') }}
+        </p>
+      </ui-sheet-headline>
+      @if (!motion.reducedMotion()) { @let motionLabel =
+      t('account.loyalty.pip.motion');
+      <ul uiListGroup>
+        <li uiListRow uiSize="regular" uiLabelWraps>
+          <label for="client-pip-motion">{{ motionLabel }}</label>
+          <button
+            uiSwitch
+            uiTrailing
+            id="client-pip-motion"
+            data-testid="companion-motion"
+            [attr.aria-label]="motionLabel"
+            [uiOn]="!motion.paused()"
+            (uiOnChange)="motion.setEnabled($event)"
+          ></button>
+        </li>
+      </ul>
+      }
+    </ui-stack>
+  </ui-modal-sheet>
+</ng-container>

@@ -61,6 +61,10 @@ export type RetentionGroupDictionaryHolds = [
       | 'IMPERSONATION_SESSIONS'
       | 'ANALYTICS_DAYS'
       | 'INVITED_FRIENDS'
+      | 'STAFF_INVITES'
+      | 'BOOKING_LINK_DAYS'
+      | 'WALK_IN_QUEUES'
+      | 'BOOKING_LINK_MARKS'
     >
   >,
   Expect<Screaming<RetentionGroup>>,
@@ -125,6 +129,12 @@ export type RetentionAnchorPairs = [
     >
   >,
   Expect<EveryVariantFlat<RetentionAnchor>>,
+  Expect<
+    Equals<
+      keyof AnchorOf<typeof RetentionGroup.StaffInvites>,
+      'retentionGroup' | 'inviteClosedAtUtcMs'
+    >
+  >,
 ];
 
 // The companion builds each variant under its own group.

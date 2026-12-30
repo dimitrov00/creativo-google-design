@@ -44,6 +44,7 @@ import {
   UiToast,
 } from '@creativo/ui/presentation';
 
+import { StaffPolicyEditor } from '../admin-permissions/staff-policy-editor';
 import { PermissionsStore } from '../permissions.store';
 import { TeamWording } from '../team-wording.service';
 import { levelPageVm } from '../team.presenter';
@@ -65,6 +66,7 @@ import type { LevelPageVm } from '../team.vm';
   selector: 'lib-admin-permission-level',
   imports: [
     UiSheetHeadline,
+    StaffPolicyEditor,
     RouterLink,
     TranslocoDirective,
     UiButton,
@@ -117,10 +119,8 @@ export class AdminPermissionLevel {
     return levelPageVm({
       level,
       next: this.store.next(),
-      holderCount:
-        members === null
-          ? null
-          : TeamRosterSystem.holdersOf(members, level).length,
+      holders:
+        members === null ? null : TeamRosterSystem.holdersOf(members, level),
       words,
     });
   });

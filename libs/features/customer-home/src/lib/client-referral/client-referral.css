@@ -49,13 +49,6 @@
   --ui-avatar-fit: calc(var(--sys-space-unit) * 7.5);
 }
 
-/* The figure and the way in, one quiet run. */
-.client-referral__value {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sys-space-tight);
-}
-
 .client-referral__foot {
   display: flex;
   justify-content: center;

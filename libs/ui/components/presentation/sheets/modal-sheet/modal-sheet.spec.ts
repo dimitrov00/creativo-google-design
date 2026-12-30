@@ -75,6 +75,34 @@ const buttonNamed = (host: HTMLElement, name: string) =>
   ) ?? null;
 
 describe('UiModalSheet', () => {
+  it('takes Escape before initial focus and releases the temporary listener once focused', async () => {
+    const fixture = TestBed.createComponent(UiModalSheet);
+    fixture.componentRef.setInput('sheetId', 'early-escape');
+    fixture.componentRef.setInput('labelledBy', 'test-title');
+    fixture.componentRef.setInput('closeLabel', 'Close');
+    fixture.componentRef.setInput('open', true);
+    let dismissals = 0;
+    fixture.componentInstance.dismissed.subscribe(() => dismissals++);
+    fixture.detectChanges();
+    const escape = () =>
+      new KeyboardEvent('keydown', {
+        key: 'Escape',
+        bubbles: true,
+        cancelable: true,
+      });
+    const consumed = escape();
+    consumed.preventDefault();
+    document.body.dispatchEvent(consumed);
+    expect(dismissals).toBe(0);
+    document.body.dispatchEvent(escape());
+    expect(dismissals).toBe(1);
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    document.body.dispatchEvent(escape());
+    expect(dismissals).toBe(1);
+    document.activeElement?.dispatchEvent(escape());
+    expect(dismissals).toBe(2);
+  });
+
   it('provides one accessible shell contract for projected sheet content', async () => {
     await TestBed.configureTestingModule({
       imports: [UiModalSheet],
@@ -219,7 +247,7 @@ describe('UiModalSheet', () => {
       .componentInstance as UiSheetHeader;
     // ≙ .toolbarBackgroundVisibility(.hidden): the shell's fade is its ground.
     expect(header.uiBackgroundVisibility()).toBe('hidden');
-    expect(header.uiDragIndicator()).toBe('automatic');
+    expect(header.uiDragIndicator()).toBe('hidden');
 
     // ≙ .presentationDragIndicator(.hidden) on a full-screen cover.
     fixture.componentRef.setInput('fullScreen', true);
@@ -307,15 +335,15 @@ describe('UiModalSheet', () => {
     const host: HTMLElement = fixture.nativeElement;
     const scroller = host.querySelector('.modal-sheet__scroll');
 
-    expect(host.getAttribute('data-presentation-sizing')).toBe('page');
+    expect(host.getAttribute('data-presentation-sizing')).toBe('automatic');
     expect(scroller?.hasAttribute('data-fitted')).toBe(false);
     expect(scroller?.hasAttribute('data-full-screen')).toBe(false);
 
-    fixture.componentRef.setInput('uiPresentationSizing', 'automatic');
+    fixture.componentRef.setInput('uiPresentationSizing', 'page');
     fixture.componentRef.setInput('fitted', true);
     fixture.componentRef.setInput('fullScreen', true);
     fixture.detectChanges();
-    expect(host.getAttribute('data-presentation-sizing')).toBe('automatic');
+    expect(host.getAttribute('data-presentation-sizing')).toBe('page');
     expect(scroller?.hasAttribute('data-fitted')).toBe(true);
     expect(scroller?.hasAttribute('data-full-screen')).toBe(true);
   });
@@ -431,6 +459,44 @@ describe('UiModalSheet', () => {
     });
   });
 
+  it('leaves a fresh scroller alone, resets a reused sheet and respects opt-out', async () => {
+    const fixture = TestBed.createComponent(DockingBodyHost);
+    fixture.detectChanges();
+    const shell = fixture.debugElement.query(By.directive(UiModalSheet));
+    const scroller: HTMLElement = shell.nativeElement.querySelector(
+      '.modal-sheet__scroll',
+    );
+    const writes = vi.spyOn(scroller, 'scrollTop', 'set');
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    expect(writes).not.toHaveBeenCalled();
+    fixture.destroy();
+
+    const sheet = TestBed.createComponent(UiModalSheet);
+    sheet.componentRef.setInput('sheetId', 'repeat');
+    sheet.componentRef.setInput('labelledBy', 'repeat-title');
+    sheet.componentRef.setInput('closeLabel', 'Close');
+    const show = (value: boolean) => {
+      sheet.componentRef.setInput('open', value);
+      sheet.detectChanges();
+    };
+    show(true);
+    const box: HTMLElement = sheet.nativeElement.querySelector(
+      '.modal-sheet__scroll',
+    );
+    show(false);
+    box.scrollTop = 48;
+    show(true);
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    expect(box.scrollTop).toBe(0);
+    show(false);
+    box.scrollTop = 42;
+    sheet.componentRef.setInput('resetScrollOnOpen', false);
+    show(true);
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    expect(box.scrollTop).toBe(42);
+    sheet.destroy();
+  });
+
   describe('the chrome height the collapse timeline is inset by', () => {
     /** jsdom has no ResizeObserver; the shell only needs to be told once. */
     class FakeResizeObserver implements ResizeObserver {
@@ -469,6 +535,7 @@ describe('UiModalSheet', () => {
       const scroller: HTMLElement = fixture.nativeElement.querySelector(
         '.modal-sheet__scroll',
       );
+      await new Promise((resolve) => requestAnimationFrame(resolve));
       // jsdom boxes have no layout: the figure is 0, the contract is its name.
       expect(
         scroller.style.getPropertyValue('--modal-sheet-chrome-height'),

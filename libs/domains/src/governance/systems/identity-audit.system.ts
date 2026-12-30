@@ -1,7 +1,8 @@
 import {
   Actor,
+  OtpDestinationType,
   type OtpRefusalReason,
-  type SessionKind,
+  SessionKind,
   SystemSource,
 } from '@creativo/domains/identity/components';
 import {
@@ -42,6 +43,34 @@ const IDENTITY_CALLABLE: Actor.System = Actor.system(
  * operation. No clock, no I/O: `nowUtcMs` is a parameter.
  */
 export const IdentityAuditSystem = {
+  /** A staff grant refreshes the recipient's existing verified email session.
+   * Its operation is distinct from the original login challenge. */
+  planStaffSession(
+    userId: UserId,
+    operationId: OperationId,
+    nowUtcMs: UtcEpochMs,
+  ): AuditRowPlan {
+    const resourceId = AuditResourceId.forUser(userId);
+    return {
+      row: {
+        recordedAtUtcMs: nowUtcMs,
+        resourceId,
+        auditOperationId: operationId,
+        ...IDENTITY_CALLABLE,
+        ...AuditContext.sessionIssued(
+          SessionKind.Returning,
+          OtpDestinationType.Email,
+        ),
+        ...AuditTargetRef.user(userId),
+      },
+      idBasis: AuditSystem.rowBasis(
+        AuditAction.IdentitySessionIssued,
+        resourceId,
+        userId,
+        `staff-invite:${operationId}`,
+      ),
+    };
+  },
   /** The actor of the pre-session rows and of the session row. */
   ACTOR: IDENTITY_CALLABLE,
 

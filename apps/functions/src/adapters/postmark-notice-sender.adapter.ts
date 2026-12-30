@@ -3,7 +3,7 @@ import { NoticeEmailOutcome } from '@creativo/domains/notifications/components';
 import type { Log } from '@creativo/domains/contracts/ports';
 import type { NoticeEmailPorts } from '@creativo/domains/notifications/ports';
 import { noticeEmailOf } from './notice-message.words';
-import { isOff } from './web-push-sender.adapter';
+import { isOff, messageOrigin } from './delivery-settings';
 
 /**
  * The `NoticeEmailPorts` bundle over Postmark's Email API
@@ -68,8 +68,8 @@ export const postmarkNoticeSender = (
   sendNoticeEmail: async (to, notification) => {
     const token = config.serverToken().trim();
     const from = config.fromAddress().trim();
-    const origin = config.appOrigin().trim().replace(/\/+$/, '');
-    if (isOff(token) || isOff(from) || isOff(origin)) {
+    const origin = messageOrigin(config.appOrigin());
+    if (isOff(token) || isOff(from) || !origin) {
       return NoticeEmailOutcome.Off;
     }
     const refused = (

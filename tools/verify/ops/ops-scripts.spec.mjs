@@ -946,6 +946,7 @@ describe('tools/ops/deploy-identity.sh — Workload Identity Federation per envi
     }
     for (const secret of [
       'WALKIN_ID_KEY',
+      'STAFF_INVITE_ID_KEY',
       'LOG_DIGEST_KEY',
       'OTP_POSTMARK_TOKEN',
       'OTP_EMAIL_FROM',
@@ -1020,6 +1021,7 @@ describe('tools/ops/deploy-identity.sh — Workload Identity Federation per envi
       `+ gcloud iam service-accounts remove-iam-policy-binding ${COMPUTE} --member=serviceAccount:${COMPUTE} --role=roles/iam.serviceAccountTokenCreator --project=creativo-v2-prod`,
       ...[
         'WALKIN_ID_KEY',
+        'STAFF_INVITE_ID_KEY',
         'LOG_DIGEST_KEY',
         'OTP_POSTMARK_TOKEN',
         'OTP_EMAIL_FROM',

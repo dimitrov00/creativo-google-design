@@ -8,8 +8,6 @@
     [closeLabel]="t('staff.day.undo.dismiss')"
     [open]="open()"
     [closing]="closing()"
-    uiPresentationSizing="automatic"
-    [fitted]="shown() !== RhythmSheet.Services"
     [titleCollapsed]="searchEngaged() ? true : undefined"
     (dismissed)="requestClose()"
     (closeFinished)="finishClose()"
@@ -301,7 +299,7 @@
       data-testid="admin-rhythm-sheet-day"
     >
       <ui-stack uiSpacing="comfortable">
-        @if (store.effectiveFrom(); as selected) {
+        @if (store.effectiveFrom(); as selected) { @defer (on immediate) {
         <ui-month-picker
           [uiSelected]="selected"
           [uiToday]="store.days()?.today ?? null"
@@ -311,7 +309,7 @@
           data-testid="admin-rhythm-day-picker"
           (uiPicked)="pickDay($event)"
         />
-        }
+        } }
       </ui-stack>
     </div>
     } } @if (sheet === RhythmSheet.Services) {

@@ -49,6 +49,11 @@
     />
     } @else {
     <ui-sheet-headline>
+      <ui-avatar
+        aria-hidden="true"
+        [uiName]="client.label"
+        [uiSrc]="clientFace(client.id)"
+      />
       <h2
         uiSheetLargeTitle
         id="staff-visit-page-title"
@@ -228,6 +233,7 @@
           >
             <span uiLeading>
               <ui-avatar
+                aria-hidden="true"
                 [uiSrc]="option.avatarSrc ?? null"
                 [uiName]="option.label"
                 uiControlSize="small"
@@ -918,6 +924,7 @@
       >
         <span uiLeading class="staff-visit__face">
           <ui-avatar
+            aria-hidden="true"
             [uiSrc]="chair.avatarSrc"
             [uiName]="chair.label"
             data-testid="staff-visit-photo-chair-face"
@@ -946,6 +953,7 @@
       >
         <span uiLeading class="staff-visit__face">
           <ui-avatar
+            aria-hidden="true"
             [uiSrc]="photoClientFace(photo)"
             [uiName]="photo.clientLabel"
             data-testid="staff-visit-photo-client-face"
@@ -1216,7 +1224,17 @@
          withdrawing the kind switch built an hour earlier). The exits —
          no-show, cancel, cancel-and-block — are the LAST group, where a
          destructive act belongs and where nobody brushes one while editing. -->
-    @if (requestVerb(); as verb) {
+    @if (readOnly()) {
+    <p
+      uiText
+      uiFont="footnote"
+      uiForegroundStyle="secondary"
+      role="status"
+      data-testid="staff-visit-read-only"
+    >
+      {{ t('staff.visit.readOnly') }}
+    </p>
+    } @if (requestVerb(); as verb) {
     <section
       class="staff-visit__state"
       data-head="request"
@@ -1315,7 +1333,7 @@
       class="staff-visit__group"
       [attr.aria-label]="t('staff.visit.barbers')"
     >
-      @for (barber of barbers(); track barber.id) { @if (gone()) {
+      @for (barber of barbers(); track barber.id) { @if (locked()) {
       <!-- Settled: the chair is a fact, not a choice (≙ `LabeledContent`):
            the same row, its value said, not opened — in the secondary ink
            the row's trailing slot gives a value by its place, as a Form
@@ -1328,7 +1346,11 @@
         [attr.data-testid]="'staff-visit-barber-' + barber.id"
       >
         <span uiLeading class="staff-visit__face">
-          <ui-avatar [uiSrc]="barber.avatarSrc" [uiName]="barber.label" />
+          <ui-avatar
+            aria-hidden="true"
+            [uiSrc]="barber.avatarSrc"
+            [uiName]="barber.label"
+          />
           <span
             class="staff-visit__swatch"
             [attr.data-barber-tone]="barber.tone"
@@ -1346,7 +1368,11 @@
         [attr.data-testid]="'staff-visit-barber-row-' + barber.id"
       >
         <span uiLeading class="staff-visit__face">
-          <ui-avatar [uiSrc]="barber.avatarSrc" [uiName]="barber.label" />
+          <ui-avatar
+            aria-hidden="true"
+            [uiSrc]="barber.avatarSrc"
+            [uiName]="barber.label"
+          />
           <span
             class="staff-visit__swatch"
             [attr.data-barber-tone]="barber.tone"
@@ -1367,6 +1393,7 @@
           <ng-template uiChoiceLeading let-option>
             <span class="staff-visit__face">
               <ui-avatar
+                aria-hidden="true"
                 [uiSrc]="option.avatarSrc ?? null"
                 [uiName]="option.label"
                 uiControlSize="regular"
@@ -1389,7 +1416,7 @@
       class="staff-visit__group staff-visit__group--services"
       [attr.aria-label]="t('staff.visit.services')"
     >
-      @if (gone()) { @for (leg of legRows(); track leg.seatId) {
+      @if (locked()) { @for (leg of legRows(); track leg.seatId) {
       <li
         uiListRow
         uiSize="large"
@@ -1461,17 +1488,10 @@
                   type="button"
                   uiButton
                   uiMenuTrigger
-                  class="staff-visit__leg-face-chip"
                   [attr.data-testid]="'staff-visit-leg-person-' + leg.seatId"
                   (click)="setLegMenu(leg.seatId, LegMenuFace.Client, true)"
                 >
-                  <ui-label uiLabelStyle="iconOnly">
-                    <ui-avatar
-                      uiLabelIcon
-                      aria-hidden="true"
-                      [uiName]="leg.clientLabel"
-                      uiControlSize="small"
-                    />
+                  <ui-label uiIcon="contact.person" uiLabelStyle="iconOnly">
                     {{ leg.forWhomName }}
                   </ui-label>
                 </button>
@@ -1505,6 +1525,7 @@
                    chip beside it wears (owner, 2026-09-10: a bare glyph next
                    to a material chip read as two grammars), red under the
                    thumb. The swipe is the fast path; this is the honest one. -->
+              @if (mayRemoveLeg(leg.seatId)) {
               <button
                 type="button"
                 uiButton
@@ -1516,11 +1537,13 @@
                   >{{ leg.removeName }}</ui-label
                 >
               </button>
+              }
             </span>
           </ui-list-row>
           <!-- The act a swipe reveals — a real button in the tab order, after
                the row's «−»: focus arriving on it opens the edge. Named as the
                «−» is, which starts with the word it shows. -->
+          @if (mayRemoveLeg(leg.seatId)) {
           <button
             uiSwipeAction
             uiTrailing
@@ -1532,6 +1555,7 @@
             <ui-icon uiName="booking.removeLine" />
             {{ t('staff.visit.remove') }}
           </button>
+          }
         </ui-swipe-actions>
       </li>
       } }
@@ -1541,7 +1565,7 @@
            catalogue's CARD, declared at the foot with the other cards. The
            dropdown of 2026-09-10 (a `ui-menu` on the row) is retired: the
            three cards are one grammar. -->
-      @if (!gone()) {
+      @if (!wholeLocked()) {
       <li>
         <button
           uiListRow
@@ -1627,6 +1651,9 @@
             uiButtonStyle="bordered"
             uiTint="neutral"
           >
+            @if (wholeLocked()) {
+            <span>{{ vm().dayLabel }}</span>
+            } @else {
             <span class="staff-frame__steps">
               <button
                 type="button"
@@ -1649,10 +1676,12 @@
                 >
               </button>
             </span>
+            }
             <span class="staff-frame__day">
               <!-- ONE DAY PILL, shared with the page toolbar (owner, 2026-09-09):
                  same trigger, same label, same calendar. `dayRelatives` marks
                  the visit's own days on the month. -->
+              @if (!wholeLocked()) {
               <ui-date-pill
                 uiAlignment="trailing"
                 [uiSelected]="draft().dayKey"
@@ -1666,6 +1695,7 @@
                 [(uiPresented)]="dayOpen"
                 (uiPicked)="pickDay($event)"
               />
+              }
               <!-- FULL SCREEN (owner, 2026-09-10; HIG: an expand control at the
                  top trailing edge, and the same control, flipped, to leave).
                  The frame fills the sheet; its own chrome waits underneath. -->
@@ -1695,7 +1725,7 @@
             [uiSnapMinutes]="snapMinutes"
             [uiDragCopy]="dragCopy()"
             [uiEditableEventId]="vm().appointmentId ?? ''"
-            [uiEditable]="!gone()"
+            [uiEditable]="!locked()"
             [uiPickable]="false"
             [uiMinMinutes]="snapMinutes"
             [rosterStartMinute]="frameDay().rosterStartMinute"
@@ -1729,7 +1759,7 @@
       </li>
       <li uiListRow uiSize="regular">
         <label for="staff-visit-start">{{ t('staff.visit.start') }}</label>
-        @if (gone()) {
+        @if (locked()) {
         <span uiTrailing class="staff-visit__figures">{{ startLabel() }}</span>
         } @else {
         <!-- The platform's own time control — the wheel on iOS, the dial
@@ -1760,7 +1790,7 @@
              lands in the default slot — the pill left the trailing edge the
              first time this row was written with the title and the field
              inside one `@else`. -->
-        @if (gone()) {
+        @if (locked()) {
         <span>{{ t('staff.visit.duration') }}</span>
         } @else {
         <!-- The title, and under it THE READOUT when the figure departs from
@@ -1793,7 +1823,7 @@
           >
           }
         </span>
-        } @if (gone()) {
+        } @if (locked()) {
         <span uiTrailing class="staff-visit__figures"
           >{{ t('staff.visit.minutes', { minutes: durationMinutes() }) }}</span
         >
@@ -1833,6 +1863,40 @@
         />
         }
       </li>
+      @if (vm(); as current) { @if (current.repeatSeriesId &&
+      current.appointmentId && (uiMayEditWhole() || uiMayCancelWhole())) {
+      <li>
+        <button
+          type="button"
+          uiListRow
+          uiSize="regular"
+          [uiInteractive]="true"
+          [disabled]="current.acting || dirty()"
+          data-testid="staff-visit-series"
+          (click)="seriesRequested.emit({ repeatSeriesId: current.repeatSeriesId, appointmentId: current.appointmentId })"
+        >
+          <ui-label uiIcon="visit.repeat"
+            >{{ t('staff.repeat.manage') }}</ui-label
+          >
+        </button>
+      </li>
+      } } @if (isNew() && uiCanRepeat() && saveable()) {
+      <li>
+        <button
+          type="button"
+          uiListRow
+          uiSize="regular"
+          [uiInteractive]="true"
+          [disabled]="vm().acting"
+          data-testid="staff-visit-repeat"
+          (click)="save(true)"
+        >
+          <ui-label uiIcon="visit.repeat"
+            >{{ t('staff.repeat.title') }}</ui-label
+          >
+        </button>
+      </li>
+      }
     </ul>
 
     <!-- ── КЛИЕНТИ ─────────────────────────────────────────────────── -->
@@ -1842,7 +1906,7 @@
       [attr.aria-label]="t('staff.visit.clients')"
     >
       @for (client of draft().clients; track client.id) { @if
-      (clientsRemovable()) {
+      (clientsRemovable() && mayRemoveClient(client.id)) {
       <!-- A PARTY'S PERSON COMES OFF THE WAY A SERVICE DOES (owner,
            2026-09-24: "having multiple clients should be possible to remove
            one of them"): the service rows' own grammar — a swipe, and the
@@ -1853,7 +1917,11 @@
         <ui-swipe-actions>
           <ui-list-row uiSize="large" uiLabelWraps [uiInteractive]="true">
             <span uiLeading>
-              <ui-avatar [uiName]="client.label" />
+              <ui-avatar
+                aria-hidden="true"
+                [uiName]="client.label"
+                [uiSrc]="clientFace(client.id)"
+              />
             </span>
             <button
               type="button"
@@ -1916,7 +1984,11 @@
             <!-- The SAME face as the barber row above it: a participant is
                  a participant, and two avatar sizes in one run read as two
                  kinds of person. -->
-            <ui-avatar [uiName]="client.label" />
+            <ui-avatar
+              aria-hidden="true"
+              [uiName]="client.label"
+              [uiSrc]="clientFace(client.id)"
+            />
           </span>
           <ng-container
             *ngTemplateOutlet="clientLines; context: { $implicit: client }"
@@ -1931,7 +2003,7 @@
       <!-- Any live visit: a booking gets its second person here. A party is
            people with services, so each added person is then named on a
            leg's `За кого` (owner review, 2026-09-08). -->
-      @if (!gone()) {
+      @if (!wholeLocked()) {
       <li>
         <button
           uiListRow
@@ -1991,7 +2063,18 @@
             (click)="peerPicked.emit(peer.rowId)"
           >
             <span uiLeading class="staff-visit__face">
-              <ui-avatar [uiName]="peer.clientLabel" />
+              <ui-avatar-group uiControlSize="small" aria-hidden="true">
+                <ui-avatar
+                  aria-hidden="true"
+                  [uiName]="peer.clientLabel"
+                  [uiSrc]="peer.clientAvatarSrc ?? null"
+                />
+                <ui-avatar
+                  aria-hidden="true"
+                  [uiName]="peer.chairName"
+                  [uiSrc]="peer.chairAvatarSrc ?? null"
+                />
+              </ui-avatar-group>
               <span
                 class="staff-visit__swatch"
                 [attr.data-barber-tone]="peer.chairTone"
@@ -2038,7 +2121,7 @@
          street level), or the shops as a list in its place; a row or a pin
          is the answer, the map flies to it, and «Запази» carries it. Only where
          there is a choice: one shop is a fact nobody needs told. -->
-    @if (multiShop()) { @if (gone()) {
+    @if (multiShop()) { @if (wholeLocked()) {
     <!-- Settled: the place is a fact, not a choice — an `li`, nothing to tap. -->
     <ul
       uiListGroup
@@ -2232,7 +2315,8 @@
          The shop's own words, after the cut; the CLIENT's note lives under
          the client (2026-09-18, the order review). Never merged; not drawn
          hollow on a gone visit. -->
-    @if (noteOpen() || draft().note || !gone()) {
+    @if (!vm().attachmentsClosed && (noteOpen() || draft().note ||
+    !wholeLocked())) {
     <ul
       uiListGroup
       class="staff-visit__group"
@@ -2253,12 +2337,13 @@
             [attr.placeholder]="t('staff.visit.notePlaceholder')"
             class="staff-visit__note"
             [value]="draft().note ?? ''"
+            [readOnly]="wholeLocked()"
             data-testid="staff-visit-note-field"
             (input)="commitNote($any($event.target).value)"
           ></textarea>
         </ui-stack>
       </li>
-      } @else { @if (!gone()) {
+      } @else { @if (!wholeLocked()) {
       <li>
         <button
           uiListRow
@@ -2281,7 +2366,8 @@
 
     <!-- Photos are the barber's after-the-cut record; none to draw on a
          gone visit without them. -->
-    @if (!isNew() && (vm().photos?.length || !gone())) {
+    @if (!isNew() && (vm().photos?.length || (!wholeLocked() &&
+    !vm().attachmentsClosed))) {
     <!-- THE SHOP'S PHOTOS OF THE VISIT (owner, 2026-09-17: "attach / take
          pictures to an appointment, with meta on them: who — barber,
          client, appointment"): the pictures taken, as a grid, each a door
@@ -2311,6 +2397,7 @@
           <li>
             <button
               type="button"
+              uiInteractive
               class="staff-visit__photo"
               [attr.aria-label]="t('staff.visit.photoOpen', { when: photoWhen(photo) })"
               [attr.data-testid]="'staff-visit-photo-' + photo.id"
@@ -2322,7 +2409,7 @@
           }
         </ul>
       </li>
-      } @if (!gone()) {
+      } @if (!wholeLocked() && !vm().attachmentsClosed) {
       <!-- THE DOORS, a menu of COMMANDS (R13): a popover anchored to its
            row is a menu, ≙ SwiftUI's `Menu { Button("Снимай", systemImage:
            …) {…} … }`, each a Label (its glyph, its word). Not the choice
@@ -2378,7 +2465,15 @@
       </li>
       }
     </ul>
-    }
+    } @if (depositAdmin() && vm().appointmentId; as appointmentId) { @defer (on
+    immediate) {
+    <lib-visit-deposit
+      [appointmentId]="appointmentId"
+      [visitRevision]="vm().revision ?? null"
+      [bookingStatus]="vm().bookingStatus"
+      [admin]="true"
+    />
+    } }
 
     <!-- ── ПЛАЩАНЕ — THE BILL (owner, 2026-09-16: "the price and service
          row should be removed from there"). «Отстъпка» and «Бакшиш», and
@@ -2631,7 +2726,7 @@
          there is not — Wallet's "Buy Again", on the thumb rail where
          «Запази» lives, hugging the call. The receipt survives in the
          ladder, where every service row still shows its own price. -->
-    @if ((dockPage === null || dockPage === EditorPage.Discount) && !gone()) {
+    @if ((dockPage === null || dockPage === EditorPage.Discount) && !locked()) {
     <ui-stack
       uiSpacing="none"
       uiAlignment="leading"
@@ -2915,7 +3010,11 @@
           (mousedown)="$event.preventDefault()"
           (click)="serveFor(person.id)"
         >
-          <ui-avatar [uiSrc]="person.avatarSrc" [uiName]="person.label" />
+          <ui-avatar
+            aria-hidden="true"
+            [uiSrc]="person.avatarSrc"
+            [uiName]="person.label"
+          />
           <span class="staff-visit__person-chip-label">{{ person.label }}</span>
         </button>
         }

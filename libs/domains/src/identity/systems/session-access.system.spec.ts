@@ -422,12 +422,24 @@ describe('SessionAccessSystem — where a person lands (owner rulings 2026-11-25
     );
   });
 
-  it('Q3’s quiet rows: an admin with no chair, the sysadmin and a content manager at the desk land on the schedule', () => {
+  it('lands direct support on its own page and shop staff on their schedule', () => {
     expect(SessionAccessSystem.landingOf(as(Role.Admin), null)).toEqual({
       homeDestination: HomeDestination.Schedule,
       homeBarberId: null,
     });
-    expect(SessionAccessSystem.homeOf(as(Role.Sysadmin))).toBe(
+    for (const support of [
+      as(Role.Sysadmin),
+      as(Role.Sysadmin, Role.Receptionist),
+    ]) {
+      expect(SessionAccessSystem.homeOf(support)).toBe(HomeDestination.Support);
+      expect(SessionAccessSystem.opensRoleRoute(support, Roles.BOOK)).toBe(
+        false,
+      );
+      expect(SessionAccessSystem.opensRoleRoute(support, Roles.SUPPORT)).toBe(
+        true,
+      );
+    }
+    expect(SessionAccessSystem.homeOf(as(Role.Admin, Role.Sysadmin))).toBe(
       HomeDestination.Schedule,
     );
     expect(
@@ -471,7 +483,9 @@ describe('SessionAccessSystem — where a person lands (owner rulings 2026-11-25
           ? ({ routeGate: RouteGate.Roles, roles: Roles.BOOK } as const)
           : home === HomeDestination.Programs
             ? ({ routeGate: RouteGate.Roles, roles: Roles.CATALOG } as const)
-            : ({ routeGate: RouteGate.Active } as const);
+            : home === HomeDestination.Support
+              ? ({ routeGate: RouteGate.Roles, roles: Roles.SUPPORT } as const)
+              : ({ routeGate: RouteGate.Active } as const);
       expect(
         SessionAccessSystem.decide(principal, gate).accessVerdict,
         held.join('+'),

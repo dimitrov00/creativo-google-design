@@ -56,6 +56,7 @@ export const LogEvent = {
   CancelWindowUnread: 'cancellation window unread; stamped unknown',
   CapacitySpanTruncated: 'capacity span truncated at 500 days',
   CapacitySweepFailed: 'capacity sweep failed for barber',
+  RewardExpiryDeferred: 'loyalty.reward_expiry_deferred',
   /** A service's cover landed or was removed, but an object it leaves behind (the staged upload, the cover it replaced) was not deleted: paths only. */
   CatalogCoverCleanupFailed: 'catalog.cover_cleanup_failed',
   /** A gallery photo landed, moved or went, but an object it leaves behind (the staged upload, a public copy) was not deleted: paths only. */

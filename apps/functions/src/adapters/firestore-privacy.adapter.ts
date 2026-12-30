@@ -1,10 +1,25 @@
+import type { VisitFeedback } from '@creativo/domains/customers/entities';
+import type { RebookTrialRecord } from '@creativo/domains/analytics/entities';
 import type { DocumentData, Firestore, Query } from 'firebase-admin/firestore';
-import { Result } from '@creativo/domains/foundation/primitives';
-import type { RepositoryError } from '@creativo/domains/contracts/errors';
-import type { Appointment } from '@creativo/domains/booking/entities';
+import {
+  AppointmentId,
+  AppointmentPhotoId,
+  CustomerId,
+  Result,
+  UserId,
+  UtcEpochMs,
+} from '@creativo/domains/foundation/primitives';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
+import { DepositCall, TillCall } from '@creativo/domains/booking/components';
+import type {
+  Appointment,
+  DepositRecord,
+} from '@creativo/domains/booking/entities';
 import type {
   AppointmentNote,
   AppointmentPhoto,
+  AppointmentPhotoUpload,
+  ClientIntake,
   ClientMoneyRecord,
   ClientStatsRecord,
   Customer,
@@ -29,9 +44,12 @@ import type {
   InboxNotification,
   PushDevice,
 } from '@creativo/domains/notifications/entities';
-import type { Invitation } from '@creativo/domains/team/entities';
+import type { Invitation, StaffInvite } from '@creativo/domains/team/entities';
 import type { Otp, User } from '@creativo/domains/identity/entities';
-import type { WaitlistRequest } from '@creativo/domains/waitlist/entities';
+import type {
+  WaitlistOutcome,
+  WaitlistRequest,
+} from '@creativo/domains/waitlist/entities';
 import type { ClientFootprintPorts } from '@creativo/domains/governance/ports';
 import type { ClientStatsLoadPorts } from '@creativo/domains/scheduling/ports';
 import type { Log } from '@creativo/domains/contracts/ports';
@@ -117,6 +135,11 @@ function entityOf(id: string, data: DocumentData | undefined): StoredDocument {
   };
 }
 
+/** Keep every exported field scalar even if a stored row is malformed. */
+function safeDeposit(id: string, body: DocumentData): boolean {
+  return !('id' in body) && DepositCall.validStored(entityOf(id, body));
+}
+
 export const firestorePrivacyPorts = (
   db: Firestore,
   guardOf: StoredGuardOf,
@@ -164,10 +187,28 @@ export const firestorePrivacyPorts = (
     }
     const rows: E[] = [];
     for (const snap of page.docs) {
+      const body = snap.data();
+      if (path === Collections.Deposits && !safeDeposit(snap.id, body))
+        return Result.err(RepositoryError.malformed(path, 'deposit'));
+      // These IDs select the only Storage object the erasure may delete.
+      if (
+        path === Collections.AppointmentPhotoUploads &&
+        (!AppointmentPhotoId.is(snap.id) ||
+          'id' in body ||
+          !AppointmentId.is(body['appointmentId']) ||
+          !(
+            body['clientCustomerId'] === null ||
+            CustomerId.is(body['clientCustomerId'])
+          ) ||
+          !UserId.is(body['takenByUserId']) ||
+          !UtcEpochMs.is(body['takenAtUtcMs']))
+      ) {
+        return Result.err(RepositoryError.malformed(path, 'upload'));
+      }
       const row = admitStored<E>(
         guardOf,
         guarded,
-        entityOf(snap.id, snap.data()),
+        entityOf(snap.id, body),
         log,
       );
       if (!row.ok) return row;
@@ -188,6 +229,33 @@ export const firestorePrivacyPorts = (
       collection,
       collection,
     );
+
+  const visitDocuments = async <E>(
+    path: string,
+    appointmentIds: readonly AppointmentId[],
+    limit: number,
+  ): Promise<Result<E[], RepositoryError>> => {
+    const docs: E[] = [];
+    for (
+      let start = 0;
+      start < appointmentIds.length && docs.length < limit;
+      start += IN_CHUNK
+    ) {
+      const chunk = appointmentIds.slice(start, start + IN_CHUNK);
+      const read = await many<E>(
+        () =>
+          db
+            .collection(path)
+            .where('appointmentId', 'in', chunk)
+            .limit(limit - docs.length),
+        path,
+        path,
+      );
+      if (!read.ok) return read;
+      docs.push(...read.value);
+    }
+    return Result.ok(docs);
+  };
 
   return {
     loadClientRecord: (customerId) =>
@@ -269,27 +337,68 @@ export const firestorePrivacyPorts = (
         limit,
       ),
 
-    listVisitPhotos: async (appointmentIds, limit) => {
-      const path = Collections.AppointmentPhotos;
-      const photos: AppointmentPhoto[] = [];
+    listVisitPhotos: (appointmentIds, limit) =>
+      visitDocuments<AppointmentPhoto>(
+        Collections.AppointmentPhotos,
+        appointmentIds,
+        limit,
+      ),
+    listPhotoUploadsOfClient: (customerId, limit) =>
+      where<AppointmentPhotoUpload>(
+        Collections.AppointmentPhotoUploads,
+        'clientCustomerId',
+        customerId,
+        limit,
+      ),
+    listVisitPhotoUploads: (appointmentIds, limit) =>
+      visitDocuments<AppointmentPhotoUpload>(
+        Collections.AppointmentPhotoUploads,
+        appointmentIds,
+        limit,
+      ),
+
+    listVisitTillChanges: async (appointmentIds, limit) => {
+      const path = Subcollections.TillChanges;
+      const entries: TillCall.Entry[] = [];
       for (
         let start = 0;
-        start < appointmentIds.length && photos.length < limit;
+        start < appointmentIds.length && entries.length < limit;
         start += IN_CHUNK
       ) {
         const chunk = appointmentIds.slice(start, start + IN_CHUNK);
-        const owed = limit - photos.length;
-        const read = await many<AppointmentPhoto>(
-          () =>
-            db.collection(path).where('appointmentId', 'in', chunk).limit(owed),
-          path,
-          path,
-        );
-        if (!read.ok) return read;
-        photos.push(...read.value);
+        let page;
+        try {
+          page = await db
+            .collectionGroup(path)
+            .where('appointmentId', 'in', chunk)
+            .limit(limit - entries.length)
+            .get();
+        } catch (error) {
+          return Result.err(readFailed(path, error));
+        }
+        for (const snap of page.docs) {
+          const entry = snap.data();
+          if (
+            !TillCall.entry(entry) ||
+            !chunk.includes(entry.appointmentId) ||
+            snap.ref.path !==
+              `${Collections.TillRecords}/${entry.appointmentId}/${path}/${entry.operationId}`
+          ) {
+            return Result.err(RepositoryError.malformed(path, 'entry'));
+          }
+          entries.push(entry);
+        }
       }
-      return Result.ok(photos);
+      return Result.ok(entries);
     },
+
+    listClientDeposits: (customerId, limit) =>
+      where<DepositRecord>(
+        Collections.Deposits,
+        'holderCustomerId',
+        customerId,
+        limit,
+      ),
 
     listClientGrants: (customerId, limit) =>
       where<CouponGrant>(
@@ -299,13 +408,17 @@ export const firestorePrivacyPorts = (
         limit,
       ),
 
-    listClientVouchers: (customerId, limit) =>
-      where<GiftVoucher>(
-        Collections.GiftVouchers,
-        'issuedToCustomerId',
-        customerId,
-        limit,
-      ),
+    listClientVouchers: async (customerId, limit) => {
+      const owned = (path: string) =>
+        where<GiftVoucher>(path, 'issuedToCustomerId', customerId, limit);
+      const [legacy, prepaid] = await Promise.all([
+        owned(Collections.GiftVouchers),
+        owned(Collections.PrepaidVouchers),
+      ]);
+      if (!legacy.ok) return legacy;
+      if (!prepaid.ok) return prepaid;
+      return Result.ok([...legacy.value, ...prepaid.value].slice(0, limit));
+    },
 
     listClientJournal: (customerId, limit) =>
       where<JournalEntry>(
@@ -333,6 +446,14 @@ export const firestorePrivacyPorts = (
       );
     },
 
+    listAccountWaitlistOutcomes: (userId, limit) =>
+      where<WaitlistOutcome>(
+        Collections.WaitlistOutcomes,
+        'ownerUserId',
+        userId,
+        limit,
+      ),
+
     listAccountWaitlist: (userId, limit) =>
       where<WaitlistRequest>(
         Collections.WaitlistRequests,
@@ -340,6 +461,35 @@ export const firestorePrivacyPorts = (
         userId,
         limit,
       ),
+
+    listVisitFeedback: (customerId, limit) =>
+      where<VisitFeedback>(
+        Collections.VisitFeedback,
+        'subjectCustomerId',
+        customerId,
+        limit,
+      ),
+    listStaffInvites: async (userId, email, limit) => {
+      const [sent, received] = await Promise.all([
+        where<StaffInvite>(
+          Collections.StaffInvites,
+          'inviterUserId',
+          userId,
+          limit,
+        ),
+        email === null
+          ? Result.ok([])
+          : where<StaffInvite>(
+              Collections.StaffInvites,
+              'inviteeEmail',
+              email,
+              limit,
+            ),
+      ]);
+      if (!sent.ok) return sent;
+      if (!received.ok) return received;
+      return Result.ok([...sent.value, ...received.value]);
+    },
 
     listAccountInvitations: (userId, limit) =>
       where<Invitation>(
@@ -361,6 +511,17 @@ export const firestorePrivacyPorts = (
     loadClientReferral: (customerId) =>
       one<Referral>(`${Collections.Referrals}/${customerId}`, null),
 
+    loadRebookTrial: (id) =>
+      one<RebookTrialRecord>(
+        `${Collections.RebookTrials}/${id}`,
+        Collections.RebookTrials,
+      ),
+    loadClientIntake: (customerId) =>
+      one<ClientIntake>(
+        `${Collections.ClientIntakes}/${customerId}`,
+        Collections.ClientIntakes,
+      ),
+
     loadInvitedFriend: (inviterUserId, invitedFriendId) =>
       one<InvitedFriend>(
         `${Collections.Users}/${inviterUserId}/${Subcollections.InvitedFriends}/${invitedFriendId}`,
@@ -379,6 +540,8 @@ export const firestorePrivacyPorts = (
     // (a person's phone or e-mail) is the query's VALUE, never in an error.
     listOtpsByDestination: (destination, limit) =>
       where<Otp>(Collections.Otps, 'destination', destination, limit),
+    listContactOtps: (userId, limit) =>
+      where<Otp>(Collections.Otps, 'contactUserId', userId, limit),
 
     loadLoyaltyAccount: (customerId) =>
       one<LoyaltyAccount>(

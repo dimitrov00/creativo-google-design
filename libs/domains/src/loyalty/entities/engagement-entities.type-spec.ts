@@ -19,6 +19,7 @@
 import { type Actor, ActorRole } from '@creativo/domains/identity/components';
 import {
   BadgeSubject,
+  type CompanionCall,
   type BadgeSubjectSlot,
   type SeasonWindow,
   JournalEffect,
@@ -82,6 +83,10 @@ import type {
   Disjoint,
   NoNested,
 } from '@creativo/domains/contracts/testing';
+import type {
+  CompanionRevision,
+  CompanionRevisionMeta,
+} from './companion-revision.entity';
 import type { BadgeCategory } from './badge-category.entity';
 import type { BadgeProgress } from './badge-progress.entity';
 import type { BadgeSeries, BadgeSeriesMeta } from './badge-series.entity';
@@ -118,6 +123,7 @@ import type { SeasonProgress } from './season-progress.entity';
 import type { Season, SeasonMeta } from './season.entity';
 import type { StreakDefinitionVersion } from './streak-definition-version.entity';
 import type { StreakDefinition } from './streak-definition.entity';
+import type { TierRevision } from './tier-revision.entity';
 import type { TierDefinition } from './tier-definition.entity';
 
 type IsNever<T> = [T] extends [never] ? true : false;
@@ -139,7 +145,9 @@ export const plainNotNever: [
   IsNever<SeasonProgress>,
   IsNever<StreakDefinition>,
   IsNever<TierDefinition>,
+  IsNever<TierRevision>,
 ] = [
+  false,
   false,
   false,
   false,
@@ -166,7 +174,22 @@ export const plainFlat: [
   EveryVariantFlat<SeasonProgress>,
   EveryVariantFlat<StreakDefinition>,
   EveryVariantFlat<TierDefinition>,
-] = [true, true, true, true, true, true, true, true, true, true, true, true];
+  EveryVariantFlat<TierRevision>,
+] = [
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+];
 
 /* ── BadgeSeries = Meta & MetricRef & BadgeSubjectSlot ──────────────────── */
 
@@ -514,3 +537,10 @@ export const programBundlesDisjoint: [
   Disjoint<CourseReadPorts, CourseWritePorts>,
   Disjoint<ShopEventReadPorts, ShopEventWritePorts>,
 ] = [true, true, true];
+
+export const companionPresent: IsNever<CompanionRevision> = false;
+export const companionFlat: EveryVariantFlat<CompanionRevision> = true;
+export const companionDisjoint: Disjoint<
+  CompanionCall.Settings,
+  CompanionRevisionMeta
+> = true;

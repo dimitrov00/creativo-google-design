@@ -8,6 +8,7 @@ import {
   type Type,
 } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import {
   Translation,
@@ -18,10 +19,13 @@ import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import {
   CATALOG_PORTS,
+  FEEDBACK_CALL_PORTS,
   MEDIA_RESOLVE_PORTS,
   SERVICE_GALLERY_READ_PORTS,
 } from '@creativo/infrastructure/ports';
 import { ServiceDetailSheetComponent } from './service-detail-sheet';
+import { ServiceRatings } from './service-ratings';
+import { UiChoiceMenu } from '@creativo/ui/selection-and-input';
 import {
   CompositionKind,
   ServiceComposition,
@@ -229,6 +233,7 @@ describe('ServiceDetailSheetComponent — the [sheet-actions] contract', () => {
     const host = await render(DefaultHost);
     const cta = host.querySelector('[data-testid="catalog-sheet-book"]');
     expect(cta).not.toBeNull();
+    expect(cta?.getAttribute('href')).toBe('/book?service=svc-classic-cut');
     // Chained projection: the fallback has to reach the INNER sheet's
     // docked bar, not just render somewhere in the composite.
     expect(cta?.closest('ui-sheet-action-bar')).not.toBeNull();
@@ -254,6 +259,77 @@ describe('ServiceDetailSheetComponent — the [sheet-actions] contract', () => {
       expect(overrideText).toContain(shared);
       expect(defaultText).toContain(shared);
     }
+  });
+});
+
+describe('Service ratings filter', () => {
+  it('only reads on expansion and drops the barber filter when it no longer applies', async () => {
+    const calls: unknown[] = [];
+    TestBed.configureTestingModule({
+      imports: [ServiceRatings],
+      providers: [
+        {
+          provide: FEEDBACK_CALL_PORTS,
+          useValue: {
+            readServiceRatings: async (params: unknown) => {
+              calls.push(params);
+              return Result.ok({ buckets: [0, 0, 0, 0, 0], latest: null });
+            },
+          },
+        },
+        ...provideTransloco({
+          config: {
+            defaultLang: 'bg',
+            availableLangs: ['bg', 'en'],
+            missingHandler: { logMissingKey: false },
+          },
+          loader: Loader,
+        }),
+      ],
+    });
+    const fixture = TestBed.createComponent(ServiceRatings);
+    const host: HTMLElement = fixture.nativeElement;
+    const serviceId = SERVICE.id;
+    const ivan = BARBERS[0];
+    if (!ivan) throw new Error('Missing fixture barber');
+    const niko = {
+      ...ivan,
+      id: BarberId.of('niko'),
+      name: { bg: 'Нико', en: 'Niko' },
+      avatarSrc: '',
+    };
+    fixture.componentRef.setInput('serviceId', serviceId);
+    fixture.componentRef.setInput('allLabel', 'Всички');
+    fixture.componentRef.setInput('performers', [
+      { barber: ivan },
+      { barber: niko },
+    ]);
+    await fixture.whenStable();
+    expect(calls).toEqual([]);
+    host
+      .querySelector<HTMLButtonElement>('[data-testid="ratings-open"]')
+      ?.click();
+    await fixture.whenStable();
+    expect(calls).toEqual([{ serviceId, barberId: null }]);
+    const menu: UiChoiceMenu = fixture.debugElement.query(
+      By.directive(UiChoiceMenu),
+    ).componentInstance;
+    expect(menu.uiOptions().map((option) => option.avatarSrc)).toEqual([
+      undefined,
+      ivan.avatarSrc,
+      null,
+    ]);
+    const filterFaces = () =>
+      host.querySelectorAll('[data-testid="ratings-barber"] ui-avatar');
+    expect(filterFaces()).toHaveLength(0);
+    menu.uiPicked.emit(niko.id);
+    await fixture.whenStable();
+    expect(calls.at(-1)).toEqual({ serviceId, barberId: niko.id });
+    expect(filterFaces()).toHaveLength(1);
+    fixture.componentRef.setInput('performers', [{ barber: ivan }]);
+    await fixture.whenStable();
+    expect(host.querySelector('ui-choice-menu')).toBeNull();
+    expect(calls.at(-1)).toEqual({ serviceId, barberId: null });
   });
 });
 
@@ -506,6 +582,14 @@ describe('ServiceDetailSheetComponent — inks said on the words', () => {
 
   it('keeps each performer’s price in the row’s ink: it is the row’s figure', async () => {
     const host = await render(DefaultHost);
+    const cards = host.querySelectorAll('button.service-performer-card');
+    expect(cards.length).toBeGreaterThan(0);
+    for (const card of cards) {
+      expect(card.hasAttribute('role')).toBe(false);
+      expect(
+        card.querySelectorAll('ui-avatar[aria-hidden="true"]'),
+      ).toHaveLength(1);
+    }
     // The grid reads first; the toggle turns it into the list's rows.
     host
       .querySelector<HTMLButtonElement>(
@@ -516,6 +600,10 @@ describe('ServiceDetailSheetComponent — inks said on the words', () => {
     const rows = host.querySelectorAll('button.service-performer');
     expect(rows.length).toBeGreaterThan(0);
     for (const row of rows) {
+      expect(row.hasAttribute('role')).toBe(false);
+      expect(
+        row.querySelectorAll('ui-avatar[aria-hidden="true"]'),
+      ).toHaveLength(1);
       expect(row.getAttribute('data-trailing-prominence')).toBe('primary');
       expect(
         row.querySelector(':scope > [uitrailing].service-performer__price'),

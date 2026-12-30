@@ -4,12 +4,14 @@ import {
   AppointmentPhotoId,
   type BarberId,
   type CustomerId,
+  type OtpId,
   Result,
   type UserId,
 } from '@creativo/domains/foundation/primitives';
 import { MediaRefusal } from '@creativo/domains/contracts/primitives';
 import {
   type AttachVisitPhotoError,
+  HttpsStatus,
   MediaError,
   type RepositoryError,
 } from '@creativo/domains/contracts/errors';
@@ -48,6 +50,7 @@ export type VisitPhotoSubject = {
 
 /** A shot for the visit — its picture ALREADY sized for the wire (the caller downscales first). */
 export type AttachVisitPhotoCommand = VisitPhotoSubject & {
+  readonly sessionRevision: OtpId | null;
   /** The downscaled bytes — the blob the upload guard judges. */
   readonly image: Blob;
   /** The sized picture's pixels — `null` when the downscaler could not read them (stored as is). */
@@ -142,6 +145,20 @@ export const attachVisitPhoto =
       photoOrigin: PhotoOrigin.Shot,
       label: null,
     });
+    // A crash, cancellation or ambiguous Storage error may leave bytes but
+    // no final photo. Only a committed photo or the server's cleanup may
+    // consume this key. Even a failed URL lookup leaves the path findable.
+    const { id, appointmentId, clientCustomerId, takenByUserId, takenAtUtcMs } =
+      facts;
+    const begun = await ports.beginPhotoUpload({
+      id,
+      sessionRevision: cmd.sessionRevision,
+      appointmentId,
+      clientCustomerId,
+      takenByUserId,
+      takenAtUtcMs,
+    });
+    if (!begun.ok) return begun;
     const stored = await ports.uploadPhotoBytes(facts, cmd.image);
     if (!stored.ok) return stored;
     const photo: AppointmentPhoto = {
@@ -151,6 +168,13 @@ export const attachVisitPhoto =
       url: stored.value.url,
     };
     const saved = await ports.saveAppointmentPhoto(photo);
+    // Erasure can seal the visit between the upload and the record write.
+    // Compensate a definitive rules refusal for this newly minted shot.
+    // An ambiguous transport failure might have committed, so leave it alone.
+    if (!saved.ok && saved.error.reason === HttpsStatus.PermissionDenied) {
+      const cleanup = await ports.deleteAppointmentPhoto(photo);
+      if (!cleanup.ok) return cleanup;
+    }
     return saved.ok ? Result.ok(photo) : saved;
   };
 

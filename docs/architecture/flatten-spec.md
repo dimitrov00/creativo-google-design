@@ -539,7 +539,8 @@ companion `of`, `overlaps`, `durationMinutes`, `contains`, `normalize`,
     pointer to this list). These rows, and ONLY these, compare or add
     `UtcEpochMs` values, with `UtcEpochMs.compare`/`plus*` as the only
     arithmetic. TTL and expiry: `otp` (`expiresAtUtcMs`, the resend
-    window), `impersonation`, `coupon-grant` (`grantExpiresAtUtcMs`),
+    window), `staff-invite` (seven days to `expiresAtUtcMs` from issue or
+    resend), `impersonation`, `coupon-grant` (`grantExpiresAtUtcMs`),
     `coupon-expiry.isWithin`, `discount.inputsFromGrants`, `voucher`
     redeemability (`expiresAtUtcMs`; `spendable` is T5, on `LocalDate`),
     `account-status.isBlockedAt`, `client-glance.pauseOf`. The cancellation

@@ -1,5 +1,6 @@
 import type {
   LocationStatus,
+  SharedResource,
   DayHours,
   VenuePhone,
 } from '@creativo/domains/scheduling/components';
@@ -36,6 +37,9 @@ export type ShopLocationMeta = {
   readonly address: LocalizedText;
   readonly mapUrl: string | null;
   readonly photos: readonly MediaRef[];
+  /** Empty when a shop does not constrain services by equipment or rooms. */
+  readonly sharedResources: readonly SharedResource[];
+  readonly resourceRevision: number;
   readonly openingHours: readonly DayHours[];
   readonly timeZone: TimeZone;
   readonly locationStatus: LocationStatus;

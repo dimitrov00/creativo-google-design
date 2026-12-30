@@ -20,6 +20,10 @@ export const CLIENT_PROFILE = flag(
   'Client page, history and tags (P1)',
 );
 export const CLIENT_PAUSE = flag('CLIENT_PAUSE', 'Client pauses (P2)');
+export const WAITLIST_TIMED_OFFERS = flag(
+  'WAITLIST_TIMED_OFFERS',
+  'Automatic waitlist holds, timed notifications and claims',
+);
 export const LOYALTY_POINTS = flag('LOYALTY_POINTS', 'Loyalty points (P3)');
 export const LOYALTY_STREAKS = flag(
   'LOYALTY_STREAKS',
@@ -64,6 +68,7 @@ export const ANALYTICS_STORED_DAYS = flag(
  * a new flag fails compilation until it has a param.
  */
 export const FLAG_PARAMS: Readonly<Record<FlagName, BooleanParam>> = {
+  [FlagName.WaitlistTimedOffers]: WAITLIST_TIMED_OFFERS,
   [FlagName.ClientProfile]: CLIENT_PROFILE,
   [FlagName.ClientPause]: CLIENT_PAUSE,
   [FlagName.LoyaltyPoints]: LOYALTY_POINTS,

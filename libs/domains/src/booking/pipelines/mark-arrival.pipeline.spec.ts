@@ -1,4 +1,5 @@
-import { Actor } from '@creativo/domains/identity/components';
+import { registeredUserFixture } from '@creativo/domains/identity/testing';
+import { Actor, Role } from '@creativo/domains/identity/components';
 import { AuditAction } from '@creativo/domains/governance/components';
 import {
   BookingLifecycle,
@@ -12,13 +13,15 @@ import {
   UtcEpochMs,
   AuditResourceId,
 } from '@creativo/domains/foundation/primitives';
-import { LogEvent } from '@creativo/domains/contracts/primitives';
 import { BookingErrorCode } from '@creativo/domains/booking/errors';
 import { RepositoryErrorCode } from '@creativo/domains/contracts/errors';
 import { SchedulingErrorCode } from '@creativo/domains/scheduling/errors';
 import type { Appointment } from '@creativo/domains/booking/entities';
 import type { AuditEntry } from '@creativo/domains/governance/entities';
-import { Collections } from '@creativo/domains/contracts/entities';
+import {
+  Collections,
+  STAFF_PERMISSIONS_DOC,
+} from '@creativo/domains/contracts/entities';
 import { AuditSystem } from '@creativo/domains/governance/audit';
 import {
   bodyOf,
@@ -34,7 +37,7 @@ import {
 import { appointmentFixture } from '@creativo/domains/booking/testing';
 import { markArrival } from './mark-arrival.pipeline';
 
-const STAFF = Actor.staff(UserId.of('u-staff'), []);
+const STAFF = Actor.staff(UserId.of('u-staff'), [Role.Receptionist]);
 /** The tap's client-minted operation id (WS-4.1 — required on the call). */
 const OPERATION = OperationId.of('arrival-op-0123456789');
 
@@ -44,6 +47,15 @@ function rig(appointments: readonly Appointment[]) {
       path: [Collections.Appointments, appointment.id],
       body: bodyOf(appointment),
     })),
+  );
+  store.set(
+    `${Collections.Users}/${STAFF.actorUserId}`,
+    bodyOf(
+      registeredUserFixture({
+        id: STAFF.actorUserId,
+        roles: STAFF.actorRoles,
+      }),
+    ),
   );
   const tx = memoryTxPorts(store);
   // The rows the committed plans created (WS-1: inside the act's commit).
@@ -109,9 +121,17 @@ describe('markArrival', () => {
       Collections.AuditLog,
       rowId(AuditAction.BookingStaffArrived, `arrived:${OPERATION}`),
     ]);
-    // The read set is the appointment alone.
+    // The account and both permission records join the visit in this transaction.
     expect(tx.transactions[0]?.reads).toEqual([
       [Collections.Appointments, FIXTURE_IDS.appointment],
+      [Collections.Users, STAFF.actorUserId],
+      [Collections.Settings, STAFF_PERMISSIONS_DOC],
+      [
+        Collections.Settings,
+        STAFF_PERMISSIONS_DOC,
+        Collections.MemberScopes,
+        STAFF.actorUserId,
+      ],
     ]);
     expect(rows).toHaveLength(1);
     expect(rows[0]).toEqual({
@@ -259,8 +279,9 @@ describe('markArrival', () => {
     });
   });
 
-  it('logs loudly and writes no row when no verified actor is known — the stamp still stands, `unchanged: false` (DEP-8 withdrawn)', async () => {
-    const { store, tx, rows, telemetry, run } = rig([appointmentFixture()]);
+  it('refuses an unauthenticated staff mutation before any writes', async () => {
+    const { store, tx, rows, run } = rig([appointmentFixture()]);
+    const before = store.get(PATH);
     const answer = await run({
       markArrivalAction: MarkArrivalAction.Arrive,
       appointmentId: FIXTURE_IDS.appointment,
@@ -268,22 +289,12 @@ describe('markArrival', () => {
       actor: null,
     });
     expect(answer).toEqual({
-      ok: true,
-      value: { appointmentId: FIXTURE_IDS.appointment, unchanged: false },
+      ok: false,
+      error: { errorCode: BookingErrorCode.ArrivedForbidden },
     });
-    expect(store.get(PATH)?.['arrivedAtUtcMs']).toBe(FIXTURE_NOW_UTC_MS);
-    expect(tx.plans[0]).toHaveLength(1);
+    expect(store.get(PATH)).toEqual(before);
+    expect(tx.plans).toEqual([]);
     expect(rows).toEqual([]);
-    expect(telemetry.lines).toEqual([
-      {
-        level: 'error',
-        msg: LogEvent.AuditActorMissing,
-        fields: {
-          action: AuditAction.BookingStaffArrived,
-          resourceId: FIXTURE_IDS.appointment,
-        },
-      },
-    ]);
   });
 
   it('the same call twice: the second answers unchanged and plans ZERO audit ops — it never meets its own row', async () => {

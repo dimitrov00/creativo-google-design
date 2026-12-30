@@ -27,10 +27,11 @@
     @for (section of sections(); track section.key) {
     <button
       type="button"
-      uiInteractive
+      uiChip
+      [uiToggle]="false"
       class="visit-pills__pill"
       [attr.aria-current]="section.key === activeKey() ? 'true' : null"
-      [attr.data-selected]="section.key === activeKey() ? '' : null"
+      [uiSelected]="section.key === activeKey()"
       [attr.data-section]="section.key"
       [attr.data-testid]="testIdPrefix() + '-pill'"
       (click)="jump.emit(section.key)"

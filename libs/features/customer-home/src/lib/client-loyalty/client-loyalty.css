@@ -14,35 +14,53 @@
   );
 }
 
-.client-loyalty__summary {
+.loyalty-medals {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.loyalty-medals__heading {
+  --ui-icon-size: var(--sys-space-regular);
+
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--sys-space-regular);
+  min-block-size: var(--control-size-regular);
+  gap: var(--sys-space-tight);
 }
 
-.client-loyalty__balance,
-.client-loyalty__rhythm-head {
+.loyalty-medals__art,
+.loyalty-coupons__ticket {
+  --ui-icon-ink: var(--sys-color-accent);
+  --ui-icon-size: var(--control-size-regular);
+
   display: flex;
-  flex-direction: column;
-  gap: var(--sys-space-micro);
+  align-items: center;
 }
 
-.client-loyalty__figure {
-  display: flex;
-  align-items: baseline;
-  gap: var(--sys-space-compact);
-  margin: 0;
+.loyalty-medals__caption {
+  margin-block-start: auto;
 }
 
-.client-loyalty__count {
-  font-variant-numeric: tabular-nums;
+.loyalty-coupons__ticket {
+  margin-inline-start: auto;
+  transform: rotate(-12deg);
 }
 
-.client-loyalty__rhythm-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--sys-space-compact);
+.loyalty-coupons {
+  container-type: inline-size;
+}
+
+.loyalty-coupons__body {
+  padding: var(--sys-space-regular);
+}
+
+@container (inline-size < 20rem) {
+  .loyalty-coupons__body {
+    padding-inline: var(--sys-space-compact);
+  }
+
+  .loyalty-coupons__ticket {
+    display: none;
+  }
 }

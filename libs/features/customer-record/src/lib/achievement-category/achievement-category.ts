@@ -1,3 +1,4 @@
+import { UiAvatar } from '@creativo/ui/content';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -90,6 +91,7 @@ import {
     UiRadiusDirective,
     UiSectionHeader,
     UiSkeleton,
+    UiAvatar,
     UiStack,
     UiTextDirective,
   ],

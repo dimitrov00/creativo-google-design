@@ -203,6 +203,8 @@ export const LOCATIONS: readonly Seeded<LocationId, ShopLocation>[] = [
       },
       mapUrl: null,
       photos: [],
+      sharedResources: [],
+      resourceRevision: 0,
       openingHours: [
         open(9, 20),
         open(9, 20),
@@ -231,6 +233,8 @@ export const LOCATIONS: readonly Seeded<LocationId, ShopLocation>[] = [
       },
       mapUrl: null,
       photos: [],
+      sharedResources: [],
+      resourceRevision: 0,
       openingHours: [
         CLOSED,
         open(10, 19),

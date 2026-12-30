@@ -1,3 +1,4 @@
+import { ServiceRatings } from './service-ratings';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -26,6 +27,7 @@ import { UiButton } from '@creativo/ui/menus-and-actions';
 import { UiAvatar } from '@creativo/ui/content';
 import { UiDetailSheet, UiDetailSheetActions } from '@creativo/ui/presentation';
 import {
+  UiFrameDirective,
   UiIcon,
   UiHeaderProminenceDirective,
   UiMultilineTextAlignmentDirective,
@@ -82,6 +84,7 @@ interface PerformerVm {
   selector: 'cr-service-detail-sheet',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ServiceRatings,
     CapsuleListComponent,
     RouterLink,
     ServiceRowComponent,
@@ -93,6 +96,7 @@ interface PerformerVm {
     UiCard,
     UiDetailSheet,
     UiDetailSheetActions,
+    UiFrameDirective,
     UiGrid,
     UiHeaderProminenceDirective,
     UiIcon,

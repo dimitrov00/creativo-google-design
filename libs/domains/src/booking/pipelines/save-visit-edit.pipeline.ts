@@ -51,6 +51,7 @@ export const saveVisitEdit =
       const landed = await ports.sendStaffEdit({
         appointmentId: cmd.appointmentId,
         commands: plan.commands,
+        repeatSeriesId: null,
         acknowledgedOverlap: false,
         expectedVersion: cmd.commit.revision,
       });

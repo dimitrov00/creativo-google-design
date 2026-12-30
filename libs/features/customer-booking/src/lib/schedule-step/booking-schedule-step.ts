@@ -41,6 +41,7 @@ import { ShopCoverage } from '@creativo/domains/team/components';
 import type { ShopNow } from '@creativo/domains/foundation/components';
 import {
   AvailabilitySystem,
+  LocationClosuresSystem,
   CapacitySystem,
   ShopZoneSystem,
 } from '@creativo/domains/scheduling/systems';
@@ -515,7 +516,9 @@ export class BookingScheduleStep {
   private describe(cell: AvailabilityDayCell): ScheduleDayVm {
     // A shop that cannot serve the visit has no bookable day, whatever its
     // chairs say: the grid runs nothing there (`shopCoverage`).
-    const served = this.shopServed();
+    const served =
+      this.shopServed() &&
+      !LocationClosuresSystem.closedOn(this.location(), cell.localDate);
     const bookable = served && this.isBookable(cell);
     // A watch snapshots a new cart. It cannot retain a move's appointment
     // identity or its carried seats when an alert brings the person back.

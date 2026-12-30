@@ -12,19 +12,29 @@
     {{ w.ledgerPage.title }}
   </h2>
   @if (vm.subline.length > 0) {
-  <p
-    uiText
-    uiFont="callout"
-    uiForegroundStyle="secondary"
-    class="client-ledger__subline"
-    data-testid="ledger-subline"
-  >
-    @for (part of vm.subline; track $index) { @if (part.fact) {<span
-      uiForegroundStyle="primary"
-      uiWeight="medium"
-      >{{ part.text }}</span
-    >} @else {{{ part.text }}} }
-  </p>
+  <ui-stack uiAxis="horizontal" uiAlignment="center" uiSpacing="compact">
+    @if (store.displayName(); as name) {
+    <ui-avatar
+      aria-hidden="true"
+      uiControlSize="small"
+      [uiName]="name"
+      [uiSrc]="store.avatarSrc()"
+    />
+    }
+    <p
+      uiText
+      uiFont="callout"
+      uiForegroundStyle="secondary"
+      class="client-ledger__subline"
+      data-testid="ledger-subline"
+    >
+      @for (part of vm.subline; track $index) { @if (part.fact) {<span
+        uiForegroundStyle="primary"
+        uiWeight="medium"
+        >{{ part.text }}</span
+      >} @else {{{ part.text }}} }
+    </p>
+  </ui-stack>
   }
 </ui-sheet-headline>
 
@@ -37,7 +47,11 @@
 >
   <p>{{ w.offline }}</p>
 </ui-notice>
-}
+} @if (feedback(); as message) { @if (message.customer === customer()) {
+<p uiText uiFont="body" role="status" data-testid="return-feedback">
+  {{ message.success ? w.ledgerPage.returnDone : w.ledgerPage.returnFailed }}
+</p>
+} }
 
 <!-- LC · THE KIND — four chips in flow, the chosen one filled. -->
 <ui-flow
@@ -207,4 +221,39 @@ vm.groups.length > 0) {
   </p>
   } }
 </div>
-} } } } }
+@for (receipt of corrections(); track receipt.receiptId) {
+<ui-stack uiSpacing="compact">
+  <button
+    type="button"
+    uiButton
+    [disabled]="returning()"
+    [attr.aria-expanded]="selected() === receipt.receiptId"
+    [attr.data-testid]="'review-return-' + receipt.seq"
+    (click)="feedback.set(null); selected.set(receipt.receiptId)"
+  >
+    {{ w.ledgerPage.reviewReturn(receipt.seq, w.ledgerPage.points(receipt.cost))
+    }}
+  </button>
+  @if (selected() === receipt.receiptId) {
+  <p uiText uiFont="footnote">{{ w.ledgerPage.returnInfo }}</p>
+  <button
+    type="button"
+    uiButton
+    [disabled]="returning()"
+    data-testid="cancel-return"
+    (click)="selected.set(null)"
+  >
+    {{ w.ledgerPage.cancelReturn }}
+  </button>
+  <button
+    type="button"
+    uiButton
+    [disabled]="returning()"
+    data-testid="confirm-return"
+    (click)="confirmReturn(receipt.receiptId)"
+  >
+    {{ w.ledgerPage.confirmReturn }}
+  </button>
+  }
+</ui-stack>
+} } } } } }

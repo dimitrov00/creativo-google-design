@@ -31,6 +31,7 @@ import { IdentifierChannel } from '@creativo/domains/identity/primitives';
 import {
   OnboardingFlowSystem,
   ProfileCompletionSystem,
+  SessionAccessSystem,
 } from '@creativo/domains/identity/systems';
 import { OnboardingStepHint } from './onboarding-link';
 
@@ -159,7 +160,7 @@ export class SessionIdentityService {
    * cannot show is a dead end. UI-only, like the others.
    */
   readonly worksTheBook = computed(() =>
-    Principal.hasAnyRole(this.principal(), Roles.BOOK),
+    SessionAccessSystem.opensRoleRoute(this.principal(), Roles.BOOK),
   );
 
   /**
@@ -168,11 +169,11 @@ export class SessionIdentityService {
    * use. Drives the menu's «Програми» row, the one way to that page.
    */
   readonly managesCatalog = computed(() =>
-    Principal.hasAnyRole(this.principal(), Roles.CATALOG),
+    SessionAccessSystem.opensRoleRoute(this.principal(), Roles.CATALOG),
   );
 
   /**
-   * One of the admin pair, `admin | sysadmin` (`Roles.ADMIN`, ONE home) —
+   * Can open shop administration in this session. Direct support uses lookup.
    * the SAME grouping firestore.rules' `isAdmin()` and the `/admin` routes'
    * `rolesGuard` use, read off the token's claims. Drives the menu's «Лоялност» entry (the one
    * way to the admin page `/admin/loyalty/rhythm`; client-card revision 3
@@ -180,7 +181,7 @@ export class SessionIdentityService {
    * the callable re-check for themselves.
    */
   readonly isAdmin = computed(() =>
-    Principal.hasAnyRole(this.principal(), Roles.ADMIN),
+    SessionAccessSystem.opensRoleRoute(this.principal(), Roles.ADMIN),
   );
 
   /**

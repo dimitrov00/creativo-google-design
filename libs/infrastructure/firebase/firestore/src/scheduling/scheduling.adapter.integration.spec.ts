@@ -111,6 +111,8 @@ describe('schedulingReadPorts (emulator)', () => {
       await setDoc(doc(db, 'locations', 'loc-center'), {
         timeZone: 'Europe/Sofia',
         locationStatus: 'ACTIVE',
+        sharedResources: [],
+        resourceRevision: 0,
         sortOrder: 1,
       });
       await setDoc(doc(db, 'capacity', '2026-10'), {

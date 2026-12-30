@@ -1,16 +1,24 @@
 import { onCall } from 'firebase-functions/v2/https';
 import { BookingErrorCode } from '@creativo/domains/booking/errors';
 import {
+  managePrepaid as managePrepaidPipeline,
   bookAppointment,
+  previewStaffBooking as previewStaffBookingPipeline,
+  manageWalkInQueue as manageWalkInQueuePipeline,
   cancelAppointment as cancelAppointmentPipeline,
   editAppointment,
+  previewStaffEdit as previewStaffEditPipeline,
   markArrival,
+  reviewTill as reviewTillPipeline,
+  manageRetail as manageRetailPipeline,
   recordSeatTip as recordSeatTipPipeline,
   rescheduleAppointment as rescheduleAppointmentPipeline,
   transitionAppointment as transitionAppointmentPipeline,
 } from '@creativo/domains/booking/pipelines';
 import { Callables } from '@creativo/domains/contracts/ports';
+import { checkVisitNotice as checkVisitNoticePipeline } from '@creativo/domains/notifications/pipelines';
 import { Result } from '@creativo/domains/foundation/primitives';
+import { WAITLIST_TIMED_OFFERS } from '../lib/flags';
 import {
   LOG_DIGEST_SECRETS,
   WALK_IN_SECRETS,
@@ -29,6 +37,10 @@ import {
   decodeCommitBooking,
   decodeMarkArrived,
   decodeRecordSeatTip,
+  decodeReviewTill,
+  decodeManageRetail,
+  decodeManageWalkInQueue,
+  decodeCheckVisitNotice,
   decodeRescheduleAppointment,
   decodeStaffEditAppointment,
   decodeTransitionAppointment,
@@ -37,15 +49,36 @@ import {
   staffEditedOf,
   transitionAppointmentRefusal,
 } from '../wire/booking.wire';
+import { decodeManagePrepaid } from '../wire/prepaid.wire';
 import { refusalOf } from '../wire/wire-read';
 
 export function createBookingEndpoints() {
+  const manageWalkInQueue = onCall(
+    WALK_IN_SECRETS,
+    wiredCallable(
+      plain(Callables.ManageWalkInQueue, BookingErrorCode.CommitStoreFailed),
+      root.walkIns,
+      decodeManageWalkInQueue,
+      (ports, cmd) => manageWalkInQueuePipeline(ports)(cmd),
+      refusalOf,
+    ),
+  );
+  const previewStaffBooking = onCall(
+    WALK_IN_SECRETS,
+    wiredCallable(
+      plain(Callables.PreviewStaffBooking, BookingErrorCode.CommitStoreFailed),
+      root.walkIns,
+      decodeCommitBooking,
+      (ports, cmd) => previewStaffBookingPipeline(ports)(cmd),
+      refusalOf,
+    ),
+  );
   const commitBooking = onCall(
     WALK_IN_SECRETS,
     wiredCallable(
       plain(Callables.CommitBooking, BookingErrorCode.CommitStoreFailed),
       root.walkIns,
-      decodeCommitBooking,
+      (request) => decodeCommitBooking(request, WAITLIST_TIMED_OFFERS.value()),
       async (ports, cmd) =>
         Result.map(await bookAppointment(ports)(cmd), committedOf),
       refusalOf,
@@ -116,6 +149,48 @@ export function createBookingEndpoints() {
     ),
   );
 
+  const checkVisitNotice = onCall(
+    LOG_DIGEST_SECRETS,
+    wiredCallable(
+      plain(Callables.CheckVisitNotice, null),
+      root.ports,
+      decodeCheckVisitNotice,
+      (ports, cmd) => checkVisitNoticePipeline(ports)(cmd),
+      refusalOf,
+    ),
+  );
+
+  const manageRetail = onCall(
+    LOG_DIGEST_SECRETS,
+    wiredCallable(
+      plain(Callables.ManageRetail, null),
+      root.ports,
+      decodeManageRetail,
+      (ports, cmd) => manageRetailPipeline(ports)(cmd),
+      refusalOf,
+    ),
+  );
+  const managePrepaid = onCall(
+    LOG_DIGEST_SECRETS,
+    wiredCallable(
+      plain(Callables.ManagePrepaid, null),
+      root.ports,
+      decodeManagePrepaid,
+      (ports, cmd) => managePrepaidPipeline(ports)(cmd),
+      refusalOf,
+    ),
+  );
+  const reviewTill = onCall(
+    LOG_DIGEST_SECRETS,
+    wiredCallable(
+      plain(Callables.ReviewTill, null),
+      root.ports,
+      decodeReviewTill,
+      (ports, cmd) => reviewTillPipeline(ports)(cmd),
+      refusalOf,
+    ),
+  );
+
   const recordSeatTip = onCall(
     LOG_DIGEST_SECRETS,
     wiredCallable(
@@ -124,6 +199,17 @@ export function createBookingEndpoints() {
       decodeRecordSeatTip,
       (ports, cmd) => recordSeatTipPipeline(ports)(cmd),
       recordSeatTipRefusal,
+    ),
+  );
+
+  const previewStaffEdit = onCall(
+    WALK_IN_SECRETS,
+    wiredCallable(
+      plain(Callables.PreviewStaffEdit, BookingErrorCode.CommitStoreFailed),
+      root.walkIns,
+      decodeStaffEditAppointment,
+      (ports, cmd) => previewStaffEditPipeline(ports)(cmd),
+      refusalOf,
     ),
   );
 
@@ -141,12 +227,19 @@ export function createBookingEndpoints() {
 
   return {
     commitBooking,
+    previewStaffBooking,
+    manageWalkInQueue,
     cancelAppointment,
     rescheduleAppointment,
     transitionAppointment,
     markArrived,
     clearArrival,
     recordSeatTip,
+    managePrepaid,
+    reviewTill,
+    manageRetail,
+    checkVisitNotice,
+    previewStaffEdit,
     staffEditAppointment,
   };
 }

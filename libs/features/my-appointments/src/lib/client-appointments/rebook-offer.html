@@ -1,0 +1,21 @@
+@if (visible()) {
+<ng-container *transloco="let t">
+  <ui-notice uiAnnounce="polite" data-testid="rebook-offer">
+    {{ t('notifications.rebook.invite') }}
+    <a uiNoticeActions uiButton routerLink="/book" data-testid="rebook-book"
+      >{{ t('appointments.visit.bookAgain') }}</a
+    >
+    <button
+      uiNoticeActions
+      type="button"
+      uiButton
+      (click)="dismissed.set(true)"
+    >
+      {{ t('notifications.rebook.dismiss') }}
+    </button>
+    <a uiNoticeActions uiButton routerLink="/account/notifications"
+      >{{ t('notifications.rebook.manage') }}</a
+    >
+  </ui-notice>
+</ng-container>
+}

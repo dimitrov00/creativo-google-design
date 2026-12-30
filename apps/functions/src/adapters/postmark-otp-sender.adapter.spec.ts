@@ -1,5 +1,8 @@
 import { E164, Email } from '@creativo/domains/foundation/components';
-import { ParsedIdentifier } from '@creativo/domains/identity/components';
+import {
+  OtpPurpose,
+  ParsedIdentifier,
+} from '@creativo/domains/identity/components';
 import { DurationMinutes } from '@creativo/domains/foundation/primitives';
 import { IdentityErrorCode } from '@creativo/domains/identity/errors';
 import { PipelineErrorCode } from '@creativo/domains/contracts/errors';
@@ -114,6 +117,40 @@ describe('postmark-otp-sender adapter (the deployed login-OTP sender)', () => {
     ]);
   });
 
+  it.each([
+    [OtpPurpose.ContactCurrent, 'contact-current-code', 'настоящия си имейл'],
+    [
+      OtpPurpose.ContactReplacement,
+      'contact-replacement-code',
+      'новия си имейл',
+    ],
+  ] as const)(
+    'names the correct side of the email change for %s',
+    async (purpose, tag, address) => {
+      const { send, calls, lines } = rig();
+      expect(await send(TO, CODE, purpose)).toEqual({
+        ok: true,
+        value: undefined,
+      });
+      expect(calls).toHaveLength(1);
+      const body = calls[0]?.body;
+      expect(body).toMatchObject({
+        Tag: tag,
+        Subject: expect.stringContaining(CODE),
+        TrackOpens: false,
+        TrackLinks: 'None',
+      });
+      for (const field of ['TextBody', 'HtmlBody']) {
+        expect(body?.[field]).toContain(address);
+        expect(body?.[field]).toContain('Важи 5 минути');
+        expect(body?.[field]).toContain('не използвай кода');
+        expect(body?.[field]).not.toContain(TO.identifier);
+      }
+      expect(JSON.stringify(body)).not.toContain('за вход');
+      expect(JSON.stringify(lines)).not.toContain(CODE);
+    },
+  );
+
   it('reads the token and the address at each send — a secret is a runtime value', async () => {
     let token = 'first';
     const { send, calls } = rig({ serverToken: () => token });
@@ -145,6 +182,8 @@ describe('postmark-otp-sender adapter (the deployed login-OTP sender)', () => {
   it('refuses as unavailable when the token or the address is not configured — one error line, no call', async () => {
     for (const overrides of [
       { serverToken: () => '' },
+      { serverToken: () => ' OFF ' },
+      { fromAddress: () => 'off' },
       { fromAddress: () => '  ' },
     ]) {
       const { send, calls, lines } = rig(overrides);

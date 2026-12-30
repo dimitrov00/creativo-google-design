@@ -11,7 +11,7 @@
     >
       <ui-label uiIcon="nav.back">{{ t('landing.nav.back') }}</ui-label>
     </a>
-    <span uiTitle>{{ t('account.profile.sections.personal') }}</span>
+    <span uiTitle>{{ t('account.profile.sections.compact') }}</span>
   </ui-sheet-header>
 
   <ui-stack
@@ -54,6 +54,7 @@
     <ui-stack uiAlignment="center" uiSpacing="regular">
       @let photo = portraitUrl() ?? null;
       <ui-avatar
+        aria-hidden="true"
         uiDisplaySize="extraLarge"
         [uiSrc]="photo"
         [uiName]="fullName()"
@@ -179,6 +180,7 @@
           type="button"
           uiListRow
           uiSize="large"
+          uiTrailingDrops
           [uiInteractive]="true"
           data-testid="profile-row-name"
           (click)="openEditor({ profileEditField: ProfileEditField.Name })"
@@ -191,7 +193,11 @@
               uiSpacing="tight"
               uiAlignment="center"
             >
-              <span data-testid="profile-row-name-value">{{ fullName() }}</span>
+              <span
+                class="profile-edit__value"
+                data-testid="profile-row-name-value"
+                >{{ fullName() }}</span
+              >
               <ui-icon uiName="nav.disclosure" />
             </ui-stack>
           </ng-container>
@@ -200,6 +206,7 @@
           type="button"
           uiListRow
           uiSize="large"
+          uiTrailingDrops
           [uiInteractive]="true"
           data-testid="profile-row-birthday"
           [attr.data-empty]="birthDateLabel() ? 'false' : 'true'"
@@ -213,7 +220,9 @@
               uiSpacing="tight"
               uiAlignment="center"
             >
-              <span data-testid="profile-row-birthday-value"
+              <span
+                class="profile-edit__value"
+                data-testid="profile-row-birthday-value"
                 >{{ birthDateLabel() ?? t('account.profile.rows.birthdayEmpty')
                 }}</span
               >
@@ -224,25 +233,56 @@
       </ui-list-group>
     </ui-stack>
 
-    <!-- Contact — the ELEMENT row form, no uiInteractive and no
-           chevron: changing either channel is not offered (contact change
-           is not shipped, D12(b)). A row that can't be tapped must not
-           look like one; the footnote says why once, instead of a badge
-           per row shouting over the actual value, as the section's footer
-           (≙ `Section { } footer: { Text }`). -->
+    <!-- A disclosure only where the current owner can start both proofs. -->
     <ui-stack uiSpacing="compact">
       <p uiText uiFont="footnote" uiForegroundStyle="secondary">
         {{ t('account.profile.sections.contact') }}
       </p>
       <ui-list-group data-testid="profile-rows-contact">
-        <ui-list-row uiSize="large" data-testid="profile-row-phone">
+        <ui-list-row
+          uiSize="large"
+          uiTrailingDrops
+          data-testid="profile-row-phone"
+        >
           {{ t('account.profile.rows.phone') }}
-          <span uiTrailing data-testid="profile-row-phone-value"
+          <span
+            uiTrailing
+            class="profile-edit__value"
+            data-testid="profile-row-phone-value"
             >{{ phoneLabel() }}</span
           >
         </ui-list-row>
+        @if (email.eligible()) {
+        <button
+          type="button"
+          uiListRow
+          uiSize="large"
+          uiTrailingWraps
+          [uiInteractive]="true"
+          data-testid="profile-row-email"
+          (click)="openEditor({ profileEditField: ProfileEditField.Email })"
+        >
+          {{ t('account.profile.rows.email') }}
+          <ng-container ngProjectAs="[uiTrailing]">
+            <ui-stack
+              uiTrailing
+              uiAxis="horizontal"
+              uiSpacing="tight"
+              uiAlignment="center"
+            >
+              <span
+                class="profile-edit__address"
+                data-testid="profile-row-email-value"
+                >{{ emailLabel() }}</span
+              >
+              <ui-icon uiName="nav.disclosure" />
+            </ui-stack>
+          </ng-container>
+        </button>
+        } @else {
         <ui-list-row
           uiSize="large"
+          uiTrailingWraps
           data-testid="profile-row-email"
           [attr.data-empty]="emailLabel() ? 'false' : 'true'"
         >
@@ -251,12 +291,17 @@
             >{{ emailLabel() ?? t('account.profile.rows.emailEmpty') }}</span
           >
         </ui-list-row>
+        }
       </ui-list-group>
       <p uiSectionFooter data-testid="profile-contact-locked">
-        {{ t('account.profile.contactLocked') }}
+        {{ t(email.eligible() ? 'account.profile.change.footer' :
+        'account.profile.contactLocked') }}
       </p>
     </ui-stack>
-    } @else {
+    @if (photoOwners().length) { @defer (on idle) { @for (id of photoOwners();
+    track id) {
+    <lib-photo-consent-section />
+    } } } } @else {
     <p uiText uiFont="body" data-testid="profile-empty" role="status">
       {{ t('account.profile.empty') }}
     </p>
@@ -386,6 +431,107 @@
         [(value)]="birthDraft"
         (uiBlurred)="onBirthBlur($event)"
       />
+      } @case (ProfileEditField.Email) {
+      <ui-stack uiSpacing="regular" class="profile-edit__email">
+        @if (!email.ownsDraft()) {
+        <p uiText uiFont="body" role="alert">
+          {{ t('account.profile.change.session') }}
+        </p>
+        } @else if (email.changed()) {
+        <p uiText uiFont="body" role="status">
+          {{ t('account.profile.change.signOut') }}
+        </p>
+        } @else if (email.challenges()) {
+        <ui-stack uiSpacing="tight">
+          <p uiText uiFont="footnote" class="profile-edit__address">
+            {{ t('account.profile.change.currentCode') }} · {{ email.current()
+            }}
+          </p>
+          <ui-otp-field
+            data-testid="profile-current-code"
+            [uiLabel]="t('account.profile.change.currentCode')"
+            [uiSlotLabel]="t('auth.code.digit')"
+            [uiLength]="email.digits"
+            [uiDisabled]="email.pending()"
+            [value]="email.currentCode()"
+            (valueChange)="email.currentCode.set($event); email.failed.set(false)"
+          />
+        </ui-stack>
+        <ui-stack uiSpacing="tight">
+          <p uiText uiFont="footnote" class="profile-edit__address">
+            {{ t('account.profile.change.newCode') }} · {{ email.replacement()
+            }}
+          </p>
+          <ui-otp-field
+            data-testid="profile-replacement-code"
+            [uiLabel]="t('account.profile.change.newCode')"
+            [uiSlotLabel]="t('auth.code.digit')"
+            [uiLength]="email.digits"
+            [uiDisabled]="email.pending()"
+            [value]="email.replacementCode()"
+            (valueChange)="email.replacementCode.set($event); email.failed.set(false)"
+            (keydown.enter)="save()"
+          />
+        </ui-stack>
+        <button
+          type="button"
+          uiButton
+          [disabled]="email.pending()"
+          data-testid="profile-email-back"
+          (click)="changeAddress()"
+        >
+          {{ t('account.profile.change.back') }}
+        </button>
+        } @else {
+        <p uiText uiFont="footnote" class="profile-edit__address">
+          {{ t('account.profile.change.current') }} · {{ email.current() }}
+        </p>
+        <label>
+          <ui-stack uiSpacing="tight">
+            <span uiText uiFont="footnote"
+              >{{ t('account.profile.change.new') }}</span
+            >
+            <input
+              uiTextField
+              uiControlSize="large"
+              type="email"
+              autocomplete="email"
+              autocapitalize="off"
+              data-sheet-autofocus
+              data-testid="profile-email-input"
+              [value]="email.address()"
+              [readonly]="email.pending()"
+              [uiInvalid]="email.touched() && !email.validAddress()"
+              [attr.aria-invalid]="email.touched() && !email.validAddress() ? true : null"
+              (input)="email.address.set($any($event.target).value); email.failed.set(false)"
+              (blur)="email.touched.set(true)"
+              (keydown.enter)="save()"
+            />
+          </ui-stack>
+        </label>
+        @if (email.touched() && !email.validAddress()) {
+        <p
+          uiText
+          uiFont="footnote"
+          uiForegroundStyle="destructive"
+          role="alert"
+        >
+          {{ t('account.profile.change.invalid') }}
+        </p>
+        } } @if (email.failed()) {
+        <p
+          uiText
+          uiFont="footnote"
+          uiForegroundStyle="destructive"
+          role="alert"
+          data-testid="profile-email-error"
+        >
+          {{ t(email.changed() ? 'account.profile.change.logoutFailed' :
+          email.challenges() ? 'account.profile.change.refused' :
+          'account.profile.change.unavailable') }}
+        </p>
+        }
+      </ui-stack>
       } } @if (translateError(saveError()); as error) {
       <p
         uiText
@@ -408,12 +554,15 @@
         type="button"
         uiButton
         uiPrimaryAction
-        [uiLoading]="store.pending()"
+        [uiLoading]="store.pending() || email.pending()"
         [disabled]="!canSave() || store.pending()"
         data-testid="profile-sheet-save"
         (click)="save()"
       >
-        {{ t('account.profile.edit.save') }}
+        {{ t(editing()?.profileEditField !== ProfileEditField.Email ?
+        'account.profile.edit.save' : email.changed() ?
+        'account.profile.change.signOut' : email.challenges() ?
+        'account.profile.change.confirm' : 'account.profile.change.send') }}
       </button>
     </ui-sheet-action-bar>
   </ui-modal-sheet>

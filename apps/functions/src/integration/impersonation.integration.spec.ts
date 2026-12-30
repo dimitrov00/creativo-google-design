@@ -156,6 +156,7 @@ describe('startImpersonation / endImpersonation (emulator)', () => {
 
   const start = () =>
     startImpersonation(ports())({
+      callerSessionRevision: null,
       adminUserId: SUPPORT,
       adminRoles: [Role.Sysadmin],
       targetUserId: CLIENT,
@@ -225,6 +226,42 @@ describe('startImpersonation / endImpersonation (emulator)', () => {
         auditAction: AuditAction.GovernanceImpersonationEnded,
         impersonationEndReason: ImpersonationEndReason.AdminEnded,
         recordedAtUtcMs: ENDED,
+      }),
+    );
+    expect(JSON.stringify(rows)).not.toContain('support ticket 42');
+  });
+
+  it('records expiry at the exact boundary and refuses a repeated end without another audit row', async () => {
+    await seedTarget();
+    await start();
+    const finish = endImpersonation(ports(EXPIRES));
+    const command = {
+      sessionId: SESSION,
+      adminUserId: SUPPORT,
+      adminRoles: [Role.Sysadmin],
+      readAs: null,
+      operationId: null,
+    };
+    expect(await finish(command)).toMatchObject({
+      ok: true,
+      value: { impersonationEndReason: ImpersonationEndReason.Expired },
+    });
+    expect(await finish(command)).toMatchObject({
+      ok: false,
+      error: { errorCode: GovernanceErrorCode.ImpersonationAlreadyEnded },
+    });
+    expect(await stored()).toMatchObject({
+      endedAtUtcMs: EXPIRES,
+      impersonationEndReason: ImpersonationEndReason.Expired,
+    });
+    const rows = await auditRows();
+    expect(rows).toHaveLength(2);
+    expect(rows).toContainEqual(
+      expect.objectContaining({
+        ...SESSION_ROW,
+        auditAction: AuditAction.GovernanceImpersonationEnded,
+        impersonationEndReason: ImpersonationEndReason.Expired,
+        recordedAtUtcMs: EXPIRES,
       }),
     );
     expect(JSON.stringify(rows)).not.toContain('support ticket 42');

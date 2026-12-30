@@ -129,7 +129,14 @@ export const PrivacyError = {
 
 export namespace PrivacyError {
   /** The payload fields a privacy call carries — the one an `InvalidInput` names. */
-  export type InputField = 'customerId' | 'operationId' | 'photoConsent';
+  export type InputField =
+    | 'feedback'
+    | 'customerId'
+    | 'operationId'
+    | 'photoConsent'
+    | 'intake'
+    | 'source'
+    | 'approvals';
 
   export type Unauthenticated = {
     readonly errorCode: typeof PrivacyErrorCode.Unauthenticated;

@@ -1,0 +1,14 @@
+[
+  {
+    "action": "click",
+    "target": "[data-testid=appointment-row] >> nth=0"
+  },
+  {
+    "action": "wait",
+    "target": "#appointment-visit-title"
+  },
+  {
+    "action": "wait",
+    "value": "850"
+  }
+]

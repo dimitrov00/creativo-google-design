@@ -474,6 +474,7 @@ function visit(partial: Partial<VisitEditorVm> = {}): VisitEditorVm {
     clientMeta: 'Нов',
     note: 'Закъснявам 5 минути.',
     teamNote: null,
+    attachmentsClosed: false,
     priceLabel: '28,00 €',
     priceCents: cents(2800),
     currency: Currency.EUR,
@@ -608,6 +609,10 @@ describe('StaffVisitEditor', () => {
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(StaffVisitEditor);
+    fixture.componentRef.setInput('uiMayEdit', true);
+    fixture.componentRef.setInput('uiMayEditWhole', true);
+    fixture.componentRef.setInput('uiMayCancel', true);
+    fixture.componentRef.setInput('uiMayCancelWhole', true);
   });
 
   function render(vm: VisitEditorVm = visit()): HTMLElement {
@@ -1125,7 +1130,9 @@ describe('StaffVisitEditor', () => {
     expect(text(host, 'staff-visit-barber-ivan')).toContain('Иван');
     expect(text(host, 'staff-visit-barber-niko')).toContain('Нико');
     expect(
-      find(host, 'staff-visit-frame')?.querySelector('ui-avatar'),
+      find(host, 'staff-visit-frame')?.querySelector(
+        '.staff-frame__head ui-avatar',
+      ),
     ).toBeNull();
     expect(host.querySelector('.staff-frame__owner')).toBeNull();
     expect(host.querySelector('lib-staff-time-grid')).not.toBeNull();
@@ -3740,6 +3747,10 @@ describe('StaffVisitEditor', () => {
       host: HTMLElement;
     } {
       const other = TestBed.createComponent(StaffVisitEditor);
+      other.componentRef.setInput('uiMayEdit', true);
+      other.componentRef.setInput('uiMayEditWhole', true);
+      other.componentRef.setInput('uiMayCancel', true);
+      other.componentRef.setInput('uiMayCancelWhole', true);
       other.componentRef.setInput('vm', vm);
       other.componentRef.setInput('uiServices', CATALOGUE);
       other.detectChanges();
@@ -5131,6 +5142,14 @@ describe('StaffVisitEditor', () => {
       );
       expect(find(bare, 'staff-visit-photo-grid')).toBeNull();
       expect(find(bare, 'staff-visit-add-photo')).not.toBeNull();
+    });
+
+    it('keeps retained photos accessible on a sealed party but offers no new attachment or note', () => {
+      const host = render(visit({ attachmentsClosed: true, photos: PHOTOS }));
+      expect(find(host, 'staff-visit-add-note')).toBeNull();
+      expect(find(host, 'staff-visit-note-field')).toBeNull();
+      expect(find(host, 'staff-visit-add-photo')).toBeNull();
+      expect(find(host, 'staff-visit-photo-grid')).not.toBeNull();
     });
 
     it('turns its ring while a photo is on its way, keeps the pictures of a visit that is gone without the add row, and hangs nothing on a draft', () => {
@@ -7777,6 +7796,10 @@ describe('StaffVisitEditor', () => {
           '[data-testid^="staff-visit-leg-person-"]',
         );
         expect(nameOf(chip)).toContain('Мартин Илиев');
+        expect(chip?.querySelector('ui-avatar')).toBeNull();
+        expect(chip?.querySelector('ui-icon')?.getAttribute('data-name')).toBe(
+          'contact.person',
+        );
         chip?.click();
         fixture.detectChanges();
         pickOpen(host, 'staff-visit-leg-client-user-petar');
@@ -7874,6 +7897,12 @@ describe('StaffVisitEditor', () => {
         expect(text(host, 'staff-visit-leg-line-seat-beard')).toContain(
           'Петър Гост',
         );
+        expect(
+          host.querySelectorAll('.staff-visit__group--clients ui-avatar'),
+        ).toHaveLength(2);
+        expect(
+          host.querySelector('.staff-visit__group--services ui-avatar'),
+        ).toBeNull();
         // Everyone is served, so the party is saveable the moment it changes.
         expect(find(host, 'staff-visit-choose-service')).toBeNull();
       });
@@ -8843,6 +8872,10 @@ describe('StaffVisitEditor — the client card (client.profile on)', () => {
     transloco.setActiveLang('bg');
     await firstValueFrom(transloco.selectTranslation('bg'));
     fixture = TestBed.createComponent(StaffVisitEditor);
+    fixture.componentRef.setInput('uiMayEdit', true);
+    fixture.componentRef.setInput('uiMayEditWhole', true);
+    fixture.componentRef.setInput('uiMayCancel', true);
+    fixture.componentRef.setInput('uiMayCancelWhole', true);
     scroller = document.createElement('div');
     scroller.className = 'modal-sheet__scroll';
     document.body.appendChild(scroller);
@@ -10052,6 +10085,10 @@ describe('StaffVisitEditor · built in three stages', () => {
 
   it('keeps the dock stable while the services, interactive grid and remaining rows mount in order', async () => {
     const fixture = TestBed.createComponent(StaffVisitEditor);
+    fixture.componentRef.setInput('uiMayEdit', true);
+    fixture.componentRef.setInput('uiMayEditWhole', true);
+    fixture.componentRef.setInput('uiMayCancel', true);
+    fixture.componentRef.setInput('uiMayCancelWhole', true);
     fixture.componentRef.setInput('vm', visit());
     fixture.componentRef.setInput('uiServices', CATALOGUE);
     fixture.detectChanges();

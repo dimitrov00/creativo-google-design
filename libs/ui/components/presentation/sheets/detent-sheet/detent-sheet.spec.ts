@@ -46,7 +46,7 @@ function offsetPercent(fixture: ComponentFixture<HostComponent>): number {
 }
 
 /** A pointer gesture travelling `dy` pixels (negative is upward). */
-function drag(target: HTMLElement, dy: number): void {
+function drag(target: HTMLElement, dy: number, end = 'pointerup'): void {
   const send = (type: string, clientY: number) =>
     target.dispatchEvent(
       new PointerEvent(type, {
@@ -60,7 +60,7 @@ function drag(target: HTMLElement, dy: number): void {
   send('pointerdown', 400);
   for (let step = 1; step <= 6; step++)
     send('pointermove', 400 + (dy * step) / 6);
-  send('pointerup', 400 + dy);
+  send(end, 400 + dy);
 }
 
 /** A press with no travel — the gesture a selection is made with. */
@@ -170,6 +170,17 @@ describe('UiDetentSheet', () => {
     fixture.detectChanges();
 
     expect(fixture.componentInstance.detent()).toBe('large');
+  });
+
+  it('returns to the same stop after an interrupted drag and accepts the next activation', () => {
+    const row: HTMLElement = fixture.nativeElement.querySelector(
+      '[data-testid="row"]',
+    );
+    drag(row, -240, 'pointercancel');
+    fixture.detectChanges();
+    expect(fixture.componentInstance.detent()).toBe('medium');
+    row.click();
+    expect(fixture.componentInstance.taps()).toBe(1);
   });
 
   it('a drag that ends on a row does not also CLICK that row', () => {

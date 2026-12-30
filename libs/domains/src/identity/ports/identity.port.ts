@@ -2,11 +2,13 @@ import type {
   AuthClaims,
   AuthDeployment,
   Identifier,
+  OtpPurpose,
   ParsedIdentifier,
 } from '@creativo/domains/identity/components';
 import type { ReadAsClaims } from '@creativo/domains/governance/components';
 import type {
   CustomerId,
+  OtpId,
   Result,
   TenantId,
   UserId,
@@ -33,9 +35,8 @@ import type { Customer } from '@creativo/domains/customers/entities';
  * deployment's auth configuration. Outbound side channels (Auth, the
  * sender) answer `PipelineError`; storage reads answer `RepositoryError`.
  *
- * No `RequestContactChange`/`ConfirmContactChange`: §9 D12(b) — contact
- * change is not shipped, its adapter, port and use case are deleted in
- * Phase 4 with no successor.
+ * The legacy contact adapter was retired under D12(b). The proof pair uses
+ * the existing challenge and transaction ports without Auth provisioning.
  */
 
 // ── OTP challenges ────────────────────────────────────────────────────────
@@ -76,6 +77,8 @@ export type LoadOpenOtps = (
 export type SendOtp = (
   destination: ParsedIdentifier,
   code: string,
+  /** Sign-in by default. Address changes must identify the side being proved. */
+  purpose?: OtpPurpose,
 ) => Promise<Result<void, PipelineError | IdentityError.OtpSendUnavailable>>;
 
 /**
@@ -103,10 +106,11 @@ export type OtpCrypto = {
 
 /**
  * The account holding a phone or e-mail — the single-field users query
- * `where('phone' | 'email', '==', value).limit(1)`
+ * `where('phone' | 'email', '==', value).limit(2)`
  * (`firestore-users.adapter.ts`, no composite), the field picked by the
  * parsed destination's `identifierChannel`; `null` when none does. The
- * account answers as stored, a `PROVISIONED` stub included.
+ * account answers as stored, a `PROVISIONED` stub included. More than one
+ * holder is a read failure. The query order never determines ownership.
  */
 export type FindUserByDestination = (
   destination: ParsedIdentifier,
@@ -193,6 +197,7 @@ export type MintReadAsToken = (
   uid: UserId,
   claims: AuthClaims,
   readAs: ReadAsClaims,
+  operatorRevision: OtpId | null,
 ) => Promise<Result<string, PipelineError>>;
 
 /**

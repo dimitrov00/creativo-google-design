@@ -4,11 +4,20 @@
    is the design system's `ui-tab-bar`; this host only floats it. */
 :host {
   display: flex;
+  container-type: inline-size;
   justify-content: center;
   position: fixed;
   inset-inline: 0;
   inset-block-end: max(var(--sys-space-compact), env(safe-area-inset-bottom));
-  padding-inline: var(--sys-space-regular);
+  /* At large text sizes, give the three destinations 10rem before
+     spending space on full page gutters. Keep the safe edges clear. */
+  --tab-gutter: clamp(
+    var(--sys-space-tight),
+    50% - 5rem,
+    var(--sys-space-regular)
+  );
+  padding-inline: max(var(--tab-gutter), env(safe-area-inset-left))
+    max(var(--tab-gutter), env(safe-area-inset-right));
   z-index: var(--sys-layer-header);
   /* The gap beside the capsule must not swallow taps on the page. */
   pointer-events: none;

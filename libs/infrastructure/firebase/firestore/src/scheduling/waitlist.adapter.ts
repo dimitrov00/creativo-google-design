@@ -1,6 +1,7 @@
 import {
   type Firestore,
   collection,
+  doc,
   orderBy,
   query,
   where,
@@ -12,7 +13,7 @@ import type {
   WaitlistReadPorts,
 } from '@creativo/domains/scheduling/ports';
 import { WaitlistStatus } from '@creativo/domains/waitlist/primitives';
-import { observeQuery } from '../internal/observe';
+import { AS_STORED, observeQuery, readDoc } from '../internal/observe';
 
 /** The matcher's status and date index (#14). A multi-day request arrives once. */
 export const scheduleWaitlistPorts = (
@@ -41,6 +42,12 @@ export const scheduleWaitlistPorts = (
  * go through the waitlist callables only.
  */
 export const waitlistReadPorts = (db: Firestore): WaitlistReadPorts => ({
+  loadWaitlistRequest: (id) =>
+    readDoc<WaitlistRequest>(
+      doc(db, Collections.WaitlistRequests, id),
+      AS_STORED,
+      true,
+    ),
   observeMyWaitlistRequests: (ownerUserId) =>
     observeQuery<WaitlistRequest>(
       // unbounded-ok: one client's waitlist requests, which a TTL removes

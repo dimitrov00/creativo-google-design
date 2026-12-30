@@ -351,6 +351,7 @@ export interface ClientCardWords {
   readonly offline: string;
   readonly actions: {
     readonly label: string;
+    readonly book: string;
     readonly call: string;
     readonly sms: string;
     readonly viber: string;
@@ -578,6 +579,12 @@ export interface ClientCardWords {
   };
   /** The ledger page «Движение» and the wallet's activity rows. */
   readonly ledgerPage: {
+    readonly reviewReturn: (seq: number, points: string) => string;
+    readonly confirmReturn: string;
+    readonly cancelReturn: string;
+    readonly returnInfo: string;
+    readonly returnFailed: string;
+    readonly returnDone: string;
     /** «Движение» */
     readonly title: string;
     /** «Георги Петров · 371 т.» — ONE sentence; `points` is the fact (`ledgerPage.points(371)`). */
@@ -624,6 +631,7 @@ export interface ClientCardWords {
     readonly rewardRevoked: string;
     /** «размяна» */
     readonly redeemed: string;
+    readonly rewardExpired: string;
     /** «постижение» */
     readonly achievement: string;
   };
@@ -1163,6 +1171,7 @@ export function clientCardWordsOf(
     offline: translate('clientCard.offline'),
     actions: {
       label: translate('clientCard.actions.label'),
+      book: translate('clientCard.actions.book'),
       call: translate('staff.day.visitCall'),
       sms: translate('clientCard.actions.sms'),
       viber: translate('clientCard.actions.viber'),
@@ -1381,6 +1390,13 @@ export function clientCardWordsOf(
         translate('rhythmRule.upcoming', { date, rule }),
     },
     ledgerPage: {
+      reviewReturn: (seq, points) =>
+        translate('clientCard.ledgerPage.reviewReturn', { seq, points }),
+      confirmReturn: translate('clientCard.ledgerPage.confirmReturn'),
+      cancelReturn: translate('clientCard.ledgerPage.cancelReturn'),
+      returnInfo: translate('clientCard.ledgerPage.returnInfo'),
+      returnFailed: translate('clientCard.ledgerPage.returnFailed'),
+      returnDone: translate('clientCard.ledgerPage.returnDone'),
       title: translate('clientCard.ledgerPage.title'),
       subline: (name, points) =>
         translate('clientCard.ledgerPage.subline', { name, points }),
@@ -1432,6 +1448,7 @@ export function clientCardWordsOf(
       rewardGranted: translate('clientCard.ledger.source.rewardGranted'),
       rewardRevoked: translate('clientCard.ledger.source.rewardRevoked'),
       redeemed: translate('clientCard.ledger.source.redeemed'),
+      rewardExpired: translate('clientCard.ledger.source.rewardExpired'),
       achievement: translate('clientCard.ledger.source.achievement'),
     },
     records: {

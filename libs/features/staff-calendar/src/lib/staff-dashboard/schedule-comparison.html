@@ -1,0 +1,80 @@
+@if (owner()) {
+<ng-container *transloco="let t; prefix: 'staff.scheduleCheck'">
+  <ui-disclosure-group
+    [uiLabel]="t('title')"
+    uiTestId="schedule-check"
+    [(uiExpanded)]="expanded"
+  >
+    <ui-stack uiSpacing="regular">
+      @if (scope().csv) {
+      <p uiText uiFont="footnote" uiForegroundStyle="secondary">
+        {{ t('help', { day: day() }) }}
+      </p>
+      <ui-list-group>
+        <button
+          type="button"
+          uiListRow
+          [uiInteractive]="true"
+          [disabled]="busy()"
+          data-testid="schedule-download"
+          (click)="save()"
+        >
+          {{ t('download') }}
+        </button>
+        <input
+          hidden
+          #file
+          type="file"
+          accept=".csv,text/csv"
+          data-testid="schedule-file"
+          [disabled]="busy()"
+          (change)="compare(file.files?.[0]); file.value = ''"
+        />
+        <button
+          type="button"
+          uiListRow
+          [uiInteractive]="true"
+          [disabled]="busy()"
+          data-testid="schedule-compare"
+          (click)="file.click()"
+        >
+          {{ t('compare') }}
+        </button>
+      </ui-list-group>
+      @if (failed()) {
+      <p uiText uiFont="body" role="alert" data-testid="schedule-error">
+        {{ t('error') }}
+      </p>
+      } @if (report(); as result) {
+      <p
+        uiText
+        uiFont="body"
+        role="status"
+        data-testid="schedule-result"
+        [attr.data-match]="result.matches"
+      >
+        {{ t('counts', { same: result.matched, here: result.onlyHere.length,
+        there: result.onlyThere.length }) }}
+      </p>
+      @if (!result.matches) {
+      <ui-list-group>
+        <button
+          type="button"
+          uiListRow
+          [uiInteractive]="true"
+          [disabled]="busy()"
+          data-testid="schedule-differences"
+          (click)="save(true)"
+        >
+          {{ t('differences') }}
+        </button>
+      </ui-list-group>
+      } } } @else {
+      <p uiText uiFont="footnote" uiForegroundStyle="secondary" role="status">
+        {{ t('incomplete') }}
+      </p>
+      }
+    </ui-stack>
+  </ui-disclosure-group>
+</ng-container>
+}

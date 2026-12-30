@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { LocationId } from '@creativo/domains/foundation/primitives';
 import { locationFixture } from '@creativo/domains/booking/testing';
-import { UiLineChart } from '@creativo/ui/content';
+import { UiBarChart, UiLineChart, UiRingChart } from '@creativo/ui/content';
 import { UiSheetHeader } from '@creativo/ui/presentation';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
@@ -225,9 +225,11 @@ describe('AnalyticsCardPage — a card’s own screen (staff-analytics-v3)', () 
   });
 
   it('«…» opens the custom period sheet with both months closed; a capsule pops its own', async () => {
-    const { fixture, host } = await render('takings');
+    const { fixture, host } = await render('takings', { playDeferred: true });
+    expect(byTestId(host, 'analytics-range-to')).toBeNull();
     byTestId(host, 'analytics-custom-range')?.click();
     await settle(fixture);
+    expect(byTestId(host, 'analytics-range-to')).not.toBeNull();
     expect(byTestId(host, 'analytics-range-from-calendar')).toBeNull();
     expect(byTestId(host, 'analytics-range-to-calendar')).toBeNull();
     // The month is a popover: drawn on the press, before anything else
@@ -264,12 +266,53 @@ describe('AnalyticsCardPage — a card’s own screen (staff-analytics-v3)', () 
   });
 
   it('«Екипът» on the shop: bars by barber, a row per barber opening their figures, and the radars', async () => {
-    const { host } = await render('team', { admin: true, shop: true });
+    const { fixture, host } = await render('team', { admin: true, shop: true });
     expect(
       byTestId(host, 'analytics-card-chart')
         ?.querySelector('[data-view]')
         ?.getAttribute('data-view'),
     ).toBe('BARS');
+    expect(
+      byTestId(host, 'analytics-team-ivan')?.querySelector(
+        'ui-avatar[aria-hidden="true"]',
+      ),
+    ).not.toBeNull();
+    expect(
+      byTestId(host, 'analytics-radars')?.querySelectorAll(
+        'ui-avatar[aria-hidden="true"]',
+      ),
+    ).toHaveLength(2);
+    expect(byTestId(host, 'analytics-team')).toBeNull();
+    expect(
+      byTestId(host, 'analytics-radar-ivan')?.querySelectorAll('ui-avatar'),
+    ).toHaveLength(1);
+    expect(
+      byTestId(host, 'analytics-radar-ivan')?.contains(
+        byTestId(host, 'analytics-team-ivan'),
+      ),
+    ).toBe(true);
+    const bars = fixture.debugElement
+      .query(By.directive(UiBarChart))
+      .injector.get(UiBarChart);
+    const subline = () => byTestId(host, 'analytics-card-subline');
+    bars.uiScrubbed.emit(0);
+    await settle(fixture);
+    expect(
+      subline()?.querySelector('ui-avatar[aria-hidden="true"]'),
+    ).toBeTruthy();
+    bars.uiScrubbed.emit(null);
+    await settle(fixture);
+    expect(subline()?.querySelector('ui-avatar')).toBeNull();
+    byTestId(host, 'analytics-view-RING')?.click();
+    await settle(fixture);
+    const ring = fixture.debugElement
+      .query(By.directive(UiRingChart))
+      .injector.get(UiRingChart);
+    ring.uiScrubbed.emit(1);
+    await settle(fixture);
+    expect(
+      subline()?.querySelector('ui-avatar[aria-hidden="true"]'),
+    ).toBeTruthy();
     expect(byTestId(host, 'analytics-team-ivan')?.getAttribute('href')).toBe(
       '/staff/analytics?barber=ivan',
     );

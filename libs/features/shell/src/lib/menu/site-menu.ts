@@ -16,6 +16,8 @@ import {
 } from '@creativo/ui/foundations';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { FlagName } from '@creativo/domains/contracts/components';
+import { FLAGS_PORTS } from '@creativo/infrastructure/ports';
 
 import { UiSheetBehavior } from '@creativo/ui/presentation';
 import {
@@ -75,6 +77,9 @@ export class SiteMenuComponent {
    * (`SiteSectionsService`, read from shell mount).
    */
   private readonly sections = inject(SiteSectionsService).sections();
+  private readonly loyaltyShown = inject(FLAGS_PORTS).flagOn(
+    FlagName.LoyaltySelfView,
+  );
 
   /** The visitor's rows: no reach, no tabs. */
   protected readonly rows = computed(() =>
@@ -86,6 +91,7 @@ export class SiteMenuComponent {
       isAdmin: false,
       managesCatalog: false,
       runsReadAs: false,
+      loyaltyShown: this.loyaltyShown,
       sections: this.sections(),
       tabs: [],
     }),

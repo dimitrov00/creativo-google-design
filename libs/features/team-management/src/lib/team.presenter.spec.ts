@@ -22,6 +22,7 @@ import {
   GEORGI,
   IVAN,
   MARIA,
+  MARTIN,
   NIKOLAY,
   OWNER,
   RECORDS,
@@ -31,6 +32,7 @@ import {
 import {
   levelPageVm,
   levelsVm,
+  memberFaceVm,
   teamAddMenuVm,
   teamPageVm,
 } from './team.presenter';
@@ -47,6 +49,7 @@ const EN = teamWordsOf(catalogueTranslate('en'));
 const TODAY = localDate('2026-11-14');
 const NBSP = ' ';
 const { None, Own, All } = AccessScope;
+const portraits = new Map([[IVAN.barberId, 'https://example.test/ivan.jpg']]);
 
 /** A quiet line as it is read: the no-break spaces as plain ones. */
 const read = (line: string): string => line.replaceAll(NBSP, ' ');
@@ -301,21 +304,43 @@ describe('teamAddMenuVm — what the ＋ adds', () => {
   });
 });
 
+describe('memberFaceVm — the same person in permissions and Team', () => {
+  it('uses the localized name with the barber record’s portrait', () => {
+    expect(memberFaceVm(IVAN, Locale.Bg, portraits)).toEqual({
+      id: 'barber/ivan',
+      name: 'Иван Петров',
+      avatarSrc: 'https://example.test/ivan.jpg',
+    });
+    expect(memberFaceVm(IVAN, Locale.En, portraits).name).toBe('Ivan Petrov');
+  });
+
+  it('keeps names for initials without a photo or a barber record', () => {
+    expect(memberFaceVm(GEORGI, Locale.En, portraits)).toMatchObject({
+      name: 'Georgi Dimov',
+      avatarSrc: null,
+    });
+    expect(memberFaceVm(ELENA, Locale.Bg, portraits)).toEqual({
+      id: 'account/u-elena',
+      name: 'Елена Василева',
+      avatarSrc: null,
+    });
+  });
+});
+
 describe('levelsVm — «Права»', () => {
-  it('an untouched shop: every level on the standard, with who holds it', () => {
+  it('an untouched shop: every level on the standard, with its member count', () => {
     const vm = levelsVm({
       next: StaffPermissions.UNSET,
       unsaved: new Set(),
       holders: holders(),
       words: BG,
-      locale: Locale.Bg,
     });
     expect(
       vm.levels.map((row) => [row.name, row.holders, row.value, row.unsaved]),
     ).toEqual([
-      ['Бръснар', 'Иван, Георги, Мартин', 'Стандартни', false],
-      ['Рецепция', 'Елена', 'Стандартни', false],
-      ['Съдържание', 'Мария', 'Стандартни', false],
+      ['Бръснар', '3 души', 'Стандартни', false],
+      ['Рецепция', '1 човек', 'Стандартни', false],
+      ['Съдържание', '1 човек', 'Стандартни', false],
     ]);
     expect([vm.adminTitle, vm.adminLine]).toEqual([
       'Администратор',
@@ -338,7 +363,6 @@ describe('levelsVm — «Права»', () => {
       unsaved: new Set<StaffLevel>([Role.Receptionist]),
       holders: holders(),
       words: BG,
-      locale: Locale.Bg,
     });
     expect(vm.levels.map((row) => [row.value, row.unsaved])).toEqual([
       ['2 промени', false],
@@ -347,7 +371,7 @@ describe('levelsVm — «Права»', () => {
     ]);
   });
 
-  it('names three holders and counts the rest; the word for nobody; nothing while the team has not loaded', () => {
+  it('counts all members, distinguishes an empty team and waits for loaded data', () => {
     const many = [
       IVAN,
       GEORGI,
@@ -361,10 +385,9 @@ describe('levelsVm — «Права»', () => {
         unsaved: new Set(),
         holders: members === null ? null : holders(members),
         words: BG,
-        locale: Locale.Bg,
       }).levels;
-    expect(row(many)[0]?.holders).toBe('Иван, Георги, Николай и още 2');
-    expect(row([IVAN])[1]?.holders).toBe('Никой засега');
+    expect(row(many)[0]?.holders).toBe('5 души');
+    expect(row([IVAN])[1]?.holders).toBe('Никой няма това ниво засега');
     expect(row(null).map((level) => level.holders)).toEqual(['', '', '']);
   });
 
@@ -374,12 +397,11 @@ describe('levelsVm — «Права»', () => {
       unsaved: new Set(),
       holders: holders([IVAN, GEORGI, MARIA]),
       words: EN,
-      locale: Locale.En,
     });
     expect(vm.levels.map((row) => [row.name, row.holders, row.value])).toEqual([
-      ['Barber', 'Ivan, Georgi', '1 change'],
-      ['Front desk', 'Nobody yet', 'Standard'],
-      ['Content', 'Мария', 'Standard'],
+      ['Barber', '2 members', '1 change'],
+      ['Front desk', 'Nobody holds this level yet', 'Standard'],
+      ['Content', '1 member', 'Standard'],
     ]);
     expect(vm.adminLine).toBe('May do everything, always');
   });
@@ -390,14 +412,14 @@ describe('levelPageVm — a level’s page', () => {
     levelPageVm({
       level: Role.Barber,
       next: StaffPermissions.read(stored),
-      holderCount: 4,
+      holders: [IVAN, GEORGI, MARTIN, NIKOLAY],
       words,
     });
 
   it('groups the capabilities as the catalogue does, each with its label', () => {
     const vm = barberPage();
     expect(vm.name).toBe('Бръснар');
-    expect(vm.applies).toBe('Важи за 4 души');
+    expect(vm.applies).toBe('4 души');
     expect(
       vm.groups.map((group) => [
         group.title,
@@ -415,6 +437,8 @@ describe('levelPageVm — a level’s page', () => {
           'Управлява екипа',
         ],
       ],
+      ['Посещения', ['Променя посещения', 'Отменя посещения']],
+      ['Наличности и каса', ['Управлява наличностите']],
     ]);
   });
 
@@ -422,7 +446,7 @@ describe('levelPageVm — a level’s page', () => {
     const vm = levelPageVm({
       level: Role.ContentManager,
       next: StaffPermissions.UNSET,
-      holderCount: 1,
+      holders: [MARIA],
       words: BG,
     });
     expect(vm.groups.map((group) => group.title)).toEqual([
@@ -464,7 +488,7 @@ describe('levelPageVm — a level’s page', () => {
     const desk = levelPageVm({
       level: Role.Receptionist,
       next: StaffPermissions.UNSET,
-      holderCount: 1,
+      holders: [ELENA],
       words: BG,
     });
     const deskRows = desk.groups.flatMap((group) => group.rows);
@@ -477,8 +501,12 @@ describe('levelPageVm — a level’s page', () => {
       false,
       false,
       false,
+      true,
+      true,
+      true,
+      true,
     ]);
-    expect(desk.applies).toBe('Важи за 1 човек');
+    expect(desk.applies).toBe('1 човек');
   });
 
   it('a changed row is marked and says what the standard was — a value’s scope, a switch’s state', () => {
@@ -508,7 +536,7 @@ describe('levelPageVm — a level’s page', () => {
     const desk = levelPageVm({
       level: Role.Receptionist,
       next: StaffPermissions.read({ receptionistHoursScope: None }),
-      holderCount: 0,
+      holders: [],
       words: BG,
     });
     const cut = desk.groups
@@ -524,7 +552,7 @@ describe('levelPageVm — a level’s page', () => {
       levelPageVm({
         level: Role.Barber,
         next: StaffPermissions.UNSET,
-        holderCount: null,
+        holders: null,
         words: BG,
       }).applies,
     ).toBe('');
@@ -533,12 +561,14 @@ describe('levelPageVm — a level’s page', () => {
   it('words the page in English', () => {
     const vm = barberPage({ barberTimeOffScope: All }, EN);
     expect(vm.name).toBe('Barber');
-    expect(vm.applies).toBe('Applies to 4 people');
+    expect(vm.applies).toBe('4 members');
     expect(vm.groups.map((group) => group.title)).toEqual([
       'Schedule',
       'Clients',
       'Analytics',
       'Team',
+      'Visits',
+      'Stock and till',
     ]);
     const blocked = vm.groups[0]?.rows[0];
     expect([
@@ -552,7 +582,7 @@ describe('levelPageVm — a level’s page', () => {
     const input = deepFreeze({
       level: Role.Barber,
       next: StaffPermissions.read({ barberTimeOffScope: All }),
-      holderCount: 2,
+      holders: [IVAN, GEORGI],
       words: BG,
     } as const);
     expect(levelPageVm(input)).toEqual(levelPageVm(input));

@@ -3,11 +3,13 @@ import {
   BarberLinkChange,
   type RolesCall,
   StaffLink,
+  type StaffPolicy,
 } from '@creativo/domains/team/components';
 import { WriteOp } from '@creativo/domains/contracts/components';
 import { LogEvent } from '@creativo/domains/contracts/primitives';
 import {
-  type OperationId,
+  OperationId,
+  OtpId,
   Result,
   Tag,
   type UserId,
@@ -19,7 +21,7 @@ import {
 } from '@creativo/domains/governance/errors';
 import type { Barber, BarberLink } from '@creativo/domains/team/entities';
 import { Collections } from '@creativo/domains/contracts/entities';
-import type { User } from '@creativo/domains/identity/entities';
+import type { ContactLock, User } from '@creativo/domains/identity/entities';
 import type { AuthSessionRevokePorts } from '@creativo/domains/identity/ports';
 import type {
   ClockPorts,
@@ -37,6 +39,7 @@ import {
   reconcileBarberPhoto,
   type ReconcileBarberPhotoPorts,
 } from './reconcile-barber-photo.pipeline';
+import { readRolePolicy } from './read-role-policy.pipeline';
 
 /**
  * `setRoles` — an admin changes one account's roles (security hardening
@@ -114,6 +117,10 @@ type RolesDecision = {
 
 /** What the transaction read: both accounts and the link's facts. */
 type Snapshot = {
+  readonly staffPolicy: StaffPolicy | null;
+  readonly hasMemberScopes: boolean;
+  readonly sessionRevision: OtpId | null;
+  readonly transferRevisionMatches: boolean;
   readonly caller: User | null;
   readonly target: User | null;
   /** The photo of the record a `SET` names; `null` for none, and with no `SET`. */
@@ -156,6 +163,11 @@ export const setRoles =
     const own = cmd.targetUserId === callerUserId;
     // Read once, before the transaction: `decide` may run more than once.
     const nowUtcMs = ports.nowUtcMs();
+    // Server-generated once outside the retryable callback. The existing
+    // session gate checks this revision on rules, uploads and callables.
+    const changeId = ports.nextId();
+    const revision = OtpId.of('roles-' + changeId);
+    const policyRevision = OperationId.of('policy-' + changeId);
     // The barber record a `SET` names — `null` for `KEEP` and `CLEAR`.
     const requested =
       cmd.barberLinkChange === BarberLinkChange.Set ? cmd.linkedBarberId : null;
@@ -177,6 +189,24 @@ export const setRoles =
         ]);
         const caller = accounts[0] ?? null;
         const target = own ? caller : (accounts[1] ?? null);
+        const withdraw = RoleAssignmentSystem.withdrawsStaffAccess(
+          callerUserId,
+          target,
+          cmd.roles,
+        );
+        const clearPolicy = RoleAssignmentSystem.leavesPolicy(
+          target,
+          cmd.roles,
+        );
+        const [transfer, policy] = await Promise.all([
+          withdraw
+            ? tx.get<ContactLock>([
+                Collections.ContactTransfers,
+                cmd.targetUserId,
+              ])
+            : null,
+          readRolePolicy(tx, clearPolicy ? cmd.targetUserId : null),
+        ]);
         // The lock of the record the account is linked to today — the
         // requested one already read when the two are one record.
         const current =
@@ -190,8 +220,14 @@ export const setRoles =
                   RoleAssignmentSystem.lockPathOf(current),
                 );
         return {
+          ...policy,
           caller,
           target,
+          sessionRevision: withdraw ? revision : null,
+          transferRevisionMatches: RoleAssignmentSystem.transferMatches(
+            target,
+            transfer,
+          ),
           recordPhotoPath: barber === null ? null : barber.avatarMediaPath,
           linkFacts: {
             requestedBarberExists: barber !== null,
@@ -203,19 +239,26 @@ export const setRoles =
       ({
         caller,
         target,
+        sessionRevision,
+        transferRevisionMatches,
+        staffPolicy,
+        hasMemberScopes,
         recordPhotoPath,
         linkFacts,
       }): Result<RolesDecision, GovernanceError> => {
-        const decided = RoleAssignmentSystem.decide({
-          callerUserId,
-          caller,
-          target,
-          targetUserId: cmd.targetUserId,
-          requestedRoles: cmd.roles,
-          linkRequest: cmd,
-          linkFacts,
-          nowUtcMs,
-        });
+        const decided = RoleAssignmentSystem.decide(
+          {
+            callerUserId,
+            caller,
+            target,
+            targetUserId: cmd.targetUserId,
+            requestedRoles: cmd.roles,
+            linkRequest: cmd,
+            linkFacts,
+            nowUtcMs,
+          },
+          cmd,
+        );
         if (!decided.ok) return decided;
         const assignment = decided.value;
         if (!assignment.rolesChanged && !assignment.linkChanged)
@@ -236,6 +279,14 @@ export const setRoles =
               cmd.targetUserId,
               assignment,
               nowUtcMs,
+              sessionRevision,
+              transferRevisionMatches,
+            ),
+            ...RoleAssignmentSystem.clearPolicy(
+              cmd.targetUserId,
+              staffPolicy,
+              hasMemberScopes,
+              policyRevision,
             ),
             ...AuditSystem.createsOf(
               [

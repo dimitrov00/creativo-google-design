@@ -2,13 +2,15 @@ import {
   ArrivalVerb,
   BarberPreference,
   BookingCall,
+  TillCall,
+  WalkInCall,
+  RetailCall,
   type BookingContact,
   BookingLifecycle,
   CancellationReason,
   DiscountSource,
   EditCommand,
   MarkArrivalAction,
-  Placement,
   RequestedSubjectRole,
   ResizeEdge,
   SeatLabel,
@@ -19,6 +21,8 @@ import {
   VoucherCode,
 } from '@creativo/domains/loyalty/components';
 import { Email } from '@creativo/domains/foundation/components';
+import { VisitNoticeCall } from '@creativo/domains/notifications/components';
+import type { CheckVisitNoticeCommand } from '@creativo/domains/notifications/pipelines';
 import {
   AppointmentId,
   WaitlistRequestId,
@@ -62,6 +66,9 @@ import type {
   EditAppointmentCommand,
   MarkArrivalAnswer,
   MarkArrivalCommand,
+  ReviewTillCommand,
+  ManageWalkInQueueCommand,
+  ManageRetailCommand,
   RecordSeatTipCommand,
   RescheduleAppointmentAnswer,
   RescheduleAppointmentCommand,
@@ -71,10 +78,12 @@ import { PhoneSystem } from '@creativo/domains/foundation/systems';
 import type { EdgeError } from '../edge';
 import {
   callerActorAsClaimed,
+  callerReadAs,
   callerRoles,
   callerUserId,
   callerWorksTheBook,
 } from '../lib/booking/caller-roles';
+import { isStaffPlacement } from '../lib/booking/staff-placement';
 import {
   idOf,
   isRecord,
@@ -268,23 +277,14 @@ function contactOf(raw: unknown): BookingContact.Input | null {
  * (the frozen wire read the presence of `onBehalfOfUserId`, which the
  * flipped wire always sends, 4A-4).
  */
-function isStaffPlacement(placement: unknown, onBehalfOf: unknown): boolean {
-  return (
-    Placement.parse(placement) === Placement.Staff ||
-    (onBehalfOf !== undefined && onBehalfOf !== null)
-  );
-}
-
 export function decodeCommitBooking(
   request: WireRequest,
+  timedOffers = false,
 ): Result<BookAppointmentCommand, EdgeError> {
   const payload = payloadOf(request);
   const seats = seatsOf(StoredFields.field(payload, 'seats'));
   const onBehalfOf = StoredFields.field(payload, 'onBehalfOfUserId');
-  const staffPlacement = isStaffPlacement(
-    StoredFields.field(payload, 'placement'),
-    onBehalfOf,
-  );
+  const staffPlacement = isStaffPlacement(payload);
   if (staffPlacement && !callerWorksTheBook(request)) {
     return Result.err(BookingError.bare(BookingErrorCode.CommitForbidden));
   }
@@ -308,6 +308,35 @@ export function decodeCommitBooking(
     typeof onBehalfOf === 'string' && ON_BEHALF_OF.test(onBehalfOf)
       ? UserId.of(onBehalfOf)
       : null;
+  const rawId = StoredFields.field(payload, 'repeatSeriesId');
+  const weeks = StoredFields.field(payload, 'repeatEveryWeeks');
+  const slots = StoredFields.field(payload, 'repeatSlots');
+  const repeatSeriesId = idOf(rawId, AppointmentId.parse);
+  const repeatSlots: BookingCall.RepeatSlot[] = [];
+  if (rawId != null || weeks != null || slots != null) {
+    if (!staffPlacement || !repeatSeriesId)
+      return Result.err(BookingError.invalidInput('repeatSeriesId'));
+    if (repeatSeriesId === attemptId) {
+      if (
+        typeof weeks !== 'number' ||
+        !Array.isArray(slots) ||
+        slots.length < 2 ||
+        slots.length > 12
+      )
+        return Result.err(BookingError.invalidInput('repeatSlots'));
+      for (const slot of slots) {
+        const appointmentId = idOf(
+          StoredFields.field(slot, 'appointmentId'),
+          AppointmentId.parse,
+        );
+        const localDate = StoredFields.field(slot, 'localDate');
+        if (!appointmentId || !LocalDate.is(localDate))
+          return Result.err(BookingError.invalidInput('repeatSlots'));
+        repeatSlots.push({ appointmentId, localDate });
+      }
+    } else if (weeks != null || slots != null)
+      return Result.err(BookingError.invalidInput('repeatSlots'));
+  }
   const bookedFrom = StoredFields.field(payload, 'bookedFromAppointmentId');
   const waitlistRequestId = StoredFields.field(payload, 'waitlistRequestId');
   const offerExpiresAtUtcMs = StoredFields.field(
@@ -316,7 +345,8 @@ export function decodeCommitBooking(
   );
   if (
     (waitlistRequestId != null || offerExpiresAtUtcMs != null) &&
-    (staffPlacement ||
+    (!timedOffers ||
+      staffPlacement ||
       !WaitlistRequestId.is(waitlistRequestId) ||
       !UtcEpochMs.is(offerExpiresAtUtcMs))
   )
@@ -326,6 +356,9 @@ export function decodeCommitBooking(
     localDate: text(payload, 'localDate'),
     seats,
     attemptId,
+    repeatSeriesId,
+    repeatSlots: typeof weeks === 'number' ? repeatSlots : null,
+    repeatEveryWeeks: typeof weeks === 'number' ? weeks : null,
     operationId,
     ...(WaitlistRequestId.is(waitlistRequestId) &&
     UtcEpochMs.is(offerExpiresAtUtcMs)
@@ -503,10 +536,25 @@ export function decodeTransitionAppointment(
   if (to === BookingStatus.Cancelled && reason === null) {
     return invalid('cancellationReason');
   }
+  const rawSeries = StoredFields.field(payload, 'repeatSeriesId') ?? null;
+  const repeatSeriesId = idOf(rawSeries, AppointmentId.parse);
+  const expectedVersion =
+    StoredFields.field(payload, 'expectedVersion') ?? null;
+  if (rawSeries !== null || expectedVersion !== null) {
+    if (!repeatSeriesId || to !== BookingStatus.Cancelled || seatId !== null) {
+      return invalid('repeatSeriesId');
+    }
+    if (!StoredFields.isCount(expectedVersion))
+      return invalid('expectedVersion');
+  }
   // The act's name, REQUIRED (WS-4.1) — the web mints one per transition.
   const operationId = operationIdOf(payload, 'operationId');
   if (operationId === null) return invalid('operationId');
   return Result.ok({
+    repeatSeriesId,
+    expectedVersion: StoredFields.isCount(expectedVersion)
+      ? expectedVersion
+      : null,
     appointmentId,
     to,
     seatId,
@@ -534,6 +582,11 @@ export function transitionAppointmentRefusal(
     );
   }
   switch (error.errorCode) {
+    case BookingErrorCode.InvalidInput:
+      return BookingError.callInvalidInput(
+        BookingErrorCode.TransitionInvalidInput,
+        error.field,
+      );
     case SchedulingErrorCode.AppointmentUnknownSeat:
       return BookingError.callNotFound(
         BookingErrorCode.TransitionNotFound,
@@ -674,6 +727,73 @@ export function arrivalRefusal(
 }
 
 // ── recordSeatTip ────────────────────────────────────────────────────────
+
+export function decodeCheckVisitNotice(
+  request: WireRequest,
+): Result<CheckVisitNoticeCommand, EdgeError> {
+  const caller = callerUserId(request);
+  if (!caller) return Result.err(BookingError.unauthenticated());
+  const input = payloadOf(request);
+  if (!VisitNoticeCall.accepts(input))
+    return Result.err(BookingError.invalidInput('notice'));
+  return Result.ok({
+    input,
+    callerUserId: caller,
+    callerRoles: callerRoles(request),
+  });
+}
+
+export function decodeManageWalkInQueue(
+  request: WireRequest,
+): Result<ManageWalkInQueueCommand, EdgeError> {
+  const caller = callerUserId(request);
+  if (!caller) return Result.err(BookingError.unauthenticated());
+  if (callerReadAs(request).claimed || !callerWorksTheBook(request))
+    return Result.err(BookingError.bare(BookingErrorCode.CommitForbidden));
+  const input = payloadOf(request);
+  if (!WalkInCall.accepts(input))
+    return Result.err(BookingError.invalidInput('queue'));
+  return Result.ok({
+    input,
+    callerUserId: caller,
+    callerRoles: callerRoles(request),
+    actor: callerActorAsClaimed(request),
+  });
+}
+
+export function decodeManageRetail(
+  request: WireRequest,
+): Result<ManageRetailCommand, EdgeError> {
+  const caller = callerUserId(request);
+  if (!caller) return Result.err(BookingError.unauthenticated());
+  if (callerReadAs(request).claimed)
+    return Result.err(StaffEditError.forbidden());
+  const input = payloadOf(request);
+  if (!RetailCall.accepts(input))
+    return Result.err(BookingError.invalidInput('retail'));
+  return Result.ok({
+    input,
+    callerUserId: caller,
+    callerRoles: callerRoles(request),
+  });
+}
+
+export function decodeReviewTill(
+  request: WireRequest,
+): Result<ReviewTillCommand, EdgeError> {
+  const caller = callerUserId(request);
+  if (!caller) return Result.err(BookingError.unauthenticated());
+  if (callerReadAs(request).claimed)
+    return Result.err(StaffEditError.forbidden());
+  const input = payloadOf(request);
+  if (!TillCall.accepts(input))
+    return Result.err(BookingError.invalidInput('till'));
+  return Result.ok({
+    input,
+    callerUserId: caller,
+    callerRoles: callerRoles(request),
+  });
+}
 
 export function decodeRecordSeatTip(
   request: WireRequest,
@@ -1102,6 +1222,10 @@ export function decodeStaffEditAppointment(
     }
     expectedVersion = version;
   }
+  const rawSeries = StoredFields.field(payload, 'repeatSeriesId');
+  const repeatSeriesId = idOf(rawSeries, AppointmentId.parse);
+  if (rawSeries != null && repeatSeriesId === null)
+    return invalid('repeatSeriesId');
   const arms = listOf(payload, 'commands');
   if (arms.length === 0) return invalid('commands');
   const commands: BookingCall.EditCommand[] = [];
@@ -1112,6 +1236,7 @@ export function decodeStaffEditAppointment(
   }
   return Result.ok({
     appointmentId,
+    repeatSeriesId,
     actorRoles: callerRoles(request),
     commands,
     acknowledgedOverlap:

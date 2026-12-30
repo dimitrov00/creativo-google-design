@@ -13,6 +13,7 @@ import {
   defect,
   ImpersonationSessionId,
   type OperationId,
+  type OtpId,
   Result,
   Tag,
   type UserId,
@@ -93,6 +94,7 @@ export type StartImpersonationPorts = CommitPorts &
 export type StartImpersonationCommand = GovernanceCall & {
   /** The verified session's uid; `null` without one. */
   readonly adminUserId: UserId | null;
+  readonly callerSessionRevision: OtpId | null;
   /** The verified token's roles. */
   readonly adminRoles: readonly Role[];
   /**
@@ -211,8 +213,10 @@ export const startImpersonation =
         target.registrationState,
         target.roles,
         tenant.value,
+        target.sessionRevision,
       ),
       readAs,
+      cmd.callerSessionRevision,
     );
     if (!customToken.ok) return customToken;
     return Result.ok({ sessionId: id, customToken: customToken.value });

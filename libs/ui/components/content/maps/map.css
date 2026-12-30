@@ -5,9 +5,9 @@
  * receives Angular's `_ngcontent-*` scope attribute and component-scoped CSS
  * cannot reach it.
  *
- * Imported once, globally, from each app's styles.css. Promoted here from
- * `features/public-home` when `/book`'s location step became the second
- * consumer — one map recipe, not two.
+ * UiMap loads these global rules through styleUrl and ViewEncapsulation.None
+ * when a map is mounted. Another import from an app's styles.css would
+ * duplicate the same rules in the initial download of every route.
  */
 @layer sys-components {
   /* The map fills whatever box it is given; a consumer sets the radius. */

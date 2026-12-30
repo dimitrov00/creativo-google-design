@@ -210,6 +210,7 @@ export function visitCardOf(
     figure,
     quote: row.quote,
     capsule: statusWord === null ? null : { text: statusWord, tone: 'accent' },
+    barberGroup: showBarber ? row.barberGroup : undefined,
     barber:
       !showBarber || single === null
         ? null

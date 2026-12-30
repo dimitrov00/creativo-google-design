@@ -5,11 +5,13 @@ import {
   Injector,
   afterNextRender,
   computed,
+  effect,
   inject,
   signal,
+  untracked,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { bookingVisibleCount } from '../booking-paint';
+import { bookingControlsReady, bookingVisibleCount } from '../booking-paint';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import type {
   BarberId,
@@ -43,6 +45,7 @@ import {
   CatalogWording,
   ServiceCardComponent,
   ServiceDetailSheetComponent,
+  ShareBookingLink,
   type ServiceVm,
   VARIANT_ICON_GLYPHS,
 } from '@creativo/features/catalog-browser';
@@ -61,7 +64,11 @@ import {
   type UiChoiceOption,
   UiTextField,
 } from '@creativo/ui/selection-and-input';
-import { UiDetailSheetActions, UiScrollRow } from '@creativo/ui/presentation';
+import {
+  UiDetailSheetActions,
+  UiNotice,
+  UiScrollRow,
+} from '@creativo/ui/presentation';
 import {
   UiIcon,
   type UiIconName,
@@ -85,6 +92,7 @@ import {
 import { pluralForm } from '@creativo/infrastructure/i18n';
 import { BookingBagSheet } from '../bag-sheet/booking-bag-sheet';
 import { BookingFlowStore } from '../booking-flow.store';
+import { BookingLink } from '../booking-link';
 import { BOOKER_SEAT, bookerLabelOf } from '../booking-people.words';
 import { BookingStepTitle } from '../chrome/booking-chrome.service';
 import type { SeatScopeVm } from '../seat-scope.vm';
@@ -145,9 +153,11 @@ const SEAT_MENU_GUTTER = 16;
     BookingStepTitle,
     ServiceCardComponent,
     ServiceDetailSheetComponent,
+    ShareBookingLink,
     UiDetailSheetActions,
     TranslocoDirective,
     UiAvatar,
+    UiNotice,
     UiBadge,
     UiButton,
     UiChip,
@@ -185,6 +195,35 @@ export class BookingServicesStep {
   protected readonly catalog = inject(CatalogContentService);
   protected readonly content = inject(CatalogWording);
   protected readonly store = inject(BookingFlowStore);
+  protected readonly link = inject(BookingLink, { optional: true });
+
+  /** An unauthenticated link is a request to see today's offers. Only the
+   * person's own Add or Update may change their bag or accept a price. */
+  constructor() {
+    if (!this.link?.requested) return;
+    effect(() => {
+      const link = this.link;
+      const choice = link?.choice();
+      if (!link || !choice) return;
+      untracked(() => {
+        if (choice.unavailable) {
+          link.recover();
+          if (this.detailsId() !== null) this.closeDetails();
+          return;
+        }
+        if (link.take() && choice.serviceId) this.openDetails(choice.serviceId);
+      });
+    });
+  }
+
+  protected readonly linkedBarber = computed(() => {
+    const choice = this.link?.choice();
+    return choice && !choice.unavailable && choice.serviceId === null
+      ? (this.catalog
+          .barberVms()
+          .find((barber) => barber.id === choice.barber?.id) ?? null)
+      : null;
+  });
 
   /** The seat role the template asks about — the booker has no second meaning. */
   protected readonly SeatKeyRole = SeatKeyRole;
@@ -240,19 +279,66 @@ export class BookingServicesStep {
    * (`CatalogSystem.shelf`) — an add-on is never booked on its own; the
    * add-ons step offers it beside the services in the bag.
    */
-  protected readonly shopServices = computed(() =>
-    this.store.services().map((service) => this.catalog.toServiceVm(service)),
-  );
-  private readonly shelf = computed<readonly ServiceVm[]>(() =>
-    CatalogSystem.shelf(this.shopServices()),
-  );
+  private readonly shelf = computed(() => {
+    const choice = this.link?.choice();
+    return choice && !choice.unavailable && choice.serviceId === null
+      ? choice.services
+      : CatalogSystem.shelf(this.store.services());
+  });
+  // Retire the map controls and paint the heading first. The action bar
+  // needs its own layout before the first row starts resolving covers.
+  protected readonly actionsReady = bookingControlsReady();
   private readonly visibleCount = bookingVisibleCount(
     computed(() => this.shelf().length),
-    4,
+    2,
+    true,
+    computed(
+      () => !this.actionsReady() || this.detailsVm() !== null || this.bagOpen(),
+    ),
   );
-  protected readonly gridServices = computed(() =>
-    this.shelf().slice(0, this.visibleCount()),
+  // Resolve only the cards being painted or referenced in a bundle. Cover
+  // updates can invalidate one VM without reformatting the entire catalogue.
+  private readonly serviceViews = computed(
+    () =>
+      new Map(
+        this.store
+          .services()
+          .map(
+            (service) =>
+              [
+                service.id,
+                computed(() => this.catalog.toServiceVm(service)),
+              ] as const,
+          ),
+      ),
   );
+  protected readonly bundleMembers = computed(() => {
+    const members = this.detailsVm()?.includes ?? [];
+    const views = this.serviceViews();
+    return members.flatMap((id) => views.get(id)?.() ?? []);
+  });
+  /** One row at a time. Opening a sheet, switching seats or extending
+   * the shelf doesn't need to reformat the prices already on screen. */
+  private readonly cards = computed(() => {
+    const views = this.serviceViews();
+    return this.shelf().flatMap(({ id }) => {
+      const service = views.get(id);
+      if (!service) return [];
+      const title = computed(() => this.content.text(service().name));
+      const meta = computed(() => {
+        this.loadedLang();
+        return this.content.serviceMeta(
+          service(),
+          this.transloco.translate('landing.services.from'),
+        );
+      });
+      return [{ id, service, title, meta }];
+    });
+  });
+  protected readonly gridCards = computed(() => {
+    const count = this.visibleCount();
+    return count ? this.cards().slice(0, count) : [];
+  });
 
   /** The lines a seat holds, in the order they were added. */
   private linesOf(seat: SeatScopeVm): readonly CartLine[] {
@@ -276,17 +362,17 @@ export class BookingServicesStep {
     }),
   );
 
-  /** Whether the active seat holds `serviceId`: a seat holds a service once. */
-  protected holdsService(serviceId: ServiceId): boolean {
-    const cart = this.store.cart();
-    return (
-      cart !== null &&
-      BookingCart.hasService(cart, this.activeSeat().key, serviceId)
-    );
-  }
+  /** Read the active seat once, even as the shelf grows in batches.
+   * Opening a picker does not change any selection on the shelf. */
+  protected readonly heldIds = computed<ReadonlySet<ServiceId>>(
+    () =>
+      new Set(this.linesOf(this.activeSeat()).map((line) => line.serviceId)),
+  );
 
   /** Localized names of everything blocking `serviceId`, empty when free. */
-  protected blockersFor(serviceId: ServiceId): readonly string[] {
+  protected readonly blockers = computed<readonly string[]>(() => {
+    const serviceId = this.detailsId();
+    if (serviceId === null || !this.isBlocked(serviceId)) return [];
     const candidate = this.catalog.findService(serviceId);
     if (!candidate) return [];
     // The full catalog is passed so a bundle's members resolve and their
@@ -304,19 +390,17 @@ export class BookingServicesStep {
         ? [this.content.text(this.catalog.toServiceVm(blocker).name)]
         : [];
     });
-  }
+  });
 
   /**
-   * Every service the active seat's lines block, by id: `blockersFor`'s
-   * answer for the whole catalogue, derived once per change of the cart or
-   * the catalogue. The grid asks per card on every pass, and a per-card
-   * `blockersFor` searched the catalogue and built the blockers' view models
-   * each time.
+   * Cache blocked service ids across cards. Only the open detail sheet
+   * needs to resolve and localize the names of the conflicting services.
    */
   private readonly blockedIds = computed<ReadonlySet<ServiceId>>(() => {
+    const selected = this.selectedServices();
+    if (!selected.length) return new Set();
     const all = this.catalog.services();
     const known = new Set<ServiceId>(all.map((service) => service.id));
-    const selected = this.selectedServices();
     return new Set<ServiceId>(
       all
         .filter((candidate) => {
@@ -325,7 +409,7 @@ export class BookingServicesStep {
             candidate,
             all,
           );
-          // `blockersFor` names only blockers the catalogue knows.
+          // `blockers` names only blockers the catalogue knows.
           return (
             selectability.selectability === Selectability.Blocked &&
             selectability.by.some((id) => known.has(id))
@@ -337,21 +421,6 @@ export class BookingServicesStep {
 
   protected isBlocked(serviceId: ServiceId): boolean {
     return this.blockedIds().has(serviceId);
-  }
-
-  /**
-   * The card's second line: "30 – 45 мин · от 13,00 €".
-   *
-   * Delegated, not rebuilt: `cr-service-card` renders this same line in
-   * onboarding, and booking's own copy of the format had drifted — it had
-   * lost the "от" prefix entirely and ran the two facts in the opposite
-   * order, so one catalog read as two different products.
-   */
-  protected metaFor(service: ServiceVm): string {
-    return this.content.serviceMeta(
-      service,
-      this.transloco.translate('landing.services.from'),
-    );
   }
 
   protected setActiveSeat(key: SeatKeyText): void {
@@ -735,6 +804,9 @@ export class BookingServicesStep {
 
   /** The service whose sheet is open (null = shut). */
   protected readonly detailsId = signal<ServiceId | null>(null);
+  protected readonly controlsReady = bookingControlsReady(
+    computed(() => this.detailsId() !== null),
+  );
 
   /** The open service, as the catalogue stores it — what its terms are asked of. */
   private readonly detailsService = computed<Service | null>(() => {
@@ -744,8 +816,9 @@ export class BookingServicesStep {
   });
 
   protected readonly detailsVm = computed<ServiceVm | null>(() => {
-    const service = this.detailsService();
-    return service ? this.catalog.toServiceVm(service) : null;
+    const id = this.detailsId();
+    if (id === null) return null;
+    return this.serviceViews().get(id)?.() ?? null;
   });
 
   /** The line being edited, when the sheet was opened from the bag. */
@@ -1115,6 +1188,16 @@ export class BookingServicesStep {
     this.draftVariantId.set(null);
     this.draftBarberId.set(null);
     this.barberAnswered.set(false);
+    const choice = this.link?.choice();
+    if (
+      choice &&
+      !choice.unavailable &&
+      choice.barberId &&
+      (choice.serviceId === null || choice.serviceId === serviceId) &&
+      this.performerOptions().some((option) => option.id === choice.barberId)
+    ) {
+      this.pickBarber(choice.barberId);
+    }
     // A NEW subject, with the sheet still mounted — everything transient has
     // to stand down or it would be answering about the service you just left.
     this.resetBarChrome();
@@ -1175,7 +1258,7 @@ export class BookingServicesStep {
   /**
    * Drop every line blocking the open service, then add it. One dispatch
    * each. Which lines block it is `ServiceConflictSystem.conflictingWith`'s
-   * answer, by id — the same scope (this seat) `blockersFor` names.
+   * answer, by id — the same scope (this seat) `blockers` names.
    */
   protected replaceBlockers(): void {
     const candidate = this.detailsService();

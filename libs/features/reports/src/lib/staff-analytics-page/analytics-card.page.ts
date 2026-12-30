@@ -25,6 +25,7 @@ import {
   Tag,
 } from '@creativo/domains/foundation/primitives';
 import {
+  UiAvatar,
   UiBarChart,
   UiHeatmap,
   UiLineChart,
@@ -114,6 +115,7 @@ function homeQueryOf(params: ParamMap): Params {
     AnalyticsRowsPage,
     RouterLink,
     UiAlert,
+    UiAvatar,
     UiBarChart,
     UiButton,
     UiCard,
@@ -218,6 +220,14 @@ export class AnalyticsCardPage {
     });
   });
 
+  /** Attach each chart to its existing account link, independent of sort order. */
+  protected readonly teamRadars = computed(
+    () =>
+      new Map(
+        this.vm()?.radars?.radars.map((radar) => [radar.barberId, radar]),
+      ),
+  );
+
   /**
    * A «Време» row: the chart above draws that part alone — at its own
    * scale, so the worked hours a stack of free time dwarfed read — and the
@@ -277,6 +287,21 @@ export class AnalyticsCardPage {
               scrubbing: true,
             };
       }
+    }
+  });
+
+  /** A scrubbed name is paired with the same portrait as the chart row. */
+  protected readonly scrubbedAvatar = computed(() => {
+    const at = this.scrubbed();
+    const chart = this.vm()?.chart;
+    if (at === null || !chart) return undefined;
+    switch (chart.chartView) {
+      case AnalyticsChartView.Line:
+        return undefined;
+      case AnalyticsChartView.Bars:
+        return chart.bars.at(at)?.avatarSrc;
+      case AnalyticsChartView.Ring:
+        return chart.segments.at(at)?.avatarSrc;
     }
   });
 

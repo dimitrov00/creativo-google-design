@@ -1,0 +1,179 @@
+<ng-container *transloco="let t">
+  <ui-modal-sheet
+    sheetId="calendar-import"
+    data-testid="calendar-import"
+    labelledBy="calendar-title"
+    [closeLabel]="t('staff.day.cancelDismiss')"
+    [titleAlwaysVisible]="true"
+    [closeControl]="!busy()"
+    [open]="true"
+    (dismissed)="!busy() && closed.emit(false)"
+  >
+    <span sheet-title id="calendar-title">{{ t('staff.calendar.title') }}</span>
+    <ui-stack uiSpacing="loose" class="calendar-import">
+      <ul uiListGroup>
+        <li uiListRow uiSize="regular" uiTrailingDrops>
+          {{ t('staff.calendar.barber') }}
+          <ui-choice-menu
+            uiTrailing
+            uiTestId="calendar-chair"
+            [uiPlaceholder]="t('common.choose')"
+            [uiOptions]="options()"
+            [uiDisabled]="busy()"
+            [uiSelectedId]="chair()"
+            [uiLabel]="t('staff.calendar.barber')"
+            [(uiPresented)]="choosing"
+            (uiPicked)="select($event)"
+          />
+        </li>
+      </ul>
+      <p uiText uiFont="subheadline">
+        {{ t('staff.calendar.about', { zone: zone() }) }}
+      </p>
+      <p uiText uiFont="footnote" uiForegroundStyle="secondary">
+        {{ t('staff.calendar.limits') }}
+      </p>
+      @if (canLink) { @if (linked()) {
+      <p uiText uiFont="footnote">{{ t('staff.calendar.linked') }}</p>
+      <button
+        type="button"
+        uiButton
+        uiButtonStyle="bordered"
+        data-testid="calendar-refresh"
+        [disabled]="busy()"
+        (click)="connect(true)"
+      >
+        {{ t('staff.calendar.refreshFile') }}
+      </button>
+      <button
+        type="button"
+        uiButton
+        uiButtonStyle="plain"
+        data-testid="calendar-forget"
+        [disabled]="busy()"
+        (click)="forget()"
+      >
+        {{ t('staff.calendar.forget') }}
+      </button>
+      } @else {
+      <p uiText uiFont="footnote">{{ t('staff.calendar.session') }}</p>
+      <button
+        type="button"
+        uiButton
+        uiButtonStyle="bordered"
+        data-testid="calendar-connect"
+        [disabled]="busy()"
+        (click)="connect(false)"
+      >
+        {{ t('staff.calendar.connect') }}
+      </button>
+      } }
+      <input
+        #picker
+        hidden
+        type="file"
+        accept=".ics,text/calendar"
+        data-testid="calendar-file"
+        [disabled]="busy()"
+        (change)="picker.files?.[0] && preview(picker.files?.[0] ?? null); picker.value = ''"
+      />
+      <button
+        type="button"
+        uiButton
+        uiButtonStyle="bordered"
+        data-testid="calendar-open"
+        [disabled]="busy()"
+        (click)="picker.click()"
+      >
+        {{ t('staff.calendar.choose') }}
+      </button>
+      <button
+        type="button"
+        uiButton
+        uiButtonStyle="plain"
+        data-testid="calendar-clear"
+        [disabled]="busy()"
+        (click)="preview(null)"
+      >
+        {{ t('staff.calendar.reviewRemoval') }}
+      </button>
+      @if (busy()) {
+      <p uiText uiFont="body" role="status">
+        {{ t('staff.calendar.checking') }}
+      </p>
+      } @if (error(); as message) {
+      <p
+        #stage
+        tabindex="-1"
+        uiText
+        uiFont="body"
+        role="alert"
+        data-testid="calendar-error"
+      >
+        {{ t(message) }}
+      </p>
+      } @if (review(); as check) {
+      <h3
+        #stage
+        tabindex="-1"
+        uiText
+        uiFont="headline"
+        data-testid="calendar-summary"
+      >
+        {{ t('staff.calendar.review', { before:
+        check.result.currentRanges.length, after:
+        check.request.calendarRanges.length }) }}
+      </h3>
+      @if (check.result.currentRanges.length) {
+      <p uiText uiFont="subheadline">{{ t('staff.calendar.previous') }}</p>
+      <ul uiListGroup>
+        @for (row of check.result.currentRanges; track $index) {
+        <li uiListRow uiSize="regular" data-testid="calendar-previous">
+          {{ label(row) }}
+        </li>
+        }
+      </ul>
+      } @if (check.request.calendarRanges.length) {
+      <p uiText uiFont="subheadline">{{ t('staff.calendar.next') }}</p>
+      <ul uiListGroup>
+        @for (row of check.request.calendarRanges; track $index) {
+        <li uiListRow uiSize="regular" data-testid="calendar-next">
+          {{ label(row) }}
+        </li>
+        }
+      </ul>
+      } @if (check.result.conflictDays.length) {
+      <p uiText uiFont="body" role="alert" data-testid="calendar-conflict">
+        {{ t('staff.calendar.conflicts', { days:
+        check.result.conflictDays.join(', ') }) }}
+      </p>
+      } @else if (unchanged()) {
+      <p uiText uiFont="body" data-testid="calendar-unchanged">
+        {{ t('staff.calendar.unchanged') }}
+      </p>
+      } @else if (check.request.calendarRanges.length) {
+      <button
+        type="button"
+        uiButton
+        uiPrimaryAction
+        [uiLoading]="busy()"
+        data-testid="calendar-save"
+        (click)="confirm()"
+      >
+        {{ t('staff.calendar.save') }}
+      </button>
+      } @else {
+      <button
+        type="button"
+        uiButton
+        uiRole="destructive"
+        [uiLoading]="busy()"
+        data-testid="calendar-remove"
+        (click)="confirm()"
+      >
+        {{ t('staff.calendar.remove') }}
+      </button>
+      } }
+    </ui-stack>
+  </ui-modal-sheet>
+</ng-container>

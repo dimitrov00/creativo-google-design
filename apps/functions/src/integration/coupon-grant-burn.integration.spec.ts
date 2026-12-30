@@ -2,6 +2,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { deleteApp, getApps, initializeApp } from 'firebase-admin/app';
 import { type Firestore, getFirestore } from 'firebase-admin/firestore';
 import { Actor, Role } from '@creativo/domains/identity/components';
+import { registeredUserFixture } from '@creativo/domains/identity/testing';
 import {
   Combinability,
   CouponExpiryRule,
@@ -24,8 +25,10 @@ import {
   AppointmentId,
   CouponGrantId,
   CouponId,
+  JournalEntryId,
   OperationId,
   SeatId,
+  UserId,
 } from '@creativo/domains/foundation/primitives';
 import { BookingStatus } from '@creativo/domains/booking/primitives';
 import { BusyKey } from '@creativo/domains/scheduling/primitives';
@@ -87,7 +90,7 @@ if (!EMULATOR_HOST.includes('127.0.0.1')) {
 
 /** Thursday of the week the pinned Monday 09:00 opens. */
 const THURSDAY = localDate('2026-10-01');
-const RECEPTION = Actor.staff(FIXTURE_IDS.client, [Role.Receptionist]);
+const RECEPTION = Actor.staff(UserId.of('u-desk'), [Role.Receptionist]);
 const FIRST = FIXTURE_IDS.appointment;
 const SECOND = AppointmentId.of('appt-2');
 const GRANT = CouponGrantId.of('grant-free-cut');
@@ -166,6 +169,15 @@ describe('a coupon grant is burned by the save that spends it (emulator)', () =>
       { method: 'DELETE' },
     );
     const writes: readonly (readonly [string, Record<string, unknown>])[] = [
+      [
+        `${Collections.Users}/${RECEPTION.actorUserId}`,
+        bodyOf(
+          registeredUserFixture({
+            id: RECEPTION.actorUserId,
+            roles: RECEPTION.actorRoles,
+          }),
+        ),
+      ],
       [
         `${Collections.Locations}/${FIXTURE_IDS.location}`,
         bodyOf(locationFixture()),
@@ -247,6 +259,7 @@ describe('a coupon grant is burned by the save that spends it (emulator)', () =>
       appointmentId,
       actorRoles: [Role.Receptionist],
       commands,
+      repeatSeriesId: null,
       acknowledgedOverlap: false,
       expectedVersion: null,
       operationId: nextOperation(),
@@ -267,6 +280,72 @@ describe('a coupon grant is burned by the save that spends it (emulator)', () =>
     ok: false,
     error: { errorCode: StaffEditErrorCode.InvalidCommand, field: 'grant' },
   };
+
+  it('retains the purchase link across bill removal and never frees another visit’s reservation', async () => {
+    const terms = {
+      ...unwrapOk(CouponValue.percentOff(20)),
+      rewardReceiptId: JournalEntryId.forEntry(FIXTURE_IDS.customer, 2),
+      rewardCheckAtUtcMs: thursdayAt(12),
+      ...GrantExpiryTerms.at(thursdayAt(12)),
+    };
+    await db.doc(GRANT_PATH).update(terms);
+    await db.doc(`${Collections.Coupons}/${COUPON}`).update({
+      name: '20% off',
+      ...unwrapOk(CouponValue.percentOff(20)),
+    });
+    // A stale token for a departed receptionist cannot spend the client's points.
+    await db.doc(`${Collections.Users}/${RECEPTION.actorUserId}`).delete();
+    expect(await save(FIRST)).toMatchObject({
+      ok: false,
+      error: { errorCode: StaffEditErrorCode.Forbidden },
+    });
+    expect(await billOf(FIRST)).toEqual([]);
+    await db.doc(`${Collections.Users}/${RECEPTION.actorUserId}`).set(
+      bodyOf(
+        registeredUserFixture({
+          id: RECEPTION.actorUserId,
+          roles: [Role.Receptionist],
+        }),
+      ),
+    );
+    expect((await save(FIRST)).ok).toBe(true);
+    const stale = await billOf(FIRST);
+    expect(
+      (
+        await save(FIRST, [
+          { editCommand: EditCommand.Discounts, discounts: [] },
+        ])
+      ).ok,
+    ).toBe(true);
+    expect(await stored(GRANT_PATH)).toMatchObject({
+      ...terms,
+      grantStatus: GrantStatus.Active,
+    });
+    expect((await save(SECOND)).ok).toBe(true);
+    const reserved = await stored(GRANT_PATH);
+    expect(reserved).toMatchObject({
+      ...terms,
+      grantStatus: GrantStatus.Used,
+      usedNote: `appointment:${SECOND}`,
+    });
+    // Simulate a stale imported bill. Releasing it must not return SECOND's discount.
+    await db
+      .doc(`${Collections.Appointments}/${FIRST}`)
+      .update({ discounts: stale });
+    const moved = await transitionAppointment(ports())({
+      repeatSeriesId: null,
+      expectedVersion: null,
+      appointmentId: FIRST,
+      to: BookingStatus.NoShow,
+      seatId: null,
+      reason: null,
+      operationId: nextOperation(),
+      actor: RECEPTION,
+    });
+    expect(moved.ok).toBe(true);
+    expect(await billOf(FIRST)).toEqual([]);
+    expect(await stored(GRANT_PATH)).toEqual(reserved);
+  });
 
   it('burns the reward with the bill that spends it, and refuses it to the second visit', async () => {
     const first = await save(FIRST);
@@ -337,6 +416,8 @@ describe('a coupon grant is burned by the save that spends it (emulator)', () =>
   it('a no-show releases it (DEP-F10b): the line dropped from the bill, the reward ACTIVE, the second visit takes it', async () => {
     expect((await save(FIRST)).ok).toBe(true);
     const noShow = await transitionAppointment(ports())({
+      repeatSeriesId: null,
+      expectedVersion: null,
       appointmentId: FIRST,
       to: BookingStatus.NoShow,
       seatId: null,

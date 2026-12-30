@@ -368,6 +368,8 @@ describe('TeamMemberStore — «Това съм аз» · «Не съм аз» (
     expect(calls.roles).toHaveLength(1);
     expect(calls.roles[0]).toMatchObject({
       targetUserId: 'u-owner',
+      expectedRoles: [Role.Admin],
+      expectedLinkedBarberId: null,
       barberLinkChange: BarberLinkChange.Set,
       linkedBarberId: NIKOLAY.barberId,
     });
@@ -389,6 +391,8 @@ describe('TeamMemberStore — «Това съм аз» · «Не съм аз» (
 
     expect(calls.roles[0]).toMatchObject({
       roles: [Role.Admin],
+      expectedRoles: [Role.Barber, Role.Admin],
+      expectedLinkedBarberId: NIKOLAY.barberId,
       barberLinkChange: BarberLinkChange.Clear,
       linkedBarberId: null,
     });

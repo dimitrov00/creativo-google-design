@@ -1,4 +1,5 @@
 import type { DurationMinutes } from '@creativo/domains/foundation/primitives';
+import { OtpPurpose } from '@creativo/domains/identity/components';
 
 /**
  * The sign-in code e-mail — the words of the login-OTP sender identity
@@ -42,20 +43,42 @@ function escapeHtml(text: string): string {
   return text.replace(/[&<>"']/g, (char) => HTML_ESCAPES.get(char) ?? char);
 }
 
+const SIGN_IN = {
+  heading: 'Кодът ти за вход',
+  action: 'да влезеш',
+  unasked:
+    'Не очакваше това писмо? Просто го пренебрегни — без кода никой не може да влезе с твоя адрес.',
+} as const;
+const CHANGE_UNASKED = 'Ако не очакваш смяна на имейла, не използвай кода.';
+const WORDS = {
+  [OtpPurpose.Login]: SIGN_IN,
+  [OtpPurpose.Signup]: SIGN_IN,
+  [OtpPurpose.ContactCurrent]: {
+    heading: 'Код за смяна на имейла',
+    action: 'да потвърдиш настоящия си имейл при смяна на адреса',
+    unasked: CHANGE_UNASKED,
+  },
+  [OtpPurpose.ContactReplacement]: {
+    heading: 'Код за новия имейл',
+    action: 'да потвърдиш новия си имейл при смяна на адреса',
+    unasked: CHANGE_UNASKED,
+  },
+} as const;
+
 /** The message that carries `code`, which lasts `ttlMinutes`. */
 export function otpEmailOf(
   code: string,
   ttlMinutes: DurationMinutes,
+  purpose: OtpPurpose = OtpPurpose.Login,
 ): OtpEmail {
-  const lasts = `Въведи го в ${BRAND}, за да влезеш. Важи ${minutesWord(ttlMinutes)}.`;
+  const { heading, action, unasked } = WORDS[purpose];
+  const lasts = `Въведи го в ${BRAND}, за ${action}. Важи ${minutesWord(ttlMinutes)}.`;
   const never =
     'Не го казвай на никого — никой от екипа няма да те попита за него.';
-  const unasked =
-    'Не очакваше това писмо? Просто го пренебрегни — без кода никой не може да влезе с твоя адрес.';
   const safeCode = escapeHtml(code);
 
   const textBody = [
-    'Кодът ти за вход:',
+    heading + ':',
     '',
     code,
     '',
@@ -78,7 +101,7 @@ export function otpEmailOf(
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <meta name="supported-color-schemes" content="light">
-<title>Кодът ти за вход</title>
+<title>${escapeHtml(heading)}</title>
 </head>
 <body style="margin:0;padding:0;background:#ffffff;">
 <div style="display:none;max-height:0;overflow:hidden;">${escapeHtml(lasts)}</div>
@@ -86,7 +109,7 @@ export function otpEmailOf(
 <tr><td align="center" style="padding:40px 16px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:440px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1d1d1f;">
 <tr><td style="font-size:15px;font-weight:600;padding-bottom:24px;">${BRAND}</td></tr>
-<tr><td style="font-size:24px;font-weight:700;line-height:1.25;padding-bottom:16px;">Кодът ти за вход</td></tr>
+<tr><td style="font-size:24px;font-weight:700;line-height:1.25;padding-bottom:16px;">${escapeHtml(heading)}</td></tr>
 <tr><td style="padding-bottom:20px;"><div style="display:inline-block;background:#f2f2f7;border-radius:12px;padding:14px 20px;font-size:34px;font-weight:700;letter-spacing:6px;font-variant-numeric:tabular-nums;">${safeCode}</div></td></tr>
 <tr><td style="font-size:15px;line-height:1.5;padding-bottom:24px;">${escapeHtml(lasts)}</td></tr>
 <tr><td style="font-size:13px;line-height:1.5;color:#6e6e73;padding-bottom:8px;">${escapeHtml(never)}</td></tr>
@@ -98,5 +121,5 @@ export function otpEmailOf(
 </html>
 `;
 
-  return { subject: `Кодът ти за вход: ${code}`, textBody, htmlBody };
+  return { subject: `${heading}: ${code}`, textBody, htmlBody };
 }

@@ -63,6 +63,32 @@ describe('firestoreUserPorts', () => {
     expect(result).toEqual({ ok: true, value: null });
   });
 
+  it('refuses multiple holders of either channel without exposing their identities', async () => {
+    const phone = E164.of('+14155552671');
+    const fake = createProjectionFirestore({
+      'users/uid_1': bodyOf(registeredUserFixture({ email: MAIL, phone })),
+      'users/uid_2': bodyOf(
+        provisionedUserFixture({ email: MAIL, phone: null }),
+      ),
+      'users/uid_3': bodyOf(provisionedUserFixture({ phone, email: null })),
+    });
+    const ports = firestoreUserPorts(fake.db as unknown as Firestore);
+    for (const destination of [
+      ParsedIdentifier.email(MAIL),
+      ParsedIdentifier.phone(phone),
+    ]) {
+      const result = await ports.findUserByDestination(destination);
+      expect(result).toEqual({
+        ok: false,
+        error: {
+          errorCode: RepositoryErrorCode.ReadFailed,
+          path: 'users',
+          reason: 'resource-exhausted',
+        },
+      });
+    }
+  });
+
   it('looks up by phone when the destination is a phone — never by e-mail text', async () => {
     const phone = E164.of('+14155552671');
     const fake = createProjectionFirestore({

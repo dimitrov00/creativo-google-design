@@ -1,0 +1,222 @@
+<ng-container *transloco="let t; prefix: 'tillMonth'">
+  <ui-stack uiSpacing="regular">
+    <p uiText uiFont="footnote" uiForegroundStyle="secondary">
+      {{ t('scope') }}
+    </p>
+    <ui-list-group>
+      <ui-list-row uiTrailingDrops>
+        {{ t('location') }}
+        <ui-choice-menu
+          uiTrailing
+          uiTestId="till-month-shop"
+          [uiLabel]="t('location')"
+          [uiOptions]="locations()"
+          [uiSelectedId]="shop() ?? ''"
+          [uiDisabled]="pending()"
+          [(uiPresented)]="shopMenu"
+          (uiPicked)="pickShop($event)"
+        />
+      </ui-list-row>
+      <ui-list-row uiTrailingDrops>
+        {{ t('month') }}
+        <ui-choice-menu
+          uiTrailing
+          uiTestId="till-month-period"
+          [uiLabel]="t('month')"
+          [uiOptions]="months()"
+          [uiSelectedId]="month() ?? ''"
+          [uiDisabled]="pending()"
+          [(uiPresented)]="monthMenu"
+          (uiPicked)="pickMonth($event)"
+        />
+      </ui-list-row>
+    </ui-list-group>
+    <button
+      uiButton
+      uiButtonStyle="bordered"
+      type="button"
+      data-testid="till-month-load"
+      [disabled]="!shop() || !month() || pending()"
+      [uiLoading]="pending()"
+      (click)="load()"
+    >
+      {{ t(report() ? 'refresh' : 'load') }}
+    </button>
+    @if (failed()) {
+    <ui-notice uiTone="destructive" uiAnnounce="assertive"
+      >{{ t('failed') }}</ui-notice
+    >
+    } @if (report(); as result) { @if (total(); as sum) { @if
+    (result.days.length === 0) {
+    <p uiText uiFont="body" role="status" data-testid="till-month-empty">
+      {{ t('empty') }}
+    </p>
+    } @else {
+    <p uiText uiFont="headline" role="status" data-testid="till-month-expected">
+      {{ t('expected', { value: money(sum.expectedCents), count: sum.worked })
+      }}
+    </p>
+    <p uiText uiFont="body">
+      {{ t('basis', { net: money(sum.netCents), tips: money(sum.tipsCents),
+      vouchers: money(sum.voucherCents), discounts: money(sum.discountCents) })
+      }}
+    </p>
+    @if (sum.depositCents) {
+    <p uiText uiFont="body" data-testid="till-month-deposits">
+      {{ t('deposits', { amount: money(sum.depositCents) }) }}
+    </p>
+    } @if (sum.depositReviews) {
+    <p uiText uiFont="body" data-testid="till-month-deposit-review">
+      {{ t('depositReview', { count: sum.depositReviews }) }}
+    </p>
+    }
+    <p uiText uiFont="body">
+      {{ t('marks', { cash: money(sum.cashCents), card: money(sum.cardCents) })
+      }}
+    </p>
+    @if (needsReview(sum)) {
+    <p uiText uiFont="body" data-testid="till-month-review">
+      {{ t('review', { missing: sum.missing, reversed: sum.reversed, changed:
+      sum.changed, unresolved: sum.unresolved, excluded: sum.excluded }) }}
+    </p>
+    }
+    <ui-disclosure-group [uiLabel]="t('details')" uiTestId="till-month-details">
+      <ui-stack uiSpacing="regular">
+        @for (day of result.days; track day.localDate) {
+        <ui-stack uiSpacing="tight">
+          <p uiText uiFont="headline">{{ date(day.localDate) }}</p>
+          <p uiText uiFont="body">
+            {{ t('day', { value: money(day.expectedCents), cash:
+            money(day.cashCents), card: money(day.cardCents) }) }}
+          </p>
+          @if (day.depositCents) {
+          <p uiText uiFont="footnote">
+            {{ t('deposits', { amount: money(day.depositCents) }) }}
+          </p>
+          } @if (day.depositReviews) {
+          <p uiText uiFont="footnote">
+            {{ t('depositReview', { count: day.depositReviews }) }}
+          </p>
+          } @if (needsReview(day)) {
+          <p uiText uiFont="footnote">
+            {{ t('review', { missing: day.missing, reversed: day.reversed,
+            changed: day.changed, unresolved: day.unresolved, excluded:
+            day.excluded }) }}
+          </p>
+          } @if (day.largeDifferences) {
+          <p uiText uiFont="footnote">
+            {{ t('large', { count: day.largeDifferences }) }}
+          </p>
+          }
+        </ui-stack>
+        }
+      </ui-stack>
+    </ui-disclosure-group>
+    }
+    <p uiText uiFont="footnote" uiForegroundStyle="secondary">
+      {{ t('instructions') }}
+    </p>
+    <ui-list-group>
+      <ui-list-row>
+        <ui-stack uiSpacing="tight">
+          <span uiText uiFont="body">{{ t('byDay') }}</span>
+          <span uiText uiFont="footnote" uiForegroundStyle="secondary"
+            >{{ t('switch') }}</span
+          >
+        </ui-stack>
+        <button
+          type="button"
+          uiSwitch
+          uiTrailing
+          data-testid="till-month-by-day"
+          [attr.aria-label]="t('byDay')"
+          [uiOn]="daily()"
+          (uiOnChange)="byDay($event)"
+        ></button>
+      </ui-list-row>
+    </ui-list-group>
+    @if (daily()) { @defer (on immediate) {
+    <lib-till-register
+      [report]="result"
+      [lang]="lang()"
+      [today]="today()"
+      (compared)="dailyCheck.set($event)"
+    />
+    } @loading {
+    <p uiText uiFont="body" role="status">{{ t('loading') }}</p>
+    } } @else if (result.days.length > 0) {
+    <label>
+      <ui-stack uiSpacing="tight">
+        <span uiText uiFont="footnote">{{ t('cash') }}</span>
+        <input
+          uiTextField
+          autocomplete="off"
+          data-testid="till-month-cash"
+          [value]="cash()"
+          (input)="cash.set($any($event.target).value)"
+        />
+      </ui-stack>
+    </label>
+    <label>
+      <ui-stack uiSpacing="tight">
+        <span uiText uiFont="footnote">{{ t('card') }}</span>
+        <input
+          uiTextField
+          autocomplete="off"
+          data-testid="till-month-card"
+          [value]="card()"
+          (input)="card.set($any($event.target).value)"
+        />
+      </ui-stack>
+    </label>
+    } @if (check(); as diff) {
+    <ui-stack uiSpacing="compact" role="status" data-testid="till-month-diff">
+      <p uiText uiFont="headline">
+        {{ t('difference', { total: money(diff.actual), delta:
+        money(diff.difference) }) }}
+      </p>
+      <p uiText uiFont="body">
+        {{ t('byTender', { cash: money(diff.cashDifference), card:
+        money(diff.cardDifference) }) }}
+      </p>
+      <p uiText uiFont="body">
+        {{ t(diff.withinTwoPercent === null ? 'unavailable' :
+        diff.withinTwoPercent ? 'within' : 'outside') }}
+      </p>
+      @if (diff.explain) {
+      <p uiText uiFont="body" data-testid="till-month-explain">
+        {{ t('explain') }}
+      </p>
+      }
+    </ui-stack>
+    } @else if (!daily() && cash() && card()) {
+    <ui-notice
+      uiTone="destructive"
+      uiAnnounce="assertive"
+      data-testid="till-month-invalid"
+      >{{ t('invalid') }}</ui-notice
+    >
+    } @if (result.chairs.length) {
+    <ui-disclosure-group
+      [uiLabel]="t('earnings')"
+      uiTestId="till-earnings"
+      [(uiExpanded)]="earningsOpen"
+    >
+      @defer (when earningsOpen()) { @if (earningsOpen()) {
+      <lib-chair-earnings
+        [report]="result"
+        [lang]="lang()"
+        [today]="today()"
+        [comparison]="check()"
+      />
+      } } @loading {
+      <p uiText uiFont="body" role="status">{{ t('loading') }}</p>
+      } @error {
+      <ui-notice uiTone="destructive" uiAnnounce="assertive"
+        >{{ t('failed') }}</ui-notice
+      >
+      }
+    </ui-disclosure-group>
+    } } }
+  </ui-stack>
+</ng-container>

@@ -1,3 +1,7 @@
+import { VisitFeedbackForm } from './visit-feedback';
+import { VisitDeposit } from './visit-deposit.lazy';
+import { DOCUMENT } from '@angular/common';
+import { RebookOffer } from './rebook-offer';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -15,10 +19,13 @@ import {
 } from '@angular/core';
 import { toSignal, toObservable } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
+import { FlagName } from '@creativo/domains/contracts/components';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { map, startWith, takeWhile, timer, of, switchMap } from 'rxjs';
 import {
   CLOCK_PORTS,
+  FLAGS_PORTS,
+  DEPOSIT_REHEARSAL,
   SCHEDULING_READ_PORTS,
 } from '@creativo/infrastructure/ports';
 import { AccountStateService } from '@creativo/features/session';
@@ -31,18 +38,19 @@ import {
 } from '@creativo/features/catalog-browser';
 import {
   type AppointmentRowVm,
-  VisitFilterMenu,
   type VisitLookup,
   type VisitSectionVm,
   type VisitWords,
   VisitsBrowser,
   sectionVisits,
+  takeDepositReturn,
   visitLookupOf,
   visitRowOf,
   visitSectionLabel,
   visitWaitlistWordsOf,
   visitWordsOf,
 } from '@creativo/features/visit-browser';
+import { VisitFilterMenu } from './visit-filter.lazy';
 import {
   formatCents,
   formatInstant,
@@ -55,15 +63,18 @@ import {
   UiButton,
   UiToolbar,
   UiToolbarPrincipal,
+} from '@creativo/ui/menus-and-actions';
+import {
   UiQuickAction,
   UiQuickActions,
-} from '@creativo/ui/menus-and-actions';
-import { UiAvatar, UiAsyncImage } from '@creativo/ui/content';
+  UiReference,
+} from './visit-actions.lazy';
+import { UiAvatar, UiAvatarGroup, UiAsyncImage } from '@creativo/ui/content';
 import {
   UiModalSheet,
   UiNotice,
-  UiReference,
   UiSheetActionBar,
+  UiSheetGrabber,
   UiHeadlineMedia,
   UiSheetHeadline,
 } from '@creativo/ui/presentation';
@@ -145,6 +156,7 @@ import {
 import type { ClientVisitVm } from '../visit.vm';
 import { waitingRequestOf, offerClock } from '../waitlist.presenter';
 import { WaitlistAvailability } from './waitlist-availability';
+import { VisitStages } from './visit-stages';
 import { buildVisitIcs } from '../visit-ics';
 import { shareOrDownloadFile } from '@creativo/infrastructure/browser';
 
@@ -269,9 +281,13 @@ interface VisitMonthVm {
 @Component({
   selector: 'lib-client-appointments',
   imports: [
+    VisitFeedbackForm,
+    VisitDeposit,
+    RebookOffer,
     RouterLink,
     TranslocoDirective,
     UiAvatar,
+    UiAvatarGroup,
     UiAsyncImage,
     UiBadge,
     UiButton,
@@ -294,6 +310,7 @@ interface VisitMonthVm {
     UiRadiusDirective,
     UiReference,
     UiSheetActionBar,
+    UiSheetGrabber,
     UiHeadlineMedia,
     UiSheetHeadline,
     UiSegmentedControl,
@@ -305,6 +322,7 @@ interface VisitMonthVm {
     UiToolbar,
     UiToolbarPrincipal,
     UiWeightDirective,
+    VisitStages,
     VisitFilterMenu,
     VisitsBrowser,
     WaitlistAvailability,
@@ -322,6 +340,9 @@ interface VisitMonthVm {
 export class ClientAppointments {
   private readonly accountState = inject(AccountStateService);
   private readonly clock = inject(CLOCK_PORTS);
+  protected readonly timedOffers = inject(FLAGS_PORTS).flagOn(
+    FlagName.WaitlistTimedOffers,
+  );
   private readonly injector = inject(Injector);
   private readonly transloco = inject(TranslocoService);
   private readonly catalog = inject(CatalogContentService);
@@ -422,6 +443,18 @@ export class ClientAppointments {
    * «Предстоящ час» card lands here with its visit's sheet already open.
    */
   readonly visit = input<string>();
+  readonly deposit = input<string>();
+  private readonly doc = inject(DOCUMENT);
+  private readonly rehearsal = inject(DEPOSIT_REHEARSAL, { optional: true });
+  protected readonly showDeposit = computed(() => {
+    const appointment = this.openVisit()?.appointment;
+    return (
+      !!this.rehearsal &&
+      !!appointment?.ownerUserId &&
+      !appointment.attachmentsClosed &&
+      appointment.ownerUserId === this.accountState.userId()
+    );
+  });
 
   /**
    * The visit whose sheet is open: the one the route asked for, until a row
@@ -573,6 +606,7 @@ export class ClientAppointments {
   private readonly offerNow = toSignal(
     toObservable(this.store.waiting).pipe(
       switchMap((requests) =>
+        this.timedOffers &&
         requests.some((request) => request.offerExpiresAtUtcMs !== null)
           ? timer(1000, 1000).pipe(
               startWith(0),
@@ -744,11 +778,6 @@ export class ClientAppointments {
       ? LoadState.Loading
       : state;
   });
-
-  /** Every visit by its id — what a row, or a day, opens. */
-  private readonly visitById = computed(
-    () => new Map(this.visits().map(({ visit }) => [visit.id, visit] as const)),
-  );
 
   protected readonly totalVisits = computed(() => this.shownVisits().length);
 
@@ -932,7 +961,27 @@ export class ClientAppointments {
 
   protected readonly openVisit = computed<ClientVisitVm | null>(() => {
     const id = this.openVisitId();
-    return id === null ? null : (this.visitById().get(id) ?? null);
+    if (id === null) return null;
+    // Only one detail is visible. Stop at it without allocating an index
+    // over the entire history during the tap that starts the sheet.
+    for (const { visit } of this.visits()) {
+      if (visit.id === id) return visit;
+    }
+    return null;
+  });
+
+  protected readonly ClientMove = ClientMove;
+  /** One policy and seat scan shared by the action count, move and reason. */
+  protected readonly openVisitMove = computed<ClientMoveAnswer | null>(() => {
+    const visit = this.openVisit();
+    return visit === null
+      ? null
+      : MoveSystem.clientMove(
+          visit.appointment,
+          this.policy(),
+          this.store.nowUtcMs,
+          this.store.owner(),
+        );
   });
 
   /**
@@ -945,7 +994,8 @@ export class ClientAppointments {
   protected readonly openVisitVerbCount = computed(() => {
     const visit = this.openVisit();
     if (!visit) return 0;
-    const move = visit.upcoming && this.canMove(visit.appointment);
+    const move =
+      visit.upcoming && this.openVisitMove()?.clientMove === ClientMove.Movable;
     return (
       1 +
       (move ? 1 : 0) +
@@ -955,6 +1005,12 @@ export class ClientAppointments {
   });
 
   constructor() {
+    if (this.rehearsal)
+      effect(() => {
+        if (this.deposit() !== 'return') return;
+        const id = takeDepositReturn(this.doc);
+        if (id && !this.visit()) this.openVisitId.set(id);
+      });
     effect(() => {
       const principal = this.accountState.principal();
       this.store.setUserId(
@@ -1154,51 +1210,18 @@ export class ClientAppointments {
 
   // ── Policy ───────────────────────────────────────────────────────────
 
-  protected canCancel(appointment: Appointment): boolean {
-    return CancellationPolicySystem.mayCancel(
-      appointment,
-      this.policy(),
-      this.store.nowUtcMs,
-    ).ok;
-  }
-
-  /**
-   * What the client may do about moving this visit — `MoveSystem.clientMove`,
-   * the one answer to the sheet's three questions below.
-   */
-  private moveOf(appointment: Appointment): ClientMoveAnswer {
-    return MoveSystem.clientMove(
-      appointment,
-      this.policy(),
-      this.store.nowUtcMs,
-      this.store.owner(),
+  /** Cancellation is decided independently of whose seats can be moved. */
+  protected readonly canCancel = computed(() => {
+    const visit = this.openVisit();
+    return (
+      visit !== null &&
+      CancellationPolicySystem.mayCancel(
+        visit.appointment,
+        this.policy(),
+        this.store.nowUtcMs,
+      ).ok
     );
-  }
-
-  /**
-   * «Премести» is offered only for a visit the client can actually move: one
-   * the window still allows (the same rule a cancellation is refused by) AND
-   * one holding a seat that is theirs to move — the domain's rule, the one
-   * the server refuses `shop_only` by. A visit left holding only somebody
-   * the shop added would open a move that can only be refused.
-   */
-  protected canMove(appointment: Appointment): boolean {
-    return this.moveOf(appointment).clientMove === ClientMove.Movable;
-  }
-
-  /**
-   * Movable by the window, but nothing on it is the client's to move — only
-   * the shop can. Said, rather than leaving the verb to silently vanish; the
-   * shop's number is already one of the verbs when the catalogue knows it.
-   */
-  protected shopMovesOnly(appointment: Appointment): boolean {
-    return this.moveOf(appointment).clientMove === ClientMove.ShopOnly;
-  }
-
-  /** Still cancellable by STATUS, but the free window has passed. */
-  protected windowClosed(appointment: Appointment): boolean {
-    return this.moveOf(appointment).windowClosed;
-  }
+  });
 
   /**
    * "Free cancellation until …" — the deadline, human-shaped, on the shop's
@@ -1207,14 +1230,16 @@ export class ClientAppointments {
    * clock is the app's one 24-hour face (`@creativo/ui/foundations/formatting`), as
    * every other time on the visit is.
    */
-  protected cancellationDeadline(appointment: Appointment): string {
+  protected readonly cancellationDeadline = computed(() => {
+    const appointment = this.openVisit()?.appointment;
+    if (!appointment) return '';
     const zone =
       this.lookup().locationTimeZone?.(appointment.locationId) ??
       this.store.zone();
     if (zone === null) return '';
     return formatInstant(
       BookingPolicy.cancellationDeadlineUtcMs(
-        this.policy().cancellationWindowHours,
+        appointment.agreedCancellationWindowHours,
         CancellationPolicySystem.startUtcMsOf(appointment),
       ),
       zone,
@@ -1227,7 +1252,7 @@ export class ClientAppointments {
         minute: '2-digit',
       },
     );
-  }
+  });
 
   protected statusTone(status: BookingStatus): UiBadgeTone {
     // eslint-disable-next-line security/detect-object-injection -- closed union.

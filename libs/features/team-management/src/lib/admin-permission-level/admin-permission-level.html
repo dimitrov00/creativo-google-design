@@ -45,7 +45,9 @@
         }
       </ui-sheet-headline>
 
-      @if (refusal(); as line) {
+      @if (staffLevel(); as level) {
+      <lib-staff-policy-editor [uiLevel]="level" />
+      } @if (refusal(); as line) {
       <ui-notice
         uiTone="destructive"
         uiAnnounce="assertive"
@@ -73,6 +75,7 @@
             uiListRow
             uiSize="regular"
             uiLabelWraps
+            class="team-page__permission"
             [attr.data-changed]="row.changed ? '' : null"
             [attr.data-testid]="'permission-' + row.key"
           >
@@ -96,6 +99,7 @@
               uiSwitch
               uiTrailing
               [uiOn]="row.on"
+              [uiDisabled]="store.saving()"
               [attr.aria-label]="row.label"
               [attr.data-testid]="'permission-switch-' + row.key"
               (uiOnChange)="toggle(page.level, row.staffCapability, $event)"
@@ -103,7 +107,9 @@
             } @else {
             <ui-choice-menu
               uiTrailing
+              uiLazyOptions
               [uiOptions]="row.options"
+              [uiDisabled]="store.saving()"
               [uiSelectedId]="row.accessScope"
               [uiLabel]="row.label"
               [uiTestId]="'permission-value-' + row.key"
@@ -123,8 +129,9 @@
           type="button"
           uiListRow
           uiSize="regular"
+          uiLabelWraps
           [uiInteractive]="page.departs"
-          [disabled]="!page.departs"
+          [disabled]="!page.departs || store.saving()"
           data-testid="admin-permission-level-restore"
           (click)="store.restore(page.level)"
         >

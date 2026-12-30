@@ -13,3 +13,23 @@
     var(--sys-space-spacious) + var(--cr-tab-bar-inset, 0px)
   );
 }
+
+.achievement-detail {
+  padding: 0 var(--ui-sheet-inset) var(--sys-space-loose);
+}
+
+/* The selected disc grows into its stage as the sheet rises. The shell
+   owns dismissal. Global reduced motion removes both movements. */
+.achievement-detail__medal {
+  animation: achievement-arrive var(--sys-motion-spring-snappy);
+}
+
+@keyframes achievement-arrive {
+  from {
+    transform: scale(0.7) rotate(-12deg);
+  }
+
+  to {
+    transform: scale(1) rotate(0deg);
+  }
+}

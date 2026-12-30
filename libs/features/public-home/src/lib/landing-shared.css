@@ -69,60 +69,6 @@
 
   /* Section headers live in <ui-section-header> (libs/ui/patterns) — the
      old .cr-section-* trio was deleted with its last consumer. */
-
-  /* ── Media morph (barber portraits & interactive media) ──
-     Circle at rest → rounded panel on hover: person imagery reads as an
-     avatar until the card invites exploration. Consumers configure the
-     endpoints via --media-morph-clip-rest/-hover/-rotate on the media box;
-     .morph-card is the hover scope (card root). Stays landing-local until a
-     second consumer cluster earns a uiClipShape promotion (plan ruling). ── */
-  .media-morph {
-    position: relative;
-    overflow: hidden;
-    aspect-ratio: 1;
-    border-radius: var(--media-morph-clip-rest, 50%);
-    /* The circle it starts from; the hover rule's squircle eases in with
-       the radius. */
-    corner-shape: round;
-    transition:
-      border-radius var(--sys-motion-duration-slow)
-        var(--sys-motion-ease-emphasized),
-      corner-shape var(--sys-motion-duration-slow)
-        var(--sys-motion-ease-emphasized),
-      transform var(--sys-motion-duration-slow)
-        var(--sys-motion-ease-emphasized);
-  }
-  .media-morph img {
-    display: block;
-    inline-size: 100%;
-    block-size: 100%;
-    object-fit: cover;
-    object-position: center;
-    transition: filter
-      var(--media-morph-filter-duration, var(--sys-motion-duration-deliberate))
-      var(--sys-motion-ease-standard);
-  }
-  .morph-card:hover .media-morph,
-  .morph-card:focus-within .media-morph,
-  /* Touch parity — a tap presses the morph open for as long as the
-     finger is down; the hover:none override below still cancels the bare
-     :hover a touchscreen can leave stuck after release. */
-  .morph-card:active .media-morph {
-    border-radius: var(
-      --media-morph-clip-hover,
-      var(--control-radius-prominent)
-    );
-    corner-shape: var(--sys-corner-shape);
-    transform: rotate(var(--media-morph-rotate, 0deg));
-  }
-  @media (hover: none) {
-    /* On a touch screen the circle must beat the hover rule's squircle. */
-    .morph-card:hover .media-morph {
-      border-radius: var(--media-morph-clip-rest, 50%);
-      corner-shape: round;
-      transform: none;
-    }
-  }
 }
 
 /* Sheet-content entrance choreography — a shared keyframe, played by the

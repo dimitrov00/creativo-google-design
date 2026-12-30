@@ -1,40 +1,66 @@
-/* Layout, the adaptive tile grid and the content column all ride the DS
-   (ui-stack/ui-grid adaptive/uiFrame); only the host's block display
-   remains (Angular hosts default inline). */
 :host {
   display: block;
 }
 
-/* The Home tab (owner, 2026-12-21): no bar above the large title, so the
-   page clears the top safe area and a comfortable step, as «Анализи»
-   does, and keeps its last card clear of the floating tab bar. */
+.account-bar {
+  padding-block: calc(env(safe-area-inset-top) + var(--sys-space-compact))
+    var(--sys-space-compact);
+}
+
+/* The wordmark stays leading. A wrapped action group stays trailing with
+   the streak above it when larger text needs a second row. */
+.account-bar__line {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  inline-size: 100%;
+  gap: var(--sys-space-compact);
+}
+
+.account-brand {
+  display: flex;
+  margin: 0;
+  margin-inline-end: auto;
+  --ui-logo-size: min(1.5rem, 6vw);
+}
+
+.account-streak {
+  --ui-button-padding-inline: var(--sys-space-compact) var(--sys-space-regular);
+}
+
+.account-streak__count {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 .account-main {
-  padding-block: calc(env(safe-area-inset-top) + var(--sys-space-comfortable))
+  container: client-home / inline-size;
+  padding-block: var(--sys-space-compact)
     calc(var(--sys-space-spacious) + var(--cr-tab-bar-inset, 0px));
 }
 
-/* «Запази час», the primary action when there is nothing to book again:
-   it hugs its label on the leading edge wherever it stands — the empty
-   state places its action so; a card's column would stretch it. */
 .account-book {
   align-self: flex-start;
 }
 
-/* ── Upcoming visits footer («Виж всички») ─────────────────────────── */
+@container client-home (inline-size < 12rem) {
+  .account-book {
+    --ui-button-padding-inline: var(--sys-space-compact);
+  }
+}
+
+.account-upcoming__content {
+  container: upcoming / inline-size;
+}
+
+@container upcoming (inline-size < 8.5rem) {
+  .account-upcoming__visit {
+    --ui-avatar-fit: calc(var(--sys-space-unit) * 6);
+  }
+}
+
 .account-upcoming__foot {
   display: flex;
   justify-content: center;
-}
-
-.account-upcoming__all {
-  --ui-button-ink: var(--sys-color-foreground-secondary);
-}
-
-/* ── «Пак същото» ──────────────────────────────────────────────────── */
-
-/* The card's foot (`[visitCardFoot]`, this page's own element): what
-   booking it again changes and the way to book it stand off the card's
-   words as its thumbs do (`regular`, the visit card's own distance). */
-.account-same-again__foot {
-  margin-block-start: var(--sys-space-regular);
 }

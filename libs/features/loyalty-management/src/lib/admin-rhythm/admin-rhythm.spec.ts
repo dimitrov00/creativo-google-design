@@ -1,32 +1,47 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { Injectable } from '@angular/core';
+import { Injectable, type Provider, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { SHEET_STAGED } from '@creativo/ui/layout-and-organization';
 import {
   type Translation,
   type TranslocoLoader,
   TranslocoService,
   provideTransloco,
 } from '@jsverse/transloco';
-import { NEVER, type Observable, of } from 'rxjs';
+import { NEVER, type Observable, of, Subject } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   CATALOG_PORTS,
   CLIENT_STATS_READ_PORTS,
   CLOCK_PORTS,
   DEFAULT_LOCATION_PORTS,
+  GATEWAY_PORTS,
   ID_PORTS,
   LOCATION_LOAD_PORTS,
+  READ_AS_SESSION_PORTS,
   STREAK_DEFINITION_PORTS,
   STREAK_PUBLISH_PORTS,
 } from '@creativo/infrastructure/ports';
 import { provideFlags } from '@creativo/infrastructure/ports/providers';
+import { Role } from '@creativo/domains/identity/components';
+import {
+  impersonationSessionFixture,
+  principalFixture,
+} from '@creativo/domains/identity/testing';
+import { AccountStateService } from '@creativo/features/session';
 import { LoadState } from '@creativo/shared/view-state';
 import { ClientStats } from '@creativo/domains/customers/components';
 import { CompositionKind } from '@creativo/domains/catalog/components';
-import { PolicyPassStamp } from '@creativo/domains/governance/components';
 import {
+  PolicyPassStamp,
+  type ReadAsClaims,
+} from '@creativo/domains/governance/components';
+import {
+  CompanionAction,
+  CompanionMode,
+  CompanionStyle,
   StreakInterval,
   StreakIntervalRule,
   StreakQualifierRule,
@@ -51,8 +66,10 @@ import {
   Result,
   ServiceCategoryId,
   ServiceId,
+  UserId,
 } from '@creativo/domains/foundation/primitives';
 import { RepositoryError } from '@creativo/domains/contracts/errors';
+import { Callables } from '@creativo/domains/contracts/ports';
 import { StreakPublishError } from '@creativo/domains/loyalty/errors';
 import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import {
@@ -81,7 +98,10 @@ import {
   memoryDefaultLocationPorts,
   memoryLocationLoadPorts,
 } from '@creativo/domains/catalog/testing';
-import { memoryClientStatsReadPorts } from '@creativo/domains/scheduling/testing';
+import {
+  memoryClientStatsReadPorts,
+  scriptedGatewayPorts,
+} from '@creativo/domains/scheduling/testing';
 import { memoryProgramsWorld } from '@creativo/domains/marketing/testing';
 import { AdminRhythmStore } from '../admin-rhythm.store';
 import {
@@ -217,6 +237,7 @@ const seeded = (): Rules =>
 const unpublished = (): Rules => rulesOver(memoryStreakWorld());
 
 interface RigOptions {
+  readonly providers?: readonly Provider[];
   readonly rules?: Rules;
   /** What is bound to both rule tokens in place of `rules`. */
   readonly port?: StreakDefinitionPorts & StreakPublishGatewayPorts;
@@ -232,6 +253,7 @@ async function rig(options: RigOptions = {}) {
     providers: [
       provideRouter([]),
       provideFlags(options.flags ?? { 'loyalty.streaks': true }),
+      ...(options.providers ?? []),
       ...provideTransloco({
         config: {
           availableLangs: ['bg', 'en'],
@@ -1056,6 +1078,78 @@ describe('«Запази»', () => {
 // ── The guard ────────────────────────────────────────────────────────────
 
 describe('confirmLeave', () => {
+  it('only exposes Pip to a shop admin with points outside read-as and protects its draft without tiers', async () => {
+    const user = UserId.of('shop-owner');
+    const principal = signal(principalFixture.staff(user, [Role.Admin]));
+    const readAs = new Subject<ReadAsClaims | null>();
+    const { fixture, host } = await rig({
+      flags: {
+        'loyalty.streaks': true,
+        'loyalty.points': true,
+        'loyalty.tiers': false,
+      },
+      providers: [
+        { provide: SHEET_STAGED, useValue: false },
+        { provide: AccountStateService, useValue: { principal } },
+        {
+          provide: READ_AS_SESSION_PORTS,
+          useValue: { observeReadAs: () => readAs },
+        },
+        {
+          provide: GATEWAY_PORTS,
+          useValue: scriptedGatewayPorts({
+            [Callables.ManageCompanion]: () =>
+              Result.ok({
+                companionAction: CompanionAction.Inspect,
+                version: 1,
+                companionMode: CompanionMode.Automatic,
+                fixedStyle: CompanionStyle.Awake,
+                awake: 1,
+                styled: 100,
+                dapper: 500,
+                golden: 1000,
+              }),
+          }),
+        },
+      ],
+    });
+    expect(byId(host, 'admin-pip-open')).toBeNull();
+    const session = impersonationSessionFixture();
+    readAs.next({
+      readAsSessionId: session.id,
+      readAsByUserId: session.adminUserId,
+      readAsScope: session.impersonationScope,
+      readAsExpiresAtUtcMs: session.expiresAtUtcMs,
+    });
+    await settle(fixture);
+    expect(byId(host, 'admin-pip-open')).toBeNull();
+    principal.set(principalFixture.staff(user, [Role.Sysadmin, Role.Admin]));
+    readAs.next(null);
+    await settle(fixture);
+    expect(byId(host, 'admin-pip-open')).toBeNull();
+    principal.set(principalFixture.staff(user, [Role.Admin]));
+    await settle(fixture);
+    expect(byId(host, 'tier-open')).toBeNull();
+    click(host, 'admin-pip-open');
+    await settle(fixture);
+    const field = byId(host, 'admin-pip-golden');
+    if (!(field instanceof HTMLInputElement))
+      throw new Error('Missing golden threshold');
+    field.value = '1500';
+    field.dispatchEvent(new Event('input'));
+    await settle(fixture);
+    const leave = fixture.componentInstance.confirmLeave();
+    await settle(fixture);
+    click(host, 'admin-rhythm-confirm-keep');
+    await expect(leave).resolves.toBe(false);
+    expect(field.value).toBe('1500');
+    await settle(fixture);
+    const discard = fixture.componentInstance.confirmLeave();
+    await settle(fixture);
+    click(host, 'admin-rhythm-confirm-discard');
+    await expect(discard).resolves.toBe(true);
+    await expect(fixture.componentInstance.confirmLeave()).resolves.toBe(true);
+  });
   it('lets the admin go at once without a draft', async () => {
     const { fixture } = await rig();
     await expect(fixture.componentInstance.confirmLeave()).resolves.toBe(true);

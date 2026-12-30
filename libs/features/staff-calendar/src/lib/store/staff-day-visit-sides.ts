@@ -25,14 +25,25 @@ import type {
   AppointmentNotePorts,
   AppointmentPhotoPorts,
 } from '@creativo/domains/customers/ports';
-import type { ClockPorts, IdPorts } from '@creativo/domains/contracts/ports';
+import {
+  PrepaidAction,
+  PrepaidState,
+} from '@creativo/domains/booking/components';
+import type { GatewayPorts } from '@creativo/domains/scheduling/ports';
+import {
+  Callables,
+  type ClockPorts,
+  type IdPorts,
+} from '@creativo/domains/contracts/ports';
 import type { CouponVoucherPorts } from '@creativo/domains/loyalty/ports';
 import {
   type AppointmentId,
+  ClientOperationId,
   type BarberId,
   type CouponGrantId,
   type CustomerId,
   type LocalDate,
+  type OtpId,
   Result,
   type TimeZone,
   type UserId,
@@ -81,8 +92,10 @@ export interface StaffDayVisitSidesDeps {
   readonly couponsVouchers: CouponVoucherPorts;
   readonly clock: ClockPorts;
   readonly ids: IdPorts;
+  readonly gateway: GatewayPorts;
   readonly zone: Signal<TimeZone | null>;
   readonly currentUserId: () => UserId | null;
+  readonly sessionRevision: () => OtpId | null;
   readonly readNow: () => UtcEpochMs;
 }
 
@@ -127,8 +140,11 @@ export interface StaffDayVisitSides {
     billGrantIds?: readonly CouponGrantId[],
   ) => void;
   readonly resolveCode: (code: string) => Promise<Coupon | null>;
-  readonly resolveVoucher: (code: string) => Promise<{
-    readonly voucher: GiftVoucher;
+  readonly resolveVoucher: (
+    code: string,
+    appointmentId: AppointmentId | null,
+  ) => Promise<{
+    readonly voucher: Pick<GiftVoucher, 'id' | 'code' | 'balanceCents'>;
     readonly refusal: VoucherRefusal | null;
   } | null>;
 }
@@ -288,6 +304,7 @@ export function createStaffDayVisitSides(
         ...deps.clock,
       })({
         ...photoSubjectOf(request),
+        sessionRevision: deps.sessionRevision(),
         image: sized.image,
         width: sized.width,
         height: sized.height,
@@ -463,7 +480,7 @@ export function createStaffDayVisitSides(
    */
   const resolveCode = async (code: string): Promise<Coupon | null> => {
     const typed = VoucherCode.parseTyped(code);
-    if (!typed.ok) return null;
+    if (!typed.ok || VoucherCode.prepaid(typed.value)) return null;
     const result = await deps.couponsVouchers.findCouponByCode(typed.value);
     return result.ok ? result.value : null;
   };
@@ -475,12 +492,36 @@ export function createStaffDayVisitSides(
    */
   const resolveVoucher = async (
     code: string,
+    appointmentId: AppointmentId | null,
   ): Promise<{
-    readonly voucher: GiftVoucher;
+    readonly voucher: Pick<GiftVoucher, 'id' | 'code' | 'balanceCents'>;
     readonly refusal: VoucherRefusal | null;
   } | null> => {
     const typed = VoucherCode.parseTyped(code);
     if (!typed.ok) return null;
+    if (VoucherCode.prepaid(typed.value)) {
+      const op = ClientOperationId.parse(deps.ids.nextId());
+      if (!op.ok || !appointmentId) return null;
+      const answer = await deps.gateway.callableClient(Callables.ManagePrepaid)(
+        {
+          prepaidAction: PrepaidAction.Resolve,
+          code: typed.value,
+          appointmentId,
+          operationId: op.value,
+          customerId: null,
+        },
+      );
+      const row = answer.ok ? answer.value.items[0] : null;
+      if (!row || row.prepaidState !== PrepaidState.Available) return null;
+      return {
+        voucher: {
+          id: row.id,
+          code: typed.value,
+          balanceCents: row.balanceCents,
+        },
+        refusal: null,
+      };
+    }
     const result = await deps.couponsVouchers.findGiftVoucherByCode(
       typed.value,
     );

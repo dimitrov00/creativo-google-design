@@ -93,6 +93,20 @@
   flex: none;
 }
 
+@container client-home (inline-size < 12rem) {
+  .account-same-again__repeat {
+    --ui-button-padding-inline: var(--sys-space-compact);
+  }
+
+  .account-same-again__service {
+    flex-wrap: wrap;
+  }
+
+  .account-same-again__name {
+    flex-basis: 100%;
+  }
+}
+
 .account-same-again__note {
   margin: 0;
 }

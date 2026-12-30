@@ -1,0 +1,132 @@
+<ng-container *transloco="let t">
+  <ui-list-group>
+    <button
+      type="button"
+      uiListRow
+      uiLabelWraps
+      [uiInteractive]="true"
+      aria-haspopup="dialog"
+      [attr.data-testid]="'support-review-' + proposal()"
+      (click)="open.set(true)"
+    >
+      {{ t(prefix + proposal() + '.title') }}
+      <ui-icon uiTrailing uiName="nav.disclosure" aria-hidden="true" />
+    </button>
+  </ui-list-group>
+  @if (open()) {
+  <ui-modal-sheet
+    [sheetId]="'review-' + proposal()"
+    [labelledBy]="'review-title-' + proposal()"
+    [closeLabel]="t('admin.support.close')"
+    [attr.data-testid]="'support-case-' + proposal()"
+    [open]="!closing()"
+    [closing]="closing()"
+    [closeControl]="!saving()"
+    (dismissed)="!saving() && closing.set(true)"
+    (closeFinished)="close()"
+  >
+    <span sheet-title>{{ t(prefix + proposal() + '.title') }}</span>
+    <div class="team-page__form">
+      <ui-sheet-headline>
+        <h2
+          [id]="'review-title-' + proposal()"
+          uiSheetLargeTitle
+          uiText
+          uiFont="largeTitle"
+        >
+          {{ t(prefix + proposal() + '.title') }}
+        </h2>
+        <p uiText uiFont="subheadline" uiForegroundStyle="secondary">
+          {{ t(prefix + proposal() + '.fallback') }}
+        </p>
+      </ui-sheet-headline>
+      <label class="team-page__field">
+        <span uiText uiFont="footnote" uiForegroundStyle="secondary"
+          >{{ t(prefix + 'incidents') }}</span
+        >
+        <input
+          uiTextField
+          inputmode="numeric"
+          autocomplete="off"
+          data-testid="review-incidents"
+          [value]="incidents()"
+          (input)="incidents.set(typed($event))"
+        />
+      </label>
+      <label class="team-page__field">
+        <span uiText uiFont="footnote" uiForegroundStyle="secondary"
+          >{{ t(prefix + 'recovered') }}</span
+        >
+        <input
+          uiTextField
+          inputmode="numeric"
+          autocomplete="off"
+          data-testid="review-recovered"
+          [value]="recovered()"
+          (input)="recovered.set(typed($event))"
+        />
+      </label>
+      <label class="team-page__field">
+        <span uiText uiFont="footnote" uiForegroundStyle="secondary"
+          >{{ t(prefix + 'minutes', { max: maxMinutes }) }}</span
+        >
+        <input
+          uiTextField
+          inputmode="numeric"
+          autocomplete="off"
+          data-testid="review-minutes"
+          [value]="minutes()"
+          (input)="minutes.set(typed($event))"
+        />
+      </label>
+      <ui-check-list
+        [uiLabel]="t(prefix + proposal() + '.title')"
+        [uiOptions]="[{ id: 'observed', label: t(prefix + 'observed'), testId: 'review-observed' }]"
+        [uiSelectedIds]="observed() ? ['observed'] : []"
+        [uiDisabled]="saving()"
+        (uiToggled)="observed.set(!observed())"
+      />
+      @if (preview(); as lines) {
+      <ui-stack uiSpacing="compact" data-testid="review-preview" role="status">
+        @for (line of lines; track $index) {
+        <p uiText uiFont="subheadline">{{ line }}</p>
+        }
+      </ui-stack>
+      @if (failed()) {
+      <ui-notice uiTone="destructive" uiAnnounce="assertive"
+        >{{ t(prefix + 'failed') }}</ui-notice
+      >
+      } } @else {
+      <p uiText uiFont="footnote" uiForegroundStyle="secondary" role="status">
+        {{ t(prefix + 'help', { max: maxMinutes }) }}
+      </p>
+      }
+      <button
+        type="button"
+        uiButton
+        uiButtonStyle="plain"
+        data-testid="review-clear"
+        [disabled]="saving()"
+        (click)="clear()"
+      >
+        {{ t(prefix + 'clear') }}
+      </button>
+    </div>
+    <ui-sheet-action-bar sheet-overlay [uiVisible]="canSave()">
+      @if (canSave()) {
+      <button
+        type="button"
+        uiButton
+        uiPrimaryAction
+        data-testid="review-save"
+        [disabled]="saving()"
+        [uiLoading]="saving()"
+        (click)="save()"
+      >
+        {{ t(prefix + 'save') }}
+      </button>
+      }
+    </ui-sheet-action-bar>
+  </ui-modal-sheet>
+  }
+</ng-container>

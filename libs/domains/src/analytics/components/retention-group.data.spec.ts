@@ -24,6 +24,10 @@ describe('RetentionGroup', () => {
       'IMPERSONATION_SESSIONS',
       'ANALYTICS_DAYS',
       'INVITED_FRIENDS',
+      'STAFF_INVITES',
+      'BOOKING_LINK_DAYS',
+      'WALK_IN_QUEUES',
+      'BOOKING_LINK_MARKS',
     ]);
   });
 });
@@ -32,6 +36,10 @@ describe('RetentionAnchor — one plain anchor per group', () => {
   it('stamps each anchor with its own group, beside the fields its formula reads', () => {
     const day = localDate('2026-10-07');
     const instant = utcMs('2026-10-07T09:05:00.000Z');
+    expect(RetentionAnchor.walkInQueues(day)).toEqual({
+      retentionGroup: 'WALK_IN_QUEUES',
+      localDate: day,
+    });
     expect(RetentionAnchor.barberBusy(day)).toEqual({
       retentionGroup: 'BARBER_BUSY',
       localDate: day,

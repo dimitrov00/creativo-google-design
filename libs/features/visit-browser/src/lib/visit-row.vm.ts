@@ -116,7 +116,7 @@ export interface VisitRowMark {
  * The trailing edge: who cut, as a small face, in BOTH perspectives
  * (revision 3 §2.5, §3.11: that is the sameness of the two screens), or
  * nothing where the row names nobody. `several` is a party with more than
- * one barber — no face, the name is the group's. Money, a state in words
+ * one barber — its name is the group’s and the portraits are on barberGroup. Money, a state in words
  * and «Този час» are never here: they are the staff's fact, at the end of
  * the row's second line (`VisitTrailingFact`).
  */
@@ -173,6 +173,11 @@ export interface VisitRowPhoto {
  * entries below add their id, discriminated by `visitRowEntry`.
  */
 export interface VisitRowFields {
+  /** Available only when the subject's seats name more than one barber. */
+  readonly barberGroup?: readonly {
+    readonly name: string;
+    readonly avatarSrc: string | null;
+  }[];
   /**
    * The shop day the visit starts on (Law 7.3) — with `startMinutes`, the
    * order within a section (`VisitListSystem.sections`). A waiting request
@@ -217,6 +222,8 @@ export interface VisitRowFields {
    * name was what the query found. Absent draws the plain `title`.
    */
   readonly titleParts?: readonly StaffEventRun[];
+  /** Search matches are identifying details. Let them wrap when zoomed. */
+  readonly wrapMatchDetails?: true;
   /**
    * The client's own words, already in the locale's quotation marks
    * (`visits.quote`) — only where this subject booked the visit.

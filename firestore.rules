@@ -33,7 +33,17 @@ service cloud.firestore {
     // person: past `impExp` the session is nobody. A token whose `impExp`
     // does not read is refused the same way (an error denies).
     function isSignedIn() {
-      return request.auth != null && readAsLive();
+      return request.auth != null && readAsLive()
+        && currentSession(request.auth.uid, request.auth.token.get('sessionRevision', null))
+        && (!('imp' in request.auth.token)
+          || currentSession(request.auth.token.impBy, request.auth.token.get('impByRevision', null)));
+    }
+
+    // Signed at custom-token mint, so a delayed exchange or refresh cannot
+    // revive a session issued before a verified contact transfer.
+    function currentSession(uid, revision) {
+      let path = /databases/$(database)/documents/users/$(uid);
+      return (exists(path) ? get(path).data.get('sessionRevision', null) : null) == revision;
     }
 
     function readAsLive() {
@@ -54,6 +64,14 @@ service cloud.firestore {
     // the one read the owner's walls keep from support (a client's spend).
     function notReadAs() {
       return request.auth != null && !('imp' in request.auth.token);
+    }
+
+    // Support can inspect the shop. Only a separate admin grant can
+    // authorize edits by the same account. Keep personal device and inbox
+    // writes on their own owner rules.
+    function mayWriteShop() {
+      return notReadAs() && (!request.auth.token.roles.hasAny(['sysadmin'])
+        || request.auth.token.roles.hasAny(['admin']));
     }
 
     function roles() {
@@ -93,7 +111,9 @@ service cloud.firestore {
     function staffCell(field, standard) {
       let path = /databases/$(database)/documents/settings/staffPermissions;
       let stored = exists(path) ? get(path).data.get(field, null) : null;
-      return stored == null ? standard : stored;
+      let member = /databases/$(database)/documents/settings/staffPermissions/memberScopes/$(request.auth.uid);
+      let personal = exists(member) ? get(member).data.get(field, null) : null;
+      return personal == null ? (stored == null ? standard : stored) : personal;
     }
 
     /**
@@ -110,6 +130,23 @@ service cloud.firestore {
       return hasAnyRole(['admin', 'sysadmin'])
         || (hasAnyRole(['barber']) && staffCell('barberClientSearchScope', 'ALL') == 'ALL')
         || (hasAnyRole(['receptionist']) && staffCell('receptionistClientSearchScope', 'ALL') == 'ALL');
+    }
+
+    // Notes and photos belong to the whole visit. A barber's OWN scope
+    // must cover every chair on the stored appointment. The form's
+    // barberId, the author and the camera operator cannot establish this.
+    function ownsVisit(appointmentId) {
+      let linked = get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('linkedBarberId', null);
+      let chairs = get(/databases/$(database)/documents/appointments/$(appointmentId)).data.barberIds;
+      return linked is string && linked.size() > 0 && chairs is list
+        && chairs.size() > 0 && chairs.hasOnly([linked]);
+    }
+
+    function editsVisit(appointmentId) {
+      return hasAnyRole(['admin'])
+        || (hasAnyRole(['receptionist']) && staffCell('receptionistAppointmentEditScope', 'ALL') == 'ALL')
+        || (hasAnyRole(['barber']) && (staffCell('barberAppointmentEditScope', 'OWN') == 'ALL'
+          || (staffCell('barberAppointmentEditScope', 'OWN') == 'OWN' && ownsVisit(appointmentId))));
     }
 
     function isCatalogManager() {
@@ -416,6 +453,20 @@ service cloud.firestore {
     }
 
     // ── scheduling ──────────────────────────────────────────────────────
+    // The desk callable checks current money permissions for both reads
+    // and writes. These records are never read from a client's booking.
+    match /loyaltyPolicies/{document=**} {
+      allow read, write: if false;
+    }
+
+    match /tillShifts/{document=**} {
+      allow read, write: if false;
+    }
+
+    match /tillRecords/{document=**} {
+      allow read, write: if false;
+    }
+
     match /appointments/{appointmentId} {
       // `ownerUserId` is the `SELF` seat's ACCOUNT, a query mirror every write
       // plan recomputes from the seats, so rules/queries can identify "my
@@ -486,24 +537,61 @@ service cloud.firestore {
     // visit editor reads and saves it through `appointmentNotePorts`.
     // A write names its author and its instant truthfully (audit hardening
     // WS-3.4, DEP-15): the author is the caller, the stamp is fresh. An empty
-    // note deletes the document, which any book worker may do.
+    // note deletes the document, which a book worker with write access may do.
     // Its id IS the visit's (one note per visit, `appointmentNotePorts`), and
     // it reaches the audit row's `resourceId` and the attempt lines, so a
-    // write must name an appointment that exists (one read) and hold only
+    // write must name an appointment that still admits attachments (one
+    // read, PF-2). A missing or malformed visit fails closed. Hold only
     // the note's three keys (`AppointmentNote`, pinned by
     // rules-key-parity.rules-text.spec.ts) — security hardening S-DEP-5. A
     // stray note's delete needs neither: it can always be removed.
     match /appointmentNotes/{appointmentId} {
       allow read: if worksTheBook();
-      allow create, update: if worksTheBook() && notReadAs()
+      allow create, update: if worksTheBook() && mayWriteShop()
+        && editsVisit(appointmentId)
         && request.resource.data.authorUserId == request.auth.uid
         && stampInWindow(request.resource.data.writtenAtUtcMs)
         && request.resource.data.keys().hasOnly(['authorUserId', 'text', 'writtenAtUtcMs'])
-        && exists(/databases/$(database)/documents/appointments/$(appointmentId));
-      allow delete: if worksTheBook() && notReadAs();
+        && get(/databases/$(database)/documents/appointments/$(appointmentId)).data.attachmentsClosed == false;
+      allow delete: if worksTheBook() && mayWriteShop() && editsVisit(appointmentId);
     }
 
     // ── the shop's photos of a visit ─────────────────────────────────────
+    // Reserve the object's immutable key before sending bytes. A crashed
+    // camera leaves a queryable record for the erasure worker. Only the
+    // same worker publishing that SHOT in a batch can consume the key.
+    function mayBeginPhoto(data) {
+      let visit = get(/databases/$(database)/documents/appointments/$(data.appointmentId)).data;
+      return visit.attachmentsClosed == false &&
+        (data.clientCustomerId == null || data.clientCustomerId in visit.subjectCustomerIds);
+    }
+
+    function finishesPhoto(photoId, upload) {
+      let photo = getAfter(/databases/$(database)/documents/appointmentPhotos/$(photoId)).data;
+      return photo.photoOrigin == 'SHOT'
+        && photo.appointmentId == upload.appointmentId
+        && photo.clientCustomerId == upload.clientCustomerId
+        && photo.takenByUserId == request.auth.uid;
+    }
+
+    match /appointmentPhotoUploads/{photoId} {
+      allow create: if worksTheBook() && mayWriteShop()
+        && editsVisit(request.resource.data.appointmentId)
+        && request.resource.data.takenByUserId == request.auth.uid
+        && request.resource.data.get('sessionRevision', null) == request.auth.token.get('sessionRevision', null)
+        && stampInWindow(request.resource.data.takenAtUtcMs)
+        && photoId.matches('^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')
+        && request.resource.data.keys().hasOnly(['appointmentId', 'clientCustomerId', 'sessionRevision', 'takenAtUtcMs', 'takenByUserId'])
+        && request.resource.data.appointmentId is string
+        && mayBeginPhoto(request.resource.data)
+        && !existsAfter(/databases/$(database)/documents/appointmentPhotos/$(photoId));
+      allow delete: if worksTheBook() && mayWriteShop()
+        && resource.data.takenByUserId == request.auth.uid
+        && editsVisit(resource.data.appointmentId)
+        && finishesPhoto(photoId, resource.data);
+      allow read, update: if false;
+    }
+
     // Staff-only in both directions and a sibling of the appointment, for
     // the note's reason: the appointment document is the client's to read,
     // the shop's pictures of them are not. One document per photo, pointing
@@ -516,7 +604,7 @@ service cloud.firestore {
     // the book's.
     // Its id has ONE minter — `AppointmentPhotoId.of(nextId())`, the
     // browser's `crypto.randomUUID()` — so a create needs a UUID id, its
-    // body's appointment to exist (one read), only the photo's twelve keys
+    // body's appointment to admit attachments (one read, PF-2), only the photo's twelve keys
     // (`AppointmentPhoto`, pinned by rules-key-parity.rules-text.spec.ts), a
     // known `photoOrigin`, and for a `SHOT` the object path its one minter
     // writes (`uploadPhotoBytes`: `appointmentPhotos/<appointmentId>/<id>`);
@@ -524,7 +612,8 @@ service cloud.firestore {
     // free — security hardening S-DEP-5 (Phase 3 flag 26 included).
     match /appointmentPhotos/{photoId} {
       allow read: if worksTheBook();
-      allow create: if worksTheBook() && notReadAs()
+      allow create: if worksTheBook() && mayWriteShop()
+        && editsVisit(request.resource.data.appointmentId)
         && request.resource.data.takenByUserId == request.auth.uid
         && stampInWindow(request.resource.data.takenAtUtcMs)
         && photoId.matches('^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')
@@ -533,9 +622,10 @@ service cloud.firestore {
         && request.resource.data.photoOrigin in ['SHOT', 'LIBRARY']
         && (request.resource.data.photoOrigin != 'SHOT'
             || request.resource.data.path == 'appointmentPhotos/' + request.resource.data.appointmentId + '/' + photoId)
-        && exists(/databases/$(database)/documents/appointments/$(request.resource.data.appointmentId));
+        && !existsAfter(/databases/$(database)/documents/appointmentPhotoUploads/$(photoId))
+        && get(/databases/$(database)/documents/appointments/$(request.resource.data.appointmentId)).data.attachmentsClosed == false;
       allow update: if false;
-      allow delete: if worksTheBook() && notReadAs();
+      allow delete: if worksTheBook() && mayWriteShop() && editsVisit(resource.data.appointmentId);
     }
 
     // ── the shop's client records (D29) ──────────────────────────────────
@@ -772,6 +862,18 @@ service cloud.firestore {
       }
     }
 
+    // Public shop holidays contain only the date, location and write stamp.
+    match /locationClosures/{id} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Pooled room and equipment minutes, no client or service references.
+    match /resourceDays/{id} {
+      allow get: if true;
+      allow list, write: if false;
+    }
+
     match /locations/{locationId} {
       allow read: if true;
       allow write: if false;
@@ -796,6 +898,11 @@ service cloud.firestore {
       // DEP-6); the Admin SDK (the dev seed, which the e2e global setup
       // runs, and Cloud Functions) is the one writer.
       allow write: if false;
+    }
+
+    // Only setDayExceptions may compare or replace the imported busy ranges.
+    match /calendarImports/{barberId} {
+      allow read, write: if false;
     }
 
     match /scheduleExceptions/{dayDocId} {
@@ -866,6 +973,57 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // Staff manage numbered tickets through the queue callable.
+    match /walkInQueues/{locationId} {
+      allow read, write: if false;
+    }
+    match /rebookTrials/{customerId} {
+      allow read, write: if false;
+    }
+    // Deposit URLs and payment records are never available from a client SDK.
+    match /deposits/{id} { allow read, write: if false; }
+    match /depositAttempts/{id} { allow read, write: if false; }
+    match /depositSimulator/{id} { allow read, write: if false; }
+    match /depositEvents/{id} { allow read, write: if false; }
+    // Prepaid codes are holder-only. The checkout verifies a submitted code for the served account.
+    match /prepaidVouchers/{id} {
+      allow read, write: if false;
+    }
+    match /prepaidMovements/{id} {
+      allow read, write: if false;
+    }
+    match /prepaidOperations/{id} {
+      allow read, write: if false;
+    }
+    // Verified feedback is callable-only. Even a lead cannot query raw customer references.
+    match /visitFeedback/{id} {
+      allow read, write: if false;
+    }
+    match /feedbackLeads/{id} {
+      allow read, write: if false;
+    }
+    // Booking link attribution is server-only. Admins see counts via the report.
+    match /bookingLinkDays/{id} {
+      allow read, write: if false;
+    }
+    match /bookingLinkAttempts/{id} {
+      allow read, write: if false;
+    }
+    match /bookingLinkCredits/{id} {
+      allow read, write: if false;
+    }
+
+    // Archived questionnaire receipts are private to server export and erasure.
+    match /clientIntakes/{customerId} {
+      allow read, write: if false;
+    }
+
+    // Delivery and attendance reconciliation are server-only. Clients see
+    // their active offer and admins receive anonymous totals via the report.
+    match /waitlistOutcomes/{requestId} {
+      allow read, write: if false;
+    }
+
     match /waitlistRequests/{requestId} {
       // A standing request to be told when a day opens up. The owner reads
       // their own; staff read all of them, because "who is waiting for
@@ -889,9 +1047,54 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Studio articles use the same direct editorial path as programs, but
+    // unfinished copy is private. Both the token and the current account
+    // must carry the shop admin role. A support read-as gets public copy only.
+    function articleEditor() {
+      let path = /databases/$(database)/documents/users/$(request.auth.uid);
+      return notReadAs() && hasAnyRole(['admin'])
+        && get(path).data.roles.hasAny(['admin'])
+        && get(path).data.accountStatus == 'ACTIVE';
+    }
+
+    function articleWords(s) {
+      return s.matches('(?s).*\\S.*');
+    }
+
+    function validArticle(d) {
+      return d.keys().hasOnly(['titleBg', 'titleEn', 'bodyBg', 'bodyEn',
+          'articleState', 'articleRevision', 'writtenAtUtcMs'])
+        && d.titleBg is string && d.titleBg.size() <= 140
+        && d.titleEn is string && d.titleEn.size() <= 140
+        && d.bodyBg is string && d.bodyBg.size() <= 8000
+        && d.bodyEn is string && d.bodyEn.size() <= 8000
+        && d.articleRevision is int && d.articleRevision > 0
+        && stampInWindow(d.writtenAtUtcMs)
+        && (articleWords(d.titleBg) || articleWords(d.titleEn))
+        && (d.articleState == 'DRAFT' || (d.articleState == 'PUBLISHED'
+          && articleWords(d.titleBg) && articleWords(d.titleEn)
+          && articleWords(d.bodyBg) && articleWords(d.bodyEn)));
+    }
+
+    // Private edits cannot inadvertently go live. Publishing or withdrawing
+    // always uses the exact text of the revision the editor reviewed.
+    match /articles/{articleId} {
+      allow read: if (request.auth != null && articleEditor())
+        || resource.data.articleState == 'PUBLISHED';
+      allow create: if articleEditor() && validArticle(request.resource.data)
+        && request.resource.data.articleState == 'DRAFT'
+        && request.resource.data.articleRevision == 1;
+      allow update: if articleEditor() && validArticle(request.resource.data)
+        && request.resource.data.articleRevision == resource.data.articleRevision + 1
+        && ((resource.data.articleState == 'DRAFT' && request.resource.data.articleState == 'DRAFT')
+          || (request.resource.data.articleState != resource.data.articleState
+            && affectedKeys().hasOnly(['articleState', 'articleRevision', 'writtenAtUtcMs'])));
+      allow delete: if false;
+    }
+
     // ── programs (public browse, catalogue-manager write, shape-checked) ──
     // Open positions, courses and shop events: public read; a catalogue
-    // manager (`content_manager`/`admin`/`sysadmin`) writes them straight
+    // manager with write access (`content_manager`/`admin`) writes them straight
     // from the browser through `programsPorts` (`programs.adapter.ts`
     // `saveBody`: ONE full-document `setDoc` of the entity minus `id`,
     // never a merge, never a delete). Since pass E (E-15, DEP-7) a create
@@ -899,19 +1102,19 @@ service cloud.firestore {
     // `validEvent` above — and no client deletes one.
     match /positions/{positionId} {
       allow read: if true;
-      allow create, update: if isCatalogManager() && notReadAs() && validPosition(request.resource.data);
+      allow create, update: if isCatalogManager() && mayWriteShop() && validPosition(request.resource.data);
       allow delete: if false;
     }
 
     match /courses/{courseId} {
       allow read: if true;
-      allow create, update: if isCatalogManager() && notReadAs() && validCourse(request.resource.data);
+      allow create, update: if isCatalogManager() && mayWriteShop() && validCourse(request.resource.data);
       allow delete: if false;
     }
 
     match /events/{eventId} {
       allow read: if true;
-      allow create, update: if isCatalogManager() && notReadAs() && validEvent(request.resource.data);
+      allow create, update: if isCatalogManager() && mayWriteShop() && validEvent(request.resource.data);
       allow delete: if false;
     }
 
@@ -922,26 +1125,26 @@ service cloud.firestore {
     // (a description cleared in the editor is a document removed).
     match /positionBodies/{positionId} {
       allow read: if true;
-      allow create, update: if isCatalogManager() && notReadAs()
+      allow create, update: if isCatalogManager() && mayWriteShop()
         && validProgramBody(request.resource.data)
         && exists(/databases/$(database)/documents/positions/$(positionId));
-      allow delete: if isCatalogManager() && notReadAs();
+      allow delete: if isCatalogManager() && mayWriteShop();
     }
 
     match /courseBodies/{courseId} {
       allow read: if true;
-      allow create, update: if isCatalogManager() && notReadAs()
+      allow create, update: if isCatalogManager() && mayWriteShop()
         && validProgramBody(request.resource.data)
         && exists(/databases/$(database)/documents/courses/$(courseId));
-      allow delete: if isCatalogManager() && notReadAs();
+      allow delete: if isCatalogManager() && mayWriteShop();
     }
 
     match /eventBodies/{eventId} {
       allow read: if true;
-      allow create, update: if isCatalogManager() && notReadAs()
+      allow create, update: if isCatalogManager() && mayWriteShop()
         && validProgramBody(request.resource.data)
         && exists(/databases/$(database)/documents/events/$(eventId));
-      allow delete: if isCatalogManager() && notReadAs();
+      allow delete: if isCatalogManager() && mayWriteShop();
     }
 
     // ── engagement ──────────────────────────────────────────────────────
@@ -971,6 +1174,11 @@ service cloud.firestore {
       allow get, list: if isSignedIn()
         && (resource.data.holderUserId == request.auth.uid || worksTheBook());
       allow write: if false;
+    }
+
+    // Staff offers name private verified contacts. Even the owner uses the callable.
+    match /staffInvites/{id} {
+      allow read, write: if false;
     }
 
     match /invitations/{invitationId} {
@@ -1039,6 +1247,14 @@ service cloud.firestore {
     // ONE document is carved out of the public read. Only a staff session
     // subscribes to it — a refused settings read is the retry loop above. An
     // absent document reads as absent to staff (every cell at its default).
+    // A shop administrator maintains the private group directory. A staff
+    // session only needs the effective overrides for its own account.
+    match /settings/staffPermissions/staffPolicy/current {
+      allow get: if notReadAs() && hasAnyRole(['admin']);
+    }
+    match /settings/staffPermissions/memberScopes/{uid} {
+      allow get: if isStaff() && isOwner(uid);
+    }
     match /settings/{docId} {
       allow read: if docId != 'staffPermissions' || isStaff();
       // No client writes the settings (pass E, DEP-6): no web adapter does
@@ -1049,6 +1265,11 @@ service cloud.firestore {
     }
 
     // ── server-only (Admin SDK bypasses rules; closed to every client) ──
+    // Unfinished contact transfers contain private rollback evidence.
+    match /contactTransfers/{uid} {
+      allow read, write: if false;
+    }
+
     match /otps/{otpId} {
       // The flat `Otp` body, written by `firestoreOtpPorts` and the
       // `verifyOtp` pipeline's plan, TTL-purged on `purgeAt`.

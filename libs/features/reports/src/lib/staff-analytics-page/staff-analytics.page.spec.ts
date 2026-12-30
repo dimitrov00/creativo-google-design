@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { WaitlistFigures } from '@creativo/domains/analytics/components';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   BarberId,
@@ -78,6 +79,7 @@ describe('StaffAnalyticsPage — the Revolut home (staff-analytics-v3)', () => {
     );
     // A barber has nothing to choose: no scope menu.
     expect(byTestId(host, 'analytics-scope-menu')).toBeNull();
+    expect(byTestId(host, 'analytics-booking-links')).toBeNull();
     const current = host.querySelector(
       '.analytics-carousel__page[data-current]',
     );
@@ -224,6 +226,11 @@ describe('StaffAnalyticsPage — the Revolut home (staff-analytics-v3)', () => {
     });
     const trigger = byTestId(host, 'analytics-scope-menu');
     expect(trigger?.textContent).toContain('Салон');
+    expect(
+      byTestId(host, 'analytics-card-team')?.querySelectorAll(
+        'ui-avatar[aria-hidden="true"]',
+      ),
+    ).toHaveLength(2);
     expect(byTestId(host, 'analytics-card-team')?.textContent).toContain(
       '28,00',
     );
@@ -292,6 +299,7 @@ describe('StaffAnalyticsPage — the Revolut home (staff-analytics-v3)', () => {
     await settle(fixture);
     await settle(fixture);
     expect(sent.at(-1)?.scopeLocationIds).toEqual(['loc-mladost']);
+    expect(byTestId(host, 'analytics-booking-links')).toBeNull();
     expect(sent.at(-1)?.scopeBarberIds).toEqual([]);
     expect(router.url).toContain('location=loc-mladost');
     // The menu stays up on the shops' boxes: the centre's off, Mladost's on.
@@ -307,6 +315,38 @@ describe('StaffAnalyticsPage — the Revolut home (staff-analytics-v3)', () => {
         .querySelector('[data-testid="analytics-scope-location-loc-mladost"]')
         ?.getAttribute('aria-checked'),
     ).toBe('true');
+  });
+
+  it('shows the scoped offer summary and exposes the outcome details on demand', async () => {
+    const { host, fixture } = await render({
+      timedOffers: true,
+      admin: true,
+      shop: true,
+      waitlist: {
+        ...WaitlistFigures.EMPTY,
+        reportWaitlistFromLocalDate: FIXTURE_TODAY,
+        reportWaitlistToLocalDate: FIXTURE_TODAY,
+        reportWaitlistOffers: 5,
+        reportWaitlistClaims: 2,
+        reportWaitlistClaimSeconds: 35,
+        reportWaitlistExpired: 3,
+      },
+    });
+    expect(byTestId(host, 'analytics-booking-links')?.textContent).toContain(
+      'Връзки за записване',
+    );
+    expect(byTestId(host, 'analytics-waitlist-summary')?.textContent).toContain(
+      'Приети 2 от 5',
+    );
+    const details = byTestId(host, 'analytics-waitlist-details');
+    expect(details?.getAttribute('aria-expanded')).toBe('false');
+    details?.click();
+    await settle(fixture);
+    expect(details?.getAttribute('aria-expanded')).toBe('true');
+    const panel = byTestId(host, 'analytics-waitlist-details-content');
+    expect(panel?.textContent).toContain('Средно време до приемане');
+    expect(panel?.textContent).toContain('35');
+    expect(panel?.textContent).toContain('Неуспешни известия');
   });
 
   it('under the carousel: the days ahead open the schedule on the emptiest day, the tools set a goal and export', async () => {
@@ -338,7 +378,7 @@ describe('StaffAnalyticsPage — the Revolut home (staff-analytics-v3)', () => {
   });
 
   it('«Задай цел» saves the sheet’s range, and the goal card draws its ring from the next report', async () => {
-    const { fixture, host, goals } = await render();
+    const { fixture, host, goals } = await render({ playDeferred: true });
     byTestId(host, 'analytics-tool-goal')?.click();
     await settle(fixture);
     const type = (id: string, raw: string) => {

@@ -2,7 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { Injectable, effect, inject, signal } from '@angular/core';
 import type { UiDensity, UiTheme } from '@creativo/ui/foundations/tokens';
 
-const THEME_KEY = 'showcase-theme';
+export const SHOWCASE_THEME_KEY = 'showcase-theme';
 const DENSITY_KEY = 'showcase-density';
 
 /** Drives `data-theme`/`data-density` on `<html>` for the new sys-* design system (§3, §3.1). */
@@ -12,7 +12,7 @@ export class DesignSystemPreferences {
   private readonly window = this.document.defaultView;
 
   /** Whether the reader chose a theme here; until then the system's holds. */
-  private chosen = this.readStored(THEME_KEY) !== null;
+  private chosen = this.readStored(SHOWCASE_THEME_KEY) !== null;
   readonly theme = signal<UiTheme>(this.readTheme());
   readonly density = signal<UiDensity>(this.readDensity());
 
@@ -22,7 +22,7 @@ export class DesignSystemPreferences {
       this.document.documentElement.setAttribute('data-theme', theme);
       // Only a choice is remembered: storing what the system said froze
       // the site on it, whatever the system said later.
-      if (this.chosen) this.store(THEME_KEY, theme);
+      if (this.chosen) this.store(SHOWCASE_THEME_KEY, theme);
     });
 
     this.matchMediaSafe('(prefers-color-scheme: light)')?.addEventListener?.(
@@ -53,7 +53,7 @@ export class DesignSystemPreferences {
   }
 
   private readTheme(): UiTheme {
-    const stored = this.readStored(THEME_KEY);
+    const stored = this.readStored(SHOWCASE_THEME_KEY);
     if (stored === 'light' || stored === 'dark') return stored;
     const prefersLight = this.matchMediaSafe(
       '(prefers-color-scheme: light)',

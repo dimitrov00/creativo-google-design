@@ -1,0 +1,174 @@
+<ng-container *transloco="let t">
+  <ui-modal-sheet
+    sheetId="staff-repeat-sheet"
+    data-testid="staff-repeat-sheet"
+    labelledBy="staff-repeat-title"
+    [closeLabel]="t('staff.day.cancelDismiss')"
+    [titleAlwaysVisible]="true"
+    [closeControl]="!busy()"
+    [open]="true"
+    (dismissed)="dismiss()"
+  >
+    <span sheet-title id="staff-repeat-title"
+      >{{ t('staff.repeat.title') }}</span
+    >
+    <ui-stack uiSpacing="loose" class="staff-repeat">
+      @if (!days().length) {
+      <ui-stack uiSpacing="tight">
+        <span #stage tabindex="-1" uiText uiFont="headline">{{ start() }}</span>
+        <p uiText uiFont="subheadline" uiForegroundStyle="secondary">
+          {{ t('staff.repeat.hint') }}
+        </p>
+      </ui-stack>
+      <ul uiListGroup>
+        <li uiListRow uiSize="regular" uiTrailingDrops>
+          {{ t('staff.repeat.interval') }}
+          <ui-choice-menu
+            uiTrailing
+            uiTestId="repeat-interval"
+            [uiOptions]="intervals()"
+            [uiSelectedId]="every()"
+            [uiLabel]="t('staff.repeat.interval')"
+            [(uiPresented)]="intervalOpen"
+            (uiPicked)="every.set($event)"
+          />
+        </li>
+        <li uiListRow uiSize="regular" uiTrailingDrops>
+          {{ t('staff.repeat.count') }}
+          <ui-choice-menu
+            uiTrailing
+            uiTestId="repeat-count"
+            [uiOptions]="counts"
+            [uiSelectedId]="count()"
+            [uiLabel]="t('staff.repeat.count')"
+            [(uiPresented)]="countOpen"
+            (uiPicked)="count.set($event)"
+          />
+        </li>
+      </ul>
+      @if (invalid()) {
+      <p role="alert" uiText uiFont="body">{{ t('staff.repeat.invalid') }}</p>
+      } } @else {
+      <ui-stack uiSpacing="tight">
+        <p
+          #stage
+          tabindex="-1"
+          role="status"
+          uiText
+          uiFont="headline"
+          data-testid="repeat-summary"
+        >
+          @if (busy()) { {{ t(submitted() ? 'staff.repeat.saving' :
+          'staff.repeat.checking') }} } @else { {{ t(submitted() ?
+          'staff.repeat.result' : 'staff.repeat.review', summary()) }} }
+        </p>
+        <p uiText uiFont="subheadline" uiForegroundStyle="secondary">
+          {{ t(submitted() ? 'staff.repeat.edit' : 'staff.repeat.noHold') }}
+        </p>
+        @if (summary().retry > 0) {
+        <p uiText uiFont="subheadline" role="alert">
+          {{ t('staff.repeat.unknownHint') }}
+        </p>
+        }
+      </ui-stack>
+      <ul uiListGroup>
+        @for (day of days(); track day.row.attemptId) {
+        <li
+          [attr.data-state]="day.row.repeatState"
+          [attr.data-testid]="'repeat-day-' + day.row.localDate"
+        >
+          <ng-template #details>
+            <ui-stack uiSpacing="tight">
+              <span uiText uiFont="body">{{ day.label }}</span>
+              <span uiText uiFont="footnote" uiForegroundStyle="secondary">
+                {{ t(day.word) }}
+              </span>
+            </ui-stack>
+          </ng-template>
+          @if (day.row.repeatState === state.Available && !submitted()) {
+          <button
+            type="button"
+            uiListRow
+            uiLabelWraps
+            uiSize="large"
+            role="checkbox"
+            [uiInteractive]="true"
+            [uiSelected]="day.row.included"
+            [attr.aria-checked]="day.row.included"
+            [disabled]="busy()"
+            (click)="include(day.row, !day.row.included)"
+          >
+            <ng-container [ngTemplateOutlet]="details" />
+            <ui-icon
+              uiTrailing
+              aria-hidden="true"
+              [uiName]="day.row.included ? 'checklist.complete' : 'checklist.pending'"
+              [uiForegroundStyle]="day.row.included ? 'accent' : 'tertiary'"
+            />
+          </button>
+          } @else {
+          <ui-list-row uiLabelWraps uiSize="large">
+            <ng-container [ngTemplateOutlet]="details" />
+          </ui-list-row>
+          }
+        </li>
+        }
+      </ul>
+      }
+    </ui-stack>
+    <ui-sheet-action-bar sheet-overlay [uiVisible]="true">
+      @if (!days().length) {
+      <button
+        type="button"
+        uiButton
+        uiPrimaryAction
+        data-testid="repeat-preview"
+        (click)="preview()"
+      >
+        {{ t('staff.repeat.preview') }}
+      </button>
+      } @else { @if (!submitted()) {
+      <button
+        type="button"
+        uiButton
+        [disabled]="busy()"
+        data-testid="repeat-reset"
+        (click)="reset()"
+      >
+        {{ t('staff.repeat.change') }}
+      </button>
+      } @if (submitted() && !busy()) {
+      <button
+        type="button"
+        uiButton
+        data-testid="repeat-done"
+        (click)="dismiss()"
+      >
+        {{ t('staff.repeat.done') }}
+      </button>
+      } @if (!submitted() || summary().retry || busy()) {
+      <button
+        type="button"
+        uiButton
+        uiPrimaryAction
+        [disabled]="busy() || !summary().selected"
+        [uiLoading]="busy()"
+        data-testid="repeat-save"
+        (click)="save()"
+      >
+        {{ t(submitted() ? 'staff.repeat.retry' : 'staff.repeat.save',
+        summary()) }}
+      </button>
+      } }
+    </ui-sheet-action-bar>
+    <ui-alert
+      [uiPresented]="confirming()"
+      [uiTitle]="t('staff.repeat.exitTitle')"
+      [uiMessage]="t('staff.repeat.exitBody')"
+      [uiActions]="exitActions()"
+      data-testid="repeat-confirm-exit"
+      (uiPicked)="chooseExit($event)"
+      (uiDismissed)="chooseExit('keep')"
+    />
+  </ui-modal-sheet>
+</ng-container>

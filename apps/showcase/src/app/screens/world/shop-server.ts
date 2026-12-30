@@ -8,6 +8,7 @@ import { CapacityTrigger } from '@creativo/domains/scheduling/components';
 import { CustomerPhotoConsent } from '@creativo/domains/customers/components';
 import { ErasureLifecycle } from '@creativo/domains/governance/components';
 import {
+  CompanionCall,
   ReferralProgress,
   ReferralReward,
   ReferralStep,
@@ -40,7 +41,10 @@ import type {
   ShopLocation,
 } from '@creativo/domains/scheduling/entities';
 import type { WaitlistRequest } from '@creativo/domains/waitlist/entities';
+import { manageCompanion } from '@creativo/domains/loyalty/pipelines';
+import { FlagName } from '@creativo/domains/contracts/components';
 import { Collections } from '@creativo/domains/contracts/entities';
+import { checkVisitNotice } from '@creativo/domains/notifications/pipelines';
 import {
   activateBarber,
   addBarber,
@@ -49,6 +53,8 @@ import {
   deleteDraftBarber,
   editBarber,
   listTeam,
+  setLocationHours,
+  setBookingPolicy,
   setStaffPermissions,
 } from '@creativo/domains/team/pipelines';
 import {
@@ -68,10 +74,16 @@ import {
 } from '@creativo/domains/scheduling/pipelines';
 import {
   bookAppointment,
+  previewStaffBooking,
+  manageWalkInQueue,
+  manageRetail,
   cancelAppointment,
   editAppointment,
+  previewStaffEdit,
   markArrival,
   recordSeatTip,
+  managePrepaid,
+  reviewTill,
   rescheduleAppointment,
   transitionAppointment,
 } from '@creativo/domains/booking/pipelines';
@@ -83,7 +95,14 @@ import {
   type MatchWaitlistPorts,
 } from '@creativo/domains/waitlist/pipelines';
 import { noticeAppointmentWrite } from '@creativo/domains/notifications/pipelines';
-import { setPhotoConsent } from '@creativo/domains/customers/pipelines';
+import {
+  importClients,
+  setPhotoConsent,
+} from '@creativo/domains/customers/pipelines';
+import {
+  visitFeedback,
+  readServiceRatings,
+} from '@creativo/domains/customers/pipelines';
 import { updateProfile } from '@creativo/domains/identity/pipelines';
 import {
   Callables,
@@ -108,6 +127,7 @@ import { BusyKey } from '@creativo/domains/scheduling/primitives';
 import {
   type MemoryStore,
   fixtureWalkInHash,
+  memoryFlagsPorts,
   memoryTxPorts,
   pinnedNowUtcMs,
   sequentialIds,
@@ -312,6 +332,12 @@ export const SHOP_SERVER: ShopServer = {
   [Callables.VerifyOtpChallenge]: {
     notKept: 'Signing in is the persona switch; the code is never sent.',
   },
+  [Callables.RequestContactChange]: {
+    notKept: 'Showcase personas have no inboxes for a two-address check.',
+  },
+  [Callables.ConfirmContactChange]: {
+    notKept: 'Showcase personas keep their original sign-in address.',
+  },
   [Callables.CompleteRegistration]: {
     notKept:
       'A new account would change who is signed in; pick Client instead.',
@@ -331,6 +357,43 @@ export const SHOP_SERVER: ShopServer = {
   },
 
   // ── The book ──
+  [Callables.ManageWalkInQueue]: async (input, caller, ports) => {
+    if (!caller.userId)
+      return Result.err(refused(BookingError.unauthenticated()));
+    return answered(
+      await manageWalkInQueue(ports)({
+        input,
+        callerUserId: caller.userId,
+        callerRoles: caller.roles,
+        actor: actorOf(caller),
+      }),
+      same,
+    );
+  },
+  [Callables.PreviewStaffBooking]: async (
+    input,
+    caller,
+    ports,
+    operationId,
+  ) => {
+    const gate = worksTheBook(
+      caller,
+      BookingError.unauthenticated(),
+      BookingError.bare(BookingErrorCode.CommitForbidden),
+    );
+    if (gate !== null) return gate;
+    return answered(
+      await previewStaffBooking(ports)({
+        ...input,
+        attemptId: AppointmentId.of(input.attemptId),
+        operationId,
+        ownerUserId: input.onBehalfOfUserId,
+        staffPlacement: input.placement === Placement.Staff,
+        actor: actorOf(caller),
+      }),
+      (answer) => answer,
+    );
+  },
   [Callables.CommitBooking]: async (input, caller, ports, operationId) => {
     const staffPlacement =
       input.placement === Placement.Staff || input.onBehalfOfUserId !== null;
@@ -346,9 +409,7 @@ export const SHOP_SERVER: ShopServer = {
     }
     return answered(
       await bookAppointment(ports)({
-        locationId: input.locationId,
-        localDate: input.localDate,
-        seats: input.seats,
+        ...input,
         attemptId: AppointmentId.of(input.attemptId),
         operationId,
         waitlistRequestId: input.waitlistRequestId,
@@ -415,6 +476,8 @@ export const SHOP_SERVER: ShopServer = {
     if (gate !== null) return gate;
     return answered(
       await transitionAppointment(ports)({
+        repeatSeriesId: input.repeatSeriesId,
+        expectedVersion: input.expectedVersion,
         appointmentId: input.appointmentId,
         to: input.toBookingStatus,
         seatId: input.seatId,
@@ -465,6 +528,15 @@ export const SHOP_SERVER: ShopServer = {
       }),
     );
   },
+  [Callables.ReviewTill]: async (input, caller, ports) =>
+    answered(await reviewTill(ports)({ input, ...teamCaller(caller) }), same),
+  [Callables.ManageRetail]: async (input, caller, ports) =>
+    answered(await manageRetail(ports)({ input, ...teamCaller(caller) }), same),
+  [Callables.CheckVisitNotice]: async (input, caller, ports) =>
+    answered(
+      await checkVisitNotice(ports)({ input, ...teamCaller(caller) }),
+      same,
+    ),
   [Callables.RecordSeatTip]: async (input, caller, ports, operationId) => {
     const gate = worksTheBook(
       caller,
@@ -477,6 +549,25 @@ export const SHOP_SERVER: ShopServer = {
         appointmentId: input.appointmentId,
         seatId: input.seatId,
         tipCents: input.amountCents,
+        operationId,
+        actor: actorOf(caller),
+      }),
+      same,
+    );
+  },
+  [Callables.PreviewStaffEdit]: async (input, caller, ports, operationId) => {
+    const gate = worksTheBook(
+      caller,
+      { errorCode: StaffEditErrorCode.Unauthenticated },
+      StaffEditError.forbidden(),
+    );
+    if (gate !== null) return gate;
+    return answered(
+      await previewStaffEdit(ports)({
+        ...input,
+        actorRoles: caller.roles,
+        acknowledgedOverlap: input.acknowledgedOverlap,
+        expectedVersion: input.expectedVersion,
         operationId,
         actor: actorOf(caller),
       }),
@@ -497,9 +588,8 @@ export const SHOP_SERVER: ShopServer = {
     if (gate !== null) return gate;
     return answered(
       await editAppointment(ports)({
-        appointmentId: input.appointmentId,
+        ...input,
         actorRoles: caller.roles,
-        commands: input.commands,
         acknowledgedOverlap: input.acknowledgedOverlap,
         expectedVersion: input.expectedVersion,
         operationId,
@@ -624,6 +714,20 @@ export const SHOP_SERVER: ShopServer = {
       same,
     );
   },
+  [Callables.ImportClients]: async (input, caller, ports, operationId) => {
+    if (caller.userId === null) {
+      return Result.err(refused(PrivacyError.unauthenticated()));
+    }
+    return answered(
+      await importClients(ports)({
+        ...input,
+        callerUserId: caller.userId,
+        callerRoles: caller.roles,
+        operationId,
+      }),
+      same,
+    );
+  },
   [Callables.SetPhotoConsent]: async (input, caller, ports, operationId) => {
     if (caller.userId === null) {
       return Result.err(refused(PrivacyError.unauthenticated()));
@@ -666,6 +770,26 @@ export const SHOP_SERVER: ShopServer = {
   [Callables.SetBarberPhoto]: {
     notKept: 'A photo is an upload; the showcase keeps only service covers.',
   },
+  [Callables.SetLocationHours]: async (input, caller, ports, operationId) =>
+    answered(
+      await setLocationHours(ports)({
+        ...input,
+        adminUserId: caller.userId,
+        adminRoles: caller.roles,
+        operationId,
+      }),
+      same,
+    ),
+  [Callables.SetBookingPolicy]: async (input, caller, ports, operationId) =>
+    answered(
+      await setBookingPolicy(ports)({
+        ...input,
+        adminUserId: caller.userId,
+        adminRoles: caller.roles,
+        operationId,
+      }),
+      same,
+    ),
   [Callables.SetStaffPermissions]: async (
     input,
     caller,
@@ -676,7 +800,7 @@ export const SHOP_SERVER: ShopServer = {
     if (!admitted.ok) return Result.err(refused(admitted.error));
     return answered(
       await setStaffPermissions(ports)({
-        changes: input.changes,
+        ...input,
         adminUserId: admitted.value,
         adminRoles: caller.roles,
         operationId,
@@ -687,8 +811,56 @@ export const SHOP_SERVER: ShopServer = {
   [Callables.SetRoles]: {
     notKept: 'Roles are the personas; change who is looking instead.',
   },
+  [Callables.StaffInvite]: {
+    notKept: 'The showcase sends no invitations and never changes sign-in.',
+  },
 
   // ── The figures: `ANALYTICS_CALL_PORTS` answers them over the shop's month ──
+  [Callables.RebookReminder]: {
+    notKept:
+      'Reminder trials require a linked customer and real visit history.',
+  },
+  [Callables.ReadRebookReport]: {
+    notKept: 'No trial participants in the showcase.',
+  },
+  [Callables.ManageDeposit]: {
+    notKept: 'Test deposits require a private emulator and checkout provider.',
+  },
+  [Callables.ManagePrepaid]: async (input, caller, ports) => {
+    if (caller.userId === null)
+      return Result.err(refused(PrivacyError.unauthenticated()));
+    return answered(
+      await managePrepaid(ports)({
+        input,
+        callerUserId: caller.userId,
+        callerRoles: caller.roles,
+      }),
+      same,
+    );
+  },
+  [Callables.VisitFeedback]: async (input, caller, ports) => {
+    if (caller.userId === null)
+      return Result.err(refused(PrivacyError.unauthenticated()));
+    return answered(
+      await visitFeedback(ports)({
+        ...input,
+        callerUserId: caller.userId,
+        callerRoles: caller.roles,
+      }),
+      same,
+    );
+  },
+  [Callables.ReadServiceRatings]: async (input, _caller, ports) =>
+    answered(await readServiceRatings(ports)(input), same),
+  [Callables.TrackBookingLink]: {
+    notKept: 'The showcase records no booking conversions.',
+  },
+  [Callables.ReadBookingLinkReport]: {
+    notKept: 'Only the shop can report measured booking conversions.',
+  },
+  [Callables.ReadTillMonth]: {
+    notKept: 'The showcase does not reconcile a live register.',
+  },
   [Callables.StaffAnalytics]: {
     notKept: 'Answered by the analytics port over the shop’s month.',
   },
@@ -732,6 +904,34 @@ export const SHOP_SERVER: ShopServer = {
   },
   [Callables.RunBackfill]: {
     notKept: 'A backfill is an operator’s job, not a screen’s.',
+  },
+  [Callables.ReverseReward]: {
+    notKept:
+      'Coupon returns require a shop administrator and an immutable purchase receipt.',
+  },
+  [Callables.RedeemReward]: {
+    notKept:
+      'Coupon purchases require a funded account and the transactional journal.',
+  },
+  [Callables.ManageCompanion]: async (input, caller, ports) => {
+    if (!caller.userId)
+      return Result.err(PipelineError.bare(PipelineErrorCode.Unauthenticated));
+    if (!CompanionCall.is(input))
+      return Result.err(PipelineError.bare(PipelineErrorCode.InvalidRequest));
+    return answered(
+      await manageCompanion({
+        ...ports,
+        ...memoryFlagsPorts([FlagName.LoyaltyPoints, FlagName.LoyaltySelfView]),
+      })({ ...input, callerUserId: caller.userId, callerRoles: caller.roles }),
+      same,
+    );
+  },
+  [Callables.ManageTiers]: {
+    notKept:
+      'Tier changes and worked visits require a shop calendar and stored revisions.',
+  },
+  [Callables.LoadRewardWallet]: {
+    notKept: 'Wallet activity comes from the authenticated account journal.',
   },
   [Callables.PublishStreakDefinition]: {
     notKept: 'The rhythm editor publishes through its own in-memory port.',

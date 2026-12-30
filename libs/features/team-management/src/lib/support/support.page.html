@@ -43,6 +43,19 @@
     >
       {{ t('admin.support.find') }}
     </button>
+    @for (reviewer of reviewers(); track reviewer.id) {
+    <section class="team-page__module" data-testid="support-review">
+      <ui-section-header
+        ><h2 uiTitle>
+          {{ t('admin.support.review.title') }}
+        </h2></ui-section-header
+      >
+      @for (proposal of proposals; track proposal) {
+      <lib-support-review-form [proposal]="proposal" />
+      }
+      <p uiSectionFooter>{{ t('admin.support.review.intro') }}</p>
+    </section>
+    }
   </main>
 
   @if (lookupOpen()) {

@@ -11,6 +11,7 @@ import type {
 import type { UiBadgeTone } from '@creativo/ui/status';
 import type { VisitRowPhotoSource } from '../visit-row.presenter';
 import type {
+  VisitRowFields,
   VisitRowPhoto,
   VisitWaitlistWords,
   VisitWords,
@@ -63,6 +64,7 @@ export interface VisitLinePart {
  * add their id, discriminated by `visitCardSlot`.
  */
 export interface VisitCardFields {
+  readonly barberGroup?: VisitRowFields['barberGroup'];
   /** «Последно посещение» · «Следващ час» · «Предстоящ час» · «Чака свободен час». */
   readonly label: string;
   /** Always the services, deduplicated: «Фейд · Оформяне на брада». */

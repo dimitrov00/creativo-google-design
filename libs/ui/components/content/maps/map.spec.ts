@@ -90,6 +90,8 @@ class FakeMap {
   panX = 0;
   /** Every camera move asked of the map, in order. */
   readonly moves: CameraMove[] = [];
+  readonly stop = vi.fn();
+  readonly isMoving = vi.fn(() => false);
   /** MapLibre's canvas: focusable, as an interactive map's is. */
   private readonly canvas = document.createElement('canvas');
 
@@ -543,6 +545,56 @@ describe('UiMap · pins and edge chips', () => {
 });
 
 describe('UiMap · the camera', () => {
+  it('cancels the queued camera tick before navigation hides the map', async () => {
+    const { fixture, map } = await build();
+    fixture.componentRef.setInput('uiSelectedPinId', 'far');
+    fixture.detectChanges();
+    map.isMoving.mockReturnValueOnce(true);
+    fixture.componentInstance.interruptFlight();
+    expect(map.stop).toHaveBeenCalledOnce();
+    fixture.componentRef.setInput('uiActive', false);
+    fixture.detectChanges();
+    fixture.componentRef.setInput('uiActive', true);
+    fixture.detectChanges();
+    expect(map.stop).toHaveBeenCalledOnce();
+    expect(map.moves.at(-1)).toMatchObject({
+      center: [900, 150],
+      duration: 0,
+    });
+  });
+
+  it('stops a hidden flight and frames its destination once without animating on return', async () => {
+    const { fixture, map } = await build();
+    fixture.componentRef.setInput('uiSelectedPinId', 'far');
+    fixture.detectChanges();
+    expect(map.moves.at(-1)?.how).toBe('flyTo');
+    map.isMoving.mockReturnValueOnce(true);
+    fixture.componentRef.setInput('uiActive', false);
+    fixture.detectChanges();
+    expect(map.stop).toHaveBeenCalledOnce();
+    map.moves.length = 0;
+    fixture.componentInstance.reveal('near');
+    expect(map.moves).toHaveLength(0);
+    fixture.componentRef.setInput('uiActive', true);
+    fixture.detectChanges();
+    expect(map.moves).toEqual([
+      { how: 'easeTo', center: [900, 150], zoom: 14, duration: 0 },
+    ]);
+    expect(FakeMap.made).toHaveLength(1);
+    expect(
+      pinOf(fixture.nativeElement, 'Младост').getAttribute('aria-pressed'),
+    ).toBe('true');
+
+    // A settled camera can have been panned intentionally.
+    map.pan(600);
+    fixture.componentRef.setInput('uiActive', false);
+    fixture.detectChanges();
+    fixture.componentRef.setInput('uiActive', true);
+    fixture.detectChanges();
+    expect(map.moves).toHaveLength(1);
+    expect(map.stop).toHaveBeenCalledOnce();
+  });
+
   it('frames every pin no closer than uiFitMaxZoom, when it is built and when the choice is cleared', async () => {
     const { fixture, map } = await build({ uiFitMaxZoom: 19 });
     expect(map.options.fitBoundsOptions?.maxZoom).toBe(19);

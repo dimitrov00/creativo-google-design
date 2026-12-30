@@ -1,0 +1,243 @@
+@layer sys-components {
+  .ui-pass-companion {
+    display: block;
+    box-sizing: border-box;
+    inline-size: 7rem;
+    aspect-ratio: 1;
+    flex: none;
+  }
+
+  .ui-pass-companion[data-thumbnail] {
+    inline-size: 36px;
+  }
+
+  /* The character has its own row in the overview. The transparent
+     button keeps the same target as its illustration in every pose. */
+  .ui-pass-card > .ui-pass-companion {
+    position: relative;
+    align-self: center;
+    inline-size: clamp(6rem, 35cqi, 8rem);
+    max-inline-size: 100%;
+    margin-block-start: var(--sys-space-compact);
+    padding: 0;
+    border: 0;
+    border-radius: var(--control-radius-prominent);
+    corner-shape: var(--sys-corner-shape);
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .ui-pass-card > .ui-pass-companion:focus-visible {
+    outline: var(--sys-focus-ring-width) solid var(--sys-color-foreground);
+    outline-offset: calc(-1 * var(--sys-focus-ring-offset));
+  }
+
+  /* Three bodies, five heads, a waving hand, two eyes and a highlight
+     share the same 160-unit grid and matching pivots. */
+  .ui-pass-companion__pose,
+  .ui-pass-companion__pose span {
+    display: block;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: url('./pip.svg') no-repeat calc(100% * var(--pip-cell) / 11) 0 /
+      1200% 100%;
+  }
+
+  .ui-pass-companion .ui-pass-companion__pose {
+    --pip-cell: 1;
+
+    position: relative;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .ui-pass-companion[data-look='sleeping'] .ui-pass-companion__pose {
+    --pip-cell: 0;
+  }
+  .ui-pass-companion:is([data-look='dapper'], [data-look='golden'])
+    .ui-pass-companion__pose {
+    --pip-cell: 2;
+  }
+
+  .ui-pass-companion[data-look='sleeping'] {
+    --pip-head: 3;
+  }
+  .ui-pass-companion[data-look='awake'] {
+    --pip-head: 4;
+  }
+  .ui-pass-companion[data-look='styled'] {
+    --pip-head: 5;
+  }
+  .ui-pass-companion[data-look='dapper'] {
+    --pip-head: 6;
+  }
+  .ui-pass-companion[data-look='golden'] {
+    --pip-head: 7;
+  }
+
+  .ui-pass-companion__head {
+    --pip-cell: var(--pip-head);
+
+    transform-origin: 45% 65%;
+  }
+
+  .ui-pass-companion__hand {
+    --pip-cell: 8;
+
+    transform-origin: 70% 67%;
+  }
+
+  .ui-pass-companion__pose .ui-pass-companion__gaze {
+    background: none;
+  }
+
+  .ui-pass-companion__left {
+    --pip-cell: 9;
+
+    transform-origin: 33.125% 43.125%;
+  }
+
+  .ui-pass-companion__right {
+    --pip-cell: 10;
+
+    transform-origin: 56.875% 43.125%;
+  }
+
+  .ui-pass-companion__shine {
+    --pip-cell: 11;
+  }
+
+  /* CSS owns idle movement. Separate rotation and translation channels
+     let the gaze redirect mid-breath without restarting the whole scene. */
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-pass-companion[data-playing] .ui-pass-companion__head {
+      rotate: calc(var(--pip-x, 0) * 4deg);
+      translate: calc(var(--pip-x, 0) * 1.4%) calc(var(--pip-y, 0) * 1.4%);
+      transition:
+        rotate var(--sys-motion-spring-smooth),
+        translate var(--sys-motion-spring-smooth);
+      animation: pip-breathe calc(4 * var(--sys-motion-duration-cinematic))
+        ease-in-out infinite;
+    }
+
+    .ui-pass-companion[data-playing] .ui-pass-companion__gaze {
+      translate: calc(var(--pip-x, 0) * 2.8%) calc(var(--pip-y, 0) * 2.3%);
+      transition: translate var(--sys-motion-spring-snappy);
+      animation: pip-glance calc(14 * var(--sys-motion-duration-cinematic))
+        var(--sys-motion-ease-standard) infinite;
+    }
+
+    .ui-pass-companion[data-watching] .ui-pass-companion__gaze {
+      animation: none;
+    }
+
+    .ui-pass-companion[data-playing] .ui-pass-companion__hand {
+      animation: pip-wave calc(11 * var(--sys-motion-duration-cinematic))
+        var(--sys-motion-ease-standard) infinite;
+    }
+
+    .ui-pass-companion[data-playing] .ui-pass-companion__left {
+      animation: pip-blink calc(6 * var(--sys-motion-duration-cinematic))
+        var(--sys-motion-ease-standard) infinite;
+    }
+
+    .ui-pass-companion[data-playing] .ui-pass-companion__right {
+      animation:
+        pip-blink calc(6 * var(--sys-motion-duration-cinematic))
+          var(--sys-motion-ease-standard) infinite,
+        pip-wink calc(15 * var(--sys-motion-duration-cinematic))
+          var(--sys-motion-ease-standard) infinite;
+    }
+
+    .ui-pass-companion[data-playing] .ui-pass-companion__shine {
+      animation: pip-shine calc(5 * var(--sys-motion-duration-cinematic))
+        var(--sys-motion-ease-standard) infinite;
+    }
+  }
+
+  @keyframes pip-breathe {
+    50% {
+      transform: translateY(1.7%) rotate(-1.6deg);
+    }
+  }
+
+  @keyframes pip-glance {
+    14%,
+    23%,
+    45%,
+    52%,
+    81%,
+    89% {
+      transform: none;
+    }
+    16%,
+    21% {
+      transform: translate(-2.7%, 0.6%);
+    }
+    47%,
+    50% {
+      transform: translate(2.4%, -1.6%);
+    }
+    83%,
+    87% {
+      transform: translate(-1.1%, -2%);
+    }
+  }
+
+  @keyframes pip-wave {
+    2%,
+    12%,
+    59%,
+    66% {
+      transform: none;
+    }
+    4%,
+    8%,
+    61% {
+      transform: rotate(16deg);
+    }
+    6%,
+    10%,
+    64% {
+      transform: rotate(-8deg);
+    }
+  }
+
+  @keyframes pip-blink {
+    35%,
+    39%,
+    90%,
+    94% {
+      transform: none;
+    }
+    37%,
+    92% {
+      transform: scaleY(0.13);
+    }
+  }
+
+  @keyframes pip-wink {
+    4%,
+    7% {
+      scale: 1;
+    }
+    5%,
+    6% {
+      scale: 1.08 0.15;
+    }
+  }
+
+  @keyframes pip-shine {
+    10%,
+    34%,
+    76%,
+    93% {
+      opacity: 1;
+    }
+    22%,
+    85% {
+      opacity: 0.18;
+    }
+  }
+}

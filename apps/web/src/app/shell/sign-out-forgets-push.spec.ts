@@ -76,6 +76,7 @@ function rig(
           claims: {
             tenantId: TenantId.of('t-1'),
             authStage: AuthStage.Active,
+            sessionRevision: null,
             roles: [Role.Client],
           },
         }),

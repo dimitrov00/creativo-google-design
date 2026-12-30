@@ -280,8 +280,7 @@ describe('SessionIdentityService', () => {
    * The two role flags the chrome reads off the token's claims. Both are
    * UI-only — the route guards, firestore.rules and the callables re-check —
    * and both name the SAME groupings those do: `isStaffMember` is
-   * `STAFF_ROLES`, `isAdmin` the pair `admin | sysadmin` of `isAdmin()` in
-   * firestore.rules (client-card revision 3 §3.17).
+   * `STAFF_ROLES`. Shop management excludes direct support.
    */
   describe('the support flag (OR-24)', () => {
     it.each<[readonly string[], boolean]>([
@@ -299,12 +298,15 @@ describe('SessionIdentityService', () => {
   });
 
   describe('the role flags', () => {
-    it.each(['admin', 'sysadmin'])(
-      'reads %s as one of the admin pair — who is staff too',
-      (role) => {
+    it.each([
+      ['admin', true],
+      ['sysadmin', false],
+    ] as const)(
+      'shows shop administration for %s according to its direct authority',
+      (role, mayOpen) => {
         const { service } = harness(active('user_1', [role]));
 
-        expect(service.isAdmin()).toBe(true);
+        expect(service.isAdmin()).toBe(mayOpen);
         expect(service.isStaffMember()).toBe(true);
       },
     );
@@ -357,7 +359,7 @@ describe('SessionIdentityService', () => {
       ['receptionist', true, false],
       ['content_manager', false, true],
       ['admin', true, true],
-      ['sysadmin', true, true],
+      ['sysadmin', false, false],
       ['client', false, false],
     ])(
       'reads %s: works the book %s, manages the programs %s',

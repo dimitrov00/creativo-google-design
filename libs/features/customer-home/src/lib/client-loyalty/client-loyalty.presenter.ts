@@ -1,4 +1,9 @@
-import { DiscountMethod } from '@creativo/domains/loyalty/components';
+import { TierRulesSystem } from '@creativo/domains/loyalty/systems';
+import {
+  DiscountMethod,
+  GrantExpiry,
+  type TierRulesCall,
+} from '@creativo/domains/loyalty/components';
 import { LocalizedText } from '@creativo/domains/catalog/components';
 import type {
   Coupon,
@@ -6,13 +11,21 @@ import type {
   LoyaltyAccount,
   LoyaltyCatalogParts,
 } from '@creativo/domains/loyalty/entities';
-import type { Locale } from '@creativo/domains/foundation/primitives';
-import { formatCents } from '@creativo/ui/foundations/formatting';
-import { clientRhythmVm } from '../client-account/client-rhythm.presenter';
-import type { ClientRhythmWords } from '../client-account/client-rhythm.vm';
+import type { Locale, TimeZone } from '@creativo/domains/foundation/primitives';
+import {
+  formatCents,
+  formatCount,
+  formatInstant,
+  formatWallClock,
+} from '@creativo/ui/foundations/formatting';
+import { pluralForm } from '@creativo/infrastructure/i18n';
+import { couponOriginKey } from './loyalty-guide.presenter';
 import type { ClientCouponVm, ClientLoyaltyVm } from './client-loyalty.vm';
 
-function formatCouponValue(grant: CouponGrant, locale: string): string | null {
+export function formatCouponValue(
+  grant: CouponGrant | Coupon,
+  locale: string,
+): string | null {
   switch (grant.discountMethod) {
     case DiscountMethod.PercentOff:
       return `−${grant.discountPercent}%`;
@@ -24,28 +37,25 @@ function formatCouponValue(grant: CouponGrant, locale: string): string | null {
 }
 
 /**
- * Pure presenter wording a client's loyalty account, tier, active rhythm
- * streak, and usable coupon grants for `/account/loyalty` (Law 10).
+ * Pure presenter wording a client's loyalty account, tier
+ * and usable coupon grants for `/account/loyalty` (Law 10).
  */
 export function clientLoyaltyVm(input: {
   readonly account: LoyaltyAccount;
+  readonly tiers: TierRulesCall.Answer | null;
   readonly catalog: LoyaltyCatalogParts | null;
   /** `null` when the grants could not be read. */
   readonly grants: readonly CouponGrant[] | null;
   readonly coupons: readonly Coupon[];
   readonly lang: Locale;
-  readonly rhythmWords: ClientRhythmWords;
+  readonly zone: TimeZone | null;
 }): ClientLoyaltyVm {
-  const { account, catalog, grants, coupons, lang, rhythmWords } = input;
+  const { account, catalog, grants, coupons, lang } = input;
   const tier =
-    catalog?.tiers.find((candidate) => candidate.id === account.tierId) ?? null;
-  const tierName = tier !== null ? LocalizedText.pick(tier.name, lang) : null;
-  const firstStreak = account.streaks[0] ?? null;
-  const rhythm =
-    firstStreak !== null
-      ? clientRhythmVm(firstStreak, lang, rhythmWords)
+    input.tiers && catalog
+      ? TierRulesSystem.standing(account, catalog.tiers, input.tiers)
       : null;
-
+  const pending = input.tiers?.rules[1];
   const couponById = new Map(coupons.map((coupon) => [coupon.id, coupon]));
   const couponVms: readonly ClientCouponVm[] | null =
     grants === null
@@ -54,17 +64,47 @@ export function clientLoyaltyVm(input: {
           const blueprint = couponById.get(grant.couponId) ?? null;
           return {
             id: grant.id,
-            title: blueprint?.name ?? grant.couponId,
+            title: blueprint?.name ?? null,
             value: formatCouponValue(grant, lang),
-            code: blueprint?.code ?? null,
-            detail: null,
+            code: 'rewardReceiptId' in grant ? null : (blueprint?.code ?? null),
+            originKey: couponOriginKey(grant),
+            hasExpiry:
+              'grantExpiry' in grant &&
+              grant.grantExpiry === GrantExpiry.ExpiresAt,
+            expiry:
+              'grantExpiry' in grant &&
+              grant.grantExpiry === GrantExpiry.ExpiresAt &&
+              input.zone
+                ? formatInstant(grant.grantExpiresAtUtcMs, input.zone, lang, {
+                    dateStyle: 'medium',
+                    timeStyle: 'short',
+                  })
+                : null,
           };
         });
 
   return {
-    balance: account.balance,
-    tierName,
-    rhythm,
+    balance: formatCount(account.balance, lang),
+    unitKey:
+      pluralForm(account.balance, lang) === 'one'
+        ? 'account.loyalty.unitOne'
+        : 'account.loyalty.unit',
+    earned: formatCount(account.lifetimeEarned, lang),
+    tier: tier && {
+      name: LocalizedText.pick(tier.current.name, lang),
+      next: tier.next ? LocalizedText.pick(tier.next.name, lang) : null,
+      remaining: tier.account.tierRemaining,
+      target: tier.next?.qualifyAtLeast ?? null,
+      visits: tier.account.tierQualifying,
+      days: tier.current.qualifyWindowDays,
+      version: tier.current.version,
+      overridden: tier.overridden,
+      pendingDate: pending
+        ? formatWallClock(pending.effectiveFromLocalDate, null, lang, {
+            dateStyle: 'medium',
+          })
+        : null,
+    },
     coupons: couponVms,
   };
 }

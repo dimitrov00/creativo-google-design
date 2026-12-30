@@ -773,6 +773,10 @@ const TEAM_WIRE: WireTable<TeamErrorCode> = {
   [TeamErrorCode.NotDraft]: fields(S.FailedPrecondition),
   [TeamErrorCode.PhotoMissing]: fields(S.FailedPrecondition),
   [TeamErrorCode.PhotoInvalid]: fields(S.InvalidArgument),
+  [TeamErrorCode.InvitePending]: fields(S.AlreadyExists),
+  [TeamErrorCode.InviteUnavailable]: fields(S.FailedPrecondition),
+  [TeamErrorCode.InviteSendFailed]: fields(S.Unavailable),
+  [TeamErrorCode.InviteLinked]: fields(S.FailedPrecondition),
 };
 
 const CATALOG_WIRE = uniform(CatalogErrorCode, fields(S.InvalidArgument), {

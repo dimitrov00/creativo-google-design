@@ -17,6 +17,7 @@ import {
 } from '@creativo/domains/foundation/primitives';
 import { RoleAssignmentSystem } from '@creativo/domains/team/systems';
 import { TeamCatalogService } from '@creativo/features/catalog-browser';
+import { UiAvatar } from '@creativo/ui/content';
 import { UiButton } from '@creativo/ui/menus-and-actions';
 import {
   UiChoiceMenu,
@@ -56,6 +57,7 @@ const COPY_FROM_NOBODY = '';
 @Component({
   selector: 'lib-team-add-sheet',
   imports: [
+    UiAvatar,
     UiSheetHeadline,
     UiDateRow,
     TranslocoDirective,
@@ -85,6 +87,8 @@ export class TeamAddSheet {
 
   /** The shop's today: the day a newcomer starts unless told otherwise. */
   readonly uiToday = input<LocalDate | null>(null);
+  readonly uiClockFailed = input(false);
+  readonly uiRetryClock = output<void>();
   /**
    * The account the barber is made from (account first, A2) — named on the
    * sheet, its name the record's to start with, linked once the record
@@ -162,6 +166,7 @@ export class TeamAddSheet {
     }
     const starts = this.starts();
     if (starts === null || !this.canAdd() || this.store.pending()) return;
+    const account = this.uiAccount();
     const copyFrom = BarberId.parse(this.copyFrom());
     const barberId = await this.store.add({
       name: this.name().trim(),
@@ -169,7 +174,6 @@ export class TeamAddSheet {
       copyFromBarberId: copyFrom.ok ? copyFrom.value : null,
     });
     if (barberId === null) return;
-    const account = this.uiAccount();
     if (account !== null) {
       const change = RoleAssignmentSystem.recordLinkOf(
         account.storedRoles,
@@ -177,6 +181,8 @@ export class TeamAddSheet {
       );
       const linked = await this.roles.send({
         targetUserId: account.userId,
+        expectedRoles: account.storedRoles,
+        expectedLinkedBarberId: null,
         roles: change.roles,
         ...change.link,
       });

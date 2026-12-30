@@ -126,15 +126,19 @@ function pFootprint(): ErasureFootprint {
         note.id === world.visits.solo.id || note.id === world.visits.party.id,
     ),
     photos: footprint.photos,
+    uploads: [],
     servicePhotos: [],
     notifications: footprint.notifications,
     pushDevices: footprint.pushDevices,
     waitlistRequests: footprint.waitlistRequests,
+    waitlistOutcomes: [],
     invitedFriends: footprint.invitedFriends,
     referral: footprint.referral,
     referralCopy:
       world.state.invitedFriends.get(world.other.userId)?.[0] ?? null,
     invitations: footprint.invitations,
+    visitFeedback: footprint.visitFeedback,
+    staffInvites: footprint.staffInvites,
     sessions: world.state.sessions.filter(
       (session) => session.targetUserId === P_USER,
     ),
@@ -149,14 +153,18 @@ function wFootprint(): ErasureFootprint {
     visits: [world.visits.walkInParty, world.visits.walkInThird],
     notes: [],
     photos: [],
+    uploads: [],
     servicePhotos: [],
     notifications: [],
     pushDevices: [],
     waitlistRequests: [],
+    waitlistOutcomes: [],
     invitedFriends: [],
     referral: null,
     referralCopy: null,
     invitations: [],
+    visitFeedback: [],
+    staffInvites: [],
     sessions: [],
     journalCount: 0,
   };
@@ -577,6 +585,7 @@ describe('ClientErasureSystem.census — what still holds a personal value (P3-R
           notifications: pFootprint().notifications,
           pushDevices: pFootprint().pushDevices,
           waitlistRequests: pFootprint().waitlistRequests,
+          waitlistOutcomes: [],
           invitedFriends: pFootprint().invitedFriends,
           invitations: pFootprint().invitations,
           sessions: pFootprint().sessions,
@@ -683,6 +692,9 @@ describe('ClientErasureSystem.stampWrites — the FIRST commit (P3-RU-21)', () =
         },
         [],
       ),
+      WriteOp.remove([Collections.ContactTransfers, P_USER]),
+      WriteOp.remove([Collections.ClientIntakes, P]),
+      WriteOp.remove([Collections.RebookTrials, P]),
       startedRow(),
     ]);
     // The record's search keys are those of no name and no contact.
@@ -708,10 +720,13 @@ describe('ClientErasureSystem.stampWrites — the FIRST commit (P3-RU-21)', () =
     expect(accountWrite.fields).not.toHaveProperty('roles');
   });
 
-  it('a record with no account document (a walk-in, or a missing users doc) clears the record alone', () => {
+  it('a linked uid with no account document still clears a pending transfer marker', () => {
     const writes = stamp({ record: p.record, account: null });
     expect(writes.map((op) => op.path[0])).toEqual([
       Collections.Customers,
+      Collections.ContactTransfers,
+      Collections.ClientIntakes,
+      Collections.RebookTrials,
       Collections.AuditLog,
     ]);
   });
@@ -764,6 +779,7 @@ describe('ClientErasureSystem.visitWrites — one visit’s patch (P3-L-12, P3-R
   it('a solo visit: the contact cleared, the note removed, the visit stamped with the erasure’s id', () => {
     expect(patch(world.visits.solo, soloNote, p)).toEqual([
       WriteOp.update([Collections.Appointments, world.visits.solo.id], {
+        attachmentsClosed: true,
         ...BookingContact.NONE,
         writeOperationId: OPERATION,
       }),
@@ -773,6 +789,10 @@ describe('ClientErasureSystem.visitWrites — one visit’s patch (P3-L-12, P3-R
 
   it('a party another owns: the contact kept (not provably P’s), P’s account seat untouched, its note REMOVED (P3-RU-33)', () => {
     expect(patch(world.visits.party, partyNote, p)).toEqual([
+      WriteOp.update([Collections.Appointments, world.visits.party.id], {
+        attachmentsClosed: true,
+        writeOperationId: OPERATION,
+      }),
       WriteOp.remove([Collections.AppointmentNotes, world.visits.party.id]),
     ]);
   });
@@ -782,6 +802,7 @@ describe('ClientErasureSystem.visitWrites — one visit’s patch (P3-L-12, P3-R
     const [wSeat, guest] = visit.seats;
     expect(patch(visit, null, w)).toEqual([
       WriteOp.update([Collections.Appointments, visit.id], {
+        attachmentsClosed: true,
         ...BookingContact.NONE,
         seats: [{ ...wSeat, guestLabel: PrivacyMarker.seatLabel(1) }, guest],
         writeOperationId: OPERATION,
@@ -827,6 +848,7 @@ describe('ClientErasureSystem.visitWrites — one visit’s patch (P3-L-12, P3-R
     });
     expect(patch(visit, null, w)).toEqual([
       WriteOp.update([Collections.Appointments, visit.id], {
+        attachmentsClosed: true,
         seats: [
           qSeat,
           { ...w1, guestLabel: PrivacyMarker.seatLabel(1) },
@@ -868,15 +890,35 @@ describe('ClientErasureSystem.visitWrites — one visit’s patch (P3-L-12, P3-R
     });
   });
 
+  it('seals a party even with no note or contact to clear, and requires the seal before completion', () => {
+    const visit = world.visits.party;
+    const other = world.visits.walkInParty;
+    expect(patch(visit, null, p)).toEqual([
+      WriteOp.update([Collections.Appointments, visit.id], {
+        attachmentsClosed: true,
+        writeOperationId: OPERATION,
+      }),
+    ]);
+    expect(ClientErasureSystem.visitsClosed([visit, other], P)).toBe(false);
+    const sealed = { ...visit, attachmentsClosed: true };
+    expect(ClientErasureSystem.visitsClosed([sealed, other], P)).toBe(true);
+    expect(patch(sealed, null, p)).toEqual([]);
+    expect(patch(sealed, partyNote, p)).toEqual([
+      WriteOp.remove([Collections.AppointmentNotes, visit.id]),
+    ]);
+  });
+
   it('an already-clean visit plans nothing (idempotent); a visit that does not seat the person plans nothing', () => {
     const cleaned: Appointment = {
       ...world.visits.solo,
+      attachmentsClosed: true,
       ...BookingContact.NONE,
     };
     expect(patch(cleaned, null, p)).toEqual([]);
     const [wSeat, guest] = world.visits.walkInParty.seats;
     const wCleaned: Appointment = {
       ...world.visits.walkInParty,
+      attachmentsClosed: true,
       ...BookingContact.NONE,
       seats: [
         { ...wSeat, guestLabel: PrivacyMarker.seatLabel(1) },
@@ -1306,6 +1348,7 @@ describe('ClientErasureSystem.looseWrites — the account’s loose documents (P
         notifications: [],
         pushDevices: [],
         waitlistRequests: [],
+        waitlistOutcomes: [],
         invitedFriends: [],
         referralCopy: null,
         invitations: footprint.invitations.map((invitation) => ({

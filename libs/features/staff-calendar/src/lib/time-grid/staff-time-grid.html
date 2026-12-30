@@ -54,6 +54,7 @@
         @if (column.dayNumber !== null) {
         <button
           type="button"
+          uiInteractive
           class="staff-grid__head-day"
           [attr.aria-description]="column.fullTitle ?? column.title"
           [attr.aria-current]="column.isToday ? 'date' : null"
@@ -99,6 +100,7 @@
         @if (allDayOpens(column.id)) {
         <button
           type="button"
+          uiInteractive
           class="staff-grid__allday-add"
           [attr.aria-label]="allDayCellLabel(column)"
           data-testid="staff-grid-allday-add"
@@ -116,6 +118,7 @@
         (allDayOpens(entry.key)) {
         <button
           type="button"
+          uiInteractive
           class="staff-grid__allday-chip"
           [attr.data-barber-tone]="entry.tone"
           data-testid="staff-grid-allday-chip"
@@ -315,6 +318,13 @@
             data-testid="staff-grid-tag"
             >{{ event.tag }}</span
           >
+          } @if (event.repeatMember) {
+          <ui-icon
+            class="staff-grid__event-status"
+            uiName="visit.repeat"
+            data-testid="staff-grid-repeat"
+            aria-hidden="true"
+          />
           }
           <!-- OUTSIDE THE SHIFT — a warning, never a refusal. It is the
                barber's own book: working late happens, and the grid records
@@ -348,16 +358,52 @@
              withheld; the clock is decoration here — the accessible name
              states the times whatever the width, and the head withholds
              the clock on a column too narrow to spare it. -->
-        <lib-staff-event-head
-          size="compact"
-          [title]="event.title"
-          [struck]="hollowStatus(event.bookingStatus)"
-          [lines]="eventLines(event)"
-          [inline]="event.short && event.detail !== null"
-          [start]="timeOf(event.startMinute)"
-          [end]="event.short ? null : timeOf(event.endMinute)"
-          [timesDecorative]="true"
-        />
+        <span class="staff-grid__event-content">
+          <!-- The edited seat is already identified in the editor’s people
+               list. Neighbouring appointments still need their own faces. -->
+          @if (!framed() || event.id !== uiEditableEventId()) { @if
+          (event.gridEvent === GridEventTag.Visit && event.attribution) {
+          <ui-avatar-group aria-hidden="true" uiControlSize="small">
+            <ui-avatar
+              uiDecorative
+              [uiName]="event.title"
+              [uiSrc]="event.clientSrc ?? null"
+            />
+            <ui-avatar
+              uiDecorative
+              [uiName]="event.attribution"
+              [uiSrc]="event.attributionSrc ?? null"
+            />
+          </ui-avatar-group>
+          } @else if (event.gridEvent === GridEventTag.Visit) {
+          <ui-avatar
+            uiDecorative
+            aria-hidden="true"
+            uiControlSize="small"
+            [uiName]="event.title"
+            [uiSrc]="event.clientSrc ?? null"
+          />
+          } @else if (event.attribution) {
+          <ui-avatar
+            uiDecorative
+            aria-hidden="true"
+            uiControlSize="small"
+            [uiName]="event.attribution"
+            [uiSrc]="event.attributionSrc ?? null"
+          />
+          } }
+          <lib-staff-event-head
+            class="staff-grid__event-heading"
+            size="compact"
+            [title]="event.title"
+            [struck]="hollowStatus(event.bookingStatus)"
+            [lines]="eventLines(event)"
+            [inline]="event.short && event.detail !== null"
+            [start]="timeOf(event.startMinute)"
+            [end]="event.short ? null : timeOf(event.endMinute)"
+            [timesDecorative]="true"
+          />
+        </span>
       </button>
       }
 
@@ -486,6 +532,8 @@
 @if (framed() && !dragging() && offscreen(); as edge) {
 <button
   type="button"
+  uiButton
+  uiButtonStyle="glass"
   class="staff-grid__recenter"
   [attr.data-edge]="edge"
   [attr.aria-label]="backToLabel()"
@@ -505,9 +553,13 @@
      portrait rides only a chair; the capsule only a date; the three name
      spans are all rendered and the head cell's own width picks one. -->
 <ng-template #columnName let-column>
-  <span class="staff-grid__column-name">
-    @if (column.avatarSrc !== null) {
+  <span
+    class="staff-grid__column-name"
+    [attr.aria-hidden]="column.dayNumber === null ? 'true' : null"
+  >
+    @if (column.dayNumber === null) {
     <ui-avatar
+      aria-hidden="true"
       [uiSrc]="column.avatarSrc"
       [uiName]="column.fullTitle ?? column.title"
       uiControlSize="small"
@@ -550,14 +602,24 @@
   <span uiVisuallyHidden class="staff-grid__allday-name">
     {{ entry.accessibleName }}
   </span>
+  @if (entry.tone !== null) {
+  <span class="staff-grid__allday-disc" aria-hidden="true">
+    <ui-avatar
+      uiDecorative
+      uiControlSize="small"
+      [uiName]="entry.avatarName ?? entry.initial"
+      [uiSrc]="entry.avatarSrc ?? null"
+    />
+  </span>
+  } @else {
   <span
-    class="staff-grid__allday-disc"
+    class="staff-grid__allday-more"
     uiText
     uiFont="caption"
-    uiWeight="semibold"
     aria-hidden="true"
     >{{ entry.initial }}</span
   >
+  }
   <!-- THE WORD IS INK (review r4, 2026-10-06): `uiText` paints a caption
        in the secondary ink, which reads 4.0:1 on the dark theme's 28%
        wash; the explicit primary takes it back. The wash and the disc
@@ -593,6 +655,7 @@
   @if (zoneLabel()) {
   <button
     type="button"
+    uiInteractive
     class="staff-grid__zone"
     data-testid="staff-grid-zone"
     (click)="zonePicked.emit()"

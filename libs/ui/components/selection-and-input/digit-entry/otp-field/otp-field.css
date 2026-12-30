@@ -1,11 +1,23 @@
 @layer sys-components {
   .ui-otp-field {
     display: inline-flex;
+    min-inline-size: 0;
+    max-inline-size: 100%;
     gap: var(--sys-space-compact);
+  }
+
+  /* At 320px the sheet leaves 285px. Keep all six 44px targets, taking
+     space from the five gaps first. An even tighter column can shrink
+     the native inputs evenly without losing the last digit. */
+  @media (max-width: 21.25rem) {
+    .ui-otp-field {
+      gap: var(--sys-space-tight);
+    }
   }
 
   .ui-otp-field__slot {
     box-sizing: border-box;
+    min-inline-size: 0;
     inline-size: var(--control-size-regular);
     block-size: var(--control-size-regular);
     text-align: center;

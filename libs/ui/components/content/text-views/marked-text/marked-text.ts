@@ -17,8 +17,8 @@ export interface UiMarkedRun {
  * the service catalogue): `ui-marked-text` prints the runs a system decided
  * (`TextMatchSystem`), and never decides anything itself.
  *
- * The wash is `--sys-color-mark`; the word on it stays the ink around it
- * (the accent law: colour is a shape, words are ink). The element is inline,
+ * The wash is `--sys-color-mark`. The match takes primary ink even on a
+ * secondary line to preserve contrast on the wash. The element is inline,
  * so it sits inside whatever line the host already typeset.
  *
  * Markup contract:

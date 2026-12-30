@@ -1,0 +1,87 @@
+<ng-container *transloco="let t; prefix: 'staff.day.till.shift'">
+  <ui-disclosure-group [uiLabel]="t('statement')" uiTestId="register-statement">
+    <ui-stack uiSpacing="regular">
+      <p uiText uiFont="footnote" uiForegroundStyle="secondary">
+        {{ t('fileHelp') }}
+      </p>
+      <ui-list-group>
+        <button
+          type="button"
+          uiListRow
+          [uiInteractive]="true"
+          [disabled]="busy()"
+          data-testid="register-template"
+          (click)="download()"
+        >
+          {{ t('template') }}
+        </button>
+        <input
+          #file
+          hidden
+          type="file"
+          accept=".csv,text/csv"
+          data-testid="register-file"
+          [disabled]="busy()"
+          (change)="compare(file.files?.[0]); file.value = ''"
+        />
+        <button
+          type="button"
+          uiListRow
+          [uiInteractive]="true"
+          [disabled]="busy()"
+          data-testid="register-compare"
+          (click)="file.click()"
+        >
+          {{ t('fileChoose') }}
+        </button>
+      </ui-list-group>
+      @if (busy()) {
+      <p uiText uiFont="body" role="status">{{ t('fileBusy') }}</p>
+      } @if (error()) {
+      <p uiText uiFont="body" role="alert" data-testid="register-error">
+        {{ t('fileError') }}
+      </p>
+      } @if (report(); as result) {
+      <ui-stack
+        uiSpacing="tight"
+        role="status"
+        data-testid="register-result"
+        [attr.data-match]="result.matches"
+      >
+        <span uiText uiFont="headline"
+          >{{ t(result.matches ? 'fileMatch' : 'fileReview') }}</span
+        >
+        <span uiText uiFont="footnote" uiForegroundStyle="secondary"
+          >{{ t('fileCount', { count: result.receipts, expected:
+          result.expectedReceipts }) }}</span
+        >
+        <span uiText uiFont="footnote" uiForegroundStyle="secondary"
+          >{{ t('fileNet', { cash: money(result.cashCents), card:
+          money(result.cardCents) }) }}</span
+        >
+        <span uiText uiFont="footnote" uiForegroundStyle="secondary"
+          >{{ t('difference', { cash: money(result.cashDifferenceCents), card:
+          money(result.cardDifferenceCents) }) }}</span
+        >
+        @if (!result.matches) {
+        <span uiText uiFont="footnote" uiForegroundStyle="secondary"
+          >{{ t('fileMissing', { count: result.unmatched.length }) }}</span
+        >
+        <ui-list-group>
+          <button
+            type="button"
+            uiListRow
+            [uiInteractive]="true"
+            [disabled]="busy()"
+            data-testid="register-differences"
+            (click)="download(result)"
+          >
+            {{ t('saveMissing') }}
+          </button>
+        </ui-list-group>
+        }
+      </ui-stack>
+      }
+    </ui-stack>
+  </ui-disclosure-group>
+</ng-container>

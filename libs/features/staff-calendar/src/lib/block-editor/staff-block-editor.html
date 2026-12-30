@@ -271,7 +271,11 @@
         <ui-swipe-actions>
           <ui-list-row uiSize="large" uiAlignment="leading" uiLabelWraps>
             <span uiLeading class="staff-visit__face">
-              <ui-avatar [uiSrc]="barber.avatarSrc" [uiName]="barber.label" />
+              <ui-avatar
+                aria-hidden="true"
+                [uiSrc]="barber.avatarSrc"
+                [uiName]="barber.label"
+              />
               <span
                 class="staff-visit__swatch"
                 [attr.data-barber-tone]="barber.tone"
@@ -300,7 +304,11 @@
         [attr.data-testid]="'staff-block-barber-' + barber.id"
       >
         <span uiLeading class="staff-visit__face">
-          <ui-avatar [uiSrc]="barber.avatarSrc" [uiName]="barber.label" />
+          <ui-avatar
+            aria-hidden="true"
+            [uiSrc]="barber.avatarSrc"
+            [uiName]="barber.label"
+          />
           <span
             class="staff-visit__swatch"
             [attr.data-barber-tone]="barber.tone"

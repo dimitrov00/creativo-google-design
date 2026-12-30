@@ -1,3 +1,4 @@
+export * from './write-article.pipeline';
 export * from './add-program-image.pipeline';
 export * from './attach-program-image.pipeline';
 export * from './program-content.pipeline';

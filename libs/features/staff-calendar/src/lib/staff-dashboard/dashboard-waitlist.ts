@@ -10,17 +10,24 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoService } from '@jsverse/transloco';
 import type { UserId } from '@creativo/domains/foundation/primitives';
-import { Principal, Roles } from '@creativo/domains/identity/components';
+import { Principal, Role, Roles } from '@creativo/domains/identity/components';
+import { FlagName } from '@creativo/domains/contracts/components';
+import { ErasureStatus } from '@creativo/domains/governance/components';
 import { CatalogWording } from '@creativo/features/catalog-browser';
 import type { VisitLookup } from '@creativo/features/visit-browser';
 import { StaffDayStore } from '../staff-day.store';
-import { scheduleWaitlistRows } from './dashboard-waitlist.presenter';
+import {
+  scheduleWaitlistRows,
+  type WaitlistContact,
+} from './dashboard-waitlist.presenter';
 import {
   WaitlistSystem,
   type ScheduleWaitlist,
 } from '@creativo/domains/waitlist/systems';
 import {
   CUSTOMER_PORTS,
+  FLAGS_PORTS,
+  READ_AS_SESSION_PORTS,
   SCHEDULE_WAITLIST_PORTS,
 } from '@creativo/infrastructure/ports';
 
@@ -28,6 +35,7 @@ import {
 export function createDashboardWaitlist(
   principal: Signal<Principal | undefined>,
   lookup: Signal<VisitLookup>,
+  maySearchClients: () => boolean,
 ) {
   const store = inject(StaffDayStore);
   const content = inject(CatalogWording);
@@ -43,6 +51,20 @@ export function createDashboardWaitlist(
   });
   const reader = inject(SCHEDULE_WAITLIST_PORTS, { optional: true });
   const customers = inject(CUSTOMER_PORTS, { optional: true });
+  const timedOffers = inject(FLAGS_PORTS).flagOn(FlagName.WaitlistTimedOffers);
+  const session = inject(READ_AS_SESSION_PORTS, { optional: true });
+  const support = session ? toSignal(session.observeReadAs()) : null;
+  const canContact = computed(() => {
+    const user = principal();
+    return (
+      !!user &&
+      maySearchClients() &&
+      !!support &&
+      support() === null &&
+      !Principal.hasRole(user, Role.Sysadmin) &&
+      Principal.hasAnyRole(user, [Role.Admin, Role.Receptionist])
+    );
+  });
   const open = signal(false);
   const retry = signal(0);
   const dates = computed(
@@ -92,16 +114,32 @@ export function createDashboardWaitlist(
 
   // The badge costs one range listener. Read names only while the sheet is
   // open, once per person, including a request shown under several dates.
-  const names = resource({
-    params: () => (open() && customers ? result()?.owners : undefined),
-    loader: async ({ params: owners }) => {
-      const byOwner = new Map<UserId, string>();
+  const contacts = resource({
+    params: () => {
+      const owners =
+        open() && customers && maySearchClients()
+          ? result()?.owners
+          : undefined;
+      return owners ? { owners, allowContact: canContact() } : undefined;
+    },
+    loader: async ({ params: { owners, allowContact } }) => {
+      const byOwner = new Map<UserId, WaitlistContact>();
       if (customers)
         await Promise.all(
           owners.map(async (owner) => {
             const response = await customers.loadCustomerForUser(owner);
-            if (response.ok && response.value?.userId === owner)
-              byOwner.set(owner, response.value.displayName);
+            if (
+              response.ok &&
+              response.value?.userId === owner &&
+              response.value.erasureStatus === ErasureStatus.None
+            ) {
+              const { displayName, phone, email } = response.value;
+              byOwner.set(owner, {
+                displayName,
+                phone: allowContact ? phone : null,
+                email: allowContact ? email : null,
+              });
+            }
           }),
         );
       return byOwner;
@@ -109,6 +147,9 @@ export function createDashboardWaitlist(
   });
   return {
     open,
+    timedOffers,
+    canContact,
+    contactLoading: contacts.isLoading,
     count,
     failed,
     result,
@@ -118,10 +159,10 @@ export function createDashboardWaitlist(
       translations();
       return scheduleWaitlistRows(
         data,
-        names.hasValue() ? names.value() : undefined,
+        contacts.hasValue() ? contacts.value() : undefined,
         lookup(),
         content.locale(),
-        store.nowUtcMs(),
+        timedOffers ? store.nowUtcMs() : null,
         (key, params) => words.translate<string>(key, params),
       );
     }),
