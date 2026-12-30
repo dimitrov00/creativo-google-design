@@ -54,7 +54,7 @@ The [guide replay](2026-12-28-client-loyalty.steps.json) passed without waivers 
 
 **The bar holds two actions (30 December).** The Achievements medal is gone. It opened a page inside Loyalty, which the streak beside it already opens. The [toolbar guidance](https://developer.apple.com/design/human-interface-guidelines/toolbars) keeps only the most important items on iOS. Achievements is still in the account menu and under “All” on Loyalty.
 
-**The symbols are one family.** The [icon guidance](https://developer.apple.com/design/human-interface-guidelines/icons) asks for one size, level of detail and stroke weight. The razor was a detailed orange drawing on 24 px beside black symbols on 20 px. It is redrawn as one solid shape and takes the bar’s 20 px and ink. It stays orange on Loyalty’s Rhythm card, where nothing stands beside it.
+**The symbols are one family.** The [icon guidance](https://developer.apple.com/design/human-interface-guidelines/icons) asks for one size, level of detail and stroke weight. The razor was a detailed orange drawing on 24 px beside black symbols on 20 px. It is redrawn as one solid shape and takes the bar’s 20 px. The owner kept the accent on it (30 December): orange marks a live streak, in the bar and on Loyalty’s Rhythm card. A paused or ended streak shows its own symbol in ink, like the bell.
 
 The flame and count open Loyalty by touch or keyboard. The link announces the localized streak count and destination. Back on Loyalty leads to Home for both the flame and the ordinary Loyalty row. The row stays available without an active streak. Clients arriving from Profile keep that return path. The flame stays still. Home reads the account once and leaves the rule lookup to the Loyalty catalogue.
 

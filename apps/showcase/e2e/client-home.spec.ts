@@ -210,15 +210,24 @@ for (const [lang, theme, width, height, reducedMotion] of [
     const razor = 'ui-icon[data-name="loyalty.rhythm.active"] svg';
     await expect(streak.locator(razor)).toBeVisible();
     const symbol = streak.locator('ui-icon');
-    // The bar's symbols are one family: the same box and the same ink.
+    // The bar's symbols stand in the same box. Only the live streak is orange.
     const look = (icon: Locator) =>
       icon.evaluate((node) => {
         const { width, height } = node.getBoundingClientRect();
-        return { width, height, ink: getComputedStyle(node).color };
+        const { color } = getComputedStyle(node);
+        const probe = document.createElement('i');
+        probe.style.color = 'var(--sys-color-accent)';
+        document.body.append(probe);
+        const accent = getComputedStyle(probe).color;
+        probe.remove();
+        return { width, height, accented: color === accent };
       });
-    expect(await look(symbol)).toEqual(
-      await look(byId('account-notifications').locator('ui-icon')),
-    );
+    const bell = byId('account-notifications').locator('ui-icon');
+    expect(await look(symbol)).toEqual({
+      ...(await look(bell)),
+      accented: true,
+    });
+    expect((await look(bell)).accented).toBe(false);
     await expect(symbol).toHaveCSS('animation-name', 'none');
     await capture(page, 'home');
     await reflow(page);

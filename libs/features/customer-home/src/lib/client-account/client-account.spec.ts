@@ -1744,6 +1744,34 @@ describe('the Home rhythm shortcut (`loyalty.selfView`)', () => {
     ]);
   });
 
+  it('gives the accent to a live streak alone', async () => {
+    const { georgi } = loyaltyAccountFixtures;
+    const symbolAt = async (current: number) => {
+      TestBed.resetTestingModule();
+      const { host } = await home(
+        memoryLoyaltyWorld([
+          {
+            ...georgi,
+            account: {
+              ...georgi.account,
+              streaks: georgi.account.streaks.map((streak) => ({
+                ...streak,
+                current,
+              })),
+            },
+          },
+        ]),
+      );
+      const icon = host.querySelector('[data-testid="account-rhythm"] ui-icon');
+      return [
+        icon?.getAttribute('data-name'),
+        icon?.getAttribute('data-foreground-style'),
+      ];
+    };
+    expect(await symbolAt(24)).toEqual(['loyalty.rhythm.active', 'accent']);
+    expect(await symbolAt(0)).toEqual(['loyalty.category.rhythm', null]);
+  });
+
   it('opens Loyalty with Home as the return destination without loading a guide on Home', async () => {
     const world = memoryLoyaltyWorld([loyaltyAccountFixtures.georgi]);
     const { fixture, host, observeHead, listVersions } = await home(world);

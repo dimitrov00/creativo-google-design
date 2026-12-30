@@ -22,7 +22,11 @@
         [attr.aria-label]="mark.trackName"
         [attr.aria-description]="t('account.loyalty.title')"
       >
-        <ui-icon [uiName]="mark.symbol" />
+        <!-- The accent says the streak is live; a paused or ended one is ink. -->
+        <ui-icon
+          [uiName]="mark.symbol"
+          [uiForegroundStyle]="mark.symbol === 'loyalty.rhythm.active' ? 'accent' : undefined"
+        />
         <span class="account-streak__count">{{ mark.figure }}</span>
       </a>
       }
