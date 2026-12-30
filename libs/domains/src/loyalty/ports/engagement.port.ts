@@ -117,6 +117,8 @@ export type LoadCouponGrants = (
  */
 export type ListUsableCouponGrants = (
   customerId: CustomerId,
+  /** A client read additionally pins the signed-in holder. Staff work from the record alone. */
+  holderUserId?: UserId,
 ) => Promise<Result<readonly CouponGrant[], RepositoryError>>;
 
 // ── Loyalty (keyed by the client record, D29) ─────────────────────────────

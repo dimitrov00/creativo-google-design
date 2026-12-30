@@ -121,6 +121,7 @@ let nextContentId = 0;
     <button
       type="button"
       uiListRow
+      uiLabelWraps
       uiTrailingWraps
       class="ui-disclosure-group__label"
       [uiAlignment]="uiAlignment()"

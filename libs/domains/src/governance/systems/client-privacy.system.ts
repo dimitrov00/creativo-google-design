@@ -19,7 +19,7 @@ import {
 } from '@creativo/domains/foundation/primitives';
 import type { Appointment } from '@creativo/domains/booking/entities';
 import type {
-  AppointmentPhoto,
+  AppointmentPhotoUpload,
   Customer,
   CustomerMeta,
 } from '@creativo/domains/customers/entities';
@@ -276,7 +276,7 @@ export const ClientPrivacySystem = {
    * (`soleSubjectVisitIds`, {@link ClientPrivacySystem.isSoleSubject}).
    */
   photoIsPersons(
-    photo: AppointmentPhoto,
+    photo: Pick<AppointmentPhotoUpload, 'appointmentId' | 'clientCustomerId'>,
     soleSubjectVisitIds: ReadonlySet<AppointmentId>,
     customerId: CustomerId,
   ): boolean {

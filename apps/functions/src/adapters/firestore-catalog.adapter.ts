@@ -2,6 +2,7 @@ import type { DocumentSnapshot, Firestore } from 'firebase-admin/firestore';
 import {
   BarberId,
   LocationId,
+  type LocalDate,
   Result,
   ServiceId,
 } from '@creativo/domains/foundation/primitives';
@@ -11,7 +12,11 @@ import { ServiceStatus } from '@creativo/domains/catalog/components';
 import type { Barber } from '@creativo/domains/team/entities';
 import { Collections } from '@creativo/domains/contracts/entities';
 import type { Service } from '@creativo/domains/catalog/entities';
-import type { ShopLocation } from '@creativo/domains/scheduling/entities';
+import { LocationClosuresSystem } from '@creativo/domains/scheduling/systems';
+import type {
+  LocationClosure,
+  ShopLocation,
+} from '@creativo/domains/scheduling/entities';
 import type {
   CatalogLoadPorts,
   ListedCatalogPorts,
@@ -62,6 +67,20 @@ async function active<E>(
   return snap.docs.map((doc) => ({ id: doc.id, ...doc.data() }) as E);
 }
 
+async function closuresOn(
+  db: Firestore,
+  day: LocalDate,
+): Promise<readonly LocationClosure[]> {
+  // unbounded-ok: at most one exception per shop on this date
+  const snapshot = await db
+    .collection(Collections.LocationClosures)
+    .where('localDate', '==', day)
+    .get();
+  return snapshot.docs.map(
+    (snap) => ({ id: snap.id, ...snap.data() }) as LocationClosure,
+  );
+}
+
 export const firestoreCatalogPorts = (
   db: Firestore,
 ): CatalogLoadPorts &
@@ -98,9 +117,9 @@ export const firestoreCatalogPorts = (
     }
   },
 
-  loadListedCatalog: async () => {
+  loadListedCatalog: async (day) => {
     try {
-      const [services, locations, barbers] = await Promise.all([
+      const [services, locations, barbers, closures] = await Promise.all([
         active<Service>(
           db,
           Collections.Services,
@@ -119,8 +138,13 @@ export const firestoreCatalogPorts = (
           'barberStatus',
           BarberStatus.Public,
         ),
+        closuresOn(db, day),
       ]);
-      return Result.ok({ services, locations, barbers });
+      return Result.ok({
+        services,
+        locations: LocationClosuresSystem.withDates(locations, closures),
+        barbers,
+      });
     } catch (error) {
       return Result.err(readFailed(Collections.Services, error));
     }

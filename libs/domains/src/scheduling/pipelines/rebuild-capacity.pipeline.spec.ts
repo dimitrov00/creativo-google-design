@@ -16,6 +16,7 @@ import {
   MonthKey,
   LocalDate,
   LocationId,
+  LocationClosureId,
   Result,
 } from '@creativo/domains/foundation/primitives';
 import { BusyKey } from '@creativo/domains/scheduling/primitives';
@@ -169,7 +170,32 @@ describe('rebuildCapacity — one (barber, day)', () => {
           limit: null,
         }),
       ),
+      {
+        collection: [Collections.LocationClosures],
+        where: [
+          { field: 'localDate', op: QueryOp.Gte, value: FIXTURE_TODAY },
+          { field: 'localDate', op: QueryOp.Lte, value: FIXTURE_TODAY },
+        ],
+        orderBy: [],
+        limit: null,
+      },
     ]);
+  });
+
+  it('produces no public capacity on a location holiday', async () => {
+    const { tx, run } = rig(
+      seeded([
+        {
+          path: [
+            Collections.LocationClosures,
+            LocationClosureId.forDay(CENTRE, FIXTURE_TODAY),
+          ],
+          body: { locationId: CENTRE, localDate: FIXTURE_TODAY },
+        },
+      ]),
+    );
+    expect((await run(today)).ok).toBe(true);
+    expect(tx.plans.flat()).toEqual([]);
   });
 
   it('REPLACES the scope: a stale shop entry of the day goes, another barber’s entries stay, the new one lands in order', async () => {

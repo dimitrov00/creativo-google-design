@@ -72,6 +72,7 @@ const vm = (appointmentId: AppointmentId | null): VisitEditorVm => ({
   clientMeta: null,
   note: null,
   teamNote: null,
+  attachmentsClosed: false,
   priceLabel: null,
   priceCents: PriceCents.ZERO,
   currency: Currency.EUR,
@@ -125,6 +126,10 @@ describe('the sheet’s words', () => {
 
   function open() {
     const fixture = TestBed.createComponent(StaffVisitEditor);
+    fixture.componentRef.setInput('uiMayEdit', true);
+    fixture.componentRef.setInput('uiMayEditWhole', true);
+    fixture.componentRef.setInput('uiMayCancel', true);
+    fixture.componentRef.setInput('uiMayCancelWhole', true);
     fixture.componentRef.setInput('vm', vm(null));
     return fixture;
   }

@@ -11,15 +11,23 @@
     {{ words()?.achievements.records }}
   </h2>
   @if (subline(); as name) {
-  <p
-    uiText
-    uiFont="callout"
-    uiForegroundStyle="secondary"
-    class="client-records__subline"
-    data-testid="records-subline"
-  >
-    {{ name }}
-  </p>
+  <ui-stack uiAxis="horizontal" uiAlignment="center" uiSpacing="compact">
+    <ui-avatar
+      aria-hidden="true"
+      uiControlSize="small"
+      [uiName]="name"
+      [uiSrc]="store.avatarSrc()"
+    />
+    <p
+      uiText
+      uiFont="callout"
+      uiForegroundStyle="secondary"
+      class="client-records__subline"
+      data-testid="records-subline"
+    >
+      {{ name }}
+    </p>
+  </ui-stack>
   }
 </ui-sheet-headline>
 

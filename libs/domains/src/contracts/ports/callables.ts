@@ -1,39 +1,61 @@
-import {
+import type {
   AnalyticsCall,
-  type AnalyticsReport,
+  RebookTrial,
+  BookingLinkCall,
+  TillMonthCall,
+  AnalyticsReport,
   SetAnalyticsGoalCall,
 } from '@creativo/domains/analytics/components';
-import {
+import type {
   BackfillCall,
   ClientPrivacyCall,
   GovernanceCall,
 } from '@creativo/domains/governance/components';
-import { BookingCall } from '@creativo/domains/booking/components';
-import { CallAnswer } from '@creativo/domains/contracts/components';
-import {
+import type {
+  DepositCall,
+  PrepaidCall,
+  BookingCall,
+  RetailCall,
+  TillCall,
+  WalkInCall,
+} from '@creativo/domains/booking/components';
+import type {
   CatalogCall,
   ServiceGalleryCall,
 } from '@creativo/domains/catalog/components';
-import {
-  type ClientIssue,
+import type {
+  ClientImportCall,
+  FeedbackCall,
+  ClientIssue,
   PhotoConsentCall,
 } from '@creativo/domains/customers/components';
-import {
+import type {
   DayExceptionsCall,
   RosterCall,
 } from '@creativo/domains/scheduling/components';
-import { IdentityCall } from '@creativo/domains/identity/components';
-import {
+import type { IdentityCall } from '@creativo/domains/identity/components';
+import type {
   InvitationCall,
+  LocationHoursCall,
+  BookingPolicyCall,
   PermissionsCall,
   RolesCall,
+  StaffInviteCall,
   TeamCall,
 } from '@creativo/domains/team/components';
-import { ProgramImageCall } from '@creativo/domains/marketing/components';
-import { StreakPublishCall } from '@creativo/domains/loyalty/components';
-import { WaitlistCall } from '@creativo/domains/waitlist/components';
+import type { ProgramImageCall } from '@creativo/domains/marketing/components';
+import type {
+  CompanionCall,
+  ReverseRewardCall,
+  RedeemRewardCall,
+  StreakPublishCall,
+  TierRulesCall,
+  RewardWalletCall,
+} from '@creativo/domains/loyalty/components';
+import type { WaitlistCall } from '@creativo/domains/waitlist/components';
+import type { VisitNoticeCall } from '@creativo/domains/notifications/components';
 import { AppCheckTokenUse } from '@creativo/domains/identity/primitives';
-import { Result } from '@creativo/domains/foundation/primitives';
+import type { Result } from '@creativo/domains/foundation/primitives';
 import type { PipelineError } from '@creativo/domains/contracts/errors';
 
 /**
@@ -73,18 +95,31 @@ export const Callables = {
   RequestOtpChallenge: 'requestOtpChallenge',
   VerifyOtpChallenge: 'verifyOtpChallenge',
   CompleteRegistration: 'completeRegistration',
+  RequestContactChange: 'requestContactChange',
+  ConfirmContactChange: 'confirmContactChange',
   UpdateProfile: 'updateProfile',
   CommitBooking: 'commitBooking',
+  PreviewStaffBooking: 'previewStaffBooking',
+  ManageWalkInQueue: 'manageWalkInQueue',
   CancelAppointment: 'cancelAppointment',
   RescheduleAppointment: 'rescheduleAppointment',
   TransitionAppointment: 'transitionAppointment',
   MarkArrived: 'markArrived',
   ClearArrival: 'clearArrival',
   RecordSeatTip: 'recordSeatTip',
+  ReviewTill: 'reviewTill',
+  ManageRetail: 'manageRetail',
+  ReverseReward: 'reverseReward',
+  RedeemReward: 'redeemReward',
+  CheckVisitNotice: 'checkVisitNotice',
+  PreviewStaffEdit: 'previewStaffEdit',
   StaffEditAppointment: 'staffEditAppointment',
   RequestWaitlist: 'requestWaitlist',
   CancelWaitlist: 'cancelWaitlist',
   RunBackfill: 'runBackfill',
+  ManageCompanion: 'manageCompanion',
+  ManageTiers: 'manageTiers',
+  LoadRewardWallet: 'loadRewardWallet',
   PublishStreakDefinition: 'publishStreakDefinition',
   StartImpersonation: 'startImpersonation',
   EndImpersonation: 'endImpersonation',
@@ -95,9 +130,19 @@ export const Callables = {
   PreviewClientErasure: 'previewClientErasure',
   EraseClient: 'eraseClient',
   SetRoles: 'setRoles',
+  StaffInvite: 'staffInvite',
   AmendRosterBreaks: 'amendRosterBreaks',
   SetRosterWeek: 'setRosterWeek',
   StaffAnalytics: 'staffAnalytics',
+  RebookReminder: 'rebookReminder',
+  ReadRebookReport: 'readRebookReport',
+  ManageDeposit: 'manageDeposit',
+  ManagePrepaid: 'managePrepaid',
+  VisitFeedback: 'visitFeedback',
+  ReadServiceRatings: 'readServiceRatings',
+  TrackBookingLink: 'trackBookingLink',
+  ReadBookingLinkReport: 'readBookingLinkReport',
+  ReadTillMonth: 'readTillMonth',
   SetAnalyticsGoal: 'setAnalyticsGoal',
   AddBarber: 'addBarber',
   EditBarber: 'editBarber',
@@ -107,11 +152,14 @@ export const Callables = {
   SetBarberOfferings: 'setBarberOfferings',
   SetDayExceptions: 'setDayExceptions',
   ListTeam: 'listTeam',
+  SetLocationHours: 'setLocationHours',
+  SetBookingPolicy: 'setBookingPolicy',
   SetStaffPermissions: 'setStaffPermissions',
   AddProgramImage: 'addProgramImage',
   EditCatalog: 'editCatalog',
   EditServiceGallery: 'editServiceGallery',
   SetPhotoConsent: 'setPhotoConsent',
+  ImportClients: 'importClients',
 } as const;
 export type CallableName = (typeof Callables)[keyof typeof Callables];
 
@@ -135,6 +183,14 @@ export type CallableWire = {
     readonly input: IdentityCall.CompleteRegistration;
     readonly answer: IdentityCall.CompleteRegistrationAnswer;
   };
+  readonly [Callables.RequestContactChange]: {
+    readonly input: IdentityCall.RequestContactChange;
+    readonly answer: IdentityCall.ContactChallenges;
+  };
+  readonly [Callables.ConfirmContactChange]: {
+    readonly input: IdentityCall.ConfirmContactChange;
+    readonly answer: IdentityCall.UpdateProfileAnswer;
+  };
   readonly [Callables.UpdateProfile]: {
     readonly input: IdentityCall.UpdateProfile;
     readonly answer: IdentityCall.UpdateProfileAnswer;
@@ -142,6 +198,14 @@ export type CallableWire = {
   readonly [Callables.CommitBooking]: {
     readonly input: BookingCall;
     readonly answer: BookingCall.Committed;
+  };
+  readonly [Callables.ManageWalkInQueue]: {
+    readonly input: WalkInCall;
+    readonly answer: WalkInCall.Answer;
+  };
+  readonly [Callables.PreviewStaffBooking]: {
+    readonly input: BookingCall;
+    readonly answer: BookingCall.Preview;
   };
   readonly [Callables.CancelAppointment]: {
     readonly input: BookingCall.Cancel;
@@ -163,9 +227,33 @@ export type CallableWire = {
     readonly input: BookingCall.Arrival;
     readonly answer: BookingCall.Cleared;
   };
+  readonly [Callables.ReverseReward]: {
+    readonly input: ReverseRewardCall;
+    readonly answer: ReverseRewardCall.Answer;
+  };
+  readonly [Callables.RedeemReward]: {
+    readonly input: RedeemRewardCall;
+    readonly answer: RedeemRewardCall.Answer;
+  };
+  readonly [Callables.ManageRetail]: {
+    readonly input: RetailCall;
+    readonly answer: RetailCall.Answer;
+  };
+  readonly [Callables.ReviewTill]: {
+    readonly input: TillCall;
+    readonly answer: TillCall.Answer;
+  };
+  readonly [Callables.CheckVisitNotice]: {
+    readonly input: VisitNoticeCall;
+    readonly answer: VisitNoticeCall.Answer;
+  };
   readonly [Callables.RecordSeatTip]: {
     readonly input: BookingCall.Tip;
     readonly answer: BookingCall.TipRecorded;
+  };
+  readonly [Callables.PreviewStaffEdit]: {
+    readonly input: BookingCall.StaffEdit;
+    readonly answer: BookingCall.Preview;
   };
   readonly [Callables.StaffEditAppointment]: {
     readonly input: BookingCall.StaffEdit;
@@ -182,6 +270,18 @@ export type CallableWire = {
   readonly [Callables.RunBackfill]: {
     readonly input: BackfillCall;
     readonly answer: BackfillCall.Page;
+  };
+  readonly [Callables.ManageCompanion]: {
+    readonly input: CompanionCall;
+    readonly answer: CompanionCall.Answer;
+  };
+  readonly [Callables.ManageTiers]: {
+    readonly input: TierRulesCall;
+    readonly answer: TierRulesCall.Answer;
+  };
+  readonly [Callables.LoadRewardWallet]: {
+    readonly input: RewardWalletCall;
+    readonly answer: RewardWalletCall.Answer;
   };
   readonly [Callables.PublishStreakDefinition]: {
     readonly input: StreakPublishCall | StreakPublishCall.Withdraw;
@@ -246,6 +346,10 @@ export type CallableWire = {
    * payload ({@link OPERATION_ID_FIELD}), the impersonation calls' shape;
    * the stored set and whether anything was written out.
    */
+  readonly [Callables.StaffInvite]: {
+    readonly input: StaffInviteCall;
+    readonly answer: StaffInviteCall.Answer;
+  };
   readonly [Callables.SetRoles]: {
     readonly input: RolesCall;
     readonly answer: RolesCall.Changed;
@@ -267,6 +371,42 @@ export type CallableWire = {
    * A staff analytics report — read-only: the scope and the period in, the
    * report out (every figure decided, the rows of a single-barber scope).
    */
+  readonly [Callables.RebookReminder]: {
+    readonly input: RebookTrial.Request;
+    readonly answer: RebookTrial.State;
+  };
+  readonly [Callables.ReadRebookReport]: {
+    readonly input: Record<string, never>;
+    readonly answer: RebookTrial.Report;
+  };
+  readonly [Callables.ManageDeposit]: {
+    readonly input: DepositCall;
+    readonly answer: DepositCall.Answer;
+  };
+  readonly [Callables.ManagePrepaid]: {
+    readonly input: PrepaidCall;
+    readonly answer: PrepaidCall.Answer;
+  };
+  readonly [Callables.VisitFeedback]: {
+    readonly input: FeedbackCall;
+    readonly answer: FeedbackCall.Panel;
+  };
+  readonly [Callables.ReadServiceRatings]: {
+    readonly input: FeedbackCall.Scope;
+    readonly answer: FeedbackCall.Ratings;
+  };
+  readonly [Callables.TrackBookingLink]: {
+    readonly input: BookingLinkCall;
+    readonly answer: BookingLinkCall.Tracked;
+  };
+  readonly [Callables.ReadBookingLinkReport]: {
+    readonly input: BookingLinkCall.Period;
+    readonly answer: BookingLinkCall.Report;
+  };
+  readonly [Callables.ReadTillMonth]: {
+    readonly input: TillMonthCall;
+    readonly answer: TillMonthCall.Report;
+  };
   readonly [Callables.StaffAnalytics]: {
     readonly input: AnalyticsCall;
     readonly answer: AnalyticsReport;
@@ -346,6 +486,14 @@ export type CallableWire = {
    * ({@link OPERATION_ID_FIELD}), REQUIRED; the cells that really changed
    * out, each with its scope before and after.
    */
+  readonly [Callables.SetLocationHours]: {
+    readonly input: LocationHoursCall;
+    readonly answer: LocationHoursCall.Answer;
+  };
+  readonly [Callables.SetBookingPolicy]: {
+    readonly input: BookingPolicyCall;
+    readonly answer: BookingPolicyCall.Saved;
+  };
   readonly [Callables.SetStaffPermissions]: {
     readonly input: PermissionsCall;
     readonly answer: PermissionsCall.Saved;
@@ -364,6 +512,10 @@ export type CallableWire = {
   readonly [Callables.EditServiceGallery]: {
     readonly input: ServiceGalleryCall.Edit;
     readonly answer: ServiceGalleryCall.Saved;
+  };
+  readonly [Callables.ImportClients]: {
+    readonly input: ClientImportCall;
+    readonly answer: ClientImportCall.Report;
   };
   /** A client's photo consent recorded on their record. */
   readonly [Callables.SetPhotoConsent]: {
@@ -394,18 +546,31 @@ export const OPERATION_ID_FIELD: {
   [Callables.RequestOtpChallenge]: 'operationId',
   [Callables.VerifyOtpChallenge]: 'operationId',
   [Callables.CompleteRegistration]: 'operationId',
+  [Callables.RequestContactChange]: 'operationId',
+  [Callables.ConfirmContactChange]: 'operationId',
   [Callables.UpdateProfile]: 'operationId',
   [Callables.CommitBooking]: 'attemptId',
+  [Callables.PreviewStaffBooking]: 'attemptId',
+  [Callables.ManageWalkInQueue]: 'operationId',
   [Callables.CancelAppointment]: 'operationId',
   [Callables.RescheduleAppointment]: 'attemptId',
   [Callables.TransitionAppointment]: 'operationId',
   [Callables.MarkArrived]: 'operationId',
   [Callables.ClearArrival]: 'operationId',
+  [Callables.ReviewTill]: 'operationId',
+  [Callables.ManageRetail]: 'operationId',
+  [Callables.ReverseReward]: 'operationId',
+  [Callables.RedeemReward]: 'operationId',
+  [Callables.CheckVisitNotice]: 'operationId',
   [Callables.RecordSeatTip]: 'operationId',
+  [Callables.PreviewStaffEdit]: 'operationId',
   [Callables.StaffEditAppointment]: 'operationId',
   [Callables.RequestWaitlist]: 'operationId',
   [Callables.CancelWaitlist]: 'operationId',
   [Callables.RunBackfill]: 'operationId',
+  [Callables.ManageCompanion]: 'operationId',
+  [Callables.ManageTiers]: 'operationId',
+  [Callables.LoadRewardWallet]: 'operationId',
   [Callables.PublishStreakDefinition]: 'requestId',
   [Callables.StartImpersonation]: 'operationId',
   [Callables.EndImpersonation]: 'operationId',
@@ -416,12 +581,22 @@ export const OPERATION_ID_FIELD: {
   [Callables.PreviewClientErasure]: 'operationId',
   [Callables.EraseClient]: 'operationId',
   [Callables.SetRoles]: 'operationId',
+  [Callables.StaffInvite]: 'operationId',
   [Callables.AmendRosterBreaks]: 'operationId',
   [Callables.SetRosterWeek]: 'operationId',
   // A read, like the erasure preview: it changes nothing, so the id is the
   // transport's only — the web's client adds one and the outcome line
   // correlates by it; the decoder never requires it.
   [Callables.StaffAnalytics]: 'operationId',
+  [Callables.RebookReminder]: 'operationId',
+  [Callables.ReadRebookReport]: 'operationId',
+  [Callables.ManageDeposit]: 'operationId',
+  [Callables.ManagePrepaid]: 'operationId',
+  [Callables.VisitFeedback]: 'operationId',
+  [Callables.ReadServiceRatings]: 'operationId',
+  [Callables.TrackBookingLink]: 'operationId',
+  [Callables.ReadBookingLinkReport]: 'operationId',
+  [Callables.ReadTillMonth]: 'operationId',
   [Callables.SetAnalyticsGoal]: 'operationId',
   // The team acts name themselves: the input carries the id, REQUIRED.
   [Callables.AddBarber]: 'operationId',
@@ -434,6 +609,8 @@ export const OPERATION_ID_FIELD: {
   // A read, like the analytics report: the id is the transport's only.
   [Callables.ListTeam]: 'operationId',
   // The save names itself: the id stamps the document and keys its row.
+  [Callables.SetLocationHours]: 'operationId',
+  [Callables.SetBookingPolicy]: 'operationId',
   [Callables.SetStaffPermissions]: 'operationId',
   // The upload names itself: the picture's id is made from it.
   [Callables.AddProgramImage]: 'operationId',
@@ -443,6 +620,7 @@ export const OPERATION_ID_FIELD: {
   [Callables.EditServiceGallery]: 'operationId',
   // The act stamps the record and keys its audit row.
   [Callables.SetPhotoConsent]: 'operationId',
+  [Callables.ImportClients]: 'operationId',
 };
 
 /**
@@ -463,18 +641,31 @@ export const CALLABLE_APP_CHECK_TOKEN: {
   [Callables.RequestOtpChallenge]: AppCheckTokenUse.Standard,
   [Callables.VerifyOtpChallenge]: AppCheckTokenUse.Standard,
   [Callables.CompleteRegistration]: AppCheckTokenUse.Standard,
+  [Callables.RequestContactChange]: AppCheckTokenUse.Standard,
+  [Callables.ConfirmContactChange]: AppCheckTokenUse.Standard,
   [Callables.UpdateProfile]: AppCheckTokenUse.Standard,
   [Callables.CommitBooking]: AppCheckTokenUse.Standard,
+  [Callables.PreviewStaffBooking]: AppCheckTokenUse.Standard,
+  [Callables.ManageWalkInQueue]: AppCheckTokenUse.Standard,
   [Callables.CancelAppointment]: AppCheckTokenUse.Standard,
   [Callables.RescheduleAppointment]: AppCheckTokenUse.Standard,
   [Callables.TransitionAppointment]: AppCheckTokenUse.Standard,
   [Callables.MarkArrived]: AppCheckTokenUse.Standard,
   [Callables.ClearArrival]: AppCheckTokenUse.Standard,
+  [Callables.ReviewTill]: AppCheckTokenUse.Standard,
+  [Callables.ManageRetail]: AppCheckTokenUse.Standard,
+  [Callables.ReverseReward]: AppCheckTokenUse.Standard,
+  [Callables.RedeemReward]: AppCheckTokenUse.Standard,
+  [Callables.CheckVisitNotice]: AppCheckTokenUse.Standard,
   [Callables.RecordSeatTip]: AppCheckTokenUse.Standard,
+  [Callables.PreviewStaffEdit]: AppCheckTokenUse.Standard,
   [Callables.StaffEditAppointment]: AppCheckTokenUse.Standard,
   [Callables.RequestWaitlist]: AppCheckTokenUse.Standard,
   [Callables.CancelWaitlist]: AppCheckTokenUse.Standard,
   [Callables.RunBackfill]: AppCheckTokenUse.Standard,
+  [Callables.ManageCompanion]: AppCheckTokenUse.Standard,
+  [Callables.ManageTiers]: AppCheckTokenUse.Standard,
+  [Callables.LoadRewardWallet]: AppCheckTokenUse.Standard,
   [Callables.PublishStreakDefinition]: AppCheckTokenUse.Standard,
   [Callables.StartImpersonation]: AppCheckTokenUse.LimitedUse,
   [Callables.EndImpersonation]: AppCheckTokenUse.Standard,
@@ -485,9 +676,19 @@ export const CALLABLE_APP_CHECK_TOKEN: {
   [Callables.PreviewClientErasure]: AppCheckTokenUse.LimitedUse,
   [Callables.EraseClient]: AppCheckTokenUse.LimitedUse,
   [Callables.SetRoles]: AppCheckTokenUse.LimitedUse,
+  [Callables.StaffInvite]: AppCheckTokenUse.LimitedUse,
   [Callables.AmendRosterBreaks]: AppCheckTokenUse.Standard,
   [Callables.SetRosterWeek]: AppCheckTokenUse.Standard,
   [Callables.StaffAnalytics]: AppCheckTokenUse.Standard,
+  [Callables.RebookReminder]: AppCheckTokenUse.Standard,
+  [Callables.ReadRebookReport]: AppCheckTokenUse.Standard,
+  [Callables.ManageDeposit]: AppCheckTokenUse.Standard,
+  [Callables.ManagePrepaid]: AppCheckTokenUse.Standard,
+  [Callables.VisitFeedback]: AppCheckTokenUse.Standard,
+  [Callables.ReadServiceRatings]: AppCheckTokenUse.Standard,
+  [Callables.TrackBookingLink]: AppCheckTokenUse.Standard,
+  [Callables.ReadBookingLinkReport]: AppCheckTokenUse.Standard,
+  [Callables.ReadTillMonth]: AppCheckTokenUse.Standard,
   [Callables.SetAnalyticsGoal]: AppCheckTokenUse.Standard,
   [Callables.AddBarber]: AppCheckTokenUse.Standard,
   [Callables.EditBarber]: AppCheckTokenUse.Standard,
@@ -497,88 +698,17 @@ export const CALLABLE_APP_CHECK_TOKEN: {
   [Callables.SetBarberOfferings]: AppCheckTokenUse.Standard,
   [Callables.SetDayExceptions]: AppCheckTokenUse.Standard,
   [Callables.ListTeam]: AppCheckTokenUse.Standard,
+  [Callables.SetLocationHours]: AppCheckTokenUse.LimitedUse,
+  [Callables.SetBookingPolicy]: AppCheckTokenUse.LimitedUse,
   [Callables.SetStaffPermissions]: AppCheckTokenUse.LimitedUse,
   [Callables.AddProgramImage]: AppCheckTokenUse.Standard,
   [Callables.EditCatalog]: AppCheckTokenUse.Standard,
   [Callables.EditServiceGallery]: AppCheckTokenUse.Standard,
   [Callables.SetPhotoConsent]: AppCheckTokenUse.Standard,
+  [Callables.ImportClients]: AppCheckTokenUse.LimitedUse,
 };
 
 /** One callable's answer decoder — the only way its answer becomes branded data. */
 export type AnswerDecoder<N extends CallableName> = (
   raw: unknown,
 ) => Result<CallableWire[N]['answer'], PipelineError>;
-
-/**
- * `reportClientIssues`' answer (OR-34) — the count of lines written, read
- * through `CallAnswer` like every answer, so a reply with nothing usable in
- * it is `PIPELINE_UNKNOWN` all the same. Kept here, not on a call
- * component: the sink's wire is one array of `ClientIssue` structs (the
- * issue's own component) and one count, and the reporter never reads the
- * count — a sink answers nothing the device acts on.
- */
-const decodeIssuesLogged: AnswerDecoder<typeof Callables.ReportClientIssues> = (
-  raw,
-) => {
-  const answer = CallAnswer.read(raw);
-  const loggedCount =
-    answer === null ? null : CallAnswer.whole(answer, 'loggedCount', 0);
-  return loggedCount === null
-    ? CallAnswer.unusable()
-    : Result.ok({ loggedCount });
-};
-
-/**
- * The runtime twin of {@link CallableWire}: each callable's answer decoder,
- * the call component's own (§3.2) — the sink's count excepted, read above.
- * The web's `callableClient` adapter looks the decoder up here — a table
- * lookup, no rule of its own; a failing decode is `PIPELINE_UNKNOWN`,
- * today's "a 200 with nothing usable in it".
- */
-export const CALLABLE_ANSWER_DECODERS: {
-  readonly [N in CallableName]: AnswerDecoder<N>;
-} = {
-  [Callables.RequestOtpChallenge]: IdentityCall.decodeRequestOtpAnswer,
-  [Callables.VerifyOtpChallenge]: IdentityCall.decodeVerifyOtpAnswer,
-  [Callables.CompleteRegistration]:
-    IdentityCall.decodeCompleteRegistrationAnswer,
-  [Callables.UpdateProfile]: IdentityCall.decodeUpdateProfileAnswer,
-  [Callables.CommitBooking]: BookingCall.decodeCommitted,
-  [Callables.CancelAppointment]: BookingCall.decodeCommitted,
-  [Callables.RescheduleAppointment]: BookingCall.decodeCommitted,
-  [Callables.TransitionAppointment]: BookingCall.decodeTransitioned,
-  [Callables.MarkArrived]: BookingCall.decodeArrived,
-  [Callables.ClearArrival]: BookingCall.decodeCleared,
-  [Callables.RecordSeatTip]: BookingCall.decodeTipRecorded,
-  [Callables.StaffEditAppointment]: BookingCall.decodeStaffEdited,
-  [Callables.RequestWaitlist]: WaitlistCall.decodeRequested,
-  [Callables.CancelWaitlist]: WaitlistCall.decodeRequested,
-  [Callables.RunBackfill]: BackfillCall.decodePage,
-  [Callables.PublishStreakDefinition]: StreakPublishCall.decodeAnswer,
-  [Callables.StartImpersonation]: GovernanceCall.decodeStarted,
-  [Callables.EndImpersonation]: GovernanceCall.decodeEnded,
-  [Callables.CreateInvitation]: InvitationCall.decodeCreated,
-  [Callables.RedeemInvitation]: InvitationCall.decodeRedeemed,
-  [Callables.ReportClientIssues]: decodeIssuesLogged,
-  [Callables.ExportClientData]: ClientPrivacyCall.decodeExported,
-  [Callables.PreviewClientErasure]: ClientPrivacyCall.decodeErasurePreview,
-  [Callables.EraseClient]: ClientPrivacyCall.decodeErasure,
-  [Callables.SetRoles]: RolesCall.decodeChanged,
-  [Callables.AmendRosterBreaks]: RosterCall.decodeAmended,
-  [Callables.SetRosterWeek]: RosterCall.decodeAmended,
-  [Callables.StaffAnalytics]: AnalyticsCall.decodeReport,
-  [Callables.SetAnalyticsGoal]: SetAnalyticsGoalCall.decodeSet,
-  [Callables.AddBarber]: TeamCall.decodeSaved,
-  [Callables.EditBarber]: TeamCall.decodeSaved,
-  [Callables.ActivateBarber]: TeamCall.decodeActivation,
-  [Callables.DeleteDraftBarber]: TeamCall.decodeSaved,
-  [Callables.SetBarberPhoto]: TeamCall.decodeSaved,
-  [Callables.SetBarberOfferings]: TeamCall.decodeSaved,
-  [Callables.SetDayExceptions]: DayExceptionsCall.decodeSaved,
-  [Callables.ListTeam]: TeamCall.decodeListed,
-  [Callables.SetStaffPermissions]: PermissionsCall.decodeSaved,
-  [Callables.AddProgramImage]: ProgramImageCall.decodeAdded,
-  [Callables.EditCatalog]: CatalogCall.decodeSaved,
-  [Callables.EditServiceGallery]: ServiceGalleryCall.decodeSaved,
-  [Callables.SetPhotoConsent]: PhotoConsentCall.decodeSaved,
-};

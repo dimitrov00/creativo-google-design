@@ -36,6 +36,7 @@ export type UiAsyncImageState = 'idle' | 'loaded' | 'error';
  * @uiAliases image, img, picture, photo, lazy image, cover
  * @uiNotThis A person's face is `ui-avatar`; a picture with a caption over it
  *   is `ui-media-card`.
+ * @uiCssVar --ui-async-image-position The focal point of a cropped picture, inherited from its frame or avatar. Defaults to center.
  * @uiCssVar --ui-async-image-zoom How far the picture is scaled inside its frame on hover, in place of none, set on the ui-async-image itself under the caller's own `:hover` (a gallery tile's hover zoom: the frame, its ring and its corners stay put). Hover only: it moves the picture only where a pointer can hover, and never answers a press. It does not inherit, so an image nested deeper never zooms with it.
  */
 @Component({

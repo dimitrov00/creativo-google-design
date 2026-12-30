@@ -18,23 +18,6 @@
   padding-inline: var(--landing-gutter);
 }
 
-/* THE CLOSER: one band of the accent's wash, its words ink (the accent
-   law: the solid orange carries no small words). */
-.cr-careers__closer {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--sys-space-compact);
-  padding: var(--sys-space-comfortable);
-  border-radius: var(--control-radius-prominent);
-  corner-shape: var(--sys-corner-shape);
-  background: color-mix(
-    in srgb,
-    var(--sys-color-accent) var(--sys-alpha-tint),
-    transparent
-  );
-}
-
 .cr-careers__closer-title,
 .cr-careers__closer-body {
   margin: 0;

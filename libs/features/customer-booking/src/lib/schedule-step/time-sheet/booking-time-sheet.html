@@ -1,8 +1,6 @@
 <ng-container *transloco="let t">
   <ui-modal-sheet
     sheetId="booking-time-sheet"
-    uiPresentationSizing="automatic"
-    [fitted]="reviewing()"
     labelledBy="booking-time-title"
     [closeLabel]="t('booking.schedule.times.close')"
     [open]="true"
@@ -135,7 +133,10 @@
             {{ t('booking.schedule.noTimes.title') }}
           </p>
           }
-          <p uiText uiFont="body">{{ t('booking.waitlisted.hint') }}</p>
+          <p uiText uiFont="body">
+            {{ t(store.timedOffers ? 'booking.waitlisted.hint' :
+            'booking.waitlisted.manualHint') }}
+          </p>
           <ui-stack uiSpacing="regular">
             @for(row of rows(); track row.localDate){
             <ui-stack
@@ -407,26 +408,18 @@
 
       <!-- Which arrangement the user just picked. Only for a party: one person
            served by one barber at the time they tapped explains itself. -->
-      @if (!reviewing() && arrangement().length > 0) {
+      @if (!reviewing() && arrangement(); as layout) {
       <ui-stack uiSpacing="tight" data-testid="booking-arrangement">
         <ui-section-header>
           <p uiTitle>
             {{ t('booking.schedule.arrangement.' + arrangementKind()) }}
           </p>
         </ui-section-header>
-        <ui-list-group>
-          @for (line of arrangement(); track $index) {
-          <ui-list-row uiAlignment="leading">
-            <ui-stack uiSpacing="none">
-              <span uiText uiFont="body">{{ line.personLabel }}</span>
-              <span uiText uiFont="footnote" uiForegroundStyle="secondary">
-                {{ line.barberName }}
-              </span>
-            </ui-stack>
-            <span uiTrailing uiText uiFont="body">{{ line.timeLabel }}</span>
-          </ui-list-row>
-          }
-        </ui-list-group>
+        <lib-booking-party-times
+          [layout]="layout"
+          [guests]="store.guests()"
+          [day]="day()"
+        />
       </ui-stack>
       }
     </ui-stack>

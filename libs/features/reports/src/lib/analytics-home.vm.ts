@@ -120,6 +120,7 @@ export type AnalyticsBentoCardVm = {
 /** One barber's row of the team card: the name, the takings and the bar's length. */
 export type AnalyticsTeamRowVm = {
   readonly barberId: BarberId;
+  readonly avatarSrc: string | null;
   readonly name: string;
   readonly value: string;
   /** The bar's length, `0 … 1` of the best barber's takings. */
@@ -243,6 +244,12 @@ export type AnalyticsMenuVm = {
   /** The trigger's accessible name: the menu's, then its word — «Период: Този месец». */
   readonly triggerName: string;
   readonly options: readonly UiChoiceOption[];
+  /** A multi-person selection, in the order named by the team filter. */
+  readonly people?: readonly {
+    readonly barberId: BarberId;
+    readonly name: string;
+    readonly avatarSrc: string | null;
+  }[];
   readonly selected: string | null;
   /** The disc leading the trigger — the scope's alone; `null` for none. */
   readonly leading: AnalyticsMenuLeadingVm | null;
@@ -294,6 +301,16 @@ export type AnalyticsToolRowVm = {
   readonly testId: string;
 };
 
+/** Counts are for the available appointment dates within this period. */
+export type AnalyticsWaitlistVm = {
+  readonly title: string;
+  readonly dates: string;
+  readonly summary: string;
+  readonly details: string;
+  readonly rows: readonly { readonly label: string; readonly value: string }[];
+  readonly note: string;
+};
+
 /** The home screen. */
 export type AnalyticsHomeVm = {
   readonly title: string;
@@ -312,6 +329,7 @@ export type AnalyticsHomeVm = {
   /** Under the carousel. */
   readonly goal: AnalyticsGoalVm | null;
   readonly ahead: AnalyticsAheadCardVm | null;
+  readonly waitlist: AnalyticsWaitlistVm | null;
   readonly toolsTitle: string;
   readonly tools: readonly AnalyticsToolRowVm[];
 };

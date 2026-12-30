@@ -1,4 +1,12 @@
-import { NotificationTopic } from '@creativo/domains/notifications/components';
+import {
+  type Locale,
+  UtcEpochMs,
+} from '@creativo/domains/foundation/primitives';
+import {
+  NoticeLink,
+  NotificationTopic,
+} from '@creativo/domains/notifications/components';
+import type { InboxNotification } from '@creativo/domains/notifications/entities';
 
 /**
  * How urgently a push service should wake a device (RFC 8030 §5.3, the
@@ -21,6 +29,38 @@ const HOUR_SECONDS = 3600;
  * or an announcement (the notice sender is not a campaign sender).
  */
 export const NoticeDeliverySystem = {
+  /** Collapse updates about the same appointment, never unrelated offers. */
+  pushTag(notice: InboxNotification): string {
+    return 'appointmentId' in notice ? notice.appointmentId : notice.id;
+  },
+
+  /** The Angular worker's default tap always follows the inbox's own link.
+   * Only the two display strings come from the sender's locale catalogue. */
+  pushPayload(
+    notice: InboxNotification,
+    locale: Locale,
+    words: { readonly title: string; readonly body: string },
+  ) {
+    const link = NoticeLink.of(notice);
+    return {
+      notification: {
+        title: words.title,
+        body: words.body,
+        icon: '/icons/icon-192x192.png',
+        lang: locale,
+        tag: NoticeDeliverySystem.pushTag(notice),
+        data: {
+          onActionClick: {
+            default: {
+              operation: 'navigateLastFocusedOrOpen',
+              url: link ? NoticeLink.href(link) : '/',
+            },
+          },
+        },
+      },
+    } as const;
+  },
+
   /** A client's own visit — the four `APPOINTMENT_*` topics. */
   emailed(topic: NotificationTopic): boolean {
     switch (topic) {
@@ -63,6 +103,19 @@ export const NoticeDeliverySystem = {
       case NotificationTopic.WaitlistMatch:
         return PushUrgency.High;
     }
+  },
+
+  /** Offers run from issuance, including trigger delay. Only send whole
+   * seconds that remain. A delayed trigger must never restart the hold. */
+  remainingPushSeconds(
+    topic: NotificationTopic,
+    sentAtUtcMs: UtcEpochMs,
+    nowUtcMs: UtcEpochMs,
+  ): number {
+    const ttl = NoticeDeliverySystem.ttlSeconds(topic);
+    if (topic !== NotificationTopic.WaitlistMatch) return ttl;
+    const age = Math.max(0, UtcEpochMs.elapsedMs(sentAtUtcMs, nowUtcMs));
+    return Math.max(0, ttl - Math.ceil(age / 1000));
   },
 
   /**

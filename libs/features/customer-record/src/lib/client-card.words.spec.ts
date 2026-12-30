@@ -875,6 +875,12 @@ describe('the words of revision 3 (client-card-revision-3 §6.1)', () => {
     expect(bg.ledger.rewardGranted).toBe('получена награда');
     expect(bg.ledger.rewardRevoked).toBe('отнета награда');
     expect(bg.ledger.redeemed).toBe('размяна');
+    expect(bg.ledger.rewardExpired).toBe(
+      'Срокът на наградата изтече. Точките не се връщат.',
+    );
+    expect(en.ledger.rewardExpired).toBe(
+      'Reward expired. Points were not returned.',
+    );
     expect(bg.ledger.achievement).toBe('постижение');
     expect(bg.ledger.verb('received')).toBe('Получена награда');
     expect(bg.ledger.verb('status')).toBe('Нов статус');

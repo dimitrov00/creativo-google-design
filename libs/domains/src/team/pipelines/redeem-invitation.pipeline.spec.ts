@@ -1,4 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import {
+  AccountLifecycle,
+  BlockReason,
+} from '@creativo/domains/identity/components';
 import { ErasureStatus } from '@creativo/domains/governance/components';
 import {
   FlagName,
@@ -120,6 +124,22 @@ function rig(overrides: Partial<World> = {}) {
 const ACCEPT = { invitationId: CODE, refereeUserId: FRIEND.id };
 
 describe('redeemInvitation', () => {
+  it('never publishes a new inviter copy for an erased client with a stale session', async () => {
+    const { store, run, tx } = rig();
+    store.set(
+      `customers/${FRIEND_RECORD}`,
+      bodyOf(
+        customerFixture({
+          id: FRIEND_RECORD,
+          userId: null,
+          erasureStatus: ErasureStatus.Erased,
+        }),
+      ),
+    );
+    expect((await run(ACCEPT)).ok).toBe(false);
+    expect(tx.plans).toEqual([]);
+  });
+
   it('writes the referral, the inviter’s copy and the count in ONE plan, and says who invited them', async () => {
     const { tx, run } = rig();
     expect(unwrapOk(await run(ACCEPT))).toEqual({
@@ -209,6 +229,16 @@ describe('redeemInvitation', () => {
     [
       'an unfinished registration',
       { user: provisionedUserFixture({ id: FRIEND.id }) },
+      EngagementErrorCode.InvitationRegistrationRequired,
+    ],
+    [
+      'a blocked caller',
+      {
+        user: {
+          ...FRIEND,
+          ...AccountLifecycle.block(BlockReason.Manual, null),
+        },
+      },
       EngagementErrorCode.InvitationRegistrationRequired,
     ],
     [

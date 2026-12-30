@@ -3,10 +3,19 @@ import type {
   CapacityStreamPorts,
   ShopDayStreamPorts,
 } from '@creativo/domains/scheduling/ports';
-import type { ShopLocation } from '@creativo/domains/scheduling/entities';
+import type {
+  ResourceDay,
+  ShopLocation,
+} from '@creativo/domains/scheduling/entities';
 import type { CapacityEntry } from '@creativo/domains/scheduling/components';
 import { BusyKey } from '@creativo/domains/scheduling/primitives';
-import { type MonthKey, Result } from '@creativo/domains/foundation/primitives';
+import { LocationClosuresSystem } from '@creativo/domains/scheduling/systems';
+import {
+  ResourceDayId,
+  LocationClosureId,
+  type MonthKey,
+  Result,
+} from '@creativo/domains/foundation/primitives';
 import type { RepositoryError } from '@creativo/domains/contracts/errors';
 import type {
   BarberDayDocs,
@@ -80,15 +89,45 @@ export function observeDayDocs(
   const named$: Observable<Result<ShopLocation | null, RepositoryError>> =
     key.namedLocationId === null
       ? of(Result.ok(null))
-      : ports.observeLocation(key.namedLocationId);
-  return combineLatest([barbers$, named$]).pipe(
-    map(([barbers, named]) => {
+      : combineLatest([
+          ports.observeLocation(key.namedLocationId),
+          ports.observeLocationClosure(
+            LocationClosureId.forDay(key.namedLocationId, key.localDate),
+          ),
+        ]).pipe(
+          map(([shop, closure]) => {
+            if (!shop.ok) return shop;
+            if (!closure.ok) return closure;
+            if (shop.value === null || closure.value === null) return shop;
+            return Result.ok({
+              ...shop.value,
+              openingHours: LocationClosuresSystem.placementWeek(
+                shop.value,
+                closure.value,
+              ),
+            });
+          }),
+        );
+  const resourceStreams = key.resourceLocations.map((locationId) =>
+    ports.observeResourceDay(ResourceDayId.forDay(locationId, key.localDate)),
+  );
+  const resources$ = resourceStreams.length
+    ? combineLatest(resourceStreams)
+    : of([]);
+  return combineLatest([barbers$, named$, resources$]).pipe(
+    map(([barbers, named, resources]) => {
+      const resourceDays: ResourceDay[] = [];
+      for (const result of resources) {
+        if (!result.ok) return result;
+        if (result.value) resourceDays.push(result.value);
+      }
       if (!barbers.ok) return barbers;
       if (!named.ok) return named;
       return Result.ok({
         key,
         barbers: barbers.value,
         namedLocation: named.value,
+        resourceDays,
       });
     }),
   );

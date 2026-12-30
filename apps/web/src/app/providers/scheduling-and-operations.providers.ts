@@ -12,6 +12,7 @@ import {
   AUDIT_READ_PORTS,
   BARBER_AHEAD_PORTS,
   CATALOG_PORTS,
+  CLOCK_PORTS,
   CLIENT_STATS_READ_PORTS,
   CUSTOMER_PORTS,
   CUSTOMER_LIST_PORTS,
@@ -71,6 +72,8 @@ export function provideSchedulingAndOperationsPorts(): (
         observeExceptions: LazyMethod.Observable,
         observeSchedule: LazyMethod.Observable,
         observeLocation: LazyMethod.Observable,
+        observeResourceDay: LazyMethod.Observable,
+        observeLocationClosure: LazyMethod.Observable,
         observePolicy: LazyMethod.Observable,
         observeCapacityMonth: LazyMethod.Observable,
       },
@@ -79,7 +82,10 @@ export function provideSchedulingAndOperationsPorts(): (
     provideLazyPort(STAFF_PERMISSIONS_PORTS, firebaseData, {
       factory: (m) => (inj) =>
         m.firestore.staffPermissionsStreamPorts(inj.get(FIREBASE_FIRESTORE)),
-      methods: { observeStaffPermissions: LazyMethod.Observable },
+      methods: {
+        observeStaffPermissions: LazyMethod.Observable,
+        observeStaffDirectory: LazyMethod.Observable,
+      },
       onLoadError: dataUnavailable,
     }),
     provideLazyPort(APPOINTMENT_READ_PORTS, firebaseData, {
@@ -89,6 +95,7 @@ export function provideSchedulingAndOperationsPorts(): (
           m.firestore.guardedReads(errorHandlerLogPorts(inj.get(ErrorHandler))),
         ),
       methods: {
+        loadAppointment: LazyMethod.Promise,
         observeAppointment: LazyMethod.Observable,
         observeBarberDay: LazyMethod.Observable,
         observeUpcoming: LazyMethod.Observable,
@@ -107,7 +114,10 @@ export function provideSchedulingAndOperationsPorts(): (
     provideLazyPort(WAITLIST_READ_PORTS, firebaseData, {
       factory: (m) => (inj) =>
         m.firestore.waitlistReadPorts(inj.get(FIREBASE_FIRESTORE)),
-      methods: { observeMyWaitlistRequests: LazyMethod.Observable },
+      methods: {
+        loadWaitlistRequest: LazyMethod.Promise,
+        observeMyWaitlistRequests: LazyMethod.Observable,
+      },
       onLoadError: dataUnavailable,
     }),
     provideLazyPort(CLIENT_STATS_READ_PORTS, firebaseData, {
@@ -136,7 +146,11 @@ export function provideSchedulingAndOperationsPorts(): (
     }),
     provideLazyPort(CATALOG_PORTS, firebaseData, {
       factory: (m) => (inj) =>
-        m.firestore.catalogReadPorts(inj.get(FIREBASE_FIRESTORE)),
+        m.firestore.catalogReadPorts(
+          inj.get(FIREBASE_FIRESTORE),
+          inj.get(CLOCK_PORTS),
+          m.firestore.guardedReads(errorHandlerLogPorts(inj.get(ErrorHandler))),
+        ),
       methods: {
         observeServices: LazyMethod.Observable,
         observeBarbers: LazyMethod.Observable,
@@ -216,6 +230,7 @@ export function provideSchedulingAndOperationsPorts(): (
         ),
       methods: {
         observeAppointmentPhotos: LazyMethod.Observable,
+        beginPhotoUpload: LazyMethod.Promise,
         saveAppointmentPhoto: LazyMethod.Promise,
         deleteAppointmentPhoto: LazyMethod.Promise,
         listClientPhotos: LazyMethod.Promise,
@@ -285,7 +300,10 @@ export function provideSchedulingAndOperationsPorts(): (
     }),
     provideLazyPort(LOCATION_LOAD_PORTS, firebaseData, {
       factory: (m) => (inj) =>
-        m.firestore.locationLoadPorts(inj.get(FIREBASE_FIRESTORE)),
+        m.firestore.locationLoadPorts(
+          inj.get(FIREBASE_FIRESTORE),
+          m.firestore.guardedReads(errorHandlerLogPorts(inj.get(ErrorHandler))),
+        ),
       methods: { loadLocation: LazyMethod.Promise },
       onLoadError: dataUnavailable,
     }),

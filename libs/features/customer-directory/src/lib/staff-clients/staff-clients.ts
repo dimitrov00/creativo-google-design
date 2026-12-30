@@ -13,10 +13,16 @@ import { Location } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { FlagName } from '@creativo/domains/contracts/components';
+import { Principal, Roles } from '@creativo/domains/identity/components';
+import { DirectoryBooking } from '@creativo/features/session';
 import type { Customer } from '@creativo/domains/customers/entities';
 import { intlLocaleOf } from '@creativo/infrastructure/i18n';
 import { loadedLanguage } from '@creativo/infrastructure/i18n/angular';
-import { FLAGS_PORTS } from '@creativo/infrastructure/ports';
+import {
+  AUTH_SESSION_PORTS,
+  FLAGS_PORTS,
+  READ_AS_SESSION_PORTS,
+} from '@creativo/infrastructure/ports';
 import { LoadSlice, LoadState, PagingState } from '@creativo/shared/view-state';
 import { UiButton, UiToolbar } from '@creativo/ui/menus-and-actions';
 import { UiAvatar, UiMarkedText } from '@creativo/ui/content';
@@ -48,6 +54,7 @@ import { ClientListStore } from '../client-list.store';
 import type { ClientListRowVm } from '../client-list.vm';
 import { clientListWordsOf } from '../client-list.words';
 import { ClientOnList } from '../client-on-list/client-on-list';
+import { ClientImportSheet } from './client-import-sheet';
 
 /** What a row leaves on the history entry it opens: the list stands behind it. */
 const OPENED_HERE = { clientOpenedHere: true } as const;
@@ -71,6 +78,7 @@ function oneOrNone(raw: unknown): string | null {
   selector: 'lib-staff-clients',
   imports: [
     ClientOnList,
+    ClientImportSheet,
     RouterLink,
     TranslocoDirective,
     UiAvatar,
@@ -104,6 +112,26 @@ export class StaffClients {
   readonly client = input(null, { transform: oneOrNone });
 
   protected readonly store = inject(ClientListStore);
+  protected readonly importOpen = signal(false);
+  private readonly readAs = toSignal(
+    inject(READ_AS_SESSION_PORTS).observeReadAs(),
+  );
+  private readonly principal = toSignal(
+    inject(AUTH_SESSION_PORTS).observePrincipal(),
+    {
+      initialValue: Principal.anonymous(),
+    },
+  );
+  protected readonly mayImport = computed(
+    () =>
+      this.readAs() === null &&
+      Principal.hasAnyRole(this.principal(), Roles.PRIVACY),
+  );
+
+  protected refreshAfterImport(): void {
+    this.store.search(this.store.query());
+    void this.store.load();
+  }
   private readonly router = inject(Router);
   private readonly location = inject(Location);
   private readonly transloco = inject(TranslocoService);
@@ -162,6 +190,8 @@ export class StaffClients {
   );
 
   constructor() {
+    const query = inject(DirectoryBooking).resumeSearch();
+    if (query) this.store.search(query);
     effect(() => {
       const client = this.cardOn ? this.client() : null;
       untracked(() => void this.store.open(client));

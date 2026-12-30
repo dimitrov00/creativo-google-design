@@ -10,6 +10,7 @@ import { GovernanceError } from '@creativo/domains/governance/errors';
  * and every environment of the manifest equal.
  */
 export const FlagName = {
+  WaitlistTimedOffers: 'waitlist.timedOffers',
   ClientProfile: 'client.profile',
   ClientPause: 'client.pause',
   LoyaltyPoints: 'loyalty.points',
@@ -42,6 +43,7 @@ export type FeatureFlags = { readonly [K in FlagName]: boolean };
 
 /** All off — what a missing or partial manifest falls back to. */
 const ALL_OFF: FeatureFlags = {
+  [FlagName.WaitlistTimedOffers]: false,
   [FlagName.ClientProfile]: false,
   [FlagName.ClientPause]: false,
   [FlagName.LoyaltyPoints]: false,

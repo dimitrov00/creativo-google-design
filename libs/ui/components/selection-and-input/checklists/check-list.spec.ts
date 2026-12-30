@@ -16,12 +16,13 @@ import { UiCheckList, type UiCheckOption } from './check-list';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ui-check-list
-      [uiOptions]="options"
+      [uiOptions]="options()"
       [uiSelectedIds]="selected()"
       [uiDisabled]="disabled()"
       [uiInvalid]="invalid()"
       [uiSummary]="summary()"
-      uiAllLabel="All shops"
+      [uiAllLabel]="allLabel()"
+      (uiToggled)="changes.push($event)"
       uiLabel="Shops"
       uiAllTestId="all"
       (uiSelectedIdsChange)="picks.push($event); selected.set($event)"
@@ -29,11 +30,13 @@ import { UiCheckList, type UiCheckOption } from './check-list';
   `,
 })
 class Host {
-  readonly options: readonly UiCheckOption[] = [
-    { id: 'a', label: 'Center', testId: 'a' },
+  readonly allLabel = signal<string | null>('All shops');
+  readonly changes: string[] = [];
+  readonly options = signal<readonly UiCheckOption[]>([
+    { id: 'a', label: 'Center', testId: 'a', avatarSrc: null },
     { id: 'b', label: 'Mladost', testId: 'b', detail: 'bul. 1' },
     { id: 'c', label: 'Old Town', testId: 'c' },
-  ];
+  ]);
   readonly selected = signal<readonly string[]>([]);
   readonly disabled = signal(false);
   readonly invalid = signal(false);
@@ -58,6 +61,54 @@ describe('ui-check-list', () => {
     fixture = TestBed.createComponent(Host);
     fixture.detectChanges();
     host = fixture.nativeElement as HTMLElement;
+  });
+
+  it('omits a redundant bulk action with one option and keeps the individual action', () => {
+    const page = fixture.componentInstance;
+    page.options.set(page.options().slice(0, 1));
+    fixture.detectChanges();
+    expect(row('all')).toBeNull();
+    expect(host.querySelectorAll('[role="checkbox"]')).toHaveLength(1);
+    tap('a');
+    expect(page.changes).toEqual(['a']);
+    expect(page.selected()).toEqual(['a']);
+  });
+
+  it('offers independent choices without a bulk action and protects locked options', () => {
+    const page = fixture.componentInstance;
+    page.allLabel.set(null);
+    fixture.detectChanges();
+    expect(row('all')).toBeNull();
+    expect(host.querySelector('.ui-check-list__branch')).toBeNull();
+    page.allLabel.set('All shops');
+    page.options.set([
+      {
+        id: 'a',
+        label: 'Center',
+        disabled: true,
+        description: 'Scheduled hours',
+        testId: 'a',
+      },
+      { id: 'b', label: 'Mladost', testId: 'b' },
+    ]);
+    page.selected.set(['a']);
+    fixture.detectChanges();
+    expect(row('all')).toBeNull();
+    expect(row('a')?.disabled).toBe(true);
+    expect(row('a')?.textContent).toContain('Scheduled hours');
+    tap('a');
+    tap('b');
+    expect(page.changes).toEqual(['b']);
+    expect(page.selected()).toEqual(['a', 'b']);
+  });
+
+  it('pairs people with a decorative avatar and leaves plain choices alone', () => {
+    expect(
+      row('a')?.querySelector('ui-avatar')?.getAttribute('aria-hidden'),
+    ).toBe('true');
+    expect(row('b')?.querySelector('ui-avatar')).toBeNull();
+    tap('a');
+    expect(checked('a')).toBe('true');
   });
 
   it('is a named group of checkboxes: the head, then one per option with its detail', () => {

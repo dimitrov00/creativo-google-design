@@ -1,0 +1,55 @@
+[
+  {
+    "action": "wait",
+    "target": "[data-testid=\"account-rhythm\"]"
+  },
+  {
+    "action": "wait",
+    "target": "[data-testid=\"account-upcoming-more\"]"
+  },
+  {
+    "action": "click",
+    "target": "[data-testid=\"account-rhythm\"]"
+  },
+  {
+    "action": "wait",
+    "target": "[data-testid=\"client-rhythm-help\"]"
+  },
+  {
+    "action": "wait",
+    "value": "620"
+  },
+  {
+    "action": "press",
+    "target": "[data-testid=\"client-rhythm-help\"]",
+    "value": "Enter"
+  },
+  {
+    "action": "wait",
+    "target": "[data-testid=\"client-rhythm-details\"]"
+  },
+  {
+    "action": "wait",
+    "value": "780"
+  },
+  {
+    "action": "press",
+    "value": "Escape"
+  },
+  {
+    "action": "wait",
+    "value": "730"
+  },
+  {
+    "action": "click",
+    "target": "[data-testid=\"client-loyalty-back\"]"
+  },
+  {
+    "action": "wait",
+    "target": "[data-testid=\"account-upcoming-more\"]"
+  },
+  {
+    "action": "wait",
+    "value": "720"
+  }
+]

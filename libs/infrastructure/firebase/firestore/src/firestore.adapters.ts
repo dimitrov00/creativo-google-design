@@ -24,6 +24,7 @@ export * from './loyalty/loyalty.adapter';
 export * from './loyalty/loyalty-catalog.adapter';
 export * from './notifications/notifications.adapter';
 export * from './marketing/programs.adapter';
+export * from './marketing/article.adapter';
 export * from './scheduling/scheduling.adapter';
 export * from './catalog/service-gallery.adapter';
 export * from './scheduling/staff-permissions.adapter';

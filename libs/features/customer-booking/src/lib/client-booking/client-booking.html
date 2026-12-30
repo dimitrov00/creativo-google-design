@@ -210,9 +210,12 @@
     <!-- Each step owns its measure column, spacer and action bar through
          `lib-booking-step-layout`, which must be the growing flex child of
          THIS column for the bar to pin to the viewport floor. -->
-    @switch (store.step()) { @case (Step.Location) {
-    <lib-booking-location-step />
-    } @case (Step.Services) {
+    @if (locationVisited()) {
+    <lib-booking-location-step
+      [active]="store.step() === Step.Location"
+      [attr.inert]="store.step() === Step.Location ? null : ''"
+    />
+    } @switch (store.step()) { @case (Step.Location) { } @case (Step.Services) {
     <lib-booking-services-step />
     } @case (Step.AddOns) {
     <lib-booking-add-ons-step />

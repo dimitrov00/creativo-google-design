@@ -1,6 +1,8 @@
 import { createHash } from 'node:crypto';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { LocalDate, Weekday } from '@creativo/domains/foundation/primitives';
+import { Role } from '@creativo/domains/identity/components';
+import { DEV_CHAIR } from './support/appointment-seed-document';
 import { attemptKey } from './support/attempt-key';
 import {
   seedUpcomingAppointment,
@@ -89,7 +91,12 @@ test.describe('the staff visit sheet — a walk-in is kept (OR-26)', () => {
     await seedUserProfile(next, { firstName: 'Мартин', lastName: 'Илиев' });
     await seedUpcomingAppointment(`${first}-visit`, first, `${day}T09:00:00`);
     await seedUpcomingAppointment(`${next}-visit`, next, `${day}T14:00:00`);
-    await signInAs(page, `e2e-walkin-staff-${run}`, ['barber']);
+    const barber = `e2e-walkin-staff-${run}`;
+    await seedUserProfile(barber, {
+      roles: [Role.Barber],
+      linkedBarberId: DEV_CHAIR.barberId,
+    });
+    await signInAs(page, barber, [Role.Barber]);
 
     // ── THE FIRST VISIT: «Нов клиент» with everything the desk typed ──
     await openVisit(page, day, `${first}-visit#ivan`);

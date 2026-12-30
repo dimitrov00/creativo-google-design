@@ -214,6 +214,29 @@ describe('StaffTimeGrid', () => {
     });
   });
 
+  it('marks only series visits and lets the button announce membership once', () => {
+    const accessibleName = 'Георги, 10:00, Част от поредица посещения';
+    const host = render([
+      column({
+        events: [
+          event({ id: 'a', repeatMember: true, accessibleName }),
+          event({
+            id: 'b',
+            startMinute: trackMinute(660),
+            endMinute: trackMinute(705),
+          }),
+        ],
+      }),
+    ]);
+    const marks = host.querySelectorAll('[data-testid="staff-grid-repeat"]');
+    expect(marks).toHaveLength(1);
+    const mark = marks.item(0);
+    expect(mark.getAttribute('aria-hidden')).toBe('true');
+    expect(mark.closest('button')?.getAttribute('aria-label')).toBe(
+      accessibleName,
+    );
+  });
+
   describe('a block that cannot hold two lines', () => {
     /*
      * The threshold is 30 minutes, and it is measured: a half-hour block is
@@ -702,6 +725,11 @@ describe('StaffTimeGrid', () => {
         '[data-testid="staff-grid-column-head"]',
       );
       expect(chair?.getAttribute('data-kind')).toBe('chair');
+      expect(
+        chair
+          ?.querySelector('ui-avatar[aria-hidden="true"]')
+          ?.textContent?.trim(),
+      ).toBe('ИК');
       // The whole name reaches a reader through a hidden span — never an
       // `aria-label` on a plain cell, which the generic role forbids.
       expect(chair?.getAttribute('aria-label')).toBeNull();
@@ -735,6 +763,7 @@ describe('StaffTimeGrid', () => {
         '[data-testid="staff-grid-column-head"]',
       );
       expect(date?.getAttribute('data-kind')).toBe('date');
+      expect(date?.querySelector('ui-avatar')).toBeNull();
       expect(
         date?.querySelector('[data-length="initial"]')?.textContent?.trim(),
       ).toBe('п');
@@ -749,6 +778,55 @@ describe('StaffTimeGrid', () => {
       expect(button?.getAttribute('aria-current')).toBeNull();
       button?.click();
       expect(picked).toEqual(['2026-08-03']);
+    });
+
+    it('groups the client and the attributed barber, without repeating the event name', () => {
+      const visit = event({
+        id: 'monday-cut',
+        attribution: 'Иван Колев',
+        attributionSrc: '/ivan.jpg',
+        partyLabel: '2 / 4',
+        accessibleName: '2 / 4 Георги Петров, Фейд, Иван Колев, 10:00–10:45',
+      });
+      const host = render([column({ events: [visit] })]);
+      const target = host.querySelector('[data-testid="staff-grid-event"]');
+      const faces = target?.querySelector(
+        'ui-avatar-group[aria-hidden="true"]',
+      );
+      expect(faces?.querySelectorAll('ui-avatar')).toHaveLength(2);
+      expect(
+        Array.from(faces?.querySelectorAll('[data-monogram]') ?? [], (mark) =>
+          mark.getAttribute('data-monogram'),
+        ),
+      ).toEqual(['ГП', 'ИК']);
+      expect(faces?.textContent?.trim()).toBe('');
+      expect(faces?.querySelector('img')?.getAttribute('alt')).toBe('');
+      expect(target?.textContent).toContain(visit.title);
+      expect(target?.textContent).toContain('2 / 4');
+      expect(target?.getAttribute('aria-label')).toBe(visit.accessibleName);
+    });
+
+    it('keeps neighbouring visits identifiable without repeating the edited client’s portrait', () => {
+      fixture.componentRef.setInput('uiViewport', 'framed');
+      fixture.componentRef.setInput('uiEditableEventId', 'draft');
+      const host = render([
+        column({
+          events: [
+            event({ id: 'draft' }),
+            event({
+              id: 'other',
+              startMinute: trackMinute(660),
+              endMinute: trackMinute(690),
+            }),
+          ],
+        }),
+      ]);
+      const edited = host.querySelector('[data-event-id="draft"]');
+      expect(edited?.textContent).toContain('Георги Петров');
+      expect(edited?.querySelector('ui-avatar')).toBeNull();
+      expect(
+        host.querySelectorAll('[data-event-id="other"] ui-avatar'),
+      ).toHaveLength(1);
     });
 
     it('draws an all-day entry three ways, the whole sentence as its name', () => {
@@ -779,7 +857,9 @@ describe('StaffTimeGrid', () => {
       ).toBe('true');
       expect(chip?.getAttribute('data-barber-tone')).toBe('2');
       expect(
-        chip?.querySelector('.staff-grid__allday-disc')?.textContent?.trim(),
+        chip
+          ?.querySelector('.staff-grid__allday-disc [data-monogram]')
+          ?.getAttribute('data-monogram'),
       ).toBe('Н');
       expect(
         chip?.querySelector('[data-label="long"]')?.textContent?.trim(),

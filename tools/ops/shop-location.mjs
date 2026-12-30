@@ -19,8 +19,8 @@
 //                     same layout the seed's body has (--template prints one).
 // It is held, before anything else, to the whole shape of a shop (every
 // field of the seed's typed example and no other, a Bulgarian name and
-// address, a week `DayHours.parseWeek` admits: `shapeProblems`, because
-// `locations` has no read guard) and to the check every deploy's preflight
+// address, an initial resource configuration and a valid week in
+// shapeProblems) and to the check every deploy's preflight
 // runs on the default shop (P1, `checkLocation`: the read guard, then a
 // canonical IANA timeZone) — so the script never writes a shop the app or
 // the deploy would stumble on.
@@ -155,9 +155,9 @@ function describeError(error) {
 }
 
 /**
- * What P1 leaves unchecked: `locations` has no read guard
- * (`StoredDocumentSystem.guardOf` answers `null`), so the preflight reads a
- * shop as stored and judges its zone alone. The body must hold exactly the
+ * Only initialize unconfigured resources. After setup the owner editor
+ * checks reservations and updates day projections atomically.
+ * The body must hold exactly the
  * fields of the seed's example shop (a literal that `satisfies
  * Body<ShopLocation>`, so the compiler holds its keys to the entity's), a
  * name and an address in Bulgarian, and a week `DayHours.parseWeek` (the
@@ -179,6 +179,15 @@ export function shapeProblems({ domain, body }) {
     if (typeof text?.bg !== 'string' || text.bg.trim() === '') {
       problems.push(`${field}.bg: the shop's ${field} in Bulgarian`);
     }
+  }
+  if (
+    body.resourceRevision !== 0 ||
+    !Array.isArray(body.sharedResources) ||
+    body.sharedResources.length
+  ) {
+    problems.push(
+      'Start with sharedResources [] and resourceRevision 0. Configure resources in the shop editor.',
+    );
   }
   const week = body.openingHours;
   if (week === undefined) return problems;
@@ -323,6 +332,15 @@ export async function shopLocation({
   );
   try {
     const existing = await store.get(id);
+    if (
+      existing &&
+      (existing.resourceRevision > 0 || existing.sharedResources?.length)
+    ) {
+      warn(
+        'This shop already manages resources. Change its settings in the shop editor.',
+      );
+      return 1;
+    }
     const plan = planWrite({
       existing,
       body: body.value,

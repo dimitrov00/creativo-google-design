@@ -1,0 +1,5 @@
+.admin-companion__body {
+  --ui-section-header-inset: var(--sys-space-regular);
+  padding-inline: var(--ui-sheet-inset, var(--sys-space-regular));
+  padding-block-end: var(--ui-sheet-action-bar-clearance);
+}

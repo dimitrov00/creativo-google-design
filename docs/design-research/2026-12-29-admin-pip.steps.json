@@ -1,0 +1,66 @@
+[
+  {
+    "action": "wait",
+    "target": "[data-testid=\"admin-pip-open\"]"
+  },
+  {
+    "action": "click",
+    "target": "[data-testid=\"admin-pip-open\"]"
+  },
+  {
+    "action": "wait",
+    "target": "[data-testid=\"admin-pip-mode\"]"
+  },
+  {
+    "action": "wait",
+    "value": "800"
+  },
+  {
+    "action": "click",
+    "target": "[data-testid=\"admin-pip-mode\"]"
+  },
+  {
+    "action": "wait",
+    "target": "[data-testid=\"admin-pip-fixed\"]"
+  },
+  {
+    "action": "click",
+    "target": "[data-testid=\"admin-pip-fixed\"]"
+  },
+  {
+    "action": "wait",
+    "target": "[data-testid=\"admin-pip-look-sleeping\"]"
+  },
+  {
+    "action": "wait",
+    "value": "550"
+  },
+  {
+    "action": "click",
+    "target": "[data-testid=\"admin-pip-look-sleeping\"]"
+  },
+  {
+    "action": "wait",
+    "value": "800"
+  },
+  {
+    "action": "press",
+    "value": "Escape"
+  },
+  {
+    "action": "wait",
+    "target": "[data-testid=\"admin-pip-confirm-discard\"]"
+  },
+  {
+    "action": "wait",
+    "value": "450"
+  },
+  {
+    "action": "click",
+    "target": "[data-testid=\"admin-pip-confirm-discard\"]"
+  },
+  {
+    "action": "wait",
+    "value": "900"
+  }
+]

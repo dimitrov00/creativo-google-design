@@ -527,6 +527,11 @@ describe('visitCardOf · `/account`’s «Предстоящ час»', () => {
     const several = accountCard(party, { barber: true });
     expect(line(several)).toBe('пт, 9.10 · 10:00 · 2 бръснари');
     expect(several.barber).toBeNull();
+    expect(several.barberGroup?.map((face) => face.name)).toEqual([
+      'Иван',
+      'Петър',
+    ]);
+    expect(accountCard(party, { barber: false }).barberGroup).toBeUndefined();
   });
 });
 

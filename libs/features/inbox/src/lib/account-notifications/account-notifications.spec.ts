@@ -1,7 +1,15 @@
+import {
+  RebookAction,
+  type RebookTrial,
+} from '@creativo/domains/analytics/components';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { Injectable, signal } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import {
+  DeferBlockBehavior,
+  DeferBlockState,
+  TestBed,
+} from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import {
   type Translation,
@@ -12,7 +20,9 @@ import { BehaviorSubject, Observable, of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import {
   CLOCK_PORTS,
+  REBOOK_TRIAL_CALL_PORTS,
   INBOX_PORTS,
+  FLAGS_PORTS,
   PUSH_BROWSER_PORTS,
   PUSH_DEVICE_PORTS,
 } from '@creativo/infrastructure/ports';
@@ -142,6 +152,9 @@ async function render(options: {
   /** The live inbox — the spec `next`s it. */
   readonly inbox$: BehaviorSubject<InboxAnswer | null>;
   readonly principal?: Principal;
+  readonly remind?: (
+    input: RebookTrial.Request,
+  ) => Promise<Result<RebookTrial.State, string>>;
   /** This browser's push; by default one that cannot show notices. */
   readonly push?: Partial<ScriptedPushBrowser>;
 }) {
@@ -156,9 +169,11 @@ async function render(options: {
     Result.ok(undefined),
   );
   await TestBed.configureTestingModule({
+    deferBlockBehavior: DeferBlockBehavior.Manual,
     imports: [AccountNotifications],
     providers: [
       provideRouter([]),
+      { provide: FLAGS_PORTS, useValue: { flagOn: () => true } },
       provideTransloco({
         config: {
           availableLangs: ['bg', 'en'],
@@ -168,6 +183,20 @@ async function render(options: {
         },
         loader: CatalogueLoader,
       }),
+      {
+        provide: REBOOK_TRIAL_CALL_PORTS,
+        useValue: {
+          rebookReminder:
+            options.remind ??
+            (async () =>
+              Result.ok({
+                reminderEnabled: false,
+                revision: 0,
+                offer: false,
+                finished: false,
+              })),
+        },
+      },
       {
         provide: INBOX_PORTS,
         useValue: {
@@ -207,6 +236,12 @@ async function render(options: {
     }
   };
   await settle();
+  if (options.remind) {
+    for (const block of await fixture.getDeferBlocks()) {
+      await block.render(DeferBlockState.Complete);
+    }
+    await settle();
+  }
   const host: HTMLElement = fixture.nativeElement;
   const rows = () =>
     Array.from(
@@ -569,5 +604,46 @@ describe('AccountNotifications — this device', () => {
     });
     expect(switchOf(host)?.disabled).toBe(true);
     expect(footerOf(host)).toContain('Добави към началния екран');
+  });
+});
+
+describe('In-app reminder consent', () => {
+  it('saves the actual revision, refreshes after a conflict and leaves device push alone', async () => {
+    const submitted: RebookTrial.Request[] = [];
+    let revision = 2;
+    const { host, settle, devices } = await render({
+      inbox$: new BehaviorSubject<InboxAnswer | null>(Result.ok([])),
+      remind: async (request) => {
+        submitted.push(request);
+        if (request.rebookAction === RebookAction.Enable) revision++;
+        if (request.rebookAction === RebookAction.Disable)
+          return Result.err('conflict');
+        return Result.ok({
+          revision,
+          reminderEnabled: revision === 3,
+          offer: false,
+          finished: false,
+        });
+      },
+    });
+    const toggle = () =>
+      host.querySelector<HTMLButtonElement>('[data-testid="rebook-consent"]');
+    expect(toggle()?.getAttribute('aria-checked')).toBe('false');
+    toggle()?.click();
+    await settle();
+    expect(toggle()?.getAttribute('aria-checked')).toBe('true');
+    toggle()?.click();
+    await settle();
+    expect(toggle()?.getAttribute('aria-checked')).toBe('true');
+    expect(host.querySelector('[role="alert"]')?.textContent).toContain(
+      'настройката',
+    );
+    expect(submitted).toEqual([
+      { rebookAction: RebookAction.Read, revision: 0 },
+      { rebookAction: RebookAction.Enable, revision: 2 },
+      { rebookAction: RebookAction.Disable, revision: 3 },
+      { rebookAction: RebookAction.Read, revision: 0 },
+    ]);
+    expect(devices.size).toBe(0);
   });
 });

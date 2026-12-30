@@ -1,6 +1,8 @@
 import {
   type IdentityCall,
   type OtpCode,
+  OtpDestinationType,
+  OtpPurpose,
   ParsedIdentifier,
   SessionKind,
 } from '@creativo/domains/identity/components';
@@ -21,19 +23,20 @@ import {
   PipelineError,
   PipelineErrorCode,
 } from '@creativo/domains/contracts/errors';
-import { Collections } from '@creativo/domains/contracts/entities';
+import { Collections, QueryOp } from '@creativo/domains/contracts/entities';
+import { IdentifierChannel } from '@creativo/domains/identity/primitives';
 import type { Otp, User } from '@creativo/domains/identity/entities';
 import type {
   AuthAdminPorts,
   AuthUserLookupPorts,
   OtpCryptoPorts,
-  UserLookupPorts,
 } from '@creativo/domains/identity/ports';
 import type {
   ClockPorts,
   CommitPorts,
   Hash,
   HashPorts,
+  ReadTx,
   TelemetryPorts,
 } from '@creativo/domains/contracts/ports';
 import { PhoneSystem } from '@creativo/domains/foundation/systems';
@@ -45,6 +48,11 @@ import {
   RegistrationSystem,
 } from '@creativo/domains/identity/systems';
 import { runWithCreateRetry } from '@creativo/domains/customers/pipelines';
+import {
+  type ContactRecoveryPorts,
+  readContactLock,
+  recoverContact,
+} from './contact-recovery.pipeline';
 
 /**
  * `verifyOtp` — a typed code against its challenge, and the session it
@@ -68,10 +76,8 @@ import { runWithCreateRetry } from '@creativo/domains/customers/pipelines';
  *   `OtpSystem.refusalReasonOf`), keyed by the challenge and its attempt
  *   count, no operation id (P3-L-20); a refusal that changes nothing
  *   (expired, consumed, locked, not found) plans no row (P3-L-2).
- * - **Outside.** The stored destination re-parsed on its channel
- *   (`IDENTITY_OTP_DESTINATION_CORRUPTED` when it no longer parses, F2-10),
- *   then the account holding it (`findUserByDestination`). Found: a
- *   RETURNING session minted from that account as stored.
+ *   A correct login code also pins its sole destination owner in this
+ *   snapshot. A concurrent transfer cannot redirect an in-flight sign-in.
  * - **tx 2 — a new identity only.** The Auth user is provisioned for the
  *   destination; when Auth refuses because one already holds it (the
  *   first-verification race, or an orphan Auth user), that uid is resolved
@@ -92,7 +98,8 @@ import { runWithCreateRetry } from '@creativo/domains/customers/pipelines';
  * challenge.
  *
  * - **The session row** (P3-RU-12, P3-L-3). After a successful mint and
- *   BEFORE the answer, one more commit with no reads creates
+ *   BEFORE the answer, one more commit rechecks ownership, revision
+ *   and roles against the signed snapshot, then creates
  *   `IDENTITY_SESSION_ISSUED` on the account's timeline, keyed by the
  *   consumed challenge and naming the call's operation id: the row exists
  *   iff the token was answered. A failed mint plans no row; a failed row
@@ -103,7 +110,6 @@ export type VerifyOtpPorts = CommitPorts &
   ClockPorts &
   HashPorts &
   OtpCryptoPorts &
-  UserLookupPorts &
   AuthUserLookupPorts &
   AuthAdminPorts &
   TelemetryPorts;
@@ -120,15 +126,20 @@ export type VerifyOtpCommand = {
   readonly operationId: OperationId | null;
 };
 
-/** What tx 1 read: the challenge, and whether the typed code matches its hash. */
+/** A correct challenge pins its destination and the accounts holding it at consumption. */
 type AttemptRead = {
-  readonly otp: Otp;
-  readonly codeMatches: boolean;
+  readonly attempt: OtpAttempt;
+  readonly destination: ParsedIdentifier | null;
+  readonly owners: readonly User[];
+  readonly pendingTransfer: boolean;
 } | null;
 
 /** What tx 1 decided: the verdict, answered after the commit, and the plan that commits regardless. */
 type AttemptDecision = {
   readonly verdict: Result<Otp, IdentityError>;
+  readonly destination: ParsedIdentifier | null;
+  readonly owners: readonly User[];
+  readonly pendingTransfer: boolean;
   readonly writes: readonly WriteOp[];
 };
 
@@ -176,8 +187,25 @@ function attemptRows(
   );
 }
 
+/** A single indexed field, at most two rows. A shared destination never selects a winner. */
+function ownersOf(
+  tx: ReadTx,
+  destination: ParsedIdentifier,
+): Promise<readonly User[]> {
+  const field =
+    destination.identifierChannel === IdentifierChannel.Phone
+      ? 'phone'
+      : 'email';
+  return tx.query<User>({
+    collection: [Collections.Users],
+    where: [{ field, op: QueryOp.Eq, value: destination.identifier }],
+    orderBy: [],
+    limit: 2,
+  });
+}
+
 export const verifyOtp =
-  (ports: VerifyOtpPorts) =>
+  (ports: VerifyOtpPorts, recovery?: ContactRecoveryPorts) =>
   async (
     cmd: VerifyOtpCommand,
   ): Promise<Result<IdentityCall.VerifyOtpAnswer, VerifyOtpError>> => {
@@ -188,28 +216,60 @@ export const verifyOtp =
     const attempted = await ports.commit(
       async (tx): Promise<AttemptRead> => {
         const otp = await tx.get<Otp>([Collections.Otps, cmd.otpId]);
-        if (otp === null) return null;
-        return {
+        // A transfer proof cannot be consumed, guessed or exchanged for a login.
+        if (otp === null || otp.otpPurpose !== OtpPurpose.Login) return null;
+        const attempt = OtpSystem.attempt(
           otp,
-          codeMatches: ports.otpCrypto.codeMatches(
-            cmd.code,
-            otp.salt,
-            otp.codeHash,
-          ),
+          ports.otpCrypto.codeMatches(cmd.code, otp.salt, otp.codeHash),
+          nowUtcMs,
+        );
+        if (
+          !attempt.result.ok ||
+          (otp.otpDestinationType !== OtpDestinationType.Sms &&
+            otp.otpDestinationType !== OtpDestinationType.Email)
+        ) {
+          return {
+            attempt,
+            destination: null,
+            owners: [],
+            pendingTransfer: false,
+          };
+        }
+        const parsed = ParsedIdentifier.parse(
+          ParsedIdentifier.channelOfDestination(otp.otpDestinationType),
+          otp.destination,
+          PhoneSystem.parseContactPhone,
+        );
+        const owners = parsed.ok ? await ownersOf(tx, parsed.value) : [];
+        const owner = owners[0];
+        return {
+          attempt,
+          destination: parsed.ok ? parsed.value : null,
+          owners,
+          pendingTransfer:
+            owners.length === 1 &&
+            owner !== undefined &&
+            (await readContactLock(tx, owner.id)) !== null,
         };
       },
       (read): Result<AttemptDecision, never> => {
         if (read === null) {
           return Result.ok({
             verdict: Result.err(IdentityError.otpNotFound()),
+            destination: null,
+            owners: [],
+            pendingTransfer: false,
             writes: [],
           });
         }
-        const attempt = OtpSystem.attempt(read.otp, read.codeMatches, nowUtcMs);
+        const { attempt, destination, owners } = read;
         return Result.ok({
           verdict: attempt.result,
+          pendingTransfer: read.pendingTransfer,
+          destination,
+          owners,
           writes: [
-            ...attemptWrites(read.otp.id, attempt),
+            ...attemptWrites(cmd.otpId, attempt),
             ...attemptRows(attempt, nowUtcMs, ports.hash),
           ],
         });
@@ -221,23 +281,29 @@ export const verifyOtp =
     const otp = verdict.value;
 
     // ── outside: the destination and the account holding it ────────────
-    const parsed = ParsedIdentifier.parse(
-      ParsedIdentifier.channelOfDestination(otp.otpDestinationType),
-      otp.destination,
-      PhoneSystem.parseContactPhone,
-    );
-    if (!parsed.ok) {
+    const { destination, owners, pendingTransfer } = attempted.value;
+    if (destination === null) {
       return Result.err(IdentityError.otpDestinationCorrupted());
     }
-    const destination = parsed.value;
-
-    const found = await ports.findUserByDestination(destination);
-    if (!found.ok) return found;
+    const found = owners[0];
 
     let user: User;
     let sessionKind: SessionKind;
-    if (found.value !== null) {
-      user = found.value;
+    if (found !== undefined) {
+      if (!RegistrationSystem.mayIssueSession(found, owners, destination)) {
+        return Result.err(IdentityError.otpAccountConflict());
+      }
+      if (pendingTransfer) {
+        if (!recovery) return Result.err(IdentityError.otpAccountConflict());
+        const recovered = await recoverContact(recovery)(found.id);
+        if (!recovered.ok) return recovered;
+      }
+      const holder = await ports.findAuthUserByDestination(destination);
+      if (!holder.ok) return holder;
+      if (holder.value !== null && holder.value !== found.id) {
+        return Result.err(IdentityError.otpAccountConflict());
+      }
+      user = found;
       sessionKind = SessionKind.Returning;
     } else {
       const resolved = await authUidFor(ports, destination);
@@ -249,12 +315,23 @@ export const verifyOtp =
       const adopted = await runWithCreateRetry(
         () =>
           ports.commit(
-            (tx) => tx.get<User>(userPath),
-            (stored): Result<AdoptionDecision, IdentityError> => {
+            (tx) =>
+              Promise.all([
+                tx.get<User>(userPath),
+                ownersOf(tx, destination),
+                readContactLock(tx, uid),
+              ]),
+            ([stored, owners, lock]): Result<
+              AdoptionDecision,
+              IdentityError
+            > => {
+              if (lock !== null)
+                return Result.err(IdentityError.otpAccountConflict());
               const decision = RegistrationSystem.adoptStub(
                 stored,
                 uid,
                 destination,
+                owners,
               );
               if (!decision.ok) return decision;
               const { id, ...body } = decision.value.user;
@@ -285,15 +362,26 @@ export const verifyOtp =
         user.registrationState,
         user.roles,
         otp.tenantId,
+        user.sessionRevision,
       ),
     );
     if (!token.ok) return token;
 
     // ── the session row: after the mint, before the answer (P3-RU-12) ───
     const issued = await ports.commit(
-      async () => null,
-      (): Result<{ readonly writes: readonly WriteOp[] }, never> =>
-        Result.ok({
+      (tx) =>
+        Promise.all([ownersOf(tx, destination), readContactLock(tx, user.id)]),
+      ([fresh, lock]): Result<
+        { readonly writes: readonly WriteOp[] },
+        IdentityError
+      > => {
+        if (
+          lock !== null ||
+          !RegistrationSystem.mayIssueSession(user, fresh, destination)
+        ) {
+          return Result.err(IdentityError.otpAccountConflict());
+        }
+        return Result.ok({
           writes: AuditSystem.createsOf(
             [
               IdentityAuditSystem.planSessionIssued(
@@ -306,7 +394,8 @@ export const verifyOtp =
             ],
             ports.hash,
           ),
-        }),
+        });
+      },
     );
     if (!issued.ok) return issued;
     return Result.ok({ sessionKind, customToken: token.value });

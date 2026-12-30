@@ -1,3 +1,4 @@
+import { LocalizedText } from '@creativo/domains/catalog/components';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -15,6 +16,8 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import type { Barber } from '@creativo/domains/team/entities';
 import { LocalDate } from '@creativo/domains/foundation/primitives';
 import { EmploymentSystem, TeamSystem } from '@creativo/domains/team/systems';
+import { injectTeamPortraits } from '../admin-permissions/team-portraits';
+import { UiAvatar } from '@creativo/ui/content';
 import { UiButton } from '@creativo/ui/menus-and-actions';
 import { UiDateRow } from '@creativo/ui/selection-and-input';
 import {
@@ -74,6 +77,7 @@ import { TeamWording } from '../team-wording.service';
 @Component({
   selector: 'lib-member-period-sheet',
   imports: [
+    UiAvatar,
     UiSheetHeadline,
     LeftoverSearch,
     TranslocoDirective,
@@ -111,6 +115,10 @@ export class MemberPeriodSheet implements OnInit {
   readonly closeFinished = output<void>();
 
   protected readonly locale = this.wording.locale;
+  protected readonly portraits = injectTeamPortraits();
+  protected readonly barberName = computed(() =>
+    LocalizedText.pick(this.uiBarber().name, this.locale()),
+  );
   /** The start day as drafted; `null` only before the sheet has read the record. */
   protected readonly starts = signal<LocalDate | null>(null);
   protected readonly last = signal<LocalDate | null>(null);

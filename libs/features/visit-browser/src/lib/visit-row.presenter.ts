@@ -312,6 +312,7 @@ export function visitRowOf(
   return {
     ...row,
     lines: [...row.lines, ...matched.matchLines],
+    ...(matched.matchLines.length ? { wrapMatchDetails: true } : {}),
     ...(titleParts.some((part) => part.hit) ? { titleParts } : {}),
   };
 }
@@ -387,6 +388,13 @@ function plainRowOf(
   const base = {
     id,
     visitRowEntry: VisitRowEntry.Visit,
+    barberGroup:
+      barberIds.length > 1
+        ? barberIds.map((id) => ({
+            name: lookup.barberName(id) ?? '',
+            avatarSrc: lookup.barberAvatarSrc(id),
+          }))
+        : undefined,
     // The shop's wall clock, as stored — the order within a section.
     localDate: appointment.localDate,
     startMinutes: appointment.startMinutes,

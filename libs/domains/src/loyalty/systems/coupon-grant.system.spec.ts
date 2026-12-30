@@ -19,6 +19,7 @@ import { WriteOp } from '@creativo/domains/contracts/components';
 import {
   AppliedDiscountId,
   AppointmentId,
+  JournalEntryId,
   CouponGrantId,
   CouponId,
   UserId,
@@ -820,7 +821,11 @@ describe('CouponGrantSystem.settleBill — a saved bill’s grant writes', () =>
       CouponGrantSystem.burn(freshGrant('grant-kept'), at(1), 'x'),
     );
     const gone = unwrapOk(
-      CouponGrantSystem.burn(freshGrant('grant-gone'), at(1), 'x'),
+      CouponGrantSystem.burn(
+        freshGrant('grant-gone'),
+        at(1),
+        'appointment:appt-7',
+      ),
     );
     const added = freshGrant('grant-new');
     const writes = unwrapOk(
@@ -912,6 +917,39 @@ describe('CouponGrantSystem.settleBill — a saved bill’s grant writes', () =>
 });
 
 describe('CouponGrantSystem.releasePlan — a cancel or a no-show gives the grants back', () => {
+  it('only releases the purchase on its own visit and preserves the immutable link across restoration', () => {
+    const purchased = {
+      ...makeActiveGrant(
+        GrantCapacityTerms.singleUse(),
+        GrantExpiryTerms.at(at(5)),
+      ),
+      rewardReceiptId: JournalEntryId.of('receipt-2'),
+      rewardCheckAtUtcMs: at(5),
+    };
+    const line = grantLine(purchased.id);
+    const used = unwrapOk(
+      CouponGrantSystem.burn(purchased, at(5), 'appointment:appt-7'),
+    );
+    const other = AppointmentId.of('unrelated-visit');
+    expect(CouponGrantSystem.releasePlan([line], [used], other).writes).toEqual(
+      [],
+    );
+    expect(
+      unwrapOk(CouponGrantSystem.settleBill([line], [], [used], other, at(6))),
+    ).toEqual([]);
+    expect(
+      CouponGrantSystem.releasePlan([line], [used], APPOINTMENT).writes,
+    ).toHaveLength(1);
+    const back = unwrapOk(CouponGrantSystem.restore(used));
+    expect(back).toEqual(purchased);
+    expect(CouponGrantSystem.burn(back, at(6), 'appointment:another').ok).toBe(
+      false,
+    );
+    expect(
+      CouponGrantSystem.settleBill([], [line], [back], other, at(6)).ok,
+    ).toBe(false);
+  });
+
   it('drops every grant line, keeps the rest in order, and restores each grant', () => {
     const grant = freshGrant('grant-1');
     const used = unwrapOk(
@@ -920,6 +958,7 @@ describe('CouponGrantSystem.releasePlan — a cancel or a no-show gives the gran
     const plan = CouponGrantSystem.releasePlan(
       [grantLine('grant-1'), MANUAL_LINE],
       [used],
+      APPOINTMENT,
     );
     expect(plan.discounts).toEqual([MANUAL_LINE]);
     expect(plan.writes).toEqual([
@@ -930,10 +969,12 @@ describe('CouponGrantSystem.releasePlan — a cancel or a no-show gives the gran
 
   it('hands the same discounts back, and writes nothing, when the bill holds no grant line', () => {
     const discounts = [MANUAL_LINE];
-    const plan = CouponGrantSystem.releasePlan(discounts, []);
+    const plan = CouponGrantSystem.releasePlan(discounts, [], APPOINTMENT);
     expect(plan.discounts).toBe(discounts);
     expect(plan.writes).toEqual([]);
-    expect(CouponGrantSystem.releasePlan([], []).discounts).toEqual([]);
+    expect(
+      CouponGrantSystem.releasePlan([], [], APPOINTMENT).discounts,
+    ).toEqual([]);
   });
 
   it('drops the line of a grant it cannot give back, and writes nothing for it', () => {
@@ -944,6 +985,7 @@ describe('CouponGrantSystem.releasePlan — a cancel or a no-show gives the gran
     const plan = CouponGrantSystem.releasePlan(
       [grantLine('grant-revoked'), grantLine('grant-unread'), MANUAL_LINE],
       [revoked],
+      APPOINTMENT,
     );
     expect(plan.discounts).toEqual([MANUAL_LINE]);
     expect(plan.writes).toEqual([]);
@@ -954,7 +996,8 @@ describe('CouponGrantSystem.releasePlan — a cancel or a no-show gives the gran
       CouponGrantSystem.burn(freshGrant('grant-3', multiUse(3)), at(1), 'x'),
     );
     expect(
-      CouponGrantSystem.releasePlan([grantLine('grant-3')], [once]).writes,
+      CouponGrantSystem.releasePlan([grantLine('grant-3')], [once], APPOINTMENT)
+        .writes,
     ).toMatchObject([
       { fields: { grantStatus: 'ACTIVE', usesRemaining: 3, usesGranted: 3 } },
     ]);
@@ -965,9 +1008,9 @@ describe('CouponGrantSystem.releasePlan — a cancel or a no-show gives the gran
     const grants = deepFreeze([
       unwrapOk(CouponGrantSystem.burn(freshGrant('grant-1'), at(1), 'x')),
     ]);
-    expect(CouponGrantSystem.releasePlan(discounts, grants)).toEqual(
-      CouponGrantSystem.releasePlan(discounts, grants),
-    );
+    expect(
+      CouponGrantSystem.releasePlan(discounts, grants, APPOINTMENT),
+    ).toEqual(CouponGrantSystem.releasePlan(discounts, grants, APPOINTMENT));
     expect(discounts).toHaveLength(2);
     expect(grants[0]?.grantStatus).toBe(GrantStatus.Used);
   });

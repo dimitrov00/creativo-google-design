@@ -143,7 +143,9 @@ function row(overrides: Partial<DayRowVm> = {}): DayRowVm {
     phoneHref: null,
     email: null,
     rebooked: false,
+    repeatMember: false,
     hasNote: false,
+    attachmentsClosed: false,
     note: null,
     partyLabel: null,
     tipLabel: null,
@@ -603,6 +605,8 @@ describe('the sheet’s words', () => {
   it('lists a peer by its chair and its span', () => {
     expect(peerRowOf(row())).toEqual({
       rowId: 'a#ivan',
+      chairAvatarSrc: null,
+      clientAvatarSrc: null,
       clientLabel: 'Георги',
       chairName: 'Иван Колев',
       chairTone: 2,
@@ -710,6 +714,38 @@ describe('dayRowVm — one lane’s view of one appointment', () => {
     });
   const companion = UserId.of('u-son');
 
+  it('marks a series on the agenda and both grids without exposing its id', () => {
+    const visit = {
+      ...appointmentFixture(),
+      repeatSeriesId: AppointmentId.of('series-a'),
+    };
+    const member = dayRowVm(visit, CHAIR, context());
+    expect(member.rebooked).toBe(false);
+    expect(rowMarks(member, FLAGS)).toContain('visit.repeat');
+    expect(
+      rowMarks({ ...member, rebooked: true }, FLAGS).filter(
+        (icon) => icon === 'visit.repeat',
+      ),
+    ).toHaveLength(1);
+    expect(rowName(member, BG)).toContain('Част от поредица посещения');
+    const day = gridVisitEvent(member, false, BG);
+    const week = gridVisitEvent(member, true, EN);
+    expect(day.repeatMember).toBe(true);
+    expect(day.accessibleName).toContain('Част от поредица посещения');
+    expect(week.repeatMember).toBe(true);
+    expect(week.accessibleName).toContain('Part of a repeat series');
+    expect(week.accessibleName).not.toContain(visit.repeatSeriesId);
+  });
+
+  it('does not call an individual rebooking a series', () => {
+    const rebook = row({ rebooked: true });
+    expect(rowMarks(rebook, FLAGS)).toContain('visit.repeat');
+    expect(rowName(rebook, EN)).not.toContain('Part of a repeat series');
+    const block = gridVisitEvent(rebook, true, EN);
+    expect(block.repeatMember).toBe(false);
+    expect(block.accessibleName).not.toContain('Part of a repeat series');
+  });
+
   it('keys the row by the lane, and carries the aggregate apart', () => {
     const vm = dayRowVm(appointmentFixture(), CHAIR, context());
     expect(vm.id).toBe(`${FIXTURE_IDS.appointment}#${CHAIR}`);
@@ -800,7 +836,10 @@ describe('dayRowVm — one lane’s view of one appointment', () => {
     const people = dayRowVm(
       visit,
       CHAIR,
-      context({ companionNames: { [companion]: 'Боян Колев' } }),
+      context({
+        companionNames: { [companion]: 'Боян Колев' },
+        avatarUrls: { [companion]: '/companion.jpg' },
+      }),
     ).people;
     expect(people.map((person) => person.label)).toEqual([
       'Стоян Колев',
@@ -808,6 +847,11 @@ describe('dayRowVm — one lane’s view of one appointment', () => {
       'Ани',
     ]);
     expect(people[1]?.phone).toBeNull();
+    expect(people.map((person) => person.avatarSrc)).toEqual([
+      undefined,
+      '/companion.jpg',
+      undefined,
+    ]);
     expect(dayRowVm(visit, CHAIR, context()).people[1]?.label).toBe(
       'Клиент без име',
     );

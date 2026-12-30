@@ -34,6 +34,7 @@
           {{ page.standing }}
         </p>
         <ui-avatar
+          aria-hidden="true"
           uiHeadlineMedia
           uiDisplaySize="extraLarge"
           [uiSrc]="page.avatarSrc"
@@ -340,13 +341,13 @@
         account.linkable ) {
         <ui-list-group data-testid="member-account">
           @if (account.name; as name) {
-          <ui-list-row uiSize="large" data-testid="member-account-linked">
-            <ui-avatar
-              uiLeading
-              uiControlSize="small"
-              [uiSrc]="null"
-              [uiName]="name"
-            />
+          <!-- The linked sign-in name can differ from the public name.
+               Its portrait is already in this profile’s heading. -->
+          <ui-list-row
+            uiSize="large"
+            uiLabelWraps
+            data-testid="member-account-linked"
+          >
             <ui-stack uiSpacing="tight" class="team-page__identity">
               <span>{{ name }}</span>
               @if (account.line) {
@@ -487,7 +488,14 @@
       data-testid="member-delete-question"
       (uiPicked)="onDeletePick($event)"
       (uiDismissed)="deleteOpen.set(false)"
-    />
+    >
+      <ui-avatar
+        uiAlertIdentity
+        aria-hidden="true"
+        [uiName]="page.name"
+        [uiSrc]="page.avatarSrc"
+      />
+    </ui-alert>
 
     @if (page.account?.release; as release) {
     <ui-alert
@@ -498,7 +506,14 @@
       data-testid="member-release-question"
       (uiPicked)="onReleasePick($event)"
       (uiDismissed)="releaseOpen.set(false)"
-    />
+    >
+      <ui-avatar
+        uiAlertIdentity
+        aria-hidden="true"
+        [uiName]="page.name"
+        [uiSrc]="page.avatarSrc"
+      />
+    </ui-alert>
     }
 
     <!-- ONE receipt at a time: going live is the bigger news, so the hours'

@@ -209,11 +209,12 @@ function anchorOf(
 function releaseOf(
   appointment: Pick<Appointment, 'seats'>,
 ): readonly ChairTime[] {
-  const chairs: ChairTime[] = [];
+  const chairs: (ChairTime & { readonly serviceId: ServiceId })[] = [];
   for (let i = 0; i < appointment.seats.length; i++) {
     const seat = appointment.seats[i] as Seat;
     const chair = Seat.chairTime(seat);
     chairs.push({
+      serviceId: seat.serviceId,
       barberId: seat.barberId,
       startMinutes: chair.startMinutes,
       endMinutes: chair.endMinutes,
@@ -581,7 +582,7 @@ export const MoveSystem = {
    *
    * `windowClosed` is computed exactly as the sheet did: live by status
    * ({@link BookingLifecycle.isLive}) and NOT
-   * {@link BookingPolicy.mayCancelAt} on the visit's start instant — never
+   * {@link BookingPolicy.allowsFreeCancelAt} on the visit's start instant — never
    * derived from `mayCancel`'s refusal, which waves through a start that is
    * not a finite instant (where `windowClosed` is `true`).
    */
@@ -605,8 +606,8 @@ export const MoveSystem = {
       clientMove,
       windowClosed:
         BookingLifecycle.isLive(appointment) &&
-        !BookingPolicy.mayCancelAt(
-          policy,
+        !BookingPolicy.allowsFreeCancelAt(
+          appointment.agreedCancellationWindowHours,
           CancellationPolicySystem.startUtcMsOf(appointment),
           nowUtcMs,
         ),

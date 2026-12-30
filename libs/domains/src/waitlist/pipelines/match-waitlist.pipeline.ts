@@ -29,7 +29,10 @@ import type {
 } from '@creativo/domains/scheduling/entities';
 import { Collections } from '@creativo/domains/contracts/entities';
 import type { Service } from '@creativo/domains/catalog/entities';
-import type { WaitlistRequest } from '@creativo/domains/waitlist/entities';
+import type {
+  WaitlistOutcome,
+  WaitlistRequest,
+} from '@creativo/domains/waitlist/entities';
 import type {
   ClockPorts,
   CommitPorts,
@@ -53,6 +56,7 @@ import {
 } from '@creativo/domains/governance/systems';
 import {
   AvailabilitySystem,
+  SharedResourceSystem,
   RosterSystem,
 } from '@creativo/domains/scheduling/systems';
 import {
@@ -65,10 +69,12 @@ import {
   type WaitlistOpening,
   WaitlistSystem,
   WaitlistOfferSystem,
+  WaitlistOutcomeSystem,
 } from '@creativo/domains/waitlist/systems';
 import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import {
   readBookingSet,
+  readResourceDays,
   readPlacementSet,
 } from '@creativo/domains/booking/pipelines';
 import { readShopZone } from '@creativo/domains/scheduling/zone';
@@ -184,7 +190,7 @@ export const matchWaitlist = (ports: MatchWaitlistPorts) => {
   async function loadDay(
     localDate: LocalDate,
   ): Promise<Result<MatchDay, RepositoryError>> {
-    const listed = await ports.loadListedCatalog();
+    const listed = await ports.loadListedCatalog(localDate);
     if (!listed.ok) return listed;
     // The catalogue as it stands on the freed day: a change scheduled from
     // it on is what a match there offers (`ServiceScheduleSystem.asOf`).
@@ -347,10 +353,11 @@ export const matchWaitlist = (ports: MatchWaitlistPorts) => {
     );
     const committed = await ports.commit(
       async (tx) => {
-        const [stored, set, placement] = await Promise.all([
+        const [stored, set, placement, history] = await Promise.all([
           tx.get<WaitlistRequest>(path),
           readBookingSet(tx, {
             locationId: found.locationId,
+            closureDate: found.localDate,
             barberIds,
             serviceIds,
             customerIds: [],
@@ -359,10 +366,19 @@ export const matchWaitlist = (ports: MatchWaitlistPorts) => {
             tx,
             barberIds.map((id) => BusyKey.of(id, found.localDate)),
           ),
+          tx.get<WaitlistOutcome>(WaitlistOutcomeSystem.path(request.id)),
         ]);
-        return { stored, set, placement, at: ports.nowUtcMs() };
+        const days = await readResourceDays(tx, set.location, found.localDate);
+        return { stored, set, placement, history, days, at: ports.nowUtcMs() };
       },
-      ({ stored, set, placement, at }): Result<OutcomePlan, never> => {
+      ({
+        stored,
+        set,
+        placement,
+        history,
+        days,
+        at,
+      }): Result<OutcomePlan, never> => {
         const none = Result.ok({
           waitlistDeliveryOutcome: WaitlistDeliveryOutcome.None,
           writes: [],
@@ -371,6 +387,7 @@ export const matchWaitlist = (ports: MatchWaitlistPorts) => {
           !stored ||
           stored.waitlistStatus !== WaitlistStatus.Open ||
           stored.waitlistStatusAtUtcMs !== request.waitlistStatusAtUtcMs ||
+          set.closure ||
           !set.location ||
           !PartyAdmissionSystem.shopListed(set.location)
         )
@@ -422,8 +439,22 @@ export const matchWaitlist = (ports: MatchWaitlistPorts) => {
             ).ok,
           },
           opening,
+          days.map((day) => ({
+            shop: day.shop,
+            blocks: SharedResourceSystem.blocksOf(day, null),
+          })),
         );
-        if (!fresh) return none;
+        if (!fresh)
+          return Result.ok({
+            waitlistDeliveryOutcome: WaitlistDeliveryOutcome.None,
+            writes: WaitlistOutcomeSystem.matched(
+              history,
+              stored,
+              found,
+              at,
+              null,
+            ),
+          });
         const notificationId = waitlistMatchNotificationId(
           stored.id,
           fresh.localDate,
@@ -448,11 +479,22 @@ export const matchWaitlist = (ports: MatchWaitlistPorts) => {
             fresh.localDate,
             set.location.timeZone,
           ),
+          days,
         );
         if (!notice.ok || !reserve) return none;
         return Result.ok({
           waitlistDeliveryOutcome: WaitlistDeliveryOutcome.Notified,
-          writes: [notice.value, ...reserve],
+          writes: [
+            notice.value,
+            ...reserve,
+            ...WaitlistOutcomeSystem.matched(
+              history,
+              stored,
+              fresh,
+              at,
+              WaitlistOfferSystem.deadline(at),
+            ),
+          ],
         });
       },
     );

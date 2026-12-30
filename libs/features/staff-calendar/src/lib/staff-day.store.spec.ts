@@ -7,8 +7,9 @@ import {
   RouteReuseStrategy,
   RouterOutlet,
 } from '@angular/router';
-import { of } from 'rxjs';
-import { afterEach, describe, expect, it } from 'vitest';
+import { of, Subject } from 'rxjs';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { SCHEDULING_READ_PORTS } from '@creativo/infrastructure/ports';
 
 import {
   AppointmentId,
@@ -50,10 +51,12 @@ import {
 } from '@creativo/domains/loyalty/components';
 import { ShiftSegment } from '@creativo/domains/scheduling/components';
 import type { AppointmentNote } from '@creativo/domains/customers/entities';
+import type { Barber } from '@creativo/domains/team/entities';
 import type { Coupon, CouponGrant } from '@creativo/domains/loyalty/entities';
 import type { AppointmentNotePorts } from '@creativo/domains/customers/ports';
 import type {
   AppointmentReadPorts,
+  BarberDayRead,
   ObserveBarberDay,
 } from '@creativo/domains/scheduling/ports';
 import {
@@ -112,6 +115,161 @@ afterEach(() => {
   localStorage.clear();
 });
 
+describe('StaffDayStore — roster and appointment readiness', () => {
+  it('keeps the original live listeners when the full team returns the same ordered chairs', async () => {
+    const team = new Subject<Result<readonly Barber[], RepositoryError>>();
+    const live = new Subject<Result<BarberDayRead, RepositoryError>>();
+    const reads: BusyKey[] = [];
+    const barber = barberFixture({ id: IVAN, locationIds: [CENTER] });
+    const { store } = await build({
+      barbers: [barber],
+      observeTeamBarbers: () => team,
+      barberDay: (key) => {
+        reads.push(key);
+        return live;
+      },
+    });
+    const ports = TestBed.inject(SCHEDULING_READ_PORTS);
+    const roster = vi.spyOn(ports, 'observeSchedule');
+    const busy = vi.spyOn(ports, 'observeBusyDay');
+    const departures = vi.spyOn(ports, 'observeExceptions');
+    live.next(Result.ok({ appointments: [], unreadableCount: 0 }));
+    await settle();
+    expect(store.loading()).toBe(true);
+    for (const sortOrder of [1, 2, 3]) {
+      team.next(Result.ok([{ ...barber, sortOrder }]));
+      await settle();
+      expect(store.settled()).toBe(true);
+    }
+    expect(reads).toEqual([BusyKey.of(IVAN, localDate('2026-08-05'))]);
+    expect(roster).not.toHaveBeenCalled();
+    expect(busy).not.toHaveBeenCalled();
+    expect(departures).not.toHaveBeenCalled();
+    const visit = appointmentFixture({ localDate: localDate('2026-08-05') });
+    live.next(Result.ok({ appointments: [visit], unreadableCount: 0 }));
+    await settle();
+    expect(store.lanes()[0]?.appointments).toEqual([visit]);
+    live.next(Result.ok({ appointments: [], unreadableCount: 0 }));
+    await settle();
+    expect(store.lanes()[0]?.appointments).toEqual([]);
+  });
+
+  it('retains only matching visits and withholds gaps during a roster change', async () => {
+    const team = new Subject<Result<readonly Barber[], RepositoryError>>();
+    const first = new Subject<Result<BarberDayRead, RepositoryError>>();
+    const next = new Subject<Result<BarberDayRead, RepositoryError>>();
+    const today = localDate('2026-08-05');
+    const other = BarberId.of('stefan');
+    const ivan = barberFixture({ id: IVAN, locationIds: [CENTER] });
+    const stefan = barberFixture({ id: other, locationIds: [CENTER] });
+    const { store } = await build({
+      observeTeamBarbers: () => team,
+      barberDay: (key) => (key === BusyKey.of(IVAN, today) ? first : next),
+    });
+    const visit = appointmentFixture({ localDate: today });
+    const answer = Result.ok({ appointments: [visit], unreadableCount: 0 });
+    first.next(answer);
+    team.next(Result.ok([ivan]));
+    await settle();
+    expect(store.lanes()[0]?.appointments).toEqual([visit]);
+    for (const roster of [[stefan, ivan], [ivan, stefan], [ivan]]) {
+      team.next(Result.ok(roster));
+      await settle();
+      expect(store.loading()).toBe(true);
+      const current = store.lanes().find((lane) => lane.barberId === IVAN);
+      expect(current).toMatchObject({
+        appointments: [visit],
+        rosterRead: false,
+        gaps: [],
+      });
+      const otherLane = store.lanes().find((lane) => lane.barberId === other);
+      expect(otherLane?.appointments ?? []).toEqual([]);
+      if (roster.length === 1) expect(store.lanes()).toHaveLength(1);
+      first.next(answer);
+      next.next(Result.ok({ appointments: [], unreadableCount: 0 }));
+      await settle();
+      expect(store.settled()).toBe(true);
+      expect(store.lanes().map((lane) => lane.barberId)).toEqual(
+        roster.map((barber) => barber.id),
+      );
+    }
+  });
+
+  it('drops old rows immediately when the chair changes and ignores its late emissions', async () => {
+    const team = new Subject<Result<readonly Barber[], RepositoryError>>();
+    const first = new Subject<Result<BarberDayRead, RepositoryError>>();
+    const next = new Subject<Result<BarberDayRead, RepositoryError>>();
+    const today = localDate('2026-08-05');
+    const other = BarberId.of('stefan');
+    const { store } = await build({
+      observeTeamBarbers: () => team,
+      barberDay: (key) => (key === BusyKey.of(IVAN, today) ? first : next),
+    });
+    const visit = appointmentFixture({ localDate: today });
+    first.next(Result.ok({ appointments: [visit], unreadableCount: 0 }));
+    team.next(Result.ok([barberFixture({ id: IVAN, locationIds: [CENTER] })]));
+    await settle();
+    expect(store.lanes()[0]?.appointments).toEqual([visit]);
+    team.next(Result.ok([barberFixture({ id: other, locationIds: [CENTER] })]));
+    expect(store.loading()).toBe(true);
+    expect(store.lanes()).toEqual([]);
+    await settle();
+    expect(first.observed).toBe(false);
+    first.next(Result.ok({ appointments: [visit], unreadableCount: 0 }));
+    expect(store.lanes()).toEqual([]);
+    next.next(Result.ok({ appointments: [], unreadableCount: 0 }));
+    await settle();
+    expect(store.settled()).toBe(true);
+    expect(store.lanes()[0]).toMatchObject({
+      barberId: other,
+      appointments: [],
+    });
+  });
+
+  it('does not announce an empty day before the team and its actual lanes answer', async () => {
+    const team = new Subject<Result<readonly Barber[], RepositoryError>>();
+    const lane = new Subject<Result<BarberDayRead, RepositoryError>>();
+    const { store } = await build({
+      barbers: [],
+      observeTeamBarbers: () => team,
+      barberDay: () => lane,
+    });
+    expect(store.loading()).toBe(true);
+    expect(store.settled()).toBe(false);
+    team.next(Result.ok([barberFixture({ id: IVAN, locationIds: [CENTER] })]));
+    await settle();
+    expect(store.loading()).toBe(true);
+    lane.next(Result.ok({ appointments: [], unreadableCount: 0 }));
+    await settle();
+    expect(store.loading()).toBe(false);
+    expect(store.settled()).toBe(true);
+    store.applyRouteDay('2026-03-01');
+    expect(store.lanes()).toEqual([]);
+    await settle();
+    expect(store.loading()).toBe(true);
+    lane.next(Result.ok({ appointments: [], unreadableCount: 0 }));
+    await settle();
+    expect(store.settled()).toBe(true);
+  });
+
+  it('distinguishes a rejected team read from a confirmed empty team and recovers', async () => {
+    const team = new Subject<Result<readonly Barber[], RepositoryError>>();
+    const { store } = await build({
+      barbers: [],
+      observeTeamBarbers: () => team,
+    });
+    team.next(Result.err(RepositoryError.readFailed('barbers', 'unavailable')));
+    await settle();
+    expect(store.loading()).toBe(false);
+    expect(store.rosterFailed()).toBe(true);
+    expect(store.settled()).toBe(false);
+    team.next(Result.ok([]));
+    await settle();
+    expect(store.rosterFailed()).toBe(false);
+    expect(store.settled()).toBe(true);
+  });
+});
+
 describe('StaffDayStore — ?day= read once at its edge', () => {
   it('applies a calendar day as chosen, and states it', async () => {
     const { store, router } = await build();
@@ -160,6 +318,14 @@ describe('StaffDayStore — ?day= read once at its edge', () => {
     store.probeDay('2026-08-07');
     expect(store.dayKey()).toBe('2026-08-05');
     expect(store.cellFor(localDate('2026-08-05'))).not.toBeNull();
+    await settle();
+    expect(store.cellFor(localDate('2026-08-07'))).not.toBeNull();
+    store.probeDay('2026-08-08');
+    expect(store.cellFor(localDate('2026-08-05'))).not.toBeNull();
+    expect(store.cellFor(localDate('2026-08-07'))).toBeNull();
+    expect(store.cellFor(localDate('2026-08-08'))).toBeNull();
+    await settle();
+    expect(store.cellFor(localDate('2026-08-08'))).not.toBeNull();
   });
 });
 
@@ -878,12 +1044,16 @@ describe('StaffDayStore — each act goes out named (WS-4.1)', () => {
       Callables.TransitionAppointment,
       (store) =>
         store.transition({
+          repeatSeriesId: null,
+          expectedVersion: null,
           appointmentId: VISIT,
           toBookingStatus: BookingStatus.NoShow,
           cancellationReason: null,
           seatId: SEAT,
         }),
       {
+        repeatSeriesId: null,
+        expectedVersion: null,
         appointmentId: VISIT,
         toBookingStatus: BookingStatus.NoShow,
         cancellationReason: null,
@@ -986,6 +1156,31 @@ describe('StaffDayStore — the search window reaches the horizon and stays fres
       },
     };
   }
+
+  it('opens the live editor without waiting for a document snapshot or the search window', async () => {
+    const { store } = await windowed();
+    const previous = Object.getOwnPropertyDescriptor(
+      document,
+      'startViewTransition',
+    );
+    const snapshot = vi.fn(() => ({ finished: Promise.resolve() }));
+    Object.defineProperty(document, 'startViewTransition', {
+      configurable: true,
+      value: snapshot,
+    });
+    try {
+      const read = store.openSearch();
+      expect(store.searching()).toBe(true);
+      expect(store.searchLoading()).toBe(true);
+      expect(snapshot).not.toHaveBeenCalled();
+      await read;
+      expect(store.searchLoading()).toBe(false);
+    } finally {
+      if (previous)
+        Object.defineProperty(document, 'startViewTransition', previous);
+      else Reflect.deleteProperty(document, 'startViewTransition');
+    }
+  });
 
   it('reads the range once on the first opening: 60 days back to the end of the two-month horizon, in the shop’s zone', async () => {
     const { store, reads } = await windowed();

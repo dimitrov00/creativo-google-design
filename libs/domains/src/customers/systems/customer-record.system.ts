@@ -367,8 +367,8 @@ export const CustomerRecordSystem = {
    * `nowUtcMs`, `STAFF_WALK_IN`, the staff call's `writeOperationId`
    * (WS-4.3) and no erasure (`erasureStatus: NONE`, P3-L-18).
    */
-  walkInCreates(
-    guests: readonly WalkInGuest[],
+  walkInCreates<T extends Omit<WalkInGuest, 'lineId'>>(
+    guests: readonly T[],
     stored: ReadonlyMap<CustomerId, Customer | null>,
     nowUtcMs: UtcEpochMs,
     writeOperationId: OperationId | null,
@@ -376,7 +376,7 @@ export const CustomerRecordSystem = {
     const writes: WriteOp[] = [];
     const planned = new Set<CustomerId>();
     for (let i = 0; i < guests.length; i++) {
-      const guest = guests[i] as WalkInGuest;
+      const guest = guests[i] as T;
       if (planned.has(guest.customerId)) continue;
       if (stored.get(guest.customerId) !== null) continue;
       planned.add(guest.customerId);

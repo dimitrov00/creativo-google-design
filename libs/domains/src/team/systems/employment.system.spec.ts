@@ -23,6 +23,7 @@ import {
   AppointmentId,
   BarberId,
   OperationId,
+  OtpId,
   UserId,
   UtcEpochMs,
 } from '@creativo/domains/foundation/primitives';
@@ -103,6 +104,9 @@ const facts = (over: Partial<EmploymentFacts> = {}): EmploymentFacts => ({
   barber: leaving(),
   lock: null,
   account: null,
+  contactTransfer: null,
+  staffPolicy: null,
+  hasMemberScopes: false,
   schedule: null,
   ...over,
 });
@@ -609,6 +613,7 @@ describe('EmploymentSystem.close — one record’s close', () => {
     expect(user?.writeAction).toBe(WriteAction.Update);
     expect(user?.writeAction === WriteAction.Update && user.fields).toEqual({
       profileEditedAtUtcMs: NOW,
+      sessionRevision: OtpId.of('departure-' + OPERATION),
       roles: [Role.Client],
       linkedBarberId: null,
     });
@@ -635,29 +640,56 @@ describe('EmploymentSystem.close — one record’s close', () => {
     ).toMatchObject({ roles: [Role.Client] });
   });
 
-  it('an admin’s roles are left alone: the link and the lock go, the record names nobody to sign out — and names the account it left alone', () => {
+  it('a stale contact transfer gains no rollback rights when a working period ends', () => {
     const close = EmploymentSystem.close(
-      facts({ lock, account: account([Role.Barber, Role.Admin]) }),
+      facts({
+        lock,
+        account: { ...account(), sessionRevision: OtpId.of('newer') },
+        contactTransfer: {
+          id: ACCOUNT,
+          previousRevision: OtpId.of('prior'),
+          currentId: OtpId.of('pending'),
+          currentDigest: 'a',
+          replacementDigest: 'b',
+          reservedAtUtcMs: NOW,
+          recoveryAtUtcMs: null,
+        },
+      }),
       context,
       hash,
     );
-    expect(close.closed).toBe(true);
-    expect(close.revokeUserId).toBeNull();
-    const [record] = at(close.writes, RECORD_PATH);
+    expect(close.revokeUserId).toBe(ACCOUNT);
     expect(
-      record?.writeAction === WriteAction.Set && record.body,
-    ).toMatchObject({
-      barberStatus: BarberStatus.Departed,
-      barberDepartedUserId: null,
-      barberKeptAccessUserId: ACCOUNT,
-    });
-    const [user] = at(close.writes, ACCOUNT_PATH);
-    expect(user?.writeAction === WriteAction.Update && user.fields).toEqual({
-      profileEditedAtUtcMs: NOW,
-      linkedBarberId: null,
-    });
-    expect(at(close.writes, LOCK_PATH)).toHaveLength(1);
+      at(close.writes, Collections.ContactTransfers + '/' + ACCOUNT),
+    ).toEqual([]);
   });
+
+  it.each([Role.Admin, Role.Sysadmin])(
+    'a %s keeps their roles and session while their chair link and lock are released',
+    (role) => {
+      const close = EmploymentSystem.close(
+        facts({ lock, account: account([Role.Barber, role]) }),
+        context,
+        hash,
+      );
+      expect(close.closed).toBe(true);
+      expect(close.revokeUserId).toBeNull();
+      const [record] = at(close.writes, RECORD_PATH);
+      expect(
+        record?.writeAction === WriteAction.Set && record.body,
+      ).toMatchObject({
+        barberStatus: BarberStatus.Departed,
+        barberDepartedUserId: null,
+        barberKeptAccessUserId: ACCOUNT,
+      });
+      const [user] = at(close.writes, ACCOUNT_PATH);
+      expect(user?.writeAction === WriteAction.Update && user.fields).toEqual({
+        profileEditedAtUtcMs: NOW,
+        linkedBarberId: null,
+      });
+      expect(at(close.writes, LOCK_PATH)).toHaveLength(1);
+    },
+  );
 
   it('a lock whose account is gone is released all the same', () => {
     const close = EmploymentSystem.close(facts({ lock }), context, hash);

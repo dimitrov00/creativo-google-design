@@ -5,7 +5,7 @@ import {
   type BarberId,
   type SeasonId,
   type TierId,
-  type LocalDate,
+  LocalDate,
 } from '@creativo/domains/foundation/primitives';
 import {
   EngagementError,
@@ -13,11 +13,14 @@ import {
 } from '@creativo/domains/loyalty/errors';
 import {
   BadgeSubject,
+  MedalState,
   SeasonKind,
   SeasonPhase,
+  type SeriesStanding,
 } from '@creativo/domains/loyalty/components';
 import type {
   BadgeCategory,
+  BadgeProgress,
   BadgeSeries,
   CatalogCategoryRef,
   CatalogRewardRef,
@@ -36,6 +39,17 @@ import type {
 import { BadgeSystem } from './badge.system';
 import { SeasonSystem } from './season.system';
 import { StreakRuleSystem, type StreakSchedule } from './streak-rule.system';
+
+/** A client's standing in one published family, shared by its tile and detail. */
+export type ClientAchievement = {
+  readonly series: BadgeSeries;
+  readonly progress: BadgeProgress | null;
+  readonly standing: SeriesStanding;
+  readonly season: Season | null;
+  readonly seasonPhase: SeasonPhase | null;
+  readonly archived: boolean;
+  readonly canMove: boolean;
+};
 
 /*
  * THE PUBLISHED LOYALTY CATALOGUE (client-card-redesign §4.1,
@@ -239,6 +253,61 @@ export const LoyaltyCatalogSystem = {
     id: BadgeCategoryId,
   ): C | null {
     return find(catalog.categories, id);
+  },
+
+  /**
+   * A level won keeps the whole family in Earned, even with more to go.
+   * Only a client's own history survives a withdrawal or a closed season.
+   * An announced family can explain its dates, but cannot yet advance.
+   */
+  clientAchievements(
+    catalog: Pick<LoyaltyCatalogParts, 'series' | 'categories' | 'seasons'>,
+    progress: readonly BadgeProgress[],
+    today: LocalDate,
+  ): {
+    readonly earned: readonly ClientAchievement[];
+    readonly inProgress: readonly ClientAchievement[];
+    readonly archived: readonly ClientAchievement[];
+  } {
+    const earned: ClientAchievement[] = [];
+    const inProgress: ClientAchievement[] = [];
+    const archived: ClientAchievement[] = [];
+    const byId = new Map(progress.map((entry) => [entry.id, entry]));
+    for (const series of LoyaltyCatalogSystem.cueOrdered(
+      catalog,
+      catalog.series,
+    )) {
+      const entry = byId.get(series.id) ?? null;
+      const season =
+        series.seasonId === null
+          ? null
+          : LoyaltyCatalogSystem.season(catalog, series.seasonId);
+      if (series.seasonId !== null && season === null) continue;
+      if (season && LocalDate.compare(today, season.announcedLocalDate) < 0)
+        continue;
+      const seasonPhase = season ? SeasonSystem.phaseOn(season, today) : null;
+      const ended = seasonPhase === SeasonPhase.Ended;
+      const closed = ended || BadgeSystem.isRetired(series);
+      if (closed && entry === null) continue;
+      const standing = BadgeSystem.standing(series, entry);
+      const shelf = closed
+        ? archived
+        : standing.medalState === MedalState.Earned
+          ? earned
+          : inProgress;
+      shelf.push({
+        series,
+        progress: entry,
+        standing,
+        season,
+        seasonPhase,
+        archived: closed,
+        canMove:
+          seasonPhase !== SeasonPhase.Announced &&
+          BadgeSystem.canStillMove(series, standing, ended),
+      });
+    }
+    return { earned, inProgress, archived };
   },
 
   /** A family by id, or `null`. */

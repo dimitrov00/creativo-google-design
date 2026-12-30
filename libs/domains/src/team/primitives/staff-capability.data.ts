@@ -4,12 +4,7 @@
  * sets, per level, how far each reaches (`AccessScope`); the callables that
  * enforce one read it through `StaffAccessSystem`.
  *
- * **A capability exists only once it is enforced (P13).** This dictionary
- * holds the capabilities whose stage has shipped — stage A's six, the calls
- * that already judged the stored account, and stage C's `CLIENT_SEARCH`,
- * which `firestore.rules` judges. A planned one keeps today's fixed
- * behaviour until its stage adds it here, so the editor can never save a
- * cell nothing reads. Dictionary order is the editor's order.
+ * **A capability exists only once it is enforced (P13).** Dictionary order is the editor's order.
  */
 export const StaffCapability = {
   /** Block time, clear or move a block, change one day's breaks (`setDayExceptions`). */
@@ -26,6 +21,10 @@ export const StaffCapability = {
   TeamOfferings: 'TEAM_OFFERINGS',
   /** Add a barber, their shops, working period, booking access and pool flag, delete a draft, the full Team list. */
   TeamManage: 'TEAM_MANAGE',
+  AppointmentEdit: 'APPOINTMENT_EDIT',
+  AppointmentCancel: 'APPOINTMENT_CANCEL',
+  Inventory: 'INVENTORY',
+  Refunds: 'REFUNDS',
 } as const;
 export type StaffCapability =
   (typeof StaffCapability)[keyof typeof StaffCapability];
@@ -45,6 +44,8 @@ export const CapabilityGroup = {
   Analytics: 'ANALYTICS',
   /** The team's records. */
   Team: 'TEAM',
+  Appointments: 'APPOINTMENTS',
+  Counter: 'COUNTER',
 } as const;
 export type CapabilityGroup =
   (typeof CapabilityGroup)[keyof typeof CapabilityGroup];

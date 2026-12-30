@@ -110,6 +110,26 @@
     pointer-events: none;
   }
 
+  /* A page with only a back control needs one standard control and the
+     layout margin per side. Reserving extra room for absent actions left
+     just 70px for the title at twice the normal text size. */
+  .ui-sheet-header[data-page]:not(:has(> [uitrailing])) {
+    /* As text grows, reserve at least 12rem for the title and both
+       control tracks before widening the outer margins. */
+    --ui-sheet-header-inset: clamp(
+      var(--sys-space-tight),
+      50vw - 6rem,
+      var(--sys-space-regular)
+    );
+    padding-inline: var(--ui-sheet-header-inset);
+  }
+
+  .ui-sheet-header[data-page]:not(:has(> [uitrailing])) > [uititle] {
+    max-inline-size: calc(
+      100vw - 2 * (var(--ui-sheet-header-inset) + var(--control-size-regular))
+    );
+  }
+
   .ui-sheet-header[data-collapsed] > [uititle] {
     opacity: 1;
     transform: translateY(0);
@@ -190,7 +210,8 @@
        wider than the column — a long name — breaks rather than overflow.
        Every sheet page's title, here once; no feature restates it. */
     text-wrap: balance;
-    overflow-wrap: break-word;
+    /* Include emergency breaks in the headline grid's min-content size. */
+    overflow-wrap: anywhere;
   }
 
   /* Scroll-linked compact-title reveal (Apple large-title collapse): the

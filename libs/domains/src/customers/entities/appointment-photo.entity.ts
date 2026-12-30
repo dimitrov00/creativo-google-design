@@ -4,29 +4,35 @@ import type {
   AppointmentPhotoId,
   BarberId,
   CustomerId,
+  OtpId,
   UserId,
   UtcEpochMs,
 } from '@creativo/domains/foundation/primitives';
 
-/**
- * A visit photo's own facts — every field of the document but the two
- * Storage answers. The upload port takes these (`UploadPhotoBytes`) and
- * answers the `PhotoObject`; the document is the two together.
- */
-export type AppointmentPhotoFacts = {
+/** Fields held by both a pending shot and the photo it publishes. */
+type PhotoSource = {
   readonly id: AppointmentPhotoId;
   readonly appointmentId: AppointmentId;
-  readonly barberId: BarberId;
   /**
    * The client record the photo shows (D29, flatten-spec §5.4) — the client
    * card's photo strip (`clientCustomerId ==`, `photoOrigin == SHOT`,
    * `takenAtUtcMs desc`, index #22); `null` for a guest seat with no record.
    */
   readonly clientCustomerId: CustomerId | null;
-  readonly clientLabel: string;
   /** Was `takenByUid` (N11) — who took it, an account. */
   readonly takenByUserId: UserId | null;
   readonly takenAtUtcMs: UtcEpochMs;
+};
+
+/** The reservation ties one write to the photographer's signed session. */
+export type AppointmentPhotoUpload = PhotoSource & {
+  readonly sessionRevision: OtpId | null;
+};
+
+/** Every field of the final document except Storage's two answers. */
+export type AppointmentPhotoFacts = PhotoSource & {
+  readonly barberId: BarberId;
+  readonly clientLabel: string;
   readonly width: number | null;
   readonly height: number | null;
   /** Was `origin` (N15). */

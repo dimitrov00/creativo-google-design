@@ -173,7 +173,19 @@
         </button>
       </ui-section-header>
 
-      @for (group of groups(); track group.key) {
+      @if (sharedBarber(); as barber) {
+      <ui-stack uiAxis="horizontal" uiAlignment="center" uiSpacing="compact">
+        <ui-avatar
+          aria-hidden="true"
+          uiControlSize="small"
+          [uiName]="barber.barberName"
+          [uiSrc]="barber.barberAvatarSrc"
+        />
+        <span uiText uiFont="subheadline" uiForegroundStyle="secondary">
+          {{ t('booking.review.withBarber', { name: barber.barberName }) }}
+        </span>
+      </ui-stack>
+      } @for (group of groups(); track group.key) {
       <ui-stack
         uiSpacing="compact"
         [attr.data-testid]="'booking-review-group-' + group.key"
@@ -186,6 +198,7 @@
           class="bag-person"
         >
           <ui-avatar
+            aria-hidden="true"
             [uiSrc]="group.avatarSrc"
             [uiName]="group.monogramName"
             uiControlSize="small"
@@ -246,17 +259,26 @@
             </span>
           </div>
 
+          @if (!sharedBarber() && line.startsChair) {
           <div class="booking-review-line__barber">
+            @if (line.firstForBarber) {
             <ui-avatar
+              aria-hidden="true"
               [uiSrc]="line.barberAvatarSrc"
               [uiName]="line.barberName"
               uiControlSize="small"
             />
+            }
             <span uiText uiFont="subheadline" uiForegroundStyle="secondary">
               {{ t('booking.review.withBarber', { name: line.barberName }) }}@if
               (line.timeLabel) { · {{ line.timeLabel }} }
             </span>
           </div>
+          } @else if (line.timeLabel) {
+          <span uiText uiFont="subheadline" uiForegroundStyle="secondary">
+            {{ line.timeLabel }}
+          </span>
+          }
         </ui-card>
         }
       </ui-stack>
@@ -316,17 +338,26 @@
           </ui-stack>
         </div>
 
+        @if (line.startsChair) {
         <div class="booking-review-line__barber">
+          @if (line.firstForBarber) {
           <ui-avatar
+            aria-hidden="true"
             [uiSrc]="line.barberAvatarSrc"
             [uiName]="line.barberName"
             uiControlSize="small"
           />
+          }
           <span uiText uiFont="subheadline" uiForegroundStyle="secondary">
             {{ t('booking.review.withBarber', { name: line.barberName }) }} · {{
             line.timeLabel }}
           </span>
         </div>
+        } @else {
+        <span uiText uiFont="subheadline" uiForegroundStyle="secondary"
+          >{{ line.timeLabel }}</span
+        >
+        }
       </ui-card>
       }
     </ui-stack>
@@ -436,11 +467,20 @@
           uiLabelWraps
           data-testid="booking-review-contact-row"
         >
-          <ui-avatar uiLeading [uiSrc]="avatarUrl()" [uiName]="bookerName()" />
+          @if (!contactShown()) {
+          <ui-avatar
+            aria-hidden="true"
+            uiLeading
+            [uiSrc]="avatarUrl()"
+            [uiName]="bookerName()"
+          />
+          }
           <ui-stack uiSpacing="none">
+            @if (!contactShown()) {
             <span uiText uiFont="body" uiWeight="semibold">
               {{ contactName() }}
             </span>
+            }
             <!-- Email first — it is the longer of the two, and the one that
                  would otherwise be the one to truncate. -->
             @if (contactEmail(); as email) {
@@ -560,7 +600,8 @@
         </button>
       </ui-sheet-action-bar>
     </ui-modal-sheet>
-    } @if (contactSheetOpen()) {
+    } @defer (when contactSheetOpen(); prefetch on idle) { @if
+    (contactSheetOpen()) {
     <lib-booking-contact-sheet
       [uiContact]="store.contact()"
       [uiDefaultCountry]="defaultCountry"
@@ -568,7 +609,7 @@
       (saved)="onContactSaved($event)"
       (dismissed)="contactSheetOpen.set(false)"
     />
-    }
+    } }
 
     <!-- The bar: what it comes to, then the way forward — the bag's own bar
          anatomy, because this screen IS the bag resolved and a sum that

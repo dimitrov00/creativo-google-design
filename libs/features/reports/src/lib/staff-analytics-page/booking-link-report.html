@@ -1,0 +1,45 @@
+@if (report.isLoading()) {
+<ui-skeleton uiFrame uiFrameHeight="8rem" />
+} @else if (vm(); as summary) {
+<ui-card uiTone="muted" uiPadding="regular">
+  <ui-stack uiSpacing="compact">
+    <p uiText uiFont="footnote" uiForegroundStyle="secondary">
+      {{ summary.dates }}
+    </p>
+    @if (summary.empty) {
+    <p uiText uiFont="body" data-testid="analytics-links-empty">
+      {{ summary.empty }}
+    </p>
+    } @else {
+    <ui-list-group>
+      @for (row of summary.rows; track row.channel) {
+      <ui-list-row
+        uiLabelWraps
+        [attr.data-testid]="'analytics-links-' + row.channel"
+      >
+        {{ row.label }}
+        <span uiSubtitle>{{ row.counts }}</span>
+        <span uiTrailing>{{ row.rate }}</span>
+      </ui-list-row>
+      }
+    </ui-list-group>
+    }
+    <p uiText uiFont="footnote" uiForegroundStyle="secondary">
+      {{ words().home.bookingLinks.note }}
+    </p>
+  </ui-stack>
+</ui-card>
+} @else {
+<ui-notice uiTone="destructive" uiAnnounce="polite">
+  {{ words().home.bookingLinks.failed }}
+  <button
+    type="button"
+    uiNoticeActions
+    uiButton
+    data-testid="analytics-links-retry"
+    (click)="report.reload()"
+  >
+    {{ words().freshness.retry }}
+  </button>
+</ui-notice>
+}

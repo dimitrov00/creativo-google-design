@@ -1,3 +1,5 @@
+import { readOfferedDays } from '@creativo/domains/booking/pipelines';
+import type { WriteOp } from '@creativo/domains/contracts/components';
 import type { WaitlistCall } from '@creativo/domains/waitlist/components';
 import {
   Result,
@@ -9,7 +11,10 @@ import type { CancelWaitlistRefusal } from '@creativo/domains/waitlist/errors';
 import type { RepositoryError } from '@creativo/domains/contracts/errors';
 import { Collections, QueryOp } from '@creativo/domains/contracts/entities';
 import type { BarberBusyDay } from '@creativo/domains/scheduling/entities';
-import type { WaitlistRequest } from '@creativo/domains/waitlist/entities';
+import type {
+  WaitlistOutcome,
+  WaitlistRequest,
+} from '@creativo/domains/waitlist/entities';
 import type {
   ClockPorts,
   CommitPorts,
@@ -17,6 +22,7 @@ import type {
 import {
   WaitlistSystem,
   WaitlistOfferSystem,
+  WaitlistOutcomeSystem,
 } from '@creativo/domains/waitlist/systems';
 
 /**
@@ -47,8 +53,6 @@ export const cancelWaitlist =
     Result<WaitlistCall.Requested, CancelWaitlistRefusal | RepositoryError>
   > => {
     const path = [Collections.WaitlistRequests, cmd.requestId];
-    // Read once, before the transaction: `decide` may run more than once.
-    const atUtcMs = ports.nowUtcMs();
     const committed = await ports.commit(
       async (tx) => {
         const request = await tx.get<WaitlistRequest>(path);
@@ -61,18 +65,31 @@ export const cancelWaitlist =
               keys.map((key) => [Collections.BarberBusy, key]),
             )
           : [];
-        return { request, days };
+        const history = keys.length
+          ? await tx.get<WaitlistOutcome>(
+              WaitlistOutcomeSystem.path(cmd.requestId),
+            )
+          : null;
+        // A matcher may have won the previous attempt, or the hold may have
+        // expired while waiting for the reads. Stamp this snapshot only.
+        const resources =
+          request && keys.length ? await readOfferedDays(tx, [request]) : [];
+        return { request, days, history, resources, atUtcMs: ports.nowUtcMs() };
       },
-      ({ request, days }) => {
+      ({ request, days, history, resources, atUtcMs }) => {
         const plan = WaitlistSystem.cancel(request, cmd.ownerUserId, atUtcMs);
         if (!plan.ok || !request?.offerSeats?.length) return plan;
         return Result.ok({
-          writes: WaitlistOfferSystem.surrender(
-            request,
-            days,
-            atUtcMs,
-            WaitlistStatus.Cancelled,
-          ),
+          writes: [
+            ...WaitlistOfferSystem.surrender(
+              request,
+              days,
+              atUtcMs,
+              WaitlistStatus.Cancelled,
+              resources,
+            ),
+            ...WaitlistOutcomeSystem.close(history, request, atUtcMs, null),
+          ],
         });
       },
     );
@@ -98,6 +115,9 @@ export const expireWaitlistOffers =
       (requests) => Result.ok({ requests, writes: [] }),
     );
     if (!due.ok) return due;
+    // Each hold has its own transaction. One failed release must not
+    // cost everyone else another sweep. Report it after the other holds.
+    let firstFailure: RepositoryError | null = null;
     for (const candidate of due.value.requests) {
       const released = await ports.commit(
         async (tx) => {
@@ -111,9 +131,20 @@ export const expireWaitlistOffers =
                 keys.map((key) => [Collections.BarberBusy, key]),
               )
             : [];
-          return { request, days };
+          return {
+            request,
+            days,
+            resources:
+              request && keys.length
+                ? await readOfferedDays(tx, [request])
+                : [],
+          };
         },
-        ({ request, days }) =>
+        ({
+          request,
+          days,
+          resources,
+        }): Result<{ readonly writes: readonly WriteOp[] }, never> =>
           Result.ok({
             writes: request
               ? WaitlistOfferSystem.surrender(
@@ -121,11 +152,12 @@ export const expireWaitlistOffers =
                   days,
                   now,
                   WaitlistStatus.Open,
+                  resources,
                 )
               : [],
           }),
       );
-      if (!released.ok) return released;
+      if (!released.ok) firstFailure ??= released.error;
     }
-    return Result.ok(null);
+    return firstFailure ? Result.err(firstFailure) : Result.ok(null);
   };

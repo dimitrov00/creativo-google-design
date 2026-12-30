@@ -1,11 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { AnalyticsSpan } from '@creativo/domains/analytics/components';
+import {
+  AnalyticsComparison,
+  AnalyticsSpan,
+} from '@creativo/domains/analytics/components';
+import { staffAnalytics } from '@creativo/domains/analytics/pipelines';
+import { FlagName } from '@creativo/domains/contracts/components';
 import type { PriceCents } from '@creativo/domains/foundation/primitives';
 import {
+  ANALYTICS_FIXTURE_USERS,
+  analyticsFixtureDayDocuments,
+  analyticsFixturePorts,
   analyticsReportFixture,
   shopReportFixture,
 } from '@creativo/domains/analytics/testing';
-import { deepFreeze, localDate } from '@creativo/domains/contracts/testing';
+import {
+  deepFreeze,
+  localDate,
+  unwrapOk,
+} from '@creativo/domains/contracts/testing';
 import { NAMES, wordsOf } from '../testing/analytics.fixtures';
 import { analyticsExportFile } from './analytics-export.presenter';
 
@@ -111,6 +123,66 @@ describe('analyticsExportFile — the «Анализи» CSV (staff-analytics-v2
       'УСЛУГА;Бръснар;"Подстригване; ""класика""";1;28,00;40',
     );
     expect(lines[5]).toBe('УСЛУГА;Бръснар;Услуга;1;17,50;30');
+  });
+
+  it('keeps spreadsheet-like names as text while preserving numeric columns', () => {
+    const lines = linesOf(
+      analyticsExportFile({
+        words: wordsOf('en'),
+        report: analyticsReportFixture(),
+        names: {
+          ...NAMES,
+          barberName: () => ' =2+2',
+          serviceName: (id) => (id === 'haircut' ? '@style' : '+trim;cut'),
+        },
+      }).text,
+    );
+    expect(lines[5]).toBe("SERVICE;' =2+2;'@style;1;28.00;40");
+    expect(lines[6]).toBe(`SERVICE;' =2+2;"'+trim;cut";1;17.50;30`);
+  });
+
+  it('reconciles monthly rows and service totals in the exported live and stored shop-year', async () => {
+    const request = {
+      callerUserId: ANALYTICS_FIXTURE_USERS.admin.id,
+      scopeBarberIds: [],
+      scopeLocationIds: [],
+      analyticsSpan: AnalyticsSpan.Year,
+      analyticsComparison: AnalyticsComparison.Previous,
+      fromLocalDate: localDate('2026-01-01'),
+      toLocalDate: null,
+    };
+    const live = unwrapOk(
+      await staffAnalytics(analyticsFixturePorts())(request),
+    );
+    const ports = analyticsFixturePorts({
+      flagsOn: [FlagName.AnalyticsStoredDays],
+      storedDays: analyticsFixtureDayDocuments(),
+    });
+    const stored = unwrapOk(await staffAnalytics(ports)(request));
+    expect(stored.reportMissingDays).toBeLessThan(live.reportMissingDays);
+    expect(live.reportTakingsCents).toBeGreaterThan(0);
+    for (const locale of ['en', 'bg'] as const) {
+      const words = wordsOf(locale);
+      const file = analyticsExportFile({ words, report: stored, names: NAMES });
+      expect(file).toEqual(
+        analyticsExportFile({ words, report: live, names: NAMES }),
+      );
+      const lines = linesOf(file.text);
+      const split = lines.indexOf('');
+      const months = lines.slice(1, split);
+      const services = lines.slice(split + 2);
+      expect(months).toHaveLength(12 * live.reportBarbers.length);
+      expect(services).toHaveLength(live.reportServices.length);
+      const sumCents = (rows: readonly string[], column: number) =>
+        rows.reduce((total, row) => {
+          const value = must(row.split(';').at(column));
+          // Both catalogues spell money with exactly two decimal places.
+          return total + Number(value.replace(/[.,\s]/g, ''));
+        }, 0);
+      expect(sumCents(months, 10)).toBe(live.reportTakingsCents);
+      expect(sumCents(months, 11)).toBe(live.reportTipsCents);
+      expect(sumCents(services, 4)).toBe(live.reportTakingsCents);
+    }
   });
 
   it('carries days and services only — no visit, no seat', () => {

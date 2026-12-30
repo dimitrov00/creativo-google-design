@@ -24,6 +24,7 @@ import { ServiceStatus } from '@creativo/domains/catalog/components';
 import { WriteAction, WriteOp } from '@creativo/domains/contracts/components';
 import {
   AppliedDiscountId,
+  AppointmentId,
   AuditResourceId,
   BarberBusyDayId,
   BarberId,
@@ -109,6 +110,7 @@ describe('the booking read set', () => {
     );
     const set = await readBookingSet(tx, {
       locationId: FIXTURE_IDS.location,
+      closureDate: null,
       serviceIds: [
         FIXTURE_IDS.service,
         FIXTURE_IDS.service,
@@ -190,6 +192,7 @@ describe('the booking read set', () => {
     ]);
     const request = {
       locationId: FIXTURE_IDS.location,
+      closureDate: null,
       serviceIds: [
         FIXTURE_IDS.service,
         FIXTURE_IDS.service,
@@ -249,6 +252,7 @@ describe('the booking read set', () => {
       committed.id,
       {
         locationId: FIXTURE_IDS.location,
+        closureDate: null,
         serviceIds: [],
         barberIds: [],
         customerIds: [],
@@ -258,6 +262,7 @@ describe('the booking read set', () => {
     expect(read.existing).toEqual(committed);
     expect(read.set).toEqual({
       location: null,
+      closure: null,
       services: [],
       schedules: [],
       barbers: [],
@@ -278,6 +283,7 @@ describe('the booking read set', () => {
     const unreadable = ['', '   ', 'a/b', '.', '..', '__x__'];
     await readBookingSet(tx, {
       locationId: FIXTURE_IDS.location,
+      closureDate: null,
       serviceIds: [...unreadable.map(ServiceId.of), FIXTURE_IDS.service],
       barberIds: unreadable.map(BarberId.of),
       customerIds: [...unreadable.map(CustomerId.of), FIXTURE_IDS.customer],
@@ -310,6 +316,7 @@ describe('the booking read set', () => {
     const snapshot = bookingSnapshotOf(
       {
         location: locationFixture(),
+        closure: null,
         services: [serviceFixture(), archived],
         schedules: [barberScheduleFixture()],
         barbers: [barberFixture()],
@@ -534,6 +541,7 @@ describe('the booking read set', () => {
         [base, WriteOp.set(['x', '1'], { a: 1 })],
         [grantLine(GRANT), MANUAL, grantLine(OTHER)],
         [spent],
+        AppointmentId.of('a1'),
       );
       expect(writes).toEqual([
         WriteOp.transition(
@@ -555,8 +563,9 @@ describe('the booking read set', () => {
         bookingStatus: 'NO_SHOW',
       });
       const plan = [base];
-      expect(grantReleaseWrites(plan, [MANUAL], [burnt(GRANT)])).toBe(plan);
-      expect(grantReleaseWrites(plan, [], [])).toBe(plan);
+      const id = AppointmentId.of('a1');
+      expect(grantReleaseWrites(plan, [MANUAL], [burnt(GRANT)], id)).toBe(plan);
+      expect(grantReleaseWrites(plan, [], [], id)).toBe(plan);
     });
   });
 
@@ -572,6 +581,7 @@ describe('the booking read set', () => {
       'startMinutes',
       'endMinutes',
       'utcEpochMs',
+      'reminderDueUtcMs',
       'ownerUserId',
       'subjectUserIds',
       'ownerCustomerId',

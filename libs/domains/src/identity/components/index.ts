@@ -32,3 +32,4 @@ export * from './route-gate.data';
 export * from './session-kind.data';
 export * from './session-readiness.data';
 export * from './settled-verdict.data';
+export * from './contact-transfer.data';

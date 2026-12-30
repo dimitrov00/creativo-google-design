@@ -3,6 +3,8 @@ import {
   MinuteBlock,
   type MinuteRange,
 } from '@creativo/domains/foundation/components';
+import { readStaffCaller } from '@creativo/domains/team/pipelines';
+import type { User } from '@creativo/domains/identity/entities';
 import { DiscountProvenance } from '@creativo/domains/booking/components';
 import { VoucherRedemption } from '@creativo/domains/loyalty/components';
 import {
@@ -18,6 +20,7 @@ import {
   CustomerId,
   type GiftVoucherId,
   type LocationId,
+  LocationClosureId,
   ServiceId,
   type LocalDate,
   type MinuteOfDay,
@@ -30,6 +33,7 @@ import type { Appointment } from '@creativo/domains/booking/entities';
 import type {
   BarberBusyDay,
   BarberSchedule,
+  LocationClosure,
   ScheduleException,
   ShopLocation,
 } from '@creativo/domains/scheduling/entities';
@@ -44,11 +48,16 @@ import { Collections } from '@creativo/domains/contracts/entities';
 import type { LogPorts, ReadTx } from '@creativo/domains/contracts/ports';
 import type { AuditFact } from '@creativo/domains/governance/audit';
 import {
+  AppointmentAccessSystem,
+  type AppointmentStaffAct,
   type BookingSnapshot,
   type BusyWrite,
   PartyAdmissionSystem,
 } from '@creativo/domains/booking/systems';
-import { BusySystem } from '@creativo/domains/scheduling/systems';
+import {
+  BusySystem,
+  LocationClosuresSystem,
+} from '@creativo/domains/scheduling/systems';
 import {
   CouponGrantSystem,
   VoucherSystem,
@@ -94,6 +103,7 @@ import { customerPath } from '@creativo/domains/customers/pipelines';
 /** Everything phase one reads by id (duplicates are read once). */
 export type BookingReadRequest = {
   readonly locationId: LocationId;
+  readonly closureDate: LocalDate | null;
   readonly serviceIds: readonly ServiceId[];
   readonly barberIds: readonly BarberId[];
   readonly customerIds: readonly CustomerId[];
@@ -102,6 +112,7 @@ export type BookingReadRequest = {
 /** What phase one found — absent documents are absent from the lists. */
 export type BookingReadSet = {
   readonly location: ShopLocation | null;
+  readonly closure: LocationClosure | null;
   /** Every service read, whatever its status ({@link bookingSnapshotOf} keeps the bookable ones). */
   readonly services: readonly Service[];
   readonly schedules: readonly BarberSchedule[];
@@ -166,10 +177,36 @@ export function readAppointment(
   return tx.get<Appointment>(appointmentPath(id));
 }
 
+/**
+ * Staff writes and previews read the visit, account, shop permissions and
+ * individual overrides together. A transaction retry rechecks all four
+ * before ledger replay, collision checks or contact lookup.
+ */
+export async function readStaffAppointment(
+  tx: ReadTx,
+  cmd: AppointmentStaffAct & { readonly appointmentId: AppointmentId },
+  nowUtcMs: UtcEpochMs,
+): Promise<{
+  readonly appointment: Appointment | null;
+  readonly staff: User | null;
+}> {
+  const id = AppointmentAccessSystem.callerId(cmd.actor);
+  const [appointment, facts] = await Promise.all([
+    readAppointment(tx, cmd.appointmentId),
+    id === null ? null : readStaffCaller(tx, id),
+  ]);
+  const staff =
+    appointment && facts
+      ? AppointmentAccessSystem.admit(cmd, appointment, facts, nowUtcMs)
+      : null;
+  return { appointment, staff };
+}
+
 /** Phase one's request as it is read: each id once, each one a document could bear. */
 function readableRequest(request: BookingReadRequest): BookingReadRequest {
   return {
     locationId: request.locationId,
+    closureDate: request.closureDate ?? null,
     serviceIds: distinctReadable(request.serviceIds, ServiceId.is),
     barberIds: distinctReadable(request.barberIds, BarberId.is),
     customerIds: distinctReadable(request.customerIds, CustomerId.is),
@@ -189,6 +226,13 @@ function bookingSetPaths(request: BookingReadRequest): DocPath[] {
   }
   for (const id of request.barberIds) paths.push([Collections.Barbers, id]);
   for (const id of request.customerIds) paths.push(customerPath(id));
+  // Read absent days too so a holiday declared concurrently conflicts.
+  if (request.closureDate) {
+    paths.push([
+      Collections.LocationClosures,
+      LocationClosureId.forDay(request.locationId, request.closureDate),
+    ]);
+  }
   return paths;
 }
 
@@ -224,6 +268,11 @@ function bookingSetOf(
     customers.set(id, (docs[customerOffset + i] as Customer | null) ?? null);
   }
   return {
+    closure: request.closureDate
+      ? ((docs[
+          customerOffset + customerIds.length
+        ] as LocationClosure | null) ?? null)
+      : null,
     location: (docs[0] as ShopLocation | null) ?? null,
     services,
     schedules,
@@ -397,7 +446,8 @@ export function bookingSnapshotOf(
   placement: PlacementSet,
 ): BookingSnapshot {
   return {
-    shopHours: set.location === null ? [] : set.location.openingHours,
+    bookingPaused: set.closure !== null,
+    shopHours: LocationClosuresSystem.placementWeek(set.location, set.closure),
     services: PartyAdmissionSystem.bookableServices(set.services),
     barbers: set.barbers,
     schedules: set.schedules,
@@ -519,9 +569,9 @@ export function logUnaudited(
   }
 }
 
-/** `giftVouchers/{id}`. */
+/** Existing bearer vouchers and holder-only prepaid balances use distinct roots. */
 export function voucherPath(id: GiftVoucherId): DocPath {
-  return [Collections.GiftVouchers, id];
+  return [VoucherSystem.collectionOf(id), id];
 }
 
 /**
@@ -648,8 +698,9 @@ export function grantReleaseWrites<D extends DiscountProvenance>(
   appointmentWrites: readonly WriteOp[],
   discounts: readonly D[],
   grants: readonly CouponGrant[],
+  appointmentId: AppointmentId,
 ): readonly WriteOp[] {
-  const plan = CouponGrantSystem.releasePlan(discounts, grants);
+  const plan = CouponGrantSystem.releasePlan(discounts, grants, appointmentId);
   if (plan.discounts === discounts) return appointmentWrites;
   const writes: WriteOp[] = [];
   for (let i = 0; i < appointmentWrites.length; i++) {
@@ -676,6 +727,7 @@ export function placementFields(after: Appointment): DocBody {
     startMinutes: after.startMinutes,
     endMinutes: after.endMinutes,
     utcEpochMs: after.utcEpochMs,
+    reminderDueUtcMs: after.reminderDueUtcMs,
     ownerUserId: after.ownerUserId,
     subjectUserIds: after.subjectUserIds,
     ownerCustomerId: after.ownerCustomerId,

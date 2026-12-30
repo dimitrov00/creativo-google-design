@@ -9,6 +9,7 @@ const NOBODY: MenuRowsInput = {
   isAdmin: false,
   managesCatalog: false,
   runsReadAs: false,
+  loyaltyShown: true,
   sections: { team: false, services: false, visit: false },
   tabs: [],
 };
@@ -59,6 +60,16 @@ describe('menuRowsVm', () => {
     expect(linksOf({ runsReadAs: true }).manage).toEqual(['/support']);
   });
 
+  it('keeps the account and owner preparation when client loyalty is off', () => {
+    const rows = linksOf({ loyaltyShown: false, isAdmin: true });
+    expect(rows.account).toEqual([
+      '/account/appointments',
+      '/account',
+      '/account/notifications',
+    ]);
+    expect(rows.manage).toEqual(['/admin/loyalty/rhythm']);
+  });
+
   it('keeps one order: analytics before the own page, the clients and the team first of what one manages', () => {
     const all = linksOf({
       readsAnalytics: true,
@@ -95,6 +106,7 @@ describe('menuRowsVm', () => {
     it('leaves a client’s visits, home and booking to their tabs — «Начало» holds «Запази час» — and keeps the inbox', () => {
       const tabs = tabsOf({ worksTheBook: false, readsAnalytics: false });
       expect(linksOf({ tabs }).account).toEqual([
+        '/account/wallet',
         '/account/loyalty',
         '/account/achievements',
         '/account/notifications',
@@ -118,6 +130,7 @@ describe('menuRowsVm', () => {
       expect(rows.account).toEqual([
         '/account/appointments',
         '/account',
+        '/account/wallet',
         '/account/loyalty',
         '/account/achievements',
         '/account/notifications',
@@ -136,7 +149,7 @@ describe('menuRowsVm', () => {
       expect(rows.book?.word).toBe('landing.hero.cta');
       expect(rows.account.map((row) => row.word)).toEqual([
         'landing.menu.bookings',
-        'landing.menu.rewards',
+        'landing.nav.account',
         'landing.menu.loyalty',
         'landing.menu.achievements',
         'landing.menu.notifications',

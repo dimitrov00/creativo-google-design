@@ -13,6 +13,12 @@
 
     <div class="team-page__form">
       <ui-sheet-headline>
+        <ui-avatar
+          uiHeadlineMedia
+          aria-hidden="true"
+          [uiName]="barberName()"
+          [uiSrc]="portraits().get(uiBarber().id) ?? null"
+        />
         <h2
           id="member-period-sheet-title"
           uiSheetLargeTitle
@@ -128,5 +134,12 @@
     data-testid="member-period-leave-question"
     (uiPicked)="answer($event)"
     (uiDismissed)="questionOpen.set(false)"
-  />
+  >
+    <ui-avatar
+      uiAlertIdentity
+      aria-hidden="true"
+      [uiName]="barberName()"
+      [uiSrc]="portraits().get(uiBarber().id) ?? null"
+    />
+  </ui-alert>
 </ng-container>

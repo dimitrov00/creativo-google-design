@@ -150,6 +150,7 @@ describe('AdminTeamAccount — someone else’s account, to the owner', () => {
     await press('account-role-receptionist');
 
     expect(piece('account-dock')).toBeNull();
+    expect(piece('account-remove')).not.toBeNull();
     expect(text(pieces('account-note')[0])).toBe(
       'Без роля профилът напуска екипа. Използвай „Махни от екипа“.',
     );

@@ -7,6 +7,9 @@ import {
   StaffCapability,
 } from '@creativo/domains/team/primitives';
 import { AppCheckMode } from '@creativo/domains/identity/primitives';
+import { Role } from '@creativo/domains/identity/components';
+import { FeedbackAction } from '@creativo/domains/customers/components';
+import { registeredUserFixture } from '@creativo/domains/identity/testing';
 import {
   AppointmentId,
   BarberId,
@@ -19,6 +22,7 @@ import {
   MinuteCount,
   MinuteOfDay,
   OperationId,
+  OtpId,
   PositionId,
   PrimitiveErrorCode,
   Result,
@@ -82,7 +86,11 @@ import { SchedulingErrorCode } from '@creativo/domains/scheduling/errors';
 import { TeamErrorCode } from '@creativo/domains/team/errors';
 import { WaitlistError } from '@creativo/domains/waitlist/errors';
 import { AttemptOutcome } from '@creativo/domains/contracts/components';
-import { ResizeEdge } from '@creativo/domains/booking/components';
+import {
+  Placement,
+  PrepaidAction,
+  ResizeEdge,
+} from '@creativo/domains/booking/components';
 import type { Firestore } from 'firebase-admin/firestore';
 import type { TriggerFailure } from '@creativo/domains/governance/entities';
 import {
@@ -1246,6 +1254,7 @@ function edgePorts(start = 1_000) {
   const ports: CallableEdgePorts & TriggerFailurePorts = {
     ...telemetry,
     appCheckMode: () => appCheck.mode,
+    loadProfile: async () => Result.ok(null),
     nowUtcMs: () => utc(now),
     writeTriggerFailure: async (failure) => {
       deadLetters.push(failure);
@@ -1280,13 +1289,19 @@ const request = (
   auth: {
     readonly uid: string;
     readonly roles: readonly unknown[];
+    readonly extraClaims?: Record<string, unknown>;
   } | null = null,
 ): CallableRequest<unknown> =>
   ({
     data,
     ...(auth === null
       ? {}
-      : { auth: { uid: auth.uid, token: { roles: auth.roles } } }),
+      : {
+          auth: {
+            uid: auth.uid,
+            token: { roles: auth.roles, ...auth.extraClaims },
+          },
+        }),
     rawRequest: {},
     acceptsStreaming: false,
   }) as unknown as CallableRequest<unknown>;
@@ -1452,6 +1467,206 @@ describe('edge — the wrappers', () => {
       // The switch is OFF (as shipped): no App Check outcome is reported (S-DEP-9).
       appCheckOutcome: null,
     } as const;
+
+    it('refuses staff operations for direct support, including mixed staff roles, before any handler runs', async () => {
+      const { ports } = edgePorts();
+      const permitted: readonly CallableName[] = [
+        Callables.RequestOtpChallenge,
+        Callables.VerifyOtpChallenge,
+        Callables.ReportClientIssues,
+        Callables.CompleteRegistration,
+        Callables.UpdateProfile,
+        Callables.RequestContactChange,
+        Callables.ConfirmContactChange,
+        Callables.StartImpersonation,
+        Callables.EndImpersonation,
+        Callables.RunBackfill,
+        Callables.StaffAnalytics,
+        Callables.ListTeam,
+        Callables.CancelAppointment,
+        Callables.RescheduleAppointment,
+        Callables.RequestWaitlist,
+        Callables.CancelWaitlist,
+        Callables.RebookReminder,
+        Callables.TrackBookingLink,
+        Callables.CreateInvitation,
+        Callables.RedeemInvitation,
+        Callables.LoadRewardWallet,
+        Callables.RedeemReward,
+        Callables.ReadServiceRatings,
+      ];
+      const data = {
+        placement: Placement.Staff,
+        customerId: 'cus-other',
+        prepaidAction: PrepaidAction.Sell,
+        feedbackAction: FeedbackAction.Review,
+      };
+      for (const roles of [
+        [Role.Sysadmin],
+        [Role.Sysadmin, Role.Receptionist, Role.Barber, Role.ContentManager],
+      ]) {
+        const passed: CallableName[] = [];
+        for (const callable of Object.values(Callables)) {
+          const handler = callableEdge(
+            { ...spec, callable },
+            {
+              ...ports,
+              loadProfile: async (id) =>
+                Result.ok(registeredUserFixture({ id, roles })),
+            },
+            async () => {
+              passed.push(callable);
+              return Result.ok(true);
+            },
+          );
+          const result = handler(request(data, { uid: STAFF.uid, roles }));
+          if (permitted.includes(callable))
+            await expect(result).resolves.toBe(true);
+          else
+            expect((await rejection(result)).code, callable).toBe(
+              'permission-denied',
+            );
+        }
+        expect(passed.sort()).toEqual([...permitted].sort());
+      }
+    });
+
+    it('requires an independent shop Admin grant on the token and live account and never extends it into read-as', async () => {
+      const { ports } = edgePorts();
+      const combined = [Role.Admin, Role.Sysadmin];
+      let accepted = 0;
+      const attempt = (
+        claims: readonly Role[],
+        roles: readonly Role[],
+        extraClaims = {},
+      ) =>
+        callableEdge(
+          { ...spec, callable: Callables.SetLocationHours },
+          {
+            ...ports,
+            loadProfile: async (id) =>
+              Result.ok(registeredUserFixture({ id, roles })),
+          },
+          async () => Result.ok(++accepted),
+        )(request({}, { uid: STAFF.uid, roles: claims, extraClaims }));
+      await expect(attempt(combined, combined)).resolves.toBe(1);
+      for (const other of [[Role.Sysadmin], [Role.Barber], [Role.Client]]) {
+        expect((await rejection(attempt(combined, other))).code).toBe(
+          'permission-denied',
+        );
+        expect((await rejection(attempt(other, combined))).code).toBe(
+          'permission-denied',
+        );
+      }
+      expect(
+        (await rejection(attempt([Role.Admin], [Role.Sysadmin]))).code,
+      ).toBe('permission-denied');
+      const delegated = await rejection(
+        attempt(combined, combined, {
+          imp: 'imp-1',
+          impBy: 'u-operator',
+          impScope: 'READ',
+          impExp: 9_000,
+        }),
+      );
+      expect(delegated.details).toEqual({
+        errorCode: GovernanceErrorCode.ImpersonationReadOnly,
+      });
+      expect(accepted).toBe(1);
+    });
+
+    it('allows only the personal branch of endpoints also used by staff', async () => {
+      const { ports } = edgePorts();
+      const auth = {
+        uid: STAFF.uid,
+        roles: [Role.Sysadmin, Role.Receptionist],
+      };
+      const pairs: readonly [CallableName, unknown, unknown][] = [
+        [
+          Callables.CommitBooking,
+          { onBehalfOfUserId: null },
+          { placement: Placement.Staff },
+        ],
+        [Callables.CommitBooking, {}, { onBehalfOfUserId: 'u-other' }],
+        [Callables.SetPhotoConsent, {}, { customerId: 'cus-other' }],
+        [
+          Callables.VisitFeedback,
+          { feedbackAction: FeedbackAction.Save },
+          { feedbackAction: FeedbackAction.Claim },
+        ],
+        [
+          Callables.ManagePrepaid,
+          { prepaidAction: PrepaidAction.Wallet, customerId: null },
+          { prepaidAction: PrepaidAction.Wallet, customerId: 'cus-other' },
+        ],
+      ];
+      for (const [callable, personal, staff] of pairs) {
+        let accepted = 0;
+        const handler = callableEdge({ ...spec, callable }, ports, async () =>
+          Result.ok(++accepted),
+        );
+        await expect(handler(request(personal, auth))).resolves.toBe(1);
+        expect((await rejection(handler(request(staff, auth)))).code).toBe(
+          'permission-denied',
+        );
+        expect(accepted).toBe(1);
+      }
+    });
+
+    it('rejects sessions minted before a transfer, including custom tokens exchanged afterward', async () => {
+      const { ports } = edgePorts();
+      const sessionRevision = OtpId.of('current-proof');
+      let accepted = 0;
+      const handler = callableEdge(
+        spec,
+        {
+          ...ports,
+          loadProfile: async (id) =>
+            Result.ok(registeredUserFixture({ id, sessionRevision })),
+        },
+        async () => Result.ok(++accepted),
+      );
+      for (const extraClaims of [
+        {},
+        { sessionRevision: 'old-proof' },
+        { auth_time: 2_000_000_000 },
+      ]) {
+        const error = await rejection(
+          handler(request({}, { ...STAFF, extraClaims })),
+        );
+        expect(error.code).toBe('unauthenticated');
+      }
+      expect(accepted).toBe(0);
+      await expect(
+        handler(request({}, { ...STAFF, extraClaims: { sessionRevision } })),
+      ).resolves.toBe(1);
+    });
+
+    it('does not read a profile for anonymous calls, sign-in or the issue sink', async () => {
+      const { ports } = edgePorts();
+      let reads = 0;
+      const profile = {
+        ...ports,
+        loadProfile: async () => {
+          reads++;
+          return Result.ok(null);
+        },
+      };
+      for (const callable of [
+        Callables.RequestOtpChallenge,
+        Callables.VerifyOtpChallenge,
+        Callables.ReportClientIssues,
+      ]) {
+        const handler = callableEdge({ ...spec, callable }, profile, async () =>
+          Result.ok(true),
+        );
+        await handler(request({}, STAFF));
+      }
+      await callableEdge(spec, profile, async () => Result.ok(true))(
+        request({}),
+      );
+      expect(reads).toBe(0);
+    });
 
     it('binds the invocation’s scope once — callable, operation id, uid, known roles — and logs callable.completed', async () => {
       const { ports, logged, bound, added, advance } = edgePorts();

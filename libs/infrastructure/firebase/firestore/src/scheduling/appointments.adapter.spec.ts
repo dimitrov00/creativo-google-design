@@ -95,6 +95,23 @@ const dayOf = (
       }
     : answer;
 
+describe('appointmentReadPorts.loadAppointment', () => {
+  it('reads the current revision for a series review and allows missing reservations', async () => {
+    const body = visit({ at: '2026-10-12T10:00:00+03:00' });
+    const fake = new FakeFirestore({
+      'appointments/a1': { ...body, revision: 3 },
+    });
+    const ports = appointmentReadPorts(asDb(fake), UNGUARDED);
+    expect(await ports.loadAppointment(AppointmentId.of('a1'))).toMatchObject({
+      ok: true,
+      value: { id: 'a1', revision: 3 },
+    });
+    expect(await ports.loadAppointment(AppointmentId.of('a2'))).toEqual(
+      Result.ok(null),
+    );
+  });
+});
+
 describe('appointmentReadPorts.observeAppointment', () => {
   it('reads one visit as its entity, and null when there is none', () => {
     const body = visit({ at: '2026-10-12T10:00:00+03:00' });

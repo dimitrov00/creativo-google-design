@@ -41,6 +41,9 @@ function harness(
           ...UNUSED_RECORD_PORTS,
           editBarber,
           listTeam,
+          setLocationHours: async () =>
+            Result.ok({ stale: false, reviewDigest: null, affected: [] }),
+          setBookingPolicy: async () => Result.ok({ stale: false }),
           setStaffPermissions: async () => Result.ok({ changes: [] }),
         } satisfies TeamAdminPorts,
       },

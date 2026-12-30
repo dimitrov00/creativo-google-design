@@ -16,12 +16,18 @@ import {
   type AnalyticsReport,
   AnalyticsComparison,
   AnalyticsSpan,
+  BookingLinkCall,
   type SetAnalyticsGoalCall,
 } from '@creativo/domains/analytics/components';
-import { AccessErrorCode } from '@creativo/domains/identity/errors';
+import {
+  AccessError,
+  AccessErrorCode,
+} from '@creativo/domains/identity/errors';
+import { Principal, Role, Roles } from '@creativo/domains/identity/components';
 import { AnalyticsErrorCode } from '@creativo/domains/analytics/errors';
 import {
-  type PipelineError,
+  HttpsStatus,
+  PipelineError,
   PipelineErrorCode,
 } from '@creativo/domains/contracts/errors';
 import type { AnalyticsCacheKey } from '@creativo/domains/analytics/ports';
@@ -76,6 +82,16 @@ type AnalyticsRequest = {
   readonly call: AnalyticsCall;
   /** `null` while a barber's own record is not known yet: nothing to paint from. */
   readonly cacheKey: AnalyticsCacheKey | null;
+};
+
+// The unfiltered shop and a barber's own report have identical wire scopes.
+// The active reader must therefore be checked independently of sameCall().
+type ReportReader = {
+  readonly userId: UserId | null;
+  readonly scope: AccessScope;
+  readonly linked: BarberId | null;
+  readonly owner: boolean;
+  readonly settled: boolean;
 };
 
 function sameCall(a: AnalyticsRequest, b: AnalyticsRequest): boolean {
@@ -263,12 +279,43 @@ export class StaffAnalyticsStore {
    * scope picker and the shop scope; the callable judges the stored account
    * and the cells again.
    */
-  readonly readsShop = computed(
-    () => this.access.scopeOf(StaffCapability.Analytics) === AccessScope.All,
-  );
+  readonly readsShop = computed(() => this.reader().scope === AccessScope.All);
 
   /** The account's linked barber record (the session's user document). */
   readonly linkedBarberId = this.identity.linkedBarberId;
+
+  private readonly reader = computed<ReportReader>(
+    () => {
+      const scope = this.access.scopeOf(StaffCapability.Analytics);
+      const roles = this.access.storedRoles();
+      return {
+        userId: this.identity.userId(),
+        scope,
+        linked: scope === AccessScope.Own ? this.linkedBarberId() : null,
+        owner: roles.includes(Role.Admin) && !roles.includes(Role.Sysadmin),
+        settled: this.access.settled(),
+      };
+    },
+    {
+      equal: (a, b) =>
+        a.userId === b.userId &&
+        a.scope === b.scope &&
+        a.linked === b.linked &&
+        a.owner === b.owner &&
+        a.settled === b.settled,
+    },
+  );
+  private readonly activeReader = signal<ReportReader | null>(null);
+  /** Synchronously hide old figures, including exports, before the next effect runs. */
+  private readonly visible = computed(() => {
+    const reader = this.reader();
+    return (
+      reader === this.activeReader() &&
+      reader.scope !== AccessScope.None &&
+      reader.userId !== null &&
+      reader.settled
+    );
+  });
 
   private readonly pickedPeriod = signal<AnalyticsPeriod | null>(null);
 
@@ -340,7 +387,7 @@ export class StaffAnalyticsStore {
   );
 
   private readonly _report = signal<AnalyticsReport | null>(null);
-  readonly report = this._report.asReadonly();
+  readonly report = computed(() => (this.visible() ? this._report() : null));
   /**
    * The last report painted under the scope on screen — kept while the
    * carousel swipes to pages still loading, so their bones take the shape
@@ -353,7 +400,7 @@ export class StaffAnalyticsStore {
   } | null>(null);
   readonly shapeReport = computed<AnalyticsReport | null>(() => {
     const shape = this._shape();
-    return shape !== null && shape.scope === this.scopeKey()
+    return this.visible() && shape !== null && shape.scope === this.scopeKey()
       ? shape.report
       : null;
   });
@@ -363,9 +410,63 @@ export class StaffAnalyticsStore {
   );
   /** The report on screen is the callable's own answer — its seat rows held (a cached one keeps none). */
   private readonly _seatRowsHeld = signal(false);
-  readonly seatRowsHeld = this._seatRowsHeld.asReadonly();
+  readonly seatRowsHeld = computed(
+    () => this.visible() && this._seatRowsHeld(),
+  );
   private readonly _load = signal<AnalyticsLoad>(AnalyticsLoad.Loading);
   readonly analyticsLoad = this._load.asReadonly();
+
+  /** Recreate private views on account switches, independent of report dates. */
+  readonly feedbackAdmin = computed(() => {
+    const p = this.identity.principal();
+    return this.reader().owner &&
+      Principal.isActive(p) &&
+      p.roles.includes(Role.Admin) &&
+      Roles.readsClientWords(p.roles) &&
+      this.readsShop()
+      ? [p.userId]
+      : [];
+  });
+  /** Whole-shop tools have their own time windows. Keep them independent of the
+   * carousel and reset on an account change, a filter or a cached report. */
+  readonly shopReportAdmin = computed(() => {
+    const p = this.identity.principal();
+    return this.visible() &&
+      this.reader().owner &&
+      Principal.isActive(p) &&
+      p.roles.includes(Role.Admin) &&
+      !p.roles.includes(Role.Sysadmin) &&
+      this.readsShop() &&
+      !this.scopeLocationIds().length &&
+      !this.scopeBarberIds().length &&
+      this.analyticsLoad() === AnalyticsLoad.Ready
+      ? [p.userId]
+      : [];
+  });
+  /** Public links have no shop or chair scope. Never mix them into a
+   * filtered, delegated or cached report. The server verifies admin again. */
+  readonly linkPeriod = computed(() => {
+    const principal = this.identity.principal();
+    const period = this.period();
+    const today = this.today();
+    if (
+      !this.visible() ||
+      !this.reader().owner ||
+      !Principal.isActive(principal) ||
+      !principal.roles.includes(Role.Admin) ||
+      !this.readsShop() ||
+      this.scopeLocationIds().length ||
+      this.scopeBarberIds().length ||
+      !today ||
+      !period ||
+      this.analyticsLoad() !== AnalyticsLoad.Ready
+    )
+      return null;
+    return BookingLinkCall.period(
+      { startDate: period.fromLocalDate, endDate: period.toLocalDate },
+      today,
+    );
+  });
   /** The refusal the screen words (`errors.<code>`); `null` without one. */
   private readonly _refusal = signal<PipelineError | null>(null);
   readonly refusal = this._refusal.asReadonly();
@@ -381,8 +482,8 @@ export class StaffAnalyticsStore {
 
   /** The request for `period` on this account and scope — `null` before the account is known. */
   private requestFor(period: AnalyticsPeriod): AnalyticsRequest | null {
-    const userId = this.identity.userId();
-    if (userId === null) return null;
+    const { userId, scope, settled } = this.reader();
+    if (!settled || userId === null || scope === AccessScope.None) return null;
     const shop = this.readsShop();
     const call: AnalyticsCall = {
       // A barber sends none: the callable reads their record off the stored user.
@@ -447,7 +548,9 @@ export class StaffAnalyticsStore {
   readonly pageReports = computed<readonly (AnalyticsReport | null)[]>(() => {
     const pages = this.pages();
     const index = this.pageIndex();
-    const current = this._report();
+    if (!this.visible() || this.analyticsLoad() === AnalyticsLoad.Refused)
+      return pages.map(() => null);
+    const current = this.report();
     this.cacheVersion();
     return pages.map((page, i) => {
       if (i === index) return current;
@@ -518,8 +621,10 @@ export class StaffAnalyticsStore {
       this.destroyed = true;
     });
     effect(() => {
+      const reader = this.reader();
       const request = this.request();
       untracked(() => {
+        this.changeReader(reader);
         this.open(request);
         if (request === null || this.stated) return;
         this.stated = true;
@@ -671,7 +776,7 @@ export class StaffAnalyticsStore {
 
   /** «Задай цел» / «Промени целта»: the sheet opens on the stored goal, if any. */
   openGoal(): void {
-    const report = untracked(this._report);
+    const report = untracked(this.report);
     this.goalLow.set(report?.reportGoalLowCents ?? null);
     this.goalHigh.set(report?.reportGoalHighCents ?? null);
     this._goalSave.set(AnalyticsGoalSave.Idle);
@@ -689,6 +794,7 @@ export class StaffAnalyticsStore {
    * A refusal or a failure keeps the sheet up and says so.
    */
   saveGoal(): void {
+    const reader = this.reader();
     const check = untracked(this.goalCheck);
     const period = untracked(this.period);
     const request = untracked(this.request);
@@ -696,6 +802,7 @@ export class StaffAnalyticsStore {
       check.goalRefusal !== null ||
       period === null ||
       request === null ||
+      !this.visible() ||
       untracked(this._goalSave) === AnalyticsGoalSave.Saving
     ) {
       return;
@@ -712,7 +819,7 @@ export class StaffAnalyticsStore {
       goalHighCents: check.goalHighCents,
     };
     void this.calls.setAnalyticsGoal(call).then((answer) => {
-      if (this.destroyed) return;
+      if (this.destroyed || reader !== this.reader()) return;
       if (!answer.ok) {
         this._goalSave.set(AnalyticsGoalSave.Failed);
         return;
@@ -729,11 +836,13 @@ export class StaffAnalyticsStore {
    * the goal card goes back to its prompt. A failure keeps the sheet up.
    */
   removeGoal(): void {
+    const reader = this.reader();
     const period = untracked(this.period);
     const request = untracked(this.request);
     if (
       period === null ||
       request === null ||
+      !this.visible() ||
       untracked(this._goalSave) === AnalyticsGoalSave.Saving
     ) {
       return;
@@ -750,7 +859,7 @@ export class StaffAnalyticsStore {
       goalHighCents: null,
     };
     void this.calls.setAnalyticsGoal(call).then((answer) => {
-      if (this.destroyed) return;
+      if (this.destroyed || reader !== this.reader()) return;
       if (!answer.ok) {
         this._goalSave.set(AnalyticsGoalSave.Failed);
         return;
@@ -913,10 +1022,56 @@ export class StaffAnalyticsStore {
 
   // ── The request ───────────────────────────────────────────────────────
 
+  private changeReader(reader: ReportReader): void {
+    const previous = this.activeReader();
+    if (previous === reader) return;
+    this.activeReader.set(reader);
+    if (reader.userId && reader.settled && reader.scope === AccessScope.None) {
+      this.denied(
+        PipelineError.fromWire(
+          HttpsStatus.PermissionDenied,
+          AccessError.denied(StaffCapability.Analytics),
+        ),
+      );
+      return;
+    }
+    if (!previous || previous.scope === AccessScope.None) return;
+    // The first resolution of an existing own-chair link can reuse the same
+    // request. Losing or replacing a known link must forget the prior chair.
+    if (
+      previous.userId === reader.userId &&
+      previous.owner === reader.owner &&
+      previous.scope === AccessScope.Own &&
+      reader.scope === AccessScope.Own &&
+      previous.linked === null &&
+      reader.linked !== null &&
+      (!this._report() || this._report()?.reportScopeBarberId === reader.linked)
+    )
+      return;
+    this.forgetReports();
+    this._refusal.set(null);
+    this._load.set(AnalyticsLoad.Loading);
+  }
+
+  private forgetReports(): void {
+    ++this.ticket;
+    this.sent = null;
+    this.cache.clearCachedReports();
+    this.cacheVersion.update((version) => version + 1);
+    this._report.set(null);
+    this._shape.set(null);
+    this._seatRowsHeld.set(false);
+    this._goalOpen.set(false);
+    this.goalLow.set(null);
+    this.goalHigh.set(null);
+    this._goalSave.set(AnalyticsGoalSave.Idle);
+  }
+
   private open(request: AnalyticsRequest | null): void {
-    if (request === null) return;
+    if (request === null || !this.visible()) return;
     const sent = this.sent;
     if (sent !== null && sameCall(sent, request)) {
+      if (this._load() === AnalyticsLoad.Refused) return;
       // The same call — only the cache key may have arrived (a barber's
       // link): paint from it if nothing is on screen yet.
       if (this._report() === null) this.paint(request);
@@ -953,7 +1108,26 @@ export class StaffAnalyticsStore {
     );
     void this.calls.requestReport(request.call).then((answer) => {
       if (this.destroyed || ticket !== this.ticket) return;
+      // The session may have changed before the effect ran. Reconcile it now
+      // so a first chair link can still consume its one outstanding request.
+      const reader = this.reader();
+      this.changeReader(reader);
+      if (ticket !== this.ticket || !this.visible()) return;
       if (answer.ok) {
+        if (
+          reader.scope === AccessScope.Own &&
+          (answer.value.reportScopeBarberId === null ||
+            (reader.linked !== null &&
+              answer.value.reportScopeBarberId !== reader.linked))
+        ) {
+          this.denied(
+            PipelineError.fromWire(
+              HttpsStatus.PermissionDenied,
+              AccessError.denied(StaffCapability.Analytics),
+            ),
+          );
+          return;
+        }
         this.answered(request, answer.value);
       } else {
         this.refused(answer.error);
@@ -985,9 +1159,12 @@ export class StaffAnalyticsStore {
    * stays on the device, and the screen shows the refusal.
    */
   private denied(error: PipelineError): void {
-    this.cache.clearCachedReports();
-    this._report.set(null);
-    this._seatRowsHeld.set(false);
+    // When the link arrives alongside a refusal, a pending route effect
+    // must not issue the same request or repaint a cache. A new reader,
+    // a new period or an explicit retry can request a fresh report.
+    const refused = this.visible() ? this.sent : null;
+    this.forgetReports();
+    this.sent = refused;
     this._refusal.set(error);
     this._load.set(AnalyticsLoad.Refused);
   }
@@ -998,6 +1175,7 @@ export class StaffAnalyticsStore {
       error.errorCode === PipelineErrorCode.Unauthenticated ||
       code === AnalyticsErrorCode.Unauthenticated
     ) {
+      this.denied(error);
       void this.router.navigate(['/auth'], {
         queryParams: { redirect: SELF_URL },
       });

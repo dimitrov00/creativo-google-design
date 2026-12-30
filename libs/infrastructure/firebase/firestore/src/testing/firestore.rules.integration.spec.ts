@@ -22,6 +22,7 @@ import {
   type Timestamp,
   updateDoc,
   where,
+  writeBatch,
 } from 'firebase/firestore';
 import {
   AccountLifecycle,
@@ -61,7 +62,14 @@ import {
   VoucherCode,
   VoucherLifecycle,
 } from '@creativo/domains/loyalty/components';
-import { BarberStatus } from '@creativo/domains/team/components';
+import {
+  BarberStatus,
+  StaffPermissions,
+} from '@creativo/domains/team/components';
+import {
+  AccessScope,
+  StaffCapability,
+} from '@creativo/domains/team/primitives';
 import {
   CustomerOrigin,
   CustomerPhotoConsent,
@@ -191,6 +199,7 @@ function registeredUser(
     email: IVAN_EMAIL,
     birthDate: null,
     profileEditedAtUtcMs: null,
+    sessionRevision: null,
     ...SearchFieldsSystem.searchFields(
       'Ivan',
       'Petrov',
@@ -432,6 +441,18 @@ describe('firestore.rules', () => {
     return testEnv.authenticatedContext(uid, { roles });
   }
 
+  // A second operational role must never opt support into shop edits.
+  const supportSessions = (uid: string) => [
+    signedIn(uid, Role.Sysadmin),
+    signedIn(
+      uid,
+      Role.Sysadmin,
+      Role.Barber,
+      Role.Receptionist,
+      Role.ContentManager,
+    ),
+  ];
+
   async function seed(
     path: string,
     data: Record<string, unknown>,
@@ -444,7 +465,7 @@ describe('firestore.rules', () => {
   /**
    * `appointments/{id}` for each id, as the callables write it (rules off —
    * appointments are callable-only): the visit a note or a photo must name
-   * (security hardening S-DEP-5, `exists()`), so a case about the author,
+   * (S-DEP-5, PF-2, open to attachments), so a case about the author,
    * the stamp or the role is refused for that reason only.
    */
   async function seedAppointments(...ids: string[]): Promise<void> {
@@ -481,6 +502,44 @@ describe('firestore.rules', () => {
     UtcEpochMs.plusMs(now, seconds * 1000);
 
   describe('users/{uid} — owner-only', () => {
+    it('enforces the signed revision after a transfer on ownership, staff access and read-as', async () => {
+      const uid = 'changed-user';
+      const sessionRevision = 'new-proof';
+      await seed(`users/${uid}`, registeredUser({ sessionRevision }));
+      await seedAppointments('a-1');
+      for (const token of [{}, { sessionRevision: 'old-proof' }]) {
+        const old = testEnv
+          .authenticatedContext(uid, { roles: [Role.Admin], ...token })
+          .firestore();
+        await assertFails(getDoc(doc(old, 'users', uid)));
+        await assertFails(getDoc(doc(old, 'appointments', 'a-1')));
+      }
+      const current = testEnv
+        .authenticatedContext(uid, { roles: [Role.Admin], sessionRevision })
+        .firestore();
+      await assertSucceeds(getDoc(doc(current, 'users', uid)));
+      await assertSucceeds(getDoc(doc(current, 'appointments', 'a-1')));
+      await assertFails(
+        updateDoc(doc(current, 'users', uid), { sessionRevision: null }),
+      );
+      const readAs = {
+        roles: [Role.Admin],
+        imp: 'read-1',
+        impScope: 'READ',
+        impBy: uid,
+        impExp: 4_000_000_000_000,
+      };
+      const stale = testEnv.authenticatedContext('target', readAs);
+      await assertFails(getDoc(doc(stale.firestore(), 'appointments', 'a-1')));
+      const fresh = testEnv.authenticatedContext('target', {
+        ...readAs,
+        impByRevision: sessionRevision,
+      });
+      await assertSucceeds(
+        getDoc(doc(fresh.firestore(), 'appointments', 'a-1')),
+      );
+    });
+
     it('lets a signed-in user read their own doc', async () => {
       const uid = 'user-1';
       await testEnv.withSecurityRulesDisabled(async (ctx) => {
@@ -905,22 +964,24 @@ describe('firestore.rules', () => {
     );
 
     it.each(PROGRAMS)(
-      'lets the admin pair replace a stored %s with a whole body, every optional filled — an update',
+      'lets shop administrators replace a stored %s even with a support role, and keeps support read-only',
       async (collectionName, body, filled) => {
         // The filled event is at `loc-center`, and an event's shop must
         // exist (OR-37) — so the shop is seeded first.
         await seed('locations/loc-center', LOCATION_BODY);
         await seed(`${collectionName}/doc-4`, body);
-        for (const role of ['admin', 'sysadmin']) {
+        for (const support of supportSessions('support')) {
+          const db = support.firestore();
+          await assertSucceeds(getDoc(doc(db, collectionName, 'doc-4')));
+          await assertFails(setDoc(doc(db, collectionName, 'doc-new'), filled));
+          await assertFails(setDoc(doc(db, collectionName, 'doc-4'), filled));
+        }
+        for (const admin of [
+          signedIn('admin', Role.Admin),
+          signedIn('both', Role.Admin, Role.Sysadmin),
+        ]) {
           await assertSucceeds(
-            setDoc(
-              doc(
-                signedIn(`actor-${role}`, role).firestore(),
-                collectionName,
-                'doc-4',
-              ),
-              filled,
-            ),
+            setDoc(doc(admin.firestore(), collectionName, 'doc-4'), filled),
           );
         }
       },
@@ -1175,12 +1236,28 @@ describe('firestore.rules', () => {
     );
 
     it.each(BODIES)(
-      'lets a content_manager and the admin pair create and replace a %s document of a thing that exists',
+      'reserves %s writes for content editors and shop administrators',
       async (collectionName, parent, parentBody) => {
         await seed(`${parent}/doc-1`, parentBody);
-        for (const role of ['content_manager', 'admin', 'sysadmin']) {
-          const db = signedIn(`actor-${role}`, role).firestore();
-          await assertSucceeds(setDoc(doc(db, collectionName, 'doc-1'), BODY));
+        for (const support of supportSessions('support')) {
+          await assertFails(
+            setDoc(doc(support.firestore(), collectionName, 'doc-1'), BODY),
+          );
+        }
+        for (const writer of [
+          signedIn('editor', Role.ContentManager),
+          signedIn('admin', Role.Admin),
+          signedIn('both', Role.Admin, Role.Sysadmin),
+        ]) {
+          await assertSucceeds(
+            setDoc(doc(writer.firestore(), collectionName, 'doc-1'), BODY),
+          );
+        }
+        for (const support of supportSessions('support')) {
+          const ref = doc(support.firestore(), collectionName, 'doc-1');
+          await assertSucceeds(getDoc(ref));
+          await assertFails(setDoc(ref, BODY));
+          await assertFails(deleteDoc(ref));
         }
         await assertSucceeds(
           setDoc(
@@ -1304,16 +1381,14 @@ describe('firestore.rules', () => {
             ),
           ),
         );
-        for (const role of ['content_manager', 'admin', 'sysadmin']) {
+        for (const writer of [
+          signedIn('editor', Role.ContentManager),
+          signedIn('admin', Role.Admin),
+          signedIn('both', Role.Admin, Role.Sysadmin),
+        ]) {
           await seed(`${collectionName}/doc-1`, BODY);
           await assertSucceeds(
-            deleteDoc(
-              doc(
-                signedIn(`actor-${role}`, role).firestore(),
-                collectionName,
-                'doc-1',
-              ),
-            ),
+            deleteDoc(doc(writer.firestore(), collectionName, 'doc-1')),
           );
         }
       },
@@ -1321,29 +1396,93 @@ describe('firestore.rules', () => {
   });
 
   describe('server-only collections and unmatched paths', () => {
-    // `otps` is closed by its own match; the retired `rewardPrograms` and a
+    // Both identity collections have explicit denies. Retired `rewardPrograms` and a
     // collection no rule names fall through to the default deny.
-    it.each(['otps', 'rewardPrograms', 'noSuchCollection'])(
-      'denies every client read/write on %s',
-      async (collectionName) => {
-        await testEnv.withSecurityRulesDisabled(async (ctx) => {
-          await setDoc(doc(ctx.firestore(), collectionName, 'doc-1'), {
-            any: 'value',
-          });
+    it.each([
+      'otps',
+      'contactTransfers',
+      'bookingLinkAttempts',
+      'prepaidVouchers',
+      'prepaidMovements',
+      'prepaidOperations',
+      'visitFeedback',
+      'feedbackLeads',
+      'bookingLinkDays',
+      'bookingLinkCredits',
+      'waitlistOutcomes',
+      'rewardPrograms',
+      'noSuchCollection',
+    ])('denies every client read/write on %s', async (collectionName) => {
+      await testEnv.withSecurityRulesDisabled(async (ctx) => {
+        await setDoc(doc(ctx.firestore(), collectionName, 'doc-1'), {
+          any: 'value',
         });
-        const admin = testEnv.authenticatedContext('admin-1', {
-          roles: ['admin'],
-        });
+      });
+      const admin = testEnv.authenticatedContext('admin-1', {
+        roles: ['admin'],
+      });
+      await assertFails(
+        getDoc(doc(admin.firestore(), collectionName, 'doc-1')),
+      );
+      await assertFails(
+        setDoc(doc(admin.firestore(), collectionName, 'doc-2'), {
+          any: 'value',
+        }),
+      );
+    });
+
+    it('keeps reminder consent and trial membership behind authenticated callables', async () => {
+      const path = 'rebookTrials/client-record';
+      await seed(path, { reminderEnabled: true });
+      for (const ctx of [
+        signedIn('client-record'),
+        signedIn('barber-1', 'barber'),
+        signedIn('admin-1', 'admin'),
+      ]) {
+        const client = ctx.firestore();
+        const trial = doc(client, path);
+        await assertFails(getDoc(trial));
+        await assertFails(getDocs(collection(client, 'rebookTrials')));
         await assertFails(
-          getDoc(doc(admin.firestore(), collectionName, 'doc-1')),
+          setDoc(doc(client, 'rebookTrials/new'), { reminderEnabled: true }),
         );
+        await assertFails(updateDoc(trial, { reminderEnabled: false }));
+        await assertFails(deleteDoc(trial));
+      }
+    });
+
+    it('requires the intake callable for every read and change, even for the owner and staff', async () => {
+      const path = 'clientIntakes/client-record';
+      await seed(path, { sideCut: 'FADE' });
+      for (const ctx of [
+        signedIn('client-record'),
+        signedIn('barber-1', 'barber'),
+        signedIn('admin-1', 'admin'),
+      ]) {
+        const client = ctx.firestore();
+        const receipt = doc(client, path);
+        await assertFails(getDoc(receipt));
+        await assertFails(getDocs(collection(client, 'clientIntakes')));
         await assertFails(
-          setDoc(doc(admin.firestore(), collectionName, 'doc-2'), {
-            any: 'value',
-          }),
+          setDoc(doc(client, 'clientIntakes/new'), { sideCut: 'FADE' }),
         );
-      },
-    );
+        await assertFails(updateDoc(receipt, { sideCut: 'CLIPPERS' }));
+        await assertFails(deleteDoc(receipt));
+      }
+    });
+
+    it('denies access to the private contact rollback marker even for its own uid', async () => {
+      const path = 'contactTransfers/u-1';
+      await seed(path, { currentId: 'private' });
+      for (const ctx of [signedIn('u-1'), signedIn('u-1', 'admin')]) {
+        const client = ctx.firestore();
+        const marker = doc(client, path);
+        await assertFails(getDoc(marker));
+        await assertFails(getDocs(collection(client, 'contactTransfers')));
+        await assertFails(updateDoc(marker, { recoveryAtUtcMs: 1 }));
+        await assertFails(deleteDoc(marker));
+      }
+    });
 
     it('closes the retired users/{uid}/rewardProgress to its owner too', async () => {
       await seed('users/u-1/rewardProgress/p-1', { any: 'value' });
@@ -1595,6 +1734,68 @@ describe('firestore.rules', () => {
     const CELLS = { receptionistHoursScope: 'NONE', writeOperationId: null };
     const permissions = (db: ReturnType<RulesTestContext['firestore']>) =>
       doc(db, 'settings', 'staffPermissions');
+
+    it('restricts the group directory to the admin and each projection to its own staff account', async () => {
+      const directory = 'settings/staffPermissions/staffPolicy/current';
+      const projection = 'settings/staffPermissions/memberScopes/staff-1';
+      const policy = {
+        policyRevision: 'operation-perm-0000000001',
+        policies: [
+          {
+            groupName: 'Senior',
+            memberUserIds: ['staff-1'],
+            grants: [
+              {
+                staffCapability: StaffCapability.Analytics,
+                accessScope: AccessScope.All,
+              },
+            ],
+          },
+        ],
+      };
+      const scopes = {
+        ...StaffPermissions.UNSET,
+        barberAnalyticsScope: AccessScope.All,
+      };
+      await seed(directory, policy);
+      await seed(projection, scopes);
+      const admin = signedIn('owner-1', Role.Admin).firestore();
+      const barber = signedIn('staff-1', Role.Barber).firestore();
+      expect(
+        (await assertSucceeds(getDoc(doc(admin, directory)))).data(),
+      ).toEqual(policy);
+      expect(
+        (await assertSucceeds(getDoc(doc(barber, projection)))).data(),
+      ).toEqual(scopes);
+      await assertFails(getDoc(doc(admin, projection)));
+      await assertFails(getDoc(doc(barber, directory)));
+      for (const db of [
+        testEnv.unauthenticatedContext().firestore(),
+        signedIn('staff-1', Role.Client).firestore(),
+        signedIn('staff-2', Role.Barber).firestore(),
+        signedIn('staff-3', Role.Receptionist).firestore(),
+        signedIn('support', Role.Sysadmin).firestore(),
+      ]) {
+        await assertFails(getDoc(doc(db, directory)));
+        await assertFails(getDoc(doc(db, projection)));
+      }
+      for (const db of [admin, barber]) {
+        await assertFails(
+          getDocs(collection(db, 'settings/staffPermissions/memberScopes')),
+        );
+        await assertFails(
+          getDocs(collection(db, 'settings/staffPermissions/staffPolicy')),
+        );
+        await assertFails(setDoc(doc(db, directory), policy));
+        await assertFails(
+          updateDoc(doc(db, projection), {
+            barberAnalyticsScope: AccessScope.None,
+          }),
+        );
+        await assertFails(deleteDoc(doc(db, projection)));
+        await assertFails(deleteDoc(doc(db, directory)));
+      }
+    });
 
     it('refuses an anonymous visitor and a signed-in client — stored or not', async () => {
       const anon = testEnv.unauthenticatedContext().firestore();
@@ -2334,13 +2535,16 @@ describe('firestore.rules', () => {
       } satisfies Omit<InboxNotification, 'id'>);
     });
 
-    it('lets the recipient read their inbox and stamp a notification read', async () => {
-      const owner = signedIn('client-1', 'client').firestore();
-      await assertSucceeds(getDoc(doc(owner, inboxPath)));
-      await assertSucceeds(
-        updateDoc(doc(owner, inboxPath), { readAtUtcMs: readAt }),
-      );
-    });
+    it.each([Role.Client, Role.Sysadmin])(
+      'lets a %s recipient read their personal inbox and mark a notification as read',
+      async (role) => {
+        const owner = signedIn('client-1', role).firestore();
+        await assertSucceeds(getDoc(doc(owner, inboxPath)));
+        await assertSucceeds(
+          updateDoc(doc(owner, inboxPath), { readAtUtcMs: readAt }),
+        );
+      },
+    );
 
     // OR-19 / DEP-F14: the stamp is one-shot and never predates its message.
     it('admits a stamp at the very instant the notification was sent — the clamp’s floor', async () => {
@@ -2537,6 +2741,45 @@ describe('firestore.rules', () => {
       },
     );
 
+    it('applies individual client search restrictions and grants on the next query for that member only', async () => {
+      const path = 'settings/staffPermissions/memberScopes/staff-1';
+      const staff = signedIn(
+        'staff-1',
+        Role.Barber,
+        Role.Receptionist,
+      ).firestore();
+      const peer = signedIn('staff-2', Role.Barber).firestore();
+      const search = wholeClientele(staff);
+      const other = wholeClientele(peer);
+      const deny = {
+        ...StaffPermissions.UNSET,
+        barberClientSearchScope: AccessScope.None,
+        receptionistClientSearchScope: AccessScope.None,
+      };
+      await seed(path, deny);
+      for (const request of search) await assertFails(getDocs(request));
+      for (const request of other) await assertSucceeds(getDocs(request));
+      await assertFails(getDocs(query(collection(staff, 'users'), limit(5))));
+      await assertSucceeds(getDoc(doc(staff, walkInPath)));
+
+      await seed('settings/staffPermissions', deny);
+      await seed(path, {
+        ...deny,
+        receptionistClientSearchScope: AccessScope.All,
+      });
+      for (const request of search) await assertSucceeds(getDocs(request));
+      for (const request of other) await assertFails(getDocs(request));
+      await assertSucceeds(
+        getDocs(query(collection(staff, 'users'), limit(5))),
+      );
+
+      await seed(path, { ...StaffPermissions.UNSET });
+      for (const request of search) await assertFails(getDocs(request));
+      await seed('settings/staffPermissions', { ...StaffPermissions.UNSET });
+      await seed(path, { ...deny, barberClientSearchScope: 'EVERYONE' });
+      for (const request of search) await assertFails(getDocs(request));
+    });
+
     it('follows the default for a cell that is null or not there, and opens on ALL', async () => {
       for (const cells of [
         { writeOperationId: null },
@@ -2724,8 +2967,151 @@ describe('firestore.rules', () => {
       }) satisfies Omit<AppointmentPhoto, 'id'>;
 
     beforeEach(async () => {
+      await seed('users/staff-1', {
+        linkedBarberId: appointmentFixture().barberIds[0],
+      });
       await seed(photoPath, photoBody());
       await seedAppointments('appt-1', 'appt-2');
+    });
+
+    it('checks the current grant again after reserving a shot and on deletion', async () => {
+      const uid = 'staff-1';
+      const db = signedIn(uid, Role.Barber).firestore();
+      const id = uuidOf(53);
+      const shot = {
+        ...photoBody(uid, await emulatorNowMs(), id),
+        clientCustomerId: null,
+      };
+      const { appointmentId, takenByUserId, takenAtUtcMs, clientCustomerId } =
+        shot;
+      const upload = {
+        appointmentId,
+        takenByUserId,
+        takenAtUtcMs,
+        clientCustomerId,
+      };
+      const reservation = doc(db, 'appointmentPhotoUploads', id);
+      const publish = () => {
+        const batch = writeBatch(db);
+        batch.set(doc(db, 'appointmentPhotos', id), shot);
+        batch.delete(reservation);
+        return batch.commit();
+      };
+      await assertSucceeds(setDoc(reservation, upload));
+      const path = 'settings/staffPermissions/memberScopes/' + uid;
+      await seed(path, { barberAppointmentEditScope: AccessScope.None });
+      await assertFails(publish());
+      await assertFails(
+        setDoc(doc(db, 'appointmentPhotoUploads', uuidOf(54)), upload),
+      );
+      await assertFails(deleteDoc(doc(db, photoPath)));
+      await assertSucceeds(getDoc(doc(db, photoPath)));
+      await seed(path, { barberAppointmentEditScope: AccessScope.Own });
+      await assertSucceeds(publish());
+      await assertSucceeds(deleteDoc(doc(db, photoPath)));
+    });
+
+    it('allows support to inspect photos while restricting reservations, publication and removal to shop writers', async () => {
+      const uid = 'support';
+      const id = uuidOf(52);
+      const shot = {
+        ...photoBody(uid, await emulatorNowMs(), id),
+        clientCustomerId: null,
+      };
+      const { appointmentId, takenByUserId, takenAtUtcMs, clientCustomerId } =
+        shot;
+      const upload = {
+        appointmentId,
+        takenByUserId,
+        takenAtUtcMs,
+        clientCustomerId,
+      };
+      const reservation = 'appointmentPhotoUploads/' + id;
+      const publication = 'appointmentPhotos/' + id;
+      const publish = (db: ReturnType<RulesTestContext['firestore']>) => {
+        const batch = writeBatch(db);
+        batch.set(doc(db, publication), shot);
+        batch.delete(doc(db, reservation));
+        return batch.commit();
+      };
+      const sessions = supportSessions(uid).map((ctx) => ctx.firestore());
+      for (const db of sessions) {
+        await assertSucceeds(getDoc(doc(db, photoPath)));
+        await assertFails(setDoc(doc(db, reservation), upload));
+        await assertFails(setDoc(doc(db, publication), shot));
+        await assertFails(deleteDoc(doc(db, photoPath)));
+      }
+      const admin = signedIn(uid, Role.Admin, Role.Sysadmin).firestore();
+      await assertSucceeds(setDoc(doc(admin, reservation), upload));
+      for (const db of sessions) await assertFails(publish(db));
+      await assertSucceeds(publish(admin));
+      await assertSucceeds(deleteDoc(doc(admin, publication)));
+    });
+
+    it('keeps an interrupted upload discoverable, rejects swaps, and blocks replay after sealing', async () => {
+      const db = signedIn('staff-1', Role.Barber).firestore();
+      const id = uuidOf(50);
+      const original = photoBody('staff-1', await emulatorNowMs(), id);
+      const shot = { ...original, clientCustomerId: null };
+      const { appointmentId, takenByUserId, takenAtUtcMs, clientCustomerId } =
+        shot;
+      const upload = {
+        appointmentId,
+        takenByUserId,
+        takenAtUtcMs,
+        clientCustomerId,
+      };
+      const reservation = doc(db, 'appointmentPhotoUploads', id);
+      const photo = doc(db, 'appointmentPhotos', id);
+      const finish = (body: Omit<AppointmentPhoto, 'id'>) => {
+        const batch = writeBatch(db);
+        batch.set(photo, body);
+        batch.delete(reservation);
+        return batch.commit();
+      };
+      await assertFails(
+        setDoc(reservation, { ...upload, takenByUserId: 'other' }),
+      );
+      await assertFails(
+        setDoc(reservation, { ...upload, clientCustomerId: 'not-seated' }),
+      );
+      await assertFails(
+        setDoc(reservation, { ...upload, path: 'media/library' }),
+      );
+      await assertSucceeds(setDoc(reservation, upload));
+      await assertFails(getDoc(reservation));
+      await assertFails(deleteDoc(reservation));
+      await assertFails(setDoc(photo, shot));
+      await assertFails(finish(original));
+      await seed(
+        'appointments/appt-1',
+        bodyOf(appointmentFixture({ attachmentsClosed: true })),
+      );
+      await assertFails(finish(shot));
+      await assertFails(
+        setDoc(doc(db, 'appointmentPhotoUploads', uuidOf(51)), upload),
+      );
+    });
+
+    it('refuses queued camera and library photos once erasure closes the visit, while allowing cleanup', async () => {
+      const db = signedIn('staff-1', 'barber').firestore();
+      const queued = photoBody('staff-1', await emulatorNowMs(), uuidOf(48));
+      await seed(
+        'appointments/appt-1',
+        bodyOf(appointmentFixture({ attachmentsClosed: true })),
+      );
+      await assertFails(
+        setDoc(doc(db, `appointmentPhotos/${uuidOf(48)}`), queued),
+      );
+      await assertFails(
+        setDoc(doc(db, `appointmentPhotos/${uuidOf(49)}`), {
+          ...queued,
+          clientCustomerId: null,
+          photoOrigin: PhotoOrigin.Library,
+          path: '/work/fade.jpg',
+        }),
+      );
+      await assertSucceeds(deleteDoc(doc(db, photoPath)));
     });
 
     it('lets the book read a client’s photos by their record, newest first, and save one', async () => {
@@ -2916,6 +3302,36 @@ describe('firestore.rules', () => {
     });
   });
 
+  it('denies direct access to private earning, queue and till records even for desk users', async () => {
+    for (const path of [
+      'loyaltyPolicies/visitPoints',
+      'calendarImports/barber-1',
+      'walkInQueues/loc-1',
+      'deposits/appt-1',
+      'depositAttempts/attempt-1',
+      'depositSimulator/attempt-1',
+      'depositEvents/event-1',
+      'prepaidVouchers/voucher-1',
+      'prepaidMovements/receipt-1',
+      'prepaidOperations/op-1',
+      'tillShifts/loc-1/retailStock/EUR',
+      'tillShifts/loc-1/retailStock/EUR/retailMovements/op-1',
+      'tillShifts/loc-1/retailStock/EUR/retailReturns/op-1',
+      'tillRecords/appt-1',
+      'tillRecords/appt-1/tillChanges/op-1',
+      'tillShifts/loc-1/tillDrawers/EUR',
+      'tillShifts/loc-1/tillDrawers/EUR/tillClosings/op-2',
+    ]) {
+      await seed(path, { tillAction: 'CASH' });
+      for (const role of ['client', 'receptionist', 'admin'] as const) {
+        const ref = doc(signedIn('desk-1', role).firestore(), path);
+        await assertFails(getDoc(ref));
+        await assertFails(setDoc(ref, { tillAction: 'EXTERNAL_CARD' }));
+        await assertFails(deleteDoc(ref));
+      }
+    }
+  });
+
   describe('appointmentNotes — the team’s note on a visit, staff-only, its author and instant truthful (WS-3.4, DEP-15)', () => {
     const notePath = 'appointmentNotes/appt-1';
 
@@ -2932,6 +3348,9 @@ describe('firestore.rules', () => {
       }) satisfies Omit<AppointmentNote, 'id'>;
 
     beforeEach(async () => {
+      await seed('users/staff-1', {
+        linkedBarberId: appointmentFixture().barberIds[0],
+      });
       await seed(notePath, noteBody('staff-1', SEPT_FIRST));
       await seedAppointments(
         'appt-1',
@@ -2940,6 +3359,72 @@ describe('firestore.rules', () => {
         'appt-new-240',
         'appt-new240',
       );
+    });
+
+    it('requires every chair for a shared note and checks individual restrictions at save', async () => {
+      const uid = 'staff-1';
+      const db = signedIn(uid, Role.Barber).firestore();
+      const ref = doc(db, notePath);
+      const note = noteBody(uid, await emulatorNowMs());
+      await assertSucceeds(setDoc(ref, note));
+      const visit = appointmentFixture();
+      for (const barberIds of [[], ['other'], [...visit.barberIds, 'other']]) {
+        await seed('appointments/appt-1', { ...bodyOf(visit), barberIds });
+        await assertFails(setDoc(ref, note));
+        await assertFails(deleteDoc(ref));
+      }
+      await seed('settings/staffPermissions', {
+        barberAppointmentEditScope: AccessScope.All,
+      });
+      await assertSucceeds(setDoc(ref, note));
+      await seed('settings/staffPermissions/memberScopes/' + uid, {
+        barberAppointmentEditScope: AccessScope.None,
+        barberAppointmentCancelScope: AccessScope.All,
+      });
+      await assertFails(setDoc(ref, note));
+      await assertFails(deleteDoc(ref));
+      await assertSucceeds(getDoc(ref));
+      const desk = signedIn('desk-1', Role.Receptionist).firestore();
+      await assertSucceeds(
+        setDoc(doc(desk, notePath), noteBody('desk-1', await emulatorNowMs())),
+      );
+      await seed('settings/staffPermissions', {
+        receptionistAppointmentEditScope: AccessScope.Own,
+      });
+      await assertFails(deleteDoc(doc(desk, notePath)));
+      await assertSucceeds(
+        deleteDoc(doc(signedIn('owner', Role.Admin).firestore(), notePath)),
+      );
+    });
+
+    it('keeps appointment notes read-only for support unless the caller also holds shop admin', async () => {
+      const uid = 'support';
+      const create = 'appointmentNotes/appt-2';
+      const body = noteBody(uid, await emulatorNowMs());
+      for (const ctx of supportSessions(uid)) {
+        const db = ctx.firestore();
+        await assertSucceeds(getDoc(doc(db, notePath)));
+        await assertFails(setDoc(doc(db, create), body));
+        await assertFails(setDoc(doc(db, notePath), body));
+        await assertFails(deleteDoc(doc(db, notePath)));
+      }
+      const admin = signedIn(uid, Role.Sysadmin, Role.Admin).firestore();
+      await assertSucceeds(setDoc(doc(admin, create), body));
+      await assertSucceeds(setDoc(doc(admin, notePath), body));
+      await assertSucceeds(deleteDoc(doc(admin, notePath)));
+    });
+
+    it('refuses both a late note and an overwrite on a sealed visit while allowing deletion', async () => {
+      const db = signedIn('staff-1', 'barber').firestore();
+      const queued = noteBody('staff-1', await emulatorNowMs());
+      await seed(
+        'appointments/appt-1',
+        bodyOf(appointmentFixture({ attachmentsClosed: true })),
+      );
+      const ref = doc(db, notePath);
+      await assertFails(setDoc(ref, queued));
+      await assertSucceeds(deleteDoc(ref));
+      await assertFails(setDoc(ref, queued));
     });
 
     it('lets the book read a note, and its author create and rewrite one stamped now and 240 s either side', async () => {
@@ -3586,6 +4071,27 @@ describe('firestore.rules', () => {
       }
     });
 
+    it('rejects a client awarding or reversing their own visit points, including a direct balance edit', async () => {
+      await seed(`customers/${record}`, { userId: UserId.of('client-1') });
+      const account = `loyaltyAccounts/${record}`;
+      await seed(account, { customerId: record, balance: 17, seq: 1 });
+      const db = signedIn('client-1', 'client').firestore();
+      await assertSucceeds(getDoc(doc(db, account)));
+      await assertFails(updateDoc(doc(db, account), { balance: 34, seq: 2 }));
+      await assertFails(updateDoc(doc(db, rowPath(1)), { pointsDelta: 34 }));
+      for (const delta of [17, -17]) {
+        await assertFails(
+          setDoc(doc(db, rowPath(3)), {
+            ...pointRow,
+            seq: 3,
+            pointsDelta: delta,
+            appointmentId: AppointmentId.of('visit'),
+            reverses: delta < 0 ? JournalEntryId.forEntry(record, 1) : null,
+          }),
+        );
+      }
+    });
+
     it('refuses every client-side write — the journal is append-only, and the server’s', async () => {
       for (const role of ['barber', 'admin', 'sysadmin']) {
         const db = signedIn('staff-1', role).firestore();
@@ -4073,6 +4579,27 @@ describe('firestore.rules', () => {
     );
   });
 
+  it('only a callable may read or change private staff invitations, including for the owner', async () => {
+    const path = 'staffInvites/offer';
+    const body = { inviteeEmail: 'colleague@example.test' };
+    await seed(path, body);
+    for (const context of [
+      testEnv.unauthenticatedContext(),
+      signedIn('client-1', 'client'),
+      signedIn('staff-1', 'barber'),
+      signedIn('owner', 'admin'),
+    ]) {
+      const store = context.firestore();
+      await assertFails(getDoc(doc(store, path)));
+      await assertFails(getDocs(collection(store, 'staffInvites')));
+      await assertFails(setDoc(doc(store, 'staffInvites/new'), body));
+      await assertFails(
+        updateDoc(doc(store, path), { grantedRoles: ['admin'] }),
+      );
+      await assertFails(deleteDoc(doc(store, path)));
+    }
+  });
+
   describe('refer a friend — the server writes all of it, the inviter reads their own copy', () => {
     const INVITATION = 'invitations/inv-1';
     const REFERRAL = 'referrals/cus-friend';
@@ -4213,6 +4740,21 @@ describe('firestore.rules', () => {
       await seedAppointments('appt-1', 'appt-2');
       await seed(notePath, note('staff-1', SEPT_FIRST));
       await seed(moneyPath, moneyBody('client-1', 64_000));
+    });
+
+    it('keeps the private group directory closed even when reading as a shop admin', async () => {
+      const path = 'settings/staffPermissions/staffPolicy/current';
+      await seed(path, {
+        policyRevision: 'operation-perm-0000000001',
+        policies: [],
+      });
+      const db = readAs(
+        'owner-1',
+        (await emulatorNowMs()) + 600_000,
+        Role.Admin,
+      ).firestore();
+      await assertSucceeds(getDoc(doc(db, 'settings/staffPermissions')));
+      await assertFails(getDoc(doc(db, path)));
     });
 
     it('reads what its target reads while its window is open', async () => {

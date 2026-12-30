@@ -57,6 +57,7 @@
      and the selection ring around the COVER alone — never the words. */
   .cr-service-card__below {
     display: grid;
+    overflow-wrap: anywhere;
     gap: 2px;
     padding-block-start: var(--sys-space-compact);
     padding-inline: 2px;

@@ -10,6 +10,7 @@ import {
 } from '@creativo/domains/waitlist/pipelines';
 import { retryingTrigger } from '../edge';
 import { CRON_TIME_ZONE } from '../lib/cron-zone';
+import { WAITLIST_TIMED_OFFERS } from '../lib/flags';
 import {
   BUSY_DOC,
   LOG_DIGEST_SECRETS,
@@ -60,6 +61,7 @@ export function createWaitlistEndpoints() {
       { fn: MATCH_WAITLIST_FN, timeoutSeconds: null },
       root.edge,
       async (event: Parameters<typeof decodeMatchWaitlistEvent>[0]) => {
+        if (!WAITLIST_TIMED_OFFERS.value()) return;
         const cmd = decodeMatchWaitlistEvent(event);
         if (cmd === null) return;
         settleAttempt(
@@ -72,6 +74,8 @@ export function createWaitlistEndpoints() {
     ),
   );
 
+  // Keep releasing any existing holds after disabling matching. Each release
+  // wakes the gated trigger above, which cannot make a replacement offer.
   const sweepWaitlistOffers = onSchedule(
     { schedule: 'every 1 minutes', timeZone: CRON_TIME_ZONE, retryCount: 3 },
     async () => {

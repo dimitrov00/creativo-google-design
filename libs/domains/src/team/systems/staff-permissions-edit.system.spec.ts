@@ -237,7 +237,7 @@ describe('StaffPermissionsEditSystem.plan — what a save comes to', () => {
         ]),
       ),
     ).toEqual(INVALID_CHANGES);
-    expect(PermissionsCall.CHANGES_MAX).toBe(21);
+    expect(PermissionsCall.CHANGES_MAX).toBe(33);
     expect(
       unwrapErr(
         StaffPermissionsEditSystem.plan(
@@ -283,7 +283,7 @@ describe('StaffPermissionsEditSystem.plan — what a save comes to', () => {
       }
     }
     // Only the cells that were not already at their widest changed.
-    expect(edit.changes).toHaveLength(21 - 6);
+    expect(edit.changes).toHaveLength(17);
   });
 
   it('is pure: same input → same output, inputs untouched', () => {

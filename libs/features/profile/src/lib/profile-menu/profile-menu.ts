@@ -16,7 +16,11 @@ import {
   SessionIdentityService,
   menuRowsVm,
 } from '@creativo/features/shell';
-import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/ports';
+import { FlagName } from '@creativo/domains/contracts/components';
+import {
+  AUTH_SESSION_PORTS,
+  FLAGS_PORTS,
+} from '@creativo/infrastructure/ports';
 import { UiBadge } from '@creativo/ui/status';
 import {
   UiHeaderProminenceDirective,
@@ -79,6 +83,9 @@ export class ProfileMenu {
   private readonly tabs = inject(AppTabs);
   protected readonly unread = inject(InboxStore).unreadCount;
   private readonly session = inject(AUTH_SESSION_PORTS);
+  private readonly loyaltyShown = inject(FLAGS_PORTS).flagOn(
+    FlagName.LoyaltySelfView,
+  );
   private readonly router = inject(Router);
 
   /** The menu's rows for this session, less the person's tabs. */
@@ -91,6 +98,7 @@ export class ProfileMenu {
       isAdmin: this.identity.isAdmin(),
       managesCatalog: this.identity.managesCatalog(),
       runsReadAs: this.identity.runsReadAs(),
+      loyaltyShown: this.loyaltyShown,
       sections: null,
       tabs: this.tabs.tabs(),
     }),

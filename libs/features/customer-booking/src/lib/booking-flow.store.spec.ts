@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import {
@@ -19,6 +19,8 @@ import {
 } from '@creativo/domains/contracts/ports';
 import type { Appointment } from '@creativo/domains/booking/entities';
 import type { WaitlistRequest } from '@creativo/domains/waitlist/entities';
+import { WaitlistStatus } from '@creativo/domains/waitlist/primitives';
+import { WaitlistOfferSystem } from '@creativo/domains/waitlist/systems';
 import {
   BookingCall,
   BookingContact,
@@ -447,6 +449,25 @@ describe('BookingFlowStore — commit', () => {
     if (!guest) throw new Error('fixture setup failed: no guest');
     store.addLine(guestSeat(guest.guestId), line('svc-fade'));
     expect(store.lineCount()).toBe(2);
+  });
+
+  it('does not filter the service shelf to choose a location or continue from it', () => {
+    const services = vi.spyOn(
+      TestBed.inject(CatalogContentService),
+      'services',
+    );
+    const steps = store.totalSteps();
+    store.selectLocation(CENTER);
+    expect(store.currentStep()).toBe(1);
+    expect(store.totalSteps()).toBe(steps);
+    store.next();
+    expect(store.step()).toBe(BookingFlowStep.Services);
+    expect(store.locationId()).toBe(CENTER);
+    expect(store.currentStep()).toBe(2);
+    expect(services).not.toHaveBeenCalled();
+    store.services();
+    expect(services).toHaveBeenCalledOnce();
+    services.mockRestore();
   });
 
   it('treats "any shop" as an answer — the first step never blocks', () => {
@@ -1220,11 +1241,17 @@ describe('BookingFlowStore — a move the cart cannot make', () => {
     expect(store.moveLocalDate()).toBe('2026-08-03');
     expect(store.moveRelease()).toEqual([
       // The booker's fade with Ivan, the seat the cart rebuilds…
-      { barberId: 'ivan', startMinutes: 10 * 60, endMinutes: 10 * 60 + 45 },
+      {
+        barberId: 'ivan',
+        serviceId: 'svc-fade',
+        startMinutes: 10 * 60,
+        endMinutes: 10 * 60 + 45,
+      },
       // …and the son's beard the move carries, setup and cleanup included:
       // the server subtracts the whole visit before it re-places it.
       {
         barberId: 'petar',
+        serviceId: 'svc-beard',
         startMinutes: 9 * 60 + 40,
         endMinutes: 10 * 60 + 25,
       },
@@ -1913,6 +1940,35 @@ describe('BookingFlowStore.restoreFromWaitlist — one label, one guest', () => 
       true,
     );
     expect(guestLabels(store)).toEqual(['Guest 1', 'Guest 2']);
+  });
+
+  it('restores only availability when a stale link still points to a live hold at launch', () => {
+    const store = createStore(server());
+    const stale: WaitlistRequest = {
+      ...request,
+      waitlistStatus: WaitlistStatus.Matched,
+      offerLocationId: CENTER,
+      offerLocalDate: watched,
+      offerExpiresAtUtcMs: utcMs('2026-08-03T10:05:00.000+03:00'),
+      offerSeats: request.cartSeats.flatMap((seat, index) =>
+        seat.lines.map((line) => ({
+          lineId: line.lineId,
+          barberId: IVAN,
+          startMinutes: minute(600 + index * 30),
+          endMinutes: endMinute(630 + index * 30),
+          chairStartMinutes: minute(600 + index * 30),
+          chairEndMinutes: endMinute(630 + index * 30),
+        })),
+      ),
+    };
+    expect(WaitlistOfferSystem.live(stale, createdAtUtcMs)).toBe(true);
+    expect(store.timedOffers).toBe(false);
+    expect(
+      store.restoreFromWaitlist(stale, watched, guestLabel, createdAtUtcMs),
+    ).toBe(true);
+    expect(store.currentOffer).toBeNull();
+    expect(store.step()).toBe(BookingFlowStep.Schedule);
+    expect(store.selectedLocalDate()).toBe(watched);
   });
 
   it('cannot move an unrelated visit or reuse its note when checking a waitlist request', () => {

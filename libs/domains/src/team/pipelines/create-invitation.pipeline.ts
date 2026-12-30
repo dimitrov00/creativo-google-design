@@ -3,7 +3,10 @@ import {
   RedemptionCount,
   ReferralReward,
 } from '@creativo/domains/loyalty/components';
-import { Registration } from '@creativo/domains/identity/components';
+import {
+  AccountLifecycle,
+  Registration,
+} from '@creativo/domains/identity/components';
 import { WriteOp } from '@creativo/domains/contracts/components';
 import {
   InvitationId,
@@ -95,7 +98,8 @@ export const createInvitation =
       > => {
         if (
           snapshot.user === null ||
-          !Registration.isRegistered(snapshot.user)
+          !Registration.isRegistered(snapshot.user) ||
+          AccountLifecycle.isBlockedAt(snapshot.user, nowUtcMs)
         ) {
           return Result.err(EngagementError.invitationRegistrationRequired());
         }

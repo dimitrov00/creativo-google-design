@@ -1,3 +1,4 @@
+import { registeredUserFixture } from '@creativo/domains/identity/testing';
 import { Actor, Role } from '@creativo/domains/identity/components';
 import {
   type AppliedDiscount,
@@ -8,6 +9,8 @@ import {
   DiscountProvenance,
   DiscountSource,
   Placement,
+  PrepaidProduct,
+  TillAction,
   SeatLabel,
   SeatOccupant,
   SeatSubject,
@@ -60,6 +63,8 @@ import {
   Currency,
   CustomerId,
   GiftVoucherId,
+  JournalEntryId,
+  LocationClosureId,
   LocationId,
   OperationId,
   Result,
@@ -81,7 +86,11 @@ import type { AccountContact } from '@creativo/domains/identity/entities';
 import type { Appointment } from '@creativo/domains/booking/entities';
 import type { AuditEntry } from '@creativo/domains/governance/entities';
 import type { BarberBusyDay } from '@creativo/domains/scheduling/entities';
-import { Collections } from '@creativo/domains/contracts/entities';
+import { AccessScope } from '@creativo/domains/team/primitives';
+import {
+  Collections,
+  STAFF_PERMISSIONS_DOC,
+} from '@creativo/domains/contracts/entities';
 import type {
   Coupon,
   CouponGrant,
@@ -107,6 +116,7 @@ import {
   fixtureHash,
   fixtureWalkInHash,
   localDate,
+  hourCount,
   memoryStore,
   memoryTxPorts,
   recordingTelemetry,
@@ -120,7 +130,9 @@ import {
   barberScheduleFixture,
   cents,
   duration,
+  FIXTURE_TERMS,
   locationFixture,
+  minuteCount,
   seatFixture,
   serviceFixture,
   until,
@@ -129,6 +141,8 @@ import {
 import {
   type EditAppointmentCommand,
   editAppointment,
+  previewStaffEdit,
+  type EditAppointmentPorts,
 } from './edit-appointment.pipeline';
 
 const THURSDAY = localDate('2026-10-01');
@@ -205,6 +219,7 @@ function command(
     appointmentId: FIXTURE_IDS.appointment,
     actorRoles: [Role.Receptionist],
     commands: [MOVE_TO_ELEVEN],
+    repeatSeriesId: null,
     acknowledgedOverlap: false,
     expectedVersion: 1,
     operationId: OPERATION,
@@ -298,7 +313,28 @@ function rig(
   coupons: ReadonlyMap<string, Coupon> = new Map(),
   wrap: (base: CommitPlan) => CommitPlan = (base) => base,
 ) {
-  const store = memoryStore(documents);
+  const store = memoryStore([
+    {
+      path: [Collections.Users, RECEPTION.actorUserId],
+      body: bodyOf(
+        registeredUserFixture({
+          id: RECEPTION.actorUserId,
+          roles: RECEPTION.actorRoles,
+        }),
+      ),
+    },
+    {
+      path: [Collections.Users, 'u-barber'],
+      body: bodyOf(
+        registeredUserFixture({
+          id: UserId.of('u-barber'),
+          roles: [Role.Barber],
+          linkedBarberId: FIXTURE_IDS.barber,
+        }),
+      ),
+    },
+    ...documents,
+  ]);
   const tx = memoryTxPorts(store);
   // The rows the committed plans created (WS-1: inside the act's commit).
   const rows: AuditEntry[] = [];
@@ -306,7 +342,7 @@ function rig(
   const contactsAsked: (readonly UserId[])[] = [];
   const telemetry = recordingTelemetry();
   const contended = contendedCommit(wrap(tx.commit));
-  const pipeline = editAppointment({
+  const ports: EditAppointmentPorts = {
     ...tx,
     commit: contended.commit,
     walkInHash: fixtureWalkInHash,
@@ -326,7 +362,8 @@ function rig(
       };
       return Result.ok(new Map([[FIXTURE_IDS.client, maria]]));
     },
-  });
+  };
+  const pipeline = editAppointment(ports);
   const run: typeof pipeline = async (cmd) => {
     const answer = await pipeline(cmd);
     rows.splice(0, rows.length, ...auditRowsOf(tx.plans));
@@ -340,6 +377,7 @@ function rig(
     codesAsked,
     contactsAsked,
     run,
+    preview: previewStaffEdit(ports),
     decisions: contended.decisions,
   };
 }
@@ -369,6 +407,88 @@ const readKeys = (tx: ReturnType<typeof rig>['tx']): ReadonlySet<string> =>
   );
 
 describe('editAppointment — the shop moving its own book', () => {
+  it('checks a series move without writes and revalidates identity and revision at save', async () => {
+    const repeatSeriesId = FIXTURE_IDS.appointment;
+    const { store, run, preview, tx } = rig([
+      ...catalogue(),
+      stored(visit({ repeatSeriesId })),
+    ]);
+    const before = store.get(PATH);
+    const move = command({ repeatSeriesId });
+    expect(await preview(move)).toEqual({
+      ok: true,
+      value: { available: true },
+    });
+    expect(store.get(PATH)).toEqual(before);
+    expect(tx.plans.flat()).toHaveLength(0);
+    for (const extra of [
+      { repeatSeriesId: AppointmentId.of('other-series') },
+      { expectedVersion: null },
+      { acknowledgedOverlap: true },
+      { expectedVersion: 0 },
+    ])
+      expect((await run({ ...move, ...extra })).ok).toBe(false);
+    expect(store.get(PATH)).toEqual(before);
+    expect((await run(move)).ok).toBe(true);
+    expect(store.get(PATH)).toMatchObject({
+      repeatSeriesId,
+      startMinutes: 660,
+      revision: 2,
+    });
+    expect(await run(move)).toMatchObject({
+      ok: true,
+      value: { replayed: true },
+    });
+    for (const extra of [
+      { repeatSeriesId: null },
+      { repeatSeriesId: AppointmentId.of('another-series') },
+      { expectedVersion: null },
+      { acknowledgedOverlap: true },
+    ]) {
+      expect(await run({ ...move, ...extra })).toMatchObject({
+        ok: false,
+        error: {
+          errorCode: StaffEditErrorCode.InvalidCommand,
+          field: 'operationId',
+        },
+      });
+    }
+  });
+
+  it('rechecks the live account and personal override on repeat preview, save and replay', async () => {
+    const repeatSeriesId = FIXTURE_IDS.appointment;
+    const { store, run, preview, tx } = rig([
+      ...catalogue(),
+      stored(visit({ repeatSeriesId })),
+    ]);
+    const move = command({ repeatSeriesId });
+    const path = `${Collections.Settings}/${STAFF_PERMISSIONS_DOC}/${Collections.MemberScopes}/${RECEPTION.actorUserId}`;
+    const forbidden = {
+      ok: false,
+      error: { errorCode: StaffEditErrorCode.Forbidden },
+    };
+    expect((await preview(move)).ok).toBe(true);
+    store.set(path, { receptionistAppointmentEditScope: AccessScope.None });
+    expect(await preview(move)).toEqual(forbidden);
+    expect(await run(move)).toEqual(forbidden);
+    expect(tx.plans.flat()).toHaveLength(0);
+    store.delete(path);
+    expect((await run(move)).ok).toBe(true);
+    store.delete(`${Collections.Users}/${RECEPTION.actorUserId}`);
+    expect(await run(move)).toEqual(forbidden);
+    expect(store.get(PATH)?.['revision']).toBe(2);
+  });
+
+  it('preserves the original notice across a move after a policy change', async () => {
+    const booking = visit({ agreedCancellationWindowHours: hourCount(6) });
+    const { store, run } = rig([...catalogue(), stored(booking)]);
+    expect((await run(command())).ok).toBe(true);
+    expect(store.get(PATH)?.['agreedCancellationWindowHours']).toBe(6);
+    expect(store.get(PATH)?.['reminderDueUtcMs']).toBe(
+      utcMs('2026-09-30T10:00:00.000+03:00'),
+    );
+  });
+
   it('folds a move and re-decides it: ONE Update (revision, ledger), the busy Set and, last, the staff verb’s row (WS-1)', async () => {
     const { store, tx, rows, run } = rig([...catalogue(), stored(visit())]);
     const answer = await run(command());
@@ -549,28 +669,17 @@ describe('editAppointment — the shop moving its own book', () => {
     expect(rows.map((row) => row.id)).toEqual([EDIT_ROW]);
   });
 
-  it('commits the edit without a row when no verified actor is known, and logs it loudly', async () => {
-    const { store, tx, rows, telemetry, run } = rig([
-      ...catalogue(),
-      stored(visit()),
-    ]);
+  it('refuses an unauthenticated staff mutation before any writes', async () => {
+    const { store, tx, rows, run } = rig([...catalogue(), stored(visit())]);
+    const before = store.get(PATH);
     const answer = await run(command({ actor: null }));
-    expect(answer.ok).toBe(true);
-    expect(store.get(PATH)?.['revision']).toBe(2);
-    expect(
-      (tx.plans[0] ?? []).some((op) => op.path[0] === Collections.AuditLog),
-    ).toBe(false);
+    expect(answer).toEqual({
+      ok: false,
+      error: { errorCode: StaffEditErrorCode.Forbidden },
+    });
+    expect(store.get(PATH)).toEqual(before);
+    expect(tx.plans).toEqual([]);
     expect(rows).toEqual([]);
-    expect(telemetry.lines).toEqual([
-      {
-        level: 'error',
-        msg: LogEvent.AuditActorMissing,
-        fields: {
-          action: AuditAction.BookingStaffMove,
-          resourceId: FIXTURE_IDS.appointment,
-        },
-      },
-    ]);
   });
 
   it('a Create of a row already there refuses the WHOLE edit as REPOSITORY_ALREADY_EXISTS — nothing applied (an id older than the ledger)', async () => {
@@ -611,6 +720,136 @@ describe('editAppointment — the shop moving its own book', () => {
     });
   });
 
+  describe('editing one chair while the other chair’s busy projection catches up', () => {
+    const stefan = BarberId.of('b-stefan');
+    const key = BusyKey.of(stefan, THURSDAY);
+    const guest = seatFixture({
+      seatId: SeatId.of('second-chair'),
+      barberId: stefan,
+      startMinutes: at(11),
+      occupant: SeatOccupant.anonymous(SeatLabel.of('Guest')),
+    });
+    const party = visit({
+      seats: [seatFixture({ startMinutes: at(10, 15) }), guest],
+      barberIds: [FIXTURE_IDS.barber, stefan],
+      busyKeys: [THURSDAY_KEY, key],
+      startMinutes: at(10, 15),
+      endMinutes: until(11, 30),
+      utcEpochMs: utcMs('2026-10-01T10:15:00.000+03:00'),
+      revision: 2,
+    });
+    const move: BookingCall.EditCommand = {
+      editCommand: EditCommand.Move,
+      localDate: THURSDAY,
+      startMinutes: at(10, 30),
+      seatIds: [FIXTURE_IDS.seat],
+    };
+
+    function sharedBook(neighbours: readonly MinuteBlock[]) {
+      // Stefan's just-committed move from 10:30 to 11:00 temporarily leaves
+      // both spans merged. Releasing only the current seat leaves 10:30–11:00
+      // whose 15-minute turnaround reaches the unchanged 11:00 seat.
+      const stale = barberBusyDayFixture({
+        id: BarberBusyDayId.of(key),
+        barberId: stefan,
+        localDate: THURSDAY,
+        blocks: [MinuteBlock.of(at(10, 30), until(11, 30), BlockKind.Busy)],
+      });
+      const current = barberBusyDayFixture({
+        id: BarberBusyDayId.of(THURSDAY_KEY),
+        localDate: THURSDAY,
+        blocks: [
+          MinuteBlock.of(at(10, 15), until(10, 45), BlockKind.Busy),
+          ...neighbours,
+        ],
+      });
+      const service = serviceFixture();
+      return rig([
+        ...catalogue(),
+        stored(party),
+        {
+          path: [Collections.Services, service.id],
+          body: bodyOf(
+            serviceFixture({
+              offerings: [
+                ...service.offerings,
+                { barberId: stefan, overrides: [], ...FIXTURE_TERMS },
+              ],
+            }),
+          ),
+        },
+        {
+          path: [Collections.Barbers, stefan],
+          body: bodyOf(barberFixture({ id: stefan })),
+        },
+        {
+          path: [Collections.BarberSchedules, stefan],
+          body: bodyOf(
+            barberScheduleFixture({
+              id: stefan,
+              turnaroundMinutes: minuteCount(15),
+            }),
+          ),
+        },
+        {
+          path: [Collections.BarberSchedules, FIXTURE_IDS.barber],
+          body: bodyOf(
+            barberScheduleFixture({
+              turnaroundMinutes: minuteCount(10),
+            }),
+          ),
+        },
+        { path: [Collections.BarberBusy, key], body: bodyOf(stale) },
+        { path: [Collections.BarberBusy, THURSDAY_KEY], body: bodyOf(current) },
+      ]);
+    }
+
+    it('previews and saves Ivan’s move without an overlap override or any change to Stefan’s seat', async () => {
+      const { run, preview, store, tx } = sharedBook([]);
+      const change = command({ commands: [move], expectedVersion: 2 });
+      expect(await preview(change)).toEqual({
+        ok: true,
+        value: { available: true },
+      });
+      expect(tx.plans.flat()).toHaveLength(0);
+      expect((await run(change)).ok).toBe(true);
+      expect(store.get(PATH)).toMatchObject({
+        revision: 3,
+        seats: [
+          { barberId: FIXTURE_IDS.barber, startMinutes: at(10, 30) },
+          guest,
+        ],
+      });
+    });
+
+    it('still checks Ivan’s changed time and same-start extension against a real neighbour’s turnaround', async () => {
+      const { run, preview, store, tx } = sharedBook([
+        MinuteBlock.of(at(11, 5), until(11, 30), BlockKind.Busy),
+      ]);
+      const extend: BookingCall.EditCommand = {
+        editCommand: EditCommand.Resize,
+        resizeEdge: ResizeEdge.End,
+        localDate: THURSDAY,
+        atMinutes: until(11),
+        seatIds: [FIXTURE_IDS.seat],
+      };
+      for (const edit of [move, extend]) {
+        const change = command({ commands: [edit], expectedVersion: 2 });
+        const refusal = {
+          ok: false,
+          error: {
+            errorCode: StaffEditErrorCode.Overlaps,
+            barberId: FIXTURE_IDS.barber,
+          },
+        };
+        expect(await preview(change)).toMatchObject(refusal);
+        expect(await run(change)).toMatchObject(refusal);
+      }
+      expect(tx.plans.flat()).toHaveLength(0);
+      expect(store.get(PATH)).toEqual(bodyOf(party));
+    });
+  });
+
   it('answers a collision as the acknowledgeable OVERLAP — naming a lone resize’s handle — and writes when acknowledged', async () => {
     const taken = barberBusyDayFixture({
       id: BarberBusyDayId.of(THURSDAY_KEY),
@@ -642,6 +881,90 @@ describe('editAppointment — the shop moving its own book', () => {
       command({ commands: [resize], acknowledgedOverlap: true }),
     );
     expect(acknowledged.ok).toBe(true);
+  });
+
+  it('prevents adding a seat at a paused shop without freezing corrections to the original visit', async () => {
+    const { store, tx, run } = rig([
+      ...catalogue(),
+      stored(visit()),
+      {
+        path: [
+          Collections.LocationClosures,
+          LocationClosureId.forDay(FIXTURE_IDS.location, THURSDAY),
+        ],
+        body: {
+          locationId: FIXTURE_IDS.location,
+          localDate: THURSDAY,
+          utcEpochMs: FIXTURE_NOW_UTC_MS,
+          writeOperationId: null,
+        },
+      },
+    ]);
+    const result = await run(
+      command({
+        commands: [
+          {
+            editCommand: EditCommand.AddSeat,
+            seatId: SeatId.of('added'),
+            serviceId: FIXTURE_IDS.service,
+            variantId: null,
+            barberId: FIXTURE_IDS.barber,
+            localDate: THURSDAY,
+            startMinutes: at(12),
+            durationMinutes: duration(30),
+            addedSubject: { requestedSubjectRole: RequestedSubjectRole.Self },
+          },
+        ],
+      }),
+    );
+    expect(!result.ok && result.error.errorCode).toBe(
+      BookingErrorCode.BarberNotRostered,
+    );
+    expect(tx.plans.flat()).toEqual([]);
+    expect(store.get(PATH)).toEqual(bodyOf(visit()));
+    expect((await run(command())).ok).toBe(true);
+    expect(store.get(PATH)).toMatchObject({
+      startMinutes: at(11),
+      localDate: THURSDAY,
+    });
+  });
+
+  it('blocks a move into a paused day even when overlaps are acknowledged and leaves the original intact', async () => {
+    const friday = localDate('2026-10-02');
+    const { store, tx, run } = rig([
+      ...catalogue(),
+      stored(visit()),
+      {
+        path: [
+          Collections.LocationClosures,
+          LocationClosureId.forDay(FIXTURE_IDS.location, friday),
+        ],
+        body: {
+          locationId: FIXTURE_IDS.location,
+          localDate: friday,
+          utcEpochMs: FIXTURE_NOW_UTC_MS,
+          writeOperationId: null,
+        },
+      },
+    ]);
+    const result = await run(
+      command({
+        acknowledgedOverlap: true,
+        commands: [
+          {
+            editCommand: EditCommand.Move,
+            localDate: friday,
+            startMinutes: at(10),
+            seatIds: null,
+          },
+        ],
+      }),
+    );
+    expect(!result.ok && result.error.errorCode).toBe(
+      BookingErrorCode.BarberNotRostered,
+    );
+    expect(tx.plans).toEqual([]);
+    expect(store.get(PATH)).toEqual(bodyOf(visit()));
   });
 
   it('hands the visit’s own chairs back on its OWN day only — moved to another day, the minutes another visit holds there are the acknowledgeable OVERLAP', async () => {
@@ -1022,6 +1345,56 @@ describe('editAppointment — the shop moving its own book', () => {
   });
 
   describe('the bill', () => {
+    it('never burns a grant whose percentage rounds to zero on the final bill', async () => {
+      const { store, tx, run } = rig([
+        ...catalogue(),
+        stored(visit()),
+        {
+          path: [Collections.CouponGrants, GRANT],
+          body: bodyOf(grant({ discountPercent: 0.00001 })),
+        },
+        { path: [Collections.Coupons, COUPON], body: bodyOf(coupon()) },
+      ]);
+      const answer = await run(command({ commands: [APPLY_GRANT] }));
+      expect(!answer.ok && answer.error).toEqual({
+        errorCode: StaffEditErrorCode.InvalidCommand,
+        field: 'grant',
+      });
+      expect(tx.plans).toEqual([]);
+      expect(store.get(`couponGrants/${GRANT}`)).toMatchObject({
+        grantStatus: GrantStatus.Active,
+      });
+    });
+
+    it('checks current booking rights before spending a purchased grant even with an older desk claim', async () => {
+      const purchased = {
+        ...grant(),
+        rewardReceiptId: JournalEntryId.forEntry(FIXTURE_IDS.customer, 2),
+      };
+      for (const role of [Role.Client, Role.Receptionist]) {
+        const { store, run } = rig([
+          ...catalogue(),
+          stored(visit()),
+          { path: [Collections.CouponGrants, GRANT], body: bodyOf(purchased) },
+          { path: [Collections.Coupons, COUPON], body: bodyOf(coupon()) },
+          {
+            path: [Collections.Users, RECEPTION.actorUserId],
+            body: bodyOf(
+              registeredUserFixture({
+                id: RECEPTION.actorUserId,
+                roles: [role],
+              }),
+            ),
+          },
+        ]);
+        const answer = await run(command({ commands: [APPLY_GRANT] }));
+        expect(answer.ok).toBe(role === Role.Receptionist);
+        expect(store.get(`couponGrants/${GRANT}`)).toMatchObject({
+          grantStatus: answer.ok ? GrantStatus.Used : GrantStatus.Active,
+        });
+      }
+    });
+
     it('reads each grant AND its coupon in the transaction — the coupon’s name on the receipt — and burns the grant in the same plan (OR-13)', async () => {
       const { store, tx, run } = rig([
         ...catalogue(),
@@ -1338,6 +1711,15 @@ describe('editAppointment — the shop moving its own book', () => {
       'admits a seat’s new price from %s — the price in the one Update, the row a reprice',
       async (_who, role) => {
         const { store, rows, run } = rig([...catalogue(), stored(visit())]);
+        store.set(
+          `${Collections.Users}/u-money`,
+          bodyOf(
+            registeredUserFixture({
+              id: UserId.of('u-money'),
+              roles: [role],
+            }),
+          ),
+        );
         const answer = await run(
           command({
             actorRoles: [role],
@@ -1390,6 +1772,64 @@ describe('editAppointment — the shop moving its own book', () => {
           }),
         ],
       });
+    });
+
+    it('requires live counter authority for manual debits and credits, even on a fully spent card', async () => {
+      const id = GiftVoucherId.of('pp_' + fixtureHash('sale-1'));
+      const code = VoucherCode.of('PP-12345678901234567890');
+      const path = Collections.PrepaidVouchers + '/' + id;
+      const desk = RECEPTION.actorUserId;
+      const loaded = (roles: readonly Role[]) =>
+        bodyOf(registeredUserFixture({ id: desk, roles }));
+      const { store, run } = rig([
+        ...catalogue(),
+        stored(visit()),
+        { path: [Collections.Users, desk], body: loaded([Role.Barber]) },
+        {
+          path: [Collections.Users, FIXTURE_IDS.client],
+          body: bodyOf(registeredUserFixture({ id: FIXTURE_IDS.client })),
+        },
+        {
+          path: [Collections.PrepaidVouchers, id],
+          body: bodyOf({
+            ...voucher(2800),
+            id,
+            code,
+            initialValueCents: cents(2800),
+            prepaidProduct: PrepaidProduct.Gift,
+            prepaidServiceId: null,
+            prepaidUnits: null,
+            prepaidTender: TillAction.Cash,
+            prepaidLocationId: FIXTURE_IDS.location,
+            holderUserId: FIXTURE_IDS.client,
+            issuedToCustomerId: FIXTURE_IDS.customer,
+          }),
+        },
+      ]);
+      const pay = command({
+        commands: [{ editCommand: EditCommand.Vouchers, codes: [code] }],
+      });
+      expect((await run(pay)).ok).toBe(false);
+      store.set(Collections.Users + '/' + desk, loaded([Role.Receptionist]));
+      expect((await run(pay)).ok).toBe(true);
+      expect(store.get(path)).toMatchObject({ code, balanceCents: 0 });
+      expect(JSON.stringify(store.get(PATH))).not.toContain(code);
+      const undo = command({
+        expectedVersion: 2,
+        operationId: OperationId.of('operation-voucher-undo'),
+        commands: [{ editCommand: EditCommand.Vouchers, codes: [] }],
+      });
+      for (const role of [Role.Sysadmin, Role.Barber, Role.Client]) {
+        expect((await run({ ...undo, actorRoles: [role] })).ok).toBe(false);
+        store.set(Collections.Users + '/' + desk, loaded([role]));
+        expect((await run(undo)).ok).toBe(false);
+        store.set(Collections.Users + '/' + desk, loaded([Role.Receptionist]));
+      }
+      expect(store.get(path)).toMatchObject({ code, balanceCents: 0 });
+      expect((await run(undo)).ok).toBe(true);
+      expect((await run(undo)).ok).toBe(true);
+      expect(store.get(path)).toMatchObject({ code, balanceCents: 2800 });
+      expect(JSON.stringify(store.get(PATH))).not.toContain(code);
     });
 
     it('applies a voucher BY CODE read in the transaction — its balance Update on a key it read', async () => {
@@ -1479,13 +1919,15 @@ describe('editAppointment — the shop moving its own book', () => {
       writeOperationId: OPERATION,
       erasureStatus: ErasureStatus.None,
     });
-    // The customer record was read in the placement getAll, never users/{uid}.
+    // The client record is read in the placement getAll. Only the staff account is read.
     expect(
       readKeys(tx).has(`${Collections.Customers}/${FIXTURE_IDS.customer}`),
     ).toBe(true);
     expect(
-      [...readKeys(tx)].some((key) => key.startsWith(`${Collections.Users}/`)),
-    ).toBe(false);
+      [...readKeys(tx)].filter((key) =>
+        key.startsWith(`${Collections.Users}/`),
+      ),
+    ).toEqual([`${Collections.Users}/${RECEPTION.actorUserId}`]);
   });
 });
 

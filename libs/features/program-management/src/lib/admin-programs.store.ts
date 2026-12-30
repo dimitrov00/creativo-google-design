@@ -38,6 +38,7 @@ import {
 } from '@creativo/domains/foundation/primitives';
 import { ProgramImageSystem } from '@creativo/domains/marketing/systems';
 import { AccountStateService } from '@creativo/features/session';
+import { Role } from '@creativo/domains/identity/components';
 import {
   CATALOG_PORTS,
   CLOCK_PORTS,
@@ -47,6 +48,7 @@ import {
   PROGRAM_IMAGE_CALL_PORTS,
   PROGRAM_IMAGE_RESOLVE_PORTS,
   PROGRAMS_PORTS,
+  READ_AS_SESSION_PORTS,
   STAGED_UPLOAD_PORTS,
 } from '@creativo/infrastructure/ports';
 import { downscaleImage } from '@creativo/infrastructure/browser';
@@ -95,6 +97,15 @@ export class AdminProgramsStore {
   private readonly imageCalls = inject(PROGRAM_IMAGE_CALL_PORTS);
   private readonly imageReads = inject(PROGRAM_IMAGE_RESOLVE_PORTS);
   private readonly account = inject(AccountStateService);
+  private readonly actingAs = inject(READ_AS_SESSION_PORTS, { optional: true });
+  private readonly readAs = this.actingAs
+    ? toSignal(this.actingAs.observeReadAs())
+    : null;
+  readonly canPublishArticles = computed(
+    () =>
+      this.readAs?.() === null &&
+      this.account.roles()?.includes(Role.Admin) === true,
+  );
 
   /**
    * The id a NEW role, course or event will take, drawn the moment it

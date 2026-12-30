@@ -3,6 +3,7 @@ import { Actor } from '@creativo/domains/identity/components';
 import { AuditAction } from '@creativo/domains/governance/components';
 import { FlagName } from '@creativo/domains/contracts/components';
 import {
+  CompanionAction,
   HeadRole,
   StreakExcuse,
   StreakInterval,
@@ -51,7 +52,9 @@ import {
 import { type EdgeError, isAnswered, toHttpsError, wireRuleOf } from '../edge';
 import {
   answerStreakPublish,
+  decodeCompanion,
   decodeRule,
+  decodeReverseReward,
   decodeStreakCaller,
   decodeStreakPublish,
   decodeStreakRequest,
@@ -1374,5 +1377,63 @@ describe('publishStreakDefinition — the page’s reference story', () => {
       [...store.keys()].filter((key) => key.startsWith(HEAD)).sort(),
     ).toEqual([HEAD, `${HEAD}/versions/000001`]);
     expect(auditRows(store)).toHaveLength(1);
+  });
+});
+
+describe('companion request', () => {
+  it('uses the verified caller and rejects missing auth, fabricated roles and client-supplied points', () => {
+    const input = { companionAction: CompanionAction.Inspect };
+    expect(decodeCompanion(request(input, owner))).toEqual({
+      ok: true,
+      value: {
+        ...input,
+        callerUserId: owner.uid,
+        callerRoles: ['barber', 'admin'],
+      },
+    });
+    expect(decodeCompanion(request(input, NOBODY)).ok).toBe(false);
+    expect(
+      decodeCompanion(request({ ...input, callerRoles: ['admin'] }, barber)).ok,
+    ).toBe(false);
+    expect(
+      decodeCompanion(
+        request({
+          companionAction: CompanionAction.Current,
+          customerId: 'cus-one',
+          lifetimeEarned: 2000,
+        }),
+      ).ok,
+    ).toBe(false);
+  });
+});
+
+describe('reverseReward selects a receipt and uses verified staff claims', () => {
+  const selection = {
+    operationId: 'return-test-000001',
+    customerId: 'cus-one',
+    grantId: 'coupon-1',
+    receiptId: 'cus-one_000004',
+  };
+  it('accepts a shop administrator and refuses other roles', () => {
+    expect(decodeReverseReward(request(selection, owner))).toMatchObject({
+      ok: true,
+      value: {
+        ...selection,
+        callerUserId: owner.uid,
+        callerRoles: ['barber', 'admin'],
+      },
+    });
+    for (const actor of [barber, vendor, NOBODY])
+      expect(decodeReverseReward(request(selection, actor)).ok).toBe(false);
+  });
+  it('rejects attempts to supply a price, actor or invalid path', () => {
+    for (const extra of [
+      { cost: 50 },
+      { callerUserId: 'someone' },
+      { grantId: 'a/b' },
+    ])
+      expect(decodeReverseReward(request({ ...selection, ...extra })).ok).toBe(
+        false,
+      );
   });
 });

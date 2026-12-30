@@ -232,14 +232,19 @@ function answer(
   pick(fixture, 'booking-barber-menu', 'booking-barber-any');
 }
 
-/** Walk past the party step onto the catalog. */
+/** Let the second row of the four-service fixture mount. */
+async function finishShelf(
+  fixture: ComponentFixture<ClientBooking>,
+): Promise<void> {
+  await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+  fixture.detectChanges();
+}
+
 async function toServices(
   options: ShellOptions = {},
 ): Promise<ComponentFixture<ClientBooking>> {
   const fixture = await render(options);
-  click(fixture, 'booking-party-continue');
-  await fixture.whenStable();
-  fixture.detectChanges();
+  await finishShelf(fixture);
   return fixture;
 }
 
@@ -378,6 +383,96 @@ describe('BookingServicesStep', () => {
   describe('the grid, per card', () => {
     afterEach(() => {
       vi.restoreAllMocks();
+    });
+
+    it('paints navigation before the service actions, then the first cards', async () => {
+      const fixture = await renderShell();
+      const actions = () =>
+        host(fixture).querySelector('[data-testid="booking-bag-trigger"]');
+      const cards = () => host(fixture).querySelectorAll('cr-service-card');
+      click(fixture, 'booking-location-continue');
+      expect(
+        host(fixture).querySelector('[data-testid="booking-back"]'),
+      ).not.toBeNull();
+      expect(actions()).toBeNull();
+      await finishShelf(fixture);
+      expect(actions()).not.toBeNull();
+      expect(cards()).toHaveLength(0);
+      await fixture.whenStable();
+      expect(cards().length).toBeGreaterThan(0);
+    });
+
+    it('cancels the pending actions and cards on immediate Back', async () => {
+      const fixture = await renderShell();
+      const cards = () => host(fixture).querySelectorAll('cr-service-card');
+      click(fixture, 'booking-location-continue');
+      expect(
+        host(fixture).querySelector('[data-testid="booking-catalog"]'),
+      ).not.toBeNull();
+      expect(cards()).toHaveLength(0);
+      click(fixture, 'booking-back');
+      await fixture.whenStable();
+      await finishShelf(fixture);
+      expect(cards()).toHaveLength(0);
+      expect(
+        host(fixture).querySelector('[data-testid="booking-bag-trigger"]'),
+      ).toBeNull();
+      expect(
+        host(fixture).querySelector(
+          '[data-testid="booking-location-continue"]',
+        ),
+      ).not.toBeNull();
+    });
+
+    it('keeps the active row and suspends the rest of the shelf until the service is added', async () => {
+      const fixture = await render({
+        catalog: Array.from({ length: 18 }, (_, i) =>
+          service({ id: 'style-' + i }),
+        ),
+      });
+      const cards = () => host(fixture).querySelectorAll('cr-service-card');
+      const original = cards()[0];
+      const count = cards().length;
+      expect(count).toBeGreaterThan(0);
+      expect(count).toBeLessThan(18);
+      click(fixture, 'service-card-style-0');
+      await fixture.whenStable();
+      await finishShelf(fixture);
+      expect(host(fixture).querySelector('ui-detail-sheet')).not.toBeNull();
+      expect(cards()).toHaveLength(count);
+      answer(fixture);
+      click(fixture, 'booking-add-to-bag');
+      await fixture.whenStable();
+      await finishShelf(fixture);
+      expect(cards().length).toBeGreaterThan(count);
+      expect(cards()[0]).toBe(original);
+      expect(
+        host(fixture).querySelector('[data-testid="booking-bag-count"]')
+          ?.textContent,
+      ).toContain('1');
+    });
+
+    it('mounts the next row without replacing the first, and picker options only when opened', async () => {
+      const fixture = await render();
+      const cards = () => host(fixture).querySelectorAll('cr-service-card');
+      const first = cards()[0];
+      await finishShelf(fixture);
+      expect(cards()).toHaveLength(4);
+      expect(cards()[0]).toBe(first);
+      click(fixture, 'service-card-beard');
+      expect(host(fixture).querySelector('ui-detail-sheet')).not.toBeNull();
+      expect(
+        host(fixture).querySelector('[data-testid="booking-barber-menu"]'),
+      ).toBeNull();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      const option = () =>
+        host(fixture).querySelector('[data-testid="booking-barber-ivan"]');
+      expect(option()).toBeNull();
+      click(fixture, 'booking-barber-menu');
+      expect(option()).not.toBeNull();
+      click(fixture, 'booking-barber-ivan');
+      expect(option()).toBeNull();
     });
 
     // Each card's cover is already on its view model (`coverSrc`, from the
@@ -896,6 +991,7 @@ describe('BookingServicesStep', () => {
     await fixture.whenStable();
     fixture.detectChanges();
     expect(store.locationId()).toBe(centre);
+    await finishShelf(fixture);
     click(fixture, 'service-card-beard');
     await fixture.whenStable();
     fixture.detectChanges();

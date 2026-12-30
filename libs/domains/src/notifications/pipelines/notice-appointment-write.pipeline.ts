@@ -28,6 +28,7 @@ import type {
 } from '@creativo/domains/contracts/ports';
 import {
   AppointmentNoticeSystem,
+  VisitNoticeSystem,
   type ChairAccount,
 } from '@creativo/domains/notifications/systems';
 
@@ -133,10 +134,17 @@ export const noticeAppointmentWrite =
     });
     if (plans.length === 0) return Result.ok({ written: 0 });
     const writes: WriteOp[] = [];
+    let recoverable = false;
     for (const plan of plans) {
+      const event = VisitNoticeSystem.identity(
+        cmd.after,
+        plan.payload.notificationTopic,
+        cmd.eventId,
+      );
+      if (event !== cmd.eventId) recoverable = true;
       const notification: InboxNotification = {
         id: appointmentNoticeId(
-          cmd.eventId,
+          event,
           plan.recipientUserId,
           plan.payload.notificationTopic,
           ports.hash,
@@ -166,6 +174,23 @@ export const noticeAppointmentWrite =
         Result.ok({ writes }),
     );
     if (!committed.ok) {
+      // The desk can win a race to record just the client's message.
+      // Complete the missing chair notices without touching any winner.
+      if (recoverable && RepositoryError.isAlreadyExists(committed.error)) {
+        const remaining = await ports.commit(
+          (tx) =>
+            tx.getAll<InboxNotification>(writes.map((write) => write.path)),
+          (
+            rows,
+          ): Result<{ written: number; writes: readonly WriteOp[] }, never> => {
+            const missing = writes.filter((_, i) => rows[i] === null);
+            return Result.ok({ written: missing.length, writes: missing });
+          },
+        );
+        if (!remaining.ok && RepositoryError.isAlreadyExists(remaining.error))
+          return Result.ok({ written: 0 });
+        return remaining;
+      }
       return committed.error.errorCode === RepositoryErrorCode.AlreadyExists
         ? Result.ok({ written: 0 })
         : committed;

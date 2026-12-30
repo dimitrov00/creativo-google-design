@@ -1,5 +1,6 @@
 import { InjectionToken } from '@angular/core';
 import type {
+  ArticlePorts,
   ProgramsPorts,
   PositionReadPorts,
   PositionBodyReadPorts,
@@ -9,6 +10,8 @@ import type {
   ShopEventReadPorts,
   ProgramImageCallPorts,
 } from '@creativo/domains/marketing/ports';
+
+export const ARTICLE_PORTS = new InjectionToken<ArticlePorts>('ARTICLE_PORTS');
 
 /** The admin programs page's suite — roles, courses, events, live and saved (`ProgramsPorts`). */
 export const PROGRAMS_PORTS = new InjectionToken<ProgramsPorts>(

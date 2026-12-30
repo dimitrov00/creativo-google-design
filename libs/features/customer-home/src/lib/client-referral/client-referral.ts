@@ -19,6 +19,7 @@ import { UiButton } from '@creativo/ui/menus-and-actions';
 import { UiAvatar } from '@creativo/ui/content';
 import {
   UiModalSheet,
+  UiSheetGrabber,
   UI_SHEET_HEADLINE,
   UiNotice,
   UiSheetActionBar,
@@ -90,6 +91,7 @@ type ToastVm = {
     UiListGroup,
     UiListRow,
     UiModalSheet,
+    UiSheetGrabber,
     UiNotice,
     UiProgressRing,
     UiSectionFooter,

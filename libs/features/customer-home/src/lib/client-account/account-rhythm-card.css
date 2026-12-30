@@ -1,45 +1,27 @@
 :host {
-  display: block;
-}
-
-.account-rhythm {
-  text-decoration: none;
-}
-
-.account-rhythm__head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--sys-space-regular);
-}
-
-.account-rhythm__title {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sys-space-micro);
-  min-inline-size: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  block-size: 100%;
 }
 
 .account-rhythm__figure {
-  display: flex;
-  align-items: baseline;
-  gap: var(--sys-space-compact);
-  margin: 0;
-}
+  --rhythm-symbol-size: var(--control-size-regular);
+  --rhythm-active-size: var(--control-size-regular);
 
-.account-rhythm__count {
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
 }
 
-.account-rhythm__chevron {
-  flex: none;
-  margin-block-start: var(--sys-space-micro);
+.account-rhythm__summary {
+  margin-block-start: auto;
+  overflow-wrap: anywhere;
 }
 
-.account-rhythm__foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--sys-space-compact);
+.account-rhythm__details {
+  padding: 0 var(--ui-sheet-inset) var(--sys-space-loose);
+}
+
+.account-rhythm__details :is(h3, p) {
+  margin: 0;
 }

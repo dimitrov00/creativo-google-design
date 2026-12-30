@@ -166,12 +166,34 @@ describe('UiSheet', () => {
       fixture.detectChanges();
       expect(el.hasAttribute('data-dragging')).toBe(true);
 
+      let dismissals = 0;
+      behavior.uiSheetDismissed.subscribe(() => dismissals++);
+      const pointer = { pointerId: 1, currentTarget: handle, target: surface };
+      const move = {
+        ...pointer,
+        clientY: 165,
+        preventDefault: () => undefined,
+      } as unknown as PointerEvent;
+      behavior.onDragMove(move);
       behavior.onDragEnd({
-        pointerId: 1,
-        currentTarget: handle,
+        ...pointer,
+        type: 'pointercancel',
       } as unknown as PointerEvent);
       fixture.detectChanges();
       expect(el.hasAttribute('data-dragging')).toBe(false);
+      expect(dismissals).toBe(0);
+
+      behavior.onDragStart({
+        ...pointer,
+        button: 0,
+        clientY: 0,
+      } as unknown as PointerEvent);
+      behavior.onDragMove(move);
+      behavior.onDragEnd({
+        ...pointer,
+        type: 'pointerup',
+      } as unknown as PointerEvent);
+      expect(dismissals).toBe(1);
     } finally {
       view.matchMedia = matchMedia;
     }
@@ -197,6 +219,27 @@ describe('UiSheet', () => {
     fixture.componentInstance.fullScreen.set(true);
     fixture.detectChanges();
     expect(el.hasAttribute('data-full-screen')).toBe(true);
+  });
+
+  it('restores the original scroll and gutter after overlapping sheets exit out of order', () => {
+    const next = TestBed.createComponent(BottomHostComponent);
+    const { overflow, paddingRight } = document.body.style;
+    try {
+      document.body.style.overflow = 'auto';
+      document.body.style.paddingRight = '3px';
+      fixture.componentInstance.open.set(true);
+      fixture.detectChanges();
+      next.componentInstance.open.set(true);
+      next.detectChanges();
+      fixture.destroy();
+      expect(document.body.style.overflow).toBe('hidden');
+      next.destroy();
+      expect(document.body.style.overflow).toBe('auto');
+      expect(document.body.style.paddingRight).toBe('3px');
+    } finally {
+      document.body.style.overflow = overflow;
+      document.body.style.paddingRight = paddingRight;
+    }
   });
 
   it('keeps the modal environment active while uiClosing is true', () => {
@@ -240,6 +283,41 @@ describe('UiSheet', () => {
       marked.nativeElement.querySelector('[data-testid="marked"]'),
     );
     marked.destroy();
+  });
+
+  it('focuses a composite field directly and ignores an interrupted open', async () => {
+    @Component({
+      imports: [UiSheet],
+      template: `<ui-sheet [uiIsPresented]="open()">
+        <div data-sheet-autofocus>
+          <input disabled /><input type="hidden" /><input type="search" />
+        </div>
+      </ui-sheet>`,
+    })
+    class SearchHost {
+      open = signal(false);
+    }
+    const search = TestBed.createComponent(SearchHost);
+    search.detectChanges();
+    const host: HTMLElement = search.nativeElement;
+    const field = host.querySelector<HTMLInputElement>('input[type=search]')!;
+    const surface = host.querySelector<HTMLElement>('.ui-sheet__surface')!;
+    const focused = vi.spyOn(surface, 'focus');
+    const edit = vi.spyOn(field, 'focus');
+    const open = (value: boolean) => {
+      search.componentInstance.open.set(value);
+      search.detectChanges();
+    };
+    open(true);
+    open(false);
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    expect(edit).not.toHaveBeenCalled();
+    open(true);
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    expect(document.activeElement).toBe(field);
+    expect(edit).toHaveBeenCalledTimes(1);
+    expect(focused).not.toHaveBeenCalled();
+    search.destroy();
   });
 
   it('projects content inside a .ui-sheet__surface wrapper', () => {

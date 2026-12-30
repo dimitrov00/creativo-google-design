@@ -66,6 +66,9 @@
     },
     {
       "path": "../../infrastructure/ports/tsconfig.lib.json"
+    },
+    {
+      "path": "../../infrastructure/browser/tsconfig.lib.json"
     }
   ]
 }

@@ -20,7 +20,7 @@ export type MenuRowsVm = {
    * «Начало» is a tab, whose page holds the booking action.
    */
   readonly book: MenuRowVm | null;
-  /** The person's account: «Моите резервации», «Моите награди», «Известия». */
+  /** The person's own pages, including loyalty where the shop offers it. */
   readonly account: readonly MenuRowVm[];
   /** What one manages: «Клиенти», «Екип», «Лоялност», «Програми», «Поддръжка». */
   readonly manage: readonly MenuRowVm[];
@@ -63,11 +63,17 @@ export const MENU_ROWS = {
     glyph: 'account.reservations',
     word: 'landing.menu.bookings',
   },
-  rewards: {
-    id: 'rewards',
+  account: {
+    id: 'account',
     link: '/account',
+    glyph: 'tab.home',
+    word: 'landing.nav.account',
+  },
+  clientWallet: {
+    id: 'client-wallet',
+    link: '/account/wallet',
     glyph: 'account.rewards',
-    word: 'landing.menu.rewards',
+    word: 'landing.menu.wallet',
   },
   clientLoyalty: {
     id: 'client-loyalty',

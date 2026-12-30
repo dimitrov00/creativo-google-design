@@ -1,0 +1,299 @@
+<ng-container *transloco="let t">
+  <ui-disclosure-group
+    uiTestId="prepaid-desk"
+    [uiLabel]="t('prepaid.title')"
+    [uiExpanded]="open()"
+    (uiExpandedChange)="toggle($event)"
+  >
+    @if (open()) {
+    <ui-stack uiSpacing="regular">
+      <p uiText uiFont="footnote" uiForegroundStyle="secondary">
+        {{t('prepaid.scope')}}
+      </p>
+      @if (busy()) {
+      <p uiText uiFont="body" role="status">{{t('prepaid.loading')}}</p>
+      } @if (recorded()) {
+      <p uiText uiFont="headline" role="status" data-testid="prepaid-success">
+        {{t('prepaid.success')}}
+      </p>
+      } @if (failed()) {
+      <p uiText uiFont="body" role="alert" data-testid="prepaid-error">
+        {{t('prepaid.failed')}}
+      </p>
+      } @if (review();as pending) {
+      <strong uiText uiFont="headline"
+        >{{t(refund()?'prepaid.refundCheck':'prepaid.saleCheck')}}</strong
+      >
+      @let detail = pending.prepaidAction===action.Sell ? pending : refund();
+      @if (detail) {
+      <p uiText uiFont="body">
+        {{t('prepaid.product.'+detail.prepaidProduct)}} ·
+        {{money(detail.initialValueCents)}} ·
+        {{t('prepaid.tender.'+detail.prepaidTender)}} ·
+        {{shopName(detail.prepaidLocationId)}}
+      </p>
+      <p uiText uiFont="body">
+        {{t('prepaid.original')}} · {{pending.receipt}}
+      </p>
+      @if (detail.prepaidUnits) {
+      <p uiText uiFont="body">
+        {{serviceName(detail.prepaidServiceId)}} ·
+        {{t('prepaid.visits',{count:detail.prepaidUnits})}}
+      </p>
+      }
+      <p uiText uiFont="footnote">
+        {{detail.expiresLocalDate?t('prepaid.until',{date:detail.expiresLocalDate}):t('prepaid.never')}}
+      </p>
+      } @if (refund()) {
+      <p uiText uiFont="body">{{t('prepaid.reverse')}} · {{reverse()}}</p>
+      }
+      <button
+        type="button"
+        uiButton
+        data-testid="prepaid-confirm"
+        [disabled]="busy()"
+        (click)="run(pending)"
+      >
+        {{t(refund()?'prepaid.confirmRefund':'prepaid.confirmSale')}}
+      </button>
+      <button
+        type="button"
+        uiButton
+        uiButtonStyle="plain"
+        [disabled]="busy()"
+        (click)="review.set(null); failed.set(false)"
+      >
+        {{t('prepaid.back')}}
+      </button>
+      } @else if (chosen() || refund()) { @if (chosen();as kind) {
+      <strong uiText uiFont="headline">{{t('prepaid.product.'+kind)}}</strong>
+      <ui-list-group
+        ><ui-list-row uiSize="large" uiLabelWraps uiTrailingDrops>
+          <span>{{t('prepaid.shop')}}</span>
+          <ui-choice-menu
+            uiTrailing
+            uiTestId="prepaid-shop"
+            [uiLabel]="t('prepaid.shop')"
+            [uiOptions]="shops()"
+            [uiPlaceholder]="t('common.choose')"
+            [uiDisabled]="!shops().length"
+            [uiSelectedId]="location()"
+            [uiPresented]="menu()==='shop'"
+            (uiPresentedChange)="menu.set($event?'shop':null)"
+            (uiPicked)="chooseLocation($event)"
+          /> </ui-list-row
+      ></ui-list-group>
+      @if (kind===product.Package) {
+      <p uiText uiFont="footnote">{{t('prepaid.packageNotice')}}</p>
+      <ui-list-group
+        ><ui-list-row uiSize="large" uiLabelWraps uiTrailingDrops>
+          <span>{{t('prepaid.service')}}</span>
+          <ui-choice-menu
+            uiTrailing
+            uiTestId="prepaid-service"
+            [uiLabel]="t('prepaid.service')"
+            [uiOptions]="services()"
+            [uiPlaceholder]="t('common.choose')"
+            [uiDisabled]="!location() || !services().length"
+            [uiSelectedId]="service()"
+            [uiPresented]="menu()==='service'"
+            (uiPresentedChange)="menu.set($event?'service':null)"
+            (uiPicked)="chooseService($event)"
+          /> </ui-list-row
+      ></ui-list-group>
+      @if (location() && !services().length) {
+      <p uiText uiFont="footnote" uiForegroundStyle="secondary" role="status">
+        {{ t('prepaid.noServices') }}
+      </p>
+      }
+      <label
+        ><span uiText uiFont="subheadline">{{t('prepaid.count')}}</span
+        ><input
+          type="text"
+          uiTextField
+          inputmode="numeric"
+          data-testid="prepaid-units"
+          [value]="units()"
+          (input)="units.set(read($event))"
+      /></label>
+      }
+      <label
+        ><span uiText uiFont="subheadline">{{t('prepaid.amount')}}</span
+        ><input
+          type="text"
+          uiTextField
+          inputmode="decimal"
+          data-testid="prepaid-amount"
+          [value]="amount()"
+          (input)="amount.set(read($event))"
+      /></label>
+      <ui-list-group>
+        <ui-list-row uiSize="large" uiLabelWraps uiTrailingDrops>
+          {{ t('prepaid.paymentMethod') }}
+          <ui-choice-menu
+            uiTrailing
+            uiTestId="prepaid-method"
+            [uiLabel]="t('prepaid.paymentMethod')"
+            [uiPlaceholder]="t('common.choose')"
+            [uiOptions]="[
+              {id:till.Cash, label:t('prepaid.tender.'+till.Cash), testId:'prepaid-'+till.Cash},
+              {id:till.Card, label:t('prepaid.tender.'+till.Card), testId:'prepaid-'+till.Card}
+            ]"
+            [uiSelectedId]="tender()"
+            [uiPresented]="menu()==='tender'"
+            (uiPresentedChange)="menu.set($event?'tender':null)"
+            (uiPicked)="chooseTender($event)"
+          />
+        </ui-list-row>
+        <ui-list-row uiSize="large" uiLabelWraps uiTrailingDrops>
+          {{ t('prepaid.validity') }}
+          <ui-choice-menu
+            uiTrailing
+            uiTestId="prepaid-validity"
+            [uiLabel]="t('prepaid.validity')"
+            [uiPlaceholder]="t('common.choose')"
+            [uiOptions]="[
+              {id:'never', label:t('prepaid.never'), testId:'prepaid-never'},
+              {id:'expires', label:t('prepaid.expires'), testId:'prepaid-expires'}
+            ]"
+            [uiSelectedId]="never()===null ? null : never() ? 'never' : 'expires'"
+            [uiPresented]="menu()==='expiry'"
+            (uiPresentedChange)="menu.set($event?'expiry':null)"
+            (uiPicked)="never.set($event==='never')"
+          />
+        </ui-list-row>
+      </ui-list-group>
+      @if (never()===false) {
+      <label
+        ><span uiText uiFont="subheadline">{{t('prepaid.date')}}</span
+        ><input
+          type="text"
+          uiTextField
+          data-testid="prepaid-date"
+          maxlength="10"
+          [value]="expiry()"
+          (input)="expiry.set(read($event))"
+      /></label>
+      } }
+      <p uiText uiFont="footnote">{{t('prepaid.receiptNotice')}}</p>
+      <label
+        ><span uiText uiFont="subheadline">{{t('prepaid.original')}}</span
+        ><input
+          type="text"
+          uiTextField
+          autocomplete="off"
+          data-testid="prepaid-receipt"
+          maxlength="48"
+          [value]="receipt()"
+          (input)="receipt.set(read($event))"
+      /></label>
+      @if (refund()) {
+      <label
+        ><span uiText uiFont="subheadline">{{t('prepaid.reverse')}}</span
+        ><input
+          type="text"
+          uiTextField
+          autocomplete="off"
+          data-testid="prepaid-reverse"
+          maxlength="48"
+          [value]="reverse()"
+          (input)="reverse.set(read($event))"
+      /></label>
+      }
+      <button
+        type="button"
+        uiButton
+        data-testid="prepaid-review"
+        (click)="prepare()"
+      >
+        {{t('prepaid.review')}}
+      </button>
+      <button
+        type="button"
+        uiButton
+        uiButtonStyle="plain"
+        (click)="begin(null)"
+      >
+        {{t('prepaid.cancel')}}
+      </button>
+      } @else {
+      <button
+        type="button"
+        uiButton
+        uiButtonStyle="bordered"
+        [disabled]="busy()"
+        data-testid="prepaid-refresh"
+        (click)="load()"
+      >
+        {{t('prepaid.refresh')}}
+      </button>
+      @if (panel();as info) {
+      <ui-list-group>
+        <button
+          type="button"
+          uiListRow
+          uiLabelWraps
+          [uiInteractive]="true"
+          [disabled]="busy()"
+          data-testid="prepaid-sell-gift"
+          (click)="begin(product.Gift)"
+        >
+          {{ t('prepaid.giftSale') }}
+        </button>
+        <button
+          type="button"
+          uiListRow
+          uiLabelWraps
+          [uiInteractive]="true"
+          [disabled]="busy()"
+          data-testid="prepaid-sell-package"
+          (click)="begin(product.Package)"
+        >
+          {{ t('prepaid.packageSale') }}
+        </button>
+      </ui-list-group>
+      @for (row of rows();track row.id) {
+      <ui-stack uiSpacing="compact" data-testid="prepaid-entry">
+        <strong uiText uiFont="body"
+          >{{t('prepaid.product.'+row.prepaidProduct)}} ·
+          {{t('prepaid.state.'+row.prepaidState)}}</strong
+        >
+        <p uiText uiFont="subheadline">
+          {{money(row.balanceCents)}} ·
+          {{t('prepaid.tender.'+row.prepaidTender)}} ·
+          {{shopName(row.prepaidLocationId)}}
+        </p>
+        @if (row.remainingVisits!==null) {
+        <p uiText uiFont="footnote">
+          {{row.service}} · {{t('prepaid.visits',{count:row.remainingVisits})}}
+        </p>
+        } @if (row.refundable && admin()) {
+        <button
+          type="button"
+          uiButton
+          uiButtonStyle="bordered"
+          [disabled]="busy()"
+          data-testid="prepaid-refund"
+          (click)="begin(null,row)"
+        >
+          {{t('prepaid.refund')}}
+        </button>
+        }
+      </ui-stack>
+      } @empty {
+      <p uiText uiFont="footnote">{{t('prepaid.empty')}}</p>
+      } @if (info.more) {
+      <button
+        type="button"
+        uiButton
+        uiButtonStyle="bordered"
+        [disabled]="busy()"
+        (click)="load(true)"
+      >
+        {{t('prepaid.older')}}
+      </button>
+      } } }
+    </ui-stack>
+    }
+  </ui-disclosure-group>
+</ng-container>

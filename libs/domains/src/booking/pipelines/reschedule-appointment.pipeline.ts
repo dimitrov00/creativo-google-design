@@ -1,9 +1,14 @@
+import {
+  type ResourceSnapshot,
+  SharedResourceSystem,
+} from '@creativo/domains/scheduling/systems';
+import { readResourceDays } from './resource-read.pipeline';
 import type { Actor } from '@creativo/domains/identity/components';
 import { AuditContext } from '@creativo/domains/governance/components';
 import {
   BookingCall,
   BookingContact,
-  type BookingPolicy,
+  BookingPolicy,
   BookingReadSnapshot,
   MoveOutcome,
   Placement,
@@ -22,7 +27,7 @@ import {
   BarberId,
   CartLineId,
   type ClientOperationId,
-  type LocalDate,
+  LocalDate,
   LocationId,
   type MinuteOfDay,
   OperationId,
@@ -197,6 +202,7 @@ type Loaded = {
   /** The whole party's envelope instant on the shop's zone — cart and carried seats, computed ONCE. */
   readonly startUtcMs: UtcEpochMs;
   readonly plan: MovePlan;
+  readonly resources: readonly ResourceSnapshot[];
   readonly set: BookingReadSet;
   readonly placement: PlacementSet;
 };
@@ -432,6 +438,7 @@ async function readMove(
   }
   const set = await readBookingSet(tx, {
     locationId: locationId.value,
+    closureDate: LocalDate.is(cmd.localDate) ? cmd.localDate : null,
     serviceIds,
     barberIds,
     customerIds: [],
@@ -533,6 +540,12 @@ async function readMove(
     startUtcMs: party.value.startUtcMs,
     plan: plan.value,
     set,
+    resources: await readResourceDays(
+      tx,
+      set.location,
+      frame.localDate,
+      stored,
+    ),
     placement,
   };
 }
@@ -768,12 +781,25 @@ function decideMove(
     localDate: loaded.localDate,
     // The envelope's instant, computed ONCE at ingestion from the shop's zone.
     utcEpochMs: loaded.startUtcMs,
+    reminderDueUtcMs: BookingPolicy.reminderDueUtcMs(
+      stored.agreedCancellationWindowHours,
+      loaded.startUtcMs,
+    ),
     seats,
   });
+  const resources = SharedResourceSystem.plan(loaded.resources, moved);
+  if (!resources.ok) return resources;
   return commitMove(
     stored,
     moved,
-    busyMergeWrites(loaded.placement, decided.value.busyWrites, loaded.zone),
+    [
+      ...busyMergeWrites(
+        loaded.placement,
+        decided.value.busyWrites,
+        loaded.zone,
+      ),
+      ...resources.value,
+    ],
     cmd,
     operation,
     nowUtcMs,

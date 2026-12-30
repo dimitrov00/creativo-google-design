@@ -1,4 +1,5 @@
-import { Actor } from '@creativo/domains/identity/components';
+import { registeredUserFixture } from '@creativo/domains/identity/testing';
+import { Actor, Role } from '@creativo/domains/identity/components';
 import { AuditAction } from '@creativo/domains/governance/components';
 import { SeatOccupant, SeatLabel } from '@creativo/domains/booking/components';
 import { WriteOp } from '@creativo/domains/contracts/components';
@@ -10,7 +11,6 @@ import {
   UserId,
   AuditResourceId,
 } from '@creativo/domains/foundation/primitives';
-import { LogEvent } from '@creativo/domains/contracts/primitives';
 import { BookingErrorCode } from '@creativo/domains/booking/errors';
 import { RepositoryErrorCode } from '@creativo/domains/contracts/errors';
 import { SchedulingErrorCode } from '@creativo/domains/scheduling/errors';
@@ -37,7 +37,7 @@ import {
 } from '@creativo/domains/booking/testing';
 import { recordSeatTip } from './record-seat-tip.pipeline';
 
-const STAFF = Actor.staff(UserId.of('u-staff'), []);
+const STAFF = Actor.staff(UserId.of('u-staff'), [Role.Receptionist]);
 const GUEST_SEAT = SeatId.of('seat-2');
 /** The tip's client-minted operation id (WS-4.1 — required on the call). */
 const OPERATION = OperationId.of('tip-op-0123456789ab');
@@ -61,6 +61,15 @@ function rig(appointments: readonly Appointment[]) {
       path: [Collections.Appointments, appointment.id],
       body: bodyOf(appointment),
     })),
+  );
+  store.set(
+    `${Collections.Users}/${STAFF.actorUserId}`,
+    bodyOf(
+      registeredUserFixture({
+        id: STAFF.actorUserId,
+        roles: STAFF.actorRoles,
+      }),
+    ),
   );
   const tx = memoryTxPorts(store);
   // The rows the committed plans created (WS-1: inside the act's commit).
@@ -222,8 +231,9 @@ describe('recordSeatTip', () => {
     expect(store.get(PATH)?.['writeOperationId']).toBe(OPERATION);
   });
 
-  it('commits the tip without a row when no verified actor is known, and logs it loudly', async () => {
-    const { store, tx, rows, telemetry, run } = rig([party()]);
+  it('refuses an unauthenticated staff mutation before any writes', async () => {
+    const { store, tx, rows, run } = rig([party()]);
+    const before = store.get(PATH);
     const answer = await run({
       appointmentId: FIXTURE_IDS.appointment,
       seatId: FIXTURE_IDS.seat,
@@ -231,23 +241,13 @@ describe('recordSeatTip', () => {
       operationId: OPERATION,
       actor: null,
     });
-    expect(answer.ok && answer.value.unchanged).toBe(false);
-    const seats = store.get(PATH)?.['seats'] as readonly {
-      tipCents: unknown;
-    }[];
-    expect(seats[0]?.tipCents).toBe(300);
-    expect(tx.plans[0]).toHaveLength(1);
+    expect(answer).toEqual({
+      ok: false,
+      error: { errorCode: BookingErrorCode.TipForbidden },
+    });
+    expect(store.get(PATH)).toEqual(before);
+    expect(tx.plans).toEqual([]);
     expect(rows).toEqual([]);
-    expect(telemetry.lines).toEqual([
-      {
-        level: 'error',
-        msg: LogEvent.AuditActorMissing,
-        fields: {
-          action: AuditAction.BookingTipRecorded,
-          resourceId: FIXTURE_IDS.appointment,
-        },
-      },
-    ]);
   });
 
   it('a Create of a row already there refuses the WHOLE act as REPOSITORY_ALREADY_EXISTS — nothing applied', async () => {

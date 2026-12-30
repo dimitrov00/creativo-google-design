@@ -111,6 +111,12 @@ export function createClientCardRoles(
       : (deps.user()?.linkedBarberId ?? null);
   });
 
+  /** Keep the reviewed account stable through a background profile refresh. */
+  const pinReviewedAccount = (): void => {
+    _rolesStored.set(storedRoles());
+    _linkStored.set(storedLink());
+  };
+
   /** The record the picker shows ticked: the pick, else the stored link. */
   const pickedLink = computed((): BarberId | null => {
     const draft = _linkDraft();
@@ -151,6 +157,17 @@ export function createClientCardRoles(
     link: BarberLinkRequest,
     ids: IdPorts,
   ): RolesAct | null => {
+    // A failed revoke committed its change. Retry it only as a no-write
+    // request, including when a SET or CLEAR has since settled to KEEP.
+    const pending = untracked(deps.revokes.pending).get(targetUserId)?.call;
+    if (
+      pending &&
+      link.barberLinkChange === BarberLinkChange.Keep &&
+      !RoleAssignmentSystem.changeOf(pending.roles, heldRoles).rolesChanged
+    ) {
+      rolesCall = pending;
+      return pending;
+    }
     const kept = rolesCall;
     if (
       kept !== null &&
@@ -166,6 +183,8 @@ export function createClientCardRoles(
       ? {
           targetUserId,
           roles: heldRoles,
+          expectedRoles: untracked(storedRoles),
+          expectedLinkedBarberId: untracked(storedLink),
           ...link,
           operationId: operationId.value,
         }
@@ -182,6 +201,8 @@ export function createClientCardRoles(
       !call.roles.includes(Role.Barber)
     ) {
       _linkStored.set(null);
+    } else {
+      _linkStored.set(call.expectedLinkedBarberId);
     }
     _linkDraft.set(undefined);
   };
@@ -202,7 +223,13 @@ export function createClientCardRoles(
     if (error === null) {
       deps.revokes.forget(call.targetUserId);
     } else if (isRevokeFailure(error)) {
-      deps.revokes.remember({ call, error });
+      deps.revokes.remember({
+        call: {
+          ...RoleAssignmentSystem.sessionRetryOf(call),
+          operationId: call.operationId,
+        },
+        error,
+      });
     }
   };
 
@@ -289,11 +316,12 @@ export function createClientCardRoles(
       const block = roles();
       if (
         block === null ||
-        !block.toggles.some((toggle) => toggle.role === role) ||
+        !block.options.some((option) => option.id === role) ||
         _roles().clientRolesPhase === ClientRolesPhase.Running
       ) {
         return;
       }
+      pinReviewedAccount();
       const current = _rolesDraft() ?? storedRoles();
       _rolesDraft.set(
         current.includes(role)
@@ -319,6 +347,7 @@ export function createClientCardRoles(
       ) {
         return;
       }
+      pinReviewedAccount();
       _linkDraft.set(pickedLink() === barberId ? null : barberId);
       if (_roles().clientRolesPhase === ClientRolesPhase.Saved) {
         _roles.set(ROLES_IDLE);

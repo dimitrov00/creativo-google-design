@@ -1,20 +1,40 @@
+import type {
+  BadgeSeriesId,
+  BarberId,
+} from '@creativo/domains/foundation/primitives';
 import type { UiIconName } from '@creativo/ui/foundations';
 import type { UiMedalState } from '@creativo/ui/loyalty';
 
-/** Display model for one medal tile on `/account/achievements` (Law 10.3). */
+/** The tile and its larger face inside the sheet share a single reading. */
 export interface ClientMedalVm {
-  readonly id: string;
+  readonly id: BadgeSeriesId;
   readonly title: string;
   readonly caption: string | null;
   readonly state: UiMedalState;
   readonly level: string | null;
   readonly icon: UiIconName;
+  readonly barberId: BarberId | null;
   readonly value: number | null;
   readonly label: string;
+  readonly figureLabel: string;
 }
 
-/** Display model for the Client Achievements sub-page (Law 10.3). */
-export interface ClientAchievementsVm {
-  readonly earned: readonly ClientMedalVm[];
-  readonly inProgress: readonly ClientMedalVm[];
+export interface ClientAchievementDetailVm {
+  readonly medal: ClientMedalVm;
+  readonly stateLine: string;
+  readonly heading: string;
+  readonly window: string | null;
+  readonly requirement: string;
+  readonly singleReward: string | null;
+  readonly value: string | null;
+  readonly unit: string | null;
+  readonly remaining: string | null;
+  readonly note: string | null;
+  readonly levels: readonly {
+    readonly name: string;
+    readonly requirement: string;
+    readonly awarded: string | null;
+    readonly reward: string;
+    readonly next: boolean;
+  }[];
 }

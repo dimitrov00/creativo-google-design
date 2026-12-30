@@ -84,7 +84,10 @@
      inside a fold does (row 5). */
   .ui-disclosure-group__content {
     min-block-size: 0;
-    overflow: hidden;
+    /* A mounted picker can extend past its closed trigger. A scrollable
+       clip would let focus or scrollIntoView pan the entire fold sideways. */
+    min-inline-size: 0;
+    overflow: clip;
     opacity: 0;
     translate: 0 calc(-1 * var(--sys-space-unit));
     transition:
@@ -97,7 +100,8 @@
     > .ui-disclosure-group__fold
     > .ui-disclosure-group__content {
     opacity: 1;
-    translate: 0 0;
+    /* Release fixed-position menus to the viewport once the fold settles. */
+    translate: none;
   }
 
   /* The body pads itself — the row's own inline inset, and the same step

@@ -249,6 +249,7 @@
      (a menu opened from it) never reads the outer row's. */
   :where(.ui-list-row > [uitrailing]) {
     --ui-list-row-accessory-padding: 0px;
+    --ui-list-row-value-space: nowrap;
   }
   :where(
     .ui-list-row:is(
@@ -339,6 +340,10 @@
     text-wrap: pretty;
   }
   .ui-list-row[data-trailing-drops] > [uitrailing] {
+    /* The accessory drops as one unit. Let text within its control wrap
+       when the full width still cannot fit the value at larger sizes. */
+    --ui-list-row-value-space: normal;
+    max-inline-size: 100%;
     flex: 0 0 auto;
     margin-inline-start: auto;
     white-space: nowrap;

@@ -11,6 +11,7 @@ import { Observable, of } from 'rxjs';
 import {
   APPOINTMENT_READ_PORTS,
   AUTH_SESSION_PORTS,
+  ARTICLE_PORTS,
   AVATAR_PORTS,
   CATALOG_PORTS,
   CLOCK_PORTS,
@@ -40,6 +41,7 @@ import { at, locationFixture } from '@creativo/domains/booking/testing';
 import {
   FIXTURE_EVENT_DAY,
   memoryProgramsWorld,
+  memoryArticlePorts,
   memoryShopEventBodyReadPorts,
   memoryShopEventReadPorts,
   shopEventOf,
@@ -144,6 +146,7 @@ async function configure(
     providers: [
       provideRouter([]),
       ...provideTestI18n(),
+      { provide: ARTICLE_PORTS, useValue: memoryArticlePorts() },
       {
         provide: SHOP_EVENT_READ_PORTS,
         useValue: recordedEventReads([...upcoming, ...past], asked),

@@ -1,5 +1,10 @@
 import { Actor, type Role, Roles } from '@creativo/domains/identity/components';
-import type { PermissionsCall } from '@creativo/domains/team/components';
+import type { User } from '@creativo/domains/identity/entities';
+import {
+  type PermissionsCall,
+  StaffPolicy,
+  StaffPermissions,
+} from '@creativo/domains/team/components';
 import {
   WriteOp,
   WriteProvenance,
@@ -28,8 +33,10 @@ import type {
   LogPorts,
 } from '@creativo/domains/contracts/ports';
 import { AuditSystem } from '@creativo/domains/governance/audit';
-import { StaffPermissionsEditSystem } from '@creativo/domains/team/systems';
-import { readStaffCaller } from './team-caller.pipeline';
+import {
+  StaffPermissionsEditSystem,
+  StaffPolicySystem,
+} from '@creativo/domains/team/systems';
 
 /**
  * `setStaffPermissions` — «Права» → «Запази»: the owner's save of what a
@@ -118,8 +125,117 @@ export const setStaffPermissions =
     const callerUserId = admitted.value;
     // Read once, before the transaction: `decide` may run more than once.
     const nowUtcMs = ports.nowUtcMs();
+    if ('staffPolicy' in cmd) {
+      const proposed = StaffPolicy.read(cmd.staffPolicy);
+      if (!proposed || cmd.changes.length)
+        return Result.err(GovernanceError.permissionsInvalid('staffPolicy'));
+      const members = StaffPolicySystem.members(proposed);
+      const root = [Collections.Settings, STAFF_PERMISSIONS_DOC];
+      const directory = [...root, Collections.StaffPolicy, 'current'];
+      const committed = await ports.commit(
+        async (tx) => {
+          const [caller, current, accounts] = await Promise.all([
+            tx.get<User>([Collections.Users, callerUserId]),
+            tx.get<StaffPolicy>(directory),
+            members.length
+              ? tx.getAll<User>(members.map((id) => [Collections.Users, id]))
+              : [],
+          ]);
+          return { caller, current, accounts };
+        },
+        ({
+          caller,
+          current,
+          accounts,
+        }): Result<PermissionsDecision, GovernanceError> => {
+          const owner = StaffPermissionsEditSystem.admit(
+            callerUserId,
+            caller,
+            nowUtcMs,
+          );
+          if (!owner.ok) return owner;
+          const previous =
+            current === null ? StaffPolicy.empty : StaffPolicy.read(current);
+          if (!previous)
+            return Result.err(
+              GovernanceError.permissionsInvalid('staffPolicy'),
+            );
+          if (
+            previous.policyRevision === cmd.operationId &&
+            JSON.stringify(previous.policies) ===
+              JSON.stringify(proposed.policies)
+          )
+            return Result.ok({ changes: [], writes: [] });
+          if (
+            previous.policyRevision !== proposed.policyRevision ||
+            cmd.operationId === previous.policyRevision
+          )
+            return Result.err(
+              GovernanceError.permissionsInvalid('policyRevision'),
+            );
+          const writes: WriteOp[] = [
+            WriteOp.set(directory, {
+              ...proposed,
+              policyRevision: cmd.operationId,
+            }),
+          ];
+          for (const [i, id] of members.entries()) {
+            const account = accounts[i];
+            const scopes = StaffPolicySystem.overlay(
+              proposed,
+              account ?? null,
+              nowUtcMs,
+            );
+            if (!scopes || account?.id !== id)
+              return Result.err(
+                GovernanceError.permissionsInvalid('memberUserIds'),
+              );
+            writes.push(
+              WriteOp.set([...root, Collections.MemberScopes, id], scopes),
+            );
+          }
+          for (const id of StaffPolicySystem.members(previous)) {
+            if (!members.includes(id))
+              writes.push(
+                WriteOp.remove([...root, Collections.MemberScopes, id]),
+              );
+          }
+          writes.push(
+            ...AuditSystem.createsOf(
+              [
+                AuditSystem.planPermissionsChanged(
+                  [],
+                  Actor.forCaller(callerUserId, owner.value.roles),
+                  nowUtcMs,
+                  cmd.operationId,
+                  members.length,
+                ),
+              ],
+              ports.hash,
+            ),
+          );
+          return Result.ok({ writes, changes: [] });
+        },
+      );
+      if (!committed.ok) return committed;
+      ports.log('info', LogEvent.PermissionsChanged, {
+        policyMembers: members.length,
+      });
+      return Result.ok({ changes: [] });
+    }
     const committed = await ports.commit(
-      (tx) => readStaffCaller(tx, callerUserId),
+      async (tx) => {
+        // The global level editor always reads the base. Never promote
+        // a caller's old individual settings to the whole shop.
+        const [caller, base] = await Promise.all([
+          tx.get<User>([Collections.Users, callerUserId]),
+          tx.get<StaffPermissionsSettings>([
+            Collections.Settings,
+            STAFF_PERMISSIONS_DOC,
+          ]),
+        ]);
+        return { caller, permissions: StaffPermissions.read(base) };
+      },
       ({
         caller,
         permissions,

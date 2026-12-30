@@ -14,6 +14,7 @@ import { distinctUntilChanged, map, skip } from 'rxjs';
 import type { Principal } from '@creativo/domains/identity/components';
 import type { UserId } from '@creativo/domains/foundation/primitives';
 import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/ports';
+import { DirectoryBooking } from '@creativo/features/session';
 
 /**
  * The one route the strategy keeps: the schedule's (`app.routes.ts`), by its
@@ -43,13 +44,14 @@ export const SCHEDULE_ROUTE_PATH = 'staff/schedule';
  */
 @Injectable()
 export class ScheduleReuseStrategy extends BaseRouteReuseStrategy {
+  private readonly booking = inject(DirectoryBooking);
   private readonly session = inject(AUTH_SESSION_PORTS);
   private readonly destroyRef = inject(DestroyRef);
   private handle: DetachedRouteHandle | null = null;
   private following = false;
 
   override shouldDetach(route: ActivatedRouteSnapshot): boolean {
-    return isSchedule(route);
+    return isSchedule(route) && !this.booking.active();
   }
 
   /** The router stores the detached tree on leaving, and `null` after re-attaching it. */
@@ -66,11 +68,11 @@ export class ScheduleReuseStrategy extends BaseRouteReuseStrategy {
   }
 
   override shouldAttach(route: ActivatedRouteSnapshot): boolean {
-    return isSchedule(route) && this.handle !== null;
+    return isSchedule(route) && !this.booking.active() && this.handle !== null;
   }
 
   override retrieve(route: ActivatedRouteSnapshot): DetachedRouteHandle | null {
-    return isSchedule(route) ? this.handle : null;
+    return isSchedule(route) && !this.booking.active() ? this.handle : null;
   }
 
   /** Destroy the parked schedule, if any; the next visit builds a fresh one. */

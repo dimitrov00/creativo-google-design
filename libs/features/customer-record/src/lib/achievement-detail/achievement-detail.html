@@ -256,8 +256,12 @@
             [uiOverflow]="facesOverflow(how)"
             [attr.aria-label]="facesName(how)"
           >
-            @for (face of facesShown(how); track face.name) {
-            <ui-avatar [uiSrc]="face.src" [uiName]="face.name" />
+            @for (face of facesShown(how); track $index) {
+            <ui-avatar
+              aria-hidden="true"
+              [uiSrc]="face.src"
+              [uiName]="face.name"
+            />
             }
           </ui-avatar-group>
           }

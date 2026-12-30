@@ -222,7 +222,7 @@ export const writeDayBreaks =
 export const applyDayExceptions =
   (ports: ScheduleExceptionPorts) =>
   (
-    request: DayExceptionsRequest,
+    request: Exclude<DayExceptionsRequest, DayExceptionsRequest.Calendar>,
     zoneOf: (locationId: LocationId) => TimeZone,
   ): Promise<Result<void, ScheduleExceptionWriteError>> => {
     switch (request.dayExceptionsEdit) {

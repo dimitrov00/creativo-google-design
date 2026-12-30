@@ -21,11 +21,11 @@ import {
   MinuteOfDay,
   type PriceCents,
   SeatId,
-  type ServiceId,
   Tag,
   TrackMinute,
   type UserId,
 } from '@creativo/domains/foundation/primitives';
+import { BookingStatus } from '@creativo/domains/booking/primitives';
 import { BookingLifecycle } from '@creativo/domains/booking/components';
 import { FlagName } from '@creativo/domains/contracts/components';
 import {
@@ -33,10 +33,7 @@ import {
   PlacementVerdict,
 } from '@creativo/domains/scheduling/components';
 import { PhotoOrigin } from '@creativo/domains/catalog/components';
-import type {
-  VisitLeg,
-  VisitSides,
-} from '@creativo/domains/customers/components';
+import type { VisitSides } from '@creativo/domains/customers/components';
 import { WallTime } from '@creativo/domains/foundation/components';
 import {
   AppointmentEditSystem,
@@ -94,6 +91,7 @@ import {
 } from './visit-editor.vm';
 import {
   AUTH_DEPLOYMENT_PORTS,
+  DEPOSIT_REHEARSAL,
   CLOCK_PORTS,
   FLAGS_PORTS,
 } from '@creativo/infrastructure/ports';
@@ -123,7 +121,6 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import {
-  type AchievementScope,
   ClientAchievementsPage,
   AchievementCategoryPage,
   AchievementDetailPage,
@@ -135,7 +132,6 @@ import {
   ClientLedgerPage,
   ClientLoyaltyPage,
   ClientRecordsPage,
-  WalletAnchor,
 } from '@creativo/features/customer-record';
 import { UiBadge, UiProgressView } from '@creativo/ui/status';
 import {
@@ -161,7 +157,12 @@ import {
   UiChip,
   UiDatePill,
 } from '@creativo/ui/selection-and-input';
-import { UiAsyncImage, UiAvatar, UiMap } from '@creativo/ui/content';
+import {
+  UiAsyncImage,
+  UiAvatar,
+  UiAvatarGroup,
+  UiMap,
+} from '@creativo/ui/content';
 import { UiSearchField } from '@creativo/ui/navigation-and-search';
 import {
   UiIcon,
@@ -189,6 +190,8 @@ import {
 } from '@creativo/ui/layout-and-organization';
 import { catalogNoteWords, catalogTagWords } from '../shared/catalog-tag.words';
 import { StaffEventHead } from '@creativo/features/visit-browser';
+import { VisitDeposit } from './visit-deposit.lazy';
+import { Role } from '@creativo/domains/identity/components';
 import { intlLocaleOf } from '@creativo/infrastructure/i18n';
 import {
   formatCurrencyUnit,
@@ -235,7 +238,6 @@ import {
   type VisitEditorGalleryPick,
   type VisitEditorGrantOption,
   type VisitEditorLibraryImage,
-  type VisitEditorPhoto,
   type VisitEditorPromoOption,
   type VisitEditorServiceOption,
   type VisitEditorShopOption,
@@ -264,7 +266,9 @@ const TRACK_DAY_END: TrackMinute = TrackMinute.ofProven(DAY_MINUTES);
     StaffTimeGrid,
     TranslocoDirective,
     UiAvatar,
+    UiAvatarGroup,
     StaffEventHead,
+    VisitDeposit,
     UiBadge,
     UiButton,
     UiChoiceLeading,
@@ -359,6 +363,13 @@ export class StaffVisitEditor {
   protected readonly stage = signal(inject(SHEET_STAGED) ? 0 : 3);
 
   readonly vm = input.required<VisitEditorVm>();
+  readonly uiMayEdit = input(false);
+  readonly uiMayEditWhole = input(false);
+  readonly uiMayCancelWhole = input(false);
+  readonly uiMayCancel = input(false);
+  readonly uiMayRemoveSeats = input<
+    ((ids: readonly SeatId[]) => boolean) | null
+  >(null);
   readonly uiMayDiscount = input(false);
   readonly uiGrants = input<readonly VisitEditorGrantOption[]>([]);
   readonly uiPromos = input<readonly VisitEditorPromoOption[]>([]);
@@ -384,10 +395,15 @@ export class StaffVisitEditor {
   readonly uiViewer = input<ClientCardViewer | null>(null);
   readonly uiClientCardCatalog = input<ClientCardCatalog | null>(null);
   readonly uiScan = input<boolean | null>(null);
-
+  readonly seriesRequested = output<{
+    readonly repeatSeriesId: AppointmentId;
+    readonly appointmentId: AppointmentId;
+  }>();
   readonly clientsBrowsed = output<void>();
   readonly dismissed = output<void>();
   readonly acted = output<RowVerb>();
+  readonly uiCanRepeat = input(false);
+  readonly repeatRequested = output<VisitEditorCommit>();
   readonly committed = output<VisitEditorCommit>();
   readonly promoCodeEntered = output<string>();
   readonly peerPicked = output<string>();
@@ -407,14 +423,18 @@ export class StaffVisitEditor {
   private readonly camera = viewChild<UiCameraCapture>('camera');
   private readonly libraryInput =
     viewChild<ElementRef<HTMLInputElement>>('photoLibrary');
-
+  private readonly rehearsal = inject(DEPOSIT_REHEARSAL, { optional: true });
+  protected readonly depositAdmin = computed(
+    () =>
+      this.uiMayEditWhole() &&
+      this.rehearsal &&
+      this.uiViewer()?.roles.includes(Role.Admin) &&
+      this.uiOwnerUserId() !== this.uiViewer()?.userId,
+  );
   protected readonly fullscreen = injectFrameFullscreen({
     surface: () => this.frameSection()?.nativeElement,
     settled: () => this.frameGrid()?.recenter('auto'),
   });
-
-  // ── Core Locale, Wording, and Draft State ────────────────────────────
-
   protected readonly locale = computed(() => {
     this.copyTable();
     return this.transloco.getActiveLang();
@@ -497,6 +517,21 @@ export class StaffVisitEditor {
     const status = this.vm().bookingStatus;
     return status !== null && AppointmentEditSystem.locksEdits(status);
   });
+
+  protected readonly readOnly = computed(
+    () => !this.isNew() && !this.uiMayEdit(),
+  );
+  protected readonly locked = computed(() => this.gone() || this.readOnly());
+  protected readonly wholeLocked = computed(
+    () => this.locked() || (!this.isNew() && !this.uiMayEditWhole()),
+  );
+  private readonly canRemove = computed(
+    () => this.isNew() || this.uiMayCancel(),
+  );
+
+  protected mayRemoveLeg(seatId: SeatId): boolean {
+    return this.pickers.mayRemoveSeats([seatId]);
+  }
 
   private readonly catalogueTotal = computed<PriceCents | null>(() =>
     this.isNew() ? BillingSystem.draftLegsTotal(this.draft().legs) : null,
@@ -849,9 +884,17 @@ export class StaffVisitEditor {
 
   private allVerbs(): readonly VisitEditorVerb[] {
     const vm = this.vm();
-    return vm.primaryVerb
+    const verbs = vm.primaryVerb
       ? [vm.primaryVerb, ...vm.overflowVerbs]
-      : [...vm.overflowVerbs];
+      : vm.overflowVerbs;
+    return verbs.filter(({ rowVerb }) =>
+      rowVerb === BookingStatus.Cancelled
+        ? this.uiMayCancel()
+        : this.uiMayEdit() ||
+          (rowVerb === BookingStatus.Confirmed &&
+            vm.bookingStatus === BookingStatus.Cancelled &&
+            this.uiMayCancel()),
+    );
   }
 
   protected readonly requestVerb = computed<VisitEditorVerb | null>(() =>
@@ -893,20 +936,6 @@ export class StaffVisitEditor {
     callName(this.vm().clientLabel, this.words()),
   );
 
-  protected readonly legClientOptions = computed<
-    readonly {
-      readonly id: DraftPersonKey;
-      readonly label: string;
-      readonly testId: string;
-    }[]
-  >(() =>
-    this.draft().clients.map((client) => ({
-      id: client.id,
-      label: client.label,
-      testId: `staff-visit-leg-client-${client.id}`,
-    })),
-  );
-
   protected readonly barberChoices = computed(() =>
     this.barberOptions().map((barber) => ({
       id: barber.key,
@@ -916,14 +945,12 @@ export class StaffVisitEditor {
     })),
   );
 
-  // ── Controllers ──────────────────────────────────────────────────────
-
   private readonly billing = createVisitEditorBilling({
     vm: this.vm,
     draft: this.draft,
     page: this.page,
     isNew: this.isNew,
-    gone: this.gone,
+    gone: this.locked,
     catalogueTotal: this.catalogueTotal,
     words: this.words,
     wording: this.wording,
@@ -951,9 +978,11 @@ export class StaffVisitEditor {
     page: this.page,
     query: this.query,
     isNew: this.isNew,
-    gone: this.gone,
+    gone: this.locked,
     words: this.words,
     storedSeats: this.storedSeats,
+    canRemove: this.canRemove,
+    uiMayRemoveSeats: this.uiMayRemoveSeats,
     pinnedPerson: this.pinnedPerson,
     uiServices: this.uiServices,
     uiClients: this.uiClients,
@@ -981,8 +1010,9 @@ export class StaffVisitEditor {
     wording: this.wording,
     intlLocale: this.intlLocale,
     settled: this.settled,
-    gone: this.gone,
+    gone: this.wholeLocked,
     pinnedPerson: this.pinnedPerson,
+    mayRemoveClient: this.pickers.mayRemoveClient,
     clientOfStack: this.clientOfStack,
     uiServices: this.uiServices,
     uiBarbers: this.uiBarbers,
@@ -1048,8 +1078,8 @@ export class StaffVisitEditor {
   protected readonly adoptStoredSides = effect(() => {
     const vm = this.vm();
     const incoming: VisitSides = { note: vm.teamNote, tipCents: vm.tipCents };
-    untracked(() =>
-      this.draft.update((draft) => VisitSidesSystem.adopt(draft, incoming)),
+    this.draft.update((draft) =>
+      VisitSidesSystem.adopt(draft, incoming, vm.attachmentsClosed),
     );
   });
 
@@ -1066,6 +1096,10 @@ export class StaffVisitEditor {
   );
 
   constructor() {
+    // A revocation while a picker is open must also lock the pushed page.
+    effect(() => {
+      if (this.readOnly()) untracked(() => this.discard());
+    });
     if (this.stage() === 0) climbStages(this.stage, 3, this.injector);
     effect(() => {
       const open = this.page()?.editorPage === EditorPage.Service;
@@ -1130,8 +1164,6 @@ export class StaffVisitEditor {
       untracked(() => this.chairChanged.emit(chair));
     });
   }
-
-  // ── Title & Navigation ───────────────────────────────────────────────
 
   readonly pageTitle = computed<string | null>(() => {
     const page = this.page();
@@ -1550,6 +1582,7 @@ export class StaffVisitEditor {
   }
 
   protected removeLeg(seatId: SeatId): void {
+    if (this.locked() || !this.mayRemoveLeg(seatId)) return;
     this.legMenu.set(null);
     this.rowFocus('staff-visit-remove-leg- staff-visit-add-service');
     const seats = this.seatsOf(seatId);
@@ -1589,6 +1622,7 @@ export class StaffVisitEditor {
   }
 
   protected commitNote(value: string): void {
+    if (this.wholeLocked()) return;
     // Keep an existing field open through a clear. The save comparison
     // and commit normalise the text, so a space between words survives typing.
     this.noteOpen.set(true);
@@ -1599,18 +1633,21 @@ export class StaffVisitEditor {
 
   protected readonly saveable = computed(
     () =>
+      !this.locked() &&
+      this.pickers.mayRemoveSeats([]) &&
       this.pickers.everyoneServed() &&
       this.draft().legs.length > 0 &&
       this.draft().legs.every((leg) => leg.barberId !== null) &&
       (this.isNew() || this.dirty()),
   );
 
-  protected save(): void {
-    if (!this.saveable()) return;
+  protected save(repeat = false): void {
+    if (!this.saveable() || this.vm().acting) return;
     const draft = this.draft();
     const legs = draftCommitLegsOf(draft);
     if (legs === null) return;
     const commit = commitOf(draft, this.endMinute(), legs);
+    if (repeat) return this.repeatRequested.emit(commit);
     this.savedCommit = commit;
     this.committed.emit(commit);
   }
@@ -1668,7 +1705,7 @@ export class StaffVisitEditor {
   protected leaveSearch(event: KeyboardEvent): void {
     this.pickers.leaveSearch(event);
   }
-  protected readonly pickedClients = this.pickers.pickedClients;
+  protected readonly legClientOptions = this.pickers.legClientOptions;
   protected readonly pickedRows = this.pickers.pickedRows;
   protected toggleClient(option: VisitEditorClientOption): void {
     this.pickers.toggleClient(option);
@@ -1680,6 +1717,7 @@ export class StaffVisitEditor {
     this.pickers.removeClient(clientId);
   }
   protected readonly clientsRemovable = this.pickers.clientsRemovable;
+  protected readonly mayRemoveClient = this.pickers.mayRemoveClient;
   protected readonly newClient = this.pickers.newClient;
   protected readonly newClientCountry = this.pickers.newClientCountry;
   protected readonly newClientMailInvalid = this.pickers.newClientMailInvalid;
@@ -1747,7 +1785,9 @@ export class StaffVisitEditor {
   protected pickShop(id: string): void {
     this.billing.pickShop(id);
   }
-  protected readonly discountRowShown = this.billing.discountRowShown;
+  protected readonly discountRowShown = computed(
+    () => !this.wholeLocked() && this.billing.discountRowShown(),
+  );
   protected readonly discountKindMenu = this.billing.discountKindMenu;
   protected readonly scanAvailable = this.billing.scanAvailable;
   protected readonly discountKinds = this.billing.discountKinds;
@@ -1836,43 +1876,28 @@ export class StaffVisitEditor {
   }
 
   protected readonly currentPhoto = this.photos.currentPhoto;
-  protected readonly photoReadOnly = this.photos.photoReadOnly;
-  protected photoTitle(photo: VisitEditorPhoto): string {
-    return this.photos.photoTitle(photo);
-  }
-  protected openPhoto(photoId: AppointmentPhotoId): void {
-    this.photos.openPhoto(photoId);
-  }
-  protected photoChairRow(photo: VisitEditorPhoto) {
-    return this.photos.photoChairRow(photo);
-  }
+  protected readonly photoReadOnly = computed(
+    () => !this.uiMayEditWhole() || this.photos.photoReadOnly(),
+  );
+  protected readonly photoTitle = this.photos.photoTitle;
+  protected readonly openPhoto = this.photos.openPhoto;
+  protected readonly photoChairRow = this.photos.photoChairRow;
   protected readonly photoClientFace = this.photos.photoClientFace;
+  protected readonly clientFace = this.photos.faceOfPicked;
   protected readonly photoMenuOpen = this.photos.photoMenuOpen;
   protected readonly photoDoors = this.photos.photoDoors;
   protected readonly PhotoDoor = PhotoDoor;
   protected readonly openPhotoDoor = this.photos.openPhotoDoor;
   protected readonly cameraState = this.photos.cameraState;
   protected readonly shutterBusy = this.photos.shutterBusy;
-  protected shoot(): Promise<void> {
-    return this.photos.shoot();
-  }
-  protected shot(picture: Blob): void {
-    this.photos.shot(picture);
-  }
+  protected readonly shoot = this.photos.shoot;
+  protected readonly shot = this.photos.shot;
   protected readonly libraryUrls = this.photos.libraryUrls;
   protected readonly librarySelected = this.photos.librarySelected;
-  protected toggleLibraryImage(url: string): void {
-    this.photos.toggleLibraryImage(url);
-  }
-  protected adoptSelected(): void {
-    this.photos.adoptSelected();
-  }
-  protected pickPhotos(event: Event): void {
-    this.photos.pickPhotos(event);
-  }
-  protected removePhoto(): void {
-    this.photos.removePhoto();
-  }
+  protected readonly toggleLibraryImage = this.photos.toggleLibraryImage;
+  protected readonly adoptSelected = this.photos.adoptSelected;
+  protected readonly pickPhotos = this.photos.pickPhotos;
+  protected readonly removePhoto = this.photos.removePhoto;
   protected readonly galleryMenuOpen = this.photos.galleryMenuOpen;
   protected readonly addToGallery = this.photos.addToGallery;
   protected readonly photoWhen = this.photos.photoWhen;
@@ -1883,61 +1908,23 @@ export class StaffVisitEditor {
   protected readonly loyaltyAnchor = this.clientCard.loyaltyAnchor;
   protected readonly currentScope = this.clientCard.currentScope;
   protected readonly cardCatalog = this.clientCard.cardCatalog;
-  protected openClient(clientId: string): void {
-    this.clientCard.openClient(clientId);
-  }
-  protected openLoyalty(anchor: WalletAnchor | null): void {
-    this.clientCard.openLoyalty(anchor);
-  }
-  protected openAchievements(): void {
-    this.clientCard.openAchievements();
-  }
-  protected openHistory(): void {
-    this.clientCard.openHistory();
-  }
-  protected openRecords(): void {
-    this.clientCard.openRecords();
-  }
-  protected openLedger(): void {
-    this.clientCard.openLedger();
-  }
-  protected openCode(): void {
-    this.clientCard.openCode();
-  }
-  protected openCategory(categoryId: string): void {
-    this.clientCard.openCategory(categoryId);
-  }
-  protected openMedal(seriesId: string): void {
-    this.clientCard.openMedal(seriesId);
-  }
-  protected replaceMedal(seriesId: string): void {
-    this.clientCard.replaceMedal(seriesId);
-  }
-  protected openScope(scope: AchievementScope): void {
-    this.clientCard.openScope(scope);
-  }
-  protected openPastCut(photoId: string): void {
-    this.clientCard.openPastCut(photoId);
-  }
-  protected openReward(
-    grantId: Parameters<typeof this.clientCard.openReward>[0],
-  ): void {
-    this.clientCard.openReward(grantId);
-  }
-  protected removeReward(
-    grantId: Parameters<typeof this.clientCard.removeReward>[0],
-  ): void {
-    this.clientCard.removeReward(grantId);
-  }
+  protected readonly openClient = this.clientCard.openClient;
+  protected readonly openLoyalty = this.clientCard.openLoyalty;
+  protected readonly openAchievements = this.clientCard.openAchievements;
+  protected readonly openHistory = this.clientCard.openHistory;
+  protected readonly openRecords = this.clientCard.openRecords;
+  protected readonly openLedger = this.clientCard.openLedger;
+  protected readonly openCode = this.clientCard.openCode;
+  protected readonly openCategory = this.clientCard.openCategory;
+  protected readonly openMedal = this.clientCard.openMedal;
+  protected readonly replaceMedal = this.clientCard.replaceMedal;
+  protected readonly openScope = this.clientCard.openScope;
+  protected readonly openPastCut = this.clientCard.openPastCut;
+  protected readonly openReward = this.clientCard.openReward;
+  protected readonly removeReward = this.clientCard.removeReward;
   protected readonly detailAction = this.clientCard.detailAction;
-  protected addCountedService(serviceId: ServiceId): void {
-    this.clientCard.addCountedService(serviceId);
-  }
-  protected repeatLast(legs: readonly VisitLeg[]): void {
-    this.clientCard.repeatLast(legs);
-  }
-  protected removeFromCard(): void {
-    this.clientCard.removeFromCard();
-  }
+  protected readonly addCountedService = this.clientCard.addCountedService;
+  protected readonly repeatLast = this.clientCard.repeatLast;
+  protected readonly removeFromCard = this.clientCard.removeFromCard;
   protected readonly announcement = this.clientCard.announcement;
 }

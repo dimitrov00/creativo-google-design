@@ -76,6 +76,7 @@ describe('identity fixtures', () => {
       email: null,
       birthDate: null,
       profileEditedAtUtcMs: null,
+      sessionRevision: null,
       searchName: null,
       searchPrefixes: [],
       linkedBarberId: null,

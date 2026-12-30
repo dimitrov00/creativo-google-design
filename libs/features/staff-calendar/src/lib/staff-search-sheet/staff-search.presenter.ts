@@ -97,21 +97,25 @@ export interface SearchServiceArt {
   readonly catalogue: readonly ServiceId[];
 }
 
-/** What the sheet is worded from. */
-export interface SearchSheetInput {
+/** Only the committed query and the window participate in the scan. */
+export interface SearchMatchInput {
   readonly query: SearchQuery;
   /** The window, and the folded index built from it when it was replaced. */
   readonly pool: readonly Appointment[];
   readonly index: SearchIndex;
-  readonly recents: readonly SearchQuery[];
   /** The page's "now" in its zone: today's heading, the date presets. */
   readonly shopNow: ShopNow;
-  readonly timeZone: TimeZone;
   /** Each visit's own shop's "now" (the physical chair invariant, Law 7.2). */
   readonly shopNowAt: (visit: Appointment) => ShopNow | null;
-  readonly locale: string;
   /** The shop's dial code: `088…` is read as `359 88…`. */
   readonly callingCode: string;
+}
+
+/** What the sheet is worded from. */
+export interface SearchSheetInput extends SearchMatchInput {
+  readonly recents: readonly SearchQuery[];
+  readonly timeZone: TimeZone;
+  readonly locale: string;
   readonly lookup: VisitLookup;
   readonly serviceArt: SearchServiceArt;
   readonly rowWords: VisitBuilderWords;
@@ -343,7 +347,9 @@ function filterChipOf(
       active,
     };
   }
-  if (held === null) {
+  // The open barber grid already shows the people being edited. The chip
+  // names the field, so it cannot repeat names or show a stale selection.
+  if (held === null || (active && field === SearchFilterField.Barber)) {
     return {
       id: field,
       label: key,
@@ -644,8 +650,8 @@ function valueSuggestions(
           : SuggestAction.AddValue,
       }),
     )
-    .filter((row) => namesText(row.label, text))
-    .map((row) => marked(row, text));
+    .map((row) => matchingRow(row, text))
+    .filter((row) => row !== null);
   if (field === SearchFilterField.When) {
     rows.push(
       calendarRow(CalendarMode.Day, input),
@@ -720,26 +726,28 @@ function valueSuggestions(
  * names — the rest leave, so typing narrows the suggestions rather than
  * standing beside them. The typed run is marked wherever it was found.
  */
-function suggestionsOf(
-  query: SearchQuery,
-  offered: SearchSuggestions,
+export function searchSuggestions(
   input: SearchSheetInput,
+  offered = SearchFilterSystem.suggestions(
+    input.index,
+    SearchQuerySystem.read(
+      input.openField === null && input.typedText.trim() !== ''
+        ? ''
+        : input.query.searchText,
+      input.callingCode,
+    ),
+    input.query.searchFilters,
+    input.shopNow,
+  ),
 ): SearchSuggestionsVm {
+  const { query } = input;
   if (input.openField !== null) {
     return valueSuggestions(input.openField, offered, query, input);
   }
   const text = input.typedText.trim();
   // Under typed text a pick TAKES the text (it named the value or the key),
   // so what is offered is what narrows the search without it.
-  const bare =
-    text === ''
-      ? offered
-      : SearchFilterSystem.suggestions(
-          input.index,
-          SearchQuerySystem.read('', input.callingCode),
-          query.searchFilters,
-          input.shopNow,
-        );
+  const bare = offered;
   const keys = keyRowsOf(bare, query, input);
   if (text === '') {
     // An untouched search opens on what it can start from (Mail's «Suggestions»).
@@ -755,7 +763,7 @@ function suggestionsOf(
     return {
       suggestMode: SuggestMode.Fields,
       keys,
-      sections: byKey('STARTERS', starters, offered, input),
+      sections: byKey(starters, offered, input),
       calendar: null,
       serviceRows: [],
       apply: null,
@@ -771,16 +779,17 @@ function suggestionsOf(
         detail: null,
         suggestAction: SuggestAction.AddValue,
       });
-      if (namesText(row.label, text)) matched.push(marked(row, text));
+      const hit = matchingRow(row, text);
+      if (hit !== null) matched.push(hit);
     }
   }
   return {
     suggestMode: SuggestMode.Matches,
     // Only the keys the text names stay («бръ» → Бръснар), the run marked.
     keys: keys
-      .filter((row) => namesText(row.label, text))
-      .map((row) => marked(row, text)),
-    sections: byKey('MATCHES', matched, bare, input),
+      .map((row) => matchingRow(row, text))
+      .filter((row) => row !== null),
+    sections: byKey(matched, bare, input),
     calendar: null,
     serviceRows: [],
     apply: null,
@@ -792,7 +801,6 @@ function suggestionsOf(
  * one section per run of a kind, in the order the rows came.
  */
 function byKey(
-  prefix: string,
   rows: readonly SuggestionRowVm[],
   offered: SearchSuggestions,
   input: SearchSheetInput,
@@ -807,15 +815,14 @@ function byKey(
   }[] = [];
   for (const row of rows) {
     const last = sections[sections.length - 1];
-    if (
-      last !== undefined &&
-      last.id === `${prefix}:${row.searchFilterField}`
-    ) {
+    // A barber can stay on screen from the starters into the typed hits.
+    // Keep their section and button mounted, including focus and image.
+    if (last !== undefined && last.id === row.searchFilterField) {
       last.rows.push(row);
     } else {
       const key = keyOf(row.searchFilterField, input.words);
       sections.push({
-        id: `${prefix}:${row.searchFilterField}`,
+        id: row.searchFilterField,
         heading: key,
         rows: [row],
         prominent: true,
@@ -888,28 +895,18 @@ function plainRuns(label: string): readonly TextSegment[] {
   return [{ text: label, hit: false }];
 }
 
-/** The row with the typed run marked where a word of its label starts with it. */
-function marked(row: SuggestionRowVm, text: string): SuggestionRowVm {
-  return text === ''
-    ? row
-    : {
-        ...row,
-        parts: TextMatchSystem.segmentsAny(
-          row.label,
-          [text],
-          MatchMode.WordStart,
-        ),
-      };
-}
-
-/** Does a name hold the typed text at the start of one of its words (the add-client page's rule)? */
-function namesText(label: string, text: string): boolean {
-  return (
-    text === '' ||
-    TextMatchSystem.segmentsAny(label, [text], MatchMode.WordStart).some(
-      (part) => part.hit,
-    )
+/** One segmentation supplies both eligibility and the highlighted label. */
+function matchingRow(
+  row: SuggestionRowVm,
+  text: string,
+): SuggestionRowVm | null {
+  if (text === '') return row;
+  const parts = TextMatchSystem.segmentsAny(
+    row.label,
+    [text],
+    MatchMode.WordStart,
   );
+  return parts.some((part) => part.hit) ? { ...row, parts } : null;
 }
 
 /**
@@ -1005,16 +1002,28 @@ function matchLinesOf(
   // WHO: every card names its client (a filter alone would leave the cards
   // anonymous), marked when the typed words found them.
   const names = input.clientNames(visit);
-  const named =
-    names.find((name) => hits(mark(name))) ?? names[0] ?? input.unnamedClient;
+  let named = names[0] ?? input.unnamedClient;
+  let parts = mark(named);
+  for (let i = 1; i < names.length && !hits(parts); i++) {
+    const alternative = names[i];
+    if (!alternative) continue;
+    const candidate = mark(alternative);
+    if (hits(candidate)) {
+      named = alternative;
+      parts = candidate;
+    }
+  }
   lines.push({
     text: named,
     icon: 'contact.person',
     testId: 'staff-search-line-client',
-    parts: mark(named),
+    parts,
   });
 
-  if (visit.contactPhone !== null) {
+  if (
+    visit.contactPhone !== null &&
+    read.queryPhone.phoneReadingCandidates.length > 0
+  ) {
     const formatted = PhoneSystem.formatInternational(visit.contactPhone);
     const run = PhoneSystem.readingRun(read.queryPhone, formatted);
     if (run !== null) {
@@ -1074,21 +1083,49 @@ function headingOf(
   }
 }
 
-function groupsOf(
-  visits: readonly Appointment[],
-  read: ReadQuery,
-  input: SearchSheetInput,
-): readonly VisitSectionVm[] {
+/** Scan and order once. Expensive labels and cards are prepared only as
+ * their rows enter the list, without re-running the search for each frame. */
+export function searchMatches(input: SearchMatchInput) {
+  const { query } = input;
+  const read = SearchQuerySystem.read(query.searchText, input.callingCode);
+  const kept = SearchQuery.isEmpty(query)
+    ? []
+    : SearchFilterSystem.keep(input.index, read, query.searchFilters);
+  const shown = kept.slice(0, SearchFilterSystem.RESULT_LIMIT);
+  const visits = shown.map((at) => input.pool[at] as Appointment);
   const ordered = VisitStorySystem.outwardFromNow(visits, input.shopNowAt).map(
     ({ visit }) => visit,
   );
-  return VisitListSystem.dayGroups(ordered, input.shopNow.localDate).map(
-    (group) => ({
-      key: group.groupKey,
-      label: headingOf(group.dayBucket, group.groupDate, input),
-      detail: null,
-      testId: `staff-search-group-${group.groupKey}`,
-      rows: group.visits.map((visit): AppointmentRowVm =>
+  return {
+    read,
+    count: kept.length,
+    shown: shown.length,
+    groups: VisitListSystem.dayGroups(ordered, input.shopNow.localDate),
+  };
+}
+
+/** A previous prefix belongs to the very same search snapshot. */
+export function searchSections(
+  input: SearchSheetInput,
+  matches: ReturnType<typeof searchMatches>,
+  limit: number,
+  previous: readonly VisitSectionVm[] = [],
+): readonly VisitSectionVm[] {
+  const { read } = matches;
+  const visible: VisitSectionVm[] = [];
+  let remaining = limit;
+  for (const group of matches.groups) {
+    if (remaining <= 0) break;
+    const prior = previous[visible.length];
+    const count = Math.min(remaining, group.visits.length);
+    remaining -= count;
+    if (prior && prior.rows.length === count) {
+      visible.push(prior);
+      continue;
+    }
+    const rows = group.visits
+      .slice(prior?.rows.length ?? 0, count)
+      .map((visit): AppointmentRowVm =>
         visitRowOf(
           visit,
           {
@@ -1108,24 +1145,28 @@ function groupsOf(
           },
           input.lookup,
         ),
-      ),
-    }),
-  );
+      );
+    visible.push({
+      key: group.groupKey,
+      label: prior?.label ?? headingOf(group.dayBucket, group.groupDate, input),
+      detail: null,
+      testId: `staff-search-group-${group.groupKey}`,
+      rows: prior ? [...prior.rows, ...rows] : rows,
+    });
+  }
+  return visible;
 }
 
-/** The sheet, worded: the filter chips and recents, the suggestions, and the cards under their days. */
-export function searchSheetVm(input: SearchSheetInput): SearchSheetVm {
+/** The sheet's controls are independent of how many cards are mounted. */
+export function searchSheetVm(
+  input: SearchSheetInput,
+  matches = searchMatches(input),
+  groups = searchSections(input, matches, matches.shown),
+  suggestions = searchSuggestions(input),
+): SearchSheetVm {
   const query = input.query;
-  const read = SearchQuerySystem.read(query.searchText, input.callingCode);
   const filters = filterChipsOf(query, input.openField, input);
   const idle = SearchQuery.isEmpty(query);
-  const offered = SearchFilterSystem.suggestions(
-    input.index,
-    read,
-    query.searchFilters,
-    input.shopNow,
-  );
-  const suggestions = suggestionsOf(query, offered, input);
   // What the FIELD's text reads as — the taken texts wear their own glyphs.
   const glyph = searchGlyphOf(
     ClientQuerySystem.parse(input.typedText).clientQueryShape,
@@ -1159,15 +1200,12 @@ export function searchSheetVm(input: SearchSheetInput): SearchSheetVm {
     };
   }
 
-  const kept = SearchFilterSystem.keep(input.index, read, query.searchFilters);
-  const shown = kept.slice(0, SearchFilterSystem.RESULT_LIMIT);
-  if (kept.length > shown.length) {
-    footnotes.push(input.words.moreThanShown(shown.length));
+  if (matches.count > matches.shown) {
+    footnotes.push(input.words.moreThanShown(matches.shown));
   }
-  const visits = shown.map((at) => input.pool[at] as Appointment);
   return {
     searchSheetState:
-      kept.length === 0 ? SearchSheetState.Empty : SearchSheetState.Results,
+      matches.count === 0 ? SearchSheetState.Empty : SearchSheetState.Results,
     glyph,
     placeholder,
     filters,
@@ -1175,9 +1213,9 @@ export function searchSheetVm(input: SearchSheetInput): SearchSheetVm {
     recents: [],
     texts,
     commitRow,
-    groups: groupsOf(visits, read, input),
+    groups,
     clearFilters:
-      kept.length === 0 && query.searchFilters.length > 0
+      matches.count === 0 && query.searchFilters.length > 0
         ? input.words.clearFilters
         : null,
     footnotes,

@@ -1,4 +1,5 @@
 import type {
+  Brand,
   Result,
   UtcEpochMs,
 } from '@creativo/domains/foundation/primitives';
@@ -57,13 +58,22 @@ export type QueryOrder = {
  * can assert the read set it asked for. Every composite it implies is
  * declared in `firestore.indexes.json` in the same change (Law 5).
  */
-export type QuerySpec = {
+type QueryPlan = {
   readonly collection: CollectionPath;
   readonly where: readonly QueryFilter[];
   readonly orderBy: readonly QueryOrder[];
   /** `null` reads every match. */
   readonly limit: number | null;
 };
+
+/** A continuation supplies each ordered field in order, then the
+ * ascending document id. A value cursor also survives deletion or
+ * movement of the last row between transactions. */
+export type QuerySpec =
+  | QueryPlan
+  | (QueryPlan & {
+      readonly startAfter: readonly [...unknown[], Brand<string, string>];
+    });
 
 /**
  * One document inside the transaction: the entity (`{ id, ...data }` — the

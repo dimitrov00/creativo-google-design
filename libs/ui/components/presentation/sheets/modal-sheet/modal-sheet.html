@@ -1,7 +1,7 @@
 <!-- DS sheet primitives own the modal contract: ui-sheet is scrim +
      placement + entrance (UiSheetBehavior handles scroll lock, focus
      trap/restore, Escape/backdrop/drag dismissal); ui-sheet-header owns the
-     grabber / collapsing-title / close geometry. This shell only keeps the
+     collapsing-title / close geometry. This shell only keeps the
      landing-facing `cr-modal-sheet` API and the wide set-piece scroller. -->
 <ui-sheet
   #sheetBehavior="uiSheetBehavior"
@@ -42,12 +42,13 @@
       class="modal-sheet__chrome"
       [attr.data-collapsed]="barLanded() ? '' : null"
     >
+      <ng-content select="ui-sheet-grabber" />
       <ui-sheet-header
         class="modal-sheet__toolbar"
         [uiCollapsed]="titleCollapsed()"
         [uiTitleDisplayMode]="titleAlwaysVisible() ? 'inline' : 'automatic'"
         [uiToolbarVisibility]="bareHeader() ? 'hidden' : 'automatic'"
-        [uiDragIndicator]="fullScreen() ? 'hidden' : 'automatic'"
+        uiDragIndicator="hidden"
         uiBackgroundVisibility="hidden"
         (pointerdown)="fullScreen() || sheetBehavior.onDragStart($event)"
         (pointermove)="fullScreen() || sheetBehavior.onDragMove($event)"

@@ -166,6 +166,20 @@ describe('DayFigures — where the day happened (ADR 2026-11-09)', () => {
       { dayLocationIds: [centre, mladost], dayLocations: [] },
       { dayLocationIds: ['' as LocationId], dayLocations: [] },
       { dayLocationIds: [centre, mladost], dayLocations: [{}, shareBody] },
+      {
+        dayLocationIds: [centre, mladost],
+        dayLocations: [
+          shareBody,
+          { ...shareBody, barberId: BarberId.of('niko') },
+        ],
+      },
+      {
+        dayLocationIds: [centre, mladost],
+        dayLocations: [
+          { ...shareBody, localDate: localDate('2026-09-15') },
+          shareBody,
+        ],
+      },
       { dayLocationIds: null, dayLocations: [] },
     ]) {
       expect(DayFigures.is({ ...body, ...malformed })).toBe(false);

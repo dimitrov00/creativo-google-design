@@ -6,13 +6,23 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import type { UserId } from '@creativo/domains/foundation/primitives';
+import { Tag, type UserId } from '@creativo/domains/foundation/primitives';
+import {
+  SupportProposal,
+  SupportReviewSystem,
+} from '@creativo/domains/governance/systems';
+import { AccountStateService } from '@creativo/features/session';
+import { READ_AS_SESSION_PORTS } from '@creativo/infrastructure/ports';
 import { UiButton } from '@creativo/ui/menus-and-actions';
-import { UiLabel } from '@creativo/ui/layout-and-organization';
+import {
+  UiSectionHeader,
+  UiLabel,
+  UiSectionFooter,
+} from '@creativo/ui/layout-and-organization';
 import { UiSheetHeader, UiSheetHeadline } from '@creativo/ui/presentation';
 import {
   UiForegroundStyleDirective,
@@ -25,6 +35,7 @@ import { AccountPickSheet } from '../account-pick-sheet/account-pick-sheet';
 import type { LinkRowVm, LinkVm } from '../link.vm';
 import { TeamWording } from '../team-wording.service';
 import { ReadAsSheet } from './read-as-sheet';
+import { SupportReviewForm } from './support-review-form';
 import { supportLookupVm } from './support.presenter';
 import { supportWordsOf } from './support.words';
 
@@ -44,6 +55,9 @@ type Target = { readonly userId: UserId; readonly name: string };
   imports: [
     AccountPickSheet,
     ReadAsSheet,
+    SupportReviewForm,
+    UiSectionHeader,
+    UiSectionFooter,
     RouterLink,
     TranslocoDirective,
     UiButton,
@@ -66,6 +80,22 @@ export class SupportPage {
   protected readonly lookup = inject(AccountLookupStore);
   private readonly wording = inject(TeamWording);
   private readonly transloco = inject(TranslocoService);
+  private readonly session = inject(AccountStateService);
+  private readonly readAs = toSignal(
+    inject(READ_AS_SESSION_PORTS).observeReadAs(),
+  );
+  protected readonly proposals = Tag.values(SupportProposal);
+  // Mount the drafts only for a settled, direct sysadmin. Keying by account
+  // discards all local counts when the person or read-as session changes.
+  protected readonly reviewers = computed(() => {
+    const user = this.session.account();
+    return user &&
+      this.session.accountSettled() &&
+      user.id === this.session.userId() &&
+      SupportReviewSystem.canReview(user.roles, this.readAs() === null)
+      ? [user]
+      : [];
+  });
 
   protected readonly lookupOpen = signal(false);
   protected readonly lookupClosing = signal(false);

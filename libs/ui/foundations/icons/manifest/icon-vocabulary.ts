@@ -626,20 +626,12 @@ export const UI_ICON_REGISTRY = {
   /**
    * The loyalty module as a whole — its row and its page.
    *
-   * The house bans three marks here, and a new key must not reach for them:
-   * `local_fire_department` (a streak is a rhythm, not a flame to keep
-   * alive), `crown` (it ranks PEOPLE; the programme ranks nothing but a
-   * client's own history) and `auto_awesome` (its path at the pin sits on a
-   * 24-unit viewBox, which the generator refuses — the prototype's blank
-   * glyphs came from it).
+   * Keep the razor specific to a client's current run. The crown ranks
+   * people, and auto_awesome uses an unsupported viewBox at this pin.
    */
   'loyalty.program': 'loyalty',
   /** The points balance — the figure beside the gauge. */
   'loyalty.points': 'stars',
-  /* No `loyalty.streak`: the «Лоялност» page's «Ритъм» section is titled
-     with the achievements shelf's own `loyalty.category.rhythm` — one name,
-     one glyph — and `event_repeat` stays the «В ритъм» medal's face
-     (`loyalty.badge.streak`), never a heading's (wave D r4). */
   /** A period the streak is protected over, or frozen through. */
   'loyalty.freeze': 'ac_unit',
   /** The tier capsule on the balance. */
@@ -957,6 +949,17 @@ export const UI_ICON_REGISTRY = {
 } as const satisfies Record<string, string>;
 
 /* ── Vector icons — marks Material Symbols does not carry ────────────── */
+/** Open barber's razor. The blade and handle meet at the pin (6, 15).
+ *  Counter-wound contours let the surface show through both cutouts. */
+const RHYTHM_RAZOR = {
+  blade: {
+    d: 'M1 12q2 2 5-1L16 1.5q1-1 2 0L21 5q1 1 0 2l-9 7.5q-2-4-5 0L6 13q-3 3-5 1-1-1 0-2M10 9a.71 .71 0 0 0 1 1l6.5-6a.71 .71 0 0 0-1-1Z',
+  },
+  handle: {
+    d: 'M7 13Q14 19 21 17.5q2-.5 2 2T21 22.5Q12 23 4 17C2 15 5 11 7 13M5 15a1 1 0 1 0 2 0 1 1 0 1 0-2 0',
+  },
+} as const;
+
 /**
  * Brand and signature marks, and the marks the house cut (FILL 1) cannot
  * draw hollow, as inert path data. Same rendering path as a remote
@@ -964,6 +967,12 @@ export const UI_ICON_REGISTRY = {
  * may send for a key (see `icon-manifest.ts`).
  */
 export const UI_ICON_VECTORS = {
+  /** Shared by the Home shortcut and Loyalty's live streak. */
+  'loyalty.rhythm.active': {
+    iconAsset: UiIconAsset.Vector,
+    viewBox: '0 0 24 24',
+    paths: [RHYTHM_RAZOR.blade, RHYTHM_RAZOR.handle],
+  },
   /** Profile-completion checklist: item still pending (≙ SF Symbols'
    *  `circle` beside a done item): an empty ring, never a filled mark,
    *  which reads as done or selected in every checklist. Material's own

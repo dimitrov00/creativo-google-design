@@ -9,8 +9,15 @@ import {
   BarberStatus,
 } from '@creativo/domains/team/components';
 import {
+  AccessScope,
+  StaffCapability,
+} from '@creativo/domains/team/primitives';
+import { RoleAssignmentSystem } from '@creativo/domains/team/systems';
+import {
   BarberId,
   LocalDate,
+  OperationId,
+  OtpId,
   Result,
   UserId,
 } from '@creativo/domains/foundation/primitives';
@@ -206,7 +213,7 @@ describe('closeBarberPeriod — one record’s close', () => {
     for (const row of rows) expect(row).toMatchObject(JOB);
   });
 
-  it('revokes only AFTER the roles are written', async () => {
+  it('invalidates the old staff token atomically with the roles, before asking Auth to revoke refresh tokens', async () => {
     const store = memoryStore([
       { path: [Collections.Barbers, IVAN], body: bodyOf(ended(IVAN)) },
       { path: [Collections.Users, 'u-ivan'], body: bodyOf(accountOf(IVAN)) },
@@ -228,6 +235,10 @@ describe('closeBarberPeriod — one record’s close', () => {
       ...recordingTelemetry(),
       revokeRefreshTokens: async () => {
         plansAtRevoke = tx.plans.length;
+        expect(store.get(`${Collections.Users}/u-ivan`)).toMatchObject({
+          roles: [Role.Client],
+          sessionRevision: OtpId.of('departure-id-1'),
+        });
         return Result.ok(undefined);
       },
     })({ barberId: IVAN, today: TODAY, actor: JOB });
@@ -252,10 +263,49 @@ describe('closeBarberPeriod — one record’s close', () => {
       accounts: [accountOf(IVAN)],
       failingRevokes: 1,
     });
+    const marker = `${Collections.ContactTransfers}/u-ivan`;
+    const user = `${Collections.Users}/u-ivan`;
+    const revision = OtpId.of('departure-id-1');
+    const directory = RoleAssignmentSystem.policyPath.join('/');
+    const memberId = UserId.of('u-ivan');
+    const member = RoleAssignmentSystem.scopesPath(memberId).join('/');
+    const grants = [
+      {
+        staffCapability: StaffCapability.ClientSearch,
+        accessScope: AccessScope.All,
+      },
+    ];
+    store.set(directory, {
+      policyRevision: null,
+      policies: [{ groupName: 'Evening', memberUserIds: [memberId], grants }],
+    });
+    store.set(member, { barberClientSearchScope: AccessScope.All });
+    store.set(marker, {
+      previousRevision: null,
+      currentId: OtpId.of('pending'),
+      currentDigest: 'a',
+      replacementDigest: 'b',
+      reservedAtUtcMs: NOW,
+      recoveryAtUtcMs: null,
+    });
 
     expect(
       unwrapOk(await close({ barberId: IVAN, today: TODAY, actor: JOB })),
     ).toEqual({ closed: true, revokeOwed: true });
+    const retired = {
+      policyRevision: OperationId.of('id-1'),
+      policies: [{ groupName: 'Evening', memberUserIds: [], grants }],
+    };
+    expect(store.get(directory)).toEqual(retired);
+    expect(store.has(member)).toBe(false);
+    expect(store.get(user)).toMatchObject({
+      sessionRevision: revision,
+      roles: [Role.Client],
+    });
+    expect(store.get(marker)).toMatchObject({
+      previousRevision: revision,
+      currentId: OtpId.of('pending'),
+    });
     expect(record(store, IVAN)).toMatchObject({
       barberStatus: BarberStatus.Departed,
       barberDepartedUserId: 'u-ivan',
@@ -278,11 +328,14 @@ describe('closeBarberPeriod — one record’s close', () => {
       unwrapOk(await close({ barberId: IVAN, today: TODAY, actor: JOB })),
     ).toEqual({ closed: false, revokeOwed: false });
     expect(asked).toEqual(['u-ivan', 'u-ivan']);
+    expect(store.get(directory)).toEqual(retired);
     expect(record(store, IVAN)).toMatchObject({
       barberSessionsRevokedAtUtcMs: NOW,
     });
     // The second run: an empty close, then the marker alone.
     expect(tx.plans.slice(before).map((plan) => plan.length)).toEqual([0, 2]);
+    expect(store.get(user)?.['sessionRevision']).toBe(revision);
+    expect(store.get(marker)?.['previousRevision']).toBe(revision);
 
     // Settled: a third run asks nobody and writes nothing.
     await close({ barberId: IVAN, today: TODAY, actor: JOB });

@@ -113,7 +113,7 @@ function sameWire(a: unknown, b: unknown): boolean {
  * the presence of `onBehalfOfUserId`, which the flipped wire always sends)
  * and — for the shop's own placement — the client it books for.
  */
-export type BookingCall = {
+export type BookingCall = BookingCall.Series & {
   readonly locationId: LocationId;
   readonly localDate: LocalDate;
   readonly seats: readonly BookingCall.Seat[];
@@ -127,6 +127,7 @@ export type BookingCall = {
 };
 
 export const BookingCall = {
+  single: { repeatSeriesId: null, repeatEveryWeeks: null, repeatSlots: null },
   /* ── builders: the web stores call these instead of hand-building literals ── */
 
   /** The booker's own seat. */
@@ -395,6 +396,14 @@ export const BookingCall = {
       : Result.ok({ appointmentId });
   },
 
+  decodePreview(raw: unknown): Result<BookingCall.Preview, PipelineError> {
+    const answer = CallAnswer.read(raw);
+    const available = answer && CallAnswer.flag(answer, 'available');
+    return available === null
+      ? CallAnswer.unusable()
+      : Result.ok({ available });
+  },
+
   decodeTransitioned(
     raw: unknown,
   ): Result<BookingCall.Transitioned, PipelineError> {
@@ -478,6 +487,15 @@ export const BookingCall = {
 } as const;
 
 export namespace BookingCall {
+  export type Series = {
+    readonly repeatSeriesId: AppointmentId | null;
+    readonly repeatEveryWeeks: number | null;
+    readonly repeatSlots: readonly RepeatSlot[] | null;
+  };
+  export type RepeatSlot = {
+    readonly appointmentId: AppointmentId;
+    readonly localDate: LocalDate;
+  };
   /**
    * ONE seat shape for every booking call (a commit, a move, the cart):
    * WHAT and from WHOM, never a price or a duration — the server resolves
@@ -597,13 +615,19 @@ export namespace BookingCall {
   /** `cancelAppointment`: the intent & its operation id. */
   export type Cancel = CancelIntent & Operated;
 
+  /** A series action pins each occurrence to the visit and revision reviewed by staff. */
+  export type SeriesReview = {
+    readonly repeatSeriesId: AppointmentId | null;
+    readonly expectedVersion: number | null;
+  };
+
   /**
    * What a transition says: one seat (`seatId`) or the whole party (`null`).
    * A cancel carries its CODE only (D23): words a barber types beside
    * `OTHER` are the visit's note (`appointmentNotes/{appointmentId}`),
    * written by the staff day once the cancel has landed — never this call's.
    */
-  export type TransitionIntent = {
+  export type TransitionIntent = SeriesReview & {
     readonly appointmentId: AppointmentId;
     readonly toBookingStatus: BookingStatus;
     readonly cancellationReason: CancellationReason | null;
@@ -627,13 +651,11 @@ export namespace BookingCall {
   export type Tip = TipIntent & Operated;
 
   /** What a staff edit says: one named intent — always an array of commands. */
-  export type StaffEditIntent = {
+  export type StaffEditIntent = SeriesReview & {
     readonly appointmentId: AppointmentId;
     readonly commands: readonly EditCommand[];
     /** «Запази въпреки застъпването» — the ONLY thing that turns the collision check off. */
     readonly acknowledgedOverlap: boolean;
-    /** The revision the intent was drawn on; `null` makes no claim. */
-    readonly expectedVersion: number | null;
   };
 
   /**
@@ -766,6 +788,7 @@ export namespace BookingCall {
    * committed write is about (one decoder, `decodeCommitted`, reads all three).
    */
   export type Committed = { readonly appointmentId: AppointmentId };
+  export type Preview = { readonly available: boolean };
   export type Transitioned = {
     readonly appointmentId: AppointmentId;
     readonly toBookingStatus: BookingStatus;

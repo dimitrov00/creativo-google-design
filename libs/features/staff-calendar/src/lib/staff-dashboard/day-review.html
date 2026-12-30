@@ -1,0 +1,59 @@
+<ng-container *transloco="let t">
+  @if (items().length || saving() || failed()) {
+  <ui-disclosure-group
+    [uiLabel]="t('staff.day.settlement.title', { count: items().length })"
+    uiTestId="staff-day-review"
+  >
+    <ui-stack uiSpacing="compact">
+      <p uiText uiFont="footnote" uiForegroundStyle="secondary">
+        {{ t('staff.day.settlement.scope') }}
+      </p>
+      @if (failed()) {
+      <p uiText uiFont="body" role="alert">
+        {{ t('staff.day.settlement.failed') }}
+      </p>
+      }
+      <ui-list-group>
+        @for (item of items(); track item.appointmentId + '#' + item.seatId) {
+        <button
+          type="button"
+          uiListRow
+          uiLabelWraps
+          uiSize="large"
+          [uiInteractive]="true"
+          [disabled]="saving() || store.isPending(item.appointmentId)"
+          data-testid="staff-review-item"
+          [attr.data-appointment-id]="item.appointmentId"
+          (click)="selected.set(item)"
+        >
+          <lib-staff-visit-faces uiLeading [people]="item.people" />
+          <ui-stack uiSpacing="none">
+            <span uiText uiFont="body"
+              >{{ item.time }} · {{ item.client }}</span
+            >
+            <span uiText uiFont="footnote" uiForegroundStyle="secondary">
+              {{ item.service }} · {{ item.barber }}
+            </span>
+          </ui-stack>
+        </button>
+        }
+      </ui-list-group>
+    </ui-stack>
+  </ui-disclosure-group>
+  } @if (question(); as item) {
+  <ui-alert
+    [uiPresented]="true"
+    [uiTitle]="t('staff.day.settlement.question')"
+    [uiMessage]="t('staff.day.settlement.detail', item)"
+    [uiActions]="[
+      { id: status.Completed, label: t('staff.day.settlement.worked'), testId: 'staff-review-worked' },
+      { id: status.NoShow, label: t('staff.day.settlement.missed'), testId: 'staff-review-missed' },
+      { id: 'dismiss', role: 'cancel', label: t('staff.day.settlement.skip'), testId: 'staff-review-skip' }
+    ]"
+    (uiPicked)="decide($event)"
+    (uiDismissed)="selected.set(null)"
+  >
+    <lib-staff-visit-faces uiAlertIdentity [people]="item.people" />
+  </ui-alert>
+  }
+</ng-container>

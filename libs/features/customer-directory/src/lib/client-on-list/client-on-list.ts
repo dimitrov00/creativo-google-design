@@ -7,7 +7,17 @@ import {
   output,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { Principal } from '@creativo/domains/identity/components';
+import { Location } from '@angular/common';
+import {
+  Principal,
+  Roles,
+  RouteCapabilities,
+} from '@creativo/domains/identity/components';
+import { ErasureStatus } from '@creativo/domains/governance/components';
+import {
+  DirectoryBooking,
+  StaffAccessService,
+} from '@creativo/features/session';
 import type { Customer } from '@creativo/domains/customers/entities';
 import {
   CatalogContentService,
@@ -23,7 +33,9 @@ import { clientCardCatalogOf } from '@creativo/features/customer-record/catalog'
 import {
   AUTH_SESSION_PORTS,
   CATALOG_PORTS,
+  READ_AS_SESSION_PORTS,
 } from '@creativo/infrastructure/ports';
+import { ClientListStore } from '../client-list.store';
 
 /**
  * A client of the list, opened: their card in its own sheet, with no visit
@@ -39,6 +51,8 @@ import {
       [uiSubject]="subject()"
       [uiContext]="context()"
       [uiClosing]="uiClosing()"
+      [uiCanBook]="canBook()"
+      (book)="book()"
       (dismissed)="dismissed.emit()"
       (closeFinished)="closeFinished.emit()"
     />
@@ -52,6 +66,13 @@ export class ClientOnList {
   readonly closeFinished = output<void>();
 
   private readonly catalog = inject(CatalogContentService);
+  private readonly booking = inject(DirectoryBooking);
+  private readonly list = inject(ClientListStore);
+  private readonly location = inject(Location);
+  private readonly access = inject(StaffAccessService);
+  private readonly readAs = toSignal(
+    inject(READ_AS_SESSION_PORTS).observeReadAs(),
+  );
   private readonly team = inject(TeamCatalogService);
   private readonly content = inject(CatalogWording);
   private readonly categories = toSignal(
@@ -60,7 +81,7 @@ export class ClientOnList {
   );
   private readonly principal = toSignal(
     inject(AUTH_SESSION_PORTS).observePrincipal(),
-    { initialValue: null },
+    { initialValue: Principal.anonymous() },
   );
   private readonly locationCount = computed(
     () => this.catalog.locations().length,
@@ -68,10 +89,32 @@ export class ClientOnList {
 
   private readonly viewer = computed(() => {
     const principal = this.principal();
-    return principal !== null && Principal.isActive(principal)
+    return Principal.isActive(principal)
       ? { userId: principal.userId, roles: [...principal.roles] }
       : null;
   });
+
+  protected readonly canBook = computed(
+    () =>
+      !this.uiClosing() &&
+      this.readAs() === null &&
+      Principal.hasAnyRole(this.principal(), Roles.BOOK) &&
+      this.uiCustomer().erasureStatus === ErasureStatus.None &&
+      this.access.opens(RouteCapabilities.Clients),
+  );
+
+  protected book(): void {
+    const viewer = this.viewer();
+    if (!this.canBook() || viewer === null) return;
+    const state = this.location.getState() as {
+      clientOpenedHere?: boolean;
+    } | null;
+    void this.booking.begin(
+      { customerId: this.uiCustomer().id, viewer: viewer.userId },
+      this.list.query(),
+      state?.clientOpenedHere === true,
+    );
+  }
 
   protected readonly subject = computed(() =>
     clientCardSubjectOf(this.uiCustomer()),

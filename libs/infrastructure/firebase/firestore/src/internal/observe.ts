@@ -3,6 +3,7 @@ import {
   type DocumentReference,
   type Query,
   getDoc,
+  getDocFromServer,
   getDocs,
   onSnapshot,
 } from 'firebase/firestore';
@@ -82,7 +83,7 @@ export type ReadGuard = {
 
 /**
  * The shared reads' guard when an adapter gives none — an adapter that
- * reads only collections the registry never guards (`locations`, `users`,
+ * reads only collections the registry never guards (`services`, `users`,
  * the catalogue, the programs, …): their documents read as stored, as they
  * always did, and nothing is reported. A GUARDED collection (`appointments`,
  * `customers`, `barberBusy`, `appointmentNotes`) read through it is a
@@ -357,6 +358,37 @@ export function observeQuery<E>(
   );
 }
 
+/** For editorial content, a cached or locally pending snapshot cannot
+ * prove current publication state or access to the private drafts. */
+export function observeConfirmedQuery<E>(
+  query: Query,
+  path: string,
+  guard: ReadGuard,
+): Observable<Result<readonly E[], RepositoryError>> {
+  const reported = new Set<string>();
+  return liveAnswer<readonly E[]>(path, (next, error) =>
+    onSnapshot(
+      query,
+      { includeMetadataChanges: true },
+      (snap) => {
+        if (snap.metadata.hasPendingWrites) return;
+        next(
+          snap.metadata.fromCache
+            ? Result.err(RepositoryError.unavailable())
+            : keepAdmitted<E>(
+                rowsOf(snap.docs),
+                path,
+                guard,
+                reported,
+                ListAdmission.RefuseMalformed,
+              ),
+        );
+      },
+      error,
+    ),
+  );
+}
+
 /**
  * One query, live, COUNTED — {@link observeQuery}'s rows with the number
  * each snapshot's guard dropped beside them (`admitCounted`, drop by
@@ -381,11 +413,12 @@ export function observeCountedQuery<E>(
 export async function readDoc<E>(
   ref: DocumentReference,
   guard: ReadGuard = AS_STORED,
+  serverOnly = false,
 ): Promise<Result<E | null, RepositoryError>> {
   let data: DocumentData | undefined;
   let id: string;
   try {
-    const snap = await getDoc(ref);
+    const snap = await (serverOnly ? getDocFromServer(ref) : getDoc(ref));
     data = snap.data();
     id = snap.id;
   } catch (cause) {

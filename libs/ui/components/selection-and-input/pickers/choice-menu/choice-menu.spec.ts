@@ -450,6 +450,8 @@ describe('UiChoiceMenu · standing in a list', () => {
           uiTrailing
           uiLabel="Брои се"
           uiTestId="qualifier"
+          [uiLazyOptions]="lazy"
+          uiPlaceholder="Избери"
           [uiOptions]="options()"
           [uiSelectedId]="chosen()"
           [(uiPresented)]="open"
@@ -460,6 +462,7 @@ describe('UiChoiceMenu · standing in a list', () => {
   `,
 })
 class AsRowValue {
+  lazy = false;
   readonly options = signal<readonly UiChoiceOption[]>([
     { id: 'visit', label: 'Всяко посещение', testId: 'pick-visit' },
     { id: 'paid', label: 'Платено посещение', testId: 'pick-paid' },
@@ -469,19 +472,83 @@ class AsRowValue {
 }
 
 describe('UiChoiceMenu · as a row’s value', () => {
-  async function renderRow() {
+  async function renderRow(lazy = false) {
     await TestBed.configureTestingModule({
       imports: [AsRowValue],
       errorOnUnknownElements: true,
       errorOnUnknownProperties: true,
     }).compileComponents();
     const fixture = TestBed.createComponent(AsRowValue);
+    fixture.componentInstance.lazy = lazy;
     fixture.detectChanges();
     const host = fixture.nativeElement as HTMLElement;
     const q = (id: string) =>
       host.querySelector<HTMLElement>(`[data-testid="${id}"]`);
     return { fixture, host, q };
   }
+
+  it('keeps the name and current value before lazy rows mount and reuses the rows after closing', async () => {
+    const { fixture, q } = await renderRow(true);
+    expect(q('pick-visit')).toBeNull();
+    expect(q('qualifier')?.getAttribute('aria-label')).toBe(
+      'Брои се: Всяко посещение',
+    );
+    fixture.componentInstance.chosen.set('paid');
+    fixture.detectChanges();
+    expect(q('qualifier-value')?.textContent).toBe('Платено посещение');
+    expect(q('pick-paid')).toBeNull();
+    fixture.componentInstance.open.set(true);
+    fixture.detectChanges();
+    const row = q('pick-paid');
+    expect(row?.getAttribute('aria-checked')).toBe('true');
+    q('pick-visit')?.click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.open()).toBe(false);
+    expect(q('pick-paid')).toBe(row);
+    q('qualifier')?.click();
+    fixture.detectChanges();
+    expect(q('pick-visit')?.getAttribute('aria-checked')).toBe('true');
+    expect(q('pick-paid')).toBe(row);
+  });
+
+  it('names the prompt on the trigger alone until there is a matching choice', async () => {
+    const { fixture, q, host } = await renderRow();
+    fixture.componentInstance.chosen.set('');
+    fixture.detectChanges();
+    expect(q('qualifier-value')?.textContent).toBe('Избери');
+    expect(q('qualifier')?.getAttribute('aria-label')).toBe('Брои се: Избери');
+    q('qualifier')?.click();
+    fixture.detectChanges();
+    expect(host.querySelector('[role="menu"]')?.textContent).not.toContain(
+      'Избери',
+    );
+    q('pick-paid')?.click();
+    fixture.detectChanges();
+    expect(q('qualifier-value')?.textContent).toBe('Платено посещение');
+  });
+
+  it('keeps the selected person visible, using just the name for initials and the whole label for speech', async () => {
+    const { fixture, q } = await renderRow();
+    fixture.componentInstance.options.set([
+      {
+        id: 'visit',
+        label: '11:00 · Нина Тодорова',
+        avatarName: 'Нина Тодорова',
+        avatarSrc: null,
+      },
+      { id: 'other', label: 'Друг час' },
+    ]);
+    fixture.detectChanges();
+    const face = q('qualifier')?.querySelector('ui-avatar');
+    expect(face?.textContent?.trim()).toBe('НТ');
+    expect(face?.getAttribute('aria-hidden')).toBe('true');
+    expect(q('qualifier')?.getAttribute('aria-label')).toBe(
+      'Брои се: 11:00 · Нина Тодорова',
+    );
+    fixture.componentInstance.chosen.set('other');
+    fixture.detectChanges();
+    expect(q('qualifier')?.querySelector('ui-avatar')).toBeNull();
+  });
 
   it('draws the chosen label and the ⌃⌄ as its own trigger, named for what it chooses', async () => {
     const { q } = await renderRow();

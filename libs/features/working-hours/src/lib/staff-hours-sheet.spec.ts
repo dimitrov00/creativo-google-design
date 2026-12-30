@@ -24,7 +24,7 @@ import {
   minute,
 } from '@creativo/domains/contracts/testing';
 import { HOURS_DESK, type HoursDesk } from './hours-desk';
-import { StaffHoursSheet } from './staff-hours-sheet';
+import { StaffHoursSheet, type HoursChair } from './staff-hours-sheet';
 import { hoursWeekVm } from './staff-hours.presenter';
 
 /*
@@ -62,7 +62,7 @@ const roster: BarberSchedule = {
   imports: [StaffHoursSheet],
   template: `@if (open()) {
     <lib-staff-hours-sheet
-      [uiChairs]="[{ id: chair, label: 'Иван' }]"
+      [uiChairs]="choices()"
       [uiChairId]="chair"
       [uiToday]="today"
       [uiHomeOf]="home"
@@ -73,6 +73,9 @@ const roster: BarberSchedule = {
 class Host {
   readonly open = signal(true);
   readonly chair = IVAN;
+  readonly choices = signal<readonly HoursChair[]>([
+    { id: IVAN, label: 'Иван' },
+  ]);
   readonly today = TODAY;
   readonly home = () => CENTER;
 }
@@ -141,6 +144,35 @@ describe('StaffHoursSheet', () => {
     expect(find('staff-hours-page')?.hidden).toBe(true);
     expect(find('staff-hours-day-3')).toBe(opener);
     expect(document.activeElement).toBe(opener);
+  });
+
+  it('pairs the chair with its portrait and switches to initials when the next barber has no photo', async () => {
+    await mount();
+    expect(find('staff-hours-chair')).toBeNull();
+    fixture.componentInstance.choices.set([
+      { id: IVAN, label: 'Иван', avatarSrc: 'ivan.jpg' },
+      { id: BarberId.of('niko'), label: 'Нико Димов' },
+    ]);
+    fixture.detectChanges();
+    const picker = find('staff-hours-chair');
+    expect(
+      picker
+        ?.querySelector('ui-avatar[aria-hidden="true"] img')
+        ?.getAttribute('src'),
+    ).toBe('ivan.jpg');
+    press('staff-hours-chair');
+    await fixture.whenStable();
+    const niko = document.querySelector<HTMLElement>(
+      '[data-testid="staff-hours-chair-niko"]',
+    );
+    expect(
+      niko?.querySelector('ui-avatar[aria-hidden="true"]')?.textContent?.trim(),
+    ).toBe('НД');
+    niko?.click();
+    fixture.detectChanges();
+    expect(picker?.querySelector('ui-avatar')?.textContent?.trim()).toBe('НД');
+    expect(picker?.getAttribute('aria-label')).toContain('Нико Димов');
+    expect(setRosterWeek).not.toHaveBeenCalled();
   });
 
   it('lists the week the roster holds, its breaks under each day', async () => {

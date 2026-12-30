@@ -102,6 +102,7 @@ function rig(target: User | null = REGISTERED_TARGET) {
 const start = (
   extra: Partial<StartImpersonationCommand> = {},
 ): StartImpersonationCommand => ({
+  callerSessionRevision: null,
   adminUserId: SUPPORT,
   adminRoles: [Role.Sysadmin],
   targetUserId: TARGET,

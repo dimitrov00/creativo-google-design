@@ -1,0 +1,5 @@
+.staff-repeat {
+  padding-inline: var(--ui-sheet-inset, var(--sys-space-comfortable));
+  padding-block: var(--sys-space-comfortable)
+    var(--ui-sheet-action-bar-clearance, var(--sys-space-spacious));
+}

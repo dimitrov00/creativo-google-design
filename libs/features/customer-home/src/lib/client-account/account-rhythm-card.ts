@@ -1,91 +1,125 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import {
-  UiIcon,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { TranslocoDirective } from '@jsverse/transloco';
+import { map, of } from 'rxjs';
+import { StreakQualifier } from '@creativo/domains/loyalty/components';
+import { CATALOG_PORTS } from '@creativo/infrastructure/ports';
+import {
   UiForegroundStyleDirective,
   UiTextDirective,
 } from '@creativo/ui/foundations';
-import { UiStack, UiCard } from '@creativo/ui/layout-and-organization';
-
-import { UiStreakTrack } from '@creativo/ui/loyalty';
+import {
+  UiCard,
+  UiListGroup,
+  UiListRow,
+  UiStack,
+} from '@creativo/ui/layout-and-organization';
+import {
+  UiModalSheet,
+  UiSheetGrabber,
+  UiSheetHeadline,
+} from '@creativo/ui/presentation';
+import { UiSkeleton } from '@creativo/ui/status';
+import { LoyaltyHeading } from '../client-loyalty/loyalty-heading';
+import { RhythmStages } from './rhythm-stages';
+import { RhythmSymbol } from './rhythm-symbol';
+import { rhythmSelection } from './client-rhythm.presenter';
 import type { ClientRhythmVm } from './client-rhythm.vm';
 
-/**
- * Deferred Home card for the client's visit rhythm (`<ui-streak-track>`):
- * fetched on demand when the client has an active rhythm streak, keeping
- * `ui-streak-track` out of `/account`'s initial chunk.
- */
+/** Loyalty owns the rhythm summary and its contextual guide. */
 @Component({
   selector: 'lib-account-rhythm-card',
   imports: [
-    RouterLink,
+    LoyaltyHeading,
+    RhythmStages,
+    RhythmSymbol,
+    TranslocoDirective,
     UiCard,
+    UiListGroup,
+    UiListRow,
     UiForegroundStyleDirective,
-    UiIcon,
+    UiModalSheet,
+    UiSheetGrabber,
+    UiSheetHeadline,
+    UiSkeleton,
     UiStack,
-    UiStreakTrack,
     UiTextDirective,
   ],
-  template: `
-    @let r = rhythm();
-    <a
-      uiCard
-      uiPadding="comfortable"
-      [uiInteractive]="true"
-      routerLink="/account/loyalty"
-      class="account-rhythm"
-      data-testid="account-rhythm"
-    >
-      <ui-stack uiSpacing="regular">
-        <div class="account-rhythm__head">
-          <div class="account-rhythm__title">
-            <span uiText uiFont="subheadline" uiForegroundStyle="secondary">
-              {{ title() }}
-            </span>
-            <p class="account-rhythm__figure">
-              <span uiText uiFont="title2" class="account-rhythm__count">
-                {{ r.count }}
-              </span>
-              <span uiText uiFont="callout" uiForegroundStyle="secondary">
-                {{ r.unit }}
-              </span>
-            </p>
-          </div>
-          <ui-icon
-            class="account-rhythm__chevron"
-            uiName="nav.disclosure"
-            uiForegroundStyle="tertiary"
-            aria-hidden="true"
-          />
-        </div>
-        <ui-streak-track
-          uiControlSize="regular"
-          uiCountHidden
-          uiProtectedIcon="loyalty.freeze"
-          [uiPeriods]="r.periods"
-          [uiCount]="r.count"
-          [uiCountLabel]="r.unit"
-          [uiLabel]="r.trackName"
-          [uiFrozen]="r.frozen"
-          data-testid="account-rhythm-track"
-        />
-        <div class="account-rhythm__foot">
-          <span uiText uiFont="footnote" uiForegroundStyle="secondary">
-            {{ r.stateLine }}
-          </span>
-          @if (r.bestLabel; as best) {
-            <span uiText uiFont="footnote" uiForegroundStyle="secondary">
-              {{ best }}
-            </span>
-          }
-        </div>
-      </ui-stack>
-    </a>
-  `,
+  templateUrl: './account-rhythm-card.html',
   styleUrl: './account-rhythm-card.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AccountRhythmCard {
   readonly rhythm = input.required<ClientRhythmVm>();
   readonly title = input.required<string>();
+
+  /** Mount the sheet on request and retain it through the exit transition. */
+  protected readonly shown = signal(false);
+  protected readonly closing = signal(false);
+  protected readonly open = computed(() => this.shown() && !this.closing());
+  protected readonly StreakQualifier = StreakQualifier;
+  private readonly catalog = inject(CATALOG_PORTS, { optional: true });
+
+  /** Only a restricted rule needs public service names. Observe just its kind
+   * while the sheet is mounted. No extra reads before opening or for all visits. */
+  protected readonly selected = computed(() => {
+    if (!this.shown()) return undefined;
+    const qualifier = this.rhythm().qualifier;
+    return qualifier?.streakQualifier === StreakQualifier.AnyVisit
+      ? undefined
+      : (qualifier ?? undefined);
+  });
+  protected readonly names = rxResource({
+    params: this.selected,
+    stream: ({ params }) => {
+      if (!this.catalog) return of(null);
+      const lang = this.rhythm().lang;
+      if (params.streakQualifier === StreakQualifier.Services) {
+        return this.catalog
+          .observeServices()
+          .pipe(
+            map((result) =>
+              result.ok
+                ? rhythmSelection(
+                    params.qualifierServiceIds,
+                    result.value,
+                    lang,
+                  )
+                : null,
+            ),
+          );
+      }
+      return this.catalog
+        .observeCategories()
+        .pipe(
+          map((result) =>
+            result.ok
+              ? rhythmSelection(params.qualifierCategoryIds, result.value, lang)
+              : null,
+          ),
+        );
+    },
+  });
+
+  protected present(): void {
+    this.closing.set(false);
+    this.shown.set(true);
+  }
+
+  protected finishClose(): void {
+    this.shown.set(false);
+    this.closing.set(false);
+  }
+
+  protected dismiss(): void {
+    if (!this.open()) return;
+    this.closing.set(true);
+  }
 }

@@ -5,7 +5,12 @@ import {
 } from '@creativo/domains/analytics/pipelines';
 import type { RepositoryError } from '@creativo/domains/contracts/errors';
 import { projectClientStats } from '@creativo/domains/customers/pipelines';
-import { trackReferrals } from '@creativo/domains/loyalty/pipelines';
+import { BookingStatus } from '@creativo/domains/booking/primitives';
+import { AppointmentId } from '@creativo/domains/foundation/primitives';
+import {
+  reconcileVisitPoints,
+  trackReferrals,
+} from '@creativo/domains/loyalty/pipelines';
 import { rebuildBusy } from '@creativo/domains/scheduling/pipelines';
 import { logRefusal } from '../adapters/firestore-tx.adapter';
 import { retryingTrigger } from '../edge';
@@ -39,7 +44,7 @@ export function createProjectionsEndpoints() {
    * the stored figures of every PAST day they touch (`writeAnalyticsDay`,
    * the same decoded sides as its `'APPOINTMENT'` command; the writer runs
    * whatever the busy rebuild answered). The two answers settle as one
-   * attempt (`combinedReport`): transient when either is, both idempotent.
+   * attempt (`combinedReport`): transient when either is, each idempotent.
    */
   const rebuildBusyOnAppointmentChange = onDocumentWritten(
     { document: APPOINTMENT_DOC, retry: true },
@@ -84,10 +89,23 @@ export function createProjectionsEndpoints() {
         const ports = root.referral();
         const stats = await projectClientStats(ports)(cmd.value);
         const referrals = await trackReferrals(ports)(cmd.value);
+        // Only a completed side can earn or unwind an award. The event
+        // selects the visit. The transaction verifies its current occupants,
+        // service outcomes and terms, even on a late or duplicate delivery.
+        const id = AppointmentId.parse(event.params.appointmentId);
+        const completed =
+          event.data?.before?.data()?.['bookingStatus'] ===
+            BookingStatus.Completed ||
+          event.data?.after?.data()?.['bookingStatus'] ===
+            BookingStatus.Completed;
+        const awards =
+          completed && id.ok
+            ? await reconcileVisitPoints(ports)(id.value)
+            : null;
         settleAttempt(
           DISPATCH_FN,
           event,
-          combinedReport(stats, referrals),
+          combinedReport(stats, referrals, awards),
           root.edge,
         );
       },

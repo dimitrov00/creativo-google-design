@@ -17,6 +17,14 @@
       <!-- The house sheet-search grammar: the headline folds while the
            search is engaged; the field itself rides the dock (below). -->
       <ui-sheet-headline [uiFolded]="searchEngaged()">
+        @if (uiSubject(); as subject) {
+        <ui-avatar
+          uiHeadlineMedia
+          aria-hidden="true"
+          [uiName]="subject.name"
+          [uiSrc]="subject.src"
+        />
+        }
         <h2
           [id]="uiSheetId() + '-sheet-title'"
           uiSheetLargeTitle
@@ -72,12 +80,13 @@
             [uiInteractive]="true"
             [disabled]="uiPending()"
             [attr.data-testid]="row.testId"
-            (click)="picked.emit(row)"
+            (click)="selection.set(row); picked.emit(row)"
           >
             <ui-avatar
               uiLeading
+              aria-hidden="true"
               uiControlSize="small"
-              [uiSrc]="null"
+              [uiSrc]="uiPortraits()?.get(row.userId) ?? null"
               [uiName]="row.name"
             />
             <ui-stack uiSpacing="tight" class="team-page__identity">
@@ -131,5 +140,15 @@
     [attr.data-testid]="uiSheetId() + '-question'"
     (uiPicked)="answered.emit($event)"
     (uiDismissed)="questionDismissed.emit()"
-  />
+  >
+    <ng-container uiAlertIdentity>
+      @if (selection(); as target) {
+      <ui-avatar
+        aria-hidden="true"
+        [uiName]="target.name"
+        [uiSrc]="uiPortraits()?.get(target.userId) ?? null"
+      />
+      }
+    </ng-container>
+  </ui-alert>
 </ng-container>

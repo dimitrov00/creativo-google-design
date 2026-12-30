@@ -12,6 +12,7 @@ import {
   CustomerId,
   type LocalDate,
   type OperationId,
+  type OtpId,
   Result,
   type UserId,
 } from '@creativo/domains/foundation/primitives';
@@ -107,6 +108,7 @@ export type CompleteRegistrationPorts = CommitPorts &
 export type CompleteRegistrationCommand = {
   /** The VERIFIED session's uid — registration is bound to it, never to the payload. */
   readonly callerUserId: UserId;
+  readonly callerSessionRevision: OtpId | null;
   /** The login channel the payload's `kind` names. */
   readonly identifierChannel: IdentifierChannel;
   /** The identifier's text as sent — the decoder refused it only when blank. */
@@ -222,7 +224,14 @@ export const completeRegistration =
           RegistrationDecision,
           IdentityError | CompleteRegistrationRefusal
         > => {
-          if (read.stored === null) {
+          // A contact may have been cleared between the preliminary lookup
+          // and this read, including on a transaction retry after erasure.
+          if (
+            read.stored === null ||
+            (read.stored.sessionRevision ?? null) !==
+              cmd.callerSessionRevision ||
+            !RegistrationSystem.holdsDestination(read.stored, parsed.value)
+          ) {
             return Result.err(IdentityError.registrationUserNotFound());
           }
           const profile = ProfileEditSystem.registrationProfile(
@@ -304,6 +313,7 @@ export const completeRegistration =
         registered.registrationState,
         registered.roles,
         tenant.value,
+        registered.sessionRevision,
       ),
     );
     if (!token.ok) return token;

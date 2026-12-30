@@ -50,7 +50,15 @@
       <ui-list-group>
         <ui-list-row uiSize="regular" data-testid="team-add-account">
           <span>{{ t('admin.team.add.accountRow') }}</span>
-          <span uiTrailing class="team-page__value">{{ account.name }}</span>
+          <span uiTrailing class="team-page__value">
+            <ui-avatar
+              aria-hidden="true"
+              uiControlSize="small"
+              [uiName]="account.name"
+              [uiSrc]="null"
+            />
+            {{ account.name }}
+          </span>
         </ui-list-row>
       </ui-list-group>
       }
@@ -72,6 +80,24 @@
         />
       </label>
 
+      @if (uiClockFailed()) {
+      <ui-notice
+        uiTone="neutral"
+        uiAnnounce="polite"
+        [uiLabel]="t('admin.team.add.clockFailed')"
+      >
+        {{ t('admin.team.add.clockFailed') }}
+        <button
+          type="button"
+          uiNoticeActions
+          uiButton
+          data-testid="team-add-retry-clock"
+          (click)="uiRetryClock.emit()"
+        >
+          {{ t('visits.retry') }}
+        </button>
+      </ui-notice>
+      }
       <ui-list-group>
         <!-- The start day: the app's date row, a capsule that pops the month. -->
         <ui-date-row
@@ -82,7 +108,7 @@
           [uiLocale]="locale()"
           [uiPreviousLabel]="t('admin.team.period.previousMonth')"
           [uiNextLabel]="t('admin.team.period.nextMonth')"
-          [uiDisabled]="busy() || locked()"
+          [uiDisabled]="busy() || locked() || !uiToday()"
           (uiPicked)="starts.set($event)"
         />
         <!-- A person's name is the long part: when it cannot share the

@@ -1,12 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Router, provideRouter } from '@angular/router';
+import { Router, convertToParamMap, provideRouter } from '@angular/router';
 import type { Translation } from '@jsverse/transloco';
-import { BehaviorSubject, NEVER, Observable, filter, of } from 'rxjs';
+import { BehaviorSubject, NEVER, Observable, Subject, filter, of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  BOOKING_LINK_CALL_PORTS,
   CATALOG_PORTS,
   SCHEDULING_READ_PORTS,
 } from '@creativo/infrastructure/ports';
+import {
+  BookingLinkEvent,
+  type BookingLinkCall,
+} from '@creativo/domains/analytics/components';
+import type { BookingLinkCallPorts } from '@creativo/domains/analytics/ports';
 import { Callables } from '@creativo/domains/contracts/ports';
 import type { CatalogReadPorts } from '@creativo/domains/catalog/ports';
 import type { Appointment } from '@creativo/domains/booking/entities';
@@ -95,6 +101,7 @@ import {
   signedIn,
 } from '../../testing/booking-shell.rig';
 import { BookingFlowStore } from '../booking-flow.store';
+import { BookingLink, readBookingLink } from '../booking-link';
 import { BookingChromeService } from '../chrome/booking-chrome.service';
 import { ClientBooking } from './client-booking';
 
@@ -143,6 +150,7 @@ async function renderShell(
    */
   options: {
     readonly principal?: Principal;
+    readonly track?: BookingLinkCallPorts['trackBookingLink'];
     readonly visit?: Appointment | null;
     /** The caller's own waitlist requests. None by default. */
     readonly waitlists?: readonly WaitlistRequest[];
@@ -194,6 +202,13 @@ async function renderShell(
             : { [Callables.RescheduleAppointment]: options.reschedule },
         ),
       }),
+      {
+        provide: BOOKING_LINK_CALL_PORTS,
+        useValue: {
+          trackBookingLink:
+            options.track ?? (async () => Result.ok({ accepted: true })),
+        },
+      },
       {
         // A landed move opens on the schedule step, which reads the grid's
         // raw day documents. None by default: these specs are about the
@@ -514,6 +529,349 @@ describe('ClientBooking', () => {
     TestBed.resetTestingModule();
   });
 
+  describe('public booking links', () => {
+    const fade = {
+      ...catalogService(),
+      offerings: [
+        {
+          barberId: BarberId.of('ivan'),
+          overrides: [],
+          ...termsFixture(2800, 45),
+        },
+      ],
+    };
+    const catalog = {
+      services: [fade, catalogService('cut')],
+      barbers: [activeBarber('ivan'), activeBarber('niko')],
+      locations: [centerShop()],
+    };
+    const pair = { service: 'svc-fade', barber: 'ivan' };
+    it('keeps the reloadable address until the roster resolves, then consumes the link once across Back', async () => {
+      const roster = new Subject<Result<readonly Barber[], RepositoryError>>();
+      const sent: BookingLinkCall[] = [];
+      const fixture = await renderShell(pair, {
+        catalog: { ...catalog, barbers: roster },
+        track: async (call) => {
+          sent.push(call);
+          return Result.ok({ accepted: true });
+        },
+      });
+      const router = TestBed.inject(Router);
+      expect(router.url).toContain('service=svc-fade');
+      expect(sent).toEqual([]);
+      roster.next(Result.ok(catalog.barbers));
+      await settle(fixture);
+      expect(router.url).toContain('step=services');
+      expect(router.url).not.toContain('service=');
+      click(fixture, 'booking-add-to-bag');
+      const store = fixture.debugElement.injector.get(BookingFlowStore);
+      const linked = store.bookingLink;
+      fixture.componentRef.setInput('step', 'services');
+      await settle(fixture);
+      store.next();
+      await settle(fixture);
+      fixture.componentRef.setInput('step', 'schedule');
+      await settle(fixture);
+      fixture.componentRef.setInput('step', 'services');
+      await settle(fixture);
+      expect(store.step()).toBe(BookingFlowStep.Services);
+      expect(store.bookingLink).toEqual(linked);
+      expect(sent.map((call) => call.event)).toEqual([BookingLinkEvent.Open]);
+    });
+
+    it('credits a pair once only when the booked line has both requested choices', async () => {
+      const sent: BookingLinkCall[] = [];
+      const track = async (call: BookingLinkCall) => {
+        sent.push(call);
+        return Result.ok({ accepted: true });
+      };
+      const fixture = await renderShell(pair, { catalog, track });
+      const attribution = fixture.debugElement.injector.get(BookingLink);
+      const store = fixture.debugElement.injector.get(BookingFlowStore);
+      const origin = store.bookingLink;
+      const visit = AppointmentId.of('link-visit');
+      const slot = {
+        lineId: CartLineId.of('line-0'),
+        barberId: BarberId.of('ivan'),
+        startMinutes: minute(600),
+        endMinutes: endMinute(645),
+      };
+      const mark = vi.fn();
+      vi.stubGlobal('performance', { mark });
+      try {
+        attribution.confirm(visit, FADE_BAG, [
+          { ...slot, barberId: BarberId.of('niko') },
+          { ...slot, lineId: CartLineId.of('line-1') },
+        ]);
+        expect(mark).not.toHaveBeenCalled();
+        store.rememberLink(origin);
+        attribution.confirm(visit, FADE_BAG, [slot]);
+        attribution.confirm(visit, FADE_BAG, [slot]);
+        expect(mark.mock.calls).toEqual([['booking-link.both.confirmed']]);
+      } finally {
+        vi.unstubAllGlobals();
+      }
+      await settle(fixture);
+      expect(sent).toEqual([
+        {
+          event: BookingLinkEvent.Open,
+          attemptId: origin?.linkAttemptId,
+          serviceId: pair.service,
+          barberId: pair.barber,
+          appointmentId: null,
+        },
+        {
+          event: BookingLinkEvent.Confirmed,
+          attemptId: origin?.linkAttemptId,
+          serviceId: pair.service,
+          barberId: pair.barber,
+          appointmentId: visit,
+        },
+      ]);
+    });
+
+    it('resumes one anonymous link on sign-in and retries a lost reply using the same key', async () => {
+      const sent: BookingLinkCall[] = [];
+      const track = async (call: BookingLinkCall) => {
+        sent.push(call);
+        if (sent.length === 3) throw new Error('lost confirmation reply');
+        return Result.ok({ accepted: true });
+      };
+      const first = await renderShell(
+        { ...pair, campaign: 'never-record-this' },
+        { catalog, track },
+      );
+      click(first, 'booking-add-to-bag');
+      const origin =
+        first.debugElement.injector.get(BookingFlowStore).bookingLink;
+      expect(origin).not.toBeNull();
+      TestBed.resetTestingModule();
+      const resumed = await renderShell(
+        { step: 'services' },
+        {
+          catalog,
+          track,
+          principal: signedIn('client-1'),
+        },
+      );
+      const flow = resumed.debugElement.injector.get(BookingFlowStore);
+      expect(flow.bookingLink).toEqual(origin);
+      expect(sent.map((call) => call.event)).toEqual([
+        BookingLinkEvent.Open,
+        BookingLinkEvent.Open,
+      ]);
+      const link = resumed.debugElement.injector.get(BookingLink);
+      const appointmentId = AppointmentId.of('confirmed-link');
+      const slot = {
+        lineId: CartLineId.of('line-0'),
+        barberId: BarberId.of('ivan'),
+        startMinutes: minute(600),
+        endMinutes: endMinute(645),
+      };
+      link.confirm(appointmentId, FADE_BAG, [slot]);
+      link.confirm(appointmentId, FADE_BAG, [slot]);
+      await settle(resumed);
+      const open = {
+        event: BookingLinkEvent.Open,
+        attemptId: origin?.linkAttemptId,
+        serviceId: pair.service,
+        barberId: pair.barber,
+        appointmentId: null,
+      };
+      const confirmed = {
+        ...open,
+        event: BookingLinkEvent.Confirmed,
+        appointmentId,
+      };
+      expect(sent).toEqual([open, open, confirmed, confirmed]);
+      expect(flow.bookingLink).toBeNull();
+    });
+
+    it('forgets a linked draft if another signed-in account takes over', async () => {
+      const first = await renderShell(pair, {
+        catalog,
+        principal: signedIn('client-1'),
+      });
+      click(first, 'booking-add-to-bag');
+      expect(
+        first.debugElement.injector.get(BookingFlowStore).bookingLink,
+      ).not.toBeNull();
+      TestBed.resetTestingModule();
+      const other = await renderShell(
+        { step: 'services' },
+        {
+          catalog,
+          principal: signedIn('client-2'),
+        },
+      );
+      expect(
+        other.debugElement.injector.get(BookingFlowStore).bookingLink,
+      ).toBeNull();
+    });
+
+    it('sends only parseable stale targets and never credits a recovered booking', async () => {
+      const sent: BookingLinkCall[] = [];
+      const track = async (call: BookingLinkCall) => {
+        sent.push(call);
+        return Result.ok({ accepted: true });
+      };
+      const stale = await renderShell(
+        { service: 'removed', campaign: 'private' },
+        { catalog, track },
+      );
+      expect(
+        stale.debugElement.injector.get(BookingFlowStore).bookingLink,
+      ).toBeNull();
+      TestBed.resetTestingModule();
+      await renderShell(
+        { service: 'bad/path', barber: 'ivan' },
+        { catalog, track },
+      );
+      expect(sent).toEqual([
+        {
+          event: BookingLinkEvent.Stale,
+          attemptId: expect.any(String),
+          serviceId: 'removed',
+          barberId: null,
+          appointmentId: null,
+        },
+      ]);
+    });
+
+    it('drops another account’s saved party and bag on a public link', async () => {
+      const previous = await renderShell(pair, {
+        catalog,
+        principal: signedIn('client-1'),
+      });
+      click(previous, 'booking-add-to-bag');
+      const store = previous.debugElement.injector.get(BookingFlowStore);
+      store.addGuest('Private guest');
+      expect(store.lineCount()).toBe(1);
+      TestBed.resetTestingModule();
+      const next = await renderShell(pair, {
+        catalog,
+        principal: signedIn('client-2'),
+      });
+      const fresh = next.debugElement.injector.get(BookingFlowStore);
+      expect(fresh.lineCount()).toBe(0);
+      expect(fresh.party()?.members).toHaveLength(1);
+    });
+    const button = (fixture: ComponentFixture<ClientBooking>, name: string) =>
+      host(fixture).querySelector<HTMLButtonElement>(
+        '[data-testid="' + name + '"]',
+      );
+
+    it('opens the requested service but still asks for its performer and waits for Add', async () => {
+      const fixture = await renderShell({ service: pair.service }, { catalog });
+      expect(
+        button(fixture, 'booking-barber-menu')?.hasAttribute('data-unset'),
+      ).toBe(true);
+      expect(button(fixture, 'booking-add-to-bag')?.disabled).toBe(true);
+      expect(
+        host(fixture).querySelector('[data-testid="share-booking-link"]'),
+      ).not.toBeNull();
+      expect(
+        fixture.debugElement.injector.get(BookingFlowStore).lineCount(),
+      ).toBe(0);
+    });
+
+    it('lands a public pair once and preserves a same-tab bag when the next link is opened', async () => {
+      const fixture = await renderShell(pair, { catalog });
+      expect(button(fixture, 'booking-barber-menu')?.textContent).toContain(
+        'ivan',
+      );
+      expect(TestBed.inject(Router).url).not.toContain('barber=');
+      click(fixture, 'booking-add-to-bag');
+      const before = fixture.debugElement.injector.get(BookingFlowStore);
+      expect(before.lineCount()).toBe(1);
+      const cart = before.cart();
+      TestBed.resetTestingModule();
+      const other = await renderShell({ service: 'cut' }, { catalog });
+      expect(other.debugElement.injector.get(BookingFlowStore).cart()).toEqual(
+        cart,
+      );
+      expect(button(other, 'booking-barber-menu')).not.toBeNull();
+    });
+
+    it('filters a barber’s public shelf, offers a way back to all services and honors the clear', async () => {
+      const fixture = await renderShell({ barber: 'ivan' }, { catalog });
+      expect(button(fixture, 'service-card-cut')).toBeNull();
+      expect(button(fixture, 'service-card-svc-fade')).not.toBeNull();
+      click(fixture, 'booking-link-clear');
+      await settle(fixture);
+      expect(
+        fixture.debugElement.injector.get(BookingFlowStore).bookingLink,
+      ).toBeNull();
+      expect(button(fixture, 'service-card-cut')).not.toBeNull();
+      click(fixture, 'service-card-svc-fade');
+      await settle(fixture);
+      expect(
+        button(fixture, 'booking-barber-menu')?.hasAttribute('data-unset'),
+      ).toBe(true);
+    });
+
+    it('waits for the public roster and recovers when the linked performer leaves', async () => {
+      const roster = new BehaviorSubject(Result.ok(catalog.barbers));
+      const fixture = await renderShell(pair, {
+        catalog: { ...catalog, barbers: roster },
+      });
+      expect(button(fixture, 'booking-add-to-bag')?.disabled).toBe(false);
+      roster.next(Result.ok([activeBarber('niko')]));
+      await settle(fixture);
+      expect(button(fixture, 'booking-add-to-bag')).toBeNull();
+      expect(button(fixture, 'booking-link-stale')).not.toBeNull();
+      expect(
+        fixture.debugElement.injector.get(BookingFlowStore).bookingLink,
+      ).toBeNull();
+      click(fixture, 'service-card-cut');
+      await settle(fixture);
+      expect(button(fixture, 'booking-barber-menu')).not.toBeNull();
+    });
+
+    const unavailable: Record<string, string>[] = [
+      { service: 'removed' },
+      { service: 'bad/id' },
+      { service: 'addon' },
+      { barber: 'former' },
+      { service: pair.service, barber: 'niko' },
+    ];
+    it.each(unavailable)(
+      'falls back to the public shelf for %j',
+      async (params) => {
+        const addon = { ...catalogService('addon'), upsellOnly: true };
+        const fixture = await renderShell(params, {
+          catalog: { ...catalog, services: [...catalog.services, addon] },
+        });
+        expect(button(fixture, 'booking-link-stale')).not.toBeNull();
+        expect(button(fixture, 'service-card-svc-fade')).not.toBeNull();
+        expect(button(fixture, 'booking-add-to-bag')).toBeNull();
+      },
+    );
+
+    it('never applies a public hint over a private continuation or trusts a repeated id', () => {
+      for (const key of ['step', 'repeat', 'waitlist', 'reschedule']) {
+        expect(
+          readBookingLink(convertToParamMap({ ...pair, [key]: 'private' })),
+        ).toBeNull();
+      }
+      const duplicate = convertToParamMap({ service: ['cut', 'svc-fade'] });
+      expect(readBookingLink(duplicate)?.invalid).toBe(true);
+    });
+
+    it('allows manual copying if both browser handoff options are missing', async () => {
+      const fixture = await renderShell(pair, { catalog });
+      click(fixture, 'share-booking-link');
+      await settle(fixture);
+      const field = host(fixture).querySelector<HTMLInputElement>(
+        '[data-testid="share-booking-address"]',
+      );
+      expect(field?.readOnly).toBe(true);
+      expect(field?.value).toBe(
+        window.location.origin + '/book?service=svc-fade&barber=ivan',
+      );
+    });
+  });
+
   it('binds the v2 E2E selector contract (blueprint §5.3)', async () => {
     const fixture = await render();
     // `booking-machine`, not `booking-page` — the blueprint pins this name.
@@ -549,6 +907,32 @@ describe('ClientBooking', () => {
     expect(
       host(fixture).querySelector('[data-testid="booking-back"]'),
     ).toBeNull();
+  });
+
+  it('reuses one map for Back but removes location controls while shopping', async () => {
+    const fixture = await renderShell();
+    const map = host(fixture).querySelector(
+      '[data-testid="booking-location-map"]',
+    );
+    expect(map).not.toBeNull();
+    click(fixture, 'booking-location-continue');
+    const step = map?.closest('lib-booking-location-step');
+    expect(step?.hasAttribute('inert')).toBe(true);
+    expect(
+      host(fixture).querySelector('[data-testid="booking-location-row"]'),
+    ).toBeNull();
+    click(fixture, 'booking-back');
+    expect(
+      host(fixture).querySelector('[data-testid="booking-location-map"]'),
+    ).toBe(map);
+    // The map stays inert while WebGL loads or is unavailable. The list
+    // must return to the tab order immediately, even in jsdom.
+    expect(step?.hasAttribute('inert')).toBe(false);
+    const row = host(fixture).querySelector(
+      '[data-testid="booking-location-row"]',
+    );
+    expect(row).not.toBeNull();
+    expect(row?.closest('[inert]')).toBeNull();
   });
 
   it('offers "any shop" as a first-class row, selected until told otherwise', async () => {
@@ -1898,7 +2282,17 @@ describe('ClientBooking — a waitlist match’s deep link', () => {
     expect(host(fixture).getAttribute('data-state')).toBe('location');
   });
 
-  it('falls through to the ordinary entry for a request that is not the caller’s', async () => {
+  it('falls through to the ordinary entry even if the caller can read a different owner’s request', async () => {
+    const fixture = await renderShell(
+      { waitlist: request.id },
+      { principal: signedIn('client-2'), waitlists: [request] },
+    );
+    await settle(fixture);
+
+    expect(host(fixture).getAttribute('data-state')).toBe('location');
+  });
+
+  it('falls through to the ordinary entry for a missing request', async () => {
     const fixture = await renderShell(
       { waitlist: 'wl-other' },
       { principal: signedIn('client-1'), waitlists: [request] },

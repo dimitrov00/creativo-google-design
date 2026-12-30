@@ -261,6 +261,14 @@
         }
       </ui-stack>
 
+      @if (store.canPublishArticles()) { @defer (on immediate) {
+      <lib-admin-articles />
+      } @error {
+      <ui-notice uiTone="destructive" uiAnnounce="assertive"
+        >{{ t('articles.failed') }}</ui-notice
+      >
+      } }
+
       <!-- THE EDITOR IS A SHEET (owner, 2026-11-27): the house form sheet,
            as the team's «Профил» — a large title naming the thing, its
            words in one language at a time, and ONE answer in the dock

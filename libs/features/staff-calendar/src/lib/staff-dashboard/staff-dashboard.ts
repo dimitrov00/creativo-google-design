@@ -1,3 +1,12 @@
+import { StaffVisitFaces } from './staff-visit-faces';
+import { DeskTill } from './desk-till';
+import { ScheduleComparisonPanel } from './schedule-comparison';
+import { CalendarImportSheet, type CalendarSource } from './calendar-import';
+import { WalkInQueue } from './walk-in-queue';
+import type { RepeatTarget } from '@creativo/domains/booking/systems';
+import { StaffSeriesSheet } from './staff-series-sheet';
+import { StaffRepeatSheet } from './staff-repeat-sheet';
+import { DayReview } from './day-review';
 import { runViewTransition } from '../shared/view-transition';
 import { bindAgendaAnchor } from './agenda-anchor';
 import { bindPageSpotlight } from './page-spotlight';
@@ -22,6 +31,7 @@ import {
   effect,
   inject,
   input,
+  linkedSignal,
   signal,
   viewChild,
   untracked,
@@ -32,24 +42,20 @@ import { Title } from '@angular/platform-browser';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import {
   type AppointmentId,
-  type AppointmentPhotoId,
   BarberId,
   type ClientOperationId,
   DurationMinutes,
   LocalDate,
   type LocationId,
   MinuteOfDay,
-  type Result,
   SeatId,
   Tag,
-  TrackMinute,
   type UserId,
 } from '@creativo/domains/foundation/primitives';
 import { BookingStatus } from '@creativo/domains/booking/primitives';
 import { BookingErrorCode } from '@creativo/domains/booking/errors';
 import { PipelineError } from '@creativo/domains/contracts/errors';
 import {
-  BookingCall,
   CancellationReason,
   Seat,
   SeatOutcome,
@@ -79,15 +85,20 @@ import {
   SERVICE_GALLERY_EDIT_PORTS,
   USER_SEARCH_PORTS,
 } from '@creativo/infrastructure/ports';
-import { AccountStateService } from '@creativo/features/session';
+import {
+  AccessScope,
+  StaffCapability,
+} from '@creativo/domains/team/primitives';
+import {
+  AccountStateService,
+  StaffAccessService,
+} from '@creativo/features/session';
 import { AGENDA_FIELDS, AgendaField, AgendaFields } from '../agenda-fields';
 import {
   StaffVisitEditor,
   type VisitEditorBarberOption,
-  type VisitEditorCommit,
   type VisitEditorLibraryImage,
   type VisitEditorShopOption,
-  type VisitEditorVm,
 } from '../visit-editor/staff-visit-editor';
 import {
   CatalogContentService,
@@ -158,14 +169,7 @@ import {
   type BarberDayLane,
   StaffView,
 } from '../staff-day.store';
-import {
-  dayHealthRowsOf,
-  dayHealthWordsOf,
-} from '../day-health/day-health.presenter';
-import type {
-  DayHealthChair,
-  DayHealthRowVm,
-} from '../day-health/day-health.vm';
+import { bindDashboardHealth } from './dashboard-health';
 import {
   type AllDayEntry,
   type GridCommit,
@@ -179,11 +183,7 @@ import { StaffHoursSheet } from '@creativo/features/working-hours/sheet';
 import { laneVmOf } from './lane-vm';
 import { GridTimeScale } from '../grid-time-scale';
 import { StaffTimeScaleSheet } from '../staff-time-scale-sheet/staff-time-scale-sheet';
-import {
-  type BlockEditorCommit,
-  type BlockEditorRange,
-  StaffBlockEditor,
-} from '../block-editor/staff-block-editor';
+import { StaffBlockEditor } from '../block-editor/staff-block-editor';
 import type { ClientCardCatalog } from '@creativo/features/customer-record';
 import { clientCardCatalogOf } from '@creativo/features/customer-record/catalog';
 import { ArrivalVerb, ROW_VERB_WORD, type RowVerb } from '../row-verb';
@@ -211,7 +211,6 @@ import {
   zoneLabelOf,
 } from './staff-day-chrome.presenter';
 import {
-  type AgendaFlags,
   chairMinutesOf,
   type DayRowContext,
   dayRowVm,
@@ -287,8 +286,14 @@ const MIDNIGHT = MinuteOfDay.ofProven(0);
 @Component({
   selector: 'lib-staff-dashboard',
   imports: [
+    StaffVisitFaces,
     NgTemplateOutlet,
     StaffHome,
+    DayReview,
+    DeskTill,
+    ScheduleComparisonPanel,
+    WalkInQueue,
+    CalendarImportSheet,
     StaffBlockFailurePipe,
     UiAlert,
     UiChoiceMenu,
@@ -297,6 +302,8 @@ const MIDNIGHT = MinuteOfDay.ofProven(0);
     StaffStatusFilterSheet,
     StaffTimeGrid,
     StaffTimeScaleSheet,
+    StaffRepeatSheet,
+    StaffSeriesSheet,
     StaffVisitEditor,
     StaffEventHead,
     TranslocoDirective,
@@ -427,10 +434,40 @@ export class StaffDashboard {
     inject(AUTH_SESSION_PORTS).observePrincipal(),
   );
 
+  private readonly staffAccess = inject(StaffAccessService);
+  protected readonly mayReconcile = computed(() => {
+    const viewer = this.cardViewer();
+    return (
+      this.gates.directSession() &&
+      !!viewer &&
+      Roles.mayReconcile(viewer.roles) &&
+      Roles.mayReconcile(this.staffAccess.storedRoles())
+    );
+  });
+  protected readonly mayManageStock = computed(() => {
+    const viewer = this.cardViewer();
+    return (
+      this.gates.directSession() &&
+      !!viewer &&
+      this.staffAccess.scopeOf(StaffCapability.Inventory) === AccessScope.All &&
+      (this.mayReconcile() ||
+        (Roles.stockOnly(viewer.roles) &&
+          Roles.stockOnly(this.staffAccess.storedRoles())))
+    );
+  });
+  protected readonly mayRefund = computed(
+    () =>
+      this.mayReconcile() &&
+      this.staffAccess.scopeOf(StaffCapability.Refunds) === AccessScope.All,
+  );
+
   protected readonly mayReprice = computed(() => {
     const principal = this.principal();
-    if (principal === undefined) return false;
-    return Principal.hasAnyRole(principal, Roles.MONEY);
+    return (
+      this.gates.directSession() &&
+      principal !== undefined &&
+      Principal.hasAnyRole(principal, Roles.MONEY)
+    );
   });
 
   protected readonly cardViewer = computed<{
@@ -464,12 +501,13 @@ export class StaffDashboard {
 
   protected readonly store = inject(StaffDayStore);
 
+  protected readonly gates = inject(ScheduleAccess);
   protected readonly waiting = createDashboardWaitlist(
     this.principal,
     this.clientCardCatalog,
+    this.gates.clientele,
   );
   protected readonly breakFlow = inject(BreakFlow);
-  protected readonly gates = inject(ScheduleAccess);
 
   readonly day = input<string | null>(null);
   readonly view = input<string | null>(null);
@@ -538,6 +576,13 @@ export class StaffDashboard {
     });
   });
 
+  protected readonly filterFaces = computed(() =>
+    this.store.selectedBarbers().map((id) => ({
+      name: this.barberNameOf(id),
+      src: this.barberAvatarOf(id),
+    })),
+  );
+
   protected readonly scopeAvatar = computed(() =>
     scopeFaceOf(this.store.scope(), this.clientCardCatalog()),
   );
@@ -594,7 +639,7 @@ export class StaffDashboard {
     return barber ? this.content.text(barber.name) : barberId;
   }
 
-  private barberAvatarOf(barberId: BarberId): string | null {
+  protected barberAvatarOf(barberId: BarberId): string | null {
     return this.team.findTeamBarberVm(barberId)?.avatarSrc ?? null;
   }
 
@@ -607,6 +652,10 @@ export class StaffDashboard {
     locale: this.content.locale(),
     lang: this.transloco.getActiveLang(),
     companionNames: this.companionNames(),
+    avatarUrls:
+      this.fields.isOn(AgendaField.Avatar) && this.gates.clientele()
+        ? this.clientLookup.avatarUrls()
+        : {},
     words: this.dayWords(),
     names: {
       ...this.catalogNames,
@@ -618,18 +667,32 @@ export class StaffDashboard {
 
   protected readonly fields = inject(AgendaFields);
   protected readonly agendaFieldIds = AGENDA_FIELDS;
-  private agendaFlags(): AgendaFlags {
-    return Object.fromEntries(
-      AGENDA_FIELDS.map((id) => [id, this.fields.isOn(id)]),
-    ) as AgendaFlags;
-  }
   protected readonly fieldsOpen = signal(false);
   protected readonly timeScale = inject(GridTimeScale);
   protected readonly statusFilter = inject(ScheduleStatusFilter);
   protected readonly statusFilterOpen = signal(false);
+  protected readonly calendarOpen = linkedSignal({
+    source: this.principal,
+    computation: () => false,
+  });
+  // A file capability lives only on this schedule and expires on a session change.
+  protected readonly calendarSource = linkedSignal({
+    source: this.principal,
+    computation: (): CalendarSource | null => null,
+  });
   protected readonly hoursOpen = signal(false);
+  protected readonly queueOpen = signal(false);
+  protected readonly health = bindDashboardHealth({
+    store: this.store,
+    shops: this.catalog.locations,
+    context: this.rowContext,
+    say: this.say,
+    sheetRow: () => this.visitSheetId(),
+    openVisit: (row) => this.openVisitSheet(row),
+  });
+  protected readonly dayHealth = this.health.warnings;
   private drawn<T extends DayRowVm>(rows: readonly T[]): readonly T[] {
-    const kept = this.store.spotlight.visit();
+    const kept = this.health.kept() ?? this.store.spotlight.visit();
     return ScheduleFilterSystem.shown(rows, this.statusFilter.hidden(), kept);
   }
 
@@ -681,9 +744,13 @@ export class StaffDashboard {
         this.store.transition(transitionOf(row.appointmentId, to, null, null));
     }
     if (write === null) return;
+    const allowed = () =>
+      did === BookingStatus.Cancelled
+        ? this.visits.access.cancel(row.appointmentId)
+        : this.visits.access.act(row, inverse);
     this.offerUndoOf(
       this.transloco.translate('staff.day.undo.' + ROW_VERB_WORD[did]),
-      write,
+      () => (allowed() ? write() : Promise.resolve(false)),
     );
   }
 
@@ -726,8 +793,9 @@ export class StaffDashboard {
     if (offer) await offer.inverse();
   }
 
-  private readonly visits = createDashboardVisitWorkflow({
+  protected readonly visits = createDashboardVisitWorkflow({
     store: this.store,
+    resolved: this.health.resolved,
     transloco: this.transloco,
     catalog: this.catalog,
     content: this.content,
@@ -793,6 +861,7 @@ export class StaffDashboard {
       {
         barberId: lane.barberId,
         barberName: this.barberNameOf(lane.barberId),
+        barberAvatarSrc: this.barberAvatarOf(lane.barberId),
         localDate,
         shopNow,
         attribute,
@@ -828,7 +897,10 @@ export class StaffDashboard {
     gridColumns: this.gridColumns,
     homeOf: this.homeOf,
     shopOfChair: (id) => this.shopOfChair(id),
-    visitRowOf: (rowKey) => this.visits.visitRowOf(rowKey),
+    visitRowOf: (rowKey) =>
+      this.visits.access.movable(rowKey)
+        ? this.visits.visitRowOf(rowKey)
+        : undefined,
     editorVmOf: (row) => this.visits.editorVmOfRow(row),
     openVisitSheet: (row) => this.visits.openVisitSheet(row),
     setNotice: (message) => this.setNotice(message),
@@ -876,7 +948,7 @@ export class StaffDashboard {
   }
 
   protected readonly movableIds = computed(() =>
-    movableIdsOf(this.gridColumns(), this.gates.edits),
+    movableIdsOf(this.gridColumns(), this.visits.access.movable),
   );
   protected readonly readOnlyIds = computed(() =>
     readOnlyIdsOf(this.gridColumns(), this.gates.edits),
@@ -906,6 +978,7 @@ export class StaffDashboard {
         cells: this.store.dayCells(),
         shownDay: this.store.dayKey(),
         nameOf: (barberId) => this.barberNameOf(barberId),
+        avatarOf: (barberId) => this.barberAvatarOf(barberId),
         toneOf: (barberId) => this.toneOf(barberId),
         words: this.dayWords(),
       }),
@@ -949,7 +1022,7 @@ export class StaffDashboard {
       nowUtcMs: this.nowUtcMs(),
       blocksShown: this.statusFilter.blocksShown(),
       freeTimeShown: this.statusFilter.freeTimeShown(),
-      agendaFlags: this.agendaFlags(),
+      agendaFlags: this.fields.visible(),
       words: this.dayWords(),
       lang: this.transloco.getActiveLang(),
       locale: this.content.locale(),
@@ -1029,23 +1102,6 @@ export class StaffDashboard {
     ),
   );
 
-  protected readonly dayHealth = computed<readonly DayHealthRowVm[]>(() => {
-    const lang = this.content.locale();
-    const lanes = this.store.lanes();
-    const chairs = new Map<BarberId, DayHealthChair>();
-    for (const lane of lanes) {
-      chairs.set(lane.barberId, {
-        name: this.barberNameOf(lane.barberId),
-        tone: this.toneOf(lane.barberId),
-      });
-    }
-    return dayHealthRowsOf({
-      lanes,
-      chairs,
-      words: dayHealthWordsOf(this.say, lang),
-    });
-  });
-
   protected readonly faceWidth = computed(() => {
     const visible = this.fields.visible();
     if (!visible.avatar && !visible.barberAvatar) return '0px';
@@ -1076,11 +1132,11 @@ export class StaffDashboard {
   }
 
   protected rowIcons(entry: DayRowVm): readonly UiIconName[] {
-    return rowMarks(entry, this.agendaFlags());
+    return rowMarks(entry, this.fields.visible());
   }
 
   protected hasFoot(entry: DayRowVm): boolean {
-    return footShown(entry, this.agendaFlags());
+    return footShown(entry, this.fields.visible());
   }
 
   protected onVisitRowClick(event: Event, row: DayRowVm): void {
@@ -1102,6 +1158,7 @@ export class StaffDashboard {
   }
 
   protected async act(row: DayRowVm, to: RowVerb): Promise<void> {
+    if (!this.visits.access.act(row, to)) return;
     if (to === ArrivalVerb.Arrived) {
       const done = await this.store.markArrived(row.appointmentId);
       const inverse = done
@@ -1138,7 +1195,8 @@ export class StaffDashboard {
         done = await move(null);
       } else {
         for (const seatId of seatIds) {
-          done = (await move(seatId)) && done;
+          done =
+            this.visits.access.act(row, to) && (await move(seatId)) && done;
         }
       }
       if (!done) this.refuse(this.store.errorFor(row.appointmentId));
@@ -1194,38 +1252,12 @@ export class StaffDashboard {
   );
   protected readonly closeVisitSheet = this.visits.closeVisitSheet;
   protected readonly visitCodeResult = this.visits.visitCodeResult;
-  protected resolveCodeFromEditor(code: string): Promise<void> {
-    return this.visits.resolveCodeFromEditor(code);
-  }
-  protected actFromSheet(row: DayRowVm, to: RowVerb): Promise<void> {
-    return this.visits.actFromSheet(row, to);
-  }
-  protected actFromEditor(
-    appointmentId: AppointmentId | null,
-    verb: RowVerb,
-  ): Promise<void> {
-    return this.visits.actFromEditor(appointmentId, verb);
-  }
-  protected commandsFor(
-    commit: VisitEditorCommit,
-    row: DayRowVm | null,
-  ): Result<readonly BookingCall.EditCommand[], PipelineError> {
-    return this.visits.commandsFor(commit, row);
-  }
-  protected saveFromEditor(
-    appointmentId: AppointmentId,
-    commit: VisitEditorCommit,
-    row: DayRowVm | null,
-    vm?: VisitEditorVm | null,
-  ): Promise<boolean> {
-    return this.visits.saveFromEditor(appointmentId, commit, row, vm);
-  }
-  protected rowFor(
-    rowId: string,
-    seatIds: readonly SeatId[] = [],
-  ): DayRowVm | null {
-    return this.visits.rowFor(rowId, seatIds);
-  }
+  protected readonly resolveCodeFromEditor = this.visits.resolveCodeFromEditor;
+  protected readonly actFromSheet = this.visits.actFromSheet;
+  protected readonly actFromEditor = this.visits.actFromEditor;
+  protected readonly commandsFor = this.visits.commandsFor;
+  protected readonly saveFromEditor = this.visits.saveFromEditor;
+  protected readonly rowFor = this.visits.rowFor;
   protected readonly visitReseedMark = this.visits.visitReseedMark;
   protected readonly rowWatched = effect(() => {
     const watch = this.visits.rowWatch();
@@ -1236,29 +1268,11 @@ export class StaffDashboard {
   protected readonly visitLibraryImages = computed<
     readonly VisitEditorLibraryImage[]
   >(() => buildVisitLibraryImages(this.catalog, this.content));
-  protected adoptPhotoFromEditor(
-    vm: VisitEditorVm,
-    image: VisitEditorLibraryImage,
-  ): Promise<void> {
-    return this.visits.adoptPhotoFromEditor(vm, image);
-  }
-  protected attachPhotoFromEditor(
-    vm: VisitEditorVm,
-    file: File,
-  ): Promise<void> {
-    return this.visits.attachPhotoFromEditor(vm, file);
-  }
-  protected removePhotoFromEditor(photoId: AppointmentPhotoId): Promise<void> {
-    return this.visits.removePhotoFromEditor(photoId);
-  }
+  protected readonly adoptPhotoFromEditor = this.visits.adoptPhotoFromEditor;
+  protected readonly attachPhotoFromEditor = this.visits.attachPhotoFromEditor;
+  protected readonly removePhotoFromEditor = this.visits.removePhotoFromEditor;
   protected readonly addPhotoToGallery = this.visits.addPhotoToGallery;
-  protected commitFromEditor(
-    appointmentId: AppointmentId | null,
-    commit: VisitEditorCommit,
-  ): Promise<void> {
-    return this.visits.commitFromEditor(appointmentId, commit);
-  }
-
+  protected readonly commitFromEditor = this.visits.commitFromEditor;
   protected readonly cancelId = this.visits.cancelId;
   protected dismissCancel(): void {
     this.visits.dismissCancel();
@@ -1266,6 +1280,7 @@ export class StaffDashboard {
   protected readonly cancelSeatIds = this.visits.cancelSeatIds;
   protected readonly cancelReasonCode = this.visits.cancelReasonCode;
   protected readonly cancelNote = this.visits.cancelNote;
+  protected readonly canAddCancelNote = this.visits.canAddCancelNote;
   protected readonly reasonCodes = SeatOutcome.OFFERED_REASONS;
   protected readonly reasonWords = cancellationReasonWords;
   protected readonly Reason = CancellationReason;
@@ -1288,16 +1303,18 @@ export class StaffDashboard {
   protected readonly pickSlot = this.visits.pickSlot;
   protected readonly closeCreateSheet = this.visits.closeCreateSheet;
   protected readonly rebookFromEditor = this.visits.rebookFromEditor;
+  protected readonly seriesTarget = signal<RepeatTarget | null>(null);
+  protected readonly repeatRequest = this.visits.repeatRequest;
   protected readonly createFromEditor = this.visits.createFromEditor;
 
-  protected openHours(): void {
+  protected openHours(calendar = false): void {
     this.createMenu.set(false);
     // Let the menu return focus and paint before mounting the modal.
     afterNextRender(
       () => {
         requestAnimationFrame(() => {
           if (this.destroyRef.destroyed || this.createMenu()) return;
-          this.hoursOpen.set(true);
+          (calendar ? this.calendarOpen : this.hoursOpen).set(true);
         });
       },
       { injector: this.injector },
@@ -1337,51 +1354,19 @@ export class StaffDashboard {
   protected readonly blockLaneId = this.blocks.blockLaneId;
   protected readonly blockLiftArmed = this.blocks.blockLiftArmed;
   protected readonly blockEditorVm = this.blocks.blockEditorVm;
-  protected onBlockDayChanged(dayKey: LocalDate): void {
-    this.blocks.onBlockDayChanged(dayKey);
-  }
-  protected openBlockSheet(
-    barberId: BarberId,
-    range?: {
-      readonly startMinute: TrackMinute;
-      readonly endMinute: TrackMinute;
-    },
-  ): void {
-    this.blocks.openBlockSheet(barberId, range);
-  }
-  protected blockInsteadFromEditor(vm: VisitEditorVm): Promise<void> {
-    return this.visits.blockInsteadFromEditor(vm);
-  }
-  protected convertBlockFromEditor(range: BlockEditorRange): Promise<void> {
-    return this.blocks.convertBlockFromEditor(range);
-  }
-  protected openRestDay(
-    barberId: BarberId,
-    dayKey: LocalDate | null = this.store.dayKey(),
-  ): void {
-    this.blocks.openRestDay(barberId, dayKey);
-  }
-  protected openAllDayEntry(pick: {
-    readonly columnId: string;
-    readonly key: string;
-  }): void {
-    this.blocks.openAllDayEntry(pick);
-  }
-  protected openAllDay(columnId: string): void {
-    this.blocks.openAllDay(columnId);
-  }
-  protected openBlock(blockId: string): void {
-    this.blocks.openBlock(blockId);
-  }
-  protected closeBlockSheet(): void {
-    this.blocks.closeBlockSheet();
-  }
-  protected commitBlock(commit: BlockEditorCommit): Promise<void> {
-    return this.blocks.commitBlock(commit);
-  }
-  protected liftFromEditor(): Promise<void> {
-    return this.blocks.liftFromEditor();
-  }
+  protected readonly onBlockDayChanged = this.blocks.onBlockDayChanged;
+  protected readonly openBlockSheet = this.blocks.openBlockSheet;
+  protected readonly blockInsteadFromEditor =
+    this.visits.blockInsteadFromEditor;
+  protected readonly convertBlockFromEditor =
+    this.blocks.convertBlockFromEditor;
+  protected readonly openRestDay = this.blocks.openRestDay;
+  protected readonly openAllDayEntry = this.blocks.openAllDayEntry;
+  protected readonly openAllDay = this.blocks.openAllDay;
+  protected readonly openBlock = this.blocks.openBlock;
+  protected readonly closeBlockSheet = this.blocks.closeBlockSheet;
+  protected readonly commitBlock = this.blocks.commitBlock;
+  protected readonly liftFromEditor = this.blocks.liftFromEditor;
 
   // ── Remaining Toolbar & Error Helpers ────────────────────────────────
 

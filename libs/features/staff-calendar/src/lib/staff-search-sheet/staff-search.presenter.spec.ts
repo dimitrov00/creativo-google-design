@@ -45,6 +45,8 @@ import {
   type SearchServiceArt,
   type SearchSheetInput,
   searchSheetVm,
+  searchMatches,
+  searchSections,
 } from './staff-search.presenter';
 import {
   CalendarMode,
@@ -301,6 +303,27 @@ describe('searchSheetVm — idle', () => {
 });
 
 describe('searchSheetVm — results', () => {
+  it('formats only the newly mounted cards and preserves their ordering and identity', () => {
+    let calls = 0;
+    const source = input('bg', text('и'), {
+      clientNames: (visit) => {
+        calls++;
+        return visit.contactName ? [visit.contactName] : [];
+      },
+    });
+    const matches = searchMatches(source);
+    expect(matches.shown).toBeGreaterThan(1);
+    expect(calls).toBe(0);
+    const first = searchSections(source, matches, 1);
+    expect(calls).toBe(1);
+    const second = searchSections(source, matches, 2, first);
+    expect(calls).toBe(2);
+    expect(second[0]?.rows[0]).toBe(first[0]?.rows[0]);
+    const full = searchSections(source, matches, matches.shown, second);
+    expect(calls).toBe(matches.shown);
+    expect(full).toEqual(searchSheetVm(source).groups);
+  });
+
   it('files the cards under Today, Tomorrow, a weekday each and Earlier, in that order', () => {
     const vm = searchSheetVm(input('bg', text('и')));
     expect(vm.searchSheetState).toBe(SearchSheetState.Results);
@@ -609,6 +632,19 @@ describe('searchSheetVm — the chosen filters over the field', () => {
     );
     expect(vm.filters.map((c) => [c.id, c.active])).toEqual([['BARBER', true]]);
     expect(vm.placeholder).toBe('Търси в „Бръснар“…');
+    expect(vm.filters[0]).toMatchObject({
+      label: 'Бръснар',
+      faces: [],
+      accessibleLabel: 'Бръснар: избери стойност',
+    });
+    const english = searchSheetVm(
+      input('en', withBarber, { openField: SearchFilterField.Barber }),
+    );
+    expect(english.filters[0]).toMatchObject({
+      label: 'Barber',
+      faces: [],
+      accessibleLabel: 'Barber: pick a value',
+    });
   });
 
   it('stands the chips in the order their filters were added', () => {
@@ -719,7 +755,8 @@ describe('searchSheetVm — the suggestions', () => {
     expect(remove?.destructive).toBe(true);
     expect(remove?.suggestAction).toBe(SuggestAction.RemoveFilter);
     expect(vm.suggestions.apply).toEqual({ label: 'Приложи (1)' });
-    // Ticked but not applied: the chip still says what is held.
+    // A draft appears only in the open picker. Closing without applying
+    // restores the original person on the chip.
     const ticked = searchSheetVm(
       input('en', held, {
         openField: SearchFilterField.Barber,
@@ -732,7 +769,11 @@ describe('searchSheetVm — the suggestions', () => {
       null,
     ]);
     expect(ticked.suggestions.apply).toEqual({ label: 'Apply (2)' });
-    expect(ticked.filters[0]?.label).toBe('Нико');
+    expect(ticked.filters[0]?.label).toBe('Barber');
+    expect(ticked.filters[0]?.faces).toEqual([]);
+    const closed = searchSheetVm(input('en', held));
+    expect(closed.filters[0]?.label).toBe('Нико');
+    expect(closed.filters[0]?.faces).toEqual([{ name: 'Нико', src: null }]);
   });
 
   it('keeps a held preset where it stands, and puts a held day the window does not offer after the presets', () => {

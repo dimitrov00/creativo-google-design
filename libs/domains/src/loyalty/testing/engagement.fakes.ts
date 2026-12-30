@@ -109,11 +109,13 @@ export function memoryCouponVoucherPorts(
       Result.ok((state.coupons ?? []).filter(DiscountSystem.isOffered)),
     loadCouponGrants: async (ids) =>
       Result.ok((state.grants ?? []).filter((entry) => ids.includes(entry.id))),
-    listUsableCouponGrants: async (customerId) =>
+    listUsableCouponGrants: async (customerId, holderUserId) =>
       Result.ok(
         (state.grants ?? []).filter(
           (entry) =>
             entry.customerId === customerId &&
+            (holderUserId === undefined ||
+              entry.holderUserId === holderUserId) &&
             entry.grantStatus === GrantStatus.Active,
         ),
       ),

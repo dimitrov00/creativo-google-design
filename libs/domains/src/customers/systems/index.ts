@@ -6,3 +6,5 @@ export * from './photo-consent.system';
 export * from './records.system';
 export * from './standing.system';
 export * from './visit-story.system';
+export * from './client-import.system';
+export * from './visit-feedback.system';

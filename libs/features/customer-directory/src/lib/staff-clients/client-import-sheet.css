@@ -1,0 +1,4 @@
+.client-import__source {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   AppointmentId,
   BarberId,
+  ClientOperationId,
   DurationMinutes,
   EndMinute,
   LocalDate,
@@ -10,6 +11,7 @@ import {
   MinuteOfDay,
   ServiceId,
   UserId,
+  UtcEpochMs,
 } from '@creativo/domains/foundation/primitives';
 import { deepFreeze, unwrapOk } from '@creativo/domains/contracts/testing';
 import { BookingContact } from './booking-contact.data';
@@ -61,6 +63,41 @@ const reschedule = () =>
   );
 
 describe('BookingDraft — the builders keep every field at the root', () => {
+  it('retains a valid public link across a reload and drops an invalid one without losing the bag', () => {
+    const linked = {
+      bookingDraftOrigin: BookingDraftOrigin.Linked,
+      linkAttemptId: unwrapOk(ClientOperationId.parse('link-attempt-20261227')),
+      linkServiceId: RIDER.serviceId,
+      linkBarberId: RIDER.barberId,
+      linkOpenedAtUtcMs: UtcEpochMs.EPOCH,
+    };
+    const draft = BookingDraft.of(
+      STATE,
+      BookingContact.NONE,
+      DAY,
+      null,
+      null,
+      linked,
+    );
+    expect(BookingDraft.read(stored(draft))).toEqual(draft);
+    expect(BookingDraft.read(stored({ ...draft, url: 'untrusted' }))).toEqual(
+      draft,
+    );
+    for (const invalid of [
+      { linkAttemptId: 'short' },
+      { linkServiceId: 'bad/path' },
+      { linkBarberId: 7 },
+      { linkOpenedAtUtcMs: null },
+      { linkServiceId: null, linkBarberId: null },
+    ]) {
+      const raw = stored({ ...draft, ...invalid });
+      expect(BookingDraft.is(raw)).toBe(false);
+      expect(BookingDraft.read(raw)).toEqual(
+        BookingDraft.fresh(STATE, BookingContact.NONE, DAY),
+      );
+    }
+  });
+
   it('a fresh draft: the flow, the contact slice, the day, FRESH', () => {
     const draft = BookingDraft.fresh(STATE, BookingContact.NONE, null);
     expect(draft).toEqual({

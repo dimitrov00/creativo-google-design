@@ -22,6 +22,8 @@
  *   working period.
  */
 export type PlacementPolicy = {
+  /** A queue visit may start now but must fit the staff member's open shift. */
+  readonly requireOpenShift: boolean;
   readonly allowOutsideWindow: boolean;
   readonly allowOverlap: boolean;
   readonly allowConflictingServices: boolean;
@@ -30,6 +32,7 @@ export type PlacementPolicy = {
 };
 
 const CLIENT_DEFAULT: PlacementPolicy = {
+  requireOpenShift: false,
   allowOutsideWindow: false,
   allowOverlap: false,
   allowConflictingServices: false,
@@ -38,6 +41,7 @@ const CLIENT_DEFAULT: PlacementPolicy = {
 };
 
 const STAFF_PLACEMENT: PlacementPolicy = {
+  requireOpenShift: false,
   allowOutsideWindow: true,
   allowOverlap: false,
   allowConflictingServices: true,
@@ -64,6 +68,9 @@ export const PlacementPolicy = {
    */
   staffPlacement(): PlacementPolicy {
     return STAFF_PLACEMENT;
+  },
+  queuePlacement(): PlacementPolicy {
+    return { ...STAFF_PLACEMENT, requireOpenShift: true };
   },
 
   /** The same policy with the overlap acknowledged (or withdrawn). */

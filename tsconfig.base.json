@@ -58,7 +58,7 @@
         "./libs/domains/src/booking/pipelines/index.ts"
       ],
       "@creativo/domains/booking/ports": [
-        "./libs/domains/src/booking/ports/visit-edit.port.ts"
+        "./libs/domains/src/booking/ports/index.ts"
       ],
       "@creativo/domains/booking/primitives": [
         "./libs/domains/src/booking/primitives/index.ts"

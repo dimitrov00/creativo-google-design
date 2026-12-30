@@ -5,7 +5,11 @@ import {
 } from '@creativo/infrastructure/firebase/app';
 import { FIREBASE_AUTH } from '@creativo/infrastructure/firebase/auth';
 import { FIREBASE_FIRESTORE } from '@creativo/infrastructure/firebase/firestore';
-import { FIREBASE_FUNCTIONS } from '@creativo/infrastructure/firebase/functions';
+import { callableScope } from './providers/callable-gateway';
+import { GATEWAY_PORTS } from '@creativo/infrastructure/ports';
+import { Callables } from '@creativo/domains/contracts/ports';
+import { PipelineErrorCode } from '@creativo/domains/contracts/errors';
+import { ErrorHandler } from '@angular/core';
 import { isLazyPort } from '@creativo/infrastructure/ports/providers';
 import { loadStorageAdapters } from '@creativo/infrastructure/firebase/storage';
 import { appConfig, firebaseData } from './app.config';
@@ -37,7 +41,7 @@ describe('appConfig — the lazily bound data ports', () => {
         // something asked (and nothing should).
         { provide: FIREBASE_APP, useValue: {} },
         { provide: FIREBASE_AUTH, useValue: {} },
-        { provide: FIREBASE_FUNCTIONS, useValue: {} },
+        { provide: ErrorHandler, useValue: { handleError: vi.fn() } },
         // App Check decided as "none": the emulator branch would otherwise
         // call `initializeAppCheck` over the `{}` app stand-in above.
         { provide: FIREBASE_APP_CHECK, useValue: Promise.resolve(null) },
@@ -65,6 +69,32 @@ describe('appConfig — the lazily bound data ports', () => {
       expect(Object.getPrototypeOf(port)).toBe(Object.prototype);
     }
     expect(load).not.toHaveBeenCalled();
+  });
+
+  test('loads Functions on first use, shares concurrent loads and permits retry after a load failure', async () => {
+    const loader = vi
+      .spyOn(callableScope, 'load')
+      .mockRejectedValue(new Error('offline'));
+    try {
+      const call = TestBed.inject(GATEWAY_PORTS).callableClient(
+        Callables.ReportClientIssues,
+      );
+      expect(loader).not.toHaveBeenCalled();
+      const failed = {
+        ok: false,
+        error: { errorCode: PipelineErrorCode.Unavailable },
+      };
+      expect(await Promise.all([call([]), call([])])).toMatchObject([
+        failed,
+        failed,
+      ]);
+      expect(loader).toHaveBeenCalledTimes(1);
+      expect(await call([])).toMatchObject(failed);
+      expect(loader).toHaveBeenCalledTimes(2);
+      expect(TestBed.inject(ErrorHandler).handleError).toHaveBeenCalledTimes(1);
+    } finally {
+      loader.mockRestore();
+    }
   });
 
   test('keeps the Firestore and Storage instances out of the root injector', async () => {

@@ -9,7 +9,15 @@ import {
   SessionKind,
 } from '@creativo/domains/identity/components';
 import { IdentifierChannel } from '@creativo/domains/identity/primitives';
-import { OtpId, Result } from '@creativo/domains/foundation/primitives';
+import {
+  OperationId,
+  OtpId,
+  Result,
+} from '@creativo/domains/foundation/primitives';
+import {
+  StaffInviteAction,
+  StaffInviteAnswer,
+} from '@creativo/domains/team/components';
 import {
   PipelineError,
   PipelineErrorCode,
@@ -20,7 +28,10 @@ import {
   scriptedGatewayPorts,
 } from '@creativo/domains/scheduling/testing';
 import { unwrapErr, unwrapOk } from '@creativo/domains/contracts/testing';
-import { otpChallengePorts } from './otp-challenge.adapter';
+import {
+  otpChallengePorts,
+  staffInviteCallPorts,
+} from './otp-challenge.adapter';
 
 const { signInWithCustomTokenMock } = vi.hoisted(() => ({
   signInWithCustomTokenMock: vi.fn(),
@@ -44,6 +55,70 @@ const CHALLENGE = brand(OtpId.parse('challenge-1'));
 const CODE = brand(OtpCode.parse('123456'));
 
 type E2eWindow = Window & { __e2eLastOtpCode?: string };
+
+describe('staffInviteCallPorts', () => {
+  const accept = {
+    staffInviteAction: StaffInviteAction.Accept,
+    revision: OperationId.of('reviewed-invite'),
+  } as const;
+  const answer = {
+    staffInviteAnswer: StaffInviteAnswer.Accepted,
+    customToken: 'staff-token',
+  } as const;
+
+  beforeEach(() => vi.clearAllMocks());
+
+  it('uses the token once inside Auth and never returns it to the caller', async () => {
+    const active = { currentUser: { uid: 'recipient' } } as Auth;
+    const ports = staffInviteCallPorts(
+      active,
+      scriptedGatewayPorts({
+        [Callables.StaffInvite]: () => Result.ok(answer),
+      }),
+    );
+    const result = await ports.staffInvite(accept);
+    expect(unwrapOk(result)).toEqual({
+      staffInviteAnswer: StaffInviteAnswer.Accepted,
+    });
+    expect(signInWithCustomTokenMock).toHaveBeenCalledExactlyOnceWith(
+      active,
+      answer.customToken,
+    );
+  });
+
+  it('leaves Auth untouched if another person signed in before the response', async () => {
+    const currentUser = { uid: 'recipient' };
+    const ports = staffInviteCallPorts(
+      { currentUser } as Auth,
+      scriptedGatewayPorts({
+        [Callables.StaffInvite]: () => {
+          currentUser.uid = 'other';
+          return Result.ok(answer);
+        },
+      }),
+    );
+    expect((await ports.staffInvite(accept)).ok).toBe(false);
+    expect(signInWithCustomTokenMock).not.toHaveBeenCalled();
+  });
+
+  it('a discovery reply can never sign anyone in', async () => {
+    const active = { currentUser: { uid: 'recipient' } } as Auth;
+    const ports = staffInviteCallPorts(
+      active,
+      scriptedGatewayPorts({
+        [Callables.StaffInvite]: () => Result.ok(answer),
+      }),
+    );
+    expect(
+      (
+        await ports.staffInvite({
+          staffInviteAction: StaffInviteAction.Discover,
+        })
+      ).ok,
+    ).toBe(false);
+    expect(signInWithCustomTokenMock).not.toHaveBeenCalled();
+  });
+});
 
 describe('otpChallengePorts', () => {
   let calls: GatewayCall[];

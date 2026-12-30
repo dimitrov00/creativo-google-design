@@ -388,7 +388,12 @@ describe('the client’s own cancel — stamped with the window it was allowed u
   }
 
   it('stamps the window it was allowed under on every seat it closes', () => {
-    const step = unwrapOk(clientCancel(storedParty(), policyWithWindow(6)));
+    const step = unwrapOk(
+      clientCancel(
+        { ...storedParty(), agreedCancellationWindowHours: hourCount(6) },
+        policyWithWindow(24),
+      ),
+    );
     expect(outcomes(step.appointment)).toEqual([
       expect.objectContaining({
         attendanceState: 'CANCELLED',
@@ -404,7 +409,12 @@ describe('the client’s own cancel — stamped with the window it was allowed u
   });
 
   it('writes the stamp as that window — the stored component is the reading', () => {
-    const step = unwrapOk(clientCancel(storedParty(), policyWithWindow(36)));
+    const step = unwrapOk(
+      clientCancel(
+        { ...storedParty(), agreedCancellationWindowHours: hourCount(36) },
+        policyWithWindow(24),
+      ),
+    );
     const first = outcomes(step.appointment)[0];
     expect(
       first?.attendanceState === AttendanceState.Cancelled &&
@@ -588,6 +598,29 @@ describe('the shop cancelling, often on the client’s word', () => {
 
 describe('CancellationPolicySystem.mayCancel / mayMove — the client’s gate', () => {
   const policy = policyWithWindow(24);
+
+  it('retains the original notice for moves and cancellations after either tightening or relaxing the policy', () => {
+    const at = plus(START, -12 * HOUR);
+    const earlier = {
+      ...storedParty(),
+      agreedCancellationWindowHours: hourCount(6),
+    };
+    for (const check of [
+      CancellationPolicySystem.mayMove,
+      CancellationPolicySystem.mayCancel,
+    ]) {
+      expect(check(earlier, policyWithWindow(48), at)).toEqual({
+        ok: true,
+        value: { windowHours: 6 },
+      });
+      expect(
+        unwrapErr(check(storedParty(), policyWithWindow(0), at)),
+      ).toMatchObject({
+        errorCode: CancellationRefusalCode.WindowClosed,
+        windowHours: 24,
+      });
+    }
+  });
 
   it('allows a cancel before the deadline, naming the window it was allowed under', () => {
     expect(

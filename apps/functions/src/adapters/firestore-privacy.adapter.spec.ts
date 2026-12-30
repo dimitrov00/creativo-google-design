@@ -14,6 +14,7 @@ import type { Log } from '@creativo/domains/contracts/ports';
 import { StoredDocumentSystem } from '@creativo/domains/contracts/systems';
 import {
   PRIVACY_SENTINELS,
+  privacyDeposit,
   privacyWorld,
 } from '@creativo/domains/governance/testing';
 import { unguarded } from '@creativo/domains/contracts/testing';
@@ -218,6 +219,13 @@ describe('firestorePrivacyPorts — the query shapes', () => {
         ],
       },
       {
+        path: Collections.PrepaidVouchers,
+        steps: [
+          ['where', 'issuedToCustomerId', '==', p],
+          ['limit', 14],
+        ],
+      },
+      {
         path: Collections.ClientJournal,
         steps: [
           ['where', 'customerId', '==', p],
@@ -308,7 +316,7 @@ describe('firestorePrivacyPorts — the query shapes', () => {
     expect(getAll).not.toHaveBeenCalled();
   });
 
-  it('reads the erasure’s two lists by ONE root equality and the limit it is handed — the account’s sessions, the challenges under a destination', async () => {
+  it('limits each erasure query by one root equality, including challenges under a proposed address', async () => {
     const { world, fake } = seeded();
     const { db, shapes } = recording(fake.db);
     const ports = firestorePrivacyPorts(db, unguarded, NO_LOG);
@@ -316,6 +324,7 @@ describe('firestorePrivacyPorts — the query shapes', () => {
     const destination = Identifier.of(PRIVACY_SENTINELS.phone);
     await ports.listAccountSessions(u, 19);
     await ports.listOtpsByDestination(destination, 20);
+    await ports.listContactOtps(u, 21);
     expect(shapes).toEqual([
       {
         path: Collections.ImpersonationSessions,
@@ -329,6 +338,13 @@ describe('firestorePrivacyPorts — the query shapes', () => {
         steps: [
           ['where', 'destination', '==', destination],
           ['limit', 20],
+        ],
+      },
+      {
+        path: Collections.Otps,
+        steps: [
+          ['where', 'contactUserId', '==', u],
+          ['limit', 21],
         ],
       },
     ]);
@@ -447,6 +463,59 @@ describe('firestorePrivacyPorts — the visits by contact (P3-DEP-28)', () => {
 });
 
 describe('firestorePrivacyPorts — the documents', () => {
+  it('reads only the named holder’s deposit heads and refuses an unsafe value', async () => {
+    const { world, fake } = seeded();
+    const ports = firestorePrivacyPorts(
+      fake.db as unknown as Firestore,
+      unguarded,
+      NO_LOG,
+    );
+    const customer = world.person.customerId;
+    const item = privacyDeposit(world.visits.solo);
+    const path = Collections.Deposits + '/' + item.id;
+    fake.docs.set(path, bodyOf(item));
+    fake.docs.set(Collections.Deposits + '/other-holder', {
+      ...bodyOf(item),
+      holderCustomerId: world.other.customerId,
+    });
+    expect(await ports.listClientDeposits(customer, 10)).toEqual({
+      ok: true,
+      value: [item],
+    });
+    fake.docs.set(path, {
+      ...bodyOf(item),
+      depositState: { unsafe: 'private-deposit-secret' },
+    });
+    const refusal = await ports.listClientDeposits(customer, 10);
+    expect(refusal.ok).toBe(false);
+    expect(JSON.stringify(refusal)).not.toContain('private-deposit-');
+  });
+
+  it('combines prepaid and bearer balances within one privacy limit and refuses an incomplete read', async () => {
+    const { world, fake } = seeded();
+    const customer = world.person.customerId;
+    const voucher = world.state.vouchers.find(
+      (v) => v.issuedToCustomerId === customer,
+    )!;
+    const id = 'pp_' + '0'.repeat(64);
+    fake.docs.set(Collections.PrepaidVouchers + '/' + id, bodyOf(voucher));
+    const ports = firestorePrivacyPorts(
+      fake.db as unknown as Firestore,
+      unguarded,
+      NO_LOG,
+    );
+    const both = await ports.listClientVouchers(customer, 2);
+    expect(both.ok && both.value.map((v) => v.id)).toEqual([voucher.id, id]);
+    const limited = await ports.listClientVouchers(customer, 1);
+    expect(limited.ok && limited.value).toHaveLength(1);
+    const collection = fake.db.collection.bind(fake.db);
+    vi.spyOn(fake.db, 'collection').mockImplementation((path) => {
+      if (path === Collections.PrepaidVouchers) throw new Error('redacted');
+      return collection(path);
+    });
+    expect((await ports.listClientVouchers(customer, 2)).ok).toBe(false);
+  });
+
   it('answers the person’s documents as stored — and nobody else’s', async () => {
     const { world, fake } = seeded();
     const ports = firestorePrivacyPorts(

@@ -1,0 +1,14 @@
+:host {
+  display: block;
+  timeline-scope: --ui-sheet-headline;
+}
+
+.wallet {
+  padding-block-end: calc(
+    var(--sys-space-spacious) + var(--cr-tab-bar-inset, 0px)
+  );
+}
+
+.wallet__code {
+  overflow-wrap: anywhere;
+}

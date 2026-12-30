@@ -1,9 +1,14 @@
 import type { Role } from '@creativo/domains/identity/components';
-import type {
-  LocalDate,
-  Locale,
+import {
+  type LocalDate,
+  type Locale,
+  TimeZone,
+  type UtcEpochMs,
 } from '@creativo/domains/foundation/primitives';
-import { formatWallClock } from '@creativo/ui/foundations/formatting';
+import {
+  formatInstant,
+  formatWallClock,
+} from '@creativo/ui/foundations/formatting';
 
 /*
  * THE TEAM SCREENS' SHARED WORDING HELPERS (Law 10): how a quiet line of
@@ -17,6 +22,18 @@ import { formatWallClock } from '@creativo/ui/foundations/formatting';
  * ends its first line on the «·».
  */
 export const NBSP = ' ';
+
+/** Invitations are shop-wide. Match the absolute deadline in the email. */
+export function invitationExpiry(at: UtcEpochMs, locale: Locale): string {
+  return formatInstant(at, TimeZone.UTC, locale, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZoneName: 'short',
+  });
+}
 
 /** A quiet line of facts: each one word to the line breaker, «·» between. */
 export function lineOf(facts: readonly string[]): string {

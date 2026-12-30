@@ -400,7 +400,8 @@ export const PATTERNS_WORDS: readonly WordPair[] = [
   ['Брои се', 'Counts'],
   ['Всяко завършено посещение', 'Any completed visit'],
   ['Посещение с избрани услуги', 'A visit with chosen services'],
-  // The row value's name: its label, then the chosen option.
+  // The row value's name: its label, then the prompt or chosen option.
+  ['Брои се: Избери', 'Counts: Choose'],
   ['Брои се: Всяко завършено посещение', 'Counts: Any completed visit'],
   [
     'Брои се: Посещение с избрани услуги',

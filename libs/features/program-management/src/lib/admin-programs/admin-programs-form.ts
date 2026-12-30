@@ -651,8 +651,14 @@ export function createAdminProgramsForm(deps: AdminProgramsFormDeps) {
       ...entries,
       { contactMethod: method, contactValue: '' },
     ]);
+    focusContact(method);
+  }
+
+  function focusContact(method: ContactMethod | undefined): void {
     focusIn(
-      `[data-testid="admin-contact-${method}"] :is(input, [data-contact-field])`,
+      method === undefined
+        ? '[data-testid="admin-contact-add"]'
+        : `[data-testid="admin-contact-${method}"] :is(input, [data-contact-field])`,
     );
   }
 
@@ -667,9 +673,13 @@ export function createAdminProgramsForm(deps: AdminProgramsFormDeps) {
   }
 
   function removeContact(method: ContactMethod): void {
-    contacts.update((entries) =>
-      entries.filter((contact) => contact.contactMethod !== method),
-    );
+    const entries = contacts();
+    const index = entries.findIndex((entry) => entry.contactMethod === method);
+    if (index < 0) return;
+    const remaining = entries.filter((entry) => entry.contactMethod !== method);
+    contacts.set(remaining);
+    // Keep focus on an editable value, never on another remove button.
+    focusContact((remaining.at(index) ?? remaining.at(-1))?.contactMethod);
   }
 
   function owesContact(contact: ProgramContact): boolean {

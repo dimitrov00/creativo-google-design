@@ -72,6 +72,7 @@ function device(answer: (sent: Sent, index: number) => Answer) {
       const key = S.intentBasis({
         appointmentId: AppointmentId.of(intent.appointmentId),
         commands: [intent.command],
+        repeatSeriesId: null,
         acknowledgedOverlap: intent.acknowledgedOverlap === true,
         expectedVersion: claim,
       });
@@ -321,6 +322,7 @@ describe('StaffIntentSystem — the two lists', () => {
     const intent: BookingCall.StaffEditIntent = {
       appointmentId: AppointmentId.of('a-1'),
       commands: [MOVE],
+      repeatSeriesId: null,
       acknowledgedOverlap: false,
       expectedVersion: 3,
     };
@@ -339,6 +341,9 @@ describe('StaffIntentSystem — the two lists', () => {
       base,
     );
     expect(S.intentBasis({ ...intent, expectedVersion: null })).not.toBe(base);
+    expect(
+      S.intentBasis({ ...intent, repeatSeriesId: intent.appointmentId }),
+    ).not.toBe(base);
     expect(base).toBe(JSON.stringify(['a-1', [MOVE], false, 3]));
   });
 
@@ -400,6 +405,7 @@ describe('StaffIntentSystem — the two lists', () => {
     const intent = deepFreeze({
       appointmentId: AppointmentId.of('a-1'),
       commands: [MOVE],
+      repeatSeriesId: null,
       acknowledgedOverlap: false,
       expectedVersion: null,
     });

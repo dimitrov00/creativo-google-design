@@ -403,6 +403,8 @@ describe('BookingCall.Transition — a staff cancel is a code, never words (D23)
   it('carries the code alone: `OTHER` needs no note, and no note rides the call', () => {
     const cancel: BookingCall.Transition = {
       appointmentId: AppointmentId.of('apt-1'),
+      repeatSeriesId: null,
+      expectedVersion: null,
       toBookingStatus: BookingStatus.Cancelled,
       cancellationReason: CancellationReason.Other,
       seatId: null,
@@ -417,7 +419,9 @@ describe('BookingCall.Transition — a staff cancel is a code, never words (D23)
     expect(Object.keys(cancel).sort()).toEqual([
       'appointmentId',
       'cancellationReason',
+      'expectedVersion',
       'operationId',
+      'repeatSeriesId',
       'seatId',
       'toBookingStatus',
     ]);
@@ -461,10 +465,13 @@ describe('BookingCall.Operated — every mutating booking call names its act (WS
     const edit: BookingCall.StaffEditIntent = {
       appointmentId: visit,
       commands: [],
+      repeatSeriesId: null,
       acknowledgedOverlap: false,
       expectedVersion: 3,
     };
     const transition: BookingCall.TransitionIntent = {
+      repeatSeriesId: null,
+      expectedVersion: null,
       appointmentId: visit,
       toBookingStatus: BookingStatus.Completed,
       cancellationReason: null,

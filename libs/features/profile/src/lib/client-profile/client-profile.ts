@@ -1,12 +1,18 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
+  ElementRef,
+  Injector,
   PLATFORM_ID,
+  afterNextRender,
   computed,
   inject,
   signal,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { Principal, Roles } from '@creativo/domains/identity/components';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import {
@@ -32,7 +38,10 @@ import { PhoneSystem } from '@creativo/domains/foundation/systems';
 import { LoadState, loadStateWords } from '@creativo/shared/view-state';
 import { formatWallClock } from '@creativo/ui/foundations/formatting';
 import { SessionIdentityService } from '@creativo/features/shell';
-import { CLOCK_PORTS } from '@creativo/infrastructure/ports';
+import {
+  CLOCK_PORTS,
+  READ_AS_SESSION_PORTS,
+} from '@creativo/infrastructure/ports';
 import { translateCodedError } from '@creativo/infrastructure/i18n/angular';
 import {
   UiButton,
@@ -43,6 +52,7 @@ import {
 import { UiAvatar } from '@creativo/ui/content';
 import {
   UiDateField,
+  UiOtpField,
   type UiDateFieldBlurEvent,
   UiDateFieldFill,
   type UiDateFieldParts,
@@ -73,6 +83,8 @@ import {
 } from '@creativo/ui/layout-and-organization';
 
 import { ProfileStore } from '../profile.store';
+import { EmailChangeStore } from './email-change.store';
+import { PhotoConsentSection } from '../photo-consent/photo-consent-section';
 
 /** Which value the sheet edits — the field `profileEditField`, the ONLY
  *  source of these strings (Law 6). */
@@ -81,6 +93,7 @@ const ProfileEditField = {
   Name: 'NAME',
   /** The date of birth. */
   Birthday: 'BIRTHDAY',
+  Email: 'EMAIL',
 } as const;
 type ProfileEditField =
   (typeof ProfileEditField)[keyof typeof ProfileEditField];
@@ -90,7 +103,8 @@ type ProfileEditField =
  *  tapped while it is up; a union makes any other state unrepresentable. */
 type ProfileEdit =
   | { readonly profileEditField: typeof ProfileEditField.Name }
-  | { readonly profileEditField: typeof ProfileEditField.Birthday };
+  | { readonly profileEditField: typeof ProfileEditField.Birthday }
+  | { readonly profileEditField: typeof ProfileEditField.Email };
 
 /**
  * `/account/profile` — the personal-information surface (Apple's split:
@@ -99,15 +113,14 @@ type ProfileEdit =
  * body switches on what is being edited, with the close chip as cancel and
  * a docked action bar carrying Save — HIG's "self-contained subtask".
  *
- * Phone and email render as inert rows: changing either is not offered —
- * contact change is not shipped (D12(b)), so there is no flow behind them.
- * They carry no chevron and no interactive grammar, so the screen never
- * promises an affordance it can't honor.
+ * The phone stays read-only. The email action is present only for the
+ * signed-in owner in the emulator rehearsal. Live contact rows stay locked.
  */
 @Component({
   selector: 'lib-client-profile',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PhotoConsentSection,
     RouterLink,
     TranslocoDirective,
     UiAvatar,
@@ -125,6 +138,7 @@ type ProfileEdit =
     UiMenuItem,
     UiMenuTrigger,
     UiModalSheet,
+    UiOtpField,
     UiMultilineTextAlignmentDirective,
     UiPaddingDirective,
     UiSheetActionBar,
@@ -135,7 +149,7 @@ type ProfileEdit =
     UiTextDirective,
     UiTextField,
   ],
-  providers: [ProfileStore],
+  providers: [ProfileStore, EmailChangeStore],
   templateUrl: './client-profile.html',
   styleUrl: './client-profile.css',
   host: {
@@ -148,9 +162,26 @@ export class ClientProfile {
   private readonly transloco = inject(TranslocoService);
 
   protected readonly store = inject(ProfileStore);
+  protected readonly email = inject(EmailChangeStore);
+  private readonly injector = inject(Injector);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly accountState = inject(AccountStateService);
   protected readonly identity = inject(SessionIdentityService);
   protected readonly account = this.accountState.account;
+  private readonly support = inject(READ_AS_SESSION_PORTS, { optional: true });
+  private readonly readAs = this.support
+    ? toSignal(this.support.observeReadAs())
+    : null;
+  protected readonly photoOwners = computed(() => {
+    const principal = this.accountState.principal();
+    return this.readAs?.() === null &&
+      Principal.isActive(principal) &&
+      !Principal.hasAnyRole(principal, Roles.SUPPORT) &&
+      principal.userId === this.account()?.id
+      ? [principal.userId]
+      : [];
+  });
 
   /** The load states and the editor's fields, for the template. */
   protected readonly LoadState = LoadState;
@@ -253,6 +284,8 @@ export class ClientProfile {
   protected readonly sheetTitleKey = computed(() => {
     const edit = this._editing();
     if (!edit) return null;
+    if (edit.profileEditField === ProfileEditField.Email)
+      return 'account.profile.change.title';
     return edit.profileEditField === ProfileEditField.Name
       ? 'account.profile.edit.nameTitle'
       : 'account.profile.edit.birthdayTitle';
@@ -260,6 +293,12 @@ export class ClientProfile {
   protected readonly sheetLedeKey = computed(() => {
     const edit = this._editing();
     if (!edit) return null;
+    if (edit.profileEditField === ProfileEditField.Email)
+      return this.email.changed()
+        ? 'account.profile.change.done'
+        : this.email.challenges()
+          ? 'account.profile.change.verify'
+          : 'account.profile.change.instructions';
     return edit.profileEditField === ProfileEditField.Name
       ? 'account.profile.edit.nameLede'
       : 'account.profile.edit.birthdayLede';
@@ -272,6 +311,8 @@ export class ClientProfile {
     const edit = this._editing();
     const user = this.account();
     if (!edit || !user) return false;
+    if (edit.profileEditField === ProfileEditField.Email)
+      return this.email.canSubmit();
     if (edit.profileEditField === ProfileEditField.Name) {
       const first = this.firstNameDraft();
       const last = this.lastNameDraft();
@@ -300,6 +341,8 @@ export class ClientProfile {
     if (this._editing()) return;
     const user = this.account();
     if (!user) return;
+    if (edit.profileEditField === ProfileEditField.Email && !this.email.begin())
+      return;
     // Seed eagerly rather than lazily so one editor's abandoned draft can
     // never bleed into the next one's fields.
     this.firstNameDraft.set(user.firstName ?? '');
@@ -321,12 +364,13 @@ export class ClientProfile {
     // A write in flight refuses every dismissal — Escape, backdrop, drag,
     // close chip — so a save can never be orphaned against a torn-down
     // draft. Save's own loading state makes the refusal legible.
-    if (this.store.pending()) return;
+    if (this.store.pending() || this.email.pending()) return;
     this._sheetClosing.set(true);
   }
 
   protected finishClose(): void {
     if (!this._sheetClosing()) return;
+    this.email.clear();
     this._editing.set(null);
     this._sheetClosing.set(false);
   }
@@ -392,9 +436,33 @@ export class ClientProfile {
 
   /* ── Commits ──────────────────────────────────────────────────────── */
 
+  protected changeAddress(): void {
+    if (this.email.pending()) return;
+    this.email.resetCodes();
+    this.focusEmailInput();
+  }
+
+  private focusEmailInput(): void {
+    if (this.destroyRef.destroyed) return;
+    afterNextRender(
+      () => {
+        this.host.nativeElement
+          .querySelector<HTMLInputElement>('.profile-edit__email input')
+          ?.focus();
+      },
+      { injector: this.injector },
+    );
+  }
+
   protected async save(): Promise<void> {
     const edit = this._editing();
     if (!edit || !this.canSave()) return;
+    if (edit.profileEditField === ProfileEditField.Email) {
+      const requesting = !this.email.challenges() && !this.email.changed();
+      await this.email.submit();
+      if (requesting && this.email.challenges()) this.focusEmailInput();
+      return;
+    }
     this.saveError.set(null);
 
     let written: Result<void, OwnProfileWriteFailure>;

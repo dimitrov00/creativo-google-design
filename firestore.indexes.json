@@ -1,6 +1,74 @@
 {
   "indexes": [
     {
+      "collectionGroup": "articles",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "articleState", "order": "ASCENDING" },
+        { "fieldPath": "writtenAtUtcMs", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "waitlistRequests",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "offerLocationId", "order": "ASCENDING" },
+        { "fieldPath": "offerLocalDate", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "prepaidVouchers",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "issuedToCustomerId", "order": "ASCENDING" },
+        { "fieldPath": "prepaidProduct", "order": "ASCENDING" },
+        { "fieldPath": "issuedAtUtcMs", "order": "DESCENDING" },
+        { "fieldPath": "__name__", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "visitFeedback",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "leadUserId", "order": "ASCENDING" },
+        { "fieldPath": "updatedAtUtcMs", "order": "DESCENDING" },
+        { "fieldPath": "__name__", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "visitFeedback",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "serviceId", "order": "ASCENDING" },
+        { "fieldPath": "feedbackStatus", "order": "ASCENDING" },
+        { "fieldPath": "workedAtUtcMs", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "visitFeedback",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "serviceId", "order": "ASCENDING" },
+        { "fieldPath": "feedbackStatus", "order": "ASCENDING" },
+        { "fieldPath": "barberId", "order": "ASCENDING" },
+        { "fieldPath": "workedAtUtcMs", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "staffInvites",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "inviteeEmail",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "staffInviteStatus",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
       "collectionGroup": "services",
       "queryScope": "COLLECTION",
       "fields": [
@@ -286,6 +354,14 @@
       "collectionGroup": "appointments",
       "queryScope": "COLLECTION",
       "fields": [
+        { "fieldPath": "subjectCustomerIds", "arrayConfig": "CONTAINS" },
+        { "fieldPath": "localDate", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "appointments",
+      "queryScope": "COLLECTION",
+      "fields": [
         {
           "fieldPath": "subjectCustomerIds",
           "arrayConfig": "CONTAINS"
@@ -306,6 +382,20 @@
         },
         {
           "fieldPath": "utcEpochMs",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "appointments",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "bookingStatus",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "reminderDueUtcMs",
           "order": "ASCENDING"
         }
       ]
@@ -437,9 +527,163 @@
           "order": "ASCENDING"
         }
       ]
+    },
+    {
+      "collectionGroup": "locationClosures",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "locationId",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "localDate",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "appointments",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "locationId",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "bookingStatus",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "localDate",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "appointments",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "locationId", "order": "ASCENDING" },
+        { "fieldPath": "localDate", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "tillRecords",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "locationId", "order": "ASCENDING" },
+        { "fieldPath": "localDate", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "couponGrants",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "grantStatus", "order": "ASCENDING" },
+        { "fieldPath": "rewardCheckAtUtcMs", "order": "ASCENDING" }
+      ]
     }
   ],
   "fieldOverrides": [
+    {
+      "collectionGroup": "staffPolicy",
+      "fieldPath": "policies",
+      "indexes": []
+    },
+    { "collectionGroup": "articles", "fieldPath": "titleBg", "indexes": [] },
+    { "collectionGroup": "articles", "fieldPath": "titleEn", "indexes": [] },
+    { "collectionGroup": "articles", "fieldPath": "bodyBg", "indexes": [] },
+    { "collectionGroup": "articles", "fieldPath": "bodyEn", "indexes": [] },
+    {
+      "collectionGroup": "tillDrawers",
+      "fieldPath": "cashMovements",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "tillDrawers",
+      "fieldPath": "cashReceiptsCents",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "tillDrawers",
+      "fieldPath": "cardReceiptsCents",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "tillClosings",
+      "fieldPath": "cashMovements",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "tillClosings",
+      "fieldPath": "cashReceiptsCents",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "tillClosings",
+      "fieldPath": "cardReceiptsCents",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "retailStock",
+      "fieldPath": "products",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "visitFeedback",
+      "fieldPath": "recipientName",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "visitFeedback",
+      "fieldPath": "message",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "visitFeedback",
+      "fieldPath": "reply",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "visitFeedback",
+      "fieldPath": "reason",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "bookingLinkAttempts",
+      "fieldPath": "purgeAt",
+      "ttl": true,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "bookingLinkCredits",
+      "fieldPath": "purgeAt",
+      "ttl": true,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "walkInQueues",
+      "fieldPath": "tickets",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "walkInQueues",
+      "fieldPath": "purgeAt",
+      "ttl": true,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "bookingLinkDays",
+      "fieldPath": "purgeAt",
+      "ttl": true,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "tillChanges",
+      "fieldPath": "appointmentId",
+      "indexes": [{ "order": "ASCENDING", "queryScope": "COLLECTION_GROUP" }]
+    },
     {
       "collectionGroup": "positions",
       "fieldPath": "contacts",
@@ -576,6 +820,22 @@
       "indexes": []
     },
     {
+      "collectionGroup": "resourceDays",
+      "fieldPath": "blocks",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "resourceDays",
+      "fieldPath": "purgeAt",
+      "ttl": true,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "locations",
+      "fieldPath": "sharedResources",
+      "indexes": []
+    },
+    {
       "collectionGroup": "locations",
       "fieldPath": "openingHours",
       "indexes": []
@@ -591,6 +851,11 @@
       "indexes": []
     },
     {
+      "collectionGroup": "calendarImports",
+      "fieldPath": "calendarRanges",
+      "indexes": []
+    },
+    {
       "collectionGroup": "scheduleExceptions",
       "fieldPath": "exceptionRanges",
       "indexes": []
@@ -598,6 +863,11 @@
     {
       "collectionGroup": "scheduleExceptions",
       "fieldPath": "dayBreakRanges",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "appointments",
+      "fieldPath": "repeatSlots",
       "indexes": []
     },
     {
@@ -648,6 +918,22 @@
     {
       "collectionGroup": "appointments",
       "fieldPath": "writeOperationId",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "waitlistOutcomes",
+      "fieldPath": "eligibleDays",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "waitlistOutcomes",
+      "fieldPath": "rounds",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "waitlistOutcomes",
+      "fieldPath": "purgeAt",
+      "ttl": true,
       "indexes": []
     },
     {
@@ -1226,6 +1512,17 @@
     {
       "collectionGroup": "pushDevices",
       "fieldPath": "pushAuth",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "staffInvites",
+      "fieldPath": "grantedRoles",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "staffInvites",
+      "fieldPath": "purgeAt",
+      "ttl": true,
       "indexes": []
     },
     {

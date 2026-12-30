@@ -30,6 +30,7 @@ import {
   AUTH_SESSION_PORTS,
   AVATAR_PORTS,
   BOOKING_DRAFT_PORTS,
+  BOOKING_LINK_CALL_PORTS,
   CLOCK_PORTS,
   DEFAULT_LOCATION_PORTS,
   GATEWAY_PORTS,
@@ -130,6 +131,12 @@ export function bookingPortProviders(
     // days of a restored draft all read it.
     { provide: CLOCK_PORTS, useValue: memoryClockPorts(BOOKING_NOW) },
     { provide: ID_PORTS, useValue: attemptIds() },
+    {
+      provide: BOOKING_LINK_CALL_PORTS,
+      useValue: {
+        trackBookingLink: async () => ({ ok: true, value: { accepted: true } }),
+      },
+    },
     {
       provide: GATEWAY_PORTS,
       useValue: options.gateway ?? scriptedGatewayPorts(),

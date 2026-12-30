@@ -248,9 +248,16 @@ describe('setDayExceptions', () => {
       expect(tx.transactions[0]?.reads).toEqual([
         [Collections.Users, CALLER],
         PERMISSIONS,
+        [
+          Collections.Settings,
+          STAFF_PERMISSIONS_DOC,
+          Collections.MemberScopes,
+          CALLER,
+        ],
         [Collections.Barbers, IVAN],
         dayPath(IVAN, DAY),
         dayPath(IVAN, NEXT),
+        [Collections.CalendarImports, IVAN],
       ]);
     });
 
@@ -377,10 +384,18 @@ describe('setDayExceptions', () => {
       expect(tx.transactions[0]?.reads).toEqual([
         [Collections.Users, CALLER],
         PERMISSIONS,
+        [
+          Collections.Settings,
+          STAFF_PERMISSIONS_DOC,
+          Collections.MemberScopes,
+          CALLER,
+        ],
         [Collections.Barbers, IVAN],
         [Collections.Barbers, NIKO],
         dayPath(IVAN, DAY),
         dayPath(NIKO, DAY),
+        [Collections.CalendarImports, IVAN],
+        [Collections.CalendarImports, NIKO],
       ]);
     });
 
@@ -614,5 +629,80 @@ describe('setDayExceptions', () => {
     expect(decisions).toHaveLength(2);
     expect(decisions[0]).toEqual(decisions[1]);
     expect(tx.plans).toEqual([decisions[1]]);
+  });
+});
+
+describe('setDayExceptions calendar ownership', () => {
+  it('keeps a manually re-blocked interval when the public geometry did not change', async () => {
+    const { store, run } = rig();
+    const calendar: DayExceptionsRequest.Calendar = {
+      dayExceptionsEdit: DayExceptionsEdit.Calendar,
+      barberId: IVAN,
+      locationId: CENTER,
+      calendarRanges: [{ localDate: DAY, ...wall(10) }],
+      previousRanges: [],
+    };
+    expect((await run(call(calendar))).ok).toBe(true);
+    const inside = MinuteRange.of(minute(610), endMinute(635));
+    expect(
+      (
+        await run(
+          call(block([DAY], [inside]), {
+            operationId: OperationId.of('manual-within'),
+          }),
+        )
+      ).ok,
+    ).toBe(true);
+    expect(store.has(Collections.CalendarImports + '/' + IVAN)).toBe(false);
+    expect(store.get(pathKey(IVAN, DAY))?.['exceptionRanges']).toEqual([
+      wall(10),
+    ]);
+  });
+
+  it('never removes a manual replacement even when it later occupies the identical minutes', async () => {
+    const { store, run } = rig();
+    const calendar: DayExceptionsRequest.Calendar = {
+      dayExceptionsEdit: DayExceptionsEdit.Calendar,
+      barberId: IVAN,
+      locationId: CENTER,
+      calendarRanges: [{ localDate: DAY, ...wall(10) }],
+      previousRanges: [],
+    };
+    expect(unwrapOk(await run(call(calendar)))).toEqual({ barberIds: [IVAN] });
+    const clear: DayExceptionsRequest.Clear = {
+      dayExceptionsEdit: DayExceptionsEdit.Clear,
+      barberId: IVAN,
+      localDate: DAY,
+      range: wall(10),
+    };
+    expect(
+      (await run(call(clear, { operationId: OperationId.of('calendar-lift') })))
+        .ok,
+    ).toBe(true);
+    expect(store.has(Collections.CalendarImports + '/' + IVAN)).toBe(false);
+    expect(
+      (
+        await run(
+          call(block([DAY], [wall(10)]), {
+            operationId: OperationId.of('calendar-manual'),
+          }),
+        )
+      ).ok,
+    ).toBe(true);
+    const stale = {
+      ...calendar,
+      previousRanges: calendar.calendarRanges,
+      calendarRanges: [],
+    };
+    expect((await run(call(stale))).ok).toBe(true);
+    expect(store.get(pathKey(IVAN, DAY))?.['exceptionRanges']).toEqual([
+      wall(10),
+    ]);
+    const preview = { ...calendar, previousRanges: null };
+    expect(unwrapOk(await run(call(preview)))).toEqual({
+      barberIds: [IVAN],
+      currentRanges: [],
+      conflictDays: [DAY],
+    });
   });
 });

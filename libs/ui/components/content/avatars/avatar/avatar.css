@@ -181,6 +181,12 @@
     color: var(--ui-avatar-ink, currentColor);
   }
 
+  /* Like the date pill's abbreviated day, this mark accompanies a full
+     label. It inherits the same type and contrast as a standalone avatar. */
+  .ui-avatar__mark::before {
+    content: attr(data-monogram) / '';
+  }
+
   /*
    * THE MONOGRAM'S TYPE (≙ `.font(_:)` written on the monogram's `Text`).
    * Each size draws its letters in its own role, set on the host above and

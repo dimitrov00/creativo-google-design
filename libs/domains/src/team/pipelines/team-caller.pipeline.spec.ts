@@ -98,12 +98,21 @@ describe('readStaffCaller / loadStaffCaller — what a caller is judged on', () 
     };
   }
 
-  it('reads the account and the cells in one round trip — two documents, nothing else', async () => {
+  it('reads the account, base permissions and caller scope in one round trip', async () => {
     const { facts, reads } = await inTransaction([
       { path: [Collections.Users, UID], body: bodyOf(STORED) },
       { path: PATH, body: { receptionistHoursScope: 'NONE' } },
     ]);
-    expect(reads).toEqual([[Collections.Users, UID], PATH]);
+    expect(reads).toEqual([
+      [Collections.Users, UID],
+      PATH,
+      [
+        Collections.Settings,
+        STAFF_PERMISSIONS_DOC,
+        Collections.MemberScopes,
+        UID,
+      ],
+    ]);
     expect(facts.caller).toEqual(STORED);
     expect(facts.permissions).toEqual({
       ...StaffPermissions.UNSET,

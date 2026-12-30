@@ -1,7 +1,9 @@
 import {
   BarberId,
   type ClientOperationId,
-  type LocalDate,
+  LocalDate,
+  MinuteOfDay,
+  EndMinute,
   type LocationId,
   Result,
   StoredFields,
@@ -24,6 +26,7 @@ export const DayExceptionsEdit = {
   Move: 'MOVE',
   /** A day's breaks said for that day alone, or handed back to the roster. */
   DayBreaks: 'DAY_BREAKS',
+  Calendar: 'CALENDAR',
 } as const;
 export type DayExceptionsEdit =
   (typeof DayExceptionsEdit)[keyof typeof DayExceptionsEdit];
@@ -37,7 +40,8 @@ export type DayExceptionsRequest =
   | DayExceptionsRequest.Block
   | DayExceptionsRequest.Clear
   | DayExceptionsRequest.Move
-  | DayExceptionsRequest.DayBreaks;
+  | DayExceptionsRequest.DayBreaks
+  | DayExceptionsRequest.Calendar;
 
 /** Whether `locationId` is already listed. */
 function listed<T>(list: readonly T[], value: T): boolean {
@@ -55,6 +59,7 @@ export const DayExceptionsRequest = {
     request: DayExceptionsRequest,
   ): readonly DayExceptionsRequest.Placement[] {
     switch (request.dayExceptionsEdit) {
+      case DayExceptionsEdit.Calendar:
       case DayExceptionsEdit.Block:
       case DayExceptionsEdit.DayBreaks:
         return [{ barberId: request.barberId, locationId: request.locationId }];
@@ -104,6 +109,15 @@ export const DayExceptionsRequest = {
 } as const;
 
 export namespace DayExceptionsRequest {
+  /** A snapshot replaces this chair's last import. Null requests a read-only review. */
+  export type CalendarRange = MinuteRange & { readonly localDate: LocalDate };
+  export type Calendar = {
+    readonly dayExceptionsEdit: typeof DayExceptionsEdit.Calendar;
+    readonly barberId: BarberId;
+    readonly locationId: LocationId;
+    readonly calendarRanges: readonly CalendarRange[];
+    readonly previousRanges: readonly CalendarRange[] | null;
+  };
   /** One barber's days at one shop: no `ranges` stands each day down whole. */
   export type Days = {
     readonly barberId: BarberId;
@@ -158,6 +172,37 @@ export type DayExceptionsCall = DayExceptionsRequest & {
 };
 
 export const DayExceptionsCall = {
+  calendarLimit: 180,
+  calendarDays: 90,
+  /** No arbitrary metadata survives the wire. Canonical blocks are disjoint and sorted. */
+  calendarRanges(
+    raw: unknown,
+  ): raw is readonly DayExceptionsRequest.CalendarRange[] {
+    if (!Array.isArray(raw) || raw.length > DayExceptionsCall.calendarLimit)
+      return false;
+    let previous: DayExceptionsRequest.CalendarRange | null = null;
+    for (const row of raw as readonly unknown[]) {
+      if (!StoredFields.isRecord(row) || Object.keys(row).length !== 3)
+        return false;
+      const localDate = row['localDate'];
+      const startMinutes = row['startMinutes'];
+      const endMinutes = row['endMinutes'];
+      if (
+        !LocalDate.is(localDate) ||
+        !MinuteOfDay.is(startMinutes) ||
+        !EndMinute.is(endMinutes) ||
+        startMinutes >= endMinutes ||
+        (previous !== null &&
+          (previous.localDate > localDate ||
+            (previous.localDate === localDate &&
+              previous.endMinutes >= startMinutes)))
+      )
+        return false;
+      previous = { localDate, startMinutes, endMinutes };
+    }
+    return true;
+  },
+
   /** `setDayExceptions`' answer: the barbers whose days the act named, or nothing usable. */
   decodeSaved(raw: unknown): Result<DayExceptionsCall.Saved, PipelineError> {
     const answer = CallAnswer.read(raw);
@@ -171,11 +216,26 @@ export const DayExceptionsCall = {
       if (!parsed.ok) return CallAnswer.unusable();
       barberIds.push(parsed.value);
     }
-    return Result.ok({ barberIds });
+    const currentRanges = StoredFields.field(answer, 'currentRanges');
+    const conflictDays = StoredFields.field(answer, 'conflictDays');
+    if (currentRanges === undefined && conflictDays === undefined)
+      return Result.ok({ barberIds });
+    if (
+      !DayExceptionsCall.calendarRanges(currentRanges) ||
+      !StoredFields.isArrayOf(conflictDays, LocalDate.is)
+    )
+      return CallAnswer.unusable();
+    return Result.ok({ barberIds, currentRanges, conflictDays });
   },
 } as const;
 
 export namespace DayExceptionsCall {
   /** The barbers whose days the act named — the schedule's listeners redraw them. */
-  export type Saved = { readonly barberIds: readonly BarberId[] };
+  export type CalendarReview = {
+    readonly barberIds: readonly BarberId[];
+    readonly currentRanges: readonly DayExceptionsRequest.CalendarRange[];
+    readonly conflictDays: readonly LocalDate[];
+  };
+  export type Saved =
+    { readonly barberIds: readonly BarberId[] } | CalendarReview;
 }

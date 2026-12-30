@@ -15,11 +15,26 @@ service firebase.storage {
     function isSignedIn() {
       return request.auth != null
         && (!('imp' in request.auth.token)
-            || request.time.toMillis() < request.auth.token.impExp);
+            || (request.time.toMillis() < request.auth.token.impExp
+              && currentSession(request.auth.token.impBy, request.auth.token.get('impByRevision', null))))
+        && currentSession(request.auth.uid, request.auth.token.get('sessionRevision', null));
+    }
+
+    function currentSession(uid, revision) {
+      let path = /databases/(default)/documents/users/$(uid);
+      return (firestore.exists(path) ? firestore.get(path).data.get('sessionRevision', null) : null) == revision;
     }
 
     function notReadAs() {
       return request.auth != null && !('imp' in request.auth.token);
+    }
+
+    // Use token claims here to preserve both camera document reads.
+    // A separate shop admin grant retains write authority. Personal
+    // avatars use their own owner rule.
+    function mayWriteShop() {
+      return notReadAs() && (!request.auth.token.roles.hasAny(['sysadmin'])
+        || request.auth.token.roles.hasAny(['admin']));
     }
 
     function isOwner(uid) {
@@ -30,7 +45,11 @@ service firebase.storage {
     // gates the appointments and the team's notes on. Custom claims ride
     // the token here exactly as there.
     function worksTheBook() {
-      return isSignedIn() && 'roles' in request.auth.token
+      return isSignedIn() && hasBookRole();
+    }
+
+    function hasBookRole() {
+      return 'roles' in request.auth.token
         && request.auth.token.roles.hasAny(['barber', 'receptionist', 'admin', 'sysadmin']);
     }
 
@@ -136,11 +155,23 @@ service firebase.storage {
     // than a folder of its own, so the one lifecycle rule keeps covering it.
     match /pending/{userId}/{fileName} {
       allow read: if false;
-      allow create, update: if isOwner(userId) && notReadAs()
+      allow create, update: if isOwner(userId) && mayWriteShop()
         && isStaff()
         && request.resource.size < 5 * 1024 * 1024
         && request.resource.contentType.matches('image/.*');
-      allow delete: if isOwner(userId) && notReadAs();
+      allow delete: if isOwner(userId) && mayWriteShop();
+    }
+
+    // Two distinct reads on a camera write. Match the durable reservation
+    // to the path, operator and customer and check the visit seal again.
+    function reservedPhoto(appointmentId, photoId) {
+      let upload = firestore.get(/databases/(default)/documents/appointmentPhotoUploads/$(photoId)).data;
+      return upload.appointmentId == appointmentId
+        && upload.takenByUserId == request.auth.uid
+        && upload.get('sessionRevision', null) == request.auth.token.get('sessionRevision', null)
+        && request.resource.metadata.appointmentId == appointmentId
+        && request.resource.metadata.takenByUserId == request.auth.uid
+        && request.resource.metadata.clientCustomerId == (upload.clientCustomerId == null ? '' : upload.clientCustomerId);
     }
 
     // The shop's photos of a visit (`appointmentPhotoPorts`, one object
@@ -150,13 +181,22 @@ service firebase.storage {
     // waiting for its client's consent shows this object to staff; only
     // the client's yes makes a public copy under `media/`. Create/update
     // and delete are split as for avatars: on a DELETE `request.resource`
-    // is null.
+    // is null. A camera may queue an image offline. Recheck the visit's
+    // permanent seal here as well as at the document write (PF-2).
     match /appointmentPhotos/{appointmentId}/{photoId} {
       allow read: if worksTheBook();
-      allow create, update: if worksTheBook() && notReadAs()
+      // The rule has a two-document budget. The reservation binds the
+      // verified session and prevents its operator from transferring until
+      // it closes. Keep the second read for the visit's permanent seal.
+      allow create: if mayWriteShop() && hasBookRole()
         && request.resource.size < 8 * 1024 * 1024
-        && request.resource.contentType.matches('image/.*');
-      allow delete: if worksTheBook() && notReadAs();
+        && request.resource.contentType.matches('image/.*')
+        && reservedPhoto(appointmentId, photoId)
+        && firestore.get(/databases/(default)/documents/appointments/$(appointmentId)).data.attachmentsClosed == false;
+      // deleteVisitPhoto removes the protected Firestore record first.
+      // No direct client may delete the bytes of a published photo.
+      allow delete: if worksTheBook() && mayWriteShop()
+        && !firestore.exists(/databases/(default)/documents/appointmentPhotos/$(photoId));
     }
 
     match /{allPaths=**} {

@@ -143,7 +143,13 @@
     >
     <span class="analytics-bento__team" aria-hidden="true">
       @for (row of team.rows; track row.barberId) {
-      <span class="analytics-bento__member">
+      <span class="analytics-bento__member analytics-bento__person">
+        <ui-avatar
+          aria-hidden="true"
+          uiControlSize="small"
+          [uiName]="row.name"
+          [uiSrc]="row.avatarSrc"
+        />
         <span uiText uiFont="footnote" class="analytics-bento__member-name"
           >{{ row.name }}</span
         >
@@ -256,8 +262,8 @@
     />
     }
   </ui-card>
-  } @for (rows of [p.bones.teamRows, p.bones.locationRows]; track $index) { @if
-  (rows.length > 0) {
+  } @for (rows of [p.bones.teamRows, p.bones.locationRows]; track $index; let
+  team = $first) { @if (rows.length > 0) {
   <div
     uiPadding="regular"
     class="analytics-bento__bone analytics-bento__card--wide"
@@ -269,7 +275,13 @@
     >
     <span class="analytics-bento__team">
       @for (row of rows; track row) {
-      <span class="analytics-bento__member">
+      <span
+        class="analytics-bento__member"
+        [class.analytics-bento__person]="team"
+      >
+        @if (team) {
+        <ui-avatar aria-hidden="true" uiControlSize="small" />
+        }
         <span uiText uiFont="footnote">&nbsp;</span>
         <span class="analytics-bento__member-bar"></span>
       </span>

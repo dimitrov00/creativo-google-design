@@ -1,0 +1,208 @@
+{
+  "slowdown": 4,
+  "passed": false,
+  "workflows": [
+    {
+      "report": "web-account-appointments-20261227T143217Z",
+      "route": "/account/appointments",
+      "roles": ["client"],
+      "steps": "visits.json",
+      "passed": true,
+      "projects": [
+        {
+          "project": "phone",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "frameTiming": {
+            "frames": 86,
+            "p95Ms": 16.7,
+            "over16_7": 16
+          }
+        },
+        {
+          "project": "desktop",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "frameTiming": {
+            "frames": 81,
+            "p95Ms": 33.3,
+            "over16_7": 30
+          }
+        }
+      ],
+      "slowFrames": [],
+      "otherFailures": [],
+      "warnings": {
+        "text-200": 101,
+        "frame-timing": 2
+      },
+      "waivers": []
+    },
+    {
+      "report": "web-staff-schedule-20261227T142535Z",
+      "route": "/staff/schedule",
+      "roles": ["admin", "barber"],
+      "steps": "staff.json",
+      "passed": false,
+      "projects": [
+        {
+          "project": "phone",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "frameTiming": {
+            "frames": 99,
+            "p95Ms": 16.8,
+            "over16_7": 18
+          }
+        },
+        {
+          "project": "desktop",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "frameTiming": {
+            "frames": 99,
+            "p95Ms": 16.8,
+            "over16_7": 27
+          }
+        }
+      ],
+      "slowFrames": [
+        {
+          "project": "phone",
+          "theme": "light",
+          "step": "step 1 (click [data-testid=staff-search-open])",
+          "durationMs": 84,
+          "renderMs": 72.1,
+          "limitMs": 50,
+          "blockingMs": 31.5
+        },
+        {
+          "project": "phone",
+          "theme": "light",
+          "step": "step 3 (fill [data-testid=staff-search-input])",
+          "durationMs": 55.5,
+          "renderMs": 3.8,
+          "limitMs": 50,
+          "blockingMs": 0
+        },
+        {
+          "project": "phone",
+          "theme": "light",
+          "step": "step 4 (wait the page)",
+          "durationMs": 80.1,
+          "renderMs": 4.6,
+          "limitMs": 50,
+          "blockingMs": 0.2
+        },
+        {
+          "project": "desktop",
+          "theme": "light",
+          "step": "step 1 (click [data-testid=staff-search-open])",
+          "durationMs": 76.8,
+          "renderMs": 65.1,
+          "limitMs": 50,
+          "blockingMs": 24.5
+        },
+        {
+          "project": "desktop",
+          "theme": "light",
+          "step": "step 2 (wait [data-testid=staff-search-input])",
+          "durationMs": 54.4,
+          "renderMs": 40.7,
+          "limitMs": 50,
+          "blockingMs": 0
+        },
+        {
+          "project": "desktop",
+          "theme": "light",
+          "step": "step 4 (wait the page)",
+          "durationMs": 83.3,
+          "renderMs": 73.9,
+          "limitMs": 50,
+          "blockingMs": 26.3
+        }
+      ],
+      "otherFailures": [],
+      "warnings": {
+        "reading-order": 2,
+        "text-200": 2,
+        "axe": 4,
+        "frame-timing": 2
+      },
+      "waivers": [
+        {
+          "pattern": "staff/schedule",
+          "rule": "color-contrast",
+          "reason": "not a fault: today’s chosen number is near-black on the orange disc (6.16:1, held by accent-label.spec.ts), but the disc is a separate sliding marker, so axe measures the number against the bar behind it. Decided 2026-11-26, docs/designs/accessibility-findings.md."
+        }
+      ]
+    },
+    {
+      "report": "web-book-20261227T142939Z",
+      "route": "/book",
+      "roles": [],
+      "steps": "booking.json",
+      "passed": false,
+      "projects": [
+        {
+          "project": "phone",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "frameTiming": {
+            "frames": 180,
+            "p95Ms": 33.3,
+            "over16_7": 50
+          }
+        },
+        {
+          "project": "desktop",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "frameTiming": {
+            "frames": 166,
+            "p95Ms": 33.3,
+            "over16_7": 60
+          }
+        }
+      ],
+      "slowFrames": [
+        {
+          "project": "phone",
+          "theme": "light",
+          "step": "step 2 (click [data-testid=booking-location-continue])",
+          "durationMs": 54.2,
+          "renderMs": 36.9,
+          "limitMs": 50,
+          "blockingMs": 0
+        },
+        {
+          "project": "desktop",
+          "theme": "light",
+          "step": "step 2 (click [data-testid=booking-location-continue])",
+          "durationMs": 53.6,
+          "renderMs": 39.1,
+          "limitMs": 50,
+          "blockingMs": 0
+        }
+      ],
+      "otherFailures": [],
+      "warnings": {
+        "reading-order": 3,
+        "frame-timing": 2
+      },
+      "waivers": []
+    }
+  ]
+}

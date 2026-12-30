@@ -25,6 +25,9 @@ describe('ShowcaseGalleryComponent', () => {
       'figure > button.showcase-gallery__pick',
     );
     expect(picks.length).toBe(2);
+    expect(
+      [...picks].every((pick) => pick.hasAttribute('data-interactive')),
+    ).toBe(true);
     expect(picks[1]?.getAttribute('aria-label')).toBe('Example result');
     expect(picks[1]?.querySelector('ui-async-image')).not.toBeNull();
     expect(

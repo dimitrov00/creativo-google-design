@@ -1,4 +1,7 @@
 import { TestBed } from '@angular/core/testing';
+import { of } from 'rxjs';
+import { Result } from '@creativo/domains/foundation/primitives';
+import { STAFF_PERMISSIONS_PORTS } from '@creativo/infrastructure/ports';
 import { Role } from '@creativo/domains/identity/components';
 import { StaffPermissions } from '@creativo/domains/team/components';
 import {
@@ -7,7 +10,12 @@ import {
 } from '@creativo/domains/team/primitives';
 import { PermissionsStore } from '../permissions.store';
 import { type TeamBedOptions, teamBed } from '../team-bed.spec-support';
-import { TEAM } from '../team.fixtures.spec-support';
+import {
+  IVAN,
+  NIKOLAY_RECORD,
+  OWNER,
+  TEAM,
+} from '../team.fixtures.spec-support';
 import { AdminPermissionLevel } from './admin-permission-level';
 
 /*
@@ -19,7 +27,13 @@ async function render(level: string, options: TeamBedOptions = {}) {
   const bed = teamBed({ members: TEAM, ...options });
   await TestBed.configureTestingModule({
     imports: [AdminPermissionLevel],
-    providers: bed.providers,
+    providers: [
+      ...bed.providers,
+      {
+        provide: STAFF_PERMISSIONS_PORTS,
+        useValue: { observeStaffDirectory: () => of(Result.ok(null)) },
+      },
+    ],
   }).compileComponents();
   const fixture = TestBed.createComponent(AdminPermissionLevel);
   fixture.componentRef.setInput('level', level);
@@ -50,27 +64,71 @@ async function render(level: string, options: TeamBedOptions = {}) {
 }
 
 describe('AdminPermissionLevel — a level’s page', () => {
-  it('«Бръснар»: the seven rows under four groups, values where «own» is offered and two switches', async () => {
+  it('shows the signed-in Admin separately, with available profiles and no action on self', async () => {
+    const { piece, text, all } = await render('barber', {
+      barbers: [NIKOLAY_RECORD],
+    });
+    expect(text(piece('level-viewer'))).toContain(OWNER.memberAccountName);
+    expect(piece('level-viewer')?.querySelector('ui-avatar')).toBeTruthy();
+    expect(piece('level-viewer')?.querySelector('button')).toBeNull();
+    expect(all('[data-testid^="level-holder-"]')).toHaveLength(3);
+    expect(piece('level-actions-u-ivan')).toBeTruthy();
+    expect(
+      piece('level-link-nikolay')?.querySelector('ui-avatar'),
+    ).toBeTruthy();
+    expect(piece('level-link-stefan')).toBeNull();
+    expect(piece('level-add')?.getAttribute('href')).toBe(
+      '/admin/team?add=barber',
+    );
+  });
+
+  it('keeps a linked Admin in the roster once, with access locked', async () => {
+    const { piece, text } = await render('barber', {
+      members: [
+        {
+          ...IVAN,
+          memberUserId: OWNER.memberUserId,
+          memberRoles: [Role.Barber, Role.Admin],
+        },
+      ],
+    });
+    expect(text(piece('level-holder-u-owner'))).toContain('Вие');
+    expect(piece('level-viewer')).toBeNull();
+    expect(piece('level-actions-u-owner')).toBeNull();
+  });
+
+  it('does not expose membership actions to non-admin staff', async () => {
+    const { piece } = await render('barber', { roles: [Role.Receptionist] });
+    expect(piece('level-members')).toBeNull();
+  });
+
+  it('«Бръснар»: ten settings across six groups with three switches', async () => {
     const { piece, text, all } = await render('barber');
 
     expect(piece('admin-permission-level')?.getAttribute('data-level')).toBe(
       'barber',
     );
     expect(text(piece('admin-permission-level-title'))).toBe('Бръснар');
-    expect(text(piece('admin-permission-level-applies'))).toBe(
-      'Важи за 3 души',
-    );
+    expect(text(piece('admin-permission-level-applies'))).toBe('3 души');
+    expect(all('ui-sheet-headline ui-avatar')).toHaveLength(0);
+    expect(text(all('ui-sheet-headline')[0])).not.toContain('Иван Петров');
+    expect(all('[data-testid^="level-holder-"] ui-avatar')).toHaveLength(3);
     expect(all('h2').map((heading) => text(heading))).toEqual([
+      'Членове',
+      'Вашият профил',
+      'Добавяне на бръснар',
       'График',
       'Клиенти',
       'Анализи',
       'Екип',
+      'Посещения',
+      'Наличности и каса',
     ]);
-    expect(all('[data-testid^="permission-barber-"]')).toHaveLength(7);
+    expect(all('[data-testid^="permission-barber-"]')).toHaveLength(10);
     // The picker draws each value (its trigger, `uiTestId`; its words
     // `<id>-value` inside it).
     expect(all('button[data-testid^="permission-value-barber-"]')).toHaveLength(
-      5,
+      7,
     );
     expect(
       all('[data-testid^="permission-switch-barber-"]').map(
@@ -79,6 +137,7 @@ describe('AdminPermissionLevel — a level’s page', () => {
     ).toEqual([
       'permission-switch-barber-CLIENT_SEARCH',
       'permission-switch-barber-TEAM_MANAGE',
+      'permission-switch-barber-INVENTORY',
     ]);
     // A value's control is named by its row and its answer.
     expect(
@@ -97,13 +156,78 @@ describe('AdminPermissionLevel — a level’s page', () => {
     }
   });
 
+  it('shows every value on entry and builds only the opened level menu', async () => {
+    const { piece, settle } = await render('barber');
+    expect(piece('permission-scope-barber-HOURS-ALL')).toBeNull();
+    piece('permission-value-barber-HOURS')?.click();
+    await settle();
+    expect(piece('permission-scope-barber-HOURS-ALL')).not.toBeNull();
+    expect(piece('permission-scope-barber-TIME_OFF-ALL')).toBeNull();
+    piece('permission-scope-barber-HOURS-ALL')?.click();
+    await settle();
+    expect(piece('permission-value-barber-HOURS')?.textContent).toContain(
+      'Всички',
+    );
+  });
+
+  for (const [level, user] of [
+    ['barber', 'u-ivan'],
+    ['receptionist', 'u-elena'],
+  ] as const) {
+    it(
+      'opens only the requested personal choices and their command for ' +
+        level,
+      async () => {
+        const { piece, settle } = await render(level);
+        const trigger = piece('level-actions-' + user);
+        trigger?.click();
+        await settle();
+        trigger
+          ?.closest('ui-menu')
+          ?.querySelector<HTMLButtonElement>('[data-testid="level-personal"]')
+          ?.click();
+        await settle();
+        expect(piece('policy-personal')).not.toBeNull();
+        expect(piece('policy-value-TIME_OFF')).not.toBeNull();
+        expect(piece('policy-value-HOURS')).not.toBeNull();
+        expect(piece('policy-value-REFUNDS')).not.toBeNull();
+        expect(piece('policy-mode-TIME_OFF')).toBeNull();
+        expect(piece('policy-TIME_OFF-ALL')).toBeNull();
+        piece('policy-value-TIME_OFF')?.click();
+        await settle();
+        expect(piece('policy-TIME_OFF-ALL')).not.toBeNull();
+        expect(piece('policy-mode-TIME_OFF')).not.toBeNull();
+        expect(piece('policy-HOURS-ALL')).toBeNull();
+        expect(piece('policy-mode-HOURS')).toBeNull();
+        piece('policy-mode-TIME_OFF')?.click();
+        await settle();
+        expect(piece('policy-hint-TIME_OFF')?.textContent).toContain(
+          'Фиксирано право',
+        );
+        expect(piece('policy-preview')?.hasAttribute('disabled')).toBe(false);
+      },
+    );
+  }
+
   it('«Рецепция»: every row a switch, on where the standard grants', async () => {
     const { all } = await render('receptionist');
     const switches = all('[data-testid^="permission-switch-receptionist-"]');
-    expect(switches).toHaveLength(7);
+    expect(switches).toHaveLength(11);
     expect(
       switches.map((control) => control.getAttribute('aria-checked')),
-    ).toEqual(['true', 'true', 'true', 'false', 'false', 'false', 'false']);
+    ).toEqual([
+      'true',
+      'true',
+      'true',
+      'false',
+      'false',
+      'false',
+      'false',
+      'true',
+      'true',
+      'true',
+      'true',
+    ]);
     expect(all('[data-testid^="permission-value-"]')).toHaveLength(0);
   });
 

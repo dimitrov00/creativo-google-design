@@ -68,35 +68,31 @@
         <h3 uiSheetLargeTitle uiText uiFont="largeTitle">
           {{ levelName(level) }}
         </h3>
-        <div class="team__holders">
-          @if (faces.length > 1) {
-          <ui-avatar-group
-            uiControlSize="small"
-            [uiOverflow]="faces.length > 3 ? faces.length - 3 : 0"
-            aria-hidden="true"
-          >
-            @for (member of faces.slice(0, 3); track member.id) {
+        <p uiText uiFont="subheadline" uiForegroundStyle="secondary">
+          {{ faces.length }} {{ faces.length === 1 ? 'човек' : 'души' }}
+        </p>
+      </ui-sheet-headline>
+
+      <section class="team__module">
+        <ui-section-header>
+          <h4 uiTitle>Членове</h4>
+        </ui-section-header>
+        <ui-list-group>
+          @for (member of faces; track member.id) {
+          <ui-list-row uiSize="large" uiLabelWraps>
             <ui-avatar
+              uiLeading
               uiControlSize="small"
               [uiSrc]="member.src"
               [uiName]="member.name"
+              aria-hidden="true"
             />
-            }
-          </ui-avatar-group>
-          } @else { @for (member of faces; track member.id) {
-          <ui-avatar
-            uiControlSize="small"
-            [uiSrc]="member.src"
-            [uiName]="member.name"
-            aria-hidden="true"
-          />
-          } }
-          <p uiText uiFont="subheadline" uiForegroundStyle="secondary">
-            Важи за {{ faces.length }} {{ faces.length === 1 ? 'човек' : 'души'
-            }}
-          </p>
-        </div>
-      </ui-sheet-headline>
+            {{ member.name }}
+            <span uiSubtitle>{{ member.line }}</span>
+          </ui-list-row>
+          }
+        </ui-list-group>
+      </section>
 
       @if (receipt()) {
       <ui-notice
@@ -529,13 +525,7 @@
               </ui-section-header>
               @if (isMe()) {
               <ui-list-group data-testid="composition-member-linked">
-                <ui-list-row uiSize="large">
-                  <ui-avatar
-                    uiLeading
-                    uiControlSize="small"
-                    [uiSrc]="owner.src"
-                    [uiName]="owner.name"
-                  />
+                <ui-list-row uiSize="large" uiLabelWraps>
                   <ui-stack uiSpacing="tight" class="team__identity">
                     <span>{{ owner.name }}</span>
                     <span uiText uiFont="footnote" uiForegroundStyle="secondary"
@@ -926,8 +916,8 @@
                 </ui-list-row>
               </ui-list-group>
               <p uiSectionFooter>
-                Промените важат от следващото действие. Никой не излиза от
-                профила си.
+                Промените в правата важат от следващото действие. При смяна на
+                основна роля е нужен нов вход.
               </p>
             </section>
           </div>
@@ -947,7 +937,7 @@
             [ngTemplateOutletContext]="{
               $implicit: Role.Barber,
               groups: barberGroups(),
-              faces: barbers,
+              faces: linkedBarbers,
             }"
           />
         </div>

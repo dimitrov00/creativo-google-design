@@ -19,8 +19,47 @@ class KeyboardHostComponent {
 describe('UiToolbar · riding the keyboard', () => {
   const original = Object.getOwnPropertyDescriptor(window, 'visualViewport');
   afterEach(() => {
+    vi.unstubAllGlobals();
     if (original) Object.defineProperty(window, 'visualViewport', original);
     else Reflect.deleteProperty(window, 'visualViewport');
+  });
+
+  it('reads an already-open keyboard after layout and stops watching the bar', () => {
+    let measure: () => void = () => undefined;
+    const disconnect = vi.fn();
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback: () => void) {
+          measure = callback;
+        }
+        observe = vi.fn();
+        disconnect = disconnect;
+      },
+    );
+    const height = vi.fn(() => window.innerHeight - 278);
+    Object.defineProperty(window, 'visualViewport', {
+      configurable: true,
+      value: {
+        get height() {
+          return height();
+        },
+        offsetTop: 16,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      },
+    });
+    const fixture = TestBed.createComponent(KeyboardHostComponent);
+    fixture.detectChanges();
+    expect(height).not.toHaveBeenCalled();
+    measure();
+    const bar: HTMLElement = fixture.nativeElement.querySelector(
+      '[data-testid="bar"]',
+    );
+    expect(bar.style.getPropertyValue('--ui-keyboard-inset')).toBe('262px');
+    expect(disconnect).toHaveBeenCalledTimes(1);
+    fixture.destroy();
+    expect(bar.style.getPropertyValue('--ui-keyboard-inset')).toBe('');
   });
 
   it('publishes what the visual viewport lost as the keyboard inset, and says it rides it', async () => {

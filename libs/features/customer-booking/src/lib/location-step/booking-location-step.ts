@@ -4,6 +4,7 @@ import {
   ElementRef,
   computed,
   inject,
+  input,
   signal,
   viewChild,
 } from '@angular/core';
@@ -16,6 +17,7 @@ import {
   CatalogWording,
 } from '@creativo/features/catalog-browser';
 import { ThemeService } from '@creativo/features/shell';
+import { UiProgressView } from '@creativo/ui/status';
 import { UiButton, UiToolbar } from '@creativo/ui/menus-and-actions';
 import { UiMap, type UiMapPin } from '@creativo/ui/content';
 import {
@@ -43,11 +45,15 @@ interface ShopRowVm {
   readonly id: LocationId | null;
   readonly name: string;
   readonly detail: string;
-  readonly selected: boolean;
 }
 
 /** The row that means "don't filter by shop". */
 const ANY_SHOP_KEY = 'any';
+
+/** The sheet cannot drag below medium. Keep one fifth of its covered
+ * area for the rounded edge and spring, and omit the rest of the GL
+ * surface. Its size stays fixed throughout the drag and camera flight. */
+const MAP_CROP = UI_DETENT_FRACTION.medium * 0.8;
 
 /**
  * Step 1 — where.
@@ -89,6 +95,7 @@ const ANY_SHOP_KEY = 'any';
     UiListRow,
     UiMap,
     UiNotice,
+    UiProgressView,
     UiToolbar,
     UiStack,
     UiTextDirective,
@@ -99,6 +106,7 @@ const ANY_SHOP_KEY = 'any';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BookingLocationStep {
+  readonly active = input(true);
   private readonly transloco = inject(TranslocoService);
   private readonly theme = inject(ThemeService);
 
@@ -126,14 +134,15 @@ export class BookingLocationStep {
    */
   protected readonly toolbarInset = 52;
 
-  /**
-   * How much of the map the sheet is covering, so the camera frames the pins
-   * in the part that is actually visible rather than politely centring them
-   * behind the list.
-   */
-  protected readonly mapInset = computed(
-    () => UI_DETENT_FRACTION[this.detent()],
-  );
+  protected readonly mapCropPercent = MAP_CROP * 100;
+
+  /** Preserve the full pane's visible bounds. UiMap caps coverage at
+   * half the original pane for the expanded sheet. Express that same
+   * visible height in the smaller canvas for pins, chips and credits. */
+  protected readonly mapInset = computed(() => {
+    const covered = Math.min(0.5, UI_DETENT_FRACTION[this.detent()]);
+    return (covered - MAP_CROP) / (1 - MAP_CROP);
+  });
 
   /** The language whose words have loaded (`loadedLanguage`), else `null`. */
   private readonly loadedLang = toSignal(loadedLanguage(this.transloco), {
@@ -176,14 +185,13 @@ export class BookingLocationStep {
   protected readonly selectedPinId = computed(() => this.store.locationId());
 
   protected readonly rows = computed<readonly ShopRowVm[]>(() => {
-    const chosen = this.store.locationId();
-
+    // A selection changes the pressed state, never the translated list.
+    this.loadedLang();
     const any: ShopRowVm = {
       key: ANY_SHOP_KEY,
       id: null,
       name: this.transloco.translate('booking.location.any.title'),
       detail: this.transloco.translate('booking.location.any.detail'),
-      selected: chosen === null,
     };
 
     return [
@@ -193,7 +201,6 @@ export class BookingLocationStep {
         id: shop.id,
         name: this.content.text(shop.name),
         detail: this.content.text(shop.address),
-        selected: chosen === shop.id,
       })),
     ];
   });
@@ -222,15 +229,22 @@ export class BookingLocationStep {
     }
   }
 
+  protected advance(): void {
+    const before = this.store.step();
+    this.store.next();
+    if (this.store.step() !== before) this.map()?.interruptFlight();
+  }
+
   protected select(row: ShopRowVm, keyboard = false): void {
     // The shop already chosen, pressed again (after a pan, say): the choice
     // does not change, so by itself the camera would not move. Ask the map
     // to bring it back, as setting a `Map`'s position to the place again
     // does once the user has moved the camera away.
-    if (row.id !== null && row.id === this.store.locationId()) {
-      this.map()?.reveal(row.id);
+    if (row.id === this.store.locationId()) {
+      if (row.id !== null) this.map()?.reveal(row.id);
+    } else {
+      this.store.selectLocation(row.id);
     }
-    this.store.selectLocation(row.id);
     // Picking a specific shop is a request to SEE it: drop the sheet to the
     // shorter detent so the camera flight is actually visible. Choosing "any
     // shop" has nothing to look at, so the sheet stays where it is.
@@ -246,7 +260,7 @@ export class BookingLocationStep {
       .locations()
       .find((candidate) => candidate.id === locationId);
     if (!shop) return;
-    this.store.selectLocation(shop.id);
+    if (shop.id !== this.store.locationId()) this.store.selectLocation(shop.id);
     this.detent.set('medium');
   }
 }

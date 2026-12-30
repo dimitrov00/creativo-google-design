@@ -1,7 +1,7 @@
 <sc-page scTitle="Check list">
   <ng-container scLede>
     <code>ui-check-list</code> is a short list where several things may be
-    chosen, headed by one row that stands for all of them and shows when only
+    chosen, optionally headed by a row that selects them all and shows when only
     some are chosen. It matches SwiftUI's
     <code>Toggle(sources:isOn:)</code> heading a <code>List</code> of
     <code>Toggle</code>s. One answer from a few is
@@ -33,7 +33,9 @@
         <code>uiAllLabel</code> names the row that stands for all of the
         options. Its mark is a check when everything is chosen, a dash when some
         is and an empty ring when none is. Tapping it chooses everything, or
-        clears everything when everything is already chosen.
+        clears everything when everything is already chosen. Omit the label for
+        independent choices. The list also omits the bulk action for a single
+        choice or when a locked row prevents changing everything.
       </sc-practice>
       <sc-practice scLead="Keep the chosen ids in the owner.">
         The list keeps no state. It draws what <code>uiSelectedIds</code> holds
@@ -77,6 +79,42 @@
       />
       <p scCaption scLive>uiSelectedIds=[{{ picked().join(', ') }}]</p>
     </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="Independent choices">
+    <ng-container scAbout>
+      Explain a locked choice with <code>description</code>. Listen to
+      <code>uiToggled</code> for a single changed id or
+      <code>uiSelectedIdsChange</code> for the full selection.
+    </ng-container>
+    <ui-check-list
+      class="check-list__column"
+      uiLabel="Locations"
+      [uiOptions]="[
+        { id: 'center', label: 'Center', disabled: true, description: 'Working hours are set here' },
+        { id: 'old-town', label: 'Old Town' }
+      ]"
+      [uiSelectedIds]="assigned()"
+      (uiSelectedIdsChange)="assigned.set($event)"
+    />
+  </sc-demo>
+
+  <sc-demo scTitle="People">
+    <ng-container scAbout>
+      Give each person an <code>avatarSrc</code>. Use <code>null</code> for
+      initials when a photo is unavailable.
+    </ng-container>
+    <ui-check-list
+      class="check-list__column"
+      [uiOptions]="[
+        { id: 'ivan', label: 'Ivan Petrov', avatarSrc: null },
+        { id: 'elena', label: 'Elena Koleva', avatarSrc: null }
+      ]"
+      [uiSelectedIds]="people()"
+      uiAllLabel="Everyone"
+      uiLabel="Role members"
+      (uiSelectedIdsChange)="people.set($event)"
+    />
   </sc-demo>
 
   <sc-demo scTitle="A summary and details">

@@ -1,9 +1,12 @@
+import { registeredUserFixture } from '@creativo/domains/identity/testing';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { deleteApp, getApps, initializeApp } from 'firebase-admin/app';
 import { type Firestore, getFirestore } from 'firebase-admin/firestore';
 import { Actor, Role } from '@creativo/domains/identity/components';
 import { CustomerOrigin } from '@creativo/domains/customers/components';
 import {
+  CancellationReason,
+  MarkArrivalAction,
   Placement,
   SeatLabel,
   SeatOccupant,
@@ -25,7 +28,12 @@ import {
   OperationId,
   Result,
   SeatId,
+  UserId,
 } from '@creativo/domains/foundation/primitives';
+import {
+  AttendanceState,
+  BookingStatus,
+} from '@creativo/domains/booking/primitives';
 import { BusyKey } from '@creativo/domains/scheduling/primitives';
 import {
   BookingErrorCode,
@@ -33,13 +41,20 @@ import {
 } from '@creativo/domains/booking/errors';
 import type { Appointment } from '@creativo/domains/booking/entities';
 import type { GiftVoucher } from '@creativo/domains/loyalty/entities';
-import { Collections } from '@creativo/domains/contracts/entities';
+import { AccessScope } from '@creativo/domains/team/primitives';
+import {
+  Collections,
+  STAFF_PERMISSIONS_DOC,
+} from '@creativo/domains/contracts/entities';
 
 import { StoredDocumentSystem } from '@creativo/domains/contracts/systems';
 import {
   type EditAppointmentCommand,
   editAppointment,
+  markArrival,
+  recordSeatTip,
   rescheduleAppointment,
+  transitionAppointment,
 } from '@creativo/domains/booking/pipelines';
 import {
   appointmentFixture,
@@ -109,7 +124,7 @@ function nextOperation(): OperationId {
 }
 const PETAR = BarberId.of('b-petar');
 const PATH = `${Collections.Appointments}/${FIXTURE_IDS.appointment}`;
-const RECEPTION = Actor.staff(FIXTURE_IDS.client, [Role.Receptionist]);
+const RECEPTION = Actor.staff(UserId.of('u-desk'), [Role.Receptionist]);
 
 const thursdayAt = (hour: number, minute = 0) =>
   utcMs(
@@ -148,6 +163,15 @@ describe('editAppointment — one named intent, one change (emulator)', () => {
       { method: 'DELETE' },
     );
     const writes: readonly (readonly [string, Record<string, unknown>])[] = [
+      [
+        `${Collections.Users}/${RECEPTION.actorUserId}`,
+        bodyOf(
+          registeredUserFixture({
+            id: RECEPTION.actorUserId,
+            roles: RECEPTION.actorRoles,
+          }),
+        ),
+      ],
       [
         `${Collections.Locations}/${FIXTURE_IDS.location}`,
         bodyOf(locationFixture()),
@@ -231,6 +255,7 @@ describe('editAppointment — one named intent, one change (emulator)', () => {
           seatIds: null,
         },
       ],
+      repeatSeriesId: null,
       acknowledgedOverlap: false,
       expectedVersion: null,
       operationId: nextOperation(),
@@ -381,6 +406,7 @@ describe('editAppointment — one named intent, one change (emulator)', () => {
         commands: [
           { editCommand: EditCommand.Vouchers, codes: [voucher.code] },
         ],
+        repeatSeriesId: null,
         acknowledgedOverlap: false,
         expectedVersion: null,
         operationId: nextOperation(),
@@ -473,6 +499,7 @@ describe('editAppointment — one named intent, one change (emulator)', () => {
             appointmentId: PAIR,
             actorRoles: [Role.Receptionist],
             commands: Array.isArray(commands) ? commands : [commands],
+            repeatSeriesId: null,
             acknowledgedOverlap: false,
             expectedVersion,
             operationId: nextOperation(),
@@ -533,6 +560,192 @@ describe('editAppointment — one named intent, one change (emulator)', () => {
     const pair = () => stored(PAIR_PATH);
     const seatsOf = async () =>
       (await pair())['seats'] as readonly Record<string, unknown>[];
+
+    async function signInAsPetar() {
+      const id = UserId.of('u-petar');
+      const actor = Actor.staff(id, [Role.Barber]);
+      await db.doc(`${Collections.Users}/${id}`).set(
+        bodyOf(
+          registeredUserFixture({
+            id,
+            roles: actor.actorRoles,
+            linkedBarberId: PETAR,
+          }),
+        ),
+      );
+      return actor;
+    }
+
+    it('checks individual tips and cancellations against the stored seat while arrival stays visit-wide', async () => {
+      const actor = await signInAsPetar();
+      const mine = SeatId.of('seat-b');
+      const other = SeatId.of('seat-a');
+      const cancel = (seatId: SeatId | null) =>
+        transitionAppointment(ports())({
+          appointmentId: PAIR,
+          actor,
+          to: BookingStatus.Cancelled,
+          reason: CancellationReason.Unspecified,
+          seatId,
+          operationId: nextOperation(),
+          repeatSeriesId: null,
+          expectedVersion: null,
+        });
+      const tip = (seatId: SeatId) =>
+        recordSeatTip(ports())({
+          appointmentId: PAIR,
+          actor,
+          seatId,
+          operationId: nextOperation(),
+          tipCents: cents(150),
+        });
+      const before = await pair();
+      for (const seatId of [other, null]) {
+        expect(await cancel(seatId)).toEqual({
+          ok: false,
+          error: { errorCode: BookingErrorCode.TransitionForbidden },
+        });
+      }
+      expect(await tip(other)).toEqual({
+        ok: false,
+        error: { errorCode: BookingErrorCode.TipForbidden },
+      });
+      expect(
+        await markArrival(ports())({
+          appointmentId: PAIR,
+          actor,
+          markArrivalAction: MarkArrivalAction.Arrive,
+          operationId: nextOperation(),
+        }),
+      ).toEqual({
+        ok: false,
+        error: { errorCode: BookingErrorCode.ArrivedForbidden },
+      });
+      expect(await pair()).toEqual(before);
+      const untouched = (await seatsOf())[0];
+      expect((await tip(mine)).ok).toBe(true);
+      expect((await cancel(mine)).ok).toBe(true);
+      const after = await seatsOf();
+      expect(after[0]).toEqual(untouched);
+      expect(after[1]).toMatchObject({
+        tipCents: 150,
+        attendanceState: AttendanceState.Cancelled,
+      });
+      expect((await pair())['bookingStatus']).toBe(BookingStatus.Confirmed);
+    });
+
+    it('preserves a colleague’s historical terms and shared gift balance during a scoped move', async () => {
+      const actor = await signInAsPetar();
+      const voucher: GiftVoucher = {
+        id: GiftVoucherId.of('v-shared'),
+        code: VoucherCode.of('SHARED'),
+        initialValueCents: cents(5000),
+        balanceCents: cents(1000),
+        currency: Currency.EUR,
+        issuedAtUtcMs: utcMs('2026-09-01T10:00:00.000+03:00'),
+        expiresAtUtcMs: null,
+        expiresLocalDate: null,
+        issuedToCustomerId: null,
+        holderUserId: null,
+        ...VoucherLifecycle.active(),
+      };
+      const path = `${Collections.GiftVouchers}/${voucher.id}`;
+      await db.doc(path).set(bodyOf(voucher));
+      const [old, mine] = await seatsOf();
+      const peer = {
+        ...old,
+        catalogPriceCents: 3200,
+        catalogDurationMinutes: 45,
+      };
+      const draw = {
+        voucherId: voucher.id,
+        code: voucher.code,
+        amountCents: cents(4000),
+        currency: Currency.EUR,
+        balanceAfterCents: cents(0),
+        appliedAtUtcMs: FIXTURE_NOW_UTC_MS,
+        reversedAtUtcMs: null,
+      };
+      await db
+        .doc(PAIR_PATH)
+        .update({ seats: [peer, mine], voucherRedemptions: [draw] });
+      const save = (commands: readonly BookingCall.EditCommand[]) =>
+        staffEdit(11, {
+          appointmentId: PAIR,
+          actor,
+          actorRoles: actor.actorRoles,
+          commands,
+        });
+      expect(await save([removeSeatB])).toEqual({
+        ok: false,
+        error: { errorCode: StaffEditErrorCode.Forbidden },
+      });
+      expect((await save([moveTo(11, 0, ['seat-b'])])).ok).toBe(true);
+      expect((await seatsOf())[0]).toEqual(peer);
+      expect((await pair())['voucherRedemptions']).toEqual([draw]);
+      expect(await stored(path)).toEqual(bodyOf(voucher));
+    });
+
+    it('limits a barber to their own seat and rechecks both powers on a mixed save', async () => {
+      const actor = await signInAsPetar();
+      const override = db.doc(
+        `${Collections.Settings}/${STAFF_PERMISSIONS_DOC}/${Collections.MemberScopes}/${actor.actorUserId}`,
+      );
+      const save = (
+        commands: readonly BookingCall.EditCommand[],
+        expectedVersion = 1,
+      ) =>
+        staffEdit(11, {
+          appointmentId: PAIR,
+          actor,
+          actorRoles: actor.actorRoles,
+          commands,
+          expectedVersion,
+        });
+      const refused = {
+        ok: false,
+        error: { errorCode: StaffEditErrorCode.Forbidden },
+      };
+      const before = await seatsOf();
+      const own = moveTo(11, 0, ['seat-b']);
+      for (const commands of [
+        [moveTo(11)],
+        [moveTo(11, 0, ['seat-a'])],
+        [own, moveTo(12, 0, ['seat-a'])],
+        [{ editCommand: EditCommand.RemoveSeat, seatId: SeatId.of('seat-a') }],
+        [
+          {
+            editCommand: EditCommand.Restaff,
+            seatId: SeatId.of('seat-a'),
+            barberId: PETAR,
+          },
+        ],
+        [
+          {
+            editCommand: EditCommand.Restaff,
+            seatId: SeatId.of('seat-b'),
+            barberId: FIXTURE_IDS.barber,
+          },
+        ],
+        [addGuest('seat-c', PETAR, 'Мария', 12)],
+        [{ editCommand: EditCommand.Vouchers, codes: [] }],
+      ] as const) {
+        expect(await save(commands)).toEqual(refused);
+      }
+      await override.set({ barberAppointmentCancelScope: AccessScope.None });
+      expect(await save([own, removeSeatB])).toEqual(refused);
+      expect(await save([removeSeatB])).toEqual(refused);
+      expect(await seatsOf()).toEqual(before);
+      expect((await save([own])).ok).toBe(true);
+      const moved = await seatsOf();
+      expect(moved[0]).toEqual(before[0]);
+      expect(moved[1]).toMatchObject({ barberId: PETAR, startMinutes: at(11) });
+      await override.set({ barberAppointmentEditScope: AccessScope.None });
+      expect(await save([own, removeSeatB], 2)).toEqual(refused);
+      expect((await save([removeSeatB], 2)).ok).toBe(true);
+      expect(await seatsOf()).toEqual([before[0]]);
+      expect((await pair())['barberIds']).toEqual([FIXTURE_IDS.barber]);
+    });
 
     it('saves a batch that leaves the pair where it stood', async () => {
       await expect(call(repriceSeatA)).resolves.toEqual({

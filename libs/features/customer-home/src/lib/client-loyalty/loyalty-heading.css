@@ -1,0 +1,32 @@
+:host {
+  display: block;
+}
+
+.loyalty-heading__action {
+  --ui-button-font: var(--sys-font-title3);
+  --ui-button-ink: var(--ui-pass-heading-ink, var(--sys-color-foreground));
+  --ui-button-padding-inline: 0;
+  --ui-button-radius: var(--control-radius-subtle);
+}
+
+.loyalty-heading__action--compact {
+  --ui-button-font: var(--sys-font-headline);
+}
+
+.loyalty-heading__label {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  text-align: start;
+  text-wrap: balance;
+}
+
+:host([uiPassHeading]) .loyalty-heading__label {
+  text-align: center;
+}
+
+.loyalty-heading__symbol {
+  --ui-icon-ink: var(--ui-pass-heading-ink, var(--sys-color-secondary-label));
+  display: inline-flex;
+  vertical-align: middle;
+  padding-inline-start: var(--sys-space-tight);
+}

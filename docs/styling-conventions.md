@@ -478,6 +478,25 @@ the line box stands 18 under the buttons, on a page and in a sheet, under
 either bar. (The 2026-12-20 rule put the capitals about 12 under the buttons,
 13 on Visits; that read as cramped against iOS.)
 
+**Choose a sheet height by task.** Use `ui-modal-sheet` and let the shared
+shell size it. Keep that height through loading, validation, selection and
+subsequent steps. See the [product inventory](design-research/2026-12-28-sheet-audit.md)
+and [Apple’s sheet guidance](https://developer.apple.com/design/human-interface-guidelines/sheets).
+
+- **Large** is the default for editing, searching, long lists and reading.
+  Keep the default `automatic` width for forms. Reserve `uiPresentationSizing="page"`
+  for galleries and wide media.
+- **Medium to large** suits a contextual preview or a quick choice. Project
+  `<ui-sheet-grabber [uiLabel]="t('shell.ui.resizeSheet')" />`. The user can
+  tap, drag, scroll or use the keyboard. The shell switches to large when
+  space or text size requires it and on wide screens. Only resizable sheets
+  show a grabber.
+- **Fitted** is for short, stable messages with all content known on open.
+  A simple confirmation uses `ui-alert`.
+- Always provide a visible way to close. Keep full-screen tasks, photo viewers
+  and the nonmodal `ui-detent-sheet` over a map distinct. Avoid feature-specific
+  height calculations and overrides.
+
 **The head places itself, as `.navigationTitle` does in SwiftUI.** A screen
 declares its title, and the design system stands it there:
 

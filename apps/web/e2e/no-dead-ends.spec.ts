@@ -61,6 +61,7 @@ const ROUTES: Readonly<Record<string, { exit: Exit; visit: string | null }>> = {
   careers: { exit: Exit.Header, visit: null },
   courses: { exit: Exit.Header, visit: null },
   events: { exit: Exit.Header, visit: null },
+  join: { exit: Exit.Header, visit: '/join' },
   'invite/:invitationId': { exit: Exit.Header, visit: '/invite/inv-e2e' },
   terms: { exit: Exit.Header, visit: '/terms' },
   privacy: { exit: Exit.Header, visit: '/privacy' },
@@ -80,6 +81,7 @@ const ROUTES: Readonly<Record<string, { exit: Exit; visit: string | null }>> = {
     exit: Exit.Back,
     visit: '/account/profile/personal',
   },
+  'account/wallet': { exit: Exit.Back, visit: '/account/wallet' },
   'staff/schedule': { exit: Exit.Tab, visit: '/staff/schedule' },
   'staff/analytics': { exit: Exit.Tab, visit: '/staff/analytics' },
   'staff/analytics/:card': {
@@ -215,7 +217,7 @@ test.describe('no page is a dead end', () => {
     );
     await page.getByTestId('admin-team-back').click();
     await expect(page).toHaveURL(/\/account\/profile$/);
-    await page.getByTestId('profile-menu-rewards').click();
+    await page.getByTestId('profile-menu-account').click();
     await expect(page).toHaveURL(/\/account$/);
     await expect(page.getByTestId('tab-profile')).toHaveAttribute(
       'data-selected',
@@ -250,7 +252,15 @@ test.describe('no page is a dead end', () => {
     const barberId = testId?.replace('staff-scope-', '') ?? '';
     // The multi-select barber list starts with everyone checked: clear all
     // first, then pick the first chair alone so only that barber stays selected.
-    await sheet.getByTestId('staff-scope-all').click();
+    const allBarbers = sheet.getByTestId('staff-scope-all');
+    await expect(allBarbers).toHaveAccessibleName(
+      /Премахни избора|Deselect all/,
+    );
+    await allBarbers.click();
+    await expect(allBarbers).toHaveAccessibleName(
+      /Всички бръснари|All barbers/,
+    );
+    await expect(sheet.getByTestId('staff-status-apply')).toBeDisabled();
     await chair.first().click();
     await page.getByTestId('staff-status-apply').click();
     await expect(page).toHaveURL(
@@ -327,7 +337,7 @@ test.describe('no page is a dead end', () => {
   test.describe('on a wider screen', () => {
     test.use({ viewport: { width: 1280, height: 800 } });
 
-    test('the tab bar stands on every signed-in page, and no logo bar does (2026-12-21)', async ({
+    test('the tab bar persists and only Home adds its client shortcuts', async ({
       page,
     }) => {
       await signInAsOwner(page);
@@ -340,6 +350,9 @@ test.describe('no page is a dead end', () => {
         await page.goto(visit);
         await expect(page.getByTestId('tab-bar'), visit).toBeVisible();
         await expect(page.getByTestId('site-header'), visit).toHaveCount(0);
+        await expect(page.getByTestId('account-bar'), visit).toHaveCount(
+          visit === '/account' ? 1 : 0,
+        );
       }
 
       // «Часове» is not this person's tab: its back leads to «Профил».

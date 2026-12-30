@@ -1,0 +1,192 @@
+{
+  "slowdown": 4,
+  "passed": false,
+  "workflows": [
+    {
+      "report": "web-account-appointments-20261227T122607Z",
+      "route": "/account/appointments",
+      "roles": ["client"],
+      "steps": "visits.json",
+      "passed": false,
+      "projects": [
+        {
+          "project": "phone",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "frameTiming": {
+            "frames": 86,
+            "p95Ms": 16.8,
+            "over16_7": 21
+          }
+        },
+        {
+          "project": "desktop",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "frameTiming": {
+            "frames": 82,
+            "p95Ms": 33.3,
+            "over16_7": 30
+          }
+        }
+      ],
+      "slowFrames": [
+        {
+          "project": "desktop",
+          "theme": "light",
+          "step": "step 1 (click [data-testid=appointment-row] >> nth=0)",
+          "durationMs": 52.5,
+          "renderMs": 39,
+          "limitMs": 50,
+          "blockingMs": 2.5
+        }
+      ],
+      "otherFailures": [],
+      "warnings": {
+        "text-200": 101,
+        "frame-timing": 2
+      }
+    },
+    {
+      "report": "web-book-20261227T122826Z",
+      "route": "/book",
+      "roles": [],
+      "steps": "booking.json",
+      "passed": false,
+      "projects": [
+        {
+          "project": "phone",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "frameTiming": {
+            "frames": 181,
+            "p95Ms": 16.8,
+            "over16_7": 40
+          }
+        },
+        {
+          "project": "desktop",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "frameTiming": {
+            "frames": 164,
+            "p95Ms": 33.3,
+            "over16_7": 52
+          }
+        }
+      ],
+      "slowFrames": [
+        {
+          "project": "desktop",
+          "theme": "light",
+          "step": "step 2 (click [data-testid=booking-location-continue])",
+          "durationMs": 148.9,
+          "renderMs": 18.9,
+          "limitMs": 50,
+          "blockingMs": 96.2
+        }
+      ],
+      "otherFailures": [],
+      "warnings": {
+        "reading-order": 5,
+        "targets": 4,
+        "frame-timing": 2
+      }
+    },
+    {
+      "report": "web-staff-schedule-20261227T123034Z",
+      "route": "/staff/schedule",
+      "roles": ["admin", "barber"],
+      "steps": "staff.json",
+      "passed": false,
+      "projects": [
+        {
+          "project": "phone",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "frameTiming": {
+            "frames": 98,
+            "p95Ms": 16.8,
+            "over16_7": 13
+          }
+        },
+        {
+          "project": "desktop",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "frameTiming": {
+            "frames": 96,
+            "p95Ms": 16.8,
+            "over16_7": 19
+          }
+        }
+      ],
+      "slowFrames": [
+        {
+          "project": "phone",
+          "theme": "light",
+          "step": "step 1 (click [data-testid=staff-search-open])",
+          "durationMs": 53.6,
+          "renderMs": 3.5,
+          "limitMs": 50,
+          "blockingMs": 0
+        },
+        {
+          "project": "phone",
+          "theme": "light",
+          "step": "step 4 (wait the page)",
+          "durationMs": 81.6,
+          "renderMs": 4.9,
+          "limitMs": 50,
+          "blockingMs": 0
+        },
+        {
+          "project": "desktop",
+          "theme": "light",
+          "step": "step 1 (click [data-testid=staff-search-open])",
+          "durationMs": 52.4,
+          "renderMs": 3.9,
+          "limitMs": 50,
+          "blockingMs": 0
+        },
+        {
+          "project": "desktop",
+          "theme": "light",
+          "step": "step 3 (fill [data-testid=staff-search-input])",
+          "durationMs": 56,
+          "renderMs": 42.7,
+          "limitMs": 50,
+          "blockingMs": 0
+        },
+        {
+          "project": "desktop",
+          "theme": "light",
+          "step": "step 4 (wait the page)",
+          "durationMs": 86.9,
+          "renderMs": 74,
+          "limitMs": 50,
+          "blockingMs": 26.8
+        }
+      ],
+      "otherFailures": [],
+      "warnings": {
+        "reading-order": 2,
+        "text-200": 37,
+        "axe": 4,
+        "frame-timing": 2
+      }
+    }
+  ]
+}

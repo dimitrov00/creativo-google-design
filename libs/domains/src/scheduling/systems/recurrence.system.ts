@@ -351,6 +351,63 @@ export const RecurrenceSystem = {
     );
   },
 
+  /** Read just the requested part of a series. A dated rule can seek to
+   * the preceding aligned period. A counted rule must count from its origin.
+   * In both cases the ordinary bounded walk owns weekday and missing-day rules. */
+  window(
+    rule: RecurrenceRule,
+    origin: LocalDate,
+    first: LocalDate,
+    last: LocalDate,
+  ): readonly LocalDate[] {
+    if (origin > last || first > last) return [];
+    let aligned = origin;
+    if (rule.recurrenceEnd === RecurrenceEnd.Until && origin < first) {
+      const step = rule.recurrenceInterval;
+      const start = LocalDate.parts(origin);
+      const target = LocalDate.parts(first);
+      switch (rule.recurrenceFrequency) {
+        case RecurrenceFrequency.Daily:
+        case RecurrenceFrequency.Weekly: {
+          const weekly =
+            rule.recurrenceFrequency === RecurrenceFrequency.Weekly;
+          const base = weekly ? LocalDate.startOfWeek(origin) : origin;
+          const span = weekly ? step * 7 : step;
+          const periods = Math.floor(LocalDate.daysBetween(base, first) / span);
+          aligned = LocalDate.later(
+            origin,
+            LocalDate.addDays(base, periods * span),
+          );
+          break;
+        }
+        case RecurrenceFrequency.Monthly: {
+          const elapsed =
+            (target.year - start.year) * 12 + target.month - start.month;
+          const index = start.month - 1 + Math.floor(elapsed / step) * step;
+          const epoch = LocalDate.epochDayOf(
+            start.year + Math.floor(index / 12),
+            (index % 12) + 1,
+            1,
+          );
+          aligned = LocalDate.later(origin, LocalDate.fromEpochDay(epoch));
+          break;
+        }
+        case RecurrenceFrequency.Yearly: {
+          const year =
+            start.year + Math.floor((target.year - start.year) / step) * step;
+          aligned = LocalDate.later(
+            origin,
+            LocalDate.fromEpochDay(LocalDate.epochDayOf(year, 1, 1)),
+          );
+          break;
+        }
+      }
+    }
+    return RecurrenceSystem.occurrences(rule, aligned, last).filter(
+      (day) => day >= first,
+    );
+  },
+
   /**
    * Bind `rule` to the day it starts on (`RecurrenceSeries.create`,
    * `recurrence-rule.ts:501-526`). The limits live here because only here

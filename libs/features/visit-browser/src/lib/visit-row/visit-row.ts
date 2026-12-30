@@ -6,7 +6,7 @@ import {
   input,
   output,
 } from '@angular/core';
-import { UiAvatar, UiDateTile } from '@creativo/ui/content';
+import { UiAvatar, UiAvatarGroup, UiDateTile } from '@creativo/ui/content';
 import { UiListRow } from '@creativo/ui/layout-and-organization';
 import {
   UiIcon,
@@ -78,6 +78,7 @@ import { VisitRowWords } from './visit-row-text';
     StaffEventHead,
     VisitRowWords,
     UiAvatar,
+    UiAvatarGroup,
     UiDateTile,
     UiForegroundStyleDirective,
     UiIcon,
@@ -113,6 +114,8 @@ export class VisitRow {
    * this column is the house's alignment device for the amounts.
    */
   readonly reserveFace = input(true);
+  /** A short preview can give the service and its facts as many lines as needed. */
+  readonly wrapDetails = input(false);
   /** The row was tapped: the host opens that visit. */
   readonly open = output<void>();
 
@@ -144,11 +147,14 @@ export class VisitRow {
    * line of its own, and it is a plain row on the glance with no neighbour
    * to keep level, so a long list of days takes a second line rather than
    * an ellipsis (wave D r3): the head cuts nothing, and the list row's
-   * label wraps (`uiLabelWraps`, `.lineLimit(nil)`). Every other row keeps
-   * to one line each.
+   * label wraps (`uiLabelWraps`, `.lineLimit(nil)`). A staff search needs
+   * the whole identifying match too. Ordinary visit rows keep one line.
    */
   protected readonly wraps = computed(
-    () => this.vm().visitRowEntry === VisitRowEntry.Waitlist,
+    () =>
+      this.wrapDetails() ||
+      this.vm().visitRowEntry === VisitRowEntry.Waitlist ||
+      this.vm().wrapMatchDetails === true,
   );
 
   /** Where the quote sits, for a test to find it: `history-row-{id}-quote`. */
@@ -165,12 +171,11 @@ export class VisitRow {
   protected readonly face = computed<VisitTrailing>(() => this.vm().trailing);
 
   /**
-   * Whether the row draws a barber's face: a visit cut by several draws
-   * none on the staff's row. The same test as its list's (`drawsFaces`).
+   * A named barber or group has a portrait. A count alone takes no column.
    */
   private readonly drawsFace = computed(() => {
     const face = this.face();
-    return face !== null && !face.several;
+    return face !== null && (!face.several || !!this.vm().barberGroup?.length);
   });
 
   /**

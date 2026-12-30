@@ -83,6 +83,7 @@ export interface VisitEditorClientCardDeps {
   readonly settled: Signal<boolean>;
   readonly gone: Signal<boolean>;
   readonly pinnedPerson: Signal<DraftPersonKey | null>;
+  readonly mayRemoveClient: (id: DraftPersonKey) => boolean;
   readonly clientOfStack: Signal<DraftClient | null>;
   readonly uiServices: Signal<readonly VisitEditorServiceOption[]>;
   readonly uiBarbers: Signal<readonly VisitEditorBarberOption[]>;
@@ -240,7 +241,8 @@ export function createVisitEditorClientCard(deps: VisitEditorClientCardDeps) {
       isOwner,
       settled: deps.settled(),
       gone: deps.gone(),
-      pinned: deps.pinnedPerson() === client.id,
+      pinned:
+        deps.pinnedPerson() === client.id || !deps.mayRemoveClient(client.id),
       partyOfOne,
       start: {
         localDate: draft.dayKey,
@@ -560,7 +562,8 @@ export function createVisitEditorClientCard(deps: VisitEditorClientCardDeps) {
 
   function repeatLast(legs: readonly VisitLeg[]): void {
     const client = deps.clientOfStack();
-    if (client === null) return;
+    if (client === null || deps.gone() || !deps.mayRemoveClient(client.id))
+      return;
     const date = lastVisitDate();
     const draft = deps.draft();
     const repeated = VisitDraftSystem.pastLegsOnCatalogue(
@@ -604,7 +607,13 @@ export function createVisitEditorClientCard(deps: VisitEditorClientCardDeps) {
 
   function removeFromCard(): void {
     const client = deps.clientOfStack();
-    if (client === null || client.id === deps.pinnedPerson()) return;
+    if (
+      client === null ||
+      client.id === deps.pinnedPerson() ||
+      deps.gone() ||
+      !deps.mayRemoveClient(client.id)
+    )
+      return;
     const clients = deps.draft().clients;
     const index = clients.findIndex((entry) => entry.id === client.id);
     const remaining = clients.filter((entry) => entry.id !== client.id);

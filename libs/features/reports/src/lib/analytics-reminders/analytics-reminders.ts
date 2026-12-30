@@ -24,6 +24,8 @@ import { EmploymentReminderSystem } from '@creativo/domains/team/systems';
 import { StaffAccessService } from '@creativo/features/session';
 import { TeamCatalogService } from '@creativo/features/catalog-browser';
 import { AppTabs } from '@creativo/features/shell';
+import { UiAvatar } from '@creativo/ui/content';
+import { UiStack } from '@creativo/ui/layout-and-organization';
 import { UiButton } from '@creativo/ui/menus-and-actions';
 import { UiNotice } from '@creativo/ui/presentation';
 import { analyticsRemindersVm } from './analytics-reminders.presenter';
@@ -49,7 +51,7 @@ import type { AnalyticsReminderVm } from './analytics-reminders.vm';
  */
 @Component({
   selector: 'lib-analytics-reminders',
-  imports: [UiButton, UiNotice],
+  imports: [UiAvatar, UiButton, UiNotice, UiStack],
   template: `
     @for (row of rows(); track row.barberId) {
       <ui-notice
@@ -57,7 +59,15 @@ import type { AnalyticsReminderVm } from './analytics-reminders.vm';
         uiIcon="notice.reminder"
         [attr.data-testid]="row.testId"
       >
-        {{ row.line }}
+        <ui-stack uiAxis="horizontal" uiAlignment="center" uiSpacing="compact">
+          <ui-avatar
+            aria-hidden="true"
+            uiControlSize="small"
+            [uiName]="row.name"
+            [uiSrc]="row.avatarSrc"
+          />
+          <span>{{ row.line }}</span>
+        </ui-stack>
         <button
           uiNoticeActions
           type="button"
@@ -117,6 +127,7 @@ export class AnalyticsReminders {
     ): string => this.transloco.translate<string>(key, params);
     return analyticsRemindersVm({
       barbers,
+      avatar: (id) => this.team.findTeamBarberVm(id)?.avatarSrc ?? null,
       today,
       locale,
       words: {

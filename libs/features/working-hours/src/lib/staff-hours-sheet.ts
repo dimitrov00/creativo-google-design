@@ -67,7 +67,11 @@ import { hoursClock, hoursWeekVm } from './staff-hours.presenter';
 import type { HoursWords } from './staff-hours.vm';
 
 /** A chair the sheet can open on. */
-export type HoursChair = { readonly id: BarberId; readonly label: string };
+export type HoursChair = {
+  readonly id: BarberId;
+  readonly label: string;
+  readonly avatarSrc?: string | null;
+};
 
 /** Which list of a day's page a time edit lands in. */
 type DayList = 'shifts' | 'breaks';
@@ -182,6 +186,7 @@ export class StaffHoursSheet {
     this.uiChairs().map((chair) => ({
       id: chair.id,
       label: chair.label,
+      avatarSrc: chair.avatarSrc ?? null,
       testId: `staff-hours-chair-${chair.id}`,
     })),
   );

@@ -55,6 +55,7 @@ import { SchedulingError } from '@creativo/domains/scheduling/errors';
 import type { Barber } from '@creativo/domains/team/entities';
 import type {
   BarberBusyDay,
+  ResourceDay,
   BarberSchedule,
   ScheduleException,
   ShopLocation,
@@ -65,11 +66,15 @@ import {
   type AvailabilityLine,
   type AvailabilityOption,
   type AvailabilityRider,
+  SharedResourceSystem,
+  type ResourceUse,
   AvailabilitySystem,
   type BarberDayAvailability,
   type LineTerms,
   type SearchBudget,
   RosterSystem,
+  LocationClosuresSystem,
+  type ShopHoursSource,
   type ShopHours,
 } from '@creativo/domains/scheduling/systems';
 import {
@@ -151,7 +156,13 @@ export type CartBarberDay = {
  * too soon), the client's declared windows (`null` unconstrained, `[]`
  * nothing qualifies) and the search budget.
  */
+export type CartResourceAvailability = {
+  readonly shop: ShopLocation;
+  readonly blocks: ResourceDay['blocks'];
+};
+
 export type CartDayQuery = {
+  readonly resources: readonly CartResourceAvailability[];
   readonly cart: BookingCart;
   readonly services: readonly CartService[];
   readonly riders: readonly CartRider[];
@@ -212,6 +223,7 @@ export type ShopCoverageAnswer = {
 
 /** Which documents one shop day is read from. */
 export type DayDocsKey = {
+  readonly resourceLocations: readonly LocationId[];
   readonly localDate: LocalDate;
   /** Every active barber, in code-unit order — the engine's barber order, stable across reads. */
   readonly barberIds: readonly BarberId[];
@@ -233,6 +245,7 @@ export type BarberDayDocs = {
 
 /** Everything one shop day's grid reads, and which key it was read for. */
 export type DayDocs = {
+  readonly resourceDays: readonly ResourceDay[];
   readonly key: DayDocsKey;
   readonly barbers: readonly BarberDayDocs[];
   readonly namedLocation: ShopLocation | null;
@@ -359,6 +372,7 @@ function lineTermsOf(terms: ServiceTerms): LineTerms {
 
 /** One cart line inside a fold, with its own terms per barber of the pool. */
 type FoldMember = {
+  readonly serviceId: ServiceId;
   readonly lineId: CartLineId;
   /** Dense and parallel to the pool, like `AvailabilityLine.termsByBarber`. */
   readonly termsByBarber: readonly LineTerms[];
@@ -445,7 +459,11 @@ function foldLine(
         ),
       );
     }
-    members.push({ lineId: line.lineId, termsByBarber });
+    members.push({
+      lineId: line.lineId,
+      serviceId: line.serviceId,
+      termsByBarber,
+    });
   }
   const pref = BarberPref.fromBarberId(head.line.barberId);
   const termsByBarber: LineTerms[] = [];
@@ -528,6 +546,45 @@ function foldedLines(
     }
   }
   return folded;
+}
+
+function fitsResources(
+  { shop, blocks }: CartResourceAvailability,
+  query: CartDayQuery,
+  option: AvailabilityOption,
+  folds: readonly FoldedLine[],
+): boolean {
+  const seats: ResourceUse[] = [];
+  for (const assignment of option.assignments) {
+    for (const fold of folds) {
+      const member = fold.members.find(
+        (line) => line.lineId === assignment.lineId,
+      );
+      if (!member) continue;
+      const terms = member.termsByBarber[assignment.barberIndex];
+      if (!terms) return false;
+      seats.push({
+        serviceId: member.serviceId,
+        startMinutes: assignment.startMinutes,
+        durationMinutes: terms.durationMinutes,
+        setupMinutes: terms.padBeforeMinutes,
+        cleanupMinutes: terms.padAfterMinutes,
+      });
+    }
+  }
+  for (const rider of query.riders) {
+    const start = MinuteOfDay.of(option.startMinutes + rider.offsetMinutes);
+    if (!start.ok) return false;
+    seats.push({
+      serviceId: rider.serviceId,
+      startMinutes: start.value,
+      durationMinutes: rider.terms.durationMinutes,
+      setupMinutes: rider.terms.padBeforeMinutes,
+      cleanupMinutes: rider.terms.padAfterMinutes,
+    });
+  }
+  const uses = SharedResourceSystem.blocksFor(shop.sharedResources, seats);
+  return SharedResourceSystem.fits(shop.sharedResources, [...blocks, ...uses]);
 }
 
 function compareAssignments(
@@ -747,7 +804,7 @@ export const BookingCartSystem = {
   /** A zero projection may be a closure. Only offer an alert if a shop
    * that can serve the party has hours that day. */
   servingShopOpenOn(
-    shops: readonly Pick<ShopLocation, 'id' | 'openingHours'>[],
+    shops: readonly ShopHoursSource[],
     serving: readonly LocationId[],
     chosen: LocationId | null,
     localDate: LocalDate,
@@ -755,7 +812,11 @@ export const BookingCartSystem = {
     for (const shop of shops) {
       if (chosen !== null && chosen !== shop.id) continue;
       if (!serving.includes(shop.id)) continue;
-      const hours = RosterSystem.shopDayHours(shop.openingHours, localDate);
+      const hours = RosterSystem.shopDayHours(
+        shop.openingHours,
+        localDate,
+        LocationClosuresSystem.datesOf(shop),
+      );
       if (hours !== null && hours.length > 0) return true;
     }
     return false;
@@ -942,12 +1003,15 @@ export const BookingCartSystem = {
         query.budget,
       );
       const run: CartLocatedOption[] = [];
+      const resource = query.resources.find(
+        (entry) => entry.shop.id === locationId,
+      );
       for (let o = 0; o < result.options.length; o++) {
         const option = result.options[o] as AvailabilityOption;
-        run.push({
-          locationId,
-          option: folds.size === 0 ? option : expanded(option, folds),
-        });
+        const placement = folds.size === 0 ? option : expanded(option, folds);
+        if (resource && !fitsResources(resource, query, placement, folded))
+          continue;
+        run.push({ locationId, option: placement });
       }
       runs.push(run);
     }
@@ -1299,6 +1363,50 @@ export const BookingCartSystem = {
   },
 
   /**
+   * Keep each person's services together in their original order. A barber
+   * shared by the whole party needs one introduction. Otherwise a change of
+   * chair or guest starts a new attribution, including a return to a chair.
+   * A missing line remains visible without attributing it to a guest.
+   */
+  partyAssignments(cart: BookingCart, assignments: readonly SeatAssignment[]) {
+    const seats = new Map<CartLineId, SeatKeyText>();
+    for (const seat of cart.cartSeats) {
+      for (const line of seat.lines) seats.set(line.lineId, seat.seatKey);
+    }
+    const bySeat = new Map<SeatKeyText | null, SeatAssignment[]>();
+    const barbers = new Set<BarberId>();
+    for (const assignment of assignments) {
+      const key = seats.get(assignment.lineId) ?? null;
+      const lines = bySeat.get(key) ?? [];
+      lines.push(assignment);
+      bySeat.set(key, lines);
+      barbers.add(assignment.barberId);
+    }
+    const shown = new Set<BarberId>();
+    const groups = [];
+    for (const [seatKey, lines] of bySeat) {
+      let previous: BarberId | null = null;
+      const services = [];
+      for (const assignment of lines) {
+        const { barberId } = assignment;
+        services.push({
+          ...assignment,
+          startsChair: previous !== barberId,
+          firstForBarber: !shown.has(barberId),
+        });
+        shown.add(barberId);
+        previous = barberId;
+      }
+      groups.push({ seatKey, services });
+    }
+    return {
+      sharedBarberId:
+        barbers.size === 1 ? (assignments[0]?.barberId ?? null) : null,
+      groups,
+    };
+  },
+
+  /**
    * The seat keys with the booker's pinned to the front and every other key
    * in the order given (`booking-review-step.ts` `groups`: the summary pins
    * the booker first whatever position the cart gave them) — a stable
@@ -1431,13 +1539,31 @@ export const BookingCartSystem = {
    * release to hand back).
    */
   dayDocsKey(
-    query: Pick<DayQuery, 'localDate' | 'barbers' | 'locationId' | 'release'>,
+    query: Pick<
+      DayQuery,
+      'localDate' | 'barbers' | 'locationId' | 'release' | 'shops'
+    >,
   ): DayDocsKey {
     const barberIds: BarberId[] = [];
     for (let i = 0; i < query.barbers.length; i++) {
       barberIds.push((query.barbers[i] as BookableBarber).id);
     }
+    const resourceLocations: LocationId[] = [];
+    for (const shop of query.shops) {
+      if (
+        shop.sharedResources.length &&
+        (!query.locationId || query.locationId === shop.id)
+      )
+        resourceLocations.push(shop.id);
+    }
+    if (
+      query.locationId &&
+      query.release.length &&
+      !resourceLocations.includes(query.locationId)
+    )
+      resourceLocations.push(query.locationId);
     return {
+      resourceLocations: resourceLocations.sort(compareIds),
       localDate: query.localDate,
       barberIds: barberIds.sort(compareIds),
       namedLocationId:
@@ -1453,6 +1579,8 @@ export const BookingCartSystem = {
     if (
       a.localDate !== b.localDate ||
       a.namedLocationId !== b.namedLocationId ||
+      a.resourceLocations.length !== b.resourceLocations.length ||
+      a.resourceLocations.some((id, i) => id !== b.resourceLocations[i]) ||
       a.barberIds.length !== b.barberIds.length
     ) {
       return false;
@@ -1530,7 +1658,43 @@ export const BookingCartSystem = {
     within: readonly MinuteRange[] | null = null,
     budget = AvailabilitySystem.DEFAULT_BUDGET,
   ): readonly CartLocatedOption[] {
+    const resources: CartResourceAvailability[] = [];
+    const shops = docs.namedLocation
+      ? [...query.shops, docs.namedLocation]
+      : query.shops;
+    for (const shop of shops) {
+      if (!shop.sharedResources.length) continue;
+      const day = docs.resourceDays.find(
+        (entry) =>
+          entry.locationId === shop.id &&
+          entry.localDate === query.localDate &&
+          entry.resourceRevision === shop.resourceRevision,
+      );
+      const blocks = [...(day?.blocks ?? [])];
+      for (const chair of MoveSystem.releaseOn(
+        query.release,
+        query.releaseLocalDate,
+        query.localDate,
+      )) {
+        const serviceId = 'serviceId' in chair ? chair.serviceId : null;
+        for (let i = 0; i < shop.sharedResources.length; i++) {
+          if (
+            !shop.sharedResources[i]?.serviceIds.some((id) => id === serviceId)
+          )
+            continue;
+          const index = blocks.findIndex(
+            (block) =>
+              block.resourceIndex === i &&
+              block.startMinutes === chair.startMinutes &&
+              block.endMinutes === chair.endMinutes,
+          );
+          if (index >= 0) blocks.splice(index, 1);
+        }
+      }
+      resources.push({ shop, blocks });
+    }
     return BookingCartSystem.optionsForDay({
+      resources,
       cart: query.cart,
       // The catalogue as it stands on the day: a change scheduled from it
       // on sets the lengths the grid packs (`ServiceScheduleSystem.asOf`).

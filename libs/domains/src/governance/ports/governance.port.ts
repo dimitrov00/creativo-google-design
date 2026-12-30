@@ -1,5 +1,7 @@
 import type { GovernanceCall } from '@creativo/domains/governance/components';
 import type {
+  LocationHoursCall,
+  BookingPolicyCall,
   PermissionsCall,
   RolesCall,
   TeamCall,
@@ -201,6 +203,20 @@ export type TeamListPorts = {
 };
 
 /** The owner's save of what each staff level may do — «Права». */
+export type LocationHoursSavePorts = {
+  readonly setLocationHours: Callable<
+    LocationHoursCall,
+    LocationHoursCall.Answer
+  >;
+};
+
+export type BookingPolicySavePorts = {
+  readonly setBookingPolicy: Callable<
+    BookingPolicyCall,
+    BookingPolicyCall.Saved
+  >;
+};
+
 export type StaffPermissionsSavePorts = {
   readonly setStaffPermissions: SaveStaffPermissions;
 };
@@ -224,6 +240,8 @@ export type TeamRecordPorts = BarberRecordPorts & BarberPhotoCallPorts;
 
 /** The Team screens' calls — ONE token, `TEAM_ADMIN_PORTS` (web), `teamAdminPorts(gateway)`. */
 export type TeamAdminPorts = TeamListPorts &
+  LocationHoursSavePorts &
+  BookingPolicySavePorts &
   StaffPermissionsSavePorts &
   TeamRecordPorts;
 

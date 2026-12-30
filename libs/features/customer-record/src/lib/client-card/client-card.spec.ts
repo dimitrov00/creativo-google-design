@@ -404,11 +404,26 @@ describe('lib-client-card — Георги, every flag on, his next visit open',
     );
   });
 
+  it('only offers a new visit when the standalone host grants it', async () => {
+    const { fixture, byId, render, click, text } = await mount();
+    const book = vi.fn();
+    fixture.componentInstance.book.subscribe(book);
+    expect(byId('client-quick-book')).toBeNull();
+    fixture.componentRef.setInput('canBook', true);
+    await render();
+    expect(text(byId('client-quick-book'))).toBe('Запиши');
+    await click('client-quick-book');
+    expect(book).toHaveBeenCalledTimes(1);
+    fixture.componentRef.setInput('canBook', false);
+    await render();
+    expect(byId('client-quick-book')).toBeNull();
+  });
+
   it('reaches the person through round discs with the word under each, the run centred on its three verbs', async () => {
     const { byId, text } = await mount();
     const group = must(byId('client-quick-actions'));
     expect(group.getAttribute('role')).toBe('group');
-    expect(group.getAttribute('aria-label')).toBe('Връзка');
+    expect(group.getAttribute('aria-label')).toBe('Действия за клиента');
     expect(group.style.getPropertyValue('--ui-quick-actions-columns')).toBe(
       '3',
     );
@@ -1552,10 +1567,11 @@ describe('lib-client-card — the admin’s roles block', () => {
     const privacy = must(byId('client-privacy'));
     expect(before(privacy, block)).toBe(true);
     expect(privacy.contains(block)).toBe(false);
-    const group = must(block.querySelector('ul'));
+    expect(text(must(block.querySelector('h3')))).toBe('Роли');
+    const group = must(block.querySelector('ui-check-list [role=group]'));
     expect(group.getAttribute('aria-label')).toBe('Роли');
     const rows = Array.from(
-      group.querySelectorAll<HTMLButtonElement>('li > button'),
+      group.querySelectorAll<HTMLButtonElement>('[role=checkbox]'),
     );
     expect(rows.map((row) => text(row))).toEqual([
       'Клиент',
@@ -1574,13 +1590,11 @@ describe('lib-client-card — the admin’s roles block', () => {
       'false',
       'false',
     ]);
-    expect(
-      must(byId('client-roles-client'))
-        .querySelector('[uitrailing] ui-icon')
-        ?.getAttribute('uiName'),
-      // The row's trailing selection checkmark (≙ an inline Picker's),
-      // trimmed to end where a disclosure chevron ends.
-    ).toBe('list.checkmark');
+    // There is no bulk action that could grant Admin with the other roles.
+    expect(rows).toHaveLength(5);
+    expect(must(byId('client-roles-client')).getAttribute('aria-checked')).toBe(
+      'true',
+    );
     const save = must(byId<HTMLButtonElement>('client-roles-save'));
     expect(text(save)).toBe('Запази ролите');
     expect(save.disabled).toBe(true);

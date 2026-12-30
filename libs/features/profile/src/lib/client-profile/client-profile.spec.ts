@@ -1,9 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { EnvironmentProviders, Injectable, inject } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {
+  ComponentFixture,
+  DeferBlockState,
+  TestBed,
+} from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
+import { vi } from 'vitest';
 import {
   Translation,
   TranslocoLoader,
@@ -17,6 +22,7 @@ import {
   AVATAR_PORTS,
   CATALOG_PORTS,
   CLOCK_PORTS,
+  CONTACT_CHANGE_PORTS,
   CUSTOMER_PORTS,
   DEFAULT_LOCATION_PORTS,
   GATEWAY_PORTS,
@@ -25,6 +31,7 @@ import {
   LOCATION_LOAD_PORTS,
   PHOTO_CONSENT_PORTS,
   PROFILE_PORTS,
+  READ_AS_SESSION_PORTS,
   STAGED_UPLOAD_PORTS,
   TEAM_ADMIN_PORTS,
 } from '@creativo/infrastructure/ports';
@@ -32,6 +39,8 @@ import { teamAdminPorts } from '@creativo/infrastructure/callables';
 import { BirthDate, Email } from '@creativo/domains/foundation/components';
 import {
   CustomerPhotoConsent,
+  PhotoConsent,
+  PhotoConsentSource,
   type PhotoConsentCall,
 } from '@creativo/domains/customers/components';
 import {
@@ -41,15 +50,21 @@ import {
 } from '@creativo/domains/identity/components';
 import type { Customer } from '@creativo/domains/customers/entities';
 import type { User } from '@creativo/domains/identity/entities';
+import type { ContactChangePorts } from '@creativo/domains/identity/ports';
 import { Callables, type StoredFile } from '@creativo/domains/contracts/ports';
 import {
   BarberId,
   CustomerId,
+  OtpId,
   Result,
   UserId,
 } from '@creativo/domains/foundation/primitives';
 import { AccountsErrorCode } from '@creativo/domains/identity/errors';
-import { MediaError, PipelineError } from '@creativo/domains/contracts/errors';
+import {
+  MediaError,
+  PipelineError,
+  PipelineErrorCode,
+} from '@creativo/domains/contracts/errors';
 import {
   customerFixture,
   memoryAuthSessionPorts,
@@ -100,8 +115,8 @@ type AgeWindowCopy = {
   readonly IDENTITY_BIRTH_DATE_TOO_OLD: string;
 };
 
-/** The app's own `errors` table for `lang` — read, never re-typed, so a case pins today's words. */
-function errorsCatalogue(lang: 'bg' | 'en'): AgeWindowCopy {
+/** Read the shipped words for tests of the age window and email change. */
+function profileCatalogue(lang: 'bg' | 'en') {
   const file = resolve(
     __dirname,
     `../../../../../infrastructure/i18n/src/assets/i18n/${lang}.json`,
@@ -109,8 +124,9 @@ function errorsCatalogue(lang: 'bg' | 'en'): AgeWindowCopy {
   // eslint-disable-next-line security/detect-non-literal-fs-filename -- a fixed path to the app's own catalogue.
   const catalogue = JSON.parse(readFileSync(file, 'utf8')) as {
     readonly errors: AgeWindowCopy;
+    readonly account: { readonly profile: { readonly change: Translation } };
   };
-  return catalogue.errors;
+  return catalogue;
 }
 
 @Injectable()
@@ -145,6 +161,9 @@ interface Harness {
 }
 
 async function render(options?: {
+  principals?: BehaviorSubject<Principal>;
+  contact?: ContactChangePorts;
+  readAs?: boolean;
   profile?: User | null;
   /** The `updateProfile` call fails as a store failure, writing nothing. */
   writeFails?: boolean;
@@ -169,15 +188,25 @@ async function render(options?: {
     imports: [ClientProfile],
     providers: [
       provideRouter([]),
+      ...(options?.contact
+        ? [{ provide: CONTACT_CHANGE_PORTS, useValue: options.contact }]
+        : []),
+      {
+        provide: READ_AS_SESSION_PORTS,
+        useValue: {
+          observeReadAs: () =>
+            of(options?.readAs ? { readAsSessionId: 'session' } : null),
+        },
+      },
       ...provideTestI18n(),
       // The site header's menu links only the landing sections drawn.
       { provide: CATALOG_PORTS, useValue: memoryCatalogReadPorts() },
       {
         provide: AUTH_SESSION_PORTS,
         useValue: memoryAuthSessionPorts({
-          principals$: new BehaviorSubject<Principal>(
-            principalFixture.client(USER_ID),
-          ),
+          principals$:
+            options?.principals ??
+            new BehaviorSubject<Principal>(principalFixture.client(USER_ID)),
           displayName: 'Ада Тестова',
         }),
       },
@@ -278,6 +307,14 @@ async function render(options?: {
   if (options?.lang !== undefined) {
     TestBed.inject(TranslocoService).setActiveLang(options.lang);
   }
+  if (options?.contact) {
+    const lang = options.lang ?? 'en';
+    const { change } = profileCatalogue(lang).account.profile;
+    TestBed.inject(TranslocoService).setTranslation(
+      { account: { profile: { change } } },
+      lang,
+    );
+  }
   const fixture = TestBed.createComponent(ClientProfile);
   // A save travels click → store → use case → getProfile → saveProfile →
   // signal, which is several promise generations; each pass flushes one.
@@ -313,6 +350,205 @@ function type(host: HTMLElement, testId: string, value: string): void {
 }
 
 describe('ClientProfile', () => {
+  const challenge = {
+    currentId: OtpId.of('old'),
+    replacementId: OtpId.of('new'),
+  };
+  const emailOwner = user({ email: 'ada@example.com' });
+  const contactFixture = () => ({
+    requestContactChange: vi.fn(async () => Result.ok(challenge)),
+    confirmContactChange: vi.fn(async () => Result.ok({ changed: true })),
+  });
+  const enterCode = (host: HTMLElement, testId: string, value: string) => {
+    const slot = host.querySelector<HTMLInputElement>(
+      `[data-testid="${testId}"] input`,
+    );
+    if (!slot) throw new Error('Missing code field');
+    slot.value = value;
+    slot.dispatchEvent(new Event('input'));
+  };
+
+  it('keeps the rehearsal hidden in support read-as sessions', async () => {
+    const { host } = await render({
+      profile: emailOwner,
+      contact: contactFixture(),
+      readAs: true,
+    });
+    expect(
+      host.querySelector('button[data-testid="profile-row-email"]'),
+    ).toBeNull();
+    expect(
+      host.querySelector('[data-testid="profile-contact-locked"]'),
+    ).not.toBeNull();
+  });
+
+  it.each(['bg', 'en'] as const)(
+    'checks both codes before the owner explicitly confirms, then signs out (%s)',
+    async (lang) => {
+      const contact = contactFixture();
+      const { host, fixture, settle, saved } = await render({
+        profile: emailOwner,
+        contact,
+        lang,
+      });
+      const logout = vi
+        .spyOn(TestBed.inject(AUTH_SESSION_PORTS), 'signOut')
+        .mockResolvedValue(Result.ok(undefined));
+      const navigate = vi
+        .spyOn(TestBed.inject(Router), 'navigateByUrl')
+        .mockResolvedValue(true);
+      click(host, 'profile-row-email');
+      fixture.detectChanges();
+      const submit = host.querySelector<HTMLButtonElement>(
+        '[data-testid="profile-sheet-save"]',
+      );
+      if (!submit) throw new Error('Missing email submit button');
+      expect(submit.textContent).toContain(
+        lang === 'bg' ? 'Изпрати двата кода' : 'Send both codes',
+      );
+      for (const invalid of ['missing-at', 'ADA@example.com']) {
+        type(host, 'profile-email-input', invalid);
+        fixture.detectChanges();
+        expect(submit.disabled).toBe(true);
+      }
+      type(host, 'profile-email-input', 'NEW@example.com');
+      fixture.detectChanges();
+      submit.click();
+      submit.click();
+      await settle();
+      expect(contact.requestContactChange).toHaveBeenCalledExactlyOnceWith(
+        USER_ID,
+        { replacementEmail: 'new@example.com' },
+      );
+      enterCode(host, 'profile-current-code', '012345');
+      fixture.detectChanges();
+      expect(submit.disabled).toBe(true);
+      enterCode(host, 'profile-replacement-code', '654321');
+      fixture.detectChanges();
+      expect(submit.disabled).toBe(false);
+      expect(contact.confirmContactChange).not.toHaveBeenCalled();
+      submit.click();
+      await settle();
+      expect(contact.confirmContactChange).toHaveBeenCalledExactlyOnceWith(
+        USER_ID,
+        {
+          ...challenge,
+          currentCode: '012345',
+          replacementCode: '654321',
+        },
+      );
+      expect(saved).toHaveLength(0);
+      expect(logout).toHaveBeenCalledOnce();
+      expect(navigate).toHaveBeenCalledWith('/auth');
+    },
+  );
+
+  it('offers a new pair after refusal without handing either code to the next request', async () => {
+    const contact = contactFixture();
+    contact.confirmContactChange.mockResolvedValue(
+      Result.ok({ changed: false }),
+    );
+    const { host, fixture, settle } = await render({
+      profile: emailOwner,
+      contact,
+    });
+    const logout = vi.spyOn(TestBed.inject(AUTH_SESSION_PORTS), 'signOut');
+    click(host, 'profile-row-email');
+    fixture.detectChanges();
+    type(host, 'profile-email-input', 'new@example.com');
+    fixture.detectChanges();
+    click(host, 'profile-sheet-save');
+    await settle();
+    enterCode(host, 'profile-current-code', '000000');
+    enterCode(host, 'profile-replacement-code', '111111');
+    fixture.detectChanges();
+    click(host, 'profile-sheet-save');
+    await settle();
+    expect(
+      host.querySelector('[data-testid="profile-email-error"]')?.textContent,
+    ).toContain('Check both codes');
+    expect(logout).not.toHaveBeenCalled();
+    click(host, 'profile-email-back');
+    await settle();
+    click(host, 'profile-sheet-save');
+    await settle();
+    expect(contact.requestContactChange).toHaveBeenCalledTimes(2);
+    expect(host.querySelectorAll('ui-otp-field input')).toHaveLength(12);
+    for (const slot of host.querySelectorAll<HTMLInputElement>(
+      'ui-otp-field input',
+    ))
+      expect(slot.value).toBe('');
+  });
+
+  it('retries local sign-out without replaying the two spent codes', async () => {
+    const contact = contactFixture();
+    const { host, fixture, settle } = await render({
+      profile: emailOwner,
+      contact,
+    });
+    const logout = vi
+      .spyOn(TestBed.inject(AUTH_SESSION_PORTS), 'signOut')
+      .mockResolvedValueOnce(
+        Result.err(PipelineError.bare(PipelineErrorCode.Unavailable)),
+      )
+      .mockResolvedValueOnce(Result.ok(undefined));
+    const navigate = vi
+      .spyOn(TestBed.inject(Router), 'navigateByUrl')
+      .mockResolvedValue(true);
+    click(host, 'profile-row-email');
+    fixture.detectChanges();
+    type(host, 'profile-email-input', 'new@example.com');
+    fixture.detectChanges();
+    click(host, 'profile-sheet-save');
+    await settle();
+    enterCode(host, 'profile-current-code', '012345');
+    enterCode(host, 'profile-replacement-code', '654321');
+    fixture.detectChanges();
+    click(host, 'profile-sheet-save');
+    await settle();
+    expect(navigate).not.toHaveBeenCalled();
+    expect(host.querySelector('ui-otp-field')).toBeNull();
+    expect(
+      host.querySelector('[data-testid="profile-email-error"]'),
+    ).not.toBeNull();
+    click(host, 'profile-sheet-save');
+    await settle();
+    expect(contact.confirmContactChange).toHaveBeenCalledOnce();
+    expect(logout).toHaveBeenCalledTimes(2);
+    expect(navigate).toHaveBeenCalledWith('/auth');
+  });
+
+  it('discards a late successful answer after another account signs in', async () => {
+    const principals = new BehaviorSubject<Principal>(
+      principalFixture.client(USER_ID),
+    );
+    const contact = contactFixture();
+    contact.confirmContactChange.mockImplementationOnce(async () => {
+      principals.next(principalFixture.client(UserId.of('other')));
+      return Result.ok({ changed: true });
+    });
+    const { host, fixture, settle } = await render({
+      profile: emailOwner,
+      contact,
+      principals,
+    });
+    const logout = vi.spyOn(TestBed.inject(AUTH_SESSION_PORTS), 'signOut');
+    click(host, 'profile-row-email');
+    fixture.detectChanges();
+    type(host, 'profile-email-input', 'new@example.com');
+    fixture.detectChanges();
+    click(host, 'profile-sheet-save');
+    await settle();
+    enterCode(host, 'profile-current-code', '012345');
+    enterCode(host, 'profile-replacement-code', '654321');
+    fixture.detectChanges();
+    click(host, 'profile-sheet-save');
+    await settle();
+    expect(contact.confirmContactChange).toHaveBeenCalledOnce();
+    expect(host.querySelector('ui-otp-field')).toBeNull();
+    expect(logout).not.toHaveBeenCalled();
+  });
+
   it('renders every value read-only, with no input chrome on the page itself', async () => {
     const { host } = await render({
       profile: user({ birthDate: '2000-05-05', email: 'ada@example.com' }),
@@ -526,7 +762,7 @@ describe('ClientProfile', () => {
     /** Opens the birthday editor in `lang` with the shipped `errors` words loaded; answers its blur and its alert line. */
     async function birthdayEditor(lang: 'bg' | 'en') {
       const { host, fixture } = await render({ lang });
-      const copy = errorsCatalogue(lang);
+      const copy = profileCatalogue(lang).errors;
       TestBed.inject(TranslocoService).setTranslation({ errors: copy }, lang);
       click(host, 'profile-row-birthday');
       fixture.detectChanges();
@@ -785,7 +1021,7 @@ describe('ClientProfile', () => {
   });
 });
 
-describe('ClientProfile — photo consent hidden from personal info', () => {
+describe('ClientProfile — a client may withdraw an existing photo grant', () => {
   /** Ада's own client record, nobody having asked yet. */
   const ADA: Customer = customerFixture({
     id: CustomerId.of('cus-ada'),
@@ -793,11 +1029,52 @@ describe('ClientProfile — photo consent hidden from personal info', () => {
     ...CustomerPhotoConsent.NONE,
   });
 
-  it('does not render photo consent on personal information (consent is asked in person by the barber)', async () => {
-    const { host } = await render({ customer: ADA, lang: 'bg' });
+  const agreed = {
+    ...ADA,
+    ...CustomerPhotoConsent.recorded(
+      PhotoConsent.Granted,
+      utcMs('2026-01-01T00:00:00.000Z'),
+      PhotoConsentSource.Staff,
+    ),
+  };
+  async function personal(customer: Customer, readAs = false) {
+    const result = await render({ customer, readAs, lang: 'bg' });
+    for (const block of await result.fixture.getDeferBlocks()) {
+      await block.render(DeferBlockState.Complete);
+    }
+    await result.settle();
+    return result;
+  }
+
+  it('leaves initial consent to the in-person conversation', async () => {
+    const { host } = await personal(ADA);
 
     expect(
       host.querySelector('[data-testid="profile-photo-consent"]'),
     ).toBeNull();
+  });
+
+  it('only withdraws for the caller and never offers to publish again', async () => {
+    const { host, consents, settle } = await personal(agreed);
+    const toggle = host.querySelector<HTMLButtonElement>(
+      '[data-testid="profile-photo-consent-switch"]',
+    );
+    expect(toggle?.getAttribute('aria-checked')).toBe('true');
+    toggle?.click();
+    await settle();
+    expect(consents).toMatchObject([
+      { customerId: null, photoConsent: PhotoConsent.NotGiven },
+    ]);
+    expect(
+      host.querySelector('[data-testid="profile-photo-consent-switch"]'),
+    ).toBeNull();
+    expect(
+      host.querySelector('[data-testid="profile-photo-withdrawn"]'),
+    ).not.toBeNull();
+  });
+
+  it('never exposes a client consent action to a read-as session', async () => {
+    const { host } = await personal(agreed, true);
+    expect(host.querySelector('lib-photo-consent-section')).toBeNull();
   });
 });

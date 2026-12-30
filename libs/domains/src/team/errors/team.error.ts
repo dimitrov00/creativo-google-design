@@ -47,6 +47,10 @@ export const TeamErrorCode = {
   PhotoMissing: 'TEAM_PHOTO_MISSING',
   /** The uploaded photo is no image the shop shows, or is too large. */
   PhotoInvalid: 'TEAM_PHOTO_INVALID',
+  InvitePending: 'TEAM_INVITE_PENDING',
+  InviteUnavailable: 'TEAM_INVITE_UNAVAILABLE',
+  InviteSendFailed: 'TEAM_INVITE_SEND_FAILED',
+  InviteLinked: 'TEAM_INVITE_LINKED',
 } as const;
 export type TeamErrorCode = (typeof TeamErrorCode)[keyof typeof TeamErrorCode];
 
@@ -64,9 +68,25 @@ export type TeamError =
   | TeamError.ServiceUnknown
   | TeamError.NotDraft
   | TeamError.PhotoMissing
-  | TeamError.PhotoInvalid;
+  | TeamError.PhotoInvalid
+  | TeamError.InvitePending
+  | TeamError.InviteUnavailable
+  | TeamError.InviteSendFailed
+  | TeamError.InviteLinked;
 
 export const TeamError = {
+  invitePending(): TeamError.InvitePending {
+    return { errorCode: TeamErrorCode.InvitePending };
+  },
+  inviteUnavailable(): TeamError.InviteUnavailable {
+    return { errorCode: TeamErrorCode.InviteUnavailable };
+  },
+  inviteSendFailed(): TeamError.InviteSendFailed {
+    return { errorCode: TeamErrorCode.InviteSendFailed };
+  },
+  inviteLinked(): TeamError.InviteLinked {
+    return { errorCode: TeamErrorCode.InviteLinked };
+  },
   unauthenticated(): TeamError.Unauthenticated {
     return { errorCode: TeamErrorCode.Unauthenticated };
   },
@@ -112,6 +132,18 @@ export const TeamError = {
 } as const;
 
 export namespace TeamError {
+  export type InvitePending = {
+    readonly errorCode: typeof TeamErrorCode.InvitePending;
+  };
+  export type InviteUnavailable = {
+    readonly errorCode: typeof TeamErrorCode.InviteUnavailable;
+  };
+  export type InviteSendFailed = {
+    readonly errorCode: typeof TeamErrorCode.InviteSendFailed;
+  };
+  export type InviteLinked = {
+    readonly errorCode: typeof TeamErrorCode.InviteLinked;
+  };
   export type Unauthenticated = {
     readonly errorCode: typeof TeamErrorCode.Unauthenticated;
   };

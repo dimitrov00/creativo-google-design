@@ -46,6 +46,7 @@ import { ClientStatsSystem } from '@creativo/domains/customers/statistics';
 import {
   type StreakRuleSummary,
   WalletSystem,
+  RewardSettlementSystem,
 } from '@creativo/domains/loyalty/systems';
 import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import {
@@ -59,6 +60,7 @@ import {
   COUPON_VOUCHER_PORTS,
   CUSTOMER_PORTS,
   FLAGS_PORTS,
+  GATEWAY_PORTS,
   ID_PORTS,
   LOYALTY_ACCOUNT_READ_PORTS,
   LOYALTY_CATALOG_READ_PORTS,
@@ -157,6 +159,7 @@ const EMPTY_OVERVIEW: ClientOverviewVm = {
   failed: [],
 };
 
+const OPTIONAL = { optional: true } as const;
 const LOADING = LoadSlice.loading;
 const FAILED = LoadSlice.failed;
 
@@ -182,70 +185,36 @@ function recordSliceOf(
 }
 
 /**
- * THE CLIENT CARD'S DATA (client-card-redesign §5.2.1) — everything the
- * visit sheet's client stack shows about one person: their profile, their
- * visits and photos, their loyalty. Provided by the visit editor and
- * resolved lazily, so nothing constructs it until a card opens. Every read
- * of the record's — stats, history, photos, vouchers, and the loyalty
- * (account, progress, journal: keyed by the client RECORD, D29) — waits on
- * the record the card resolves (`withRecord`).
+ * Profile, visits, media and loyalty for one person (client-card redesign §5.2.1).
+ * Resolve the profile and shop time zone before rendering. Record-keyed
+ * reads wait for withRecord (D29). Optional ports and disabled features
+ * omit their slices. Other reads time out after 10 seconds.
  *
- * Every read port is optional (a missing port is an absent slice) — the
- * clock (`CLOCK_PORTS`) and the shop's zone (`ShopZoneService`, the default
- * location's: no location is in the card's scope, Law 7.2) are required —
- * and every read is a `Result` with a 10 s timeout that settles as failed.
- * The zone is folded into the card's loading state: until it resolves the
- * head is the seat's snapshot and the gate stays shut. `users/{uid}`
- * is read first — the D-9 gate: nothing under the head paints before the
- * profile says whether the client is paused — then the rest in parallel.
- * The flags are read once; a flag off never reads its data. A re-open of
- * the same person refreshes without skeletons (the answers so far stay on
- * screen, and a refresh that fails keeps them); another person starts
- * over. The loyalty catalogue is read once for the store's life.
- *
- * The store holds data; the pure presenters word it. The pages that draw
- * the achievements compute their own VM from `achievementsData` and
- * `achievementsContext` (`medalsPageVm`, `medalScopeVm`,
- * `medalDetailVm`), so nothing here is re-created per change detection.
+ * Reopening the same record keeps the last successful answers on screen.
+ * A new person resets the slices. The catalogue is shared for the store's life.
  */
 @Injectable()
 export class ClientCardStore {
-  private readonly profiles = inject(PROFILE_PORTS, { optional: true });
-  private readonly avatars = inject(AVATAR_PORTS, { optional: true });
+  private readonly profiles = inject(PROFILE_PORTS, OPTIONAL);
+  private readonly avatars = inject(AVATAR_PORTS, OPTIONAL);
   /**
    * The client RECORD of the account (D29) — read once per person; stats,
    * money, history, photos and vouchers are all keyed by it. Absent (no
    * port bound) reads as no record.
    */
-  private readonly customers = inject(CUSTOMER_PORTS, { optional: true });
-  private readonly statsReader = inject(CLIENT_STATS_READ_PORTS, {
-    optional: true,
-  });
-  private readonly waitlistReader = inject(WAITLIST_READ_PORTS, {
-    optional: true,
-  });
-  private readonly historyReader = inject(APPOINTMENT_READ_PORTS, {
-    optional: true,
-  });
-  private readonly photosReader = inject(APPOINTMENT_PHOTO_PORTS, {
-    optional: true,
-  });
+  private readonly customers = inject(CUSTOMER_PORTS, OPTIONAL);
+  private readonly statsReader = inject(CLIENT_STATS_READ_PORTS, OPTIONAL);
+  private readonly waitlistReader = inject(WAITLIST_READ_PORTS, OPTIONAL);
+  private readonly historyReader = inject(APPOINTMENT_READ_PORTS, OPTIONAL);
+  private readonly photosReader = inject(APPOINTMENT_PHOTO_PORTS, OPTIONAL);
   /** The record's loyalty account and its badge and season progress. */
-  private readonly loyaltyPorts = inject(LOYALTY_ACCOUNT_READ_PORTS, {
-    optional: true,
-  });
+  private readonly loyaltyPorts = inject(LOYALTY_ACCOUNT_READ_PORTS, OPTIONAL);
   /** The published catalogue, the rhythm's heads included. */
-  private readonly catalogPorts = inject(LOYALTY_CATALOG_READ_PORTS, {
-    optional: true,
-  });
+  private readonly catalogPorts = inject(LOYALTY_CATALOG_READ_PORTS, OPTIONAL);
   /** The gift vouchers a person holds (revision 3 §4.5): the wallet's holdings, the glance's voucher fact. */
-  private readonly vouchersReader = inject(COUPON_VOUCHER_PORTS, {
-    optional: true,
-  });
+  private readonly vouchersReader = inject(COUPON_VOUCHER_PORTS, OPTIONAL);
   /** The journal as a feed (§4.7): the wallet's «Движение» and the ledger page. */
-  private readonly journalPorts = inject(CLIENT_JOURNAL_PORTS, {
-    optional: true,
-  });
+  private readonly journalPorts = inject(CLIENT_JOURNAL_PORTS, OPTIONAL);
   /** The browser's clock (`CLOCK_PORTS`): «now» is read once per `open`. */
   private readonly clock = inject(CLOCK_PORTS);
   /**
@@ -254,8 +223,7 @@ export class ClientCardStore {
    * never asked for, whatever roles the target holds. Unbound reads as none.
    */
   private readonly readingAs = toSignal(
-    inject(READ_AS_SESSION_PORTS, { optional: true })?.observeReadAs() ??
-      of(null),
+    inject(READ_AS_SESSION_PORTS, OPTIONAL)?.observeReadAs() ?? of(null),
     { initialValue: null },
   );
   /**
@@ -292,16 +260,14 @@ export class ClientCardStore {
    * An admin's data-subject callables (audit-hardening Phase 3, WS-C /
    * WS-D) — optional: unbound, the privacy block is absent.
    */
-  private readonly privacyPorts = inject(CLIENT_PRIVACY_PORTS, {
-    optional: true,
-  });
+  private readonly privacyPorts = inject(CLIENT_PRIVACY_PORTS, OPTIONAL);
   /** Mints each privacy and roles act's `operationId` (WS-4.1); unbound, the privacy and «Роли» blocks are absent. */
-  private readonly ids = inject(ID_PORTS, { optional: true });
+  private readonly ids = inject(ID_PORTS, OPTIONAL);
   /**
    * The admin's roles change (`setRoles`, security hardening S-WS-E) —
    * optional: unbound, the «Роли» block is absent.
    */
-  private readonly rolesPorts = inject(ROLES_ADMIN_PORTS, { optional: true });
+  private readonly rolesPorts = inject(ROLES_ADMIN_PORTS, OPTIONAL);
   /**
    * The failed revokes, per account (S-RU-10): each one's Save stays
    * offered until a revoke succeeds — root-provided, so the memory outlives
@@ -350,20 +316,27 @@ export class ClientCardStore {
   /** Follows `navigator.onLine` and its events. No "data from" time: the ports return no cache metadata. */
   readonly online = this._online.asReadonly();
 
-  /**
-   * The language the catalogue has loaded, once it has: `translate()` is
-   * only ever asked of a loaded language, so no lookup here can start a
-   * load (a write) from inside a `computed`.
-   */
+  /** Show prepaid balances only on a registered client's own card. */
+  readonly prepaidTarget = computed(() => {
+    const viewer = this._context()?.viewer,
+      customer = this.customerId();
+    return customer &&
+      this.online() &&
+      this.readingAs() === null &&
+      this.subject()?.userId &&
+      viewer &&
+      Roles.mayReconcile(viewer.roles) &&
+      Roles.readsClientWords(viewer.roles)
+      ? { customer, admin: viewer.roles.includes(Role.Admin) }
+      : null;
+  });
+
+  /** Avoid triggering a catalogue load from a computed translation. */
   private readonly loadedLang = toSignal(loadedLanguage(this.transloco), {
     initialValue: null,
   });
 
-  /**
-   * The catalogue's own reading in the loaded language, for the shared
-   * sentence builders (`rhythmRuleWords` reads the `rhythmRule.*` keys
-   * through it); `null` until the catalogue has loaded.
-   */
+  /** Shared sentence builders wait until the active catalogue is available. */
   private readonly translate: Signal<ClientCardTranslate | null> = computed(
     () => {
       const lang = this.loadedLang();
@@ -382,11 +355,7 @@ export class ClientCardStore {
       : clientCardWordsOf(translate, lang);
   });
 
-  /**
-   * `errors.<code>` in the loaded language — the code itself when the
-   * catalogue has no copy (`translateCodedError`'s contract) — for the
-   * privacy block's refusal words; `null` until the catalogue has loaded.
-   */
+  /** Privacy refusals fall back to the error code when its translation is missing. */
   private readonly translateCode: Signal<TranslateCode | null> = computed(
     () => {
       const lang = this.loadedLang();
@@ -401,12 +370,7 @@ export class ClientCardStore {
 
   private readonly user = computed(() => LoadSlice.dataOf(this._profile()));
   private readonly stats = computed(() => LoadSlice.dataOf(this._stats()));
-  /**
-   * "Now" on the shop's wall clock (Law 7.3), derived ONCE from the open's
-   * clock reading in the shop's zone — what the presenters read «днес» and
-   * what is still to come by; `null` until the zone resolves (the rows wait
-   * for it, the page stays loading).
-   */
+  /** Derive shop wall time once the zone resolves, using the card's opening instant. */
   private readonly shopNow = computed((): ShopNow | null => {
     const zone = this.zone();
     return zone === null
@@ -524,6 +488,7 @@ export class ClientCardStore {
   });
 
   private readonly loyaltyCtrl = createClientCardLoyalty({
+    gateway: inject(GATEWAY_PORTS, OPTIONAL),
     loyaltyPorts: this.loyaltyPorts,
     catalogPorts: this.catalogPorts,
     vouchersReader: this.vouchersReader,
@@ -588,7 +553,7 @@ export class ClientCardStore {
   });
 
   private readonly consentCtrl = createClientCardConsent({
-    consentPorts: inject(PHOTO_CONSENT_PORTS, { optional: true }),
+    consentPorts: inject(PHOTO_CONSENT_PORTS, OPTIONAL),
     ids: this.ids,
     words: this.words,
     translateCode: this.translateCode,
@@ -937,6 +902,34 @@ export class ClientCardStore {
    * history's rule for a list without its reader.
    */
   readonly ledger: Signal<LedgerPageVm> = this.ledgerCtrl.ledger;
+
+  private readonly grantsEnabled = inject(FLAGS_PORTS).flagOn(
+    FlagName.DiscountsGrants,
+  );
+  readonly corrections = computed(() => {
+    const customer = this.customerId();
+    if (
+      !customer ||
+      !this.flags.points ||
+      !this.grantsEnabled ||
+      !this.online() ||
+      this.readingAs() !== null
+    )
+      return [];
+    return RewardSettlementSystem.correctionCandidates(
+      this._context()?.viewer?.roles ?? [],
+      customer,
+      this.ledgerCtrl.entries(),
+    );
+  });
+
+  refreshPurchase(customer: CustomerId): void {
+    const uid = this.subject()?.userId;
+    if (!uid || customer !== this.customerId()) return;
+    this.ledgerCtrl.reset(true);
+    this.ledgerCtrl.loadInitial(this.generation, uid);
+    this.loyaltyCtrl.loadInitial(this.generation, uid);
+  }
 
   /** The chip «Постижения» is open on; `all` at open and for every new person. */
   readonly medalsChip: Signal<string> = this.loyaltyCtrl.medalsChip;

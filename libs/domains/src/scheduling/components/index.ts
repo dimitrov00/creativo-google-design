@@ -26,3 +26,4 @@ export * from './shop-day-hours.data';
 export * from './shop-opening.data';
 export * from './shop-reach.data';
 export * from './venue-phone.data';
+export * from './shared-resource.data';

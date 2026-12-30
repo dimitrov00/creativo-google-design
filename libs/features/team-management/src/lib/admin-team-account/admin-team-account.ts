@@ -14,10 +14,10 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { UserId } from '@creativo/domains/foundation/primitives';
 import { StaffAccessService } from '@creativo/features/session';
 import { UiButton, UiToolbar } from '@creativo/ui/menus-and-actions';
+import { UiCheckList } from '@creativo/ui/selection-and-input';
 import { UiAvatar } from '@creativo/ui/content';
 import { UiSkeleton } from '@creativo/ui/status';
 import {
-  UiIcon,
   UiForegroundStyleDirective,
   UiFrameDirective,
   UiPaddingDirective,
@@ -72,7 +72,7 @@ import { TeamStore } from '../team.store';
     UiForegroundStyleDirective,
     UiFrameDirective,
     UiHeaderProminenceDirective,
-    UiIcon,
+    UiCheckList,
     UiLabel,
     UiListGroup,
     UiSectionFooter,
@@ -137,6 +137,19 @@ export class AdminTeamAccount {
       accountWords,
     });
   });
+
+  protected readonly roleChoices = computed(() =>
+    (this.vm()?.ticks ?? []).map((tick) => ({
+      id: tick.role,
+      label: tick.label,
+      testId: tick.testId,
+    })),
+  );
+
+  protected toggleRole(id: string): void {
+    const role = this.store.ticks().find((role) => role === id);
+    if (role) this.store.toggle(role);
+  }
 
   /** Why the last call was refused, in the catalogue's words. */
   protected readonly refusal = computed(() => {

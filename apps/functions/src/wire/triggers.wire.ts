@@ -681,11 +681,13 @@ function failuresOf(
 export function combinedReport(
   first: Result<{ readonly failures: readonly unknown[] }, RepositoryError>,
   second: Result<{ readonly failures: readonly unknown[] }, RepositoryError>,
+  award: Result<unknown, RepositoryError> | null = null,
 ): AttemptReport {
   return {
     attemptFailure: TriggerAttemptSystem.decisiveFailure([
       ...failuresOf(first),
       ...failuresOf(second),
+      ...(award && !award.ok ? [award.error] : []),
     ]),
     survivedFailure: null,
   };

@@ -1,0 +1,497 @@
+<ng-container *transloco="let t">
+  @if (uiLevel(); as level) { @if (editable()) {
+  <lib-level-members
+    class="team-page__membership"
+    [level]="level"
+    [directory]="directory()"
+    (personal)="openPerson($event)"
+  />
+  @if (unavailable() && !teamReadFailed()) {
+  <ui-notice uiTone="destructive" uiAnnounce="polite"
+    >{{ t('admin.policy.loadFailed') }}</ui-notice
+  >
+  } } } @else if (unavailable()) {
+  <ui-notice uiTone="destructive" uiAnnounce="polite"
+    >{{ t('admin.policy.loadFailed') }}</ui-notice
+  >
+  } @else if (directory()) {
+  <ui-stack
+    uiSpacing="loose"
+    uiHeaderProminence="increased"
+    data-testid="staff-policy"
+  >
+    @if (pendingDefaults()) {
+    <ui-notice uiTone="warning" uiAnnounce="polite"
+      >{{ t('admin.membership.saveFirst') }}</ui-notice
+    >
+    }
+    <section class="team-page__module" aria-labelledby="policy-roles">
+      <ui-section-header>
+        <h2 uiTitle id="policy-roles">{{ t('admin.policy.title') }}</h2>
+      </ui-section-header>
+      <ui-list-group>
+        @for (group of groups(); track group.name) {
+        <button
+          type="button"
+          uiListRow
+          uiLabelWraps
+          uiSize="large"
+          [uiInteractive]="true"
+          [disabled]="pendingDefaults()"
+          aria-haspopup="dialog"
+          data-testid="policy-item"
+          (click)="begin(group.index)"
+        >
+          {{ group.name }}
+          <span uiSubtitle
+            >{{ group.count ?? t('admin.policy.unassigned') }}</span
+          >
+          <ui-icon uiTrailing uiName="nav.disclosure" aria-hidden="true" />
+        </button>
+        }
+        <button
+          #createRole
+          type="button"
+          uiListRow
+          uiSize="regular"
+          [uiInteractive]="true"
+          [disabled]="pendingDefaults()"
+          aria-haspopup="dialog"
+          data-testid="policy-create-group"
+          (click)="begin()"
+        >
+          <ui-icon uiLeading uiName="action.add" aria-hidden="true" />
+          {{ t('admin.policy.create') }}
+        </button>
+      </ui-list-group>
+      <p uiSectionFooter>{{ t('admin.policy.optional') }}</p>
+    </section>
+
+    <section class="team-page__module" aria-labelledby="policy-individuals">
+      <ui-section-header>
+        <h2 uiTitle id="policy-individuals">{{ t('admin.policy.people') }}</h2>
+      </ui-section-header>
+      @if (individuals().length || fixed().length) {
+      <ui-list-group>
+        @for (person of fixed(); track person.id) {
+        <ui-list-row
+          uiLabelWraps
+          uiSize="large"
+          [attr.data-testid]="'policy-fixed-' + person.id"
+        >
+          <ui-avatar
+            uiLeading
+            aria-hidden="true"
+            uiControlSize="small"
+            [uiName]="person.name"
+            [uiSrc]="person.avatarSrc"
+          />
+          {{ person.name }}
+          <span uiSubtitle>
+            @if (person.id === viewer()) { {{ t('admin.membership.you') }} · }
+            {{ t('admin.membership.admin') }}
+          </span>
+        </ui-list-row>
+        } @for (item of individuals(); track item.person.id) {
+        <button
+          type="button"
+          uiListRow
+          uiLabelWraps
+          uiSize="large"
+          [uiInteractive]="true"
+          [disabled]="pendingDefaults()"
+          aria-haspopup="dialog"
+          [attr.data-testid]="'policy-individual-' + item.person.id"
+          (click)="begin(item.index, item.person.id)"
+        >
+          <ui-avatar
+            uiLeading
+            uiControlSize="small"
+            aria-hidden="true"
+            [uiSrc]="item.person.avatarSrc"
+            [uiName]="item.person.name"
+          />
+          {{ item.person.name }}
+          <span uiSubtitle>
+            {{ item.person.line }} @if (item.index >= 0) {
+            <span data-testid="policy-override">
+              · {{ t('admin.policy.personal') }}</span
+            >
+            }
+          </span>
+          <ui-icon uiTrailing uiName="nav.disclosure" aria-hidden="true" />
+        </button>
+        }
+      </ui-list-group>
+      <p uiSectionFooter>
+        {{ t(individuals().length ? 'admin.policy.manage' : 'admin.policy.none')
+        }}
+      </p>
+      } @else {
+      <p uiSectionFooter>{{ t('admin.policy.none') }}</p>
+      }
+    </section>
+    @if (assigned().length) {
+    <ui-list-group>
+      <button
+        type="button"
+        uiListRow
+        uiLabelWraps
+        uiSize="regular"
+        [uiInteractive]="true"
+        [disabled]="pendingDefaults()"
+        aria-haspopup="dialog"
+        data-testid="policy-cleanup"
+        (click)="begin(-1, undefined, true)"
+      >
+        {{ t('admin.policy.cleanup') }}
+        <ui-icon uiTrailing uiName="nav.disclosure" aria-hidden="true" />
+      </button>
+    </ui-list-group>
+    }
+  </ui-stack>
+  } @if (draft(); as edit) { @let entry = deleting() ? existing() ?? edit.entry
+  : edit.entry;
+  <ui-modal-sheet
+    sheetId="policy-sheet"
+    labelledBy="policy-title"
+    data-testid="policy-sheet"
+    [closeLabel]="t('admin.policy.cancel')"
+    [open]="!closing()"
+    [closing]="closing()"
+    (focusin)="onSheetFocus($event)"
+    [closeControl]="!saving()"
+    (dismissed)="dismiss()"
+    (closeFinished)="closed()"
+  >
+    @if (preview()) {
+    <button
+      sheet-leading
+      type="button"
+      uiButton
+      [disabled]="saving()"
+      data-testid="policy-back"
+      (click)="step(false)"
+    >
+      <ui-label uiIcon="nav.back">{{ t('admin.policy.back') }}</ui-label>
+    </button>
+    }
+    <span sheet-title>{{ t(title()) }}</span>
+
+    <div class="team-page__form">
+      <ui-sheet-headline>
+        <h2
+          #heading
+          id="policy-title"
+          tabindex="-1"
+          uiSheetLargeTitle
+          uiText
+          uiFont="largeTitle"
+        >
+          {{ t(title()) }}
+        </h2>
+        @if (edit.cleanup || deleting()) {
+        <p uiText uiFont="subheadline" uiForegroundStyle="secondary">
+          {{ t(edit.cleanup ? 'admin.policy.cleanupHelp' :
+          'admin.policy.removing') }}
+        </p>
+        }
+      </ui-sheet-headline>
+      @if (failed() || (stale() && !saving() && !closing()) || unavailable()) {
+      <ui-notice
+        uiTone="destructive"
+        uiAnnounce="assertive"
+        data-testid="policy-error"
+      >
+        {{ t(stale() ? 'admin.policy.stale' : 'admin.policy.failed') }}
+      </ui-notice>
+      } @if (preview() || entry.groupName === null) {
+      <section
+        class="team-page__module"
+        [attr.data-testid]="preview() ? 'policy-review' : 'policy-personal'"
+      >
+        @if (entry.groupName && !edit.cleanup) {
+        <ui-section-header
+          ><h3 uiTitle>{{ entry.groupName.trim() }}</h3></ui-section-header
+        >
+        } @if (entry.memberUserIds.length) {
+        <ui-list-group>
+          @for (id of entry.memberUserIds; track id) { @if (people().get(id); as
+          person) {
+          <ui-list-row uiLabelWraps uiSize="large">
+            <ui-avatar
+              uiLeading
+              uiControlSize="small"
+              aria-hidden="true"
+              [uiName]="person.name"
+              [uiSrc]="person.avatarSrc"
+            />
+            <ui-stack uiSpacing="tight" class="team-page__identity">
+              <span>{{ person.name }}</span>
+              @if (person.line) {
+              <span uiText uiFont="footnote" uiForegroundStyle="secondary"
+                >{{ person.line }}</span
+              >
+              } @for (rule of effectiveRules().get(id); track rule.key) {
+              <span
+                uiText
+                uiFont="footnote"
+                uiForegroundStyle="secondary"
+                [attr.data-testid]="'policy-effective-' + id + '-' + rule.key"
+              >
+                {{ rule.label }} · {{ t('admin.policy.effective') }} · {{
+                rule.scope }}
+              </span>
+              }
+            </ui-stack>
+          </ui-list-row>
+          } }
+        </ui-list-group>
+        } @else {
+        <p uiSectionFooter>{{ t('admin.policy.unassigned') }}</p>
+        }
+      </section>
+      } @if (preview()) { @if (removed().length) {
+      <section class="team-page__module">
+        <ui-section-header
+          ><h3 uiTitle>{{ t('admin.policy.removed') }}</h3></ui-section-header
+        >
+        <ui-list-group>
+          @for (id of removed(); track id) { @if (people().get(id); as person) {
+          <ui-list-row uiLabelWraps>
+            <ui-avatar
+              uiLeading
+              uiControlSize="small"
+              aria-hidden="true"
+              [uiName]="person.name"
+              [uiSrc]="person.avatarSrc"
+            />
+            {{ person.name }}
+          </ui-list-row>
+          } }
+        </ui-list-group>
+      </section>
+      } @if (!edit.cleanup) {
+      <section class="team-page__module">
+        <ui-section-header
+          ><h3 uiTitle>{{ t('admin.policy.rules') }}</h3></ui-section-header
+        >
+        <ui-list-group>
+          @for (grant of grants(); track grant.key) {
+          <ui-list-row uiLabelWraps uiSize="regular">
+            {{ grant.label }} @if (grant.selected === null) {
+            <span uiSubtitle [attr.data-testid]="'policy-cleared-' + grant.key"
+              >{{ t('admin.policy.inherited') }} · {{ grant.follows }}</span
+            >
+            } @else {
+            <span uiTrailing>{{ grant.selected }}</span>
+            }
+          </ui-list-row>
+          }
+        </ui-list-group>
+      </section>
+      } } @else { @if (entry.groupName !== null) { @if (!edit.cleanup) {
+      <label class="team-page__field">
+        <span uiText uiFont="subheadline">{{ t('admin.policy.name') }}</span>
+        <input
+          uiTextField
+          required
+          autocomplete="off"
+          maxlength="40"
+          data-testid="policy-name"
+          [attr.data-sheet-autofocus]="!existing() ? '' : null"
+          [uiInvalid]="!!nameIssue()"
+          [attr.aria-describedby]="nameIssue() ? 'policy-name-help' : null"
+          [placeholder]="t('admin.policy.nameExample')"
+          [value]="entry.groupName"
+          (input)="name($event)"
+        />
+      </label>
+      @if (nameIssue(); as nameHelp) {
+      <p uiSectionFooter id="policy-name-help" role="status">
+        {{ t(nameHelp) }}
+      </p>
+      } }
+      <section class="team-page__module">
+        <ui-section-header
+          ><h3 uiTitle>{{ t('admin.policy.members') }}</h3></ui-section-header
+        >
+        @if (options().length) {
+        <ui-check-list
+          [uiLabel]="t('admin.policy.members')"
+          [uiAllLabel]="t('admin.policy.all')"
+          [uiOptions]="options()"
+          [uiSelectedIds]="entry.memberUserIds"
+          uiAllTestId="policy-all"
+          (uiSelectedIdsChange)="select($event)"
+        />
+        } @if (!edit.cleanup) {
+        <p uiSectionFooter>{{ t('admin.policy.optional') }}</p>
+        }
+      </section>
+      } @if (!edit.cleanup) {
+      <p uiSectionFooter role="status" data-testid="policy-help">
+        {{ t(issue()) }}
+      </p>
+      @for (group of visibleSections(); track group.key) {
+      <section class="team-page__module">
+        <ui-section-header
+          ><h3 uiTitle>{{ group.title }}</h3></ui-section-header
+        >
+        <ul uiListGroup>
+          @for (row of group.rows; track row.key) {
+          <li
+            uiListRow
+            uiSize="regular"
+            uiLabelWraps
+            class="team-page__permission"
+            [attr.data-testid]="'policy-row-' + row.key"
+          >
+            <ui-stack uiSpacing="tight" class="team-page__identity">
+              <span>
+                @if (row.selected !== null) {
+                <span class="team-page__dot" aria-hidden="true"></span>
+                <span uiVisuallyHidden
+                  >{{ t('admin.permissions.changed') }}
+                </span>
+                } {{ row.label }}
+              </span>
+              @if (row.hint; as hint) {
+              <span
+                uiText
+                uiFont="footnote"
+                uiForegroundStyle="secondary"
+                [attr.data-testid]="'policy-hint-' + row.key"
+                >{{ hint }}</span
+              >
+              } @if (!row.compatible || row.exceptions.length) {
+              <span uiText uiFont="footnote" uiForegroundStyle="secondary"
+                >{{ t(!row.compatible ? 'admin.policy.conflict' :
+                'admin.policy.blocked') }}</span
+              >
+              }
+            </ui-stack>
+            <ui-choice-menu
+              #picker
+              uiTrailing
+              uiLazyOptions
+              [uiOptions]="row.options"
+              [uiSelectedId]="row.chosen"
+              [uiLabel]="row.label"
+              [uiTestId]="'policy-value-' + row.key"
+              [uiPresented]="menu() === row.key"
+              (uiPresentedChange)="menu.set($event ? row.key : null)"
+              (uiPicked)="choose(row.key, $event)"
+            >
+              @if (picker.optionsMounted()) { @if (row.action; as action) {
+              <ui-list-group>
+                <button
+                  type="button"
+                  uiMenuItem
+                  uiListRow
+                  uiLabelWraps
+                  [uiInteractive]="true"
+                  [attr.data-testid]="'policy-mode-' + row.key"
+                  (click)="choose(row.key, action.id)"
+                >
+                  {{ action.label }}
+                </button>
+              </ui-list-group>
+              } @if (row.breakdown.length) {
+              <ui-list-group
+                role="group"
+                [attr.aria-label]="t('admin.policy.inherited')"
+                [attr.data-testid]="'policy-inherited-' + row.key"
+              >
+                @for (member of row.breakdown; track member.person.id) {
+                <ui-list-row uiLabelWraps>
+                  <ui-avatar
+                    uiLeading
+                    aria-hidden="true"
+                    uiControlSize="small"
+                    [uiName]="member.person.name"
+                    [uiSrc]="member.person.avatarSrc"
+                  />
+                  {{ member.person.name }}
+                  <span uiSubtitle
+                    >{{ t('admin.policy.inherited') }} · {{ member.scope
+                    }}</span
+                  >
+                </ui-list-row>
+                }
+              </ui-list-group>
+              } }
+            </ui-choice-menu>
+          </li>
+          }
+        </ul>
+      </section>
+      } @if (visibleSections().length === rows().length) {
+      <p uiSectionFooter>{{ t('admin.policy.about') }}</p>
+      } @if (existing() && visibleSections().length === rows().length) {
+      <ui-list-group>
+        <button
+          type="button"
+          uiListRow
+          uiSize="regular"
+          uiLabelWraps
+          uiRole="destructive"
+          [uiInteractive]="true"
+          data-testid="policy-delete"
+          (click)="step(true, true)"
+        >
+          {{ t(entry.groupName === null ? 'admin.policy.deletePerson' :
+          'admin.policy.deleteRole') }}
+        </button>
+      </ui-list-group>
+      } } }
+    </div>
+
+    <ui-sheet-action-bar sheet-overlay [uiVisible]="true">
+      @if (preview()) { @if (deleting() || edit.cleanup) {
+      <button
+        type="button"
+        uiButton
+        uiRole="destructive"
+        data-testid="policy-save"
+        [disabled]="!next() || saving()"
+        [uiLoading]="saving()"
+        (click)="save()"
+      >
+        {{ t(edit.cleanup ? 'admin.policy.reset' : title()) }}
+      </button>
+      } @else {
+      <button
+        type="button"
+        uiButton
+        uiPrimaryAction
+        data-testid="policy-save"
+        [disabled]="!next() || saving()"
+        [uiLoading]="saving()"
+        (click)="save()"
+      >
+        {{ t('admin.permissions.save') }}
+      </button>
+      } } @else {
+      <button
+        type="button"
+        uiButton
+        uiPrimaryAction
+        data-testid="policy-preview"
+        [disabled]="!next()"
+        (click)="step(true)"
+      >
+        {{ t('admin.policy.check') }}
+      </button>
+      }
+    </ui-sheet-action-bar>
+  </ui-modal-sheet>
+  }
+  <ui-toast
+    [uiPresented]="saved() && !draft()"
+    [uiLabel]="t('admin.permissions.saved')"
+    [uiDismissLabel]="t('admin.permissions.dismiss')"
+    data-testid="policy-saved"
+    (uiDismissed)="saved.set(false)"
+  />
+</ng-container>

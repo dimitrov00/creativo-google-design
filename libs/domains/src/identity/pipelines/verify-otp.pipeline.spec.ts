@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
+  AccountLifecycle,
   AuthClaims,
+  BlockReason,
   Identifier,
   OtpCode,
   OtpDestinationType,
+  OtpPurpose,
   OtpRefusalReason,
   ParsedIdentifier,
   RegistrationState,
@@ -26,11 +29,13 @@ import {
   RepositoryError,
   RepositoryErrorCode,
 } from '@creativo/domains/contracts/errors';
-import { Collections } from '@creativo/domains/contracts/entities';
+import { Collections, QueryOp } from '@creativo/domains/contracts/entities';
 import type { Otp } from '@creativo/domains/identity/entities';
 import type {
   AuthAdminPorts,
   AuthUserLookupPorts,
+  ContactAdminPorts,
+  ContactGatePorts,
 } from '@creativo/domains/identity/ports';
 import type { CommitPlan, NowUtcMs } from '@creativo/domains/contracts/ports';
 import { AuditSystem } from '@creativo/domains/governance/audit';
@@ -55,12 +60,12 @@ import {
   memoryAuthAdminPorts,
   memoryAuthUserLookupPorts,
   memoryIdentityWorld,
-  memoryUserLookupPorts,
   otpFixture,
   provisionedUserFixture,
   registeredUserFixture,
 } from '@creativo/domains/identity/testing';
 import { type VerifyOtpCommand, verifyOtp } from './verify-otp.pipeline';
+import { reserveContact } from './contact-recovery.pipeline';
 
 /*
  * `verifyOtp` (identity flip (2), F2-9): tx 1 is the attempt and ALWAYS
@@ -98,6 +103,7 @@ type Rig = {
   readonly world: IdentityWorld;
   readonly nowUtcMs?: NowUtcMs;
   readonly auth?: Partial<AuthAdminPorts & AuthUserLookupPorts>;
+  readonly recovery?: ContactAdminPorts & ContactGatePorts;
   /** Wraps the commit port — a race scripted around a transaction. */
   readonly commit?: (inner: CommitPlan) => CommitPlan;
 };
@@ -107,19 +113,21 @@ function rig(options: Rig) {
     nowUtcMs: options.nowUtcMs ?? pinnedNowUtcMs(),
   });
   const telemetry = recordingTelemetry();
-  const run = verifyOtp({
-    commit:
-      options.commit === undefined ? tx.commit : options.commit(tx.commit),
-    nowUtcMs: tx.nowUtcMs,
-    hash: tx.hash,
-    ...fixedOtpCryptoPorts(),
-    ...memoryUserLookupPorts(options.world),
-    ...memoryAuthUserLookupPorts(options.world),
-    ...memoryAuthAdminPorts(options.world),
-    ...options.auth,
-    log: telemetry.log,
-    trackError: telemetry.trackError,
-  });
+  const run = verifyOtp(
+    {
+      commit:
+        options.commit === undefined ? tx.commit : options.commit(tx.commit),
+      nowUtcMs: tx.nowUtcMs,
+      hash: tx.hash,
+      ...fixedOtpCryptoPorts(),
+      ...memoryAuthUserLookupPorts(options.world),
+      ...memoryAuthAdminPorts(options.world),
+      ...options.auth,
+      log: telemetry.log,
+      trackError: telemetry.trackError,
+    },
+    options.recovery && { ...tx, ...options.recovery },
+  );
   return { tx, telemetry, run };
 }
 
@@ -139,6 +147,57 @@ const verifiedRow = (consumed: Otp) =>
 
 describe('verifyOtp', () => {
   describe('tx 1 — the attempt', () => {
+    it('never counts or consumes a code issued for a different purpose', async () => {
+      for (const purpose of Object.values(OtpPurpose).filter(
+        (tag) => tag !== OtpPurpose.Login,
+      )) {
+        const world = memoryIdentityWorld({
+          otps: [mailOtp({ otpPurpose: purpose })],
+        });
+        const { run, tx } = rig({ world });
+        for (const code of [WRONG, RIGHT]) {
+          expect(unwrapErrCode(await run(command(code)))).toBe(
+            IdentityErrorCode.OtpNotFound,
+          );
+        }
+        expect(bodyAt(world, OTP_PATH)).toMatchObject({
+          attemptCount: 0,
+          consumedAtUtcMs: null,
+        });
+        expect(tx.plans).toEqual([[], []]);
+        expect(world.minted).toEqual([]);
+        expect(world.authUsers).toEqual([]);
+      }
+    });
+
+    it('consumes a correct code without signing into a shared or erased destination', async () => {
+      const account = registeredUserFixture({
+        id: UserId.of('uid_1'),
+        email: MAIL,
+      });
+      for (const users of [
+        [
+          account,
+          provisionedUserFixture({
+            id: UserId.of('uid_2'),
+            phone: null,
+            email: MAIL,
+          }),
+        ],
+        [{ ...account, ...AccountLifecycle.erase(FIXTURE_NOW_UTC_MS) }],
+      ]) {
+        const world = memoryIdentityWorld({ users, otps: [mailOtp()] });
+        const { run, tx } = rig({ world });
+        expect((await run(command())).ok).toBe(false);
+        expect(bodyAt(world, OTP_PATH)).toMatchObject({
+          consumedAtUtcMs: FIXTURE_NOW_UTC_MS,
+        });
+        expect(tx.plans).toHaveLength(1);
+        expect(world.minted).toEqual([]);
+        expect(world.authUsers).toEqual([]);
+      }
+    });
+
     it('consumes the challenge with ONE root-key Update on a correct code', async () => {
       const world = memoryIdentityWorld({ otps: [mailOtp()] });
       const { tx, run } = rig({ world });
@@ -248,6 +307,26 @@ describe('verifyOtp', () => {
   });
 
   describe('a new identity — tx 2', () => {
+    it('refuses another uid claiming the destination during Auth provisioning without creating a duplicate stub', async () => {
+      const world = memoryIdentityWorld({ otps: [mailOtp()] });
+      const { run, tx } = rig({
+        world,
+        auth: {
+          provisionAuthUser: async () => {
+            const { id, ...body } = registeredUserFixture({ email: MAIL });
+            world.store.set(`${Collections.Users}/${id}`, body);
+            return Result.ok(UserId.of('new-uid'));
+          },
+        },
+      });
+      expect(unwrapErrCode(await run(command()))).toBe(
+        IdentityErrorCode.OtpAccountConflict,
+      );
+      expect(bodyAt(world, [Collections.Users, 'new-uid'])).toBeUndefined();
+      expect(tx.plans).toHaveLength(1);
+      expect(world.minted).toEqual([]);
+    });
+
     it('mints a client-role custom token on a correct code, provisioning a new user — the flat PROVISIONED stub, onboarding claims, NEW', async () => {
       const world = memoryIdentityWorld({ otps: [mailOtp()] });
       const { tx, run } = rig({ world });
@@ -502,6 +581,189 @@ describe('verifyOtp', () => {
   });
 
   describe('a returning identity', () => {
+    it.each(['active', 'stale', 'during-mint', 'unwired'])(
+      'fences login against interrupted contact changes (%s)',
+      async (step) => {
+        const account = registeredUserFixture({ email: MAIL });
+        const world = memoryIdentityWorld({
+          otps: [mailOtp()],
+          users: [account],
+        });
+        const now = FIXTURE_NOW_UTC_MS;
+        const replacement = Email.of('new@example.com');
+        let provider = replacement;
+        const write = reserveContact(
+          {
+            userId: account.id,
+            currentId: OtpId.of('pair'),
+            replacementId: OtpId.of('second'),
+            currentEmail: MAIL,
+            replacementEmail: replacement,
+            sessionRevision: null,
+            verifiedAtUtcMs: now,
+            expiresAtUtcMs: now,
+          },
+          step === 'stale' ? UtcEpochMs.plusMs(now, -180_000) : now,
+          fixtureHash,
+        );
+        const key = write.path.join('/');
+        if (step !== 'during-mint') world.store.set(key, write.body);
+        const recovery: ContactAdminPorts & ContactGatePorts = {
+          contactChangeEnabled: () => true,
+          readAuthContact: async () =>
+            Result.ok({ email: provider, verified: true, disabled: false }),
+          setVerifiedContact: async (_uid, email) => {
+            provider = email;
+            return Result.ok(undefined);
+          },
+        };
+        const { run, tx } = rig({
+          world,
+          ...(step === 'unwired' ? {} : { recovery }),
+          auth: {
+            findAuthUserByDestination: async () =>
+              Result.ok(provider === MAIL ? account.id : null),
+            mintCustomToken: async (uid, claims) => {
+              const issued = await memoryAuthAdminPorts(world).mintCustomToken(
+                uid,
+                claims,
+              );
+              if (step === 'during-mint') world.store.set(key, write.body);
+              return issued;
+            },
+          },
+        });
+        const answer = await run(command());
+        if (step === 'stale') {
+          expect(unwrapOk(answer).sessionKind).toBe(SessionKind.Returning);
+          expect(provider).toBe(MAIL);
+          expect(world.store.has(key)).toBe(false);
+          expect(world.minted).toHaveLength(1);
+        } else {
+          expect(unwrapErrCode(answer)).toBe(
+            IdentityErrorCode.OtpAccountConflict,
+          );
+          expect(world.store.has(key)).toBe(true);
+          expect(provider).toBe(replacement);
+          expect(world.minted).toHaveLength(step === 'during-mint' ? 1 : 0);
+          expect(auditRowsOf(tx.plans).map((row) => row.auditAction)).toEqual([
+            'IDENTITY_OTP_VERIFIED',
+          ]);
+        }
+      },
+    );
+
+    it('keeps client and staff sign-in and roles during permanent, temporary and elapsed booking pauses', async () => {
+      for (const role of [Role.Client, Role.Barber, Role.Admin]) {
+        for (const until of [
+          null,
+          UtcEpochMs.plusMs(FIXTURE_NOW_UTC_MS, 1),
+          FIXTURE_NOW_UTC_MS,
+        ]) {
+          const account = registeredUserFixture({
+            email: MAIL,
+            roles: [role],
+            ...AccountLifecycle.block(BlockReason.Manual, until),
+          });
+          const world = memoryIdentityWorld({
+            otps: [mailOtp()],
+            users: [account],
+          });
+          expect(
+            unwrapOk(await rig({ world }).run(command())).sessionKind,
+          ).toBe(SessionKind.Returning);
+          expect(world.minted[0]?.claims).toEqual(
+            unwrapOk(AuthClaims.active(FIXTURE_TENANT_ID, [role])),
+          );
+          expect(bodyAt(world, [Collections.Users, account.id])).toMatchObject({
+            blockedUntilUtcMs: until,
+            blockReason: BlockReason.Manual,
+          });
+        }
+      }
+    });
+
+    it('rejects a conflicting Firebase Auth owner before minting', async () => {
+      const account = registeredUserFixture({ email: MAIL });
+      const world = memoryIdentityWorld({
+        users: [account],
+        otps: [mailOtp()],
+        authUsers: [
+          {
+            uid: UserId.of('another'),
+            destination: ParsedIdentifier.email(MAIL),
+          },
+        ],
+      });
+      expect(unwrapErrCode(await rig({ world }).run(command()))).toBe(
+        IdentityErrorCode.OtpAccountConflict,
+      );
+      expect(world.minted).toEqual([]);
+    });
+
+    it('pins the signed contact revision on a successful login', async () => {
+      const sessionRevision = OtpId.of('current-proof');
+      const account = registeredUserFixture({ email: MAIL, sessionRevision });
+      const world = memoryIdentityWorld({
+        users: [account],
+        otps: [mailOtp()],
+        authUsers: [
+          { uid: account.id, destination: ParsedIdentifier.email(MAIL) },
+        ],
+      });
+      expect(unwrapOk(await rig({ world }).run(command())).sessionKind).toBe(
+        SessionKind.Returning,
+      );
+      expect(world.minted[0]?.claims.sessionRevision).toEqual(sessionRevision);
+    });
+
+    it('does not release a minted token if ownership, account state or claims change before the session commit', async () => {
+      const account = registeredUserFixture({
+        email: MAIL,
+        roles: [Role.Admin],
+      });
+      const { id, ...body } = account;
+      for (const change of [
+        { email: Email.of('new@example.com') },
+        { roles: [Role.Client] },
+        { sessionRevision: OtpId.of('new-proof') },
+        { registrationState: RegistrationState.Provisioned },
+        AccountLifecycle.erase(FIXTURE_NOW_UTC_MS),
+        null,
+      ]) {
+        const world = memoryIdentityWorld({
+          users: [account],
+          otps: [mailOtp()],
+        });
+        const { run, tx } = rig({
+          world,
+          auth: {
+            mintCustomToken: async (uid, claims) => {
+              const minted = await memoryAuthAdminPorts(world).mintCustomToken(
+                uid,
+                claims,
+              );
+              world.store.set(
+                `${Collections.Users}/${change === null ? 'duplicate' : id}`,
+                { ...body, ...change },
+              );
+              return minted;
+            },
+          },
+        });
+        expect(unwrapErrCode(await run(command()))).toBe(
+          IdentityErrorCode.OtpAccountConflict,
+        );
+        expect(world.minted).toHaveLength(1);
+        expect(auditRowsOf(tx.plans).map((row) => row.auditAction)).toEqual([
+          'IDENTITY_OTP_VERIFIED',
+        ]);
+        expect(unwrapErrCode(await run(command()))).toBe(
+          IdentityErrorCode.OtpAlreadyConsumed,
+        );
+      }
+    });
+
     it('reuses an existing user on a second OTP flow for the same destination — RETURNING, no second stub', async () => {
       const world = memoryIdentityWorld({ otps: [mailOtp()] });
       const first = rig({ world });
@@ -752,9 +1014,16 @@ describe('verifyOtp — the sign-in rows', () => {
       customToken: 'token:auth-uid-1:1',
       sessionKind: SessionKind.New,
     });
-    // tx 1, tx 2 (the stub), then the session commit — one Create, no reads.
+    // The session row commits only after re-reading the sole holder.
     expect(tx.plans).toHaveLength(3);
-    expect(tx.transactions[2]?.reads).toEqual([]);
+    expect(tx.transactions[2]?.queries).toEqual([
+      {
+        collection: [Collections.Users],
+        where: [{ field: 'email', op: QueryOp.Eq, value: MAIL }],
+        orderBy: [],
+        limit: 2,
+      },
+    ]);
     expect(rowsOf([tx.plans[2] ?? []])).toEqual([
       {
         id: expect.any(String),

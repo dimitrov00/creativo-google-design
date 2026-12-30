@@ -13,7 +13,7 @@ import type { ClientRolesWords } from './client-card.words';
 import {
   type ClientBarberPickerVm,
   ClientRolesPhase,
-  type ClientRoleToggleVm,
+  type ClientRoleOptionVm,
   type ClientRolesVm,
 } from './client-pages.vm';
 
@@ -78,13 +78,14 @@ export function clientRolesVm(input: ClientRolesInput): ClientRolesVm {
   const { words } = input;
   return {
     groupLabel: words.groupLabel,
-    toggles: Roles.ASSIGNABLE.map((role): ClientRoleToggleVm => ({
-      role,
+    options: Roles.ASSIGNABLE.map((role): ClientRoleOptionVm => ({
+      id: role,
       // eslint-disable-next-line security/detect-object-injection -- `role` is a member of the closed `Roles.ASSIGNABLE` the words table is keyed by.
       label: words.role[role],
-      checked: input.roles.includes(role),
       testId: `client-roles-${role}`,
     })),
+    selectedIds: input.roles,
+    saving: input.rolesState.clientRolesPhase === ClientRolesPhase.Running,
     saveLabel: words.save,
     saveEnabled: input.saveEnabled,
     line: lineOf(input),

@@ -9,6 +9,7 @@ import { UserId } from '@creativo/domains/foundation/primitives';
 import { principalFixture } from '@creativo/domains/identity/testing';
 import { unwrapOk } from '@creativo/domains/contracts/testing';
 import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/ports';
+import { DirectoryBooking } from '@creativo/features/session';
 import {
   SCHEDULE_ROUTE_PATH,
   ScheduleReuseStrategy,
@@ -72,6 +73,20 @@ describe('ScheduleReuseStrategy — the parked schedule', () => {
     // The router clears the slot after re-attaching: the tree is live, not destroyed.
     strategy.store(schedule, null);
     expect(strategy.shouldAttach(schedule)).toBe(false);
+    expect(parked.destroy).not.toHaveBeenCalled();
+  });
+
+  test('a directory booking is a fresh editor and Back discards only this editor', () => {
+    const schedule = routeOf(SCHEDULE_ROUTE_PATH);
+    const parked = handleOf();
+    strategy.store(schedule, parked);
+    const active = vi.spyOn(TestBed.inject(DirectoryBooking), 'active');
+    active.mockReturnValue(true);
+    expect(strategy.shouldAttach(schedule)).toBe(false);
+    expect(strategy.retrieve(schedule)).toBeNull();
+    expect(strategy.shouldDetach(schedule)).toBe(false);
+    active.mockReturnValue(false);
+    expect(strategy.retrieve(schedule)).toBe(parked);
     expect(parked.destroy).not.toHaveBeenCalled();
   });
 

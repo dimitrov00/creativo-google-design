@@ -10,12 +10,9 @@ import {
 import { TranslocoDirective } from '@jsverse/transloco';
 import { UiButton } from '@creativo/ui/menus-and-actions';
 import { UiAvatar } from '@creativo/ui/content';
+import { UiIcon, UiTextDirective } from '@creativo/ui/foundations';
 import {
-  UiIcon,
-  UiRadiusDirective,
-  UiTextDirective,
-} from '@creativo/ui/foundations';
-import {
+  UiCard,
   UiLabel,
   UiGrid,
   UiSpacer,
@@ -29,8 +26,10 @@ import { UiSheetActionBar, UiModalSheet } from '@creativo/ui/presentation';
 
 import {
   type BarberVm,
+  bookingLinkPath,
   CatalogWording,
   ServiceRowComponent,
+  ShareBookingLink,
   type ServiceVm,
   ShowcaseGalleryComponent,
   termsPrice,
@@ -59,11 +58,12 @@ import { CatalogNavigationService } from '../../shared/catalog-navigation.servic
     UiButton,
     UiGrid,
     UiIcon,
+    UiCard,
     UiLabel,
     UiInteractiveDirective,
     ServiceRowComponent,
+    ShareBookingLink,
     UiListGroup,
-    UiRadiusDirective,
     UiSectionHeader,
     UiSheetActionBar,
     UiSpacer,
@@ -79,6 +79,7 @@ import { CatalogNavigationService } from '../../shared/catalog-navigation.servic
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TeamShowcaseComponent {
+  protected readonly bookingLinkPath = bookingLinkPath;
   private readonly platformId = inject(PLATFORM_ID);
   private readonly content = inject(LandingContentService);
   protected readonly words = inject(CatalogWording);

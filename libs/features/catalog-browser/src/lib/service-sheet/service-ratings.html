@@ -1,0 +1,75 @@
+<ng-container *transloco="let t">
+  <ui-disclosure-group
+    [uiLabel]="t('feedback.ratings')"
+    uiTestId="ratings-open"
+    [(uiExpanded)]="open"
+  >
+    @if (open()) {
+    <ui-stack uiSpacing="compact">
+      @if (performers().length > 1) {
+      <ui-list-row uiTrailingDrops>
+        {{ t('feedback.barber') }}
+        <ui-choice-menu
+          uiTrailing
+          uiTestId="ratings-barber"
+          [uiLabel]="t('feedback.barber')"
+          [uiOptions]="options()"
+          [uiSelectedId]="selected() ?? ''"
+          (uiPicked)="choose($event)"
+        />
+      </ui-list-row>
+      } @if (request.isLoading()) {
+      <p uiText uiFont="footnote" role="status">{{ t('feedback.loading') }}</p>
+      } @else if (report(); as data) { @if (data.count) {
+      <strong
+        uiText
+        uiFont="headline"
+        role="status"
+        data-testid="ratings-summary"
+      >
+        {{ t('feedback.summary', { average: data.average, count: data.count })
+        }}
+      </strong>
+      @for (bucket of data.buckets; track bucket.score) {
+      <p
+        uiText
+        uiFont="body"
+        [attr.data-testid]="'ratings-bucket-' + bucket.score"
+      >
+        {{ t('feedback.bucket', bucket) }}
+      </p>
+      }
+      <p uiText uiFont="footnote" uiForegroundStyle="secondary">
+        {{ t('feedback.recent', { month: data.latest }) }}
+      </p>
+      } @else {
+      <p uiText uiFont="body" role="status" data-testid="ratings-empty">
+        {{ t('feedback.emptyRatings') }}
+      </p>
+      }
+      <button
+        type="button"
+        uiButton
+        uiButtonStyle="plain"
+        data-testid="ratings-refresh"
+        (click)="request.reload()"
+      >
+        {{ t('feedback.refresh') }}
+      </button>
+      } @else {
+      <ui-notice uiTone="destructive" uiAnnounce="assertive">
+        {{ t('feedback.failed') }}
+        <button
+          type="button"
+          uiNoticeActions
+          uiButton
+          (click)="request.reload()"
+        >
+          {{ t('feedback.refresh') }}
+        </button>
+      </ui-notice>
+      }
+    </ui-stack>
+    }
+  </ui-disclosure-group>
+</ng-container>

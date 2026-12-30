@@ -10,6 +10,7 @@ export * from './lib/service-card/service-card';
 export * from './lib/service-card/service-cover-grid.presenter';
 export * from './lib/service-card/service-cover-grid';
 export * from './lib/service-sheet/service-detail-sheet';
+export * from './lib/service-sheet/share-booking-link';
 export * from './lib/service-sheet/service-row';
 export * from './lib/service-sheet/capsule-list';
 export * from './lib/gallery/showcase-gallery';

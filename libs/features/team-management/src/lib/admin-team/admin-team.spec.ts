@@ -1,3 +1,7 @@
+import {
+  appointmentFixture,
+  locationFixture,
+} from '@creativo/domains/booking/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import {
@@ -13,7 +17,11 @@ import {
   PipelineErrorCode,
 } from '@creativo/domains/contracts/errors';
 import { AccessScope } from '@creativo/domains/team/primitives';
-import { LocalDate, UserId } from '@creativo/domains/foundation/primitives';
+import {
+  LocalDate,
+  LocationId,
+  UserId,
+} from '@creativo/domains/foundation/primitives';
 import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import {
   FIXTURE_NOW_UTC_MS,
@@ -169,6 +177,48 @@ describe('AdminTeam — «Екип»', () => {
     expect(piece('admin-team-add')).toBeNull();
   });
 
+  it('recovers the start day from the same shop when its individual read fails', async () => {
+    const { piece, press, left, type } = await render({
+      members: TEAM,
+      locations: [locationFixture()],
+      failedClockReads: 3,
+    });
+    await press('admin-team-add');
+    await press('admin-team-add-barber');
+    await press('team-barber-account-skip');
+    await left('team-barber-account-sheet');
+    await type('team-add-name', 'Ива');
+    expect(piece('team-add-retry-clock')).toBeNull();
+    expect((piece('team-add-save') as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it('keeps the name on a clock failure and only saves after a successful retry', async () => {
+    const { piece, calls, press, left, type, settle } = await render({
+      members: TEAM,
+      failedClockReads: 2,
+      locations: [locationFixture({ id: LocationId.of('another-shop') })],
+    });
+    await press('admin-team-add');
+    await press('admin-team-add-barber');
+    await press('team-barber-account-skip');
+    await left('team-barber-account-sheet');
+    await type('team-add-name', 'Ива');
+    expect((piece('team-add-save') as HTMLButtonElement).disabled).toBe(true);
+    expect(calls.adds).toHaveLength(0);
+    await press('team-add-retry-clock');
+    expect(piece('team-add-retry-clock')).toBeNull();
+    expect((piece('team-add-name') as HTMLInputElement).value).toBe('Ива');
+    await press('team-add-save');
+    await settle();
+    expect(calls.adds).toHaveLength(1);
+    expect(calls.adds[0]).toMatchObject({
+      barberStartsLocalDate: ZonedTimeSystem.shopNow(
+        FIXTURE_NOW_UTC_MS,
+        FIXTURE_TIME_ZONE,
+      ).localDate,
+    });
+  });
+
   it('the ＋ asks for the account first; «Без профил» opens the add sheet: a name and «Добави» create the record, starting today, and its page opens', async () => {
     const { fixture, piece, calls, settle, left } = await render({
       members: TEAM,
@@ -262,6 +312,108 @@ describe('AdminTeam — «Екип»', () => {
     expect(text(piece('admin-team-permissions-value'))).toBe('2 промени');
   });
 
+  it('reviews a holiday with the weekly hours and discards an outdated preview after any edit', async () => {
+    const shop = locationFixture();
+    const { piece, press, type, hoursWrites } = await render({
+      members: TEAM,
+      locations: [shop],
+    });
+    await press('admin-team-hours');
+    await press('hours-location-' + shop.id);
+    await type('hours-from-0', '21:00');
+    await press('hours-review');
+    expect(piece('hours-message')).not.toBeNull();
+    expect(hoursWrites).toEqual([]);
+    await type('hours-from-0', '10:00');
+    await press('hours-add');
+    await press('hours-review');
+    expect(hoursWrites[0]).toMatchObject({
+      locationId: shop.id,
+      closedDates: ['2026-09-28'],
+      reviewDigest: null,
+    });
+    await press('hours-remove-2026-09-28');
+    expect(piece('hours-save')).toBeNull();
+    await press('hours-review');
+    await press('hours-save');
+    expect(hoursWrites[2]).toMatchObject({
+      closedDates: [],
+      reviewDigest: 'digest',
+    });
+    expect(piece('location-hours-saved')).not.toBeNull();
+  });
+
+  it('lets the owner open an affected appointment after pausing a day without moving it', async () => {
+    const shop = locationFixture();
+    const { id, localDate, startMinutes, endMinutes } = appointmentFixture();
+    const { piece, press, hoursWrites } = await render({
+      members: TEAM,
+      locations: [shop],
+      hoursAffected: [{ id, localDate, startMinutes, endMinutes }],
+    });
+    await press('admin-team-hours');
+    await press('hours-location-' + shop.id);
+    expect(piece('hours-pause-scope')).not.toBeNull();
+    await press('hours-add');
+    await press('hours-review');
+    expect(piece('hours-attention')).toBeNull();
+    await press('hours-save');
+    expect(hoursWrites).toHaveLength(2);
+    expect(piece('location-hours-saved')).not.toBeNull();
+    expect(piece('hours-message')).toBeNull();
+    expect(piece('hours-attention')?.getAttribute('href')).toContain(
+      'visit=' + id,
+    );
+    expect(piece('hours-attention')?.getAttribute('href')).toContain(
+      'day=' + localDate,
+    );
+  });
+
+  it('does not present a shop pause to a support operator with staff roles but no shop admin role', async () => {
+    const { piece } = await render({
+      members: TEAM,
+      roles: [Role.Sysadmin, Role.Receptionist],
+    });
+    expect(piece('admin-team-hours')).toBeNull();
+  });
+
+  it('validates, reviews and saves only the latest policy draft', async () => {
+    const { piece, press, type, policyWrites, text } = await render({
+      members: TEAM,
+    });
+    await press('admin-team-policy');
+    await press('booking-policy-review');
+    expect(piece('booking-policy-save')).toBeNull();
+    await type('booking-policy-horizon', '0');
+    await press('booking-policy-review');
+    expect(piece('booking-policy-message')).not.toBeNull();
+    expect(piece('booking-policy-save')).toBeNull();
+    await type('booking-policy-horizon', '4');
+    await press('booking-policy-review');
+    expect(text(piece('booking-policy-preview'))).toContain('2 → 4');
+    await type('booking-policy-party', '3');
+    expect(piece('booking-policy-save')).toBeNull();
+    await type('booking-policy-lead', '0');
+    await type('booking-policy-window', '6');
+    await press('booking-policy-review');
+    expect(text(piece('booking-policy-preview'))).toContain('24 → 6');
+    expect(policyWrites).toEqual([]);
+    await press('booking-policy-save');
+    expect(policyWrites).toEqual([
+      {
+        maxPartySize: 3,
+        minLeadMinutes: 0,
+        horizonMonths: 4,
+        expectedMaxPartySize: 5,
+        expectedMinLeadMinutes: 120,
+        expectedHorizonMonths: 2,
+        cancellationWindowHours: 6,
+        expectedCancellationWindowHours: 24,
+      },
+    ]);
+    expect(piece('booking-policy-saved')).not.toBeNull();
+  });
+
   it('for a content editor: the records alone, the profiles’ lede and no «Права»', async () => {
     const { root, piece, text } = await render({
       roles: [Role.ContentManager],
@@ -273,6 +425,7 @@ describe('AdminTeam — «Екип»', () => {
       [...root.querySelectorAll('h2')].map((heading) => text(heading)),
     ).toEqual(['Бръснари', 'Напуснали']);
     expect(piece('admin-team-permissions')).toBeNull();
+    expect(piece('admin-team-policy')).toBeNull();
     // No account was read for this person: no row speaks of one.
     expect(text(root)).not.toContain('Без профил');
   });
@@ -410,6 +563,8 @@ describe('AdminTeam — the ＋: a barber, or a role for a registered account (�
     expect(calls.adds).toHaveLength(1);
     expect(calls.roles.at(-1)).toMatchObject({
       targetUserId: 'u-elena',
+      expectedRoles: [Role.Receptionist],
+      expectedLinkedBarberId: null,
       barberLinkChange: BarberLinkChange.Set,
       linkedBarberId: calls.adds.length > 0 ? expect.any(String) : null,
     });
@@ -466,6 +621,8 @@ describe('AdminTeam — the ＋: a barber, or a role for a registered account (�
     expect(calls.roles).toEqual([
       expect.objectContaining({
         targetUserId: 'u-maria',
+        expectedRoles: [Role.ContentManager, Role.Client],
+        expectedLinkedBarberId: null,
         roles: [Role.Client, Role.Receptionist, Role.ContentManager],
         barberLinkChange: BarberLinkChange.Keep,
       }),
@@ -502,6 +659,8 @@ describe('AdminTeam — the ＋: a barber, or a role for a registered account (�
     expect(calls.roles).toEqual([
       expect.objectContaining({
         targetUserId: 'u-ivan',
+        expectedRoles: IVAN.memberRoles,
+        expectedLinkedBarberId: IVAN.barberId,
         roles: [Role.Barber, Role.Admin],
         barberLinkChange: BarberLinkChange.Keep,
       }),
@@ -554,6 +713,8 @@ describe('AdminTeam — the ＋: a barber, or a role for a registered account (�
 
     expect(calls.roles[0]).toMatchObject({
       targetUserId: 'u-georgi',
+      expectedRoles: [Role.Client],
+      expectedLinkedBarberId: null,
       roles: [Role.Client, Role.Receptionist],
       barberLinkChange: BarberLinkChange.Keep,
     });
@@ -613,6 +774,9 @@ describe('AdminTeam — the ＋: a barber, or a role for a registered account (�
     expect(calls.roles).toHaveLength(2);
     expect(calls.roles[1]).toMatchObject({
       targetUserId: 'u-maria',
+      expectedRoles: [Role.Client, Role.Receptionist, Role.ContentManager],
+      expectedLinkedBarberId: null,
+      requireUnchanged: true,
       roles: [Role.Client, Role.Receptionist, Role.ContentManager],
       barberLinkChange: BarberLinkChange.Keep,
     });

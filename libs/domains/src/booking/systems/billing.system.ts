@@ -19,7 +19,13 @@ import {
   VoucherRedemption,
 } from '@creativo/domains/loyalty/components';
 import type { Money } from '@creativo/domains/foundation/components';
-import { Roles } from '@creativo/domains/identity/components';
+import {
+  AccountLifecycle,
+  Actor,
+  Registration,
+  Roles,
+} from '@creativo/domains/identity/components';
+import type { User } from '@creativo/domains/identity/entities';
 import {
   Result,
   type Currency,
@@ -38,7 +44,10 @@ import {
   type StaffEditInvalidCommand,
 } from '@creativo/domains/booking/errors';
 import type { Appointment } from '@creativo/domains/booking/entities';
-import type { GiftVoucher } from '@creativo/domains/loyalty/entities';
+import type {
+  CouponGrant,
+  GiftVoucher,
+} from '@creativo/domains/loyalty/entities';
 import {
   type ResolvedGrant,
   type DiscountBreakdown,
@@ -343,6 +352,58 @@ export const BillingSystem = {
       total += seat.priceCents;
     }
     return Result.ok(figure(total, currency));
+  },
+
+  /** A paid grant is a single use of a client's points. Recheck the
+   * desk's current rights whenever that use moves onto or off the bill. */
+  canMovePurchases(
+    grants: readonly CouponGrant[],
+    before: readonly AppliedDiscount[],
+    after: readonly AppliedDiscount[],
+    actor: Actor | null,
+    actorRoles: readonly string[],
+    staff: User | null,
+    nowUtcMs: UtcEpochMs,
+  ): boolean {
+    for (const grant of grants) {
+      if (!('rewardReceiptId' in grant)) continue;
+      const held = (line: AppliedDiscount) =>
+        DiscountProvenance.grantIdOf(line) === grant.id;
+      if (before.some(held) === after.some(held)) continue;
+      return (
+        !!actor &&
+        !!staff &&
+        Actor.canMutate(actor) &&
+        Actor.apparentUserId(actor) === staff.id &&
+        Registration.isRegistered(staff) &&
+        Roles.mayBook(actorRoles) &&
+        Roles.mayBook(staff.roles) &&
+        !AccountLifecycle.isBlockedAt(staff, nowUtcMs)
+      );
+    }
+    return true;
+  },
+
+  /** Never reserve a grant that contributes zero to the final bill. */
+  grantLinesContribute(
+    subtotal: Money,
+    discounts: readonly AppliedDiscount[],
+  ): boolean {
+    if (!discounts.some((line) => line.discountSource === DiscountSource.Grant))
+      return true;
+    const breakdown = DiscountSystem.apply(
+      subtotal,
+      DiscountSystem.inputsOf(discounts),
+      null,
+    );
+    return discounts.every(
+      (line) =>
+        line.discountSource !== DiscountSource.Grant ||
+        breakdown.lines.some(
+          (applied) =>
+            applied.id === line.discountId && applied.amountCents > 0,
+        ),
+    );
   },
 
   /** What the party owes after `discounts` — the subtotal itself when there are none. */

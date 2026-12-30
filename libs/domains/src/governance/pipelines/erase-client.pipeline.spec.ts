@@ -81,6 +81,7 @@ import {
 import {
   type ErasureStores,
   type ErasureStoresScript,
+  contactOtpPair,
   footprintStoreOf,
   memoryAuthEraserPorts,
   memoryAuthRolesPorts,
@@ -469,9 +470,9 @@ describe('eraseClient — one call, start to finish', () => {
       // The solo visit's contact carries P's values: swept before the stamp,
       // with the act's SWEPT row (P3-DEP-33, P3-DEP-34).
       `commit:${Collections.Appointments}+${Collections.AuditLog}`,
-      `commit:${Collections.Customers}+${Collections.Users}+${Collections.AuditLog}`,
-      // The visits' unit: only the notes are left to remove.
-      `commit:${Collections.AppointmentNotes}`,
+      `commit:${Collections.Customers}+${Collections.Users}+${Collections.ContactTransfers}+${Collections.ClientIntakes}+${Collections.RebookTrials}+${Collections.AuditLog}`,
+      // The visits' unit seals both visits as it removes their notes.
+      `commit:${Collections.Appointments}+${Collections.AppointmentNotes}`,
       `deleteStoredObject:${shot?.path}`,
       `deleteStoredObject:${nobody?.path}`,
       // The kept LIBRARY object's label, before its document (P3-DEP-31).
@@ -520,10 +521,14 @@ describe('eraseClient — one call, start to finish', () => {
       accountStatus: AccountStatus.Erased,
       accountErasedAtUtcMs: FIXTURE_NOW_UTC_MS,
     });
-    // The visit keeps everything but P's contact, and names the erasure.
+    // The visit keeps its service history and refuses new attachments.
     expect(
       r.store.get(`${Collections.Appointments}/${r.world.visits.solo.id}`),
-    ).toMatchObject({ ...BookingContact.NONE, writeOperationId: OPERATION });
+    ).toMatchObject({
+      ...BookingContact.NONE,
+      attachmentsClosed: true,
+      writeOperationId: OPERATION,
+    });
     // The Auth user and P's objects are gone; the shop's library picture stays.
     expect(r.stores.authUsers.has(p.userId)).toBe(false);
     const library = r.world.state.photos.find(
@@ -556,7 +561,6 @@ describe('eraseClient — one call, start to finish', () => {
         key.startsWith(`${Collections.CouponGrants}/`) ||
         key.startsWith(`${Collections.GiftVouchers}/`) ||
         key.startsWith(`${Collections.ClientJournal}/`) ||
-        key === `${Collections.Appointments}/${world.visits.party.id}` ||
         key === `${Collections.Appointments}/${world.visits.walkInParty.id}` ||
         key.includes(world.other.userId) ||
         key.includes(world.other.customerId) ||
@@ -577,11 +581,18 @@ describe('eraseClient — one call, start to finish', () => {
     const referral = `${Collections.Referrals}/${world.person.customerId}`;
     expect(before.has(referral)).toBe(true);
     expect(r.store.get(referral)).toEqual(before.get(referral));
-    // The solo visit: only the contact and the call that wrote it changed.
+    // The party keeps Q's contact, services, prices and other details.
+    const party = `${Collections.Appointments}/${world.visits.party.id}`;
+    expect(r.store.get(party)).toEqual({
+      ...before.get(party),
+      attachmentsClosed: true,
+      writeOperationId: OPERATION,
+    });
     const solo = `${Collections.Appointments}/${world.visits.solo.id}`;
     expect(r.store.get(solo)).toEqual({
       ...before.get(solo),
       ...BookingContact.NONE,
+      attachmentsClosed: true,
       writeOperationId: OPERATION,
     });
   });
@@ -655,6 +666,51 @@ describe('eraseClient — one call, start to finish', () => {
     const r = await oneShot();
     expect(r.store.has(`${Collections.Otps}/otp-p-phone`)).toBe(false);
     expect(r.store.has(`${Collections.Otps}/otp-q-phone`)).toBe(true);
+  });
+
+  it('removes both contact challenges once, including a proposed address absent from the card', async () => {
+    const world = privacyWorld();
+    const pair = contactOtpPair(world.person.userId);
+    const store = footprintStoreOf({
+      ...world.state,
+      otps: [...world.state.otps, ...pair],
+    });
+    const r = rig({ world, store });
+    expect(unwrapOk(await r.erase()).erasureDone).toBe(true);
+    for (const challenge of pair) {
+      const path = Collections.Otps + '/' + challenge.id;
+      expect(store.has(path)).toBe(false);
+      expect(
+        r.tx.plans.flat().filter((op) => op.path.join('/') === path),
+      ).toHaveLength(1);
+    }
+    expect(store.has(Collections.Otps + '/otp-q-phone')).toBe(true);
+  });
+
+  it('catches a pair committed just before the stamp and resumes even after a failed second sweep', async () => {
+    const world = privacyWorld();
+    const store = footprintStoreOf(world.state);
+    const pair = contactOtpPair(world.person.userId);
+    const r = rig({
+      world,
+      store,
+      beforeCommit: (index, db) => {
+        if (index !== 2) return;
+        for (const otp of pair)
+          db.set(Collections.Otps + '/' + otp.id, bodyOf(otp));
+      },
+      failCommitAt: 3,
+    });
+    expect(unwrapErr(await r.erase())).toEqual(COMMIT_FAILURE);
+    expect(
+      store.get(Collections.Customers + '/' + world.person.customerId),
+    ).toMatchObject({
+      erasureStatus: ErasureStatus.Erasing,
+    });
+    expect(store.has(Collections.Otps + '/' + pair[1].id)).toBe(true);
+    expect(unwrapOk(await r.erase()).erasureDone).toBe(true);
+    for (const otp of pair)
+      expect(store.has(Collections.Otps + '/' + otp.id)).toBe(false);
   });
 
   it('a commit that fails answers its failure; the record keeps where it stood, and the next call resumes', async () => {
@@ -904,7 +960,62 @@ describe('eraseClient — the units', () => {
     return { world, store, x };
   }
 
-  it('only dirty visits are chunked — a clean history of 3 × ERASURE_CHUNK_SIZE visits plans no visit commit', async () => {
+  it('keeps interrupted upload keys until bytes are gone, including after cancellation and retries', async () => {
+    const world = privacyWorld();
+    const { solo, party } = world.visits;
+    const x = world.person.customerId;
+    const upload = (
+      id: string,
+      appointmentId: AppointmentId,
+      clientCustomerId: CustomerId | null,
+    ) => ({
+      id: AppointmentPhotoId.of(id),
+      appointmentId,
+      clientCustomerId,
+      takenAtUtcMs: FIXTURE_NOW_UTC_MS,
+      takenByUserId: world.barber,
+      sessionRevision: null,
+    });
+    const uploads = [
+      upload('canceled', solo.id, x),
+      upload('pending', party.id, x),
+      upload('unassigned', solo.id, null),
+      upload('guest', party.id, null),
+      upload('other', party.id, world.other.customerId),
+    ];
+    const key = (id: string) => `${Collections.AppointmentPhotoUploads}/${id}`;
+    const store = footprintStoreOf({ ...world.state, uploads });
+    const path = (id: string) =>
+      `${Collections.AppointmentPhotos}/${party.id}/${id}`;
+    const sole = `${Collections.AppointmentPhotos}/${solo.id}/unassigned`;
+    const stores = memoryErasureStores({
+      objects: [path('pending'), path('guest'), path('other'), sole],
+    });
+    const failed = rig({
+      world,
+      store,
+      stores,
+      script: { failingPaths: [path('pending')] },
+    });
+    expect(unwrapOk(await failed.erase({ customerId: x }))).toMatchObject({
+      erasureDone: false,
+      erasurePhotoCount: 3,
+    });
+    expect(store.has(key('pending'))).toBe(true);
+    const retry = rig({ world, store, stores });
+    expect(unwrapOk(await retry.erase({ customerId: x })).erasureDone).toBe(
+      true,
+    );
+    for (const id of ['pending', 'canceled', 'unassigned'])
+      expect(store.has(key(id))).toBe(false);
+    for (const id of ['guest', 'other']) expect(store.has(key(id))).toBe(true);
+    expect(stores.objects).toEqual(new Set([path('guest'), path('other')]));
+    expect(unwrapOk(await retry.erase({ customerId: x })).erasureDone).toBe(
+      true,
+    );
+  });
+
+  it('seals even a history with no personal values in bounded chunks and skips those visits on retry', async () => {
     const { world, store, x } = walkInWorld(3 * ERASURE_CHUNK_SIZE, false);
     const r = rig({ world, store });
     expect(unwrapOk(await r.erase({ customerId: x }))).toMatchObject({
@@ -912,10 +1023,17 @@ describe('eraseClient — the units', () => {
       erasureDone: true,
       erasureVisitCount: 3 * ERASURE_CHUNK_SIZE,
     });
-    const touched = r.tx.plans.flat().map((op: WriteOp) => op.path[0]);
-    expect(touched).not.toContain(Collections.Appointments);
-    // The stamp and the completion — nothing else.
-    expect(r.tx.plans).toHaveLength(2);
+    const visits = () =>
+      r.tx.plans.filter((plan) =>
+        plan.some((op: WriteOp) => op.path[0] === Collections.Appointments),
+      );
+    expect(visits().map((plan) => plan.length)).toEqual([
+      ERASURE_CHUNK_SIZE,
+      ERASURE_CHUNK_SIZE,
+      ERASURE_CHUNK_SIZE,
+    ]);
+    expect(unwrapOk(await r.erase({ customerId: x })).erasureDone).toBe(true);
+    expect(visits()).toHaveLength(3);
   });
 
   it('no plan exceeds 2 × ERASURE_CHUNK_SIZE + 1 operations; 30 dirty visits take two sweep commits and two visit commits', async () => {
@@ -965,6 +1083,29 @@ describe('eraseClient — the units', () => {
     });
     expect(r.tx.plans).toHaveLength(2);
     expect(JSON.stringify(snapshotOf(store))).not.toContain('Walkin Lone');
+  });
+
+  it('clears private outcomes even when TTL removed the source first, keeping other accounts', async () => {
+    const r = rig();
+    const prefix = Collections.WaitlistOutcomes + '/';
+    r.store.delete(Collections.WaitlistRequests + '/wl-p');
+    const data = {
+      localDates: [FIXTURE_NOW.localDate],
+      eligibleDays: [],
+      rounds: [],
+    };
+    r.store.set(prefix + 'wl-p', {
+      ...data,
+      ownerUserId: r.world.person.userId,
+    });
+    r.store.set(prefix + 'wl-q', {
+      ...data,
+      ownerUserId: r.world.other.userId,
+    });
+    expect(unwrapOk(await r.erase()).erasureDone).toBe(true);
+    expect(r.store.has(prefix + 'wl-p')).toBe(false);
+    expect(r.store.has(prefix + 'wl-q')).toBe(true);
+    expect(unwrapOk(await r.erase()).erasureDone).toBe(true);
   });
 
   it('returns a held chair when erasure removes the private request before its expiry', async () => {
@@ -1140,7 +1281,7 @@ describe('eraseClient — a visit that kept P’s contact without seating P (P3-
       `commit:${Collections.Appointments}+${Collections.AuditLog}`,
     );
     const stamp = stores.calls.indexOf(
-      `commit:${Collections.Customers}+${Collections.Users}+${Collections.AuditLog}`,
+      `commit:${Collections.Customers}+${Collections.Users}+${Collections.ContactTransfers}+${Collections.ClientIntakes}+${Collections.RebookTrials}+${Collections.AuditLog}`,
     );
     expect(sweep).toBeGreaterThan(-1);
     expect(sweep).toBeLessThan(stamp);
@@ -1263,7 +1404,7 @@ describe('eraseClient — a visit that kept P’s contact without seating P (P3-
       `commit:${Collections.Appointments}+${Collections.AuditLog}`,
     );
     expect(stores.calls).not.toContain(
-      `commit:${Collections.Customers}+${Collections.Users}+${Collections.AuditLog}`,
+      `commit:${Collections.Customers}+${Collections.Users}+${Collections.ContactTransfers}+${Collections.ClientIntakes}+${Collections.RebookTrials}+${Collections.AuditLog}`,
     );
     expect(
       store.get(`${Collections.Customers}/${world.person.customerId}`),
@@ -1804,12 +1945,14 @@ describe('eraseClient — every failure is answered, never swallowed', () => {
     'listAccountNotifications',
     'listAccountPushDevices',
     'listAccountWaitlist',
+    'listAccountWaitlistOutcomes',
     'listAccountInvitations',
     'listAccountInvitedFriends',
     'loadClientReferral',
     'loadInvitedFriend',
     'listAccountSessions',
     'listOtpsByDestination',
+    'listContactOtps',
   ] as const;
 
   it.each(READ_PORTS)(
@@ -1834,8 +1977,10 @@ describe('eraseClient — every failure is answered, never swallowed', () => {
     'listAccountNotifications',
     'listAccountPushDevices',
     'listAccountWaitlist',
+    'listAccountWaitlistOutcomes',
     'listAccountSessions',
     'listOtpsByDestination',
+    'listContactOtps',
   ] as const)(
     '%s past the cap → PRIVACY_ERASURE_TOO_LARGE before any write',
     async (port) => {
@@ -1847,8 +1992,13 @@ describe('eraseClient — every failure is answered, never swallowed', () => {
         ['listAccountNotifications', world.personFootprint.notifications[0]],
         ['listAccountPushDevices', world.personFootprint.pushDevices[0]],
         ['listAccountWaitlist', world.state.waitlist[0]],
+        [
+          'listAccountWaitlistOutcomes',
+          { ownerUserId: world.person.userId, rounds: [] },
+        ],
         ['listAccountSessions', world.state.sessions[0]],
         ['listOtpsByDestination', world.state.otps[0]],
+        ['listContactOtps', contactOtpPair(world.person.userId)[0]],
       ]);
       const r = rig({
         world,

@@ -49,14 +49,18 @@ describe('pending uploads — one folder, one cleanup', () => {
     });
   });
 
-  it('storage.rules guards that folder: its own uid writes, never under a read-as (OR-24), nobody reads', () => {
+  it('storage.rules allows writes only by the owner outside read-as and support sessions', () => {
     const block = pendingBlock();
+    assert.match(RULES, /function mayWriteShop\(\) \{\s*return notReadAs\(\)/);
     assert.match(block, /allow read: if false;/);
     assert.match(
       block,
-      /allow create, update: if isOwner\(userId\) && notReadAs\(\)/,
+      /allow create, update: if isOwner\(userId\) && mayWriteShop\(\)/,
     );
-    assert.match(block, /allow delete: if isOwner\(userId\) && notReadAs\(\);/);
+    assert.match(
+      block,
+      /allow delete: if isOwner\(userId\) && mayWriteShop\(\);/,
+    );
   });
 
   it('the one path builder writes under that folder', () => {

@@ -164,21 +164,33 @@ describe('StaffAccessSystem.scopeOf — how far a capability reaches for a role 
       }
     }
     for (const capability of StaffPermissions.CAPABILITIES) {
+      const expected = capability === StaffCapability.ClientSearch ? All : None;
       expect(
         StaffAccessSystem.scopeOf(cells(everything), capability, [
           Role.Sysadmin,
         ]),
         capability,
-      ).toBe(StaffPermissions.SYSADMIN[capability]);
+      ).toBe(expected);
+      expect(
+        StaffAccessSystem.scopeOf(cells(everything), capability, [
+          Role.Barber,
+          Role.Sysadmin,
+          Role.Receptionist,
+        ]),
+      ).toBe(expected);
     }
     expect(StaffPermissions.SYSADMIN).toEqual({
-      TIME_OFF: All,
-      HOURS: All,
+      TIME_OFF: None,
+      HOURS: None,
       CLIENT_SEARCH: All,
       ANALYTICS: None,
       TEAM_PROFILES: None,
       TEAM_OFFERINGS: None,
       TEAM_MANAGE: None,
+      APPOINTMENT_EDIT: None,
+      APPOINTMENT_CANCEL: None,
+      INVENTORY: None,
+      REFUNDS: None,
     });
   });
 

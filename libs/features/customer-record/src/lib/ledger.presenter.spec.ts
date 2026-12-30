@@ -575,11 +575,16 @@ describe('activityGroups: a row by its kind (§2.2.5)', () => {
       icon: 'loyalty.activity.expired',
       tone: 'neutral',
       title: 'Безплатно подстригване',
-      lines: [{ text: `20.09${JOINT}изтекли` }],
+      lines: [
+        {
+          text: `20.09${JOINT}Срокът на наградата изтече. Точките не се връщат.`,
+        },
+      ],
       struck: false,
       amount: null,
       balanceAfter: null,
-      accessibleName: 'Изтекли, Безплатно подстригване, 20 септември',
+      accessibleName:
+        'Изтекли, Безплатно подстригване, 20 септември, Срокът на наградата изтече. Точките не се връщат.',
     });
   });
 

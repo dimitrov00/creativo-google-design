@@ -1,4 +1,7 @@
+import type { FeedbackCall } from '@creativo/domains/customers/components';
 import type { Observable } from 'rxjs';
+import type { ClientImportCall } from '@creativo/domains/customers/components';
+import type { Callable } from '@creativo/domains/scheduling/ports';
 import type {
   Result,
   AppointmentId,
@@ -8,8 +11,14 @@ import type { RepositoryError } from '@creativo/domains/contracts/errors';
 import type {
   AppointmentNote,
   AppointmentPhoto,
+  AppointmentPhotoUpload,
 } from '@creativo/domains/customers/entities';
 import type { PhotoUploadPorts } from '@creativo/domains/contracts/ports';
+
+export type ImportClients = Callable<ClientImportCall, ClientImportCall.Report>;
+export type ImportClientsCallPorts = {
+  readonly importClients: ImportClients;
+};
 
 /**
  * The visit's staff-only notes and photos (blueprint §4.2) —
@@ -33,7 +42,12 @@ export type ObserveAppointmentPhotos = (
   appointmentId: AppointmentId,
 ) => Observable<Result<readonly AppointmentPhoto[], RepositoryError>>;
 
-/** `appointmentPhotos/{id}` `Set` — a shot or adopted photo, after its bytes are stored. */
+/** A camera upload must leave a durable erasure key before sending bytes. */
+export type BeginPhotoUpload = (
+  upload: AppointmentPhotoUpload,
+) => Promise<Result<void, RepositoryError>>;
+
+/** A shot consumes its upload key atomically. Library adoptions have none. */
 export type SaveAppointmentPhoto = (
   photo: AppointmentPhoto,
 ) => Promise<Result<void, RepositoryError>>;
@@ -127,6 +141,7 @@ export type AppointmentNotePorts = {
 
 /** Read and save the photo documents. Deletion also requires a decision about object ownership. */
 export type AppointmentPhotoReadSavePorts = {
+  readonly beginPhotoUpload: BeginPhotoUpload;
   readonly observeAppointmentPhotos: ObserveAppointmentPhotos;
   readonly saveAppointmentPhoto: SaveAppointmentPhoto;
   readonly listClientPhotos: ListClientPhotos;
@@ -171,3 +186,13 @@ export type AppointmentPhotoPorts = AppointmentPhotoRecordPorts &
 
 /** The notes-and-photos whole port suite — an intersection of its bundles. */
 export type NotesPhotosPorts = AppointmentNotePorts & AppointmentPhotoPorts;
+
+export type VisitFeedbackCall = Callable<FeedbackCall, FeedbackCall.Panel>;
+export type ReadServiceRatings = Callable<
+  FeedbackCall.Scope,
+  FeedbackCall.Ratings
+>;
+export type FeedbackCallPorts = {
+  readonly visitFeedback: VisitFeedbackCall;
+  readonly readServiceRatings: ReadServiceRatings;
+};

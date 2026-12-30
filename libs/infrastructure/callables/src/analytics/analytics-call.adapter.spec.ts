@@ -3,6 +3,8 @@ import {
   type AnalyticsCall,
   AnalyticsComparison,
   AnalyticsSpan,
+  BookingLinkChannel,
+  BookingLinkEvent,
   type SetAnalyticsGoalCall,
 } from '@creativo/domains/analytics/components';
 import {
@@ -12,6 +14,7 @@ import {
 import { Callables } from '@creativo/domains/contracts/ports';
 import {
   BarberId,
+  ClientOperationId,
   LocalDate,
   MonthKey,
   type PriceCents,
@@ -31,7 +34,10 @@ import {
   analyticsReportFixture,
   goalSetAnswerOf,
 } from '@creativo/domains/analytics/testing';
-import { analyticsCallPorts } from './analytics-call.adapter';
+import {
+  analyticsCallPorts,
+  bookingLinkCallPorts,
+} from './analytics-call.adapter';
 
 /** The store's request: Ivan's own September (a barber sends no scope). */
 const CALL: AnalyticsCall = {
@@ -42,6 +48,48 @@ const CALL: AnalyticsCall = {
   analyticsSpan: AnalyticsSpan.Month,
   analyticsComparison: AnalyticsComparison.Previous,
 };
+
+describe('booking link callables', () => {
+  it('sends only the typed target and attempt to tracking and the shop-day range to reporting', async () => {
+    const calls: GatewayCall[] = [];
+    const report = {
+      channels: Object.values(BookingLinkChannel).map((channel) => ({
+        channel,
+        opens: 0,
+        stale: 0,
+        confirmed: 0,
+      })),
+    };
+    const ports = bookingLinkCallPorts(
+      scriptedGatewayPorts(
+        {
+          [Callables.TrackBookingLink]: () => Result.ok({ accepted: true }),
+          [Callables.ReadBookingLinkReport]: () => Result.ok(report),
+        },
+        calls,
+      ),
+    );
+    const landing = deepFreeze({
+      event: BookingLinkEvent.Open,
+      barberId: BarberId.of('ivan'),
+      serviceId: null,
+      appointmentId: null,
+      attemptId: unwrapOk(ClientOperationId.parse('link-attempt-20261227')),
+    });
+    const period = {
+      startDate: CALL.fromLocalDate,
+      endDate: CALL.fromLocalDate,
+    };
+    expect(unwrapOk(await ports.trackBookingLink(landing))).toEqual({
+      accepted: true,
+    });
+    expect(unwrapOk(await ports.readBookingLinkReport(period))).toEqual(report);
+    expect(calls).toEqual([
+      { callable: Callables.TrackBookingLink, input: landing },
+      { callable: Callables.ReadBookingLinkReport, input: period },
+    ]);
+  });
+});
 
 describe('analyticsCallPorts (staff analytics, the screen)', () => {
   it('requestReport dials staffAnalytics with the call as built, answering the decoded report', async () => {

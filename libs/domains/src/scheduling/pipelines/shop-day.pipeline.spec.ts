@@ -5,11 +5,16 @@ import type {
   BarberSchedule,
   ShopLocation,
 } from '@creativo/domains/scheduling/entities';
-import { CapacityEntry } from '@creativo/domains/scheduling/components';
+import {
+  CapacityEntry,
+  DayHours,
+} from '@creativo/domains/scheduling/components';
 import {
   BarberId,
   MonthKey,
   LocationId,
+  LocationClosureId,
+  UtcEpochMs,
   MinuteCount,
   Result,
 } from '@creativo/domains/foundation/primitives';
@@ -21,6 +26,7 @@ import {
 import {
   barberScheduleFixture,
   barberFixture,
+  locationFixture,
 } from '@creativo/domains/booking/testing';
 import { localDate, unwrapOk } from '@creativo/domains/contracts/testing';
 import { memorySchedulingReadPorts } from '@creativo/domains/scheduling/testing';
@@ -47,6 +53,7 @@ function key(barberIds: readonly BarberId[]): DayDocsKey {
     barbers: barberIds.map((id) => barberFixture({ id })),
     locationId: null,
     release: [],
+    shops: [],
   });
 }
 
@@ -118,6 +125,45 @@ describe('observeDayDocs — which documents a day reads', () => {
       observeDayDocs(reads, { ...key([IVAN]), namedLocationId: CENTER }),
     );
     expect(reads.locationReads()).toBe(1);
+  });
+
+  it('applies the exact holiday to the named shop on a move even without a listing', async () => {
+    const shop = locationFixture({ id: CENTER });
+    const read = memorySchedulingReadPorts({
+      locations: [shop],
+      closures: [
+        {
+          id: LocationClosureId.forDay(CENTER, TUESDAY),
+          localDate: TUESDAY,
+          locationId: CENTER,
+          utcEpochMs: UtcEpochMs.EPOCH,
+          writeOperationId: null,
+        },
+      ],
+    });
+    const asked = { ...key([]), namedLocationId: CENTER };
+    const closed = unwrapOk(await firstValueFrom(observeDayDocs(read, asked)));
+    expect(closed.namedLocation?.openingHours[1]).toEqual(DayHours.closed());
+    const next = unwrapOk(
+      await firstValueFrom(
+        observeDayDocs(read, {
+          ...asked,
+          localDate: localDate('2026-09-30'),
+        }),
+      ),
+    );
+    expect(next.namedLocation).toEqual(shop);
+    const failed = await firstValueFrom(
+      observeDayDocs(
+        {
+          ...read,
+          observeLocationClosure: () =>
+            of(Result.err(RepositoryError.unavailable())),
+        },
+        asked,
+      ),
+    );
+    expect(failed.ok).toBe(false);
   });
 
   it('answers the documents for the key it was asked, as read', async () => {

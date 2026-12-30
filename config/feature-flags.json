@@ -1,5 +1,6 @@
 {
   "development": {
+    "waitlist.timedOffers": true,
     "client.profile": true,
     "client.pause": false,
     "loyalty.points": true,
@@ -12,10 +13,11 @@
     "support.bulk": false,
     "client.privacy": true,
     "referrals.invitations": true,
-    "discounts.grants": false,
+    "discounts.grants": true,
     "analytics.storedDays": true
   },
   "staging": {
+    "waitlist.timedOffers": false,
     "client.profile": true,
     "client.pause": false,
     "loyalty.points": false,
@@ -32,6 +34,7 @@
     "analytics.storedDays": true
   },
   "production": {
+    "waitlist.timedOffers": false,
     "client.profile": true,
     "client.pause": false,
     "loyalty.points": false,

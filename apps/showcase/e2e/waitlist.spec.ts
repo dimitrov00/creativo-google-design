@@ -166,16 +166,28 @@ test('Ivan can move and undo the second day’s visit and save and lift a day of
   const original = await card.getAttribute('aria-label');
   if (!original) throw new Error('Missing visit label');
   const drag = async (deltaMinutes: number) => {
-    // Let the grid settle and leave room for the drop on either side.
-    await card.evaluate((el) =>
-      el.scrollIntoView({ block: 'center', behavior: 'instant' }),
-    );
-    await card.hover({ timeout: 5000 });
+    // Center in the hour grid only. Scrolling every ancestor also pans the
+    // page under the pinned date strip, which can snap back after Undo.
+    await card.evaluate((el) => {
+      const grid = el.closest<HTMLElement>('.staff-grid__frame');
+      if (!grid) throw new Error('Missing schedule grid');
+      const frame = grid.getBoundingClientRect();
+      const item = el.getBoundingClientRect();
+      grid.scrollTop +=
+        item.top + item.height / 2 - frame.top - frame.height / 2;
+    });
+    await card.hover();
     const box = await card.boundingBox();
     if (!box) throw new Error('Missing scheduled appointment');
     const x = box.x + box.width / 2;
     const y = box.y + box.height / 2;
     await page.mouse.move(x, y);
+    expect(
+      await card.evaluate(
+        (el, point) => el.contains(document.elementFromPoint(point.x, point.y)),
+        { x, y },
+      ),
+    ).toBe(true);
     await page.mouse.down();
     await page.mouse.move(x, y + (box.height * deltaMinutes) / 45, {
       steps: 10,
@@ -336,7 +348,13 @@ test('watch two days, see the staff notification and claim or release the offer 
   );
   await expect(days).toHaveCount(2);
   await days.first().click();
+  const chooser = visits.getByRole('dialog');
+  const grabber = chooser.getByRole('button', { name: 'Resize sheet' });
+  await expect(grabber).toHaveAttribute('aria-expanded', 'false');
+  await grabber.click();
+  await expect(grabber).toHaveAttribute('aria-expanded', 'true');
   await visits.getByTestId('appointments-day-request').click();
+  await expect(grabber).toBeHidden();
   await expect(visits.getByTestId('appointments-waitlist-check')).toHaveCount(
     2,
   );

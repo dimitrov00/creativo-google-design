@@ -334,6 +334,17 @@ Tests mirror their subject: `x.system.spec.ts`, `x.pipeline.spec.ts`.
 - **Domains:** `libs/domains/src/<owner>/<tier>` (`scope:shared`, `type:domain`).
   See [ownership](docs/architecture/domain-boundaries.md) and [imports](docs/architecture/imports.md).
   Server and browser pipelines live with their domain.
+- **User identities always include an avatar.** Whenever a screen identifies a
+  person, pair their name with `ui-avatar` or the design system's avatar slot.
+  Use `ui-avatar-group` for several people. This includes rows, pickers,
+  selections, summaries and review steps. Use an authorized photo when
+  available and the shared initials or anonymous fallback otherwise. Keep
+  the name accessible once and hide redundant portraits from assistive tech.
+  Give each person one identity per screen or task. When a roster already
+  identifies people, use counts in headings and group summaries. Put related
+  details under the person's row. Avoid repeating names and portraits in
+  each setting, including hidden text. A separate picker, review or
+  confirmation should identify its subjects once within that context.
 - **Design system:** `libs/ui/*` (`ui-*` elements, `--sys-*` tokens), with
   [category entries](docs/architecture/ui-categories.md) and taste rules in `docs/styling-conventions.md`. **Look up existing elements in
   `docs/ui-elements.md` before writing one** (generated from docblock tags via

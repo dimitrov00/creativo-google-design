@@ -2,8 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { PlacementPolicy } from './placement-policy.data';
 
 describe('PlacementPolicy', () => {
+  it('requires an open shift and refuses any overlap for an immediate ticket', () => {
+    expect(PlacementPolicy.queuePlacement()).toEqual({
+      ...PlacementPolicy.staffPlacement(),
+      requireOpenShift: true,
+      allowOverlap: false,
+    });
+  });
   it('holds a client to every rule', () => {
     expect(PlacementPolicy.clientDefault()).toEqual({
+      requireOpenShift: false,
       allowOutsideWindow: false,
       allowOverlap: false,
       allowConflictingServices: false,
@@ -14,6 +22,7 @@ describe('PlacementPolicy', () => {
 
   it('lets the shop place or move its own book — a walk-in included — outside the roster, without notice and with any service mix, never an unacknowledged overlap (OR-11, DEP-F9)', () => {
     expect(PlacementPolicy.staffPlacement()).toEqual({
+      requireOpenShift: false,
       allowOutsideWindow: true,
       skipMinNotice: true,
       allowOverlap: false,
@@ -24,6 +33,7 @@ describe('PlacementPolicy', () => {
     expect(
       PlacementPolicy.withOverlap(PlacementPolicy.staffPlacement(), true),
     ).toEqual({
+      requireOpenShift: false,
       allowOutsideWindow: true,
       skipMinNotice: true,
       allowOverlap: true,

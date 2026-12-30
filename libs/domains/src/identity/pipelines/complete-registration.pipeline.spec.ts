@@ -109,6 +109,7 @@ const byPhone = (
   callerUserId: UserId = UID,
 ): CompleteRegistrationCommand => ({
   callerUserId,
+  callerSessionRevision: null,
   identifierChannel: IdentifierChannel.Phone,
   rawIdentifier: PHONE,
   fields: fields(submitted),
@@ -249,6 +250,7 @@ describe('completeRegistration', () => {
       email: null,
       birthDate: null,
       profileEditedAtUtcMs: null,
+      sessionRevision: null,
       searchName: registered.searchName,
       searchPrefixes: registered.searchPrefixes,
       linkedBarberId: null,
@@ -368,6 +370,7 @@ describe('completeRegistration', () => {
       searchName: null,
       searchPrefixes: [],
       profileEditedAtUtcMs: null,
+      sessionRevision: null,
       ...AccountLifecycle.erase(FIXTURE_NOW_UTC_MS),
     };
     const world = memoryIdentityWorld({ users: [erased] });
@@ -396,6 +399,35 @@ describe('completeRegistration', () => {
       error: { errorCode: IdentityErrorCode.RegistrationUserNotFound },
     });
     expect(tx.plans).toEqual([]);
+  });
+
+  it('refuses to rewrite a contact changed or erased after lookup, even with a matching caller id', async () => {
+    for (const current of [
+      RegistrationSystem.provision(
+        UID,
+        ParsedIdentifier.email(Email.of('new@example.test')),
+      ),
+      {
+        ...registeredAda(),
+        phone: null,
+        email: null,
+        ...AccountLifecycle.erase(FIXTURE_NOW_UTC_MS),
+      },
+    ]) {
+      const world = memoryIdentityWorld({ users: [current] });
+      const before = { ...stored(world, USER_PATH) };
+      const { tx, run } = rig({
+        world,
+        lookup: { findUserByDestination: async () => Result.ok(phoneStub()) },
+      });
+      expect(await run(byPhone(ADA))).toEqual({
+        ok: false,
+        error: { errorCode: IdentityErrorCode.RegistrationUserNotFound },
+      });
+      expect(tx.plans).toEqual([]);
+      expect(minted(world)).toEqual([]);
+      expect(stored(world, USER_PATH)).toEqual(before);
+    }
   });
 
   it('persists a valid optional birthDate on the user document', async () => {
@@ -519,6 +551,7 @@ describe('completeRegistration', () => {
     const world = memoryIdentityWorld({ users: [mailStub] });
     const answer = await rig({ world }).run({
       callerUserId: UID,
+      callerSessionRevision: null,
       identifierChannel: IdentifierChannel.Email,
       rawIdentifier: 'ada@example.com',
       fields: fields({ ...ADA, phone: '+14155552671' }),
@@ -753,6 +786,7 @@ describe('completeRegistration', () => {
 
       const viaEmail = await rig({ world }).run({
         callerUserId: UID,
+        callerSessionRevision: null,
         identifierChannel: IdentifierChannel.Email,
         rawIdentifier: 'ada@example.com',
         fields: fields({ ...ADA, phone: '+14155550999' }),
@@ -824,6 +858,7 @@ describe('completeRegistration — the IDENTITY_REGISTRATION_COMPLETED row', () 
     const { tx, run } = rig({ world });
     const answer = await run({
       callerUserId: UID,
+      callerSessionRevision: null,
       identifierChannel: IdentifierChannel.Email,
       rawIdentifier: 'ada@example.com',
       fields: fields({ ...ADA, phone: '+14155552671' }),
@@ -914,6 +949,7 @@ describe('completeRegistration — the IDENTITY_REGISTRATION_COMPLETED row', () 
     const { tx, run } = rig({ world });
     const answer = await run({
       callerUserId: UID,
+      callerSessionRevision: null,
       identifierChannel: IdentifierChannel.Phone,
       rawIdentifier: SENTINEL_PHONE,
       fields: fields({

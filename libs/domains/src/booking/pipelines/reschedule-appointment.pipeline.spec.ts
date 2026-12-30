@@ -71,6 +71,7 @@ import {
   FIXTURE_TIME_ZONE,
   fixtureHash,
   localDate,
+  hourCount,
   memoryStore,
   memoryTxPorts,
   recordingTelemetry,
@@ -230,6 +231,16 @@ describe('rescheduleAppointment — the client moving their own visit', () => {
     email: 'p@example.com',
     note: 'Leave the top long',
   };
+
+  it('preserves the original notice across a move after a policy change', async () => {
+    const booking = visit({ agreedCancellationWindowHours: hourCount(6) });
+    const { store, run } = rig([...catalogue(), stored(booking)]);
+    expect((await run(command())).ok).toBe(true);
+    expect(store.get(PATH)?.['agreedCancellationWindowHours']).toBe(6);
+    expect(store.get(PATH)?.['reminderDueUtcMs']).toBe(
+      utcMs('2026-10-01T10:00:00.000+03:00'),
+    );
+  });
 
   it('saves contact and time together, replays once and rejects a different note under the same attempt', async () => {
     const { store, rows, run } = rig([...catalogue(), stored(visit())]);

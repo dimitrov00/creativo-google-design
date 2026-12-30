@@ -33,6 +33,7 @@ import {
   type LinkVm,
 } from '../link.vm';
 import { roleAddQuestionVm, roleAddVm } from './role-add.presenter';
+import { injectTeamPortraits } from '../admin-permissions/team-portraits';
 import { TeamRolesStore } from '../team-roles.store';
 import { TeamWording } from '../team-wording.service';
 import { TeamStore } from '../team.store';
@@ -75,6 +76,22 @@ type PickedAccount = TeamRoleAdded & {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TeamRoleSheet {
+  private readonly portraits = injectTeamPortraits();
+  protected readonly faces = computed(() => {
+    const faces = new Map<UserId, string | null>();
+    for (const member of this.team.members() ?? []) {
+      if (
+        member.teamMemberStatus !== TeamMemberStatus.RoleOnly &&
+        member.memberUserId
+      ) {
+        faces.set(
+          member.memberUserId,
+          this.portraits().get(member.barberId) ?? null,
+        );
+      }
+    }
+    return faces;
+  });
   private readonly roles = inject(TeamRolesStore);
   protected readonly lookup = inject(AccountLookupStore);
   private readonly team = inject(TeamStore);
@@ -190,6 +207,8 @@ export class TeamRoleSheet {
     this.reading.set(true);
     const written = await this.roles.send({
       targetUserId: picked.userId,
+      expectedRoles: picked.storedRoles,
+      expectedLinkedBarberId: picked.barberId,
       roles: RoleAssignmentSystem.additionOf(picked.storedRoles, this.uiRole()),
       // The role sits beside whatever the account holds: its link is not asked about.
       ...BarberLinkRequest.KEEP,

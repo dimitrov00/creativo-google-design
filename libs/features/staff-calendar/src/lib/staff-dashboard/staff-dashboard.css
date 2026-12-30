@@ -234,6 +234,14 @@
   min-inline-size: 0;
 }
 
+/* Phone widths and enlarged text can run out of room for an email
+   before the whole card needs to stack. Let the address use another line. */
+@container agenda (width < 25rem) {
+  .agenda-card__head {
+    --staff-event-detail-wrap: normal;
+  }
+}
+
 /* A weekday can contain long client names and a phone number that must
    stay readable. At enlarged text sizes give the facts their own line. */
 @container agenda (width < 17rem) {
@@ -247,8 +255,6 @@
   }
 
   .agenda-card__head {
-    /* A stacked card has room for a full email and note, even at 200%. */
-    --staff-event-detail-wrap: normal;
     align-self: stretch;
   }
 }

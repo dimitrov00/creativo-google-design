@@ -51,6 +51,10 @@ const LINKED = `storage-rules-${RUN}-linked`;
 /** An active account whose link was cleared: the field is there, and `null`. */
 const UNLINKED = `storage-rules-${RUN}-unlinked`;
 const APPOINTMENT = `storage-rules-${RUN}-appointment`;
+const SEALED = `storage-rules-${RUN}-sealed`;
+const RESERVED = randomUUID();
+const SUPPORT_RESERVATION = randomUUID();
+const CLOSED_RESERVATION = randomUUID();
 
 const SEEDED_ACCOUNTS: ReadonlyArray<readonly [string, AccountStatus]> = [
   [ACTIVE, AccountStatus.Active],
@@ -70,6 +74,7 @@ const WRITTEN_PREFIXES: readonly string[] = [
     (uid) => `avatars/${uid}`,
   ),
   `appointmentPhotos/${APPOINTMENT}`,
+  `appointmentPhotos/${SEALED}`,
   `unlisted/${ACTIVE}`,
   `pending/${BARBER}`,
   `media/barbers/${RUN}`,
@@ -89,6 +94,23 @@ describe('storage.rules (emulator)', () => {
   beforeAll(async () => {
     testEnv = await createStorageRulesTestEnv();
     await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      const visits = ctx.firestore().collection(Collections.Appointments);
+      await visits.doc(APPOINTMENT).set({ attachmentsClosed: false });
+      await visits.doc(SEALED).set({ attachmentsClosed: true });
+      const reservations = ctx
+        .firestore()
+        .collection(Collections.AppointmentPhotoUploads);
+      for (const [id, appointmentId] of [
+        [RESERVED, APPOINTMENT],
+        [SUPPORT_RESERVATION, APPOINTMENT],
+        [CLOSED_RESERVATION, SEALED],
+      ] as const) {
+        await reservations.doc(id).set({
+          appointmentId,
+          takenByUserId: BARBER,
+          clientCustomerId: ACTIVE,
+        });
+      }
       for (const [uid, accountStatus] of SEEDED_ACCOUNTS) {
         await ctx
           .firestore()
@@ -115,6 +137,15 @@ describe('storage.rules (emulator)', () => {
       for (const [uid] of SEEDED_ACCOUNTS) {
         await ctx.firestore().collection(Collections.Users).doc(uid).delete();
       }
+      const visits = ctx.firestore().collection(Collections.Appointments);
+      await visits.doc(APPOINTMENT).delete();
+      await visits.doc(SEALED).delete();
+      const reservations = ctx
+        .firestore()
+        .collection(Collections.AppointmentPhotoUploads);
+      await reservations.doc(RESERVED).delete();
+      await reservations.doc(SUPPORT_RESERVATION).delete();
+      await reservations.doc(CLOSED_RESERVATION).delete();
     });
     await testEnv.cleanup();
   });
@@ -317,14 +348,187 @@ describe('storage.rules (emulator)', () => {
     });
   });
 
-  it("keeps a visit's photos to the staff who work the book", async () => {
-    const photo = `appointmentPhotos/${APPOINTMENT}/photo-1`;
+  const shot = (
+    appointmentId: string,
+    id: string,
+    clientCustomerId = ACTIVE,
+    takenByUserId = BARBER,
+  ) =>
+    signedIn(takenByUserId, Role.Barber)
+      .storage(BUCKET)
+      .ref(`appointmentPhotos/${appointmentId}/${id}`)
+      .put(PNG, {
+        ...IMAGE,
+        customMetadata: { appointmentId, clientCustomerId, takenByUserId },
+      })
+      .then();
+
+  it('keeps shop media read-only for support, even with other operational roles and a valid photo reservation', async () => {
+    const staged = `pending/${BARBER}/support-${RUN}`;
+    const photo = `appointmentPhotos/${APPOINTMENT}/${SUPPORT_RESERVATION}`;
+    const sendPhoto = (ctx: RulesTestContext) =>
+      ctx
+        .storage(BUCKET)
+        .ref(photo)
+        .put(PNG, {
+          ...IMAGE,
+          customMetadata: {
+            appointmentId: APPOINTMENT,
+            clientCustomerId: ACTIVE,
+            takenByUserId: BARBER,
+          },
+        })
+        .then();
+    const support = [
+      signedIn(BARBER, Role.Sysadmin),
+      signedIn(
+        BARBER,
+        Role.Sysadmin,
+        Role.Barber,
+        Role.Receptionist,
+        Role.ContentManager,
+      ),
+    ];
+    for (const ctx of support) {
+      await assertFails(sendPhoto(ctx));
+      await assertFails(upload(ctx, staged, PNG, IMAGE.contentType));
+    }
+    const admin = signedIn(BARBER, Role.Sysadmin, Role.Admin);
+    await assertSucceeds(sendPhoto(admin));
+    await assertSucceeds(upload(admin, staged, PNG, IMAGE.contentType));
+    for (const ctx of support) {
+      const store = ctx.storage(BUCKET);
+      await assertSucceeds(store.ref(photo).getMetadata());
+      await assertFails(store.ref(photo).delete());
+      await assertFails(
+        store.ref(staged).updateMetadata({ contentType: 'image/jpeg' }),
+      );
+      await assertFails(store.ref(staged).delete());
+    }
+    await assertSucceeds(admin.storage(BUCKET).ref(staged).delete());
+    await assertSucceeds(admin.storage(BUCKET).ref(photo).delete());
+  });
+
+  it('still lets a support account maintain its own personal avatar', async () => {
+    const owner = signedIn(ACTIVE, Role.Sysadmin);
     await assertSucceeds(
-      upload(signedIn(BARBER, Role.Barber), photo, PNG, IMAGE.contentType),
+      upload(owner, avatarOf(ACTIVE), PNG, IMAGE.contentType),
     );
+    await assertSucceeds(owner.storage(BUCKET).ref(avatarOf(ACTIVE)).delete());
+  });
+
+  it('refuses pre-transfer uploads, deletes and reads, including attempts to use a newer camera reservation', async () => {
+    const uid = `transfer-${RUN}`;
+    const id = randomUUID();
+    const sessionRevision = 'new-proof';
+    const path = `appointmentPhotos/${APPOINTMENT}/${id}`;
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await ctx
+        .firestore()
+        .collection(Collections.Users)
+        .doc(uid)
+        .set({ sessionRevision });
+      await ctx
+        .firestore()
+        .collection(Collections.AppointmentPhotoUploads)
+        .doc(id)
+        .set({
+          appointmentId: APPOINTMENT,
+          takenByUserId: uid,
+          clientCustomerId: ACTIVE,
+          sessionRevision,
+        });
+    });
+    try {
+      const old = signedIn(uid, Role.Barber);
+      const current = testEnv.authenticatedContext(uid, {
+        roles: [Role.Barber],
+        sessionRevision,
+      });
+      await assertFails(shot(APPOINTMENT, id, ACTIVE, uid));
+      await assertSucceeds(
+        current
+          .storage(BUCKET)
+          .ref(path)
+          .put(PNG, {
+            ...IMAGE,
+            customMetadata: {
+              appointmentId: APPOINTMENT,
+              clientCustomerId: ACTIVE,
+              takenByUserId: uid,
+            },
+          })
+          .then(),
+      );
+      await assertFails(old.storage(BUCKET).ref(path).getMetadata());
+      await assertFails(old.storage(BUCKET).ref(path).delete());
+      await assertSucceeds(current.storage(BUCKET).ref(path).getMetadata());
+      await assertSucceeds(current.storage(BUCKET).ref(path).delete());
+    } finally {
+      await testEnv.withSecurityRulesDisabled(async (ctx) => {
+        await ctx
+          .firestore()
+          .collection(Collections.AppointmentPhotoUploads)
+          .doc(id)
+          .delete();
+        await ctx.firestore().collection(Collections.Users).doc(uid).delete();
+      });
+    }
+  });
+
+  it("keeps a visit's photos to the worker and subject on its live reservation", async () => {
+    const photo = `appointmentPhotos/${APPOINTMENT}/${RESERVED}`;
+    await assertFails(shot(APPOINTMENT, randomUUID()));
+    await assertFails(shot(APPOINTMENT, RESERVED, BLOCKED));
+    await assertFails(shot(APPOINTMENT, RESERVED, ACTIVE, LINKED));
+    await assertFails(shot(APPOINTMENT, CLOSED_RESERVATION));
+    await assertSucceeds(shot(APPOINTMENT, RESERVED));
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await ctx
+        .firestore()
+        .collection(Collections.AppointmentPhotoUploads)
+        .doc(RESERVED)
+        .delete();
+    });
+    await assertFails(shot(APPOINTMENT, RESERVED));
+    const barber = signedIn(BARBER, Role.Barber).storage(BUCKET).ref(photo);
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      const record = ctx
+        .firestore()
+        .collection(Collections.AppointmentPhotos)
+        .doc(RESERVED);
+      await record.set({ appointmentId: APPOINTMENT });
+      await assertFails(barber.delete());
+      await record.delete();
+    });
     const client = signedIn(ACTIVE, Role.Client);
     await assertFails(upload(client, photo, PNG, IMAGE.contentType));
     await assertFails(client.storage(BUCKET).ref(photo).getMetadata());
+    await assertSucceeds(barber.delete());
+  });
+
+  it('refuses a delayed photo and metadata rewrite on a sealed visit, while still allowing cleanup', async () => {
+    const barber = signedIn(BARBER, Role.Barber);
+    const path = `appointmentPhotos/${SEALED}/${CLOSED_RESERVATION}`;
+    await assertFails(shot(SEALED, CLOSED_RESERVATION));
+    await seedObject(path);
+    const ref = barber.storage(BUCKET).ref(path);
+    await assertFails(
+      ref.updateMetadata({ customMetadata: { clientLabel: 'Late' } }),
+    );
+    await assertSucceeds(ref.delete());
+  });
+
+  it('refuses a shot without a visit to admit it', async () => {
+    const barber = signedIn(BARBER, Role.Barber);
+    await assertFails(
+      upload(
+        barber,
+        `appointmentPhotos/${RUN}-missing/shot`,
+        PNG,
+        IMAGE.contentType,
+      ),
+    );
   });
 
   describe('a staged upload (the barber photo, one photo per barber)', () => {

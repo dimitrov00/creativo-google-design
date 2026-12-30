@@ -1,3 +1,5 @@
+import { UiInteractiveDirective } from '@creativo/ui/inputs';
+import { UiButton } from '@creativo/ui/menus-and-actions';
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -16,7 +18,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { UiAvatar } from '@creativo/ui/content';
+import { UiAvatar, UiAvatarGroup } from '@creativo/ui/content';
 import {
   UiIcon,
   type UiForegroundStyle,
@@ -113,21 +115,18 @@ export {
  * block placed by its true start and length.
  *
  * ### One renderer, three views
- * Day, 3-day and week differ ONLY in what a column is. Giving each its own
- * component would triple the overlap maths, the now-line, the DST-safe
- * minute track and the degradation rules, and they would drift on the first
- * edit. The caller decides what a column means; this decides where things go.
- *
- * ### The extent is the DAY; the roster is a shading
- * The axis runs 00:00–24:00, as every calendar people already know does, and
- * the hours outside a column's own working windows are MUTED rather than
- * absent.
+ * The caller chooses chair or date columns for the day, three-day and
+ * week views. All views share the same 24-hour axis, roster shading,
+ * overlap layout and responsive labels.
  */
 @Component({
   selector: 'lib-staff-time-grid',
   imports: [
     NgTemplateOutlet,
+    UiButton,
+    UiInteractiveDirective,
     UiAvatar,
+    UiAvatarGroup,
     UiIcon,
     UiTextDirective,
     UiVisuallyHiddenDirective,

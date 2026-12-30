@@ -12,7 +12,7 @@ import { translateSignal } from '@jsverse/transloco';
 import { UiSkeleton } from '@creativo/ui/status';
 import { UiScrollRow } from '@creativo/ui/presentation';
 import { UiFrameDirective } from '@creativo/ui/foundations';
-import { UiInteractiveDirective } from '@creativo/ui/inputs';
+import { UiChip } from '@creativo/ui/selection-and-input';
 import type { VisitSectionVm } from '../visit-row.vm';
 
 /**
@@ -27,11 +27,9 @@ export type VisitPillsBleed = 'viewport' | 'container';
  * «Моите часове» (`.appointments__pill*`), and the staff card's «Посещения»
  * wears the same rail.
  *
- * Not `ui-chip`: a chip is a filter that changes what you see (it is
- * pressed or it is not), and a pill changes where you ARE. So the rail is
- * a navigation landmark, «Месеци», a pill is a plain button, and the
- * current one says so with `aria-current` — filled, inverted, because it
- * states a position and not a chosen option.
+ * The rail is a navigation landmark. The shared chip draws the current
+ * month with its selected look. Jumping changes the reading position, so
+ * uiToggle is off and aria-current identifies the active destination.
  *
  * The band is a grid `[rail 1fr] [action auto]`. The rail is the DS
  * scroll row, bleeding to the viewport's edge on a page and to its
@@ -52,7 +50,7 @@ export type VisitPillsBleed = 'viewport' | 'container';
  */
 @Component({
   selector: 'lib-visit-pills',
-  imports: [UiFrameDirective, UiInteractiveDirective, UiScrollRow, UiSkeleton],
+  imports: [UiChip, UiFrameDirective, UiScrollRow, UiSkeleton],
   templateUrl: './visit-pills.html',
   styleUrl: './visit-pills.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

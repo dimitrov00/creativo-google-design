@@ -1,3 +1,4 @@
+import { registeredUserFixture } from '@creativo/domains/identity/testing';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { deleteApp, getApps, initializeApp } from 'firebase-admin/app';
 import { type Firestore, getFirestore } from 'firebase-admin/firestore';
@@ -28,10 +29,17 @@ import {
 } from '@creativo/domains/foundation/primitives';
 import { BookingStatus } from '@creativo/domains/booking/primitives';
 import { BusyKey } from '@creativo/domains/scheduling/primitives';
-import { LogEvent } from '@creativo/domains/contracts/primitives';
+import {
+  BookingErrorCode,
+  StaffEditErrorCode,
+} from '@creativo/domains/booking/errors';
+import { AccessScope } from '@creativo/domains/team/primitives';
 import { RepositoryErrorCode } from '@creativo/domains/contracts/errors';
 import type { Appointment } from '@creativo/domains/booking/entities';
-import { Collections } from '@creativo/domains/contracts/entities';
+import {
+  Collections,
+  STAFF_PERMISSIONS_DOC,
+} from '@creativo/domains/contracts/entities';
 import { AuditSystem } from '@creativo/domains/governance/audit';
 import { StoredDocumentSystem } from '@creativo/domains/contracts/systems';
 import {
@@ -217,6 +225,15 @@ describe('audit rows commit with the act (emulator)', () => {
     );
     const writes: readonly (readonly [string, Record<string, unknown>])[] = [
       [
+        `${Collections.Users}/${RECEPTION.actorUserId}`,
+        bodyOf(
+          registeredUserFixture({
+            id: RECEPTION.actorUserId,
+            roles: RECEPTION.actorRoles,
+          }),
+        ),
+      ],
+      [
         `${Collections.Locations}/${FIXTURE_IDS.location}`,
         bodyOf(locationFixture()),
       ],
@@ -345,6 +362,9 @@ describe('audit rows commit with the act (emulator)', () => {
           operationId: OperationId.of(BOOK_ATTEMPT),
           waitlistRequestId: null,
           offerExpiresAtUtcMs: null,
+          repeatSeriesId: null,
+          repeatEveryWeeks: null,
+          repeatSlots: null,
           bookedFromAppointmentId: null,
           contact: null,
           ownerUserId: FIXTURE_IDS.client,
@@ -421,6 +441,7 @@ describe('audit rows commit with the act (emulator)', () => {
               seatIds: null,
             },
           ],
+          repeatSeriesId: null,
           acknowledgedOverlap: false,
           expectedVersion: null,
           operationId: EDIT,
@@ -472,6 +493,8 @@ describe('audit rows commit with the act (emulator)', () => {
       visit: thursdayVisit(),
       act: () =>
         transitionAppointment(ports())({
+          repeatSeriesId: null,
+          expectedVersion: null,
           appointmentId: VISIT,
           to: BookingStatus.NoShow,
           seatId: null,
@@ -586,34 +609,66 @@ describe('audit rows commit with the act (emulator)', () => {
     });
   });
 
-  it('an act with no verified actor commits without a row, and logs it once', async () => {
+  it('enforces live per-person edit and cancellation decisions separately on the same token', async () => {
     await seedVisit(thursdayVisit());
-    const telemetry = recordingTelemetry();
+    const changes = db.doc(
+      `${Collections.Settings}/${STAFF_PERMISSIONS_DOC}/${Collections.MemberScopes}/${RECEPTION.actorUserId}`,
+    );
+    const cancel = () =>
+      transitionAppointment(ports())({
+        repeatSeriesId: null,
+        expectedVersion: null,
+        appointmentId: VISIT,
+        to: BookingStatus.Cancelled,
+        seatId: null,
+        reason: CancellationReason.Unspecified,
+        operationId: CANCEL,
+        actor: RECEPTION,
+      });
+    await changes.set({ receptionistAppointmentCancelScope: AccessScope.None });
+    const before = await everything();
+    expect(await cancel()).toMatchObject({
+      ok: false,
+      error: { errorCode: BookingErrorCode.TransitionForbidden },
+    });
+    expect(await everything()).toEqual(before);
+    await changes.set({ receptionistAppointmentEditScope: AccessScope.None });
+    const denied = await everything();
+    for (const [verb, errorCode] of [
+      ['staff edit', StaffEditErrorCode.Forbidden],
+      ['staff transition', BookingErrorCode.TransitionForbidden],
+      ['arrival', BookingErrorCode.ArrivedForbidden],
+      ['tip', BookingErrorCode.TipForbidden],
+    ] as const) {
+      expect(
+        await cases.find((test) => test.verb === verb)?.act(),
+      ).toMatchObject({
+        ok: false,
+        error: { errorCode },
+      });
+    }
+    expect(await everything()).toEqual(denied);
+    expect((await cancel()).ok).toBe(true);
+    expect((await db.doc(VISIT_PATH).get()).get('bookingStatus')).toBe(
+      BookingStatus.Cancelled,
+    );
+    expect(await auditIds()).toHaveLength(1);
+  });
 
-    const answer = await recordSeatTip(ports(telemetry))({
+  it('refuses a staff act with no verified actor and leaves both visit and audit unchanged', async () => {
+    await seedVisit(thursdayVisit());
+    const before = await everything();
+    const answer = await recordSeatTip(ports())({
       appointmentId: VISIT,
       seatId: FIXTURE_IDS.seat,
       tipCents: cents(500),
       operationId: TIP,
       actor: null,
     });
-
-    expect(answer).toMatchObject({ ok: true, value: { unchanged: false } });
-    const seats = (await db.doc(VISIT_PATH).get()).data()?.['seats'] as
-      readonly Record<string, unknown>[] | undefined;
-    expect(seats?.[0]?.['tipCents']).toBe(500);
-    expect(await auditIds()).toEqual([]);
-    expect(
-      telemetry.lines.filter((line) => line.msg === LogEvent.AuditActorMissing),
-    ).toEqual([
-      {
-        level: 'error',
-        msg: LogEvent.AuditActorMissing,
-        fields: {
-          action: AuditAction.BookingTipRecorded,
-          resourceId: VISIT_RESOURCE,
-        },
-      },
-    ]);
+    expect(answer).toMatchObject({
+      ok: false,
+      error: { errorCode: BookingErrorCode.TipForbidden },
+    });
+    expect(await everything()).toEqual(before);
   });
 });

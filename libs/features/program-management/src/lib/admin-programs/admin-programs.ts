@@ -81,6 +81,7 @@ import {
 } from '@creativo/ui/inputs';
 
 import { AdminProgramsStore, ProgramsTab } from '../admin-programs.store';
+import { AdminArticles } from './admin-articles';
 import { createAdminProgramsForm } from './admin-programs-form';
 import {
   CONTACT_INPUT,
@@ -110,6 +111,7 @@ import {
   selector: 'lib-admin-programs',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AdminArticles,
     UiSheetHeadline,
     NgTemplateOutlet,
     UiHeaderProminenceDirective,

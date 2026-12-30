@@ -16,6 +16,7 @@ import {
 import {
   AppointmentId,
   type LocalDate,
+  ResourceDayId,
   LocationId,
   Result,
 } from '@creativo/domains/foundation/primitives';
@@ -556,4 +557,33 @@ describe('rebuildBusy — a refused side’s salvage (edge-hardening D-3)', () =
     });
     expect(tx.plans).toHaveLength(1);
   });
+});
+
+it('rebuilds a shared room from current visits after stale events and deletion', async () => {
+  const visit = appointmentFixture();
+  const shop = locationFixture({
+    sharedResources: [
+      { label: 'Room', units: 1, serviceIds: [FIXTURE_IDS.service] },
+    ],
+  });
+  const { store, tx, telemetry } = rig([visit]);
+  store.set(Collections.Locations + '/' + shop.id, bodyOf(shop));
+  const run = rebuildBusy({
+    ...tx,
+    ...telemetry,
+    ...ZONE_PORTS,
+    loadLocation: async () => Result.ok(shop),
+  });
+  const path =
+    Collections.ResourceDays +
+    '/' +
+    ResourceDayId.forDay(shop.id, visit.localDate);
+  const event = { before: null, after: visit, ...NOTHING_SALVAGED };
+  expect(await run(event)).toMatchObject({ ok: true, value: { failures: [] } });
+  expect(store.get(path)?.['blocks']).toEqual([
+    { resourceIndex: 0, startMinutes: 600, endMinutes: 630 },
+  ]);
+  store.delete(Collections.Appointments + '/' + visit.id);
+  expect(await run(event)).toMatchObject({ ok: true, value: { failures: [] } });
+  expect(store.has(path)).toBe(false);
 });

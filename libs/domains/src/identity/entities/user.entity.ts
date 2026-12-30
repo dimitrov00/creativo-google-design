@@ -11,6 +11,7 @@ import type {
 import type { SearchFields } from '@creativo/domains/booking/components';
 import type { StaffLink } from '@creativo/domains/team/components';
 import type {
+  OtpId,
   UserId,
   UtcEpochMs,
 } from '@creativo/domains/foundation/primitives';
@@ -42,6 +43,9 @@ export type UserMeta = {
    * changed (owner ruling flip-2 §10.15, Phase 4a 4A-16).
    */
   readonly profileEditedAtUtcMs: UtcEpochMs | null;
+  /** Rotated on contact transfer or another admin withdrawing staff roles.
+   * Only sessions minted for this revision still belong to this account. */
+  readonly sessionRevision: OtpId | null;
 };
 
 /**

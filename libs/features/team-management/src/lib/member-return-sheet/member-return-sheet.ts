@@ -34,6 +34,8 @@ import {
   UiListRow,
   UiSectionFooter,
 } from '@creativo/ui/layout-and-organization';
+import { injectTeamPortraits } from '../admin-permissions/team-portraits';
+import { UiAvatar } from '@creativo/ui/content';
 import { UiButton } from '@creativo/ui/menus-and-actions';
 import { UiDateRow, UiSwitch } from '@creativo/ui/selection-and-input';
 import {
@@ -67,6 +69,7 @@ import { firstWord } from '../team.format';
 @Component({
   selector: 'lib-member-return-sheet',
   imports: [
+    UiAvatar,
     UiSheetHeadline,
     UiDateRow,
     TranslocoDirective,
@@ -109,6 +112,10 @@ export class MemberReturnSheet implements OnInit {
   readonly closeFinished = output<void>();
 
   protected readonly locale = this.wording.locale;
+  protected readonly portraits = injectTeamPortraits();
+  protected readonly barberName = computed(() =>
+    LocalizedText.pick(this.uiBarber().name, this.locale()),
+  );
   /** The start day as drafted; `null` until the shop's today is known. */
   protected readonly starts = signal<LocalDate | null>(null);
 

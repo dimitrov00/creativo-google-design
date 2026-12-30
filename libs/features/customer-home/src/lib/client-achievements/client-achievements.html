@@ -3,7 +3,8 @@
     <a
       uiLeading
       uiButton
-      routerLink="/account/profile"
+      [routerLink]="backTo"
+      [state]="backState"
       data-testid="client-achievements-back"
     >
       <ui-label uiIcon="nav.back">{{ t('landing.nav.back') }}</ui-label>
@@ -27,6 +28,11 @@
       >
         {{ t('account.achievements.title') }}
       </h1>
+      @if (vm()) {
+      <p uiText uiFont="callout" uiForegroundStyle="secondary">
+        {{ t('account.achievements.hint') }}
+      </p>
+      }
     </ui-sheet-headline>
 
     @if (loading()) {
@@ -37,59 +43,64 @@
       <ui-skeleton uiFrame uiFrameHeight="10rem" />
       <ui-skeleton uiFrame uiFrameHeight="10rem" />
     </ui-stack>
-    } @else if (vm(); as data) {
-    <ui-stack uiSpacing="comfortable">
-      @if (data.earned.length > 0) {
-      <ui-stack uiSpacing="compact" data-testid="client-achievements-earned">
-        <ui-section-header>
-          <h2 uiText uiFont="headline">
-            {{ t('account.achievements.earned') }}
-          </h2>
-        </ui-section-header>
-        <ui-card uiPadding="comfortable">
-          <ui-grid [uiAdaptiveMinimum]="'6rem'" uiSpacing="comfortable">
-            @for (medal of data.earned; track medal.id) {
-            <ui-medal
-              [uiState]="medal.state"
-              [uiIcon]="medal.icon"
-              [uiLevel]="medal.level"
-              [uiTitle]="medal.title"
-              [uiCaption]="medal.caption"
-              [uiValue]="medal.value"
-              [uiLabel]="medal.label"
-            />
-            }
-          </ui-grid>
-        </ui-card>
-      </ui-stack>
-      } @if (data.inProgress.length > 0) {
+    } @else if (vm(); as shelves) {
+    <ui-stack
+      uiSpacing="comfortable"
+      data-testid="client-achievements-shelves"
+      [attr.aria-busy]="drawing() ? 'true' : null"
+    >
+      @for (shelf of shelves; track shelf.id) { @if (shelf.medals.length) {
       <ui-stack
         uiSpacing="compact"
-        data-testid="client-achievements-in-progress"
+        [attr.data-testid]="'client-achievements-' + shelf.id"
       >
         <ui-section-header>
-          <h2 uiText uiFont="headline">
-            {{ t('account.achievements.inProgress') }}
-          </h2>
+          <h2 uiText uiFont="headline">{{ shelf.title }}</h2>
         </ui-section-header>
-        <ui-card uiPadding="comfortable">
+        <ui-card uiPadding="comfortable" uiTone="elevated">
           <ui-grid [uiAdaptiveMinimum]="'6rem'" uiSpacing="comfortable">
-            @for (medal of data.inProgress; track medal.id) {
-            <ui-medal
+            @for (medal of shelf.medals; track medal.id) { @let face =
+            medal.barberId ? faces().get(medal.barberId) : null;
+            <button
+              uiMedal
+              type="button"
+              aria-haspopup="dialog"
+              [attr.data-achievement]="medal.id"
               [uiState]="medal.state"
               [uiIcon]="medal.icon"
+              [uiSrc]="face?.src ?? null"
+              [uiMonogram]="face?.monogram ?? null"
               [uiLevel]="medal.level"
               [uiTitle]="medal.title"
               [uiCaption]="medal.caption"
               [uiValue]="medal.value"
               [uiLabel]="medal.label"
-            />
+              [uiFigureLabel]="medal.figureLabel"
+              (click)="open(medal.id)"
+            ></button>
             }
           </ui-grid>
         </ui-card>
       </ui-stack>
-      }
+      } }
     </ui-stack>
+    } @else if (failed()) {
+    <ui-notice
+      uiAnnounce="polite"
+      [uiLabel]="t('account.achievements.failed')"
+      data-testid="client-achievements-failed"
+    >
+      {{ t('account.achievements.failed') }}
+      <button
+        uiNoticeActions
+        type="button"
+        uiButton
+        data-testid="client-achievements-retry"
+        (click)="retry()"
+      >
+        {{ t('visits.retry') }}
+      </button>
+    </ui-notice>
     } @else {
     <ui-card uiPadding="comfortable" data-testid="client-achievements-empty">
       <ui-empty-state>
@@ -100,4 +111,112 @@
     </ui-card>
     }
   </ui-stack>
+
+  <ui-modal-sheet
+    sheetId="client-achievement"
+    labelledBy="achievement-title"
+    [closeLabel]="t('shell.ui.close')"
+    [open]="detail() !== null && !closing()"
+    [closing]="closing()"
+    (dismissed)="closing.set(true)"
+    (closeFinished)="finishClose()"
+  >
+    <ui-sheet-grabber [uiLabel]="t('shell.ui.resizeSheet')" />
+    <span sheet-title>{{ detail()?.medal.title }}</span>
+    @if (detail(); as item) { @let medal = item.medal; @let face =
+    medal.barberId ? faces().get(medal.barberId) : null;
+    <ui-stack
+      uiSpacing="loose"
+      class="achievement-detail"
+      data-testid="achievement-detail"
+    >
+      <ui-sheet-headline uiHeadlineStyle="hero" uiMediaStage>
+        <h2 id="achievement-title" uiSheetLargeTitle uiText uiFont="title">
+          {{ medal.title }}
+        </h2>
+        <p uiText uiFont="callout" uiForegroundStyle="secondary">
+          {{ item.stateLine }}
+        </p>
+        <ui-medal
+          uiHeadlineMedia
+          class="achievement-detail__medal"
+          uiControlSize="extraLarge"
+          [uiState]="medal.state"
+          [uiIcon]="medal.icon"
+          [uiSrc]="face?.src ?? null"
+          [uiMonogram]="face?.monogram ?? null"
+          [uiLevel]="medal.level"
+          [uiValue]="medal.value"
+          [uiLabel]="medal.label"
+        />
+      </ui-sheet-headline>
+
+      <ui-stack uiSpacing="compact" data-testid="achievement-requirement">
+        <ui-section-header>
+          <h3 uiTitle>{{ item.heading }}</h3>
+        </ui-section-header>
+        <ui-card uiTone="elevated" uiPadding="comfortable">
+          <ui-stack uiSpacing="compact">
+            @if (item.value; as value) {
+            <ui-metric
+              uiControlSize="large"
+              [uiCountFrom]="0"
+              [uiValue]="value"
+              [uiUnit]="item.unit"
+              [uiCaption]="item.requirement"
+              data-testid="achievement-progress"
+            />
+            } @else {
+            <p uiText uiFont="body">{{ item.requirement }}</p>
+            } @if (item.remaining; as remaining) {
+            <p uiText uiFont="headline">{{ remaining }}</p>
+            } @if (item.window; as window) {
+            <p uiText uiFont="callout">{{ window }}</p>
+            } @if (item.note; as note) {
+            <p uiText uiFont="footnote" uiForegroundStyle="secondary">
+              {{ note }}
+            </p>
+            } @if (item.singleReward; as reward) {
+            <p uiText uiFont="callout">
+              {{ t('account.achievements.reward', { reward }) }}
+            </p>
+            }
+          </ui-stack>
+        </ui-card>
+      </ui-stack>
+
+      @if (item.levels.length) {
+      <ui-stack uiSpacing="compact">
+        <ui-section-header>
+          <h3 uiTitle id="achievement-levels">
+            {{ t('account.achievements.levels') }}
+          </h3>
+        </ui-section-header>
+        <ul
+          uiListGroup
+          aria-labelledby="achievement-levels"
+          data-testid="achievement-levels"
+        >
+          @for (level of item.levels; track level.name) {
+          <li
+            uiListRow
+            uiLabelWraps
+            [attr.aria-current]="level.next ? 'step' : null"
+          >
+            {{ level.name }} · {{ level.requirement }}
+            <span uiSubtitle>
+              {{ level.reward }} @if (level.awarded) { · {{ level.awarded }} }
+              @else if (level.next) { · {{ t('account.achievements.next') }} }
+            </span>
+            @if (level.awarded) {
+            <ui-icon uiTrailing uiName="list.checkmark" aria-hidden="true" />
+            }
+          </li>
+          }
+        </ul>
+      </ui-stack>
+      }
+    </ui-stack>
+    }
+  </ui-modal-sheet>
 </ng-container>

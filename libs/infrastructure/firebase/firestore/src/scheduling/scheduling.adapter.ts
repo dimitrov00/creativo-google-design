@@ -49,6 +49,10 @@ export const schedulingReadPorts = (
     observeDoc(doc(db, Collections.ScheduleExceptions, key), guard),
   observeSchedule: (barberId) =>
     observeDoc(doc(db, Collections.BarberSchedules, barberId), guard),
+  observeResourceDay: (id) =>
+    observeDoc(doc(db, Collections.ResourceDays, id), guard),
+  observeLocationClosure: (id) =>
+    observeDoc(doc(db, Collections.LocationClosures, id), guard),
   observeLocation: (locationId) =>
     observeDoc(doc(db, Collections.Locations, locationId), guard),
   observeCapacityMonth: (month) =>

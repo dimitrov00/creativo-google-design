@@ -47,11 +47,32 @@
 
 /* THE MODULES: 32 apart, and one clear screen under the last so the dock's
    scrim never covers a row at scroll end. */
+.team-page__membership {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sys-space-loose);
+}
+
 .team-page__modules {
   display: flex;
   flex-direction: column;
   gap: var(--sys-space-loose);
   padding-block-end: var(--sys-space-spacious);
+}
+
+/* Keyboard focus must clear the pinned title and the bottom actions.
+   Sheets supply their own margins. Before the first edit the page has
+   only the tab bar, so the action bar clearance may still be undefined. */
+.team-page__account :focus-visible,
+.team-page__permission :focus-visible {
+  scroll-margin-block: var(
+    --modal-sheet-origin-margin,
+    var(--ui-sheet-header-clearance)
+      calc(
+        var(--cr-bar-floor, 0px) +
+          var(--ui-sheet-action-bar-clearance, var(--sys-space-regular))
+      )
+  );
 }
 
 /* THE NOTICES ABOVE THE LIST, one group: a leaver's access, a last day to
@@ -162,4 +183,14 @@
 
 .support-page__find {
   align-self: flex-start;
+}
+
+.team-page__hours-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sys-space-compact);
+}
+
+.team-page__hours-pair input {
+  min-inline-size: 0;
 }

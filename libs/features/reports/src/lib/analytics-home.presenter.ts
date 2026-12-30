@@ -48,6 +48,7 @@ import {
   type AnalyticsPageVm,
   type AnalyticsTeamCardVm,
   type AnalyticsToolRowVm,
+  type AnalyticsWaitlistVm,
 } from './analytics-home.vm';
 import { AnalyticsLoad, type AnalyticsBodyVm } from './analytics.vm';
 
@@ -109,6 +110,7 @@ export function analyticsHomeVm(input: AnalyticsHomeInput): AnalyticsHomeVm {
     goal: body?.goal ?? null,
     ahead:
       current === null || body === null ? null : aheadOf(input, body, current),
+    waitlist: waitlistOf(input),
     toolsTitle: words.home.tools,
     tools: toolsOf(input, body),
   };
@@ -148,7 +150,15 @@ function scopeMenuOf(input: AnalyticsScreenInput): AnalyticsMenuVm | null {
     row.scopeMine
       ? words.scope.me
       : (input.names.barberName(row.barberId) ?? words.scope.barber);
-  const named = (row: AnalyticsScopeBarber) => barberName(row);
+  const people = menu.barbers
+    .filter((row) => barbers.includes(row.barberId))
+    .map((row) => ({
+      barberId: row.barberId,
+      label: barberName(row),
+      name: input.names.barberName(row.barberId) ?? '',
+      avatarSrc: input.names.barberAvatarSrc(row.barberId),
+    }));
+  const sole = people.length === 1 ? people.at(0) : undefined;
   const options: UiChoiceOption[] = [];
   if (menu.locationIds.length > 0) {
     options.push({
@@ -194,12 +204,9 @@ function scopeMenuOf(input: AnalyticsScreenInput): AnalyticsMenuVm | null {
     description:
       barbers.length === 0
         ? words.scope.all
-        : menu.barbers
-            .filter((row) => barbers.includes(row.barberId))
-            .map(named)
-            .join(', '),
-    icon: TEAM_GLYPH,
-    avatarSrc: null,
+        : people.map((row) => row.label).join(', '),
+    ...(sole ? { avatarName: sole.name } : { icon: TEAM_GLYPH }),
+    avatarSrc: sole?.avatarSrc ?? null,
     testId: 'analytics-scope-team',
     childrenTitle: words.scope.teamGroup,
     children: [
@@ -215,6 +222,7 @@ function scopeMenuOf(input: AnalyticsScreenInput): AnalyticsMenuVm | null {
       ...menu.barbers.map((row): UiChoiceOption => ({
         id: row.barberId,
         label: barberName(row),
+        avatarName: input.names.barberName(row.barberId) ?? '',
         avatarSrc: input.names.barberAvatarSrc(row.barberId),
         checked: barbers.includes(row.barberId),
         testId: `analytics-scope-${row.barberId}`,
@@ -227,15 +235,11 @@ function scopeMenuOf(input: AnalyticsScreenInput): AnalyticsMenuVm | null {
       : locations.length === 1
         ? locationName(locations[0] as LocationId)
         : words.scope.shopsCount(locations.length);
-  const sole =
-    barbers.length === 1
-      ? menu.barbers.find((row) => row.barberId === barbers[0])
-      : undefined;
   const teamPart =
     barbers.length === 0
       ? null
       : sole !== undefined
-        ? named(sole)
+        ? sole.label
         : words.scope.barbersCount(barbers.length);
   const label =
     [shopsPart, teamPart].filter((part) => part !== null).join(' · ') ||
@@ -245,11 +249,11 @@ function scopeMenuOf(input: AnalyticsScreenInput): AnalyticsMenuVm | null {
     menuLabel: words.scope.label,
     triggerName: words.home.pickerName(words.scope.label, label),
     options,
+    ...(people.length > 1 ? { people } : {}),
     selected: null,
     leading: {
-      avatarSrc:
-        sole === undefined ? null : input.names.barberAvatarSrc(sole.barberId),
-      name: teamPart ?? label,
+      avatarSrc: sole?.avatarSrc ?? null,
+      name: sole?.name ?? teamPart ?? label,
       icon: sole === undefined ? SHOP_GLYPH : null,
     },
     testId: 'analytics-scope-menu',
@@ -611,6 +615,7 @@ export function teamOf(
   );
   const rows = report.reportBarbers.map((row, index) => ({
     barberId: row.barberId,
+    avatarSrc: input.names.barberAvatarSrc(row.barberId),
     name: input.names.barberName(row.barberId) ?? words.scope.barber,
     value: money(row.takingsCents, lang),
     share: best > 0 ? row.takingsCents / best : 0,
@@ -704,6 +709,54 @@ function aheadOf(
     accessibleName: [words.home.ahead, body.open.value, detail]
       .filter(Boolean)
       .join(', '),
+  };
+}
+
+/** The server supplies a clipped, aggregate-only interval. A cached page
+ * or a former scope's figures never stand in for its current answer. */
+function waitlistOf(input: AnalyticsHomeInput): AnalyticsWaitlistVm | null {
+  const { report, words } = input;
+  if (
+    !report ||
+    input.analyticsLoad !== AnalyticsLoad.Ready ||
+    !input.scopeMenu ||
+    input.scopeBarberIds.length ||
+    !report.reportWaitlistFromLocalDate ||
+    !report.reportWaitlistToLocalDate
+  )
+    return null;
+  const from = rangeDateText(report.reportWaitlistFromLocalDate, input);
+  const to = rangeDateText(report.reportWaitlistToLocalDate, input);
+  if (!from || !to) return null;
+  const labels = words.home.waitlist;
+  const count = (value: number) => formatCount(value, words.lang);
+  const row = (label: string, value: number) => ({
+    label,
+    value: count(value),
+  });
+  const seconds = report.reportWaitlistClaimSeconds;
+  return {
+    title: labels.title,
+    dates: labels.range(from === to ? from : words.range(from, to)),
+    summary: report.reportWaitlistOffers
+      ? labels.summary(
+          count(report.reportWaitlistClaims),
+          count(report.reportWaitlistOffers),
+        )
+      : labels.empty,
+    details: labels.details,
+    rows: [
+      row(labels.openings, report.reportWaitlistOpenings),
+      row(labels.eligible, report.reportWaitlistEligible),
+      row(labels.worked, report.reportWaitlistWorked),
+      ...(seconds === null ? [] : [row(labels.delay, seconds)]),
+      row(labels.pending, report.reportWaitlistPending),
+      row(labels.expired, report.reportWaitlistExpired),
+      row(labels.withdrawn, report.reportWaitlistWithdrawn),
+      row(labels.failed, report.reportWaitlistPushFailed),
+      row(labels.unknown, report.reportWaitlistPushUnknown),
+    ],
+    note: labels.note,
   };
 }
 

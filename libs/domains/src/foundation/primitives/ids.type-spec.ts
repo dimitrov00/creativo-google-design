@@ -31,6 +31,8 @@ import {
   type StaffPermissionsSettingsId,
   type MonthKey,
   type AnalyticsGoalKey,
+  type ResourceDayId,
+  type LocationClosureId,
   type ScheduleExceptionId,
   type WaitlistRequestId,
   type CartLineId,
@@ -42,6 +44,7 @@ import {
   type OtpId,
   type ImpersonationSessionId,
   type InvitationId,
+  type StaffInviteId,
   type NotificationId,
   type MediaRefId,
   type AuditEntryId,
@@ -137,6 +140,8 @@ type Brands = {
   readonly StaffPermissionsSettingsId: StaffPermissionsSettingsId;
   readonly MonthKey: MonthKey;
   readonly AnalyticsGoalKey: AnalyticsGoalKey;
+  readonly ResourceDayId: ResourceDayId;
+  readonly LocationClosureId: LocationClosureId;
   readonly ScheduleExceptionId: ScheduleExceptionId;
   readonly WaitlistRequestId: WaitlistRequestId;
   readonly CartLineId: CartLineId;
@@ -148,6 +153,7 @@ type Brands = {
   readonly OtpId: OtpId;
   readonly ImpersonationSessionId: ImpersonationSessionId;
   readonly InvitationId: InvitationId;
+  readonly StaffInviteId: StaffInviteId;
   readonly NotificationId: NotificationId;
   readonly MediaRefId: MediaRefId;
   readonly AuditEntryId: AuditEntryId;

@@ -12,6 +12,8 @@ import {
   Seat,
   SeatOutcome,
 } from '@creativo/domains/booking/components';
+import { ClientStatsPolicy } from '@creativo/domains/customers/components';
+import { StaffAnalyticsSystem } from '@creativo/domains/analytics/systems';
 import { FlagName } from '@creativo/domains/contracts/components';
 import { Role } from '@creativo/domains/identity/components';
 import { StaffPermissions } from '@creativo/domains/team/components';
@@ -32,6 +34,7 @@ import {
   BarberAnalyticsDayId,
   BarberId,
   Currency,
+  CustomerId,
   LocalDate,
   MinuteCount,
   MonthKey,
@@ -340,6 +343,34 @@ const keysOf = (barberId: BarberId, from: string, to: string) =>
   );
 
 describe('staffAnalytics — the visibility table on the STORED record', () => {
+  it('keeps outcome queries admin-only even for delegated whole-shop access and refuses failed reads', async () => {
+    const { ports } = world(
+      {},
+      { permissions: { receptionistAnalyticsScope: 'ALL' } },
+    );
+    let queries = 0;
+    const down = RepositoryError.readFailed('waitlistOutcomes', 'unavailable');
+    const report = staffAnalytics({
+      ...ports,
+      loadWaitlistOutcomes: async () => {
+        queries++;
+        return Result.err(down);
+      },
+    });
+    for (const command of [
+      ask(RECEPTIONIST.id, null),
+      ask(IVAN_USER.id, null),
+      ask(ADMIN.id, IVAN),
+    ]) {
+      expect(
+        unwrapOk(await report(command)).reportWaitlistFromLocalDate,
+      ).toBeNull();
+    }
+    expect(queries).toBe(0);
+    expect(await report(ask(ADMIN.id, null))).toEqual(Result.err(down));
+    expect(queries).toBe(1);
+  });
+
   it('refuses a blocked account, whatever it holds', async () => {
     const { ports } = world();
     const refused = unwrapErr(
@@ -779,6 +810,43 @@ describe('staffAnalytics — the reads', () => {
     ]);
   });
 
+  it('counts over 50,000 first visits in four bounded reads and refuses a partial year', async () => {
+    const failure = RepositoryError.readFailed('clientStats', 'unavailable');
+    const reads: number[] = [];
+    let fail = false;
+    const { ports } = world({
+      loadClientsFirstSeenIn: async (from, to) => {
+        const dates = LocalDate.range(from, to);
+        const count = dates.length * 137;
+        reads.push(count);
+        if (count > 20_000 || (fail && to === localDate('2026-12-31')))
+          return Result.err(failure);
+        return Result.ok(
+          dates.flatMap((day) =>
+            Array.from({ length: 137 }, (_, index) => ({
+              customerId: CustomerId.of(`c-${day}-${index}`),
+              firstVisitLocalDate: day,
+              firstVisitBarberIds: [IVAN],
+              firstVisitLocationId: FIXTURE_IDS.location,
+            })),
+          ),
+        );
+      },
+    });
+    const year = ask(
+      ADMIN.id,
+      null,
+      localDate('2026-01-01'),
+      AnalyticsSpan.Year,
+    );
+    expect(
+      unwrapOk(await staffAnalytics(ports)(year)).reportNewClientCount,
+    ).toBe(50_005);
+    expect(reads).toEqual([12_741, 12_741, 12_741, 11_782]);
+    fail = true;
+    expect(unwrapErr(await staffAnalytics(ports)(year))).toEqual(failure);
+  });
+
   it('reads one barber’s follow-ups by the visits in their rebooking base', async () => {
     const { ports, reads } = world();
     const report = unwrapOk(
@@ -1045,6 +1113,170 @@ describe('staffAnalytics — the stored days (v2, `analytics.storedDays`)', () =
     ).toEqual(exhausted);
   });
 
+  it('reconciles an eight-chair year of 16,000 visits with complete and expired summaries', async () => {
+    const from = localDate('2026-01-01');
+    const days = LocalDate.range(from, localDate('2026-12-31'));
+    const clock = ZonedTimeSystem.startOfLocalDay(
+      localDate('2027-01-02'),
+      FIXTURE_TIME_ZONE,
+    );
+    const now = ZonedTimeSystem.shopNow(clock, FIXTURE_TIME_ZONE);
+    const location = locationFixture();
+    const chairs = [
+      IVAN,
+      ...Array.from({ length: 7 }, (_, i) => BarberId.of('chair-' + i)),
+    ];
+    const rosters = chairs.map((id) => barberScheduleFixture({ id }));
+    const open = new Set(
+      days.filter((day) => LocalDate.weekday(day) <= 5).slice(0, 250),
+    );
+    const visits: Appointment[] = [];
+    const stored: BarberAnalyticsDay[] = [];
+    const policy = ClientStatsPolicy.forBooking(BookingPolicy.DEFAULT);
+    for (const date of days) {
+      const bookedAtUtcMs = ZonedTimeSystem.startOfLocalDay(
+        date,
+        FIXTURE_TIME_ZONE,
+      );
+      for (const barberId of chairs) {
+        const rows: Appointment[] = [];
+        if (open.has(date)) {
+          for (let hour = 9; hour < 17; hour++) {
+            const row = visitOn(
+              'annual-' + visits.length,
+              date,
+              [workedSeat(barberId, 2000, hour)],
+              { bookedAtUtcMs },
+            );
+            visits.push(row);
+            rows.push(row);
+          }
+        }
+        stored.push({
+          id: BarberAnalyticsDayId.of(BusyKey.of(barberId, date)),
+          ...StaffAnalyticsSystem.storedDayOf({
+            dayInput: {
+              barberIds: [barberId],
+              localDates: [date],
+              rosters,
+              locations: [location],
+              visits: rows,
+              departures: [],
+              nowByLocation: [{ locationId: location.id, ...now }],
+              now,
+            },
+            followUps: [],
+            policy,
+            computedAtUtcMs: clock,
+          }),
+        });
+      }
+    }
+    expect(visits).toHaveLength(16_000);
+    expect(stored).toHaveLength(2_920);
+    const report = async (summaries: readonly BarberAnalyticsDay[] | null) => {
+      const reads = memoryAnalyticsReadPorts({
+        visits,
+        barberIds: chairs,
+        locations: [location],
+      });
+      const { ports, dayReads } = world(
+        {
+          ...reads.ports,
+          ...memoryClockPorts(clock),
+          ...memoryShopDayReadPorts(rosters),
+        },
+        summaries === null ? {} : { storedDays: summaries, flagsOn: STORED },
+      );
+      const result = unwrapOk(
+        await staffAnalytics(ports)(
+          ask(ADMIN.id, null, from, AnalyticsSpan.Year),
+        ),
+      );
+      return {
+        result,
+        counts: [
+          reads.log.visitQueries.length,
+          reads.log.bookedInQueries.length,
+          dayReads.rangeQueries.length,
+        ],
+      };
+    };
+    const live = await report(null);
+    const saved = await report(stored);
+    const partial = await report(
+      stored.filter((day) => day.localDate !== '2026-03-30'),
+    );
+    expect(live.result.reportTakingsCents).toBe(32_000_000);
+    expect(live.result.reportWorkedMinutes).toBe(480_000);
+    expect(saved.result).toEqual({ ...live.result, reportMissingDays: 0 });
+    expect(partial.result).toEqual({ ...live.result, reportMissingDays: 8 });
+    // Each path also queries next week's 56 chair-days in two chunks.
+    expect([live.counts, saved.counts, partial.counts]).toEqual([
+      [100, 12, 0],
+      [2, 0, 1],
+      [3, 1, 1],
+    ]);
+  }, 30_000);
+
+  it('bounds a live year and reads just the missing rebooking window after a partial recompute', async () => {
+    const jan = localDate('2026-01-01');
+    const request = ask(ADMIN.id, null, jan, AnalyticsSpan.Year);
+    const cold = world();
+    const live = unwrapOk(await staffAnalytics(cold.ports)(request));
+    expect(live.reportTakingsCents).toBe(7500);
+    expect(live.reportRebookedCount).toBe(1);
+    expect(cold.reads.visitQueries).toHaveLength(26);
+    expect(cold.dayReads.rangeQueries).toHaveLength(0);
+    expect(cold.reads.bookedInQueries).toHaveLength(9);
+    const midnight = (date: LocalDate) =>
+      ZonedTimeSystem.startOfLocalDay(date, FIXTURE_TIME_ZONE);
+    // Disjoint, half-open local dates, including the March DST change.
+    const end = localDate('2026-09-28');
+    let cursor = jan;
+    for (const range of cold.reads.bookedInQueries) {
+      const next = LocalDate.addDays(cursor, 32);
+      const until = next < end ? next : end;
+      expect(range).toEqual([midnight(cursor), midnight(until)]);
+      cursor = until;
+    }
+    expect(cursor).toBe(end);
+
+    // All past barber-days except the solo and both halves of the party.
+    const storedDays: BarberAnalyticsDay[] = [];
+    for (const date of LocalDate.range(jan, localDate('2026-09-26'))) {
+      if (date === PARTY.localDate) continue;
+      if (date !== SOLO.localDate) storedDays.push(storedDay(IVAN, date));
+      storedDays.push(storedDay(NIKO, date));
+    }
+    const warm = world({}, { storedDays, flagsOn: STORED });
+    const stored = unwrapOk(await staffAnalytics(warm.ports)(request));
+    expect(stored.reportTakingsCents).toBe(live.reportTakingsCents);
+    expect(stored.reportRebookedCount).toBe(live.reportRebookedCount);
+    expect(stored.reportMissingDays).toBe(3);
+    expect(warm.reads.visitQueries).toHaveLength(8);
+    expect(warm.dayReads.rangeQueries).toHaveLength(1);
+    expect(warm.reads.bookedInQueries).toEqual([
+      [midnight(SOLO.localDate), midnight(localDate('2026-09-17'))],
+    ]);
+  });
+
+  it('never returns partial figures when a later booking range fails', async () => {
+    let reads = 0;
+    const error = RepositoryError.readFailed('appointments', 'unavailable');
+    const { ports } = world({
+      loadFollowUpsBookedIn: async () =>
+        ++reads === 2 ? Result.err(error) : Result.ok([]),
+    });
+    const request = ask(
+      ADMIN.id,
+      null,
+      localDate('2026-01-01'),
+      AnalyticsSpan.Year,
+    );
+    expect(unwrapErr(await staffAnalytics(ports)(request))).toEqual(error);
+  });
+
   it('reads a YEAR as one range of at most 366 documents per barber, its live days’ visits, and no comparison', async () => {
     const stored: BarberAnalyticsDay[] = [];
     for (const day of LocalDate.range(
@@ -1065,6 +1297,8 @@ describe('staffAnalytics — the stored days (v2, `analytics.storedDays`)', () =
     expect(dayReads.rangeQueries).toEqual([
       [[IVAN, NIKO], '2026-01-01', '2026-12-31'],
     ]);
+    expect(reads.visitQueries).toHaveLength(8);
+    expect(reads.bookedInQueries).toEqual([]);
     expect(AnalyticsPeriod.length(AnalyticsPeriod.yearOf(SEPTEMBER))).toBe(365);
     // The 27th of September to 31 December, both barbers: 96 × 2 keys; the 14 ahead.
     const liveKeys = keysOf(IVAN, '2026-09-27', '2026-12-31').concat(

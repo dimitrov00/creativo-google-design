@@ -89,6 +89,8 @@ const at = (path: string): string => resolve(REPO_ROOT, path);
 
 const BUTTON = 'libs/ui/components/menus-and-actions/buttons/button.css';
 const BADGE = 'libs/ui/components/status/badges/badge.css';
+const MARKED_TEXT =
+  'libs/ui/components/content/text-views/marked-text/marked-text.css';
 const CHIP = 'libs/ui/components/selection-and-input/chips/chip.css';
 const DATE_TILE = 'libs/ui/components/content/date-tiles/date-tile.css';
 const DATE_BADGE =
@@ -251,6 +253,20 @@ describe.each(THEMES)('3 · ink on the accent’s washes, %s theme', (theme) => 
   const accent = opaque('--sys-color-accent', tokens);
   const ink = opaque('--sys-color-foreground', tokens);
   const grounds = Object.entries(groundsOf(theme)) as [string, Srgb][];
+
+  it('keeps a hit readable on secondary lines, including a cancelled visit', () => {
+    const hit = ruleBody(at(MARKED_TEXT), '.ui-marked-text__hit');
+    expect(declared(hit, 'background')).toBe('var(--sys-color-mark)');
+    expect(declared(hit, 'color')).toBe('var(--sys-color-foreground)');
+    // The match wash is also tested over every ground below. Exercise
+    // a selected result here, with its own tint under the mark.
+    const selected = percentage('var(--sys-alpha-segment-selected)', tokens);
+    for (const [, ground] of grounds) {
+      const row = composite(accent, selected, ground);
+      const wash = composite(accent, 2 * selected, row);
+      expect(contrastRatio(ink, wash)).toBeGreaterThanOrEqual(FLOOR);
+    }
+  });
 
   it.each(Object.entries(WASHES))(
     `the primary ink reads at ${FLOOR}:1 on %s, over every ground`,

@@ -63,6 +63,7 @@ export function registeredAccountBody(
         ? null
         : present(BirthDate.parse(birthDate), `birth date ${birthDate}`),
     profileEditedAtUtcMs: null,
+    sessionRevision: null,
     ...SearchFieldsSystem.searchFields(
       contact.firstName,
       contact.lastName,

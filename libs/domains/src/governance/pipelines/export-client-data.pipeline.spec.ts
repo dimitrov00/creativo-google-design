@@ -34,6 +34,7 @@ import {
   unwrapOk,
 } from '@creativo/domains/contracts/testing';
 import {
+  contactOtpPair,
   memoryAuditReadPorts,
   memoryClientFootprintPorts,
   OTHER_SENTINELS,
@@ -81,9 +82,12 @@ const READS = new Set([
   'listAccountNotifications',
   'listAccountPushDevices',
   'listAccountWaitlist',
+  'listAccountWaitlistOutcomes',
   'listAccountInvitations',
   'listAccountInvitedFriends',
   'loadClientReferral',
+  'loadRebookTrial',
+  'loadClientIntake',
   'loadLoyaltyAccount',
   'listBadgeProgress',
   'listSeasonProgress',
@@ -259,6 +263,28 @@ describe('exportClientData — the gate, before any read', () => {
 });
 
 describe('exportClientData — the answer and its ONE row', () => {
+  it('keeps unconfirmed addresses, contact challenge ids and verification secrets out of the bundle', async () => {
+    const world = privacyWorld();
+    const pair = contactOtpPair(world.person.userId);
+    const reads = memoryClientFootprintPorts({ ...world.state, otps: pair });
+    expect(
+      unwrapOk(await reads.listContactOtps(world.person.userId, 5)),
+    ).toEqual(pair);
+    expect(
+      unwrapOk(await reads.listContactOtps(world.other.userId, 5)),
+    ).toEqual([]);
+    const r = rig(reads, { world });
+    const { exportJson } = unwrapOk(await r.run());
+    for (const secret of [
+      pair[0].id,
+      pair[1].id,
+      pair[1].destination,
+      pair[1].salt,
+      pair[1].codeHash,
+    ]) {
+      expect(exportJson).not.toContain(secret);
+    }
+  });
   it('answers P’s canonical bundle and commits exactly one PRIVACY_CLIENT_EXPORTED row', async () => {
     const r = rig();
     const answer = unwrapOk(await r.run());
@@ -498,6 +524,7 @@ describe('exportClientData — the reads', () => {
       'listAccountNotifications',
       'listAccountPushDevices',
       'listAccountWaitlist',
+      'listAccountWaitlistOutcomes',
       'listAccountInvitations',
       'listAccountInvitedFriends',
       'pageAuditByTargetUser',
@@ -532,9 +559,12 @@ describe('exportClientData — the reads', () => {
     'listAccountNotifications',
     'listAccountPushDevices',
     'listAccountWaitlist',
+    'listAccountWaitlistOutcomes',
     'listAccountInvitations',
     'listAccountInvitedFriends',
     'loadClientReferral',
+    'loadRebookTrial',
+    'loadClientIntake',
     'pageAuditByTargetCustomer',
     'pageAuditByTargetUser',
   ] as const)(

@@ -1,6 +1,7 @@
 import { LocalizedText } from '@creativo/domains/catalog/components';
 import type { Barber } from '@creativo/domains/team/entities';
 import type {
+  BarberId,
   LocalDate,
   Locale,
 } from '@creativo/domains/foundation/primitives';
@@ -22,6 +23,7 @@ export type AnalyticsReminderWords = {
 export type AnalyticsRemindersInput = {
   /** `EmploymentReminderSystem.remindersOf` — the last days to decide on, soonest first. */
   readonly barbers: readonly Barber[];
+  readonly avatar: (id: BarberId) => string | null;
   /** The shop's today. */
   readonly today: LocalDate;
   readonly locale: Locale;
@@ -43,6 +45,8 @@ export function analyticsRemindersVm(
     const last = barber.barberLastWorkingLocalDate;
     return {
       barberId: barber.id,
+      name: LocalizedText.pick(barber.name, input.locale),
+      avatarSrc: input.avatar(barber.id),
       line:
         last === null || last === input.today
           ? words.today(name)

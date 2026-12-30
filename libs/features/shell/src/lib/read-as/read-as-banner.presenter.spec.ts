@@ -59,6 +59,7 @@ describe('readAsBannerVm', () => {
         words: WORDS,
       }),
     ).toEqual({
+      name: 'Иван Колев',
       title: 'Действаш като Иван Колев',
       until: 'до 12:32',
       end: 'Край',
@@ -76,6 +77,7 @@ describe('readAsBannerVm', () => {
         words: WORDS,
       }),
     ).toEqual({
+      name: '',
       title: 'Действаш като този профил',
       until: '',
       end: 'Край',

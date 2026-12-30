@@ -90,6 +90,14 @@ export class TeamCatalogService {
       : this.teamResult()?.ok === true,
   );
 
+  /** A rejected read leaves only the public fallback. It cannot establish
+   * that the staff schedule really has no working barbers. */
+  readonly teamFailed = computed(() =>
+    this.ports === null
+      ? this.catalog.answered() && !this.catalog.barbersKnown()
+      : this.teamResult()?.ok === false,
+  );
+
   /**
    * The barbers who WORK — `STAFF_ONLY` or `PUBLIC`: the schedule's lanes,
    * its scope menu and legend, the chair pickers.

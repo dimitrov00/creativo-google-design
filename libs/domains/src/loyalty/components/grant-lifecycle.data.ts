@@ -78,7 +78,7 @@ export const GrantLifecycle = {
 
   revoked(
     atUtcMs: UtcEpochMs,
-    by: UserId,
+    by: UserId | null,
     reason: string,
   ): GrantLifecycle.Revoked {
     return {
@@ -149,7 +149,8 @@ export namespace GrantLifecycle {
   export type Revoked = {
     readonly grantStatus: typeof GrantStatus.Revoked;
     readonly revokedAtUtcMs: UtcEpochMs;
-    readonly revokedByUserId: UserId;
+    /** A purchase correction attributes the actor in the restricted journal only. */
+    readonly revokedByUserId: UserId | null;
     /** Trimmed, never blank. */
     readonly revocationReason: string;
   };

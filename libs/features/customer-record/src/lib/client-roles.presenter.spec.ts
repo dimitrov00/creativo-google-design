@@ -122,38 +122,35 @@ describe('clientRolesVm — «Роли» (security hardening S-WS-E)', () => {
       clientRolesVm(inputOf('bg', { roles: [Role.Client, Role.Barber] })),
     ).toEqual({
       groupLabel: 'Роли',
-      toggles: [
+      options: [
         {
-          role: Role.Client,
+          id: Role.Client,
           label: 'Клиент',
-          checked: true,
           testId: 'client-roles-client',
         },
         {
-          role: Role.Barber,
+          id: Role.Barber,
           label: 'Бръснар',
-          checked: true,
           testId: 'client-roles-barber',
         },
         {
-          role: Role.Receptionist,
+          id: Role.Receptionist,
           label: 'Рецепция',
-          checked: false,
           testId: 'client-roles-receptionist',
         },
         {
-          role: Role.ContentManager,
+          id: Role.ContentManager,
           label: 'Съдържание',
-          checked: false,
           testId: 'client-roles-content_manager',
         },
         {
-          role: Role.Admin,
+          id: Role.Admin,
           label: 'Администратор',
-          checked: false,
           testId: 'client-roles-admin',
         },
       ],
+      selectedIds: [Role.Client, Role.Barber],
+      saving: false,
       saveLabel: 'Запази ролите',
       saveEnabled: false,
       line: null,
@@ -165,14 +162,16 @@ describe('clientRolesVm — «Роли» (security hardening S-WS-E)', () => {
   it('words the same block in en, never offering the sysadmin', () => {
     const vm = clientRolesVm(inputOf('en', { roles: [Role.Admin] }));
     expect(vm.groupLabel).toBe('Roles');
-    expect(vm.toggles.map((toggle) => [toggle.label, toggle.checked])).toEqual([
+    expect(
+      vm.options.map(({ id, label }) => [label, vm.selectedIds.includes(id)]),
+    ).toEqual([
       ['Client', false],
       ['Barber', false],
       ['Front desk', false],
       ['Content', false],
       ['Admin', true],
     ]);
-    expect(vm.toggles.some((toggle) => toggle.role === Role.Sysadmin)).toBe(
+    expect(vm.options.some((option) => option.id === Role.Sysadmin)).toBe(
       false,
     );
     expect(vm.saveLabel).toBe('Save roles');
@@ -190,6 +189,11 @@ describe('clientRolesVm — «Роли» (security hardening S-WS-E)', () => {
 
   it('has no line while idle or on its way, and the saved line once saved', () => {
     for (const phase of [ClientRolesPhase.Idle, ClientRolesPhase.Running]) {
+      expect(
+        clientRolesVm(
+          inputOf('bg', { rolesState: { clientRolesPhase: phase } }),
+        ).saving,
+      ).toBe(phase === ClientRolesPhase.Running);
       expect(
         clientRolesVm(
           inputOf('bg', { rolesState: { clientRolesPhase: phase } }),

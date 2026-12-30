@@ -20,8 +20,8 @@ import type { User } from '@creativo/domains/identity/entities';
  *
  * Profile WRITES are the server's alone (Phase 4a 4A-3 (2)): the
  * `updateProfile` callable runs `ProfileEditSystem.decide` inside its own
- * transaction, and `users/{uid}` refuses every client update. No
- * contact-change ports: §9 D12(b), contact change is not shipped.
+ * transaction, and `users/{uid}` refuses every client update. Changing an
+ * email requires a separate two-inbox proof in the local emulator.
  */
 
 /**

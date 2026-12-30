@@ -21,9 +21,11 @@
 import {
   BarberPreference,
   BookingContact,
+  BookingPolicy,
   BookingLifecycle,
   Placement,
   Seat,
+  SeatLabel,
   SeatOccupant,
   SeatOutcome,
   StoodSeatPairs,
@@ -120,6 +122,8 @@ function chairVisitBody(
   fate: VisitFate,
   service: ChairService,
   barberId: string,
+  withGuest = false,
+  guestBarberId?: BarberId,
 ): AppointmentBody {
   const startUtcMs = sure(
     ZonedTimeSystem.parseIsoIn(startsAt, SHOP_TIME_ZONE),
@@ -164,6 +168,27 @@ function chairVisitBody(
       : SeatOutcome.scheduled(),
   );
   const seats = [seat];
+  if (withGuest) {
+    seats.push(
+      Seat.compose(
+        {
+          seatId: SeatId.of(`${id}-guest`),
+          serviceId: seat.serviceId,
+          variantId: null,
+          barberId: guestBarberId ?? seat.barberId,
+          barberPreference: BarberPreference.Specific,
+          startMinutes: sure(
+            MinuteOfDay.of(minute + service.durationMinutes),
+            'guest start',
+          ),
+          tipCents: null,
+        },
+        Seat.termsOf(terms, null),
+        SeatOccupant.anonymous(sure(SeatLabel.parse('Alex'), 'guest label')),
+        SeatOutcome.scheduled(),
+      ),
+    );
+  }
   const envelope = AppointmentIndexSystem.envelope({ seats });
   if (envelope === null) throw new Error('e2e seed: a visit without seats');
   const keys = AppointmentIndexSystem.queryKeys({ localDate, seats });
@@ -182,6 +207,16 @@ function chairVisitBody(
     barberIds: keys.barberIds,
     busyKeys: keys.busyKeys,
     seats,
+    attachmentsClosed: false,
+    agreedCancellationWindowHours:
+      BookingPolicy.DEFAULT.cancellationWindowHours,
+    reminderDueUtcMs: BookingPolicy.reminderDueUtcMs(
+      BookingPolicy.DEFAULT.cancellationWindowHours,
+      startUtcMs,
+    ),
+    repeatSeriesId: null,
+    repeatSlots: null,
+    repeatEveryWeeks: null,
     bookedFromAppointmentId: null,
     discounts: [],
     voucherRedemptions: [],
@@ -216,6 +251,8 @@ export function upcomingAppointmentBody(
   ownerCustomerId: CustomerId,
   startsAt: string,
   barberId: string = DEV_CHAIR.barberId,
+  withGuest = false,
+  guestBarberId?: BarberId,
 ): AppointmentBody {
   return chairVisitBody(
     id,
@@ -225,6 +262,8 @@ export function upcomingAppointmentBody(
     'upcoming',
     DEV_CHAIR,
     barberId,
+    withGuest,
+    guestBarberId,
   );
 }
 

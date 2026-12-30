@@ -3,10 +3,13 @@ import {
   Component,
   ViewEncapsulation,
   computed,
+  effect,
   inject,
+  untracked,
   signal,
 } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Role } from '@creativo/domains/identity/components';
 import { StaffPermissions } from '@creativo/domains/team/components';
@@ -21,8 +24,16 @@ import {
 } from '@creativo/domains/team/systems';
 import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import { StaffAccessService } from '@creativo/features/session';
-import { TeamCatalogService } from '@creativo/features/catalog-browser';
-import { CLOCK_PORTS } from '@creativo/infrastructure/ports';
+import {
+  CatalogContentService,
+  TeamCatalogService,
+} from '@creativo/features/catalog-browser';
+import {
+  CLOCK_PORTS,
+  DEFAULT_LOCATION_PORTS,
+  READ_AS_SESSION_PORTS,
+} from '@creativo/infrastructure/ports';
+import { ShopZoneSystem } from '@creativo/domains/scheduling/systems';
 import { ShopZoneService } from '@creativo/features/shop-time';
 import { LoadState } from '@creativo/shared/view-state';
 import {
@@ -56,6 +67,9 @@ import {
   UiSheetHeadline,
 } from '@creativo/ui/presentation';
 
+import { LocationHoursSheet } from './location-hours-sheet';
+import { BookingPolicySheet } from './booking-policy-sheet';
+import { StaffInviteSheet } from './staff-invite-sheet';
 import { TeamAddSheet } from '../team-add-sheet/team-add-sheet';
 import {
   type BarberAccountPick,
@@ -92,6 +106,9 @@ import type { TeamAddOptionVm, TeamPageVm } from '../team.vm';
     TeamAddSheet,
     TeamBarberAccountSheet,
     TeamRoleSheet,
+    BookingPolicySheet,
+    LocationHoursSheet,
+    StaffInviteSheet,
     TranslocoDirective,
     UiAvatar,
     UiButton,
@@ -130,7 +147,25 @@ export class AdminTeam {
   private readonly catalog = inject(TeamCatalogService);
   private readonly clock = inject(CLOCK_PORTS);
   /** The default shop's zone — a date's year is said only outside its today's. */
-  private readonly zone = inject(ShopZoneService).defaultZone();
+  private readonly zones = inject(ShopZoneService);
+  private readonly shops = inject(CatalogContentService);
+  private readonly defaultId = inject(DEFAULT_LOCATION_PORTS).defaultLocationId;
+  private readonly defaultZone = this.zones.defaultZone();
+  private readonly zoneFailed = this.zones.defaultZoneFailed();
+  // A transient single-document read can fail while the live catalogue
+  // is healthy. Only the same shop may supply the missing clock.
+  private readonly zone = computed(
+    () =>
+      this.defaultZone() ??
+      ShopZoneSystem.zoneOr(
+        this.shops.locations().find((shop) => shop.id === this.defaultId) ??
+          null,
+        null,
+      ),
+  );
+  protected readonly missingClock = computed(
+    () => this.zone() === null && this.zoneFailed(),
+  );
   /** The instant the page opened: "today" is read once from it. */
   private readonly openedAtUtcMs = this.clock.nowUtcMs();
 
@@ -140,7 +175,16 @@ export class AdminTeam {
   private readonly router = inject(Router);
 
   /** The owner alone edits «Права»: the row is theirs. */
+  protected readonly hoursOpen = signal(false);
+  protected readonly policyOpen = signal(false);
+  protected readonly inviteOpen = signal(false);
   protected readonly editsPermissions = this.access.editsPermissions;
+  private readonly readAs = toSignal(
+    inject(READ_AS_SESSION_PORTS).observeReadAs(),
+  );
+  protected readonly editsHours = computed(
+    () => this.editsPermissions() && this.readAs() === null,
+  );
 
   /** Whoever manages the team adds to it: the bar's ＋ is theirs. */
   protected readonly managesTeam = computed(
@@ -270,6 +314,24 @@ export class AdminTeam {
   constructor() {
     this.catalog.watchTeam();
     void this.store.load();
+    const route = inject(ActivatedRoute);
+    if (route.snapshot.queryParamMap.get('add') === Role.Barber) {
+      // The signed session resolves asynchronously on a direct link.
+      const request = effect(() => {
+        if (!this.editsHours() || !this.managesTeam() || !this.store.members())
+          return;
+        request.destroy();
+        untracked(() => {
+          void this.router.navigate([], {
+            relativeTo: route,
+            queryParamsHandling: 'merge',
+            queryParams: { add: null },
+            replaceUrl: true,
+          });
+          this.openAccountStep();
+        });
+      });
+    }
   }
 
   protected retry(): void {
@@ -315,7 +377,13 @@ export class AdminTeam {
     if (chosen !== undefined) this.openAdd(chosen);
   }
 
+  protected retryClock(): void {
+    this.zones.retryDefaultZone();
+    if (this.shops.locationsFailed()) this.shops.retryLocations();
+  }
+
   protected openAdd(account: BarberAccountPick | null = null): void {
+    if (this.missingClock()) this.retryClock();
     this.addedId = null;
     this.addAccount.set(account);
     this.addClosing.set(false);

@@ -46,17 +46,13 @@
       </ui-stack>
 
       <!-- Only for a party: one person with one barber is the line above. -->
-      @if (lines().length > 0) {
-      <ui-list-group data-testid="booking-confirmed-lines">
-        @for (line of lines(); track line.key) {
-        <ui-list-row>
-          {{ line.personLabel }}
-          <span uiTrailing uiText uiFont="body" uiForegroundStyle="secondary">
-            {{ line.barberName }} · {{ line.timeLabel }}
-          </span>
-        </ui-list-row>
-        }
-      </ui-list-group>
+      @if (partyTimes(); as party) {
+      <lib-booking-party-times
+        data-testid="booking-confirmed-lines"
+        [layout]="party.layout"
+        [guests]="party.guests"
+        [day]="party.day"
+      />
       }
     </ui-stack>
     <ui-spacer />

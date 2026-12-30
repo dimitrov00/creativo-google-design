@@ -16,6 +16,8 @@ import type { TeamAdminPorts } from '@creativo/domains/governance/ports';
  */
 export const teamAdminPorts = (gateway: GatewayPorts): TeamAdminPorts => ({
   listTeam: gateway.callableClient(Callables.ListTeam),
+  setLocationHours: gateway.callableClient(Callables.SetLocationHours),
+  setBookingPolicy: gateway.callableClient(Callables.SetBookingPolicy),
   setStaffPermissions: gateway.callableClient(Callables.SetStaffPermissions),
   addBarber: gateway.callableClient(Callables.AddBarber),
   editBarber: gateway.callableClient(Callables.EditBarber),

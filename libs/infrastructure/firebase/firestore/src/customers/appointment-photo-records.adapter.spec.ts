@@ -14,6 +14,7 @@ import { utcMs } from '@creativo/domains/contracts/testing';
 const {
   docMock,
   setDocMock,
+  batch,
   deleteDocMock,
   getDocsMock,
   onSnapshotMock,
@@ -23,6 +24,7 @@ const {
 } = vi.hoisted(() => ({
   docMock: vi.fn((_db: unknown, col: string, id: string) => `${col}/${id}`),
   setDocMock: vi.fn(),
+  batch: { set: vi.fn(), delete: vi.fn(), commit: vi.fn() },
   deleteDocMock: vi.fn(),
   getDocsMock: vi.fn(),
   onSnapshotMock: vi.fn(),
@@ -39,6 +41,7 @@ vi.mock('firebase/firestore', () => ({
   limit: limitMock,
   doc: docMock,
   setDoc: setDocMock,
+  writeBatch: () => batch,
   deleteDoc: deleteDocMock,
   getDocs: getDocsMock,
   onSnapshot: onSnapshotMock,
@@ -109,14 +112,33 @@ describe('appointmentPhotoDocumentPorts', () => {
   });
 
   describe('saveAppointmentPhoto', () => {
-    it('writes the document — the photo minus its id — keyed by its id', async () => {
-      setDocMock.mockResolvedValue(undefined);
+    it('reserves the key, then publishes the shot and consumes its key in one commit', async () => {
       const { id, ...body } = photo();
+      const { appointmentId, clientCustomerId, takenAtUtcMs, takenByUserId } =
+        body;
+      const upload = {
+        appointmentId,
+        sessionRevision: null,
+        clientCustomerId,
+        takenAtUtcMs,
+        takenByUserId,
+      };
+      expect(await ports().beginPhotoUpload({ id, ...upload })).toEqual(
+        Result.ok(undefined),
+      );
+      expect(setDocMock).toHaveBeenCalledWith(
+        `appointmentPhotoUploads/${id}`,
+        upload,
+      );
 
       const answer = await ports().saveAppointmentPhoto(photo());
 
       expect(answer).toEqual(Result.ok(undefined));
-      expect(setDocMock).toHaveBeenCalledWith(`appointmentPhotos/${id}`, body);
+      expect(batch.set).toHaveBeenCalledWith(`appointmentPhotos/${id}`, body);
+      expect(batch.delete).toHaveBeenCalledWith(
+        `appointmentPhotoUploads/${id}`,
+      );
+      expect(batch.commit).toHaveBeenCalledTimes(1);
     });
 
     it("assigns one of the shop's own pictures by the document alone — nothing goes up", async () => {
@@ -137,7 +159,7 @@ describe('appointmentPhotoDocumentPorts', () => {
     });
 
     it('turns a refused write into REPOSITORY_WRITE_FAILED', async () => {
-      setDocMock.mockRejectedValue({ code: 'permission-denied' });
+      batch.commit.mockRejectedValueOnce({ code: 'permission-denied' });
 
       const answer = await ports().saveAppointmentPhoto(photo());
 

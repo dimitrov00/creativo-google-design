@@ -23,11 +23,17 @@ import { TranslocoService } from '@jsverse/transloco';
 import {
   ANALYTICS_CACHE_PORTS,
   ANALYTICS_CALL_PORTS,
+  REBOOK_TRIAL_CALL_PORTS,
+  FEEDBACK_CALL_PORTS,
+  BOOKING_LINK_CALL_PORTS,
   AUTH_DEPLOYMENT_PORTS,
   AUTH_SESSION_PORTS,
   CLIENT_PRIVACY_PORTS,
+  IMPORT_CLIENTS_CALL_PORTS,
   CATALOG_EDIT_PORTS,
   CLOCK_PORTS,
+  CONTACT_CHANGE_PORTS,
+  DEPOSIT_REHEARSAL,
   DEFAULT_LOCATION_PORTS,
   GATEWAY_PORTS,
   ID_PORTS,
@@ -38,6 +44,7 @@ import {
   READ_AS_CALL_PORTS,
   READ_AS_SESSION_PORTS,
   ROLES_ADMIN_PORTS,
+  STAFF_INVITE_PORTS,
   SERVICE_GALLERY_EDIT_PORTS,
   TEAM_ADMIN_PORTS,
   TIMER_PORTS,
@@ -48,7 +55,6 @@ import {
 } from '@creativo/infrastructure/diagnostics';
 import { provideFlags } from '@creativo/infrastructure/ports/providers';
 import {
-  FIREBASE_APP_CHECK,
   appCheckConfigOf,
   provideFirebaseApp,
   provideFirebaseAppCheck,
@@ -57,18 +63,20 @@ import {
   FIREBASE_AUTH,
   provideFirebaseAuth,
   authSessionPorts,
+  contactChangePorts,
   otpChallengePorts,
+  staffInviteCallPorts,
   readAsSessionPorts,
 } from '@creativo/infrastructure/firebase/auth';
-import {
-  FIREBASE_FUNCTIONS,
-  provideFirebaseFunctions,
-  callableClientPorts,
-} from '@creativo/infrastructure/firebase/functions';
+import { callableGateway } from './providers/callable-gateway';
 import {
   analyticsCallPorts,
+  rebookTrialCallPorts,
+  feedbackCallPorts,
+  bookingLinkCallPorts,
   catalogEditPorts,
   clientPrivacyPorts,
+  importClientsCallPorts,
   photoConsentPorts,
   programImageCallPorts,
   readAsCallPorts,
@@ -157,7 +165,6 @@ export const appConfig: ApplicationConfig = {
     provideFirebaseApp(environment.firebase),
     provideFirebaseAppCheck(appCheckConfigOf(environment)),
     provideFirebaseAuth(environment.emulators),
-    provideFirebaseFunctions(environment.emulators),
 
     // ── Deployment config ──
     {
@@ -201,13 +208,7 @@ export const appConfig: ApplicationConfig = {
     },
     {
       provide: GATEWAY_PORTS,
-      useFactory: () =>
-        callableClientPorts(
-          inject(FIREBASE_FUNCTIONS),
-          inject(ID_PORTS),
-          inject(CLIENT_ISSUE_REPORTER),
-          inject(FIREBASE_APP_CHECK),
-        ),
+      useFactory: callableGateway,
     },
     {
       provide: OTP_CHALLENGE_PORTS,
@@ -218,6 +219,23 @@ export const appConfig: ApplicationConfig = {
           inject(DOCUMENT),
         ),
     },
+    ...(environment.emulators === null
+      ? []
+      : [
+          {
+            provide: DEPOSIT_REHEARSAL,
+            useValue: true,
+          },
+          {
+            provide: CONTACT_CHANGE_PORTS,
+            useFactory: () =>
+              contactChangePorts(inject(FIREBASE_AUTH), inject(GATEWAY_PORTS)),
+          },
+        ]),
+    {
+      provide: IMPORT_CLIENTS_CALL_PORTS,
+      useFactory: () => importClientsCallPorts(inject(GATEWAY_PORTS)),
+    },
     {
       provide: CLIENT_PRIVACY_PORTS,
       useFactory: () => clientPrivacyPorts(inject(GATEWAY_PORTS)),
@@ -225,6 +243,11 @@ export const appConfig: ApplicationConfig = {
     {
       provide: ROLES_ADMIN_PORTS,
       useFactory: () => rolesAdminPorts(inject(GATEWAY_PORTS)),
+    },
+    {
+      provide: STAFF_INVITE_PORTS,
+      useFactory: () =>
+        staffInviteCallPorts(inject(FIREBASE_AUTH), inject(GATEWAY_PORTS)),
     },
     {
       provide: READ_AS_CALL_PORTS,
@@ -257,6 +280,18 @@ export const appConfig: ApplicationConfig = {
     {
       provide: ANALYTICS_CALL_PORTS,
       useFactory: () => analyticsCallPorts(inject(GATEWAY_PORTS)),
+    },
+    {
+      provide: REBOOK_TRIAL_CALL_PORTS,
+      useFactory: () => rebookTrialCallPorts(inject(GATEWAY_PORTS)),
+    },
+    {
+      provide: FEEDBACK_CALL_PORTS,
+      useFactory: () => feedbackCallPorts(inject(GATEWAY_PORTS)),
+    },
+    {
+      provide: BOOKING_LINK_CALL_PORTS,
+      useFactory: () => bookingLinkCallPorts(inject(GATEWAY_PORTS)),
     },
     {
       provide: ANALYTICS_CACHE_PORTS,

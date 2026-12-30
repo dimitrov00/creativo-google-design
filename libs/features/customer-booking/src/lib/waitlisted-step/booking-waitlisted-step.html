@@ -28,7 +28,8 @@
       <ui-stack uiSpacing="tight" uiAlignment="center">
         <h1 uiText uiFont="largeTitle">{{ t('booking.waitlisted.title') }}</h1>
         <p uiText uiFont="body" uiForegroundStyle="secondary">
-          {{ t('booking.waitlisted.lede') }}
+          {{ t(store.timedOffers ? 'booking.waitlisted.lede' :
+          'booking.waitlisted.manualLede') }}
         </p>
       </ui-stack>
 
@@ -41,7 +42,8 @@
         uiTone="warning"
         data-testid="booking-waitlisted-hold"
       >
-        {{ t('booking.waitlisted.notHeld') }}
+        {{ t(store.timedOffers ? 'booking.waitlisted.notHeld' :
+        'booking.waitlisted.manualStatus') }}
       </ui-status-indicator>
 
       @if (days().length > 0) {

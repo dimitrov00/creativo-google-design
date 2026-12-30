@@ -67,6 +67,7 @@ type FieldReader = {
   readonly cents: (name: string) => PriceCents;
   readonly centsOrNull: (name: string) => PriceCents | null;
   readonly count: (name: string) => number;
+  readonly countOrNull: (name: string) => number | null;
   readonly rate: (name: string) => number | null;
   /** A radar axis: a finite value from 0 up — a comparison axis on this period's base may exceed 100 — or `null`. */
   readonly axis: (name: string) => number | null;
@@ -121,6 +122,7 @@ function readerOf(source: unknown): FieldReader {
     cents: (name) => guarded(name, PriceCents.is, PriceCents.ZERO),
     centsOrNull: (name) => nullable(name, PriceCents.is, PriceCents.ZERO),
     count: (name) => guarded(name, isCount, 0),
+    countOrNull: (name) => nullable(name, isCount, 0),
     rate: (name) => nullable(name, isRate, 0),
     axis: (name) => nullable(name, isAxis, 0),
     flag: (name) => guarded(name, isFlag, false),
@@ -442,6 +444,21 @@ export const AnalyticsCall = {
       reportNoShowCount: r.count('reportNoShowCount'),
       reportNoShowBase: r.count('reportNoShowBase'),
       reportNewClientCount: r.count('reportNewClientCount'),
+      reportWaitlistFromLocalDate: r.localDateOrNull(
+        'reportWaitlistFromLocalDate',
+      ),
+      reportWaitlistToLocalDate: r.localDateOrNull('reportWaitlistToLocalDate'),
+      reportWaitlistOpenings: r.count('reportWaitlistOpenings'),
+      reportWaitlistEligible: r.count('reportWaitlistEligible'),
+      reportWaitlistOffers: r.count('reportWaitlistOffers'),
+      reportWaitlistClaims: r.count('reportWaitlistClaims'),
+      reportWaitlistWorked: r.count('reportWaitlistWorked'),
+      reportWaitlistExpired: r.count('reportWaitlistExpired'),
+      reportWaitlistWithdrawn: r.count('reportWaitlistWithdrawn'),
+      reportWaitlistPending: r.count('reportWaitlistPending'),
+      reportWaitlistPushFailed: r.count('reportWaitlistPushFailed'),
+      reportWaitlistPushUnknown: r.count('reportWaitlistPushUnknown'),
+      reportWaitlistClaimSeconds: r.countOrNull('reportWaitlistClaimSeconds'),
       reportNoShowRate: r.rate('reportNoShowRate'),
       reportLateCancellationCount: r.count('reportLateCancellationCount'),
 

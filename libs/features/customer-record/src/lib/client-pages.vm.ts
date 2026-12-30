@@ -852,12 +852,11 @@ export const ClientRolesPhase = {
 export type ClientRolesPhase =
   (typeof ClientRolesPhase)[keyof typeof ClientRolesPhase];
 
-/** One role of the «Роли» block — a checkbox row, its state the set Save would send. */
-export interface ClientRoleToggleVm {
-  readonly role: Role;
+/** One item of the «Роли» checklist. */
+export interface ClientRoleOptionVm {
+  readonly id: Role;
   /** «Бръснар». */
   readonly label: string;
-  readonly checked: boolean;
   /** `client-roles-<role>`. */
   readonly testId: string;
 }
@@ -872,7 +871,10 @@ export interface ClientRolesVm {
   /** «Роли» — the group's name for a reader. */
   readonly groupLabel: string;
   /** The five `Roles.ASSIGNABLE`, in dictionary order. */
-  readonly toggles: readonly ClientRoleToggleVm[];
+  readonly options: readonly ClientRoleOptionVm[];
+  /** The reviewed set that Save would send. */
+  readonly selectedIds: readonly Role[];
+  readonly saving: boolean;
   /** «Запази ролите». */
   readonly saveLabel: string;
   /** A system answer (`RoleAssignmentSystem.saveOf`): a changed, non-empty set — or a failed revoke's retry. */

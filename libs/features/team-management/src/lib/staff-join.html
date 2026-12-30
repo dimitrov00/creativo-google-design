@@ -1,0 +1,79 @@
+<ng-container *transloco="let t">
+  <div data-page-shell>
+    <cr-site-header [uiOverHero]="false" />
+    <main
+      uiFrame
+      uiFrameMaxWidth="28rem"
+      uiPaddingHorizontal="regular"
+      data-testid="staff-join"
+    >
+      <ui-stack uiSpacing="comfortable" uiAlignment="leading">
+        <h1 uiText uiFont="largeTitle">{{ t('staffInvite.join') }}</h1>
+        @if (failed()) {
+        <p uiText uiFont="body" role="alert">{{ t('staffInvite.failed') }}</p>
+        <button type="button" uiButton [disabled]="busy()" (click)="load()">
+          {{ t('staffInvite.reload') }}
+        </button>
+        } @if (offer(); as current) {
+        <ui-stack uiAxis="horizontal" uiAlignment="center" uiSpacing="compact">
+          <ui-avatar
+            aria-hidden="true"
+            [uiName]="current.inviterFirstName"
+            [uiSrc]="null"
+          />
+          <p uiText uiFont="body">
+            {{ t('staffInvite.from', { name: current.inviterFirstName }) }}
+          </p>
+        </ui-stack>
+        <p uiText uiFont="subheadline" uiForegroundStyle="secondary">
+          {{ t('staffInvite.expiry', { date: expiry() }) }}
+        </p>
+        @for (access of current.grantedRoles; track access) {
+        <ui-stack uiSpacing="compact">
+          <h2 uiText uiFont="headline">
+            {{ t('clientCard.roles.role.' + access) }}
+          </h2>
+          <p uiText uiFont="body">{{ t('staffInvite.scope.' + access) }}</p>
+        </ui-stack>
+        }
+        <button
+          type="button"
+          uiButton
+          uiPrimaryAction
+          [uiLoading]="busy()"
+          [disabled]="busy()"
+          data-testid="staff-join-accept"
+          (click)="accept(current)"
+        >
+          {{ t('staffInvite.accept') }}
+        </button>
+        } @else if (busy()) {
+        <p uiText uiFont="body" role="status">{{ t('staffInvite.loading') }}</p>
+        } @else if (active()) { @if (!failed()) {
+        <p uiText uiFont="body" data-testid="staff-join-empty">
+          {{ t('staffInvite.none') }}
+        </p>
+        }
+        <button
+          type="button"
+          uiButton
+          uiButtonStyle="plain"
+          (click)="switchAccount()"
+        >
+          {{ t('staffInvite.switch') }}
+        </button>
+        } @else {
+        <p uiText uiFont="body">{{ t('staffInvite.signInNote') }}</p>
+        <a
+          uiButton
+          uiPrimaryAction
+          routerLink="/auth"
+          [queryParams]="{ redirect: '/join' }"
+          data-testid="staff-join-sign-in"
+          >{{ t('staffInvite.signIn') }}</a
+        >
+        }
+      </ui-stack>
+    </main>
+  </div>
+</ng-container>

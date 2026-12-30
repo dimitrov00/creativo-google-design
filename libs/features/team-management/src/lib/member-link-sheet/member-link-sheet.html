@@ -1,6 +1,7 @@
 <ng-container *transloco="let t">
   <lib-account-pick-sheet
     uiSheetId="member-link"
+    [uiSubject]="subject()"
     [uiTitle]="t('admin.team.link.title')"
     [uiVm]="vm()"
     [uiQuestion]="question()"

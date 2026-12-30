@@ -23,7 +23,12 @@ import {
   OnboardingStepHint,
   SessionIdentityService,
 } from '@creativo/features/shell';
-import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/ports';
+import {
+  AUTH_SESSION_PORTS,
+  FLAGS_PORTS,
+} from '@creativo/infrastructure/ports';
+import { FlagName } from '@creativo/domains/contracts/components';
+import { memoryFlagsPorts } from '@creativo/domains/contracts/testing';
 import { Role } from '@creativo/domains/identity/components';
 import { Result, UserId } from '@creativo/domains/foundation/primitives';
 import {
@@ -96,6 +101,7 @@ async function render(
   menuSection: ProfileMenuSection,
   options: {
     reach?: Reach;
+    flags?: readonly FlagName[];
     completion?: Completion;
     unread?: number;
     signOut?: () => Result<void, never>;
@@ -109,6 +115,10 @@ async function render(
     imports: [ProfileMenu],
     providers: [
       provideRouter([]),
+      {
+        provide: FLAGS_PORTS,
+        useValue: memoryFlagsPorts(options.flags ?? [FlagName.LoyaltySelfView]),
+      },
       ...provideTestI18n(),
       {
         provide: SessionIdentityService,
@@ -176,6 +186,7 @@ describe('ProfileMenu', () => {
         {
           heading: 'profile-menu-mine',
           links: [
+            '/account/wallet',
             '/account/loyalty',
             '/account/achievements',
             '/account/notifications',
@@ -188,6 +199,17 @@ describe('ProfileMenu', () => {
         host.querySelector('[data-testid="profile-menu-book"]'),
       ).toBeNull();
       expect(hrefs(host).some((link) => link?.startsWith('/#'))).toBe(false);
+    });
+
+    it('keeps the inbox and omits unavailable rewards from a client’s destinations', async () => {
+      const fixture = await render(ProfileMenuSection.Destinations, {
+        flags: [FlagName.ClientProfile],
+      });
+      expect(hrefs(fixture.nativeElement)).toEqual([
+        '/account/wallet',
+        '/account/notifications',
+        '/careers',
+      ]);
     });
 
     it('gives whoever works the book their own rows, booking among them, and «Салонът» for what their rights open', async () => {
@@ -206,7 +228,7 @@ describe('ProfileMenu', () => {
       const host: HTMLElement = fixture.nativeElement;
 
       // «График» and «Анализи» are this person's tabs; their own visits
-      // and their client home («Моите награди») are not.
+      // and their client home are not.
       expect(sectionsOf(host)).toEqual([
         {
           heading: 'profile-menu-mine',
@@ -215,6 +237,7 @@ describe('ProfileMenu', () => {
             '/book',
             '/account/appointments',
             '/account',
+            '/account/wallet',
             '/account/loyalty',
             '/account/achievements',
             '/account/notifications',
@@ -370,6 +393,7 @@ describe('ProfileMenu', () => {
         '/book',
         '/account/appointments',
         '/account',
+        '/account/wallet',
         '/account/loyalty',
         '/account/achievements',
         '/account/notifications',

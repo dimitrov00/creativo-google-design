@@ -59,6 +59,7 @@ import {
 } from '@creativo/domains/scheduling/systems';
 import {
   type CartBarberDay,
+  type CartResourceAvailability,
   BookingCartSystem,
   type CartService,
 } from '@creativo/domains/booking/systems';
@@ -674,6 +675,7 @@ export const WaitlistSystem = {
     snapshot: WaitlistDaySnapshot,
     ctx: WaitlistMatchContext,
     opening: WaitlistOpening | null = null,
+    resources: readonly CartResourceAvailability[] = [],
   ): WaitlistMatch | null {
     const declared = FlexibleWhen.windowsFor(request, localDate);
     if (declared === null) return null;
@@ -704,6 +706,7 @@ export const WaitlistSystem = {
 
     const options = BookingCartSystem.optionsForDay({
       cart: request,
+      resources,
       services: snapshot.services,
       riders: [],
       barbers,
@@ -713,7 +716,10 @@ export const WaitlistSystem = {
       within,
       budget: {
         nodeBudget: AvailabilitySystem.DEFAULT_BUDGET.nodeBudget,
-        maxOptions: opening ? AvailabilitySystem.DEFAULT_BUDGET.maxOptions : 1,
+        maxOptions:
+          opening || resources.length
+            ? AvailabilitySystem.DEFAULT_BUDGET.maxOptions
+            : 1,
       },
     });
     const first = opening

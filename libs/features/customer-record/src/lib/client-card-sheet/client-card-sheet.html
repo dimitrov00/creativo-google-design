@@ -4,7 +4,6 @@
     [labelledBy]="titleId"
     [closeLabel]="t('staff.day.cancelDismiss')"
     [titleAlwaysVisible]="titleInBar()"
-    uiPresentationSizing="automatic"
     [open]="!uiClosing()"
     [closing]="uiClosing()"
     data-testid="client-card-sheet"
@@ -77,6 +76,8 @@
       } } } } @else {
       <lib-client-card
         [titleId]="titleId"
+        [canBook]="uiCanBook() && store.online()"
+        (book)="book.emit()"
         (openLoyalty)="openLoyalty($event)"
         (openAchievements)="openAchievements()"
         (openMedal)="openMedal($event)"

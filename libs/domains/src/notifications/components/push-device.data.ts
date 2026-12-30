@@ -109,6 +109,8 @@ export const PushOutcome = {
   Gone: 'GONE',
   Failed: 'FAILED',
   Off: 'OFF',
+  /** The offer expired before its device send could start. */
+  Expired: 'EXPIRED',
 } as const;
 export type PushOutcome = (typeof PushOutcome)[keyof typeof PushOutcome];
 

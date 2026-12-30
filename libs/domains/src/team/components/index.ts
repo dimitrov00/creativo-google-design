@@ -12,12 +12,18 @@ export * from './permissions-call.data';
 export * from './record-claim.data';
 export * from './roles-call.data';
 export * from './scope-section.data';
+export * from './staff-invite.data';
+export * from './staff-invite-call.data';
 export * from './shop-coverage.data';
 export * from './staff-link.data';
 export * from './staff-permissions.data';
+export * from './staff-policy.data';
 export * from './staff-setup-item.data';
 export * from './staff-target.data';
 export type * from './team-barber-action.data';
 export * from './team-call.data';
 export * from './team-member.data';
 export * from './tenure-state.data';
+
+export * from './booking-policy-call.data';
+export * from './location-hours-call.data';

@@ -27,6 +27,30 @@ describe('CALLABLE_READ_AS_ACCESS — what a support read-as may call (OR-24)', 
         Callables.StaffAnalytics,
       ].sort(),
     );
+    expect(CALLABLE_READ_AS_ACCESS[Callables.RebookReminder]).toBe(
+      ReadAsAccess.Closed,
+    );
+    expect(CALLABLE_READ_AS_ACCESS[Callables.ReadRebookReport]).toBe(
+      ReadAsAccess.Closed,
+    );
+    expect(CALLABLE_READ_AS_ACCESS[Callables.TrackBookingLink]).toBe(
+      ReadAsAccess.Closed,
+    );
+    expect(CALLABLE_READ_AS_ACCESS[Callables.ManageWalkInQueue]).toBe(
+      ReadAsAccess.Closed,
+    );
+    expect(CALLABLE_READ_AS_ACCESS[Callables.ManageCompanion]).toBe(
+      ReadAsAccess.Closed,
+    );
+    expect(CALLABLE_READ_AS_ACCESS[Callables.ManageRetail]).toBe(
+      ReadAsAccess.Closed,
+    );
+    expect(CALLABLE_READ_AS_ACCESS[Callables.ReadBookingLinkReport]).toBe(
+      ReadAsAccess.Closed,
+    );
+    expect(CALLABLE_READ_AS_ACCESS[Callables.ReadTillMonth]).toBe(
+      ReadAsAccess.Closed,
+    );
     expect(CALLABLE_READ_AS_ACCESS[Callables.ExportClientData]).toBe(
       ReadAsAccess.Closed,
     );

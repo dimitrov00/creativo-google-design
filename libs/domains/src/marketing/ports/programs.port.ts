@@ -15,6 +15,7 @@ import type {
 } from '@creativo/domains/foundation/primitives';
 import type { RepositoryError } from '@creativo/domains/contracts/errors';
 import type {
+  Article,
   Course,
   CourseBody,
   Position,
@@ -23,6 +24,19 @@ import type {
   ShopEventBody,
 } from '@creativo/domains/marketing/entities';
 import type { Callable } from '@creativo/domains/scheduling/ports';
+
+/** Published articles for guests. The editor's unfiltered feed is admin-only. */
+export type ObserveArticles = (
+  publishedOnly: boolean,
+  count: number,
+) => Observable<Result<readonly Article[], RepositoryError>>;
+export type SaveArticle = (
+  article: Article,
+) => Promise<Result<void, RepositoryError>>;
+export type ArticlePorts = {
+  readonly observeArticles: ObserveArticles;
+  readonly saveArticle: SaveArticle;
+};
 
 /**
  * The shop's programs content — `positions`, `courses`, `events` (blueprint

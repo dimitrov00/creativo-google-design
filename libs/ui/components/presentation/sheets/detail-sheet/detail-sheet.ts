@@ -98,6 +98,7 @@ import { UiModalSheet } from '../modal-sheet/modal-sheet';
   template: `
     <ui-modal-sheet
       #modalSheet
+      uiPresentationSizing="page"
       [sheetId]="uiSheetId()"
       [labelledBy]="titleId()"
       [closeLabel]="uiCloseLabel()"

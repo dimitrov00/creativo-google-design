@@ -95,8 +95,18 @@ function grantIdsOf(
  * expired or revoked grant, one with no use spent): a give-back never
  * fails the save or the cancel that makes it.
  */
-function restoreWrite(grant: CouponGrant | undefined): WriteOp | null {
+function restoreWrite(
+  grant: CouponGrant | undefined,
+  appointmentId: AppointmentId,
+): WriteOp | null {
   if (grant === undefined) return null;
+  // A stale bill must never release the single use held by another visit.
+  if (
+    grant.grantStatus === GrantStatus.Used &&
+    grant.grantCapacity === GrantCapacity.SingleUse &&
+    grant.usedNote !== appointmentNote(appointmentId)
+  )
+    return null;
   const back = CouponGrantSystem.restore(grant);
   return back.ok ? CouponGrantSystem.transitionWrite(grant, back.value) : null;
 }
@@ -117,6 +127,12 @@ function withLifecycle(
     holderUserId: grant.holderUserId,
     couponId: grant.couponId,
     grantedAtUtcMs: grant.grantedAtUtcMs,
+    ...('rewardReceiptId' in grant
+      ? { rewardReceiptId: grant.rewardReceiptId }
+      : {}),
+    ...('rewardCheckAtUtcMs' in grant
+      ? { rewardCheckAtUtcMs: grant.rewardCheckAtUtcMs }
+      : {}),
     ...CouponValue.sliceOf(grant),
     ...GrantLifecycle.sliceOf(lifecycle),
   };
@@ -143,6 +159,10 @@ function burnSlice(
   if (grant.grantStatus !== GrantStatus.Active) {
     return Result.err(EngagementError.couponGrantNotActive(grant.grantStatus));
   }
+  if (!CouponGrantSystem.isUsable(grant, atUtcMs))
+    return Result.err(
+      EngagementError.couponGrantNotActive(GrantStatus.Expired),
+    );
   if (
     grant.grantCapacity === GrantCapacity.SingleUse ||
     grant.usesRemaining - 1 <= 0
@@ -394,7 +414,7 @@ export const CouponGrantSystem = {
     }
     for (const grantId of stored) {
       if (settled.has(grantId)) continue;
-      const write = restoreWrite(read.get(grantId));
+      const write = restoreWrite(read.get(grantId), appointmentId);
       if (write !== null) writes.push(write);
     }
     return Result.ok(writes);
@@ -411,6 +431,7 @@ export const CouponGrantSystem = {
   releasePlan<D extends DiscountProvenance>(
     discounts: readonly D[],
     grants: readonly CouponGrant[],
+    appointmentId: AppointmentId,
   ): GrantReleasePlan<D> {
     const read = grantsById(grants);
     const kept: D[] = [];
@@ -422,7 +443,7 @@ export const CouponGrantSystem = {
         kept.push(discount);
         continue;
       }
-      const write = restoreWrite(read.get(grantId));
+      const write = restoreWrite(read.get(grantId), appointmentId);
       if (write !== null) writes.push(write);
     }
     return {

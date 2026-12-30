@@ -4,6 +4,7 @@ import {
   BarberLifecycle,
   BarberStatus,
   EmploymentOutlook,
+  type StaffPolicy,
 } from '@creativo/domains/team/components';
 import {
   BookingLifecycle,
@@ -18,6 +19,7 @@ import {
   type BarberId,
   LocalDate,
   type OperationId,
+  OtpId,
   type UserId,
   type UtcEpochMs,
 } from '@creativo/domains/foundation/primitives';
@@ -29,7 +31,7 @@ import type {
   BarberSchedule,
 } from '@creativo/domains/scheduling/entities';
 import { Collections } from '@creativo/domains/contracts/entities';
-import type { User } from '@creativo/domains/identity/entities';
+import type { ContactLock, User } from '@creativo/domains/identity/entities';
 import { AuditSystem } from '@creativo/domains/governance/audit';
 import { RoleAssignmentSystem } from './role-assignment.system';
 import { TeamSystem } from './team.system';
@@ -42,6 +44,10 @@ export type EmploymentFacts = {
   readonly lock: BarberLink | null;
   /** The account that lock names; `null` when nobody is linked, or the account is gone. */
   readonly account: User | null;
+  /** A pending email transfer for that account, read alongside it. */
+  readonly contactTransfer: ContactLock | null;
+  readonly staffPolicy: StaffPolicy | null;
+  readonly hasMemberScopes: boolean;
   /** The record's roster; `null` when it has none. */
   readonly schedule: BarberSchedule | null;
 };
@@ -437,7 +443,14 @@ export const EmploymentSystem = {
     if (account !== null && assignment !== null) {
       // The lock rides the assignment: released beside the account's fields.
       writes.push(
-        ...RoleAssignmentSystem.writesOf(account.id, assignment, nowUtcMs),
+        ...RoleAssignmentSystem.writesOf(
+          account.id,
+          assignment,
+          nowUtcMs,
+          // A close always has a fresh, server-assigned operation ID.
+          revokeUserId === null ? null : OtpId.of('departure-' + operationId),
+          RoleAssignmentSystem.transferMatches(account, facts.contactTransfer),
+        ),
       );
       if (assignment.rolesChanged || assignment.linkChanged) {
         writes.push(
@@ -458,6 +471,16 @@ export const EmploymentSystem = {
     } else if (lock !== null) {
       // A lock whose account is gone is released all the same.
       writes.push(WriteOp.remove(RoleAssignmentSystem.lockPathOf(barber.id)));
+    }
+    if (lock && (revokeUserId !== null || account === null)) {
+      writes.push(
+        ...RoleAssignmentSystem.clearPolicy(
+          lock.linkedUserId,
+          facts.staffPolicy,
+          facts.hasMemberScopes,
+          operationId,
+        ),
+      );
     }
     if (schedule !== null) {
       const versions = EmploymentSystem.rosterAfter(

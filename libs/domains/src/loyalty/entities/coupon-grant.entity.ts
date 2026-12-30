@@ -6,6 +6,7 @@ import type {
   CouponGrantId,
   CouponId,
   CustomerId,
+  JournalEntryId,
   UserId,
   UtcEpochMs,
 } from '@creativo/domains/foundation/primitives';
@@ -34,3 +35,13 @@ export type CouponGrantMeta = {
  * `GrantLifecycle` variant (was the nested `state`).
  */
 export type CouponGrant = CouponGrantMeta & CouponValue & GrantLifecycle;
+
+/** A purchase snapshots the immutable receipt for the original cost and order ID. */
+export type PurchasedCouponGrant = CouponGrant & {
+  readonly rewardReceiptId: JournalEntryId;
+};
+
+/** The indexed subset of purchases with expiry. Retry time never determines validity. */
+export type ExpiringCouponPurchase = PurchasedCouponGrant & {
+  readonly rewardCheckAtUtcMs: UtcEpochMs;
+};

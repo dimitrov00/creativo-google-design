@@ -42,7 +42,8 @@
           [attr.data-all-selected]="allBarbersSelected()"
           (click)="toggleAllBarbers()"
         >
-          {{ allBarbersLabel() }}
+          {{ allBarbersSelected() ? t('staff.day.deselectAll') :
+          allBarbersLabel() }}
         </button>
       </div>
       <ui-list-group>
@@ -60,7 +61,11 @@
         >
           <span uiLeading>
             <span class="staff-scope__face">
-              <ui-avatar [uiSrc]="barber.avatarSrc" [uiName]="barber.label" />
+              <ui-avatar
+                aria-hidden="true"
+                [uiSrc]="barber.avatarSrc"
+                [uiName]="barber.label"
+              />
               <span
                 class="staff-scope__swatch"
                 [attr.data-barber-tone]="barber.tone"

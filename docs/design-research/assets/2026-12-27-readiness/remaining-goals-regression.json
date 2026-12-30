@@ -1,0 +1,448 @@
+{
+  "date": "2026-12-28",
+  "environment": "Working tree on ce892b0c. Local Chromium, simulated worker, Firebase demo projects and local deposit simulator. No production or Stripe sandbox verification.",
+  "scope": "These 19 items were open at the start. Only F03 met all remaining acceptance criteria. Counts by file are included in suite totals.",
+  "web": {
+    "totals": {
+      "total": 313,
+      "expected": 313,
+      "unexpected": 0,
+      "flaky": 0,
+      "skipped": 0,
+      "ok": true
+    },
+    "files": {
+      "articles.spec.ts": {
+        "total": 1,
+        "expected": 1,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "auth-onboarding.spec.ts": {
+        "total": 5,
+        "expected": 5,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "booking-core.spec.ts": {
+        "total": 12,
+        "expected": 12,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "booking-link.spec.ts": {
+        "total": 2,
+        "expected": 2,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "cash-drawer.spec.ts": {
+        "total": 1,
+        "expected": 1,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "chair-earnings.spec.ts": {
+        "total": 1,
+        "expected": 1,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "day-review.spec.ts": {
+        "total": 1,
+        "expected": 1,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "deposit.spec.ts": {
+        "total": 3,
+        "expected": 3,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "loyalty-purchase.spec.ts": {
+        "total": 1,
+        "expected": 1,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "profile-email-change.spec.ts": {
+        "total": 1,
+        "expected": 1,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "referral.spec.ts": {
+        "total": 1,
+        "expected": 1,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "staff-analytics.spec.ts": {
+        "total": 5,
+        "expected": 5,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "staff-calendar-import.spec.ts": {
+        "total": 1,
+        "expected": 1,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "staff-client-privacy.spec.ts": {
+        "total": 5,
+        "expected": 5,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "staff-client-roles.spec.ts": {
+        "total": 3,
+        "expected": 3,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "staff-disruption.spec.ts": {
+        "total": 1,
+        "expected": 1,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "staff-invitation.spec.ts": {
+        "total": 1,
+        "expected": 1,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "staff-retail.spec.ts": {
+        "total": 1,
+        "expected": 1,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "staff-till-deposit.spec.ts": {
+        "total": 2,
+        "expected": 2,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "staff-walk-in-privacy.spec.ts": {
+        "total": 1,
+        "expected": 1,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "staff-walk-in-queue.spec.ts": {
+        "total": 1,
+        "expected": 1,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "staff-welcome.spec.ts": {
+        "total": 1,
+        "expected": 1,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "stock-order.spec.ts": {
+        "total": 1,
+        "expected": 1,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "support-read-as.spec.ts": {
+        "total": 2,
+        "expected": 2,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "team-account.spec.ts": {
+        "total": 3,
+        "expected": 3,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "team-member.spec.ts": {
+        "total": 11,
+        "expected": 11,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "team-permissions.spec.ts": {
+        "total": 3,
+        "expected": 3,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "till-month.spec.ts": {
+        "total": 2,
+        "expected": 2,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "client-card-booking.spec.ts": {
+        "total": 3,
+        "expected": 3,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      }
+    },
+    "unexpected": []
+  },
+  "showcase": {
+    "total": 262,
+    "expected": 262,
+    "unexpected": 0,
+    "flaky": 0,
+    "skipped": 0,
+    "ok": true
+  },
+  "localHosting": {
+    "totals": {
+      "total": 16,
+      "expected": 16,
+      "unexpected": 0,
+      "flaky": 0,
+      "skipped": 0,
+      "ok": true
+    },
+    "files": {
+      "csp-smoke.spec.ts": {
+        "total": 14,
+        "expected": 14,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "waitlist-push.spec.ts": {
+        "total": 2,
+        "expected": 2,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      }
+    },
+    "unexpected": []
+  },
+  "workspace": {
+    "targets": 194,
+    "operations": ["test", "typecheck", "typecheck-templates", "lint"]
+  },
+  "integration": {
+    "functions": 251,
+    "firestore": 488,
+    "storage": 27
+  },
+  "checks": {
+    "p0Probes": 7,
+    "appCheckProbes": 10,
+    "appCheckModes": ["ENFORCE", "MONITOR"],
+    "runbook": true,
+    "bundleWithinExistingLimits": true,
+    "static": {
+      "layer19final": true,
+      "sync19final": true,
+      "styles19final": true,
+      "ui19final": true,
+      "harness19final": true,
+      "icons19final": true
+    }
+  },
+  "highConcurrency": {
+    "workers": 9,
+    "totals": {
+      "total": 313,
+      "expected": 309,
+      "unexpected": 2,
+      "flaky": 0,
+      "skipped": 2,
+      "ok": false
+    },
+    "affected": ["staff-till-deposit.spec.ts", "team-permissions.spec.ts"],
+    "context": "A roster update dismissed a confirmation before the cash request, so the dispute fixture now changes the deposit in flight before the server transaction. A live permission change persisted but the desk menu did not reflect it within 20 seconds. The rest of that serial group skipped. All six affected or related checks passed with one worker. Cause of the permission delay remains unconfirmed."
+  },
+  "workers": 4,
+  "previousWeb": {
+    "totals": {
+      "total": 313,
+      "expected": 311,
+      "unexpected": 2,
+      "flaky": 0,
+      "skipped": 0,
+      "ok": false
+    },
+    "affected": ["staff-till-deposit.spec.ts", "stock-order.spec.ts"],
+    "context": "A roster update cleared the lost acknowledgement warning after a committed reversal. The desk now requires one explicit check on the same day. The stock test entered 22 when 2 was already suggested. It now waits for each quantity and verifies the outstanding remainder before confirmation."
+  },
+  "initialWeb": {
+    "total": 313,
+    "expected": 312,
+    "unexpected": 1,
+    "flaky": 0,
+    "skipped": 0,
+    "ok": false
+  },
+  "interruptedWeb": {
+    "totals": {
+      "total": 313,
+      "expected": 310,
+      "unexpected": 3,
+      "flaky": 0,
+      "skipped": 0,
+      "ok": false
+    },
+    "affected": [
+      "loyalty-purchase.spec.ts",
+      "referral.spec.ts",
+      "staff-till-deposit.spec.ts"
+    ],
+    "context": "A concurrent build replaced demo settings while testing rewards and referrals. A separate fixture changed the active day during a disputed tender. Moved the tender to an isolated date and ran the full browser wrapper alone."
+  },
+  "staffRecovery": "The first full web run timed out on a missing first day. Reused the default shop’s catalogue clock and added retry with draft preservation. Reran the full suite.",
+  "recompute": {
+    "barbers": 3,
+    "checked": 1179,
+    "written": 1165,
+    "failed": 0,
+    "steps": 12,
+    "fullReach": true
+  },
+  "coverage": {
+    "passedLocally": [
+      "R03",
+      "R05",
+      "R09",
+      "R11",
+      "R12",
+      "F03",
+      "F06",
+      "F07",
+      "F11",
+      "G01",
+      "G02",
+      "G10",
+      "D02",
+      "D03"
+    ],
+    "partial": ["D05", "D06"],
+    "deferred": ["R01", "R02", "R10"]
+  },
+  "readFixture": {
+    "test": "write-analytics-day.integration.spec.ts",
+    "scope": "Two shops, full calendar year with previous comparison, sample data. SDK calls only. Actual billing was outside this rehearsal.",
+    "live": {
+      "queries": 46,
+      "rows": 14,
+      "empty": 39,
+      "lookups": 5
+    },
+    "stored": {
+      "queries": 47,
+      "rows": 14,
+      "empty": 39,
+      "lookups": 5
+    }
+  },
+  "initialFailure": {
+    "test": "waitlist-push.spec.ts",
+    "affected": ["desktop", "Pixel 7 emulation"],
+    "result": "Cold entry used an old request and opened the date picker. The link now reads one server document and checks ownership. Both tests passed on rerun."
+  },
+  "recheck": {
+    "totals": {
+      "total": 6,
+      "expected": 6,
+      "unexpected": 0,
+      "flaky": 0,
+      "skipped": 0,
+      "ok": true
+    },
+    "files": {
+      "staff-till-deposit.spec.ts": {
+        "total": 2,
+        "expected": 2,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "stock-order.spec.ts": {
+        "total": 1,
+        "expected": 1,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "team-permissions.spec.ts": {
+        "total": 3,
+        "expected": 3,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      }
+    },
+    "unexpected": []
+  }
+}

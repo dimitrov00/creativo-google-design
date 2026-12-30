@@ -202,6 +202,7 @@ test.describe('the schedule search sheet — part 2', () => {
     await niko.click();
     await page.getByTestId('staff-search-apply').click();
     await expect(chip).toContainText('Нико');
+    await expect(chip.locator('ui-avatar')).toHaveCount(1);
     await input.fill(run);
     await expect(cardsOf(page, run)).toHaveCount(1, { timeout: 30_000 });
 
@@ -210,6 +211,10 @@ test.describe('the schedule search sheet — part 2', () => {
     await chip.click();
     await expect(input).toHaveValue('');
     await expect(niko).toHaveAttribute('aria-pressed', 'true');
+    await expect(niko.locator('ui-avatar')).toHaveCount(1);
+    await expect(chip.locator('ui-avatar')).toHaveCount(0);
+    await expect(chip).not.toContainText('Нико');
+    await expect(chip).not.toHaveAccessibleName(/Нико/);
     await page.locator('[data-suggestion="REMOVE:BARBER"]').click();
     await expect(chip).toHaveCount(0);
     await expect(input).toHaveValue(run);

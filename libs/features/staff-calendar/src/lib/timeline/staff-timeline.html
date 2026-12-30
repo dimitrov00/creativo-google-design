@@ -83,7 +83,9 @@
            hours scroll under it. The avatar carries the name for a reader;
            the chairs group above the picture says it in words. -->
       <span class="staff-timeline__rail" [attr.title]="row.title">
+        <span uiVisuallyHidden>{{ row.title }}</span>
         <ui-avatar
+          aria-hidden="true"
           [uiSrc]="row.avatarSrc"
           [uiName]="row.title"
           uiControlSize="small"
@@ -221,6 +223,8 @@
 @if (!dragging() && offscreen(); as edge) {
 <button
   type="button"
+  uiButton
+  uiButtonStyle="glass"
   class="staff-timeline__recenter"
   [attr.data-edge]="edge"
   [attr.aria-label]="backToLabel()"

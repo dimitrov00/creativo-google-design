@@ -1,5 +1,6 @@
 import {
   type DayExceptionsCall,
+  DayExceptionsEdit,
   DayExceptionsRequest,
 } from '@creativo/domains/scheduling/components';
 import { StaffTarget } from '@creativo/domains/team/components';
@@ -20,7 +21,10 @@ import type { RepositoryError } from '@creativo/domains/contracts/errors';
 import { SchedulingError } from '@creativo/domains/scheduling/errors';
 import type { Barber } from '@creativo/domains/team/entities';
 import { Collections } from '@creativo/domains/contracts/entities';
-import type { ScheduleException } from '@creativo/domains/scheduling/entities';
+import type {
+  CalendarImport,
+  ScheduleException,
+} from '@creativo/domains/scheduling/entities';
 import type {
   ClockPorts,
   CommitPorts,
@@ -28,11 +32,15 @@ import type {
 } from '@creativo/domains/contracts/ports';
 import type { LocationLoadPorts } from '@creativo/domains/catalog/ports';
 import type { ScheduleExceptionPorts } from '@creativo/domains/scheduling/ports';
-import { DayExceptionWriteSystem } from '@creativo/domains/scheduling/systems';
+import {
+  CalendarImportSystem,
+  DayExceptionWriteSystem,
+} from '@creativo/domains/scheduling/systems';
 import {
   RosterAccessSystem,
   StaffAccessSystem,
 } from '@creativo/domains/team/systems';
+import { importCalendar } from './calendar-import.pipeline';
 import { applyDayExceptions } from './schedule-blocks.pipeline';
 import {
   readStaffCaller,
@@ -94,6 +102,7 @@ type Snapshot = StaffCallerFacts & {
   /** The records of the barbers the act touches — those that exist. */
   readonly barbers: readonly Barber[];
   /** Each day document, positions as the keys asked. */
+  readonly sources: readonly (CalendarImport | null)[];
   readonly stored: readonly (ScheduleException | null)[];
 };
 
@@ -133,7 +142,7 @@ function transactional(
     writeScheduleException: async (keys, merge) => {
       const committed = await ports.commit(
         async (tx): Promise<Snapshot> => {
-          const [facts, records, stored] = await Promise.all([
+          const [facts, records, stored, sources] = await Promise.all([
             readStaffCaller(tx, cmd.callerUserId),
             tx.getAll<Barber>(
               barberIds.map((barberId) => [Collections.Barbers, barberId]),
@@ -141,18 +150,22 @@ function transactional(
             tx.getAll<ScheduleException>(
               keys.map((key) => [Collections.ScheduleExceptions, key]),
             ),
+            tx.getAll<CalendarImport>(
+              barberIds.map((id) => [Collections.CalendarImports, id]),
+            ),
           ]);
           const barbers: Barber[] = [];
           for (const record of records) {
             if (record !== null) barbers.push(record);
           }
-          return { ...facts, barbers, stored };
+          return { ...facts, barbers, stored, sources };
         },
         ({
           caller,
           permissions,
           barbers,
           stored,
+          sources,
         }): Result<
           { readonly writes: readonly WriteOp[] },
           SchedulingError | AccessError
@@ -170,18 +183,26 @@ function transactional(
           const merged = merge(stored);
           if (!merged.ok) return merged;
           return Result.ok({
-            writes: DayExceptionWriteSystem.writesOf(
-              {
-                edit: cmd.dayExceptionsEdit,
+            writes: [
+              ...CalendarImportSystem.manualWrites(
+                cmd,
+                sources,
                 keys,
-                stored,
-                merged: merged.value,
-                actor: teamActor(cmd.callerUserId, admitted.value),
-                nowUtcMs,
-                operationId: cmd.operationId,
-              },
-              ports.hash,
-            ),
+                merged.value,
+              ),
+              ...DayExceptionWriteSystem.writesOf(
+                {
+                  edit: cmd.dayExceptionsEdit,
+                  keys,
+                  stored,
+                  merged: merged.value,
+                  actor: teamActor(cmd.callerUserId, admitted.value),
+                  nowUtcMs,
+                  operationId: cmd.operationId,
+                },
+                ports.hash,
+              ),
+            ],
           });
         },
       );
@@ -204,6 +225,11 @@ export const setDayExceptions =
     const nowUtcMs = ports.nowUtcMs();
     const zones = await zonesOf(ports, DayExceptionsRequest.locationIds(cmd));
     if (!zones.ok) return zones;
+    if (cmd.dayExceptionsEdit === DayExceptionsEdit.Calendar) {
+      const zone =
+        zones.value.get(cmd.locationId) ?? defect('Missing calendar location');
+      return importCalendar(ports)(cmd, zone, nowUtcMs);
+    }
     const barberIds = DayExceptionsRequest.barberIds(cmd);
     const written = await applyDayExceptions(
       transactional(ports, cmd, barberIds, nowUtcMs),

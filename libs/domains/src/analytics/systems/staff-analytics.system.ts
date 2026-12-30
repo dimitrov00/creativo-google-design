@@ -1,8 +1,5 @@
 import { AccessScope } from '@creativo/domains/team/primitives';
-import {
-  AttendanceState,
-  BookingStatus,
-} from '@creativo/domains/booking/primitives';
+import { BookingStatus } from '@creativo/domains/booking/primitives';
 import {
   BusyKey,
   ExceptionEffect,
@@ -22,6 +19,7 @@ import type { AccessError } from '@creativo/domains/identity/errors';
 import { AnalyticsError } from '@creativo/domains/analytics/errors';
 import {
   ANALYTICS_DEFINITION_VERSION,
+  WaitlistFigures,
   AnalyticsBarPart,
   AnalyticsFigure,
   type AnalyticsGoal,
@@ -35,7 +33,6 @@ import {
   type DayRow,
   RadarBase,
 } from '@creativo/domains/analytics/components';
-import type { Seat } from '@creativo/domains/booking/components';
 import type { ShopNow } from '@creativo/domains/foundation/components';
 import type {
   BarberSchedule,
@@ -94,6 +91,9 @@ import {
 } from './staff-analytics-figures.system';
 import {
   clockOf,
+  firstSeenRangesOf,
+  followUpRangesOf,
+  followUpSourcesOf,
   goalDaysOf,
   grainOf,
   hadWorkedSeat,
@@ -126,7 +126,6 @@ export type {
   AnalyticsBarSegment,
   AnalyticsDay,
   AnalyticsDaysInput,
-  AnalyticsFirstSeen,
   AnalyticsFollowUp,
   AnalyticsHeroChange,
   AnalyticsInput,
@@ -350,33 +349,9 @@ export const StaffAnalyticsSystem = {
     return out;
   },
 
-  /**
-   * The visits a barber's follow-ups are read by: those in the rebooking
-   * base — a `WORKED` seat of the barber, the window (its shop day and the
-   * next) ended before `today` — the only ones a follow-up can count for.
-   */
-  followUpSourcesOf(
-    visits: readonly AnalyticsVisit[],
-    barberId: BarberId,
-    today: LocalDate,
-  ): readonly AppointmentId[] {
-    const ids: AppointmentId[] = [];
-    for (let v = 0; v < visits.length; v++) {
-      const visit = visits[v] as AnalyticsVisit;
-      if (!(LocalDate.addDays(visit.localDate, 1) < today)) continue;
-      for (let s = 0; s < visit.seats.length; s++) {
-        const seat = visit.seats[s] as Seat;
-        if (
-          seat.barberId === barberId &&
-          seat.attendanceState === AttendanceState.Worked
-        ) {
-          ids.push(visit.id);
-          break;
-        }
-      }
-    }
-    return ids;
-  },
+  followUpSourcesOf,
+  firstSeenRangesOf,
+  followUpRangesOf,
 
   /**
    * Whether a read visit is a follow-up the rebooking rule can judge:
@@ -850,6 +825,7 @@ export const StaffAnalyticsSystem = {
         : { reportRadars: [], reportRadarBase: RadarBase.TooFewBarbers };
 
     return {
+      ...WaitlistFigures.EMPTY,
       reportDefinitionVersion: ANALYTICS_DEFINITION_VERSION,
       reportComputedAtUtcMs: input.now.utcEpochMs,
       reportScopeBarberId: sole,

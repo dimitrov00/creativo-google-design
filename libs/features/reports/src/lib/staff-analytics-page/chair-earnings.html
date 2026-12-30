@@ -1,0 +1,410 @@
+<ng-container *transloco="let t; prefix: 'chairEarnings'">
+  <ui-stack uiSpacing="regular">
+    <p uiText uiFont="footnote" uiForegroundStyle="secondary">
+      {{ t('scope') }}
+    </p>
+    @let current = barber(); @let incomplete = current &&
+    period().pending.includes(current);
+    <ui-list-group>
+      @if (soleBarber(); as chair) {
+      <ui-list-row uiLabelWraps data-testid="earn-single-barber">
+        <ui-avatar
+          uiLeading
+          aria-hidden="true"
+          [uiName]="chair.label"
+          [uiSrc]="chair.avatarSrc"
+        />
+        {{ chair.label }}
+        <span
+          uiSubtitle
+          [attr.data-testid]="incomplete ? 'earn-missing-rate' : null"
+        >
+          {{ t(incomplete ? 'incomplete' : 'barber') }}
+        </span>
+      </ui-list-row>
+      } @else {
+      <ui-list-row uiTrailingDrops>
+        {{ t('barber') }} @if (incomplete) {
+        <span uiSubtitle data-testid="earn-missing-rate"
+          >{{ t('incomplete') }}</span
+        >
+        }
+        <ui-choice-menu
+          uiTrailing
+          uiTestId="earn-barber"
+          [uiLabel]="t('barber')"
+          [uiOptions]="barbers()"
+          [uiSelectedId]="barber()"
+          [(uiPresented)]="barberMenu"
+          (uiPicked)="pickBarber($event)"
+        />
+      </ui-list-row>
+      }
+      <ui-list-row uiTrailingDrops>
+        {{ t('basis') }}
+        <ui-choice-menu
+          uiTrailing
+          uiTestId="earn-basis"
+          [uiLabel]="t('basis')"
+          [uiOptions]="[
+            { id: bases.Net, label: t('net'), testId: 'earn-net' },
+            { id: bases.Gross, label: t('gross'), testId: 'earn-gross' }
+          ]"
+          [uiPlaceholder]="t('choose')"
+          [uiSelectedId]="basis()"
+          [(uiPresented)]="basisMenu"
+          (uiPicked)="pickBasis($event)"
+        >
+          @if (basis()) {
+          <ui-list-group>
+            <button
+              type="button"
+              uiMenuItem
+              uiListRow
+              [uiInteractive]="true"
+              data-testid="earn-clear-basis"
+              (click)="pickBasis(null)"
+            >
+              {{ t('clear') }}
+            </button>
+          </ui-list-group>
+          }
+        </ui-choice-menu>
+      </ui-list-row>
+      <ui-list-row uiTrailingDrops>
+        {{ t('tips') }}
+        <ui-choice-menu
+          uiTrailing
+          uiTestId="earn-tips"
+          [uiLabel]="t('tips')"
+          [uiOptions]="[
+            { id: policies.Separate, label: t('separate'), testId: 'earn-separate' },
+            { id: policies.Include, label: t('include'), testId: 'earn-include' }
+          ]"
+          [uiPlaceholder]="t('choose')"
+          [uiSelectedId]="tips()"
+          [(uiPresented)]="tipsMenu"
+          (uiPicked)="pickTips($event)"
+        >
+          @if (tips()) {
+          <ui-list-group>
+            <button
+              type="button"
+              uiMenuItem
+              uiListRow
+              [uiInteractive]="true"
+              data-testid="earn-clear-tips"
+              (click)="pickTips(null)"
+            >
+              {{ t('clear') }}
+            </button>
+          </ui-list-group>
+          }
+        </ui-choice-menu>
+      </ui-list-row>
+    </ui-list-group>
+    <p uiText uiFont="footnote" uiForegroundStyle="secondary">
+      {{ t('rules') }}
+    </p>
+    @for (row of rates(); track $index; let i = $index) {
+    <ui-list-group>
+      <ui-list-row uiTrailingDrops>
+        {{ t('effective') }} @if ($first) {
+        <span uiTrailing uiText uiFont="body"
+          >{{ date(report().monthStart) }}</span
+        >
+        } @else {
+        <ui-choice-menu
+          uiTrailing
+          [uiTestId]="'earn-effective-' + i"
+          [uiLabel]="t('effective')"
+          [uiOptions]="dateOptions()"
+          [uiPlaceholder]="t('choose')"
+          [uiSelectedId]="row.effective"
+          [uiPresented]="dateMenu() === i"
+          (uiPresentedChange)="dateMenu.set($event ? i : -1)"
+          (uiPicked)="edit(i, { effective: $event })"
+        />
+        }
+      </ui-list-row>
+      <ui-list-row uiTrailingDrops>
+        {{ t('rate') }}
+        <ui-unit-field
+          uiTrailing
+          uiUnit="%"
+          [uiLabel]="t('rate')"
+          [uiTestId]="'earn-rate-' + i"
+          [uiValue]="row.percentage"
+          (uiInput)="edit(i, { percentage: $event })"
+        />
+      </ui-list-row>
+    </ui-list-group>
+    } @if (rates().length < dates().length) {
+    <button
+      type="button"
+      uiButton
+      uiButtonStyle="bordered"
+      data-testid="earn-add"
+      (click)="add()"
+    >
+      {{ t('add') }}
+    </button>
+    } @if (rates().length > 1) {
+    <button
+      type="button"
+      uiButton
+      uiButtonStyle="plain"
+      data-testid="earn-undo"
+      (click)="undo()"
+    >
+      {{ t('undo') }}
+    </button>
+    } @if (draft(); as preview) {
+    <ui-stack uiSpacing="tight" role="status">
+      <p uiText uiFont="headline" data-testid="earn-total">
+        {{ t('total', { amount: money(preview.draftCents) }) }}
+      </p>
+      <p uiText uiFont="body">
+        {{ t('summary', { basis: money(preview.basisCents), commission:
+        money(preview.commissionCents), tips: money(preview.includedTipsCents)
+        }) }}
+      </p>
+    </ui-stack>
+    @for (line of preview.lines; track $index) {
+    <ui-stack uiSpacing="tight">
+      <p uiText uiFont="headline">
+        {{ date(line.localDate) }} · {{ t(line.chairSettlement) }}
+      </p>
+      <p uiText uiFont="body">
+        {{ t('work', { count: line.seats, split: line.splitSeats, net:
+        money(line.netCents), discount: money(line.discountCents), tips:
+        money(line.tipsCents) }) }}
+      </p>
+      <p uiText uiFont="footnote" uiForegroundStyle="secondary">
+        {{ t('calculation', { percent: rate(line.basisPoints), from:
+        date(line.effective), basis: money(line.basisCents), share:
+        money(line.commissionCents), tips: money(line.includedTipsCents),
+        amount: money(line.draftCents) }) }}
+      </p>
+    </ui-stack>
+    } @if (!preview.canExport) {
+    <p uiText uiFont="footnote" data-testid="earn-blocked">
+      {{ t('blocked') }}
+    </p>
+    }
+    <button
+      type="button"
+      uiButton
+      uiButtonStyle="bordered"
+      data-testid="earn-export"
+      [disabled]="!preview.canExport || busy()"
+      (click)="exportDraft()"
+    >
+      {{ t('export') }}
+    </button>
+    } @else if (basis() && tips()) {
+    <p uiText uiFont="body" role="status" data-testid="earn-invalid">
+      {{ t('invalid') }}
+    </p>
+    }
+    <h3 uiText uiFont="headline">{{ t('month') }}</h3>
+    <p uiText uiFont="footnote" uiForegroundStyle="secondary">
+      {{ t('fileGuide') }}
+    </p>
+    @if (!replacement()) { @for (id of period().pending; track id) { @if (id !==
+    current) {
+    <ui-stack
+      uiAxis="horizontal"
+      uiAlignment="center"
+      uiSpacing="compact"
+      data-testid="earn-missing-rate"
+    >
+      <ui-avatar
+        aria-hidden="true"
+        uiControlSize="small"
+        [uiName]="name(id)"
+        [uiSrc]="photo(id)"
+      />
+      <p uiText uiFont="body">{{ t('missingRate', { name: name(id) }) }}</p>
+    </ui-stack>
+    } } }
+    <button
+      type="button"
+      uiButton
+      uiButtonStyle="bordered"
+      data-testid="earn-save-rates"
+      [disabled]="!period().ratesFile || busy()"
+      (click)="download('rates', period().ratesFile)"
+    >
+      {{ t('saveRates') }}
+    </button>
+    <input
+      #schedule
+      hidden
+      type="file"
+      accept=".csv,text/csv"
+      data-testid="earn-rates-file"
+      [disabled]="busy()"
+      (change)="read(schedule.files?.[0], true); schedule.value = ''"
+    />
+    <button
+      type="button"
+      uiButton
+      uiButtonStyle="bordered"
+      data-testid="earn-open-rates"
+      [disabled]="busy()"
+      (click)="schedule.click()"
+    >
+      {{ t('loadRates') }}
+    </button>
+    @if (replacement(); as incoming) {
+    <ui-stack uiSpacing="compact" role="status">
+      <p uiText uiFont="body">
+        {{ t('replaceGuide', { count: incoming.statements.length, total:
+        barbers().length }) }}
+      </p>
+      <ui-list-group>
+        @for (item of incoming.statements; track item.barberId) {
+        <ui-list-row uiLabelWraps data-testid="earn-preview">
+          <ui-avatar
+            uiLeading
+            aria-hidden="true"
+            [uiName]="name(item.barberId)"
+            [uiSrc]="photo(item.barberId)"
+          />
+          {{ name(item.barberId) }}
+          <span uiTrailing>{{ money(item.draftCents) }}</span>
+        </ui-list-row>
+        }
+      </ui-list-group>
+      <button
+        type="button"
+        uiButton
+        data-testid="earn-restore"
+        (click)="replace()"
+      >
+        {{ t('replace') }}
+      </button>
+      <button
+        type="button"
+        uiButton
+        uiButtonStyle="plain"
+        data-testid="earn-cancel"
+        (click)="review.set(null)"
+      >
+        {{ t('cancel') }}
+      </button>
+    </ui-stack>
+    } @else if (period().template) {
+    <p uiText uiFont="footnote" uiForegroundStyle="secondary">
+      {{ t('compareGuide') }}
+    </p>
+    @if (!result()) { @if (soleBarber(); as sole) {
+    <p uiText uiFont="body" data-testid="earn-reference">
+      {{ sole.reference }}
+    </p>
+    } @else {
+    <ui-list-group>
+      @for (chair of barbers(); track chair.id) {
+      <ui-list-row uiLabelWraps data-testid="earn-reference">
+        <ui-avatar
+          uiLeading
+          aria-hidden="true"
+          [uiName]="chair.label"
+          [uiSrc]="chair.avatarSrc"
+        />
+        {{ chair.label }}
+        <span uiSubtitle>{{ chair.reference }}</span>
+      </ui-list-row>
+      }
+    </ui-list-group>
+    } }
+    <button
+      type="button"
+      uiButton
+      uiButtonStyle="bordered"
+      data-testid="earn-pay-template"
+      [disabled]="busy()"
+      (click)="download('recorded-commissions', period().template)"
+    >
+      {{ t('template') }}
+    </button>
+    <input
+      #pay
+      hidden
+      type="file"
+      accept=".csv,text/csv"
+      data-testid="earn-pay-file"
+      [disabled]="busy()"
+      (change)="read(pay.files?.[0], false); pay.value = ''"
+    />
+    <button
+      type="button"
+      uiButton
+      uiButtonStyle="bordered"
+      data-testid="earn-compare"
+      [disabled]="busy()"
+      (click)="pay.click()"
+    >
+      {{ t('compare') }}
+    </button>
+    @if (result(); as comparison) {
+    <ui-stack
+      uiSpacing="compact"
+      role="status"
+      data-testid="earn-result"
+      [attr.data-match]="comparison.matches"
+    >
+      <p uiText uiFont="headline">
+        {{ t(comparison.matches ? 'matched' : 'different') }}
+      </p>
+      <ui-list-group>
+        @for (line of comparison.lines; track line.barberId) {
+        <ui-list-row uiLabelWraps>
+          @if (!soleBarber()) {
+          <ui-avatar
+            uiLeading
+            aria-hidden="true"
+            [uiName]="name(line.barberId)"
+            [uiSrc]="photo(line.barberId)"
+          />
+          } @if (soleBarber(); as sole) {
+          <span data-testid="earn-reference"
+            >{{ t('expected', { name: sole.reference, amount:
+            money(line.draftCents) }) }}</span
+          >
+          } @else { {{ t('expected', { name: name(line.barberId), amount:
+          money(line.draftCents) }) }} }
+          <span uiSubtitle>
+            @if (!soleBarber()) {
+            <span data-testid="earn-reference"
+              >{{ reference(line.barberId) }}</span
+            >
+            } @if (line.recordedCents !== null && line.differenceCents !== null)
+            { {{ t('difference', { recorded: money(line.recordedCents), delta:
+            money(line.differenceCents) }) }} } @else {
+            <span data-testid="earn-missing-amount"
+              >{{ t('missingAmount') }}</span
+            >
+            }
+          </span>
+        </ui-list-row>
+        }
+      </ui-list-group>
+    </ui-stack>
+    } } @if (busy()) {
+    <p uiText uiFont="body" role="status">{{ t('busy') }}</p>
+    } @if (problem(); as issue) {
+    <ui-notice
+      uiTone="destructive"
+      uiAnnounce="assertive"
+      data-testid="earn-file-issue"
+      >{{ t(issue) }}</ui-notice
+    >
+    } @if (failed()) {
+    <ui-notice uiTone="destructive" uiAnnounce="assertive"
+      >{{ t('failed') }}</ui-notice
+    >
+    }
+  </ui-stack>
+</ng-container>

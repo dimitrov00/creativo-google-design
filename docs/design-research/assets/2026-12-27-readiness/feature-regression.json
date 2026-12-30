@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-27",
+  "environment": "Local demo on main baseline ce892b0c with working tree changes",
+  "source": "Playwright HTML report statistics. File counts cover the selected workflows only.",
+  "web": {
+    "totals": {
+      "total": 300,
+      "expected": 300,
+      "unexpected": 0,
+      "flaky": 0,
+      "skipped": 0,
+      "ok": true
+    },
+    "files": {
+      "appointments-screenshots.spec.ts": 4,
+      "booking-link.spec.ts": 2,
+      "client-intake.spec.ts": 1,
+      "day-review.spec.ts": 1,
+      "prepaid-gift.spec.ts": 1,
+      "prepaid.spec.ts": 1,
+      "rebook-trial.spec.ts": 1,
+      "staff-analytics.spec.ts": 5,
+      "staff-queue-access.spec.ts": 2,
+      "staff-reflow.spec.ts": 2,
+      "staff-repeat.spec.ts": 1,
+      "staff-retail.spec.ts": 1,
+      "staff-walk-in-queue.spec.ts": 1,
+      "till-month.spec.ts": 1,
+      "visit-feedback.spec.ts": 1
+    }
+  },
+  "showcase": {
+    "totals": {
+      "total": 262,
+      "expected": 262,
+      "unexpected": 0,
+      "flaky": 0,
+      "skipped": 0,
+      "ok": true
+    }
+  }
+}

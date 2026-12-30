@@ -1,0 +1,251 @@
+{
+  "date": "2026-12-28",
+  "environment": "Local working tree on ce892b0c with synthetic records. Demo emulators only.",
+  "provider": "Local deposit simulator. No calendar provider, supplier, fiscal register or Stripe sandbox connected.",
+  "source": "Playwright reports and local Nx results. Selected file counts are included in each total. Focused runs repeat journeys from the main suite.",
+  "web": {
+    "totals": {
+      "total": 311,
+      "expected": 311,
+      "unexpected": 0,
+      "flaky": 0,
+      "skipped": 0,
+      "ok": true
+    },
+    "files": {
+      "booking-core.spec.ts": {
+        "total": 12,
+        "expected": 12,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "cash-drawer.spec.ts": {
+        "total": 1,
+        "expected": 1,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "day-review.spec.ts": {
+        "total": 1,
+        "expected": 1,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "deposit.spec.ts": {
+        "total": 3,
+        "expected": 3,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "home-landing.spec.ts": {
+        "total": 6,
+        "expected": 6,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "landing.spec.ts": {
+        "total": 7,
+        "expected": 7,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "loyalty-tiers.spec.ts": {
+        "total": 1,
+        "expected": 1,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "shared-resources.spec.ts": {
+        "total": 1,
+        "expected": 1,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "staff-analytics.spec.ts": {
+        "total": 5,
+        "expected": 5,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "staff-calendar-import.spec.ts": {
+        "total": 1,
+        "expected": 1,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "staff-retail.spec.ts": {
+        "total": 1,
+        "expected": 1,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "staff-till-deposit.spec.ts": {
+        "total": 2,
+        "expected": 2,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "stock-order.spec.ts": {
+        "total": 1,
+        "expected": 1,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "team-member.spec.ts": {
+        "total": 11,
+        "expected": 11,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "team-permissions.spec.ts": {
+        "total": 3,
+        "expected": 3,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "client-card-glance.spec.ts": {
+        "total": 12,
+        "expected": 12,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      }
+    },
+    "unexpected": []
+  },
+  "focusedAfterSelectorChange": {
+    "totals": {
+      "total": 5,
+      "expected": 5,
+      "unexpected": 0,
+      "flaky": 0,
+      "skipped": 0,
+      "ok": true
+    },
+    "files": {
+      "cash-drawer.spec.ts": {
+        "total": 1,
+        "expected": 1,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "loyalty-tiers.spec.ts": {
+        "total": 1,
+        "expected": 1,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "shared-resources.spec.ts": {
+        "total": 1,
+        "expected": 1,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "staff-calendar-import.spec.ts": {
+        "total": 1,
+        "expected": 1,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "stock-order.spec.ts": {
+        "total": 1,
+        "expected": 1,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      }
+    },
+    "unexpected": []
+  },
+  "showcase": {
+    "total": 262,
+    "expected": 262,
+    "unexpected": 0,
+    "flaky": 0,
+    "skipped": 0,
+    "ok": true
+  },
+  "checks": {
+    "workspaceTasks": 194,
+    "functionsIntegrationTests": 250,
+    "firestoreIntegrationTests": 485,
+    "storageIntegrationTests": 27,
+    "p0Probes": 7,
+    "appCheckModes": ["ENFORCE", "MONITOR"],
+    "csp": {
+      "total": 14,
+      "expected": 14,
+      "unexpected": 0,
+      "flaky": 0,
+      "skipped": 0,
+      "ok": true
+    },
+    "runbook": true,
+    "bundleWithinExistingLimits": true,
+    "static": {
+      "layer": true,
+      "sync": true,
+      "styles": true,
+      "ui": true,
+      "harness": true,
+      "icons": true
+    },
+    "yearRecompute": {
+      "barbers": 3,
+      "checked": 1179,
+      "written": 1163,
+      "failed": 0,
+      "steps": 12,
+      "fullReach": true
+    }
+  },
+  "localAcceptance": ["D01", "D04", "D07", "D08"],
+  "partial": {
+    "D02": "Manual busy-time file import, refresh and removal only. Live account sync and revoking access remain open."
+  },
+  "pendingDecisions": [
+    "D03 publishing or course sales",
+    "D05 additional support privileges",
+    "D06 marketplace, native apps and AI reception discovery"
+  ]
+}

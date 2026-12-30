@@ -71,6 +71,7 @@ export interface StaffDayWords {
   readonly verb: (key: string) => string;
   /** «Група от 2» — `staff.day.partyOf`. */
   readonly partyOf: (count: number) => string;
+  readonly repeatMember: string;
   /** «Блокирано» — `staff.day.blockedLabel`. */
   readonly blocked: string;
   /** «Почивка» — `staff.day.breakLabel`, a roster break. */
@@ -283,15 +284,12 @@ export interface DayRowVm {
   readonly phoneHref: string | null;
   /** The client's address, when they left one. */
   readonly email: Email | null;
-  /**
-   * Whether this visit was rebooked from a previous one.
-   *
-   * `Appointment.bookedFrom` — a real, persisted link that round-trips
-   * through the repository, not a guess. It is the closest thing the model
-   * has to "a regular": a client who came back.
-   */
+  /** The client rebooked from a previous visit. */
   readonly rebooked: boolean;
+  /** Series membership alone says nothing about previous attendance. */
+  readonly repeatMember: boolean;
   readonly hasNote: boolean;
+  readonly attachmentsClosed: boolean;
   /**
    * The note's PROSE — for the visit sheet only.
    *
@@ -339,7 +337,12 @@ export interface DayRowVm {
    * join throws all three away. Built here rather than in the editor because
    * `dayRowVm` is already holding the seats and the catalog.
    */
-  readonly legs: readonly VisitEditorLeg[];
+  readonly legs: readonly (VisitEditorLeg & {
+    /** Present only for an unresolved service in a finished time slot. */
+    readonly reviewClient?: string;
+    /** The service recipient on the till, excluding missed and cancelled work. */
+    readonly workedClient?: string;
+  })[];
   /**
    * EVERYONE seated in this chair, keyed the way the sheet keys people: an
    * account by its user id, a guest by `guest-<label>`. One entry for the

@@ -109,12 +109,12 @@ staff }`, a component bag itself).
   growing list inside `locations/*`, `barbers/*` or `settings/*`. The
   owner-scoped exceptions are `users/{uid}/notifications` and `users/{uid}/invitedFriends` —
   subcollections, owner-read, TTL-purged, never queried across users.
-- Projections (`barberBusy`, `capacity/{YYYY-MM}`) are rebuilt by triggers
+- Projections (`barberBusy`, `resourceDays`, `capacity/{YYYY-MM}`) are rebuilt by triggers
   from the source collection; they are caches with a TTL, not truth.
 - Invariants that must not regress (2026-08 audit): appointments are
   callable-only in rules for everyone including staff; `capacity/{YYYY-MM}` is a month document holding a sorted `entries[]` array of `{ localDate, barberId, locationId, freeMinutes }` (`CapacityEntry`, D7) — rebuilt inside one transaction by dropping every entry in the plan's scope and writing the full sorted array, never `arrayUnion`, never `set({ merge: true })`, never one barber's plan alone; TTL on `purgeAt` for `otps`, `notifications`,
-  `waitlistRequests`, `barberBusy`, `capacity`, `impersonationSessions`,
-  `barberLeadTimeSamples`, `analyticsDays` (UTC midnight of `localDate` + 400 d, the eighth group — staff analytics v2), `invitedFriends` (`friendJoinedAtUtcMs` + 180 d, the ninth — refer a friend). `purgeAt` is the one Firestore `Timestamp` in a
+  `waitlistRequests`, `barberBusy`, `resourceDays` (same 30 days as chairs), `capacity`, `impersonationSessions`,
+  `barberLeadTimeSamples`, `analyticsDays` (UTC midnight of `localDate` + 400 d, the eighth group — staff analytics v2), `invitedFriends` (`friendJoinedAtUtcMs` + 180 d, the ninth — refer a friend), `staffInvites` (30 d after acceptance, withdrawal or expiry, the tenth group). `purgeAt` is the one Firestore `Timestamp` in a
   document (the TTL service requires it): an adapter-stamped root field
   outside the entity type, beside the entity's own `*UtcMs` instant.
 

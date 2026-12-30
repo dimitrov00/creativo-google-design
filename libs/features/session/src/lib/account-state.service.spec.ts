@@ -11,8 +11,11 @@ import {
 } from '@creativo/domains/identity/components';
 import { Profile, type User } from '@creativo/domains/identity/entities';
 import type { ProfilePorts } from '@creativo/domains/identity/ports';
-import { Result, UserId } from '@creativo/domains/foundation/primitives';
-import { RepositoryError } from '@creativo/domains/contracts/errors';
+import { OtpId, Result, UserId } from '@creativo/domains/foundation/primitives';
+import {
+  HttpsStatus,
+  RepositoryError,
+} from '@creativo/domains/contracts/errors';
 import {
   blockedUserFixture,
   memoryAuthSessionPorts,
@@ -267,6 +270,33 @@ describe('AccountStateService', () => {
 
     expect(fullName(service.account())).toBe('Jane Doe');
     expect(service.accountLoading()).toBe(false);
+    expect(service.sessionDenied()).toBe(false);
+  });
+
+  it('clears a denied profile, ignores later cached values and admits a new revision for the same uid', () => {
+    const uid = UserId.of('user_1');
+    const sessionRevision = OtpId.of('new-proof');
+    const { service, live, signIn, listeners } = harness(active(uid));
+    live().snapshots.next(Result.ok(user()));
+    live().snapshots.next(
+      Result.err(
+        RepositoryError.readFailed(
+          'users/user_1',
+          HttpsStatus.PermissionDenied,
+        ),
+      ),
+    );
+    expect(service.sessionDenied()).toBe(true);
+    expect(service.account()).toBeNull();
+    live().snapshots.next(Result.ok(user()));
+    expect(service.account()).toBeNull();
+    signIn({ ...principalFixture.client(uid), sessionRevision });
+    expect(listeners[0]?.detached).toBe(true);
+    expect(service.sessionDenied()).toBe(false);
+    live().snapshots.next(Result.ok(user()));
+    expect(service.account()).toBeNull();
+    live().snapshots.next(Result.ok({ ...user(), sessionRevision }));
+    expect(service.account()?.id).toBe(uid);
   });
 
   it('settles a first answer that fails as no account', () => {

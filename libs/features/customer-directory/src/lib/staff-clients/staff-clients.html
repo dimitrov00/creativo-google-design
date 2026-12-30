@@ -17,6 +17,17 @@
         <ui-label uiIcon="nav.back">{{ t('staff.clients.back') }}</ui-label>
       </a>
       <span uiTitle>{{ t('staff.clients.title') }}</span>
+      @if (mayImport()) {
+      <button
+        type="button"
+        uiTrailing
+        uiButton
+        data-testid="staff-clients-import"
+        (click)="importOpen.set(true)"
+      >
+        {{ t('staff.clients.import.open') }}
+      </button>
+      }
     </ui-sheet-header>
 
     <div class="clients-page__body">
@@ -141,6 +152,7 @@
           [attr.data-testid]="row.testId"
         >
           <ui-avatar
+            aria-hidden="true"
             uiLeading
             uiControlSize="small"
             [uiSrc]="null"
@@ -249,6 +261,13 @@
         (uiInput)="store.search($event)"
       />
     </ui-toolbar>
+
+    @defer (when importOpen()) { @if (importOpen() && mayImport()) {
+    <lib-client-import-sheet
+      (saved)="refreshAfterImport()"
+      (closed)="importOpen.set(false)"
+    />
+    } }
 
     <!-- THE CLIENT'S CARD over the list: its own chunk, fetched while the
          page is idle, mounted while a client is open. -->

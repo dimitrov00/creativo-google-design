@@ -1,0 +1,239 @@
+<ng-container *transloco="let t">
+  @if (seats().length || saved()) {
+  <ui-disclosure-group
+    data-testid="visit-feedback"
+    uiTestId="feedback-open"
+    [uiLabel]="t(seats().length ? 'feedback.invite' : 'feedback.manage')"
+    [uiDisabled]="busy()"
+    [(uiExpanded)]="open"
+  >
+    @if (open()) {
+    <ui-stack uiSpacing="regular">
+      @if (view.isLoading()) {
+      <p uiText uiFont="footnote" role="status">{{t('feedback.loading')}}</p>
+      } @else if (panel();as info) { @if (!editing() && saved();as row) {
+      <ui-stack uiSpacing="compact" data-testid="feedback-saved">
+        <strong
+          uiText
+          uiFont="headline"
+          role="status"
+          data-testid="feedback-status"
+          >{{t(row.current?'feedback.state.'+row.feedbackStatus:'feedback.corrected')}}</strong
+        >
+        <ui-stack uiAxis="horizontal" uiAlignment="center" uiSpacing="compact">
+          <ui-avatar
+            aria-hidden="true"
+            uiControlSize="small"
+            [uiName]="row.recipientName"
+          />
+          <p uiText uiFont="body">
+            {{ t('feedback.sent', { rating: row.rating, lead: row.recipientName
+            }) }}
+          </p>
+        </ui-stack>
+        @if (row.message) {
+        <p uiText uiFont="body">{{row.message}}</p>
+        } @if (row.reason) {
+        <p uiText uiFont="body">{{t('feedback.reason',{text:row.reason})}}</p>
+        } @if (row.reply) {
+        <p uiText uiFont="body">{{t('feedback.replyFrom',{text:row.reply})}}</p>
+        } @if (row.current && row.feedbackStatus===status.Private &&
+        info.recipient && selected();as seat) { @if (seat.service && seat.barber
+        && row.recipientName===info.leadName) {
+        <ui-stack uiAxis="horizontal" uiAlignment="center" uiSpacing="compact">
+          <ui-avatar
+            aria-hidden="true"
+            uiControlSize="small"
+            [uiName]="seat.barber"
+            [uiSrc]="seat.barberAvatarSrc"
+          />
+          <p uiText uiFont="footnote" uiForegroundStyle="secondary">
+            {{ t('feedback.preview', { score: row.rating, service: seat.service,
+            barber: seat.barber }) }}
+          </p>
+        </ui-stack>
+        <button
+          type="button"
+          uiButton
+          data-testid="feedback-request"
+          [disabled]="busy()"
+          (click)="update(action.Request)"
+        >
+          {{t('feedback.request')}}
+        </button>
+        } } @if (row.feedbackStatus===status.Pending ||
+        row.feedbackStatus===status.Published) {
+        <button
+          type="button"
+          uiButton
+          uiButtonStyle="bordered"
+          data-testid="feedback-hide"
+          [disabled]="busy()"
+          (click)="update(action.Hide)"
+        >
+          {{t('feedback.hide')}}
+        </button>
+        } @if (seats().length && info.recipient) {
+        <button
+          type="button"
+          uiButton
+          uiButtonStyle="bordered"
+          data-testid="feedback-edit"
+          [disabled]="busy()"
+          (click)="edit(true)"
+        >
+          {{t('feedback.edit')}}
+        </button>
+        }
+        <button
+          type="button"
+          uiButton
+          uiButtonStyle="plain"
+          uiRole="destructive"
+          data-testid="feedback-delete"
+          [disabled]="busy()"
+          (click)="deleting.set(true)"
+        >
+          {{t('feedback.delete')}}
+        </button>
+        @if (deleting()) {
+        <ui-alert
+          [uiPresented]="true"
+          [uiTitle]="t('feedback.delete')"
+          [uiMessage]="t('feedback.deleteNotice')"
+          [uiActions]="[
+          { id: 'keep', role: 'cancel', label: t('feedback.cancel') },
+          { id: 'delete', role: 'destructive', label: t('feedback.confirmDelete'), testId: 'feedback-confirm-delete' }
+        ]"
+          (uiPicked)="confirmDelete($event)"
+          (uiDismissed)="deleting.set(false)"
+        />
+        }
+      </ui-stack>
+      } @if (editing() && info.recipient && seats().length) {
+      <ui-stack uiAxis="horizontal" uiAlignment="center" uiSpacing="compact">
+        <ui-avatar
+          aria-hidden="true"
+          uiControlSize="small"
+          [uiName]="info.leadName ?? ''"
+        />
+        <p uiText uiFont="body" data-testid="feedback-recipient">
+          {{ t('feedback.private', { lead: info.leadName }) }}
+        </p>
+      </ui-stack>
+      @if (saved()) {
+      <p uiText uiFont="footnote">{{t('feedback.editNotice')}}</p>
+      } @if (seats().length>1) {
+      <p uiText uiFont="footnote">{{t('feedback.choose')}}</p>
+      }
+      <ui-list-group>
+        @for (seat of seats(); track seat.id) { @if (seats().length > 1) {
+        <button
+          type="button"
+          uiListRow
+          uiSize="large"
+          uiLabelWraps
+          [uiInteractive]="true"
+          [uiSelected]="choice() === seat.id"
+          [attr.aria-pressed]="choice() === seat.id"
+          [disabled]="busy()"
+          (click)="choice.set(seat.id)"
+        >
+          @if (seat.firstForBarber) {
+          <ui-avatar
+            uiLeading
+            aria-hidden="true"
+            [uiName]="seat.barber ?? ''"
+            [uiSrc]="seat.barberAvatarSrc"
+          />
+          } {{ seat.service || t('feedback.service') }} @if (seat.showBarber) {
+          <span uiSubtitle>{{ seat.barber || t('feedback.barber') }}</span>
+          }
+          <span uiTrailing>
+            @if (choice() === seat.id) {
+            <ui-icon
+              uiName="list.checkmark"
+              uiForegroundStyle="accent"
+              aria-hidden="true"
+            />
+            }
+          </span>
+        </button>
+        } @else {
+        <ui-list-row uiSize="large" uiLabelWraps>
+          @if (seat.firstForBarber) {
+          <ui-avatar
+            uiLeading
+            aria-hidden="true"
+            [uiName]="seat.barber ?? ''"
+            [uiSrc]="seat.barberAvatarSrc"
+          />
+          } {{ seat.service || t('feedback.service') }} @if (seat.showBarber) {
+          <span uiSubtitle>{{ seat.barber || t('feedback.barber') }}</span>
+          }
+        </ui-list-row>
+        } }
+      </ui-list-group>
+      <p uiText uiFont="subheadline">{{t('feedback.scale')}}</p>
+      <ui-segmented-control
+        [uiSegments]="scores"
+        [uiSelectedId]="scoreId()"
+        [uiLabel]="t('feedback.scale')"
+        (uiPicked)="pick($event)"
+      />
+      <label
+        ><span uiText uiFont="subheadline">{{t('feedback.message')}}</span>
+        <textarea
+          uiTextField
+          rows="3"
+          maxlength="500"
+          data-testid="feedback-message"
+          [readonly]="busy()"
+          [value]="message()"
+          (input)="type($event)"
+        ></textarea>
+      </label>
+      <button
+        type="button"
+        uiButton
+        uiPrimaryAction
+        data-testid="feedback-save"
+        [disabled]="busy()||!selected()||!score()"
+        (click)="save()"
+      >
+        {{t('feedback.send')}}
+      </button>
+      @if (saved()) {<button
+        type="button"
+        uiButton
+        uiButtonStyle="plain"
+        [disabled]="busy()"
+        (click)="edit(false)"
+      >
+        {{t('feedback.cancel')}}</button
+      >} } @else if (!info.recipient && !saved()) {
+      <p uiText uiFont="footnote">{{t('feedback.unavailable')}}</p>
+      <button
+        type="button"
+        uiButton
+        uiButtonStyle="bordered"
+        (click)="reload()"
+      >
+        {{t('feedback.refresh')}}
+      </button>
+      } } @if (failed()||(!view.isLoading()&&!panel())) {
+      <p uiText uiFont="body" role="alert">{{t('feedback.failed')}}</p>
+      <button
+        type="button"
+        uiButton
+        uiButtonStyle="bordered"
+        (click)="reload()"
+      >
+        {{t('feedback.refresh')}}
+      </button>
+      }
+    </ui-stack>
+    }
+  </ui-disclosure-group>
+  }
+</ng-container>

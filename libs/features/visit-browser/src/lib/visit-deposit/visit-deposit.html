@@ -1,0 +1,201 @@
+<ng-container *transloco="let t">
+  @if (context() && (problem() || (view() && view()?.depositState !==
+  state.Unavailable && (!admin() || view()?.depositState !== state.Ready)) ||
+  (pending() && !view()))) {
+  <section [attr.aria-label]="t('deposit.title')" data-testid="deposit">
+    <ui-stack uiSpacing="compact">
+      <h3 uiText uiFont="headline">{{ t('deposit.title') }}</h3>
+      <p uiText uiFont="footnote" uiForegroundStyle="secondary">
+        {{ t('deposit.sandbox') }}
+      </p>
+      <div role="status" aria-atomic="true">
+        @if (problem(); as issue) {
+        <p uiText uiFont="body" data-testid="deposit-error">
+          {{ t('deposit.' + issue) }}
+        </p>
+        } @else if (pending()) {
+        <p uiText uiFont="body">{{ t('deposit.wait') }}</p>
+        } @else if (view(); as row) {
+        <p
+          uiText
+          uiFont="body"
+          data-testid="deposit-state"
+          [attr.data-state]="row.depositState"
+        >
+          {{ t('deposit.status.' + row.depositState) }}
+        </p>
+        }
+      </div>
+      @if (problem()) { @if (retry(); as command) {
+      <button
+        type="button"
+        uiButton
+        data-testid="deposit-retry"
+        (click)="send(command)"
+      >
+        {{ t('deposit.retry') }}
+      </button>
+      } } @else if (view(); as row) {
+      <ui-stack uiSpacing="compact">
+        <span uiText uiFont="body" data-testid="deposit-amount">
+          {{ t('deposit.amount', { amount: money(row.amountCents) }) }}
+        </span>
+        @if (row.paidCents) {
+        <span uiText uiFont="body" data-testid="deposit-paid">
+          {{ t('deposit.paid', { amount: money(row.paidCents) }) }}
+        </span>
+        <span uiText uiFont="body" data-testid="deposit-refunded">
+          {{ t('deposit.refunded', { amount: money(row.refundedCents) }) }}
+        </span>
+        } @if (cancelled()) {
+        <span uiText uiFont="body" data-testid="deposit-cancelled"
+          >{{ t('deposit.cancelled') }}</span
+        >
+        } @else if (row.dueCents !== null) {
+        <span uiText uiFont="body" data-testid="deposit-due">
+          {{ t('deposit.due', { amount: money(row.dueCents) }) }}
+        </span>
+        }
+      </ui-stack>
+      @if (!admin()) { @if (row.canStart && !cancelled()) {
+      <p uiText uiFont="footnote" uiForegroundStyle="secondary">
+        {{ t('deposit.terms') }}
+      </p>
+      <button
+        type="button"
+        uiButton
+        uiPrimaryAction
+        [disabled]="pending()"
+        data-testid="deposit-start"
+        (click)="request(action.Start)"
+      >
+        {{ t('deposit.start') }}
+      </button>
+      } @if (row.depositState === state.Open && row.canAbandon && !cancelled())
+      { @if (row.simulated) {
+      <p uiText uiFont="footnote">{{ t('deposit.simulator') }}</p>
+      <button
+        type="button"
+        uiButton
+        uiPrimaryAction
+        [disabled]="pending()"
+        data-testid="deposit-pay"
+        (click)="request(action.Pay)"
+      >
+        {{ t('deposit.pay') }}
+      </button>
+      <button
+        type="button"
+        uiButton
+        [disabled]="pending()"
+        data-testid="deposit-expire"
+        (click)="request(action.Expire)"
+      >
+        {{ t('deposit.expire') }}
+      </button>
+      } @else if (row.checkoutUrl) {
+      <button
+        type="button"
+        uiButton
+        uiPrimaryAction
+        [disabled]="pending()"
+        data-testid="deposit-resume"
+        (click)="resume()"
+      >
+        {{ t('deposit.resume') }}
+      </button>
+      } } @if (row.canAbandon) {
+      <button
+        type="button"
+        uiButton
+        [disabled]="pending()"
+        data-testid="deposit-abandon"
+        (click)="request(action.Abandon)"
+      >
+        {{ t('deposit.abandon') }}
+      </button>
+      } } @else { @if (row.canRefund) { @if (row.fullRefundOnly) {
+      <p uiText uiFont="body" data-testid="deposit-full-only">
+        {{ t('deposit.fullOnly', { amount: money(row.refundableCents) }) }}
+      </p>
+      } @else {
+      <label>
+        <ui-stack uiSpacing="compact">
+          <span uiText uiFont="body"
+            >{{ t('deposit.refundAmount', { amount: money(row.refundableCents)
+            }) }}</span
+          >
+          <input
+            uiTextField
+            autocomplete="off"
+            inputmode="decimal"
+            data-testid="deposit-refund-amount"
+            [uiInvalid]="refundAmount() === null"
+            [disabled]="pending()"
+            [value]="refund()"
+            (input)="refund.set($any($event.target).value)"
+          />
+        </ui-stack>
+      </label>
+      @if (refundAmount() === null) {
+      <span uiText uiFont="footnote" role="status"
+        >{{ t('deposit.invalid') }}</span
+      >
+      } }
+      <button
+        type="button"
+        uiButton
+        [disabled]="pending() || refundAmount() === null"
+        data-testid="deposit-refund"
+        (click)="request(action.Refund)"
+      >
+        {{ t('deposit.refund') }}
+      </button>
+      } @if (row.simulated && row.depositState === state.Disputed) {
+      <button
+        type="button"
+        uiButton
+        [disabled]="pending()"
+        data-testid="deposit-resolve"
+        (click)="request(action.Resolve)"
+      >
+        {{ t('deposit.resolve') }}
+      </button>
+      } @if (row.simulated && (row.depositState === state.Paid ||
+      row.depositState === state.PartiallyRefunded)) {
+      <button
+        type="button"
+        uiButton
+        [disabled]="pending()"
+        data-testid="deposit-dispute"
+        (click)="request(action.Dispute)"
+      >
+        {{ t('deposit.dispute') }}
+      </button>
+      } } }
+      <button
+        type="button"
+        uiButton
+        [uiLoading]="pending()"
+        [disabled]="pending()"
+        data-testid="deposit-refresh"
+        (click)="refresh()"
+      >
+        {{ t('deposit.refresh') }}
+      </button>
+    </ui-stack>
+  </section>
+  } @if (question(); as cmd) {
+  <ui-alert
+    [uiPresented]="true"
+    [uiTitle]="t('deposit.confirm.' + cmd.depositAction)"
+    [uiMessage]="t('deposit.message.' + cmd.depositAction, { amount: money(cmd.refundCents ?? view()!.amountCents) })"
+    [uiActions]="[
+        { id:'confirm', label:t('deposit.accept.' + cmd.depositAction), testId:'deposit-confirm' },
+        { id:'cancel', role:'cancel', label:t('deposit.back'), testId:'deposit-back' }
+      ]"
+    (uiPicked)="confirm($event)"
+    (uiDismissed)="question.set(null)"
+  />
+  }
+</ng-container>

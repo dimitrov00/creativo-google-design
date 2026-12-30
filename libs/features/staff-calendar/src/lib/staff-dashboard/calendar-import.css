@@ -1,0 +1,5 @@
+.calendar-import {
+  padding: var(--sys-space-comfortable)
+    var(--ui-sheet-inset, var(--sys-space-comfortable));
+  overflow-wrap: anywhere;
+}

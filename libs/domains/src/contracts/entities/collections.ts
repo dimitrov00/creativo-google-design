@@ -6,6 +6,7 @@ import {
   PolicyRecomputeJobId,
   ReminderSweepId,
   StaffPermissionsSettingsId,
+  VisitPointsSettingsId,
 } from '@creativo/domains/foundation/primitives';
 
 /**
@@ -39,23 +40,49 @@ export const Collections = {
    * a client (`allow read, write: if false`).
    */
   AnalyticsGoals: 'analyticsGoals',
+  /** Shop-wide day counts and two private, short-lived duplicate fences. */
+  RebookTrials: 'rebookTrials',
+  Deposits: 'deposits',
+  DepositAttempts: 'depositAttempts',
+  DepositSimulator: 'depositSimulator',
+  DepositEvents: 'depositEvents',
+  PrepaidVouchers: 'prepaidVouchers',
+  PrepaidMovements: 'prepaidMovements',
+  PrepaidOperations: 'prepaidOperations',
+  VisitFeedback: 'visitFeedback',
+  FeedbackLeads: 'feedbackLeads',
+  BookingLinkDays: 'bookingLinkDays',
+  BookingLinkAttempts: 'bookingLinkAttempts',
+  BookingLinkCredits: 'bookingLinkCredits',
   /** `Appointment` — callable-only in the rules, staff included. */
   Appointments: 'appointments',
+  /** Staff-only external payment marks, keyed by AppointmentId. */
+  TillRecords: 'tillRecords',
+  /** Location parent for live register totals and immutable shift records. */
+  TillShifts: 'tillShifts',
   /** `AppointmentNote`, keyed by the appointment id. */
   AppointmentNotes: 'appointmentNotes',
   AppointmentPhotos: 'appointmentPhotos',
+  /** One camera upload awaiting its final photo document, keyed by AppointmentPhotoId. */
+  AppointmentPhotoUploads: 'appointmentPhotoUploads',
   /** `BarberBusyDay`, keyed by `BusyKey` (`{barberId}__{localDate}`); TTL `purgeAt`. */
   BarberBusy: 'barberBusy',
+  /** One short-lived board of anonymous tickets per location, callable only. */
+  WalkInQueues: 'walkInQueues',
   /** `CapacityMonth`, keyed by `YYYY-MM` (§9 D7); TTL `purgeAt`. */
   Capacity: 'capacity',
   /** `ScheduleException`, keyed by the same `BusyKey` as the busy day. */
   ScheduleExceptions: 'scheduleExceptions',
+  /** One private ownership record per barber with imported time. */
+  CalendarImports: 'calendarImports',
   /** `BarberSchedule`, keyed by the barber id. */
   BarberSchedules: 'barberSchedules',
   /** `BarberLeadTimeSample`, keyed by `{barberId}__{localDate}`; TTL `purgeAt`. */
   BarberLeadTimeSamples: 'barberLeadTimeSamples',
   /** `WaitlistRequest`; TTL `purgeAt`. */
   WaitlistRequests: 'waitlistRequests',
+  /** Private offer history. Same request key and retention as the request. */
+  WaitlistOutcomes: 'waitlistOutcomes',
   Services: 'services',
   ServiceCategories: 'serviceCategories',
   /**
@@ -73,12 +100,16 @@ export const Collections = {
   ServiceDrafts: 'serviceDrafts',
   Barbers: 'barbers',
   Locations: 'locations',
+  ResourceDays: 'resourceDays',
+  LocationClosures: 'locationClosures',
   /**
    * `User`, keyed by the Firebase Auth uid — the flat body, created as the
    * `PROVISIONED` stub by `verifyOtp` and set as the `REGISTERED` body by
    * `completeRegistration`; the owner writes only the profile allowlist.
    */
   Users: 'users',
+  /** One private contact-change reservation per account. Cleared on commit, recovery or erasure. */
+  ContactTransfers: 'contactTransfers',
   /**
    * `Customer` — the client RECORD (D29), keyed by a `CustomerId`
    * (`CustomerId.forUser(uid, hash)` for an account holder,
@@ -90,6 +121,8 @@ export const Collections = {
    * `userId ==` (single-field).
    */
   Customers: 'customers',
+  /** One private intake receipt per registered client, removed on erasure. */
+  ClientIntakes: 'clientIntakes',
   /** `Otp`; TTL `purgeAt` (`expiresAtUtcMs` + 24 h). */
   Otps: 'otps',
   /** `ImpersonationSession`; TTL `purgeAt` (stamped by Phase 4's writers). */
@@ -115,11 +148,15 @@ export const Collections = {
   RewardsCatalog: 'rewardsCatalog',
   /** `Invitation`, keyed by its shareable code; written and read by the server only. */
   Invitations: 'invitations',
+  /** Private, keyed by the address proved at sign-in. */
+  StaffInvites: 'staffInvites',
   /** `Referral`, keyed by the invited friend's `CustomerId`; server only. */
   Referrals: 'referrals',
   Positions: 'positions',
   Courses: 'courses',
   Events: 'events',
+  /** A studio article. Guests may read only the published state. */
+  Articles: 'articles',
   /** `PositionBody`, keyed by its role's id — the description, read when the role is opened. */
   PositionBodies: 'positionBodies',
   /** `CourseBody`, keyed by its course's id. */
@@ -128,6 +165,10 @@ export const Collections = {
   EventBodies: 'eventBodies',
   /** Fixed-id tenant settings — `bookingPolicy` and `staffPermissions`. */
   Settings: 'settings',
+  StaffPolicy: 'staffPolicy',
+  MemberScopes: 'memberScopes',
+  /** Private reward terms. Never expose through the public settings query. */
+  LoyaltyPolicies: 'loyaltyPolicies',
   /** `BackfillJob` / `PolicyRecomputeJob` / `AnalyticsRecomputeJob`, keyed by the job. */
   BackfillJobs: 'backfillJobs',
   /**
@@ -140,6 +181,14 @@ export const Collections = {
 
 /** Subcollections — `/{parent}/{parentId}/{name}/{id}`. */
 export const Subcollections = {
+  /** Append-only till changes per appointment, keyed by ClientOperationId. */
+  TillChanges: 'tillChanges',
+  /** Location and currency scoped. Product counts, immutable acts, return totals. */
+  RetailStock: 'retailStock',
+  RetailMovements: 'retailMovements',
+  RetailReturns: 'retailReturns',
+  TillDrawers: 'tillDrawers',
+  TillClosings: 'tillClosings',
   /** `users/{uid}/notifications` — owner-read, TTL-purged, never queried across users. */
   Notifications: 'notifications',
   /**
@@ -165,6 +214,9 @@ export const Subcollections = {
   /** `loyaltyAccounts/{customerId}/seasonProgress/{seasonId}`. */
   SeasonProgress: 'seasonProgress',
 } as const;
+
+/** Server-only terms. Absence disables new worked-visit awards. */
+export const VISIT_POINTS_DOC = VisitPointsSettingsId.FIXED;
 
 /** `settings/bookingPolicy` — the booking policy (`BookingPolicySettings`). */
 export const BOOKING_POLICY_DOC = BookingPolicySettingsId.FIXED;

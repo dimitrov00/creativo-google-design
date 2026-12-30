@@ -32,11 +32,8 @@ import { createLoyaltyEndpoints } from './endpoints/loyalty.endpoints';
  */
 const DEFAULT_MAX_INSTANCES = 10;
 
-// Every export runs in the database's region (ADR 2026-11-18,
-// europe-west8), as the dedicated least-privilege runtime account (ADR
-// 2026-11-19, I1; never the default compute account and its Editor role),
-// bounded by a default instance cap: set before the first function below is
-// defined, which is when each one reads the global options.
+// Set the database region and least-privilege account before any exports
+// read their options (ADRs 2026-11-18 and 2026-11-19).
 setGlobalOptions({
   region: FUNCTIONS_REGION,
   serviceAccount: FUNCTIONS_SERVICE_ACCOUNT,
@@ -44,6 +41,8 @@ setGlobalOptions({
 });
 
 export const {
+  requestContactChange,
+  confirmContactChange,
   requestOtpChallenge,
   verifyOtpChallenge,
   completeRegistration,
@@ -75,18 +74,23 @@ export const {
   previewClientErasure,
   eraseClient,
 } = createGovernanceEndpoints();
-
 export const {
   commitBooking,
+  previewStaffBooking,
+  manageWalkInQueue,
   cancelAppointment,
   rescheduleAppointment,
   transitionAppointment,
   markArrived,
   clearArrival,
   recordSeatTip,
+  managePrepaid,
+  reviewTill,
+  manageRetail,
+  checkVisitNotice,
+  previewStaffEdit,
   staffEditAppointment,
 } = createBookingEndpoints();
-
 export const {
   amendRosterBreaks,
   setRosterWeek,
@@ -101,6 +105,11 @@ export const {
 
 export const {
   staffAnalytics,
+  rebookReminder,
+  readRebookReport,
+  trackBookingLink,
+  readBookingLinkReport,
+  readTillMonth,
   setAnalyticsGoal,
   sampleBarberLeadTimeDaily,
   writeAnalyticsDayOnExceptionChange,
@@ -119,6 +128,9 @@ export const {
   createInvitation,
   redeemInvitation,
   setRoles,
+  staffInvite,
+  setLocationHours,
+  setBookingPolicy,
   setStaffPermissions,
 } = createTeamEndpoints();
 
@@ -154,7 +166,20 @@ export const {
   deliverNotice,
 } = createNotificationsEndpoints();
 
-export const { setPhotoConsent, reportClientIssues } =
-  createCustomersEndpoints();
+export const {
+  visitFeedback,
+  readServiceRatings,
+  importClients,
+  setPhotoConsent,
+  reportClientIssues,
+} = createCustomersEndpoints();
 
-export const { publishStreakDefinition } = createLoyaltyEndpoints();
+export const {
+  manageCompanion,
+  manageTiers,
+  reverseReward,
+  redeemReward,
+  publishStreakDefinition,
+  loadRewardWallet,
+  sweepRewardExpiry,
+} = createLoyaltyEndpoints();

@@ -138,6 +138,36 @@ describe('laneGeometryOf', () => {
 
     expect(asClock(geometry.rostered)).toEqual(['08:00–10:00', '10:30–12:00']);
     expect(asClock(geometry.blocks)).toEqual(['10:00–10:30']);
+    expect(geometry.blocks[0]?.locationId).toBe(CENTER);
+    expect(geometry.rostered[0]?.locationId).toBe(CENTER);
+
+    // A block covering the entire offered shift still belongs to the
+    // previous-diary comparison even when no bookable window remains.
+    const blocked = laneGeometryOf(
+      IVAN,
+      MONDAY,
+      schedule,
+      null,
+      scheduleExceptionFixture({
+        id: exception.id,
+        barberId: IVAN,
+        localDate: MONDAY,
+        locationId: CENTER,
+        ...unwrapOk(
+          ExceptionEffectRule.blocked([MinuteRange.of(at(8), until(12))]),
+        ),
+      }),
+      listed,
+    );
+    expect(blocked.rostered).toEqual([]);
+    expect(blocked.blocks).toEqual([
+      {
+        barberId: IVAN,
+        locationId: CENTER,
+        startMinutes: at(8),
+        endMinutes: until(12),
+      },
+    ]);
   });
 
   // DEP-10: the lane's geometry is the roster's wall clock, and the lane

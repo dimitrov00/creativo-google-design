@@ -192,15 +192,14 @@ export function createStaffDaySearch(deps: StaffDaySearchDeps): StaffDaySearch {
   };
 
   /**
-   * The search opens and closes as ONE animated state change (2026-11-05):
-   * the bar's search capsule and the page's field share a view-transition
-   * name, so the capsule grows into the full-screen search and back
-   * (staff-search-tokens.md). A plain switch where the platform has none or
-   * motion is reduced.
+   * Mount the live editor immediately. Its entrance uses the capsule's
+   * geometry without taking a snapshot of the agenda or freezing input
+   * while the window loads. The reverse transition needs the old snapshot
+   * because dismissing the sheet destroys that field.
    */
-  const openSearch = async (): Promise<void> => {
-    runViewTransition(() => _searching.set(true), deps.injector);
-    await ensureWindow();
+  const openSearch = (): Promise<void> => {
+    _searching.set(true);
+    return ensureWindow();
   };
 
   const closeSearch = (): void => {
@@ -208,8 +207,7 @@ export function createStaffDaySearch(deps: StaffDaySearchDeps): StaffDaySearch {
   };
 
   const openImmediate = (): void => {
-    _searching.set(true);
-    void ensureWindow();
+    void openSearch();
   };
 
   return {

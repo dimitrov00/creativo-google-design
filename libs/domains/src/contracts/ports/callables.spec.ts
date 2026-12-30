@@ -12,8 +12,8 @@ import {
 } from '@creativo/domains/team/components';
 import { AppCheckTokenUse } from '@creativo/domains/identity/primitives';
 import { Tag } from '@creativo/domains/foundation/primitives';
+import { CALLABLE_ANSWER_DECODERS } from './callable-answers';
 import {
-  CALLABLE_ANSWER_DECODERS,
   CALLABLE_APP_CHECK_TOKEN,
   Callables,
   OPERATION_ID_FIELD,
@@ -29,9 +29,10 @@ describe('OPERATION_ID_FIELD — where each callable carries its operation id (W
     expect(names).toEqual(Object.keys(CALLABLE_ANSWER_DECODERS).sort());
   });
 
-  it('pins every row that is not `operationId`: three other fields and the sink’s none', () => {
+  it('pins every alternate correlation field and the sink’s none', () => {
     expect(ROWS.filter(([, field]) => field !== 'operationId')).toEqual([
       [Callables.CommitBooking, 'attemptId'],
+      [Callables.PreviewStaffBooking, 'attemptId'],
       [Callables.RescheduleAppointment, 'attemptId'],
       [Callables.PublishStreakDefinition, 'requestId'],
       [Callables.ReportClientIssues, null],
@@ -44,7 +45,11 @@ describe('OPERATION_ID_FIELD — where each callable carries its operation id (W
       [Callables.TransitionAppointment]: 'operationId',
       [Callables.MarkArrived]: 'operationId',
       [Callables.ClearArrival]: 'operationId',
+      [Callables.ReviewTill]: 'operationId',
+      [Callables.RedeemReward]: 'operationId',
+      [Callables.CheckVisitNotice]: 'operationId',
       [Callables.RecordSeatTip]: 'operationId',
+      [Callables.PreviewStaffEdit]: 'operationId',
       [Callables.StaffEditAppointment]: 'operationId',
     });
   });
@@ -191,28 +196,34 @@ describe('CALLABLE_APP_CHECK_TOKEN — the token each callable takes (security h
     }
   });
 
-  it('names exactly the six destructive / sensitive callables LIMITED_USE (S-L-3; staff permissions P6)', () => {
+  const sensitive = [
+    Callables.EraseClient,
+    Callables.PreviewClientErasure,
+    Callables.ExportClientData,
+    Callables.StartImpersonation,
+    Callables.SetRoles,
+    Callables.StaffInvite,
+    Callables.SetLocationHours,
+    Callables.SetBookingPolicy,
+    Callables.ImportClients,
+    Callables.SetStaffPermissions,
+  ];
+
+  it('names exactly the sensitive callables LIMITED_USE', () => {
     const limited = Object.entries(CALLABLE_APP_CHECK_TOKEN)
       .filter(([, use]) => use === AppCheckTokenUse.LimitedUse)
       .map(([name]) => name)
       .sort();
-    expect(limited).toEqual(
-      [
-        Callables.EraseClient,
-        Callables.PreviewClientErasure,
-        Callables.ExportClientData,
-        Callables.StartImpersonation,
-        Callables.SetRoles,
-        Callables.SetStaffPermissions,
-      ].sort(),
-    );
+    expect(limited).toEqual([...sensitive].sort());
   });
 
   it('every other callable — the client issue sink and the impersonation end included — takes a standard token', () => {
     const standard = Object.entries(CALLABLE_APP_CHECK_TOKEN).filter(
       ([, use]) => use === AppCheckTokenUse.Standard,
     );
-    expect(standard).toHaveLength(Object.values(Callables).length - 6);
+    expect(standard).toHaveLength(
+      Object.values(Callables).length - sensitive.length,
+    );
     expect(CALLABLE_APP_CHECK_TOKEN[Callables.ReportClientIssues]).toBe(
       AppCheckTokenUse.Standard,
     );

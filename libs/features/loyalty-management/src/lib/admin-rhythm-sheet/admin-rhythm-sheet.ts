@@ -39,9 +39,9 @@ import { UiButton } from '@creativo/ui/menus-and-actions';
 import {
   UiChoiceMenu,
   UiCountStepper,
-  UiMonthPicker,
   UiSwitch,
 } from '@creativo/ui/selection-and-input';
+import { UiMonthPicker } from './rhythm-day-picker.lazy';
 import {
   UiModalSheet,
   UI_SHEET_HEADLINE,

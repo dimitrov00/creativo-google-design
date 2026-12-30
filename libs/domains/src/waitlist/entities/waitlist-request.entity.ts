@@ -4,6 +4,7 @@ import type {
   WaitlistLifecycle,
 } from '@creativo/domains/waitlist/components';
 import type {
+  AppointmentId,
   LocationId,
   BarberId,
   CartLineId,
@@ -68,3 +69,30 @@ export type WaitlistRequest = WaitlistRequestMeta &
   BookingCart &
   FlexibleWhen &
   WaitlistLifecycle;
+
+/** Private offer facts. Only the uid is needed for independent erasure
+ * after request TTL. No cart, names, notification content or device ids.
+ * The request's bounded watch and six-hour cooldown bound the rounds. */
+export type WaitlistOutcome = {
+  readonly id: WaitlistRequestId;
+  readonly ownerUserId: UserId;
+  readonly localDates: readonly LocalDate[];
+  readonly eligibleDays: readonly {
+    readonly localDate: LocalDate;
+    readonly locationId: LocationId;
+  }[];
+  readonly rounds: readonly {
+    readonly localDate: LocalDate;
+    readonly locationId: LocationId;
+    readonly chairs: readonly {
+      readonly barberId: BarberId;
+      readonly startMinutes: MinuteOfDay;
+      readonly endMinutes: EndMinute;
+    }[];
+    readonly offeredAtUtcMs: UtcEpochMs;
+    readonly expiresAtUtcMs: UtcEpochMs;
+    readonly closedAtUtcMs: UtcEpochMs | null;
+    readonly appointmentId: AppointmentId | null;
+    readonly pushAccepted: boolean | null;
+  }[];
+};

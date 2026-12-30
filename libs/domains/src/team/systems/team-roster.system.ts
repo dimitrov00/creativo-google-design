@@ -345,6 +345,34 @@ export const TeamRosterSystem = {
     );
   },
 
+  /** Fixed accounts stay visible, even where nobody has been given a level.
+   * Linking a chair is a separate choice from appointing or dismissing a person. */
+  membershipOf(
+    team: readonly TeamMember[],
+    level: StaffLevel | null,
+    viewer: UserId | null,
+  ) {
+    const holders = level ? TeamRosterSystem.holdersOf(team, level) : [];
+    const fixed = team.filter(
+      (member) =>
+        member.memberUserId !== null &&
+        (member.memberUserId === viewer ||
+          Roles.assignsRoles(member.memberRoles)) &&
+        (level === null ||
+          (member.memberUserId === viewer && !holders.includes(member))),
+    );
+    const available =
+      level === Role.Barber
+        ? team.filter(
+            (member): member is TeamMember.OfBarber =>
+              member.teamMemberStatus !== TeamMemberStatus.RoleOnly &&
+              member.teamMemberStatus !== TeamMemberStatus.Departed &&
+              member.memberUserId === null,
+          )
+        : [];
+    return { holders, fixed, available };
+  },
+
   /** The row of the barber record `barberId`, or `null` when the answer holds none. */
   recordOf(
     members: readonly TeamMember[],

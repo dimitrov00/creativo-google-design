@@ -1,6 +1,11 @@
+import { guardedReads } from '../internal/observe';
+import {
+  memoryClockPorts,
+  recordingTelemetry,
+} from '@creativo/domains/contracts/testing';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { RulesTestEnvironment } from '@firebase/rules-unit-testing';
-import { doc, setDoc } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, setDoc } from 'firebase/firestore';
 import { firstValueFrom } from 'rxjs';
 import { LocationId, Result } from '@creativo/domains/foundation/primitives';
 import {
@@ -25,7 +30,11 @@ describe('catalogReadPorts (emulator)', () => {
   let testEnv: RulesTestEnvironment;
 
   const anonymous = () =>
-    catalogReadPorts(modularFirestore(testEnv.unauthenticatedContext()));
+    catalogReadPorts(
+      modularFirestore(testEnv.unauthenticatedContext()),
+      memoryClockPorts(),
+      guardedReads(recordingTelemetry()),
+    );
 
   beforeAll(async () => {
     testEnv = await createEmulatorTestEnv('demo-firestore-catalog');
@@ -70,10 +79,20 @@ describe('catalogReadPorts (emulator)', () => {
       });
       await setDoc(doc(db, 'locations', 'loc-center'), {
         locationStatus: 'ACTIVE',
+        sharedResources: [],
+        resourceRevision: 0,
         sortOrder: 1,
+      });
+      await setDoc(doc(db, 'locationClosures', 'loc-center__2026-09-28'), {
+        locationId: 'loc-center',
+        localDate: '2026-09-28',
+        utcEpochMs: 1790542800000,
+        writeOperationId: null,
       });
       await setDoc(doc(db, 'locations', 'loc-hidden'), {
         locationStatus: 'HIDDEN',
+        sharedResources: [],
+        resourceRevision: 0,
         sortOrder: 0,
       });
     });
@@ -117,11 +136,15 @@ describe('catalogReadPorts (emulator)', () => {
       'cat-2',
     ]);
     expect(shops.ok && shops.value.map((l) => l.id)).toEqual(['loc-center']);
+    expect(shops.ok && shops.value[0]).toMatchObject({
+      closedDates: ['2026-09-28'],
+    });
   });
 
   it('loads one shop by id once, the body as stored, a hidden one too — and null for an id naming no shop', async () => {
     const ports = locationLoadPorts(
       modularFirestore(testEnv.unauthenticatedContext()),
+      guardedReads(recordingTelemetry()),
     );
 
     const center = await ports.loadLocation(LocationId.of('loc-center'));
@@ -129,10 +152,22 @@ describe('catalogReadPorts (emulator)', () => {
     const nowhere = await ports.loadLocation(LocationId.of('loc-nowhere'));
 
     expect(center).toEqual(
-      Result.ok({ id: 'loc-center', locationStatus: 'ACTIVE', sortOrder: 1 }),
+      Result.ok({
+        id: 'loc-center',
+        locationStatus: 'ACTIVE',
+        sharedResources: [],
+        resourceRevision: 0,
+        sortOrder: 1,
+      }),
     );
     expect(hidden).toEqual(
-      Result.ok({ id: 'loc-hidden', locationStatus: 'HIDDEN', sortOrder: 0 }),
+      Result.ok({
+        id: 'loc-hidden',
+        locationStatus: 'HIDDEN',
+        sharedResources: [],
+        resourceRevision: 0,
+        sortOrder: 0,
+      }),
     );
     expect(nowhere).toEqual(Result.ok(null));
   });
@@ -142,6 +177,25 @@ describe('catalogReadPorts (emulator)', () => {
       testEnv.authenticatedContext('client-1', { roles: ['client'] }),
     );
 
+    const owner = modularFirestore(
+      testEnv.authenticatedContext('owner', { roles: ['admin'] }),
+    );
+    const publicDb = modularFirestore(testEnv.unauthenticatedContext());
+    const day = 'loc-center__2026-09-28';
+    await expect(
+      getDoc(doc(publicDb, 'resourceDays', day)),
+    ).resolves.toBeTruthy();
+    await expect(
+      getDocs(collection(publicDb, 'resourceDays')),
+    ).rejects.toBeTruthy();
+    await expect(
+      setDoc(doc(owner, 'resourceDays', day), { blocks: [] }),
+    ).rejects.toBeTruthy();
+    await expect(
+      setDoc(doc(owner, 'locationClosures', 'direct'), {
+        locationId: 'loc-center',
+      }),
+    ).rejects.toBeTruthy();
     await expect(
       setDoc(
         doc(clientDb, 'services', 'svc-hacked'),

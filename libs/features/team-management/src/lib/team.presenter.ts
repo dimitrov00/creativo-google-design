@@ -21,6 +21,7 @@ import {
   type LevelPageVm,
   type LevelRowVm,
   type LevelsVm,
+  type MemberFaceVm,
   type PermissionGroupVm,
   type PermissionRowVm,
   type TeamAddOptionVm,
@@ -235,20 +236,24 @@ export function teamAddMenuVm(
   }));
 }
 
-/** How many names a holders line spells out before «и още N». */
-const NAMES_SHOWN = 3;
-
-/**
- * The name a member goes by on a holders line: the first word of the name
- * the Team list shows them under — a record's own, an account's for
- * someone with no record.
- */
-function shortName(member: TeamMember, locale: Locale): string {
-  const name =
-    member.teamMemberStatus === TeamMemberStatus.RoleOnly
-      ? member.memberAccountName
-      : LocalizedText.pick(member.memberName, locale);
-  return firstWord(name);
+/** The same identity the Team list presents, including a full name for initials. */
+export function memberFaceVm(
+  member: TeamMember,
+  locale: Locale,
+  portraits: ReadonlyMap<BarberId, string | null>,
+): MemberFaceVm {
+  if (member.teamMemberStatus === TeamMemberStatus.RoleOnly) {
+    return {
+      id: 'account/' + member.memberUserId,
+      name: member.memberAccountName,
+      avatarSrc: null,
+    };
+  }
+  return {
+    id: 'barber/' + member.barberId,
+    name: LocalizedText.pick(member.memberName, locale),
+    avatarSrc: portraits.get(member.barberId) || null,
+  };
 }
 
 /** What «Права» is worded from. */
@@ -260,35 +265,19 @@ export type LevelsInput = {
   /** `TeamRosterSystem.holdersOf` per level; `null` while the team has not loaded. */
   readonly holders: ReadonlyMap<StaffLevel, readonly TeamMember[]> | null;
   readonly words: TeamWords;
-  readonly locale: Locale;
 };
 
-/** «Иван, Георги, Мартин и още 1» — who holds a level, the word for nobody, nothing while unknown. */
-function holdersLine(
-  holders: readonly TeamMember[] | undefined,
-  input: LevelsInput,
-): string {
-  if (holders === undefined) return '';
-  if (holders.length === 0) return input.words.holdersNone;
-  const names = holders
-    .slice(0, NAMES_SHOWN)
-    .map((member) => shortName(member, input.locale))
-    .join(', ');
-  return holders.length > NAMES_SHOWN
-    ? input.words.holdersMore(names, holders.length - NAMES_SHOWN)
-    : names;
-}
-
-/** «Права»: each editable level with who holds it and how far it departs. */
+/** A level's size and settings. The member list owns the individual identities. */
 export function levelsVm(input: LevelsInput): LevelsVm {
   const { words } = input;
   return {
     levels: StaffPermissions.LEVELS.map((level): LevelRowVm => {
       const departures = StaffPermissions.departuresOf(input.next, level);
+      const holders = input.holders?.get(level);
       return {
         level,
         name: words.roles.get(level) ?? level,
-        holders: holdersLine(input.holders?.get(level), input),
+        holders: holders ? words.applies(holders.length) : '',
         value:
           departures.length === 0
             ? words.standard
@@ -307,8 +296,8 @@ export type LevelPageInput = {
   readonly level: StaffLevel;
   /** The cells as the page would save them (`PermissionsStore.next`). */
   readonly next: StaffPermissions;
-  /** How many members hold the level; `null` while the team has not loaded. */
-  readonly holderCount: number | null;
+  /** The people who hold the level; `null` while the team has not loaded. */
+  readonly holders: readonly TeamMember[] | null;
   readonly words: TeamWords;
 };
 
@@ -360,7 +349,7 @@ export function levelPageVm(input: LevelPageInput): LevelPageVm {
   return {
     level,
     name: words.roles.get(level) ?? level,
-    applies: input.holderCount === null ? '' : words.applies(input.holderCount),
+    applies: input.holders === null ? '' : words.applies(input.holders.length),
     groups: StaffPermissions.groupsOf(level).map(
       (group): PermissionGroupVm => ({
         id: group.capabilityGroup,

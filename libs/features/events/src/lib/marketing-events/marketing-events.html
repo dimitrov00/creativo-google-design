@@ -111,7 +111,13 @@
           </button>
           }
         </ui-list-group>
-        } } } }
+        } } } } @defer (on immediate) {
+        <cr-public-articles />
+        } @error {
+        <ui-notice uiTone="destructive" uiAnnounce="assertive"
+          >{{ t('articles.failed') }}</ui-notice
+        >
+        }
       </ui-stack>
     </main>
 

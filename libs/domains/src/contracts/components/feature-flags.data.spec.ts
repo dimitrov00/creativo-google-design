@@ -41,6 +41,7 @@ describe('FlagName', () => {
         'referrals.invitations',
         'discounts.grants',
         'analytics.storedDays',
+        'waitlist.timedOffers',
       ].sort(),
     );
     expect(new Set(FeatureFlags.NAMES).size).toBe(FeatureFlags.NAMES.length);
@@ -67,6 +68,9 @@ describe('FlagName', () => {
         [...FeatureFlags.NAMES].sort(),
       );
       expect(FeatureFlags.parse(flags).ok, environment).toBe(true);
+      expect(flags[FlagName.WaitlistTimedOffers], environment).toBe(
+        environment === 'development',
+      );
     }
   });
 });

@@ -1,3 +1,4 @@
+import type { WaitlistFigures } from './waitlist-figures.data';
 import type {
   AppointmentId,
   BarberId,
@@ -115,7 +116,7 @@ export type GoalPaceTag = (typeof GoalPaceTag)[keyof typeof GoalPaceTag];
  * of 20; the `reportBar…` fields are the time bar's segments up to the
  * current minute.
  */
-export type AnalyticsReport = {
+export type AnalyticsReport = WaitlistFigures & {
   readonly reportDefinitionVersion: number;
   readonly reportComputedAtUtcMs: UtcEpochMs;
   /**

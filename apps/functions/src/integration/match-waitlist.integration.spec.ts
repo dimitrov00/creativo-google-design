@@ -271,6 +271,9 @@ describe('matchWaitlist (emulator)', () => {
       attemptId: AppointmentId.of(id),
       operationId: OperationId.of(id),
       contact: null,
+      repeatSeriesId: null,
+      repeatEveryWeeks: null,
+      repeatSlots: null,
       bookedFromAppointmentId: null,
       actor: Actor.user(owner),
       ownerUserId: owner,
@@ -303,6 +306,18 @@ describe('matchWaitlist (emulator)', () => {
       (await place(tabs[0]?.ok ? 'claim-tab-one' : 'claim-tab-two')).ok,
     ).toBe(true);
     expect((await db.collection(Collections.Appointments).get()).size).toBe(1);
+    const history = await db
+      .collection(Collections.WaitlistOutcomes)
+      .doc(REQUEST)
+      .get();
+    expect(history.get('rounds')).toEqual([
+      expect.objectContaining({
+        appointmentId: tabs[0]?.ok ? 'claim-tab-one' : 'claim-tab-two',
+        closedAtUtcMs: FIXTURE_NOW_UTC_MS,
+      }),
+    ]);
+    expect(history.get('purgeAt')).toBeDefined();
+    expect(JSON.stringify(history.data())).not.toContain('Maria');
     expect(
       (
         await db.collection(Collections.WaitlistRequests).doc(REQUEST).get()
@@ -333,6 +348,16 @@ describe('matchWaitlist (emulator)', () => {
     );
     expect(stored.get('offerSeats')).toEqual([]);
     expect(stored.get('offerExpiresAtUtcMs')).toBeNull();
+    const history = await db
+      .collection(Collections.WaitlistOutcomes)
+      .doc(REQUEST)
+      .get();
+    expect(history.get('rounds')).toEqual([
+      expect.objectContaining({
+        appointmentId: claimed.ok ? 'claim-while-leaving' : null,
+        closedAtUtcMs: FIXTURE_NOW_UTC_MS,
+      }),
+    ]);
     const day = await db
       .collection(Collections.BarberBusy)
       .doc(BusyKey.of(FIXTURE_IDS.barber, DAY))
@@ -372,6 +397,10 @@ describe('matchWaitlist (emulator)', () => {
     ]);
   });
 
+  // Two matchers contend on the winning hold and the other candidate's
+  // eligibility record. Two sweeps then contend again on releasing that
+  // hold. Allow the emulator's transaction retries to finish before the
+  // next test clears and reuses this project's request and busy-day keys.
   it('orders two competitors for one slot and hands it off after a concurrent pair of expiry sweeps', async () => {
     const requests = db.collection(Collections.WaitlistRequests);
     const flexibleDays = [
@@ -385,7 +414,13 @@ describe('matchWaitlist (emulator)', () => {
       createdAtUtcMs: FIXTURE_NOW_UTC_MS,
       ownerUserId: UserId.of('other'),
     });
-    await Promise.all([run()(command), run()(command)]);
+    const matches = await Promise.all([run()(command), run()(command)]);
+    for (const match of matches) {
+      expect(match).toMatchObject({ ok: true, value: { failures: [] } });
+    }
+    expect(
+      matches.flatMap((match) => unwrapOk(match).notifiedRequestIds),
+    ).toEqual([REQUEST]);
     expect((await requests.doc(REQUEST).get()).get('offerExpiresAtUtcMs')).toBe(
       deadline,
     );
@@ -402,8 +437,18 @@ describe('matchWaitlist (emulator)', () => {
     );
     expect(await matchWaitlist(after)(command)).toMatchObject({
       ok: true,
-      value: { notifiedRequestIds: [later] },
+      value: { notifiedRequestIds: [later], failures: [] },
     });
+    const history = db.collection(Collections.WaitlistOutcomes);
+    expect((await history.doc(REQUEST).get()).get('rounds')).toMatchObject([
+      { expiresAtUtcMs: deadline, closedAtUtcMs: null, appointmentId: null },
+    ]);
+    expect((await history.doc(later).get()).get('rounds')).toMatchObject([
+      {
+        offeredAtUtcMs: deadline,
+        expiresAtUtcMs: UtcEpochMs.plusMs(deadline, 300000),
+      },
+    ]);
     const busy = await db
       .collection(Collections.BarberBusy)
       .doc(BusyKey.of(FIXTURE_IDS.barber, DAY))
@@ -415,10 +460,13 @@ describe('matchWaitlist (emulator)', () => {
         expiresAtUtcMs: UtcEpochMs.plusMs(deadline, 300000),
       },
     ]);
-  });
+  }, 60_000);
 
   it('notifies once across two overlapping deliveries of one freed day', async () => {
     const [first, second] = await Promise.all([run()(command), run()(command)]);
+    for (const delivery of [first, second]) {
+      expect(delivery).toMatchObject({ ok: true, value: { failures: [] } });
+    }
     const told = [first, second].flatMap((answer) =>
       answer.ok ? answer.value.notifiedRequestIds : [],
     );
@@ -439,6 +487,13 @@ describe('matchWaitlist (emulator)', () => {
       await db.collection(Collections.WaitlistRequests).doc(REQUEST).get()
     ).data();
     expect(stored?.['waitlistStatus']).toBe(WaitlistStatus.Matched);
+    const history = await db
+      .collection(Collections.WaitlistOutcomes)
+      .doc(REQUEST)
+      .get();
+    expect(history.get('rounds')).toHaveLength(1);
+    expect(history.get('eligibleDays')).toHaveLength(1);
+    expect(stored).not.toHaveProperty('rounds');
   });
 
   it('tells nobody again on a later redelivery — the request is no longer OPEN', async () => {

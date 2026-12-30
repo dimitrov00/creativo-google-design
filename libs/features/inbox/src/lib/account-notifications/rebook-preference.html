@@ -1,0 +1,36 @@
+<ng-container *transloco="let t">
+  @if (state(); as trial) {
+  <ui-stack uiSpacing="compact">
+    <ul uiListGroup>
+      <li uiListRow uiSize="regular" uiLabelWraps>
+        <span>{{ t('notifications.rebook.label') }}</span>
+        <button
+          uiSwitch
+          uiTrailing
+          [uiOn]="trial.reminderEnabled"
+          [uiDisabled]="saving() || (trial.finished && !trial.reminderEnabled)"
+          [attr.aria-label]="t('notifications.rebook.label')"
+          aria-describedby="rebook-consent"
+          data-testid="rebook-consent"
+          (uiOnChange)="update($event, trial)"
+        ></button>
+      </li>
+    </ul>
+    <p uiSectionFooter id="rebook-consent">
+      @if (trial.finished) { {{ trial.reminderEnabled ?
+      t('notifications.rebook.sent') : t('notifications.rebook.ended') }} }
+      @else { {{ t('notifications.rebook.terms') }} }
+    </p>
+    @if (failed()) {
+    <p uiSectionFooter role="alert">{{ t('notifications.rebook.failed') }}</p>
+    }
+  </ui-stack>
+  } @else if (setting.error() || setting.hasValue()) {
+  <ui-notice uiTone="destructive" uiAnnounce="polite">
+    {{ t('notifications.rebook.failed') }}
+    <button uiNoticeActions type="button" uiButton (click)="setting.reload()">
+      {{ t('visits.retry') }}
+    </button>
+  </ui-notice>
+  }
+</ng-container>

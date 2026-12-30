@@ -183,6 +183,8 @@ export class TeamAccountStore {
     if (account === null || this.pending()) return false;
     const call: RolesCall = {
       targetUserId: account.memberUserId,
+      expectedRoles: account.memberRoles,
+      expectedLinkedBarberId: null,
       roles: RoleAssignmentSystem.teamRolesOf(account.memberRoles, ticked),
       // Taking «Бръснар» away clears the link on the server; nothing else touches it.
       ...BarberLinkRequest.KEEP,

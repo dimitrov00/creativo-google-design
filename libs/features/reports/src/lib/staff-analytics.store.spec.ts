@@ -41,7 +41,10 @@ import {
   UserId,
   UtcEpochMs,
 } from '@creativo/domains/foundation/primitives';
-import type { StaffCapability } from '@creativo/domains/team/primitives';
+import {
+  AccessScope,
+  type StaffCapability,
+} from '@creativo/domains/team/primitives';
 import { StaffAccessSystem } from '@creativo/domains/team/systems';
 import {
   FIXTURE_NOW_UTC_MS,
@@ -160,6 +163,11 @@ type WorldOptions = {
 /** The store's ports and services, in memory. */
 function configure(options: WorldOptions) {
   const principal = signal<Principal>(options.principal);
+  const permissions = signal(StaffPermissions.UNSET);
+  const storedRoles = computed(() => {
+    const user = principal();
+    return Principal.isActive(user) ? user.roles : [];
+  });
   const linked: WritableSignal<BarberId | null> = signal(
     options.linkedBarberId ?? null,
   );
@@ -198,12 +206,13 @@ function configure(options: WorldOptions) {
         // The owner's cells on the standard, asked with the session's roles.
         provide: StaffAccessService,
         useValue: {
+          settled: () => true,
+          storedRoles,
           scopeOf: (staffCapability: StaffCapability) => {
-            const held = principal();
             return StaffAccessSystem.scopeOf(
-              StaffPermissions.UNSET,
+              permissions(),
               staffCapability,
-              Principal.isActive(held) ? held.roles : [],
+              storedRoles(),
             );
           },
         },
@@ -225,7 +234,7 @@ function configure(options: WorldOptions) {
       },
     ],
   });
-  return { calls, cache, linked };
+  return { calls, cache, linked, permissions, principal };
 }
 
 function build(
@@ -234,13 +243,13 @@ function build(
     readonly route?: Partial<AnalyticsAddress>;
   },
 ) {
-  const { calls, cache, linked } = configure(options);
+  const world = configure(options);
   const store = TestBed.inject(StaffAnalyticsStore);
   TestBed.tick();
   // The page's binder, in its first activation.
   store.applyRoute({ ...SILENT, ...options.route });
   TestBed.tick();
-  return { store, calls, cache, linked, router: TestBed.inject(Router) };
+  return { store, ...world, router: TestBed.inject(Router) };
 }
 
 const barber = () => principalFixture.staff(BARBER_UID, [Role.Barber]);
@@ -248,6 +257,113 @@ const admin = () => principalFixture.staff(ADMIN_UID, [Role.Admin]);
 
 afterEach(() => {
   TestBed.resetTestingModule();
+});
+
+describe('StaffAnalyticsStore — access changes while a report is open', () => {
+  it('clears shop results, exports, goals and cache on ALL → OWN → NONE despite identical wire scopes', async () => {
+    const { store, calls, cache, permissions } = build({
+      principal: barber(),
+      linkedBarberId: IVAN,
+    });
+    const setScope = (barberAnalyticsScope: AccessScope) =>
+      permissions.set({ ...StaffPermissions.UNSET, barberAnalyticsScope });
+    setScope(AccessScope.All);
+    TestBed.tick();
+    await calls.answer(Result.ok(analyticsReportFixture()));
+    await calls.answer(Result.ok(shopReportFixture()));
+    expect(store.report()?.reportScopeBarberId).toBeNull();
+    expect(cache.state.entries.size).toBe(1);
+    store.openGoal();
+    store.goalLow.set(150_000);
+    setScope(AccessScope.Own);
+    expect(store.report()).toBeNull();
+    expect(store.pageReports().every((report) => report === null)).toBe(true);
+    expect(store.seatRowsHeld()).toBe(false);
+    TestBed.tick();
+    expect(store.shapeReport()).toBeNull();
+    expect(store.goalOpen()).toBe(false);
+    expect(store.goalLow()).toBeNull();
+    expect(cache.state.entries.size).toBe(0);
+    expect(calls.calls).toHaveLength(3);
+    expect(calls.calls[1]).toEqual(calls.calls[2]);
+    await calls.answer(Result.ok(analyticsReportFixture()));
+    expect(store.report()?.reportScopeBarberId).toBe(IVAN);
+    setScope(AccessScope.None);
+    TestBed.tick();
+    store.retry();
+    expect(store.report()).toBeNull();
+    expect(store.shapeReport()).toBeNull();
+    expect(store.analyticsLoad()).toBe(AnalyticsLoad.Refused);
+    expect(store.refusal()?.serverErrorCode).toBe('ACCESS_DENIED');
+    expect(cache.state.entries.size).toBe(0);
+    expect(calls.calls).toHaveLength(3);
+  });
+
+  it('discards an outstanding shop response after demotion and a chair response after relinking', async () => {
+    const { store, calls, cache, principal, linked } = build({
+      principal: admin(),
+      linkedBarberId: IVAN,
+    });
+    principal.set(principalFixture.staff(ADMIN_UID, [Role.Barber]));
+    TestBed.tick();
+    await calls.answer(Result.ok(shopReportFixture()));
+    expect(store.report()).toBeNull();
+    expect(cache.state.writes).toHaveLength(0);
+    linked.set(NIKO);
+    TestBed.tick();
+    await calls.answer(Result.ok(analyticsReportFixture()));
+    expect(store.report()).toBeNull();
+    expect(cache.state.writes).toHaveLength(0);
+    await calls.answer(
+      Result.ok(
+        analyticsReportFixture({
+          reportScopeBarberId: NIKO,
+          reportScopeBarberIds: [NIKO],
+        }),
+      ),
+    );
+    expect(store.report()?.reportScopeBarberId).toBe(NIKO);
+    expect(cache.state.writes).toHaveLength(1);
+  });
+
+  it('rejects a late answer on sign-out before the next change detection cycle', async () => {
+    const { store, calls, cache, principal } = build({ principal: admin() });
+    principal.set(principalFixture.anonymous());
+    await calls.answer(Result.ok(shopReportFixture()));
+    expect(store.report()).toBeNull();
+    expect(cache.state.writes).toHaveLength(0);
+    expect(store.shopReportAdmin()).toEqual([]);
+  });
+
+  it('accepts a matching answer as the chair link arrives before the next effect', async () => {
+    const { store, calls, linked } = build({ principal: barber() });
+    linked.set(IVAN);
+    await calls.answer(Result.ok(analyticsReportFixture()));
+    expect(store.analyticsLoad()).toBe(AnalyticsLoad.Ready);
+    expect(store.report()?.reportScopeBarberId).toBe(IVAN);
+    expect(calls.calls).toHaveLength(1);
+  });
+
+  it('rejects another chair’s answer even if the request preceded link resolution', async () => {
+    const { store, calls, linked, cache } = build({ principal: barber() });
+    linked.set(NIKO);
+    await calls.answer(Result.ok(analyticsReportFixture()));
+    expect(store.analyticsLoad()).toBe(AnalyticsLoad.Refused);
+    expect(store.report()).toBeNull();
+    expect(cache.state.writes).toHaveLength(0);
+    expect(calls.calls).toHaveLength(1);
+    store.retry();
+    expect(calls.calls).toHaveLength(2);
+    await calls.answer(
+      Result.ok(
+        analyticsReportFixture({
+          reportScopeBarberId: NIKO,
+          reportScopeBarberIds: [NIKO],
+        }),
+      ),
+    );
+    expect(store.report()?.reportScopeBarberId).toBe(NIKO);
+  });
 });
 
 describe('StaffAnalyticsStore — a barber', () => {

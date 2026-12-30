@@ -37,6 +37,10 @@ export type StaffPermissions = {
   readonly barberTeamProfilesScope: AccessScope | null;
   readonly barberTeamOfferingsScope: AccessScope | null;
   readonly barberTeamManageScope: AccessScope | null;
+  readonly barberAppointmentEditScope: AccessScope | null;
+  readonly barberAppointmentCancelScope: AccessScope | null;
+  readonly barberInventoryScope: AccessScope | null;
+  readonly barberRefundsScope: AccessScope | null;
   readonly receptionistTimeOffScope: AccessScope | null;
   readonly receptionistHoursScope: AccessScope | null;
   readonly receptionistClientSearchScope: AccessScope | null;
@@ -44,6 +48,10 @@ export type StaffPermissions = {
   readonly receptionistTeamProfilesScope: AccessScope | null;
   readonly receptionistTeamOfferingsScope: AccessScope | null;
   readonly receptionistTeamManageScope: AccessScope | null;
+  readonly receptionistAppointmentEditScope: AccessScope | null;
+  readonly receptionistAppointmentCancelScope: AccessScope | null;
+  readonly receptionistInventoryScope: AccessScope | null;
+  readonly receptionistRefundsScope: AccessScope | null;
   readonly contentManagerTimeOffScope: AccessScope | null;
   readonly contentManagerHoursScope: AccessScope | null;
   readonly contentManagerClientSearchScope: AccessScope | null;
@@ -51,6 +59,10 @@ export type StaffPermissions = {
   readonly contentManagerTeamProfilesScope: AccessScope | null;
   readonly contentManagerTeamOfferingsScope: AccessScope | null;
   readonly contentManagerTeamManageScope: AccessScope | null;
+  readonly contentManagerAppointmentEditScope: AccessScope | null;
+  readonly contentManagerAppointmentCancelScope: AccessScope | null;
+  readonly contentManagerInventoryScope: AccessScope | null;
+  readonly contentManagerRefundsScope: AccessScope | null;
 };
 
 /** One value per level and capability — a table total over both dictionaries. */
@@ -67,6 +79,10 @@ const {
   TeamProfiles,
   TeamOfferings,
   TeamManage,
+  AppointmentEdit,
+  AppointmentCancel,
+  Inventory,
+  Refunds,
 } = StaffCapability;
 const { None, Own, All } = AccessScope;
 
@@ -83,6 +99,10 @@ const FIELDS: CellTable<keyof StaffPermissions> = {
     [TeamProfiles]: 'barberTeamProfilesScope',
     [TeamOfferings]: 'barberTeamOfferingsScope',
     [TeamManage]: 'barberTeamManageScope',
+    [AppointmentEdit]: 'barberAppointmentEditScope',
+    [AppointmentCancel]: 'barberAppointmentCancelScope',
+    [Inventory]: 'barberInventoryScope',
+    [Refunds]: 'barberRefundsScope',
   },
   [Receptionist]: {
     [TimeOff]: 'receptionistTimeOffScope',
@@ -92,6 +112,10 @@ const FIELDS: CellTable<keyof StaffPermissions> = {
     [TeamProfiles]: 'receptionistTeamProfilesScope',
     [TeamOfferings]: 'receptionistTeamOfferingsScope',
     [TeamManage]: 'receptionistTeamManageScope',
+    [AppointmentEdit]: 'receptionistAppointmentEditScope',
+    [AppointmentCancel]: 'receptionistAppointmentCancelScope',
+    [Inventory]: 'receptionistInventoryScope',
+    [Refunds]: 'receptionistRefundsScope',
   },
   [ContentManager]: {
     [TimeOff]: 'contentManagerTimeOffScope',
@@ -101,6 +125,10 @@ const FIELDS: CellTable<keyof StaffPermissions> = {
     [TeamProfiles]: 'contentManagerTeamProfilesScope',
     [TeamOfferings]: 'contentManagerTeamOfferingsScope',
     [TeamManage]: 'contentManagerTeamManageScope',
+    [AppointmentEdit]: 'contentManagerAppointmentEditScope',
+    [AppointmentCancel]: 'contentManagerAppointmentCancelScope',
+    [Inventory]: 'contentManagerInventoryScope',
+    [Refunds]: 'contentManagerRefundsScope',
   },
 };
 
@@ -124,6 +152,10 @@ const DEFAULT: CellTable<AccessScope> = {
     [TeamProfiles]: Own,
     [TeamOfferings]: None,
     [TeamManage]: None,
+    [AppointmentEdit]: Own,
+    [AppointmentCancel]: Own,
+    [Inventory]: All,
+    [Refunds]: None,
   },
   [Receptionist]: {
     [TimeOff]: All,
@@ -133,6 +165,10 @@ const DEFAULT: CellTable<AccessScope> = {
     [TeamProfiles]: None,
     [TeamOfferings]: None,
     [TeamManage]: None,
+    [AppointmentEdit]: All,
+    [AppointmentCancel]: All,
+    [Inventory]: All,
+    [Refunds]: All,
   },
   [ContentManager]: {
     [TimeOff]: None,
@@ -142,22 +178,30 @@ const DEFAULT: CellTable<AccessScope> = {
     [TeamProfiles]: All,
     [TeamOfferings]: None,
     [TeamManage]: None,
+    [AppointmentEdit]: None,
+    [AppointmentCancel]: None,
+    [Inventory]: None,
+    [Refunds]: None,
   },
 };
 
 /**
  * The vendor's `sysadmin`, FIXED per capability and never editable (P1):
- * a support role works the book — hours, days and clients — and has no
- * business in the shop's numbers, its public pages or its team.
+ * support may look up a client to start a reviewed session.
+ * The staff editor cannot grant support any shop writes.
  */
 const SYSADMIN: { readonly [C in StaffCapability]: AccessScope } = {
-  [TimeOff]: All,
-  [Hours]: All,
+  [TimeOff]: None,
+  [Hours]: None,
   [ClientSearch]: All,
   [Analytics]: None,
   [TeamProfiles]: None,
   [TeamOfferings]: None,
   [TeamManage]: None,
+  [AppointmentEdit]: None,
+  [AppointmentCancel]: None,
+  [Inventory]: None,
+  [Refunds]: None,
 };
 
 /**
@@ -174,6 +218,10 @@ const OWNABLE: { readonly [C in StaffCapability]: boolean } = {
   [TeamProfiles]: true,
   [TeamOfferings]: true,
   [TeamManage]: false,
+  [AppointmentEdit]: true,
+  [AppointmentCancel]: true,
+  [Inventory]: false,
+  [Refunds]: false,
 };
 
 /**
@@ -191,6 +239,10 @@ const NEEDS_BOOK: { readonly [C in StaffCapability]: boolean } = {
   [TeamProfiles]: false,
   [TeamOfferings]: false,
   [TeamManage]: false,
+  [AppointmentEdit]: true,
+  [AppointmentCancel]: true,
+  [Inventory]: true,
+  [Refunds]: true,
 };
 
 /** Every cell, built from one answer per level and capability — the ONE place a whole struct is assembled. */
@@ -205,6 +257,10 @@ function cellsOf(
     barberTeamProfilesScope: cell(Barber, TeamProfiles),
     barberTeamOfferingsScope: cell(Barber, TeamOfferings),
     barberTeamManageScope: cell(Barber, TeamManage),
+    barberAppointmentEditScope: cell(Barber, AppointmentEdit),
+    barberAppointmentCancelScope: cell(Barber, AppointmentCancel),
+    barberInventoryScope: cell(Barber, Inventory),
+    barberRefundsScope: cell(Barber, Refunds),
     receptionistTimeOffScope: cell(Receptionist, TimeOff),
     receptionistHoursScope: cell(Receptionist, Hours),
     receptionistClientSearchScope: cell(Receptionist, ClientSearch),
@@ -212,6 +268,10 @@ function cellsOf(
     receptionistTeamProfilesScope: cell(Receptionist, TeamProfiles),
     receptionistTeamOfferingsScope: cell(Receptionist, TeamOfferings),
     receptionistTeamManageScope: cell(Receptionist, TeamManage),
+    receptionistAppointmentEditScope: cell(Receptionist, AppointmentEdit),
+    receptionistAppointmentCancelScope: cell(Receptionist, AppointmentCancel),
+    receptionistInventoryScope: cell(Receptionist, Inventory),
+    receptionistRefundsScope: cell(Receptionist, Refunds),
     contentManagerTimeOffScope: cell(ContentManager, TimeOff),
     contentManagerHoursScope: cell(ContentManager, Hours),
     contentManagerClientSearchScope: cell(ContentManager, ClientSearch),
@@ -219,6 +279,13 @@ function cellsOf(
     contentManagerTeamProfilesScope: cell(ContentManager, TeamProfiles),
     contentManagerTeamOfferingsScope: cell(ContentManager, TeamOfferings),
     contentManagerTeamManageScope: cell(ContentManager, TeamManage),
+    contentManagerAppointmentEditScope: cell(ContentManager, AppointmentEdit),
+    contentManagerAppointmentCancelScope: cell(
+      ContentManager,
+      AppointmentCancel,
+    ),
+    contentManagerInventoryScope: cell(ContentManager, Inventory),
+    contentManagerRefundsScope: cell(ContentManager, Refunds),
   };
 }
 
@@ -252,6 +319,14 @@ const GROUPS: readonly CapabilityGroupRows[] = [
     capabilityGroup: CapabilityGroup.Team,
     staffCapabilities: [TeamProfiles, TeamOfferings, TeamManage],
   },
+  {
+    capabilityGroup: CapabilityGroup.Appointments,
+    staffCapabilities: [AppointmentEdit, AppointmentCancel],
+  },
+  {
+    capabilityGroup: CapabilityGroup.Counter,
+    staffCapabilities: [Inventory, Refunds],
+  },
 ];
 
 /**
@@ -265,6 +340,8 @@ function offers(
   accessScope: AccessScope,
 ): boolean {
   if (accessScope === None) return true;
+  // Returns and payment corrections require access to the register.
+  if (capability === Refunds && !Roles.mayReconcile([level])) return false;
   if (NEEDS_BOOK[capability] && !Roles.mayBook([level])) return false;
   return accessScope === All || (level === Barber && OWNABLE[capability]);
 }
@@ -366,6 +443,16 @@ export const StaffPermissions = {
       return Tag.has(AccessScope, stored) && offers(level, capability, stored)
         ? stored
         : None;
+    });
+  },
+
+  /** Overlay a private set of cells for this account before evaluating its live roles. */
+  forMember(base: StaffPermissions, member: unknown): StaffPermissions {
+    if (member === null || member === undefined) return base;
+    const cells = StaffPermissions.read(member);
+    return cellsOf((level, capability) => {
+      const field = FIELDS[level][capability];
+      return cells[field] ?? base[field];
     });
   },
 

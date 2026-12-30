@@ -16,6 +16,7 @@ import {
   AnalyticsSpan,
   GoalPaceTag,
   type SetAnalyticsGoalCall,
+  type WaitlistFigures,
 } from '@creativo/domains/analytics/components';
 import { Principal, Role } from '@creativo/domains/identity/components';
 import { StaffPermissions } from '@creativo/domains/team/components';
@@ -45,6 +46,7 @@ import { principalFixture } from '@creativo/domains/identity/testing';
 import {
   ANALYTICS_CACHE_PORTS,
   ANALYTICS_CALL_PORTS,
+  FLAGS_PORTS,
   CLOCK_PORTS,
 } from '@creativo/infrastructure/ports';
 import { ShopZoneService } from '@creativo/features/shop-time';
@@ -122,8 +124,11 @@ export async function renderAnalyticsScreen<T>(
      */
     readonly url?: string;
     readonly admin?: boolean;
+    readonly playDeferred?: boolean;
     /** The shop's report answers the shop scope (the admin's radars). */
     readonly shop?: boolean;
+    readonly waitlist?: WaitlistFigures;
+    readonly timedOffers?: boolean;
     /** The callable refuses the account: no figures. */
     readonly refuse?: boolean;
     /** The shop's report compares two locations (`locationsReportFixture`). */
@@ -157,7 +162,7 @@ export async function renderAnalyticsScreen<T>(
       }
       const answered =
         options.shop && call.scopeBarberIds.length !== 1
-          ? shopReportFixture()
+          ? shopReportFixture(options.waitlist)
           : reportFor(call);
       const report = options.compareLocations
         ? {
@@ -190,7 +195,9 @@ export async function renderAnalyticsScreen<T>(
   };
   TestBed.configureTestingModule({
     imports: [component],
-    deferBlockBehavior: DeferBlockBehavior.Manual,
+    deferBlockBehavior: options.playDeferred
+      ? DeferBlockBehavior.Playthrough
+      : DeferBlockBehavior.Manual,
     providers: [
       provideRouter([]),
       ...provideTransloco({
@@ -203,6 +210,10 @@ export async function renderAnalyticsScreen<T>(
         loader: CatalogueLoader,
       }),
       { provide: ANALYTICS_CALL_PORTS, useValue: calls },
+      {
+        provide: FLAGS_PORTS,
+        useValue: { flagOn: () => options.timedOffers ?? false },
+      },
       { provide: ANALYTICS_CACHE_PORTS, useValue: memoryAnalyticsCachePorts() },
       {
         provide: CLOCK_PORTS,
@@ -232,6 +243,8 @@ export async function renderAnalyticsScreen<T>(
         provide: StaffAccessService,
         useValue: {
           opens: () => true,
+          settled: () => true,
+          storedRoles: () => principal().roles,
           scopeOf: (staffCapability: StaffCapability) => {
             const held = principal();
             return StaffAccessSystem.scopeOf(

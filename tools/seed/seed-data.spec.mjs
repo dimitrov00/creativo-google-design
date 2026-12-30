@@ -360,12 +360,16 @@ describe('the dev seed client book', () => {
 
   it('writes the booking policy every reader falls back to, every field present', () => {
     const { body } = BOOKING_POLICY;
+    // The initial seed has no owner edit. The write stamp belongs to the
+    // settings document, never to the seven policy values a reader uses.
+    const { writeOperationId, ...policy } = body;
+    expect(writeOperationId).toBeNull();
     // `autoConfirm` too: a field a reader defaults is still written.
-    expect(Object.keys(body).sort()).toEqual(
+    expect(Object.keys(policy).sort()).toEqual(
       Object.keys(BookingPolicy.DEFAULT).sort(),
     );
     expect(BookingPolicy.equals(body, BookingPolicy.DEFAULT)).toBe(true);
-    expect(BookingPolicy.withDefaults(body)).toEqual(body);
+    expect(BookingPolicy.withDefaults(body)).toEqual(policy);
     expect(JSON.parse(JSON.stringify(body))).toEqual(body);
   });
 

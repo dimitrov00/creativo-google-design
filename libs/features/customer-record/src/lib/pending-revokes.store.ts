@@ -8,8 +8,8 @@ import type {
 
 /**
  * The «Роли» block's act (security hardening S-WS-E): the account, the
- * whole new set and the act's own minted operation id — ONE call, sent
- * again verbatim by a retry of the same act. The id rides the payload
+ * whole new set and the act's own minted operation id. A retry of a
+ * committed change requires an unchanged account. The id rides the payload
  * under `operationId` (`OPERATION_ID_FIELD`), so the callable client mints
  * no transport id of its own over it.
  */

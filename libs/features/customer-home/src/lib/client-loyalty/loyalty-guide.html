@@ -1,0 +1,107 @@
+<ng-container *transloco="let t">
+  @let points = topic() === 'points'; @let title = t(points ?
+  'account.loyalty.guide.points' : 'account.loyalty.guide.coupons'); @let id =
+  'loyalty-guide-' + topic(); @if (heading(); as label) {
+  <lib-loyalty-heading
+    [title]="label"
+    [compact]="!points"
+    [help]="title"
+    [testId]="id"
+    (showHelp)="present()"
+  />
+  } @if (open() || closing()) {
+  <ui-modal-sheet
+    [sheetId]="id + '-sheet'"
+    [labelledBy]="id + '-title'"
+    [closeLabel]="t('shell.ui.close')"
+    [open]="open()"
+    [closing]="closing()"
+    (dismissed)="dismiss()"
+    (closeFinished)="closing.set(false)"
+  >
+    <ui-sheet-grabber [uiLabel]="t('shell.ui.resizeSheet')" />
+    <span sheet-title>{{ title }}</span>
+    <ui-stack
+      class="loyalty-guide"
+      uiSpacing="comfortable"
+      [attr.data-testid]="id + '-body'"
+    >
+      <ui-sheet-headline>
+        <h2 [id]="id + '-title'" uiSheetLargeTitle uiText uiFont="largeTitle">
+          {{ title }}
+        </h2>
+      </ui-sheet-headline>
+      @if (points) { @if (pointsEnabled && pointsPerVisit() !== null) {
+      <ui-stack uiSpacing="tight">
+        @if (rate(); as count) {
+        <h3 uiText uiFont="headline">
+          {{ t('account.loyalty.guide.rate', { count }) }}
+        </h3>
+        <p uiText uiFont="body">{{ t('account.loyalty.guide.visit') }}</p>
+        } @else {
+        <p uiText uiFont="body">
+          {{ t('account.loyalty.guide.visitConditional') }}
+        </p>
+        }
+      </ui-stack>
+      } @else {
+      <p uiText uiFont="body">{{ t('account.loyalty.guide.noRate') }}</p>
+      } @if (referrals) {
+      <ui-stack uiSpacing="tight">
+        <h3 uiText uiFont="headline">
+          {{ t('account.loyalty.guide.invite') }}
+        </h3>
+        <p uiText uiFont="body">
+          {{ t('account.loyalty.guide.invitation', reward) }}
+        </p>
+      </ui-stack>
+      } @if (summary(); as totals) {
+      <ui-stack uiSpacing="compact">
+        <h3 uiText uiFont="headline">
+          {{ t('account.loyalty.guide.history') }}
+        </h3>
+        <ul uiListGroup>
+          <li uiListRow uiLabelWraps>
+            {{ t('account.loyalty.guide.earned') }}
+            <span uiTrailing>{{ totals.earned }}</span>
+          </li>
+          <li uiListRow uiLabelWraps>
+            {{ t('account.loyalty.guide.adjusted') }}
+            <span uiTrailing>{{ totals.adjusted }}</span>
+          </li>
+          <li uiListRow uiLabelWraps>
+            {{ t('account.loyalty.guide.spent') }}
+            <span uiTrailing>{{ totals.spent }}</span>
+          </li>
+          <li uiListRow uiLabelWraps uiTrailingProminence="primary">
+            {{ t('account.loyalty.balanceLabel') }}
+            <span uiTrailing>{{ totals.balance }}</span>
+          </li>
+        </ul>
+        <p uiText uiFont="footnote" uiForegroundStyle="secondary">
+          {{ t('account.loyalty.guide.adjustments') }} @if (totals.expiry; as
+          date) { {{ t('account.loyalty.until', { date }) }} }
+        </p>
+      </ui-stack>
+      } @if (exchangeEnabled()) {
+      <p uiText uiFont="body">{{ t('account.loyalty.guide.spend') }}</p>
+      } } @else {
+      <p uiText uiFont="body">{{ t('account.loyalty.guide.counter') }}</p>
+      <ui-stack uiSpacing="tight">
+        <h3 uiText uiFont="headline">{{ t('account.loyalty.guide.get') }}</h3>
+        <p uiText uiFont="body">
+          {{ t('account.loyalty.guide.shop') }} @if (exchangeEnabled()) { {{
+          t('account.loyalty.guide.exchange') }} }
+        </p>
+      </ui-stack>
+      <ui-stack uiSpacing="tight">
+        <h3 uiText uiFont="headline">
+          {{ t('account.loyalty.guide.validity') }}
+        </h3>
+        <p uiText uiFont="body">{{ t('account.loyalty.guide.expires') }}</p>
+      </ui-stack>
+      }
+    </ui-stack>
+  </ui-modal-sheet>
+  }
+</ng-container>

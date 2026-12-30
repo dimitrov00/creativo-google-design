@@ -384,6 +384,17 @@ describe('otp-field.css', () => {
       .trim();
   }
 
+  it('keeps the slots inside a narrow column without shortening their tap height', () => {
+    expect(rule('.ui-otp-field')).toContain('max-inline-size: 100%');
+    expect(rule('.ui-otp-field__slot')).toContain('min-inline-size: 0');
+    expect(rule('.ui-otp-field__slot')).toContain(
+      'block-size: var(--control-size-regular)',
+    );
+    expect(css).toContain(
+      '@media (max-width: 21.25rem) { .ui-otp-field { gap: var(--sys-space-tight);',
+    );
+  });
+
   it('dims a locked field once, on the host', () => {
     expect(css).not.toContain('--sys-opacity-disabled');
     expect(rule('.ui-otp-field__slot:disabled')).toBe('opacity: 1;');

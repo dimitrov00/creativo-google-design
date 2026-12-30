@@ -1,8 +1,17 @@
+import {
+  decodeRebookReminder,
+  decodeReadRebookReport,
+} from '../wire/rebook-trial.wire';
 import { onDocumentWritten } from 'firebase-functions/v2/firestore';
 import { onCall } from 'firebase-functions/v2/https';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import {
   continueAnalyticsRecompute,
+  rebookReminder as rebookReminderPipeline,
+  readRebookReport as readRebookReportPipeline,
+  trackBookingLink as trackBookingLinkPipeline,
+  readBookingLinkReport as readBookingLinkReportPipeline,
+  readTillMonth as readTillMonthPipeline,
   sampleLeadTime,
   setAnalyticsGoal as setAnalyticsGoalPipeline,
   staffAnalytics as staffAnalyticsPipeline,
@@ -10,13 +19,19 @@ import {
   writeAnalyticsDay,
 } from '@creativo/domains/analytics/pipelines';
 import { Callables } from '@creativo/domains/contracts/ports';
-import { retryingTrigger } from '../edge';
+import { retryingTrigger, throttledCallable, tokenBucket } from '../edge';
+import {
+  decodeTrackBookingLink,
+  decodeReadBookingLinkReport,
+} from '../wire/booking-link.wire';
+import { decodeReadTillMonth } from '../wire/till-month.wire';
 import { CRON_TIME_ZONE } from '../lib/cron-zone';
 import {
   ANALYTICS_RECOMPUTE_JOB_DOC,
   EXCEPTION_DOC,
   LARGE_MEMORY,
   LOG_DIGEST_SECRETS,
+  nowUtcMs,
   plain,
   root,
   wiredCallable,
@@ -43,6 +58,62 @@ const ANALYTICS_STEP_FN = 'continueAnalyticsRecomputeOnJobWrite';
 const ANALYTICS_SWEEP_FN = 'sweepAnalyticsDaysDaily';
 
 export function createAnalyticsEndpoints() {
+  // Before any database read. Standard App Check, session revision and
+  // read-as checks remain at the shared callable boundary.
+  const trackBookingLink = onCall(
+    { ...LOG_DIGEST_SECRETS, maxInstances: 2 },
+    throttledCallable(
+      tokenBucket({ capacity: 20, refillMsPerCall: 500 }, nowUtcMs),
+      wiredCallable(
+        plain(Callables.TrackBookingLink, null),
+        root.ports,
+        decodeTrackBookingLink,
+        (ports, cmd) => trackBookingLinkPipeline(ports)(cmd),
+        refusalOf,
+      ),
+    ),
+  );
+  const rebookReminder = onCall(
+    LOG_DIGEST_SECRETS,
+    wiredCallable(
+      plain(Callables.RebookReminder, null),
+      root.ports,
+      decodeRebookReminder,
+      (ports, cmd) => rebookReminderPipeline(ports)(cmd),
+      refusalOf,
+    ),
+  );
+  const readRebookReport = onCall(
+    LOG_DIGEST_SECRETS,
+    wiredCallable(
+      plain(Callables.ReadRebookReport, null),
+      root.ports,
+      decodeReadRebookReport,
+      (ports, cmd) => readRebookReportPipeline(ports)(cmd),
+      refusalOf,
+    ),
+  );
+  const readTillMonth = onCall(
+    LOG_DIGEST_SECRETS,
+    wiredCallable(
+      plain(Callables.ReadTillMonth, null),
+      root.ports,
+      decodeReadTillMonth,
+      (ports, cmd) => readTillMonthPipeline(ports)(cmd),
+      refusalOf,
+    ),
+  );
+  const readBookingLinkReport = onCall(
+    LOG_DIGEST_SECRETS,
+    wiredCallable(
+      plain(Callables.ReadBookingLinkReport, null),
+      root.ports,
+      decodeReadBookingLinkReport,
+      (ports, cmd) => readBookingLinkReportPipeline(ports)(cmd),
+      refusalOf,
+    ),
+  );
+
   /**
    * A staff analytics report (`docs/designs/staff-analytics-v2.md`) —
    * read-only: the caller's stored record, the shop's rosters, departures,
@@ -149,6 +220,11 @@ export function createAnalyticsEndpoints() {
 
   return {
     staffAnalytics,
+    rebookReminder,
+    readRebookReport,
+    trackBookingLink,
+    readBookingLinkReport,
+    readTillMonth,
     setAnalyticsGoal,
     sampleBarberLeadTimeDaily,
     writeAnalyticsDayOnExceptionChange,

@@ -16,19 +16,24 @@ export const DOCS: ElementPageDocs = {
         'Label it `uiSheetLargeTitle` and the bar collapses by itself: the compact `[sheet-title]` lands when the large title scrolls under the bar. `labelledBy` names the sheet by that title’s `id`.',
     },
     {
-      rule: 'Ask for automatic sizing for a form.',
+      rule: 'Start forms, searches and long tasks at large.',
       reason:
-        'The default, `page`, is the wide set piece for a gallery or a location. A form’s rows are designed at a phone’s width, and at `page` a wide viewport puts a label at the far left and its value far from it.',
+        'A stable height keeps controls in place through loading, validation and edits. The default width, `automatic`, keeps labels and values together. Choose `page` for wide media.',
     },
     {
-      rule: 'Fit a short sheet to its content.',
+      rule: 'Offer a medium preview when seeing the previous page helps.',
       reason:
-        'The `fitted` input turns the sheet’s height into a cap, for confirmations and short notices. A sheet whose content arrives asynchronously stays unfitted, or its height jumps as it loads.',
+        'Project `ui-sheet-grabber` with a localized `uiLabel`. A tap, an upward swipe or scrolling opens the large view. Short screens, enlarged type with little room and desktop use one large sheet.',
+    },
+    {
+      rule: 'Fit only brief, stable messages.',
+      reason:
+        'Use `fitted` when all content is known on open. Use `ui-alert` for a simple decision. Keep pickers and forms at a stable height.',
     },
     {
       rule: 'Always show a way out.',
       reason:
-        'With `bareHeader`, or with `closeControl` off, the content carries a dismiss control of its own. The grabber, the scrim and Escape still dismiss, but a way out that needs no gesture is not optional.',
+        'With `bareHeader`, or with `closeControl` off, the content carries a dismiss control of its own. Everyone needs a visible way to close the sheet without a gesture.',
     },
     {
       rule: 'Pin under a page’s bar by its published clearance.',
@@ -52,7 +57,7 @@ export const DOCS: ElementPageDocs = {
       id: 'presentation-sizing',
       title: 'Presentation sizing',
       about:
-        '`uiPresentationSizing` says how wide the surface may grow on regular widths. `page`, the default, trades the drawer measure for the wide container. `automatic` keeps the drawer measure a form’s rows were designed at. On a phone both are the full-width bottom sheet.',
+        '`uiPresentationSizing` says how wide the surface may grow on regular widths. The default `automatic` keeps a form narrow. `page` gives galleries extra space. On a phone both are the full-width bottom sheet.',
     },
     {
       id: 'fitted-with-a-docked-bar',
@@ -64,13 +69,13 @@ export const DOCS: ElementPageDocs = {
       id: 'inline-title',
       title: 'Inline title',
       about:
-        '`titleAlwaysVisible` is for a utility picker: the bar title shows from the start (the shell writes `uiTitleDisplayMode="inline"` on its header, ≙ `.navigationBarTitleDisplayMode(.inline)`), and there is no large title to collapse. `labelledBy` then points at the `[sheet-title]` itself. The chrome’s fade still waits for content to scroll under the bar.',
+        'This picker opens at medium on a phone. Activate the grabber to change size without making a selection. `titleAlwaysVisible` keeps the compact title in view and `labelledBy` names the dialog from `[sheet-title]`.',
     },
     {
       id: 'bare-header',
       title: 'Bare header',
       about:
-        '`bareHeader` strips the bar to its grabber, for a sheet that names itself in its first row: a bar above it would be a second row of chrome saying the same thing. The shell writes `uiToolbarVisibility="hidden"` on its header (≙ `.toolbarVisibility(.hidden, for: .navigationBar)`). The header element stays, because on a phone it owns the grabber and the drag; where the sheet has no grabber (a wider, centred sheet, or a full-screen one) nothing of the bar is drawn. The sheet then carries its own dismiss control in `[sheet-accessory]`.',
+        '`bareHeader` hides the toolbar when the first row already names the sheet. Include a visible dismiss control in `[sheet-accessory]`.',
     },
     {
       id: 'full-screen',
@@ -116,6 +121,10 @@ export const DOCS: ElementPageDocs = {
       {
         keys: ['Tab', 'Shift Tab'],
         does: 'Move through the sheet’s controls and wrap at the ends. Focus stays inside the sheet.',
+      },
+      {
+        keys: ['Enter', 'Space', 'ArrowUp', 'ArrowDown'],
+        does: 'On the grabber, toggle the height with Enter or Space, expand with Up and return to medium with Down.',
       },
       {
         keys: ['Esc'],

@@ -17,6 +17,7 @@ import {
 } from '@creativo/domains/booking/testing';
 import {
   FIXTURE_IDS,
+  FIXTURE_TODAY,
   FIXTURE_NOW_UTC_MS,
 } from '@creativo/domains/contracts/testing';
 import { createProjectionFirestore } from '../test-support/fake-projection-firestore';
@@ -172,7 +173,7 @@ describe('firestoreCatalogPorts.listLiveBarberIds', () => {
 describe('firestoreCatalogPorts.loadListedCatalog', () => {
   it('reads every ACTIVE service and shop and every PUBLIC barber on the root status keys', async () => {
     const ports = firestoreCatalogPorts(seeded().db as unknown as Firestore);
-    expect(await ports.loadListedCatalog()).toEqual({
+    expect(await ports.loadListedCatalog(FIXTURE_TODAY)).toEqual({
       ok: true,
       value: {
         services: [serviceFixture()],
@@ -188,7 +189,7 @@ describe('firestoreCatalogPorts.loadListedCatalog', () => {
       throw Object.assign(new Error('7 PERMISSION_DENIED'), { code: 7 });
     });
     const ports = firestoreCatalogPorts(fake.db as unknown as Firestore);
-    const answer = await ports.loadListedCatalog();
+    const answer = await ports.loadListedCatalog(FIXTURE_TODAY);
     expect(answer).toEqual({
       ok: false,
       error: RepositoryError.readFailed(

@@ -1,11 +1,20 @@
+import { BehaviorSubject, map } from 'rxjs';
+import { RepositoryError } from '@creativo/domains/contracts/errors';
+import {
+  ArticleAction,
+  ArticleState,
+} from '@creativo/domains/marketing/components';
+import { ArticleSystem } from '@creativo/domains/marketing/systems';
 import {
   type CourseId,
   type EventId,
   type LocationId,
   type PositionId,
   Result,
+  UtcEpochMs,
 } from '@creativo/domains/foundation/primitives';
 import type {
+  Article,
   Course,
   CourseBody,
   Position,
@@ -15,6 +24,7 @@ import type {
 } from '@creativo/domains/marketing/entities';
 import type { ShopLocation } from '@creativo/domains/scheduling/entities';
 import type {
+  ArticlePorts,
   CourseBodyReadPorts,
   CourseBodyWritePorts,
   CourseReadPorts,
@@ -290,5 +300,48 @@ export function memoryProgramsPorts(world: ProgramsWorld): ProgramsPorts {
     ...memoryShopEventWritePorts(world),
     ...memoryShopEventBodyReadPorts(world),
     ...memoryShopEventBodyWritePorts(world),
+  };
+}
+
+/** Showcase and domain-test shop. Enforce the same revision transitions. */
+export function memoryArticlePorts(): ArticlePorts {
+  const values = new BehaviorSubject<readonly Article[]>([]);
+  return {
+    observeArticles: (publishedOnly, count) =>
+      values.pipe(
+        map((rows) =>
+          Result.ok(
+            rows
+              .filter(
+                (row) =>
+                  !publishedOnly || row.articleState === ArticleState.Published,
+              )
+              .sort(
+                (a, b) =>
+                  UtcEpochMs.compare(b.writtenAtUtcMs, a.writtenAtUtcMs) ||
+                  (a.id < b.id ? 1 : a.id > b.id ? -1 : 0),
+              )
+              .slice(0, count),
+          ),
+        ),
+      ),
+    saveArticle: async (next) => {
+      const current = values.value;
+      const previous = current.find((row) => row.id === next.id) ?? null;
+      const articleAction =
+        next.articleState === ArticleState.Published
+          ? ArticleAction.Publish
+          : previous?.articleState === ArticleState.Published
+            ? ArticleAction.Withdraw
+            : ArticleAction.Save;
+      const expected = ArticleSystem.decide(
+        { id: next.id, articleAction, copy: next, previous },
+        next.writtenAtUtcMs,
+      );
+      if (!expected || expected.articleRevision !== next.articleRevision)
+        return Result.err(RepositoryError.writeFailed('articles', 'revision'));
+      values.next([...current.filter((row) => row.id !== next.id), expected]);
+      return Result.ok(undefined);
+    },
   };
 }

@@ -559,7 +559,8 @@ describe('sheet-header.css · the collapse', () => {
   it('wraps every large title in balanced lines and never cuts it (wave D r5: «Минали сезони и» / «събития»)', () => {
     const title = declarations(block(layer, '[uisheetlargetitle]'));
     expect(title.get('text-wrap')).toBe('balance');
-    expect(title.get('overflow-wrap')).toBe('break-word');
+    // A long word must also fit its parent grid at 200% text.
+    expect(title.get('overflow-wrap')).toBe('anywhere');
   });
 
   it('fades the large title out over the first half of the exit (the headline’s face fades in its own sheet)', () => {

@@ -67,3 +67,11 @@ export type * from './transition-action.data';
 export type * from './transition-delta.data';
 export * from './visit-edit-write-outcome.data';
 export * from './visit-edit-write.data';
+export * from './till-call.data';
+export * from './till-shift.data';
+export * from './walk-in-call.data';
+export * from './retail-call.data';
+export * from './prepaid-call.data';
+
+export * from './deposit-provider.data';
+export * from './deposit-call.data';

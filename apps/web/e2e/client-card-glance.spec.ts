@@ -13,11 +13,17 @@ import {
   LocalDate,
   MinuteOfDay,
   SeatId,
+  TierId,
   ServiceId,
 } from '@creativo/domains/foundation/primitives';
+import { Role } from '@creativo/domains/identity/components';
+import { TierOverride } from '@creativo/domains/loyalty/components';
 // Types only (erased): the testing entry's runtime half is not Playwright's to load.
 import type { LoyaltyClientJson } from '@creativo/domains/loyalty/testing';
-import { DEV_CLASSIC_CUT } from './support/appointment-seed-document';
+import {
+  DEV_CHAIR,
+  DEV_CLASSIC_CUT,
+} from './support/appointment-seed-document';
 import { attemptKey } from './support/attempt-key';
 import { expectNoAxeViolations } from '@creativo/shared/axe-scan';
 import {
@@ -68,7 +74,16 @@ function georgiLoyalty(): LoyaltyClientJson {
     ),
     'utf8',
   );
-  return JSON.parse(json) as LoyaltyClientJson;
+  const client = JSON.parse(json) as LoyaltyClientJson;
+  // This portrait checks the Gold plate on a sparse historical fixture.
+  // Keep the award explicit now that rolling visits are read from appointments.
+  return {
+    ...client,
+    account: {
+      ...client.account,
+      ...TierOverride.award(TierId.of('gold'), null, 'glance-gold'),
+    },
+  };
 }
 
 /** One visit on the stats: the appointment at 10:00 on the shop's clock that day. */
@@ -377,7 +392,13 @@ test.describe('client card — the glance (client.profile on)', () => {
       const today = suiteDay();
       await seedGeorgi(uid, today);
       await pinTheme(page, theme);
-      await signInAs(page, `e2e-card-staff-${run}`, ['barber']);
+      // The tier progress callable verifies current staff membership as well as token claims.
+      const barber = `e2e-card-staff-${run}`;
+      await seedUserProfile(barber, {
+        roles: [Role.Barber],
+        linkedBarberId: DEV_CHAIR.barberId,
+      });
+      await signInAs(page, barber, [Role.Barber]);
 
       const editor = editorOf(page);
       const sheet = '[data-testid="staff-visit-sheet"]';
@@ -727,7 +748,12 @@ test.describe('client card — the glance (client.profile on)', () => {
       const age = Number(today.slice(0, 4)) - MARTIN_BORN;
       await seedMartin(uid, today);
       await pinTheme(page, theme);
-      await signInAs(page, `e2e-card-bday-staff-${run}`, ['barber']);
+      const barber = `e2e-card-bday-staff-${run}`;
+      await seedUserProfile(barber, {
+        roles: [Role.Barber],
+        linkedBarberId: DEV_CHAIR.barberId,
+      });
+      await signInAs(page, barber, [Role.Barber]);
 
       const editor = editorOf(page);
       const sheet = '[data-testid="staff-visit-sheet"]';

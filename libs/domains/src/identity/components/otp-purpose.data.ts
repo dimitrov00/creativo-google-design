@@ -9,5 +9,9 @@ export const OtpPurpose = {
   Login: 'LOGIN',
   /** A first sign-in that provisions the account. */
   Signup: 'SIGNUP',
+  /** Revalidation of the address already attached to this session. */
+  ContactCurrent: 'CONTACT_CURRENT',
+  /** Verification of the proposed address paired with that revalidation. */
+  ContactReplacement: 'CONTACT_REPLACEMENT',
 } as const;
 export type OtpPurpose = (typeof OtpPurpose)[keyof typeof OtpPurpose];

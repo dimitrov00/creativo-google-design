@@ -42,6 +42,9 @@
       "path": "../session/tsconfig.lib.json"
     },
     {
+      "path": "../inbox/tsconfig.lib.json"
+    },
+    {
       "path": "../../domains/tsconfig.lib.json"
     },
     {

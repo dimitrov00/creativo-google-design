@@ -60,9 +60,11 @@ export const deliverNotice =
     cmd: DeliverNoticeCommand,
   ): Promise<Result<DeliverNoticeAnswer, RepositoryError>> => {
     const devices = await ports.listPushDevices(cmd.userId);
-    if (!devices.ok) return devices;
+    // A failed device lookup cannot suppress the independent appointment
+    // e-mail. Still return the read failure after attempting both channels.
+    const subscriptions = devices.ok ? devices.value : [];
     const outcomes = await Promise.all(
-      devices.value.map((device) => ports.sendPush(device, cmd.notification)),
+      subscriptions.map((device) => ports.sendPush(device, cmd.notification)),
     );
     let pushed = 0;
     let gone = 0;
@@ -74,7 +76,7 @@ export const deliverNotice =
           break;
         case PushOutcome.Gone: {
           gone++;
-          const device = devices.value[i];
+          const device = subscriptions[i];
           if (device !== undefined) {
             // A failed delete is the next notice's to repeat: the device
             // answers GONE again.
@@ -85,6 +87,7 @@ export const deliverNotice =
         case PushOutcome.Failed:
           failed++;
           break;
+        case PushOutcome.Expired:
         case PushOutcome.Off:
         case undefined:
           break;
@@ -111,5 +114,6 @@ export const deliverNotice =
       failed,
       emailed: noticeEmailOutcome === NoticeEmailOutcome.Sent,
     });
+    if (!devices.ok) return devices;
     return Result.ok({ pushed, gone, failed, noticeEmailOutcome });
   };

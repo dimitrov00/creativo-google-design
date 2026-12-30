@@ -34,6 +34,7 @@ import {
   UiSheetHeadline,
   UiToast,
 } from '@creativo/ui/presentation';
+import { StaffPolicyEditor } from './staff-policy-editor';
 import { PermissionsStore } from '../permissions.store';
 import { TeamWording } from '../team-wording.service';
 import { levelsVm } from '../team.presenter';
@@ -52,6 +53,7 @@ import type { LevelsVm } from '../team.vm';
   selector: 'lib-admin-permissions',
   imports: [
     UiSheetHeadline,
+    StaffPolicyEditor,
     RouterLink,
     TranslocoDirective,
     UiButton,
@@ -101,7 +103,6 @@ export class AdminPermissions {
           unsaved: this.store.unsaved(),
           holders: this.holders(),
           words,
-          locale: this.wording.locale(),
         });
   });
 

@@ -16,7 +16,10 @@ import {
   TenantConfig,
 } from '@creativo/domains/contracts/components';
 import { PushSupport } from '@creativo/domains/notifications/components';
-import type { StaffPermissions } from '@creativo/domains/team/components';
+import {
+  type StaffPermissions,
+  StaffInviteAnswer,
+} from '@creativo/domains/team/components';
 import { StreakRule } from '@creativo/domains/loyalty/components';
 import { Collections } from '@creativo/domains/contracts/entities';
 import type { User } from '@creativo/domains/identity/entities';
@@ -55,14 +58,12 @@ import {
   memoryAnalyticsReadPorts,
 } from '@creativo/domains/analytics/testing';
 import {
-  customerOf,
   memoryAvatarPorts,
   memoryClockPorts,
   memoryFlagsPorts,
   memoryMediaResolvePorts,
 } from '@creativo/domains/contracts/testing';
 import {
-  loyaltyAccountFixtures,
   loyaltyCatalogFixture,
   memoryClientJournalPorts,
   memoryCouponVoucherPorts,
@@ -107,6 +108,7 @@ import {
   memoryPositionBodyReadPorts,
   memoryPositionReadPorts,
   memoryProgramsPorts,
+  memoryArticlePorts,
   memoryProgramsWorld,
   memoryShopEventBodyReadPorts,
   memoryShopEventReadPorts,
@@ -119,6 +121,9 @@ import {
 import {
   ANALYTICS_CACHE_PORTS,
   ANALYTICS_CALL_PORTS,
+  REBOOK_TRIAL_CALL_PORTS,
+  FEEDBACK_CALL_PORTS,
+  BOOKING_LINK_CALL_PORTS,
   APPOINTMENT_NOTE_PORTS,
   APPOINTMENT_PHOTO_PORTS,
   APPOINTMENT_READ_PORTS,
@@ -154,17 +159,20 @@ import {
   MEDIA_RESOLVE_PORTS,
   OTP_CHALLENGE_PORTS,
   PHOTO_CONSENT_PORTS,
+  IMPORT_CLIENTS_CALL_PORTS,
   POSITION_BODY_READ_PORTS,
   POSITION_READ_PORTS,
   PROFILE_PORTS,
   PROGRAM_IMAGE_CALL_PORTS,
   PROGRAM_IMAGE_RESOLVE_PORTS,
   PROGRAMS_PORTS,
+  ARTICLE_PORTS,
   PUSH_BROWSER_PORTS,
   PUSH_DEVICE_PORTS,
   READ_AS_CALL_PORTS,
   READ_AS_SESSION_PORTS,
   ROLES_ADMIN_PORTS,
+  STAFF_INVITE_PORTS,
   SCHEDULING_READ_PORTS,
   SERVICE_GALLERY_EDIT_PORTS,
   SERVICE_GALLERY_READ_PORTS,
@@ -191,11 +199,15 @@ import {
   clientPrivacyPorts,
   catalogEditPorts,
   photoConsentPorts,
+  importClientsCallPorts,
   programImageCallPorts,
   readAsCallPorts,
   rolesAdminPorts,
   serviceGalleryEditPorts,
   teamAdminPorts,
+  rebookTrialCallPorts,
+  feedbackCallPorts,
+  bookingLinkCallPorts,
 } from '@creativo/infrastructure/callables';
 import { DataState, type FrameSettings } from '../world/frame-settings';
 import { livedInvitedFriends } from '../world/invited-friends';
@@ -204,7 +216,7 @@ import { SHOWCASE_CLOCK, onShowcaseDay } from '../world/showcase-clock';
 import { shopFigures } from '../world/shop';
 import { ShopBucket } from '../world/shop-bucket';
 import { keeps } from '../world/shop-server';
-import { permissionsIn } from '../world/shop-store';
+import { directoryIn, loyaltyOf, permissionsIn } from '../world/shop-store';
 import type { FrameShop } from './frame-shop';
 
 /**
@@ -368,7 +380,11 @@ export function framePorts(
   );
 
   const callerUserId = person.user?.id ?? null;
-  const analytics = staffAnalytics(shopAnalyticsPorts(permissions, users));
+  const analytics = staffAnalytics({
+    ...shopAnalyticsPorts(permissions, users),
+    loadStaffPermissions: async (member) =>
+      Result.ok(permissionsIn(shop.store, member)),
+  });
   // The server's refusal, as the callable edge words it: the domain's
   // `errorCode` rides as the server's code.
   const refused = (errorCode: string) =>
@@ -397,18 +413,8 @@ export function framePorts(
   });
   const streaks = memoryStreakWorld();
   const client = PEOPLE.client.user;
-  // Georgi's loyalty, worn by the client, on the showcase's day.
-  const loyalty = memoryLoyaltyWorld(
-    lived && client !== null
-      ? [
-          onShowcaseDay({
-            ...loyaltyAccountFixtures.georgi,
-            uid: client.id,
-            customerId: customerOf(client.id),
-          }),
-        ]
-      : [],
-  );
+  const holder = loyaltyOf(base);
+  const loyalty = memoryLoyaltyWorld(holder ? [holder] : []);
 
   const teamBarbers: TeamBarberPorts = {
     observeTeamBarbers: () => defer(() => of(Result.ok([...tables.barbers]))),
@@ -424,9 +430,23 @@ export function framePorts(
     loadProfile: async (userId) =>
       Result.ok(tables.users.find((user) => user.id === userId) ?? null),
   };
+  const roles = person.user?.roles ?? [];
+  const denied = Result.err(
+    RepositoryError.readFailed(null, 'permission-denied'),
+  );
   const cells: StaffPermissionsStreamPorts = {
-    observeStaffPermissions: () =>
-      defer(() => of(Result.ok(permissionsIn(shop.store)))),
+    observeStaffDirectory: () =>
+      defer(() =>
+        of(Roles.assignsRoles(roles) ? directoryIn(shop.store) : denied),
+      ),
+    observeStaffPermissions: (member) =>
+      defer(() =>
+        of(
+          Roles.isStaff(roles) && (member === null || member === callerUserId)
+            ? Result.ok(permissionsIn(shop.store, member))
+            : denied,
+        ),
+      ),
   };
 
   const appointments = memoryAppointmentReadPorts(tables.visits);
@@ -507,6 +527,7 @@ export function framePorts(
     bind(
       FLAGS_PORTS,
       memoryFlagsPorts([
+        FlagName.WaitlistTimedOffers,
         FlagName.ClientProfile,
         FlagName.ReferralsInvitations,
         FlagName.LoyaltyPoints,
@@ -531,14 +552,22 @@ export function framePorts(
     // ── The server's callables ──
     bind(GATEWAY_PORTS, gateway),
     call(ANALYTICS_CALL_PORTS, analyticsCalls),
+    call(REBOOK_TRIAL_CALL_PORTS, rebookTrialCallPorts(gateway)),
+    call(FEEDBACK_CALL_PORTS, feedbackCallPorts(gateway)),
+    call(BOOKING_LINK_CALL_PORTS, bookingLinkCallPorts(gateway)),
     call(TEAM_ADMIN_PORTS, teamAdminPorts(gateway)),
     call(ROLES_ADMIN_PORTS, rolesAdminPorts(gateway)),
+    call(STAFF_INVITE_PORTS, {
+      staffInvite: async () =>
+        Result.ok({ staffInviteAnswer: StaffInviteAnswer.None }),
+    }),
     call(READ_AS_CALL_PORTS, readAsCallPorts(gateway)),
     call(CLIENT_PRIVACY_PORTS, clientPrivacyPorts(gateway)),
     call(PROGRAM_IMAGE_CALL_PORTS, programImageCallPorts(gateway)),
     call(CATALOG_EDIT_PORTS, catalogEditPorts(gateway)),
     call(SERVICE_GALLERY_EDIT_PORTS, serviceGalleryEditPorts(gateway)),
     call(PHOTO_CONSENT_PORTS, photoConsentPorts(gateway)),
+    call(IMPORT_CLIENTS_CALL_PORTS, importClientsCallPorts(gateway)),
 
     // ── The shop's reads ──
     read(
@@ -648,6 +677,7 @@ export function framePorts(
       }),
     ),
     read(PROGRAMS_PORTS, memoryProgramsPorts(programs)),
+    read(ARTICLE_PORTS, memoryArticlePorts()),
     read(POSITION_READ_PORTS, memoryPositionReadPorts(programs)),
     read(POSITION_BODY_READ_PORTS, memoryPositionBodyReadPorts(programs)),
     read(COURSE_READ_PORTS, memoryCourseReadPorts(programs)),

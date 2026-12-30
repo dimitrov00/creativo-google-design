@@ -34,6 +34,21 @@ const scope = (
 ) => StaffPermissions.scopeOf(store.next(), level, capability);
 
 describe('PermissionsStore — the draft', () => {
+  it('locks both direct changes and restore until the current save resolves', async () => {
+    const { store } = harness();
+    store.set(Role.Receptionist, Hours, None);
+    const saving = store.save();
+    expect(store.saving()).toBe(true);
+    store.restore(Role.Receptionist);
+    store.set(Role.Barber, Hours, All);
+    expect(scope(store, Role.Receptionist, Hours)).toBe(None);
+    expect(store.changes()).toHaveLength(1);
+    await saving;
+    expect(store.saving()).toBe(false);
+    store.set(Role.Barber, Hours, All);
+    expect(store.dirty()).toBe(true);
+  });
+
   it('starts on the saved cells with nothing to save', () => {
     const { store } = harness({ barberTimeOffScope: All });
     expect(store.next()).toEqual(

@@ -1,0 +1,12 @@
+[
+  {
+    "action": "wait",
+    "target": "[data-testid=\"account-role-content_manager\"]"
+  },
+  {
+    "action": "click",
+    "target": "[data-testid=\"account-role-content_manager\"]"
+  },
+  { "action": "wait", "target": "[data-testid=\"account-save\"]" },
+  { "action": "wait", "value": "700" }
+]

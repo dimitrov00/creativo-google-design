@@ -37,9 +37,9 @@ test.describe('account dashboard', () => {
       'data-state',
       'empty',
     );
-    // Nothing to book again: «Запази час» is the empty card's primary
+    // Nothing to book again: «Запази час» is the page's primary
     // action, and the only way to book on screen.
-    const book = page.getByTestId('account-upcoming').getByRole('link');
+    const book = page.getByTestId('account-book');
     await expect(book).toHaveCount(1);
     await expect(book).toHaveAttribute('href', '/book');
     await expect(page.getByTestId('account-book-else')).toHaveCount(0);
@@ -51,6 +51,14 @@ test.describe('account dashboard', () => {
     await expect(page.getByTestId('finish-profile')).toHaveAttribute(
       'href',
       '/onboarding?phase=personalize&step=birthday',
+    );
+    await book.click();
+    await expect(page.getByTestId('booking-location-continue')).toBeVisible();
+    await expect(page).toHaveURL(
+      (url) =>
+        url.pathname === '/book' &&
+        url.searchParams.get('step') === 'location' &&
+        !url.searchParams.has('repeat'),
     );
   });
 
@@ -93,6 +101,55 @@ test.describe('account dashboard', () => {
       'complete',
     );
     await expect(page.getByTestId('finish-profile')).toHaveCount(0);
+
+    await expect(page.getByTestId('account-same-again-book')).toHaveCount(1);
+    await upcoming.click();
+    await expect(page).toHaveURL(
+      (url) =>
+        url.pathname === '/account/appointments' &&
+        url.searchParams.get('visit') === 'appt-' + uid,
+    );
+  });
+
+  test('opens the selected follow-up, all visits and a fresh booking from the grouped dashboard', async ({
+    page,
+  }) => {
+    const uid = `e2e-account-group-${test.info().testId}`;
+    await seedUserProfile(uid);
+    for (const hour of [16, 11, 12, 14, 15]) {
+      await seedUpcomingAppointment(
+        `appt-${hour}-${uid}`,
+        uid,
+        `${farVisitDay()}T${hour}:00:00`,
+      );
+    }
+    await signInAs(page, uid, ['client']);
+    await page.goto('/account');
+    const card = page.getByTestId('account-upcoming-section');
+    await expect(card.getByTestId('account-upcoming')).toContainText('11:00');
+    const rows = card
+      .getByTestId('account-upcoming-more')
+      .locator('button[data-appointment-id]');
+    await expect(rows).toHaveCount(3);
+    await expect(rows).toHaveText([/12:00/, /14:00/, /15:00/]);
+    await rows.nth(1).click();
+    await expect(page).toHaveURL(
+      (url) =>
+        url.pathname === '/account/appointments' &&
+        url.searchParams.get('visit') === `appt-14-${uid}`,
+    );
+    await page.goto('/account');
+    await card.getByTestId('account-upcoming-all').click();
+    await expect(page).toHaveURL(/\/account\/appointments$/);
+    await page.goto('/account');
+    await page.getByTestId('account-book-else').click();
+    await expect(page.getByTestId('booking-location-continue')).toBeVisible();
+    await expect(page).toHaveURL(
+      (url) =>
+        url.pathname === '/book' &&
+        url.searchParams.get('step') === 'location' &&
+        !url.searchParams.has('repeat'),
+    );
   });
 
   test('signing out returns to the marketing landing page', async ({

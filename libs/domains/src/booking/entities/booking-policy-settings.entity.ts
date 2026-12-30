@@ -1,10 +1,11 @@
 import type { BookingPolicy } from '@creativo/domains/booking/components';
+import type { WriteProvenance } from '@creativo/domains/contracts/components';
 import { BookingPolicySettingsId } from '@creativo/domains/foundation/primitives';
 
 /**
  * The tenant's booking policy — `settings/bookingPolicy`: the seven
- * `BookingPolicy` fields flat at the document root, the archetype
- * `{ id } & BookingPolicy`. Its readers type the document as this entity
+ * `BookingPolicy` fields and the operation that last changed them.
+ * Its readers type the document as this entity
  * (Law 5) — the web's live `observePolicy` (`scheduling.adapter.ts`), the
  * functions' `loadPolicy` (`firestore-settings.adapter.ts`) and the daily
  * sweep's `loadPolicyLine` (`firestore-client-stats.adapter.ts`) — and hand
@@ -15,4 +16,5 @@ import { BookingPolicySettingsId } from '@creativo/domains/foundation/primitives
  */
 export type BookingPolicySettings = {
   readonly id: BookingPolicySettingsId;
-} & BookingPolicy;
+} & BookingPolicy &
+  WriteProvenance;

@@ -7,6 +7,37 @@ import {
 import { Callables } from '@creativo/domains/contracts/ports';
 import type { GatewayPorts } from '@creativo/domains/scheduling/ports';
 import type { OtpChallengePorts } from '@creativo/domains/identity/ports';
+import type { StaffInviteCallPorts } from '@creativo/domains/governance/ports';
+import {
+  StaffInviteAction,
+  StaffInviteAnswer,
+} from '@creativo/domains/team/components';
+
+/** Keep the fresh role token inside Auth, just as on completing registration. */
+export const staffInviteCallPorts = (
+  auth: Auth,
+  gateway: GatewayPorts,
+): StaffInviteCallPorts => ({
+  staffInvite: async (input) => {
+    const uid = auth.currentUser?.uid;
+    const result = await gateway.callableClient(Callables.StaffInvite)(input);
+    if (!result.ok) return result;
+    if (result.value.staffInviteAnswer !== StaffInviteAnswer.Accepted) {
+      return Result.ok(result.value);
+    }
+    if (
+      input.staffInviteAction !== StaffInviteAction.Accept ||
+      !uid ||
+      auth.currentUser?.uid !== uid
+    ) {
+      return Result.err(PipelineError.bare(PipelineErrorCode.Unknown));
+    }
+    const renewed = await signInWith(auth, result.value.customToken);
+    return renewed.ok
+      ? Result.ok({ staffInviteAnswer: StaffInviteAnswer.Accepted })
+      : renewed;
+  },
+});
 
 /** The e2e suite's window hook — the emulator's code, stashed for the OTP screen's journey. */
 type E2eWindow = Window & { __e2eLastOtpCode?: string };

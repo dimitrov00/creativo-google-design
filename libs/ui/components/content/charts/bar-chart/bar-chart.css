@@ -4,10 +4,19 @@
   /* The chart owns no space around itself; the legend's rows follow the
      drawing a regular rung below. */
   .ui-bar-chart {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: var(--sys-space-regular);
     min-inline-size: 0;
+  }
+
+  .ui-bar-chart__portrait {
+    position: absolute;
+    inset-inline-start: 0;
+    pointer-events: none;
+    --ui-avatar-fit: var(--ui-bar-chart-face);
+    --ui-avatar-monogram-font: var(--sys-font-caption);
   }
 
   /* The viewBox is the drawing's own pixels (bar-chart.ts measures the

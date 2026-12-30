@@ -8,6 +8,8 @@ import type { BarberId } from '@creativo/domains/foundation/primitives';
  * Apart from `AccessTarget`, which says where a REFUSED principal is sent.
  */
 export const HomeDestination = {
+  /** Direct support enters the audited account lookup. */
+  Support: 'SUPPORT',
   /** `/staff/schedule`: whoever works the book (`Roles.BOOK`). */
   Schedule: 'SCHEDULE',
   /** `/admin/programs`: a content manager who does not work the book (`Roles.CATALOG`). */

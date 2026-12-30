@@ -216,6 +216,7 @@ export class ClientAuth {
     RedirectPath.parseOrRoot(this.route.snapshot.queryParamMap.get('redirect')),
   );
   /** A booking (or any deep-link) hand-off — swaps the identify lede for the contextual "hold your slot" benefit line. */
+  protected readonly joiningTeam = computed(() => this.redirect() === '/join');
   protected readonly hasRedirect = computed(
     () => this.route.snapshot.queryParamMap.get('redirect') !== null,
   );

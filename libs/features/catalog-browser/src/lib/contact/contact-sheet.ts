@@ -20,7 +20,11 @@ import {
   UiListRow,
 } from '@creativo/ui/layout-and-organization';
 
-import { UiRichText, type UiRichImageSource } from '@creativo/ui/content';
+import {
+  UiAsyncImage,
+  UiRichText,
+  type UiRichImageSource,
+} from '@creativo/ui/content';
 import { opensNewTab } from './program-contact.presenter';
 import { CONTACT_ICON, type ContactSheetVm } from './program-contact.vm';
 
@@ -46,6 +50,7 @@ import { CONTACT_ICON, type ContactSheetVm } from './program-contact.vm';
     UiListGroup,
     UiListRow,
     UiModalSheet,
+    UiAsyncImage,
     UiRichText,
     UiSheetHeadline,
     UiTextDirective,
@@ -56,8 +61,6 @@ import { CONTACT_ICON, type ContactSheetVm } from './program-contact.vm';
         <ui-modal-sheet
           sheetId="contact-sheet"
           labelledBy="contact-sheet-title"
-          uiPresentationSizing="automatic"
-          [fitted]="true"
           [closeLabel]="t('programs.contact.close')"
           [open]="!closing()"
           [closing]="closing()"
@@ -70,15 +73,13 @@ import { CONTACT_ICON, type ContactSheetVm } from './program-contact.vm';
             @if (contact.cover; as cover) {
               <!-- THE HEADER PICTURE: the one the description opens with.
                    Its place is held from the size its id carries. -->
-              <figure
+              <ui-async-image
                 class="cr-contact-sheet__cover"
-                [style.aspect-ratio]="cover.aspectRatio"
+                [uiRatio]="cover.aspectRatio ?? undefined"
+                [uiSrc]="uiImageSource()?.(cover.imageId) ?? null"
+                [uiAlt]="cover.alt"
                 data-testid="contact-sheet-cover"
-              >
-                @if (uiImageSource()?.(cover.imageId); as address) {
-                  <img decoding="async" [src]="address" [alt]="cover.alt" />
-                }
-              </figure>
+              />
             }
             <ui-sheet-headline>
               <h2
@@ -133,6 +134,8 @@ import { CONTACT_ICON, type ContactSheetVm } from './program-contact.vm';
             </ui-sheet-headline>
             @if (contact.summary; as summary) {
               <p
+                uiText
+                uiFont="body"
                 class="cr-contact-sheet__summary"
                 data-testid="contact-sheet-summary"
               >

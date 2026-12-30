@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { UiSkeleton, UiGauge } from '@creativo/ui/status';
-import { UiSparkBars, UiSparkLine } from '@creativo/ui/content';
+import { UiAvatar, UiSparkBars, UiSparkLine } from '@creativo/ui/content';
 import {
   UiForegroundStyleDirective,
   UiPaddingDirective,
@@ -30,6 +30,7 @@ import { AnalyticsTrendGlyph } from '../analytics.vm';
   selector: 'lib-analytics-bento',
   imports: [
     RouterLink,
+    UiAvatar,
     UiCard,
     UiForegroundStyleDirective,
     UiGauge,

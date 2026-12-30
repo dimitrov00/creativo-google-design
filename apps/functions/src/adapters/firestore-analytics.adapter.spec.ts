@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   AppointmentId,
   BarberId,
+  CustomerId,
   LocalDate,
   Result,
   ScheduleExceptionId,
@@ -95,6 +96,32 @@ function seeded(
 
 const portsOf = (fake: ReturnType<typeof createProjectionFirestore>) =>
   firestoreAnalyticsPorts(fake.db as unknown as Firestore, unguarded, NO_LOG);
+
+describe('firestoreAnalyticsPorts — bounded first visits', () => {
+  it('refuses malformed first-visit data rather than losing part of a location total', async () => {
+    const day = localDate('2026-09-14');
+    const customerId = CustomerId.of('customer-1');
+    const first = {
+      customerId,
+      firstVisitLocalDate: day,
+      firstVisitBarberIds: [IVAN],
+      firstVisitLocationId: locationFixture().id,
+    };
+    const read = (entry: Data) =>
+      portsOf(
+        seeded([], {
+          [`${Collections.ClientStats}/${customerId}`]: entry,
+        }),
+      ).loadClientsFirstSeenIn(day, day);
+    expect(unwrapOk(await read(first))).toMatchObject([first]);
+    for (const bad of [
+      { ...first, firstVisitBarberIds: null },
+      { ...first, firstVisitLocationId: null },
+      { ...first, customerId: CustomerId.of('other') },
+    ])
+      expect((await read(bad)).ok).toBe(false);
+  });
+});
 
 describe('firestoreAnalyticsPorts — visits by busy key', () => {
   it('splits the keys into queries of 30 and answers every query’s rows in order — a two-chunk party twice', async () => {
@@ -516,6 +543,35 @@ describe('firestoreAnalyticsDayPorts — the stored days (staff analytics v2)', 
         },
       },
     ]);
+  });
+
+  it('refuses misplaced or identity-overriding days on both report and recompute reads', async () => {
+    const date = localDate('2026-09-14');
+    const key = BusyKey.of(ivan, date);
+    const right = DayFigures.empty(ivan, date, FIXTURE_NOW_UTC_MS);
+    for (const invalid of [
+      { ...right, barberId: niko },
+      { ...right, localDate: localDate('2026-09-15') },
+      { ...right, id: BusyKey.of(niko, date) },
+    ]) {
+      const read = dayPorts(
+        createProjectionFirestore({
+          [`${Collections.AnalyticsDays}/${key}`]: invalid,
+        }),
+      );
+      expect(
+        unwrapOk(
+          await read.loadAnalyticsDays(
+            [ivan, niko],
+            date,
+            localDate('2026-09-15'),
+          ),
+        ),
+      ).toEqual([]);
+      expect(unwrapOk(await read.loadAnalyticsDaysByKeys([key]))).toEqual([
+        null,
+      ]);
+    }
   });
 
   it('reads days by key with `getAll`: one answer per key in order, `null` where none or malformed', async () => {

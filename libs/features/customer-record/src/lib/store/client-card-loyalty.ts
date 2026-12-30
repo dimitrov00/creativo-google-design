@@ -28,6 +28,12 @@ import { detailActionOf } from '../medal-detail.presenter';
 import { CHIP_ALL } from '../medals.presenter';
 import { recordsPageVm } from '../records.presenter';
 import { walletVm } from '../wallet.presenter';
+import { Callables } from '@creativo/domains/contracts/ports';
+import type { GatewayPorts } from '@creativo/domains/scheduling/ports';
+import {
+  TierAction,
+  type TierRulesCall,
+} from '@creativo/domains/loyalty/components';
 import type { Appointment } from '@creativo/domains/booking/entities';
 import type {
   BadgeProgress,
@@ -57,6 +63,7 @@ import {
 } from '@creativo/domains/foundation/primitives';
 import {
   LoyaltyCatalogSystem,
+  TierRulesSystem,
   StreakRuleSystem,
   type StreakRuleSummary,
   StreakSystem,
@@ -85,6 +92,7 @@ export interface TierInputs {
 }
 
 export interface ClientCardLoyaltyDeps {
+  readonly gateway: GatewayPorts | null;
   readonly loyaltyPorts: LoyaltyAccountReadPorts | null;
   readonly catalogPorts: LoyaltyCatalogReadPorts | null;
   readonly vouchersReader: CouponVoucherPorts | null;
@@ -160,6 +168,7 @@ export function createClientCardLoyalty(
   /** The catalogue, once read and validated — kept for the store's life (§5.2.1). */
   let catalogCache: ValidLoyaltyCatalog | null = null;
 
+  const _tiers = signal<LoadSlice<TierRulesCall.Answer> | null>(null);
   const _account = signal<LoadSlice<LoyaltyAccount | null> | null>(null);
   /** The catalogue as `LoyaltyCatalogSystem.validate` answered it; a refused one is `failed`. */
   const _catalog = signal<LoadSlice<ValidLoyaltyCatalog> | null>(null);
@@ -186,9 +195,20 @@ export function createClientCardLoyalty(
     }
     const loaded = LoadSlice.dataOf(account);
     const table = LoadSlice.dataOf(catalog);
-    return loaded === null || table === null
-      ? null
-      : LoadSlice.ready({ account: loaded, catalog: table });
+    if (!loaded || !table) return null;
+    if (!deps.gateway)
+      return LoadSlice.ready({ account: loaded, catalog: table });
+    const status = _tiers();
+    if (status?.loadState === LoadState.Loading) return LOADING;
+    const verified = LoadSlice.dataOf(status);
+    const tier =
+      verified && TierRulesSystem.standing(loaded, table.tiers, verified);
+    return tier
+      ? LoadSlice.ready({
+          account: tier.account,
+          catalog: { ...table, tiers: tier.tiers },
+        })
+      : null;
   });
 
   /**
@@ -362,11 +382,12 @@ export function createClientCardLoyalty(
     const usable = deps.rewardsUsable();
     const catalog = context.catalog;
     const stats = deps.stats();
+    const tier = LoadSlice.dataOf(tierInputs());
     return LoadSlice.ready(
       walletVm({
-        account: account.data,
-        catalog: _catalog(),
-        flags,
+        account: tier?.account ?? account.data,
+        catalog: tier ? LoadSlice.ready(tier.catalog) : _catalog(),
+        flags: deps.gateway && !tier ? { ...flags, tiers: false } : flags,
         paused: deps.paused(),
         usableGrants: usable ? context.grants : [],
         usableGrantsOnBill: usable ? context.grantsOnBill : [],
@@ -529,13 +550,15 @@ export function createClientCardLoyalty(
     const due = (slice: LoadSlice<unknown> | null) =>
       slice !== null && (!failedOnly || slice.loadState === LoadState.Failed);
     const account = due(_account());
+    const tiers = due(_tiers());
     const progress = due(_progress());
     const seasons = due(_seasonProgress());
-    if (!account && !progress && !seasons) return;
+    if (!account && !progress && !seasons && !tiers) return;
     // Loading at once, as a read sets it, while the record is resolved.
     const loading = <T>(target: WritableSignal<LoadSlice<T> | null>) => {
       if (target()?.loadState !== LoadState.Ready) target.set(LOADING);
     };
+    if (tiers) loading(_tiers);
     if (account) loading(_account);
     if (progress) loading(_progress);
     if (seasons) loading(_seasonProgress);
@@ -543,6 +566,15 @@ export function createClientCardLoyalty(
       generation,
       uid,
       async (customerId) => {
+        const gateway = deps.gateway;
+        if (tiers && gateway) {
+          void deps.read(generation, _tiers, () =>
+            gateway.callableClient(Callables.ManageTiers)({
+              tierAction: TierAction.Progress,
+              customerId,
+            }),
+          );
+        }
         if (account) {
           void deps.read(generation, _account, () =>
             ports.loadLoyaltyAccount(customerId),
@@ -561,6 +593,7 @@ export function createClientCardLoyalty(
       },
       // No record yet: no loyalty account either.
       () => {
+        if (tiers) _tiers.set(null);
         if (account) _account.set(LoadSlice.ready(null));
         if (progress) _progress.set(LoadSlice.ready([]));
         if (seasons) _seasonProgress.set(LoadSlice.ready([]));
@@ -569,6 +602,7 @@ export function createClientCardLoyalty(
         const fail = <T>(target: WritableSignal<LoadSlice<T> | null>) => {
           if (target()?.loadState !== LoadState.Ready) target.set(FAILED);
         };
+        if (tiers) fail(_tiers);
         if (account) fail(_account);
         if (progress) fail(_progress);
         if (seasons) fail(_seasonProgress);
@@ -643,6 +677,7 @@ export function createClientCardLoyalty(
         (flags.points || flags.streaks || flags.achievements || flags.tiers);
       const when = <T>(flagOn: boolean): LoadSlice<T> | null =>
         flagOn ? LOADING : null;
+      _tiers.set(when(loyalty && flags.tiers && deps.gateway !== null));
       _account.set(when(loyalty));
       _progress.set(when(loyalty && flags.achievements));
       _seasonProgress.set(when(loyalty && flags.achievements));

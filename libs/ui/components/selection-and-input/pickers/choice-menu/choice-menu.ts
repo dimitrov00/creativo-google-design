@@ -14,6 +14,7 @@ import {
   effect,
   inject,
   input,
+  linkedSignal,
   model,
   output,
   signal,
@@ -62,6 +63,8 @@ export interface UiChoiceOption {
   readonly id: string;
   readonly label: string;
   readonly avatarSrc?: string | null;
+  /** Name alone when the label also includes a time, role or other detail. */
+  readonly avatarName?: string;
   readonly icon?: UiIconName;
   readonly disabled?: boolean;
   /**
@@ -189,8 +192,8 @@ export class UiChoiceLeading {
  * the menu. Its accessible name is `uiLabel`, then the value («Брои се:
  * Всяко посещение»). A VALUE THAT MAY RUN LONG wants its row to say
  * `uiTrailingDrops` (≙ the `ViewThatFits` a value row is): the value then
- * drops under the label when the two cannot share a line, and ends in «…»
- * only where it is wider than the whole row. A plain row never shrinks its
+ * drops under the label when the two cannot share a line, and wraps
+ * if it is wider than the whole row. A plain row never shrinks its
  * trailing slot (list-row.ts), so there a value wider than the room the
  * row leaves would push the label out. The row's label says what the
  * choice is of:
@@ -310,6 +313,17 @@ export class UiChoiceLeading {
         [attr.data-testid]="uiTestId()"
         (click)="present()"
       >
+        @if (selected(); as option) {
+          @if (!leading() && option.avatarSrc !== undefined) {
+            <ui-avatar
+              aria-hidden="true"
+              uiControlSize="small"
+              [uiName]="option.avatarName ?? option.label"
+              [uiSrc]="option.avatarSrc"
+              [uiIcon]="option.icon ?? null"
+            />
+          }
+        }
         <span
           class="ui-choice-menu__trigger-value"
           [attr.data-testid]="
@@ -351,6 +365,7 @@ export class UiChoiceLeading {
             type="button"
             uiMenuItem
             uiListRow
+            uiLabelWraps
             [uiInteractive]="true"
             class="ui-choice-menu__back"
             [uiKeepsOpen]="true"
@@ -371,6 +386,7 @@ export class UiChoiceLeading {
                 type="button"
                 uiMenuItem
                 uiListRow
+                uiLabelWraps
                 [uiInteractive]="true"
                 [uiChecked]="option.checked ?? false"
                 [disabled]="option.disabled ?? false"
@@ -403,7 +419,8 @@ export class UiChoiceLeading {
                   >
                     <ui-avatar
                       [uiSrc]="option.avatarSrc"
-                      [uiName]="option.label"
+                      aria-hidden="true"
+                      [uiName]="option.avatarName ?? option.label"
                       [uiIcon]="option.icon ?? null"
                       uiControlSize="regular"
                     />
@@ -463,6 +480,7 @@ export class UiChoiceLeading {
                   type="button"
                   uiMenuItem
                   uiListRow
+                  uiLabelWraps
                   [uiInteractive]="true"
                   [uiKeepsOpen]="true"
                   class="ui-choice-menu__submenu"
@@ -498,7 +516,8 @@ export class UiChoiceLeading {
                     >
                       <ui-avatar
                         [uiSrc]="option.avatarSrc"
-                        [uiName]="option.label"
+                        aria-hidden="true"
+                        [uiName]="option.avatarName ?? option.label"
                         [uiIcon]="option.icon ?? null"
                         uiControlSize="regular"
                       />
@@ -541,6 +560,7 @@ export class UiChoiceLeading {
                   type="button"
                   uiMenuItem
                   uiListRow
+                  uiLabelWraps
                   [uiInteractive]="true"
                   [uiSelected]="isSelected(option)"
                   [disabled]="option.disabled ?? false"
@@ -573,7 +593,8 @@ export class UiChoiceLeading {
                     >
                       <ui-avatar
                         [uiSrc]="option.avatarSrc"
-                        [uiName]="option.label"
+                        aria-hidden="true"
+                        [uiName]="option.avatarName ?? option.label"
                         [uiIcon]="option.icon ?? null"
                         uiControlSize="regular"
                       />
@@ -657,6 +678,8 @@ export class UiChoiceLeading {
 export class UiChoiceMenu implements UiEnvironmentSource {
   readonly uiOptions = input.required<readonly UiChoiceOption[]>();
   readonly uiSelectedId = input<string | null>(null);
+  /** Prompt for a row with no matching choice. Never a selectable option. */
+  readonly uiPlaceholder = input('');
   /** The menu's accessible name — what the choice is OF. */
   readonly uiLabel = input('');
   /** Which edge of the picker the menu lines up with. Unset, where it
@@ -717,9 +740,11 @@ export class UiChoiceMenu implements UiEnvironmentSource {
   });
 
   /** The chosen option's label: what the row's value reads. */
+  protected readonly selected = computed(() =>
+    this.uiOptions().find((option) => this.isSelected(option)),
+  );
   protected readonly value = computed(
-    () =>
-      this.uiOptions().find((option) => this.isSelected(option))?.label ?? '',
+    () => this.selected()?.label ?? this.uiPlaceholder(),
   );
 
   /** The drawn trigger's name: what the choice is of, then its value. */
@@ -737,8 +762,22 @@ export class UiChoiceMenu implements UiEnvironmentSource {
         .placement,
   );
 
+  /**
+   * On forms with many pickers, build option rows on first presentation.
+   * The trigger and its accessible value are always available. Keep the
+   * rows through dismissal so the menu can animate out and restore focus.
+   */
+  readonly uiLazyOptions = input(false, { transform: booleanAttribute });
+  /** Projected actions can use the same lifetime as the built-in options. */
+  readonly optionsMounted = linkedSignal<boolean, boolean>({
+    source: () =>
+      !this.uiLazyOptions() || (this.uiPresented() && !this.uiDisabled()),
+    computation: (mount, previous) => mount || previous?.value === true,
+  }).asReadonly();
+
   /** The options cut into sections at each change of `group`. */
   protected readonly sections = computed<readonly UiChoiceSection[]>(() => {
+    if (!this.optionsMounted()) return [];
     const out: { title: string; options: UiChoiceOption[] }[] = [];
     for (const option of this.uiOptions()) {
       const title = option.group ?? '';

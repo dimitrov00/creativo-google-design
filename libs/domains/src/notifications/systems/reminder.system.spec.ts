@@ -27,12 +27,6 @@ const NOW = FIXTURE_NOW_UTC_MS;
 const at = (hours: number): UtcEpochMs =>
   UtcEpochMs.plusMs(NOW, hours * HOUR_MS);
 
-function policyWithWindow(hours: number): BookingPolicy {
-  const window = HourCount.of(hours);
-  if (!window.ok) throw new Error('a broken window');
-  return { ...BookingPolicy.DEFAULT, cancellationWindowHours: window.value };
-}
-
 const visitAt = (
   hours: number,
   id = `appt-${hours}`,
@@ -44,57 +38,55 @@ const visitAt = (
     ...overrides,
   });
 
-describe('ReminderSystem.leadMs', () => {
-  it('lands an hour before the free-cancellation window closes', () => {
-    expect(ReminderSystem.leadMs(policyWithWindow(24))).toBe(25 * HOUR_MS);
-    expect(ReminderSystem.leadMs(policyWithWindow(48))).toBe(49 * HOUR_MS);
-  });
-
-  it('is never less than a day ahead', () => {
-    expect(ReminderSystem.leadMs(policyWithWindow(0))).toBe(25 * HOUR_MS);
-    expect(ReminderSystem.leadMs(policyWithWindow(2))).toBe(25 * HOUR_MS);
+describe('Reminder due instant', () => {
+  it.each([
+    [0, 25],
+    [2, 25],
+    [24, 25],
+    [48, 49],
+    [72, 73],
+  ])('uses the agreed %i h notice and a %i h lead', (hours, lead) => {
+    const window = HourCount.of(hours);
+    if (!window.ok) throw new Error('a broken window');
+    expect(BookingPolicy.reminderDueUtcMs(window.value, at(lead))).toBe(NOW);
   });
 });
 
 describe('ReminderSystem.window', () => {
-  const lead = 25 * HOUR_MS;
   const sweep = (hours: number) => ({
     id: ReminderSweepId.FIXED,
     remindedThroughUtcMs: at(hours),
+    remindedThroughAppointmentId: null,
     updatedAtUtcMs: NOW,
   });
 
-  it('reads from the cursor through now + lead', () => {
-    expect(ReminderSystem.window(sweep(24.75), NOW, lead, STEP_MS)).toEqual({
-      afterUtcMs: at(24.75),
-      throughUtcMs: at(25),
+  it('reads due reminders from the cursor through now, catching up after downtime', () => {
+    expect(ReminderSystem.window(sweep(-30), NOW, STEP_MS)).toEqual({
+      afterUtcMs: at(-30),
+      afterAppointmentId: null,
+      throughUtcMs: NOW,
     });
   });
 
   it('starts one step back the first time', () => {
-    expect(ReminderSystem.window(null, NOW, lead, STEP_MS)).toEqual({
-      afterUtcMs: at(24.75),
-      throughUtcMs: at(25),
-    });
-  });
-
-  it('never reminds a visit already begun, after a long outage', () => {
-    expect(ReminderSystem.window(sweep(-30), NOW, lead, STEP_MS)).toEqual({
-      afterUtcMs: NOW,
-      throughUtcMs: at(25),
+    expect(ReminderSystem.window(null, NOW, STEP_MS)).toEqual({
+      afterUtcMs: at(-0.25),
+      afterAppointmentId: null,
+      throughUtcMs: NOW,
     });
   });
 
   it('is empty when the cursor is at or past the horizon', () => {
-    expect(ReminderSystem.window(sweep(25), NOW, lead, STEP_MS)).toBeNull();
-    expect(ReminderSystem.window(sweep(49), NOW, lead, STEP_MS)).toBeNull();
+    expect(ReminderSystem.window(sweep(0), NOW, STEP_MS)).toBeNull();
+    expect(ReminderSystem.window(sweep(1), NOW, STEP_MS)).toBeNull();
   });
 });
 
 describe('ReminderSystem.run', () => {
   const window: ReminderWindow = {
-    afterUtcMs: at(24.75),
-    throughUtcMs: at(25),
+    afterUtcMs: at(-0.25),
+    afterAppointmentId: null,
+    throughUtcMs: NOW,
   };
 
   it('reminds each confirmed visit with a client account inside the window', () => {
@@ -118,6 +110,14 @@ describe('ReminderSystem.run', () => {
       FIXTURE_IDS.client,
     ]);
     expect(run.remindedThroughUtcMs).toBe(window.throughUtcMs);
+  });
+
+  it('skips started visits and those booked after their reminder fell due', () => {
+    const run = ReminderSystem.run({ ...window, afterUtcMs: at(-26) }, [
+      visitAt(0, 'started', { bookedAtUtcMs: at(-48) }),
+      visitAt(24.9, 'last-minute', { bookedAtUtcMs: NOW }),
+    ]);
+    expect(run.reminders).toEqual([]);
   });
 
   it('skips a walk-in, a cancelled or pending visit, and the window edges', () => {
@@ -149,7 +149,9 @@ describe('ReminderSystem.run', () => {
     );
     const run = ReminderSystem.run(window, page);
     expect(run.reminders).toHaveLength(ReminderSystem.PAGE_SIZE);
-    expect(run.remindedThroughUtcMs).toBe(page[page.length - 1]?.utcEpochMs);
+    expect(run.remindedThroughUtcMs).toBe(
+      page[page.length - 1]?.reminderDueUtcMs,
+    );
   });
 
   it('is pure: same input → same output, inputs untouched', () => {

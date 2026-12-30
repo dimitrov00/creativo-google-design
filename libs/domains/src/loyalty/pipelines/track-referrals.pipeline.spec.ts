@@ -3,6 +3,9 @@ import {
   CancellationReason,
   CancelledBy,
   SeatOutcome,
+  SeatOccupant,
+  SeatLabel,
+  SubjectRelationship,
 } from '@creativo/domains/booking/components';
 import { ErasureStatus } from '@creativo/domains/governance/components';
 import { FlagName } from '@creativo/domains/contracts/components';
@@ -23,6 +26,7 @@ import type {
 import { RepositoryError } from '@creativo/domains/contracts/errors';
 import {
   CustomerId,
+  SeatId,
   InvitationId,
   InvitedFriendId,
   Result,
@@ -251,6 +255,68 @@ describe('trackReferrals — the first visit pays', () => {
     );
   });
 
+  it('only credits the linked guest’s own work and preserves both balances through a program pause', async () => {
+    const r = await rig();
+    const host = UserId.of('party-owner');
+    const hostRecord = customerOf(host);
+    const setGuest = (outcome: SeatOutcome) => {
+      r.store.set(
+        VISIT_KEY,
+        bodyOf(
+          appointmentFixture({
+            ownerUserId: host,
+            ownerCustomerId: hostRecord,
+            subjectCustomerIds: [hostRecord, FRIEND_RECORD],
+            subjectUserIds: [host, FRIEND.id],
+            seats: [
+              seatFixture({
+                outcome: WORKED,
+                occupant: SeatOccupant.account(
+                  host,
+                  hostRecord,
+                  SubjectRelationship.Self,
+                ),
+              }),
+              seatFixture({
+                seatId: SeatId.of('visitor'),
+                outcome: WORKED,
+                occupant: SeatOccupant.anonymous(SeatLabel.of('Guest')),
+              }),
+              seatFixture({
+                seatId: SeatId.of('friend'),
+                outcome,
+                occupant: SeatOccupant.account(
+                  FRIEND.id,
+                  FRIEND_RECORD,
+                  SubjectRelationship.Companion,
+                ),
+              }),
+            ],
+          }),
+        ),
+      );
+    };
+    const sync = (flags: readonly FlagName[]) =>
+      trackReferrals({
+        ...r.ports,
+        ...memoryFlagsPorts(flags),
+      })({ customerIds: [hostRecord, FRIEND_RECORD] });
+    setGuest(SeatOutcome.noShow(NOW));
+    unwrapOk(await sync(ON));
+    expect(r.journal()).toEqual([]);
+    setGuest(WORKED);
+    unwrapOk(await sync(ON));
+    expect(r.account(hostRecord)).toBeUndefined();
+    expect(r.account(FRIEND_RECORD)?.balance).toBe(20);
+    expect(r.account(INVITER_RECORD)?.balance).toBe(30);
+    expect(r.store.get(COPY_KEY)).not.toHaveProperty('appointmentId');
+    expect(JSON.stringify(r.store.get(COPY_KEY))).not.toContain(FRIEND_RECORD);
+    const paid = [...r.store];
+    unwrapOk(await sync([]));
+    unwrapOk(await sync(ON));
+    expect([...r.store]).toEqual(paid);
+  });
+
   it('adds to an account that is there', async () => {
     const r = await rig();
     await r.visitIs(WORKED);
@@ -308,6 +374,24 @@ describe('trackReferrals — the first visit pays', () => {
     r.store.set('referrals/cus_paid_5', bodyOf(paidReferral(5, 31)));
     await r.visitIs(WORKED);
     expect(r.account(INVITER_RECORD)).toMatchObject({ balance: 30 });
+  });
+
+  it('a delayed completion after friend erasure cannot revive the referral or issue new points', async () => {
+    const r = await rig();
+    r.store.set(
+      `customers/${FRIEND_RECORD}`,
+      bodyOf(
+        customerFixture({
+          id: FRIEND_RECORD,
+          userId: null,
+          erasureStatus: ErasureStatus.Erased,
+        }),
+      ),
+    );
+    r.store.delete(COPY_KEY);
+    expect((await r.visitIs(WORKED)).written).toBe(0);
+    expect(r.store.has(COPY_KEY)).toBe(false);
+    expect(r.journal()).toEqual([]);
   });
 
   it('an erased inviter is paid nothing and gets no copy back', async () => {

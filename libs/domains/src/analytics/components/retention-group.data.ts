@@ -33,6 +33,10 @@ export const RetentionGroup = {
   AnalyticsDays: 'ANALYTICS_DAYS',
   /** `users/{uid}/invitedFriends/{id}` — kept past the day the friend joined. */
   InvitedFriends: 'INVITED_FRIENDS',
+  StaffInvites: 'STAFF_INVITES',
+  BookingLinkDays: 'BOOKING_LINK_DAYS',
+  WalkInQueues: 'WALK_IN_QUEUES',
+  BookingLinkMarks: 'BOOKING_LINK_MARKS',
 } as const;
 export type RetentionGroup =
   (typeof RetentionGroup)[keyof typeof RetentionGroup];
@@ -52,9 +56,27 @@ export type RetentionAnchor =
   | RetentionAnchor.Otps
   | RetentionAnchor.ImpersonationSessions
   | RetentionAnchor.AnalyticsDays
-  | RetentionAnchor.InvitedFriends;
+  | RetentionAnchor.InvitedFriends
+  | RetentionAnchor.StaffInvites
+  | RetentionAnchor.BookingLinkDays
+  | RetentionAnchor.WalkInQueues
+  | RetentionAnchor.BookingLinkMarks;
 
 export const RetentionAnchor = {
+  walkInQueues(localDate: LocalDate): RetentionAnchor.WalkInQueues {
+    return { retentionGroup: RetentionGroup.WalkInQueues, localDate };
+  },
+  bookingLinkDays(localDate: LocalDate): RetentionAnchor.BookingLinkDays {
+    return { retentionGroup: RetentionGroup.BookingLinkDays, localDate };
+  },
+  bookingLinkMarks(
+    markedAtUtcMs: UtcEpochMs,
+  ): RetentionAnchor.BookingLinkMarks {
+    return { retentionGroup: RetentionGroup.BookingLinkMarks, markedAtUtcMs };
+  },
+  staffInvites(inviteClosedAtUtcMs: UtcEpochMs): RetentionAnchor.StaffInvites {
+    return { retentionGroup: RetentionGroup.StaffInvites, inviteClosedAtUtcMs };
+  },
   barberBusy(localDate: LocalDate): RetentionAnchor.BarberBusy {
     return { retentionGroup: RetentionGroup.BarberBusy, localDate };
   },
@@ -113,6 +135,22 @@ export const RetentionAnchor = {
 } as const;
 
 export namespace RetentionAnchor {
+  export type WalkInQueues = {
+    readonly retentionGroup: typeof RetentionGroup.WalkInQueues;
+    readonly localDate: LocalDate;
+  };
+  export type BookingLinkDays = {
+    readonly retentionGroup: typeof RetentionGroup.BookingLinkDays;
+    readonly localDate: LocalDate;
+  };
+  export type BookingLinkMarks = {
+    readonly retentionGroup: typeof RetentionGroup.BookingLinkMarks;
+    readonly markedAtUtcMs: UtcEpochMs;
+  };
+  export type StaffInvites = {
+    readonly retentionGroup: typeof RetentionGroup.StaffInvites;
+    readonly inviteClosedAtUtcMs: UtcEpochMs;
+  };
   /** A busy day: its shop day. */
   export type BarberBusy = {
     readonly retentionGroup: typeof RetentionGroup.BarberBusy;

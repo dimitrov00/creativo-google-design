@@ -137,6 +137,8 @@ describe('tools/ops/shop-location.mjs — the shop document (docs/production-dep
         Object.entries(example()).filter(([key]) => key !== 'openingHours'),
       ),
       extraField: { ...example(), tenantId: 't' },
+      staleResources: { ...example(), resourceRevision: 1 },
+      manualResources: { ...example(), sharedResources: [{ label: 'Room' }] },
       sixDays: { ...example(), openingHours: week.slice(0, 6) },
       closesBeforeOpening: {
         ...example(),
@@ -226,6 +228,16 @@ describe('tools/ops/shop-location.mjs — the shop document (docs/production-dep
     assert.equal(replaced.code, 0);
     assert.deepEqual(replaced.store.calls, [['set', 'loc-center'], ['close']]);
     assert.deepEqual(replaced.store.docs.get('loc-center'), example());
+  });
+
+  it('cannot overwrite configured resources during initial shop setup', async () => {
+    const result = await run([...APPLY, '--replace'], {
+      store: memoryStore({
+        'loc-center': { ...example(), resourceRevision: 3 },
+      }),
+    });
+    assert.equal(result.code, 1);
+    assert.deepEqual(result.store.calls, [['close']]);
   });
 
   it('plans by root field, keys either side', () => {

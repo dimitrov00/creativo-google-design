@@ -1,4 +1,6 @@
 export * from './lib/visit-row.vm';
+export * from './lib/deposit-return';
+export * from './lib/visit-deposit/visit-deposit';
 export * from './lib/visit-lookup.contracts';
 export * from './lib/visit-lookup';
 export * from './lib/visit-sections';

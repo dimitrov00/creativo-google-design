@@ -339,7 +339,7 @@ describe('the read-time guard (edge hardening D-1, D-3)', () => {
       });
       const fake = new FakeFirestore({
         'users/u1': { roles: 'x' },
-        'locations/l1': { timeZone: 7 },
+        'services/l1': { timeZone: 7 },
         'users/u1/notifications/n1': { startMinutes: 'ten' },
       });
       expect(await readDoc(doc(asDb(fake), 'users', 'u1'))).toEqual({
@@ -347,7 +347,7 @@ describe('the read-time guard (edge hardening D-1, D-3)', () => {
         value: odd,
       });
       expect(
-        await readQuery(collection(asDb(fake), 'locations'), 'locations'),
+        await readQuery(collection(asDb(fake), 'services'), 'services'),
       ).toEqual({ ok: true, value: [{ id: 'l1', timeZone: 7 }] });
       expect(
         await readDoc(doc(asDb(fake), 'users', 'u1', 'notifications', 'n1')),
@@ -363,6 +363,8 @@ describe('the read-time guard (edge hardening D-1, D-3)', () => {
         'customers',
         'barberBusy',
         'appointmentNotes',
+        'locations',
+        'resourceDays',
       ]) {
         expect(() => admitted(visit('x'), guarded, AS_STORED)).toThrow(
           `defect: ${guarded} read without its guard`,

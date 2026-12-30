@@ -3,7 +3,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { UiBadge } from '@creativo/ui/status';
 import { UiButton } from '@creativo/ui/menus-and-actions';
-import { UiAsyncImage, UiAvatar } from '@creativo/ui/content';
+import { UiAsyncImage, UiAvatar, UiAvatarGroup } from '@creativo/ui/content';
 import {
   UiIcon,
   UiForegroundStyleDirective,
@@ -42,10 +42,8 @@ import type { SameAgainVm } from './same-again.vm';
  * - What changed is a warning notice, never a quiet footnote: its mark
  *   leading the title at the top, «Какво ще е различно», and every change
  *   a sentence under it.
- * - «Запази пак» stands under it all, at the leading edge, hugging its
- *   label (≙ a `Button` in a `VStack(alignment: .leading)`): the card's
- *   primary action and its ONE control, so a reader hears the visit, the
- *   notice and then the action.
+ * - The primary repeat action follows the details and any warning so the
+ *   client knows what will be copied. A separate row starts a fresh booking.
  */
 @Component({
   selector: 'lib-account-same-again',
@@ -54,6 +52,7 @@ import type { SameAgainVm } from './same-again.vm';
     RouterLink,
     UiAsyncImage,
     UiAvatar,
+    UiAvatarGroup,
     UiBadge,
     UiButton,
     UiCard,
@@ -67,7 +66,7 @@ import type { SameAgainVm } from './same-again.vm';
   ],
   template: `
     @let again = vm();
-    <ui-card class="account-same-again" data-testid="account-same-again">
+    <ui-card data-testid="account-same-again">
       <ui-stack uiSpacing="regular" uiAlignment="leading">
         <span
           uiText
@@ -94,13 +93,25 @@ import type { SameAgainVm } from './same-again.vm';
                 data-testid="account-same-again-person"
               >
                 @if (person.forWhom) {
-                  <span
-                    uiText
-                    uiFont="footnote"
-                    uiForegroundStyle="secondary"
-                    data-testid="account-same-again-for"
-                    >{{ person.forWhom }}</span
+                  <ui-stack
+                    uiAxis="horizontal"
+                    uiAlignment="center"
+                    uiSpacing="compact"
                   >
+                    <ui-avatar
+                      aria-hidden="true"
+                      uiControlSize="small"
+                      [uiName]="person.name"
+                      [uiSrc]="person.avatarSrc"
+                    />
+                    <span
+                      uiText
+                      uiFont="footnote"
+                      uiForegroundStyle="secondary"
+                      data-testid="account-same-again-for"
+                      >{{ person.forWhom }}</span
+                    >
+                  </ui-stack>
                 }
                 @for (group of person.groups; track $index) {
                   @for (service of group.services; track $index) {
@@ -169,6 +180,13 @@ import type { SameAgainVm } from './same-again.vm';
             data-testid="account-same-again-notice"
           >
             <p uiNoticeTitle>{{ again.notesTitle }}</p>
+            @if (again.awayFaces.length) {
+              <ui-avatar-group aria-hidden="true" uiControlSize="small">
+                @for (face of again.awayFaces; track $index) {
+                  <ui-avatar [uiName]="face.name" [uiSrc]="face.src" />
+                }
+              </ui-avatar-group>
+            }
             @for (note of again.notes; track $index) {
               <p
                 class="account-same-again__note"
@@ -182,6 +200,7 @@ import type { SameAgainVm } from './same-again.vm';
         <a
           uiButton
           uiPrimaryAction
+          class="account-same-again__repeat"
           routerLink="/book"
           [queryParams]="{ repeat: again.visitId }"
           data-testid="account-same-again-book"

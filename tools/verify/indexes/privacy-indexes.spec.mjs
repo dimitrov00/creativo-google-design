@@ -34,6 +34,7 @@ const FOOTPRINT_FIELDS = [
   ['giftVouchers', 'issuedToCustomerId'],
   ['clientJournal', 'customerId'],
   ['waitlistRequests', 'ownerUserId'],
+  ['waitlistOutcomes', 'ownerUserId'],
   ['invitations', 'inviterUserId'],
   ['impersonationSessions', 'targetUserId'],
   ['otps', 'destination'],

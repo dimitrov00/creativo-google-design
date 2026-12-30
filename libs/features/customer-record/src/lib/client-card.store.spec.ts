@@ -3037,9 +3037,7 @@ describe('ClientCardStore — the admin’s roles (security hardening S-WS-E)', 
   }
 
   const ticked = (store: ClientCardStore): readonly Role[] =>
-    (store.roles()?.toggles ?? [])
-      .filter((toggle) => toggle.checked)
-      .map((toggle) => toggle.role);
+    store.roles()?.selectedIds ?? [];
 
   it('offers the block to the shop’s admin on another account, the stored roles ticked, Save off, no line', async () => {
     const { store } = rolesRig();
@@ -3047,7 +3045,10 @@ describe('ClientCardStore — the admin’s roles (security hardening S-WS-E)', 
     const block = must(store.roles(), 'the roles block');
     expect(block.groupLabel).toBe('Роли');
     expect(
-      block.toggles.map((toggle) => [toggle.label, toggle.checked]),
+      block.options.map(({ id, label }) => [
+        label,
+        block.selectedIds.includes(id),
+      ]),
     ).toEqual([
       ['Клиент', true],
       ['Бръснар', false],
@@ -3156,6 +3157,8 @@ describe('ClientCardStore — the admin’s roles (security hardening S-WS-E)', 
     expect(admin.calls).toEqual([
       {
         targetUserId: UserId.of(GEORGI),
+        expectedRoles: [Role.Client],
+        expectedLinkedBarberId: null,
         roles: [Role.Client, Role.Receptionist],
         barberLinkChange: BarberLinkChange.Keep,
         linkedBarberId: null,
@@ -3292,6 +3295,9 @@ describe('ClientCardStore — the admin’s roles (security hardening S-WS-E)', 
     expect(admin.calls).toHaveLength(2);
     expect(admin.calls[1]).toEqual({
       targetUserId: UserId.of(GEORGI),
+      expectedRoles: [Role.Client, Role.Receptionist],
+      expectedLinkedBarberId: null,
+      requireUnchanged: true,
       roles: [Role.Client, Role.Receptionist],
       barberLinkChange: BarberLinkChange.Keep,
       linkedBarberId: null,
@@ -3299,6 +3305,37 @@ describe('ClientCardStore — the admin’s roles (security hardening S-WS-E)', 
     });
     expect(ids.minted).toEqual(['op-card-roles-0001']);
     expect(store.roles()?.line).toBe(SAVED_LINE);
+    expect(store.roles()?.saveEnabled).toBe(false);
+  });
+
+  it('retries a committed barber link only against that chair, keeping the act id', async () => {
+    const linkedBarberId = BarberId.of('ivan');
+    const admin = rolesAdminPortsOf(
+      CoreResult.err(NOT_REVOKED),
+      CoreResult.ok({
+        targetUserId: UserId.of(GEORGI),
+        roles: [Role.Client, Role.Barber],
+        rolesChanged: false,
+        linkedBarberId,
+        linkChanged: false,
+      }),
+    );
+    const { store } = rolesRig({ admin });
+    await openedAs(store, ADMIN_VIEWER);
+    store.toggleRole(Role.Barber);
+    store.toggleBarber(linkedBarberId);
+    await store.saveRoles();
+    await store.saveRoles();
+    expect(admin.calls[0]).toMatchObject({
+      expectedRoles: [Role.Client],
+      expectedLinkedBarberId: null,
+    });
+    expect(admin.calls[1]).toMatchObject({
+      expectedRoles: [Role.Client, Role.Barber],
+      expectedLinkedBarberId: linkedBarberId,
+      requireUnchanged: true,
+      operationId: 'op-card-roles-0001',
+    });
     expect(store.roles()?.saveEnabled).toBe(false);
   });
 
@@ -3422,9 +3459,12 @@ describe('ClientCardStore — the admin’s roles (security hardening S-WS-E)', 
     expect(b.roles()?.saveEnabled).toBe(true);
     await b.saveRoles();
     expect(admin.calls).toHaveLength(2);
-    expect(admin.calls[1]).toBe(admin.calls[0]);
+    expect(admin.calls[0]).toMatchObject({ expectedRoles: [Role.Client] });
     expect(admin.calls[1]).toEqual({
       targetUserId: UserId.of(GEORGI),
+      expectedRoles: [Role.Client, Role.Receptionist],
+      expectedLinkedBarberId: null,
+      requireUnchanged: true,
       roles: [Role.Client, Role.Receptionist],
       barberLinkChange: BarberLinkChange.Keep,
       linkedBarberId: null,

@@ -74,7 +74,8 @@
         </p>
       </ui-stack>
     </section>
-    } @switch (store.state()) { @case (LoadState.Loading) {
+    } @defer (on idle) { <lib-rebook-preference /> } @switch (store.state()) {
+    @case (LoadState.Loading) {
     <ui-stack
       uiSpacing="tight"
       data-testid="notifications-skeleton"

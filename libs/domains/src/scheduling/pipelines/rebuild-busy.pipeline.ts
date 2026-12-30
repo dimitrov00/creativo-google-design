@@ -23,7 +23,12 @@ import {
   type AttemptFailure,
   TriggerAttemptSystem,
 } from '@creativo/domains/governance/systems';
-import { BusySystem } from '@creativo/domains/scheduling/systems';
+import { readResourceDays } from '@creativo/domains/booking/pipelines';
+import type { ShopLocation } from '@creativo/domains/scheduling/entities';
+import {
+  SharedResourceSystem,
+  BusySystem,
+} from '@creativo/domains/scheduling/systems';
 import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import { readShopZone } from './shop-zone-read.pipeline';
 
@@ -128,9 +133,17 @@ export const rebuildBusy =
         : Result.err(cmd.refusal);
     }
     const written = cmd.after ?? cmd.before;
-    const zone = await readShopZone(ports)(
-      written === null ? cmd.salvagedLocationId : written.locationId,
-    );
+    // Reuse the zone read to discover configured shops. A second shop
+    // needs its own lookup only on a cross-location move.
+    const shops = new Map<LocationId, ShopLocation | null>();
+    const zone = await readShopZone({
+      ...ports,
+      loadLocation: async (id) => {
+        const answer = await ports.loadLocation(id);
+        if (answer.ok) shops.set(id, answer.value);
+        return answer;
+      },
+    })(written === null ? cmd.salvagedLocationId : written.locationId);
     if (!zone.ok) return zone;
     const dayStartUtcMs = (localDate: LocalDate) =>
       ZonedTimeSystem.startOfLocalDay(localDate, zone.value);
@@ -172,6 +185,52 @@ export const rebuildBusy =
         continue;
       }
       rebuiltKeys.push(key);
+    }
+    // A replay derives the day from live visits again, never from the
+    // trigger payload. This repairs projection drift and external removals.
+    for (const visit of [cmd.after, cmd.before]) {
+      if (
+        !visit ||
+        (visit === cmd.before &&
+          cmd.after?.locationId === visit.locationId &&
+          cmd.after.localDate === visit.localDate &&
+          cmd.before !== cmd.after)
+      )
+        continue;
+      if (!shops.has(visit.locationId)) {
+        const answer = await ports.loadLocation(visit.locationId);
+        if (!answer.ok) {
+          failures.push(answer.error);
+          continue;
+        }
+        shops.set(visit.locationId, answer.value);
+      }
+      if (!shops.get(visit.locationId)?.sharedResources?.length) continue;
+      try {
+        const result = await ports.commit(
+          async (tx) =>
+            readResourceDays(
+              tx,
+              await tx.get<ShopLocation>([
+                Collections.Locations,
+                visit.locationId,
+              ]),
+              visit.localDate,
+            ),
+          (days) =>
+            Result.ok({
+              writes: days.map((day) =>
+                SharedResourceSystem.write(
+                  day,
+                  SharedResourceSystem.blocksOf(day, null),
+                ),
+              ),
+            }),
+        );
+        if (!result.ok) failures.push(result.error);
+      } catch (error) {
+        failures.push(error);
+      }
     }
     return Result.ok({
       rebuiltKeys,

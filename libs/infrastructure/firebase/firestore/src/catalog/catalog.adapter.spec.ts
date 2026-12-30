@@ -1,3 +1,5 @@
+import { UNGUARDED } from '../testing/unguarded';
+import { memoryClockPorts } from '@creativo/domains/contracts/testing';
 import { describe, expect, it, vi } from 'vitest';
 import type { Firestore } from 'firebase/firestore';
 import {
@@ -81,7 +83,13 @@ describe('catalogReadPorts — what /book may list, live', () => {
   it('lists every ACTIVE service of every category by sortOrder, the archived one left out — index #2', () => {
     const fake = catalog();
 
-    const services = recorded(catalogReadPorts(asDb(fake)).observeServices());
+    const services = recorded(
+      catalogReadPorts(
+        asDb(fake),
+        memoryClockPorts(),
+        UNGUARDED,
+      ).observeServices(),
+    );
 
     expect(services.seen.map(idsOf)).toEqual([['classic', 'fade', 'shave']]);
     expect(fake.reads[0]?.constraints).toEqual([
@@ -92,7 +100,11 @@ describe('catalogReadPorts — what /book may list, live', () => {
 
   it('answers a service as its whole stored body beside its id', () => {
     const services = recorded(
-      catalogReadPorts(asDb(catalog())).observeServices(),
+      catalogReadPorts(
+        asDb(catalog()),
+        memoryClockPorts(),
+        UNGUARDED,
+      ).observeServices(),
     );
 
     expect(services.seen).toEqual([
@@ -122,7 +134,13 @@ describe('catalogReadPorts — what /book may list, live', () => {
   it('lists the PUBLIC barbers of every shop, the departed one left out — index #4', () => {
     const fake = catalog();
 
-    const everyone = recorded(catalogReadPorts(asDb(fake)).observeBarbers());
+    const everyone = recorded(
+      catalogReadPorts(
+        asDb(fake),
+        memoryClockPorts(),
+        UNGUARDED,
+      ).observeBarbers(),
+    );
 
     expect(everyone.seen.map(idsOf)).toEqual([['ivan', 'niko']]);
     expect(fake.reads.map((read) => read.constraints)).toEqual([
@@ -132,7 +150,7 @@ describe('catalogReadPorts — what /book may list, live', () => {
 
   it('lists the categories by sortOrder, and the ACTIVE shops — index #5, the hidden one left out', () => {
     const fake = catalog();
-    const ports = catalogReadPorts(asDb(fake));
+    const ports = catalogReadPorts(asDb(fake), memoryClockPorts(), UNGUARDED);
 
     const categories = recorded(ports.observeCategories());
     const shops = recorded(ports.observeLocations());
@@ -142,12 +160,19 @@ describe('catalogReadPorts — what /book may list, live', () => {
     expect(fake.reads.map((read) => read.constraints)).toEqual([
       ['orderBy sortOrder asc'],
       ['locationStatus == "ACTIVE"', 'orderBy sortOrder asc'],
+      [expect.stringMatching(/^utcEpochMs >= [0-9]+$/)],
     ]);
   });
 
   it('follows the catalogue: a shop listed after the first snapshot joins the list', () => {
     const fake = catalog();
-    const shops = recorded(catalogReadPorts(asDb(fake)).observeLocations());
+    const shops = recorded(
+      catalogReadPorts(
+        asDb(fake),
+        memoryClockPorts(),
+        UNGUARDED,
+      ).observeLocations(),
+    );
 
     fake.set('locations/loc-hidden', {
       locationStatus: 'ACTIVE',
@@ -163,7 +188,13 @@ describe('catalogReadPorts — what /book may list, live', () => {
   it('answers a refused listen as the port’s RepositoryError', () => {
     const fake = catalog().failWith({ code: 'unavailable-forever' });
 
-    const services = recorded(catalogReadPorts(asDb(fake)).observeServices());
+    const services = recorded(
+      catalogReadPorts(
+        asDb(fake),
+        memoryClockPorts(),
+        UNGUARDED,
+      ).observeServices(),
+    );
 
     expect(services.seen).toEqual([
       Result.err({
@@ -218,7 +249,9 @@ describe('locationLoadPorts — one shop by id, once (an event save’s zone)', 
     const { id, ...body } = shop;
     const fake = new FakeFirestore({ [`locations/${id}`]: body });
 
-    const loaded = await locationLoadPorts(asDb(fake)).loadLocation(id);
+    const loaded = await locationLoadPorts(asDb(fake), UNGUARDED).loadLocation(
+      id,
+    );
 
     expect(loaded).toEqual(Result.ok(shop));
     expect(fake.reads).toEqual([
@@ -229,7 +262,7 @@ describe('locationLoadPorts — one shop by id, once (an event save’s zone)', 
   it('loads a hidden shop too — a shop’s clock does not depend on its listing', async () => {
     const fake = catalog();
 
-    const loaded = await locationLoadPorts(asDb(fake)).loadLocation(
+    const loaded = await locationLoadPorts(asDb(fake), UNGUARDED).loadLocation(
       LocationId.of('loc-hidden'),
     );
 
@@ -243,9 +276,10 @@ describe('locationLoadPorts — one shop by id, once (an event save’s zone)', 
   });
 
   it('answers null for an id that names no shop', async () => {
-    const loaded = await locationLoadPorts(asDb(catalog())).loadLocation(
-      LocationId.of('loc-nowhere'),
-    );
+    const loaded = await locationLoadPorts(
+      asDb(catalog()),
+      UNGUARDED,
+    ).loadLocation(LocationId.of('loc-nowhere'));
 
     expect(loaded).toEqual(Result.ok(null));
   });
@@ -253,7 +287,7 @@ describe('locationLoadPorts — one shop by id, once (an event save’s zone)', 
   it('answers a failed read as the port’s RepositoryError, naming the document', async () => {
     const fake = catalog().failWith({ code: 'unavailable' });
 
-    const loaded = await locationLoadPorts(asDb(fake)).loadLocation(
+    const loaded = await locationLoadPorts(asDb(fake), UNGUARDED).loadLocation(
       LocationId.of('loc-center'),
     );
 

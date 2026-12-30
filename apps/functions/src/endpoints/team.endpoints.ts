@@ -12,13 +12,25 @@ import {
   redeemInvitation as redeemInvitationPipeline,
   setBarberPhoto as setBarberPhotoPipeline,
   setRoles as setRolesPipeline,
+  staffInvite as staffInvitePipeline,
+  setLocationHours as setLocationHoursPipeline,
+  setBookingPolicy as setBookingPolicyPipeline,
   setStaffPermissions as setStaffPermissionsPipeline,
 } from '@creativo/domains/team/pipelines';
 import { replayProtectedOptions } from '../lib/app-check';
 import { CRON_TIME_ZONE } from '../lib/cron-zone';
-import { LOG_DIGEST_SECRETS, plain, root, wiredCallable } from '../runtime';
+import {
+  LOG_DIGEST_SECRETS,
+  STAFF_INVITE_OPTIONS,
+  plain,
+  root,
+  wiredCallable,
+} from '../runtime';
+import { decodeStaffInvite } from '../wire/staff-invite.wire';
 import {
   decodeSetRoles,
+  decodeSetLocationHours,
+  decodeSetBookingPolicy,
   decodeSetStaffPermissions,
 } from '../wire/governance.wire';
 import {
@@ -37,6 +49,19 @@ import { failOnRefusal } from '../wire/triggers.wire';
 import { refusalOf } from '../wire/wire-read';
 
 export function createTeamEndpoints() {
+  const staffInvite = onCall(
+    {
+      ...STAFF_INVITE_OPTIONS,
+      ...replayProtectedOptions(Callables.StaffInvite),
+    },
+    wiredCallable(
+      plain(Callables.StaffInvite, null),
+      root.staffInvite,
+      decodeStaffInvite,
+      (ports, cmd) => staffInvitePipeline(ports)(cmd),
+      refusalOf,
+    ),
+  );
   /**
    * The Team page's one read (team onboarding D8): every barber record,
    * whatever its lifecycle, and every staff account, as the page's rows —
@@ -220,6 +245,33 @@ export function createTeamEndpoints() {
     ),
   );
 
+  const setLocationHours = onCall(
+    {
+      ...LOG_DIGEST_SECRETS,
+      ...replayProtectedOptions(Callables.SetLocationHours),
+    },
+    wiredCallable(
+      plain(Callables.SetLocationHours, null),
+      root.ports,
+      decodeSetLocationHours,
+      (ports, cmd) => setLocationHoursPipeline(ports)(cmd),
+      refusalOf,
+    ),
+  );
+  const setBookingPolicy = onCall(
+    {
+      ...LOG_DIGEST_SECRETS,
+      ...replayProtectedOptions(Callables.SetBookingPolicy),
+    },
+    wiredCallable(
+      plain(Callables.SetBookingPolicy, null),
+      root.ports,
+      decodeSetBookingPolicy,
+      (ports, cmd) => setBookingPolicyPipeline(ports)(cmd),
+      refusalOf,
+    ),
+  );
+
   return {
     listTeam,
     addBarber,
@@ -231,6 +283,9 @@ export function createTeamEndpoints() {
     createInvitation,
     redeemInvitation,
     setRoles,
+    staffInvite,
+    setLocationHours,
+    setBookingPolicy,
     setStaffPermissions,
   };
 }

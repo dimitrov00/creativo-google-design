@@ -159,6 +159,11 @@ describe('ReadAsBannerComponent', () => {
   it('says whose eyes these are and until when — a status, named «Само за четене»', async () => {
     const { host } = await render(READ_AS);
     const banner = host.querySelector('[data-testid="read-as-banner"]');
+    expect(
+      banner
+        ?.querySelector('ui-avatar[aria-hidden="true"]')
+        ?.textContent?.trim(),
+    ).toBe('ИК');
     expect(banner?.getAttribute('role')).toBe('status');
     expect(banner?.getAttribute('aria-label')).toBe('Само за четене');
     expect(

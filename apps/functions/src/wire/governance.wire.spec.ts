@@ -17,6 +17,7 @@ import {
   decodeEndImpersonation,
   decodeSetRoles,
   decodeSetStaffPermissions,
+  decodeSetBookingPolicy,
   decodeStartImpersonation,
 } from './governance.wire';
 import { refusalOf, type WireRequest } from './wire-read';
@@ -115,6 +116,7 @@ describe('decodeStartImpersonation', () => {
   it('decodes the call component and the verified support account — the vendor alone (ruling 2026-11-24)', () => {
     expect(valueOf(decodeStartImpersonation(support(START)))).toEqual({
       adminUserId: 'u-vendor',
+      callerSessionRevision: null,
       adminRoles: ['sysadmin'],
       targetUserId: 'u-client',
       impersonationScope: ImpersonationScope.Read,
@@ -332,6 +334,32 @@ describe('decodeSetRoles (security hardening S-WS-E)', () => {
     ).toEqual(['sysadmin']);
   });
 
+  it('keeps the reviewed account and the no-write retry flag, refusing partial snapshots', () => {
+    const read = (guard: object) =>
+      decodeSetRoles(admin({ ...ROLES_CALL, ...guard }));
+    for (const expectedLinkedBarberId of [null, 'ivan']) {
+      const guard = {
+        expectedRoles: ['client', 'barber'],
+        expectedLinkedBarberId,
+        requireUnchanged: true,
+      };
+      expect(valueOf(read(guard))).toMatchObject(guard);
+    }
+    for (const invalid of [
+      { expectedRoles: ['admin'] },
+      { expectedLinkedBarberId: null },
+      { expectedRoles: ['owner'], expectedLinkedBarberId: null },
+      { expectedRoles: ['client'], expectedLinkedBarberId: 'bad/id' },
+      { requireUnchanged: 'true' },
+      { requireUnchanged: false },
+    ]) {
+      expect(wire(read(invalid))).toEqual({
+        code: 'invalid-argument',
+        details: { errorCode: GovernanceErrorCode.RolesInvalid },
+      });
+    }
+  });
+
   it('decodes the barber link: absent is KEEP (an older client never unlinks), CLEAR, and SET with its record', () => {
     const linkOf = (data: object) => {
       const cmd = valueOf(decodeSetRoles(admin({ ...ROLES_CALL, ...data })));
@@ -469,6 +497,51 @@ describe('decodeSetRoles (security hardening S-WS-E)', () => {
     expect(() =>
       refusalOf(RepositoryError.writeFailed('users/u-client', 'aborted')),
     ).toThrow('REPOSITORY_WRITE_FAILED');
+  });
+});
+
+describe('decodeSetBookingPolicy', () => {
+  const draft = {
+    maxPartySize: 5,
+    minLeadMinutes: 45,
+    horizonMonths: 3,
+    expectedMaxPartySize: 5,
+    expectedMinLeadMinutes: 120,
+    expectedHorizonMonths: 2,
+    cancellationWindowHours: 6,
+    expectedCancellationWindowHours: 24,
+    operationId: 'operation-0123456789ab',
+  };
+  it('refuses anonymous and non-owner callers, including a forged role', () => {
+    expect(decodeSetBookingPolicy(signedIn(draft, null)).ok).toBe(false);
+    expect(
+      decodeSetBookingPolicy(
+        signedIn({ ...draft, adminRoles: ['admin'] }, 'staff', ['barber']),
+      ).ok,
+    ).toBe(false);
+  });
+  it('refuses missing or malformed values and strips uneditable terms', () => {
+    expect(
+      decodeSetBookingPolicy(admin({ ...draft, expectedMaxPartySize: null }))
+        .ok,
+    ).toBe(false);
+    expect(
+      decodeSetBookingPolicy(admin({ ...draft, minLeadMinutes: '0' })).ok,
+    ).toBe(false);
+    expect(
+      decodeSetBookingPolicy(admin({ ...draft, cancellationWindowHours: -1 }))
+        .ok,
+    ).toBe(false);
+    expect(
+      decodeSetBookingPolicy(
+        admin({ ...draft, expectedCancellationWindowHours: null }),
+      ).ok,
+    ).toBe(false);
+    const result = valueOf(
+      decodeSetBookingPolicy(admin({ ...draft, autoConfirm: false })),
+    );
+    expect(result).toMatchObject(draft);
+    expect(result).not.toHaveProperty('autoConfirm');
   });
 });
 

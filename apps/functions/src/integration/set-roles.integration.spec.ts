@@ -19,6 +19,7 @@ import {
 } from '@creativo/domains/governance/components';
 import {
   BarberLinkRequest,
+  type RolesCall,
   StaffPermissions,
 } from '@creativo/domains/team/components';
 import {
@@ -202,6 +203,8 @@ describe('setRoles (emulator)', () => {
     targetUserId: UserId = TARGET,
     roles: readonly Role[] = [Role.Barber, Role.Client],
     nowUtcMs: UtcEpochMs = FIXTURE_NOW_UTC_MS,
+    guard: RolesCall.WireGuard = {},
+    operationId: OperationId = OPERATION,
   ) => {
     const telemetry = recordingTelemetry();
     return setRoles({
@@ -227,7 +230,8 @@ describe('setRoles (emulator)', () => {
       ...(roles.includes(Role.Barber)
         ? BarberLinkRequest.set(IVAN)
         : BarberLinkRequest.KEEP),
-      operationId: OPERATION,
+      ...guard,
+      operationId,
     });
   };
 
@@ -382,6 +386,77 @@ describe('setRoles (emulator)', () => {
       Role.Barber,
     ]);
     expect(await auditRows()).toHaveLength(1);
+  });
+
+  it('only one of two concurrent changes reviewed against the same account can commit', async () => {
+    await seedTarget();
+    const reviewed = {
+      expectedRoles: [Role.Client],
+      expectedLinkedBarberId: null,
+    };
+    const results = await Promise.all([
+      run(TARGET, [Role.Client, Role.Barber], FIXTURE_NOW_UTC_MS, reviewed),
+      run(
+        TARGET,
+        [Role.Client, Role.Receptionist],
+        UtcEpochMs.plusMs(FIXTURE_NOW_UTC_MS, 1),
+        reviewed,
+        OperationId.of('operation-competing-desk'),
+      ),
+    ]);
+    expect(results.filter((result) => result.ok)).toHaveLength(1);
+    expect(results.filter((result) => !result.ok)).toEqual([
+      { ok: false, error: { errorCode: GovernanceErrorCode.RolesInvalid } },
+    ]);
+    const barberWon = results[0].ok;
+    expect((await targetRef().get()).data()).toMatchObject({
+      roles: [Role.Client, barberWon ? Role.Barber : Role.Receptionist],
+      linkedBarberId: barberWon ? IVAN : null,
+    });
+    expect((await db.doc(IVAN_LOCK).get()).data()).toEqual(
+      barberWon ? { linkedUserId: TARGET } : undefined,
+    );
+    expect(await auditRows()).toHaveLength(1);
+  });
+
+  it('checks both roles and barber link before removing a role or revoking a session', async () => {
+    const expectedRoles = [Role.Client, Role.Barber];
+    await seedTarget({ roles: expectedRoles, linkedBarberId: IVAN });
+    await db.doc(IVAN_LOCK).set({ linkedUserId: TARGET });
+    await auth.createUser({ uid: TARGET });
+    const before = (await targetRef().get()).data();
+    const reviewed = { expectedRoles, expectedLinkedBarberId: IVAN };
+    for (const stale of [
+      { ...reviewed, expectedRoles: [Role.Barber] },
+      { ...reviewed, expectedLinkedBarberId: null },
+    ]) {
+      expect(
+        await run(TARGET, [Role.Client], FIXTURE_NOW_UTC_MS, stale),
+      ).toEqual({
+        ok: false,
+        error: { errorCode: GovernanceErrorCode.RolesInvalid },
+      });
+    }
+    expect((await targetRef().get()).data()).toEqual(before);
+    expect((await db.doc(IVAN_LOCK).get()).data()).toEqual({
+      linkedUserId: TARGET,
+    });
+    expect(await auditRows()).toEqual([]);
+    expect((await auth.getUser(TARGET)).tokensValidAfterTime).toBeUndefined();
+
+    expect(
+      await run(TARGET, [Role.Client], FIXTURE_NOW_UTC_MS, reviewed),
+    ).toMatchObject({
+      ok: true,
+      value: { rolesChanged: true, linkChanged: true },
+    });
+    expect((await targetRef().get()).data()).toMatchObject({
+      roles: [Role.Client],
+      linkedBarberId: null,
+    });
+    expect((await db.doc(IVAN_LOCK).get()).exists).toBe(false);
+    expect(await auditRows()).toHaveLength(1);
+    expect((await auth.getUser(TARGET)).tokensValidAfterTime).toBeDefined();
   });
 
   it('an admin links their own account to a barber record: roles, link, lock and ONE row — and their sessions are left alone', async () => {

@@ -13,7 +13,8 @@
     class="staff-day"
     [attr.data-view-kind]="isGrid() ? 'grid' : 'agenda'"
     [attr.data-view]="store.view()"
-    [attr.data-load]="store.loading() ? 'LOADING' : 'READY'"
+    [attr.aria-busy]="store.loading() ? 'true' : null"
+    [attr.data-load]="store.rosterFailed() ? 'FAILED' : store.loading() ? 'LOADING' : 'READY'"
   >
     <!-- The header is the page's TOP TOOLBAR — sticky, so the date, the week
          strip and the pickers stay reachable while a long run scrolls under
@@ -277,6 +278,7 @@
             @for (day of week.days; track day.key; let column = $index) {
             <button
               type="button"
+              uiInteractive
               class="staff-weeks__day"
               [style.grid-column]="column + 1"
               [attr.data-selected]="day.key === store.dayKey() ? '' : null"
@@ -319,21 +321,21 @@
       (uiDismissed)="zoneNoticeOpen.set(false)"
     />
 
-    @defer (when store.searching(); prefetch on idle) { @if (store.searching())
-    {
+    @defer (when store.searching(); on idle) {
     <!-- THE SCHEDULE SEARCH: a Spotlight-style sheet that owns its query, its
          chips and the device's recents, and searches the window the store
          holds (docs/designs/staff-search-spotlight.md). -->
     <lib-staff-search-sheet
+      [open]="store.searching()"
       [catalog]="clientCardCatalog()"
-      [companionNames]="companionNames()"
+      [companionNames]="store.searching() ? companionNames() : {}"
       [unnamedClient]="dayWords().unnamedClient"
       [callingCode]="shopCallingCode"
       [locale]="content.locale()"
-      [services]="catalog.allServiceVms()"
+      [services]="store.searching() ? catalog.allServiceVms() : []"
       (visitPicked)="openFoundVisit($event)"
     />
-    } }
+    }
     <!-- THE STAFF HOME'S OWN PARTS (account first, A4–A5): the setup card
          and the first-time welcome for a linked barber — above any view.
          Its own chunk, fetched once the page is idle: none of it is what
@@ -359,7 +361,9 @@
           [attr.data-testid]="'staff-active-filter-' + chip.id"
           (click)="statusFilterOpen.set(true)"
         >
-          {{ chip.label }}
+          @if (chip.id === 'barbers' && !scopeAvatar()) {
+          <lib-staff-visit-faces [people]="filterFaces()" />
+          } {{ chip.label }}
         </button>
         }
       </div>
@@ -395,6 +399,88 @@
           {{ t('staff.day.retry') }}
         </button>
       </ui-notice>
+    </ui-stack>
+    } @if (store.rosterFailed() && !store.zoneFailed()) {
+    <ui-stack uiPaddingHorizontal="regular" uiPaddingVertical="compact">
+      <ui-notice
+        [uiLabel]="t('staff.day.laneFailedBadge')"
+        data-testid="staff-roster-error"
+      >
+        <p>{{ t('staff.day.laneFailed') }}</p>
+      </ui-notice>
+    </ui-stack>
+    } @if (health.disrupted().length) {
+    <ui-stack uiPaddingHorizontal="regular" uiPaddingVertical="compact">
+      <button
+        type="button"
+        uiButton
+        uiButtonStyle="bordered"
+        [uiMultiline]="true"
+        aria-haspopup="dialog"
+        data-testid="staff-disruption-review"
+        (click)="health.reviewOpen.set(true)"
+      >
+        {{ t('staff.day.disruption.review', { count: health.disrupted().length,
+        date: health.reviewDate() }) }}
+      </button>
+    </ui-stack>
+    } @if (health.followUp.rows().length) {
+    <ui-stack
+      uiPaddingHorizontal="regular"
+      uiPaddingVertical="compact"
+      uiSpacing="regular"
+    >
+      @for (item of health.followUp.rows(); track item.appointmentId) {
+      <ui-stack
+        uiSpacing="compact"
+        data-testid="staff-disruption-follow-up"
+        [attr.data-appointment-id]="item.appointmentId"
+      >
+        <ui-stack uiAxis="horizontal" uiSpacing="compact" uiAlignment="center">
+          <ui-avatar
+            aria-hidden="true"
+            uiControlSize="small"
+            [uiName]="item.client"
+          />
+          <span uiText uiFont="body">{{ item.time }} · {{ item.client }}</span>
+        </ui-stack>
+        <p
+          uiText
+          uiFont="subheadline"
+          uiForegroundStyle="secondary"
+          role="status"
+        >
+          @if (item.manual) { {{ t('staff.day.disruption.manual') }} } @else if
+          (item.recorded) { {{ t('staff.day.disruption.recorded') }} } @else if
+          (item.failed) { {{ t('staff.day.disruption.failed') }} } @else { {{
+          t('staff.day.disruption.explain') }} }
+        </p>
+        @if (!item.manual && !item.recorded) {
+        <button
+          type="button"
+          uiButton
+          uiButtonStyle="bordered"
+          [uiMultiline]="true"
+          [disabled]="item.pending"
+          data-testid="staff-disruption-check"
+          (click)="health.followUp.check(item)"
+        >
+          {{ t(item.failed ? 'staff.day.disruption.retry' :
+          'staff.day.disruption.check') }}
+        </button>
+        }
+        <button
+          type="button"
+          uiButton
+          [disabled]="item.pending"
+          uiButtonStyle="plain"
+          data-testid="staff-disruption-dismiss"
+          (click)="health.followUp.dismiss(item)"
+        >
+          {{ t('staff.day.disruption.dismiss') }}
+        </button>
+      </ui-stack>
+      }
     </ui-stack>
     }
     <!-- The agenda has no grid. Fetch it on idle so the first change of
@@ -449,7 +535,8 @@
         [uiAllDayAction]="t('staff.day.allDayBlock')"
         (nowInView)="nowAway.set(!$event)"
       />
-      @if (!store.loading() && gridColumns().length === 0) {
+      @if (!store.loading() && !store.rosterFailed() && gridColumns().length ===
+      0) {
       <p uiText uiFont="body" uiForegroundStyle="secondary">
         {{ t('staff.day.noRoster') }}
       </p>
@@ -464,15 +551,18 @@
       uiSpacing="loose"
       uiPaddingHorizontal="regular"
       uiPaddingVertical="spacious"
-      class="staff-lanes"
+      class="staff-day-content"
     >
-      <!-- The agenda owns its OWN rhythm. It sits inside a stack spaced
+      <!-- Keep the sticky all-day rows within the timed run. They must
+           scroll away before the review, comparison and till controls. -->
+      <ui-stack uiSpacing="loose" class="staff-lanes">
+        <!-- The agenda owns its OWN rhythm. It sits inside a stack spaced
            `loose`, which put 32px between every group on top of the 4px
            the groups ask for — reading as a hole in the day where there
            was only layout. Free time is a CARD here; whitespace must
            never be mistaken for it. -->
-      @if (resting().length > 0 || dayHealth().length > 0) {
-      <!-- ALL-DAY, AND THEREFORE AT THE TOP — one full-width row per barber.
+        @if (resting().length > 0 || dayHealth().length > 0) {
+        <!-- ALL-DAY, AND THEREFORE AT THE TOP — one full-width row per barber.
            A barber being off is not a footnote about the screen, it is a fact
            ON the day, and Apple Calendar banners exactly this class of event
            above the timed run. It has been a grey sentence under the agenda
@@ -484,94 +574,90 @@
            No "all day" caption any more either. A full-width tinted row above
            the run, carrying no clock time when every card below carries one,
            says it by construction. -->
-      <ul class="staff-allday">
-        <!-- First, the chairs the sheet could not read in full (OR-2): a
+        <ul class="staff-allday">
+          <!-- First, the chairs the sheet could not read in full (OR-2): a
              booking nobody can see outranks who is off. -->
-        <ng-container [ngTemplateOutlet]="dayHealthRows" />
-        @for (barber of resting(); track barber.id) {
-        <li>
-          <!-- NAMED BY WHAT IT DRAWS: the name and «Почивен ден». A label
+          <ng-container [ngTemplateOutlet]="dayHealthRows" />
+          @for (barber of resting(); track barber.id) {
+          <li>
+            <!-- NAMED BY WHAT IT DRAWS: the name and «Почивен ден». A label
                of other words («Почива днес: …») left a person speaking the
                card's own text with nothing to press (WCAG 2.5.3; the scan
                first read a day with someone off on 2026-11-30). -->
-          <!-- A BUTTON, at 44px. It opens the same block sheet the rest of
+            <!-- A BUTTON, at 44px. It opens the same block sheet the rest of
                the screen edits days off through — a card-shaped thing at a
                full touch target that does nothing when pressed would be a
                worse lie than the footnote it replaced. -->
-          <button
-            type="button"
-            uiInteractive
-            class="agenda-card agenda-card--allday"
-            [attr.data-barber-tone]="barber.tone"
-            data-testid="staff-off-today"
-            (click)="openRestDay(barber.id)"
-          >
-            <span class="agenda-allday__body">
-              <!-- NO RAIL. The rail is a bar down the leading edge, and this
-                   row is a capsule — a straight 4px stripe inside a rounded
-                   end is a corner fight nothing wins. The chair's colour goes
-                   where this screen already puts a person: in a disc, the
-                   same shape and slot as the client's avatar on every card
-                   below, holding the mark instead of a face. Same colour, same
-                   leading column, a shape that belongs to the form. -->
-              <span class="agenda-allday__disc" aria-hidden="true">
-                <ui-icon uiName="staff.off" />
-              </span>
-              <span
-                class="agenda-allday__name"
-                uiText
-                uiFont="callout"
-                uiWeight="semibold"
-                >{{ barber.name }}</span
-              >
-              <!-- Where a card writes its clock time, this writes what it is
+            <button
+              type="button"
+              uiInteractive
+              class="agenda-card agenda-card--allday"
+              [attr.data-barber-tone]="barber.tone"
+              data-testid="staff-off-today"
+              (click)="openRestDay(barber.id)"
+            >
+              <span class="agenda-allday__body">
+                <ui-avatar
+                  aria-hidden="true"
+                  uiControlSize="small"
+                  [uiSrc]="barberAvatarOf(barber.id)"
+                  [uiName]="barber.name"
+                />
+                <span
+                  class="agenda-allday__name"
+                  uiText
+                  uiFont="callout"
+                  uiWeight="semibold"
+                  >{{ barber.name }}</span
+                >
+                <!-- Where a card writes its clock time, this writes what it is
                    instead — the trailing column is the same column. -->
-              <span
-                class="agenda-allday__meta"
-                uiText
-                uiFont="callout"
-                uiForegroundStyle="secondary"
-                >{{ t('staff.day.offBadge') }}</span
-              >
-            </span>
-          </button>
-        </li>
+                <span
+                  class="agenda-allday__meta"
+                  uiText
+                  uiFont="callout"
+                  uiForegroundStyle="secondary"
+                  >{{ t('staff.day.offBadge') }}</span
+                >
+              </span>
+            </button>
+          </li>
+          }
+        </ul>
         }
-      </ul>
-      }
 
-      <div class="agenda" [style.--agenda-face]="faceWidth()">
-        <!-- THE DAY IN ONE LINE. Plain type in the items lane, never a badge
+        <div class="agenda" [style.--agenda-face]="faceWidth()">
+          <!-- THE DAY IN ONE LINE. Plain type in the items lane, never a badge
              — a count is a fact to read, not a thing to notice. It is also
              what pays for elapsed holes not being cards at shop scope: the
              minutes nobody bought are still stated, once, in words. -->
-        @if (daySummary() || dayTips()) {
-        <p
-          class="agenda-summary"
-          uiText
-          uiFont="footnote"
-          uiForegroundStyle="secondary"
-          data-testid="staff-day-summary"
-        >
-          <!-- Two facts about the same day, in one line: the minutes nobody
+          @if (daySummary() || dayTips()) {
+          <p
+            class="agenda-summary"
+            uiText
+            uiFont="footnote"
+            uiForegroundStyle="secondary"
+            data-testid="staff-day-summary"
+          >
+            <!-- Two facts about the same day, in one line: the minutes nobody
                bought, and what was left on the counter. Both are `null` when
                there is nothing true to say, so the separator only appears
                when there are genuinely two. -->
-          @if (daySummary(); as summary) { {{ summary }} } @if (daySummary() &&
-          dayTips()) { · } @if (dayTips(); as tips) {
-          <span data-testid="staff-day-tips">{{ tips }}</span>
+            @if (daySummary(); as summary) { {{ summary }} } @if (daySummary()
+            && dayTips()) { · } @if (dayTips(); as tips) {
+            <span data-testid="staff-day-tips">{{ tips }}</span>
+            }
+          </p>
           }
-        </p>
-        }
-        <!-- THE AGENDA — the whole shop's day as ONE clock-ordered run.
+          <!-- THE AGENDA — the whole shop's day as ONE clock-ordered run.
              It used to be a list per barber, stacked: three schedules printed
              on one page, the same 16:00 written three times, and a now line
              drawn three times to mean one thing. Grouping by START TIME says
              the hour once and makes concurrency something you see rather than
              reconstruct — and it hands the card's width back to the fields the
              reader actually chose. -->
-        @for (group of agenda(); track group.key; let g = $index) {
-        <!-- NO NOW-LINE HERE. A rule across the run drawn at the current
+          @for (group of agenda(); track group.key; let g = $index) {
+          <!-- NO NOW-LINE HERE. A rule across the run drawn at the current
              time is a DAY-VIEW mark: it means something on a continuous
              time axis, where the distance between two rows is the minutes
              between them. This is a list — the gap between two cards is 4px
@@ -581,13 +667,13 @@
 
              The clock still decides where the run OPENS, though: the group
              it would have sat before carries the scroll anchor instead. -->
-        <section
-          class="agenda-group"
-          [attr.data-past]="group.past ? '' : null"
-          [attr.data-now-anchor]="isNowAnchor(g) ? '' : null"
-          data-testid="staff-agenda-group"
-        >
-          <!-- THE HOUR GUTTER IS GONE, for the same reason the now-line is:
+          <section
+            class="agenda-group"
+            [attr.data-past]="group.past ? '' : null"
+            [attr.data-now-anchor]="isNowAnchor(g) ? '' : null"
+            data-testid="staff-agenda-group"
+          >
+            <!-- THE HOUR GUTTER IS GONE, for the same reason the now-line is:
                a time AXIS down the leading edge belongs to the day view,
                where position on it is what carries the time. Here the run is
                a list, and every card states its own interval in its own
@@ -599,32 +685,32 @@
                list below still points at it; losing the visual column is
                not a reason to flatten the structure for someone navigating
                by heading. -->
-          <h2
-            uiVisuallyHidden
-            class="agenda-group__time"
-            [id]="'agenda-time-' + group.key"
-          >
-            {{ group.timeLabel }}
-          </h2>
+            <h2
+              uiVisuallyHidden
+              class="agenda-group__time"
+              [id]="'agenda-time-' + group.key"
+            >
+              {{ group.timeLabel }}
+            </h2>
 
-          <ul
-            class="agenda-group__items"
-            [attr.aria-labelledby]="'agenda-time-' + group.key"
-          >
-            @for (entry of group.items; track entry.id) { @if (entry.agendaRow
-            === AgendaRow.Gap) {
-            <!-- A HOLE, attributed. Free time belongs to one chair, so a gap
+            <ul
+              class="agenda-group__items"
+              [attr.aria-labelledby]="'agenda-time-' + group.key"
+            >
+              @for (entry of group.items; track entry.id) { @if (entry.agendaRow
+              === AgendaRow.Gap) {
+              <!-- A HOLE, attributed. Free time belongs to one chair, so a gap
                  card that did not name the barber would be meaningless sitting
                  between two other people's cuts. -->
-            <!-- A HOLE — the same slots, fewer of them filled. No client,
+              <!-- A HOLE — the same slots, fewer of them filled. No client,
                  no service, no trail: a word, a length, and whose chair. -->
-            <!-- ONE WORD. It was "Свободно" ahead of the clock and
+              <!-- ONE WORD. It was "Свободно" ahead of the clock and
                  "Незаето" behind it — two words for one thing, distinguished
                  by a tense the row's own position already states. The
                  difference that matters is whether it can still be sold, and
                  that is carried in FORM: a sellable hole is a card the full
                  height of a booking, an elapsed one is a line. -->
-            <!-- A HOLE wears the event's head (owner, 2026-11-05: "the same
+              <!-- A HOLE wears the event's head (owner, 2026-11-05: "the same
                  range as the events"): the word and how long it runs on the
                  left, start over end on the right — so a chair free from 11:45
                  after a visit ending 11:35 shows its turnaround's jump rather
@@ -635,119 +721,119 @@
                  TRIGGER is the card, so the state layer fills the whole card
                  as it does on a visit or a block — on a line inside it, the
                  hover lit only the words. -->
-            <!-- AN ELAPSED HOLE PRESSES TOO (owner, 2026-11-07: "they should
+              <!-- AN ELAPSED HOLE PRESSES TOO (owner, 2026-11-07: "they should
                  be able to still add appointment back in time
                  retrospectively"). It keeps its line form — it already
                  happened — but the same menu books or blocks it from its
                  start, for the walk-in nobody entered at the time. -->
-            <li
-              class="agenda-card__gap-item"
-              [attr.data-barber-tone]="entry.barberTone"
-              [attr.data-testid]="entry.sellable ? 'staff-gap-row' : 'staff-idle-row'"
-            >
-              <ui-menu
-                #gapMenuHost
-                class="agenda-card__gap-menu"
-                [uiPresented]="gapMenu() === entry.id"
-                uiAlignment="leading"
-                [uiLabel]="t('staff.day.fab.open')"
-                (uiDismissed)="gapMenu.set(null)"
+              <li
+                class="agenda-card__gap-item"
+                [attr.data-barber-tone]="entry.barberTone"
+                [attr.data-testid]="entry.sellable ? 'staff-gap-row' : 'staff-idle-row'"
               >
-                <button
-                  type="button"
-                  uiMenuTrigger
-                  uiInteractive
-                  class="agenda-card agenda-card--gap agenda-card__gap-press"
-                  [class.agenda-card--idle]="!entry.sellable"
-                  [attr.data-past]="!entry.sellable && entry.past ? '' : null"
-                  [attr.aria-expanded]="gapMenu() === entry.id"
-                  [attr.data-testid]="entry.sellable ? 'staff-gap-press' : 'staff-idle-press'"
-                  (click)="gapMenu.set(gapMenu() === entry.id ? null : entry.id)"
+                <ui-menu
+                  #gapMenuHost
+                  class="agenda-card__gap-menu"
+                  [uiPresented]="gapMenu() === entry.id"
+                  uiAlignment="leading"
+                  [uiLabel]="t('staff.day.fab.open')"
+                  (uiDismissed)="gapMenu.set(null)"
                 >
-                  <span class="agenda-card__rail" aria-hidden="true"></span>
-                  <lib-staff-event-head
-                    class="agenda-card__hole"
-                    [title]="t('staff.day.agendaFree')"
-                    [lines]="[{ icon: 'booking.slot', text: entry.spanLabel }]"
-                    [start]="entry.startLabel"
-                    [end]="entry.endLabel"
-                    [quiet]="true"
-                    [receded]="!entry.sellable && entry.past"
+                  <button
+                    type="button"
+                    uiMenuTrigger
+                    uiInteractive
+                    class="agenda-card agenda-card--gap agenda-card__gap-press"
+                    [class.agenda-card--idle]="!entry.sellable"
+                    [attr.data-past]="!entry.sellable && entry.past ? '' : null"
+                    [attr.aria-expanded]="gapMenu() === entry.id"
+                    [attr.data-testid]="entry.sellable ? 'staff-gap-press' : 'staff-idle-press'"
+                    (click)="gapMenu.set(gapMenu() === entry.id ? null : entry.id)"
+                  >
+                    <span class="agenda-card__rail" aria-hidden="true"></span>
+                    <lib-staff-event-head
+                      class="agenda-card__hole"
+                      [title]="t('staff.day.agendaFree')"
+                      [lines]="[{ icon: 'booking.slot', text: entry.spanLabel }]"
+                      [start]="entry.startLabel"
+                      [end]="entry.endLabel"
+                      [quiet]="true"
+                      [receded]="!entry.sellable && entry.past"
+                    />
+                  </button>
+                  <ng-container
+                    [ngTemplateOutlet]="createActs"
+                    [ngTemplateOutletContext]="{ $implicit: entry, testId: 'staff-gap' }"
+                    [ngTemplateOutletInjector]="gapMenuHost.contentInjector"
                   />
-                </button>
-                <ng-container
-                  [ngTemplateOutlet]="createActs"
-                  [ngTemplateOutletContext]="{ $implicit: entry, testId: 'staff-gap' }"
-                  [ngTemplateOutletInjector]="gapMenuHost.contentInjector"
-                />
-              </ui-menu>
-            </li>
-            } @else if (entry.agendaRow === AgendaRow.Block) {
-            <!-- BLOCKED TIME (owner, 2026-11-05: visible in the list too, the
+                </ui-menu>
+              </li>
+              } @else if (entry.agendaRow === AgendaRow.Block) {
+              <!-- BLOCKED TIME (owner, 2026-11-05: visible in the list too, the
                  filter's «Блокирано време» switch): the hole's head with the
                  grid block's mark and word, its rail neutral like the grid's.
                  A press opens it in the block editor, as the grid's does. -->
-            <!-- A colleague's block is read (staff permissions P8): the row
+              <!-- A colleague's block is read (staff permissions P8): the row
                  keeps its words and is a named group, with no press and no
                  focus stop. -->
-            @let editable = gates.edits(entry.id);
-            <!-- The row is a list item and the press is a button INSIDE it:
+              @let editable = gates.edits(entry.id);
+              <!-- The row is a list item and the press is a button INSIDE it:
                  a `li` given role="button" stops being a list item, and the
                  list then holds a child that is not one (axe `list`,
                  2026-11-26). The same shape as the hole above. -->
-            <li class="agenda-card__gap-item">
-              <!-- The press is named by the words it draws — what it is, how
+              <li class="agenda-card__gap-item">
+                <!-- The press is named by the words it draws — what it is, how
                    long, from when to when — so no label stands beside them
                    to drift from them (WCAG 2.5.3). The read row is a group,
                    which a label names; there the clock is decoration. -->
-              <ng-template #blockHead let-labelled>
-                <span class="agenda-card__rail" aria-hidden="true"></span>
-                <lib-staff-event-head
-                  class="agenda-card__hole"
-                  [title]="entry.label"
-                  [lines]="[{ icon: 'booking.blocked', text: entry.spanLabel }]"
-                  [start]="entry.startLabel"
-                  [end]="entry.endLabel"
-                  [quiet]="true"
-                  [receded]="entry.past"
-                  [timesDecorative]="labelled"
-                />
-              </ng-template>
-              @if (editable) {
-              <button
-                type="button"
-                uiInteractive
-                class="agenda-card agenda-card--gap agenda-card__gap-press"
-                [class.agenda-card--idle]="entry.past"
-                [attr.data-past]="entry.past ? '' : null"
-                [attr.data-row-id]="entry.id"
-                data-testid="staff-block-row"
-                (click)="openBlock(entry.id)"
-              >
-                <ng-container
-                  [ngTemplateOutlet]="blockHead"
-                  [ngTemplateOutletContext]="{ $implicit: false }"
-                />
-              </button>
+                <ng-template #blockHead let-labelled>
+                  <span class="agenda-card__rail" aria-hidden="true"></span>
+                  <lib-staff-event-head
+                    class="agenda-card__hole"
+                    [title]="entry.label"
+                    [lines]="[{ icon: 'booking.blocked', text: entry.spanLabel }]"
+                    [start]="entry.startLabel"
+                    [end]="entry.endLabel"
+                    [quiet]="true"
+                    [receded]="entry.past"
+                    [timesDecorative]="labelled"
+                  />
+                </ng-template>
+                @if (editable) {
+                <button
+                  type="button"
+                  uiInteractive
+                  class="agenda-card agenda-card--gap agenda-card__gap-press"
+                  [class.agenda-card--idle]="entry.past"
+                  [attr.data-past]="entry.past ? '' : null"
+                  [attr.data-row-id]="entry.id"
+                  data-testid="staff-block-row"
+                  (click)="openBlock(entry.id)"
+                >
+                  <ng-container
+                    [ngTemplateOutlet]="blockHead"
+                    [ngTemplateOutletContext]="{ $implicit: false }"
+                  />
+                </button>
+                } @else {
+                <div
+                  class="agenda-card agenda-card--gap"
+                  role="group"
+                  [class.agenda-card--idle]="entry.past"
+                  [attr.aria-label]="entry.accessibleName"
+                  [attr.data-past]="entry.past ? '' : null"
+                  [attr.data-row-id]="entry.id"
+                  data-testid="staff-block-row"
+                >
+                  <ng-container
+                    [ngTemplateOutlet]="blockHead"
+                    [ngTemplateOutletContext]="{ $implicit: true }"
+                  />
+                </div>
+                }
+              </li>
               } @else {
-              <div
-                class="agenda-card agenda-card--gap"
-                role="group"
-                [class.agenda-card--idle]="entry.past"
-                [attr.aria-label]="entry.accessibleName"
-                [attr.data-past]="entry.past ? '' : null"
-                [attr.data-row-id]="entry.id"
-                data-testid="staff-block-row"
-              >
-                <ng-container
-                  [ngTemplateOutlet]="blockHead"
-                  [ngTemplateOutletContext]="{ $implicit: true }"
-                />
-              </div>
-              }
-            </li>
-            } @else {
-            <!-- A VISIT — ONE ROW, three columns.
+              <!-- A VISIT — ONE ROW, three columns.
                  ===============================================================
                    [client disc +N]   [vstack of facts]   [aside]
 
@@ -763,80 +849,90 @@
                  carrying. Everything wraps except the note, which is the one
                  free-text field and would otherwise set the card's height
                  from a paragraph. -->
-            <li
-              class="agenda-card agenda-card--visit"
-              uiInteractive
-              tabindex="-1"
-              [attr.data-row-id]="entry.id"
-              [attr.data-spotlit]="
+              <li
+                class="agenda-card agenda-card--visit"
+                uiInteractive
+                tabindex="-1"
+                [attr.data-row-id]="entry.id"
+                [attr.data-spotlit]="
                 spotlight.rowKeys()?.includes(entry.id) ? '' : null
               "
-              [attr.data-status]="statusWords[entry.bookingStatus]"
-              [attr.data-terminal]="entry.terminal ? '' : null"
-              [attr.data-past]="entry.past ? '' : null"
-              [attr.data-next]="entry.isNext ? '' : null"
-              [attr.data-live]="entry.live ? '' : null"
-              [attr.aria-label]="entry.card.rowLabel"
-              [attr.data-barber-tone]="entry.barberTone"
-              data-testid="staff-visit-row"
-              (click)="onVisitRowClick($event, entry)"
-              (keydown.enter)="openVisitSheet(entry)"
-            >
-              <!-- IDENTITY, CHANNEL ONE. Constant x, full height: five
+                [attr.data-status]="statusWords[entry.bookingStatus]"
+                [attr.data-terminal]="entry.terminal ? '' : null"
+                [attr.data-past]="entry.past ? '' : null"
+                [attr.data-next]="entry.isNext ? '' : null"
+                [attr.data-live]="entry.live ? '' : null"
+                [attr.aria-label]="entry.card.rowLabel"
+                [attr.data-barber-tone]="entry.barberTone"
+                data-testid="staff-visit-row"
+                (click)="onVisitRowClick($event, entry)"
+                (keydown.enter)="openVisitSheet(entry)"
+              >
+                <!-- IDENTITY, CHANNEL ONE. Constant x, full height: five
                    chairs read as five stripes in one column, sampled as a
                    pattern without reading a word. -->
-              <span class="agenda-card__rail" aria-hidden="true"></span>
+                <span class="agenda-card__rail" aria-hidden="true"></span>
 
-              <!-- ═ BODY ═ THE WHOLE CARD. The header row is gone: it held
+                <!-- ═ BODY ═ THE WHOLE CARD. The header row is gone: it held
                    a relative time and a status pill across the top, which
                    made every card two blocks tall before the client's name
                    even appeared. Both facts moved into the body's trailing
                    column, where they cost no height of their own. -->
-              <div class="agenda-card__body">
-                <!-- THE CLIENT'S FACE LEADS THE ROW. Tried between the facts
+                <div class="agenda-card__body">
+                  <!-- THE CLIENT'S FACE LEADS THE ROW. Tried between the facts
                      and the times for an hour (owner, 2026-09-16) and put
                      back the same day: "it doesn't work" — a disc in the
                      middle of the card split it into two half-cards. -->
-                @if (fields.isOn(AgendaField.Avatar)) {
-                <div class="agenda-card__face">
-                  <ui-avatar
-                    class="agenda-card__avatar"
-                    [uiName]="entry.clientLabel"
-                  />
-                  @if (fields.isOn(AgendaField.Party) && entry.seatsHere > 1) {
-                  <!-- THIS CHAIR'S seats — the badge annotates the FACE, and
+                  @if (fields.isOn(AgendaField.Avatar)) {
+                  <div class="agenda-card__face">
+                    <ui-avatar
+                      class="agenda-card__avatar"
+                      aria-hidden="true"
+                      [uiName]="entry.clientLabel"
+                      [uiSrc]="entry.people.length === 1 ? entry.people[0]?.avatarSrc ?? null : null"
+                    />
+                    @if (fields.isOn(AgendaField.Party) && entry.seatsHere > 1)
+                    {
+                    <!-- THIS CHAIR'S seats — the badge annotates the FACE, and
                        one face standing for two people is what it says. The
                        cross-chair case is not this mark's job: it is a
                        relationship between rows, and it is stated as one on
                        the party line below. -->
-                  <span
-                    class="agenda-card__guests"
-                    data-testid="staff-visit-party"
-                    [attr.aria-label]="
+                    <span
+                      class="agenda-card__guests"
+                      data-testid="staff-visit-party"
+                      [attr.aria-label]="
                       t('staff.day.partyOf', { count: entry.seatsHere })
                     "
-                    >{{ entry.card.guestsMark }}</span
-                  >
-                  } @if (entry.card.stateIcon; as state) {
-                  <!-- THE STATE ON THE FACE (owner, 2026-09-24): the glyph
+                      >{{ entry.card.guestsMark }}</span
+                    >
+                    } @if (entry.card.stateIcon; as state) {
+                    <!-- THE STATE ON THE FACE (owner, 2026-09-24): the glyph
                        of an hour that did not happen, at the bottom leading
                        corner, opposite the party's «+N» and in its dress —
                        a glyph in a disc,
                        never a coloured dot (the arrival dot was removed for
                        reading as a presence light). The word is the gloss's
                        and the row's name says it; this is the glance. -->
-                  <span
-                    class="agenda-card__state"
+                    <span
+                      class="agenda-card__state"
+                      aria-hidden="true"
+                      data-testid="staff-visit-state-badge"
+                    >
+                      <ui-icon [uiName]="state" />
+                    </span>
+                    }
+                  </div>
+                  } @else {
+                  <ui-avatar
                     aria-hidden="true"
-                    data-testid="staff-visit-state-badge"
-                  >
-                    <ui-icon [uiName]="state" />
-                  </span>
+                    uiControlSize="small"
+                    [uiName]="entry.clientLabel"
+                    data-testid="staff-visit-initials"
+                  />
                   }
-                </div>
-                }
 
-                <!-- THE HEAD — the name, every fact on its own line, and the
+                  <!-- THE HEAD — the name, every fact on its own line, and the
                      clock: ONE recipe with the frame's block, at the card's
                      density (owner, 2026-09-16: "the agenda card should be
                      the same as the grid event, but bigger, so we stay
@@ -847,22 +943,22 @@
                      relative gloss answer three different questions. The
                      party share is NOT a line: it is a mark, in the foot
                      (owner ruling 2026-09-04). -->
-                <lib-staff-event-head
-                  class="agenda-card__head"
-                  size="regular"
-                  [title]="entry.clientLabel"
-                  [struck]="entry.card.struck"
-                  [receded]="entry.past"
-                  [lines]="entry.card.lines"
-                  [start]="entry.card.start"
-                  [end]="entry.card.end"
-                  [gloss]="entry.card.gloss"
-                  [glossState]="entry.card.glossState"
-                  timesTestId="staff-visit-time"
-                />
-              </div>
+                  <lib-staff-event-head
+                    class="agenda-card__head"
+                    size="regular"
+                    [title]="entry.clientLabel"
+                    [struck]="entry.card.struck"
+                    [receded]="entry.past"
+                    [lines]="entry.card.lines"
+                    [start]="entry.card.start"
+                    [end]="entry.card.end"
+                    [gloss]="entry.card.gloss"
+                    [glossState]="entry.card.glossState"
+                    timesTestId="staff-visit-time"
+                  />
+                </div>
 
-              <!-- ...and WHAT BECAME OF IT, at the foot: what it comes
+                <!-- ...and WHAT BECAME OF IT, at the foot: what it comes
                        to, what state it is in, what else is attached, and
                        whose chair.
 
@@ -872,7 +968,7 @@
                        here means whose chair and a colour cannot say "Ivan"
                        and "no-show" at once; the shape carries it, and the
                        word it replaced is still announced. -->
-              <!-- THE FOOT — its own row across the card, hugging the
+                <!-- THE FOOT — its own row across the card, hugging the
                    trailing edge. It was crammed into the bottom of the
                    aside, sharing the narrow column the times need.
 
@@ -884,18 +980,18 @@
                    whitespace text node, and it could not have worked anyway,
                    because the gap belongs to the grid TRACK, which exists
                    whether or not anything is in it.) -->
-              @if (entry.card.foot) {
-              <div class="agenda-card__foot">
-                @if (entry.card.price; as price) {
-                <span
-                  class="agenda-card__price"
-                  uiText
-                  uiFont="callout"
-                  uiForegroundStyle="secondary"
-                  >{{ price }}</span
-                >
-                } @if (entry.card.partyShare; as share) {
-                <!-- ⚠ THE CARD MUST SAY IT IS HALF OF SOMETHING.
+                @if (entry.card.foot) {
+                <div class="agenda-card__foot">
+                  @if (entry.card.price; as price) {
+                  <span
+                    class="agenda-card__price"
+                    uiText
+                    uiFont="callout"
+                    uiForegroundStyle="secondary"
+                    >{{ price }}</span
+                  >
+                  } @if (entry.card.partyShare; as share) {
+                  <!-- ⚠ THE CARD MUST SAY IT IS HALF OF SOMETHING.
                      (owner ruling 2026-09-03; moved here 2026-09-04)
 
                      A father with Ivan and his son with Stefan is ONE
@@ -921,26 +1017,26 @@
                      two FIGURES are adjacent and share the trailing
                      gutter's tabular column, with the pure marks after
                      them. -->
-                <span
-                  class="agenda-card__party"
-                  uiText
-                  uiFont="caption"
-                  uiForegroundStyle="secondary"
-                  data-testid="staff-visit-party-share"
-                  [attr.aria-label]="
+                  <span
+                    class="agenda-card__party"
+                    uiText
+                    uiFont="caption"
+                    uiForegroundStyle="secondary"
+                    data-testid="staff-visit-party-share"
+                    [attr.aria-label]="
                     t('staff.day.partyOf', { count: entry.partySize })
                   "
-                >
-                  <ui-icon
-                    uiName="nav.team"
-                    uiImageScale="small"
-                    uiForegroundStyle="tertiary"
-                    aria-hidden="true"
-                  />
-                  <span class="agenda-card__figures">{{ share }}</span>
-                </span>
-                } @if (entry.card.tag; as tag) {
-                <!-- (Not on an hour that did not happen, 2026-09-24: how far
+                  >
+                    <ui-icon
+                      uiName="nav.team"
+                      uiImageScale="small"
+                      uiForegroundStyle="tertiary"
+                      aria-hidden="true"
+                    />
+                    <span class="agenda-card__figures">{{ share }}</span>
+                  </span>
+                  } @if (entry.card.tag; as tag) {
+                  <!-- (Not on an hour that did not happen, 2026-09-24: how far
                      a run is from the catalogue's length means nothing for a
                      visit that will not run.)
                      THE TAG — the frame's own mark, on the card (owner,
@@ -948,55 +1044,74 @@
                      length, so a stretched or trimmed booking says so before
                      its sheet is ever opened. A figure, so it sits with the
                      figures, ahead of the plain glyphs. -->
-                <span
-                  class="staff-event-tag agenda-card__tag"
-                  data-testid="staff-visit-tag"
-                  >{{ tag }}</span
-                >
-                } @for (icon of entry.card.marks; track icon) {
-                <ui-icon
-                  [uiName]="icon"
-                  uiImageScale="small"
-                  class="agenda-card__mark"
-                />
-                } @if (fields.isOn(AgendaField.BarberAvatar)) {
-                <ui-avatar
-                  class="agenda-card__barber-face"
-                  [uiName]="entry.barberName"
-                  [uiSrc]="entry.barberAvatarSrc"
-                  uiControlSize="small"
-                  [attr.aria-label]="entry.barberName"
-                />
+                  <span
+                    class="staff-event-tag agenda-card__tag"
+                    data-testid="staff-visit-tag"
+                    >{{ tag }}</span
+                  >
+                  } @for (icon of entry.card.marks; track icon) {
+                  <ui-icon
+                    [uiName]="icon"
+                    uiImageScale="small"
+                    class="agenda-card__mark"
+                  />
+                  } @if (fields.isOn(AgendaField.BarberAvatar)) {
+                  <ui-avatar
+                    class="agenda-card__barber-face"
+                    role="img"
+                    [uiName]="entry.barberName"
+                    [uiSrc]="entry.barberAvatarSrc"
+                    uiControlSize="small"
+                    [attr.aria-label]="entry.barberName"
+                  />
+                  }
+                </div>
                 }
-              </div>
-              }
 
-              <!-- A failed write, in a row of its own. -->
-              @if (rowError(entry.appointmentId); as message) {
-              <p
-                class="agenda-card__err"
-                uiText
-                uiFont="footnote"
-                role="status"
-                data-testid="staff-row-error"
-              >
-                {{ message }}
-              </p>
-              }
-            </li>
-            } }
-          </ul>
-        </section>
-        }
-      </div>
+                <!-- A failed write, in a row of its own. -->
+                @if (rowError(entry.appointmentId); as message) {
+                <p
+                  class="agenda-card__err"
+                  uiText
+                  uiFont="footnote"
+                  role="status"
+                  data-testid="staff-row-error"
+                >
+                  {{ message }}
+                </p>
+                }
+              </li>
+              } }
+            </ul>
+          </section>
+          }
+        </div>
+      </ui-stack>
+
+      @if (mayReprice() && !store.loading()) { @defer (on immediate) {
+      <lib-day-review [groups]="agenda()" [mayEdit]="visits.access.editRow" />
+      } } @if (mayReconcile() || mayManageStock()) {
+      <!-- A roster refresh can replace the visible bills, but must never
+           discard an unresolved register operation or its retry key.
+           Stock-only staff never load bills, drawer or diary comparisons. -->
+      @defer (on immediate) { @if (cardViewer(); as operator) { @if
+      (mayReconcile()) { <lib-schedule-comparison /> }
+      <lib-desk-till
+        [operator]="operator.userId"
+        [groups]="!mayReconcile() || store.loading() ? [] : agenda()"
+        [reconcile]="mayReconcile()"
+        [inventory]="mayManageStock()"
+        [refunds]="mayRefund()"
+      />
+      } } }
 
       <!-- ONLY when the rest line said nothing. The two branches used to fire
            together, so an empty day named three barbers as off and then
            announced there were none — off today AND nonexistent, one of the
            two sentences necessarily false. The rest line already explains an
            empty day whenever it can; this is the case where nothing does. -->
-      @if (!store.loading() && lanes().length === 0 && resting().length === 0 &&
-      dayHealth().length === 0) {
+      @if (!store.loading() && !store.rosterFailed() && lanes().length === 0 &&
+      resting().length === 0 && dayHealth().length === 0) {
       <p uiText uiFont="body" uiForegroundStyle="secondary">
         {{ t('staff.day.noRoster') }}
       </p>
@@ -1164,6 +1279,19 @@
           <ui-icon uiLeading uiName="appointment.book" />
           {{ t('staff.day.fab.booking') }}
         </button>
+        @if (from === undefined) {
+        <button
+          type="button"
+          uiMenuItem
+          uiListRow
+          [uiInteractive]="true"
+          data-testid="staff-add-queue"
+          (click)="queueOpen.set(true)"
+        >
+          <ui-icon uiLeading uiName="visit.arrived" />
+          {{ t('staff.walkIn.title') }}
+        </button>
+        }
         <!-- Blocked time is the chair's whose time it is (staff permissions
              P8): from a slot or a free-time row, that chair's; from the ＋,
              any chair the person may block. A colleague's is read-only. -->
@@ -1178,6 +1306,18 @@
         >
           <ui-icon uiLeading uiName="booking.blocked" />
           {{ t('staff.day.fab.block') }}
+        </button>
+        } @if (from === undefined && blockChairs().length > 0) {
+        <button
+          type="button"
+          uiMenuItem
+          uiListRow
+          [uiInteractive]="true"
+          data-testid="staff-add-calendar"
+          (click)="openHours(true)"
+        >
+          <ui-icon uiLeading uiName="calendar.viewDay" />
+          {{ t('staff.calendar.title') }}
         </button>
         }
         <!-- A chair's weekly hours and breaks — from the ＋ alone: a slot
@@ -1233,21 +1373,7 @@
     </ng-template>
   </main>
 
-  <!-- THE DAY'S HEALTH ROWS (OR-2) — one per chair the sheet could not read
-       in full, worded by `dayHealthRowsOf`. Built out of the off row's own
-       parts (`.agenda-card--allday`: the chair's tint, the capsule, the disc,
-       the name, the trailing meta), so it reads as an all-day fact of that
-       chair rather than as a banner about the screen.
-
-       NOT A BUTTON: there is nothing to open, and a card-shaped thing at a
-       touch target that does nothing is the lie the off row's button exists
-       to avoid. A STATUS, so it is announced when it appears — on the card
-       INSIDE a plain list item, the way the off row nests its button, so
-       the strip stays a list a screen reader can count. The disc holds the
-       error mark — the colour is the shape, the words are ink — a partial
-       read's count sits under the name, and the trailing meta says what to
-       do (or, for a failed chair, what went wrong); a screen reader hears
-       the name, then the whole sentence (what happened, then what to do). -->
+  <!-- Each status names its chair and announces the recovery action. -->
   <ng-template #dayHealthRows>
     @for (row of dayHealth(); track row.barberId) {
     <li [attr.data-testid]="row.testId">
@@ -1257,9 +1383,13 @@
         [attr.data-barber-tone]="row.tone"
       >
         <span class="agenda-allday__body">
-          <span class="agenda-allday__disc" aria-hidden="true">
-            <ui-icon uiName="staff.dayHealth" />
-          </span>
+          <ui-avatar
+            aria-hidden="true"
+            uiControlSize="small"
+            [uiSrc]="barberAvatarOf(row.barberId)"
+            [uiName]="row.name"
+          />
+          <ui-icon uiName="staff.dayHealth" aria-hidden="true" />
           <ui-stack uiSpacing="none">
             <span
               class="agenda-allday__name"
@@ -1303,7 +1433,17 @@
        CONTENTS are chosen. Per device, like the theme. -->
   <!-- A CHAIR'S WEEKLY HOURS (the ＋'s «Работно време»): the scoped chair,
        else the first. -->
-  @defer (when hoursOpen(); prefetch on idle) { @if (hoursOpen() &&
+  @defer (when calendarOpen()) { @if (calendarOpen() &&
+  gates.aimed(store.scope(), blockChairs()); as chairId) {
+  <lib-calendar-import
+    [(source)]="calendarSource"
+    [initial]="chairId"
+    [chairs]="blockChairs()"
+    [homeOf]="homeOf"
+    [locale]="content.locale()"
+    (closed)="calendarOpen.set(false); $event && setNotice(t('staff.calendar.saved'))"
+  />
+  } } @defer (when hoursOpen(); prefetch on idle) { @if (hoursOpen() &&
   store.todayKey(); as today) { @let chairId = gates.aimed(store.scope(),
   hoursChairs()); @if (chairId) {
   <lib-staff-hours-sheet
@@ -1328,7 +1468,69 @@
   <!-- In the calendar views «Настройки» is the time scale (owner,
        2026-11-06), drafted and applied from its own bar. -->
   <lib-staff-time-scale-sheet (closed)="fieldsOpen.set(false)" />
-  } } @if (waiting.open()) {
+  } } @if (health.reviewOpen()) {
+  <ui-modal-sheet
+    sheetId="staff-disruption-sheet"
+    labelledBy="staff-disruption-title"
+    [closeLabel]="t('staff.day.cancelDismiss')"
+    [open]="true"
+    data-testid="staff-disruption-sheet"
+    (dismissed)="health.reviewOpen.set(false)"
+  >
+    <span sheet-title>{{ t('staff.day.disruption.title') }}</span>
+    <ui-stack uiSpacing="loose" class="staff-cancel__body">
+      <ui-sheet-headline class="staff-sheet__headline">
+        <h2
+          id="staff-disruption-title"
+          uiSheetLargeTitle
+          uiText
+          uiFont="largeTitle"
+        >
+          {{ t('staff.day.disruption.title') }}
+        </h2>
+        <p uiText uiFont="subheadline" uiForegroundStyle="secondary">
+          {{ t('staff.day.disruption.scope', { date: health.reviewDate() }) }}
+        </p>
+      </ui-sheet-headline>
+      @if (health.reviewRows().length) {
+      <ui-list-group>
+        @for (row of health.reviewRows(); track row.id) {
+        <button
+          type="button"
+          uiListRow
+          uiLabelWraps
+          uiSize="large"
+          [uiInteractive]="true"
+          data-testid="staff-disruption-visit"
+          [attr.data-appointment-id]="row.appointmentId"
+          (click)="health.reviewVisit(row)"
+        >
+          <lib-staff-visit-faces
+            uiLeading
+            [people]="[
+              { name: row.clientLabel, src: row.people.length === 1 ? row.people[0]?.avatarSrc ?? null : null },
+              { name: row.barberName, src: row.barberAvatarSrc }
+            ]"
+          />
+          <ui-stack uiSpacing="tight">
+            <span uiText uiFont="body"
+              >{{ row.startLabel }} · {{ row.clientLabel }}</span
+            >
+            <span uiText uiFont="subheadline" uiForegroundStyle="secondary"
+              >{{ row.barberName }} · {{ row.serviceLabel }}</span
+            >
+          </ui-stack>
+        </button>
+        }
+      </ui-list-group>
+      } @else {
+      <p uiText uiFont="body" role="status">
+        {{ t('staff.day.disruption.empty') }}
+      </p>
+      }
+    </ui-stack>
+  </ui-modal-sheet>
+  } @if (waiting.open()) {
   <ui-modal-sheet
     sheetId="staff-waitlist-sheet"
     labelledBy="staff-waitlist-title"
@@ -1349,7 +1551,8 @@
           {{ t('staff.waitlist.title') }}
         </h2>
         <p uiText uiFont="subheadline" uiForegroundStyle="secondary">
-          {{ t('staff.waitlist.scope') }}
+          {{ t(waiting.timedOffers ? 'staff.waitlist.scope' :
+          'staff.waitlist.manualScope') }}
         </p>
       </ui-sheet-headline>
       @if (waiting.failed()) {
@@ -1374,15 +1577,42 @@
         <h3 uiText uiFont="headline">{{ group.date }}</h3>
         <ul uiListGroup>
           @for (entry of group.entries; track entry.id) {
-          <li uiListRow uiSize="regular" data-testid="staff-waitlist-request">
+          <li
+            uiListRow
+            uiSize="large"
+            uiLabelWraps
+            data-testid="staff-waitlist-request"
+          >
+            <lib-staff-visit-faces uiLeading [people]="entry.people" />
             <ui-stack uiSpacing="tight">
-              <span uiText uiFont="body" uiWeight="semibold"
-                >{{ entry.name }}</span
-              >
+              <span uiText uiFont="body">{{ entry.name }}</span>
               <span uiText uiFont="subheadline">{{ entry.title }}</span>
               <span uiText uiFont="footnote" uiForegroundStyle="secondary"
                 >{{ entry.preference }}</span
               >
+              @if (waiting.canContact()) { @if (entry.phoneHref) {
+              <a
+                uiButton
+                uiButtonStyle="bordered"
+                [href]="entry.phoneHref"
+                data-testid="staff-waitlist-call"
+              >
+                {{ t('staff.waitlist.call', { name: entry.name }) }}
+              </a>
+              } @else if (entry.emailHref) {
+              <a
+                uiButton
+                uiButtonStyle="bordered"
+                [href]="entry.emailHref"
+                data-testid="staff-waitlist-email"
+              >
+                {{ t('staff.waitlist.email', { name: entry.name }) }}
+              </a>
+              } @else if (!waiting.contactLoading()) {
+              <span uiText uiFont="footnote"
+                >{{ t('staff.waitlist.noContact') }}</span
+              >
+              } }
             </ui-stack>
           </li>
           }
@@ -1391,6 +1621,7 @@
         <button
           type="button"
           uiButton
+          uiButtonStyle="bordered"
           data-testid="staff-waitlist-day"
           (click)="waiting.open.set(false); openDay(group.localDate)"
         >
@@ -1500,7 +1731,6 @@
       visitEditor.depth() === 0 || visitEditor.pageHasNoLargeTitle()
     "
     [titleCollapsed]="visitEditor.searchEngaged() ? true : undefined"
-    uiPresentationSizing="automatic"
     [open]="true"
     [closeLabel]="t('staff.day.cancelDismiss')"
     data-testid="staff-visit-sheet"
@@ -1533,8 +1763,14 @@
     <lib-staff-visit-editor
       #visitEditor
       [vm]="editorVm"
+      (seriesRequested)="seriesTarget.set($event)"
       [uiDropped]="droppedTime()"
-      [uiBarbers]="barberOptions()"
+      [uiMayEdit]="visits.access.editRow(editorVm.rowId)"
+      [uiMayEditWhole]="visits.access.edit(editorVm.appointmentId)"
+      [uiMayCancelWhole]="visits.access.cancel(editorVm.appointmentId)"
+      [uiMayCancel]="visits.mayCancelRow()"
+      [uiMayRemoveSeats]="visits.mayRemoveSeats"
+      [uiBarbers]="visits.access.editRow(editorVm.rowId) ? visits.editChairs() : barberOptions()"
       [uiMayBlock]="editorVm.chairId !== null && gates.blocks(editorVm.chairId)"
       [uiShops]="shopOptions()"
       [uiServices]="visitServiceOptions()"
@@ -1581,6 +1817,17 @@
       >{{ visitEditor.sheetTitle() }}</span
     >
   </ui-modal-sheet>
+  } } @defer (when queueOpen()) { @if (queueOpen()) {
+  <lib-walk-in-queue
+    [shops]="shopOptions()"
+    [chairs]="barberOptions()"
+    (closed)="queueOpen.set(false)"
+  />
+  } } @defer (when seriesTarget() !== null) { @if (seriesTarget(); as target) {
+  <lib-staff-series-sheet
+    [target]="target"
+    (closed)="seriesTarget.set(null); $event && closeVisitSheet()"
+  />
   } }
 
   <!-- THE CREATE SHEET — the visit editor drafting a visit that does not
@@ -1597,7 +1844,6 @@
       createEditor.depth() === 0 || createEditor.pageHasNoLargeTitle()
     "
     [titleCollapsed]="createEditor.searchEngaged() ? true : undefined"
-    uiPresentationSizing="automatic"
     [open]="true"
     [closeLabel]="t('staff.day.cancelDismiss')"
     data-testid="staff-create-sheet"
@@ -1616,6 +1862,8 @@
     }
     <lib-staff-visit-editor
       #createEditor
+      [uiCanRepeat]="true"
+      (repeatRequested)="createFromEditor($event, true)"
       [vm]="newVm"
       [uiBarbers]="barberOptions()"
       [uiShops]="shopOptions()"
@@ -1640,6 +1888,12 @@
     <span sheet-title id="staff-create-title"
       >{{ createEditor.sheetTitle() }}</span
     >
+    @defer (when repeatRequest() !== null) { @if (repeatRequest(); as request) {
+    <lib-staff-repeat-sheet
+      [request]="request"
+      (closed)="$event ? closeCreateSheet() : repeatRequest.set(null)"
+    />
+    } }
   </ui-modal-sheet>
   } }
 
@@ -1658,7 +1912,6 @@
     sheetId="staff-block-sheet"
     labelledBy="staff-block-title"
     [titleAlwaysVisible]="blockEditor.depth() === 0"
-    uiPresentationSizing="automatic"
     [closeLabel]="t('staff.day.cancelDismiss')"
     [open]="true"
     data-testid="staff-block-sheet"
@@ -1756,7 +2009,8 @@
           </span>
         </ui-stack>
         <ui-flow uiSpacing="compact">
-          @for (code of reasonCodes; track code) {
+          @for (code of reasonCodes; track code) { @if (code !== Reason.Other ||
+          canAddCancelNote()) {
           <button
             type="button"
             uiChip
@@ -1766,7 +2020,7 @@
           >
             {{ t('staff.day.cancelReasonCode.' + reasonWords[code]) }}
           </button>
-          }
+          } }
         </ui-flow>
       </ui-stack>
 
@@ -1776,7 +2030,7 @@
            above it stays, so the field is still named once it is full.
            Left empty, «Друго…» is the door that was opened and not walked
            through: the cancel still goes, filed as no reason given. -->
-      @if (cancelReasonCode() === Reason.Other) {
+      @if (cancelReasonCode() === Reason.Other && canAddCancelNote()) {
       <label>
         <ui-stack uiSpacing="tight">
           <span uiText uiFont="footnote">
@@ -1802,7 +2056,11 @@
       <p uiText uiFont="footnote" uiForegroundStyle="secondary">
         {{ t('staff.day.cancelSeatOnly') }}
       </p>
-      } @if (cancelError(); as message) {
+      } @if (!visits.mayConfirmCancel()) {
+      <p uiText uiFont="footnote" uiForegroundStyle="secondary" role="status">
+        {{ t('staff.visit.readOnly') }}
+      </p>
+      } @else if (cancelError(); as message) {
       <p uiText uiFont="footnote" uiForegroundStyle="destructive" role="alert">
         {{ message }}
       </p>
@@ -1816,6 +2074,7 @@
         uiPrimaryAction
         uiRole="destructive"
         [uiLoading]="cancelId() !== null && store.isPending(cancelId()!)"
+        [disabled]="!visits.mayConfirmCancel()"
         data-testid="staff-cancel-confirm"
         (click)="confirmCancel()"
       >

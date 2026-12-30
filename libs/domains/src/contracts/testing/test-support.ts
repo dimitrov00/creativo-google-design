@@ -508,9 +508,23 @@ function runQuery(store: MemoryStore, spec: QuerySpec): readonly DocPath[] {
     if (!key.startsWith(prefix)) continue;
     const id = key.slice(prefix.length);
     if (id.length === 0 || id.includes('/')) continue;
-    if (spec.where.every((filter) => matches(body, filter))) {
-      hits.push({ path: [...spec.collection, id], body });
+    if (!spec.where.every((filter) => matches(body, filter))) continue;
+    if ('startAfter' in spec) {
+      let comparison = 0;
+      let index = 0;
+      for (const order of spec.orderBy) {
+        const c = compareValues(
+          fieldAt(body, order.field),
+          spec.startAfter[index++],
+        );
+        comparison = order.descending ? -c : c;
+        if (comparison !== 0) break;
+      }
+      if (comparison === 0)
+        comparison = compareValues(id, spec.startAfter.at(-1));
+      if (comparison <= 0) continue;
     }
+    hits.push({ path: [...spec.collection, id], body });
   }
   hits.sort((a, b) => {
     for (const order of spec.orderBy) {

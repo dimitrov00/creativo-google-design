@@ -121,6 +121,8 @@ interface ReviewLineVm {
   readonly serviceName: string;
   readonly variantName: string | null;
   readonly barberName: string;
+  readonly startsChair: boolean;
+  readonly firstForBarber: boolean;
   /** The barber's own face — a name alone is a string; a face is a person. */
   readonly barberAvatarSrc: string | null;
   /**
@@ -542,6 +544,14 @@ export class BookingReviewStep {
    * Order: the booker first, then guests as the cart holds them — the same
    * order every previous step used.
    */
+  private readonly partyAssignments = computed(() => {
+    const selection = this.store.selection();
+    const cart = this.store.cart();
+    return selection && cart
+      ? BookingCartSystem.partyAssignments(cart, selection.assignments)
+      : null;
+  });
+
   protected readonly groups = computed<readonly ReviewGroupVm[]>(() => {
     const selection = this.store.selection();
     const cart = this.store.cart();
@@ -559,8 +569,9 @@ export class BookingReviewStep {
     }
 
     const bySeat = new Map<SeatKeyText, ReviewLineVm[]>();
-
-    for (const assignment of selection.assignments) {
+    const party = this.partyAssignments();
+    if (!party) return [];
+    for (const assignment of party.groups.flatMap((group) => group.services)) {
       const found = byLineId.get(assignment.lineId);
       if (!found) continue;
       const stored = this.catalog.findService(found.line.serviceId);
@@ -594,6 +605,8 @@ export class BookingReviewStep {
         serviceName: this.content.text(service.name),
         variantName: variant ? this.content.text(variant.name) : null,
         barberName: this.barberName(assignment.barberId),
+        startsChair: assignment.startsChair,
+        firstForBarber: assignment.firstForBarber,
         barberAvatarSrc: this.barberAvatarSrc(assignment.barberId),
         // Filled below, once the total line count is known — a lone service
         // does not repeat the window stated under the calendar.
@@ -631,7 +644,7 @@ export class BookingReviewStep {
     for (const lines of bySeat.values()) lineCount += lines.length;
 
     const guests = this.store.guests();
-    const booker = this.bookerName();
+    const booker = this.contactName();
     return seatKeys.map((seatKey) => {
       const seatLines = bySeat.get(seatKey) ?? [];
       const subtotal = subtotals.get(seatKey) ?? null;
@@ -654,6 +667,19 @@ export class BookingReviewStep {
 
   /** More than one shelf — the only time naming each one says anything. */
   protected readonly multiPerson = computed(() => this.groups().length > 1);
+
+  protected readonly contactShown = computed(
+    () =>
+      this.multiPerson() &&
+      this.groups().some((group) => group.key === BOOKER_SEAT),
+  );
+
+  protected readonly sharedBarber = computed(() => {
+    const groups = this.groups();
+    if (!this.partyAssignments()?.sharedBarberId) return null;
+    if (groups.length === 1 && groups[0]?.lines.length === 1) return null;
+    return groups[0]?.lines[0] ?? null;
+  });
 
   /**
    * WHO ELSE MOVES. On a move, anyone the cart cannot name — a companion the
@@ -693,6 +719,10 @@ export class BookingReviewStep {
             : this.transloco.translate('booking.review.riderService'),
           variantName: variant ? this.content.text(variant.name) : null,
           barberName: this.barberName(rider.barberId),
+          startsChair: riders[index - 1]?.barberId !== rider.barberId,
+          firstForBarber:
+            riders.findIndex((entry) => entry.barberId === rider.barberId) ===
+            index,
           barberAvatarSrc: this.barberAvatarSrc(rider.barberId),
           // The minute on the shop's wall clock the server seats them at; a
           // distance that would leave the day is a seat the server refuses,

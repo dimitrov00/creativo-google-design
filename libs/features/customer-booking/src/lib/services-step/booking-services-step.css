@@ -87,12 +87,15 @@
   max-inline-size: 9rem;
 }
 
-/* The bar's controls, as one group of the bar (`uiPageActions`): laid out
-   as the bar lays its own children out — one row on the controls' shared
-   floor, the bar's gap, the secondaries never under their own box. The
-   bar's contract docks the primary trailing inside the group. */
+.booking-services__heading {
+  overflow-wrap: anywhere;
+}
+
+/* Preserve the order guest → bag → continue. When the three no longer
+   fit, the primary keeps its trailing alignment on the next line. */
 .booking-services__actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
   gap: var(--sys-space-compact);
 }
@@ -100,6 +103,14 @@
 .booking-services__add-guest,
 .booking-services__actions > .booking-count-anchor {
   flex-shrink: 0;
+}
+
+/* The next action can include a guest's full name. */
+.booking-services__continue,
+.booking-add {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
 }
 
 /*
@@ -157,6 +168,11 @@
  * them made the button read as a label welded to a separate price chip
  * (owner ruling 2026-07-31); a single space is the whole separator now.
  */
+.booking-add {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+
 .booking-add__label {
   padding-inline-end: var(--sys-space-tight);
 }
@@ -184,48 +200,11 @@
 .booking-commit {
   inline-size: 100%;
   justify-content: flex-end;
+  flex-wrap: wrap;
 }
 
 .booking-commit__remove {
   margin-inline-end: auto;
-}
-
-/*
- * The conflict, as a NOTIFICATION — a glyph, a title and the reason on a
- * rounded card. At capsule radius and control height it read as a fourth
- * button in the stack, which is the one thing it must not be: nothing here
- * is pressable.
- *
- * Neutral ink on the thick material. HIG keeps amber for genuine caution and
- * never tints a primary button by severity; the CTA reading "Замени" is the
- * signal, and repeating it in colour would be leaning on colour to say what
- * the word already says.
- */
-.booking-notice {
-  box-sizing: border-box;
-  inline-size: 100%;
-  max-inline-size: min(24rem, 100%);
-  padding: var(--sys-space-regular);
-  /* Rounded rect, NOT capsule — the shape is half of what says "message". */
-  border-radius: var(--control-radius-prominent);
-  corner-shape: var(--sys-corner-shape);
-  background: color-mix(in srgb, var(--sys-color-surface) 92%, transparent);
-  -webkit-backdrop-filter: blur(var(--sys-material-thick-blur))
-    saturate(var(--sys-material-saturation));
-  backdrop-filter: blur(var(--sys-material-thick-blur))
-    saturate(var(--sys-material-saturation));
-  box-shadow:
-    inset 0 0 0 1px var(--sys-color-separator),
-    var(--sys-elevation-floating);
-}
-
-.booking-notice__glyph {
-  flex: 0 0 auto;
-  color: var(--sys-color-secondary-label);
-}
-
-.booking-notice__body {
-  min-inline-size: 0;
 }
 
 /*

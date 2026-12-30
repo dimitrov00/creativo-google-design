@@ -1,3 +1,4 @@
+import type { VisitFeedback } from '@creativo/domains/customers/entities';
 import {
   CustomerPhotoConsent,
   PrivacyMarker,
@@ -38,6 +39,7 @@ import type { Appointment } from '@creativo/domains/booking/entities';
 import type {
   AppointmentNote,
   AppointmentPhoto,
+  AppointmentPhotoUpload,
   Customer,
 } from '@creativo/domains/customers/entities';
 import {
@@ -49,14 +51,17 @@ import type {
   InboxNotification,
   PushDevice,
 } from '@creativo/domains/notifications/entities';
-import type { Invitation } from '@creativo/domains/team/entities';
+import type { Invitation, StaffInvite } from '@creativo/domains/team/entities';
 import type {
   InvitedFriend,
   Referral,
 } from '@creativo/domains/loyalty/entities';
 import type { Otp, User } from '@creativo/domains/identity/entities';
 import type { ServicePhoto } from '@creativo/domains/catalog/entities';
-import type { WaitlistRequest } from '@creativo/domains/waitlist/entities';
+import type {
+  WaitlistOutcome,
+  WaitlistRequest,
+} from '@creativo/domains/waitlist/entities';
 import { type AuditRowPlan, AuditSystem } from './audit.system';
 import {
   type ClientPerson,
@@ -90,12 +95,15 @@ export type ErasureLooseDocuments = {
   readonly notifications: readonly InboxNotification[];
   readonly pushDevices: readonly PushDevice[];
   readonly waitlistRequests: readonly WaitlistRequest[];
+  readonly waitlistOutcomes: readonly WaitlistOutcome[];
   readonly invitedFriends: readonly InvitedFriend[];
   /** The referral that brought the person in; ids only, kept. */
   readonly referral: Referral | null;
   /** What that referral's inviter reads of the person; `null` once it is gone. */
   readonly referralCopy: InvitedFriend | null;
   readonly invitations: readonly Invitation[];
+  readonly visitFeedback: readonly VisitFeedback[];
+  readonly staffInvites: readonly StaffInvite[];
   readonly sessions: readonly ImpersonationSession[];
 };
 
@@ -116,6 +124,7 @@ export type ErasureFootprint = ErasureLooseDocuments & {
   readonly visits: readonly Appointment[];
   readonly notes: readonly AppointmentNote[];
   readonly photos: readonly AppointmentPhoto[];
+  readonly uploads: readonly AppointmentPhotoUpload[];
   /** The service gallery photos showing the record (`subjectCustomerId`). */
   readonly servicePhotos: readonly ServicePhoto[];
   readonly journalCount: number;
@@ -195,7 +204,9 @@ function isNamedOwnWalkIn(
  * staff-written and its `path` unchecked by the rules (P3-DEP-30): the
  * erasure deletes only this object, never another one a document names.
  */
-function ownObjectPath(photo: AppointmentPhoto): string {
+function ownObjectPath(
+  photo: Pick<AppointmentPhotoUpload, 'appointmentId' | 'id'>,
+): string {
   return `${Collections.AppointmentPhotos}/${photo.appointmentId}/${photo.id}`;
 }
 
@@ -464,6 +475,11 @@ export const ClientErasureSystem = {
         erasurePhotoCount++;
       }
     }
+    erasurePhotoCount += ClientErasureSystem.uploadPlan(
+      footprint.uploads,
+      soleSubjectVisitIds,
+      customerId,
+    ).writes.length;
     // The gallery photos showing the person — each one theirs.
     erasurePhotoCount += ClientErasureSystem.servicePhotoPlan(
       footprint.servicePhotos,
@@ -490,7 +506,10 @@ export const ClientErasureSystem = {
               notifications: [],
               pushDevices: [],
               waitlistRequests: [],
+              waitlistOutcomes: [],
               invitedFriends: [],
+              visitFeedback: [],
+              staffInvites: [],
               referralCopy: null,
             }).length,
       erasureVisitCount: visitIds.size,
@@ -581,6 +600,18 @@ export const ClientErasureSystem = {
         ),
       );
     }
+    // A transfer can be interrupted after the Auth write. Once the account
+    // is erased there is no address to restore and no lock to retain.
+    if (record.userId !== null) {
+      writes.push(
+        WriteOp.remove([Collections.ContactTransfers, record.userId]),
+      );
+    }
+    // Every intake write reads this record. Deleting the receipt at the
+    // ERASING stamp makes a concurrent save either disappear here or retry
+    // against a closed record. No earlier footprint read can miss a late save.
+    writes.push(WriteOp.remove([Collections.ClientIntakes, record.id]));
+    writes.push(WriteOp.remove([Collections.RebookTrials, record.id]));
     writes.push(
       ...AuditSystem.createsOf(
         [
@@ -693,8 +724,9 @@ export const ClientErasureSystem = {
    * prove whose values are not the person's stored ones); the
    * person's named walk-in seats marked `— <n>`; the patched visit stamped
    * with the erasure's `writeOperationId` (ids, times, money, statuses and
-   * every other seat kept); and the visit's note removed when present —
-   * any visit's, a party visit's too.
+   * every other seat kept). Close new notes and photos on every affected
+   * visit, including a party with no identifying contact or note (PF-2).
+   * A visit-level note has no subject key, so remove it in the same commit.
    */
   visitWrites(
     visit: Appointment,
@@ -711,9 +743,10 @@ export const ClientErasureSystem = {
         ClientPrivacySystem.contactIsPersons(visit, person, walkInHash));
     const seats = markedSeats(visit.seats, customerId);
     const writes: WriteOp[] = [];
-    if (clearContact || seats !== null) {
+    if (!visit.attachmentsClosed || clearContact || seats !== null) {
       writes.push(
         WriteOp.update([Collections.Appointments, visit.id], {
+          attachmentsClosed: true,
           ...(clearContact ? BookingContact.NONE : {}),
           ...(seats === null ? {} : { seats }),
           writeOperationId: operationId,
@@ -724,6 +757,47 @@ export const ClientErasureSystem = {
       writes.push(WriteOp.remove([Collections.AppointmentNotes, visit.id]));
     }
     return writes;
+  },
+
+  /**
+   * A visit first seen on the residue read still needs its own seal, even
+   * if its contact, notes and photos are already empty. Contact-only
+   * matches belong to the separate pre-stamp sweep.
+   */
+  visitsClosed(
+    visits: readonly Appointment[],
+    customerId: CustomerId,
+  ): boolean {
+    return visits.every(
+      (visit) =>
+        visit.attachmentsClosed ||
+        !visit.subjectCustomerIds.includes(customerId),
+    );
+  },
+
+  /** An interrupted upload owns exactly its reserved key. No stored path is followed. */
+  uploadPlan(
+    uploads: readonly AppointmentPhotoUpload[],
+    soleSubjectVisitIds: ReadonlySet<AppointmentId>,
+    customerId: CustomerId,
+  ) {
+    const objectPaths: string[] = [];
+    const writes: WriteOp[] = [];
+    for (const upload of ClientPrivacySystem.distinct(uploads)) {
+      if (
+        !ClientPrivacySystem.photoIsPersons(
+          upload,
+          soleSubjectVisitIds,
+          customerId,
+        )
+      )
+        continue;
+      objectPaths.push(ownObjectPath(upload));
+      writes.push(
+        WriteOp.remove([Collections.AppointmentPhotoUploads, upload.id]),
+      );
+    }
+    return { objectPaths, writes };
   },
 
   /**
@@ -810,6 +884,21 @@ export const ClientErasureSystem = {
     if (userId === null) return [];
     const writes: WriteOp[] = [];
     const notifications = ClientPrivacySystem.distinct(loose.notifications);
+    for (const entry of ClientPrivacySystem.distinct(loose.visitFeedback)) {
+      if (
+        entry.subjectCustomerId === loose.person.record.id &&
+        entry.subjectUserId === userId
+      )
+        writes.push(WriteOp.remove([Collections.VisitFeedback, entry.id]));
+    }
+    for (const invite of ClientPrivacySystem.distinct(loose.staffInvites)) {
+      if (
+        invite.inviterUserId === userId ||
+        invite.inviteeEmail === loose.person.account?.email
+      ) {
+        writes.push(WriteOp.remove([Collections.StaffInvites, invite.id]));
+      }
+    }
     for (let i = 0; i < notifications.length; i++) {
       writes.push(
         WriteOp.remove([
@@ -830,6 +919,13 @@ export const ClientErasureSystem = {
           (devices[i] as PushDevice).id,
         ]),
       );
+    }
+    for (const outcome of ClientPrivacySystem.distinct(
+      loose.waitlistOutcomes,
+    )) {
+      if (outcome.ownerUserId === userId) {
+        writes.push(WriteOp.remove([Collections.WaitlistOutcomes, outcome.id]));
+      }
     }
     const requests = ClientPrivacySystem.distinct(loose.waitlistRequests);
     for (let i = 0; i < requests.length; i++) {

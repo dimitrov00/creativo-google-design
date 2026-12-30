@@ -89,6 +89,29 @@
         [(uiPresented)]="scopeMenu"
         (uiToggled)="toggleScope($event)"
       >
+        @if (scope.people; as people) {
+        <ng-template uiChoiceLeading let-option>
+          @if (option.children && option.id === scopeOptions.Team) {
+          <ui-avatar-group
+            aria-hidden="true"
+            class="staff-analytics__scope-group"
+            [uiOverflow]="people.length > 2 ? people.length - 1 : 0"
+          >
+            @for (person of people.slice(0, people.length > 2 ? 1 : 2); track
+            person.barberId) {
+            <ui-avatar [uiName]="person.name" [uiSrc]="person.avatarSrc" />
+            }
+          </ui-avatar-group>
+          } @else {
+          <ui-avatar
+            aria-hidden="true"
+            [uiName]="option.avatarName ?? option.label"
+            [uiSrc]="option.avatarSrc"
+            [uiIcon]="option.icon ?? null"
+          />
+          }
+        </ng-template>
+        }
         <!-- The two triggers are one control: the same bordered pill at the
              regular rung. The scope's leads with its disc — the barber's
              face, or a shop's glyph — and keeps the chevron of a choice; the
@@ -104,9 +127,23 @@
           [attr.data-testid]="scope.testId"
           (click)="scopeMenu.set(true)"
         >
-          @if (scope.leading; as leading) {
+          @if (scope.people; as people) {
+          <ui-avatar-group
+            aria-hidden="true"
+            class="staff-analytics__scope-group"
+            data-testid="analytics-menu-disc"
+            [uiOverflow]="people.length > 2 ? people.length - 1 : 0"
+          >
+            @for (person of people.slice(0, people.length > 2 ? 1 : 2); track
+            person.barberId) {
+            <ui-avatar [uiName]="person.name" [uiSrc]="person.avatarSrc" />
+            }
+          </ui-avatar-group>
+          } @else if (scope.leading; as leading) {
           <ui-avatar
+            aria-hidden="true"
             class="staff-analytics__scope-disc"
+            [class.staff-analytics__scope-shop]="leading.icon !== null"
             uiControlSize="small"
             data-testid="analytics-menu-disc"
             [uiSrc]="leading.avatarSrc"
@@ -264,6 +301,104 @@
         </ui-stack>
       </a>
     </section>
+    } @if (timedOffers && vm.waitlist; as waitlist) {
+    <section
+      class="staff-analytics__module"
+      aria-labelledby="analytics-waitlist-title"
+      data-testid="analytics-waitlist"
+    >
+      <ui-section-header>
+        <h2 uiTitle id="analytics-waitlist-title">{{ waitlist.title }}</h2>
+      </ui-section-header>
+      <ui-card uiTone="muted" uiPadding="regular">
+        <ui-stack uiSpacing="compact">
+          <p uiText uiFont="footnote" uiForegroundStyle="secondary">
+            {{ waitlist.dates }}
+          </p>
+          <p
+            uiText
+            uiFont="title3"
+            uiWeight="semibold"
+            data-testid="analytics-waitlist-summary"
+          >
+            {{ waitlist.summary }}
+          </p>
+          <ui-disclosure-group
+            [uiLabel]="waitlist.details"
+            uiTestId="analytics-waitlist-details"
+          >
+            <ui-stack uiSpacing="compact">
+              <ui-list-group>
+                @for (row of waitlist.rows; track row.label) {
+                <ui-list-row uiLabelWraps>
+                  {{ row.label }}
+                  <span uiTrailing>{{ row.value }}</span>
+                </ui-list-row>
+                }
+              </ui-list-group>
+              <p uiText uiFont="footnote" uiForegroundStyle="secondary">
+                {{ waitlist.note }}
+              </p>
+            </ui-stack>
+          </ui-disclosure-group>
+        </ui-stack>
+      </ui-card>
+    </section>
+    } @if (store.linkPeriod(); as period) { @if (reportWords(); as words) {
+    <section
+      #links
+      class="staff-analytics__module"
+      aria-labelledby="analytics-links-title"
+      data-testid="analytics-booking-links"
+    >
+      <ui-section-header>
+        <h2 uiTitle id="analytics-links-title">
+          {{ words.home.bookingLinks.title }}
+        </h2>
+      </ui-section-header>
+      @defer (on viewport(links)) {
+      <lib-booking-link-report [period]="period" [words]="words" />
+      } @placeholder {
+      <ui-skeleton uiFrame uiFrameHeight="8rem" />
+      }
+    </section>
+    } } @for (owner of store.shopReportAdmin(); track owner) { @if
+    (store.today(); as today) { @if (reportWords(); as words) {
+    <section
+      #trial
+      class="staff-analytics__module"
+      aria-labelledby="rebook-report-title"
+    >
+      @defer (on viewport(trial)) {
+      <lib-rebook-report [lang]="words.lang" />
+      } @placeholder { <ui-skeleton uiFrame uiFrameHeight="8rem" /> }
+    </section>
+    <section
+      class="staff-analytics__module"
+      [attr.aria-label]="words.home.tillMonth"
+    >
+      <ui-disclosure-group
+        [uiLabel]="words.home.tillMonth"
+        uiTestId="till-month"
+        [(uiExpanded)]="comparing"
+      >
+        @defer (when comparing()) { @if (comparing()) {
+        <lib-till-month [today]="today" [lang]="words.lang" /> } } @loading {
+        <ui-skeleton uiFrame uiFrameHeight="8rem" />
+        }
+      </ui-disclosure-group>
+    </section>
+    } } } @for (admin of store.feedbackAdmin(); track admin) {
+    <!-- Make the entry button reachable by keyboard even when earlier reports
+         move this panel below the viewport. Messages load only on request. -->
+    <section
+      class="staff-analytics__module"
+      aria-labelledby="feedback-inbox-title"
+    >
+      @defer (on idle) {
+      <lib-feedback-inbox />
+      } @placeholder { <ui-skeleton uiFrame uiFrameHeight="8rem" /> }
+    </section>
     } @if (vm.tools.length > 0) {
     <section
       class="staff-analytics__module"
@@ -300,7 +435,7 @@
 
   <!-- THE GOAL: two sums and «Запази»; the store closes it once the
        callable has stored the range. -->
-  @if (vm.goal; as goal) {
+  @if (vm.goal; as goal) { @defer (when store.goalOpen(); prefetch on idle) {
   <lib-analytics-goal-sheet
     [vm]="goal.sheet"
     [open]="store.goalOpen()"
@@ -312,7 +447,7 @@
     (removed)="store.removeGoal()"
     (closed)="closeGoal()"
   />
-  } } @else if (zoneFailure(); as failure) {
+  } } } @else if (zoneFailure(); as failure) {
   <!-- NO CLOCK, NO PERIOD: the shop's zone did not load, so there is no
        "today" to ask the figures for. Said, with its retry, rather than a
        skeleton that never resolves — under the page's way back and its

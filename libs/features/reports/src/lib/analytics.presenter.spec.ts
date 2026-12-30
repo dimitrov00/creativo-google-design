@@ -430,11 +430,9 @@ describe('analyticsVm — the admin and the shop', () => {
         axis.comparison === null ? null : Math.round(axis.comparison),
       ),
     ).toEqual([100, 90, 83, 60, 50]);
-    // The radar's name: the barber, then each axis read out, from the
-    // catalogue's own marks (`staff.pickerName`, `staff.reading`,
-    // `staff.listMore`).
+    // The link names the barber once. The graph and table read the axes.
     expect(ivan?.label).toBe(
-      'Иван Колев: € на час 100, Заетост 100, Връщат се 100, Бакшиши 63, Нови клиенти 100',
+      '€ на час 100, Заетост 100, Връщат се 100, Бакшиши 63, Нови клиенти 100',
     );
     expect(
       bodyOf(
@@ -445,7 +443,7 @@ describe('analyticsVm — the admin and the shop', () => {
         }),
       ).radars?.radars[0]?.label,
     ).toBe(
-      'Иван Колев: € an hour 100, Occupancy 100, Come back 100, Tips 63, New clients 100',
+      '€ an hour 100, Occupancy 100, Come back 100, Tips 63, New clients 100',
     );
     expect(ivan?.accessibleName).toBe(`Отвори ${NAMES.barberName(IVAN)}`);
     expect(ivan?.testId).toBe('analytics-radar-ivan');

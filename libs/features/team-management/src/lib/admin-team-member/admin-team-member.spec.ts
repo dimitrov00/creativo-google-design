@@ -860,6 +860,9 @@ describe('AdminTeamMember — «Това съм аз» · «Не съм аз» (
     expect(piece('member-is-me')).toBeNull();
     expect(piece('member-not-me')).toBeNull();
     expect(text(piece('member-account-linked'))).toContain('Иван Петров');
+    expect(
+      piece('member-account-linked')?.querySelector('ui-avatar'),
+    ).toBeNull();
     expect(text(piece('member-account-linked'))).toContain('Бръснар');
   });
 });
@@ -1081,7 +1084,7 @@ describe('AdminTeamMember — «Салони»', () => {
       'false',
     );
     const held = piece(`member-shop-${center.id}`);
-    expect(held?.getAttribute('aria-disabled')).toBe('true');
+    expect((held as HTMLButtonElement).disabled).toBe(true);
     expect(text(held)).toContain('Има работно време тук');
     await press(`member-shop-${center.id}`);
     expect(checked(held)).toBe('true');
@@ -1188,6 +1191,8 @@ describe('AdminTeamMember — «Свържи профил» · «Разкачи 
     expect(calls.roles).toEqual([
       expect.objectContaining({
         targetUserId: 'u-elena',
+        expectedRoles: [Role.Receptionist],
+        expectedLinkedBarberId: null,
         roles: [Role.Barber, Role.Receptionist],
         barberLinkChange: BarberLinkChange.Set,
         linkedBarberId: NIKOLAY.barberId,
@@ -1248,6 +1253,8 @@ describe('AdminTeamMember — «Свържи профил» · «Разкачи 
 
     expect(calls.roles[0]).toMatchObject({
       targetUserId: 'u-georgi',
+      expectedRoles: [Role.Client],
+      expectedLinkedBarberId: null,
       roles: [Role.Client, Role.Barber],
       barberLinkChange: BarberLinkChange.Set,
       linkedBarberId: NIKOLAY.barberId,
@@ -1309,6 +1316,8 @@ describe('AdminTeamMember — «Свържи профил» · «Разкачи 
     expect(calls.roles).toEqual([
       expect.objectContaining({
         targetUserId: 'u-ivan',
+        expectedRoles: IVAN.memberRoles,
+        expectedLinkedBarberId: IVAN.barberId,
         roles: [Role.Client],
         barberLinkChange: BarberLinkChange.Clear,
         linkedBarberId: null,
@@ -1338,6 +1347,9 @@ describe('AdminTeamMember — «Свържи профил» · «Разкачи 
     expect(calls.roles).toHaveLength(2);
     expect(calls.roles[1]).toMatchObject({
       targetUserId: 'u-ivan',
+      expectedRoles: [Role.Client],
+      expectedLinkedBarberId: null,
+      requireUnchanged: true,
       roles: [Role.Client],
       barberLinkChange: BarberLinkChange.Clear,
     });

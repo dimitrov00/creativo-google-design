@@ -473,7 +473,10 @@ export type CancelAppointmentError =
  * edge answers each in the callable's own frozen words.
  */
 export type TransitionAppointmentError =
-  BookingError.InvalidInput | SchedulingError | RepositoryError;
+  | BookingError.BareCall<typeof BookingErrorCode.TransitionForbidden>
+  | BookingError.InvalidInput
+  | SchedulingError
+  | RepositoryError;
 
 /**
  * What `markArrival` answers with: no such visit (`BOOKING_INVALID_INPUT`,
@@ -482,7 +485,10 @@ export type TransitionAppointmentError =
  * `SCHEDULING_APPOINTMENT_NOT_ARRIVABLE`), or the store.
  */
 export type MarkArrivalError =
-  BookingError.InvalidInput | SchedulingError | RepositoryError;
+  | BookingError.BareCall<typeof BookingErrorCode.ArrivedForbidden>
+  | BookingError.InvalidInput
+  | SchedulingError
+  | RepositoryError;
 
 /**
  * What `recordSeatTip` answers with: no such visit (`BOOKING_INVALID_INPUT`,
@@ -491,6 +497,7 @@ export type MarkArrivalError =
  * callable's not-found — or the store.
  */
 export type RecordSeatTipError =
+  | BookingError.BareCall<typeof BookingErrorCode.TipForbidden>
   | BookingError.InvalidInput
   | SchedulingError.AppointmentUnknownSeat
   | RepositoryError;

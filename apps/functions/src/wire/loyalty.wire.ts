@@ -2,6 +2,7 @@ import {
   ClientOperationId,
   LocalDate,
   PublishRequestId,
+  RedemptionId,
   Result,
   ServiceCategoryId,
   ServiceId,
@@ -15,8 +16,14 @@ import {
   StreakPublishError,
   StreakRuleField,
 } from '@creativo/domains/loyalty/errors';
-import type { Actor } from '@creativo/domains/identity/components';
+import { Role, type Actor } from '@creativo/domains/identity/components';
 import {
+  ReverseRewardCall,
+  RedeemRewardCall,
+  RedemptionOp,
+  CompanionCall,
+  TierRulesCall,
+  RewardWalletCall,
   StreakExcuse,
   StreakInterval,
   StreakIntervalRule,
@@ -28,16 +35,28 @@ import {
   StreakTransition,
 } from '@creativo/domains/loyalty/components';
 import type { LogPorts } from '@creativo/domains/contracts/ports';
-import { StreakPublishSystem } from '@creativo/domains/loyalty/systems';
 import {
+  StreakPublishSystem,
+  type CompanionCommand,
+  type TierCommand,
+} from '@creativo/domains/loyalty/systems';
+import {
+  type RewardWalletCommand,
+  type ReverseRewardCommand,
   type PublishStreakDefinitionCommand,
   type PublishStreakDefinitionPorts,
   publishStreakDefinition,
   type WithdrawStreakDefinitionCommand,
   withdrawStreakDefinition,
 } from '@creativo/domains/loyalty/pipelines';
+import type { RewardRequest } from '@creativo/domains/loyalty/systems';
+import {
+  PipelineError,
+  PipelineErrorCode,
+} from '@creativo/domains/contracts/errors';
 import type { EdgeError } from '../edge';
 import {
+  callerKnownRoles,
   callerActor,
   callerIsAdmin,
   callerUserId,
@@ -45,6 +64,7 @@ import {
 import {
   isRecord,
   isStoreFailure,
+  payloadOf,
   type Payload,
   type WireRequest,
 } from './wire-read';
@@ -544,4 +564,90 @@ export function decodeRule(
     repairPerYear,
     onBreak,
   });
+}
+
+export function decodeReverseReward(
+  request: WireRequest,
+): Result<ReverseRewardCommand, EdgeError> {
+  const caller = callerUserId(request);
+  const roles = callerKnownRoles(request);
+  if (!caller || !roles.includes(Role.Admin))
+    return Result.err(PipelineError.bare(PipelineErrorCode.Unauthenticated));
+  const input = payloadOf(request);
+  if (!ReverseRewardCall.accepts(input))
+    return Result.err(PipelineError.bare(PipelineErrorCode.InvalidRequest));
+  return Result.ok({
+    ...input,
+    callerUserId: caller,
+    callerRoles: roles,
+  });
+}
+
+export function decodeRedeemReward(
+  request: WireRequest,
+): Result<RewardRequest & { readonly terms: string }, EdgeError> {
+  const caller = callerUserId(request);
+  if (!caller)
+    return Result.err(PipelineError.bare(PipelineErrorCode.Unauthenticated));
+  const input = payloadOf(request);
+  if (!RedeemRewardCall.accepts(input))
+    return Result.err(PipelineError.bare(PipelineErrorCode.InvalidRequest));
+  const redemption = RedemptionId.parse(input.operationId);
+  if (!redemption.ok)
+    return Result.err(PipelineError.bare(PipelineErrorCode.InvalidRequest));
+  return Result.ok({
+    callerUserId: caller,
+    redemptionOp: RedemptionOp.Redeemed,
+    redemptionId: redemption.value,
+    terms: input.terms,
+    beforeSeq: input.beforeSeq,
+    customerId: input.customerId,
+    couponId: input.couponId,
+    rewardId: input.rewardId,
+    cost: input.cost,
+  });
+}
+
+export function decodeCompanion(
+  request: WireRequest,
+): Result<CompanionCommand, EdgeError> {
+  const caller = callerUserId(request);
+  if (!caller)
+    return Result.err(PipelineError.bare(PipelineErrorCode.Unauthenticated));
+  const input = payloadOf(request);
+  if (!CompanionCall.is(input))
+    return Result.err(PipelineError.bare(PipelineErrorCode.InvalidRequest));
+  return Result.ok({
+    ...input,
+    callerUserId: caller,
+    callerRoles: callerKnownRoles(request),
+  });
+}
+
+export function decodeTierRules(
+  request: WireRequest,
+): Result<TierCommand, EdgeError> {
+  const caller = callerUserId(request);
+  if (!caller)
+    return Result.err(PipelineError.bare(PipelineErrorCode.Unauthenticated));
+  const input = payloadOf(request);
+  if (!TierRulesCall.accepts(input))
+    return Result.err(PipelineError.bare(PipelineErrorCode.InvalidRequest));
+  return Result.ok({
+    ...input,
+    callerUserId: caller,
+    callerRoles: callerKnownRoles(request),
+  });
+}
+
+export function decodeRewardWallet(
+  request: WireRequest,
+): Result<RewardWalletCommand, EdgeError> {
+  const caller = callerUserId(request);
+  if (!caller)
+    return Result.err(PipelineError.bare(PipelineErrorCode.Unauthenticated));
+  const input = payloadOf(request);
+  if (!RewardWalletCall.accepts(input))
+    return Result.err(PipelineError.bare(PipelineErrorCode.InvalidRequest));
+  return Result.ok({ callerUserId: caller, customerId: input.customerId });
 }

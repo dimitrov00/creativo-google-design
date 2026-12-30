@@ -433,11 +433,15 @@ describe('loadSeedDomain', () => {
     const location = {
       id: TenantConfig.DEFAULT.defaultLocationId,
       timeZone: 'Europe/Sofia',
+      sharedResources: [],
+      resourceRevision: 0,
     };
     const admitted = [
       [Collections.Appointments, visit, true],
       [Collections.Appointments, tampered, false],
       [Collections.Locations, location, true],
+      [Collections.Locations, { ...location, resourceRevision: -1 }, false],
+      [Collections.Locations, { ...location, sharedResources: [{}] }, false],
     ];
     for (const [collection, stored, ok] of admitted) {
       const bundled = domain.StoredDocumentSystem.admit(

@@ -1,5 +1,15 @@
+import {
+  Locale,
+  NotificationId,
+  UtcEpochMs,
+  WaitlistRequestId,
+} from '@creativo/domains/foundation/primitives';
 import { describe, expect, it } from 'vitest';
-import { NotificationTopic } from '@creativo/domains/notifications/components';
+import { FIXTURE_TODAY, minute } from '@creativo/domains/contracts/testing';
+import {
+  NotificationPayload,
+  NotificationTopic,
+} from '@creativo/domains/notifications/components';
 import { NoticeDeliverySystem, PushUrgency } from './notice-delivery.system';
 
 const HOUR = 3600;
@@ -22,6 +32,37 @@ const CHAIR = [
 ];
 
 describe('NoticeDeliverySystem — the channels beyond the inbox (notifications §4)', () => {
+  it('pins the worker action to the inbox request and day, with no other notice fields', () => {
+    const offer = Object.freeze({
+      id: NotificationId.of('notice-1'),
+      sentAtUtcMs: UtcEpochMs.EPOCH,
+      readAtUtcMs: null,
+      ...NotificationPayload.waitlistMatch(
+        WaitlistRequestId.of('offer & 1'),
+        FIXTURE_TODAY,
+        minute(700),
+      ),
+    });
+    const words = Object.freeze({ title: 'Creativo', body: '11:40' });
+    const send = () =>
+      NoticeDeliverySystem.pushPayload(offer, Locale.En, words);
+    expect(send()).toEqual(send());
+    expect(send().notification).toEqual({
+      ...words,
+      tag: offer.id,
+      lang: Locale.En,
+      icon: '/icons/icon-192x192.png',
+      data: {
+        onActionClick: {
+          default: {
+            operation: 'navigateLastFocusedOrOpen',
+            url: '/book?waitlist=offer%20%26%201&day=' + FIXTURE_TODAY,
+          },
+        },
+      },
+    });
+  });
+
   it('e-mails a client about their own visit only', () => {
     expect(TOPICS.filter(NoticeDeliverySystem.emailed)).toEqual(CLIENT_VISIT);
   });
@@ -66,6 +107,24 @@ describe('NoticeDeliverySystem — the channels beyond the inbox (notifications 
     expect(
       NoticeDeliverySystem.ttlSeconds(NotificationTopic.Announcement),
     ).toBe(7 * 24 * HOUR);
+  });
+
+  it('limits every offer to the remainder of its original hold', () => {
+    const sent = UtcEpochMs.plusHours(UtcEpochMs.EPOCH, 1);
+    const remaining = (age: number) =>
+      NoticeDeliverySystem.remainingPushSeconds(
+        NotificationTopic.WaitlistMatch,
+        sent,
+        UtcEpochMs.plusMs(sent, age),
+      );
+    expect(remaining(-1)).toBe(300);
+    expect(remaining(0)).toBe(300);
+    expect(remaining(90_001)).toBe(209);
+    expect(remaining(299_000)).toBe(1);
+    expect(remaining(299_001)).toBe(0);
+    expect(remaining(300_000)).toBe(0);
+    expect(remaining(600_000)).toBe(0);
+    expect(remaining(90_001)).toBe(209);
   });
 
   it('answers every topic, and no TTL is zero or past the four weeks a push service keeps', () => {

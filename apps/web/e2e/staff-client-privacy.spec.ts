@@ -368,6 +368,7 @@ test.describe('client card — the erasure (client.privacy on)', () => {
       expect(visit?.['bookingStatus']).toBe('CONFIRMED');
       expect(visit?.['subjectCustomerIds']).toEqual([person.customerId]);
       expect(visit?.['contactName']).toBeNull();
+      expect(visit?.['attachmentsClosed']).toBe(true);
       expect(visit?.['contactPhone']).toBeNull();
       expect(visit?.['contactNote']).toBeNull();
       // ... the account pseudonymized, and the note, the photo, the avatar and the Auth user gone.

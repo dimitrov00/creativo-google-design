@@ -14,6 +14,7 @@ import {
 import type {
   AppointmentPhoto,
   AppointmentPhotoFacts,
+  AppointmentPhotoUpload,
 } from '@creativo/domains/customers/entities';
 import { MediaSystem } from '@creativo/domains/contracts/systems';
 import {
@@ -44,7 +45,8 @@ import {
  */
 const IVAN = UserId.of('dev-staff-ivan');
 
-const subject: VisitPhotoSubject = {
+const subject: VisitPhotoSubject & { readonly sessionRevision: null } = {
+  sessionRevision: null,
   appointmentId: FIXTURE_IDS.appointment,
   barberId: FIXTURE_IDS.barber,
   clientCustomerId: FIXTURE_IDS.customer,
@@ -70,6 +72,7 @@ function harness(
   const photos: AppointmentPhoto[] = [];
   const calls: string[] = [];
   const uploaded: AppointmentPhotoFacts[] = [];
+  const pending: AppointmentPhotoUpload[] = [];
   const store = memoryAppointmentPhotoPorts(photos);
   const ids = memoryIdPorts('photo');
   const clock = overrides.clock ?? memoryClockPorts().nowUtcMs;
@@ -82,6 +85,11 @@ function harness(
     nowUtcMs: (): UtcEpochMs => {
       calls.push('nowUtcMs');
       return clock();
+    },
+    beginPhotoUpload: async (upload: AppointmentPhotoUpload) => {
+      calls.push('beginPhotoUpload');
+      pending.push(upload);
+      return Result.ok(undefined);
     },
     uploadPhotoBytes: async (
       ...args: Parameters<typeof store.uploadPhotoBytes>
@@ -98,8 +106,12 @@ function harness(
         ? overrides.save()
         : store.saveAppointmentPhoto(photo);
     },
+    deleteAppointmentPhoto: async (photo: AppointmentPhoto) => {
+      calls.push(`delete:${photo.path}`);
+      return store.deleteAppointmentPhoto(photo);
+    },
   };
-  return { ports, photos, calls, uploaded };
+  return { ports, photos, calls, uploaded, pending };
 }
 
 describe('attachVisitPhoto — a shutter press onto a visit', () => {
@@ -134,6 +146,7 @@ describe('attachVisitPhoto — a shutter press onto a visit', () => {
     expect(calls).toEqual([
       'nextId',
       'nowUtcMs',
+      'beginPhotoUpload',
       'uploadPhotoBytes',
       'nowUtcMs',
       'saveAppointmentPhoto',
@@ -215,9 +228,28 @@ describe('attachVisitPhoto — a shutter press onto a visit', () => {
     expect(taken.id).toBe('photo-1');
   });
 
-  it('answers the upload’s failure as it comes — and writes no document', async () => {
+  it('sends no bytes when the reservation fails', async () => {
+    const { ports, uploaded } = harness();
+    const failure = RepositoryError.writeFailed(
+      'appointmentPhotoUploads',
+      'permission-denied',
+    );
+    const failed = await attachVisitPhoto({
+      ...ports,
+      beginPhotoUpload: async () => Result.err(failure),
+    })({
+      ...subject,
+      image: image('image/jpeg', 10),
+      width: 10,
+      height: 10,
+    });
+    expect(unwrapErr(failed)).toEqual(failure);
+    expect(uploaded).toEqual([]);
+  });
+
+  it('leaves a minimal cleanup key after an interrupted transfer and publishes no photo', async () => {
     const failure = MediaError.transient('appointmentPhotos/appt-1/photo-1');
-    const { ports, photos, calls } = harness({
+    const { ports, photos, calls, pending } = harness({
       upload: async () => Result.err(failure),
     });
 
@@ -229,12 +261,70 @@ describe('attachVisitPhoto — a shutter press onto a visit', () => {
     });
 
     expect(unwrapErr(failed)).toEqual(failure);
-    expect(calls).toEqual(['nextId', 'nowUtcMs', 'uploadPhotoBytes']);
+    expect(calls).toEqual([
+      'nextId',
+      'nowUtcMs',
+      'beginPhotoUpload',
+      'uploadPhotoBytes',
+    ]);
+    expect(pending).toEqual([
+      {
+        id: 'photo-1',
+        appointmentId: subject.appointmentId,
+        clientCustomerId: subject.clientCustomerId,
+        sessionRevision: null,
+        takenAtUtcMs: FIXTURE_NOW_UTC_MS,
+        takenByUserId: IVAN,
+      },
+    ]);
     expect(photos).toEqual([]);
   });
 
-  it('answers the save’s failure as it comes', async () => {
-    const failure = RepositoryError.writeFailed('appointmentPhotos', 'denied');
+  it('cleans up a new shot refused after upload and reports the rules refusal', async () => {
+    const failure = RepositoryError.writeFailed(
+      'appointmentPhotos',
+      'permission-denied',
+    );
+    const { ports, calls } = harness({
+      save: async () => Result.err(failure),
+    });
+    const result = await attachVisitPhoto(ports)({
+      ...subject,
+      image: image('image/jpeg', 10),
+      width: 10,
+      height: 10,
+    });
+    expect(unwrapErr(result)).toEqual(failure);
+    expect(calls.slice(-2)).toEqual([
+      'saveAppointmentPhoto',
+      'delete:appointmentPhotos/appt-1/photo-1',
+    ]);
+  });
+
+  it('surfaces a cleanup failure when the new shot cannot be removed', async () => {
+    const failure = RepositoryError.writeFailed(
+      'appointmentPhotos',
+      'permission-denied',
+    );
+    const cleanup = RepositoryError.writeFailed('appointmentPhotos', 'offline');
+    const { ports } = harness({ save: async () => Result.err(failure) });
+    const result = await attachVisitPhoto({
+      ...ports,
+      deleteAppointmentPhoto: async () => Result.err(cleanup),
+    })({
+      ...subject,
+      image: image('image/jpeg', 10),
+      width: 10,
+      height: 10,
+    });
+    expect(unwrapErr(result)).toEqual(cleanup);
+  });
+
+  it('leaves a possibly committed photo alone on an ambiguous save failure', async () => {
+    const failure = RepositoryError.writeFailed(
+      'appointmentPhotos',
+      'unavailable',
+    );
     const { ports, calls } = harness({
       save: async () => Result.err(failure),
     });
@@ -250,6 +340,7 @@ describe('attachVisitPhoto — a shutter press onto a visit', () => {
     expect(calls).toEqual([
       'nextId',
       'nowUtcMs',
+      'beginPhotoUpload',
       'uploadPhotoBytes',
       'nowUtcMs',
       'saveAppointmentPhoto',

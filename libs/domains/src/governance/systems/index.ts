@@ -5,4 +5,5 @@ export * from './client-privacy.system';
 export * from './identity-audit.system';
 export * from './impersonation.system';
 export * from './policy-recompute-job.system';
+export * from './support-review.system';
 export * from './trigger-attempt.system';

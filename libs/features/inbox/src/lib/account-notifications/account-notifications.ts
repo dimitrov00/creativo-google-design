@@ -1,3 +1,4 @@
+import { RebookPreference } from './rebook-preference';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -8,7 +9,8 @@ import {
   untracked,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
+import { Location } from '@angular/common';
+import { Router, RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { CLOCK_PORTS } from '@creativo/infrastructure/ports';
 import {
@@ -81,6 +83,7 @@ const SKELETON_ROWS = [0, 1, 2] as const;
   selector: 'lib-account-notifications',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    RebookPreference,
     RouterLink,
     TranslocoDirective,
     UiButton,
@@ -121,8 +124,14 @@ export class AccountNotifications {
   protected readonly LoadState = LoadState;
   protected readonly skeletonRows = SKELETON_ROWS;
 
-  /** Back to where the inbox is opened from: the Profile tab. */
-  protected readonly backPath = '/account/profile';
+  /** Home and Profile are the only inbox entry points. */
+  protected readonly backPath =
+    (
+      (inject(Router).currentNavigation()?.extras.state ??
+        inject(Location).getState()) as { from?: string } | null
+    )?.from === '/account'
+      ? '/account'
+      : '/account/profile';
 
   /**
    * "Now", read ONCE on entry through the clock port — what every row's age

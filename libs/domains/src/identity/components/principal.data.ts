@@ -1,4 +1,8 @@
-import type { TenantId, UserId } from '@creativo/domains/foundation/primitives';
+import type {
+  OtpId,
+  TenantId,
+  UserId,
+} from '@creativo/domains/foundation/primitives';
 import { type AuthClaims, AuthStage } from './auth-claims.data';
 import type { Role } from './role.data';
 import { Roles } from './roles.data';
@@ -67,6 +71,7 @@ export const Principal = {
           : PrincipalKind.Client,
         userId,
         roles: claims.roles,
+        sessionRevision: claims.sessionRevision,
         tenantId: claims.tenantId,
       };
     }
@@ -116,12 +121,14 @@ export namespace Principal {
     readonly principalKind: typeof PrincipalKind.Client;
     readonly userId: UserId;
     readonly roles: readonly Role[];
+    readonly sessionRevision: OtpId | null;
     readonly tenantId: TenantId;
   };
   export type Staff = {
     readonly principalKind: typeof PrincipalKind.Staff;
     readonly userId: UserId;
     readonly roles: readonly Role[];
+    readonly sessionRevision: OtpId | null;
     readonly tenantId: TenantId;
   };
 }

@@ -62,7 +62,7 @@ One reminder per visit, for the client, `APPOINTMENT_REMINDER`. It goes out
 day ahead**:
 
 ```
-lead = max(24 h, cancellationWindowHours) + 1 h
+lead = max(24 h, agreedCancellationWindowHours) + 1 h
 ```
 
 With the default 24-hour window, that is 25 hours before the visit, at about
@@ -71,15 +71,20 @@ this time almost never wakes anyone. The client can still move or cancel for
 free when it arrives, which frees the chair early enough for the waitlist to
 offer it.
 
+- `reminderDueUtcMs` is the appointment start minus the lead. A new
+  booking saves its own cancellation window. Moving a booking preserves
+  that window and recalculates the reminder against the new start.
 - **The sweep** (`sweepReminders`, every 15 minutes) holds a cursor,
-  `backfillJobs/appointmentReminders.remindedThroughUtcMs`. Each run reads the
-  cursor and every `CONFIRMED` visit starting in
-  `(max(cursor, now), now + lead]`. It creates one notification per visit
+  `backfillJobs/appointmentReminders.remindedThroughUtcMs`. Each run reads
+  one page of confirmed visits with a reminder due in `(cursor, now]`,
+  ordered by the indexed due instant. It creates one notification per visit
   under the deterministic id `hash('reminder' + appointmentId + utcEpochMs)`
-  and moves the cursor, all in one transaction. A page holds at most 200
-  visits; a longer run stops the cursor at the last visit it handled.
-- A visit booked inside its own lead is never reminded: the cursor has
-  already passed it, and the booking screen just said when it is.
+  and moves the cursor in one transaction. A full page of 200 visits
+  records the last due instant and appointment id. The next page resumes
+  strictly after that pair, even if the last visit moved or was deleted.
+  A short page clears the id and finishes the entire instant.
+- Bookings made after their own reminder was due and visits that have
+  already started are skipped.
 - A visit moved later gets a new reminder at its new time, under a new id. A
   visit moved earlier past the cursor gets none.
 - A cancelled visit drops out of the query.
@@ -114,11 +119,17 @@ deadline during booking, even if the notification arrived late.
     focused and navigated; a closed one opens there.
   - A notification's `tag` is its id, so a redelivery replaces rather than
     repeats it.
+  - For a timed waitlist offer the sender subtracts delivery delay from the
+    five-minute hold and rounds down to whole seconds. A device is skipped
+    when no whole second remains. The claim still runs against the live
+    hold. A stale lock-screen notification cannot extend the window.
   - A subscription the push service has forgotten (404 or 410) is deleted.
 - **Email**, for a client's own visit only, from **a separate Postmark
   server and token** (`NOTICE_POSTMARK_TOKEN`, `NOTICE_EMAIL_FROM`). The
   owner rule keeps the sign-in code's sender for codes alone. Without them,
-  email is off and the run logs that.
+  email is off and the run logs that. A failed subscription read still
+  permits appointment email delivery. The failure is reported after that
+  attempt so operators can investigate it without repeating a send.
 - Delivery does not retry (`retry: false`). A push that went out must not go
   out twice, and the inbox keeps the notice whatever happens to delivery.
 

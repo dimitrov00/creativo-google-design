@@ -1,4 +1,4 @@
-import { devices, expect, test } from '@playwright/test';
+import { devices, expect, test, type Page } from '@playwright/test';
 import { LocalDate } from '@creativo/domains/foundation/primitives';
 import { Role } from '@creativo/domains/identity/components';
 import { attemptKey } from './support/attempt-key';
@@ -16,6 +16,21 @@ test.use({
   viewport: { width: 390, height: 844 },
   reducedMotion: 'reduce',
 });
+
+// The view controls render before the shop clock resolves. The date pill
+// and week strip need that clock, so check geometry and keyboard behavior
+// only after the actual agenda has loaded. Keep the emulator wait distinct
+// from the ordinary assertions about the rendered controls.
+async function openAgenda(page: Page, day?: LocalDate): Promise<void> {
+  await test.step('Load the selected agenda from the emulator', async () => {
+    await page.goto('/staff/schedule?view=agenda' + (day ? '&day=' + day : ''));
+    await expect(page.locator('main[data-view="agenda"]')).toHaveAttribute(
+      'data-load',
+      'READY',
+      { timeout: 30_000 },
+    );
+  });
+}
 
 test('agenda cards keep the contact and clock on the phone at 200% text', async ({
   page,
@@ -35,7 +50,12 @@ test('agenda cards keep the contact and clock on the phone at 200% text', async 
   await seedUpcomingAppointment(visit, client, `${day}T09:00:00`, 'ivan');
   await setVisitContact(visit, { name, email, phone: '+359881234567' });
   await signInAs(page, staff, ['barber', 'admin']);
-  await page.goto(`/staff/schedule?day=${day}&view=agenda`);
+  await openAgenda(page, day);
+  const selected = page
+    .getByTestId('staff-week-strip')
+    .locator(`button[data-day="${day}"]`);
+  await expect(selected).toHaveAttribute('aria-current', 'date');
+  await expect(selected).toBeInViewport();
   const row = page.locator(`[data-row-id="${visit}#ivan"]`);
   await expect(row).toBeVisible();
   await expect(row).toContainText('09:00');
@@ -48,11 +68,14 @@ test('agenda cards keep the contact and clock on the phone at 200% text', async 
   expect(width.page).toBeLessThanOrEqual(width.viewport);
   const address = row.getByText(email, { exact: true });
   await expect(address).toBeVisible();
-  expect(
-    await address.evaluate(
-      (element) => element.scrollWidth <= element.clientWidth,
-    ),
-  ).toBe(true);
+  await expect
+    .poll(() =>
+      address.evaluate((element) => ({
+        fits: element.scrollWidth <= element.clientWidth,
+        wraps: getComputedStyle(element).whiteSpace,
+      })),
+    )
+    .toEqual({ fits: true, wraps: 'normal' });
 });
 
 test('wide schedules have separate view targets and keyboard access to offscreen dates', async ({
@@ -62,7 +85,7 @@ test('wide schedules have separate view targets and keyboard access to offscreen
   const staff = `e2e-view-staff-${attemptKey(test.info())}`;
   await seedUserProfile(staff, { roles: [Role.Barber, Role.Admin] });
   await signInAs(page, staff, ['barber', 'admin']);
-  await page.goto('/staff/schedule?view=agenda');
+  await openAgenda(page);
   const options = page.getByTestId('staff-view-segments').getByRole('radio');
   await expect(options).toHaveCount(4);
   await page.evaluate(async () => {

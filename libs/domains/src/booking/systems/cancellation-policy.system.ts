@@ -79,7 +79,9 @@ export const CancellationPolicySystem = {
         CancellationRefusal.notCancellable(appointment.bookingStatus),
       );
     }
-    const windowHours = policy.cancellationWindowHours;
+    // A settings change may affect new visits only. The deadline follows
+    // the current start but retains the window agreed at the original booking.
+    const windowHours = appointment.agreedCancellationWindowHours;
     const startUtcMs = startUtcMsOf(appointment);
     if (
       Number.isFinite(startUtcMs) &&

@@ -61,14 +61,19 @@ export type TeamWords = {
   readonly standard: string;
   /** «1 промяна · 3 промени» */
   readonly changes: (count: number) => string;
-  readonly holdersNone: string;
-  /** «Иван, Георги и още 2» */
-  readonly holdersMore: (names: string, count: number) => string;
-  /** «Важи за 4 души» — for nobody, one person, several. */
+  /** «4 души» — for nobody, one person, several. */
   readonly applies: (count: number) => string;
   readonly adminTitle: string;
   readonly adminLine: string;
   readonly scopes: ReadonlyMap<AccessScope, string>;
+  readonly policyYes: string;
+  readonly policyUnchanged: string;
+  readonly policyMixed: string;
+  readonly policyDefaultValue: string;
+  readonly policyFixed: string;
+  readonly policyFollow: string;
+  readonly policyPin: string;
+  readonly policyMissing: string;
   readonly switchOn: string;
   readonly switchOff: string;
   /** «Стандартно: Само своите» */
@@ -131,9 +136,6 @@ export function teamWordsOf(translate: Translate): TeamWords {
       count === 1
         ? translate('admin.permissions.changesOne')
         : translate('admin.permissions.changesMany', { count }),
-    holdersNone: translate('admin.permissions.holdersNone'),
-    holdersMore: (names, count) =>
-      translate('admin.permissions.holdersMore', { names, count }),
     applies: (count) =>
       count === 0
         ? translate('admin.permissions.appliesNone')
@@ -148,6 +150,14 @@ export function teamWordsOf(translate: Translate): TeamWords {
         translate(`admin.permissions.scope.${scope}`),
       ]),
     ),
+    policyYes: translate('admin.policy.yes'),
+    policyUnchanged: translate('admin.policy.unchanged'),
+    policyMixed: translate('admin.policy.mixed'),
+    policyDefaultValue: translate('admin.policy.defaultValue'),
+    policyFixed: translate('admin.policy.fixed'),
+    policyFollow: translate('admin.policy.follow'),
+    policyPin: translate('admin.policy.pin'),
+    policyMissing: translate('admin.policy.missing'),
     switchOn: translate('admin.permissions.switchOn'),
     switchOff: translate('admin.permissions.switchOff'),
     standardWas: (scope) =>

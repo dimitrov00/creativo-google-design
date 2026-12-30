@@ -21,6 +21,7 @@ import {
   SiteFooterComponent,
   SiteHeaderComponent,
 } from '@creativo/features/shell';
+import { UiNotice } from '@creativo/ui/presentation';
 import { UiButton } from '@creativo/ui/menus-and-actions';
 import { UiChip } from '@creativo/ui/selection-and-input';
 import { UiSkeleton } from '@creativo/ui/status';
@@ -41,6 +42,7 @@ import { UiEmptyState } from '@creativo/ui/patterns';
 import { LoadSlice, LoadState } from '@creativo/shared/view-state';
 import { eventRowsVm, eventSheetVm } from './marketing-events.presenter';
 import type { EventRowVm } from './marketing-events.vm';
+import { PublicArticles } from './public-articles';
 
 /**
  * Which events `/events` lists — the page's field `tab`, the ONLY source of
@@ -77,6 +79,8 @@ const INSTAGRAM_URL = 'https://instagram.com/creativo.barbershop';
   selector: 'cr-marketing-events',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    UiNotice,
+    PublicArticles,
     ContactSheetComponent,
     SiteFooterComponent,
     SiteHeaderComponent,

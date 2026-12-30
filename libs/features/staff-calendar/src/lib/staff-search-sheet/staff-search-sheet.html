@@ -1,7 +1,7 @@
 <ng-container>
   <!-- THE SEARCH AT THE THUMB (≙ iOS 26 Mail and Photos, 2026-11-05): a
        FULL-SCREEN page the bar's search capsule grows into (a view
-       transition, the store's), the large title at the top, the DS capsule
+       transition on dismissal), the large title at the top, the DS capsule
        field on the FLOOR with the ✕ that ends the search beside it, lifted
        over the keyboard. The chosen filters float over the field as selected
        chips saying their values, the free keys after them (Photos); the
@@ -11,7 +11,7 @@
     sheetId="staff-search-sheet"
     labelledBy="staff-search-title"
     [closeLabel]="t('staff.day.cancelDismiss')"
-    [open]="true"
+    [open]="open()"
     [fullScreen]="true"
     [closeControl]="false"
     data-testid="staff-search-sheet"
@@ -49,7 +49,7 @@
         </p>
       </ui-sheet-headline>
 
-      @if (vm().commitRow; as commit) {
+      @if (open() && bodyReady()) { @if (vm().commitRow; as commit) {
       <!-- THE TYPED TEXT, offered as a filter (Mail's «Subject contains …»):
            a number reads «Телефонът започва с „+359 88 77“». A press — or
            Return, or the ✓ — takes it as a chip and frees the field. -->
@@ -58,9 +58,12 @@
           <button
             type="button"
             uiListRow
+            uiLabelWraps
+            uiAlignment="leading"
             [uiInteractive]="true"
             data-search-focusable
             data-testid="staff-search-commit-row"
+            (keydown.arrowup)="returnToSearch($event)"
             (mousedown)="$event.preventDefault()"
             (click)="commitText()"
           >
@@ -106,7 +109,7 @@
           (uiPicked)="pickRow($event.row)"
         />
       </section>
-      } @for (section of vm().suggestions.sections; track section.id) { @if
+      } @for (section of sections(); track section.id) { @if
       (section.rows.length > 0) {
       <section
         class="staff-search-sheet__section"
@@ -188,6 +191,7 @@
             >
               @if (row.face; as face) {
               <ui-avatar
+                aria-hidden="true"
                 uiLeading
                 uiControlSize="small"
                 [uiSrc]="face.src"
@@ -241,15 +245,12 @@
            then the page. -->
       @if (openField() === null) { @switch (vm().searchSheetState) { @case
       (SearchSheetState.Results) {
-      <lib-visit-list
-        [sections]="vm().groups"
-        [perspective]="VisitPerspective.Staff"
-        [listStyle]="VisitListStyle.Plain"
-        [interactive]="true"
-        testIdPrefix="staff-search"
+      <lib-staff-search-results
+        [searchInput]="searchInput()"
+        [matches]="matches()"
         (openRow)="openHit($event)"
       />
-      } @case (SearchSheetState.Empty) {
+      } @case (SearchSheetState.Empty) { @if (!store.searchLoading()) {
       <p
         uiText
         uiFont="footnote"
@@ -269,7 +270,7 @@
       >
         {{ clear }}
       </button>
-      } } @case (SearchSheetState.Idle) { @if (vm().recents.length > 0) {
+      } } } @case (SearchSheetState.Idle) { @if (vm().recents.length > 0) {
       <!-- Mail's «Recent Searches»: rows, each run again by a press. -->
       <section
         class="staff-search-sheet__section"
@@ -317,27 +318,29 @@
       >
         {{ note }}
       </p>
-      }
+      } }
     </ui-stack>
     <!-- This is the live search field in the scrolling sheet body. The bottom
          toolbar follows the keyboard and shares the schedule's search transition.
          Sheet confirmation buttons use ui-sheet-action-bar. -->
     <ui-toolbar
       uiPlacement="bottom"
-      uiAvoidsKeyboard
+      [uiAvoidsKeyboard]="open()"
       class="staff-search-sheet__bar"
     >
       <ui-search-field
+        class="staff-search-sheet__field"
+        [attr.data-sheet-autofocus]="open() && focusOnOpen() ? '' : null"
         [uiValue]="typed()"
-        [uiIcon]="vm().glyph"
-        [uiPlaceholder]="vm().placeholder"
+        [uiIcon]="open() && bodyReady() ? vm().glyph : 'action.search'"
+        [uiPlaceholder]="open() && bodyReady() ? vm().placeholder : t('staff.day.searchPlaceholder')"
         [uiLabel]="t('staff.day.searchPlaceholder')"
-        [uiBusy]="store.searchLoading()"
+        [uiBusy]="open() && store.searchLoading()"
         uiBusyTestId="staff-search-loading"
         uiTestId="staff-search-input"
         [uiClearLabel]="t('staff.day.searchClear')"
         [uiDismissLabel]="
-          vm().suggestions.apply ? '' : t('staff.day.cancelDismiss')
+          open() && bodyReady() && vm().suggestions.apply ? '' : t('staff.day.cancelDismiss')
         "
         [uiEscapeClaimed]="escapeClaimed()"
         [uiDropdownOpen]="cardOpen()"
@@ -351,7 +354,8 @@
         (uiSubmit)="submit()"
         (uiNavigate)="focusFirst($event)"
       >
-        @if (vm().texts.length > 0 || vm().filters.length > 0) {
+        @if (open() && bodyReady() && (vm().texts.length > 0 ||
+        vm().filters.length > 0)) {
         <!-- OVER THE FIELD, floating (Photos): the chosen filters, selected
              and saying their values; a press opens a filter's values. They
              WRAP onto another line rather than sliding out of sight: every
@@ -405,11 +409,21 @@
               aria-hidden="true"
             >
               @for (face of chip.faces; track $index) {
-              <ui-avatar [uiSrc]="face.src" [uiName]="face.name" />
+              <ui-avatar
+                uiDecorative
+                aria-hidden="true"
+                [uiSrc]="face.src"
+                [uiName]="face.name"
+              />
               }
             </ui-avatar-group>
             } @else if (chip.faces[0]; as face) {
-            <ui-avatar [uiSrc]="face.src" [uiName]="face.name" />
+            <ui-avatar
+              uiDecorative
+              aria-hidden="true"
+              [uiSrc]="face.src"
+              [uiName]="face.name"
+            />
             } @else {
             <ui-icon uiLeading [uiName]="chip.glyph" aria-hidden="true" />
             }
@@ -425,7 +439,8 @@
              marked — the segmented list of the ＋ menu, on the same popover
              recipe (the group IS the dropdown's content). -->
         <ui-list-group uiSearchDropdown data-testid="staff-search-keys">
-          @for (row of vm().suggestions.keys; track row.id) {
+          @for (row of (cardOpen() ? vm().suggestions.keys : []); track row.id)
+          {
           <button
             type="button"
             uiListRow
@@ -442,7 +457,7 @@
           }
         </ui-list-group>
       </ui-search-field>
-      @if (vm().commitRow) {
+      @if (open() && bodyReady()) { @if (vm().commitRow) {
       <!-- ✓ beside the ✕: take the typed text as a filter (Return's twin). -->
       <button
         type="button"
@@ -472,7 +487,7 @@
       >
         {{ applyVm.label }}
       </button>
-      }
+      } }
     </ui-toolbar>
   </ui-modal-sheet>
 </ng-container>

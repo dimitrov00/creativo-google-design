@@ -394,22 +394,27 @@ export interface WeekStripWeekVm {
 }
 
 /**
- * The strip's CELLS — thirteen weeks of them, none depending on which day is
- * SHOWN: the page's `weekCalendar` recomputes this only when the DATE or the
- * LOCALE turns over, and the two faces come from the shared, cached formatters
- * (`formatWallClock`) instead of two built per cell. No today before the shop's
- * zone is known: no strip to build.
+ * Thirteen whole weeks, normally around today. A deep link or a date-picker
+ * jump can land outside that window. In that case centre the same bounded
+ * strip on the requested week, keeping the real today marker independent.
  */
 export function weekCalendarOf(
   today: LocalDate | null,
   locale: string,
+  requestedWeek: LocalDate | null = null,
 ): readonly WeekStripWeekVm[] {
   if (today === null) return [];
-  const first = LocalDate.addDays(
+  const weeks = WEEKS_BACK + WEEKS_AHEAD + 1;
+  const normal = LocalDate.addDays(
     LocalDate.startOfWeek(today),
     -WEEKS_BACK * 7,
   );
-  const weeks = WEEKS_BACK + WEEKS_AHEAD + 1;
+  const first =
+    requestedWeek !== null &&
+    (requestedWeek < normal ||
+      LocalDate.daysBetween(normal, requestedWeek) >= weeks * 7)
+      ? LocalDate.addDays(LocalDate.startOfWeek(requestedWeek), -WEEKS_BACK * 7)
+      : normal;
 
   return Array.from({ length: weeks }, (_, w) => {
     const weekStart = LocalDate.addDays(first, w * 7);

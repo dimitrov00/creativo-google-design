@@ -1,0 +1,34 @@
+[
+  {
+    "action": "wait",
+    "target": "[data-testid^=\"level-actions-\"] >> nth=0"
+  },
+  {
+    "action": "click",
+    "target": "[data-testid^=\"level-actions-\"] >> nth=0"
+  },
+  {
+    "action": "wait",
+    "target": "[data-testid=\"level-personal\"]:visible"
+  },
+  {
+    "action": "click",
+    "target": "[data-testid=\"level-personal\"]:visible"
+  },
+  {
+    "action": "wait",
+    "target": "[data-testid=\"policy-personal\"]"
+  },
+  {
+    "action": "wait",
+    "value": "700"
+  },
+  {
+    "action": "press",
+    "value": "Escape"
+  },
+  {
+    "action": "wait",
+    "value": "800"
+  }
+]

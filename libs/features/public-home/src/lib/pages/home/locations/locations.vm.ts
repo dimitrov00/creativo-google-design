@@ -2,6 +2,7 @@ import type { DayHours } from '@creativo/domains/scheduling/components';
 import type { LocalizedText } from '@creativo/domains/catalog/components';
 import type {
   LocationId,
+  LocalDate,
   TimeZone,
 } from '@creativo/domains/foundation/primitives';
 
@@ -39,6 +40,7 @@ export interface ShopVm {
   /** The shop's IANA zone: its open/closed line runs on the SHOP's clock. */
   readonly timeZone: TimeZone;
   /** The stored week, Monday first — what `RosterSystem.shopOpeningAt` judges. */
+  readonly closedDates?: readonly LocalDate[];
   readonly week: readonly DayHours[];
   /** The same week as the list prints it. */
   readonly schedule: ShopWeekLines;

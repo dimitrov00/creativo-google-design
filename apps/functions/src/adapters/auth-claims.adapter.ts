@@ -134,12 +134,15 @@ export const authClaimsPorts = (
  * without a lookup; `impExp` is what ends it (docs/designs/support-read-as.md).
  */
 export const readAsTokenPorts = (auth: Auth): ReadAsTokenPorts => ({
-  mintReadAsToken: async (uid, claims, readAs) => {
+  mintReadAsToken: async (uid, claims, readAs, operatorRevision) => {
     try {
       return Result.ok(
         await auth.createCustomToken(uid, {
           ...AuthClaims.toToken(claims),
           ...ReadAsClaims.toToken(readAs),
+          ...(operatorRevision === null
+            ? {}
+            : { impByRevision: operatorRevision }),
         }),
       );
     } catch (error) {

@@ -1,0 +1,249 @@
+<ng-container *transloco="let t">
+  <ui-modal-sheet
+    sheetId="walk-in-queue"
+    data-testid="walk-in-queue"
+    labelledBy="walk-in-title"
+    [closeLabel]="t('staff.day.cancelDismiss')"
+    [titleAlwaysVisible]="true"
+    [closeControl]="!busy()"
+    [open]="true"
+    (dismissed)="!busy() && closed.emit()"
+  >
+    <span sheet-title id="walk-in-title">{{ t('staff.walkIn.title') }}</span>
+    <ui-stack uiSpacing="loose">
+      @if (!active() || !shop()) {
+      <p uiText uiFont="body" role="status">{{ t('staff.walkIn.inactive') }}</p>
+      } @else {
+      <ul uiListGroup>
+        <li uiListRow uiTrailingDrops>
+          {{ t('staff.walkIn.location') }}
+          <ui-choice-menu
+            uiTrailing
+            uiTestId="queue-location"
+            [uiOptions]="shopChoices()"
+            [uiSelectedId]="shop()?.id ?? null"
+            [uiDisabled]="busy() || !!selected() || !!retry()"
+            [uiLabel]="t('staff.walkIn.location')"
+            [(uiPresented)]="openShop"
+            (uiPicked)="shopId.set($event)"
+          />
+        </li>
+      </ul>
+      <p uiText uiFont="subheadline" uiForegroundStyle="secondary">
+        {{ t('staff.walkIn.explain') }}
+      </p>
+      <p
+        #summary
+        tabindex="-1"
+        uiText
+        uiFont="headline"
+        role="status"
+        data-testid="queue-summary"
+      >
+        @if (busy()) { {{ t('staff.walkIn.busy') }} } @else if (failure()) { {{
+        t(retry() ? 'staff.walkIn.uncertain' : 'staff.walkIn.changed') }} }
+        @else if (selected(); as ticket) { {{
+        t('staff.walkIn.choose',{number:ticket.ticketNumber}) }} } @else if
+        (notice(); as key) { {{ t(key,{number:board()?.affectedNumber}) }} }
+      </p>
+      @if (failure()) { @if (retry(); as request) {
+      <button
+        type="button"
+        uiButton
+        uiPrimaryAction
+        data-testid="queue-retry"
+        (click)="send(request)"
+      >
+        {{ t('staff.walkIn.retry') }}
+      </button>
+      }
+      <button
+        type="button"
+        uiButton
+        uiButtonStyle="bordered"
+        data-testid="queue-reload"
+        (click)="refresh()"
+      >
+        {{ t('staff.walkIn.refresh') }}
+      </button>
+      } @else if (selected()) {
+      <ul uiListGroup>
+        <li uiListRow uiTrailingDrops>
+          {{ t('staff.walkIn.barber') }}
+          <ui-choice-menu
+            uiTrailing
+            uiTestId="queue-chair"
+            [uiPlaceholder]="t('common.choose')"
+            [uiOptions]="chairChoices()"
+            [uiSelectedId]="chairId()"
+            [uiDisabled]="busy()"
+            [uiLabel]="t('staff.walkIn.barber')"
+            [(uiPresented)]="openChair"
+            (uiPicked)="pickChair($event)"
+          />
+        </li>
+        @if (chair() && choices().length) {
+        <li uiListRow uiTrailingDrops>
+          {{ t('staff.walkIn.service') }}
+          <ui-choice-menu
+            uiTrailing
+            uiTestId="queue-service"
+            [uiPlaceholder]="t('common.choose')"
+            [uiOptions]="choices()"
+            [uiSelectedId]="serviceId()"
+            [uiDisabled]="busy()"
+            [uiLabel]="t('staff.walkIn.service')"
+            [(uiPresented)]="openService"
+            (uiPicked)="pickService($event)"
+          />
+        </li>
+        }
+      </ul>
+      @if (chair() && !choices().length) {
+      <p uiText uiFont="subheadline">{{ t('staff.walkIn.noServices') }}</p>
+      } @if (service(); as choice) {
+      <p
+        uiText
+        uiFont="subheadline"
+        uiForegroundStyle="secondary"
+        data-testid="queue-service-details"
+      >
+        {{ t('staff.walkIn.duration',{minutes:choice.minutes}) }} @if
+        (choice.priceLabel) { · {{ choice.priceLabel }} }
+      </p>
+      @if (available() !== null) {
+      <p
+        uiText
+        uiFont="subheadline"
+        role="status"
+        data-testid="queue-availability"
+      >
+        {{ t(available() ? 'staff.walkIn.ready' : 'staff.walkIn.taken') }}
+      </p>
+      } } } @else if (board()) {
+      <button
+        type="button"
+        uiButton
+        uiButtonStyle="bordered"
+        [disabled]="busy()"
+        data-testid="queue-refresh"
+        (click)="refresh()"
+      >
+        {{ t('staff.walkIn.refresh') }}
+      </button>
+      @if (!inLine().length) {
+      <p uiText uiFont="body" data-testid="queue-empty">
+        {{ t('staff.walkIn.empty') }}
+      </p>
+      } @else {
+      <ul uiListGroup>
+        @for (ticket of inLine(); track ticket.ticketNumber) {
+        <li
+          uiListRow
+          uiLabelWraps
+          uiTrailingDrops
+          [attr.data-state]="ticket.ticketState"
+          [attr.data-testid]="'queue-ticket-' + ticket.ticketNumber"
+        >
+          <ui-stack uiSpacing="tight">
+            <span uiText uiFont="headline"
+              >{{ t('staff.walkIn.ticket',{number:ticket.ticketNumber}) }}</span
+            >
+            <span uiText uiFont="subheadline" uiForegroundStyle="secondary"
+              >{{ t(ticket.word) }} · {{ ticket.joined }}</span
+            >
+          </ui-stack>
+          <ui-stack uiTrailing uiSpacing="compact">
+            @if (ticket.call) {
+            <button
+              type="button"
+              uiButton
+              uiButtonStyle="bordered"
+              data-testid="queue-call"
+              [disabled]="busy()"
+              [attr.aria-label]="t('staff.walkIn.callLabel',{number:ticket.ticketNumber})"
+              (click)="move(ticket,action.Call)"
+            >
+              {{ t('staff.walkIn.call') }}
+            </button>
+            } @if (ticket.seat) {
+            <button
+              type="button"
+              uiButton
+              uiButtonStyle="bordered"
+              data-testid="queue-choose"
+              [disabled]="busy()"
+              [attr.aria-label]="t('staff.walkIn.choose',{number:ticket.ticketNumber})"
+              (click)="select(ticket.ticketNumber)"
+            >
+              {{ t('staff.walkIn.chooseButton') }}
+            </button>
+            } @if (ticket.skip) {
+            <button
+              type="button"
+              uiButton
+              uiButtonStyle="plain"
+              data-testid="queue-skip"
+              [disabled]="busy()"
+              [attr.aria-label]="t('staff.walkIn.skipLabel',{number:ticket.ticketNumber})"
+              (click)="move(ticket,action.Skip)"
+            >
+              {{ t('staff.walkIn.skip') }}
+            </button>
+            }
+          </ui-stack>
+        </li>
+        }
+      </ul>
+      } } }
+    </ui-stack>
+    @if (active() && board() && !failure()) {
+    <ui-sheet-action-bar sheet-overlay [uiVisible]="true">
+      @if (selected()) {
+      <button
+        type="button"
+        uiButton
+        uiButtonStyle="plain"
+        [disabled]="busy()"
+        (click)="select(null)"
+      >
+        {{ t('staff.walkIn.back') }}
+      </button>
+      @if (available()) {
+      <button
+        type="button"
+        uiButton
+        uiPrimaryAction
+        [disabled]="busy()"
+        data-testid="queue-seat"
+        (click)="place(action.Seat)"
+      >
+        {{ t('staff.walkIn.seat') }}
+      </button>
+      } @else {
+      <button
+        type="button"
+        uiButton
+        uiPrimaryAction
+        [disabled]="busy() || !service()"
+        data-testid="queue-check"
+        (click)="place(action.Check)"
+      >
+        {{ t('staff.walkIn.check') }}
+      </button>
+      } } @else {
+      <button
+        type="button"
+        uiButton
+        uiPrimaryAction
+        [disabled]="busy()"
+        data-testid="queue-add"
+        (click)="add()"
+      >
+        {{ t('staff.walkIn.add') }}
+      </button>
+      }
+    </ui-sheet-action-bar>
+    }
+  </ui-modal-sheet>
+</ng-container>

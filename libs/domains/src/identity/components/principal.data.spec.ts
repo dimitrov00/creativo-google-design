@@ -41,6 +41,7 @@ describe('Principal.fromClaims', () => {
       Principal.fromClaims({ userId, claims: activeClaims([Role.Admin]) }),
     ).toEqual({
       principalKind: 'STAFF',
+      sessionRevision: null,
       userId: 'u-1',
       roles: ['admin'],
       tenantId: 'creativo',

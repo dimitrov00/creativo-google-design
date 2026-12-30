@@ -21,10 +21,11 @@ import {
   ShiftSegment,
 } from '@creativo/domains/scheduling/components';
 import { MinuteRange } from '@creativo/domains/foundation/components';
-import type {
-  ScheduleException,
-  ShopLocation,
-} from '@creativo/domains/scheduling/entities';
+import type { ScheduleException } from '@creativo/domains/scheduling/entities';
+import {
+  LocationClosuresSystem,
+  type ShopHoursSource,
+} from './location-closures.system';
 import { IntervalSetSystem } from '@creativo/domains/foundation/systems';
 
 /**
@@ -387,7 +388,9 @@ export const RosterSystem = {
   shopDayHours(
     week: readonly DayHours[],
     localDate: LocalDate,
+    closedDates: readonly LocalDate[] = [],
   ): readonly ShopDayHours[] | null {
+    if (closedDates.includes(localDate)) return [];
     if (week.length !== 7) return null;
     const entry = week[LocalDate.weekday(localDate) - 1];
     if (entry === undefined) return null;
@@ -404,18 +407,19 @@ export const RosterSystem = {
    * caller's rule (`PartyAdmissionSystem.shopListed`).
    */
   shopHoursOn(
-    locations: readonly Pick<ShopLocation, 'id' | 'openingHours'>[],
+    locations: readonly ShopHoursSource[],
     localDate: LocalDate,
   ): readonly ShopHours[] {
     const hours: ShopHours[] = [];
     for (let i = 0; i < locations.length; i++) {
-      const location = locations[i] as Pick<
-        ShopLocation,
-        'id' | 'openingHours'
-      >;
+      const location = locations[i] as ShopHoursSource;
       hours.push({
         locationId: location.id,
-        hours: RosterSystem.shopDayHours(location.openingHours, localDate),
+        hours: RosterSystem.shopDayHours(
+          location.openingHours,
+          localDate,
+          LocationClosuresSystem.datesOf(location),
+        ),
       });
     }
     return hours;
@@ -495,9 +499,12 @@ export const RosterSystem = {
     week: readonly DayHours[],
     localDate: LocalDate,
     minute: MinuteOfDay,
+    closedDates: readonly LocalDate[] = [],
   ): ShopOpeningAt {
     const weekday = LocalDate.weekday(localDate);
-    const today = DayHours.forWeekday(week, weekday);
+    const today = closedDates.includes(localDate)
+      ? null
+      : DayHours.forWeekday(week, weekday);
     if (today !== null && today.openingState === OpeningState.Open) {
       if (DayHours.isOpenAt(week, weekday, minute)) {
         return {
@@ -518,8 +525,11 @@ export const RosterSystem = {
         };
       }
     }
-    for (let offset = 1; offset <= DAYS_IN_WEEK; offset++) {
+    // Even a once-weekly opening may be skipped by every holiday.
+    const closed = new Set(closedDates);
+    for (let offset = 1; offset <= DAYS_IN_WEEK * (closed.size + 1); offset++) {
       const day = LocalDate.addDays(localDate, offset);
+      if (closed.has(day)) continue;
       const hours = DayHours.forWeekday(week, LocalDate.weekday(day));
       if (hours !== null && hours.openingState === OpeningState.Open) {
         return {

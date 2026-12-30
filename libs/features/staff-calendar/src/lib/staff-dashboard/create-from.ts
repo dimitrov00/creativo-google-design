@@ -154,6 +154,7 @@ export const NEW_VISIT_BLANKS = {
   clientMeta: null,
   note: null,
   teamNote: null,
+  attachmentsClosed: false,
   priceLabel: null,
   priceCents: null,
   currency: Currency.EUR,

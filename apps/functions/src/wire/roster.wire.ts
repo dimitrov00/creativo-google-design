@@ -1,5 +1,6 @@
 import {
   DayExceptionsEdit,
+  DayExceptionsCall,
   type DayExceptionsRequest,
   RosterBreak,
   ShiftSegment,
@@ -245,6 +246,23 @@ function dayExceptionsOf(
   payload: Payload,
 ): Result<DayExceptionsRequest, string> {
   switch (dayExceptionsEdit) {
+    case DayExceptionsEdit.Calendar: {
+      const fields = decodeFields(
+        payload,
+        {
+          barberId: reqId(BarberId.parse),
+          locationId: reqId(LocationId.parse),
+          calendarRanges: (v) =>
+            DayExceptionsCall.calendarRanges(v) ? v : undefined,
+          previousRanges: (v) =>
+            v === null || DayExceptionsCall.calendarRanges(v) ? v : undefined,
+        },
+        (field) => field,
+      );
+      return fields.ok
+        ? Result.ok({ dayExceptionsEdit, ...fields.value })
+        : fields;
+    }
     case DayExceptionsEdit.Block: {
       const days = blockDaysOf(payload);
       return days.ok ? Result.ok({ dayExceptionsEdit, ...days.value }) : days;

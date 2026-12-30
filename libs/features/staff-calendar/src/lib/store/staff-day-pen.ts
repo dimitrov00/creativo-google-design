@@ -49,6 +49,7 @@ export interface StaffDayPen {
   readonly refuse: (appointmentId: AppointmentId, error: PipelineError) => void;
   readonly createBooking: (
     request: Omit<BookingCall, 'attemptId'>,
+    draft: object,
   ) => Promise<boolean>;
   readonly markArrived: (appointmentId: AppointmentId) => Promise<boolean>;
   readonly clearArrival: (appointmentId: AppointmentId) => Promise<boolean>;
@@ -122,6 +123,10 @@ export function createStaffDayPen(deps: StaffDayPenDeps): StaffDayPen {
 
   /* ── Creating a booking from the desk ─────────────────────────── */
 
+  // A dropped reply leaves Save available. Keep the same attempt for
+  // an unchanged request in this sheet, even if the user retries manually.
+  // Never reuse it in a different sheet or persist contact data on disk.
+  const retries = new WeakMap<object, { key: string; id: ClientOperationId }>();
   const _creating = signal(false);
   const _createError = signal<PipelineError | null>(null);
 
@@ -133,25 +138,31 @@ export function createStaffDayPen(deps: StaffDayPenDeps): StaffDayPen {
    */
   const createBooking = async (
     request: Omit<BookingCall, 'attemptId'>,
+    draft: object,
   ): Promise<boolean> => {
     if (_creating()) return false;
-    const attemptId = ClientOperationId.parse(deps.ids.nextId());
-    if (!attemptId.ok) {
-      // A minted name the wire cannot carry: refused as the server refuses a
-      // malformed booking, before anything goes out.
-      _createError.set(PipelineError.bare(PipelineErrorCode.InvalidRequest));
-      return false;
+    const key = JSON.stringify(request);
+    let intent = retries.get(draft);
+    if (!intent || intent.key !== key) {
+      const minted = ClientOperationId.parse(deps.ids.nextId());
+      if (!minted.ok) {
+        _createError.set(PipelineError.bare(PipelineErrorCode.InvalidRequest));
+        return false;
+      }
+      intent = { key, id: minted.value };
+      retries.set(draft, intent);
     }
     _creating.set(true);
     _createError.set(null);
     try {
       const result = await deps.gateway.callableClient(Callables.CommitBooking)(
-        { ...request, attemptId: attemptId.value },
+        { ...request, attemptId: intent.id },
       );
       if (!result.ok) {
         _createError.set(result.error);
         return false;
       }
+      retries.delete(draft);
       deps.invalidateSearchWindow();
       return true;
     } finally {

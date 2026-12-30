@@ -1,0 +1,11 @@
+:host {
+  display: contents;
+}
+
+.loyalty-guide {
+  padding: 0 var(--ui-sheet-inset) var(--sys-space-loose);
+}
+
+.loyalty-guide :is(h3, p) {
+  margin: 0;
+}

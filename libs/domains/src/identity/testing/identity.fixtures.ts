@@ -99,6 +99,7 @@ export function userFixture(overrides: Partial<User> = {}): User {
     email: null,
     birthDate: null,
     profileEditedAtUtcMs: null,
+    sessionRevision: null,
     searchName: 'maria petrova',
     searchPrefixes: ['m', 'ma', 'mar', 'p', 'pe', 'pet'],
     linkedBarberId: null,
@@ -244,6 +245,7 @@ export const principalFixture = {
   client(userId: UserId = CLIENT_USER_ID): Principal.Client {
     return {
       principalKind: PrincipalKind.Client,
+      sessionRevision: null,
       userId,
       roles: [Role.Client],
       tenantId: FIXTURE_TENANT_ID,
@@ -255,6 +257,7 @@ export const principalFixture = {
   ): Principal.Staff {
     return {
       principalKind: PrincipalKind.Staff,
+      sessionRevision: null,
       userId,
       roles,
       tenantId: FIXTURE_TENANT_ID,

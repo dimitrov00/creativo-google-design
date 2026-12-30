@@ -78,17 +78,28 @@ export const VisitSidesSystem = {
    * here on. The SAME holder comes back when nothing moved, so a signal
    * holding it does not fire; otherwise a new one, the input untouched.
    */
-  adopt<T extends DrawnSides>(holder: T, incoming: VisitSides): T {
+  adopt<T extends DrawnSides>(
+    holder: T,
+    incoming: VisitSides,
+    attachmentsClosed = false,
+  ): T {
     const noteUntouched = VisitSidesSystem.sameNote(
       holder.note,
       holder.drawn.note,
     );
     const tipUntouched = holder.tipCents === holder.drawn.tipCents;
-    const note = noteUntouched ? incoming.note : holder.note;
+    // A live erasure invalidates both the unsaved note and its baseline.
+    // The independently saved tip still follows its normal editing rules.
+    const note = attachmentsClosed
+      ? null
+      : noteUntouched
+        ? incoming.note
+        : holder.note;
     const tipCents = tipUntouched ? incoming.tipCents : holder.tipCents;
     const drawn: VisitSides = {
-      note:
-        noteUntouched || VisitSidesSystem.sameNote(incoming.note, holder.note)
+      note: attachmentsClosed
+        ? null
+        : noteUntouched || VisitSidesSystem.sameNote(incoming.note, holder.note)
           ? incoming.note
           : holder.drawn.note,
       tipCents:

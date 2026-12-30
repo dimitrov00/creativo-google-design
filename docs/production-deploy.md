@@ -49,7 +49,7 @@ section below). Its ten checks are:
 | Check | Passes when                                                                                                                        |
 | ----- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | P1    | `locations/loc-center` exists, the read guard admits it, and its `timeZone` is a canonical IANA zone                               |
-| P2    | all 8 `purgeAt` TTL policies are `ACTIVE`                                                                                          |
+| P2    | all 11 `purgeAt` TTL policies are `ACTIVE`                                                                                         |
 | P3    | all 25 declared composite indexes are `READY` (indexes the file doesn't declare show as `INFO`, prune candidates)                  |
 | P4    | the built web bundle contains no `REPLACE_ME` and names the project id                                                             |
 | P5    | the CSP `connect-src` names `https://europe-west8-<id>.cloudfunctions.net` and no other callables host                             |
@@ -467,6 +467,23 @@ Source: `docs/architecture/firestore-runbook.md:148`, `:206`.
 
 ### Secrets
 
+- [ ] **Prepare the private staff invitation key and verify the sign-in domain.**
+
+Use Secret Manager to provide a distinct random 32-byte `STAFF_INVITE_ID_KEY`
+per environment. The invitation callable also needs the transactional
+`OTP_POSTMARK_TOKEN`, `OTP_EMAIL_FROM`, the HTTPS `APP_ORIGIN` for the
+neutral `/join` link and `LOG_DIGEST_KEY`. Never use the emulator key.
+Rotating this key invalidates pending invitations. Reissue those invitations
+after rotation. The existing access of accepted staff accounts is unchanged.
+
+Before enabling invitations in a deployed environment, check email
+enumeration protection in Authentication. Use a controlled test recipient to
+confirm an email-code session has a verified address and a matching registered
+profile. Verify the invitation arrives once, old confirmations fail after a
+resend, a withdrawn invitation grants no access, and removing an accepted
+member's role ends their access. The emulator tests use a simulated sender
+and cannot establish provider delivery or hosted sign-in configuration.
+
 - [ ] **Create `WALKIN_ID_KEY` before the first functions deploy.**
       `commitBooking` and `staffEditAppointment` key walk-in record ids with
       HMAC-SHA-256 under this secret (OR-26). If the value is empty, every
@@ -544,6 +561,35 @@ printf '%s' "$NOTICE_EMAIL_FROM" | firebase functions:secrets:set NOTICE_EMAIL_F
 Source: `apps/functions/src/runtime.ts` (`PUSH_VAPID_PRIVATE_KEY`,
 `NOTICE_POSTMARK_TOKEN`, `NOTICE_EMAIL_FROM`, `APP_ORIGIN`);
 `apps/web/src/environments/web-environment.ts` (`push`).
+
+### Lost sign-in email or disputed contact
+
+The current deployment verifies an email at sign-in. A phone number collected
+at registration helps the shop reach a client. It cannot prove who owns the
+account. Profile editing leaves both contacts unchanged.
+
+1. If the client still controls the original inbox, have them sign in with
+   that address. They enter the code themselves. Staff never collect a code,
+   forward a sign-in message or ask to see the inbox.
+2. If the client has lost the inbox, direct them to the email provider's
+   recovery process. A sign-in with a different address can start a separate
+   account. It cannot restore the first account or its bookings.
+3. If recovery fails, the address may be compromised, or more than one
+   account claims it, stop. Record the time, the non-sensitive error code
+   and a case reference. Escalate privately to the account owner responsible
+   for access incidents. Avoid disclosing whether an account exists. Keep
+   codes, addresses, screenshots and identity documents out of logs.
+4. Leave the contacts and bookings intact pending an approved identity review.
+   Never transfer appointments, merge accounts, bypass an erasure, or edit
+   Firebase Auth and Firestore manually to resolve the case. A failed
+   ownership check must not grant access.
+
+The ordinary code flow signs in or provisions an account. Only the local
+emulator offers [verified email changes](design-research/2026-12-27-verified-email.md).
+A change requires both inboxes. It signs the client out, clears previous
+push registrations and records a simulated alert to the original inbox.
+A lost inbox cannot be recovered through this flow. Keep live transfers
+disabled pending a dedicated sender, recovery review and delivery evidence.
 
 ### Sign-in: the OTP sender
 
@@ -703,7 +749,7 @@ Source: `apps/functions/src/adapters/auth-claims.adapter.ts:73`;
 
 ### Data retention, backups, cost
 
-- [ ] **TTL policies.** No separate step: the 8 `purgeAt` policies are
+- [ ] **TTL policies.** The 11 `purgeAt` policies are
       declared in `firestore.indexes.json` and created by the step-1 index
       deploy (section 3). They must read `ACTIVE` (P2) before functions deploy.
       Source: `docs/architecture/firestore-runbook.md` §2.2–§2.3.
@@ -1064,6 +1110,7 @@ Source: `config/app-check.json`; `apps/functions/src/lib/app-check.ts`
       and check the job document reads `jobFinishedAtUtcMs` set with
       `jobFailed: 0` before lighting the flag; the `analyticsDays` TTL (P2)
       and composite (P3) must be `ACTIVE`/`READY` first.
+      Compare both paths using the [yearly reporting checks](design-research/staff-analytics/perf/2026-12-27-year-fallback.md).
 
 ---
 
@@ -1350,9 +1397,10 @@ firebase deploy --only firestore:indexes --project "$PROJECT_ID"
 gcloud firestore indexes composite list --project="$PROJECT_ID" --format="table(name.basename(),collectionGroup,state)"
 ```
 
-- [ ] Wait until P2 is PASS (8 of 8 TTL policies `ACTIVE`: `otps`,
-      `notifications`, `waitlistRequests`, `barberBusy`, `capacity`,
-      `impersonationSessions`, `barberLeadTimeSamples`, `analyticsDays`). `CREATING` means
+- [ ] Wait until P2 is PASS and all 11 TTL policies are `ACTIVE` (`otps`,
+      `notifications`, `waitlistRequests`, `waitlistOutcomes`, `barberBusy`, `capacity`,
+      `impersonationSessions`, `barberLeadTimeSamples`, `analyticsDays`,
+      `invitedFriends`, `staffInvites`). `CREATING` means
       wait. Fallback:
 
 ```bash
@@ -1391,19 +1439,28 @@ updated; a device whose clock is more than five minutes off is refused.
 Source: `docs/architecture/firestore-runbook.md:229`; `firestore.rules`
 (`stampInWindow`).
 
-Since security hardening Phase 4 (S-DEP-5) each of those writes must also
-name what it belongs to, and hold only its entity's keys
-(`keys().hasOnly`): a team note's id is its visit's, and that appointment
-must exist (one billed read per note save); a photo's id must be a UUID (its
-one minter is the browser's `crypto.randomUUID()`), the appointment its body
-names must exist (one billed read per photo), its `photoOrigin` must be
-`SHOT` or `LIBRARY`, and a `SHOT`'s `path` must be
-`appointmentPhotos/<appointmentId>/<photoId>`; a schedule exception
+Under PF-2, new visits start with `attachmentsClosed: false`. Erasure
+permanently closes attachments for the entire visit, including a party.
+Both rulesets require an explicitly open visit. A missing field blocks
+new attachments. Confirm the current appointment writer and seed are in
+use before the camera rehearsal. The camera first reserves a UUID in
+`appointmentPhotoUploads`. Storage reads the reservation and the visit
+before accepting the image. The cross-service role described below covers
+both reads. The publishing batch exchanges the reservation for a photo.
+Staff may still remove existing attachments. Test a canceled upload and
+resume erasure to confirm that its reservation and any bytes are removed.
+The format 4 client export also needs the `tillChanges.appointmentId`
+collection group index in `firestore.indexes.json`.
+
+Each write must name what it belongs to and hold only its entity's keys
+(`keys().hasOnly`, S-DEP-5). A team note's id is its visit's. A photo's id
+must be a UUID from the browser's `crypto.randomUUID()`, its `photoOrigin`
+must be `SHOT` or `LIBRARY`, and a `SHOT`'s `path` must be
+`appointmentPhotos/<appointmentId>/<photoId>`. A schedule exception
 (`scheduleExceptions`) must sit under its body's busy key
 (`<barberId>__<localDate>`, `localDate` shaped `YYYY-MM-DD`) — no read, so a
-multi-day block stays one transaction. Deletes are unchanged. The web's own
-writers already comply, so the rules can deploy before or after the hosting
-that carries them; a document written by hand (console, script) under any
+multi-day block stays one transaction. Use the paired camera writer and
+rules for upload tests. A document written by hand (console, script) under any
 other id or with any other key is refused to a client — the Admin SDK
 bypasses rules. Source: `firestore.rules` (the three blocks);
 `libs/infrastructure/firebase/firestore/src/testing/rules-key-parity.rules-text.spec.ts`.

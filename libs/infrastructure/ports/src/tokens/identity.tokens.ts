@@ -7,6 +7,7 @@ import type {
   CustomerSearchPorts,
   CustomerListPorts,
   AuthSessionPorts,
+  ContactChangePorts,
   OtpChallengePorts,
   ReadAsSessionPorts,
   AuthDeploymentPorts,
@@ -38,6 +39,11 @@ export const CUSTOMER_LIST_PORTS = new InjectionToken<CustomerListPorts>(
 /** The Firebase Auth session (`AuthSessionPorts`) — eager. */
 export const AUTH_SESSION_PORTS = new InjectionToken<AuthSessionPorts>(
   'AUTH_SESSION_PORTS',
+);
+
+/** Present only while rehearsing email replacement on emulators. */
+export const CONTACT_CHANGE_PORTS = new InjectionToken<ContactChangePorts>(
+  'CONTACT_CHANGE_PORTS',
 );
 
 /** The three OTP callables (`OtpChallengePorts`). */

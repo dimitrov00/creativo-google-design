@@ -1265,8 +1265,9 @@ export const AuditSystem = {
     actor: Actor,
     recordedAtUtcMs: UtcEpochMs,
     operationId: OperationId,
+    policyMembers: number | null = null,
   ): AuditRowPlan {
-    if (changes.length === 0) {
+    if (changes.length === 0 && policyMembers === null) {
       return defect('a permissions save that changed no cell writes no row');
     }
     const action = AuditAction.TeamPermissionsChanged;
@@ -1280,6 +1281,7 @@ export const AuditSystem = {
         auditOperationId: operationId,
         ...actor,
         ...AuditContext.teamPermissions(changes),
+        ...(policyMembers === null ? {} : { policyMembers }),
         ...AuditTargetRef.none(),
       },
       idBasis: rowBasis(

@@ -291,7 +291,12 @@ test.describe('the CSP smoke — the real artifact behind the real headers', () 
     await seedUpcomingAppointment(visitId, clientUid, `${day}T10:00:00`);
     const photoId = await seedAppointmentPhoto(visitId, clientUid);
     const seen = await watch(page);
-    await signInAs(page, `csp-barber-${run}`, [Role.Barber]);
+    const barber = `csp-barber-${run}`;
+    await seedUserProfile(barber, {
+      roles: [Role.Barber],
+      linkedBarberId: DEV_CHAIR.barberId,
+    });
+    await signInAs(page, barber, [Role.Barber]);
 
     await page.goto(`/staff/schedule?day=${day}&view=agenda`);
     const visit = page.locator(
@@ -313,6 +318,32 @@ test.describe('the CSP smoke — the real artifact behind the real headers', () 
       .poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth))
       .toBeGreaterThan(0);
 
+    await expectClean(request, seen, test.info());
+  });
+
+  test('the desk opens the lazy walk-in queue by keyboard under the hosting policy', async ({
+    page,
+    request,
+  }) => {
+    const seen = await watch(page);
+    const uid = 'csp-queue-' + attemptKey(test.info());
+    const roles = [Role.Admin, Role.Barber] as const;
+    await seedUserProfile(uid, { roles });
+    await signInAs(page, uid, roles);
+    await page.goto('/staff/schedule?view=agenda');
+    await page.getByTestId('staff-add-trigger').click();
+    // The flyout keeps its items mounted while closed. Wait for the
+    // actionable item before invoking the key on the optimized build.
+    const action = page.getByTestId('staff-add-queue');
+    await expect(action).toBeVisible();
+    await action.press('Enter');
+    const queue = page.getByTestId('walk-in-queue');
+    await expect(queue).toBeVisible({ timeout: 20_000 });
+    await expect(queue.getByTestId('queue-add')).toBeEnabled({
+      timeout: 20_000,
+    });
+    await page.keyboard.press('Escape');
+    await expect(queue).toHaveCount(0);
     await expectClean(request, seen, test.info());
   });
 

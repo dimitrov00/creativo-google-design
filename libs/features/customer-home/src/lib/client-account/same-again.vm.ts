@@ -34,6 +34,10 @@ export interface SameAgainVm {
    * books as it was.
    */
   readonly notes: readonly string[];
+  readonly awayFaces: readonly {
+    readonly name: string;
+    readonly src: string | null;
+  }[];
   /** «Какво ще е различно» — the notice's title, over the notes. */
   readonly notesTitle: string;
   /** «Запази пак» — the words on the card's primary button. */
@@ -44,6 +48,8 @@ export interface SameAgainVm {
 export interface SameAgainPersonVm {
   /** «За теб» · «За Мартин» — `null` when only one person books again. */
   readonly forWhom: string | null;
+  readonly name: string;
+  readonly avatarSrc: string | null;
   readonly groups: readonly SameAgainGroupVm[];
 }
 

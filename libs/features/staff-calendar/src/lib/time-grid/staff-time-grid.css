@@ -392,17 +392,6 @@
   letter-spacing: var(--sys-tracking-caption);
 }
 
-@media (hover: hover) {
-  .staff-grid__zone:hover {
-    color: var(--sys-color-foreground);
-  }
-}
-
-/* Ungated `:active` mirror — a tap shows what a hover would. */
-.staff-grid__zone:active {
-  color: var(--sys-color-foreground);
-}
-
 /* The corner with nothing to say keeps the track and the hairline, and
    none of the button's manners. */
 .staff-grid__zone[data-blank] {
@@ -496,16 +485,6 @@
   max-inline-size: calc(100% - var(--staff-allday-target));
 }
 
-@media (hover: hover) {
-  .staff-grid__allday-add:hover {
-    background: var(--sys-state-layer-hover);
-  }
-}
-
-.staff-grid__allday-add:active {
-  background: var(--sys-state-layer-press);
-}
-
 .staff-grid__allday-add:focus-visible {
   outline: var(--sys-focus-ring-width) solid var(--sys-color-ring);
   outline-offset: calc(-1 * var(--sys-focus-ring-width));
@@ -556,17 +535,6 @@ button.staff-grid__allday-chip {
   cursor: pointer;
 }
 
-@media (hover: hover) {
-  button.staff-grid__allday-chip:hover {
-    filter: brightness(0.97);
-  }
-}
-
-button.staff-grid__allday-chip:active {
-  filter: brightness(0.94);
-  transform: scale(0.98);
-}
-
 button.staff-grid__allday-chip:focus-visible {
   outline: var(--sys-focus-ring-width) solid var(--sys-color-ring);
   outline-offset: calc(-1 * var(--sys-focus-ring-width));
@@ -580,8 +548,26 @@ button.staff-grid__allday-chip:focus-visible {
 }
 
 .staff-grid__allday-word[data-label='short'],
-.staff-grid__allday-disc {
+.staff-grid__allday-more {
   display: none;
+}
+
+.staff-grid__allday-disc,
+.staff-grid__event-content {
+  --ui-avatar-fit: calc(var(--sys-space-unit) * 5);
+  --ui-avatar-monogram-font: var(--sys-font-caption);
+  display: flex;
+  align-items: flex-start;
+}
+
+.staff-grid__event-content {
+  align-self: stretch;
+  min-inline-size: 0;
+  gap: var(--sys-space-tight);
+}
+
+.staff-grid__event-heading {
+  flex: 1 1 0;
 }
 
 /* Sticky on the inline axis, opaque, the axis hairline on its trailing

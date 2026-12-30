@@ -93,13 +93,16 @@ export const couponVoucherPorts = (db: Firestore): CouponVoucherPorts => {
      * client record, never the account). Which are usable at a given instant
      * is `CouponGrantSystem`'s decision.
      */
-    listUsableCouponGrants: (customerId) =>
+    listUsableCouponGrants: (customerId, holderUserId) =>
       readQuery<CouponGrant>(
         // unbounded-ok: one client's active grants: a used one leaves the status filter
         query(
           grants,
           where('customerId', '==', customerId),
           where('grantStatus', '==', GrantStatus.Active),
+          ...(holderUserId === undefined
+            ? []
+            : [where('holderUserId', '==', holderUserId)]),
         ),
         Collections.CouponGrants,
       ),

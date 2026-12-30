@@ -86,11 +86,15 @@ export function editorVmOf(
     row.appointmentId,
   );
 
+  const repeatSeriesId = storeLane?.appointments.find(
+    (visit) => visit.id === row.appointmentId,
+  )?.repeatSeriesId;
   const roster = IntervalSetSystem.hull(storeLane?.rostered ?? []);
   const editorWords = visitEditorWords(row, src.dayWords);
 
   return {
     appointmentId: row.appointmentId,
+    ...(repeatSeriesId && { repeatSeriesId }),
     rowId: row.id,
     // The revision the sheet's draft is drawn from — what «Запази» claims.
     revision: row.revision,
@@ -148,7 +152,8 @@ export function editorVmOf(
     // does not have, so it says the true thing or nothing.
     clientMeta: editorWords.clientMeta,
     note: row.note,
-    teamNote: src.teamNote,
+    teamNote: row.attachmentsClosed ? null : src.teamNote,
+    attachmentsClosed: row.attachmentsClosed,
     photos: src.photos,
     photoBusy: src.photoBusy,
     priceLabel: row.priceLabel,

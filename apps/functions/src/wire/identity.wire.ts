@@ -35,7 +35,7 @@ import type {
   VerifyOtpCommand,
 } from '@creativo/domains/identity/pipelines';
 import type { EdgeError, ThrottleRate } from '../edge';
-import { callerUserId } from '../lib/booking/caller-roles';
+import { callerRevision, callerUserId } from '../lib/booking/caller-roles';
 import {
   isRecord,
   operationIdOf,
@@ -278,6 +278,7 @@ export function decodeCompleteRegistration(
   }
   return Result.ok({
     callerUserId: caller,
+    ...callerRevision(request),
     identifierChannel: channel,
     rawIdentifier: identifier,
     fields: registrationFieldsOf(fields),
@@ -370,7 +371,15 @@ export function decodeUpdateProfile(
   const firstName = editFieldOf(request.data, 'firstName');
   const lastName = editFieldOf(request.data, 'lastName');
   const birthDate = editFieldOf(request.data, 'birthDate');
-  if (!firstName.valid || !lastName.valid || !birthDate.valid) {
+  // An ordinary profile edit cannot establish possession of a channel.
+  // Reject the whole request so a client never reports a contact as changed.
+  if (
+    !firstName.valid ||
+    !lastName.valid ||
+    !birthDate.valid ||
+    StoredFields.field(request.data, 'phone') !== undefined ||
+    StoredFields.field(request.data, 'email') !== undefined
+  ) {
     return Result.err(AccountsError.updateProfileValidationFailed());
   }
   return Result.ok({

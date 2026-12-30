@@ -24,7 +24,7 @@ export const TEAM_WORDS: readonly WordPair[] = [
   ['СИ', 'SI'],
   ['Елена', 'Elena'],
   ['Мария', 'Maria'],
-  ['Иван, Георги, Мартин и още 1', 'Ivan, Georgi, Martin and 1 more'],
+  ['Членове', 'Members'],
 
   // ── the team list ─────────────────────────────────────────────────────
   ['Екип', 'Team'],
@@ -113,11 +113,11 @@ export const TEAM_WORDS: readonly WordPair[] = [
   ['{n} промени', '{n} changes'],
   ['Може всичко, винаги', 'May do everything, always'],
   [
-    'Промените важат от следващото действие. Никой не излиза от профила си.',
-    'Changes apply from the next action. Nobody is signed out.',
+    'Промените в правата важат от следващото действие. При смяна на основна роля е нужен нов вход.',
+    'Permission changes apply on the next action. Changing a base role requires signing in again.',
   ],
-  ['Важи за 1 човек', 'Applies to 1 person'],
-  ['Важи за {n} души', 'Applies to {n} people'],
+  ['1 човек', '1 member'],
+  ['{n} души', '{n} members'],
   [
     'Правата са запазени. Важат от следващото действие.',
     'Permissions saved. They apply from the next action.',

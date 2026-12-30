@@ -102,7 +102,7 @@ describe('firestoreSettingsPorts — settings/staffPermissions (staff permission
         writeOperationId: 'operation-0123456789ab',
         adminHoursScope: 'NONE',
       },
-    }).loadStaffPermissions();
+    }).loadStaffPermissions(null);
     expect(result).toEqual({
       ok: true,
       value: {
@@ -114,7 +114,7 @@ describe('firestoreSettingsPorts — settings/staffPermissions (staff permission
   });
 
   it('answers every cell at its default for an absent document — the normal case, not a failure', async () => {
-    expect(await portsOver().loadStaffPermissions()).toEqual({
+    expect(await portsOver().loadStaffPermissions(null)).toEqual({
       ok: true,
       value: StaffPermissions.UNSET,
     });
@@ -126,7 +126,7 @@ describe('firestoreSettingsPorts — settings/staffPermissions (staff permission
         receptionistHoursScope: 'EVERYONE',
         contentManagerTeamProfilesScope: 'OWN',
       },
-    }).loadStaffPermissions();
+    }).loadStaffPermissions(null);
     expect(result.ok && result.value).toEqual({
       ...StaffPermissions.UNSET,
       receptionistHoursScope: 'NONE',
@@ -142,13 +142,15 @@ describe('firestoreSettingsPorts — settings/staffPermissions (staff permission
         },
       }),
     } as unknown as Firestore;
-    expect(await firestoreSettingsPorts(db).loadStaffPermissions()).toEqual({
-      ok: false,
-      error: {
-        errorCode: RepositoryErrorCode.ReadFailed,
-        path: 'settings/staffPermissions',
-        reason: 'unavailable',
+    expect(await firestoreSettingsPorts(db).loadStaffPermissions(null)).toEqual(
+      {
+        ok: false,
+        error: {
+          errorCode: RepositoryErrorCode.ReadFailed,
+          path: 'settings/staffPermissions',
+          reason: 'unavailable',
+        },
       },
-    });
+    );
   });
 });

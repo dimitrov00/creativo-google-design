@@ -284,4 +284,12 @@ describe('ClientInvite', () => {
     );
     expect(calls).toEqual([]);
   });
+
+  it('offers only a way home on an old invitation with release flags', async () => {
+    const { calls, one } = await visit({ flags: [FlagName.ClientProfile] });
+    expect(one('invite-home')).not.toBeNull();
+    expect(one('invite-offer')).toBeNull();
+    expect(one('invite-accept')).toBeNull();
+    expect(calls).toEqual([]);
+  });
 });

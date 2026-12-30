@@ -1,6 +1,6 @@
 /* ui-modal-sheet — the DS modal sheet shell over the sheet primitives (promoted from landing's cr-modal-sheet).
    Scrim, placement, entrance/exit and the modal environment live in
-   ui-sheet (+ UiSheetBehavior); grabber, collapsing title and the 44px
+   ui-sheet (+ UiSheetBehavior); collapsing title and the 44px
    close chip live in ui-sheet-header / uiButton. What remains here is the
    wide set-piece's shell overrides plus the back-compat hooks the
    remaining consumers (service-detail, team-showcase) still lean on. */
@@ -386,12 +386,69 @@ ui-modal-sheet {
     block-size: auto;
     max-block-size: min(96svh, 60rem);
   }
+}
 
-  /* Bare header — grabber only: the template writes
-     `uiToolbarVisibility="hidden"` on its header (≙ `.toolbarVisibility(
-     .hidden, for: .navigationBar)`). The bar keeps its drag handlers and its
-     grabber, and stops reserving a control row it no longer holds, in the
-     header's own sheet. */
+/* A preview has the same header and dismissal contract as every modal.
+   Only the one that opted in provides a size container. Queries use the
+   actual root text size, including a live change while the sheet is up. */
+.modal-sheet:has(.modal-sheet__grabber) {
+  container: modal-preview / size;
+}
+
+.modal-sheet__grabber {
+  display: none;
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 50%;
+  translate: -50% 0;
+  z-index: var(--sys-layer-overlay);
+}
+
+.modal-sheet__handle {
+  display: grid;
+  place-items: start center;
+  inline-size: calc(2 * var(--control-size-regular));
+  block-size: var(--control-size-regular);
+  padding: 0.3125rem 0 0;
+  border: 0;
+  background: transparent;
+  touch-action: none;
+  cursor: grab;
+}
+
+.modal-sheet__handle::before {
+  content: '';
+  inline-size: 2.25rem;
+  block-size: 0.3125rem;
+  background: var(--sys-color-secondary-label);
+  border-radius: var(--control-radius-capsule);
+  corner-shape: round;
+}
+
+.modal-sheet__handle:focus-visible::before {
+  outline: var(--sys-focus-ring-width) solid var(--sys-color-ring);
+  outline-offset: var(--sys-focus-ring-width);
+}
+
+.modal-sheet__handle:active {
+  cursor: grabbing;
+}
+
+/* When the header and first few lines would fill a half sheet, a single
+   large reading surface is more useful. Desktop keeps its centred dialog. */
+@container modal-preview (16rem <= width <= 760px) and (height >= 30rem) {
+  .modal-sheet__scroll:not([data-full-screen], [data-fitted])
+    > .modal-sheet__chrome
+    > .modal-sheet__grabber {
+    display: block;
+  }
+
+  .modal-sheet__scroll:not([data-full-screen], [data-fitted], [data-large]):has(
+      > .modal-sheet__chrome > .modal-sheet__grabber
+    ) {
+    block-size: min(48svh, 30rem);
+    touch-action: pan-x pinch-zoom;
+  }
 }
 
 /* FULL SCREEN (`fullScreen`, ≙ `.fullScreenCover`): the scroller IS the

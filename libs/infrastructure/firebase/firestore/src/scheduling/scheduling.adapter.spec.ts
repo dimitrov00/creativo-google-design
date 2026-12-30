@@ -6,6 +6,7 @@ import {
   BarberId,
   MonthKey,
   LocationId,
+  LocationClosureId,
   Result,
   ScheduleExceptionId,
 } from '@creativo/domains/foundation/primitives';
@@ -139,6 +140,29 @@ describe('schedulingReadPorts — one document each, live, the body the entity',
       'barberSchedules/ivan',
       'locations/loc-center',
       'capacity/2026-10',
+    ]);
+  });
+
+  it('tracks a holiday declared and withdrawn while a move is open', () => {
+    const fake = new FakeFirestore();
+    const locationId = LocationId.of('loc-center');
+    const id = LocationClosureId.forDay(locationId, FIXTURE_TODAY);
+    const holiday = recorded(
+      schedulingReadPorts(asDb(fake), UNGUARDED).observeLocationClosure(id),
+    );
+    const path = 'locationClosures/' + id;
+    const body = {
+      locationId,
+      localDate: FIXTURE_TODAY,
+      utcEpochMs: utcMs('2026-09-28T00:00:00+03:00'),
+      writeOperationId: null,
+    };
+    fake.set(path, body);
+    fake.delete(path);
+    expect(holiday.seen).toEqual([
+      Result.ok(null),
+      Result.ok({ id, ...body }),
+      Result.ok(null),
     ]);
   });
 

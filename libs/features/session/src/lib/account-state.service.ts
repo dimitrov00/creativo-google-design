@@ -20,7 +20,8 @@ import {
   type Role,
 } from '@creativo/domains/identity/components';
 import type { User } from '@creativo/domains/identity/entities';
-import type { UserId } from '@creativo/domains/foundation/primitives';
+import type { OtpId, UserId } from '@creativo/domains/foundation/primitives';
+import { HttpsStatus } from '@creativo/domains/contracts/errors';
 
 /**
  * Root-provided, single `onIdTokenChanged` listener for the whole shell
@@ -100,20 +101,40 @@ export class AccountStateService {
    * the principal, and none of those is a reason to re-attach.
    */
   private readonly uid = this.userId;
+  private readonly revision = computed(() => {
+    const principal = this.principal();
+    return Principal.isActive(principal) ? principal.sessionRevision : null;
+  });
+  private readonly denied = signal<{
+    uid: UserId;
+    revision: OtpId | null;
+  } | null>(null);
+
+  /** Losing the right to read one's own profile ends that session only. */
+  readonly sessionDenied = computed(() => {
+    const denial = this.denied();
+    return (
+      denial !== null &&
+      denial.uid === this.uid() &&
+      denial.revision === this.revision()
+    );
+  });
 
   /** Bumped by `refresh()` to re-attach a listener that has stopped. */
   private readonly relistens = signal(0);
 
   /** Whose profile `_account` holds, so a re-attach for the same person keeps it on screen. */
   private listenedUid: UserId | null = null;
+  private listenedRevision: OtpId | null = null;
   /** The listener's last answer was a failure; `subscribeWithRetry` stops on the unhealable ones. */
   private listenerFailed = false;
 
   constructor() {
     effect((onCleanup) => {
       const uid = this.uid();
+      const revision = this.revision();
       this.relistens();
-      const subscription = untracked(() => this.listen(uid));
+      const subscription = untracked(() => this.listen(uid, revision));
       onCleanup(() => subscription?.unsubscribe());
     });
   }
@@ -130,12 +151,17 @@ export class AccountStateService {
     }
   }
 
-  private listen(uid: UserId | null): Subscription | null {
-    if (uid !== this.listenedUid) {
+  private listen(
+    uid: UserId | null,
+    revision: OtpId | null,
+  ): Subscription | null {
+    if (uid !== this.listenedUid || revision !== this.listenedRevision) {
       // Never show one person's profile to the next, not even for a frame.
       this._account.set(null);
       this.answeredUid.set(null);
       this.listenedUid = uid;
+      this.listenedRevision = revision;
+      this.denied.set(null);
     }
     this.listenerFailed = false;
     if (uid === null) {
@@ -145,9 +171,28 @@ export class AccountStateService {
     }
     this._accountLoading.set(this._account() === null);
     return this.profilePorts.observeProfile(uid).subscribe((result) => {
+      if (
+        this.uid() !== uid ||
+        this.revision() !== revision ||
+        this.sessionDenied()
+      )
+        return;
       if (result.ok) {
-        this._account.set(registeredOrNull(result.value));
+        // A local snapshot can predate the server's admission decision.
+        // Never render another revision while that check is in flight.
+        this._account.set(
+          (result.value?.sessionRevision ?? null) === revision
+            ? registeredOrNull(result.value)
+            : null,
+        );
         this.listenerFailed = false;
+      } else if (
+        result.error.reason === HttpsStatus.PermissionDenied ||
+        result.error.reason === HttpsStatus.Unauthenticated
+      ) {
+        this._account.set(null);
+        this.listenerFailed = false;
+        this.denied.set({ uid, revision });
       } else {
         // Keep what is on screen: dated data beats a blank account while a
         // transient failure retries, and a first answer that fails leaves

@@ -1,4 +1,11 @@
-import { Actor, Identifier, Role } from '@creativo/domains/identity/components';
+import {
+  Actor,
+  Identifier,
+  OtpDestinationType,
+  OtpPurpose,
+  Role,
+} from '@creativo/domains/identity/components';
+import type { ContactOtp } from '@creativo/domains/identity/entities';
 import {
   AuditAction,
   AuditContext,
@@ -24,9 +31,13 @@ import { E164, Email } from '@creativo/domains/foundation/components';
 import { NotificationPayload } from '@creativo/domains/notifications/components';
 import { PhotoOrigin } from '@creativo/domains/catalog/components';
 import {
+  DepositCall,
+  DepositProvider,
   SeatLabel,
   SeatOccupant,
   SubjectRelationship,
+  TillAction,
+  type TillCall,
 } from '@creativo/domains/booking/components';
 import { WaitlistLifecycle } from '@creativo/domains/waitlist/components';
 import {
@@ -35,6 +46,7 @@ import {
   AuditEntryId,
   AuditResourceId,
   ClientMoneyStatsId,
+  ClientOperationId,
   CouponGrantId,
   CouponId,
   CustomerId,
@@ -45,6 +57,7 @@ import {
   JournalEntryId,
   Locale,
   NotificationId,
+  OperationId,
   OtpId,
   PushDeviceId,
   SeatId,
@@ -52,7 +65,10 @@ import {
   UtcEpochMs,
   WaitlistRequestId,
 } from '@creativo/domains/foundation/primitives';
-import type { Appointment } from '@creativo/domains/booking/entities';
+import type {
+  Appointment,
+  DepositRecord,
+} from '@creativo/domains/booking/entities';
 import type {
   AppointmentNote,
   AppointmentPhoto,
@@ -105,7 +121,64 @@ import {
   FIXTURE_NOW,
   FIXTURE_NOW_UTC_MS,
   fixtureWalkInHash,
+  unwrapOk,
 } from '@creativo/domains/contracts/testing';
+
+/** A completed return with private operation, session and staff references. */
+export function privacyDeposit(visit: Appointment): DepositRecord {
+  const seat = visit.seats[0];
+  if (!visit.ownerCustomerId || !seat)
+    throw new Error('test deposit needs a holder');
+  return {
+    id: visit.id,
+    holderCustomerId: visit.ownerCustomerId,
+    serviceId: seat.serviceId,
+    locationId: visit.locationId,
+    revision: 6,
+    currency: EUR,
+    principalCents: cents(2500),
+    amountCents: cents(500),
+    paidCents: cents(500),
+    refundedCents: cents(500),
+    refundTargetCents: cents(500),
+    paidAtUtcMs: FIXTURE_NOW_UTC_MS,
+    updatedAtUtcMs: FIXTURE_NOW_UTC_MS,
+    expiresAtUtcMs: UtcEpochMs.plusHours(FIXTURE_NOW_UTC_MS, 1),
+    depositProvider: DepositProvider.Simulator,
+    depositState: DepositCall.state.Refunded,
+    pendingAction: null,
+    requestedAction: DepositCall.action.Refund,
+    requestedRefundCents: cents(500),
+    requestedBy: UserId.of('private-deposit-operator'),
+    sessionId: OperationId.of('private-deposit-session'),
+    attemptId: unwrapOk(ClientOperationId.parse('private-deposit-attempt')),
+    requestId: unwrapOk(ClientOperationId.parse('private-deposit-request')),
+  };
+}
+
+/** Repeated operator references must never leave in a client's file. */
+export function privacyTillEntry(visit: Appointment): TillCall.Entry {
+  return {
+    appointmentId: visit.id,
+    visitRevision: visit.revision,
+    visitWriteOperationId: visit.writeOperationId,
+    localDate: visit.localDate,
+    locationId: visit.locationId,
+    currency: EUR,
+    balanceDueCents: cents(2450),
+    depositCents: cents(0),
+    tipsCents: cents(150),
+    redeemedCents: cents(0),
+    discountCents: cents(100),
+    tillAction: TillAction.Cash,
+    previousId: null,
+    operationId: unwrapOk(
+      ClientOperationId.parse('private-till-operation-001'),
+    ),
+    recordedBy: UserId.of('private-till-operator'),
+    utcEpochMs: FIXTURE_NOW_UTC_MS,
+  };
+}
 
 // ── The sentinels ─────────────────────────────────────────────────────────
 
@@ -125,6 +198,31 @@ export const PRIVACY_SENTINELS = {
   pushEndpoint: 'https://push.example.invalid/sentinel-device',
   pushAuth: 'PSentinelPushAuth00000',
 } as const;
+
+/** P has requested a change but does not yet own the proposed address. */
+export function contactOtpPair(
+  userId: UserId,
+): readonly [ContactOtp, ContactOtp] {
+  const currentId = OtpId.of('otp-p-current');
+  const current: ContactOtp = {
+    ...otpFixture({ id: currentId }),
+    otpDestinationType: OtpDestinationType.Email,
+    destination: Identifier.of(PRIVACY_SENTINELS.email),
+    otpPurpose: OtpPurpose.ContactCurrent,
+    contactUserId: userId,
+    contactCurrentId: currentId,
+    sessionRevision: null,
+  };
+  return [
+    current,
+    {
+      ...current,
+      id: OtpId.of('otp-p-proposed'),
+      destination: Identifier.of('unconfirmed@example.invalid'),
+      otpPurpose: OtpPurpose.ContactReplacement,
+    },
+  ];
+}
 
 /** Q's personal values — none may reach P's bundle. */
 export const OTHER_SENTINELS = {
@@ -764,6 +862,9 @@ export function privacyWorld(): PrivacyWorld {
     visits: [solo, party, walkInParty, walkInThird],
     notes: [soloNote, partyNote],
     photos,
+    uploads: [],
+    tillChanges: [],
+    deposits: [],
     grants: [pGrant, grant('grant-q', q, qUser)],
     vouchers: [
       pVoucherDoc,
@@ -773,12 +874,17 @@ export function privacyWorld(): PrivacyWorld {
     notifications,
     pushDevices,
     waitlist: [pWaitlist, waitlistRequest('wl-q', qUser)],
+    waitlistOutcomes: [],
+    visitFeedback: [],
+    staffInvites: [],
     invitations: [
       pInvitation,
       invitation('inv-q', qUser, OTHER_SENTINELS.name),
     ],
     invitedFriends,
     referrals: [pReferral],
+    rebookTrials: [],
+    clientIntakes: [],
     sessions: [
       pSession,
       impersonationSessionFixture({
@@ -823,6 +929,9 @@ export function privacyWorld(): PrivacyWorld {
     // `clientCustomerId == P` (the shot and the library photo), then the
     // photos of P's sole-subject visit (the shot again and the one naming nobody).
     photos: [pShot, pLibrary, pShot, pNobody],
+    uploads: [],
+    tillChanges: [],
+    deposits: [],
     // No gallery photo shows P: `servicePhotos` has its own specs.
     servicePhotos: [],
     couponGrants: [pGrant],
@@ -836,9 +945,14 @@ export function privacyWorld(): PrivacyWorld {
     notifications: notifications.get(pUser) ?? [],
     pushDevices: pushDevices.get(pUser) ?? [],
     waitlistRequests: [pWaitlist],
+    waitlistOutcomes: [],
     invitations: [pInvitation],
+    visitFeedback: [],
+    staffInvites: [],
     invitedFriends: invitedFriends.get(pUser) ?? [],
     referral: pReferral,
+    rebookTrial: null,
+    clientIntake: null,
     auditRows: auditRows.filter((row) => PERSON_ROW_IDS.includes(row.id)),
   };
   return {

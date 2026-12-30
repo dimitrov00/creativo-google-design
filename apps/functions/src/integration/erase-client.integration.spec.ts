@@ -94,6 +94,12 @@ import {
 } from '@creativo/domains/identity/pipelines';
 import { StoredDocumentSystem } from '@creativo/domains/contracts/systems';
 import {
+  type ClientIntakeReceipt,
+  Conversation,
+  HairFinish,
+  SideCut,
+} from '@creativo/domains/customers/components';
+import {
   barberFixture,
   barberScheduleFixture,
   duration,
@@ -103,6 +109,7 @@ import {
 import {
   customerFixture,
   otpFixture,
+  registeredUserFixture,
 } from '@creativo/domains/identity/testing';
 import {
   FIXTURE_IDS,
@@ -117,6 +124,8 @@ import {
   personsParty,
   PRIVACY_SENTINELS,
   privacyWorld,
+  privacyTillEntry,
+  privacyDeposit,
   WALK_IN_SENTINELS,
   withSeatRemoved,
 } from '@creativo/domains/governance/testing';
@@ -359,6 +368,7 @@ function deskCall(
     contact,
     waitlistRequestId: null,
     offerExpiresAtUtcMs: null,
+    ...BookingCall.single,
     bookedFromAppointmentId: null,
     placement: Placement.Staff,
     onBehalfOfUserId: null,
@@ -796,6 +806,100 @@ describe('eraseClient (emulator)', () => {
 
   // ── (1) every personal value is gone ──────────────────────────────────
 
+  it('erases only the requested client’s archived receipt and keeps it erased on retry', async () => {
+    const view: ClientIntakeReceipt = {
+      sideCut: SideCut.Fade,
+      hairFinish: HairFinish.Sleek,
+      conversation: Conversation.Chat,
+      formVersion: 1,
+      intakeRevision: 1,
+      consentedAtUtcMs: FIXTURE_NOW_UTC_MS,
+      withdrawnAtUtcMs: null,
+    };
+    const intakes = db.collection(Collections.ClientIntakes);
+    await intakes.doc(p()).set({
+      ...view,
+      writeOperationId: OperationId.of('intake-before-erasure'),
+    });
+    const other = {
+      ...view,
+      writeOperationId: OperationId.of('intake-other-receipt'),
+    };
+    await intakes.doc(world.other.customerId).set(other);
+    expect((await eraseUntilDone(p(), OP)).erasureDone).toBe(true);
+    expect((await intakes.doc(p()).get()).exists).toBe(false);
+    expect((await eraseUntilDone(p(), OP)).erasureDone).toBe(true);
+    expect((await intakes.doc(p()).get()).exists).toBe(false);
+    expect((await intakes.doc(world.other.customerId).get()).data()).toEqual(
+      other,
+    );
+  });
+
+  it('erases private outcome evidence independently after the source waitlist TTL', async () => {
+    const outcomes = db.collection(Collections.WaitlistOutcomes);
+    const { localDate, locationId } = world.visits.solo;
+    const days = {
+      localDates: [localDate],
+      eligibleDays: [{ localDate, locationId }],
+      rounds: [],
+    };
+    await Promise.all([
+      db.doc(Collections.WaitlistRequests + '/wl-p').delete(),
+      outcomes.doc('wl-p').set({ ...days, ownerUserId: u() }),
+      outcomes.doc('wl-q').set({ ...days, ownerUserId: world.other.userId }),
+    ]);
+    expect((await eraseUntilDone(p(), OP)).erasureDone).toBe(true);
+    expect((await outcomes.doc('wl-p').get()).exists).toBe(false);
+    expect((await outcomes.doc('wl-q').get()).exists).toBe(true);
+  });
+
+  it('cleans interrupted camera uploads on retry and keeps immutable financial history', async () => {
+    const visit = world.visits.solo;
+    const mark = privacyTillEntry(visit);
+    const head = `${Collections.TillRecords}/${visit.id}`;
+    const { id: paymentVisit, ...payment } = privacyDeposit(visit);
+    const deposit = `${Collections.Deposits}/${paymentVisit}`;
+    await db.doc(deposit).set(payment);
+    const event = `${head}/${Subcollections.TillChanges}/${mark.operationId}`;
+    await db.doc(head).set(mark);
+    await db.doc(event).set({ ...mark, drawerRevision: 7 });
+    const id = '7c3e9a51-2f4b-4d8e-9a6c-0b1d2e3f4a5b';
+    const reservation = `${Collections.AppointmentPhotoUploads}/${id}`;
+    const path = `${Collections.AppointmentPhotos}/${visit.id}/${id}`;
+    await db.doc(reservation).set({
+      appointmentId: visit.id,
+      clientCustomerId: p(),
+      takenAtUtcMs: FIXTURE_NOW_UTC_MS,
+      takenByUserId: world.barber,
+    });
+    await bucket
+      .file(path)
+      .save(Buffer.from('interrupted'), { resumable: false });
+    const failed = await erase(p(), OP, unbounded, {
+      deleteStoredObject: (target) =>
+        target === path
+          ? Promise.resolve(
+              Result.err(RepositoryError.writeFailed(target, 'unavailable')),
+            )
+          : storageObjectPorts(bucket).deleteStoredObject(target),
+    });
+    expect(failed).toMatchObject({
+      ok: true,
+      value: { erasureDone: false, erasurePhotoCount: 1 },
+    });
+    expect(await docData(reservation)).toBeDefined();
+    expect(
+      await docData(`${Collections.Appointments}/${visit.id}`),
+    ).toMatchObject({ attachmentsClosed: true });
+    expect((await eraseUntilDone(p(), OP)).erasureDone).toBe(true);
+    expect((await eraseUntilDone(p(), OP)).erasureDone).toBe(true);
+    expect(await docData(reservation)).toBeUndefined();
+    expect(await objectNames()).not.toContain(path);
+    expect(await docData(head)).toEqual(mark);
+    expect(await docData(deposit)).toEqual(payment);
+    expect(await docData(event)).toEqual({ ...mark, drawerRevision: 7 });
+  });
+
   it('(1) erases every personal value of P — the preview names the sibling S, whose own act follows; the Auth user, the avatar and the SHOT objects go, the LIBRARY object stays', async () => {
     const preview = await previewClientErasure(erasePorts())(command(p(), OP));
     expect(preview).toEqual({
@@ -882,6 +986,7 @@ describe('eraseClient (emulator)', () => {
       `${Collections.Appointments}/${W_PARTY}`,
     )) as Omit<Appointment, 'id'>;
     expect(after).toMatchObject({
+      attachmentsClosed: true,
       contactName: null,
       contactPhone: null,
       contactEmail: null,
@@ -897,6 +1002,7 @@ describe('eraseClient (emulator)', () => {
     const solo = (await docData(
       `${Collections.Appointments}/${W_SOLO}`,
     )) as Omit<Appointment, 'id'>;
+    expect(solo.attachmentsClosed).toBe(true);
     expect(solo.contactPhone).toBeNull();
     expect(PrivacyMarker.isMarker(String(labelOf(solo.seats[0])))).toBe(true);
     expect(await docData(`${Collections.Customers}/${w}`)).toMatchObject({
@@ -916,6 +1022,7 @@ describe('eraseClient (emulator)', () => {
     const after = await allDocuments();
 
     const solo = `${Collections.Appointments}/${world.visits.solo.id}`;
+    const party = `${Collections.Appointments}/${world.visits.party.id}`;
     const record = `${Collections.Customers}/${p()}`;
     const account = `${Collections.Users}/${u()}`;
     const inbox = `${Collections.Users}/${u()}/${Subcollections.Notifications}`;
@@ -924,6 +1031,7 @@ describe('eraseClient (emulator)', () => {
       record,
       account,
       solo,
+      party,
       `${Collections.Invitations}/inv-p`,
       `${Collections.ImpersonationSessions}/session-p`,
     ]);
@@ -947,7 +1055,7 @@ describe('eraseClient (emulator)', () => {
       if (deleted.has(path)) {
         expect(after.has(path), path).toBe(false);
       } else if (!changed.has(path)) {
-        // Q, S, W, L, the party visit, money, loyalty, stats, the journal,
+        // Q, S, W, L, money, loyalty, stats, the journal,
         // every earlier audit row: byte-equal.
         expect(after.get(path), path).toBe(text);
       }
@@ -959,10 +1067,16 @@ describe('eraseClient (emulator)', () => {
     expect(added).toHaveLength(3);
     for (const path of added) expect(path.startsWith('auditLog/')).toBe(true);
 
-    // The solo visit: only its contact cleared and its writer named.
+    // The shared visit keeps the other person's contact. Both are sealed.
     const parse = (text: string | undefined): Data =>
       JSON.parse(text ?? '{}') as Data;
+    expect(parse(after.get(party))).toEqual({
+      ...parse(before.get(party)),
+      attachmentsClosed: true,
+      writeOperationId: OP,
+    });
     const contact = [
+      'attachmentsClosed',
       'contactName',
       'contactPhone',
       'contactEmail',
@@ -973,6 +1087,7 @@ describe('eraseClient (emulator)', () => {
       without(parse(before.get(solo)), ...contact),
     );
     expect(parse(after.get(solo))).toMatchObject({
+      attachmentsClosed: true,
       contactName: null,
       contactPhone: null,
       contactEmail: null,
@@ -1229,6 +1344,60 @@ describe('eraseClient (emulator)', () => {
     expect(await everything()).toEqual(straight);
   }, 120_000);
 
+  it('replays the desk operation and erasures after a simulated stale restore in isolation', async () => {
+    // All three services are local. seed() recreates the exact pre-incident
+    // state, including the bytes and login that a restore would bring back.
+    // The operation IDs below represent a log retained outside that snapshot.
+    const desk = deskCall(
+      GUEST_VISIT,
+      [
+        deskSeat(
+          'draft-recovered',
+          750,
+          BookingCall.staffGuestSubject('Гост 3', null),
+        ),
+      ],
+      null,
+    );
+    const replay = async () => {
+      expect((await deskBooking(desk)).ok).toBe(true);
+      await eraseUntilDone(p(), OP);
+      await eraseUntilDone(walkIn(), OP_WALK_IN);
+    };
+    const snapshot = await everything();
+    await replay();
+    const expected = await everything();
+
+    await seed();
+    expect(await everything()).toEqual(snapshot);
+    expect(await exists(photo('photo-p-shot').path)).toBe(true);
+    expect(await authCodeOf(u())).toBe('present');
+    expect(
+      await docData(`${Collections.Appointments}/${GUEST_VISIT}`),
+    ).toBeUndefined();
+
+    // Interrupt recovery. Even the second recovery attempt can start from
+    // the same operation log without double-booking or duplicating audit rows.
+    expect((await deskBooking(desk)).ok).toBe(true);
+    expect(await erase(p(), OP, spentAtOnce)).toMatchObject({
+      ok: true,
+      value: { erasureDone: false },
+    });
+    await replay();
+    await replay();
+    expect(await everything()).toEqual(expected);
+    expect(await authCodeOf(u())).toBe('auth/user-not-found');
+    expect(await exists(photo('photo-p-shot').path)).toBe(false);
+    expect(
+      await customMetadataOf(photo('photo-p-library').path),
+    ).not.toHaveProperty('clientLabel');
+    expect(
+      await docData(`${Collections.Appointments}/${world.visits.solo.id}`),
+    ).toMatchObject({
+      attachmentsClosed: true,
+    });
+  }, 60_000);
+
   it('(4b) re-sweeps an ERASED record: a note written on P’s old solo visit afterwards is deleted by the next call with ONE RESWEPT row — a replay adds none', async () => {
     await eraseUntilDone(p(), OP);
     const notePath = `${Collections.AppointmentNotes}/${world.visits.solo.id}`;
@@ -1310,6 +1479,7 @@ describe('eraseClient (emulator)', () => {
       listAccountNotifications: vi.fn(real.listAccountNotifications),
       listAccountPushDevices: vi.fn(real.listAccountPushDevices),
       listAccountWaitlist: vi.fn(real.listAccountWaitlist),
+      listAccountWaitlistOutcomes: vi.fn(real.listAccountWaitlistOutcomes),
       listAccountInvitations: vi.fn(real.listAccountInvitations),
       listAccountInvitedFriends: vi.fn(real.listAccountInvitedFriends),
       listAccountSessions: vi.fn(real.listAccountSessions),
@@ -1408,6 +1578,15 @@ describe('eraseClient (emulator)', () => {
       ),
     );
     expect(guestVisit.ok).toBe(true);
+    const deskId = UserId.of('u-privacy-desk');
+    await db.doc(`${Collections.Users}/${deskId}`).set(
+      bodyOf(
+        registeredUserFixture({
+          id: deskId,
+          roles: [Role.Receptionist],
+        }),
+      ),
+    );
     const before = await allDocuments();
 
     // P books for themself: P's record is under erasure.
@@ -1429,6 +1608,7 @@ describe('eraseClient (emulator)', () => {
       operationId: OperationId.of('attempt-p-again-0001'),
       waitlistRequestId: null,
       offerExpiresAtUtcMs: null,
+      ...BookingCall.single,
       bookedFromAppointmentId: null,
       contact: null,
       ownerUserId: u(),
@@ -1482,10 +1662,11 @@ describe('eraseClient (emulator)', () => {
           },
         },
       ],
+      repeatSeriesId: null,
       acknowledgedOverlap: false,
       expectedVersion: null,
       operationId: OperationId.of('edit-operation-walkin01'),
-      actor: Actor.staff(UserId.of('u-privacy-desk'), [Role.Receptionist]),
+      actor: Actor.staff(deskId, [Role.Receptionist]),
     });
     expect(edited).toEqual({
       ok: false,
@@ -1509,6 +1690,7 @@ describe('eraseClient (emulator)', () => {
       ...telemetry,
     };
     const registered = await completeRegistration(identity)({
+      callerSessionRevision: null,
       callerUserId: u(),
       identifierChannel: IdentifierChannel.Phone,
       rawIdentifier: PRIVACY_SENTINELS.phone,

@@ -7,6 +7,11 @@ import {
 } from '@creativo/domains/identity/components';
 import { AuditAction } from '@creativo/domains/governance/components';
 import { BarberLinkRequest } from '@creativo/domains/team/components';
+import {
+  AccessScope,
+  StaffCapability,
+} from '@creativo/domains/team/primitives';
+import { RoleAssignmentSystem } from '@creativo/domains/team/systems';
 import { Email } from '@creativo/domains/foundation/components';
 import {
   type StoredObjectFacts,
@@ -16,7 +21,9 @@ import {
   AuditEntryId,
   BarberId,
   OperationId,
+  OtpId,
   Result,
+  UtcEpochMs,
   UserId,
 } from '@creativo/domains/foundation/primitives';
 import { LogEvent } from '@creativo/domains/contracts/primitives';
@@ -169,8 +176,10 @@ function rig(options: RigOptions = {}) {
   );
   /** Every Storage call the link's photo made, in order. */
   const storage: string[] = [];
+  let instant = FIXTURE_NOW_UTC_MS;
   const run = setRoles({
     ...tx,
+    nowUtcMs: () => instant,
     commit,
     ...telemetry,
     ...revokePorts,
@@ -199,6 +208,9 @@ function rig(options: RigOptions = {}) {
     plansAtRevoke,
     objects,
     storage,
+    tick: () => {
+      instant = UtcEpochMs.plusMs(instant, 1);
+    },
     run,
   };
 }
@@ -272,6 +284,155 @@ const msgs = (lines: readonly { readonly msg: string }[]) =>
 
 describe('setRoles', () => {
   describe('a changed set', () => {
+    for (const roles of [
+      [RoleTag.Client],
+      [RoleTag.Admin, RoleTag.Receptionist],
+    ]) {
+      it(
+        'retires all custom grants in the role commit, including on ' +
+          roles.join('+'),
+        async () => {
+          const { run, tx, store, tick } = rig({
+            target: registeredUserFixture({
+              id: TARGET,
+              roles: [RoleTag.Receptionist],
+            }),
+          });
+          const directory = RoleAssignmentSystem.policyPath.join('/');
+          const member = RoleAssignmentSystem.scopesPath(TARGET).join('/');
+          const other = RoleAssignmentSystem.scopesPath(OTHER).join('/');
+          const grants = [
+            {
+              staffCapability: StaffCapability.Analytics,
+              accessScope: AccessScope.All,
+            },
+          ];
+          const scopes = { receptionistAnalyticsScope: AccessScope.All };
+          store.set(directory, {
+            policyRevision: OperationId.of('previous'),
+            policies: [
+              { groupName: 'Shared', memberUserIds: [TARGET, OTHER], grants },
+              { groupName: 'Alone', memberUserIds: [TARGET], grants },
+              { groupName: null, memberUserIds: [TARGET], grants },
+            ],
+          });
+          store.set(member, scopes);
+          store.set(other, scopes);
+          expect(unwrapOk(await run(call({ roles }))).rolesChanged).toBe(true);
+          expect(tx.plans).toHaveLength(1);
+          const after = {
+            policyRevision: OperationId.of('policy-id-1'),
+            policies: [
+              { groupName: 'Shared', memberUserIds: [OTHER], grants },
+              { groupName: 'Alone', memberUserIds: [], grants },
+            ],
+          };
+          expect(store.get(directory)).toEqual(after);
+          expect(store.has(member)).toBe(false);
+          expect(store.get(other)).toEqual(scopes);
+          expect(unwrapOk(await run(call({ roles }))).rolesChanged).toBe(false);
+          // A rehire is a later action, with its own profile audit stamp.
+          tick();
+          unwrapOk(
+            await run(
+              call({
+                roles: [RoleTag.Receptionist],
+                operationId: OperationId.of('return'),
+              }),
+            ),
+          );
+          expect(store.has(member)).toBe(false);
+          expect(store.get(directory)).toEqual(after);
+        },
+      );
+    }
+
+    it('keeps restrictions on the remaining role when withdrawing only one staff role', async () => {
+      const { run, store } = rig({
+        target: registeredUserFixture({
+          id: TARGET,
+          roles: [RoleTag.Receptionist, RoleTag.ContentManager],
+        }),
+      });
+      const directory = RoleAssignmentSystem.policyPath.join('/');
+      const member = RoleAssignmentSystem.scopesPath(TARGET).join('/');
+      const grants = [
+        {
+          staffCapability: StaffCapability.ClientSearch,
+          accessScope: AccessScope.None,
+        },
+      ];
+      const policy = {
+        policyRevision: null,
+        policies: [{ groupName: null, memberUserIds: [TARGET], grants }],
+      };
+      const scopes = { receptionistClientSearchScope: AccessScope.None };
+      store.set(directory, policy);
+      store.set(member, scopes);
+      unwrapOk(await run(call({ roles: [RoleTag.Receptionist] })));
+      expect(
+        store.get(Collections.Users + '/' + TARGET)?.['sessionRevision'],
+      ).toBe(OtpId.of('roles-id-1'));
+      expect(store.get(directory)).toEqual(policy);
+      expect(store.get(member)).toEqual(scopes);
+    });
+
+    it('invalidates an admin session on downgrade and fences pending email proof even when Auth revoke must retry', async () => {
+      const old = OtpId.of('prior-contact');
+      const { run, tx, store } = rig({
+        target: registeredUserFixture({
+          id: TARGET,
+          roles: [RoleTag.Admin, RoleTag.Client],
+          sessionRevision: old,
+        }),
+        failingRevokes: 1,
+      });
+      const account = Collections.Users + '/' + TARGET;
+      const marker = Collections.ContactTransfers + '/' + TARGET;
+      store.set(marker, {
+        previousRevision: old,
+        currentId: OtpId.of('old-proof'),
+        currentDigest: 'a',
+        replacementDigest: 'b',
+        reservedAtUtcMs: FIXTURE_NOW_UTC_MS,
+        recoveryAtUtcMs: null,
+      });
+      const downgrade = call({ roles: [RoleTag.Barber, RoleTag.Client] });
+      expect(await run(downgrade)).toEqual(
+        Result.err(GovernanceError.rolesSessionsNotRevoked(TARGET)),
+      );
+      const revision = store.get(account)?.['sessionRevision'];
+      expect(revision).toBe(OtpId.of('roles-id-1'));
+      expect(store.get(marker)).toMatchObject({
+        previousRevision: revision,
+        currentId: OtpId.of('old-proof'),
+      });
+      expect(store.get(account)?.['roles']).toEqual([
+        RoleTag.Client,
+        RoleTag.Barber,
+      ]);
+      expect(unwrapOk(await run(downgrade)).rolesChanged).toBe(false);
+      expect(store.get(account)?.['sessionRevision']).toBe(revision);
+      expect(auditRowsOf(tx.plans)).toHaveLength(1);
+    });
+
+    it('a refused downgrade never rotates the target or revokes sessions', async () => {
+      const old = OtpId.of('prior-contact');
+      const { run, asked, store } = rig({
+        caller: registeredUserFixture({ id: ADMIN, roles: [RoleTag.Client] }),
+        target: registeredUserFixture({
+          id: TARGET,
+          roles: [RoleTag.Receptionist, RoleTag.Client],
+          sessionRevision: old,
+        }),
+      });
+      expect((await run(call({ roles: [RoleTag.Client] }))).ok).toBe(false);
+      expect(
+        store.get(Collections.Users + '/' + TARGET)?.['sessionRevision'],
+      ).toBe(old);
+      expect(asked).toEqual([]);
+    });
+
     it('commits the users update and its ONE row in one plan, then revokes once, after the commit', async () => {
       const { tx, revoke, plansAtRevoke, run } = rig();
       const answer = await run(call());
@@ -452,6 +613,59 @@ describe('setRoles', () => {
     });
   });
 
+  describe('guarded team edits', () => {
+    it('refuses a stale removal without touching the newer roles, lock, audit or sessions', async () => {
+      const { tx, asked, run } = rig({
+        target: storedBarber(NIKO),
+        locks: [[NIKO, TARGET]],
+      });
+      const stale = call(
+        {
+          roles: [RoleTag.Client],
+          expectedRoles: [RoleTag.Barber],
+          expectedLinkedBarberId: IVAN,
+        },
+        BarberLinkRequest.CLEAR,
+      );
+      expect(await run(stale)).toEqual(
+        Result.err(GovernanceError.rolesInvalid()),
+      );
+      expect(tx.plans).toEqual([]);
+      expect(asked).toEqual([]);
+    });
+
+    it('revokes only while the committed roles and chair still match, even after another admin relinks', async () => {
+      const { tx, asked, run, tick } = rig({ failingRevokes: 1 });
+      const grant = call({
+        expectedRoles: [RoleTag.Client],
+        expectedLinkedBarberId: null,
+      });
+      expect(await run(grant)).toEqual(
+        Result.err(GovernanceError.rolesSessionsNotRevoked(TARGET)),
+      );
+      const retry = { ...grant, ...RoleAssignmentSystem.sessionRetryOf(grant) };
+      expect(unwrapOk(await run(retry))).toMatchObject({
+        rolesChanged: false,
+        linkChanged: false,
+      });
+      expect(tx.plans[1]).toEqual([]);
+      tick();
+      unwrapOk(
+        await run(
+          call(
+            { expectedRoles: grant.roles, expectedLinkedBarberId: IVAN },
+            BarberLinkRequest.set(NIKO),
+          ),
+        ),
+      );
+      expect(await run(retry)).toEqual(
+        Result.err(GovernanceError.rolesInvalid()),
+      );
+      expect(tx.plans).toHaveLength(3);
+      expect(asked).toHaveLength(3);
+    });
+  });
+
   describe('a failed revoke (S-RU-10)', () => {
     it('answers GOVERNANCE_ROLES_SESSIONS_NOT_REVOKED with the roles committed, and logs roles.sessions_not_revoked', async () => {
       const { store, tx, telemetry, run } = rig({ failingRevokes: 1 });
@@ -624,6 +838,7 @@ describe('setRoles', () => {
         WriteOp.update([Collections.Users, TARGET], {
           roles: [RoleTag.Client],
           linkedBarberId: null,
+          sessionRevision: OtpId.of('roles-id-1'),
           profileEditedAtUtcMs: FIXTURE_NOW_UTC_MS,
         }),
         WriteOp.remove(lockPath(IVAN)),

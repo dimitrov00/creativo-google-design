@@ -204,6 +204,17 @@ export const SCREENS: readonly Screen[] = [
     data: STILL,
   },
   {
+    slug: 'join',
+    route: 'join',
+    url: '/join',
+    name: 'Team invitation',
+    area: ScreenArea.Public,
+    summary:
+      'A new colleague signs in with the invited email to review access.',
+    personas: [Persona.Visitor, Persona.Client],
+    data: STILL,
+  },
+  {
     slug: 'invite',
     route: 'invite/:invitationId',
     url: '/invite/inv-sample',
@@ -279,8 +290,7 @@ export const SCREENS: readonly Screen[] = [
     url: '/account',
     name: 'Home',
     area: ScreenArea.Client,
-    summary:
-      'A client’s home: the next visit, the pass and what is left to fill in.',
+    summary: 'Book a visit, check the next appointment or repeat a service.',
     personas: [Persona.Client],
     data: READS,
   },
@@ -295,12 +305,24 @@ export const SCREENS: readonly Screen[] = [
     data: READS,
   },
   {
+    slug: 'wallet',
+    route: 'account/wallet',
+    url: '/account/wallet',
+    name: 'Wallet',
+    area: ScreenArea.Client,
+    summary:
+      'Personal gift card balances, package visits and redemption codes.',
+    personas: [Persona.Client],
+    data: READS,
+  },
+  {
     slug: 'loyalty',
     route: 'account/loyalty',
     url: '/account/loyalty',
     name: 'Loyalty',
     area: ScreenArea.Client,
-    summary: 'Points balance, tier, active rhythm streak and coupons.',
+    summary:
+      'The loyalty pass, reward goals and guides to points, rhythm and coupons.',
     personas: [Persona.Client],
     data: READS,
   },
@@ -310,7 +332,7 @@ export const SCREENS: readonly Screen[] = [
     url: '/account/achievements',
     name: 'Achievements',
     area: ScreenArea.Client,
-    summary: 'Earned and in-progress achievement medals.',
+    summary: 'Open a medal to see what counts, progress and level rewards.',
     personas: [Persona.Client],
     data: READS,
   },
@@ -331,7 +353,7 @@ export const SCREENS: readonly Screen[] = [
     name: 'Profile',
     area: ScreenArea.Client,
     summary:
-      'The account menu: personal details, loyalty, achievements, preferences and sign-out.',
+      'The account menu: personal details, wallet, loyalty, achievements, preferences and sign-out.',
     personas: [Persona.Client, Persona.Barber, Persona.Owner],
     data: READS,
     workflow: [
@@ -345,6 +367,12 @@ export const SCREENS: readonly Screen[] = [
         title: 'Personal information',
         caption: 'Name, birthday, phone, email and portrait photo.',
         url: '/account/profile/personal',
+      },
+      {
+        title: 'Wallet',
+        caption: 'Gift cards and packages, even when loyalty is off.',
+        url: '/account/wallet',
+        persona: Persona.Client,
       },
       {
         title: 'Loyalty',
@@ -458,7 +486,8 @@ export const SCREENS: readonly Screen[] = [
     url: '/admin/team/permissions',
     name: 'Permissions',
     area: ScreenArea.Admin,
-    summary: 'What each staff level may do.',
+    summary:
+      'Set team permissions, create custom roles and review individual exceptions.',
     personas: [Persona.Owner],
     data: STILL,
   },
@@ -500,7 +529,7 @@ export const SCREENS: readonly Screen[] = [
     name: 'Rhythm',
     area: ScreenArea.Admin,
     summary: 'The loyalty rule: how often a regular comes.',
-    personas: [Persona.Owner, Persona.Support],
+    personas: [Persona.Owner],
     data: READS,
   },
   {
@@ -520,7 +549,7 @@ export const SCREENS: readonly Screen[] = [
     name: 'Forbidden',
     area: ScreenArea.Support,
     summary: 'Where a refused address ends.',
-    personas: [Persona.Client, Persona.Barber],
+    personas: [Persona.Client, Persona.Barber, Persona.Support],
     data: STILL,
   },
   {

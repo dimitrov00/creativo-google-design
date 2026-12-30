@@ -13,36 +13,25 @@
         @for (barber of barbers(); track barber.id) {
         <button
           type="button"
-          class="team-card morph-card"
-          uiInteractive
-          uiRadius="prominent"
+          class="team-card"
+          uiCard
+          uiPadding="regular"
+          [uiInteractive]="true"
           aria-haspopup="dialog"
           aria-controls="barber-detail-sheet"
           [attr.aria-expanded]="activeBarber()?.id === barber.id"
           (click)="openBarber(barber)"
         >
-          <!-- The card is named by what it draws — the title, the name,
-                 the specialty — so what a person reads is what a voice
-                 command says (WCAG 2.5.3); the photo adds no second copy
-                 of the name. The avatar as the catalogue resolved it; until
-                 it lands the disc shows its media canvas. A barber with no
-                 portrait STORED is a person placeholder on a visible fill
-                 (≙ a contact's person.crop.circle), never a bare dark disc —
-                 one whose portrait is still resolving is not. -->
-          <div
-            class="team-card__media media-morph"
-            [class.team-card__media--empty]="!barber.hasAvatar"
-          >
-            @if (barber.avatarSrc) {
-            <img
-              [src]="barber.avatarSrc"
-              alt=""
-              [style.object-position]="barber.objectPosition"
-              loading="lazy"
+          <!-- The heading names the barber. Keep the portrait decorative
+               even while it resolves or falls back to a monogram. -->
+          <div class="team-card__media">
+            <ui-avatar
+              aria-hidden="true"
+              uiDisplaySize="extraLarge"
+              [style.--ui-async-image-position]="barber.objectPosition"
+              [uiName]="words.text(barber.name)"
+              [uiSrc]="barber.avatarSrc"
             />
-            } @else if (!barber.hasAvatar) {
-            <ui-icon uiName="contact.person" class="team-card__placeholder" />
-            }
           </div>
 
           <ui-stack class="team-card__copy" uiSpacing="tight">
@@ -100,6 +89,7 @@
 
   <ui-modal-sheet
     sheetId="barber-detail-sheet"
+    uiPresentationSizing="page"
     labelledBy="barber-sheet-title"
     [closeLabel]="t('landing.barbers.closeDetails')"
     [open]="sheetOpen() && !sheetClosing()"
@@ -116,6 +106,8 @@
       <div class="barber-sheet__profile-inset">
         <ui-stack class="barber-sheet__profile" uiSpacing="regular">
           <ui-avatar
+            aria-hidden="true"
+            [style.--ui-async-image-position]="barber.objectPosition"
             [uiSrc]="barber.avatarSrc"
             [uiName]="words.text(barber.name)"
             uiDisplaySize="extraLarge"
@@ -148,6 +140,7 @@
             {{ words.text(bio) }}
           </p>
           }
+          <cr-share-booking-link [barberId]="barber.id" />
         </ui-stack>
       </div>
 
@@ -217,8 +210,8 @@
       class="barber-sheet__booking-bar"
       [uiVisible]="true"
     >
-      @if (activeBarber()) {
-      <a href="/client" uiButton uiPrimaryAction>
+      @if (activeBarber(); as barber) {
+      <a [href]="bookingLinkPath(null, barber.id)" uiButton uiPrimaryAction>
         <span>{{ t('landing.barbers.book') }}</span>
         <ui-icon uiName="appointment.launch" />
       </a>

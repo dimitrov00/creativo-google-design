@@ -15,3 +15,5 @@ export type * from './season.entity';
 export type * from './streak-definition-version.entity';
 export type * from './streak-definition.entity';
 export type * from './tier-definition.entity';
+export * from './tier-revision.entity';
+export type * from './companion-revision.entity';

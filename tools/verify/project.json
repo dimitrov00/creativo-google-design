@@ -9,6 +9,15 @@
   "// layering": "Law 8 (CLAUDE.md): tier hierarchy, import cycles, tier barrels and the root-barrel ban in libs/domains, deep relative imports across libs/apps/tools. It reads the whole workspace in about a second, so it is never cached: a cached pass could hide a new violation in a project it does not depend on",
   "// runbook-gates": "The grep gates under tools/verify/runbook-gates/gates/ (extracted from docs/architecture/firestore-runbook.md \u00a74) run through tools/verify/runbook-gates/run-gates.mjs: prepends 4.0-preamble.sh to each standalone gate script and fails on a FAIL, ERROR, empty output or leaked file. Never cached \u2014 reads the whole tree \u2014 and run alone (\u00a74.9 writes a transient canary). Pass --allow-dirty on an uncommitted tree",
   "targets": {
+    "candidate": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "dependsOn": [{ "projects": ["web"], "target": "build" }],
+      "options": {
+        "command": "node tools/verify/preflight/candidate.mjs",
+        "cwd": "{workspaceRoot}"
+      }
+    },
     "runbook-gates": {
       "executor": "nx:run-commands",
       "cache": false,

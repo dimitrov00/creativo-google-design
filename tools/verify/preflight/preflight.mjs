@@ -496,6 +496,10 @@ function namesLiteral(scripts, value) {
   );
 }
 
+export function scriptsWithPlaceholders(scripts) {
+  return scripts.filter(({ text }) => PLACEHOLDER.test(text));
+}
+
 /**
  * P4 — the built scripts (`scripts`: `{ path, text }` for every `.js` file
  * under `dist`) carry no placeholder, and at least one names the project id
@@ -508,12 +512,10 @@ export function checkBundle({ dist, scripts, projectId }) {
     ]);
   }
   const lines = [];
-  for (const { path, text } of scripts) {
-    if (PLACEHOLDER.test(text)) {
-      lines.push(
-        `${path} carries REPLACE_ME — fill the environment's web config (apps/web/src/environments/environment.staging.ts or environment.production.ts)`,
-      );
-    }
+  for (const { path } of scriptsWithPlaceholders(scripts)) {
+    lines.push(
+      `${path} carries REPLACE_ME — fill the environment's web config (apps/web/src/environments/environment.staging.ts or environment.production.ts)`,
+    );
   }
   if (!namesLiteral(scripts, projectId)) {
     lines.push(
@@ -1607,7 +1609,7 @@ function filesUnder(dir, keep) {
 }
 
 /** Every `.js` / `.mjs` file under `dir`. */
-function scriptsUnder(dir) {
+export function scriptsUnder(dir) {
   return filesUnder(dir, (inner) => /\.m?js$/.test(inner));
 }
 

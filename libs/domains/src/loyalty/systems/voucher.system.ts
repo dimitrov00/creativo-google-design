@@ -144,6 +144,12 @@ function restore<V extends VoucherBalance>(
  * (OR-14).
  */
 export const VoucherSystem = {
+  collectionOf(id: GiftVoucherId) {
+    return /^pp_[a-f0-9]{64}$/.test(id)
+      ? Collections.PrepaidVouchers
+      : Collections.GiftVouchers;
+  },
+
   /**
    * What the drafted vouchers become with `candidate`: added last in cover
    * order, or the SAME array when that voucher is already held.
@@ -412,7 +418,7 @@ export const VoucherSystem = {
     const from = VoucherLifecycle.sliceOf(before);
     const to = VoucherLifecycle.sliceOf(after);
     return WriteOp.transition(
-      [Collections.GiftVouchers, after.id],
+      [VoucherSystem.collectionOf(after.id), after.id],
       { balanceCents: after.balanceCents, ...to },
       WriteOp.variantFieldsToDelete(from, to),
     );

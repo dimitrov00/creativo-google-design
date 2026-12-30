@@ -15,14 +15,10 @@ import { PhotoOrigin } from '@creativo/domains/catalog/components';
 import {
   AppointmentId,
   BarberId,
-  Result,
   UserId,
   UtcEpochMs,
 } from '@creativo/domains/foundation/primitives';
-import {
-  RepositoryError,
-  RepositoryErrorCode,
-} from '@creativo/domains/contracts/errors';
+import { RepositoryErrorCode } from '@creativo/domains/contracts/errors';
 import type {
   AppointmentNote,
   AppointmentPhoto,
@@ -49,6 +45,7 @@ import {
   modularFirestore,
 } from '../testing/emulator-test-env';
 import { appointmentNotePorts } from './appointment-notes.adapter';
+import { appointmentPhotoDocumentPorts } from './appointment-photo-records.adapter';
 import { guardedReads } from '../internal/observe';
 
 /*
@@ -60,12 +57,7 @@ import { guardedReads } from '../internal/observe';
  * - Notes: `saveTeamNote` (a straight write, and a delete) and
  *   `appendTeamNote` (a transaction) over the notes adapter ITSELF
  *   (`appointmentNotePorts`, the composition root's `guardedReads`).
- * - Photos: `attachVisitPhoto` and `adoptVisitPhoto` over memory ports —
- *   this spec drives no Storage emulator (`test:emulator` starts one since
- *   audit-hardening Phase 3, for the functions' erasure proof only) — with
- *   the document written by the storage adapter's own line,
- *   `setDoc(doc(db, 'appointmentPhotos', id), body)`
- *   (`appointment-photos.adapter.ts` `saveAppointmentPhoto`).
+ * - Photos use the real reservation and publishing batch, with memory bytes.
  *
  * The clock the pipelines read is the EMULATOR's (`emulatorNowMs`, RU-18):
  * the rule judges `request.time`, which no spec can pin.
@@ -108,9 +100,18 @@ describe('the visit-media writers under firestore.rules (emulator)', () => {
     // are callable-only): `firestore.rules` admits neither for a visit that
     // does not exist (S-DEP-5).
     await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      for (const uid of [IVAN, MARIA]) {
+        await setDoc(doc(ctx.firestore(), 'users', uid), {
+          linkedBarberId: appointmentFixture().barberIds[0],
+        });
+      }
       await setDoc(
         doc(ctx.firestore(), `appointments/${APPOINTMENT}`),
-        bodyOf(appointmentFixture()),
+        bodyOf(
+          appointmentFixture({
+            subjectCustomerIds: [customerOf(UserId.of('client-1'))],
+          }),
+        ),
       );
     });
   });
@@ -269,7 +270,7 @@ describe('the visit-media writers under firestore.rules (emulator)', () => {
       takenByUserId: takenBy === null ? null : UserId.of(takenBy),
     });
 
-    /** The photo ports over memory, the document saved exactly as `appointmentPhotoPorts` saves it. */
+    /** Real Firestore records, simulated byte transfer. */
     function photosFor(uid: string, clock: ClockPorts) {
       const db = modularFirestore(signedIn(uid, 'barber'));
       const photos: AppointmentPhoto[] = [];
@@ -277,32 +278,21 @@ describe('the visit-media writers under firestore.rules (emulator)', () => {
         ...memoryAppointmentPhotoPorts(photos),
         ...photoIds,
         ...clock,
-        saveAppointmentPhoto: async (
-          photo: AppointmentPhoto,
-        ): Promise<Result<void, RepositoryError>> => {
-          const { id, ...body } = photo;
-          try {
-            await setDoc(doc(db, 'appointmentPhotos', id), body);
-            return Result.ok(undefined);
-          } catch {
-            return Result.err(
-              RepositoryError.writeFailed(`appointmentPhotos/${id}`, 'denied'),
-            );
-          }
-        },
+        ...appointmentPhotoDocumentPorts(db),
       };
     }
 
     const image = { type: 'image/jpeg', size: 2048 } as unknown as Blob;
 
-    it('saves a shot whose upload outlasted the window — its document stamp is read after the bytes are up (L6, DEP-16)', async () => {
+    it('reserves and publishes a delayed shot with a fresh document stamp (L6, DEP-16)', async () => {
       const landed = await emulatorNowMs();
-      // The shutter was pressed six minutes before the upload finished: a
-      // stamp read then would be refused; the document carries `landed`.
-      const pressed = UtcEpochMs.plusMs(landed, -360_000);
+      // Move only the first injected clock back. The reservation itself
+      // must be fresh when received, so start within the permitted window.
+      const pressed = UtcEpochMs.plusMs(landed, -240_000);
       const photo = unwrapOk(
         await attachVisitPhoto(photosFor(IVAN, clockReading(pressed, landed)))({
           ...subject(IVAN),
+          sessionRevision: null,
           image,
           width: 1280,
           height: 960,
@@ -312,6 +302,7 @@ describe('the visit-media writers under firestore.rules (emulator)', () => {
       expect(photo.takenAtUtcMs).toBe(landed);
       expect(photo.takenByUserId).toBe(IVAN);
       expect(photo.id).toBe(PHOTO_ID);
+      expect(await stored(`appointmentPhotoUploads/${photo.id}`)).toBeNull();
       expect(await stored(`appointmentPhotos/${photo.id}`)).toMatchObject({
         takenByUserId: IVAN,
         takenAtUtcMs: landed,

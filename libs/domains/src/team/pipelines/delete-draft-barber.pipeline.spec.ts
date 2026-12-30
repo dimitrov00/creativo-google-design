@@ -254,6 +254,12 @@ describe('deleteDraftBarber', () => {
     expect(tx.transactions[0]?.reads).toEqual([
       [Collections.Users, ADMIN],
       PERMISSIONS,
+      [
+        Collections.Settings,
+        STAFF_PERMISSIONS_DOC,
+        Collections.MemberScopes,
+        ADMIN,
+      ],
       [Collections.Barbers, IVAN],
       [Collections.BarberSchedules, IVAN],
       lockPath,

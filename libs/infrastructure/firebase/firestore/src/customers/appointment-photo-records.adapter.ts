@@ -9,6 +9,7 @@ import {
   query,
   setDoc,
   where,
+  writeBatch,
 } from 'firebase/firestore';
 import { map } from 'rxjs';
 import { attemptWrite, observeQuery, readQuery } from '../internal/observe';
@@ -61,11 +62,20 @@ export const appointmentPhotoDocumentPorts = (
           answer.ok ? Result.ok([...answer.value].sort(byTaken)) : answer,
         ),
       ),
+    beginPhotoUpload: ({ id, ...body }) =>
+      attemptWrite(`${Collections.AppointmentPhotoUploads}/${id}`, () =>
+        setDoc(doc(db, Collections.AppointmentPhotoUploads, id), body),
+      ),
     saveAppointmentPhoto: (photo) => {
       const { id, ...body } = photo;
-      return attemptWrite(`${PHOTOS}/${id}`, () =>
-        setDoc(doc(db, PHOTOS, id), body),
-      );
+      return attemptWrite(`${PHOTOS}/${id}`, () => {
+        const target = doc(db, PHOTOS, id);
+        if (photo.photoOrigin !== PhotoOrigin.Shot) return setDoc(target, body);
+        const batch = writeBatch(db);
+        batch.set(target, body);
+        batch.delete(doc(db, Collections.AppointmentPhotoUploads, id));
+        return batch.commit();
+      });
     },
     deletePhotoRecord: (photo) =>
       attemptWrite(`${PHOTOS}/${photo.id}`, () =>

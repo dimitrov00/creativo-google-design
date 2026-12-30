@@ -11,6 +11,7 @@ import {
   model,
   output,
 } from '@angular/core';
+import { UiInteractiveDirective } from '@creativo/ui/inputs';
 import { UiButton } from '@creativo/ui/menus-and-actions';
 import { UiAsyncImage } from '@creativo/ui/content';
 import { UiSelectionMark } from '@creativo/ui/selection-and-input';
@@ -35,6 +36,7 @@ const MORPH_EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
     UiAsyncImage,
     UiButton,
     UiGrid,
+    UiInteractiveDirective,
     UiLabel,
     UiFrameDirective,
     UiRadiusDirective,

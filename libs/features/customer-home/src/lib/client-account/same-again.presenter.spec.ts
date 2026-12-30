@@ -182,6 +182,8 @@ function cardOf(
   const reach = SameAgainSystem.reachOf(visit.seats, barbers, services);
   return sameAgainVm({
     source: visit,
+    bookerName: 'Ана Петрова',
+    bookerAvatarSrc: 'ana.jpg',
     reach,
     layout: SameAgainSystem.layoutOf(visit.seats, reach, ME, (n) =>
       lang === 'bg' ? `Гост ${n}` : `Guest ${n}`,
@@ -240,6 +242,8 @@ describe('sameAgainVm — «Запази пак», worded so nobody has to guess
     expect(card?.people).toEqual([
       {
         forWhom: null,
+        name: 'Ана Петрова',
+        avatarSrc: 'ana.jpg',
         groups: [
           {
             services: [
@@ -283,6 +287,10 @@ describe('sameAgainVm — «Запази пак», worded so nobody has to guess
       }),
     ]);
     const bg = cardOf(visit, 'bg');
+    expect(bg?.people.map(({ name, avatarSrc }) => [name, avatarSrc])).toEqual([
+      ['Ана Петрова', 'ana.jpg'],
+      ['Мартин', null],
+    ]);
     expect(bg?.people.map((person) => person.forWhom)).toEqual([
       'За теб',
       'За Мартин',

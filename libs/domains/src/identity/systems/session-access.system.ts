@@ -9,6 +9,7 @@ import {
   type HomeLanding,
   Principal,
   PrincipalKind,
+  type Role,
   RouteCapabilities,
   type RouteCapability,
   RouteGate,
@@ -83,6 +84,17 @@ export const SessionAccessSystem = {
     };
   },
 
+  /** Support opens its own lookup. Use an audited read-as session to
+   * inspect a shop workspace, so direct sign-in offers no shop editors. */
+  opensRoleRoute(principal: Principal, roles: readonly Role[]): boolean {
+    return (
+      Principal.isActive(principal) &&
+      (!Roles.isSupportOnly(principal.roles) ||
+        (roles.length === 1 && Roles.runsReadAs(roles))) &&
+      Principal.hasAnyRole(principal, roles)
+    );
+  },
+
   /**
    * Whether a role set opens a route the owner's permissions decide: its
    * levels reach far enough for any ONE of the route's capabilities. What
@@ -94,6 +106,7 @@ export const SessionAccessSystem = {
     permissions: StaffPermissions,
     storedRoles: readonly string[],
   ): boolean {
+    if (Roles.isSupportOnly(storedRoles)) return false;
     for (let i = 0; i < routeCapabilities.length; i++) {
       const need = routeCapabilities[i] as RouteCapability;
       const scope = StaffAccessSystem.scopeOf(
@@ -138,13 +151,16 @@ export const SessionAccessSystem = {
    * WHERE A PERSON LANDS with no link to follow (owner rulings 2026-11-25,
    * Q3 of the role-aware homes brief): the home of their main job, read off
    * the token's roles — whoever works the book on the schedule (the admin
-   * with no chair, the sysadmin and the receptionist included), a content
+   * with no chair and the receptionist included), support on lookup, a content
    * manager who does not on the programs, everyone else on their account.
    * Each is a route the same roles open (`decide`'s `ROLES` and `ACTIVE`
    * gates), so a landing is never `/forbidden`; a principal that is not
    * active has no home of its own and gets the account, which sends it on.
    */
   homeOf(principal: Principal): HomeDestination {
+    if (Principal.isActive(principal) && Roles.isSupportOnly(principal.roles)) {
+      return HomeDestination.Support;
+    }
     if (Principal.hasAnyRole(principal, Roles.BOOK)) {
       return HomeDestination.Schedule;
     }
@@ -202,7 +218,7 @@ export const SessionAccessSystem = {
           ? redirect(AccessTarget.Auth, false)
           : ALLOW;
       case RouteGate.Roles:
-        return Principal.hasAnyRole(principal, gate.roles)
+        return SessionAccessSystem.opensRoleRoute(principal, gate.roles)
           ? ALLOW
           : redirect(AccessTarget.Forbidden, false);
       default: {
@@ -210,6 +226,7 @@ export const SessionAccessSystem = {
         // opens when the account's levels reach far enough for any one of
         // its capabilities. A principal that is not active holds nothing.
         return Principal.isActive(principal) &&
+          !Roles.isSupportOnly(principal.roles) &&
           SessionAccessSystem.opens(
             gate.routeCapabilities,
             gate.permissions,

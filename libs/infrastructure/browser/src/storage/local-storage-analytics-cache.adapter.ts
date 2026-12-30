@@ -1,5 +1,6 @@
 import {
   ANALYTICS_DEFINITION_VERSION,
+  WaitlistFigures,
   AnalyticsCall,
   type AnalyticsReport,
 } from '@creativo/domains/analytics/components';
@@ -104,7 +105,11 @@ export const localStorageAnalyticsCachePorts = (): AnalyticsCachePorts => ({
 
   writeCachedReport: (key, report) => {
     const storageKey = analyticsCacheStorageKey(key);
-    const kept: AnalyticsReport = { ...report, reportSeatRows: [] };
+    const kept: AnalyticsReport = {
+      ...report,
+      ...WaitlistFigures.EMPTY,
+      reportSeatRows: [],
+    };
     try {
       sweepOlderDefinitions();
       localStorage.setItem(storageKey, JSON.stringify(kept));

@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
+  cancelWaitlist,
+  expireWaitlistOffers,
+} from './cancel-waitlist.pipeline';
+import { recordWaitlistDelivery } from './record-waitlist-delivery.pipeline';
+import {
   AttemptOutcome,
   type DocBody,
   WriteOp,
@@ -26,6 +31,7 @@ import {
   BarberId,
   CartLineId,
   LocationId,
+  NotificationId,
   Result,
   ScheduleExceptionId,
   SeatKeyText,
@@ -37,6 +43,7 @@ import {
 import { BusyKey } from '@creativo/domains/scheduling/primitives';
 import { WaitlistStatus } from '@creativo/domains/waitlist/primitives';
 import { RepositoryError } from '@creativo/domains/contracts/errors';
+import { StoredDocumentSystem } from '@creativo/domains/contracts/systems';
 import type { Barber } from '@creativo/domains/team/entities';
 import type {
   BarberBusyDay,
@@ -58,8 +65,10 @@ import {
   FIXTURE_TIME_ZONE,
   fixtureHash,
   localDate,
+  memoryReadTx,
   memoryStore,
   memoryTxPorts,
+  unwrapOk,
   minute,
   recordingTelemetry,
 } from '@creativo/domains/contracts/testing';
@@ -186,6 +195,7 @@ function busyBlocks(barberId: BarberId, ...spans: [number, number][]) {
 
 type World = {
   readonly watching: readonly WaitlistRequest[];
+  readonly at?: UtcEpochMs;
   /** The requests as the transaction reads them — the watched ones unless said. */
   readonly stored?: readonly WaitlistRequest[];
   readonly locations?: readonly ShopLocation[];
@@ -253,7 +263,10 @@ function rig(world: World) {
     ...(world.busy ?? []),
     ...(world.extra ?? []),
   ]);
-  const tx = memoryTxPorts(store, { hash: fixtureHash });
+  const tx = memoryTxPorts(store, {
+    hash: fixtureHash,
+    nowUtcMs: () => world.at ?? FIXTURE_NOW_UTC_MS,
+  });
   const telemetry = recordingTelemetry();
   const calls = { policy: 0, open: 0, catalogue: 0, cooldown: 0 };
   const schedules = new Map(
@@ -355,6 +368,14 @@ function matchPlan(request: WaitlistRequest, startMinutes: number) {
         ]),
       }),
     }),
+    expect.objectContaining({
+      path: [Collections.WaitlistOutcomes, request.id],
+      body: expect.objectContaining({
+        rounds: [
+          expect.objectContaining({ offeredAtUtcMs: FIXTURE_NOW_UTC_MS }),
+        ],
+      }),
+    }),
   ];
 }
 
@@ -372,6 +393,97 @@ function sentStarts(tx: ReturnType<typeof rig>['tx']): readonly number[] {
 }
 
 describe('matchWaitlist — one plan per match', () => {
+  it.each([299_999, 300_000])(
+    'uses the winning cancellation attempt when a hold intervenes and the retry lands %i ms after the offer',
+    async (offset) => {
+      const request = requestFixture('wl_1');
+      const { run, tx, store } = rig({ watching: [request] });
+      const offeredAtUtcMs = FIXTURE_NOW_UTC_MS;
+      const closedAtUtcMs = UtcEpochMs.plusMs(offeredAtUtcMs, offset);
+      let clock = UtcEpochMs.plusMs(offeredAtUtcMs, -1);
+      const cancel = cancelWaitlist({
+        nowUtcMs: () => clock,
+        commit: async (read, decide) => {
+          // The first attempt saw OPEN. Discard its plan as Firestore would
+          // when a concurrent matcher commits a hold before the owner writes.
+          expect(decide(await read(memoryReadTx(store))).ok).toBe(true);
+          expect(unwrapOk(await run(command)).notifiedRequestIds).toEqual([
+            request.id,
+          ]);
+          clock = closedAtUtcMs;
+          return tx.commit(read, decide);
+        },
+      });
+      const cmd = { ownerUserId: request.ownerUserId, requestId: request.id };
+      expect(unwrapOk(await cancel(cmd))).toEqual({ requestId: request.id });
+      const history = store.get(
+        Collections.WaitlistOutcomes + '/' + request.id,
+      );
+      expect(history?.['rounds']).toMatchObject([
+        {
+          offeredAtUtcMs,
+          closedAtUtcMs,
+          appointmentId: null,
+          expiresAtUtcMs: UtcEpochMs.plusMs(offeredAtUtcMs, 300_000),
+        },
+      ]);
+      const guard = StoredDocumentSystem.guardOf(Collections.WaitlistOutcomes);
+      expect(guard?.({ id: request.id, ...history }).ok).toBe(true);
+      expect(
+        store.get(Collections.WaitlistRequests + '/' + request.id),
+      ).toMatchObject({
+        waitlistStatus: WaitlistStatus.Cancelled,
+        waitlistStatusAtUtcMs: closedAtUtcMs,
+      });
+      expect(
+        store.get(Collections.BarberBusy + '/' + BusyKey.of(IVAN, DAY)),
+      ).toMatchObject({ holds: [] });
+    },
+  );
+
+  it('records only the exact delivery, never revives erased evidence or downgrades an accepted push', async () => {
+    const request = requestFixture('wl_1');
+    const { run, tx, store } = rig({ watching: [request] });
+    expect(unwrapOk(await run(command)).notifiedRequestIds).toEqual([
+      request.id,
+    ]);
+    const path = Collections.WaitlistOutcomes + '/' + request.id;
+    const notice = {
+      id: NotificationId.of(
+        waitlistMatchNotificationId(request.id, DAY, fixtureHash),
+      ),
+      sentAtUtcMs: FIXTURE_NOW_UTC_MS,
+      readAtUtcMs: null,
+      notificationTopic: NotificationTopic.WaitlistMatch,
+      waitlistRequestId: request.id,
+      localDate: DAY,
+      startMinutes: minute(600),
+    };
+    const record = recordWaitlistDelivery(tx);
+    const none = { pushed: 0, gone: 0, failed: 0 };
+    const rejected = { ...none, failed: 1 };
+    const accepted = { ...rejected, pushed: 1 };
+    const owner = request.ownerUserId;
+    await record(owner, notice, none);
+    await record(UserId.of('another'), notice, accepted);
+    await record(
+      owner,
+      { ...notice, sentAtUtcMs: UtcEpochMs.plusMs(FIXTURE_NOW_UTC_MS, -1) },
+      accepted,
+    );
+    expect(store.get(path)?.['rounds']).toMatchObject([{ pushAccepted: null }]);
+    await record(owner, notice, rejected);
+    expect(store.get(path)?.['rounds']).toMatchObject([
+      { pushAccepted: false },
+    ]);
+    await record(owner, notice, accepted);
+    await record(owner, notice, rejected);
+    expect(store.get(path)?.['rounds']).toMatchObject([{ pushAccepted: true }]);
+    store.delete(path);
+    await record(owner, notice, accepted);
+    expect(store.has(path)).toBe(false);
+  });
+
   it('tells the owner in ONE plan: the notification under its deterministic id and the MATCHED transition, conditioned on an OPEN re-read', async () => {
     const request = requestFixture('wl_1');
     const { tx, run } = rig({ watching: [request] });
@@ -394,6 +506,78 @@ describe('matchWaitlist — one plan per match', () => {
     expect(waitlistMatchNotificationId(request.id, DAY, fixtureHash)).toBe(
       fixtureHash(`wl_match${request.id}${DAY}`),
     );
+  });
+
+  it('releases other chairs after a failed transaction and retries only the outstanding request', async () => {
+    const { run, tx, store } = rig({
+      watching: [
+        requestFixture('wl_1'),
+        requestFixture('wl_2', { ownerUserId: UserId.of('next-owner') }),
+      ],
+    });
+    expect(unwrapOk(await run(command)).notifiedRequestIds).toHaveLength(2);
+    const failed = RepositoryError.readFailed(
+      'waitlistRequests',
+      'unavailable',
+    );
+    const nowUtcMs = () => UtcEpochMs.plusMs(FIXTURE_NOW_UTC_MS, 300_000);
+    let commits = 0;
+    const result = await expireWaitlistOffers({
+      nowUtcMs,
+      commit: (read, decide) =>
+        ++commits === 2
+          ? Promise.resolve(Result.err(failed))
+          : tx.commit(read, decide),
+    })();
+    expect(result).toEqual(Result.err(failed));
+    const key = [Collections.BarberBusy, BusyKey.of(IVAN, DAY)].join('/');
+    expect(store.get(key)?.['holds']).toHaveLength(1);
+    expect((await expireWaitlistOffers({ ...tx, nowUtcMs })()).ok).toBe(true);
+    expect(store.get(key)?.['holds']).toEqual([]);
+  });
+
+  it('recovers after a missed sweep and hands the chair to the next client exactly once', async () => {
+    const first = requestFixture('wl_1');
+    const second = requestFixture('wl_2', {
+      ownerUserId: UserId.of('next-owner'),
+    });
+    const { run, tx, store } = rig({ watching: [first] });
+    expect(unwrapOk(await run(command)).notifiedRequestIds).toEqual([first.id]);
+    const key = [Collections.BarberBusy, BusyKey.of(IVAN, DAY)];
+    const request = [Collections.WaitlistRequests, first.id].join('/');
+    const sweep = (ms: number) =>
+      expireWaitlistOffers({
+        ...tx,
+        nowUtcMs: () => UtcEpochMs.plusMs(FIXTURE_NOW_UTC_MS, ms),
+      })();
+    expect((await sweep(299_999)).ok).toBe(true);
+    expect(store.get(request)?.['waitlistStatus']).toBe(WaitlistStatus.Matched);
+    // Miss several one-minute runs. The first catch-up clears the original hold.
+    const late = UtcEpochMs.plusMs(FIXTURE_NOW_UTC_MS, 900_000);
+    expect((await sweep(900_000)).ok).toBe(true);
+    expect(store.get(request)).toMatchObject({
+      waitlistStatus: WaitlistStatus.Open,
+      offerSeats: [],
+      offerExpiresAtUtcMs: null,
+    });
+    const reopened = store.get(key.join('/'));
+    expect(reopened).toMatchObject({ holds: [] });
+    expect((await sweep(960_000)).ok).toBe(true);
+    expect(store.get(key.join('/'))).toEqual(reopened);
+    const next = rig({
+      watching: [
+        requestFixture('wl_1', { waitlistStatusAtUtcMs: late }),
+        second,
+      ],
+      at: late,
+      recent: (id) => Result.ok(id === first.id),
+      busy: [{ path: key, body: reopened! }],
+    });
+    expect(unwrapOk(await next.run(command)).notifiedRequestIds).toEqual([
+      second.id,
+    ]);
+    expect(unwrapOk(await next.run(command)).notifiedRequestIds).toEqual([]);
+    expect(next.store.get(key.join('/'))?.['holds']).toHaveLength(1);
   });
 
   it('plans nothing when the request is no longer OPEN in the transaction', async () => {

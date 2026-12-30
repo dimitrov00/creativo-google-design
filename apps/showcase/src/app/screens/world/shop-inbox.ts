@@ -47,27 +47,19 @@ export function seedInboxes(store: MemoryStore, base: Shop): void {
         null,
       ),
     });
-    const lead = ReminderSystem.leadMs(base.policy);
     const window = {
-      afterUtcMs: now,
-      throughUtcMs: UtcEpochMs.plusMs(now, lead),
+      afterUtcMs: UtcEpochMs.EPOCH,
+      afterAppointmentId: null,
+      throughUtcMs: now,
     };
     const due = base.visits
-      .filter(
-        (v) =>
-          v.ownerUserId === client.id &&
-          UtcEpochMs.compare(v.utcEpochMs, window.afterUtcMs) > 0 &&
-          UtcEpochMs.compare(v.utcEpochMs, window.throughUtcMs) <= 0,
-      )
-      .sort((a, b) => UtcEpochMs.compare(a.utcEpochMs, b.utcEpochMs));
+      .filter((visit) => visit.ownerUserId === client.id)
+      .sort((a, b) =>
+        UtcEpochMs.compare(a.reminderDueUtcMs, b.reminderDueUtcMs),
+      );
     for (const { appointment, payload } of ReminderSystem.run(window, due)
       .reminders) {
-      const sentAtUtcMs = UtcEpochMs.plusMs(appointment.utcEpochMs, -lead);
-      if (
-        appointment.bookedAtUtcMs !== null &&
-        UtcEpochMs.compare(appointment.bookedAtUtcMs, sentAtUtcMs) > 0
-      )
-        continue;
+      const sentAtUtcMs = appointment.reminderDueUtcMs;
       add(client.id, {
         id: NotificationId.of(`showcase-reminder-${appointment.id}`),
         sentAtUtcMs,

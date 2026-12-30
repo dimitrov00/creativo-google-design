@@ -6,11 +6,12 @@ import {
 } from '@creativo/domains/identity/components';
 import type { AdminRhythmLeaving } from '@creativo/features/loyalty-management';
 import { AppTab } from '@creativo/features/shell/tabs';
-import { activeGuard } from './guards/active.guard';
+import { activeGuard, waitlistGuard } from './guards/active.guard';
 import { anonGuard } from './guards/anon.guard';
 import { capabilityGuard } from './guards/capability.guard';
 import { homeGuard, landingGuard } from './guards/home.guard';
 import { rolesGuard } from './guards/roles.guard';
+import { loyaltyGuard } from './guards/loyalty.guard';
 
 /**
  * `/admin/loyalty/rhythm`'s leave guard — the app's first `canDeactivate`
@@ -70,6 +71,8 @@ export const appRoutes: Route[] = [
   {
     path: 'book',
     title: 'Book · Creativo',
+    canActivate: [waitlistGuard],
+    runGuardsAndResolvers: 'paramsOrQueryParamsChange',
     loadComponent: () =>
       import('@creativo/features/customer-booking').then(
         (m) => m.ClientBooking,
@@ -91,6 +94,12 @@ export const appRoutes: Route[] = [
     path: 'events',
     loadComponent: () =>
       import('@creativo/features/events').then((m) => m.MarketingEvents),
+  },
+  {
+    path: 'join',
+    title: 'Join the team · Creativo',
+    loadComponent: () =>
+      import('@creativo/features/team-management').then((m) => m.StaffJoin),
   },
   {
     // The page an invite link opens (`referral-rewards-design.md` §5).
@@ -135,8 +144,17 @@ export const appRoutes: Route[] = [
       ),
   },
   {
+    path: 'account/wallet',
+    title: 'Wallet · Creativo',
+    canActivate: [activeGuard],
+    data: { tab: AppTab.Profile },
+    loadComponent: () =>
+      import('@creativo/features/profile').then((m) => m.loadWallet()),
+  },
+  {
     path: 'account/loyalty',
     title: 'Loyalty · Creativo',
+    canMatch: [loyaltyGuard],
     canActivate: [activeGuard],
     data: { tab: AppTab.Profile },
     loadComponent: () =>
@@ -147,6 +165,7 @@ export const appRoutes: Route[] = [
   {
     path: 'account/achievements',
     title: 'Achievements · Creativo',
+    canMatch: [loyaltyGuard],
     canActivate: [activeGuard],
     data: { tab: AppTab.Profile },
     loadComponent: () =>

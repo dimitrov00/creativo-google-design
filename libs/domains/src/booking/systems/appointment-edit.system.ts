@@ -357,10 +357,24 @@ export const AppointmentEditSystem = {
    * The canonical basis of one intent's fingerprint:
    * `JSON.stringify(['staff-operation/v1', commands])` — the validated
    * commands, IN ORDER (a move then a resize is not a resize then a move).
+   * Bind a reviewed move to its series and review guards too. A replay
+   * is answered before the stored revision or series can be checked.
    * The pipeline hashes it (`sha256`, sixteen hex digits — a sanity check
    * between one client's sends, not a security boundary).
    */
-  digestBasis(commands: readonly unknown[]): string {
+  digestBasis(
+    commands: readonly unknown[],
+    review: BookingCall.StaffEditIntent | null = null,
+  ): string {
+    if (review?.repeatSeriesId) {
+      return JSON.stringify([
+        DIGEST_TAG,
+        commands,
+        review.repeatSeriesId,
+        review.expectedVersion,
+        review.acknowledgedOverlap,
+      ]);
+    }
     return JSON.stringify([DIGEST_TAG, commands]);
   },
 

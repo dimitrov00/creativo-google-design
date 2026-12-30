@@ -82,6 +82,22 @@ describe('the side fields — the note and the tip beside the batch', () => {
     expect(S.appendedNote(null, null)).toBeNull();
   });
 
+  it('discards a draft note and its baseline on erasure while preserving a tip edit', () => {
+    const draft = deepFreeze({
+      ...drawnFrom({ note: 'before', tipCents: null }),
+      note: 'in progress',
+      tipCents: c(200),
+    });
+    const incoming = { note: 'stale listener', tipCents: null };
+    const after = adoptSides(draft, incoming, true);
+    expect(after).toEqual({ note: null, tipCents: c(200), drawn: NOTHING });
+    expect(sideWritesOf(after, after.drawn)).toEqual({
+      note: false,
+      tip: true,
+    });
+    expect(adoptSides(after, incoming, true)).toBe(after);
+  });
+
   it('follows what is stored while the barber leaves a field alone', () => {
     const opened = drawnFrom(NOTHING);
     // A colleague records a tip and writes a note under the open sheet.

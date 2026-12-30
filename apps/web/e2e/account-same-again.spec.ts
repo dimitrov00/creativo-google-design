@@ -47,13 +47,15 @@ test.describe('the client home — «Запази пак»', () => {
     await expect(page.getByTestId('account-same-again-who')).toContainText(
       /Иван|Ivan/,
     );
-    // Something else is the quiet row under the card, not a second
-    // primary button.
+    // A repeat keeps its source. Starting fresh carries no basket.
     await expect(page.getByTestId('account-book-else')).toHaveAttribute(
       'href',
       '/book',
     );
     await expect(page.getByTestId('account-book')).toHaveCount(0);
+    await expect(page.getByTestId('account-same-again-book')).toHaveAttribute(
+      'uiPrimaryAction',
+    );
 
     await page.getByTestId('account-same-again-book').click();
     await expect(page).toHaveURL(

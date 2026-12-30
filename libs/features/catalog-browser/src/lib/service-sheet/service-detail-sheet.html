@@ -71,6 +71,16 @@
         >{{ t('landing.services.savings', { amount: saved.price }) }}</span
       >
       }
+      <ng-content select="[sheet-link]" />
+      @if (uiDetail()==='full') { @defer (on idle) {
+      <cr-service-ratings
+        uiFrame
+        uiFrameWidth="100%"
+        [serviceId]="service().id"
+        [performers]="performers()"
+        [allLabel]="t('feedback.all')"
+      />
+      } }
     </ui-stack>
 
     <!-- ── Media — the service's gallery, or the barber's portrait: both
@@ -185,12 +195,9 @@
           </ui-section-header>
 
           @if (performersGrid()) {
-          <!-- Grid reading — HIG card grid (App Store / Contacts
-                 register): centered identity cards on elevated surfaces,
-                 NOT re-axed rows. Not interactive (no click target) — no
-                 hover affordance (case-study §2.5). -->
+          <!-- Both layouts open the barber's profile. Keep the native
+               button role on the card and the row. -->
           <ui-grid
-            role="list"
             class="service-performers__list"
             [uiColumns]="2"
             uiSpacing="regular"
@@ -199,7 +206,6 @@
             <button
               uiCard
               type="button"
-              role="listitem"
               uiTone="muted"
               uiPadding="regular"
               [uiInteractive]="true"
@@ -222,6 +228,7 @@
                          card is a compact contact card, not a profile
                          hero. -->
                 <ui-avatar
+                  aria-hidden="true"
                   [uiSrc]="performer.barber.avatarSrc"
                   [uiName]="content.text(performer.barber.name)"
                   uiControlSize="large"
@@ -232,9 +239,8 @@
                          its classification), then the qualifying metadata
                          beneath it at ONE type role and ONE ink. The role
                          keeps its own line — at ~135px of card width it
-                         can't share one with the duration below it. No
-                         rating: the catalogue has no reviews, and a rating
-                         is never authored. -->
+                         can't share one with the duration below it. Verified
+                         ratings have a separate filter in the summary. -->
                 <ui-stack
                   uiSpacing="tight"
                   uiAlignment="center"
@@ -280,12 +286,11 @@
                  shape: leading portrait, the NAME as the primary label,
                  one metadata subtitle under it, and the value on the
                  trailing edge. -->
-          <ui-list-group role="list" class="service-performers__group">
+          <ui-list-group class="service-performers__group">
             @for (performer of performers(); track performer.barber.id) {
             <button
               uiListRow
               type="button"
-              role="listitem"
               [uiInteractive]="true"
               uiTrailingProminence="primary"
               class="service-performer"
@@ -297,6 +302,7 @@
               (click)="selectBarber(performer.barber)"
             >
               <ui-avatar
+                aria-hidden="true"
                 uiLeading
                 class="service-performer__avatar"
                 [uiSrc]="performer.barber.avatarSrc"
@@ -383,8 +389,8 @@
     <ng-container sheet-actions ngProjectAs="[sheet-actions]">
       <ng-content select="[sheet-actions]">
         <a
-          routerLink="/auth"
-          [queryParams]="{ redirect: '/book' }"
+          routerLink="/book"
+          [queryParams]="service().upsellOnly ? {} : { service: service().id }"
           uiButton
           uiPrimaryAction
           uiButtonBorderShape="capsule"

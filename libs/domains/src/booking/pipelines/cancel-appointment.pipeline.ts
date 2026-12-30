@@ -1,3 +1,10 @@
+import {
+  type ResourceSnapshot,
+  SharedResourceSystem,
+} from '@creativo/domains/scheduling/systems';
+import { readResourceDays } from './resource-read.pipeline';
+import { Collections } from '@creativo/domains/contracts/entities';
+import type { ShopLocation } from '@creativo/domains/scheduling/entities';
 import type { Actor } from '@creativo/domains/identity/components';
 import type {
   BookingCall,
@@ -85,6 +92,7 @@ export type CancelAppointmentCommand = {
 export type CancelAppointmentPorts = TxPorts & PolicyReadPorts & TelemetryPorts;
 
 type Snapshot = {
+  readonly resources: readonly ResourceSnapshot[];
   readonly appointment: Appointment | null;
   readonly vouchers: readonly GiftVoucher[];
   readonly grants: readonly CouponGrant[];
@@ -122,7 +130,7 @@ export const cancelAppointment =
           appointment === null ||
           appointment.ownerUserId !== cmd.callerUserId
         ) {
-          return { appointment: null, vouchers: [], grants: [] };
+          return { appointment: null, vouchers: [], grants: [], resources: [] };
         }
         return {
           appointment,
@@ -131,6 +139,14 @@ export const cancelAppointment =
             appointment.voucherRedemptions,
           ),
           grants: await readDiscountGrants(tx, appointment.discounts),
+          resources: await readResourceDays(
+            tx,
+            await tx.get<ShopLocation>([
+              Collections.Locations,
+              appointment.locationId,
+            ]),
+            appointment.localDate,
+          ),
         };
       },
       (snapshot): Result<Decided, CancelAppointmentError> => {
@@ -165,6 +181,7 @@ export const cancelAppointment =
               ),
               appointment.discounts,
               snapshot.grants,
+              appointment.id,
             )
           : step.value.writes;
         const audit = AuditSystem.commitWrites(
@@ -175,7 +192,16 @@ export const cancelAppointment =
         );
         return Result.ok({
           unaudited: audit.unaudited,
-          writes: [...writes, ...audit.writes],
+          writes: [
+            ...writes,
+            ...snapshot.resources.map((day) =>
+              SharedResourceSystem.write(
+                day,
+                SharedResourceSystem.blocksOf(day, step.value.appointment),
+              ),
+            ),
+            ...audit.writes,
+          ],
         });
       },
     );

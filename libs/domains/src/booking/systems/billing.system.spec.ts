@@ -28,6 +28,7 @@ import {
   Currency,
   DurationMinutes,
   AppliedDiscountId,
+  AppointmentId,
   CouponGrantId,
   CouponId,
   GiftVoucherId,
@@ -1187,7 +1188,11 @@ describe('BillingSystem.releasesHoldings — the one give-back predicate', () =>
     const before = visit([birthday], [draw]);
     if (!BillingSystem.releasesHoldings(before, status(to))) return null;
     return {
-      grants: CouponGrantSystem.releasePlan(before.discounts, [burnt()]),
+      grants: CouponGrantSystem.releasePlan(
+        before.discounts,
+        [burnt()],
+        AppointmentId.of('appointment-1'),
+      ),
       vouchers: VoucherSystem.restorePlan(
         before.voucherRedemptions,
         [drawnVoucher()],

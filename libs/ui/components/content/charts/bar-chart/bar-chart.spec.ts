@@ -103,6 +103,37 @@ const offset = (rect: SVGRectElement) =>
   parseFloat(rect.style.getPropertyValue('--ui-bar-offset'));
 
 describe('UiBarChart', () => {
+  it('keeps portraits aligned with ranked person rows and leaves plain labels alone', () => {
+    const { chart, bars, fixture, host } = render((instance) => {
+      instance.orientation.set('horizontal');
+      instance.ranked.set(true);
+      instance.bars.set([
+        {
+          label: 'Иван Колев',
+          avatarSrc: null,
+          parts: [{ part: UiChartPart.Worked, value: 3 }],
+        },
+        {
+          label: 'Нико Димов',
+          avatarSrc: 'niko.jpg',
+          parts: [{ part: UiChartPart.Worked, value: 4 }],
+        },
+        { label: 'Друго', parts: [{ part: UiChartPart.Worked, value: 1 }] },
+      ]);
+    });
+    const faces = chart.querySelectorAll('ui-avatar[aria-hidden="true"]');
+    expect(faces).toHaveLength(2);
+    expect(faces[0]?.querySelector('img')?.getAttribute('src')).toBe(
+      'niko.jpg',
+    );
+    expect(faces[1]?.textContent?.trim()).toBe('ИК');
+    expect(bars()[0]?.getAttribute('aria-label')).toBe('Нико Димов, 8 ч');
+    expect(bars()[2]?.querySelector('text')?.getAttribute('x')).toBe('0');
+    host.orientation.set('vertical');
+    fixture.detectChanges();
+    expect(chart.querySelector('ui-avatar')).toBeNull();
+  });
+
   it('is a named group of one image per bar, each named by its word and its figure — a drawing, nothing to press', () => {
     const { chart, bars, host } = render();
     const svg = chart.querySelector('svg');

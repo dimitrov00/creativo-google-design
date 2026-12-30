@@ -1,4 +1,9 @@
-import type { EnvironmentProviders, Provider } from '@angular/core';
+import {
+  ErrorHandler,
+  type EnvironmentProviders,
+  type Provider,
+} from '@angular/core';
+import { errorHandlerLogPorts } from '@creativo/infrastructure/diagnostics';
 import {
   AVATAR_PORTS,
   CLIENT_JOURNAL_PORTS,
@@ -17,6 +22,7 @@ import {
   POSITION_READ_PORTS,
   PROGRAM_IMAGE_RESOLVE_PORTS,
   PROGRAMS_PORTS,
+  ARTICLE_PORTS,
   PUSH_DEVICE_PORTS,
   SHOP_EVENT_BODY_READ_PORTS,
   SHOP_EVENT_READ_PORTS,
@@ -99,7 +105,12 @@ export function provideEngagementAndStoragePorts(): (
           inj.get(LOYALTY_CATALOG_MEMO),
           m.loyalty.shopToday({
             ...inj.get(CLOCK_PORTS),
-            ...m.firestore.locationLoadPorts(db),
+            ...m.firestore.locationLoadPorts(
+              db,
+              m.firestore.guardedReads(
+                errorHandlerLogPorts(inj.get(ErrorHandler)),
+              ),
+            ),
             ...inj.get(DEFAULT_LOCATION_PORTS),
           }),
         );
@@ -131,6 +142,18 @@ export function provideEngagementAndStoragePorts(): (
       methods: {
         publishStreakRule: LazyMethod.Promise,
         withdrawStreakRule: LazyMethod.Promise,
+      },
+      onLoadError: dataUnavailable,
+    }),
+    provideLazyPort(ARTICLE_PORTS, firebaseData, {
+      factory: (m) => (inj) =>
+        m.firestore.articlePorts(
+          inj.get(FIREBASE_FIRESTORE),
+          m.firestore.guardedReads(errorHandlerLogPorts(inj.get(ErrorHandler))),
+        ),
+      methods: {
+        observeArticles: LazyMethod.Observable,
+        saveArticle: LazyMethod.Promise,
       },
       onLoadError: dataUnavailable,
     }),

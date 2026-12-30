@@ -1,0 +1,238 @@
+<ng-container *transloco="let t">
+  <section
+    class="team-page__module"
+    aria-labelledby="membership-title"
+    data-testid="level-members"
+  >
+    <ui-section-header>
+      <h2 uiTitle id="membership-title">{{ t('admin.policy.members') }}</h2>
+    </ui-section-header>
+    @if (team.refusal()) {
+    <ui-notice uiTone="destructive" uiAnnounce="polite">
+      {{ t('admin.policy.loadFailed') }}
+      <button type="button" uiNoticeActions uiButton (click)="team.load()">
+        {{ t('admin.team.link.sessionsRetry') }}
+      </button>
+    </ui-notice>
+    } @else if (team.members()) {
+    <ui-list-group>
+      @for (row of rows().holders; track row.face.id) {
+      <ui-list-row
+        uiLabelWraps
+        uiSize="large"
+        [attr.data-testid]="'level-holder-' + row.member.memberUserId"
+      >
+        <ui-avatar
+          uiLeading
+          aria-hidden="true"
+          uiControlSize="small"
+          [uiSrc]="row.face.avatarSrc"
+          [uiName]="row.face.name"
+        />
+        {{ row.face.name }}
+        <span uiSubtitle>
+          @if (row.member.memberAccountName && row.face.name !==
+          row.member.memberAccountName) { {{ row.member.memberAccountName }} · }
+          @if (row.own) { {{ t('admin.membership.you') }} · } @if (row.admin) {
+          {{ t('admin.membership.admin') }} } @else if (!row.change) { {{
+          t('admin.membership.fixed') }} } @else if (row.override) { {{
+          t('admin.policy.personal') }} } @else if (row.groups.length) { {{
+          row.groups.join(', ') }} } @else { {{ t('admin.membership.base') }} }
+        </span>
+        @if (row.change; as change) {
+        <ui-menu
+          uiTrailing
+          uiAlignment="trailing"
+          [uiPresented]="menu() === change.targetUserId"
+          [uiLabel]="t('admin.membership.manage', { name: row.face.name })"
+          (uiDismissed)="menu.set(null)"
+        >
+          <button
+            uiMenuTrigger
+            type="button"
+            uiButton
+            uiButtonStyle="plain"
+            uiTint="neutral"
+            [disabled]="locked()"
+            [attr.data-testid]="'level-actions-' + change.targetUserId"
+            (click)="menu.set(menu() === change.targetUserId ? null : change.targetUserId)"
+          >
+            <ui-label uiIcon="action.more" uiLabelStyle="iconOnly"
+              >{{ t('admin.membership.manage', { name: row.face.name })
+              }}</ui-label
+            >
+          </button>
+          <ui-list-group>
+            <button
+              type="button"
+              uiMenuItem
+              uiListRow
+              [uiInteractive]="true"
+              [disabled]="!directory()"
+              data-testid="level-personal"
+              (click)="menu.set(null); personal.emit(change.targetUserId)"
+            >
+              {{ t('admin.policy.people') }}
+            </button>
+            <button
+              type="button"
+              uiMenuItem
+              uiListRow
+              [uiInteractive]="true"
+              uiRole="destructive"
+              data-testid="level-remove"
+              (click)="menu.set(null); asked.set(row.member)"
+            >
+              {{ t('admin.membership.remove') }}
+            </button>
+          </ui-list-group>
+        </ui-menu>
+        }
+      </ui-list-row>
+      } @empty {
+      <ui-list-row uiLabelWraps>{{ t('admin.policy.unassigned') }}</ui-list-row>
+      } @if (level() !== barber) {
+      <button
+        type="button"
+        uiListRow
+        uiLabelWraps
+        [uiInteractive]="true"
+        [disabled]="locked()"
+        aria-haspopup="dialog"
+        (click)="start()"
+        data-testid="level-add"
+      >
+        <ui-icon uiLeading uiName="action.add" aria-hidden="true" />
+        {{ t('admin.membership.add') }}
+      </button>
+      }
+    </ui-list-group>
+    @if (settings.dirty()) {
+    <p uiSectionFooter>{{ t('admin.membership.saveFirst') }}</p>
+    } @if (roles.sessionsPending()) {
+    <ui-notice uiTone="warning" uiAnnounce="polite">
+      {{ t('admin.team.link.sessionsPending') }}
+      <button
+        type="button"
+        uiNoticeActions
+        uiButton
+        [uiLoading]="roles.pending()"
+        [disabled]="roles.pending()"
+        data-testid="level-retry"
+        (click)="roles.endSessions()"
+      >
+        {{ t('admin.team.link.sessionsRetry') }}
+      </button>
+    </ui-notice>
+    } @if (!adding() && !linking() && refusal(); as error) {
+    <ui-notice uiTone="destructive" uiAnnounce="assertive"
+      >{{ error }}</ui-notice
+    >
+    } }
+  </section>
+  @if (rows().fixed.length) {
+  <section class="team-page__module">
+    <ui-section-header
+      ><h2 uiTitle>{{ t('admin.membership.account') }}</h2></ui-section-header
+    >
+    <ui-list-group>
+      @for (person of rows().fixed; track person.id) {
+      <ui-list-row uiLabelWraps uiSize="large" data-testid="level-viewer">
+        <ui-avatar
+          uiLeading
+          aria-hidden="true"
+          uiControlSize="small"
+          [uiName]="person.name"
+          [uiSrc]="person.avatarSrc"
+        />
+        {{ person.name }}
+        <span uiSubtitle
+          >{{ t('admin.membership.you') }} · {{ t('admin.membership.admin')
+          }}</span
+        >
+      </ui-list-row>
+      }
+    </ui-list-group>
+  </section>
+  } @if (level() === barber && team.members() && !team.refusal()) {
+  <section class="team-page__module">
+    <ui-section-header
+      ><h2 uiTitle>{{ t('admin.membership.addBarber') }}</h2></ui-section-header
+    >
+    <ui-list-group>
+      @for (available of rows().available; track available.face.id) {
+      <button
+        type="button"
+        uiListRow
+        uiLabelWraps
+        uiSize="large"
+        [uiInteractive]="true"
+        [disabled]="locked() || !available.barber"
+        aria-haspopup="dialog"
+        [attr.data-testid]="'level-link-' + available.barber?.id"
+        (click)="start(available.barber)"
+      >
+        <ui-avatar
+          uiLeading
+          aria-hidden="true"
+          uiControlSize="small"
+          [uiName]="available.face.name"
+          [uiSrc]="available.face.avatarSrc"
+        />
+        {{ available.face.name }}
+        <span uiSubtitle>{{ t('admin.team.link.title') }}</span>
+        <ui-icon uiTrailing uiName="nav.disclosure" aria-hidden="true" />
+      </button>
+      } @if (!locked()) {
+      <a
+        uiListRow
+        uiLabelWraps
+        [uiInteractive]="true"
+        routerLink="/admin/team"
+        [queryParams]="{ add: 'barber' }"
+        data-testid="level-add"
+      >
+        <ui-icon uiLeading uiName="action.add" aria-hidden="true" />
+        {{ t('admin.membership.newBarber') }}
+      </a>
+      }
+    </ui-list-group>
+    <p uiSectionFooter>{{ t('admin.membership.link') }}</p>
+  </section>
+  } @defer (when adding(); prefetch on idle) { @if (adding()) {
+  <lib-team-role-sheet
+    [uiRole]="level()"
+    [uiClosing]="closing()"
+    (dismissed)="closing.set(true)"
+    (added)="closing.set(true)"
+    (closeFinished)="closed()"
+  />
+  } } @defer (when linking() !== null; prefetch on idle) { @if (linking(); as
+  record) {
+  <lib-member-link-sheet
+    [uiBarber]="record"
+    [uiClosing]="closing()"
+    (dismissed)="closing.set(true)"
+    (closeFinished)="closed()"
+  />
+  } } @let person = question();
+  <ui-alert
+    [uiPresented]="!!person"
+    [uiTitle]="t('admin.membership.confirm', { name: person?.face?.name ?? '' })"
+    [uiMessage]="(level() === barber ? t('admin.membership.chair') + ' ' : '') +
+      t(person?.last ? 'admin.membership.last' : 'admin.membership.kept')"
+    [uiActions]="[
+      { id: 'remove', role: 'destructive', label: t('admin.membership.remove'), testId: 'level-confirm' },
+      { id: 'cancel', role: 'cancel', defaultAction: true, label: t('admin.policy.cancel'), testId: 'level-cancel' }
+    ]"
+    (uiPicked)="confirm($event)"
+    (uiDismissed)="asked.set(null)"
+  >
+    <ui-avatar
+      uiAlertIdentity
+      aria-hidden="true"
+      [uiName]="person?.face?.name ?? ''"
+      [uiSrc]="person?.face?.avatarSrc ?? null"
+    />
+  </ui-alert>
+</ng-container>

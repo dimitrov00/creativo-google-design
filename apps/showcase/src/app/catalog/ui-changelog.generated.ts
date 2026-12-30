@@ -3,3787 +3,907 @@
 import type { UiChange } from './ui-element-doc';
 
 export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
-  'libs/ui/components/status/progress-indicators/progress-view/progress-view.ts':
-    [
-      {
-        date: '2026-12-16',
-        subject:
-          'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-      },
-      {
-        date: '2026-12-16',
-        subject:
-          'feat(ui): badges, avatars, progress and section headers take their context (#224)',
-      },
-      {
-        date: '2026-12-15',
-        subject:
-          'feat(ui): an environment that containers provide and elements read (#219)',
-      },
-    ],
-  'libs/ui/components/status/badges/badge.ts': [
+  'libs/ui/foundations/icons/icon/icon.ts': [
     {
-      date: '2026-12-17',
+      date: '2026-12-26',
       subject:
-        "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): finish contextual styling — roles draw themselves, slots and controls provide their context (#229)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): badges, avatars, progress and section headers take their context (#224)',
-    },
-    {
-      date: '2026-12-15',
-      subject: 'feat(ui): a button takes its look from where it stands (#221)',
-    },
-    {
-      date: '2026-12-15',
-      subject:
-        'feat(ui): an environment that containers provide and elements read (#219)',
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
   ],
-  'libs/ui/components/menus-and-actions/buttons/button.ts': [
+  'libs/ui/foundations/branding/logo/logo.ts': [
     {
-      date: '2026-12-17',
+      date: '2026-12-26',
       subject:
-        "fix(ui): controls in a bar share its rung, and a squeezed label's title ends in «…» (#233)",
-    },
-    {
-      date: '2026-12-17',
-      subject:
-        "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): finish contextual styling — roles draw themselves, slots and controls provide their context (#229)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        "chore(ui): the environment's guards are on and the old inputs are gone (#226)",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): badges, avatars, progress and section headers take their context (#224)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): a label shows its icon, its title or both by where it stands (#223)',
-    },
-    {
-      date: '2026-12-15',
-      subject: 'feat(ui): a button takes its look from where it stands (#221)',
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
   ],
-  'libs/ui/components/presentation/sheets/detail-sheet/detail-sheet.ts': [
+  'libs/ui/foundations/typography/font.directive.ts': [
     {
-      date: '2026-12-17',
+      date: '2026-12-26',
       subject:
-        "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
-    },
-    {
-      date: '2026-12-15',
-      subject: 'feat(ui): a button takes its look from where it stands (#221)',
-    },
-    {
-      date: '2026-12-15',
-      subject: 'feat(ui): every container says where its content stands (#220)',
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-07-29',
-      subject:
-        'feat(landing): one-surface catalog sheet, media-card, richer home sections',
-    },
-    {
-      date: '2026-07-28',
-      subject:
-        'feat(app): profile editing, resumable onboarding, ui-menu, one app scope',
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
   ],
-  'libs/ui/components/presentation/sheets/modal-sheet/modal-sheet.ts': [
+  'libs/ui/foundations/color/foreground.directive.ts': [
     {
-      date: '2026-12-19',
+      date: '2026-12-26',
       subject:
-        'feat(ui,client,staff,showcase): polish navigation bars, client home/loyalty/profile hub, sheets, and multi-step showcase workflows (#247)',
-    },
-    {
-      date: '2026-12-17',
-      subject:
-        "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): finish contextual styling — roles draw themselves, slots and controls provide their context (#229)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        "chore(ui): the environment's guards are on and the old inputs are gone (#226)",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): badges, avatars, progress and section headers take their context (#224)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): a label shows its icon, its title or both by where it stands (#223)',
-    },
-    {
-      date: '2026-12-15',
-      subject: 'feat(ui): every container says where its content stands (#220)',
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
   ],
-  'libs/ui/components/content/media/ambient-video/ambient-video.ts': [
+  'libs/ui/foundations/layout/frame.directive.ts': [
     {
-      date: '2026-12-01',
+      date: '2026-12-26',
       subject:
-        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-07-27',
-      subject:
-        'feat(ui): auth-flow DS pieces — phone field, date field, modal sheet, stepper, confetti',
-    },
-    {
-      date: '2026-07-23',
-      subject:
-        'feat(ui): SwiftUI-parity primitive layer — icon registry, materials, sheet chrome, fixed icon ladder',
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
   ],
-  'libs/ui/components/selection-and-input/text-fields/amount-field/amount-field.ts':
-    [
-      {
-        date: '2026-12-16',
-        subject:
-          'feat(ui): a label shows its icon, its title or both by where it stands (#223)',
-      },
-      {
-        date: '2026-12-15',
-        subject:
-          'feat(ui): an environment that containers provide and elements read (#219)',
-      },
-      {
-        date: '2026-12-01',
-        subject:
-          "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
-      },
-      {
-        date: '2026-11-26',
-        subject:
-          'feat(ui): an element index says which design-system element to use (#138)',
-      },
-      {
-        date: '2026-09-24',
-        subject:
-          'feat(ui): the icon and logo registry — inline SVG from a pinned Material revision, a manifest seam, lint guards; the ligature font is gone',
-      },
-      {
-        date: '2026-09-24',
-        subject:
-          "feat(staff): recurring blocks, the schedule's grid views and the visit sheet's pages; the DS grows to match",
-      },
-    ],
-  'libs/ui/components/content/image-views/async-image/async-image.ts': [
+  'libs/ui/foundations/typography/line-limit.directive.ts': [
     {
-      date: '2026-12-17',
+      date: '2026-12-26',
       subject:
-        "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-06',
-      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-07-23',
-      subject:
-        'feat(ui): SwiftUI-parity primitive layer — icon registry, materials, sheet chrome, fixed icon ladder',
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
   ],
-  'libs/ui/components/content/avatars/avatar/avatar.ts': [
+  'libs/ui/foundations/materials/material.directive.ts': [
     {
-      date: '2026-12-17',
+      date: '2026-12-26',
       subject:
-        "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): finish contextual styling — roles draw themselves, slots and controls provide their context (#229)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): badges, avatars, progress and section headers take their context (#224)',
-    },
-    {
-      date: '2026-12-15',
-      subject:
-        'feat(ui): an environment that containers provide and elements read (#219)',
-    },
-    {
-      date: '2026-12-06',
-      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-11-05',
-      subject:
-        'feat(ds): ui-person-tile; the search shows barbers as faces over their names',
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
   ],
-  'libs/ui/components/content/avatars/avatar-group/avatar-group.ts': [
+  'libs/ui/foundations/typography/multiline-text-alignment.directive.ts': [
     {
-      date: '2026-12-16',
+      date: '2026-12-26',
       subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): finish contextual styling — roles draw themselves, slots and controls provide their context (#229)',
-    },
-    {
-      date: '2026-12-15',
-      subject:
-        'feat(ui): an environment that containers provide and elements read (#219)',
-    },
-    {
-      date: '2026-12-11',
-      subject:
-        'fix(ui): composite avatar-group discs over opaque ground (#207)',
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-09-24',
-      subject:
-        "feat(staff): recurring blocks, the schedule's grid views and the visit sheet's pages; the DS grows to match",
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
   ],
-  'libs/ui/components/content/avatars/avatar-orbit/avatar-orbit.ts': [
+  'libs/ui/foundations/materials/overlay.directive.ts': [
     {
-      date: '2026-12-16',
+      date: '2026-12-26',
       subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): badges, avatars, progress and section headers take their context (#224)',
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-11-17',
-      subject:
-        'feat(team): a newly linked barber is welcomed — their face at the centre of the team, orbiting — and their own profile opens for them (#100)',
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
   ],
-  'libs/ui/components/selection-and-input/pickers/choice-menu/choice-menu.ts': [
+  'libs/ui/foundations/layout/padding.directive.ts': [
     {
-      date: '2026-12-18',
-      subject: 'feat(catalog): an optional icon for a service variant (#246)',
-    },
-    {
-      date: '2026-12-17',
+      date: '2026-12-26',
       subject:
-        "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): fields, toggles, pickers and menus take their context, and forms are a context (#222)',
-    },
-    {
-      date: '2026-12-15',
-      subject: 'feat(ui): every container says where its content stands (#220)',
-    },
-    {
-      date: '2026-12-14',
-      subject:
-        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
-    },
-    {
-      date: '2026-12-01',
-      subject:
-        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
-    },
-    {
-      date: '2026-12-01',
-      subject:
-        "feat(ui): the rich text editor takes Notion's look — a bare page, tools over the selection and a «/» menu of blocks (#167)",
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
   ],
-  'libs/ui/components/selection-and-input/pickers/choice-tiles/choice-tiles.ts':
-    [
-      {
-        date: '2026-12-18',
-        subject: 'feat(catalog): an optional icon for a service variant (#246)',
-      },
-      {
-        date: '2026-12-17',
-        subject: 'fix(ui): render defects found by the open-state probe (#232)',
-      },
-      {
-        date: '2026-12-06',
-        subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
-      },
-      {
-        date: '2026-11-26',
-        subject:
-          'fix(a11y): bar charts expose their bars, a scroll column scrolls from the keyboard, and a schedule day is named as a person says it (#144)',
-      },
-      {
-        date: '2026-11-26',
-        subject:
-          'fix(a11y): choice tiles answer Home and End and are one tab stop, from the keyboard model the segmented control has (#140)',
-      },
-      {
-        date: '2026-11-26',
-        subject:
-          'feat(ui): an element index says which design-system element to use (#138)',
-      },
-      {
-        date: '2026-10-07',
-        subject:
-          'feat(ui): the accent law and the client-card design language — one orange, words are ink',
-      },
-      {
-        date: '2026-09-24',
-        subject:
-          "feat(staff): recurring blocks, the schedule's grid views and the visit sheet's pages; the DS grows to match",
-      },
-    ],
-  'libs/ui/components/selection-and-input/digit-entry/code-field/code-field.ts':
-    [
-      {
-        date: '2026-12-18',
-        subject:
-          'feat(catalog): one sheet for a service, its translations and variants as pages in it (#243)',
-      },
-      {
-        date: '2026-12-16',
-        subject:
-          'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-      },
-      {
-        date: '2026-12-15',
-        subject:
-          'feat(ui): an environment that containers provide and elements read (#219)',
-      },
-      {
-        date: '2026-12-06',
-        subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
-      },
-      {
-        date: '2026-11-26',
-        subject:
-          'feat(ui): an element index says which design-system element to use (#138)',
-      },
-      {
-        date: '2026-09-24',
-        subject:
-          "feat(staff): recurring blocks, the schedule's grid views and the visit sheet's pages; the DS grows to match",
-      },
-    ],
-  'libs/ui/components/selection-and-input/steppers/count-stepper.ts': [
+  'libs/ui/foundations/shape/radius.directive.ts': [
     {
-      date: '2026-12-16',
+      date: '2026-12-26',
       subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-06',
-      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
-    },
-    {
-      date: '2026-12-01',
-      subject:
-        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-09-24',
-      subject:
-        'feat(ui): the icon and logo registry — inline SVG from a pinned Material revision, a manifest seam, lint guards; the ligature font is gone',
-    },
-    {
-      date: '2026-09-24',
-      subject:
-        "feat(staff): recurring blocks, the schedule's grid views and the visit sheet's pages; the DS grows to match",
-    },
-    {
-      date: '2026-09-10',
-      subject:
-        'feat(ui): fields with units, choice menus with details, menus in the top layer, tabular figures',
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
   ],
-  'libs/ui/components/selection-and-input/date-pickers/date-field/date-field.ts':
-    [
-      {
-        date: '2026-12-16',
-        subject:
-          'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-      },
-      {
-        date: '2026-12-15',
-        subject:
-          'feat(ui): an environment that containers provide and elements read (#219)',
-      },
-      {
-        date: '2026-12-06',
-        subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
-      },
-      {
-        date: '2026-12-01',
-        subject:
-          "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
-      },
-      {
-        date: '2026-11-26',
-        subject:
-          'feat(ui): an element index says which design-system element to use (#138)',
-      },
-      {
-        date: '2026-10-23',
-        subject:
-          'refactor(ui): UI residue cleanup — the visit shim, the kind unions, the stray classes, the ambient clock',
-      },
-      {
-        date: '2026-10-07',
-        subject:
-          'feat(ui): the accent law and the client-card design language — one orange, words are ink',
-      },
-      {
-        date: '2026-07-28',
-        subject:
-          'feat(app): profile editing, resumable onboarding, ui-menu, one app scope',
-      },
-    ],
-  'libs/ui/components/selection-and-input/date-pickers/date-pill/date-pill.ts':
-    [
-      {
-        date: '2026-12-17',
-        subject: 'fix(ui): render defects found by the open-state probe (#232)',
-      },
-      {
-        date: '2026-12-16',
-        subject:
-          'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-      },
-      {
-        date: '2026-12-16',
-        subject:
-          'feat(ui): fields, toggles, pickers and menus take their context, and forms are a context (#222)',
-      },
-      {
-        date: '2026-12-15',
-        subject:
-          'feat(ui): every container says where its content stands (#220)',
-      },
-      {
-        date: '2026-12-15',
-        subject:
-          'feat(ui): an environment that containers provide and elements read (#219)',
-      },
-      {
-        date: '2026-12-01',
-        subject:
-          "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
-      },
-      {
-        date: '2026-11-26',
-        subject:
-          'fix(a11y): bar charts expose their bars, a scroll column scrolls from the keyboard, and a schedule day is named as a person says it (#144)',
-      },
-      {
-        date: '2026-11-26',
-        subject:
-          'feat(ui): an element index says which design-system element to use (#138)',
-      },
-    ],
-  'libs/ui/components/selection-and-input/date-pickers/date-row/date-row.ts': [
+  'libs/ui/foundations/motion/reveal.directive.ts': [
     {
-      date: '2026-12-16',
+      date: '2026-12-26',
       subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): fields, toggles, pickers and menus take their context, and forms are a context (#222)',
-    },
-    {
-      date: '2026-12-01',
-      subject:
-        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-11-16',
-      subject:
-        'fix(team): the working period redone — «no last day» inside the month, dots explained, one notice; «Виж записите» opens the schedule search (#95)',
-    },
-    {
-      date: '2026-11-16',
-      subject:
-        'fix(ui): notices built like Apple and Revolut; dates are capsules that pop the month; the leftover rows and copy (#94)',
-    },
-    {
-      date: '2026-11-15',
-      subject:
-        'feat(team): the bookings a last working day leaves behind — dotted on the calendar, counted in a warning, listed and linked; one date row for every form (#92)',
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
   ],
-  'libs/ui/components/content/maps/map.ts': [
+  'libs/ui/foundations/typography/text.directive.ts': [
     {
-      date: '2026-12-17',
-      subject: 'fix(ui): render defects found by the open-state probe (#232)',
-    },
-    {
-      date: '2026-12-17',
+      date: '2026-12-26',
       subject:
-        "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-10',
-      subject:
-        'refactor(features): retire remaining .component filenames across 3 libraries (#198)',
-    },
-    {
-      date: '2026-12-06',
-      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
-    },
-    {
-      date: '2026-12-01',
-      subject:
-        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-10-27',
-      subject:
-        'fix(deps): pnpm audit --audit-level=high green — Nx 23.1.3, Angular 22.2.3, maplibre-gl 6, scoped overrides',
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
   ],
-  'libs/ui/components/content/media/media-card/media-card.ts': [
+  'libs/ui/foundations/accessibility/visually-hidden.directive.ts': [
     {
-      date: '2026-12-17',
+      date: '2026-12-26',
       subject:
-        "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): badges, avatars, progress and section headers take their context (#224)',
-    },
-    {
-      date: '2026-12-15',
-      subject:
-        'feat(ui): an environment that containers provide and elements read (#219)',
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-10-07',
-      subject:
-        'feat(ui): the accent law and the client-card design language — one orange, words are ink',
-    },
-    {
-      date: '2026-07-29',
-      subject:
-        'fix(catalog): euro pricing through the Money VO, white on-media info pill',
-    },
-    {
-      date: '2026-07-29',
-      subject:
-        'feat(landing): one-surface catalog sheet, media-card, richer home sections',
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
   ],
-  'libs/ui/components/selection-and-input/date-pickers/month-picker/month-picker.ts':
-    [
-      {
-        date: '2026-12-16',
-        subject:
-          'feat(ui): a label shows its icon, its title or both by where it stands (#223)',
-      },
-      {
-        date: '2026-12-15',
-        subject:
-          'feat(ui): an environment that containers provide and elements read (#219)',
-      },
-      {
-        date: '2026-12-01',
-        subject:
-          "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
-      },
-      {
-        date: '2026-11-26',
-        subject:
-          'feat(ui): an element index says which design-system element to use (#138)',
-      },
-      {
-        date: '2026-11-15',
-        subject:
-          "feat(team): a team member's page, the add sheet and «Това съм аз» (#83)",
-      },
-      {
-        date: '2026-10-25',
-        subject:
-          'chore: pass E — the leftovers, and a gate with no red baseline',
-      },
-      {
-        date: '2026-10-25',
-        subject:
-          'refactor: pass D — brands, the staff day on the wall clock, one-name data files, dictionaries, error homes',
-      },
-      {
-        date: '2026-10-23',
-        subject:
-          'refactor(ui): UI residue cleanup — the visit shim, the kind unions, the stray classes, the ambient clock',
-      },
-    ],
-  'libs/ui/components/selection-and-input/digit-entry/otp-field/otp-field.ts': [
+  'libs/ui/foundations/typography/weight.directive.ts': [
     {
-      date: '2026-12-06',
-      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
-    },
-    {
-      date: '2026-12-01',
+      date: '2026-12-26',
       subject:
-        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
-    },
-    {
-      date: '2026-11-30',
-      subject:
-        'fix(ui): a press in the code field lands on the first empty slot, and a typed digit is replaced in place (#163)',
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-11-24',
-      subject:
-        "feat(auth): the sign-in code step shows where the code is — a mail disc, a success beat and the person's own webmail (#131)",
-    },
-    {
-      date: '2026-07-28',
-      subject:
-        'feat(app): profile editing, resumable onboarding, ui-menu, one app scope',
-    },
-    {
-      date: '2026-07-27',
-      subject:
-        'feat(ui): auth-flow DS pieces — phone field, date field, modal sheet, stepper, confetti',
-    },
-    {
-      date: '2026-07-22',
-      subject:
-        'feat(ui): Phase 1 design system — tokens, modifiers, controls, showcase',
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
   ],
-  'libs/ui/components/presentation/page-controls/page-control.ts': [
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-11-09',
-      subject:
-        'feat(analytics): page dots, larger pills, sectioned scope menu, list-fill cards',
-    },
-  ],
-  'libs/ui/components/selection-and-input/text-fields/phone-field/phone-field.ts':
-    [
-      {
-        date: '2026-12-18',
-        subject:
-          'feat(catalog): one sheet for a service, its translations and variants as pages in it (#243)',
-      },
-      {
-        date: '2026-12-17',
-        subject: 'fix(ui): render defects found by the open-state probe (#232)',
-      },
-      {
-        date: '2026-12-17',
-        subject:
-          "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
-      },
-      {
-        date: '2026-12-16',
-        subject:
-          'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-      },
-      {
-        date: '2026-12-16',
-        subject:
-          'feat(ui): fields, toggles, pickers and menus take their context, and forms are a context (#222)',
-      },
-      {
-        date: '2026-12-15',
-        subject:
-          'feat(ui): an environment that containers provide and elements read (#219)',
-      },
-      {
-        date: '2026-12-07',
-        subject:
-          'docs: design rulings move into the repo; springs leave the trial (#177)',
-      },
-      {
-        date: '2026-12-06',
-        subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
-      },
-    ],
-  'libs/ui/components/status/progress-indicators/progress-ring/progress-ring.ts':
-    [
-      {
-        date: '2026-11-26',
-        subject:
-          'feat(ui): an element index says which design-system element to use (#138)',
-      },
-      {
-        date: '2026-10-07',
-        subject:
-          'feat(ui): the accent law and the client-card design language — one orange, words are ink',
-      },
-      {
-        date: '2026-07-28',
-        subject:
-          'feat(app): profile editing, resumable onboarding, ui-menu, one app scope',
-      },
-    ],
-  'libs/ui/components/navigation-and-search/search-fields/search-field.ts': [
-    {
-      date: '2026-12-19',
-      subject:
-        'feat(ui,client,staff,showcase): polish navigation bars, client home/loyalty/profile hub, sheets, and multi-step showcase workflows (#247)',
-    },
-    {
-      date: '2026-12-17',
-      subject:
-        "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'refactor(ui): rows and cards read their context instead of ancestor selectors (#225)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): fields, toggles, pickers and menus take their context, and forms are a context (#222)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): a label shows its icon, its title or both by where it stands (#223)',
-    },
-    {
-      date: '2026-12-15',
-      subject:
-        'feat(ui): an environment that containers provide and elements read (#219)',
-    },
-    {
-      date: '2026-12-06',
-      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
-    },
-  ],
-  'libs/ui/components/selection-and-input/segmented-controls/segmented-control.ts':
-    [
-      {
-        date: '2026-12-17',
-        subject:
-          "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
-      },
-      {
-        date: '2026-12-16',
-        subject:
-          'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-      },
-      {
-        date: '2026-12-16',
-        subject:
-          'feat(ui): fields, toggles, pickers and menus take their context, and forms are a context (#222)',
-      },
-      {
-        date: '2026-12-07',
-        subject:
-          'docs: design rulings move into the repo; springs leave the trial (#177)',
-      },
-      {
-        date: '2026-12-06',
-        subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
-      },
-      {
-        date: '2026-12-01',
-        subject:
-          "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
-      },
-      {
-        date: '2026-11-27',
-        subject:
-          "feat(admin): the programs editor shows one language at a time, and a role's shops are a switch and rows (#151)",
-      },
-      {
-        date: '2026-11-27',
-        subject:
-          'feat(admin): programs are edited in a sheet with the save in the dock, and ordered in the list by a handle (#149)',
-      },
-    ],
-  'libs/ui/components/selection-and-input/selection-marks/selection-mark.ts': [
-    {
-      date: '2026-12-17',
-      subject:
-        "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
-    },
-  ],
-  'libs/ui/components/status/skeletons/skeleton.ts': [
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-07-22',
-      subject:
-        'feat(ui): Phase 1 design system — tokens, modifiers, controls, showcase',
-    },
-  ],
-  'libs/ui/components/selection-and-input/sliders/slider.ts': [
-    {
-      date: '2026-12-17',
-      subject:
-        "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-01',
-      subject:
-        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-10-07',
-      subject:
-        'feat(ui): the accent law and the client-card design language — one orange, words are ink',
-    },
-    {
-      date: '2026-09-24',
-      subject:
-        'feat(ui): the icon and logo registry — inline SVG from a pinned Material revision, a manifest seam, lint guards; the ligature font is gone',
-    },
-    {
-      date: '2026-09-24',
-      subject:
-        "feat(staff): recurring blocks, the schedule's grid views and the visit sheet's pages; the DS grows to match",
-    },
-  ],
-  'libs/ui/components/selection-and-input/text-editors/text-editor.ts': [
-    {
-      date: '2026-12-17',
-      subject:
-        "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): text editor and rich text pages; the multiline field grows (#228)',
-    },
-  ],
-  'libs/ui/components/selection-and-input/pickers/time-field/time-field.ts': [
-    {
-      date: '2026-12-17',
-      subject:
-        "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): fields, toggles, pickers and menus take their context, and forms are a context (#222)',
-    },
-    {
-      date: '2026-12-01',
-      subject:
-        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-09-24',
-      subject:
-        'feat(ui): the icon and logo registry — inline SVG from a pinned Material revision, a manifest seam, lint guards; the ligature font is gone',
-    },
-    {
-      date: '2026-09-24',
-      subject:
-        "feat(staff): recurring blocks, the schedule's grid views and the visit sheet's pages; the DS grows to match",
-    },
-    {
-      date: '2026-09-10',
-      subject:
-        'feat(ui): fields with units, choice menus with details, menus in the top layer, tabular figures',
-    },
-  ],
-  'libs/ui/components/selection-and-input/text-fields/unit-field/unit-field.ts':
-    [
-      {
-        date: '2026-12-17',
-        subject:
-          "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
-      },
-      {
-        date: '2026-12-16',
-        subject:
-          'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-      },
-      {
-        date: '2026-12-16',
-        subject:
-          'feat(ui): fields, toggles, pickers and menus take their context, and forms are a context (#222)',
-      },
-      {
-        date: '2026-12-01',
-        subject:
-          "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
-      },
-      {
-        date: '2026-11-26',
-        subject:
-          'feat(ui): an element index says which design-system element to use (#138)',
-      },
-      {
-        date: '2026-10-07',
-        subject:
-          'feat(ui): the accent law and the client-card design language — one orange, words are ink',
-      },
-      {
-        date: '2026-09-24',
-        subject:
-          "feat(staff): recurring blocks, the schedule's grid views and the visit sheet's pages; the DS grows to match",
-      },
-      {
-        date: '2026-09-10',
-        subject:
-          'feat(ui): fields with units, choice menus with details, menus in the top layer, tabular figures',
-      },
-    ],
-  'libs/ui/components/selection-and-input/date-pickers/weekday-picker/weekday-picker.ts':
-    [
-      {
-        date: '2026-11-26',
-        subject:
-          'feat(ui): an element index says which design-system element to use (#138)',
-      },
-      {
-        date: '2026-10-25',
-        subject:
-          'refactor: pass D — brands, the staff day on the wall clock, one-name data files, dictionaries, error homes',
-      },
-      {
-        date: '2026-10-23',
-        subject:
-          'refactor(ui): UI residue cleanup — the visit shim, the kind unions, the stray classes, the ambient clock',
-      },
-      {
-        date: '2026-09-24',
-        subject:
-          "feat(staff): recurring blocks, the schedule's grid views and the visit sheet's pages; the DS grows to match",
-      },
-    ],
-  'libs/ui/components/selection-and-input/chips/chip.ts': [
-    {
-      date: '2026-12-17',
-      subject:
-        "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): finish contextual styling — roles draw themselves, slots and controls provide their context (#229)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): fields, toggles, pickers and menus take their context, and forms are a context (#222)',
-    },
-    {
-      date: '2026-12-15',
-      subject:
-        'feat(ui): an environment that containers provide and elements read (#219)',
-    },
-    {
-      date: '2026-12-11',
-      subject:
-        'fix(ui): composite avatar-group discs over opaque ground (#207)',
-    },
-    {
-      date: '2026-12-01',
-      subject:
-        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-  ],
-  'libs/ui/components/selection-and-input/pickers/person-tile/person-tile.ts': [
-    {
-      date: '2026-12-17',
-      subject:
-        "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): badges, avatars, progress and section headers take their context (#224)',
-    },
-    {
-      date: '2026-12-06',
-      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-11-05',
-      subject:
-        "fix(ds): the person tile's empty ring is solid, not a film over the face",
-    },
-    {
-      date: '2026-11-05',
-      subject:
-        'feat(ds): ui-person-tile; the search shows barbers as faces over their names',
-    },
-  ],
-  'libs/ui/components/selection-and-input/toggles/switch.ts': [
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): fields, toggles, pickers and menus take their context, and forms are a context (#222)',
-    },
-    {
-      date: '2026-12-06',
-      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
-    },
-    {
-      date: '2026-12-01',
-      subject:
-        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-08-05',
-      subject:
-        'feat(ui): a switch, a fluid month grid, and a scrolling run of months',
-    },
-  ],
-  'libs/ui/components/navigation-and-search/tab-bars/tab-bar.ts': [
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): finish contextual styling — roles draw themselves, slots and controls provide their context (#229)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): badges, avatars, progress and section headers take their context (#224)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): a label shows its icon, its title or both by where it stands (#223)',
-    },
-    {
-      date: '2026-12-15',
-      subject: 'feat(ui): every container says where its content stands (#220)',
-    },
-    {
-      date: '2026-12-15',
-      subject:
-        'feat(ui): an environment that containers provide and elements read (#219)',
-    },
-    {
-      date: '2026-12-15',
-      subject:
-        'fix(web): a failed read says so and retries, every time reads 24-hour, the tab bar joins the design system and glides, and the showcase runs on today (#217)',
-    },
-  ],
-  'libs/ui/components/selection-and-input/text-fields/text-field/text-field.ts':
-    [
-      {
-        date: '2026-12-18',
-        subject:
-          'feat(catalog): one sheet for a service, its translations and variants as pages in it (#243)',
-      },
-      {
-        date: '2026-12-17',
-        subject:
-          "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
-      },
-      {
-        date: '2026-12-16',
-        subject:
-          'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-      },
-      {
-        date: '2026-12-16',
-        subject:
-          'feat(ui): finish contextual styling — roles draw themselves, slots and controls provide their context (#229)',
-      },
-      {
-        date: '2026-12-16',
-        subject:
-          'feat(ui): text editor and rich text pages; the multiline field grows (#228)',
-      },
-      {
-        date: '2026-12-16',
-        subject:
-          'feat(ui): fields, toggles, pickers and menus take their context, and forms are a context (#222)',
-      },
-      {
-        date: '2026-12-15',
-        subject:
-          'feat(ui): an environment that containers provide and elements read (#219)',
-      },
-      {
-        date: '2026-12-06',
-        subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
-      },
-    ],
-  'libs/ui/components/layout-and-organization/dividers/divider.ts': [
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-07',
-      subject:
-        'docs: design rulings move into the repo; springs leave the trial (#177)',
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-07-23',
-      subject:
-        'feat(ui): SwiftUI 1:1 vocabulary + DS adoption across app pages and a spec-grade showcase',
-    },
-    {
-      date: '2026-07-23',
-      subject:
-        'feat(ui): SwiftUI-parity primitive layer — icon registry, materials, sheet chrome, fixed icon ladder',
-    },
-  ],
-  'libs/ui/components/layout-and-organization/flows/flow.ts': [
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-07-23',
-      subject:
-        'feat(ui): SwiftUI 1:1 vocabulary + DS adoption across app pages and a spec-grade showcase',
-    },
-  ],
-  'libs/ui/components/layout-and-organization/grids/grid.ts': [
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-07-23',
-      subject:
-        'feat(ui): SwiftUI 1:1 vocabulary + DS adoption across app pages and a spec-grade showcase',
-    },
-    {
-      date: '2026-07-23',
-      subject:
-        'feat(ui): SwiftUI-parity primitive layer — icon registry, materials, sheet chrome, fixed icon ladder',
-    },
-  ],
-  'libs/ui/components/presentation/scroll-views/scroll-column/scroll-column.ts':
-    [
-      {
-        date: '2026-11-26',
-        subject:
-          'fix(a11y): bar charts expose their bars, a scroll column scrolls from the keyboard, and a schedule day is named as a person says it (#144)',
-      },
-      {
-        date: '2026-11-26',
-        subject:
-          'feat(ui): an element index says which design-system element to use (#138)',
-      },
-      {
-        date: '2026-09-24',
-        subject:
-          "feat(staff): recurring blocks, the schedule's grid views and the visit sheet's pages; the DS grows to match",
-      },
-    ],
-  'libs/ui/components/presentation/scroll-views/scroll-row/scroll-row.ts': [
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'fix(a11y): bar charts expose their bars, a scroll column scrolls from the keyboard, and a schedule day is named as a person says it (#144)',
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-10-07',
-      subject:
-        'feat(ui): the accent law and the client-card design language — one orange, words are ink',
-    },
-    {
-      date: '2026-07-23',
-      subject:
-        'feat(ui): SwiftUI 1:1 vocabulary + DS adoption across app pages and a spec-grade showcase',
-    },
-    {
-      date: '2026-07-23',
-      subject:
-        'feat(ui): SwiftUI-parity primitive layer — icon registry, materials, sheet chrome, fixed icon ladder',
-    },
-  ],
-  'libs/ui/components/presentation/sheets/sheet/sheet.ts': [
-    {
-      date: '2026-12-19',
-      subject:
-        'feat(ui,client,staff,showcase): polish navigation bars, client home/loyalty/profile hub, sheets, and multi-step showcase workflows (#247)',
-    },
-    {
-      date: '2026-12-17',
-      subject:
-        "feat(catalog): edit a service's variants on the admin Services page (#236)",
-    },
-    {
-      date: '2026-12-17',
-      subject:
-        "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-06',
-      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
-    },
-    {
-      date: '2026-12-01',
-      subject:
-        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
-    },
-    {
-      date: '2026-11-30',
-      subject:
-        "feat(admin): the programs sheet is in named sections, and a role's status is an «Active» switch (#154)",
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-  ],
-  'libs/ui/components/layout-and-organization/spacers/spacer.ts': [
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-07-23',
-      subject:
-        'feat(ui): SwiftUI-parity primitive layer — icon registry, materials, sheet chrome, fixed icon ladder',
-    },
-  ],
-  'libs/ui/components/layout-and-organization/stacks/stack.ts': [
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-10-07',
-      subject:
-        'feat(ui): the accent law and the client-card design language — one orange, words are ink',
-    },
-    {
-      date: '2026-07-23',
-      subject:
-        'feat(ui): SwiftUI 1:1 vocabulary + DS adoption across app pages and a spec-grade showcase',
-    },
-    {
-      date: '2026-07-22',
-      subject:
-        'feat(ui): Phase 1 design system — tokens, modifiers, controls, showcase',
-    },
-  ],
-  'libs/ui/components/menus-and-actions/toolbars/toolbar.ts': [
-    {
-      date: '2026-12-17',
-      subject:
-        "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-15',
-      subject: 'feat(ui): every container says where its content stands (#220)',
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-07-31',
-      subject: 'feat(booking): the /book flow, end to end',
-    },
-    {
-      date: '2026-07-27',
-      subject:
-        'feat(ui): auth-flow DS pieces — phone field, date field, modal sheet, stepper, confetti',
-    },
-    {
-      date: '2026-07-23',
-      subject:
-        'feat(ui): SwiftUI 1:1 vocabulary + DS adoption across app pages and a spec-grade showcase',
-    },
-    {
-      date: '2026-07-22',
-      subject:
-        'feat(marketing+ui): landing case-study backlog batch D — hero redesign',
-    },
-  ],
-  'libs/ui/components/presentation/sheets/sheet/sheet-behavior.ts': [
-    {
-      date: '2026-12-19',
-      subject:
-        'feat(ui,client,staff,showcase): polish navigation bars, client home/loyalty/profile hub, sheets, and multi-step showcase workflows (#247)',
-    },
-    {
-      date: '2026-12-17',
-      subject:
-        "feat(catalog): edit a service's variants on the admin Services page (#236)",
-    },
-    {
-      date: '2026-12-17',
-      subject:
-        "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-06',
-      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
-    },
-    {
-      date: '2026-12-01',
-      subject:
-        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
-    },
-    {
-      date: '2026-11-30',
-      subject:
-        "feat(admin): the programs sheet is in named sections, and a role's status is an «Active» switch (#154)",
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-  ],
-  'libs/ui/components/presentation/alerts/alert.ts': [
-    {
-      date: '2026-12-17',
-      subject:
-        "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-15',
-      subject: 'feat(ui): a button takes its look from where it stands (#221)',
-    },
-    {
-      date: '2026-12-15',
-      subject: 'feat(ui): every container says where its content stands (#220)',
-    },
-    {
-      date: '2026-12-06',
-      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-10-07',
-      subject:
-        'feat(ui): the accent law and the client-card design language — one orange, words are ink',
-    },
-    {
-      date: '2026-09-24',
-      subject:
-        "feat(staff): recurring blocks, the schedule's grid views and the visit sheet's pages; the DS grows to match",
-    },
-  ],
-  'libs/ui/components/selection-and-input/date-pickers/calendar-grid/calendar-grid.ts':
-    [
-      {
-        date: '2026-12-16',
-        subject:
-          'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-      },
-      {
-        date: '2026-12-01',
-        subject:
-          "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
-      },
-      {
-        date: '2026-11-26',
-        subject:
-          'feat(ui): an element index says which design-system element to use (#138)',
-      },
-      {
-        date: '2026-10-07',
-        subject:
-          'feat(ui): the accent law and the client-card design language — one orange, words are ink',
-      },
-      {
-        date: '2026-08-05',
-        subject:
-          'feat(ui): a switch, a fluid month grid, and a scrolling run of months',
-      },
-      {
-        date: '2026-07-23',
-        subject:
-          'feat(ui): SwiftUI 1:1 vocabulary + DS adoption across app pages and a spec-grade showcase',
-      },
-      {
-        date: '2026-07-22',
-        subject: 'feat(client): Phase 6 slice 06.4 — appointments + calendar',
-      },
-    ],
-  'libs/ui/components/selection-and-input/date-pickers/calendar-scroller/calendar-scroller.ts':
-    [
-      {
-        date: '2026-12-16',
-        subject:
-          'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-      },
-      {
-        date: '2026-11-26',
-        subject:
-          'feat(ui): an element index says which design-system element to use (#138)',
-      },
-      {
-        date: '2026-08-25',
-        subject:
-          'feat(staff): the day agenda, rebuilt around the card and the week strip',
-      },
-      {
-        date: '2026-08-05',
-        subject:
-          'feat(ui): a switch, a fluid month grid, and a scrolling run of months',
-      },
-    ],
   'libs/ui/inputs/camera/camera-capture.ts': [
     {
-      date: '2026-12-06',
-      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
-    },
-    {
-      date: '2026-12-01',
+      date: '2026-12-26',
       subject:
-        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-09-24',
-      subject:
-        "feat(staff): recurring blocks, the schedule's grid views and the visit sheet's pages; the DS grows to match",
-    },
-  ],
-  'libs/ui/components/layout-and-organization/cards/card.ts': [
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'refactor(ui): rows and cards read their context instead of ancestor selectors (#225)',
-    },
-    {
-      date: '2026-12-15',
-      subject: 'feat(ui): every container says where its content stands (#220)',
-    },
-    {
-      date: '2026-12-14',
-      subject:
-        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
-    },
-    {
-      date: '2026-12-07',
-      subject:
-        'docs: design rulings move into the repo; springs leave the trial (#177)',
-    },
-    {
-      date: '2026-12-06',
-      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
-    },
-    {
-      date: '2026-12-02',
-      subject:
-        'fix(ui): cards lift without greying, and list rows press as one surface (#168)',
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-  ],
-  'libs/ui/components/selection-and-input/checklists/check-list.ts': [
-    {
-      date: '2026-12-06',
-      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
-    },
-    {
-      date: '2026-12-01',
-      subject:
-        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
-    },
-    {
-      date: '2026-11-30',
-      subject:
-        "feat(admin): the programs sheet is in named sections, and a role's status is an «Active» switch (#154)",
-    },
-    {
-      date: '2026-11-27',
-      subject:
-        "feat(ui): ui-check-list picks several things under one head row, and a role's shops use it (#152)",
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
   ],
   'libs/ui/inputs/code-scanner/code-scanner.ts': [
     {
-      date: '2026-12-06',
-      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
-    },
-    {
-      date: '2026-12-01',
+      date: '2026-12-26',
       subject:
-        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
+  ],
+  'libs/ui/inputs/interaction/interactive.directive.ts': [
     {
-      date: '2026-11-26',
+      date: '2026-12-26',
       subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
+  ],
+  'libs/ui/inputs/interaction/link.directive.ts': [
     {
-      date: '2026-09-24',
+      date: '2026-12-26',
       subject:
-        "feat(staff): recurring blocks, the schedule's grid views and the visit sheet's pages; the DS grows to match",
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
+    },
+  ],
+  'libs/ui/inputs/gestures/reorder.directive.ts': [
+    {
+      date: '2026-12-26',
+      subject:
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
   ],
   'libs/ui/patterns/feedback/confetti/confetti.ts': [
     {
-      date: '2026-12-16',
+      date: '2026-12-26',
       subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-01',
-      subject:
-        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-10-24',
-      subject: 'refactor: pass B — dead code, old-style leftovers, stale docs',
-    },
-    {
-      date: '2026-07-27',
-      subject:
-        'feat(ui): auth-flow DS pieces — phone field, date field, modal sheet, stepper, confetti',
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
   ],
-  'libs/ui/components/selection-and-input/date-pickers/date-badge/date-badge.ts':
-    [
-      {
-        date: '2026-11-26',
-        subject:
-          'feat(ui): an element index says which design-system element to use (#138)',
-      },
-      {
-        date: '2026-10-07',
-        subject:
-          'feat(ui): the accent law and the client-card design language — one orange, words are ink',
-      },
-      {
-        date: '2026-09-24',
-        subject:
-          "feat(staff): recurring blocks, the schedule's grid views and the visit sheet's pages; the DS grows to match",
-      },
-      {
-        date: '2026-09-10',
-        subject:
-          'feat(ui): fields with units, choice menus with details, menus in the top layer, tabular figures',
-      },
-      {
-        date: '2026-08-05',
-        subject:
-          'feat(ui): a switch, a fluid month grid, and a scrolling run of months',
-      },
-      {
-        date: '2026-07-31',
-        subject: 'feat(booking): the /book flow, end to end',
-      },
-      {
-        date: '2026-07-27',
-        subject:
-          'feat(ui): auth-flow DS pieces — phone field, date field, modal sheet, stepper, confetti',
-      },
-      {
-        date: '2026-07-22',
-        subject: 'feat(client): Phase 6 slice 06.4 — appointments + calendar',
-      },
-    ],
+  'libs/ui/patterns/empty-states/empty-state.ts': [
+    {
+      date: '2026-12-26',
+      subject:
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
+    },
+  ],
+  'libs/ui/components/content/media/ambient-video/ambient-video.ts': [
+    {
+      date: '2026-12-26',
+      subject:
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
+    },
+  ],
+  'libs/ui/components/content/image-views/async-image/async-image.ts': [
+    {
+      date: '2026-12-26',
+      subject:
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
+    },
+  ],
+  'libs/ui/components/content/avatars/avatar/avatar.ts': [
+    {
+      date: '2026-12-26',
+      subject:
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
+    },
+  ],
+  'libs/ui/components/content/avatars/avatar-group/avatar-group.ts': [
+    {
+      date: '2026-12-26',
+      subject:
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
+    },
+  ],
+  'libs/ui/components/content/avatars/avatar-orbit/avatar-orbit.ts': [
+    {
+      date: '2026-12-26',
+      subject:
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
+    },
+  ],
+  'libs/ui/components/content/charts/bar-chart/bar-chart.ts': [
+    {
+      date: '2026-12-26',
+      subject:
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
+    },
+  ],
   'libs/ui/components/content/date-tiles/date-tile.ts': [
     {
-      date: '2026-12-16',
+      date: '2026-12-26',
       subject:
-        'feat(ui): finish contextual styling — roles draw themselves, slots and controls provide their context (#229)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        "chore(ui): the environment's guards are on and the old inputs are gone (#226)",
-    },
-    {
-      date: '2026-12-06',
-      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
-    },
-    {
-      date: '2026-12-01',
-      subject:
-        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-10-07',
-      subject:
-        'feat(ui): the accent law and the client-card design language — one orange, words are ink',
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
   ],
-  'libs/ui/components/presentation/sheets/detent-sheet/detent-sheet.ts': [
+  'libs/ui/components/content/charts/heatmap/heatmap.ts': [
     {
-      date: '2026-12-19',
+      date: '2026-12-26',
       subject:
-        'feat(ui,client,staff,showcase): polish navigation bars, client home/loyalty/profile hub, sheets, and multi-step showcase workflows (#247)',
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
+  ],
+  'libs/ui/components/content/charts/line-chart/line-chart.ts': [
     {
-      date: '2026-12-16',
+      date: '2026-12-26',
       subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
+  ],
+  'libs/ui/components/content/maps/map.ts': [
     {
-      date: '2026-12-06',
-      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
-    },
-    {
-      date: '2026-11-26',
+      date: '2026-12-26',
       subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
+  ],
+  'libs/ui/components/content/text-views/marked-text/marked-text.ts': [
     {
-      date: '2026-08-05',
+      date: '2026-12-26',
       subject:
-        'feat(ui): a switch, a fluid month grid, and a scrolling run of months',
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
+  ],
+  'libs/ui/components/content/media/media-card/media-card.ts': [
     {
-      date: '2026-07-31',
-      subject: 'feat(booking): the /book flow, end to end',
+      date: '2026-12-26',
+      subject:
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
+    },
+  ],
+  'libs/ui/components/content/charts/radar/radar.ts': [
+    {
+      date: '2026-12-26',
+      subject:
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
+    },
+  ],
+  'libs/ui/components/content/text-views/rich-text/rich-text.ts': [
+    {
+      date: '2026-12-26',
+      subject:
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
+    },
+  ],
+  'libs/ui/components/content/charts/ring-chart/ring-chart.ts': [
+    {
+      date: '2026-12-26',
+      subject:
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
+    },
+  ],
+  'libs/ui/components/content/charts/spark-bars/spark-bars.ts': [
+    {
+      date: '2026-12-26',
+      subject:
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
+    },
+  ],
+  'libs/ui/components/content/charts/spark-line/spark-line.ts': [
+    {
+      date: '2026-12-26',
+      subject:
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
+    },
+  ],
+  'libs/ui/components/layout-and-organization/cards/card.ts': [
+    {
+      date: '2026-12-26',
+      subject:
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
   ],
   'libs/ui/components/layout-and-organization/disclosure-groups/disclosure-group.ts':
     [
       {
-        date: '2026-12-18',
+        date: '2026-12-26',
         subject:
-          'feat(catalog): one sheet for a service, its translations and variants as pages in it (#243)',
-      },
-      {
-        date: '2026-12-17',
-        subject:
-          "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
+          'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
       },
     ],
-  'libs/ui/patterns/empty-states/empty-state.ts': [
+  'libs/ui/components/layout-and-organization/dividers/divider.ts': [
     {
-      date: '2026-12-16',
+      date: '2026-12-26',
       subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-08-25',
-      subject:
-        'feat(staff): the day agenda, rebuilt around the card and the week strip',
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
   ],
-  'libs/ui/components/status/gauges/gauge.ts': [
+  'libs/ui/components/layout-and-organization/flows/flow.ts': [
     {
-      date: '2026-12-17',
+      date: '2026-12-26',
       subject:
-        "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
+  ],
+  'libs/ui/components/layout-and-organization/grids/grid.ts': [
     {
-      date: '2026-12-16',
+      date: '2026-12-26',
       subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
+  ],
+  'libs/ui/components/layout-and-organization/labels/label.ts': [
     {
-      date: '2026-12-16',
+      date: '2026-12-26',
       subject:
-        "chore(ui): the environment's guards are on and the old inputs are gone (#226)",
-    },
-    {
-      date: '2026-12-01',
-      subject:
-        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-10-25',
-      subject: 'chore: pass E — the leftovers, and a gate with no red baseline',
-    },
-    {
-      date: '2026-10-07',
-      subject:
-        'feat(ui): the accent law and the client-card design language — one orange, words are ink',
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
   ],
   'libs/ui/components/layout-and-organization/lists/list-group/list-group.ts': [
     {
-      date: '2026-12-17',
+      date: '2026-12-26',
       subject:
-        "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'refactor(ui): rows and cards read their context instead of ancestor selectors (#225)',
-    },
-    {
-      date: '2026-12-15',
-      subject: 'feat(ui): every container says where its content stands (#220)',
-    },
-    {
-      date: '2026-12-14',
-      subject:
-        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
-    },
-    {
-      date: '2026-12-08',
-      subject: 'fix: defects the rulings audit found (#178)',
-    },
-    {
-      date: '2026-12-07',
-      subject:
-        'docs: design rulings move into the repo; springs leave the trial (#177)',
-    },
-    {
-      date: '2026-12-06',
-      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
   ],
   'libs/ui/components/layout-and-organization/lists/list-row/list-row.ts': [
     {
-      date: '2026-12-19',
+      date: '2026-12-26',
       subject:
-        'feat(ui,client,staff,showcase): polish navigation bars, client home/loyalty/profile hub, sheets, and multi-step showcase workflows (#247)',
-    },
-    {
-      date: '2026-12-18',
-      subject:
-        'feat(catalog): one sheet for a service, its translations and variants as pages in it (#243)',
-    },
-    {
-      date: '2026-12-17',
-      subject:
-        "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'refactor(ui): rows and cards read their context instead of ancestor selectors (#225)',
-    },
-    {
-      date: '2026-12-15',
-      subject: 'feat(ui): every container says where its content stands (#220)',
-    },
-    {
-      date: '2026-12-14',
-      subject:
-        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
-    },
-    {
-      date: '2026-12-06',
-      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
-    },
-  ],
-  'libs/ui/components/status/mark-scales/mark-scale.ts': [
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-01',
-      subject:
-        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-10-07',
-      subject:
-        'feat(ui): the accent law and the client-card design language — one orange, words are ink',
-    },
-  ],
-  'libs/ui/components/content/text-views/marked-text/marked-text.ts': [
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-11-03',
-      subject:
-        'feat(search): one highlighter for every search (stage 1 of staff search part 1)',
-    },
-  ],
-  'libs/ui/extensions/loyalty/medal/medal.ts': [
-    {
-      date: '2026-12-17',
-      subject:
-        "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        "chore(ui): the environment's guards are on and the old inputs are gone (#226)",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'refactor(ui): rows and cards read their context instead of ancestor selectors (#225)',
-    },
-    {
-      date: '2026-12-06',
-      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-11-20',
-      subject:
-        'fix(a11y): controls are named by the words they print, and axe-core moves to 4.14 (#125)',
-    },
-    {
-      date: '2026-10-07',
-      subject:
-        'feat(ui): the accent law and the client-card design language — one orange, words are ink',
-    },
-  ],
-  'libs/ui/components/menus-and-actions/menus/menu.ts': [
-    {
-      date: '2026-12-19',
-      subject:
-        'feat(ui,client,staff,showcase): polish navigation bars, client home/loyalty/profile hub, sheets, and multi-step showcase workflows (#247)',
-    },
-    {
-      date: '2026-12-17',
-      subject:
-        "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'refactor(ui): rows and cards read their context instead of ancestor selectors (#225)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): fields, toggles, pickers and menus take their context, and forms are a context (#222)',
-    },
-    {
-      date: '2026-12-15',
-      subject: 'feat(ui): every container says where its content stands (#220)',
-    },
-    {
-      date: '2026-12-14',
-      subject:
-        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
-    },
-    {
-      date: '2026-12-09',
-      subject:
-        'refactor(showcase): button, menu and modal-sheet pages are generated from docs beside the element (#185)',
-    },
-  ],
-  'libs/ui/components/status/metrics/metric.ts': [
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        "chore(ui): the environment's guards are on and the old inputs are gone (#226)",
-    },
-    {
-      date: '2026-12-01',
-      subject:
-        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-10-24',
-      subject: 'refactor: pass B — dead code, old-style leftovers, stale docs',
-    },
-    {
-      date: '2026-10-07',
-      subject:
-        'feat(ui): the accent law and the client-card design language — one orange, words are ink',
-    },
-  ],
-  'libs/ui/components/presentation/notices/notice.ts': [
-    {
-      date: '2026-12-18',
-      subject:
-        'feat(ui): a dismissible notice, and the setup card put away for a week at its ✕ (#242)',
-    },
-    {
-      date: '2026-12-17',
-      subject:
-        "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-15',
-      subject: 'feat(ui): every container says where its content stands (#220)',
-    },
-    {
-      date: '2026-12-06',
-      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-11-16',
-      subject:
-        'fix(ui): notices built like Apple and Revolut; dates are capsules that pop the month; the leftover rows and copy (#94)',
-    },
-    {
-      date: '2026-11-15',
-      subject:
-        'feat(team): the bookings a last working day leaves behind — dotted on the calendar, counted in a warning, listed and linked; one date row for every form (#92)',
-    },
-  ],
-  'libs/ui/extensions/loyalty/coupon-card/occasion-band.ts': [
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): finish contextual styling — roles draw themselves, slots and controls provide their context (#229)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): badges, avatars, progress and section headers take their context (#224)',
-    },
-    {
-      date: '2026-12-06',
-      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'fix(a11y): bar charts expose their bars, a scroll column scrolls from the keyboard, and a schedule day is named as a person says it (#144)',
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-11-20',
-      subject:
-        'fix(a11y): controls are named by the words they print, and axe-core moves to 4.14 (#125)',
-    },
-    {
-      date: '2026-10-07',
-      subject:
-        'feat(ui): the accent law and the client-card design language — one orange, words are ink',
-    },
-  ],
-  'libs/ui/components/menus-and-actions/toolbars/page-actions.ts': [
-    {
-      date: '2026-12-17',
-      subject:
-        "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'refactor(ui): rows and cards read their context instead of ancestor selectors (#225)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): fields, toggles, pickers and menus take their context, and forms are a context (#222)',
-    },
-    {
-      date: '2026-12-15',
-      subject: 'feat(ui): a button takes its look from where it stands (#221)',
-    },
-    {
-      date: '2026-12-15',
-      subject: 'feat(ui): every container says where its content stands (#220)',
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-11-17',
-      subject:
-        'feat(team): a newly linked barber is welcomed — their face at the centre of the team, orbiting — and their own profile opens for them (#100)',
-    },
-  ],
-  'libs/ui/extensions/loyalty/pass-card/pass-card.ts': [
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): finish contextual styling — roles draw themselves, slots and controls provide their context (#229)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): badges, avatars, progress and section headers take their context (#224)',
-    },
-    {
-      date: '2026-12-06',
-      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
-    },
-    {
-      date: '2026-12-01',
-      subject:
-        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-10-07',
-      subject:
-        'feat(ui): the accent law and the client-card design language — one orange, words are ink',
-    },
-  ],
-  'libs/ui/components/status/progress-indicators/progress-disc/progress-disc.ts':
-    [
-      {
-        date: '2026-12-16',
-        subject:
-          "chore(ui): the environment's guards are on and the old inputs are gone (#226)",
-      },
-      {
-        date: '2026-11-26',
-        subject:
-          'feat(ui): an element index says which design-system element to use (#138)',
-      },
-      {
-        date: '2026-11-24',
-        subject:
-          "feat(auth): the sign-in code step shows where the code is — a mail disc, a success beat and the person's own webmail (#131)",
-      },
-    ],
-  'libs/ui/components/menus-and-actions/quick-actions/quick-actions.ts': [
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-06',
-      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-10-07',
-      subject:
-        'feat(ui): the accent law and the client-card design language — one orange, words are ink',
-    },
-  ],
-  'libs/ui/components/status/rating-indicators/rating.ts': [
-    {
-      date: '2026-12-01',
-      subject:
-        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-09-24',
-      subject:
-        'feat(ui): the icon and logo registry — inline SVG from a pinned Material revision, a manifest seam, lint guards; the ligature font is gone',
-    },
-    {
-      date: '2026-07-27',
-      subject:
-        'feat(ui): auth-flow DS pieces — phone field, date field, modal sheet, stepper, confetti',
-    },
-    {
-      date: '2026-07-23',
-      subject:
-        'feat(ui): SwiftUI 1:1 vocabulary + DS adoption across app pages and a spec-grade showcase',
-    },
-    {
-      date: '2026-07-23',
-      subject:
-        'feat(ui): SwiftUI-parity primitive layer — icon registry, materials, sheet chrome, fixed icon ladder',
-    },
-  ],
-  'libs/ui/components/presentation/toasts/reference/reference.ts': [
-    {
-      date: '2026-12-01',
-      subject:
-        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-11-03',
-      subject:
-        "fix(ui): the reference line is a 24 px target and no live region inside the toast's",
-    },
-    {
-      date: '2026-10-27',
-      subject:
-        'feat(observability): one operation id traceable from the UI to the callable, its writes, its audit rows and its triggers (audit-hardening WS-4.2–4.6)',
-    },
-  ],
-  'libs/ui/extensions/loyalty/reward-moment/reward-moment.ts': [
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-11-24',
-      subject:
-        "feat(auth): the sign-in code step shows where the code is — a mail disc, a success beat and the person's own webmail (#131)",
-    },
-    {
-      date: '2026-07-31',
-      subject: 'feat(booking): the /book flow, end to end',
-    },
-  ],
-  'libs/ui/components/content/text-views/rich-text/rich-text.ts': [
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): text editor and rich text pages; the multiline field grows (#228)',
-    },
-    {
-      date: '2026-12-06',
-      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
-    },
-    {
-      date: '2026-11-30',
-      subject:
-        "feat(programs): staff put pictures in a role's description (#159)",
-    },
-    {
-      date: '2026-11-30',
-      subject:
-        "feat(programs): a role, a course and an event carry a written description, and a role's sheet draws it (#157)",
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
   ],
   'libs/ui/components/layout-and-organization/sections/section-header.ts': [
     {
-      date: '2026-12-17',
+      date: '2026-12-26',
       subject:
-        "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
+  ],
+  'libs/ui/components/layout-and-organization/spacers/spacer.ts': [
     {
-      date: '2026-12-16',
+      date: '2026-12-26',
       subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
+  ],
+  'libs/ui/components/layout-and-organization/stacks/stack.ts': [
     {
-      date: '2026-12-16',
+      date: '2026-12-26',
       subject:
-        'feat(ui): finish contextual styling — roles draw themselves, slots and controls provide their context (#229)',
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
+  ],
+  'libs/ui/components/menus-and-actions/menus/menu.ts': [
     {
-      date: '2026-12-16',
+      date: '2026-12-27',
       subject:
-        'feat(ui): badges, avatars, progress and section headers take their context (#224)',
+        'refactor(architecture): reorganize infrastructure and consolidate toolbars (#260)',
     },
     {
-      date: '2026-12-15',
-      subject: 'feat(ui): a button takes its look from where it stands (#221)',
-    },
-    {
-      date: '2026-12-15',
-      subject: 'feat(ui): every container says where its content stands (#220)',
-    },
-    {
-      date: '2026-12-15',
+      date: '2026-12-26',
       subject:
-        'feat(ui): an environment that containers provide and elements read (#219)',
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
+    },
+  ],
+  'libs/ui/components/menus-and-actions/quick-actions/quick-actions.ts': [
+    {
+      date: '2026-12-26',
+      subject:
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
+    },
+  ],
+  'libs/ui/components/menus-and-actions/swipe-actions/swipe-actions.ts': [
+    {
+      date: '2026-12-26',
+      subject:
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
+    },
+  ],
+  'libs/ui/components/menus-and-actions/toolbars/toolbar.ts': [
+    {
+      date: '2026-12-27',
+      subject:
+        'refactor(architecture): reorganize infrastructure and consolidate toolbars (#260)',
     },
     {
-      date: '2026-12-01',
+      date: '2026-12-26',
       subject:
-        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
+    },
+  ],
+  'libs/ui/components/menus-and-actions/buttons/button.ts': [
+    {
+      date: '2026-12-26',
+      subject:
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
+    },
+  ],
+  'libs/ui/components/menus-and-actions/toolbars/page-actions.ts': [
+    {
+      date: '2026-12-27',
+      subject:
+        'refactor(architecture): reorganize infrastructure and consolidate toolbars (#260)',
+    },
+    {
+      date: '2026-12-26',
+      subject:
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
+    },
+  ],
+  'libs/ui/components/navigation-and-search/search-fields/search-field.ts': [
+    {
+      date: '2026-12-27',
+      subject:
+        'refactor(architecture): reorganize infrastructure and consolidate toolbars (#260)',
+    },
+    {
+      date: '2026-12-26',
+      subject:
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
+    },
+  ],
+  'libs/ui/components/navigation-and-search/step-navigation/stepper.ts': [
+    {
+      date: '2026-12-26',
+      subject:
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
+    },
+  ],
+  'libs/ui/components/navigation-and-search/tab-bars/tab-bar.ts': [
+    {
+      date: '2026-12-27',
+      subject:
+        'refactor(architecture): reorganize infrastructure and consolidate toolbars (#260)',
+    },
+    {
+      date: '2026-12-26',
+      subject:
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
+    },
+  ],
+  'libs/ui/components/presentation/sheets/detail-sheet/detail-sheet.ts': [
+    {
+      date: '2026-12-26',
+      subject:
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
+    },
+  ],
+  'libs/ui/components/presentation/sheets/modal-sheet/modal-sheet.ts': [
+    {
+      date: '2026-12-27',
+      subject:
+        'refactor(architecture): reorganize infrastructure and consolidate toolbars (#260)',
+    },
+    {
+      date: '2026-12-26',
+      subject:
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
+    },
+  ],
+  'libs/ui/components/presentation/alerts/alert.ts': [
+    {
+      date: '2026-12-26',
+      subject:
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
+    },
+  ],
+  'libs/ui/components/presentation/sheets/detent-sheet/detent-sheet.ts': [
+    {
+      date: '2026-12-26',
+      subject:
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
+    },
+  ],
+  'libs/ui/components/presentation/notices/notice.ts': [
+    {
+      date: '2026-12-26',
+      subject:
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
+    },
+  ],
+  'libs/ui/components/presentation/page-controls/page-control.ts': [
+    {
+      date: '2026-12-26',
+      subject:
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
+    },
+  ],
+  'libs/ui/components/presentation/toasts/reference/reference.ts': [
+    {
+      date: '2026-12-26',
+      subject:
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
+    },
+  ],
+  'libs/ui/components/presentation/scroll-views/scroll-column/scroll-column.ts':
+    [
+      {
+        date: '2026-12-26',
+        subject:
+          'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
+      },
+    ],
+  'libs/ui/components/presentation/scroll-views/scroll-row/scroll-row.ts': [
+    {
+      date: '2026-12-26',
+      subject:
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
+    },
+  ],
+  'libs/ui/components/presentation/sheets/sheet/sheet.ts': [
+    {
+      date: '2026-12-26',
+      subject:
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
   ],
   'libs/ui/components/presentation/sheets/sheet-action-bar/sheet-action-bar.ts':
     [
       {
-        date: '2026-12-17',
+        date: '2026-12-27',
         subject:
-          "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
+          'refactor(architecture): reorganize infrastructure and consolidate toolbars (#260)',
       },
       {
-        date: '2026-12-16',
+        date: '2026-12-26',
         subject:
-          'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-      },
-      {
-        date: '2026-12-16',
-        subject:
-          "chore(ui): the environment's guards are on and the old inputs are gone (#226)",
-      },
-      {
-        date: '2026-12-16',
-        subject:
-          'feat(ui): fields, toggles, pickers and menus take their context, and forms are a context (#222)',
-      },
-      {
-        date: '2026-12-15',
-        subject:
-          'feat(ui): a button takes its look from where it stands (#221)',
-      },
-      {
-        date: '2026-12-15',
-        subject:
-          'feat(ui): every container says where its content stands (#220)',
-      },
-      {
-        date: '2026-12-09',
-        subject:
-          'refactor(showcase): button, menu and modal-sheet pages are generated from docs beside the element (#185)',
-      },
-      {
-        date: '2026-12-01',
-        subject:
-          "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
+          'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
       },
     ],
+  'libs/ui/components/presentation/sheets/modal-sheet/sheet-grabber.ts': [
+    {
+      date: '2026-12-27',
+      subject:
+        'refactor(architecture): reorganize infrastructure and consolidate toolbars (#260)',
+    },
+    {
+      date: '2026-12-26',
+      subject:
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
+    },
+  ],
   'libs/ui/components/presentation/sheets/sheet-header/sheet-header.ts': [
     {
-      date: '2026-12-17',
+      date: '2026-12-27',
       subject:
-        "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
+        'refactor(architecture): reorganize infrastructure and consolidate toolbars (#260)',
     },
     {
-      date: '2026-12-16',
+      date: '2026-12-26',
       subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-15',
-      subject: 'feat(ui): every container says where its content stands (#220)',
-    },
-    {
-      date: '2026-12-10',
-      subject:
-        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
-    },
-    {
-      date: '2026-12-09',
-      subject:
-        'refactor(showcase): button, menu and modal-sheet pages are generated from docs beside the element (#185)',
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-11-10',
-      subject:
-        'feat(analytics): Apple Health columns, Screen Time rows, carded modules',
-    },
-    {
-      date: '2026-11-09',
-      subject:
-        'feat(ui): ui-sheet-header heads a page too; the card screen reuses it',
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
   ],
   'libs/ui/components/presentation/sheets/sheet-headline/sheet-headline.ts': [
     {
-      date: '2026-12-17',
+      date: '2026-12-27',
       subject:
-        "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
+        'refactor(architecture): reorganize infrastructure and consolidate toolbars (#260)',
     },
     {
-      date: '2026-12-16',
+      date: '2026-12-26',
       subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): finish contextual styling — roles draw themselves, slots and controls provide their context (#229)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): badges, avatars, progress and section headers take their context (#224)',
-    },
-    {
-      date: '2026-12-06',
-      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-10-07',
-      subject:
-        'feat(ui): the accent law and the client-card design language — one orange, words are ink',
-    },
-    {
-      date: '2026-09-24',
-      subject:
-        "feat(staff): recurring blocks, the schedule's grid views and the visit sheet's pages; the DS grows to match",
-    },
-  ],
-  'libs/ui/components/status/status-indicators/status-indicator.ts': [
-    {
-      date: '2026-12-18',
-      subject:
-        'feat(catalog): one sheet for a service, its translations and variants as pages in it (#243)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'refactor(ui): rows and cards read their context instead of ancestor selectors (#225)',
-    },
-    {
-      date: '2026-12-14',
-      subject:
-        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'test(a11y): axe scans every showcase page and every web route, in both themes (#143)',
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-10-07',
-      subject:
-        'feat(ui): the accent law and the client-card design language — one orange, words are ink',
-    },
-    {
-      date: '2026-07-23',
-      subject:
-        'feat(ui): SwiftUI-parity primitive layer — icon registry, materials, sheet chrome, fixed icon ladder',
-    },
-  ],
-  'libs/ui/components/navigation-and-search/step-navigation/stepper.ts': [
-    {
-      date: '2026-12-01',
-      subject:
-        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-07-27',
-      subject:
-        'feat(ui): auth-flow DS pieces — phone field, date field, modal sheet, stepper, confetti',
-    },
-  ],
-  'libs/ui/extensions/loyalty/streak-track/streak-track.ts': [
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        "chore(ui): the environment's guards are on and the old inputs are gone (#226)",
-    },
-    {
-      date: '2026-12-01',
-      subject:
-        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-10-07',
-      subject:
-        'feat(ui): the accent law and the client-card design language — one orange, words are ink',
-    },
-  ],
-  'libs/ui/components/menus-and-actions/swipe-actions/swipe-actions.ts': [
-    {
-      date: '2026-12-17',
-      subject:
-        "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-06',
-      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
-    },
-    {
-      date: '2026-12-01',
-      subject:
-        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
-    },
-    {
-      date: '2026-11-27',
-      subject:
-        'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
   ],
   'libs/ui/components/presentation/toasts/toast.ts': [
     {
-      date: '2026-12-17',
+      date: '2026-12-26',
       subject:
-        "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): a label shows its icon, its title or both by where it stands (#223)',
-    },
-    {
-      date: '2026-12-15',
-      subject: 'feat(ui): a button takes its look from where it stands (#221)',
-    },
-    {
-      date: '2026-12-07',
-      subject:
-        'docs: design rulings move into the repo; springs leave the trial (#177)',
-    },
-    {
-      date: '2026-12-01',
-      subject:
-        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-11-03',
-      subject:
-        "fix(ui): the reference line is a 24 px target and no live region inside the toast's",
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
   ],
-  'libs/ui/extensions/loyalty/coupon-card/coupon-card.ts': [
+  'libs/ui/components/presentation/sheets/sheet/sheet-behavior.ts': [
     {
-      date: '2026-12-16',
+      date: '2026-12-26',
       subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
+  ],
+  'libs/ui/components/selection-and-input/text-fields/amount-field/amount-field.ts':
+    [
+      {
+        date: '2026-12-26',
+        subject:
+          'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
+      },
+    ],
+  'libs/ui/components/selection-and-input/date-pickers/calendar-grid/calendar-grid.ts':
+    [
+      {
+        date: '2026-12-26',
+        subject:
+          'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
+      },
+    ],
+  'libs/ui/components/selection-and-input/date-pickers/calendar-scroller/calendar-scroller.ts':
+    [
+      {
+        date: '2026-12-26',
+        subject:
+          'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
+      },
+    ],
+  'libs/ui/components/selection-and-input/checklists/check-list.ts': [
     {
-      date: '2026-12-16',
+      date: '2026-12-26',
       subject:
-        'feat(ui): finish contextual styling — roles draw themselves, slots and controls provide their context (#229)',
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
+  ],
+  'libs/ui/components/selection-and-input/pickers/choice-menu/choice-menu.ts': [
     {
-      date: '2026-12-16',
+      date: '2026-12-26',
       subject:
-        'feat(ui): badges, avatars, progress and section headers take their context (#224)',
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
+  ],
+  'libs/ui/components/selection-and-input/pickers/choice-tiles/choice-tiles.ts':
+    [
+      {
+        date: '2026-12-26',
+        subject:
+          'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
+      },
+    ],
+  'libs/ui/components/selection-and-input/digit-entry/code-field/code-field.ts':
+    [
+      {
+        date: '2026-12-26',
+        subject:
+          'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
+      },
+    ],
+  'libs/ui/components/selection-and-input/steppers/count-stepper.ts': [
     {
-      date: '2026-12-06',
-      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
-    },
-    {
-      date: '2026-11-26',
+      date: '2026-12-26',
       subject:
-        'fix(a11y): bar charts expose their bars, a scroll column scrolls from the keyboard, and a schedule day is named as a person says it (#144)',
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
+  ],
+  'libs/ui/components/selection-and-input/date-pickers/date-badge/date-badge.ts':
+    [
+      {
+        date: '2026-12-26',
+        subject:
+          'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
+      },
+    ],
+  'libs/ui/components/selection-and-input/date-pickers/date-field/date-field.ts':
+    [
+      {
+        date: '2026-12-26',
+        subject:
+          'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
+      },
+    ],
+  'libs/ui/components/selection-and-input/date-pickers/date-pill/date-pill.ts':
+    [
+      {
+        date: '2026-12-26',
+        subject:
+          'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
+      },
+    ],
+  'libs/ui/components/selection-and-input/date-pickers/date-row/date-row.ts': [
     {
-      date: '2026-11-26',
+      date: '2026-12-26',
       subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
+  ],
+  'libs/ui/components/selection-and-input/date-pickers/month-picker/month-picker.ts':
+    [
+      {
+        date: '2026-12-26',
+        subject:
+          'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
+      },
+    ],
+  'libs/ui/components/selection-and-input/digit-entry/otp-field/otp-field.ts': [
     {
-      date: '2026-11-20',
+      date: '2026-12-26',
       subject:
-        'fix(a11y): controls are named by the words they print, and axe-core moves to 4.14 (#125)',
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
+  ],
+  'libs/ui/components/selection-and-input/text-fields/phone-field/phone-field.ts':
+    [
+      {
+        date: '2026-12-26',
+        subject:
+          'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
+      },
+    ],
+  'libs/ui/components/selection-and-input/segmented-controls/segmented-control.ts':
+    [
+      {
+        date: '2026-12-26',
+        subject:
+          'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
+      },
+    ],
+  'libs/ui/components/selection-and-input/selection-marks/selection-mark.ts': [
     {
-      date: '2026-10-07',
+      date: '2026-12-26',
       subject:
-        'feat(ui): the accent law and the client-card design language — one orange, words are ink',
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
+    },
+  ],
+  'libs/ui/components/selection-and-input/sliders/slider.ts': [
+    {
+      date: '2026-12-26',
+      subject:
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
+    },
+  ],
+  'libs/ui/components/selection-and-input/text-editors/text-editor.ts': [
+    {
+      date: '2026-12-26',
+      subject:
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
+    },
+  ],
+  'libs/ui/components/selection-and-input/pickers/time-field/time-field.ts': [
+    {
+      date: '2026-12-26',
+      subject:
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
+    },
+  ],
+  'libs/ui/components/selection-and-input/text-fields/unit-field/unit-field.ts':
+    [
+      {
+        date: '2026-12-26',
+        subject:
+          'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
+      },
+    ],
+  'libs/ui/components/selection-and-input/date-pickers/weekday-picker/weekday-picker.ts':
+    [
+      {
+        date: '2026-12-26',
+        subject:
+          'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
+      },
+    ],
+  'libs/ui/components/selection-and-input/chips/chip.ts': [
+    {
+      date: '2026-12-26',
+      subject:
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
   ],
   'libs/ui/components/selection-and-input/forms/form.ts': [
     {
-      date: '2026-12-16',
+      date: '2026-12-26',
       subject:
-        'feat(ui): finish contextual styling — roles draw themselves, slots and controls provide their context (#229)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): fields, toggles, pickers and menus take their context, and forms are a context (#222)',
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
   ],
-  'libs/ui/foundations/typography/font.directive.ts': [
+  'libs/ui/components/selection-and-input/pickers/person-tile/person-tile.ts': [
     {
-      date: '2026-12-17',
-      subject: 'fix(ui): render defects found by the open-state probe (#232)',
-    },
-    {
-      date: '2026-12-17',
+      date: '2026-12-26',
       subject:
-        "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'refactor(ui): rows and cards read their context instead of ancestor selectors (#225)',
-    },
-    {
-      date: '2026-12-15',
-      subject: 'feat(ui): every container says where its content stands (#220)',
-    },
-    {
-      date: '2026-12-14',
-      subject:
-        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
-    },
-    {
-      date: '2026-12-10',
-      subject:
-        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
-    },
-    {
-      date: '2026-12-07',
-      subject:
-        'docs: design rulings move into the repo; springs leave the trial (#177)',
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
   ],
-  'libs/ui/foundations/color/foreground.directive.ts': [
+  'libs/ui/components/selection-and-input/toggles/switch.ts': [
     {
-      date: '2026-12-17',
-      subject: 'fix(ui): render defects found by the open-state probe (#232)',
-    },
-    {
-      date: '2026-12-17',
+      date: '2026-12-26',
       subject:
-        "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'refactor(ui): rows and cards read their context instead of ancestor selectors (#225)',
-    },
-    {
-      date: '2026-12-15',
-      subject: 'feat(ui): every container says where its content stands (#220)',
-    },
-    {
-      date: '2026-12-14',
-      subject:
-        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
-    },
-    {
-      date: '2026-12-10',
-      subject:
-        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
-    },
-    {
-      date: '2026-12-07',
-      subject:
-        'docs: design rulings move into the repo; springs leave the trial (#177)',
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
   ],
-  'libs/ui/foundations/layout/frame.directive.ts': [
+  'libs/ui/components/selection-and-input/text-fields/text-field/text-field.ts':
+    [
+      {
+        date: '2026-12-26',
+        subject:
+          'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
+      },
+    ],
+  'libs/ui/components/status/gauges/gauge.ts': [
     {
-      date: '2026-12-17',
-      subject: 'fix(ui): render defects found by the open-state probe (#232)',
-    },
-    {
-      date: '2026-12-17',
+      date: '2026-12-26',
       subject:
-        "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'refactor(ui): rows and cards read their context instead of ancestor selectors (#225)',
-    },
-    {
-      date: '2026-12-15',
-      subject: 'feat(ui): every container says where its content stands (#220)',
-    },
-    {
-      date: '2026-12-14',
-      subject:
-        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
-    },
-    {
-      date: '2026-12-10',
-      subject:
-        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
-    },
-    {
-      date: '2026-12-07',
-      subject:
-        'docs: design rulings move into the repo; springs leave the trial (#177)',
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
   ],
-  'libs/ui/inputs/interaction/interactive.directive.ts': [
+  'libs/ui/components/status/mark-scales/mark-scale.ts': [
     {
-      date: '2026-12-17',
-      subject: 'fix(ui): render defects found by the open-state probe (#232)',
-    },
-    {
-      date: '2026-12-17',
+      date: '2026-12-26',
       subject:
-        "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'refactor(ui): rows and cards read their context instead of ancestor selectors (#225)',
-    },
-    {
-      date: '2026-12-15',
-      subject: 'feat(ui): every container says where its content stands (#220)',
-    },
-    {
-      date: '2026-12-14',
-      subject:
-        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
-    },
-    {
-      date: '2026-12-10',
-      subject:
-        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
-    },
-    {
-      date: '2026-12-07',
-      subject:
-        'docs: design rulings move into the repo; springs leave the trial (#177)',
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
   ],
-  'libs/ui/foundations/typography/line-limit.directive.ts': [
+  'libs/ui/components/status/metrics/metric.ts': [
     {
-      date: '2026-12-17',
-      subject: 'fix(ui): render defects found by the open-state probe (#232)',
-    },
-    {
-      date: '2026-12-17',
+      date: '2026-12-26',
       subject:
-        "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'refactor(ui): rows and cards read their context instead of ancestor selectors (#225)',
-    },
-    {
-      date: '2026-12-15',
-      subject: 'feat(ui): every container says where its content stands (#220)',
-    },
-    {
-      date: '2026-12-14',
-      subject:
-        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
-    },
-    {
-      date: '2026-12-10',
-      subject:
-        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
-    },
-    {
-      date: '2026-12-07',
-      subject:
-        'docs: design rulings move into the repo; springs leave the trial (#177)',
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
   ],
-  'libs/ui/inputs/interaction/link.directive.ts': [
+  'libs/ui/components/status/progress-indicators/progress-disc/progress-disc.ts':
+    [
+      {
+        date: '2026-12-26',
+        subject:
+          'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
+      },
+    ],
+  'libs/ui/components/status/progress-indicators/progress-ring/progress-ring.ts':
+    [
+      {
+        date: '2026-12-26',
+        subject:
+          'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
+      },
+    ],
+  'libs/ui/components/status/progress-indicators/progress-view/progress-view.ts':
+    [
+      {
+        date: '2026-12-26',
+        subject:
+          'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
+      },
+    ],
+  'libs/ui/components/status/rating-indicators/rating.ts': [
     {
-      date: '2026-12-17',
-      subject: 'fix(ui): render defects found by the open-state probe (#232)',
-    },
-    {
-      date: '2026-12-17',
+      date: '2026-12-26',
       subject:
-        "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'refactor(ui): rows and cards read their context instead of ancestor selectors (#225)',
-    },
-    {
-      date: '2026-12-15',
-      subject: 'feat(ui): every container says where its content stands (#220)',
-    },
-    {
-      date: '2026-12-14',
-      subject:
-        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
-    },
-    {
-      date: '2026-12-10',
-      subject:
-        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
-    },
-    {
-      date: '2026-12-07',
-      subject:
-        'docs: design rulings move into the repo; springs leave the trial (#177)',
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
   ],
-  'libs/ui/foundations/materials/material.directive.ts': [
+  'libs/ui/components/status/skeletons/skeleton.ts': [
     {
-      date: '2026-12-17',
-      subject: 'fix(ui): render defects found by the open-state probe (#232)',
-    },
-    {
-      date: '2026-12-17',
+      date: '2026-12-26',
       subject:
-        "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'refactor(ui): rows and cards read their context instead of ancestor selectors (#225)',
-    },
-    {
-      date: '2026-12-15',
-      subject: 'feat(ui): every container says where its content stands (#220)',
-    },
-    {
-      date: '2026-12-14',
-      subject:
-        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
-    },
-    {
-      date: '2026-12-10',
-      subject:
-        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
-    },
-    {
-      date: '2026-12-07',
-      subject:
-        'docs: design rulings move into the repo; springs leave the trial (#177)',
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
   ],
-  'libs/ui/foundations/typography/multiline-text-alignment.directive.ts': [
+  'libs/ui/components/status/status-indicators/status-indicator.ts': [
     {
-      date: '2026-12-17',
-      subject: 'fix(ui): render defects found by the open-state probe (#232)',
-    },
-    {
-      date: '2026-12-17',
+      date: '2026-12-26',
       subject:
-        "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'refactor(ui): rows and cards read their context instead of ancestor selectors (#225)',
-    },
-    {
-      date: '2026-12-15',
-      subject: 'feat(ui): every container says where its content stands (#220)',
-    },
-    {
-      date: '2026-12-14',
-      subject:
-        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
-    },
-    {
-      date: '2026-12-10',
-      subject:
-        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
-    },
-    {
-      date: '2026-12-07',
-      subject:
-        'docs: design rulings move into the repo; springs leave the trial (#177)',
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
   ],
-  'libs/ui/foundations/materials/overlay.directive.ts': [
+  'libs/ui/components/status/badges/badge.ts': [
     {
-      date: '2026-12-17',
-      subject: 'fix(ui): render defects found by the open-state probe (#232)',
-    },
-    {
-      date: '2026-12-17',
+      date: '2026-12-26',
       subject:
-        "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'refactor(ui): rows and cards read their context instead of ancestor selectors (#225)',
-    },
-    {
-      date: '2026-12-15',
-      subject: 'feat(ui): every container says where its content stands (#220)',
-    },
-    {
-      date: '2026-12-14',
-      subject:
-        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
-    },
-    {
-      date: '2026-12-10',
-      subject:
-        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
-    },
-    {
-      date: '2026-12-07',
-      subject:
-        'docs: design rulings move into the repo; springs leave the trial (#177)',
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
   ],
-  'libs/ui/foundations/layout/padding.directive.ts': [
+  'libs/ui/extensions/loyalty/medal/medal.ts': [
     {
-      date: '2026-12-17',
-      subject: 'fix(ui): render defects found by the open-state probe (#232)',
-    },
-    {
-      date: '2026-12-17',
+      date: '2026-12-26',
       subject:
-        "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'refactor(ui): rows and cards read their context instead of ancestor selectors (#225)',
-    },
-    {
-      date: '2026-12-15',
-      subject: 'feat(ui): every container says where its content stands (#220)',
-    },
-    {
-      date: '2026-12-14',
-      subject:
-        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
-    },
-    {
-      date: '2026-12-10',
-      subject:
-        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
-    },
-    {
-      date: '2026-12-07',
-      subject:
-        'docs: design rulings move into the repo; springs leave the trial (#177)',
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
   ],
-  'libs/ui/foundations/shape/radius.directive.ts': [
+  'libs/ui/extensions/loyalty/coupon-card/occasion-band.ts': [
     {
-      date: '2026-12-17',
-      subject: 'fix(ui): render defects found by the open-state probe (#232)',
-    },
-    {
-      date: '2026-12-17',
+      date: '2026-12-26',
       subject:
-        "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'refactor(ui): rows and cards read their context instead of ancestor selectors (#225)',
-    },
-    {
-      date: '2026-12-15',
-      subject: 'feat(ui): every container says where its content stands (#220)',
-    },
-    {
-      date: '2026-12-14',
-      subject:
-        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
-    },
-    {
-      date: '2026-12-10',
-      subject:
-        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
-    },
-    {
-      date: '2026-12-07',
-      subject:
-        'docs: design rulings move into the repo; springs leave the trial (#177)',
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
   ],
-  'libs/ui/inputs/gestures/reorder.directive.ts': [
+  'libs/ui/extensions/loyalty/pass-card/pass-card.ts': [
     {
-      date: '2026-12-17',
-      subject: 'fix(ui): render defects found by the open-state probe (#232)',
-    },
-    {
-      date: '2026-12-17',
+      date: '2026-12-26',
       subject:
-        "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'refactor(ui): rows and cards read their context instead of ancestor selectors (#225)',
-    },
-    {
-      date: '2026-12-15',
-      subject: 'feat(ui): every container says where its content stands (#220)',
-    },
-    {
-      date: '2026-12-14',
-      subject:
-        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
-    },
-    {
-      date: '2026-12-10',
-      subject:
-        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
-    },
-    {
-      date: '2026-12-07',
-      subject:
-        'docs: design rulings move into the repo; springs leave the trial (#177)',
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
   ],
-  'libs/ui/foundations/motion/reveal.directive.ts': [
+  'libs/ui/extensions/loyalty/reward-moment/reward-moment.ts': [
     {
-      date: '2026-12-17',
-      subject: 'fix(ui): render defects found by the open-state probe (#232)',
-    },
-    {
-      date: '2026-12-17',
+      date: '2026-12-26',
       subject:
-        "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'refactor(ui): rows and cards read their context instead of ancestor selectors (#225)',
-    },
-    {
-      date: '2026-12-15',
-      subject: 'feat(ui): every container says where its content stands (#220)',
-    },
-    {
-      date: '2026-12-14',
-      subject:
-        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
-    },
-    {
-      date: '2026-12-10',
-      subject:
-        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
-    },
-    {
-      date: '2026-12-07',
-      subject:
-        'docs: design rulings move into the repo; springs leave the trial (#177)',
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
   ],
-  'libs/ui/foundations/typography/text.directive.ts': [
+  'libs/ui/extensions/loyalty/streak-track/streak-track.ts': [
     {
-      date: '2026-12-17',
-      subject: 'fix(ui): render defects found by the open-state probe (#232)',
-    },
-    {
-      date: '2026-12-17',
+      date: '2026-12-26',
       subject:
-        "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'refactor(ui): rows and cards read their context instead of ancestor selectors (#225)',
-    },
-    {
-      date: '2026-12-15',
-      subject: 'feat(ui): every container says where its content stands (#220)',
-    },
-    {
-      date: '2026-12-14',
-      subject:
-        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
-    },
-    {
-      date: '2026-12-10',
-      subject:
-        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
-    },
-    {
-      date: '2026-12-07',
-      subject:
-        'docs: design rulings move into the repo; springs leave the trial (#177)',
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
   ],
-  'libs/ui/foundations/accessibility/visually-hidden.directive.ts': [
+  'libs/ui/extensions/loyalty/coupon-card/coupon-card.ts': [
     {
-      date: '2026-12-17',
-      subject: 'fix(ui): render defects found by the open-state probe (#232)',
-    },
-    {
-      date: '2026-12-17',
+      date: '2026-12-26',
       subject:
-        "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'refactor(ui): rows and cards read their context instead of ancestor selectors (#225)',
-    },
-    {
-      date: '2026-12-15',
-      subject: 'feat(ui): every container says where its content stands (#220)',
-    },
-    {
-      date: '2026-12-14',
-      subject:
-        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
-    },
-    {
-      date: '2026-12-10',
-      subject:
-        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
-    },
-    {
-      date: '2026-12-07',
-      subject:
-        'docs: design rulings move into the repo; springs leave the trial (#177)',
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
   ],
-  'libs/ui/foundations/typography/weight.directive.ts': [
+  'libs/ui/extensions/loyalty/pass-card/pass-companion.ts': [
     {
-      date: '2026-12-17',
-      subject: 'fix(ui): render defects found by the open-state probe (#232)',
-    },
-    {
-      date: '2026-12-17',
+      date: '2026-12-26',
       subject:
-        "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'refactor(ui): rows and cards read their context instead of ancestor selectors (#225)',
-    },
-    {
-      date: '2026-12-15',
-      subject: 'feat(ui): every container says where its content stands (#220)',
-    },
-    {
-      date: '2026-12-14',
-      subject:
-        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
-    },
-    {
-      date: '2026-12-10',
-      subject:
-        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
-    },
-    {
-      date: '2026-12-07',
-      subject:
-        'docs: design rulings move into the repo; springs leave the trial (#177)',
-    },
-  ],
-  'libs/ui/components/content/charts/bar-chart/bar-chart.ts': [
-    {
-      date: '2026-12-17',
-      subject: 'fix(ui): render defects found by the open-state probe (#232)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-10',
-      subject:
-        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
-    },
-    {
-      date: '2026-12-01',
-      subject:
-        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'fix(a11y): bar charts expose their bars, a scroll column scrolls from the keyboard, and a schedule day is named as a person says it (#144)',
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-11-10',
-      subject:
-        'feat(analytics): Apple Health columns, Screen Time rows, carded modules',
-    },
-    {
-      date: '2026-11-09',
-      subject:
-        'feat(analytics): takings stacked by service; the rows behind the figure under the chart',
-    },
-  ],
-  'libs/ui/components/content/charts/heatmap/heatmap.ts': [
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-06',
-      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-11-09',
-      subject:
-        "fix(charts): hidden tables no longer widen the page; the line chart's labels fit",
-    },
-    {
-      date: '2026-11-08',
-      subject:
-        'feat(analytics): the chart kit and the redrawn WEEK/MONTH screen (v2 PR 2)',
-    },
-  ],
-  'libs/ui/components/content/charts/line-chart/line-chart.ts': [
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-06',
-      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
-    },
-    {
-      date: '2026-12-01',
-      subject:
-        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-11-10',
-      subject:
-        'test(charts): import UiChartTick from its new home in the line chart spec',
-    },
-    {
-      date: '2026-11-10',
-      subject:
-        'feat(analytics): Apple Health columns, Screen Time rows, carded modules',
-    },
-    {
-      date: '2026-11-09',
-      subject:
-        'fix(analytics): tips keep their line and bars at every range; a long axis thins',
-    },
-    {
-      date: '2026-11-09',
-      subject: 'feat(charts): a grid that means something; quiet salon toggles',
-    },
-  ],
-  'libs/ui/components/content/charts/radar/radar.ts': [
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-01',
-      subject:
-        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-11-09',
-      subject:
-        'feat(charts): radars as tall as their ink, with a dot at each value',
-    },
-    {
-      date: '2026-11-09',
-      subject:
-        "fix(charts): hidden tables no longer widen the page; the line chart's labels fit",
-    },
-    {
-      date: '2026-11-09',
-      subject: "feat(analytics): the admin's radar (v2 PR 5)",
-    },
-  ],
-  'libs/ui/components/content/charts/ring-chart/ring-chart.ts': [
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-01',
-      subject:
-        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-11-09',
-      subject: 'feat(charts): bars and rings read by touch, like the line',
-    },
-    {
-      date: '2026-11-09',
-      subject:
-        'feat(analytics): the Revolut layout — a carousel of bento pages, and a screen per card',
-    },
-  ],
-  'libs/ui/components/content/charts/spark-bars/spark-bars.ts': [
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-11-09',
-      subject:
-        'feat(charts): real columns for a week, free time as the worked hue pale',
-    },
-    {
-      date: '2026-11-09',
-      subject:
-        'feat(analytics): the Revolut layout — a carousel of bento pages, and a screen per card',
-    },
-  ],
-  'libs/ui/components/content/charts/spark-line/spark-line.ts': [
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-11-09',
-      subject: 'feat(charts): a grid that means something; quiet salon toggles',
-    },
-    {
-      date: '2026-11-09',
-      subject:
-        'feat(analytics): read the line with a finger, new clients, and a calmer takings chart',
-    },
-    {
-      date: '2026-11-09',
-      subject:
-        'feat(analytics): square bento tiles, and the takings card draws its pace against last period',
-    },
-  ],
-  'libs/ui/foundations/icons/icon/icon.ts': [
-    {
-      date: '2026-12-17',
-      subject:
-        "fix(ui): controls in a bar share its rung, and a squeezed label's title ends in «…» (#233)",
-    },
-    {
-      date: '2026-12-17',
-      subject:
-        "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): finish contextual styling — roles draw themselves, slots and controls provide their context (#229)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): a label shows its icon, its title or both by where it stands (#223)',
-    },
-    {
-      date: '2026-12-15',
-      subject: 'feat(ui): a button takes its look from where it stands (#221)',
-    },
-    {
-      date: '2026-12-07',
-      subject:
-        'docs: design rulings move into the repo; springs leave the trial (#177)',
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-  ],
-  'libs/ui/components/layout-and-organization/labels/label.ts': [
-    {
-      date: '2026-12-17',
-      subject:
-        "fix(ui): controls in a bar share its rung, and a squeezed label's title ends in «…» (#233)",
-    },
-    {
-      date: '2026-12-17',
-      subject:
-        "feat(ui): close the contextual-styling handoff, with controls at their bar's height (#231)",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): finish contextual styling — roles draw themselves, slots and controls provide their context (#229)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): a label shows its icon, its title or both by where it stands (#223)',
-    },
-  ],
-  'libs/ui/foundations/branding/logo/logo.ts': [
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-10-25',
-      subject:
-        'refactor: pass D — brands, the staff day on the wall clock, one-name data files, dictionaries, error homes',
-    },
-    {
-      date: '2026-10-22',
-      subject:
-        'feat(phase-4a): every consumer on domains, the wire flipped, the rules tightened',
-    },
-    {
-      date: '2026-09-24',
-      subject:
-        'feat(ui): the icon and logo registry — inline SVG from a pinned Material revision, a manifest seam, lint guards; the ligature font is gone',
+        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
   ],
 };

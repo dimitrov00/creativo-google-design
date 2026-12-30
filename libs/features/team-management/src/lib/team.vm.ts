@@ -78,11 +78,17 @@ export type TeamPageVm = {
   readonly runs: readonly TeamRunVm[];
 };
 
-/** One level on «Права»: who holds it and how far it departs from the standard. */
+/** A record or staff account, with the same portrait as the Team list. */
+export type MemberFaceVm = {
+  readonly id: string;
+  readonly name: string;
+  readonly avatarSrc: string | null;
+};
+
+/** One level on «Права» with its size and changes from the standard. */
 export type LevelRowVm = {
   readonly level: StaffLevel;
   readonly name: string;
-  /** «Иван, Георги и още 2», or the word for nobody. */
   readonly holders: string;
   /** «Стандартни» · «2 промени» — as the page would save it. */
   readonly value: string;
@@ -135,7 +141,7 @@ export type PermissionGroupVm = {
 export type LevelPageVm = {
   readonly level: StaffLevel;
   readonly name: string;
-  /** «Важи за 4 души» */
+  /** «4 души» */
   readonly applies: string;
   readonly groups: readonly PermissionGroupVm[];
   /** The level departs from the standard: «Върни стандартните» has work to do. */

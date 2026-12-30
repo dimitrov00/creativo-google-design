@@ -263,21 +263,6 @@
   inset-block-start: 50%;
   translate: 0 -50%;
   z-index: 5;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sys-space-tight);
-  min-block-size: var(--control-size-small);
-  padding: 0 var(--sys-space-compact);
-  border: 1px solid var(--sys-color-separator);
-  border-radius: var(--control-radius-capsule);
-  corner-shape: round;
-  background: var(--sys-color-surface);
-  color: var(--sys-color-foreground);
-  box-shadow: var(--sys-elevation-overlay);
-  font: var(--sys-font-caption);
-  font-variant-numeric: tabular-nums; /* the shorthand resets the app's tabular figures */
-  font-weight: 600;
-  cursor: pointer;
 }
 
 .staff-timeline__recenter[data-edge='before'] {

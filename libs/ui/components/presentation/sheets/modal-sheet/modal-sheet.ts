@@ -85,13 +85,13 @@ export type ModalSheetScrollEvent = UiSheetScrollEvent;
  * on the scroller, so a hero head can fold its face where no scroll-linked
  * timeline runs.
  *
- * @uiPurpose The modal sheet shell: a surface that rises over the page with a
- *   grabber, a collapsing title and a close control, around content the
- *   consumer projects.
- * @uiSwiftUI `.sheet` with `.presentationSizing(_:)`
+ * @uiPurpose A large modal for focused work. Project a grabber for a
+ *   medium preview that can expand, or fit a brief, stable message.
+ * @uiSwiftUI `.sheet` with `.presentationDetents(_:)` and `.presentationSizing(_:)`
  * @uiAliases modal, dialog, bottom sheet, drawer, popup, overlay
  * @uiNotThis A yes/no question is `ui-alert`; the fixed read-and-act layout is
- *   `ui-detail-sheet`; a sheet that rests at heights is `ui-detent-sheet`.
+ *   `ui-detail-sheet`; a nonmodal map panel uses `ui-detent-sheet`.
+ * @uiSlot ui-sheet-grabber Adds medium and large stops to a contextual preview. Supply its localized resize label.
  * @uiSlot [sheet-leading] A control at the bar's leading edge, opposite the close control: a back button. Not drawn with `bareHeader`.
  * @uiSlot [sheet-title] The compact title in the bar, which lands when the large title scrolls under it. Not drawn with `bareHeader`.
  * @uiSlot [sheet-accessory] A band pinned under the bar, in the same sticky chrome: a search field, or a bare sheet's first row with its dismiss control.
@@ -106,7 +106,7 @@ export type ModalSheetScrollEvent = UiSheetScrollEvent;
   // Internals converged on the DS sheet primitives: ui-sheet hosts the
   // shared UiSheetBehavior (body scroll lock, focus trap/restore, Escape +
   // backdrop dismissal, drag-to-dismiss) and ui-sheet-header owns the
-  // grabber/collapsing-title/close geometry — this component keeps only
+  // collapsing-title/close geometry — this component keeps only
   // the landing-facing `ui-modal-sheet` API (promoted from the landing's cr-modal-sheet — one modal sheet for every consumer: landing set-pieces, the phone-field country picker, …).
   //
   // Unscoped like the DS components it shells: its sheet names its own
@@ -218,19 +218,9 @@ export class UiModalSheet implements UiEnvironmentSource, UiSheetDock {
   readonly titleCollapsed = input<boolean | undefined>(undefined);
 
   /**
-   * Strip the header bar to its grabber — no title, no close control; where
-   * the sheet has no grabber (wider than a phone, or full screen), no bar.
-   *
-   * The bar is right for a sheet whose content needs naming. It is dead weight
-   * on one that names itself in its first row: two stacked rows of chrome
-   * before any content, where the second already says who and when. Consumers
-   * that set this MUST carry their own dismiss affordance in
-   * `[sheet-accessory]` — the grabber, the scrim and Escape all still dismiss,
-   * but a visible control is not optional (HIG: a sheet always offers a way
-   * out that does not require a gesture).
-   *
-   * The header ELEMENT stays: it owns the grabber and the drag-to-dismiss
-   * pointer handlers, and removing it would take both.
+   * Hide the toolbar when the first row already names the sheet.
+   * Include a visible dismiss control in `[sheet-accessory]`.
+   * The optional resize button is independent of the toolbar.
    */
   readonly bareHeader = input(false);
   /**
@@ -241,33 +231,22 @@ export class UiModalSheet implements UiEnvironmentSource, UiSheetDock {
    */
   readonly closeControl = input(true);
   /**
-   * Size the sheet to its CONTENT rather than to the viewport.
-   *
-   * The default height is unconditional, so a two-line confirmation drew the
-   * same 90svh box as a full booking form — a sentence, then six hundred
-   * pixels of nothing, with the action bar stranded at the bottom of an
-   * empty screen. Fitted turns that height into a cap: short content hugs,
-   * long content scrolls at exactly the same ceiling.
-   *
-   * For confirmations and short notices. A sheet whose content arrives
-   * asynchronously should stay unfitted, or its height jumps as it loads.
+   * Cap the height of a short message whose content is known at open.
+   * Keep asynchronous and editable content at a stable height.
    */
   readonly fitted = input(false);
   /**
    * How wide the surface may grow on regular widths (≙ `.presentationSizing`).
    *
-   * `page` is the set-piece default this shell was promoted for — galleries
-   * and location detail trade the drawer measure for the wide container. A
-   * FORM ladder wants `automatic`: its rows were designed at a phone's
-   * width, and at `page` a 1280px viewport put a label at the far left and
-   * its value 1,600px away (staff visit sheet, reviewed 2026-09-08).
+   * Forms and reading tasks keep the default drawer measure. Galleries
+   * and location details can request the wider `page` measure.
    *
    * Not `fitted`: this shell's scroller is a full-bleed, height-capped box,
    * not content a surface could hug. A lightbox that hugs its picture is a
    * bare `ui-sheet` with `uiPresentationSizing="fitted"`.
    */
   readonly uiPresentationSizing =
-    input<Exclude<UiSheetPresentationSizing, 'fitted'>>('page');
+    input<Exclude<UiSheetPresentationSizing, 'fitted'>>('automatic');
   /**
    * ≙ `.fullScreenCover` (`ui-sheet`'s `uiFullScreen`): the sheet is the
    * screen — the scroller fills it, with no rounding, no grabber and no
@@ -319,17 +298,32 @@ export class UiModalSheet implements UiEnvironmentSource, UiSheetDock {
       if (!chrome || !scroller || typeof ResizeObserver === 'undefined') return;
       // The first delivery already runs before paint. Reading layout here as
       // well forced the entire sheet to lay out in its opening click handler.
+      // Changing an inherited property in the resize callback styles the
+      // entire subtree a second time before its first paint. Keep the latest
+      // measurement and publish it in the next frame's write phase.
+      let height = 0;
+      let published: number | undefined;
+      let pending: number | undefined;
       const observer = new ResizeObserver(([entry]) => {
-        const height =
+        height =
           entry?.borderBoxSize?.[0]?.blockSize ??
           chrome.getBoundingClientRect().height;
-        scroller.style.setProperty(
-          '--modal-sheet-chrome-height',
-          `${height}px`,
-        );
+        if (height === published || pending !== undefined) return;
+        pending = requestAnimationFrame(() => {
+          pending = undefined;
+          if (height === published) return;
+          scroller.style.setProperty(
+            '--modal-sheet-chrome-height',
+            `${height}px`,
+          );
+          published = height;
+        });
       });
       observer.observe(chrome, { box: 'border-box' });
-      this.destroyRef.onDestroy(() => observer.disconnect());
+      this.destroyRef.onDestroy(() => {
+        observer.disconnect();
+        if (pending !== undefined) cancelAnimationFrame(pending);
+      });
     });
     /*
      * COVERED BY A STACKED SHEET. A sheet presented inside this one marks
@@ -364,14 +358,20 @@ export class UiModalSheet implements UiEnvironmentSource, UiSheetDock {
     // shell restates it (same rAF timing the behavior used). Consumers
     // that position the scroller themselves on open (the phone picker
     // scrolls to the selected country) opt out via `resetScrollOnOpen`.
-    effect(() => {
+    let opened = false;
+    effect((onCleanup) => {
       if (!this.open() || !isPlatformBrowser(this.platformId)) return;
-      if (!this.resetScrollOnOpen()) return;
       const scroller = this.scroller()?.nativeElement;
       if (!scroller) return;
-      requestAnimationFrame(() => {
+      // The first presentation starts with a fresh scroll box. Even
+      // assigning zero to scrollTop can synchronously flush layout.
+      const reset = opened && this.resetScrollOnOpen();
+      opened = true;
+      if (!reset) return;
+      const frame = requestAnimationFrame(() => {
         scroller.scrollTop = 0;
       });
+      onCleanup(() => cancelAnimationFrame(frame));
     });
 
     // THE CLOSE COMPLETES, ONCE, EVEN WHEN NO FADE ENDS (2026-11-16). A

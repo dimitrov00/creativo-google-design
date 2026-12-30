@@ -13,7 +13,7 @@ import type { RepositoryError } from '@creativo/domains/contracts/errors';
 import type { Barber, BarberLink } from '@creativo/domains/team/entities';
 import type { BarberSchedule } from '@creativo/domains/scheduling/entities';
 import { Collections } from '@creativo/domains/contracts/entities';
-import type { User } from '@creativo/domains/identity/entities';
+import type { ContactLock, User } from '@creativo/domains/identity/entities';
 import type { AuthSessionRevokePorts } from '@creativo/domains/identity/ports';
 import type {
   ClockPorts,
@@ -35,6 +35,7 @@ import {
 } from '@creativo/domains/team/systems';
 import { ZonedTimeSystem } from '@creativo/domains/foundation/systems';
 import { readShopZone } from '@creativo/domains/scheduling/zone';
+import { readRolePolicy } from './read-role-policy.pipeline';
 
 /**
  * `closeBarberPeriod` — one barber's working period, closed (team
@@ -58,9 +59,9 @@ import { readShopZone } from '@creativo/domains/scheduling/zone';
  *
  * A revoke that fails, and a marker that could not be written, leave the
  * record owing: logged (`team.sessions_not_revoked`) and answered as
- * `revokeOwed`, never as a refusal — the record has left. An ID token
- * already issued stays valid for up to an hour after a revoke: stated,
- * accepted (D10).
+ * `revokeOwed`, never as a refusal — the record has left. A staff role
+ * withdrawal changes the account session revision in the first commit,
+ * so existing staff tokens lose access even when refresh revocation fails.
  */
 
 export type CloseBarberPeriodPorts = CommitPorts &
@@ -104,11 +105,16 @@ export const closeBarberPeriod =
           tx.get<BarberLink>(RoleAssignmentSystem.lockPathOf(barberId)),
           tx.get<BarberSchedule>([Collections.BarberSchedules, barberId]),
         ]);
-        const account =
-          lock === null
-            ? null
-            : await tx.get<User>([Collections.Users, lock.linkedUserId]);
-        return { barber, lock, account, schedule };
+        const [account, contactTransfer, policy] = await Promise.all([
+          lock && tx.get<User>([Collections.Users, lock.linkedUserId]),
+          lock &&
+            tx.get<ContactLock>([
+              Collections.ContactTransfers,
+              lock.linkedUserId,
+            ]),
+          readRolePolicy(tx, lock?.linkedUserId ?? null),
+        ]);
+        return { barber, lock, account, schedule, contactTransfer, ...policy };
       },
       (facts): Result<EmploymentClose, never> =>
         Result.ok(EmploymentSystem.close(facts, named.value, ports.hash)),

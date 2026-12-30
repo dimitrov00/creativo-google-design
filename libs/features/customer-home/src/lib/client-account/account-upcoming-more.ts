@@ -25,6 +25,7 @@ import { UiListGroup } from '@creativo/ui/layout-and-organization';
       @for (row of rows(); track row.id) {
         <lib-visit-row
           [vm]="row"
+          [wrapDetails]="true"
           [perspective]="VisitPerspective.Client"
           (open)="openRow.emit(row.id)"
         />

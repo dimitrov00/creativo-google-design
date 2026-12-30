@@ -1,3 +1,4 @@
+import { RepositoryError } from '@creativo/domains/contracts/errors';
 import { describe, expect, it } from 'vitest';
 import { Email } from '@creativo/domains/foundation/components';
 import {
@@ -62,6 +63,7 @@ function rig(
   devices: PushDevice[],
   outcomeOf?: (device: PushDevice) => PushOutcome,
   email: string | null = 'client@example.test',
+  lookupFails = false,
 ) {
   const store = new Map<UserId, PushDevice[]>([[CLIENT, devices]]);
   const push = recordingPushSender(outcomeOf);
@@ -74,6 +76,12 @@ function rig(
   };
   const run = deliverNotice({
     ...memoryPushDevicePorts(store),
+    ...(lookupFails
+      ? {
+          listPushDevices: async () =>
+            Result.err(RepositoryError.unavailable()),
+        }
+      : {}),
     ...push,
     ...mail,
     loadAccountContacts: async () => Result.ok(new Map([[CLIENT, contact]])),
@@ -98,6 +106,23 @@ describe('deliverNotice', () => {
       device(2).id,
     ]);
     expect(mail.sent.map((sent) => sent.to)).toEqual(['client@example.test']);
+  });
+
+  it('attempts appointment mail even when device lookup fails and preserves the failure', async () => {
+    const { mail, push, run } = rig([], undefined, undefined, true);
+    expect(await run({ userId: CLIENT, notification: reminder })).toEqual(
+      Result.err(RepositoryError.unavailable()),
+    );
+    expect(push.sent).toHaveLength(0);
+    expect(mail.sent).toHaveLength(1);
+  });
+
+  it('does not lose mail or delete subscriptions on a temporary provider error', async () => {
+    const { mail, store, run } = rig([device(1)], () => PushOutcome.Failed);
+    const answer = await run({ userId: CLIENT, notification: reminder });
+    expect(answer.ok && answer.value.failed).toBe(1);
+    expect(store.get(CLIENT)).toHaveLength(1);
+    expect(mail.sent).toHaveLength(1);
   });
 
   it('deletes a device the push service forgot', async () => {

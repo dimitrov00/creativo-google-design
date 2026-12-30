@@ -219,6 +219,7 @@ function schedule(
 
 function snapshot(overrides: Partial<BookingSnapshot> = {}): BookingSnapshot {
   return {
+    bookingPaused: false,
     shopHours: SHOP_HOURS,
     services: [fadeService(), beardService()],
     barbers: [ivan, ...OTHER_CHAIRS].map((id) => barberFixture({ id })),
@@ -352,6 +353,7 @@ function decideBooking(
     POLICY,
     {
       allowOutsideWindow: outside,
+      requireOpenShift: false,
       skipMinNotice: outside,
       allowOverlap: given.allowOverlap === true,
       allowConflictingServices: given.allowConflictingServices === true,

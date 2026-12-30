@@ -1,3 +1,4 @@
+import { UiButton } from '@creativo/ui/menus-and-actions';
 import { DOCUMENT } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -20,6 +21,7 @@ import {
   UiIcon,
   type UiForegroundStyle,
   UiTextDirective,
+  UiVisuallyHiddenDirective,
   UiWeightDirective,
 } from '@creativo/ui/foundations';
 
@@ -191,7 +193,14 @@ interface DragState {
  */
 @Component({
   selector: 'lib-staff-timeline',
-  imports: [UiAvatar, UiIcon, UiTextDirective, UiWeightDirective],
+  imports: [
+    UiButton,
+    UiAvatar,
+    UiIcon,
+    UiTextDirective,
+    UiVisuallyHiddenDirective,
+    UiWeightDirective,
+  ],
   templateUrl: './staff-timeline.html',
   styleUrls: ['./staff-timeline.css', './staff-timeline.band.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,

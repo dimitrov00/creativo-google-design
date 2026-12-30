@@ -13,6 +13,36 @@ const millisOf = (stamp: Timestamp | null): number | null =>
   stamp === null ? null : stamp.toMillis();
 
 describe('purgeAtFor — the one purgeAt stamp (F1-7)', () => {
+  it('expires link attempts and credits after 48 hours and day counts after 35 days', () => {
+    const instant = utcMidnight('2026-10-01') + 600_000;
+    expect(
+      millisOf(
+        purgeAtFor(['bookingLinkAttempts', 'a'], { openedAtUtcMs: instant }),
+      ),
+    ).toBe(instant + 2 * DAY);
+    expect(
+      millisOf(
+        purgeAtFor(['bookingLinkCredits', 'c'], { creditedAtUtcMs: instant }),
+      ),
+    ).toBe(instant + 2 * DAY);
+    expect(
+      millisOf(
+        purgeAtFor(['bookingLinkDays', 'd'], { localDate: '2026-10-01' }),
+      ),
+    ).toBe(utcMidnight('2026-10-01') + 35 * DAY);
+    expect(
+      purgeAtFor(['bookingLinkAttempts', 'a'], { creditedAtUtcMs: instant }),
+    ).toBeNull();
+  });
+
+  it('expires the anonymous desk queue two days from the shop date', () => {
+    expect(
+      millisOf(
+        purgeAtFor(['walkInQueues', 'center'], { localDate: '2026-10-01' }),
+      ),
+    ).toBe(utcMidnight('2026-10-01') + 2 * DAY);
+  });
+
   it('barberBusy: the busy day’s UTC midnight + 30 days (today’s busyPurgeAt)', () => {
     expect(
       millisOf(
@@ -40,6 +70,13 @@ describe('purgeAtFor — the one purgeAt stamp (F1-7)', () => {
   });
 
   it('waitlistRequests: the latest watched day at UTC midnight + 7 days, the epoch floor when none', () => {
+    expect(
+      millisOf(
+        purgeAtFor(['waitlistOutcomes', 'wl_1'], {
+          localDates: ['2026-10-09', '2026-10-12', '2026-10-10'],
+        }),
+      ),
+    ).toBe(utcMidnight('2026-10-12') + 7 * DAY);
     expect(
       millisOf(
         purgeAtFor(['waitlistRequests', 'wl_1'], {
@@ -81,6 +118,21 @@ describe('purgeAtFor — the one purgeAt stamp (F1-7)', () => {
         }),
       ),
     ).toBe(utcMidnight('2026-09-14') + 400 * DAY);
+  });
+
+  it('staff invitations expire thirty days after acceptance, withdrawal or expiry', () => {
+    const expiresAtUtcMs = Date.UTC(2026, 9, 7);
+    const ended = expiresAtUtcMs - DAY;
+    const path = ['staffInvites', 'sample'];
+    for (const field of ['acceptedAtUtcMs', 'revokedAtUtcMs']) {
+      expect(
+        millisOf(purgeAtFor(path, { expiresAtUtcMs, [field]: ended })),
+      ).toBe(ended + 30 * DAY);
+    }
+    expect(millisOf(purgeAtFor(path, { expiresAtUtcMs }))).toBe(
+      expiresAtUtcMs + 30 * DAY,
+    );
+    expect(purgeAtFor(path, {})).toBeNull();
   });
 
   it('invitedFriends: friendJoinedAtUtcMs + 180 days, under the inviter', () => {

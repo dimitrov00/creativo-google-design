@@ -1,11 +1,21 @@
 import {
+  RebookTrial,
+  BookingLinkCall,
+  BookingLinkChannel,
+} from '@creativo/domains/analytics/components';
+import {
   BookingContact,
   BookingLifecycle,
   Seat,
   StoodSeatPairs,
+  DepositCall,
+  TillCall,
+  WalkInCall,
 } from '@creativo/domains/booking/components';
 import {
+  FeedbackCall,
   CustomerOrigin,
+  ClientIntakeReceipt,
   CustomerPhotoConsent,
 } from '@creativo/domains/customers/components';
 import { ErasureLifecycle } from '@creativo/domains/governance/components';
@@ -21,19 +31,38 @@ import type {
   AppointmentNote,
   Customer,
 } from '@creativo/domains/customers/entities';
+import { DayExceptionsCall } from '@creativo/domains/scheduling/components';
+import { SharedResource } from '@creativo/domains/scheduling/components';
 import type { BarberBusyDay } from '@creativo/domains/scheduling/entities';
-import { Collections } from '@creativo/domains/contracts/entities';
+import {
+  Collections,
+  VISIT_POINTS_DOC,
+} from '@creativo/domains/contracts/entities';
+import {
+  CompanionSettings,
+  TierRulesCall,
+} from '@creativo/domains/loyalty/components';
+import { ArticleCopy } from '@creativo/domains/marketing/components';
 import {
   AppointmentId,
   BarberId,
+  ClientOperationId,
   CustomerId,
+  EndMinute,
+  HourCount,
   LocalDate,
   LocationId,
+  MinuteOfDay,
+  OperationId,
+  OtpId,
   Result,
   StoredFields,
   Tag,
+  CompanionRevisionId,
+  TierRevisionId,
   UserId,
   UtcEpochMs,
+  WaitlistRequestId,
 } from '@creativo/domains/foundation/primitives';
 import { BusyKey } from '@creativo/domains/scheduling/primitives';
 
@@ -177,10 +206,14 @@ function appointmentFault(doc: StoredDocument): string | null {
   const stood = StoodSeatPairs.fieldFault(doc);
   if (stood !== null) return stood;
   if (!StoredFields.isCount(doc['revision'])) return 'revision';
+  if (typeof doc['attachmentsClosed'] !== 'boolean') return 'attachmentsClosed';
   const rebooked = doc['bookedFromAppointmentId'];
   if (rebooked !== null && !AppointmentId.is(rebooked)) {
     return 'bookedFromAppointmentId';
   }
+  if (!HourCount.is(doc['agreedCancellationWindowHours']))
+    return 'agreedCancellationWindowHours';
+  if (!UtcEpochMs.is(doc['reminderDueUtcMs'])) return 'reminderDueUtcMs';
   if (!isUtcOrNull(doc['bookedAtUtcMs'])) return 'bookedAtUtcMs';
   if (!isUtcOrNull(doc['arrivedAtUtcMs'])) return 'arrivedAtUtcMs';
   const provenance = WriteProvenance.fieldFault(doc);
@@ -259,6 +292,179 @@ function refusedSalvage(side: AppointmentSide): StoredSalvage | null {
     ? null
     : salvage(side.stored);
 }
+
+const digest = (raw: unknown) =>
+  typeof raw === 'string' && /^[a-f0-9]{64}$/.test(raw);
+
+const walkInQueue: StoredGuard = (doc) =>
+  LocationId.is(doc.id) && WalkInCall.isDay(doc)
+    ? Result.ok(doc)
+    : Result.err(
+        RepositoryError.malformed(
+          pathOf(Collections.WalkInQueues, doc),
+          'tickets',
+        ),
+      );
+
+const rebookTrial: StoredGuard = (doc) =>
+  CustomerId.is(doc.id) && RebookTrial.isTrial(doc)
+    ? Result.ok(doc)
+    : Result.err(
+        RepositoryError.malformed(
+          pathOf(Collections.RebookTrials, doc),
+          'rebookTrial',
+        ),
+      );
+
+const bookingLinkDay: StoredGuard = (doc) =>
+  LocalDate.is(doc['localDate']) &&
+  BookingLinkCall.isRow(doc) &&
+  doc.id === doc['localDate'] + '__' + doc.channel
+    ? Result.ok(doc)
+    : Result.err(
+        RepositoryError.malformed(
+          pathOf(Collections.BookingLinkDays, doc),
+          'bookingLinkDay',
+        ),
+      );
+
+const bookingLinkAttempt: StoredGuard = (doc) =>
+  digest(doc.id) &&
+  digest(doc['linkDigest']) &&
+  Tag.has(BookingLinkChannel, doc['channel']) &&
+  LocalDate.is(doc['localDate']) &&
+  UtcEpochMs.is(doc['openedAtUtcMs']) &&
+  typeof doc['stale'] === 'boolean' &&
+  typeof doc['credited'] === 'boolean' &&
+  !(doc['stale'] && doc['credited'])
+    ? Result.ok(doc)
+    : Result.err(
+        RepositoryError.malformed(
+          pathOf(Collections.BookingLinkAttempts, doc),
+          'bookingLinkAttempt',
+        ),
+      );
+
+const bookingLinkCredit: StoredGuard = (doc) =>
+  digest(doc.id) &&
+  digest(doc['retryDigest']) &&
+  UtcEpochMs.is(doc['creditedAtUtcMs'])
+    ? Result.ok(doc)
+    : Result.err(
+        RepositoryError.malformed(
+          pathOf(Collections.BookingLinkCredits, doc),
+          'bookingLinkCredit',
+        ),
+      );
+
+/** A malformed recovery marker must never be treated as an unlocked account. */
+const contactLock: StoredGuard = (doc) => {
+  const started = doc['reservedAtUtcMs'];
+  const recovered = doc['recoveryAtUtcMs'];
+  return UserId.is(doc.id) &&
+    OtpId.is(doc['currentId']) &&
+    (doc['previousRevision'] === null || OtpId.is(doc['previousRevision'])) &&
+    doc['currentId'] !== doc['previousRevision'] &&
+    digest(doc['currentDigest']) &&
+    digest(doc['replacementDigest']) &&
+    doc['currentDigest'] !== doc['replacementDigest'] &&
+    UtcEpochMs.is(started) &&
+    (recovered === null ||
+      (UtcEpochMs.is(recovered) && UtcEpochMs.compare(recovered, started) > 0))
+    ? Result.ok(doc)
+    : Result.err(
+        RepositoryError.malformed(
+          pathOf(Collections.ContactTransfers, doc),
+          'contactLock',
+        ),
+      );
+};
+
+/** The report never substitutes zero for malformed evidence. */
+const waitlistOutcome: StoredGuard = (doc) => {
+  const days = doc['localDates'];
+  const eligible = doc['eligibleDays'];
+  const rounds = doc['rounds'];
+  const invalid = () =>
+    Result.err(
+      RepositoryError.malformed(
+        pathOf(Collections.WaitlistOutcomes, doc),
+        'waitlistOutcome',
+      ),
+    );
+  if (
+    !WaitlistRequestId.is(doc.id) ||
+    !UserId.is(doc['ownerUserId']) ||
+    !StoredFields.isArrayOf(days, LocalDate.is) ||
+    !days.length ||
+    !StoredFields.isRecordArray(eligible) ||
+    !eligible.length ||
+    !StoredFields.isRecordArray(rounds)
+  )
+    return invalid();
+  for (const day of eligible) {
+    const date = day['localDate'];
+    if (
+      !LocalDate.is(date) ||
+      !days.includes(date) ||
+      !LocationId.is(day['locationId'])
+    )
+      return invalid();
+  }
+  const deadlines = new Set<UtcEpochMs>();
+  for (const row of rounds) {
+    const issued = row['offeredAtUtcMs'],
+      expires = row['expiresAtUtcMs'],
+      closed = row['closedAtUtcMs'];
+    const seats = row['chairs'],
+      visit = row['appointmentId'];
+    if (
+      !eligible.some(
+        (day) =>
+          day['localDate'] === row['localDate'] &&
+          day['locationId'] === row['locationId'],
+      ) ||
+      !UtcEpochMs.is(issued) ||
+      !UtcEpochMs.is(expires) ||
+      UtcEpochMs.compare(expires, issued) <= 0 ||
+      deadlines.has(expires) ||
+      (closed !== null &&
+        (!UtcEpochMs.is(closed) || UtcEpochMs.compare(closed, issued) < 0)) ||
+      (visit !== null &&
+        (!AppointmentId.is(visit) ||
+          !UtcEpochMs.is(closed) ||
+          UtcEpochMs.compare(closed, expires) >= 0)) ||
+      (row['pushAccepted'] !== null &&
+        typeof row['pushAccepted'] !== 'boolean') ||
+      !StoredFields.isRecordArray(seats) ||
+      !seats.length
+    )
+      return invalid();
+    deadlines.add(expires);
+    for (const seat of seats) {
+      const start = seat['startMinutes'],
+        end = seat['endMinutes'];
+      if (
+        !BarberId.is(seat['barberId']) ||
+        !MinuteOfDay.is(start) ||
+        !EndMinute.is(end) ||
+        start >= end
+      )
+        return invalid();
+    }
+  }
+  return Result.ok(doc);
+};
+
+const tillRecord: StoredGuard = (doc) =>
+  TillCall.entry(doc) && doc.id === doc.appointmentId
+    ? Result.ok(doc)
+    : Result.err(
+        RepositoryError.malformed(
+          pathOf(Collections.TillRecords, doc),
+          'tillRecord',
+        ),
+      );
 
 function appointment(
   doc: StoredDocument,
@@ -343,7 +549,7 @@ function appointmentNote(
  *   bill and the ledger replay iterate them); the stood-pair memory
  *   (`StoodSeatPairs.fieldFault`); `revision` (a non-negative safe
  *   integer); `bookedFromAppointmentId` (an id or `null`);
- *   `bookedAtUtcMs`, `arrivedAtUtcMs` (an instant or `null`);
+ *   `attachmentsClosed` (a boolean), `bookedAtUtcMs`, `arrivedAtUtcMs` (an instant or `null`);
  *   `writeOperationId` (`WriteProvenance.fieldFault`, see below); the
  *   contact (`BookingContact.fieldFault`).
  * - `customers/{id}`: `id`; `userId` (an account id or `null` — D29's
@@ -446,10 +652,145 @@ export const StoredDocumentSystem = {
    */
   guardOf(collection: string): StoredGuard | null {
     switch (collection) {
+      case Collections.CalendarImports:
+        return (doc) =>
+          BarberId.is(doc.id) &&
+          DayExceptionsCall.calendarRanges(doc['calendarRanges'])
+            ? Result.ok(doc)
+            : Result.err(
+                RepositoryError.malformed(
+                  pathOf(collection, doc),
+                  'calendarRanges',
+                ),
+              );
+      case Collections.LoyaltyPolicies:
+        return (doc) =>
+          doc.id === VISIT_POINTS_DOC ||
+          (CompanionSettings.is(doc) &&
+            doc.version >= 1 &&
+            (doc.id === CompanionRevisionId.HEAD ||
+              doc.id === CompanionRevisionId.revision(doc.version)) &&
+            UserId.is(doc['publishedBy']) &&
+            UtcEpochMs.is(doc['publishedAtUtcMs'])) ||
+          (TierRulesCall.isRule(doc) &&
+            doc.version >= 2 &&
+            (doc.id === TierRevisionId.HEAD ||
+              doc.id === TierRevisionId.revision(doc.version)) &&
+            UserId.is(doc['publishedBy']) &&
+            UtcEpochMs.is(doc['publishedAtUtcMs']))
+            ? Result.ok(doc)
+            : Result.err(
+                RepositoryError.malformed(pathOf(collection, doc), 'tierRule'),
+              );
+      case Collections.WalkInQueues:
+        return walkInQueue;
+      case Collections.RebookTrials:
+        return rebookTrial;
+      case Collections.FeedbackLeads:
+        return (doc) =>
+          doc.id === 'shop' && UserId.is(doc['leadUserId'])
+            ? Result.ok(doc)
+            : Result.err(
+                RepositoryError.malformed(
+                  pathOf(collection, doc),
+                  'leadUserId',
+                ),
+              );
+      case Collections.VisitFeedback:
+        return (doc) =>
+          FeedbackCall.validStored(doc)
+            ? Result.ok(doc)
+            : Result.err(
+                RepositoryError.malformed(
+                  pathOf(collection, doc),
+                  'visitFeedback',
+                ),
+              );
+      case Collections.BookingLinkDays:
+        return bookingLinkDay;
+      case Collections.BookingLinkAttempts:
+        return bookingLinkAttempt;
+      case Collections.BookingLinkCredits:
+        return bookingLinkCredit;
+      case Collections.WaitlistOutcomes:
+        return waitlistOutcome;
+      case Collections.ContactTransfers:
+        return contactLock;
+      case Collections.Deposits:
+        return (doc) =>
+          DepositCall.validStored(doc)
+            ? Result.ok(doc)
+            : Result.err(
+                RepositoryError.malformed(pathOf(collection, doc), 'deposit'),
+              );
+      case Collections.DepositAttempts:
+        return (doc) =>
+          ClientOperationId.is(doc.id) &&
+          AppointmentId.is(doc['appointmentId']) &&
+          Object.keys(doc).length === 2
+            ? Result.ok(doc)
+            : Result.err(
+                RepositoryError.malformed(
+                  pathOf(collection, doc),
+                  'depositAttempt',
+                ),
+              );
+      case Collections.TillRecords:
+        return tillRecord;
       case Collections.Appointments:
         return appointment;
       case Collections.Customers:
         return customer;
+      case Collections.ClientIntakes:
+        return (doc) =>
+          CustomerId.is(doc.id) &&
+          OperationId.is(doc['writeOperationId']) &&
+          ClientIntakeReceipt.is(doc) &&
+          Object.keys(doc).every((key) =>
+            [
+              'id',
+              'writeOperationId',
+              'formVersion',
+              'intakeRevision',
+              'sideCut',
+              'hairFinish',
+              'conversation',
+              'consentedAtUtcMs',
+              'withdrawnAtUtcMs',
+            ].includes(key),
+          )
+            ? Result.ok(doc)
+            : Result.err(
+                RepositoryError.malformed(
+                  pathOf(Collections.ClientIntakes, doc),
+                  'intake',
+                ),
+              );
+      case Collections.Locations:
+        return (doc) =>
+          SharedResource.read(doc['sharedResources']) &&
+          StoredFields.isCount(doc['resourceRevision'])
+            ? Result.ok(doc)
+            : Result.err(
+                RepositoryError.malformed(
+                  pathOf(collection, doc),
+                  'sharedResources',
+                ),
+              );
+      case Collections.ResourceDays:
+        return (doc) =>
+          SharedResource.validDay(doc)
+            ? Result.ok(doc)
+            : Result.err(
+                RepositoryError.malformed(pathOf(collection, doc), 'blocks'),
+              );
+      case Collections.Articles:
+        return (doc) =>
+          ArticleCopy.validDocument(doc)
+            ? Result.ok(doc)
+            : Result.err(
+                RepositoryError.malformed(pathOf(collection, doc), 'article'),
+              );
       case Collections.BarberBusy:
         return busyDay;
       case Collections.AppointmentNotes:

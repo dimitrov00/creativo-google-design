@@ -1,9 +1,19 @@
+import { UiAvatar } from '@creativo/ui/content';
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   inject,
   input,
+  signal,
 } from '@angular/core';
+import { Callables } from '@creativo/domains/contracts/ports';
+import { GATEWAY_PORTS, ID_PORTS } from '@creativo/infrastructure/ports';
+import {
+  ClientOperationId,
+  type JournalEntryId,
+  type CustomerId,
+} from '@creativo/domains/foundation/primitives';
 import { JournalFeed } from '@creativo/domains/loyalty/components';
 import { UiButton } from '@creativo/ui/menus-and-actions';
 import { UiChip } from '@creativo/ui/selection-and-input';
@@ -74,6 +84,7 @@ const KINDS: readonly JournalFeed[] = [
     UiListRow,
     UiNotice,
     UiSkeleton,
+    UiAvatar,
     UiStack,
     UiTextDirective,
     UiWeightDirective,
@@ -87,10 +98,55 @@ export class ClientLedgerPage {
   /** The `h2`'s id: the sheet's page container is labelled by it. */
   readonly titleId = input.required<string>();
 
-  private readonly store = inject(ClientCardStore);
+  protected readonly store = inject(ClientCardStore);
   protected readonly words = this.store.words;
   protected readonly online = this.store.online;
   protected readonly ledger = this.store.ledger;
+  private readonly gateway = inject(GATEWAY_PORTS, { optional: true });
+  private readonly ids = inject(ID_PORTS, { optional: true });
+  protected readonly corrections = computed(() =>
+    this.gateway && this.ids ? this.store.corrections() : [],
+  );
+  protected readonly customer = this.store.customerId;
+  protected readonly selected = signal<JournalEntryId | null>(null);
+  protected readonly returning = signal(false);
+  protected readonly feedback = signal<{
+    customer: CustomerId;
+    success: boolean;
+  } | null>(null);
+
+  protected async confirmReturn(id: JournalEntryId): Promise<void> {
+    const customer = this.customer();
+    const receipt = this.corrections().find((row) => row.receiptId === id);
+    if (
+      !customer ||
+      !receipt ||
+      !this.gateway ||
+      !this.ids ||
+      id !== this.selected() ||
+      this.returning()
+    )
+      return;
+    const operationId = ClientOperationId.parse(this.ids.nextId());
+    if (!operationId.ok) return;
+    this.returning.set(true);
+    try {
+      const result = await this.gateway.callableClient(Callables.ReverseReward)(
+        {
+          operationId: operationId.value,
+          customerId: customer,
+          receiptId: id,
+          grantId: receipt.grantId,
+        },
+      );
+      const success = result.ok;
+      if (success) this.store.refreshPurchase(customer);
+      this.feedback.set({ customer, success });
+    } finally {
+      this.selected.set(null);
+      this.returning.set(false);
+    }
+  }
   /** Where the first page's read stands, for the template's switch. */
   protected readonly LoadState = LoadState;
   /** Where the foot's next page stands, for the template's switch. */

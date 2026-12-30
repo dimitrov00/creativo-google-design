@@ -192,6 +192,7 @@ describe('admitCart — the waitlist and the commit admit a party by one rule', 
               placement: null,
             },
             {
+              bookingPaused: false,
               shopHours: [],
               services: CATALOGUE,
               barbers: [],

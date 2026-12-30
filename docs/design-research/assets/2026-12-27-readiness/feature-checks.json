@@ -1,0 +1,461 @@
+[
+  {
+    "run": "web-account-profile-personal-20261227T162035Z",
+    "path": "/account/profile/personal",
+    "roles": ["client"],
+    "steps": [
+      {
+        "action": "press",
+        "value": "Enter",
+        "target": "[data-testid=profile-intake]"
+      },
+      {
+        "action": "wait",
+        "target": "[data-testid=intake-save]"
+      },
+      {
+        "action": "click",
+        "target": "[data-testid=intake-sideCut]"
+      },
+      {
+        "action": "wait",
+        "target": "[data-testid=intake-sideCut-FADE]"
+      },
+      {
+        "action": "press",
+        "value": "Escape"
+      },
+      {
+        "action": "wait",
+        "value": "850"
+      }
+    ],
+    "passed": false,
+    "projects": [
+      {
+        "project": "phone",
+        "frameTiming": {
+          "frames": 177,
+          "p95Ms": 16.8,
+          "over16_7": 40
+        }
+      },
+      {
+        "project": "desktop",
+        "frameTiming": {
+          "frames": 114,
+          "p95Ms": 16.8,
+          "over16_7": 31
+        }
+      }
+    ],
+    "failures": [
+      {
+        "project": "phone",
+        "theme": "light",
+        "state": "end",
+        "check": "focus-visible",
+        "message": "focus does not show: 0 device pixels change when it lands, under 180 (20 CSS pixels)"
+      },
+      {
+        "project": "phone",
+        "theme": "light",
+        "state": "end",
+        "check": "text-200",
+        "message": "text cut off at 200% text by [data-testid=\"profile-intake-content\"]"
+      },
+      {
+        "project": "phone",
+        "theme": "light",
+        "state": "end",
+        "check": "text-200",
+        "message": "text cut off at 200% text by [data-testid=\"profile-intake-content\"]"
+      },
+      {
+        "project": "phone",
+        "theme": "light",
+        "state": "end",
+        "check": "text-200",
+        "message": "text cut off at 200% text by [data-testid=\"profile-intake-content\"]"
+      },
+      {
+        "project": "phone",
+        "theme": "light",
+        "state": "end",
+        "check": "text-200",
+        "message": "text cut off at 200% text by [data-testid=\"profile-intake-content\"]"
+      },
+      {
+        "project": "phone",
+        "theme": "light",
+        "check": "frames",
+        "message": "a 50 ms animation frame during step 3 (click [data-testid=intake-sideCut]), the CPU slowed 4×; the csp-smoke build has hashed chunks and no source maps, so a CPU profile on a development build names the function"
+      },
+      {
+        "project": "desktop",
+        "theme": "light",
+        "check": "frames",
+        "message": "a 50 ms animation frame during step 3 (click [data-testid=intake-sideCut]), the CPU slowed 4×; the csp-smoke build has hashed chunks and no source maps, so a CPU profile on a development build names the function"
+      }
+    ],
+    "warnings": [
+      {
+        "project": "phone",
+        "theme": "light",
+        "state": "end",
+        "check": "text-200",
+        "message": "text cut by an ellipsis or a line clamp at 200% text, inside [data-testid=\"profile-page\"] > ui-sheet-header:nth-of-type(1) > span:nth-of-type(2)"
+      },
+      {
+        "project": "phone",
+        "theme": "light",
+        "state": "end",
+        "check": "text-200",
+        "message": "text cut by an ellipsis or a line clamp at 200% text, inside [data-testid=\"profile-row-birthday\"] > span:nth-of-type(1)"
+      },
+      {
+        "project": "phone",
+        "theme": "light",
+        "state": "end",
+        "check": "text-200",
+        "message": "text cut by an ellipsis or a line clamp at 200% text, inside [data-testid=\"profile-row-email\"] > span:nth-of-type(1)"
+      },
+      {
+        "project": "phone",
+        "theme": "light",
+        "state": "end",
+        "check": "text-200",
+        "message": "text cut by an ellipsis or a line clamp at 200% text, inside [data-testid=\"profile-intake\"] > span:nth-of-type(1)"
+      },
+      {
+        "project": "phone",
+        "theme": "light",
+        "state": "end",
+        "check": "text-200",
+        "message": "text cut by an ellipsis or a line clamp at 200% text, inside [data-testid=\"profile-intake-content\"]"
+      },
+      {
+        "project": "phone",
+        "theme": "light",
+        "state": "end",
+        "check": "text-200",
+        "message": "text cut by an ellipsis or a line clamp at 200% text, inside [data-testid=\"profile-intake-content\"]"
+      },
+      {
+        "project": "phone",
+        "theme": "light",
+        "state": "end",
+        "check": "text-200",
+        "message": "text cut by an ellipsis or a line clamp at 200% text, inside [data-testid=\"profile-intake-content\"]"
+      },
+      {
+        "project": "phone",
+        "theme": "light",
+        "state": "end",
+        "check": "text-200",
+        "message": "text cut by an ellipsis or a line clamp at 200% text, inside [data-testid=\"profile-intake-content\"]"
+      },
+      {
+        "project": "phone",
+        "theme": "light",
+        "state": "rest",
+        "check": "text-200",
+        "message": "text cut by an ellipsis or a line clamp at 200% text, inside [data-testid=\"profile-row-birthday\"] > span:nth-of-type(1)"
+      },
+      {
+        "project": "phone",
+        "theme": "light",
+        "state": "rest",
+        "check": "text-200",
+        "message": "text cut by an ellipsis or a line clamp at 200% text, inside [data-testid=\"profile-row-email\"] > span:nth-of-type(1)"
+      },
+      {
+        "project": "phone",
+        "theme": "light",
+        "state": "rest",
+        "check": "text-200",
+        "message": "text cut by an ellipsis or a line clamp at 200% text, inside [data-testid=\"profile-intake\"] > span:nth-of-type(1)"
+      },
+      {
+        "project": "phone",
+        "theme": "light",
+        "check": "frame-timing",
+        "message": "177 frames, 95th percentile 16.8 ms, 40 over 16.7 ms, the CPU slowed 4×"
+      },
+      {
+        "project": "desktop",
+        "theme": "light",
+        "check": "frame-timing",
+        "message": "114 frames, 95th percentile 16.8 ms, 31 over 16.7 ms, the CPU slowed 4×"
+      }
+    ],
+    "waivers": []
+  },
+  {
+    "run": "web-staff-schedule-view-agenda-20261227T162303Z",
+    "path": "/staff/schedule?view=agenda",
+    "roles": ["admin", "barber"],
+    "steps": [
+      {
+        "action": "click",
+        "target": "[data-testid=staff-add-trigger]"
+      },
+      {
+        "action": "press",
+        "value": "Enter",
+        "target": "[data-testid=staff-add-queue]"
+      },
+      {
+        "action": "wait",
+        "target": "[data-testid=walk-in-queue]"
+      },
+      {
+        "action": "wait",
+        "value": "1300"
+      }
+    ],
+    "passed": false,
+    "projects": [
+      {
+        "project": "phone",
+        "frameTiming": {
+          "frames": 936,
+          "p95Ms": 16.7,
+          "over16_7": 363
+        }
+      },
+      {
+        "project": "desktop",
+        "frameTiming": {
+          "frames": 109,
+          "p95Ms": 33.3,
+          "over16_7": 34
+        }
+      }
+    ],
+    "failures": [
+      {
+        "project": "phone",
+        "theme": "light",
+        "state": "end",
+        "check": "steps",
+        "message": "step 3 (wait [data-testid=walk-in-queue]) failed: locator.waitFor: Timeout 15000ms exceeded."
+      },
+      {
+        "project": "phone",
+        "theme": "dark",
+        "state": "end",
+        "check": "steps",
+        "message": "step 3 (wait [data-testid=walk-in-queue]) failed: locator.waitFor: Timeout 15000ms exceeded."
+      },
+      {
+        "project": "phone",
+        "theme": "light",
+        "check": "steps",
+        "message": "step 3 (wait [data-testid=walk-in-queue]) failed: locator.waitFor: Timeout 15000ms exceeded."
+      },
+      {
+        "project": "phone",
+        "theme": "light",
+        "check": "steps",
+        "message": "step 3 (wait [data-testid=walk-in-queue]) failed: locator.waitFor: Timeout 15000ms exceeded."
+      },
+      {
+        "project": "desktop",
+        "theme": "light",
+        "state": "end",
+        "check": "steps",
+        "message": "step 3 (wait [data-testid=walk-in-queue]) failed: locator.waitFor: Timeout 15000ms exceeded."
+      },
+      {
+        "project": "desktop",
+        "theme": "dark",
+        "state": "end",
+        "check": "steps",
+        "message": "step 3 (wait [data-testid=walk-in-queue]) failed: locator.waitFor: Timeout 15000ms exceeded."
+      },
+      {
+        "project": "desktop",
+        "theme": "light",
+        "check": "steps",
+        "message": "step 3 (wait [data-testid=walk-in-queue]) failed: locator.waitFor: Timeout 15000ms exceeded."
+      }
+    ],
+    "warnings": [
+      {
+        "project": "phone",
+        "theme": "light",
+        "state": "end",
+        "check": "text-200",
+        "message": "text cut by an ellipsis or a line clamp at 200% text, inside [data-testid=\"staff-shift\"] > span:nth-of-type(1)"
+      },
+      {
+        "project": "phone",
+        "theme": "dark",
+        "state": "rest",
+        "check": "axe",
+        "message": "color-contrast [serious] Elements must meet minimum color contrast ratio thresholds: button[data-today=\"\"] > .staff-weeks__number[aria-hidden=\"true\"] (#121212 on #000000, 1.12:1) (decided waiver: not a fault: today’s chosen number is near-black on the orange disc (6.16:1, held by accent-label.spec.ts), but the disc is a separate sliding marker, so axe measures the number against the bar behind it. Decided 2026-11-26, docs/designs/accessibility-findings.md.)"
+      },
+      {
+        "project": "phone",
+        "theme": "dark",
+        "state": "end",
+        "check": "axe",
+        "message": "color-contrast [serious] Elements must meet minimum color contrast ratio thresholds: button[data-today=\"\"] > .staff-weeks__number[aria-hidden=\"true\"] (#121212 on #000000, 1.12:1) (decided waiver: not a fault: today’s chosen number is near-black on the orange disc (6.16:1, held by accent-label.spec.ts), but the disc is a separate sliding marker, so axe measures the number against the bar behind it. Decided 2026-11-26, docs/designs/accessibility-findings.md.)"
+      },
+      {
+        "project": "phone",
+        "theme": "light",
+        "state": "rest",
+        "check": "text-200",
+        "message": "text cut by an ellipsis or a line clamp at 200% text, inside [data-testid=\"staff-shift\"] > span:nth-of-type(1)"
+      },
+      {
+        "project": "phone",
+        "theme": "light",
+        "check": "frame-timing",
+        "message": "936 frames, 95th percentile 16.7 ms, 363 over 16.7 ms, the CPU slowed 4×"
+      },
+      {
+        "project": "desktop",
+        "theme": "dark",
+        "state": "rest",
+        "check": "axe",
+        "message": "color-contrast [serious] Elements must meet minimum color contrast ratio thresholds: button[data-today=\"\"] > .staff-weeks__number[aria-hidden=\"true\"] (#121212 on #000000, 1.12:1) (decided waiver: not a fault: today’s chosen number is near-black on the orange disc (6.16:1, held by accent-label.spec.ts), but the disc is a separate sliding marker, so axe measures the number against the bar behind it. Decided 2026-11-26, docs/designs/accessibility-findings.md.)"
+      },
+      {
+        "project": "desktop",
+        "theme": "dark",
+        "state": "end",
+        "check": "axe",
+        "message": "color-contrast [serious] Elements must meet minimum color contrast ratio thresholds: button[data-today=\"\"] > .staff-weeks__number[aria-hidden=\"true\"] (#121212 on #000000, 1.12:1) (decided waiver: not a fault: today’s chosen number is near-black on the orange disc (6.16:1, held by accent-label.spec.ts), but the disc is a separate sliding marker, so axe measures the number against the bar behind it. Decided 2026-11-26, docs/designs/accessibility-findings.md.)"
+      },
+      {
+        "project": "desktop",
+        "theme": "light",
+        "check": "frame-timing",
+        "message": "109 frames, 95th percentile 33.3 ms, 34 over 16.7 ms, the CPU slowed 4×"
+      }
+    ],
+    "waivers": [
+      {
+        "pattern": "staff/schedule",
+        "rule": "color-contrast",
+        "reason": "not a fault: today’s chosen number is near-black on the orange disc (6.16:1, held by accent-label.spec.ts), but the disc is a separate sliding marker, so axe measures the number against the bar behind it. Decided 2026-11-26, docs/designs/accessibility-findings.md."
+      }
+    ]
+  },
+  {
+    "run": "web-account-profile-personal-20261227T162935Z",
+    "path": "/account/profile/personal",
+    "roles": ["client"],
+    "steps": [
+      {
+        "action": "press",
+        "value": "Enter",
+        "target": "[data-testid=profile-intake]"
+      },
+      {
+        "action": "wait",
+        "target": "[data-testid=intake-save]"
+      },
+      {
+        "action": "wait",
+        "value": "350"
+      },
+      {
+        "action": "click",
+        "target": "[data-testid=intake-sideCut]"
+      },
+      {
+        "action": "wait",
+        "target": "[data-testid=intake-sideCut-FADE]"
+      },
+      {
+        "action": "press",
+        "value": "Escape"
+      },
+      {
+        "action": "wait",
+        "value": "850"
+      }
+    ],
+    "passed": false,
+    "projects": [
+      {
+        "project": "phone",
+        "frameTiming": {
+          "frames": 115,
+          "p95Ms": 16.8,
+          "over16_7": 22
+        }
+      },
+      {
+        "project": "desktop",
+        "frameTiming": {
+          "frames": 115,
+          "p95Ms": 16.7,
+          "over16_7": 15
+        }
+      }
+    ],
+    "failures": [
+      {
+        "project": "desktop",
+        "theme": "light",
+        "check": "frames",
+        "message": "a 53 ms animation frame during step 4 (click [data-testid=intake-sideCut]), the CPU slowed 4×; the csp-smoke build has hashed chunks and no source maps, so a CPU profile on a development build names the function"
+      }
+    ],
+    "warnings": [
+      {
+        "project": "phone",
+        "theme": "light",
+        "state": "end",
+        "check": "text-200",
+        "message": "text cut by an ellipsis or a line clamp at 200% text, inside [data-testid=\"profile-page\"] > ui-sheet-header:nth-of-type(1) > span:nth-of-type(2)"
+      },
+      {
+        "project": "phone",
+        "theme": "light",
+        "state": "end",
+        "check": "text-200",
+        "message": "text cut by an ellipsis or a line clamp at 200% text, inside [data-testid=\"profile-row-birthday\"] > span:nth-of-type(1)"
+      },
+      {
+        "project": "phone",
+        "theme": "light",
+        "state": "end",
+        "check": "text-200",
+        "message": "text cut by an ellipsis or a line clamp at 200% text, inside [data-testid=\"profile-row-email\"] > span:nth-of-type(1)"
+      },
+      {
+        "project": "phone",
+        "theme": "light",
+        "state": "rest",
+        "check": "text-200",
+        "message": "text cut by an ellipsis or a line clamp at 200% text, inside [data-testid=\"profile-row-birthday\"] > span:nth-of-type(1)"
+      },
+      {
+        "project": "phone",
+        "theme": "light",
+        "state": "rest",
+        "check": "text-200",
+        "message": "text cut by an ellipsis or a line clamp at 200% text, inside [data-testid=\"profile-row-email\"] > span:nth-of-type(1)"
+      },
+      {
+        "project": "phone",
+        "theme": "light",
+        "check": "frame-timing",
+        "message": "115 frames, 95th percentile 16.8 ms, 22 over 16.7 ms, the CPU slowed 4×"
+      },
+      {
+        "project": "desktop",
+        "theme": "light",
+        "check": "frame-timing",
+        "message": "115 frames, 95th percentile 16.7 ms, 15 over 16.7 ms, the CPU slowed 4×"
+      }
+    ],
+    "waivers": []
+  }
+]

@@ -152,18 +152,6 @@
   padding-inline: var(--sys-space-regular);
 }
 
-/* Who holds a level: the faces, then the count. */
-.team__holders {
-  display: flex;
-  align-items: center;
-  gap: var(--sys-space-compact);
-  margin-block-start: var(--sys-space-tight);
-}
-
-.team__holders > p {
-  margin: 0;
-}
-
 /* ── a permission row ────────────────────────────────────────────────── */
 
 /* A CHANGED ROW'S MARK: one orange dot before the label. Colour as a shape;

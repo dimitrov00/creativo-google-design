@@ -1,4 +1,8 @@
-import { StoredFields, UserId } from '@creativo/domains/foundation/primitives';
+import {
+  OtpId,
+  StoredFields,
+  UserId,
+} from '@creativo/domains/foundation/primitives';
 import { Actor, type Role, Roles } from '@creativo/domains/identity/components';
 import { ReadAsClaims } from '@creativo/domains/governance/components';
 
@@ -35,6 +39,15 @@ export type VerifiedRequest = {
 export function callerUserId(request: VerifiedRequest): UserId | null {
   const uid = UserId.parse(request.auth?.uid ?? '');
   return uid.ok ? uid.value : null;
+}
+
+/** Re-mints must use the revision on the verified session, even if a transfer races the handler. */
+export function callerRevision(request: VerifiedRequest): {
+  readonly callerSessionRevision: OtpId | null;
+} {
+  const raw = StoredFields.field(request.auth?.token, 'sessionRevision');
+  const parsed = typeof raw === 'string' ? OtpId.parse(raw) : null;
+  return { callerSessionRevision: parsed?.ok ? parsed.value : null };
 }
 
 /** The `roles` claim as the token holds it: its entries untouched, none when it is no array. */

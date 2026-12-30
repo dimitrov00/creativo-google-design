@@ -1,3 +1,4 @@
+import type { UtcEpochMs } from '@creativo/domains/foundation/primitives';
 import { LogEvent } from '@creativo/domains/contracts/primitives';
 import { PushOutcome } from '@creativo/domains/notifications/components';
 import type {
@@ -8,6 +9,7 @@ import type { Log } from '@creativo/domains/contracts/ports';
 import type { PushSenderPorts } from '@creativo/domains/notifications/ports';
 import { NoticeDeliverySystem } from '@creativo/domains/notifications/systems';
 import { noticeMessageOf } from './notice-message.words';
+import { isOff } from './delivery-settings';
 import {
   base64UrlDecode,
   encryptWebPush,
@@ -50,9 +52,6 @@ import {
 /** How long one push may take before it counts as failed. */
 export const SEND_TIMEOUT_MS = 8_000;
 
-/** The installed app's icon (`apps/web/public/icons`, the manifest's 192). */
-const ICON_PATH = '/icons/icon-192x192.png';
-
 /** Why a push failed, as the log line names it. */
 const PushRefusal = {
   BadVapidKey: 'BAD_VAPID_KEY',
@@ -66,8 +65,8 @@ export type WebPushSenderConfig = {
   readonly vapidPrivateKey: () => string;
   /** The operator's contact the push services see — the app's origin (`APP_ORIGIN`). */
   readonly subject: () => string;
-  /** Seconds since the epoch, for the token's expiry. */
-  readonly nowSeconds: () => number;
+  /** Single time source for the send budget and token expiry. */
+  readonly nowUtcMs: () => UtcEpochMs;
   /** The HTTP client — the runtime's `fetch`; a spec hands its own. */
   readonly post: typeof fetch;
   readonly log: Log;
@@ -79,35 +78,9 @@ export function pushPayloadOf(
   notification: InboxNotification,
 ): string {
   const message = noticeMessageOf(notification, device.pushLocale);
-  return JSON.stringify({
-    notification: {
-      title: message.title,
-      body: message.body,
-      icon: ICON_PATH,
-      lang: device.pushLocale,
-      tag: tagOf(notification),
-      data: {
-        onActionClick: {
-          default: {
-            operation: 'navigateLastFocusedOrOpen',
-            url: message.href ?? '/',
-          },
-        },
-      },
-    },
-  });
-}
-
-/** The visit a notice is about, else the notice itself. */
-function tagOf(notification: InboxNotification): string {
-  return 'appointmentId' in notification
-    ? notification.appointmentId
-    : notification.id;
-}
-
-/** A setting the owner left unset — empty, or `off` (a secret cannot be empty). */
-export function isOff(setting: string): boolean {
-  return setting === '' || setting.toLowerCase() === 'off';
+  return JSON.stringify(
+    NoticeDeliverySystem.pushPayload(notification, device.pushLocale, message),
+  );
 }
 
 /** The push service's host, for a log line — never the endpoint's path. */
@@ -125,6 +98,13 @@ export const webPushSender = (
   sendPush: async (device, notification) => {
     const privateKey = config.vapidPrivateKey().trim();
     if (isOff(privateKey)) return PushOutcome.Off;
+    const now = config.nowUtcMs();
+    const ttl = NoticeDeliverySystem.remainingPushSeconds(
+      notification.notificationTopic,
+      notification.sentAtUtcMs,
+      now,
+    );
+    if (ttl === 0) return PushOutcome.Expired;
     const refused = (
       reason: string,
       httpStatus: number | null,
@@ -156,7 +136,7 @@ export const webPushSender = (
         device.pushEndpoint,
         keys,
         config.subject(),
-        config.nowSeconds(),
+        Math.floor(now / 1000),
       );
     } catch {
       return refused(PushRefusal.BadDevice, null);
@@ -170,11 +150,9 @@ export const webPushSender = (
           Authorization: authorization,
           'Content-Encoding': 'aes128gcm',
           'Content-Type': 'application/octet-stream',
-          TTL: String(
-            NoticeDeliverySystem.ttlSeconds(notification.notificationTopic),
-          ),
+          TTL: String(ttl),
           Urgency: NoticeDeliverySystem.urgency(notification.notificationTopic),
-          Topic: pushTopicOf(tagOf(notification)),
+          Topic: pushTopicOf(NoticeDeliverySystem.pushTag(notification)),
         },
         body: new Uint8Array(body),
         signal: AbortSignal.timeout(SEND_TIMEOUT_MS),

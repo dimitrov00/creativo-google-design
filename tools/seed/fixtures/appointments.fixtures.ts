@@ -35,6 +35,7 @@
  */
 import {
   BookingContact,
+  BookingPolicy,
   BookingLifecycle,
   type BarberPreference,
   type CancellationReason,
@@ -372,6 +373,15 @@ export function appointmentBody(plan: AppointmentPlan): Body<Appointment> {
     barberIds: keys.barberIds,
     busyKeys: keys.busyKeys,
     seats,
+    attachmentsClosed: false,
+    agreedCancellationWindowHours: CANCELLATION_WINDOW_HOURS,
+    reminderDueUtcMs: BookingPolicy.reminderDueUtcMs(
+      CANCELLATION_WINDOW_HOURS,
+      utcEpochMs,
+    ),
+    repeatSeriesId: null,
+    repeatEveryWeeks: null,
+    repeatSlots: null,
     bookedFromAppointmentId:
       visit.bookedFromAppointmentId === null
         ? null

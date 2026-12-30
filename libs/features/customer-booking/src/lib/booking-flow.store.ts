@@ -3,16 +3,18 @@ import { firstValueFrom, take } from 'rxjs';
 import {
   APPOINTMENT_READ_PORTS,
   BOOKING_DRAFT_PORTS,
+  FLAGS_PORTS,
   GATEWAY_PORTS,
   ID_PORTS,
 } from '@creativo/infrastructure/ports';
 import { CatalogContentService } from '@creativo/features/catalog-browser';
 import { Callables } from '@creativo/domains/contracts/ports';
+import { FlagName } from '@creativo/domains/contracts/components';
 import type { Appointment } from '@creativo/domains/booking/entities';
 import type { Service } from '@creativo/domains/catalog/entities';
 import type { WaitlistRequest } from '@creativo/domains/waitlist/entities';
 import {
-  type BookingCall,
+  BookingCall,
   type BookingConfirmation,
   BookingCart,
   BookingContact,
@@ -111,6 +113,9 @@ const NO_CHAIRS: readonly ChairTime[] = [];
  */
 @Injectable()
 export class BookingFlowStore {
+  readonly timedOffers = inject(FLAGS_PORTS).flagOn(
+    FlagName.WaitlistTimedOffers,
+  );
   private readonly drafts = inject(BOOKING_DRAFT_PORTS);
   private readonly gateway = inject(GATEWAY_PORTS);
   private readonly ids = inject(ID_PORTS);
@@ -316,12 +321,14 @@ export class BookingFlowStore {
    * services offer, the line each would join, and the line holding it once
    * ticked (`CartAddOnSystem.stepOffer`). Empty, the flow walks past it.
    */
-  readonly addOnOffer = computed<readonly AddOnOffer<Service>[]>(() =>
-    CartAddOnSystem.stepOffer(
-      this.cart() ?? BookingCart.empty(),
-      this.services(),
-    ),
-  );
+  readonly addOnOffer = computed<readonly AddOnOffer<Service>[]>(() => {
+    // The stepper stays mounted during location changes. An empty bag
+    // has no main service to extend, so it needn't subscribe to the
+    // filtered catalogue until a line is restored or added.
+    const cart = this.cart();
+    if (cart === null || BookingCart.isEmpty(cart)) return [];
+    return CartAddOnSystem.stepOffer(cart, this.services());
+  });
 
   /** Whether the add-ons step stands on this bag's way — the stepper counts it only then. */
   private readonly withAddOns = computed(() => this.addOnOffer().length > 0);
@@ -984,6 +991,7 @@ export class BookingFlowStore {
             offerExpiresAtUtcMs: this._offer.offerExpiresAtUtcMs,
           }
         : { waitlistRequestId: null, offerExpiresAtUtcMs: null }),
+      ...BookingCall.single,
       bookedFromAppointmentId: this._bookedFrom()?.appointmentId ?? null,
       // The client places their own booking, whoever is signed in.
       placement: Placement.Self,
@@ -1011,11 +1019,24 @@ export class BookingFlowStore {
     if (BookingFlowState.isTerminal(state)) return;
     this.releaseSourcesNotReadBy(userId);
     if (state.party.ownerUserId === userId) return;
+    if (state.party.ownerUserId !== null) this.linkOrigin = null;
     this._state.set({ ...state, party: Party.claim(state.party, userId) });
     this.persist();
   }
 
   // ── History / draft ────────────────────────────────────────────────
+
+  private linkOrigin: BookingDraft.Linked | null = null;
+
+  get bookingLink(): BookingDraft.Linked | null {
+    return this.linkOrigin;
+  }
+
+  rememberLink(origin: BookingDraft.Linked | null): void {
+    if (this.linkOrigin === origin) return;
+    this.linkOrigin = origin;
+    this.persist();
+  }
 
   /**
    * Move BACKWARD to `step` if the URL says we're behind where the machine
@@ -1115,6 +1136,7 @@ export class BookingFlowStore {
     if (landed !== null) this.selectDay(landed);
     this._offer = null;
     if (
+      this.timedOffers &&
       now !== undefined &&
       WaitlistOfferSystem.live(request, now) &&
       request.offerLocalDate &&
@@ -1307,15 +1329,48 @@ export class BookingFlowStore {
    * person's own flow is back" from "there was nothing to continue" — a
    * landing prefills the second and must not overwrite the first.
    */
-  restore(): boolean {
+  restore(
+    entry: 'continuation' | 'public-link' = 'continuation',
+    visitor: UserId | null = null,
+  ): boolean {
     const loaded = this.drafts.loadBookingDraft();
     if (!loaded.ok || loaded.value === null) return false;
     const draft = loaded.value;
+    if (
+      entry === 'public-link' &&
+      ((draft.bookingDraftOrigin !== BookingDraftOrigin.Fresh &&
+        draft.bookingDraftOrigin !== BookingDraftOrigin.Linked) ||
+        draft.bookingFlowStep === BookingFlowStep.Confirmed ||
+        draft.bookingFlowStep === BookingFlowStep.Waitlisted ||
+        (draft.party.ownerUserId !== null &&
+          draft.party.ownerUserId !== visitor) ||
+        (draft.party.ownerUserId === null && draft.party.members.length > 1))
+    ) {
+      this.drafts.clearBookingDraft();
+      return false;
+    }
 
     // Whatever the booker captured or overrode, before the step branches —
     // it belongs to the booking, not to any one step of it. So do the visit
     // it was made from and the one it moves; `claim` re-checks their reader.
-    this._contact.set(BookingContact.sliceOf(draft));
+    // A public link carries a shopping bag, never the previous visitor's
+    // phone, email or private note. Review reads the active profile again.
+    this._contact.set(
+      entry === 'public-link'
+        ? BookingContact.NONE
+        : BookingContact.sliceOf(draft),
+    );
+    this.linkOrigin =
+      entry === 'continuation' &&
+      draft.bookingDraftOrigin === BookingDraftOrigin.Linked
+        ? {
+            bookingDraftOrigin: BookingDraftOrigin.Linked,
+            linkAttemptId: draft.linkAttemptId,
+            linkServiceId: draft.linkServiceId,
+            linkBarberId: draft.linkBarberId,
+            linkOpenedAtUtcMs: draft.linkOpenedAtUtcMs,
+          }
+        : null;
     this._bookedFrom.set(
       draft.bookingDraftOrigin === BookingDraftOrigin.BookedFrom
         ? {
@@ -1343,6 +1398,7 @@ export class BookingFlowStore {
         cart: draft.cart,
         locationId: draft.locationId,
       });
+      if (entry === 'public-link') this.persist();
       return true;
     }
 
@@ -1362,6 +1418,7 @@ export class BookingFlowStore {
       this._selectedLocalDate.set(resumed.selectedLocalDate);
       this.lapsedUnsettled = true;
     }
+    if (entry === 'public-link') this.persist();
     return true;
   }
 
@@ -1395,6 +1452,7 @@ export class BookingFlowStore {
   }
 
   clearDraft(): void {
+    this.linkOrigin = null;
     this.drafts.clearBookingDraft();
   }
 
@@ -1428,11 +1486,14 @@ export class BookingFlowStore {
 
   /** Apply one event; answers whether the machine took it. */
   private dispatch(event: BookingFlowEvent): boolean {
+    const state = this._state();
+    // Location edits and the initial Continue never consult the add-on
+    // shelf. Avoid filtering the old shop's catalogue for each tap.
     const result = BookingFlowSystem.next(
-      this._state(),
+      state,
       event,
       FLOW_LIMITS,
-      this.services(),
+      state.bookingFlowStep === BookingFlowStep.Location ? [] : this.services(),
     );
     if (!result.ok) {
       this._error.set(result.error);
@@ -1471,6 +1532,7 @@ export class BookingFlowStore {
         this._selectedLocalDate(),
         this._rescheduleOf(),
         this._bookedFrom(),
+        this.linkOrigin,
       ),
     );
   }

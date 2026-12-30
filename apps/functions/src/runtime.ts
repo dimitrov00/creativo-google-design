@@ -7,6 +7,7 @@ import {
   defect,
 } from '@creativo/domains/foundation/primitives';
 import { RepositoryError } from '@creativo/domains/contracts/errors';
+import { LogEvent } from '@creativo/domains/contracts/primitives';
 import { AuthDeployment } from '@creativo/domains/identity/components';
 import { TenantConfig } from '@creativo/domains/contracts/components';
 import {
@@ -41,6 +42,7 @@ import {
   readAsTokenPorts,
 } from './adapters/auth-claims.adapter';
 import { paramAppCheckModePorts } from './adapters/app-check.adapter';
+import { contactAdminPorts } from './adapters/contact-admin.adapter';
 import { consoleOtpSender } from './adapters/console-otp-sender.adapter';
 import { authEraserPorts } from './adapters/firebase-auth-eraser.adapter';
 import {
@@ -70,6 +72,10 @@ import {
   postmarkNoticeSender,
 } from './adapters/postmark-notice-sender.adapter';
 import { postmarkOtpSender } from './adapters/postmark-otp-sender.adapter';
+import {
+  postmarkStaffInvite,
+  staffInviteKeyPorts,
+} from './adapters/staff-invite.adapter';
 import {
   storageObjectPorts,
   storedObjectCopyPorts,
@@ -183,6 +189,17 @@ const PUSH_VAPID_PRIVATE_KEY = defineSecret('PUSH_VAPID_PRIVATE_KEY');
 const NOTICE_POSTMARK_TOKEN = defineSecret('NOTICE_POSTMARK_TOKEN');
 const NOTICE_EMAIL_FROM = defineSecret('NOTICE_EMAIL_FROM');
 const APP_ORIGIN = defineSecret('APP_ORIGIN');
+const STAFF_INVITE_ID_KEY = defineSecret('STAFF_INVITE_ID_KEY');
+export const STAFF_INVITE_OPTIONS = {
+  secrets: [
+    STAFF_INVITE_ID_KEY,
+    OTP_POSTMARK_TOKEN,
+    OTP_EMAIL_FROM,
+    APP_ORIGIN,
+    LOG_DIGEST_KEY,
+  ],
+  maxInstances: 2,
+};
 
 /** The delivery trigger's options: the four sender settings, and nothing else. */
 export const NOTICE_DELIVERY_SECRETS = {
@@ -220,6 +237,7 @@ const edge: CallableEdgePorts & TriggerFailurePorts = {
   ...consoleLogContext(),
   ...logDigestPorts(() => LOG_DIGEST_KEY.value()),
   ...paramAppCheckModePorts(telemetry.log),
+  loadProfile: (uid) => serverPorts().loadProfile(uid),
   nowUtcMs,
   writeTriggerFailure: (failure) => serverPorts().writeTriggerFailure(failure),
 };
@@ -370,6 +388,24 @@ const programImageSweepPorts = once(() => ({
   ...firestoreProgramBodiesPorts(adminFirestore()),
 }));
 
+const staffInvitePorts = once(() => ({
+  ...serverPorts(),
+  ...authClaimsPorts(auth()),
+  ...singleTenantPorts(DEFAULT_TENANT),
+  authDeployment: AuthDeployment.DEFAULT,
+  ...staffInviteKeyPorts(
+    () => STAFF_INVITE_ID_KEY.value() || defect('STAFF_INVITE_ID_KEY is unset'),
+  ),
+  ...(onEmulator()
+    ? { sendStaffInvite: async () => true }
+    : postmarkStaffInvite({
+        serverToken: () => OTP_POSTMARK_TOKEN.value(),
+        fromAddress: () => OTP_EMAIL_FROM.value(),
+        appOrigin: () => APP_ORIGIN.value(),
+        post: (url, init) => fetch(url, init),
+      })),
+}));
+
 const rolesPorts = once(() => ({
   ...serverPorts(),
   ...authSessionRevokePorts(auth()),
@@ -413,7 +449,7 @@ const deliveryPorts = once(() => ({
     : webPushSender({
         vapidPrivateKey: () => PUSH_VAPID_PRIVATE_KEY.value(),
         subject: () => APP_ORIGIN.value(),
-        nowSeconds: () => Math.floor(nowUtcMs() / 1000),
+        nowUtcMs,
         post: (url, init) => fetch(url, init),
         log: telemetry.log,
       })),
@@ -436,11 +472,28 @@ export const root = {
   ports: serverPorts,
   walkIns: walkInPorts,
   identity: identityPorts,
+  contacts: once(() => ({
+    ...identityPorts(),
+    commit: settledCommit(identityPorts().commit),
+    // The local contact rehearsal has no mail provider. Do not copy the
+    // old or replacement address, or either proof, into a log line.
+    sendOtp: async () => {
+      telemetry.log('info', LogEvent.OtpSent, { simulated: true });
+      return Result.ok(undefined);
+    },
+    ...contactAdminPorts(auth()),
+    ...authSessionRevokePorts(auth()),
+    contactChangeEnabled: () =>
+      onEmulator() &&
+      Boolean(process.env['FIREBASE_AUTH_EMULATOR_HOST']) &&
+      Boolean(process.env['FIRESTORE_EMULATOR_HOST']),
+  })),
   streak: streakPorts,
   privacy: privacyPorts,
   erasurePreview: previewPorts,
   erasure: erasurePorts,
   roles: rolesPorts,
+  staffInvite: staffInvitePorts,
   analytics: analyticsPorts,
   referral: referralPorts,
   notices: noticePorts,

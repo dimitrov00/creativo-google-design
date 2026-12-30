@@ -331,6 +331,39 @@ export interface AnalyticsWords {
      */
     readonly aheadDetail: (working: string) => string;
     readonly aheadDetailTeam: (working: string, barbers: string) => string;
+    readonly tillMonth: string;
+    readonly bookingLinks: {
+      readonly title: string;
+      readonly range: (dates: string) => string;
+      readonly note: string;
+      readonly empty: string;
+      readonly failed: string;
+      readonly service: string;
+      readonly barber: string;
+      readonly both: string;
+      readonly counts: (
+        opens: string,
+        confirmed: string,
+        stale: string,
+      ) => string;
+    };
+    readonly waitlist: {
+      readonly range: (dates: string) => string;
+      readonly summary: (claims: string, offers: string) => string;
+      readonly empty: string;
+      readonly title: string;
+      readonly details: string;
+      readonly openings: string;
+      readonly eligible: string;
+      readonly worked: string;
+      readonly pending: string;
+      readonly expired: string;
+      readonly withdrawn: string;
+      readonly failed: string;
+      readonly unknown: string;
+      readonly delay: string;
+      readonly note: string;
+    };
     readonly tools: string;
     readonly exportDetail: string;
     readonly goalNone: string;
@@ -766,6 +799,37 @@ export function analyticsWordsOf(
       aheadDetail: (working) => t('home.aheadDetail', { working }),
       aheadDetailTeam: (working, barbers) =>
         t('home.aheadDetailTeam', { working, barbers }),
+      tillMonth: t('home.tillMonth'),
+      bookingLinks: {
+        title: t('home.bookingLinks.title'),
+        range: (dates) => t('home.bookingLinks.range', { dates }),
+        note: t('home.bookingLinks.note'),
+        empty: t('home.bookingLinks.empty'),
+        failed: t('home.bookingLinks.failed'),
+        service: t('home.bookingLinks.service'),
+        barber: t('home.bookingLinks.barber'),
+        both: t('home.bookingLinks.both'),
+        counts: (opens, confirmed, stale) =>
+          t('home.bookingLinks.counts', { opens, confirmed, stale }),
+      },
+      waitlist: {
+        range: (dates) => t('home.waitlist.range', { dates }),
+        summary: (claims, offers) =>
+          t('home.waitlist.summary', { claims, offers }),
+        empty: t('home.waitlist.empty'),
+        title: t('home.waitlist.title'),
+        details: t('home.waitlist.details'),
+        openings: t('home.waitlist.openings'),
+        eligible: t('home.waitlist.eligible'),
+        worked: t('home.waitlist.worked'),
+        pending: t('home.waitlist.pending'),
+        expired: t('home.waitlist.expired'),
+        withdrawn: t('home.waitlist.withdrawn'),
+        failed: t('home.waitlist.failed'),
+        unknown: t('home.waitlist.unknown'),
+        delay: t('home.waitlist.delay'),
+        note: t('home.waitlist.note'),
+      },
       tools: t('home.tools'),
       exportDetail: t('home.exportDetail'),
       goalNone: t('home.goalNone'),

@@ -1,5 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import type { RolesCall } from '@creativo/domains/team/components';
+import { RoleAssignmentSystem } from '@creativo/domains/team/systems';
 import { GovernanceErrorCode } from '@creativo/domains/governance/errors';
 import {
   PipelineError,
@@ -17,8 +18,8 @@ import { TeamStore } from './team.store';
  *
  * A change the server WROTE without ending that person's sessions
  * (`GOVERNANCE_ROLES_SESSIONS_NOT_REVOKED`) is no refusal of the change: it
- * counts as written and is kept, so the page can send it again as it is —
- * the server then writes nothing and ends them (S-RU-10, the client card's
+ * counts as written. A retry checks the resulting state and only ends
+ * sessions (S-RU-10, the client card's
  * own retry). The Team list is read again whatever the answer.
  *
  * Provided by the page that uses it: what is pending is that page's.
@@ -71,13 +72,12 @@ export class TeamRolesStore {
       this._refusal.set(answer.error);
       return false;
     }
-    this._unrevoked.set(call);
+    this._unrevoked.set(RoleAssignmentSystem.sessionRetryOf(call));
     return true;
   }
 
   /**
-   * «Опитай пак» after a change whose sessions were not ended: the same
-   * change again. Nothing is written twice; the server ends them.
+   * «Опитай пак» ends sessions only if the change is still in effect.
    */
   endSessions(): Promise<boolean> {
     const call = this._unrevoked();

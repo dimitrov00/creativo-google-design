@@ -201,6 +201,28 @@ describe('the week strip’s cells', () => {
     expect(weekCalendarOf(null, 'bg')).toEqual([]);
   });
 
+  it.each([-92, 130])(
+    'includes a deep link %i days away without moving the real today marker',
+    (offset) => {
+      const day = LocalDate.addDays(MONDAY, offset);
+      const weeks = weekCalendarOf(MONDAY, 'bg', day);
+      const cells = weeks.flatMap((week) => week.days);
+      expect(weeks).toHaveLength(13);
+      expect(weeks[4]?.key).toBe(LocalDate.startOfWeek(day));
+      expect(cells.filter((cell) => cell.key === day)).toHaveLength(1);
+      expect(cells.some((cell) => cell.today)).toBe(false);
+    },
+  );
+
+  it('keeps the normal window when either edge day is selected', () => {
+    const normal = weekCalendarOf(MONDAY, 'en');
+    for (const days of [-28, 62]) {
+      expect(
+        weekCalendarOf(MONDAY, 'en', LocalDate.addDays(MONDAY, days)),
+      ).toEqual(normal);
+    }
+  });
+
   it('runs thirteen whole weeks and marks today once', () => {
     const weeks = weekCalendarOf(MONDAY, 'en');
     expect(weeks).toHaveLength(13);

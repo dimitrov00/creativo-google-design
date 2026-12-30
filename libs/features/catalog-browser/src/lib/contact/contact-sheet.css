@@ -10,19 +10,10 @@
 /* The header picture: whole when it is wide, cropped to the middle
    when it is tall — a portrait never pushes the title off the sheet. */
 .cr-contact-sheet__cover {
-  margin: 0;
-  overflow: hidden;
   max-block-size: 22rem;
   border-radius: var(--control-radius-regular);
   corner-shape: var(--sys-corner-shape);
   background: var(--sys-color-fill);
-}
-
-.cr-contact-sheet__cover > img {
-  display: block;
-  inline-size: 100%;
-  block-size: 100%;
-  object-fit: cover;
 }
 
 /* A when or where line: its one child, the label, is the box (no strut of

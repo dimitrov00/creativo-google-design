@@ -36,6 +36,7 @@
       >
         @if (select.showsFace) {
         <ui-avatar
+          aria-hidden="true"
           [uiSrc]="select.avatarSrc"
           [uiName]="select.label"
           uiControlSize="small"
@@ -101,6 +102,7 @@
           class="bag-person"
         >
           <ui-avatar
+            aria-hidden="true"
             [uiSrc]="group.seat.avatarSrc"
             [uiName]="group.seat.monogramName"
             uiControlSize="small"

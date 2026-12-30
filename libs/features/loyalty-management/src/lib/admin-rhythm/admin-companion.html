@@ -1,0 +1,221 @@
+<ng-container *transloco="let t">
+  @let title = t('admin.pip.title');
+  <ui-list-group>
+    <button
+      type="button"
+      uiListRow
+      uiLabelWraps
+      [uiInteractive]="true"
+      aria-haspopup="dialog"
+      data-testid="admin-pip-open"
+      (click)="inspect()"
+    >
+      <ui-pass-companion
+        uiLeading
+        uiLook="dapper"
+        [uiThumbnail]="true"
+        aria-hidden="true"
+      />
+      {{ title }}
+      <span uiSubtitle>{{ t('admin.pip.subtitle') }}</span>
+      <ui-icon uiTrailing uiName="nav.disclosure" aria-hidden="true" />
+    </button>
+  </ui-list-group>
+  @if (saved() && !open()) {
+  <p uiSectionFooter role="status" data-testid="admin-pip-saved">
+    {{ t('admin.pip.saved') }}
+  </p>
+  } @if (open()) {
+  <ui-modal-sheet
+    libCompanionStage
+    #editor="libCompanionStage"
+    sheetId="admin-pip-sheet"
+    labelledBy="admin-pip-title"
+    [closeControl]="!pending()"
+    [closeLabel]="t('shell.ui.close')"
+    [open]="!closing()"
+    [closing]="closing()"
+    (dismissed)="requestClose()"
+    (closeFinished)="finishClose()"
+  >
+    <span sheet-title>{{ title }}</span>
+    <ui-stack class="admin-companion__body" uiSpacing="comfortable">
+      <ui-sheet-headline>
+        <h2 uiSheetLargeTitle uiText uiFont="largeTitle" id="admin-pip-title">
+          {{ title }}
+        </h2>
+        <p uiText uiFont="callout" uiForegroundStyle="secondary">
+          {{ t('admin.pip.scope') }}
+        </p>
+      </ui-sheet-headline>
+
+      @if (failed() || conflict()) {
+      <ui-notice
+        uiTone="destructive"
+        uiAnnounce="assertive"
+        data-testid="admin-pip-error"
+      >
+        {{ t(failed() ? 'admin.pip.failed' : 'admin.pip.conflict') }}
+        <button
+          type="button"
+          uiButton
+          uiNoticeActions
+          data-testid="admin-pip-reload"
+          [uiLoading]="reading()"
+          (click)="inspect()"
+        >
+          {{ t(dirty() ? 'admin.pip.reload' : 'visits.retry') }}
+        </button>
+      </ui-notice>
+      } @if (editor.stage() && draft(); as values) {
+      <ui-stack uiSpacing="compact">
+        <ui-list-group>
+          <ui-list-row uiLabelWraps uiTrailingDrops>
+            {{ t('admin.pip.mode') }}
+            <ui-choice-menu
+              uiTrailing
+              uiTestId="admin-pip-mode"
+              [uiDisabled]="busy()"
+              [uiLabel]="t('admin.pip.mode')"
+              [uiSelectedId]="values.companionMode"
+              [uiOptions]="[
+                    { id: mode.Automatic, label: t('admin.pip.automatic'), testId: 'admin-pip-automatic' },
+                    { id: mode.Fixed, label: t('admin.pip.fixed'), testId: 'admin-pip-fixed' },
+                    { id: mode.Off, label: t('admin.pip.off'), testId: 'admin-pip-off' }
+                  ]"
+              (uiPicked)="chooseMode($event)"
+            />
+          </ui-list-row>
+        </ui-list-group>
+        <p uiSectionFooter>
+          @switch (values.companionMode) { @case (mode.Automatic) { {{
+          t('admin.pip.automaticHelp') }} } @case (mode.Fixed) { {{
+          t('admin.pip.fixedHelp') }} } @case (mode.Off) { {{
+          t('admin.pip.offHelp') }} } }
+        </p>
+      </ui-stack>
+
+      @if (values.companionMode === mode.Fixed) {
+      <ui-stack
+        uiSpacing="compact"
+        libCompanionStage
+        #lookRows="libCompanionStage"
+      >
+        <ui-section-header
+          ><h3 uiTitle>{{ t('admin.pip.look') }}</h3></ui-section-header
+        >
+        @if (lookRows.stage()) {
+        <ui-list-group>
+          @for (look of looks; track look) { @let selected = values.fixedStyle
+          === styles[look];
+          <button
+            type="button"
+            uiListRow
+            uiLabelWraps
+            [uiInteractive]="true"
+            [uiSelected]="selected"
+            [attr.aria-pressed]="selected"
+            [disabled]="busy()"
+            [attr.data-testid]="'admin-pip-look-' + look"
+            (click)="change({ fixedStyle: styles[look] })"
+          >
+            <ui-pass-companion
+              uiLeading
+              [uiLook]="look"
+              [uiThumbnail]="true"
+              aria-hidden="true"
+            />
+            {{ t('account.loyalty.pip.' + look) }} @if (selected) {
+            <ui-icon uiTrailing uiName="list.checkmark" aria-hidden="true" /> }
+          </button>
+          }
+        </ui-list-group>
+        }
+      </ui-stack>
+      } @if (values.companionMode === mode.Automatic || thresholdsChanged()) {
+      <ui-stack
+        uiSpacing="compact"
+        libCompanionStage
+        #thresholdsRows="libCompanionStage"
+      >
+        <ui-section-header
+          ><h3 uiTitle>{{ t('admin.pip.thresholds') }}</h3></ui-section-header
+        >
+        @if (thresholdsRows.stage()) { @if (values.companionMode !==
+        mode.Automatic) {
+        <p uiSectionFooter>{{ t('admin.pip.future') }}</p>
+        }
+        <ul uiListGroup>
+          <li uiListRow uiLabelWraps>
+            <ui-pass-companion
+              uiLeading
+              uiLook="sleeping"
+              [uiThumbnail]="true"
+              aria-hidden="true"
+            />
+            {{ t('account.loyalty.pip.sleeping') }}
+            <span uiTrailing>{{ t('admin.pip.start') }}</span>
+          </li>
+          @for (field of thresholds; track field) { @let name =
+          t('account.loyalty.pip.' + field);
+          <li uiListRow uiLabelWraps uiTrailingDrops>
+            <ui-pass-companion
+              uiLeading
+              [uiLook]="field"
+              [uiThumbnail]="true"
+              aria-hidden="true"
+            />
+            {{ name }}
+            <ui-unit-field
+              uiTrailing
+              uiType="number"
+              uiInputMode="numeric"
+              uiMin="1"
+              uiStep="1"
+              [uiLabel]="t('admin.pip.field', {name})"
+              [uiDisabled]="busy()"
+              [uiTestId]="'admin-pip-' + field"
+              [uiValue]="entry(values[field])"
+              (uiInput)="edit(field, $event)"
+            />
+          </li>
+          }
+        </ul>
+        @if (!proposal()) {
+        <p uiSectionFooter role="alert" data-testid="admin-pip-invalid">
+          {{ t('admin.pip.invalid') }}
+        </p>
+        } }
+      </ui-stack>
+      } } @else if (reading()) {
+      <p uiText uiFont="callout" role="status">{{ t('admin.pip.loading') }}</p>
+      }
+    </ui-stack>
+    @if (modified()) {
+    <ui-sheet-action-bar sheet-overlay [uiVisible]="true">
+      <button
+        type="button"
+        uiButton
+        uiPrimaryAction
+        data-testid="admin-pip-save"
+        [uiLoading]="pending()"
+        [disabled]="busy() || !proposal() || conflict()"
+        (click)="save()"
+      >
+        {{ t('admin.rhythm.save') }}
+      </button>
+    </ui-sheet-action-bar>
+    }
+  </ui-modal-sheet>
+  <ui-alert
+    [uiPresented]="asking()"
+    [uiTitle]="t('admin.pip.discard')"
+    [uiActions]="[
+        { id: 'discard', role: 'destructive', label: t('admin.rhythm.confirm.discardYes'), testId: 'admin-pip-confirm-discard' },
+        { id: 'keep', role: 'cancel', defaultAction: true, label: t('admin.rhythm.confirm.discardKeep'), testId: 'admin-pip-keep' }
+      ]"
+    (uiPicked)="$event === 'discard' ? discard() : asking.set(false)"
+    (uiDismissed)="asking.set(false)"
+  />
+  }
+</ng-container>

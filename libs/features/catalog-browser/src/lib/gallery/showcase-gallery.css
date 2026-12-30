@@ -55,26 +55,9 @@ figure {
    picture IS the control — and a focus ring drawn inside the tile, since
    the figure clips its edges. */
 .showcase-gallery__pick {
-  position: relative;
   display: block;
   inline-size: 100%;
   block-size: 100%;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-}
-
-/* PICKED, as Photos marks it: a light veil over the picture and the
-   selection mark (`ui-selection-mark`, ≙ `checkmark.circle.fill`; owner
-   ruling R12) at the tile's bottom-right corner. */
-.showcase-gallery__pick[aria-checked='true']::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: color-mix(in srgb, var(--sys-color-on-media) 16%, transparent);
-  pointer-events: none;
 }
 
 .showcase-gallery__check {
@@ -88,7 +71,6 @@ figure {
 }
 
 .showcase-gallery__pick:focus-visible {
-  outline: var(--sys-focus-ring-width) solid var(--sys-color-ring);
   outline-offset: calc(-1 * var(--sys-focus-ring-width) - 2px);
 }
 

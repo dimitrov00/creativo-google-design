@@ -55,6 +55,20 @@
   }
 </ng-template>
 
+<ng-template #groupFaces>
+  @if (vm().barberGroup; as group) {
+  <ui-avatar-group
+    uiControlSize="small"
+    aria-hidden="true"
+    [uiOverflow]="group.length > 2 ? group.length - 2 : 0"
+  >
+    @for (person of group.slice(0, 2); track $index) {
+    <ui-avatar [uiName]="person.name" [uiSrc]="person.avatarSrc" />
+    }
+  </ui-avatar-group>
+  }
+</ng-template>
+
 <!-- THE TRAILING EDGE of a list row: the barber's face in both
      perspectives. A staff row's is the face's column, reserved on every
      visit so the facts of a list end on one line; a client's is the face,
@@ -64,9 +78,12 @@
   <span
     uiTrailing
     class="visit-row__trailing visit-row__face"
+    [attr.data-group]="vm().barberGroup ? '' : null"
     aria-hidden="true"
   >
-    @if (face(); as barber) { @if (!barber.several) {
+    @if (vm().barberGroup) {
+    <ng-container *ngTemplateOutlet="groupFaces" />
+    } @else if (face(); as barber) { @if (!barber.several) {
     <ui-avatar
       data-trailing="barber"
       uiControlSize="small"
@@ -76,10 +93,15 @@
     } }
   </span>
   } } @else if (hasTrailing()) {
-  <span uiTrailing class="visit-row__trailing" aria-hidden="true">
-    @if (face(); as barber) {
-    <!-- The client's own list: who cuts, as a face; a party cut by several
-         wears the "anyone" glyph on the same disc. -->
+  <span
+    uiTrailing
+    class="visit-row__trailing"
+    [class.visit-row__trailing--group]="vm().barberGroup"
+    aria-hidden="true"
+  >
+    @if (vm().barberGroup) {
+    <ng-container *ngTemplateOutlet="groupFaces" />
+    } @else if (face(); as barber) {
     <ui-avatar
       data-trailing="barber"
       uiControlSize="small"

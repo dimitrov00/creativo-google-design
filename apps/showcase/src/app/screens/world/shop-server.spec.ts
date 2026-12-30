@@ -1,4 +1,4 @@
-import { BookingCart } from '@creativo/domains/booking/components';
+import { BookingCart, WalkInCall } from '@creativo/domains/booking/components';
 import {
   CapacityEntry,
   DayWindows,
@@ -66,6 +66,44 @@ describe('Book’s calendar months in the showcase', () => {
 
   it('opens with none, so every day but today would be grey', () => {
     expect(months(store)).toEqual([]);
+  });
+
+  it('lets the desk issue an anonymous ticket and prevents a client reading it', async () => {
+    const operationId = ClientOperationId.parse('ticket-showcase-001');
+    if (!operationId.ok) throw new Error('Bad operation id');
+    const act = {
+      callable: Callables.ManageWalkInQueue,
+      operationId: operationId.value,
+      input: {
+        queueAction: WalkInCall.action.Add,
+        locationId: centre,
+        localDate: TODAY,
+        operationId: operationId.value,
+      },
+    } as const;
+    expect(
+      await perform(store, policy, act, callerOf(Persona.Owner)),
+    ).toMatchObject({
+      ok: true,
+      value: {
+        affectedNumber: 1,
+        tickets: [{ ticketState: WalkInCall.state.Waiting }],
+      },
+    });
+    const result = await perform(
+      store,
+      policy,
+      {
+        ...act,
+        input: {
+          queueAction: WalkInCall.action.Read,
+          operationId: operationId.value,
+          locationId: centre,
+        },
+      },
+      callerOf(Persona.Client),
+    );
+    expect(result.ok).toBe(false);
   });
 
   it('keeps a watch once, denies a different account and lets the client withdraw it', async () => {

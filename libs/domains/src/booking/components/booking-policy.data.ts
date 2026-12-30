@@ -201,6 +201,12 @@ export const BookingPolicy = {
     return UtcEpochMs.minusHours(appointmentStartUtcMs, windowHours);
   },
 
+  /** Due an hour before the saved free-cancellation window, at least
+   * 25 hours ahead. Indexed alongside the visit to bound each sweep. */
+  reminderDueUtcMs(windowHours: HourCount, start: UtcEpochMs): UtcEpochMs {
+    return UtcEpochMs.plusHours(start, -(Math.max(24, windowHours) + 1));
+  },
+
   /** Free at `atUtcMs`: at the deadline itself still is, a millisecond past is not. */
   allowsFreeCancelAt(
     windowHours: HourCount,

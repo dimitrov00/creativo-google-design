@@ -6,8 +6,9 @@ import {
   resource,
   signal,
 } from '@angular/core';
-import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { NgTemplateOutlet } from '@angular/common';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { InboxStore } from '@creativo/features/inbox/store';
 import { Router, RouterLink } from '@angular/router';
 import { of, startWith, switchMap } from 'rxjs';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
@@ -35,7 +36,10 @@ import {
   type MediaRef,
 } from '@creativo/domains/contracts/components';
 import { LocalizedText } from '@creativo/domains/catalog/components';
-import { Principal } from '@creativo/domains/identity/components';
+import {
+  Principal,
+  PrincipalKind,
+} from '@creativo/domains/identity/components';
 import type { ShopNow } from '@creativo/domains/foundation/components';
 import {
   VisitGrain,
@@ -79,32 +83,37 @@ import {
   visitRowOf,
   visitWordsOf,
 } from '@creativo/features/visit-browser';
-import { UiButton } from '@creativo/ui/menus-and-actions';
+import { UiButton, UiToolbar } from '@creativo/ui/menus-and-actions';
 import { UiSkeleton } from '@creativo/ui/status';
 import {
   UiIcon,
+  UiLogo,
+  UiVisuallyHiddenDirective,
   UiForegroundStyleDirective,
   UiFrameDirective,
   UiPaddingDirective,
   UiTextDirective,
 } from '@creativo/ui/foundations';
 import {
-  UiStack,
   UiCard,
+  UiStack,
+  UiLabel,
   UiListGroup,
   UiListRow,
 } from '@creativo/ui/layout-and-organization';
 import { UiEmptyState } from '@creativo/ui/patterns';
-import { UiNotice, UiSheetHeadline } from '@creativo/ui/presentation';
+import { UiNotice } from '@creativo/ui/presentation';
 
 import { loadedLanguage } from '@creativo/infrastructure/i18n/angular';
 import { pluralForm } from '@creativo/infrastructure/i18n';
 import { ClientReferral } from '../client-referral/client-referral';
-import { AccountRhythmCard } from './account-rhythm-card';
+import { clientRhythmMark } from './client-rhythm-mark.presenter';
+import { RhythmSymbol } from './rhythm-symbol';
 import { AccountSameAgain } from './account-same-again';
 import { AccountUpcomingMore } from './account-upcoming-more';
-import { clientRhythmVm } from './client-rhythm.presenter';
-import type { ClientRhythmVm, ClientRhythmWords } from './client-rhythm.vm';
+import { HomePeek } from './home-peek';
+import { clientRhythmWords } from './client-rhythm.words';
+import type { ClientRhythmWords } from './client-rhythm.words';
 import { sameAgainVm } from './same-again.presenter';
 import type { SameAgainVm, SameAgainWords } from './same-again.vm';
 
@@ -136,76 +145,36 @@ interface CardWords {
    * (`booking.party.guest`), so the card names them as the basket will.
    */
   partyGuest(ordinal: number): string;
-  /** «Твоят ритъм» — the client's streak card (`account.rhythm.*`). */
+  /** «Твоят ритъм» — the client's streak shortcut (`account.rhythm.*`). */
   readonly rhythm: ClientRhythmWords;
 }
 
-/** At most this many follow-up upcoming visits render as rows beneath the featured lead card. */
+/** Follow-up rows beneath the featured visit. */
 const MORE_UPCOMING_LIMIT = 3;
 
-/**
- * How many of the account's newest visits «Пак същото» reads — only while
- * nothing is next (a next visit is the lead card then, and the read is not
- * opened). The newest visit the person had sits among them unless nine
- * calls-off and no-shows came after it; the history page reads its own,
- * longer list.
- */
+/** Bound the history examined for the latest eligible repeat. */
 const SAME_AGAIN_HISTORY_LIMIT = 10;
 
 /**
- * `/account` — the signed-in client's home. Top to bottom:
- *
- *  - THE shared site header (one nav component app-wide); its monogram menu
- *    carries the account rows, the preferences and sign-out, so the page
- *    has no chrome of its own.
- *  - Three live tiles: book a visit (`/book`), my appointments
- *    (`/account/appointments`) and my profile (`/account/profile`).
- *  - The next visit, from the live `APPOINTMENT_READ_PORTS.observeUpcoming`
- *    stream — the soonest live visit still to come, each judged on its
- *    OWN shop's wall clock (OR-8: one that has begun there is not «next»
- *    any more, DEP-F7) — as
- *    the SHARED visit card (`lib-visit-card`, client-card revision 3 §3.10,
- *    R2-I — the card the staff glance draws too): «Предстоящ час» as the
- *    card's own heading, the day and the hour in the SHOP's zone, the
- *    status capsule in the appointments screen's words; the whole card is
- *    the way to the visit on «Моите часове», where its sheet opens on
- *    arrival. Before it: loading, or an error line, or the honest empty
- *    state with a booking CTA. Loading is never shown as empty.
- *  - Refer a friend (`lib-client-referral`), where the shop offers it: the
- *    invitation, and the friends on the way under it.
- *  - The profile-completion nudge while the profile is incomplete: one
- *    quiet row, the page's last (owner, 2026-12-22) — `FinishProfileRow`,
- *    the very row the Profile tab shows. It waits for the photo lookup, and
- *    leaves once the profile is complete; the host's `data-completion`
- *    (`checking` / `open` / `complete`) tells those apart from outside, as
- *    its `data-upcoming` tells the next visit's state (the drawn card is a
- *    button and wears none of its own).
- *
- * The principal and the profile come from `AccountStateService`'s one live
- * account snapshot, and the photo lookup and the completion from
- * `SessionIdentityService` — the SAME lookup and the same computation the
- * header's portrait and the menu's nudge read (round 6, 2026-09-26: this
- * page ran a second Storage lookup and a second `profileCompletion` of its
- * own). Nothing here re-implements auth, profile fetching or the checklist.
- *
- * Still owed (the 6.3 row of `docs/migration/v2-parity-checklist.md`): v2's
- * loyalty summary — goal 6.6's "Rewards, coupons, invites" job, over the
- * loyalty read ports (the dormant reward-progress reader it once waited
- * on is gone, Phase 4a 4A-14).
+ * Signed-in Home. Booking is immediately available. Only the nearest
+ * confirmed visit is featured, with a shortcut to the full diary. A
+ * separate repeat summary appears when it adds information to that visit.
  */
 @Component({
   selector: 'lib-client-account',
   imports: [
-    AccountRhythmCard,
+    RhythmSymbol,
     AccountSameAgain,
     AccountUpcomingMore,
+    HomePeek,
     ClientReferral,
     FinishProfileRow,
+    UiToolbar,
     NgTemplateOutlet,
+    UiCard,
     RouterLink,
     TranslocoDirective,
     UiButton,
-    UiCard,
     UiEmptyState,
     UiForegroundStyleDirective,
     UiFrameDirective,
@@ -214,7 +183,9 @@ const SAME_AGAIN_HISTORY_LIMIT = 10;
     UiListRow,
     UiNotice,
     UiPaddingDirective,
-    UiSheetHeadline,
+    UiLogo,
+    UiLabel,
+    UiVisuallyHiddenDirective,
     UiSkeleton,
     UiStack,
     UiTextDirective,
@@ -248,8 +219,8 @@ export class ClientAccount {
    * through `CatalogContentService`: that one resolves every cover and face
    * of the catalogue the moment it exists, and brings the shared catalogue
    * chunk (the service sheet, the gallery, the cards) with it — 45 kB and a
-   * request per image for a card that prints two names. A card's barber is
-   * drawn as his monogram.
+   * request per image for a card that prints two names. Only the displayed
+   * visits and repeat summary need their barbers' photographs.
    */
   private readonly catalogReads = inject(CATALOG_PORTS);
   private readonly servicesRead = toSignal(
@@ -305,8 +276,11 @@ export class ClientAccount {
     optional: true,
   });
   /** Whether a client is shown their own loyalty: off, nothing is read. */
-  private readonly loyaltyShown = inject(FLAGS_PORTS).flagOn(
+  protected readonly loyaltyShown = inject(FLAGS_PORTS).flagOn(
     FlagName.LoyaltySelfView,
+  );
+  private readonly pointsEnabled = inject(FLAGS_PORTS).flagOn(
+    FlagName.LoyaltyPoints,
   );
 
   /** Whether the shop offers referrals — a build's flags, so read once. */
@@ -314,6 +288,7 @@ export class ClientAccount {
     inject(FLAGS_PORTS).flagOn,
   );
 
+  protected readonly unread = inject(InboxStore).unreadCount;
   protected readonly accountState = inject(AccountStateService);
 
   /** The load states, for the template's `@switch`. */
@@ -337,7 +312,8 @@ export class ClientAccount {
    * read inside a `computed`, which would be a value that changes under a
    * pure function; the appointments store fixes its `today` the same way.
    */
-  private readonly openedAtUtcMs: UtcEpochMs = inject(CLOCK_PORTS).nowUtcMs();
+  private readonly clock = inject(CLOCK_PORTS);
+  private readonly openedAtUtcMs: UtcEpochMs = this.clock.nowUtcMs();
 
   /**
    * How far along the profile is, as a state on the host: with the finish
@@ -535,24 +511,31 @@ export class ClientAccount {
       },
       partyGuest: (ordinal) =>
         translate('booking.party.guest', { number: ordinal }),
-      rhythm: {
-        title: translate('account.rhythm.title'),
-        unitOne: translate('account.rhythm.unitOne'),
-        unitMany: translate('account.rhythm.unitMany'),
-        best: translate('account.rhythm.best', { best: '{{best}}' }),
-        dueBy: translate('account.rhythm.dueBy', { date: '{{date}}' }),
-        active: translate('account.rhythm.active'),
-        frozen: translate('account.rhythm.frozen'),
-        broken: translate('account.rhythm.broken'),
-        periodKept: translate('account.rhythm.periodKept'),
-        periodProtected: translate('account.rhythm.periodProtected'),
-        periodMissed: translate('account.rhythm.periodMissed'),
-        periodOpen: translate('account.rhythm.periodOpen', {
-          date: '{{date}}',
-        }),
-        openLabel: translate('account.rhythm.openLabel'),
-      },
+      rhythm: clientRhythmWords(translate),
     };
+  });
+
+  /** One bound for the rows, names and portraits on Home. */
+  private readonly upcomingPreview = computed(() =>
+    this.upcomingOrdered().slice(0, 1 + MORE_UPCOMING_LIMIT),
+  );
+
+  /** Shared by the preview, repeat groups and their unavailable-barber notice. */
+  private readonly cardBarberIds = computed(() => {
+    const ids = new Set<BarberId>();
+    for (const visit of this.upcomingPreview()) {
+      for (const id of visit.barberIds) ids.add(id);
+    }
+    const people = this.sameAgainLayout()?.sameAgainPeople;
+    if (people?.length) {
+      for (const person of people) {
+        for (const group of person.personGroups) {
+          if (group.groupBarberId !== null) ids.add(group.groupBarberId);
+        }
+      }
+      for (const id of this.sameAgainReach()?.awayBarberIds ?? []) ids.add(id);
+    }
+    return ids;
   });
 
   /** The card barbers on no public list, each once, in code-unit order — `undefined` when there are none. */
@@ -560,22 +543,8 @@ export class ClientAccount {
     () => {
       if (!this.catalogueKnown()) return undefined;
       const listed = new Set(this.publicBarbers().map((barber) => barber.id));
-      const ids = new Set<BarberId>();
-      const visits: Appointment[] = [];
-      const upcomingList = this.upcomingOrdered();
-      for (
-        let i = 0;
-        i < Math.min(upcomingList.length, 1 + MORE_UPCOMING_LIMIT);
-        i++
-      ) {
-        visits.push(upcomingList[i] as Appointment);
-      }
-      const source = this.sameAgainSource();
-      if (source !== null) visits.push(source);
-      for (const visit of visits) {
-        for (const id of visit.barberIds) if (!listed.has(id)) ids.add(id);
-      }
-      return ids.size === 0 ? undefined : [...ids].sort();
+      const ids = [...this.cardBarberIds()].filter((id) => !listed.has(id));
+      return ids.length === 0 ? undefined : ids.sort();
     },
     { equal: (a, b) => a?.join('\n') === b?.join('\n') },
   );
@@ -591,19 +560,21 @@ export class ClientAccount {
   /**
    * The catalogue, as a card reads it (`visitLookupOf`, the visit list's
    * own): the services and the barbers by name in the active language, the
-   * shop and its zone. No faces are resolved — the card draws the
-   * barber's monogram.
+   * shop and its zone. The shared avatar supplies initials while photos load.
    */
   private readonly lookup = computed<VisitLookup>(() => {
     const lang = this.language.activeLang();
     const offList = this.offListRead.hasValue() ? this.offListRead.value() : [];
+    const faces = this.cardFacesRead.hasValue()
+      ? this.cardFacesRead.value()
+      : null;
     const services = this.storedServices();
     return visitLookupOf({
       findService: (id) => services.find((service) => service.id === id),
       barbers: [...this.publicBarbers(), ...offList].map((barber) => ({
         id: barber.id,
         name: barber.name,
-        avatarSrc: null,
+        avatarSrc: faces?.get(barber.id) ?? null,
       })),
       locations: this.shops(),
       text: (localized) => LocalizedText.pick(localized, lang),
@@ -648,74 +619,42 @@ export class ClientAccount {
     );
   });
 
-  /**
-   * The featured 52px date tile for the closest upcoming visit (matching the
-   * month/day tile grammar of the follow-up `<lib-visit-row>` rows below it).
-   */
-  protected readonly upcomingDateTile = computed(() => {
-    const state = this.upcoming();
+  /** The featured date tile and the following rows use the Visits list's own presenter. */
+  private readonly upcomingRows = computed<readonly AppointmentRowVm[]>(() => {
     const words = this.cardWords();
-    if (state.loadState !== LoadState.Ready || words === null) return null;
-    if (!this.catalogueAnswered()) return null;
-    const { locationId } = state.data;
-    const answer = this.cardZoneAnswers()?.get(locationId);
-    const now = this.nowOf()?.(locationId) ?? null;
-    if (answer === undefined || !answer.ok || now === null) return null;
-    return (
-      visitRowOf(
-        state.data,
-        {
-          perspective: VisitPerspective.Client,
-          grain: VisitGrain.Month,
-          subjectUserId: null,
-          currentAppointmentId: null,
-          now,
-          timeZone: answer.value,
-          locale: words.lang,
-          words: words.words,
-        },
-        { ...this.lookup(), locationTimeZone: () => answer.value },
-      ).tile ?? null
-    );
+    if (words === null || !this.catalogueAnswered()) return [];
+    const answers = this.cardZoneAnswers();
+    const nowOf = this.nowOf();
+    if (answers === null || nowOf === null) return [];
+    const rows: AppointmentRowVm[] = [];
+    for (const visit of this.upcomingPreview()) {
+      const answer = answers.get(visit.locationId);
+      const now = nowOf(visit.locationId);
+      if (answer === undefined || !answer.ok || now === null) continue;
+      rows.push(
+        visitRowOf(
+          visit,
+          {
+            perspective: VisitPerspective.Client,
+            grain: VisitGrain.Month,
+            subjectUserId: null,
+            currentAppointmentId: null,
+            now,
+            timeZone: answer.value,
+            locale: words.lang,
+            words: words.words,
+          },
+          { ...this.lookup(), locationTimeZone: () => answer.value },
+        ),
+      );
+    }
+    return rows;
   });
-
-  /**
-   * The next up to {@link MORE_UPCOMING_LIMIT} upcoming visits after the
-   * featured lead card, formatted identically to the Visits list rows.
-   */
-  protected readonly moreUpcomingRows = computed<readonly AppointmentRowVm[]>(
-    () => {
-      const words = this.cardWords();
-      if (words === null || !this.catalogueAnswered()) return [];
-      const more = this.upcomingOrdered().slice(1, 1 + MORE_UPCOMING_LIMIT);
-      if (more.length === 0) return [];
-      const answers = this.cardZoneAnswers();
-      const nowOf = this.nowOf();
-      if (answers === null || nowOf === null) return [];
-      const rows: AppointmentRowVm[] = [];
-      for (const visit of more) {
-        const answer = answers.get(visit.locationId);
-        const now = nowOf(visit.locationId);
-        if (answer === undefined || !answer.ok || now === null) continue;
-        rows.push(
-          visitRowOf(
-            visit,
-            {
-              perspective: VisitPerspective.Client,
-              grain: VisitGrain.Month,
-              subjectUserId: null,
-              currentAppointmentId: null,
-              now,
-              timeZone: answer.value,
-              locale: words.lang,
-              words: words.words,
-            },
-            { ...this.lookup(), locationTimeZone: () => answer.value },
-          ),
-        );
-      }
-      return rows;
-    },
+  protected readonly upcomingDateTile = computed(
+    () => this.upcomingRows()[0]?.tile ?? null,
+  );
+  protected readonly moreUpcomingRows = computed(() =>
+    this.upcomingRows().slice(1),
   );
 
   /**
@@ -730,7 +669,7 @@ export class ClientAccount {
 
   /**
    * The signed-in client's loyalty account (resolved via `CUSTOMER_PORTS` →
-   * `LOYALTY_ACCOUNT_READ_PORTS`) for the Home rhythm streak card — read
+   * `LOYALTY_ACCOUNT_READ_PORTS`) for the Home streak shortcut — read
    * only where `loyalty.selfView` is on.
    */
   private readonly loyaltyAccountRead = resource<
@@ -758,14 +697,25 @@ export class ClientAccount {
     },
   });
 
-  /** The active rhythm streak worded for the Home card (`null` when none). */
-  protected readonly rhythmVm = computed<ClientRhythmVm | null>(() => {
+  /** Reuse the linked loyalty record. Staff visiting their own client pages
+   * have a different bar and never receive the client Home greeting. */
+  protected readonly peekAccount = computed(() => {
+    if (
+      !this.pointsEnabled ||
+      this.accountState.accountLoading() ||
+      this.accountState.principal().principalKind !== PrincipalKind.Client ||
+      !this.loyaltyAccountRead.hasValue()
+    )
+      return null;
+    return this.loyaltyAccountRead.value();
+  });
+
+  /** Home links to Loyalty. Only the destination needs the rules and history. */
+  protected readonly rhythmMark = computed(() => {
     const words = this.cardWords();
     if (words === null || !this.loyaltyAccountRead.hasValue()) return null;
-    const account = this.loyaltyAccountRead.value();
-    const streak = account?.streaks[0] ?? null;
-    if (streak === null) return null;
-    return clientRhythmVm(streak, words.lang, words.rhythm);
+    const streak = this.loyaltyAccountRead.value()?.streaks[0];
+    return streak ? clientRhythmMark(streak, words.lang, words.rhythm) : null;
   });
 
   /**
@@ -920,26 +870,21 @@ export class ClientAccount {
       return urls;
     },
   });
-  private readonly sameAgainFaceRefs = computed(
+  /** Resolve each displayed barber once across upcoming visits and repeat. */
+  private readonly cardFaceRefs = computed(
     () => {
-      const layout = this.sameAgainLayout();
-      if (layout === null) return [];
+      const ids = this.cardBarberIds();
+      if (ids.size === 0) return [];
       const offList = this.offListRead.hasValue()
         ? this.offListRead.value()
         : [];
       const barbers = [...this.publicBarbers(), ...offList];
       const faces: { readonly barberId: BarberId; readonly ref: MediaRef }[] =
         [];
-      for (const person of layout.sameAgainPeople) {
-        for (const group of person.personGroups) {
-          const barberId = group.groupBarberId;
-          if (barberId === null || faces.some((f) => f.barberId === barberId)) {
-            continue;
-          }
-          const barber = barbers.find((candidate) => candidate.id === barberId);
-          const ref = barber ? StoredMediaSystem.avatarRefOf(barber) : null;
-          if (ref !== null) faces.push({ barberId, ref });
-        }
+      for (const barber of barbers) {
+        if (!ids.has(barber.id)) continue;
+        const ref = StoredMediaSystem.avatarRefOf(barber);
+        if (ref !== null) faces.push({ barberId: barber.id, ref });
       }
       return faces;
     },
@@ -953,9 +898,9 @@ export class ClientAccount {
         ),
     },
   );
-  private readonly sameAgainFacesRead = resource({
+  private readonly cardFacesRead = resource({
     params: () => {
-      const faces = this.sameAgainFaceRefs();
+      const faces = this.cardFaceRefs();
       return faces.length === 0 ? undefined : faces;
     },
     loader: async ({ params }) => {
@@ -1001,20 +946,16 @@ export class ClientAccount {
     const covers = this.sameAgainCoversRead.hasValue()
       ? this.sameAgainCoversRead.value()
       : null;
-    const faces = this.sameAgainFacesRead.hasValue()
-      ? this.sameAgainFacesRead.value()
-      : null;
     return sameAgainVm({
       source,
+      bookerName: this.identity.displayName(),
+      bookerAvatarSrc: this.identity.avatarUrl(),
       reach,
       layout,
       now,
       locale: words.lang,
       words: words.sameAgain,
-      lookup: {
-        ...this.lookup(),
-        barberAvatarSrc: (id) => faces?.get(id) ?? null,
-      },
+      lookup: this.lookup(),
       coverSrc: (id) => covers?.get(id) ?? null,
     });
   });

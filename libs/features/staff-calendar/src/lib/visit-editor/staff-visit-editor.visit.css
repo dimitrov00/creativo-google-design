@@ -86,10 +86,6 @@
   margin-inline-start: auto;
 }
 
-.staff-visit__leg-face-chip {
-  --ui-avatar-fit: calc(var(--sys-space-unit) * 6);
-}
-
 /* The note's label sits over a field that takes the row's whole width. */
 .staff-visit__note-stack {
   inline-size: 100%;

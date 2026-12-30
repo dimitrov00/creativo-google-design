@@ -1,11 +1,3 @@
-/*
- * THE JUMP PILLS — moved from «Моите часове» (`.appointments__pill*`).
- * The capsule's face is the client page's, value for value; what the move
- * adds is the house state layer (the DS's own, through `uiInteractive`:
- * hover for a pointer, the ungated press for a thumb, the ring) and the
- * column for one pinned control.
- */
-
 /* The host is no box of its own: the band is the browser's item, so a
    band that is not there leaves no gap behind in the browser's column. */
 :host {
@@ -112,42 +104,10 @@
   padding-inline: var(--ui-scroll-row-gutter);
 }
 
-/* ── A PILL ────────────────────────────────────────────────────────────
-   The content's rung, as tall as every capsule rail on a page: 44, with
-   `subheadline` at 600 on the control fill — a regular `ui-chip`'s face,
-   value for value (it was the small rung, 36, the client page's own size
-   before the move; owner 2026-12-17: an element takes its place's size).
-   A plain button and not a chip, for the reason above the component. */
+/* Keep month names on one line and years the same width as the rail
+   scrolls. UiChip owns the control shape, state, sizing, and focus. */
 .visit-pills__pill {
   flex: 0 0 auto;
-  min-block-size: var(--control-size-regular);
-  padding-inline: var(--sys-space-regular);
-  border: 0;
-  border-radius: var(--control-radius-capsule);
-  background: var(--sys-color-fill);
-  color: var(--sys-color-foreground);
-  font: var(--sys-font-subheadline);
-  font-weight: 600;
-  /* Said again after the `font` shorthand, which resets the app's
-     figures: «2026» and «2025» take one width down the rail. */
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  transition:
-    background-color var(--sys-motion-duration-regular)
-      var(--sys-motion-ease-standard),
-    color var(--sys-motion-duration-regular) var(--sys-motion-ease-standard);
-}
-
-/* THE CURRENT ONE is inverted: the primary fill under its own ink. It
-   states a position, so it is filled, and it takes the state layer like
-   the others (the layer rides the ink, whichever it is). */
-.visit-pills__pill[data-selected] {
-  background: var(--sys-color-primary);
-  color: var(--sys-color-on-primary);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .visit-pills__pill {
-    transition: none;
-  }
 }

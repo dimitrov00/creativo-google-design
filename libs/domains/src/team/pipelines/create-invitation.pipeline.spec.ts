@@ -1,4 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import {
+  AccountLifecycle,
+  BlockReason,
+} from '@creativo/domains/identity/components';
 import { FlagName, WriteAction } from '@creativo/domains/contracts/components';
 import { ReferralReward } from '@creativo/domains/loyalty/components';
 import { Collections } from '@creativo/domains/contracts/entities';
@@ -111,6 +115,10 @@ describe('createInvitation', () => {
 
   it.each([
     ['an unfinished registration', provisionedUserFixture()],
+    [
+      'a blocked caller',
+      { ...USER, ...AccountLifecycle.block(BlockReason.Manual, null) },
+    ],
     ['no account', null],
   ])(
     '%s: refused, nothing written, one line without a name',

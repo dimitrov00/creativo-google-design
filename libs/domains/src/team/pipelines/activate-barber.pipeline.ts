@@ -103,8 +103,8 @@ export const activateBarber =
         schedule,
         services,
       }): Result<Activation, TeamError | AccessError> => {
-        // The fixed staff tier: any staff member's save may complete a setup.
-        const stored = StaffAccessSystem.staffOf(caller, nowUtcMs);
+        // Only shop staff can complete a setup.
+        const stored = StaffAccessSystem.shopStaffOf(caller, nowUtcMs);
         if (!stored.ok) return stored;
         if (barber === null) {
           return Result.err(TeamError.barberNotFound(cmd.barberId));

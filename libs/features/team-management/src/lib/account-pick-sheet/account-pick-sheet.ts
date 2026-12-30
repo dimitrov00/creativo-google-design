@@ -7,6 +7,7 @@ import {
   output,
   signal,
 } from '@angular/core';
+import type { UserId } from '@creativo/domains/foundation/primitives';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { UiAvatar } from '@creativo/ui/content';
 import {
@@ -72,6 +73,11 @@ import type { LinkQuestionVm, LinkRowVm, LinkVm } from '../link.vm';
 })
 export class AccountPickSheet {
   /** Names the sheet's parts for a test: `<id>-sheet`, `<id>-query`, `<id>-question`, … */
+  readonly uiPortraits = input<ReadonlyMap<UserId, string | null>>();
+  readonly uiSubject = input<{
+    readonly name: string;
+    readonly src: string | null;
+  }>();
   readonly uiSheetId = input.required<string>();
   /** The sheet's title, in the bar and as the headline. */
   readonly uiTitle = input.required<string>();
@@ -100,6 +106,7 @@ export class AccountPickSheet {
   readonly queried = output<string>();
   /** A row was pressed. */
   readonly picked = output<LinkRowVm>();
+  protected readonly selection = signal<LinkRowVm | null>(null);
   /** The no-account answer was pressed. */
   readonly skipped = output<void>();
   /** The question was answered, with the answer's id. */

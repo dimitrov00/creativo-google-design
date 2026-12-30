@@ -44,7 +44,7 @@ import {
   AuditSystem,
 } from '@creativo/domains/governance/audit';
 import { MediaSystem } from '@creativo/domains/contracts/systems';
-import { CatalogEditSystem } from './catalog-edit.system';
+import { permuted } from './catalog-order.system';
 import { ServiceCoverSystem } from './service-cover.system';
 
 /**
@@ -608,7 +608,7 @@ export const ServicePhotoSystem = {
   /**
    * A reorder's plan: the caller may reorder ({@link mayOrder}); the photos
    * named take the places they hold between them, in the order sent
-   * (`CatalogEditSystem.permuted` — an id twice is
+   * (`permuted` — an id twice is
    * `CATALOG_EDIT_INVALID_INPUT`, one not in the gallery
    * `CATALOG_SERVICE_PHOTO_NOT_FOUND`); each photo that moves is updated
    * with ONE row, `CATALOG_SERVICE_PHOTO_CHANGED` naming `sortOrder`.
@@ -622,7 +622,7 @@ export const ServicePhotoSystem = {
   ): Result<readonly WriteOp[], CatalogError> {
     const may = ServicePhotoSystem.mayOrder(act.staff, serviceId);
     if (!may.ok) return may;
-    const moved = CatalogEditSystem.permuted(
+    const moved = permuted(
       gallery,
       photoIds,
       CatalogError.servicePhotoNotFound,

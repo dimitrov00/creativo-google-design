@@ -817,14 +817,43 @@
                 [class.admin-rhythm__withdrawn]="row.withdrawn"
                 >{{ row.title }}</span
               >
-              <span uiTrailing uiText uiFont="footnote">{{ row.by }}</span>
+              <ui-stack
+                uiTrailing
+                uiAxis="horizontal"
+                uiAlignment="center"
+                uiSpacing="compact"
+              >
+                @if (row.humanPublisher) {
+                <!-- Only the account ID is available on these audit records. -->
+                <ui-avatar aria-hidden="true" uiControlSize="small" />
+                }
+                <span uiText uiFont="footnote">{{ row.by }}</span>
+              </ui-stack>
             </li>
             }
           </ul>
           } } }
         </ui-stack>
       </section>
-      } } }
+      } } } @if (canManageCompanion()) { @defer (on immediate) {
+      <lib-admin-companion
+        #companionEditor
+        class="admin-rhythm__module admin-rhythm__module--history"
+      />
+      } @error {
+      <ui-notice uiTone="destructive" uiAnnounce="assertive"
+        >{{ t('admin.pip.unavailable') }}</ui-notice
+      >
+      } } @if (canManageTiers()) { @defer (on immediate) {
+      <lib-admin-tiers
+        #tierEditor
+        class="admin-rhythm__module admin-rhythm__module--history"
+      />
+      } @error {
+      <ui-notice uiTone="destructive" uiAnnounce="assertive"
+        >{{ t('admin.tiers.failed') }}</ui-notice
+      >
+      } }
     </div>
 
     <!-- MM · the dock: hugged, trailing; present only with a valid draft that differs. -->
