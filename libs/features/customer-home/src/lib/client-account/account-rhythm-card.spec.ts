@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideTransloco } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { Result } from '@creativo/domains/foundation/primitives';
+import { FIXTURE_TODAY } from '@creativo/domains/contracts/testing';
 import { serviceFixture } from '@creativo/domains/booking/testing';
 import { StreakQualifierRule } from '@creativo/domains/loyalty/components';
 import {
@@ -19,6 +20,7 @@ const [streak] = loyaltyAccountFixtures.georgi.account.streaks;
 if (!streak) throw new Error('Missing fixture rhythm');
 const vm = clientRhythmVm(streak, 'bg', clientRhythmWords(bgWords), {
   head: streakDefinitionFixture(),
+  today: FIXTURE_TODAY,
 });
 const cut = serviceFixture({ name: { bg: 'Бръснене', en: 'Shave' } });
 
@@ -75,11 +77,13 @@ describe('client rhythm card', () => {
     const { part, settle, observeServices, observeCategories } = await render();
     const help = part('client-rhythm-help');
     expect(help?.getAttribute('aria-haspopup')).toBe('dialog');
+    expect(help?.getAttribute('aria-label')).toBe(
+      'Подробности, Как работи ритъмът',
+    );
     expect(
-      help?.closest('lib-loyalty-heading')?.querySelector('h2')?.textContent,
+      help?.closest('ui-section-header')?.querySelector('h2')?.textContent,
     ).toBe('Твоят ритъм');
     const summary = part('client-loyalty-rhythm');
-    expect(summary?.getAttribute('data-tone')).toBe('muted');
     expect(
       summary?.querySelector(`ui-icon[data-name="${vm.symbol}"]`),
     ).not.toBeNull();
@@ -91,7 +95,11 @@ describe('client rhythm card', () => {
     expect(summary?.textContent).toContain(vm.stateLine);
     expect(summary?.textContent).toContain(vm.figure);
     expect(summary?.querySelectorAll('button')).toHaveLength(1);
-    expect(summary?.querySelector('ui-streak-track')).toBeNull();
+    // The run is drawn, its last mark the period still open.
+    expect(vm.track.at(-1)?.mark).toBe('current');
+    expect(
+      summary?.querySelectorAll('ui-streak-track [data-mark]'),
+    ).toHaveLength(vm.track.length);
     expect(document.querySelector('ui-modal-sheet')).toBeNull();
     expect(part('client-rhythm-details')).toBeNull();
     help?.click();

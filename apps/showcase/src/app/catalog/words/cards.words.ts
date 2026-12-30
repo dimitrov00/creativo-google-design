@@ -300,6 +300,22 @@ export const CARDS_WORDS: readonly WordPair[] = [
   ['Стефан Колев', 'Stefan Kolev'],
   ['СК', 'SK'],
 
+  // The companion's page.
+  ['Още 142 точки до „Гореща кърпа“', '142 points to go for “Hot towel”'],
+  [
+    'Следващото посещение ти носи 25 точки.',
+    'Your next visit earns you 25 points.',
+  ],
+  [
+    'Още 3 посещения до медала „Редовен“.',
+    '3 more visits for the “Regular” medal.',
+  ],
+  ['Сънлив', 'Sleepy'],
+  ['Рошав', 'Bedhead'],
+  ['Прясна прическа', 'Fresh cut'],
+  ['С мустак', 'Moustache'],
+  ['С корона', 'Crowned'],
+
   // Home: its anatomy says «Book now», which common.words.ts holds.
 
   // Foundations: no sample region (no demo, figure or anatomy) on these pages.

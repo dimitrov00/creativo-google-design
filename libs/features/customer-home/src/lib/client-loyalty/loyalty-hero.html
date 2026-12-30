@@ -1,0 +1,84 @@
+<ng-container *transloco="let t">
+  <section
+    class="loyalty-hero"
+    aria-labelledby="loyalty-balance"
+    data-testid="client-loyalty-summary"
+  >
+    <div class="loyalty-hero__top">
+      <ui-stack uiSpacing="tight" class="loyalty-hero__balance">
+        <h2 class="loyalty-hero__heading" id="loyalty-balance">
+          <span uiText uiFont="subheadline" uiForegroundStyle="secondary"
+            >{{ t('account.loyalty.have') }}</span
+          >
+          <span class="loyalty-hero__figure">
+            <span class="loyalty-hero__number" data-testid="client-pass-figure"
+              >{{ balance() }}</span
+            >
+            <span uiText uiFont="headline" uiForegroundStyle="secondary"
+              >{{ unit() }}</span
+            >
+          </span>
+        </h2>
+        @if (tier() || paused()) {
+        <ui-flow uiSpacing="tight">
+          @if (tier(); as name) {
+          <span uiBadge data-testid="client-loyalty-tier">{{ name }}</span>
+          } @if (paused()) {
+          <span uiBadge>{{ t('account.loyalty.exchangesPaused') }}</span>
+          }
+        </ui-flow>
+        }
+      </ui-stack>
+      @if (look(); as look) { @if (current()) {
+      <button
+        type="button"
+        uiCompanion
+        class="loyalty-hero__pip"
+        [uiLook]="look"
+        [attr.aria-label]="
+          t(
+            lines().length > 1
+              ? 'account.loyalty.pip.more'
+              : 'account.loyalty.pip.name',
+            { look: t('account.loyalty.pip.' + look) }
+          )
+        "
+        data-testid="client-pass-companion"
+        (click)="next()"
+      ></button>
+      } }
+    </div>
+    @if (current(); as shown) {
+    <ui-card
+      uiTone="elevated"
+      uiPadding="regular"
+      data-testid="companion-panel"
+    >
+      <!-- Every line holds the same cell, so the panel stands as tall as its
+           tallest one and a tap never moves the page. -->
+      <div class="loyalty-hero__lines">
+        @for (line of lines(); track line.id) {
+        <ui-stack
+          uiSpacing="compact"
+          class="loyalty-hero__line"
+          [class.loyalty-hero__line--shown]="line === shown"
+          [attr.data-cue]="line === shown ? line.id : null"
+        >
+          <p uiText uiFont="headline">{{ line.text }}</p>
+          @if (line.meter !== null) { @defer (on immediate) {
+          <ui-gauge
+            [uiValue]="line.meter"
+            [uiLabel]="line.text"
+            [uiValueText]="line.text"
+          />
+          } }
+        </ui-stack>
+        }
+      </div>
+    </ui-card>
+    <span uiVisuallyHidden role="status" data-testid="companion-spoken"
+      >{{ spoken() }}</span
+    >
+    }
+  </section>
+</ng-container>

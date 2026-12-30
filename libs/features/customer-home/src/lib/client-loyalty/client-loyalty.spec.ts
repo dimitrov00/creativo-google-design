@@ -40,7 +40,6 @@ import {
   RedemptionOp,
   type RewardWalletCall,
 } from '@creativo/domains/loyalty/components';
-import { SessionIdentityService } from '@creativo/features/shell';
 import { ShopZoneService } from '@creativo/features/shop-time';
 import { PointsAwardSystem } from '@creativo/domains/loyalty/systems';
 import {
@@ -114,10 +113,6 @@ async function page(rig: Rig = {}): Promise<ComponentFixture<ClientLoyalty>> {
     providers: [
       provideRouter([]),
       { provide: SHEET_STAGED, useValue: rig.staged ?? false },
-      {
-        provide: SessionIdentityService,
-        useValue: { displayName: signal('Георги'), avatarUrl: signal(null) },
-      },
       {
         provide: ShopZoneService,
         useValue: { defaultZone: () => signal(FIXTURE_TIME_ZONE) },
@@ -407,90 +402,118 @@ describe('ClientLoyalty', () => {
     expect(activity).not.toContain('delisted-reward');
   });
 
-  it('keeps the artwork out of the pass image and hides it when points are off', async () => {
+  const pointsFlags = [FlagName.LoyaltySelfView, FlagName.LoyaltyPoints];
+  const testid = (fixture: ComponentFixture<ClientLoyalty>, id: string) =>
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(
+      `[data-testid="${id}"]`,
+    );
+  const said = (fixture: ComponentFixture<ClientLoyalty>) =>
+    words(
+      testid(fixture, 'companion-panel')?.querySelector<HTMLElement>(
+        '[data-cue]',
+      ) ?? null,
+    );
+
+  it('asks for no companion while points are off', async () => {
     const requests: unknown[] = [];
-    const off = await page({ requests });
+    const fixture = await page({ requests });
     expect(requests).toEqual([]);
-    expect(part(off, 'summary')?.querySelector('[uiPassCompanion]')).toBeNull();
-    TestBed.resetTestingModule();
-    const on = await page({
-      flags: [
-        FlagName.LoyaltySelfView,
-        FlagName.LoyaltyPoints,
-        FlagName.LoyaltyTiers,
-      ],
-    });
-    const pass = part(on, 'summary');
-    expect(part(on, 'tier')).not.toBeNull();
-    expect(pass?.querySelector('[role="img"] [uiPassCompanion]')).toBeNull();
-    expect(
-      pass?.querySelector('[uiPassCurrency]')?.getAttribute('data-name'),
-    ).toBe('loyalty.points');
-    expect(
-      pass
-        ?.querySelector('button[uiPassCompanion]')
-        ?.getAttribute('aria-haspopup'),
-    ).toBe('dialog');
+    expect(testid(fixture, 'client-pass-companion')).toBeNull();
   });
 
   it.each([
-    [CompanionStyle.Sleeping, 'sleeping'],
-    [CompanionStyle.Awake, 'awake'],
-    [CompanionStyle.Styled, 'styled'],
-    [CompanionStyle.Dapper, 'dapper'],
-    [CompanionStyle.Golden, 'golden'],
+    [CompanionStyle.Sleeping, 'sleeping', 'Сънлив'],
+    [CompanionStyle.Awake, 'awake', 'Рошав'],
+    [CompanionStyle.Styled, 'styled', 'Прясна прическа'],
+    [CompanionStyle.Dapper, 'dapper', 'С мустак'],
+    [CompanionStyle.Golden, 'golden', 'С корона'],
   ] as const)(
-    'shows only the current %s mood with an unchanged balance',
-    async (pip, look) => {
+    'draws the current %s look once and names it on the button',
+    async (pip, look, name) => {
       const requests: unknown[] = [];
-      const fixture = await page({
-        flags: [FlagName.LoyaltySelfView, FlagName.LoyaltyPoints],
-        pip,
-        requests,
-      });
+      const fixture = await page({ flags: pointsFlags, pip, requests });
       expect(requests).toEqual([
         {
           companionAction: CompanionAction.Current,
           customerId: GEORGI.customerId,
         },
       ]);
-      const root = fixture.nativeElement as HTMLElement;
-      const trigger =
-        root.querySelector<HTMLButtonElement>('[uiPassCompanion]');
-      expect(trigger?.dataset['look']).toBe(look);
-      expect(root.querySelector('[data-testid="pip-meter"]')).toBeNull();
+      const button = testid(fixture, 'client-pass-companion');
+      expect(button?.localName).toBe('button');
+      expect(button?.dataset['look']).toBe(look);
+      expect(button?.getAttribute('aria-label')).toContain(name);
+      expect(
+        fixture.nativeElement.querySelectorAll('.ui-companion'),
+      ).toHaveLength(1);
       expect(words(part(fixture, 'summary'))).toContain('358');
-      expect(root.querySelector('ui-modal-sheet')).toBeNull();
-      trigger?.click();
-      await settle(fixture);
-      expect(
-        root
-          .querySelector('[data-testid="companion-preview"]')
-          ?.getAttribute('data-look'),
-      ).toBe(look);
-      expect(root.querySelectorAll('[data-thumbnail]')).toHaveLength(0);
-      expect(
-        words(root.querySelector('[data-testid="companion-guide"]')),
-      ).not.toMatch(/\d|нова визия/);
-      expect(requests).toHaveLength(1);
     },
   );
 
+  it('says what the points lead to first, and the next line on each tap', async () => {
+    const reward = couponRewardFixture(coupon.id);
+    const fixture = await page({
+      flags: exchanges,
+      wallet: { ...wallet, pointsPerVisit: Points.of(25) },
+      catalog: {
+        loadLoyaltyCatalog: async () =>
+          Result.ok({
+            ...loyaltyCatalogFixture(),
+            rewards: [{ ...reward, cost: Points.of(400) }],
+          }),
+      },
+      coupons: { loadCoupons: async () => Result.ok([coupon]) },
+    });
+    const pip = testid(fixture, 'client-pass-companion');
+    const spoken = () => words(testid(fixture, 'companion-spoken'));
+    expect(said(fixture)).toBe('Още 42 т. до „Подстригване“');
+    expect(
+      testid(fixture, 'companion-panel')?.querySelectorAll('ui-gauge'),
+    ).toHaveLength(1);
+    expect(spoken()).toBe('');
+
+    pip?.click();
+    await settle(fixture);
+    const second = said(fixture);
+    expect(second).toContain('до медала');
+    expect(spoken()).toBe(second);
+
+    pip?.click();
+    await settle(fixture);
+    expect(said(fixture)).toBe('Следващото посещение ти носи 25 т.');
+
+    pip?.click();
+    await settle(fixture);
+    expect(said(fixture)).toBe('Още 42 т. до „Подстригване“');
+  });
+
   it.each([null, 'ERROR'] as const)(
-    'keeps the points guide and balance when Pip is %s',
+    'keeps the most pressing line, the guide and the balance when Pip is %s',
     async (pip) => {
-      const fixture = await page({
-        flags: [FlagName.LoyaltySelfView, FlagName.LoyaltyPoints],
-        pip,
-      });
-      const pass = part(fixture, 'summary');
-      expect(pass?.querySelector('[uiPassCompanion]')).toBeNull();
-      expect(
-        pass?.querySelector('[data-testid="loyalty-guide-points"]'),
-      ).not.toBeNull();
-      expect(words(pass)).toContain('358');
+      const fixture = await page({ flags: pointsFlags, pip });
+      expect(testid(fixture, 'client-pass-companion')).toBeNull();
+      expect(said(fixture)).toContain('до медала');
+      expect(testid(fixture, 'loyalty-guide-points')).not.toBeNull();
+      expect(words(part(fixture, 'summary'))).toContain('358');
     },
   );
+
+  it('shows the three nearest medals and leaves only their link when progress is unknown', async () => {
+    const known = await page();
+    expect(known.nativeElement.querySelectorAll('ui-medal')).toHaveLength(3);
+    TestBed.resetTestingModule();
+
+    const unknown = await page({
+      loyalty: {
+        listBadgeProgress: async () =>
+          Result.err(RepositoryError.unavailable()),
+      },
+    });
+    expect(unknown.nativeElement.querySelector('ui-medal')).toBeNull();
+    expect(testid(unknown, 'loyalty-achievements')?.getAttribute('href')).toBe(
+      '/account/achievements',
+    );
+    expect(part(unknown, 'failed')).toBeNull();
+  });
 
   it('shows the client their own balance and tier', async () => {
     const fixture = await page();
@@ -499,10 +522,14 @@ describe('ClientLoyalty', () => {
     expect(words(part(fixture, 'tier'))).toBe('Злато');
     expect(words(part(fixture, 'progress'))).toContain('14');
     expect(words(part(fixture, 'progress'))).toContain('Платина');
-    expect(words(part(fixture, 'progress'))).toContain('се брои веднъж');
-    expect(
-      part(fixture, 'progress')?.querySelector('ui-disclosure-group'),
-    ).toBeNull();
+    // The rule behind the tier waits in the guide.
+    expect(words(part(fixture, 'progress'))).not.toContain('се брои веднъж');
+    expect(fixture.nativeElement.querySelector('ui-modal-sheet')).toBeNull();
+    testid(fixture, 'loyalty-guide-points')?.click();
+    await vi.waitFor(async () => {
+      await settle(fixture);
+      expect(words(testid(fixture, 'tier-rules'))).toContain('се брои веднъж');
+    });
     expect(part(fixture, 'rhythm')).not.toBeNull();
     expect(part(fixture, 'empty')).toBeNull();
   });
@@ -646,10 +673,11 @@ describe('ClientLoyalty', () => {
     ).not.toBeNull();
   });
 
-  it('says there are no coupons when the read found none', async () => {
+  it('says there are no coupons in one quiet row when the read found none', async () => {
     const fixture = await page();
 
-    expect(words(part(fixture, 'coupons'))).toContain(
+    expect(part(fixture, 'coupons')).toBeNull();
+    expect(words(testid(fixture, 'loyalty-guide-coupons'))).toContain(
       'В момента нямаш активни купони.',
     );
   });

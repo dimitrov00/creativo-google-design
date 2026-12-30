@@ -1,0 +1,10 @@
+:host {
+  display: block;
+}
+
+/* Three in one row on a phone. Large text gets them two and one. */
+.loyalty-medals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(5rem, 100%), 1fr));
+  gap: var(--sys-space-regular) var(--sys-space-compact);
+}

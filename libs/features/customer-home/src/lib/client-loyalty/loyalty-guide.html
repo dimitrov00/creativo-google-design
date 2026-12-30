@@ -1,23 +1,15 @@
 <ng-container *transloco="let t">
   @let points = topic() === 'points'; @let title = t(points ?
   'account.loyalty.guide.points' : 'account.loyalty.guide.coupons'); @let id =
-  'loyalty-guide-' + topic(); @if (heading(); as label) {
-  <lib-loyalty-heading
-    [title]="label"
-    [compact]="!points"
-    [help]="title"
-    [testId]="id"
-    (showHelp)="present()"
-  />
-  } @if (open() || closing()) {
+  'loyalty-guide-' + topic();
   <ui-modal-sheet
     [sheetId]="id + '-sheet'"
     [labelledBy]="id + '-title'"
     [closeLabel]="t('shell.ui.close')"
-    [open]="open()"
+    [open]="!closing()"
     [closing]="closing()"
-    (dismissed)="dismiss()"
-    (closeFinished)="closing.set(false)"
+    (dismissed)="dismissed.emit()"
+    (closeFinished)="closeFinished.emit()"
   >
     <ui-sheet-grabber [uiLabel]="t('shell.ui.resizeSheet')" />
     <span sheet-title>{{ title }}</span>
@@ -85,6 +77,11 @@
       </ui-stack>
       } @if (exchangeEnabled()) {
       <p uiText uiFont="body">{{ t('account.loyalty.guide.spend') }}</p>
+      } @if (tier(); as rule) {
+      <ui-stack uiSpacing="tight" data-testid="tier-rules">
+        <h3 uiText uiFont="headline">{{ t('account.loyalty.tierLabel') }}</h3>
+        <p uiText uiFont="body">{{ t('account.loyalty.tierBasis', rule) }}</p>
+      </ui-stack>
       } } @else {
       <p uiText uiFont="body">{{ t('account.loyalty.guide.counter') }}</p>
       <ui-stack uiSpacing="tight">
@@ -103,5 +100,4 @@
       }
     </ui-stack>
   </ui-modal-sheet>
-  }
 </ng-container>

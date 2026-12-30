@@ -209,13 +209,18 @@ import {
   feedbackCallPorts,
   bookingLinkCallPorts,
 } from '@creativo/infrastructure/callables';
-import { DataState, type FrameSettings } from '../world/frame-settings';
+import {
+  DataState,
+  type FrameSettings,
+  Persona,
+} from '../world/frame-settings';
 import { livedInvitedFriends } from '../world/invited-friends';
 import { PEOPLE, permissionsOf, storedUsers } from '../world/people';
 import { SHOWCASE_CLOCK, onShowcaseDay } from '../world/showcase-clock';
 import { shopFigures } from '../world/shop';
 import { ShopBucket } from '../world/shop-bucket';
 import { keeps } from '../world/shop-server';
+import { SAMPLE_REWARD_COUPON, withSampleReward } from '../world/sample-reward';
 import { directoryIn, loyaltyOf, permissionsIn } from '../world/shop-store';
 import type { FrameShop } from './frame-shop';
 
@@ -352,6 +357,7 @@ export function framePorts(
   const users = storedUsers();
   const permissions = permissionsOf(settings.permissions);
   const lived = data !== DataState.Empty;
+  const asClient = settings.persona === Persona.Client;
 
   // The server's callables: each one the showcase keeps runs its pipeline
   // over the shop (`SHOP_SERVER`); the rest answer `PIPELINE_UNKNOWN`, an
@@ -532,6 +538,9 @@ export function framePorts(
         FlagName.ReferralsInvitations,
         FlagName.LoyaltyPoints,
         FlagName.LoyaltySelfView,
+        // A client's wallet and the reward their points lead to. The staff
+        // card would offer an exchange the showcase does not perform.
+        ...(asClient ? [FlagName.DiscountsGrants] : []),
       ]),
     ),
     bind(BOOKING_DRAFT_PORTS, memoryBookingDraftPorts()),
@@ -648,11 +657,18 @@ export function framePorts(
       }),
     ),
     read(PUSH_DEVICE_PORTS, memoryPushDeviceWritePorts(new Map())),
-    read(COUPON_VOUCHER_PORTS, memoryCouponVoucherPorts()),
+    read(
+      COUPON_VOUCHER_PORTS,
+      memoryCouponVoucherPorts(
+        asClient ? { coupons: [SAMPLE_REWARD_COUPON] } : {},
+      ),
+    ),
     read(LOYALTY_ACCOUNT_READ_PORTS, memoryLoyaltyAccountReadPorts(loyalty)),
     read(
       LOYALTY_CATALOG_READ_PORTS,
-      memoryLoyaltyCatalogReadPorts(LOYALTY_CATALOG),
+      memoryLoyaltyCatalogReadPorts(
+        asClient ? withSampleReward(LOYALTY_CATALOG) : LOYALTY_CATALOG,
+      ),
     ),
     read(CLIENT_JOURNAL_PORTS, memoryClientJournalPorts([])),
     read(

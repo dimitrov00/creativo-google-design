@@ -1,6 +1,7 @@
 export * from './achievements.system';
 export * from './badge.system';
 export * from './companion.system';
+export * from './companion-cue.system';
 export * from './loyalty-catalog.system';
 export * from './loyalty-pass.system';
 export * from './points-award.system';

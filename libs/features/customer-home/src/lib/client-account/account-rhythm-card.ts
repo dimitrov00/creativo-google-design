@@ -13,12 +13,15 @@ import { StreakQualifier } from '@creativo/domains/loyalty/components';
 import { CATALOG_PORTS } from '@creativo/infrastructure/ports';
 import {
   UiForegroundStyleDirective,
+  UiIcon,
   UiTextDirective,
+  UiVisuallyHiddenDirective,
 } from '@creativo/ui/foundations';
 import {
   UiCard,
   UiListGroup,
   UiListRow,
+  UiSectionHeader,
   UiStack,
 } from '@creativo/ui/layout-and-organization';
 import {
@@ -26,8 +29,9 @@ import {
   UiSheetGrabber,
   UiSheetHeadline,
 } from '@creativo/ui/presentation';
+import { UiStreakTrack } from '@creativo/ui/loyalty';
+import { UiButton } from '@creativo/ui/menus-and-actions';
 import { UiSkeleton } from '@creativo/ui/status';
-import { LoyaltyHeading } from '../client-loyalty/loyalty-heading';
 import { RhythmStages } from './rhythm-stages';
 import { RhythmSymbol } from './rhythm-symbol';
 import { rhythmSelection } from './client-rhythm.presenter';
@@ -37,20 +41,24 @@ import type { ClientRhythmVm } from './client-rhythm.vm';
 @Component({
   selector: 'lib-account-rhythm-card',
   imports: [
-    LoyaltyHeading,
     RhythmStages,
     RhythmSymbol,
     TranslocoDirective,
+    UiButton,
     UiCard,
+    UiIcon,
     UiListGroup,
     UiListRow,
     UiForegroundStyleDirective,
     UiModalSheet,
     UiSheetGrabber,
     UiSheetHeadline,
+    UiSectionHeader,
     UiSkeleton,
     UiStack,
+    UiStreakTrack,
     UiTextDirective,
+    UiVisuallyHiddenDirective,
   ],
   templateUrl: './account-rhythm-card.html',
   styleUrl: './account-rhythm-card.css',

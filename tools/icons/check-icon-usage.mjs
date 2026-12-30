@@ -94,6 +94,8 @@ export const INLINE_SVG_ALLOWED = [
   // The check list's mark: a check and a dash that draw themselves.
   'libs/ui/components/selection-and-input/checklists/check-list.ts',
   'libs/ui/components/status/gauges/gauge.ts',
+  // Pip, the loyalty companion: a drawn character that moves, not an icon.
+  'libs/ui/extensions/loyalty/companion/companion.ts',
   // The chart kit's drawings (staff-analytics-v2 «Chart kit»): hand-drawn
   // SVG over the DS tokens, chosen by the chart-library survey.
   'libs/ui/components/content/charts/bar-chart/bar-chart.html',

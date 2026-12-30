@@ -89,7 +89,6 @@ export function clientLoyaltyVm(input: {
       pluralForm(account.balance, lang) === 'one'
         ? 'account.loyalty.unitOne'
         : 'account.loyalty.unit',
-    earned: formatCount(account.lifetimeEarned, lang),
     tier: tier && {
       name: LocalizedText.pick(tier.current.name, lang),
       next: tier.next ? LocalizedText.pick(tier.next.name, lang) : null,

@@ -19,46 +19,60 @@
        the surface and on the muted card in both themes (gauge.spec
        measures it). */
     --ui-gauge-rim: var(--sys-color-secondary-label);
+    /* THE BAR'S TRACK (owner, 2026-12-30): flat and soft, no outline, as
+       iOS draws every progress bar. A quarter of the secondary ink is the
+       strength of iOS's own system fill in both themes, three times what
+       the control fill gave, so the far end shows without a line round
+       it. How much is left is never read from the bar alone: its owner
+       writes the reading beside it. Slots and nodes keep their ring, they
+       are counted one by one. */
+    --ui-gauge-bar-track: color-mix(
+      in srgb,
+      var(--sys-color-secondary-label) 24%,
+      transparent
+    );
 
     display: block;
     min-inline-size: 0;
   }
 
   /* ── linearCapacity ─────────────────────────────────────────────────
-     A capsule track in the control fill, ringed in the extent's ink so its
-     far end shows, the tint laid over it to the value. The fill is CLIPPED
-     rather than scaled, so its leading end stays round at every value. */
+     A capsule track with the tint laid over it to the value. The track
+     clips the fill, so the bar's two outer ends are round; where the fill
+     stops it is cut STRAIGHT (owner, 2026-12-30): a level in one bar, not
+     a second capsule lying in it. */
   .ui-gauge__track {
+    --ui-gauge-bar: var(--sys-size-dot);
+
     position: relative;
     display: block;
-    block-size: var(--sys-size-dot);
+    block-size: var(--ui-gauge-bar);
     border-radius: var(--control-radius-capsule);
-    background: var(--ui-gauge-track);
-    box-shadow: inset 0 0 0 var(--sys-stroke-mark) var(--ui-gauge-rim);
+    background: var(--ui-gauge-bar-track);
     overflow: clip;
   }
 
   .ui-gauge[data-control-size='small'] .ui-gauge__track {
-    block-size: calc(var(--sys-size-dot) / 2);
+    --ui-gauge-bar: calc(var(--sys-size-dot) / 2);
   }
 
   .ui-gauge__fill {
+    --ui-gauge-cut: calc((1 - var(--ui-gauge-value, 0)) * 100%);
+
     position: absolute;
     inset: 0;
     background: var(--ui-gauge-tint);
-    clip-path: inset(
-      0 calc((1 - var(--ui-gauge-value, 0)) * 100%) 0 0 round
-        var(--control-radius-capsule)
-    );
+    clip-path: inset(0 var(--ui-gauge-cut) 0 0);
   }
 
-  /* A meter that is NOT full never draws full: whatever is left keeps at
-     least a tight rung of ringed track, so 23/24 on a 44 pt medal meter
-     (1.8 pt left) still shows its end. */
-  .ui-gauge:not([data-complete]) .ui-gauge__fill {
-    clip-path: inset(
-      0 max(calc((1 - var(--ui-gauge-value, 0)) * 100%), var(--sys-space-tight))
-        0 0 round var(--control-radius-capsule)
+  /* A meter that has begun shows at least as much of its tint as the bar is
+     thick, and one that is NOT full keeps as much of its track: 1/300 is
+     not a sliver, and 23/24 on a 44 pt medal meter still shows its end. */
+  .ui-gauge:not([data-complete], [data-empty]) .ui-gauge__fill {
+    --ui-gauge-cut: clamp(
+      var(--ui-gauge-bar),
+      (1 - var(--ui-gauge-value, 0)) * 100%,
+      100% - var(--ui-gauge-bar)
     );
   }
 
@@ -66,21 +80,18 @@
      bottom, left), so the cut above always comes off the RIGHT — in a
      right-to-left page that is the bar's START, and the fill would stand
      at the far end from where its notches (logical insets) count. The
-     twins take the same cut off the left, so the bar fills from the right
+     twin takes the same cut off the left, so the bar fills from the right
      edge and its value meets its thresholds. */
   .ui-gauge__fill:dir(rtl) {
-    clip-path: inset(
-      0 0 0 calc((1 - var(--ui-gauge-value, 0)) * 100%) round
-        var(--control-radius-capsule)
-    );
+    clip-path: inset(0 0 0 var(--ui-gauge-cut));
   }
 
-  .ui-gauge:not([data-complete]) .ui-gauge__fill:dir(rtl) {
-    clip-path: inset(
-      0 0 0
-        max(calc((1 - var(--ui-gauge-value, 0)) * 100%), var(--sys-space-tight))
-        round var(--control-radius-capsule)
-    );
+  /* INCREASE CONTRAST: someone who asks for edges gets the bar's, in the
+     extent's ink (3:1 on every card). */
+  @media (prefers-contrast: more) {
+    .ui-gauge__track {
+      box-shadow: inset 0 0 0 var(--sys-stroke-mark) var(--ui-gauge-rim);
+    }
   }
 
   /* A threshold is a CUT across the track in the card's own fill —

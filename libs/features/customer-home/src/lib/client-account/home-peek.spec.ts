@@ -1,4 +1,3 @@
-import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FlagName } from '@creativo/domains/contracts/components';
 import { memoryFlagsPorts } from '@creativo/domains/contracts/testing';
@@ -9,12 +8,9 @@ import {
 } from '@creativo/domains/loyalty/components';
 import { loyaltyAccountFixtures } from '@creativo/domains/loyalty/testing';
 import { FLAGS_PORTS, GATEWAY_PORTS } from '@creativo/infrastructure/ports';
-import { UiPassCompanion } from '@creativo/ui/loyalty';
-import { CompanionMotionStore } from '../client-loyalty/companion-motion.store';
 import { HomePeek, HomePeekSession } from './home-peek';
 
 const { georgi, martin } = loyaltyAccountFixtures;
-const paused = signal(false);
 
 function install(style: CompanionStyle | null = CompanionStyle.Awake) {
   const read = vi.fn(async () =>
@@ -25,7 +21,6 @@ function install(style: CompanionStyle | null = CompanionStyle.Awake) {
   );
   TestBed.configureTestingModule({
     providers: [
-      { provide: CompanionMotionStore, useValue: { paused } },
       {
         provide: FLAGS_PORTS,
         useValue: memoryFlagsPorts([
@@ -45,10 +40,7 @@ function install(style: CompanionStyle | null = CompanionStyle.Awake) {
   );
   shell.append(tab);
   document.body.append(shell);
-  const ready = vi
-    .spyOn(UiPassCompanion.prototype, 'ready')
-    .mockResolvedValue(true);
-  return { read, shell, ready, session: TestBed.inject(HomePeekSession) };
+  return { read, shell, session: TestBed.inject(HomePeekSession) };
 }
 
 async function mount(client = georgi) {
@@ -68,13 +60,13 @@ async function mount(client = georgi) {
 
 describe('Home greeting', () => {
   beforeEach(() => {
-    paused.set(false);
     vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
   });
 
   afterEach(() => {
     TestBed.resetTestingModule();
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
     document.querySelectorAll('cr-tab-bar').forEach((shell) => shell.remove());
     sessionStorage.clear();
   });
@@ -98,13 +90,13 @@ describe('Home greeting', () => {
       expect(host.getAttribute('aria-hidden')).toBe('true');
       expect(host.style.left).toBe('80px');
       expect(
-        host.querySelector('ui-pass-companion')?.getAttribute('data-look'),
+        host.querySelector('ui-companion')?.getAttribute('data-look'),
       ).toBe(look);
       const gesture = host.querySelector('[data-gesture]');
       expect(gesture?.getAttribute('data-gesture')).toBe(look);
       gesture?.dispatchEvent(new Event('animationend'));
       await settle();
-      expect(host.querySelector('ui-pass-companion')).toBeNull();
+      expect(host.querySelector('ui-companion')).toBeNull();
       fixture.destroy();
       expect(session.hasSeen(georgi.customerId)).toBe(true);
       expect(session.hasSeen(martin.customerId)).toBe(false);
@@ -116,59 +108,63 @@ describe('Home greeting', () => {
     },
   );
 
-  it('waits for visibility and avoids the read while movement is disabled', async () => {
+  it('waits until the page is visible', async () => {
     const { read } = install();
     const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
-    paused.set(true);
     const { host, settle } = await mount();
-    expect(read).not.toHaveBeenCalled();
-    paused.set(false);
-    await settle();
     expect(read).not.toHaveBeenCalled();
     hidden.mockReturnValue(false);
     document.dispatchEvent(new Event('visibilitychange'));
     await settle();
     expect(read).toHaveBeenCalledTimes(1);
     expect(host.dataset['testid']).toBe('pip-home-peek');
-    paused.set(true);
-    await settle();
-    expect(host.querySelector('ui-pass-companion')).toBeNull();
+  });
+
+  it('neither reads nor greets with reduced motion', async () => {
+    const { read, session } = install();
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    const { host } = await mount();
+    expect(read).not.toHaveBeenCalled();
+    expect(host.querySelector('ui-companion')).toBeNull();
+    expect(session.hasSeen(georgi.customerId)).toBe(false);
   });
 
   it('does not count a missing or disabled appearance', async () => {
-    const { session, ready } = install(null);
+    const { session } = install(null);
     const { host } = await mount();
-    expect(host.querySelector('ui-pass-companion')).toBeNull();
-    expect(ready).not.toHaveBeenCalled();
+    expect(host.querySelector('ui-companion')).toBeNull();
     expect(session.hasSeen(georgi.customerId)).toBe(false);
   });
 
   it('leaves the greeting unseen if the appearance request rejects', async () => {
-    const { read, ready, session } = install();
+    const { read, session } = install();
     read.mockRejectedValueOnce(new Error('Offline'));
     const { host } = await mount();
     expect(read).toHaveBeenCalledTimes(1);
-    expect(host.querySelector('ui-pass-companion')).toBeNull();
-    expect(ready).not.toHaveBeenCalled();
+    expect(host.querySelector('ui-companion')).toBeNull();
     expect(session.hasSeen(georgi.customerId)).toBe(false);
   });
 
-  it('cancels on interaction while the sprite is loading', async () => {
-    const { session, ready } = install();
-    let decoded!: (ready: boolean) => void;
-    ready.mockReturnValue(
-      new Promise((resolve) => {
-        decoded = resolve;
-      }),
-    );
+  it('cancels on interaction while the page is still arriving', async () => {
+    const { session, read } = install();
+    let arrived!: () => void;
+    Object.defineProperty(document, 'activeViewTransition', {
+      configurable: true,
+      value: {
+        finished: new Promise<void>((resolve) => {
+          arrived = resolve;
+        }),
+      },
+    });
     const { host, settle } = await mount();
-    expect(ready).toHaveBeenCalled();
+    expect(read).toHaveBeenCalled();
     expect(host.hasAttribute('data-testid')).toBe(false);
     document.dispatchEvent(new Event('pointerdown'));
-    decoded(true);
+    arrived();
     await settle();
     expect(host.hasAttribute('data-testid')).toBe(false);
     expect(session.hasSeen(georgi.customerId)).toBe(false);
+    Reflect.deleteProperty(document, 'activeViewTransition');
   });
 
   it('remembers the greeting in memory when the browser blocks storage', () => {

@@ -43,7 +43,6 @@ async function guide(
     await fixture.whenStable();
     fixture.detectChanges();
   };
-  fixture.componentRef.setInput('heading', 'Section heading');
   fixture.componentRef.setInput('topic', topic);
   await settle();
   const id = 'loyalty-guide-' + topic;
@@ -53,21 +52,9 @@ async function guide(
     find(id + '-body')
       ?.textContent?.replace(/\s+/g, ' ')
       .trim();
-  const trigger = find(id);
-  expect(
-    trigger?.closest('lib-loyalty-heading')?.querySelector('h2')?.textContent,
-  ).toBe('Section heading');
-  expect(trigger?.getAttribute('aria-haspopup')).toBe('dialog');
-  const root: HTMLElement = fixture.nativeElement;
-  const sheets = () => root.querySelectorAll('ui-modal-sheet');
-  expect(sheets()).toHaveLength(0);
-  expect(body()).toBeUndefined();
-  trigger?.click();
-  await settle();
-  expect(sheets()).toHaveLength(1);
   return {
     body,
-    title: trigger?.getAttribute('aria-description'),
+    title: document.getElementById(id + '-title')?.textContent?.trim(),
     async change(key: string, value: unknown) {
       fixture.componentRef.setInput(key, value);
       await settle();

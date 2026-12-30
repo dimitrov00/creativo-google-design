@@ -87,3 +87,4 @@ export * from './tier-rules-call.data';
 export * from './companion-settings.data';
 export * from './companion-call.data';
 export * from './companion-answer.data';
+export * from './companion-cue.data';

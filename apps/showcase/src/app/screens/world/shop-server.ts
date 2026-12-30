@@ -41,7 +41,10 @@ import type {
   ShopLocation,
 } from '@creativo/domains/scheduling/entities';
 import type { WaitlistRequest } from '@creativo/domains/waitlist/entities';
-import { manageCompanion } from '@creativo/domains/loyalty/pipelines';
+import {
+  loadRewardWallet,
+  manageCompanion,
+} from '@creativo/domains/loyalty/pipelines';
 import { FlagName } from '@creativo/domains/contracts/components';
 import { Collections } from '@creativo/domains/contracts/entities';
 import { checkVisitNotice } from '@creativo/domains/notifications/pipelines';
@@ -930,8 +933,20 @@ export const SHOP_SERVER: ShopServer = {
     notKept:
       'Tier changes and worked visits require a shop calendar and stored revisions.',
   },
-  [Callables.LoadRewardWallet]: {
-    notKept: 'Wallet activity comes from the authenticated account journal.',
+  [Callables.LoadRewardWallet]: async (input, caller, ports) => {
+    if (!caller.userId)
+      return Result.err(PipelineError.bare(PipelineErrorCode.Unauthenticated));
+    return answered(
+      await loadRewardWallet({
+        ...ports,
+        ...memoryFlagsPorts([
+          FlagName.LoyaltyPoints,
+          FlagName.LoyaltySelfView,
+          FlagName.DiscountsGrants,
+        ]),
+      })({ ...input, callerUserId: caller.userId }),
+      same,
+    );
   },
   [Callables.PublishStreakDefinition]: {
     notKept: 'The rhythm editor publishes through its own in-memory port.',

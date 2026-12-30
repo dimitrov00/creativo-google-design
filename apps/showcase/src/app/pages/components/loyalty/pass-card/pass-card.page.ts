@@ -1,21 +1,9 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  linkedSignal,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { UiBadge } from '@creativo/ui/status';
 import { UiButton } from '@creativo/ui/menus-and-actions';
-import { UiIcon, UiLogo, UiTextDirective } from '@creativo/ui/foundations';
-import { formatCount } from '@creativo/ui/foundations/formatting';
-import { UiFlow, UiStack } from '@creativo/ui/layout-and-organization';
-import {
-  type UiCompanionLook,
-  UiPassBadge,
-  UiPassCard,
-  UiPassCompanion,
-} from '@creativo/ui/loyalty';
+import { UiLogo } from '@creativo/ui/foundations';
+import { UiStack } from '@creativo/ui/layout-and-organization';
+import { UiPassBadge, UiPassCard } from '@creativo/ui/loyalty';
 import { ScDemo } from '@creativo/showcase/shared/demo';
 import {
   ScAnatomy,
@@ -26,24 +14,6 @@ import { ScCaption } from '@creativo/showcase/shared/caption';
 import { ScPage } from '@creativo/showcase/shared/page';
 import { ScPractice } from '@creativo/showcase/shared/practice';
 import { ScSection } from '@creativo/showcase/shared/section';
-
-/** Example balances for testing grouped and enlarged numbers. */
-const balances = [
-  { available: 358, earned: 608, look: 'dapper' },
-  { available: 999, earned: 999, look: 'dapper' },
-  { available: 1000, earned: 1000, look: 'golden' },
-  { available: 12345, earned: 12345, look: 'golden' },
-  { available: 1234567, earned: 1234567, look: 'golden' },
-] as const;
-
-/** Preview every illustration without changing the sample balance. */
-const nextLook: Record<UiCompanionLook, UiCompanionLook> = {
-  sleeping: 'awake',
-  awake: 'styled',
-  styled: 'dapper',
-  dapper: 'golden',
-  golden: 'sleeping',
-};
 
 /** One pass of the states demo: what the card prints, and how it is named. */
 interface PassSample {
@@ -73,13 +43,9 @@ interface PassSample {
     ScSection,
     UiBadge,
     UiButton,
-    UiFlow,
-    UiIcon,
     UiLogo,
     UiPassCard,
-    UiPassCompanion,
     UiStack,
-    UiTextDirective,
   ],
   templateUrl: './pass-card.page.html',
   styleUrl: './pass-card.page.css',
@@ -117,28 +83,6 @@ export class PassCardPage {
 
   /** A paused client: the field desaturates, the state line says so. */
   protected readonly frozen = signal(true);
-
-  private readonly balanceIndex = signal(0);
-  protected readonly sample = computed(() => {
-    const balance = balances[this.balanceIndex()] ?? balances[0];
-    return {
-      ...balance,
-      available: formatCount(balance.available, 'bg'),
-      earned: formatCount(balance.earned, 'bg'),
-    };
-  });
-  protected readonly look = linkedSignal<UiCompanionLook>(
-    () => this.sample().look,
-  );
-  protected readonly paused = signal(false);
-
-  protected showNextBalance(): void {
-    this.balanceIndex.update((index) => (index + 1) % balances.length);
-  }
-
-  protected showNextLook(): void {
-    this.look.update((current) => nextLook[current]);
-  }
 
   /** What a flag takes off the card, and what a new client has not got yet. */
   protected readonly quieter: readonly PassSample[] = [

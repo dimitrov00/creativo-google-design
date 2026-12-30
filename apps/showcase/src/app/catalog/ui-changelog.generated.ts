@@ -166,12 +166,22 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/components/content/image-views/async-image/async-image.ts': [
     {
+      date: '2026-12-30',
+      subject:
+        'feat(shop): expand booking, staff permissions, inventory, till reconciliation and client rewards (#261)',
+    },
+    {
       date: '2026-12-26',
       subject:
         'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
   ],
   'libs/ui/components/content/avatars/avatar/avatar.ts': [
+    {
+      date: '2026-12-30',
+      subject:
+        'feat(shop): expand booking, staff permissions, inventory, till reconciliation and client rewards (#261)',
+    },
     {
       date: '2026-12-26',
       subject:
@@ -193,6 +203,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/components/content/charts/bar-chart/bar-chart.ts': [
+    {
+      date: '2026-12-30',
+      subject:
+        'feat(shop): expand booking, staff permissions, inventory, till reconciliation and client rewards (#261)',
+    },
     {
       date: '2026-12-26',
       subject:
@@ -222,12 +237,22 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/components/content/maps/map.ts': [
     {
+      date: '2026-12-30',
+      subject:
+        'feat(shop): expand booking, staff permissions, inventory, till reconciliation and client rewards (#261)',
+    },
+    {
       date: '2026-12-26',
       subject:
         'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
   ],
   'libs/ui/components/content/text-views/marked-text/marked-text.ts': [
+    {
+      date: '2026-12-30',
+      subject:
+        'feat(shop): expand booking, staff permissions, inventory, till reconciliation and client rewards (#261)',
+    },
     {
       date: '2026-12-26',
       subject:
@@ -286,6 +311,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   'libs/ui/components/layout-and-organization/disclosure-groups/disclosure-group.ts':
     [
       {
+        date: '2026-12-30',
+        subject:
+          'feat(shop): expand booking, staff permissions, inventory, till reconciliation and client rewards (#261)',
+      },
+      {
         date: '2026-12-26',
         subject:
           'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
@@ -327,6 +357,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/components/layout-and-organization/lists/list-row/list-row.ts': [
+    {
+      date: '2026-12-30',
+      subject:
+        'feat(shop): expand booking, staff permissions, inventory, till reconciliation and client rewards (#261)',
+    },
     {
       date: '2026-12-26',
       subject:
@@ -382,6 +417,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/components/menus-and-actions/toolbars/toolbar.ts': [
     {
+      date: '2026-12-30',
+      subject:
+        'feat(shop): expand booking, staff permissions, inventory, till reconciliation and client rewards (#261)',
+    },
+    {
       date: '2026-12-27',
       subject:
         'refactor(architecture): reorganize infrastructure and consolidate toolbars (#260)',
@@ -400,6 +440,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/components/menus-and-actions/toolbars/page-actions.ts': [
+    {
+      date: '2026-12-30',
+      subject:
+        'feat(shop): expand booking, staff permissions, inventory, till reconciliation and client rewards (#261)',
+    },
     {
       date: '2026-12-27',
       subject:
@@ -432,6 +477,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/components/navigation-and-search/tab-bars/tab-bar.ts': [
     {
+      date: '2026-12-30',
+      subject:
+        'feat(shop): expand booking, staff permissions, inventory, till reconciliation and client rewards (#261)',
+    },
+    {
       date: '2026-12-27',
       subject:
         'refactor(architecture): reorganize infrastructure and consolidate toolbars (#260)',
@@ -444,12 +494,22 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/components/presentation/sheets/detail-sheet/detail-sheet.ts': [
     {
+      date: '2026-12-30',
+      subject:
+        'feat(shop): expand booking, staff permissions, inventory, till reconciliation and client rewards (#261)',
+    },
+    {
       date: '2026-12-26',
       subject:
         'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
   ],
   'libs/ui/components/presentation/sheets/modal-sheet/modal-sheet.ts': [
+    {
+      date: '2026-12-30',
+      subject:
+        'feat(shop): expand booking, staff permissions, inventory, till reconciliation and client rewards (#261)',
+    },
     {
       date: '2026-12-27',
       subject:
@@ -463,12 +523,22 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/components/presentation/alerts/alert.ts': [
     {
+      date: '2026-12-30',
+      subject:
+        'feat(shop): expand booking, staff permissions, inventory, till reconciliation and client rewards (#261)',
+    },
+    {
       date: '2026-12-26',
       subject:
         'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
   ],
   'libs/ui/components/presentation/sheets/detent-sheet/detent-sheet.ts': [
+    {
+      date: '2026-12-30',
+      subject:
+        'feat(shop): expand booking, staff permissions, inventory, till reconciliation and client rewards (#261)',
+    },
     {
       date: '2026-12-26',
       subject:
@@ -513,6 +583,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/components/presentation/sheets/sheet/sheet.ts': [
     {
+      date: '2026-12-30',
+      subject:
+        'feat(shop): expand booking, staff permissions, inventory, till reconciliation and client rewards (#261)',
+    },
+    {
       date: '2026-12-26',
       subject:
         'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
@@ -533,6 +608,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     ],
   'libs/ui/components/presentation/sheets/modal-sheet/sheet-grabber.ts': [
     {
+      date: '2026-12-30',
+      subject:
+        'feat(shop): expand booking, staff permissions, inventory, till reconciliation and client rewards (#261)',
+    },
+    {
       date: '2026-12-27',
       subject:
         'refactor(architecture): reorganize infrastructure and consolidate toolbars (#260)',
@@ -544,6 +624,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/components/presentation/sheets/sheet-header/sheet-header.ts': [
+    {
+      date: '2026-12-30',
+      subject:
+        'feat(shop): expand booking, staff permissions, inventory, till reconciliation and client rewards (#261)',
+    },
     {
       date: '2026-12-27',
       subject:
@@ -576,6 +661,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/components/presentation/sheets/sheet/sheet-behavior.ts': [
     {
+      date: '2026-12-30',
+      subject:
+        'feat(shop): expand booking, staff permissions, inventory, till reconciliation and client rewards (#261)',
+    },
+    {
       date: '2026-12-26',
       subject:
         'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
@@ -607,12 +697,22 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     ],
   'libs/ui/components/selection-and-input/checklists/check-list.ts': [
     {
+      date: '2026-12-30',
+      subject:
+        'feat(shop): expand booking, staff permissions, inventory, till reconciliation and client rewards (#261)',
+    },
+    {
       date: '2026-12-26',
       subject:
         'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
   ],
   'libs/ui/components/selection-and-input/pickers/choice-menu/choice-menu.ts': [
+    {
+      date: '2026-12-30',
+      subject:
+        'feat(shop): expand booking, staff permissions, inventory, till reconciliation and client rewards (#261)',
+    },
     {
       date: '2026-12-26',
       subject:
@@ -682,6 +782,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       },
     ],
   'libs/ui/components/selection-and-input/digit-entry/otp-field/otp-field.ts': [
+    {
+      date: '2026-12-30',
+      subject:
+        'feat(shop): expand booking, staff permissions, inventory, till reconciliation and client rewards (#261)',
+    },
     {
       date: '2026-12-26',
       subject:
@@ -873,6 +978,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/extensions/loyalty/pass-card/pass-card.ts': [
     {
+      date: '2026-12-30',
+      subject:
+        'feat(shop): expand booking, staff permissions, inventory, till reconciliation and client rewards (#261)',
+    },
+    {
       date: '2026-12-26',
       subject:
         'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
@@ -892,14 +1002,8 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
         'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
     },
   ],
+  'libs/ui/extensions/loyalty/companion/companion.ts': [],
   'libs/ui/extensions/loyalty/coupon-card/coupon-card.ts': [
-    {
-      date: '2026-12-26',
-      subject:
-        'refactor(architecture): organize Creativo by domain, feature and UI category (#259)',
-    },
-  ],
-  'libs/ui/extensions/loyalty/pass-card/pass-companion.ts': [
     {
       date: '2026-12-26',
       subject:
