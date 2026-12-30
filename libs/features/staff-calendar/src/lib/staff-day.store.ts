@@ -1186,25 +1186,11 @@ export class StaffDayStore {
   /** The window as last read — the add-client page's «Скорошни» read it too. */
   readonly window = this.search.window;
 
-  openSearch(): Promise<void> {
-    return this.search.openSearch();
-  }
-
-  closeSearch(): void {
-    this.search.closeSearch();
-  }
-
-  ensureWindow(): Promise<void> {
-    return this.search.ensureWindow();
-  }
-
-  invalidateSearchWindow(): void {
-    this.search.invalidateSearchWindow();
-  }
-
-  reloadSearchPool(): Promise<void> {
-    return this.search.reloadSearchPool();
-  }
+  readonly openSearch = this.search.openSearch;
+  readonly closeSearch = this.search.closeSearch;
+  readonly ensureWindow = this.search.ensureWindow;
+  readonly invalidateSearchWindow = this.search.invalidateSearchWindow;
+  readonly reloadSearchPool = this.search.reloadSearchPool;
 
   // ── The roster pen ──────────────────────────────────────────────────
 

@@ -143,6 +143,16 @@ describe('Home greeting', () => {
     expect(session.hasSeen(georgi.customerId)).toBe(false);
   });
 
+  it('leaves the greeting unseen if the appearance request rejects', async () => {
+    const { read, ready, session } = install();
+    read.mockRejectedValueOnce(new Error('Offline'));
+    const { host } = await mount();
+    expect(read).toHaveBeenCalledTimes(1);
+    expect(host.querySelector('ui-pass-companion')).toBeNull();
+    expect(ready).not.toHaveBeenCalled();
+    expect(session.hasSeen(georgi.customerId)).toBe(false);
+  });
+
   it('cancels on interaction while the sprite is loading', async () => {
     const { session, ready } = install();
     let decoded!: (ready: boolean) => void;

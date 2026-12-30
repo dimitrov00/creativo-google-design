@@ -50,7 +50,6 @@ import {
   MinuteOfDay,
   SeatId,
   Tag,
-  TrackMinute,
   type UserId,
 } from '@creativo/domains/foundation/primitives';
 import { BookingStatus } from '@creativo/domains/booking/primitives';
@@ -100,7 +99,6 @@ import {
   type VisitEditorBarberOption,
   type VisitEditorLibraryImage,
   type VisitEditorShopOption,
-  type VisitEditorVm,
 } from '../visit-editor/staff-visit-editor';
 import {
   CatalogContentService,
@@ -185,11 +183,7 @@ import { StaffHoursSheet } from '@creativo/features/working-hours/sheet';
 import { laneVmOf } from './lane-vm';
 import { GridTimeScale } from '../grid-time-scale';
 import { StaffTimeScaleSheet } from '../staff-time-scale-sheet/staff-time-scale-sheet';
-import {
-  type BlockEditorCommit,
-  type BlockEditorRange,
-  StaffBlockEditor,
-} from '../block-editor/staff-block-editor';
+import { StaffBlockEditor } from '../block-editor/staff-block-editor';
 import type { ClientCardCatalog } from '@creativo/features/customer-record';
 import { clientCardCatalogOf } from '@creativo/features/customer-record/catalog';
 import { ArrivalVerb, ROW_VERB_WORD, type RowVerb } from '../row-verb';
@@ -1360,51 +1354,19 @@ export class StaffDashboard {
   protected readonly blockLaneId = this.blocks.blockLaneId;
   protected readonly blockLiftArmed = this.blocks.blockLiftArmed;
   protected readonly blockEditorVm = this.blocks.blockEditorVm;
-  protected onBlockDayChanged(dayKey: LocalDate): void {
-    this.blocks.onBlockDayChanged(dayKey);
-  }
-  protected openBlockSheet(
-    barberId: BarberId,
-    range?: {
-      readonly startMinute: TrackMinute;
-      readonly endMinute: TrackMinute;
-    },
-  ): void {
-    this.blocks.openBlockSheet(barberId, range);
-  }
-  protected blockInsteadFromEditor(vm: VisitEditorVm): Promise<void> {
-    return this.visits.blockInsteadFromEditor(vm);
-  }
-  protected convertBlockFromEditor(range: BlockEditorRange): Promise<void> {
-    return this.blocks.convertBlockFromEditor(range);
-  }
-  protected openRestDay(
-    barberId: BarberId,
-    dayKey: LocalDate | null = this.store.dayKey(),
-  ): void {
-    this.blocks.openRestDay(barberId, dayKey);
-  }
-  protected openAllDayEntry(pick: {
-    readonly columnId: string;
-    readonly key: string;
-  }): void {
-    this.blocks.openAllDayEntry(pick);
-  }
-  protected openAllDay(columnId: string): void {
-    this.blocks.openAllDay(columnId);
-  }
-  protected openBlock(blockId: string): void {
-    this.blocks.openBlock(blockId);
-  }
-  protected closeBlockSheet(): void {
-    this.blocks.closeBlockSheet();
-  }
-  protected commitBlock(commit: BlockEditorCommit): Promise<void> {
-    return this.blocks.commitBlock(commit);
-  }
-  protected liftFromEditor(): Promise<void> {
-    return this.blocks.liftFromEditor();
-  }
+  protected readonly onBlockDayChanged = this.blocks.onBlockDayChanged;
+  protected readonly openBlockSheet = this.blocks.openBlockSheet;
+  protected readonly blockInsteadFromEditor =
+    this.visits.blockInsteadFromEditor;
+  protected readonly convertBlockFromEditor =
+    this.blocks.convertBlockFromEditor;
+  protected readonly openRestDay = this.blocks.openRestDay;
+  protected readonly openAllDayEntry = this.blocks.openAllDayEntry;
+  protected readonly openAllDay = this.blocks.openAllDay;
+  protected readonly openBlock = this.blocks.openBlock;
+  protected readonly closeBlockSheet = this.blocks.closeBlockSheet;
+  protected readonly commitBlock = this.blocks.commitBlock;
+  protected readonly liftFromEditor = this.blocks.liftFromEditor;
 
   // ── Remaining Toolbar & Error Helpers ────────────────────────────────
 

@@ -238,7 +238,6 @@ import {
   type VisitEditorGalleryPick,
   type VisitEditorGrantOption,
   type VisitEditorLibraryImage,
-  type VisitEditorPhoto,
   type VisitEditorPromoOption,
   type VisitEditorServiceOption,
   type VisitEditorShopOption,
@@ -1880,15 +1879,9 @@ export class StaffVisitEditor {
   protected readonly photoReadOnly = computed(
     () => !this.uiMayEditWhole() || this.photos.photoReadOnly(),
   );
-  protected photoTitle(photo: VisitEditorPhoto): string {
-    return this.photos.photoTitle(photo);
-  }
-  protected openPhoto(photoId: AppointmentPhotoId): void {
-    this.photos.openPhoto(photoId);
-  }
-  protected photoChairRow(photo: VisitEditorPhoto) {
-    return this.photos.photoChairRow(photo);
-  }
+  protected readonly photoTitle = this.photos.photoTitle;
+  protected readonly openPhoto = this.photos.openPhoto;
+  protected readonly photoChairRow = this.photos.photoChairRow;
   protected readonly photoClientFace = this.photos.photoClientFace;
   protected readonly clientFace = this.photos.faceOfPicked;
   protected readonly photoMenuOpen = this.photos.photoMenuOpen;
@@ -1897,26 +1890,14 @@ export class StaffVisitEditor {
   protected readonly openPhotoDoor = this.photos.openPhotoDoor;
   protected readonly cameraState = this.photos.cameraState;
   protected readonly shutterBusy = this.photos.shutterBusy;
-  protected shoot(): Promise<void> {
-    return this.photos.shoot();
-  }
-  protected shot(picture: Blob): void {
-    this.photos.shot(picture);
-  }
+  protected readonly shoot = this.photos.shoot;
+  protected readonly shot = this.photos.shot;
   protected readonly libraryUrls = this.photos.libraryUrls;
   protected readonly librarySelected = this.photos.librarySelected;
-  protected toggleLibraryImage(url: string): void {
-    this.photos.toggleLibraryImage(url);
-  }
-  protected adoptSelected(): void {
-    this.photos.adoptSelected();
-  }
-  protected pickPhotos(event: Event): void {
-    this.photos.pickPhotos(event);
-  }
-  protected removePhoto(): void {
-    this.photos.removePhoto();
-  }
+  protected readonly toggleLibraryImage = this.photos.toggleLibraryImage;
+  protected readonly adoptSelected = this.photos.adoptSelected;
+  protected readonly pickPhotos = this.photos.pickPhotos;
+  protected readonly removePhoto = this.photos.removePhoto;
   protected readonly galleryMenuOpen = this.photos.galleryMenuOpen;
   protected readonly addToGallery = this.photos.addToGallery;
   protected readonly photoWhen = this.photos.photoWhen;

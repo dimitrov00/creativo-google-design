@@ -40,7 +40,8 @@ export function companionLook(
     },
   });
   return computed(() => {
-    if (current.isLoading() || current.status() === 'idle') return undefined;
-    return current.hasValue() ? current.value() : null;
+    // Home waits for undefined (no account yet or loading) and stops on null.
+    if (current.isLoading()) return undefined;
+    return current.error() ? null : current.value();
   });
 }

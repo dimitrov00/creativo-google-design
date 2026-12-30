@@ -159,26 +159,33 @@ for (const state of ['empty', 'loading', 'error'] as const) {
   });
 }
 
-test('a prompt is never an answer and locked locations keep their explanation', async ({
-  page,
-}) => {
+for (const [language, label, prompt, answer] of [
+  ['bg', 'Брои се', 'Избери', 'Всяко завършено посещение'],
+  ['en', 'Counts', 'Choose', 'Any completed visit'],
+] as const) {
+  test(`choice menu names its visible prompt and selection in ${language}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 389, height: 853 });
+    await page.addInitScript((lang) => {
+      localStorage.setItem('showcase-sample-language', lang);
+    }, language);
+    await page.goto('/controls/choice-menu');
+    const trigger = (value: string) =>
+      page.getByRole('button', { name: `${label}: ${value}`, exact: true });
+    await expect(trigger(prompt)).toHaveText(prompt);
+    await trigger(prompt).press('Enter');
+    const choices = page.getByRole('menu').getByRole('menuitemradio');
+    await expect(choices).toHaveCount(2);
+    await expect(choices.first()).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(trigger(answer)).toHaveText(answer);
+    await expect(trigger(answer)).toBeFocused();
+  });
+}
+
+test('locked locations keep their explanation', async ({ page }) => {
   await page.setViewportSize({ width: 389, height: 853 });
-  await page.goto('/controls/choice-menu');
-  const prompt = page
-    .getByRole('button', { name: /^(Counts: Choose|Брои се: Избери)$/ })
-    .first();
-  await prompt.press('Enter');
-  const choices = page.getByRole('menu').getByRole('menuitemradio');
-  await expect(choices).toHaveCount(2);
-  await expect(choices.first()).toBeFocused();
-  await page.keyboard.press('Enter');
-  await expect(
-    page
-      .getByRole('button', {
-        name: /^(Counts: Any completed visit|Брои се: Всяко завършено посещение)$/,
-      })
-      .first(),
-  ).toBeFocused();
   await page.goto('/controls/check-list');
   const group = page
     .locator('ui-check-list')

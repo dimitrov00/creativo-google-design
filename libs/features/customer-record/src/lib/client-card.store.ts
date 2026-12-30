@@ -159,6 +159,7 @@ const EMPTY_OVERVIEW: ClientOverviewVm = {
   failed: [],
 };
 
+const OPTIONAL = { optional: true } as const;
 const LOADING = LoadSlice.loading;
 const FAILED = LoadSlice.failed;
 
@@ -194,42 +195,26 @@ function recordSliceOf(
  */
 @Injectable()
 export class ClientCardStore {
-  private readonly profiles = inject(PROFILE_PORTS, { optional: true });
-  private readonly avatars = inject(AVATAR_PORTS, { optional: true });
+  private readonly profiles = inject(PROFILE_PORTS, OPTIONAL);
+  private readonly avatars = inject(AVATAR_PORTS, OPTIONAL);
   /**
    * The client RECORD of the account (D29) — read once per person; stats,
    * money, history, photos and vouchers are all keyed by it. Absent (no
    * port bound) reads as no record.
    */
-  private readonly customers = inject(CUSTOMER_PORTS, { optional: true });
-  private readonly statsReader = inject(CLIENT_STATS_READ_PORTS, {
-    optional: true,
-  });
-  private readonly waitlistReader = inject(WAITLIST_READ_PORTS, {
-    optional: true,
-  });
-  private readonly historyReader = inject(APPOINTMENT_READ_PORTS, {
-    optional: true,
-  });
-  private readonly photosReader = inject(APPOINTMENT_PHOTO_PORTS, {
-    optional: true,
-  });
+  private readonly customers = inject(CUSTOMER_PORTS, OPTIONAL);
+  private readonly statsReader = inject(CLIENT_STATS_READ_PORTS, OPTIONAL);
+  private readonly waitlistReader = inject(WAITLIST_READ_PORTS, OPTIONAL);
+  private readonly historyReader = inject(APPOINTMENT_READ_PORTS, OPTIONAL);
+  private readonly photosReader = inject(APPOINTMENT_PHOTO_PORTS, OPTIONAL);
   /** The record's loyalty account and its badge and season progress. */
-  private readonly loyaltyPorts = inject(LOYALTY_ACCOUNT_READ_PORTS, {
-    optional: true,
-  });
+  private readonly loyaltyPorts = inject(LOYALTY_ACCOUNT_READ_PORTS, OPTIONAL);
   /** The published catalogue, the rhythm's heads included. */
-  private readonly catalogPorts = inject(LOYALTY_CATALOG_READ_PORTS, {
-    optional: true,
-  });
+  private readonly catalogPorts = inject(LOYALTY_CATALOG_READ_PORTS, OPTIONAL);
   /** The gift vouchers a person holds (revision 3 §4.5): the wallet's holdings, the glance's voucher fact. */
-  private readonly vouchersReader = inject(COUPON_VOUCHER_PORTS, {
-    optional: true,
-  });
+  private readonly vouchersReader = inject(COUPON_VOUCHER_PORTS, OPTIONAL);
   /** The journal as a feed (§4.7): the wallet's «Движение» and the ledger page. */
-  private readonly journalPorts = inject(CLIENT_JOURNAL_PORTS, {
-    optional: true,
-  });
+  private readonly journalPorts = inject(CLIENT_JOURNAL_PORTS, OPTIONAL);
   /** The browser's clock (`CLOCK_PORTS`): «now» is read once per `open`. */
   private readonly clock = inject(CLOCK_PORTS);
   /**
@@ -238,8 +223,7 @@ export class ClientCardStore {
    * never asked for, whatever roles the target holds. Unbound reads as none.
    */
   private readonly readingAs = toSignal(
-    inject(READ_AS_SESSION_PORTS, { optional: true })?.observeReadAs() ??
-      of(null),
+    inject(READ_AS_SESSION_PORTS, OPTIONAL)?.observeReadAs() ?? of(null),
     { initialValue: null },
   );
   /**
@@ -276,16 +260,14 @@ export class ClientCardStore {
    * An admin's data-subject callables (audit-hardening Phase 3, WS-C /
    * WS-D) — optional: unbound, the privacy block is absent.
    */
-  private readonly privacyPorts = inject(CLIENT_PRIVACY_PORTS, {
-    optional: true,
-  });
+  private readonly privacyPorts = inject(CLIENT_PRIVACY_PORTS, OPTIONAL);
   /** Mints each privacy and roles act's `operationId` (WS-4.1); unbound, the privacy and «Роли» blocks are absent. */
-  private readonly ids = inject(ID_PORTS, { optional: true });
+  private readonly ids = inject(ID_PORTS, OPTIONAL);
   /**
    * The admin's roles change (`setRoles`, security hardening S-WS-E) —
    * optional: unbound, the «Роли» block is absent.
    */
-  private readonly rolesPorts = inject(ROLES_ADMIN_PORTS, { optional: true });
+  private readonly rolesPorts = inject(ROLES_ADMIN_PORTS, OPTIONAL);
   /**
    * The failed revokes, per account (S-RU-10): each one's Save stays
    * offered until a revoke succeeds — root-provided, so the memory outlives
@@ -506,7 +488,7 @@ export class ClientCardStore {
   });
 
   private readonly loyaltyCtrl = createClientCardLoyalty({
-    gateway: inject(GATEWAY_PORTS, { optional: true }),
+    gateway: inject(GATEWAY_PORTS, OPTIONAL),
     loyaltyPorts: this.loyaltyPorts,
     catalogPorts: this.catalogPorts,
     vouchersReader: this.vouchersReader,
@@ -571,7 +553,7 @@ export class ClientCardStore {
   });
 
   private readonly consentCtrl = createClientCardConsent({
-    consentPorts: inject(PHOTO_CONSENT_PORTS, { optional: true }),
+    consentPorts: inject(PHOTO_CONSENT_PORTS, OPTIONAL),
     ids: this.ids,
     words: this.words,
     translateCode: this.translateCode,
