@@ -1,16 +1,27 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
 import {
   CATALOG_OUTPUT,
   LIBRARIES,
   OUTPUT,
   WORKSPACE_ROOT,
   aliasesOf,
+  changesOf,
   collect,
   exportedFiles,
   format,
   formatCatalog,
   parseElements,
+  parseHistory,
+  readHistory,
   render,
   importOf,
   renderCatalog,
@@ -282,20 +293,158 @@ describe('the element API', () => {
 describe('the change log', () => {
   const libraries = [{ name: 'patterns', elements: elements() }];
 
-  it('reads each element folder once and keeps date and subject apart', () => {
-    const asked = [];
-    const module = renderChangelog(libraries, (folder) => {
-      asked.push(folder);
-      return ['2026-11-27\tfeat(ui): a subject\twith a tab'];
-    });
-    expect(asked).toEqual(['controls', 'patterns']);
-    expect(module).toContain('"date": "2026-11-27"');
-    expect(module).toContain('"subject": "feat(ui): a subject\\twith a tab"');
+  /** A commit as `parseHistory` gives it: a path, or [from, to] for a move. */
+  const commit = (subject, ...files) => ({
+    date: '2026-12-26',
+    subject,
+    files: files.map((file) =>
+      Array.isArray(file) ? { from: file[0], path: file[1] } : { path: file },
+    ),
+  });
+  const subjects = (history, folder, depth) =>
+    changesOf(history, folder, depth).map(({ subject }) => subject);
+
+  it('keeps date and subject apart, and a moved file with where it was', () => {
+    expect(
+      parseHistory(
+        '\0' +
+          '2026-12-26\tfeat(ui): a subject\twith a tab\n\n' +
+          'M\tnew/menu.css\nR098\told/menu.ts\tnew/menu.ts\n\0' +
+          '2026-12-15\tan empty commit\n',
+      ),
+    ).toEqual([
+      {
+        date: '2026-12-26',
+        subject: 'feat(ui): a subject\twith a tab',
+        files: [
+          { path: 'new/menu.css' },
+          { path: 'new/menu.ts', from: 'old/menu.ts' },
+        ],
+      },
+      { date: '2026-12-15', subject: 'an empty commit', files: [] },
+    ]);
+    expect(parseHistory('')).toEqual([]);
   });
 
-  it('writes an empty history when git has nothing to say', () => {
-    const module = renderChangelog(libraries, () => []);
-    expect(module).toContain('"patterns/menu.ts": []');
+  it('follows a folder through every move it made', () => {
+    const history = [
+      commit('edited after the move', 'c/menu/menu.ts'),
+      commit('moved again', ['b/menu/menu.ts', 'c/menu/menu.ts']),
+      commit('edited between', 'b/menu/menu.ts'),
+      commit('another element', 'b/chip/chip.ts'),
+      commit('moved', ['a/menu/menu.ts', 'b/menu/menu.ts']),
+      commit('added', 'a/menu/menu.ts'),
+    ];
+    expect(subjects(history, 'c/menu')).toEqual([
+      'edited after the move',
+      'moved again',
+      'edited between',
+      'moved',
+      'added',
+    ]);
+  });
+
+  it('gives each part of a split folder its own files only', () => {
+    const history = [
+      commit(
+        'split',
+        ['all/font.ts', 'font/font.ts'],
+        ['all/ink.ts', 'ink/ink.ts'],
+      ),
+      commit('ink alone', 'all/ink.ts'),
+      commit('both', 'all/font.ts', 'all/ink.ts'),
+    ];
+    expect(subjects(history, 'font')).toEqual(['split', 'both']);
+    expect(subjects(history, 'ink')).toEqual(['split', 'ink alone', 'both']);
+  });
+
+  it('leaves a path once its file has moved there from another', () => {
+    const history = [
+      commit('swapped in', ['old/menu.ts', 'menu/menu.ts']),
+      commit(
+        'took the name',
+        ['old/list.ts', 'old/menu.ts'],
+        ['old/menu.ts', 'old/popup.ts'],
+      ),
+      commit('the other file', 'old/menu.ts'),
+      commit('this file', 'old/list.ts'),
+    ];
+    expect(subjects(history, 'menu')).toEqual([
+      'swapped in',
+      'took the name',
+      'this file',
+    ]);
+  });
+
+  it('does not take a folder whose name only starts the same', () => {
+    expect(subjects([commit('a', 'menu-bar/bar.ts')], 'menu')).toEqual([]);
+  });
+
+  it('stops at the depth a page shows', () => {
+    const history = [1, 2, 3].map((n) => commit(`change ${n}`, 'menu/menu.ts'));
+    expect(subjects(history, 'menu', 2)).toEqual(['change 1', 'change 2']);
+  });
+
+  it('writes the changes of each element file, and none when git is silent', () => {
+    const history = [commit('feat(ui): a menu', 'patterns/menu.ts')];
+    const module = renderChangelog(libraries, history);
+    expect(module).toContain('"date": "2026-12-26"');
+    expect(module).toContain('"subject": "feat(ui): a menu"');
+    expect(renderChangelog(libraries, [])).toContain('"patterns/menu.ts": []');
+  });
+
+  describe('read from a repository', () => {
+    let root;
+    const git = (...args) =>
+      execFileSync(
+        'git',
+        ['-c', 'user.name=t', '-c', 'user.email=t@example.test', ...args],
+        { cwd: root, stdio: 'ignore' },
+      );
+    const write = (path, text) => {
+      mkdirSync(dirname(join(root, path)), { recursive: true });
+      writeFileSync(join(root, path), text);
+    };
+    const save = (subject) => {
+      git('add', '--all');
+      git('commit', '--no-verify', '--no-gpg-sign', '-m', subject);
+    };
+
+    beforeEach(() => {
+      root = mkdtempSync(join(tmpdir(), 'ui-index-'));
+      git('init');
+    });
+    afterEach(() => rmSync(root, { recursive: true, force: true }));
+
+    it('finds a file that a commit moved and edited, whatever git is set to', () => {
+      const body = Array.from({ length: 20 }, (_, n) => `line ${n}\n`).join('');
+      write('libs/ui/old/menu.ts', body);
+      save('added');
+      git('config', 'diff.renames', 'false');
+      git('config', 'diff.renameLimit', '1');
+      write('libs/ui/old/chip.ts', body.replaceAll('line', 'chip'));
+      write('libs/ui/old/card.ts', body.replaceAll('line', 'card'));
+      save('two more');
+      // Three files moved, renamed and edited: git compares each with each
+      // to pair them, which is past the limit set above.
+      for (const name of ['menu', 'chip', 'card']) {
+        const to = `libs/ui/new/${name}/ui-${name}.ts`;
+        const text = readFileSync(join(root, `libs/ui/old/${name}.ts`), 'utf8');
+        rmSync(join(root, `libs/ui/old/${name}.ts`));
+        write(to, `${text}edited\n`);
+      }
+      save('moved');
+      const history = readHistory(root);
+      expect(subjects(history, 'libs/ui/new/menu')).toEqual(['moved', 'added']);
+      expect(subjects(history, 'libs/ui/new/chip')).toEqual([
+        'moved',
+        'two more',
+      ]);
+    });
+
+    it('has no history where git has none', () => {
+      expect(readHistory(root)).toEqual([]);
+    });
   });
 });
 

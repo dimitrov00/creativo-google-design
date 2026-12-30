@@ -75,10 +75,11 @@ export const CATALOG_OUTPUT =
 
 /**
  * Each element's recent history, for its page's «Change log»: the last
- * commits that touched the element's folder. It is read from git, so it is
- * written by `pnpm ui:index` but never held to by `--check`: a commit to an
- * element would otherwise make its own index stale, and a shallow CI clone
- * reads a different history.
+ * commits that touched the element's folder, or its files where they lived
+ * before (`changesOf`). It is read from git, so it is written by
+ * `pnpm ui:index` but never held to by `--check`: a commit to an element
+ * would otherwise make its own index stale, and a shallow CI clone reads a
+ * different history.
  */
 export const CHANGELOG_OUTPUT =
   'apps/showcase/src/app/catalog/ui-changelog.generated.ts';
@@ -720,44 +721,110 @@ export function renderCatalog(libraries) {
 }
 
 /**
- * The last commits that touched `folder`, newest first, as «date ⇥ subject»
- * lines. Empty when git cannot answer (no repository, no history).
+ * What `git log` prints per commit: a NUL (no subject or path holds one),
+ * then «date ⇥ subject» on the commit's first line. `--name-status` puts its
+ * files on the lines after it.
  */
-export function gitLog(folder, root = WORKSPACE_ROOT) {
+const COMMIT_FORMAT = '%x00%ad%x09%s';
+
+/**
+ * The commits of a `git log` in `COMMIT_FORMAT`, in the order git gave them.
+ * A file a commit moved carries the path it had before as `from`.
+ */
+export function parseHistory(log) {
+  return log
+    .split('\0')
+    .slice(1)
+    .map((block) => {
+      const [head, ...lines] = block.split('\n');
+      const [date, ...subject] = head.split('\t');
+      const files = lines
+        .filter((line) => line.length > 0)
+        .map((line) => {
+          const [status, path, movedTo] = line.split('\t');
+          return status.startsWith('R')
+            ? { path: movedTo, from: path }
+            : { path };
+        });
+      return { date, subject: subject.join('\t'), files };
+    });
+}
+
+/**
+ * The history of `libs/ui`, newest first, with the files each commit touched
+ * and moved. Empty when git cannot answer (no repository, no history).
+ *
+ * `-l0` lifts git's limit on the renames it looks for: a commit that moves
+ * the whole library is past the default, and git then reports a moved and
+ * edited file as one deleted and one added. The buffer is set because the
+ * default (1 MB) would fail a longer history, and that reads as no history.
+ */
+export function readHistory(root = WORKSPACE_ROOT) {
   try {
-    return execFileSync(
-      'git',
-      [
-        'log',
-        `--max-count=${CHANGELOG_DEPTH}`,
-        '--date=short',
-        '--format=%ad%x09%s',
-        '--',
-        folder,
-      ],
-      { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] },
-    )
-      .split('\n')
-      .filter((line) => line.length > 0);
+    return parseHistory(
+      execFileSync(
+        'git',
+        [
+          '-c',
+          'core.quotePath=false',
+          'log',
+          '--find-renames',
+          '-l0',
+          '--name-status',
+          '--date=short',
+          `--format=${COMMIT_FORMAT}`,
+          '--',
+          'libs/ui',
+        ],
+        {
+          cwd: root,
+          encoding: 'utf8',
+          maxBuffer: 256 * 1024 * 1024,
+          stdio: ['ignore', 'pipe', 'ignore'],
+        },
+      ),
+    );
   } catch {
     return [];
   }
 }
 
 /**
- * The change log as a TypeScript module, before Prettier: per element file,
- * its folder's recent commits. `readLog` is the history reader, a parameter
- * so the shape is tested without a repository.
+ * The last commits of `history` (newest first) that touched `folder`, or one
+ * of its files at a path it had before it moved there.
+ *
+ * It follows files, not folders: a folder that was split up (every modifier
+ * once lived in one) would otherwise give each part the whole one's history.
  */
-export function renderChangelog(libraries, readLog = gitLog) {
+export function changesOf(history, folder, depth = CHANGELOG_DEPTH) {
+  /** Where the folder's files lived, as of the commit being read. */
+  const earlier = new Set();
+  const changes = [];
+  for (const { date, subject, files } of history) {
+    if (changes.length === depth) break;
+    const touched = files.filter(
+      ({ path }) => path.startsWith(`${folder}/`) || earlier.has(path),
+    );
+    if (touched.length === 0) continue;
+    changes.push({ date, subject });
+    // Both passes in this order: a commit may move one file to the path
+    // another one leaves.
+    const moved = touched.filter(({ from }) => from !== undefined);
+    for (const { path } of moved) earlier.delete(path);
+    for (const { from } of moved) earlier.add(from);
+  }
+  return changes;
+}
+
+/**
+ * The change log as a TypeScript module, before Prettier: per element file,
+ * its folder's recent commits out of `history`.
+ */
+export function renderChangelog(libraries, history) {
   const changes = {};
   for (const library of libraries) {
     for (const element of [...library.elements].sort(byName)) {
-      if (changes[element.file] !== undefined) continue;
-      changes[element.file] = readLog(dirname(element.file)).map((line) => {
-        const [date, ...subject] = line.split('\t');
-        return { date, subject: subject.join('\t') };
-      });
+      changes[element.file] ??= changesOf(history, dirname(element.file));
     }
   }
   return [
@@ -933,7 +1000,7 @@ async function main(argv) {
     const options = (await prettier.resolveConfig(changelog)) ?? {};
     writeFileSync(
       changelog,
-      await prettier.format(renderChangelog(libraries), {
+      await prettier.format(renderChangelog(libraries, readHistory()), {
         ...options,
         filepath: changelog,
       }),
