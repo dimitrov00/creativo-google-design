@@ -949,16 +949,6 @@ export const UI_ICON_REGISTRY = {
 } as const satisfies Record<string, string>;
 
 /* ── Vector icons — marks Material Symbols does not carry ────────────── */
-/** Open barber's razor. The blade and handle meet at the pin (6, 15).
- *  Counter-wound contours let the surface show through both cutouts. */
-const RHYTHM_RAZOR = {
-  blade: {
-    d: 'M1 12q2 2 5-1L16 1.5q1-1 2 0L21 5q1 1 0 2l-9 7.5q-2-4-5 0L6 13q-3 3-5 1-1-1 0-2M10 9a.71 .71 0 0 0 1 1l6.5-6a.71 .71 0 0 0-1-1Z',
-  },
-  handle: {
-    d: 'M7 13Q14 19 21 17.5q2-.5 2 2T21 22.5Q12 23 4 17C2 15 5 11 7 13M5 15a1 1 0 1 0 2 0 1 1 0 1 0-2 0',
-  },
-} as const;
 
 /**
  * Brand and signature marks, and the marks the house cut (FILL 1) cannot
@@ -967,11 +957,19 @@ const RHYTHM_RAZOR = {
  * may send for a key (see `icon-manifest.ts`).
  */
 export const UI_ICON_VECTORS = {
-  /** Shared by the Home shortcut and Loyalty's live streak. */
+  /** The live streak, on Home's bar and on Loyalty: an open barber's razor,
+   *  which Material does not have. Drawn to the house cut so it stands
+   *  beside the bell: solid, round corners, 19 by 20 units of ink centred on
+   *  the 24-unit box. The pin's hole is wound twice against the blade and
+   *  the handle, which overlap there, so the non-zero rule leaves it open. */
   'loyalty.rhythm.active': {
     iconAsset: UiIconAsset.Vector,
     viewBox: '0 0 24 24',
-    paths: [RHYTHM_RAZOR.blade, RHYTHM_RAZOR.handle],
+    paths: [
+      {
+        d: 'M5.91 13.52A19.8 19.8 0 0 0 19.23 17.34A2.2 2.2 0 0 1 19.57 21.73A24.2 24.2 0 0 1 3.29 17.06A2.2 2.2 0 0 1 5.91 13.52ZM3.18 13.6L16.36 2.55Q17.28 1.78 18.05 2.69L20.88 6.07Q21.65 6.98 20.73 7.76L13.96 13.44Q13.22 14.06 12.34 13.67L10.97 13.08Q10.15 12.72 9.52 13.37L6.01 16.97A2.2 2.2 0 0 1 3.18 13.6ZM3.6 15.29A1 1 0 0 0 5.6 15.29A1 1 0 0 0 3.6 15.29ZM3.6 15.29A1 1 0 0 0 5.6 15.29A1 1 0 0 0 3.6 15.29Z',
+      },
+    ],
   },
   /** Profile-completion checklist: item still pending (≙ SF Symbols'
    *  `circle` beside a done item): an empty ring, never a filled mark,

@@ -253,7 +253,6 @@ describe('ClientAchievements', () => {
 
   it.each([
     ['/account/loyalty', '/account/loyalty'],
-    ['/account', '/account'],
     ['/other', '/account/profile'],
   ])(
     'returns to an allowed origin when arriving from %s',

@@ -1027,9 +1027,6 @@ describe('ClientAccount', () => {
         .querySelector('[data-testid="account-notifications"]')
         ?.getAttribute('href'),
     ).toBe('/account/notifications');
-    expect(
-      host.querySelector('[data-testid="account-achievements"]'),
-    ).toBeNull();
     expect(host.querySelector('cr-site-header')).toBeNull();
     // «Часове» and «Профил» are tabs, so no tile on the page opens them.
     expect(host.querySelector('[data-testid="account-tiles"]')).toBeNull();
@@ -1715,11 +1712,12 @@ describe('the Home rhythm shortcut (`loyalty.selfView`)', () => {
     const { georgi } = loyaltyAccountFixtures;
     const world = memoryLoyaltyWorld([georgi]);
     const { fixture, host, observeHead, listVersions } = await home(world);
+    // Achievements is a page inside Loyalty, which the streak already opens.
     expect(
-      host
-        .querySelector('[data-testid="account-achievements"]')
-        ?.getAttribute('href'),
-    ).toBe('/account/achievements');
+      [...host.querySelectorAll('[data-testid="account-bar"] a')].map((a) =>
+        a.getAttribute('href'),
+      ),
+    ).toEqual(['/account/loyalty', '/account/notifications']);
     expect(
       host
         .querySelector('[data-testid="account-loyalty"]')
@@ -1744,6 +1742,34 @@ describe('the Home rhythm shortcut (`loyalty.selfView`)', () => {
     expect(world.calls).toEqual([
       { port: 'loadLoyaltyAccount', customerId: georgi.customerId },
     ]);
+  });
+
+  it('gives the accent to a live streak alone', async () => {
+    const { georgi } = loyaltyAccountFixtures;
+    const symbolAt = async (current: number) => {
+      TestBed.resetTestingModule();
+      const { host } = await home(
+        memoryLoyaltyWorld([
+          {
+            ...georgi,
+            account: {
+              ...georgi.account,
+              streaks: georgi.account.streaks.map((streak) => ({
+                ...streak,
+                current,
+              })),
+            },
+          },
+        ]),
+      );
+      const icon = host.querySelector('[data-testid="account-rhythm"] ui-icon');
+      return [
+        icon?.getAttribute('data-name'),
+        icon?.getAttribute('data-foreground-style'),
+      ];
+    };
+    expect(await symbolAt(24)).toEqual(['loyalty.rhythm.active', 'accent']);
+    expect(await symbolAt(0)).toEqual(['loyalty.category.rhythm', null]);
   });
 
   it('opens Loyalty with Home as the return destination without loading a guide on Home', async () => {
